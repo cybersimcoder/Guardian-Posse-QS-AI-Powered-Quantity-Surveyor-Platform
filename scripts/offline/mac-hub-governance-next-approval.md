@@ -98,7 +98,10 @@ The operator returned `RESTORE_PREREQUISITES_REQUIRE_REVIEW`:
 - Database-creation privilege, unused proposed restore name, database-size
   recognition and control-identifier recognition passed.
 - Extension approval and absence of custom functions did not pass.
-  Actual extension identities and function behavior have not been reviewed.
+  The follow-up native catalog inventory identified exactly `pg_trgm` and
+  `plpgsql`, with no unrecognized extension identifiers.
+  It found three non-extension-member custom routines, all PL/pgSQL.
+  Routine definitions, owners, defaults and execution context remain unreviewed.
   This is not evidence of corruption or malicious objects; do not remove
   objects or widen the allowlist merely to produce a pass.
 - No event triggers, foreign servers/tables, subscriptions or publications were
@@ -111,9 +114,20 @@ The operator returned `RESTORE_PREREQUISITES_REQUIRE_REVIEW`:
   free-space checks. Those conditions remain unobserved, not passed.
 - No backup, restore or recovery-file/database creation ran.
 
-Next investigations are read-only: resolve local backup custody and inventory
-restore-relevant objects without printing function bodies, default arguments,
-connection strings, credentials or application table data.
+The follow-up catalog inventory matched the configured identity, used a
+read-only transaction and verified unchanged configuration bytes. It did not
+select routine names, bodies, defaults or owners and did not run storage checks.
+It binds only the configured endpoint, not the live Hub session.
+
+Repository inspection found multiple possible routine families; the count and
+language alone cannot identify the installed routines. Do not substitute current
+repository SQL for the older installation's actual definitions.
+
+Next investigation: obtain scoped approval for a native local-only definition
+comparison. Definitions can contain sensitive literals; keep them in local
+process memory and return only sanitized comparison/metadata results, never
+SQL bodies, default expressions, credentials or application table data.
+Comparison is not permission to execute the routines or restore an archive.
 
 ## Gate 3 — separately approved state/key continuity and access plan
 
