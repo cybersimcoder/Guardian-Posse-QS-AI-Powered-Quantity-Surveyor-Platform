@@ -80,6 +80,8 @@ than changing the compiled target's mode or reinstalling dependencies.
 **Why:** Compiler outputs need not be executable files. A direct symlink can
 therefore remain unusable, while chmod or package relinking broadens the approved
 mutation beyond the new launcher and risks altering retained build evidence.
+Operator-provided native repair evidence confirmed that the explicit-Node
+approach preserves build records and the lockfile without executing the CLI.
 
 **How to apply:** Bind the launcher to the existing target's inventory hash and
 the original build's Node selection. Create it exclusively, preserve existing
