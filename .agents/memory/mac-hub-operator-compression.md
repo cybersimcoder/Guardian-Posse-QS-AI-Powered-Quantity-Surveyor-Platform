@@ -7,6 +7,12 @@ The user reported on 2026-10-04 that the installed full Mac Hub, LSOA agent and
 Nucleus work. Preserve that operating baseline; this report does not itself
 constitute independently inspected release or physical-host acceptance.
 
+The user designated the Mac Hub as the source for all demos. Proven field
+commands and fixes must become the existing KojieHub production installer
+process and reviewed GitHub source, not remain conversation-only instructions.
+Mission readiness requires end-to-end hardware-bound governance, with
+SpiderClaw cybersecurity acceptance where required.
+
 The Mac Hub operator view should keep Nucleus compression visible while the
 operator works, alongside LSOA and PCM status. Improve visibility and evaluate
 the tools already built rather than replacing the working installation or

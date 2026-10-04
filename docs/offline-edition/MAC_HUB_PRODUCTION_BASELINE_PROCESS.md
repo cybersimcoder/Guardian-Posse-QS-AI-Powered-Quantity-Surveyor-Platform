@@ -1,0 +1,171 @@
+# KojieHub / Mac Hub production baseline process
+
+## Operating rule
+
+The working Mac Hub is the demo source. Preserve its toolchain, PostgreSQL,
+Keychain, Nucleus identities, immutable journals, receipt queues and codebooks.
+Do not reinstall over a dirty checkout, switch Wi-Fi or static Ethernet,
+activate a codebook, change enforcement policy or start a mission as a diagnostic.
+
+This process extends the existing `install-mac-hub.sh` path. It does not introduce
+a competing daemon or replace the installed stack.
+
+## 1. Source custody and GitHub review
+
+The authorized GitHub API inspection found the populated product repository:
+
+`https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`
+
+Its default branch is `master`. The similarly named `Guardian-Posse-QS`
+repository was empty when inspected on 2026-10-04. Do not treat a configured
+remote, local tracking ref or an unrelated empty repository as synchronization.
+The operator readout and new baseline collector were not on the inspected
+default-branch tip. These source changes therefore still need reviewed delivery.
+
+Before transfer, inspect the actual live branch through authenticated GitHub.
+Compare its commit ancestry with the source intended for delivery. Use a private
+review branch for this source consolidation; do not force push, rewrite the
+default branch or call the release synced while only a subset was transferred.
+Include installer helpers, operator components/hooks/schemas, API contracts,
+their tests and lockfile changes required by that exact source.
+
+The new **Mac Hub baseline source gates** workflow runs source regressions on
+pull requests. Its green result is not a Mac hardware measurement, signature
+or authorization to publish. Review the exact diff and all other required CI
+checks before promoting the source. Capture the approved full Git commit from
+the live branch after review. A short SHA or moving branch name is not a pin.
+
+## 2. Preserve the installed Mac before cutover
+
+Use the existing state migration process if moving to a fresh checkout.
+PostgreSQL backup/recovery and Keychain custody require separate acceptance.
+Keep the old installation intact. The existing migration requires explicit
+backup/restore confirmation; do not invent it.
+
+On the physical Mac, run these read-only commands from the reviewed checkout,
+with `PIN` set to the independently verified full commit:
+
+```bash
+/usr/bin/git status --short
+/usr/bin/git rev-parse HEAD
+/bin/bash scripts/offline/verify-mac-hub-source-pin.sh "$PWD" "$PIN"
+node scripts/offline/check-mac-nucleus-identities.mjs
+/bin/bash scripts/offline/check-hub-port-collisions.sh
+/bin/bash scripts/offline/verify-hub-ports.sh --quiet
+```
+
+Use the same selected Node executable as the working launchd service rather
+than changing global Homebrew links. Stock diagnostics use `/usr/bin` and
+`/bin` because an interactive PATH can differ from the service's PATH.
+Run the wired diagnostic only when testing the separately approved wired path:
+
+```bash
+/bin/bash scripts/offline/check-mac-hub-wired.sh
+```
+
+Successful Keychain correspondence proves the installed key matches its local
+public enrollment record. It does not prove current remote enrollment,
+live process possession, effective containment or a signed release.
+
+## 3. Install through the production-baseline profile
+
+Only after approving the target and cutover, use the existing installer:
+
+```bash
+/bin/bash scripts/offline/install-mac-hub.sh \
+  --production-baseline --expected-source-commit "$PIN"
+```
+
+The exact clean checkout is checked before migration or host changes. Normal
+installs can now use a source pin without pretending to be migrations.
+The pin is included in the installation receipt, and the production-baseline
+profile collects an additional private, non-overwriting observation report.
+
+For an approved migration, add the existing `--migrate-from` and
+`--backup-restore-confirmed` options with the reviewed old root. For qualified
+offline delivery, also use the existing `--strict-offline` mode with locally
+available prerequisites. Neither flag proves installed hardware acceptance.
+
+The installer still enforces its required governance receipt gate. Its
+`govRnd` acceptance is currently explicitly NOT_READY because installation
+does not execute an authorized signed action or verify an owner-bound receiver
+acknowledgement. This process does not weaken that gate to make the exit green.
+
+## 4. Repeat baseline observation without reinstalling
+
+Use the existing installation-readiness receipt path as `RECEIPT`, and a new
+private output filename as `REPORT`:
+
+```bash
+node scripts/offline/verify-mac-hub-baseline.mjs \
+  --root "$PWD" --expected-source-commit "$PIN" \
+  --receipt "$RECEIPT" --output "$REPORT"
+```
+
+The collector runs only source verification on a cloud/Linux host. It does not
+run target diagnostics after failed source verification. On an exact clean
+Apple Silicon checkout it checks Nucleus key correspondence, configured
+listener/LAN probes and the installation receipt. The receipt must match the
+source pin and be recently issued; rewriting old linked evidence is prohibited.
+
+**Exit 20 is NOT_READY**, even when these observations pass. Exit 1 means
+collection failed. The report is unsigned, observation-only, and cannot grant
+production or mission authority. Do not suppress these exits in release gates.
+Output creation is exclusive and never replaces prior evidence.
+
+## 5. Nucleus and operator telemetry
+
+Keep NC2 as the lossless baseline. Verify approved input against restored bytes
+on the actual local runtime and retain input/output hashes, exact byte counts,
+codec fingerprint and duration without retaining the source in telemetry.
+Measure full delivered bytes, including packaging and transport overhead.
+
+KojieHub, readiness and mission panels expose the persistent Nucleus readout.
+`/hub-governance` is the fuller operator view. Its field factors are reported
+per receipt, not aggregate net savings. Expansion is negative savings. An old
+receipt cannot become fresh merely because a heartbeat is new. Cloud API
+platform data is not physical Mac identity, and local LSOA runtime status is not
+desktop GUI presence. Do not bypass owner authentication to populate the view.
+
+PCM/GCQ candidates require owner-approved corpus custody, an independently
+reviewed artifact digest and identical-input byte-exact acceptance. Count
+codebook delivery, residual corrections and framing. A better reported ratio
+does not authorize activation or prove a production improvement.
+
+## 6. SpiderClaw, PCM/RTOS and mission acceptance
+
+SpiderClaw is required for the supported governance installation profile.
+Reuse the integrated Mac Hub runtime; do not start a colliding standalone
+service. Separate passive monitoring from authorized active operations.
+
+To close end-to-end acceptance, retain and independently verify:
+
+1. Signed release and exact delivered bytes, native architecture, and applicable
+   Mac package signing/notarization.
+2. Same-target cold start, process restart/reboot and tested recovery.
+3. Fresh enrolled hardware identity bound to the correct owner/workspace.
+4. Explicit actor authority, current policy, approved bounded mission and
+   revocable one-time execution lease.
+5. Actual authorized tool-step results plus a completed, denied, failed,
+   expired or interrupted terminal outcome.
+6. Linked PCM/governance receipts, verified RTOS/on-target evidence within its
+   actual proof scope, and a receiver-bound acknowledgement of the retained
+   owner-scoped event.
+7. Effective cybersecurity enforcement measured on the approved target. Health,
+   KeepAlive, a policy flag or a valid hash chain cannot substitute for this.
+
+No process report starts a mission. Mission admission belongs to the existing
+governed action boundary after these live prerequisites are revalidated.
+Unavailable hardware, unapproved actions, missing signer/receiver evidence and
+unmeasured enforcement remain explicit blockers, not skipped passes.
+
+## Done means
+
+The reviewed source is present on the verified live GitHub branch; source gates
+pass; exact approved bytes are delivered through the existing KojieHub installer;
+the physical Mac passes Nucleus, restart/recovery and role-bound telemetry
+acceptance; SpiderClaw has an authorized end-to-end action/acknowledgement;
+hardware-bound PCM/RTOS policy admits the separately approved mission.
+
+Until that evidence exists, say **source process built / native acceptance
+pending**, not **production-ready** or **mission-start-ready**.

@@ -41,6 +41,9 @@
 #    --expected-source-commit <sha>
 #                        Exact Git commit required at the fresh destination;
 #                        old source HEAD is separately recorded and verified
+#    --production-baseline
+#                        Require a clean exact source pin before host changes;
+#                        collect read-only baseline evidence (not mission authority)
 #
 #  What this script does (safe to re-run — every step is idempotent):
 #    1.  macOS + Homebrew guard
@@ -72,6 +75,7 @@ REMOVE_AUTOSTART=0
 MIGRATE_FROM=""
 BACKUP_RESTORE_CONFIRMED=0
 EXPECTED_SOURCE_COMMIT=""
+PRODUCTION_BASELINE=0
 MIGRATION_APPLIED=0
 STRICT_OFFLINE="${GP_STRICT_OFFLINE:-0}"
 FULL_PLATFORMS=0
@@ -108,6 +112,7 @@ while [[ $# -gt 0 ]]; do
                        MIGRATE_FROM="$2"; shift 2 ;;
     --migrate-from=*) MIGRATE_FROM="${1#*=}"; [[ -n "$MIGRATE_FROM" ]] || { echo "ERROR: --migrate-from requires a source checkout path" >&2; exit 1; }; shift ;;
     --backup-restore-confirmed) BACKUP_RESTORE_CONFIRMED=1; shift ;;
+    --production-baseline) PRODUCTION_BASELINE=1; shift ;;
     --expected-source-commit) [[ $# -ge 2 && -n "${2:-}" ]] || { echo "ERROR: --expected-source-commit requires an exact Git commit" >&2; exit 1; }
                               EXPECTED_SOURCE_COMMIT="$2"; shift 2 ;;
     --expected-source-commit=*) EXPECTED_SOURCE_COMMIT="${1#*=}"; [[ -n "$EXPECTED_SOURCE_COMMIT" ]] || { echo "ERROR: --expected-source-commit requires an exact Git commit" >&2; exit 1; }; shift ;;
@@ -124,13 +129,17 @@ done
 if [ -n "$MIGRATE_FROM" ]; then
   [ "$BACKUP_RESTORE_CONFIRMED" = 1 ] ||
     { echo "ERROR: --migrate-from requires --backup-restore-confirmed (operator attestation; not independent proof)." >&2; exit 1; }
-  [[ "$EXPECTED_SOURCE_COMMIT" =~ ^[0-9A-Fa-f]{40,64}$ ]] ||
+  [[ "$EXPECTED_SOURCE_COMMIT" =~ ^([0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$ ]] ||
     { echo "ERROR: --migrate-from requires --expected-source-commit with the exact 40-64 digit Git commit." >&2; exit 1; }
   [ "$UPDATE_URL_ONLY" = 0 ] && [ "$REMOVE_AUTOSTART" = 0 ] ||
     { echo "ERROR: --migrate-from cannot be combined with --update-url/--repair or --remove-autostart." >&2; exit 1; }
 else
-  [ "$BACKUP_RESTORE_CONFIRMED" = 0 ] && [ -z "$EXPECTED_SOURCE_COMMIT" ] ||
-    { echo "ERROR: --backup-restore-confirmed and --expected-source-commit require --migrate-from." >&2; exit 1; }
+  [ "$BACKUP_RESTORE_CONFIRMED" = 0 ] ||
+    { echo "ERROR: --backup-restore-confirmed requires --migrate-from." >&2; exit 1; }
+fi
+if [ "$PRODUCTION_BASELINE" = 1 ]; then
+  [ -n "$EXPECTED_SOURCE_COMMIT" ] && [ "$UPDATE_URL_ONLY" = 0 ] && [ "$REMOVE_AUTOSTART" = 0 ] ||
+    { echo "ERROR: --production-baseline requires --expected-source-commit and cannot repair/remove services." >&2; exit 1; }
 fi
 
 if [ "$STRICT_OFFLINE" = 1 ]; then
@@ -144,6 +153,10 @@ fi
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 REPO_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+if [ -n "$EXPECTED_SOURCE_COMMIT" ]; then
+  bash "$REPO_ROOT/scripts/offline/verify-mac-hub-source-pin.sh" "$REPO_ROOT" "$EXPECTED_SOURCE_COMMIT" ||
+    { echo "ERROR: source provenance failed before host changes." >&2; exit 1; }
+fi
 if [ -n "$MIGRATE_FROM" ]; then
   command -v perl >/dev/null 2>&1 ||
     { echo "ERROR: Perl is required for safe Mac Hub state migration." >&2; exit 1; }
@@ -1326,6 +1339,7 @@ _bundle_digest="$(shasum -a 256 "$REPO_ROOT/pnpm-lock.yaml" 2>/dev/null | awk '{
 export _api_ready _postgres_ready _encoder_ready _decoder_ready _ollama_ready _model_ready
 export _gov_ready _spiderclaw_journal_ready _audit_ready _web_ready _release_version _bundle_digest EXPECTED_ARCHITECTURE
 export READY_MODEL HUB_PORT REPO_ROOT
+export EXPECTED_SOURCE_COMMIT
 if ! node - "$RECEIPT_CONFIG" <<'NODE'
 const fs = require("fs");
 const cp = require("child_process");
@@ -1345,6 +1359,7 @@ const config = {
   bundleDigest: `sha256:${env._bundle_digest}`,
   targetArchitecture: env.EXPECTED_ARCHITECTURE,
   componentVersions: {
+    sourceCommit: env.EXPECTED_SOURCE_COMMIT || "UNPINNED",
     api: env._release_version, node: version("node -v"), pnpm: version("pnpm -v"),
     postgresql: version("psql --version"), nucleus: nucleusVersion,
     ollama: version("ollama --version"), model: env.READY_MODEL,
@@ -1391,6 +1406,17 @@ if ! node "$REPO_ROOT/scripts/offline/installation-receipt.mjs" write \
   exit 21
 fi
 rm -f "$RECEIPT_CONFIG"
+
+if [ "$PRODUCTION_BASELINE" = 1 ]; then
+  _baseline_report="${RECEIPT_PATH}.baseline.$(date -u +%Y%m%dT%H%M%SZ).json"
+  _baseline_rc=0
+  node "$REPO_ROOT/scripts/offline/verify-mac-hub-baseline.mjs" \
+    --root "$REPO_ROOT" --expected-source-commit "$EXPECTED_SOURCE_COMMIT" \
+    --receipt "$RECEIPT_PATH" --output "$_baseline_report" >/dev/null || _baseline_rc=$?
+  [ "$_baseline_rc" -eq 20 ] ||
+    { echo "ERROR: production baseline could not be collected; installation remains NOT_READY." >&2; exit 21; }
+  info "Read-only baseline: $_baseline_report (NOT_READY; not mission approval)."
+fi
 
 set +e
 node "$REPO_ROOT/scripts/offline/verify-installation-receipt.mjs" verify \
