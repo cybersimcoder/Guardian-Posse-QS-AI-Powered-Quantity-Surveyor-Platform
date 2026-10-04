@@ -9,6 +9,8 @@ if (!rootArg || !destination) throw Error("Usage: <sealed-review-directory> <new
 const root = path.resolve(rootArg);
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json")));
 const validation = JSON.parse(fs.readFileSync(path.join(root, "validation.json")));
+const automatic = manifest.automaticGovernance;
+const title = automatic ? "Automatic governance verification review" : "Reconciled governance source review";
 const bytes = fs.readFileSync(root + ".tar.gz");
 const digest = crypto.createHash("sha256").update(bytes).digest("hex");
 const checksum = fs.readFileSync(root + ".tar.gz.sha256", "utf8");
@@ -42,7 +44,7 @@ td:first-child{width:47%;overflow-wrap:anywhere}li{margin:7px 0}
 @media print{body{background:white}main{border:0;margin:0}.downloads{display:none}}
 </style></head><body><main>
 <div class="label">GUARDIAN POSSE · MAC HUB · SOURCE REVIEW ONLY</div>
-<h1>Reconciled governance source review</h1>
+<h1>${title}</h1>
 <p>Prepared for baseline <code>${escape(manifest.baseline)}</code>, with the operator-reported local API changes preserved.</p>
 <div class="notice"><strong>Not an installer. Nothing has been applied to the Mac.</strong>
 Unsigned source review only. Native build, target-source verification and native acceptance have not run.
@@ -58,8 +60,17 @@ Production readiness remains <strong>false</strong>. No mission is active.</div>
 The reconstructed API before-snapshot exactly matches the Mac's reported Git blob
 <code>${escape(manifest.reconciliation.macApiPreimageBlob)}</code>.
 Both exceptions remain byte-for-byte in the candidate.</p>
-<p>The original review is unchanged. All ${manifest.payload.length} retained payload files and the other three patches remain byte-for-byte unchanged.
+<p>${automatic
+  ? `The original archive is unchanged. Four frontend payload files are updated and six new source files are included; all four reconciled patches are unchanged.`
+  : `The original review is unchanged. All ${manifest.payload.length} retained payload files and the other three patches remain byte-for-byte unchanged.`}
 This is a bounded review, not the latest complete SpiderClaw release or an all-product governance activation.</p>
+${automatic ? `<h2>Approved automatic verification</h2><p>Authenticated GET-only evidence reads, schema and owner-scope checks,
+SHA-256 hashing and receipt-chain verification are automatic. System changes still require human approval.
+The operator view offers a hash-only report. The native-review directory includes an unsigned Node 22+ Mac monitor
+that can repeat checks while its process runs, independently of a browser tab.</p>
+<p><strong>No credentials, target configuration or launchd supervision are provisioned.</strong>
+The monitor reads only existing operator-selected Keychain credentials. Offline targets stay on loopback; online
+targets require HTTPS. There is no fallback, account joining, tool dispatch, automatic approval or policy activation.</p>` : ""}
 <h2>Four reviewed source changes</h2>
 <table><thead><tr><th>Source target</th><th>Candidate change</th></tr></thead><tbody>${patchRows}</tbody></table>
 <p>The backend and additive schema are included for review only. This is <strong>not a route-only patch</strong>.
@@ -70,11 +81,15 @@ Local project registration receipts do not prove execution, approval, enforcemen
 <p>Untracked runtime directories, backups, keys, models, accounts, receipts, journals and power supervision must also remain intact.</p>
 <h2>Workspace verification</h2>
 <ul><li>${validation.packagingTests.passed} focused packaging tests passed, including target mismatch, occupied-path and immutable-output rejection.</li>
-<li>Four candidate integrations parsed successfully without executing application code.</li>
+<li>${automatic ? "Full online frontend typecheck and production build passed; 32 focused UI tests passed. The Node monitor was bundled and nine monitor tests passed."
+  : "Four candidate integrations parsed successfully without executing application code."}</li>
 <li>API patch applicability and exact candidate bytes were checked on a synthetic reconstructed source, not the physical Mac.</li>
-<li>Payload and unchanged-patch equality verified against the retained review.</li>
-<li>Prior feature validation is retained separately as historical evidence; those feature checks were not rerun here.</li></ul>
-<p>No complete application build, new database test, signed-in UI verification, native SDK test or hardware acceptance is claimed.
+<li>${automatic ? "All four reconciled patches are unchanged; the updated payload is hash-inventoried." : "Payload and unchanged-patch equality verified against the retained review."}</li>
+<li>${automatic ? "Prior backend feature validation is retained separately as historical evidence; backend feature checks were not rerun."
+  : "Prior feature validation is retained separately as historical evidence; those feature checks were not rerun here."}</li></ul>
+<p>${automatic ? "The online frontend production build passed; no full native Mac installation/build acceptance is claimed."
+  : "No complete application build is claimed."}
+No new database test, signed-in UI verification, native SDK test or hardware acceptance is claimed.
 The prior full API typecheck timed out.</p>
 <h2>Read-only target check after separately authorized private transfer</h2>
 <p>First compare the archive checksum. After inspecting and extracting the archive into a new private review directory,

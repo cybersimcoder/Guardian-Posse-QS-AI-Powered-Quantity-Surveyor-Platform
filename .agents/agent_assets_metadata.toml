@@ -1348,3 +1348,17 @@ mtime_ms = 1791145414073
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3d949fae-beda-4707-850b-0d125a1291fd/2722638f-e47a-446b-b630-3233ae548338"
 storage_version_token = "1791145469277845"
 content_type = "text/html"
+
+[[outputs]]
+id = "18y1OqPnmkQugxOU9e_B7"
+uri = "file://.local/exports/mac-hub-automatic-verification-review.html"
+type = "html"
+title = "Mac Hub — Automatic Verification Candidate"
+description = "Review document with the updated source archive, portable Mac verifier and checksum. Verification-only automation; no system changes, credential provisioning or native installation performed."
+logical_id = "8abd4f5b-edb9-4519-92c3-ae3d5a06c2a8"
+content_hash = "sha256:e258841007dc1d3ea61345d574b67aa86151dcb2d60528f2f7349f70e39a5c1d"
+size = 365525
+mtime_ms = 1791146584365
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8abd4f5b-edb9-4519-92c3-ae3d5a06c2a8/63a24fe6-1440-43bb-9f12-1390f1b31bcb"
+storage_version_token = "1791146644920595"
+content_type = "text/html"

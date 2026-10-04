@@ -85,4 +85,28 @@ describe("HubGovernanceTelemetry", () => {
     expect(screen.queryByTestId("panel-probes")).toBeNull();
     expect(screen.queryByText(/Alpha/)).toBeNull();
   });
+  it("offers a hash-only automatic verification report without any execute or approve controls", () => {
+    const evidence = { exportFormat: "guardian-governor-v1", projectId: 3, proposals: [], approvals: [],
+      receipts: [], chainHead: "0".repeat(64), disclaimer: "d" };
+    const assurance = { format: "gp.hub.governance-assurance.v1", status: "empty", receiptsChecked: 0,
+      checkedAt: new Date().toISOString(), evidenceSha256: "b".repeat(64), coverage: "governor-v1-evidence-only" };
+    hook.mockReturnValue(base({ governance: q({ data: { evidence, chain: { status: "empty", checked: 0 }, assurance } }) }));
+    render(<HubGovernanceTelemetry initialProjectId={3} />);
+    expect(screen.getByTestId("assurance-digest").textContent).toContain("b".repeat(64));
+    const link = screen.getByRole("link", { name: "Download hash-only verification report" });
+    expect(link.getAttribute("download")).toBe("governance-check-3.json");
+    const exported = JSON.parse(decodeURIComponent(link.getAttribute("href")!.split(",")[1]));
+    expect(exported.evidenceSha256).toBe(assurance.evidenceSha256);
+    expect(screen.queryByRole("button", { name: /^execute|^approve/i })).toBeNull();
+    expect(screen.getByTestId("automatic-assurance").textContent).toContain("system changes require human approval");
+  });
+  it("hides verification digest and download after an evidence read fails", () => {
+    hook.mockReturnValue(base({ governance: q({ isError: true, data: { evidence: {
+      projectId: 3, proposals: [], approvals: [], receipts: [], chainHead: "0".repeat(64),
+    }, chain: { status: "empty" }, assurance: { status: "consistent", evidenceSha256: "b".repeat(64) } } }) }));
+    render(<HubGovernanceTelemetry initialProjectId={3} />);
+    expect(screen.queryByTestId("assurance-digest")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Download hash-only verification report" })).toBeNull();
+    expect(screen.getByTestId("automatic-assurance").textContent).toContain("Current verification unavailable");
+  });
 });

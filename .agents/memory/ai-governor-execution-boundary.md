@@ -60,3 +60,17 @@ task-resource prevention; never promote inert fixture output into proof of
 resource-access enforcement. Even a semantic request-scope predicate remains
 qualification-only until the actual resource-access path enforces it and an
 independent observer verifies the outcome.
+
+The Mac Hub automatic-governance lane is verification-only: authentication
+checks, cryptographic hashing and related evidence verification may run
+automatically; system changes still require explicit human approval.
+
+**Why:** The operator selected automatic checks with approval for system changes,
+and named “verification, authentication, cryptographic hashing and like for
+governance” as the unattended scope. That is not general agent execution authority.
+
+**How to apply:** Keep offline loopback and online authenticated evidence paths
+separate, with explicit source configuration and no account joins or credential
+fallback. Do not expand unattended reads into remediation, policy activation,
+tool dispatch, installation or service changes. Preserve separately scoped
+native-action approvals without treating them as blanket automation approval.

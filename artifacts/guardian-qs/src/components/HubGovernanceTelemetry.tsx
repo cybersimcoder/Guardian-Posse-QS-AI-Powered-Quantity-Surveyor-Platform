@@ -63,6 +63,7 @@ function Inner({ initialProjectId }: { initialProjectId?: number }) {
   const rt = health.data?.runtime;
   const ev = governance.data?.evidence;
   const chain = governance.data?.chain;
+  const assurance = governance.data?.assurance;
   const receipts = ev ? [...ev.receipts].slice(-20).reverse() : [];
   const dataStale = governance.isError || governance.fetchStatus === "paused" ||
     (governance.dataUpdatedAt > 0 && now - governance.dataUpdatedAt > 60000);
@@ -166,6 +167,25 @@ function Inner({ initialProjectId }: { initialProjectId?: number }) {
 
       <div data-testid="panel-governance" className="rounded-xl border border-slate-700 p-4">
         <h3 className="mb-2 text-sm font-bold uppercase tracking-widest text-slate-300">Governor receipts</h3>
+        <div className="mb-4 rounded border border-cyan-900/60 bg-cyan-950/20 p-3 text-xs" data-testid="automatic-assurance">
+          <strong>Automatic verification · system changes require human approval</strong>
+          <p className="mt-1">While this view is open, the selected project is read and rechecked every 10 seconds.
+            Authentication is enforced by the evidence endpoint. No tools are dispatched and no policies are activated.</p>
+          {assurance && !dataStale ? <>
+            <p className="mt-2">Snapshot check: {assurance.status} · {assurance.receiptsChecked} receipts checked · {assurance.checkedAt}</p>
+            <p className="mt-1 break-all font-mono" data-testid="assurance-digest">SHA-256: {assurance.evidenceSha256 ?? "unavailable"}</p>
+            <p className="mt-1">{assurance.coverage}. Unkeyed consistency is not a signature or enforcement evidence.</p>
+            <a className="mt-2 inline-block underline" download={`governance-check-${selected}.json`}
+              href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(assurance, null, 2))}`}>
+              Download hash-only verification report
+            </a>
+          </> : <p className="mt-2 text-amber-200">
+            {dataStale ? "Current verification unavailable; an earlier result is not live." :
+              "Select an owned project and obtain a fresh authenticated evidence read to verify it."}
+          </p>}
+          <p className="mt-2 text-slate-400">This browser view is not an always-on Mac service. Local registration and cloud Governor evidence
+            remain separate; other applications are not automatically covered.</p>
+        </div>
         {selected === undefined ? <p className="text-sm text-slate-400" data-testid="state-no-project">Select or enter a project to read its governance evidence.</p>
           : !ev ? <p className="text-sm text-slate-400" data-testid="state-governance-empty">{governance.isPending ? "Loading evidence" : "Evidence could not be read for this project."}</p>
             : (

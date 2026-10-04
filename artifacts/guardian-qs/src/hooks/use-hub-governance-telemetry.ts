@@ -5,8 +5,9 @@ import { useAuth } from "@/lib/authContext";
 import { operatorAuthSource } from "@/lib/hub-operator-auth-source";
 import { parseLocalProjects, registerLocalGovernorProject } from "@/lib/local-governor-client";
 import {
-  hubHealthSchema, parseGovernanceEvidence, verifyGovernanceChain,
+  hubHealthSchema,
 } from "@/lib/hub-governance-telemetry";
+import { checkGovernanceSnapshot } from "@/lib/hub-governance-assurance";
 
 const projectsSchema = z.array(z.object({ id: z.number().int().positive(), name: z.string() }));
 
@@ -95,11 +96,8 @@ export function useHubGovernanceTelemetry(projectId?: number) {
     queryKey: ["hub-governance", apiBase, ...identity, "evidence", projectId],
     enabled: projectEnabled && Number.isSafeInteger(projectId) && (projectId ?? 0) > 0,
     queryFn: async ({ signal }) => {
-      const evidence = parseGovernanceEvidence(
-        await read(`${local ? "/platform/hub-governor" : "/guardian-governor"}/evidence?projectId=${projectId}`, signal),
-        projectId!, local ? auth.userId : undefined);
-      const chain = await verifyGovernanceChain(evidence);
-      return { evidence, chain };
+      const raw = await read(`${local ? "/platform/hub-governor" : "/guardian-governor"}/evidence?projectId=${projectId}`, signal);
+      return checkGovernanceSnapshot(raw, { projectId: projectId!, localOwnerId: local ? auth.userId : undefined });
     },
     staleTime: 5000, refetchInterval: 10000, retry: false,
   });

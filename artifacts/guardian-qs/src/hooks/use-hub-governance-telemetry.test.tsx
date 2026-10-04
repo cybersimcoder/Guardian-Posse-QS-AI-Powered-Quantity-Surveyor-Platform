@@ -58,6 +58,9 @@ describe("authenticated Hub telemetry reads", () => {
     const { result } = renderHook(() => useHubGovernanceTelemetry(7), { wrapper });
     await waitFor(() => expect(result.current.governance.isSuccess).toBe(true));
     expect(result.current.governance.data?.chain.status).toBe("empty");
+    expect(result.current.governance.data?.assurance.systemChanges).toBe("human-approval-required");
+    expect(result.current.governance.data?.assurance.identityDomain).toBe("clerk");
+    expect(result.current.governance.data?.assurance.nativeAcceptance).toBe("NOT_VERIFIED");
     await waitFor(() => expect(result.current.health.data?.status).toBe("error"));
     expect(fetcher.mock.calls.every(([, options]) => options?.credentials === "include")).toBe(true);
     expect(fetcher.mock.calls.some(([url]) => url === "/api/guardian-governor/evidence?projectId=7")).toBe(true);
