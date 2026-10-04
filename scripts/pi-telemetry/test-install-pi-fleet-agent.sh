@@ -377,7 +377,7 @@ if resolve_identity "$config" false "" false "" https://hub.example >/dev/null 2
   exit 1
 fi
 
-# The optional Bonjour service is static, role-limited, and contains no identity
+# The required Bonjour service is static, role-limited, and contains no identity
 # or enrollment material. Ownership and systemd actions are mocked for fixtures.
 fixture_bin="$tmp/bin"
 fixture_services="$tmp/avahi/services"
@@ -414,15 +414,14 @@ service_xml="$(cat "$fixture_services/gp-pi.service")"
 }
 
 if announce_pi_bonjour 'pentest</name><service>' >/dev/null 2>&1; then
-  # Invalid roles are deliberately non-fatal to installation, but must not
-  # alter the previously written service XML.
-  assert_eq "$(cat "$fixture_services/gp-pi.service")" "$service_xml"
-else
-  echo "invalid Bonjour role disrupted installation" >&2
+  echo "invalid Bonjour role was accepted" >&2
   exit 1
 fi
+assert_eq "$(cat "$fixture_services/gp-pi.service")" "$service_xml"
 
-missing_output="$(PI_FLEET_AVAHI_DAEMON=definitely-not-installed announce_pi_bonjour sovereign 2>&1)"
+if missing_output="$(PI_FLEET_AVAHI_DAEMON=definitely-not-installed announce_pi_bonjour pentest 2>&1)"; then
+  echo "missing required Avahi was accepted" >&2; exit 1
+fi
 [[ "$missing_output" == *"avahi-daemon is unavailable"* ]] || {
   echo "missing Avahi daemon was not explicitly reported" >&2
   exit 1
@@ -430,7 +429,9 @@ missing_output="$(PI_FLEET_AVAHI_DAEMON=definitely-not-installed announce_pi_bon
 
 AVAHI_SYSTEMCTL_FAIL=true
 export AVAHI_SYSTEMCTL_FAIL
-offline_output="$(announce_pi_bonjour sovereign 2>&1)"
+if offline_output="$(announce_pi_bonjour pentest 2>&1)"; then
+  echo "failed Avahi activation was accepted" >&2; exit 1
+fi
 unset AVAHI_SYSTEMCTL_FAIL
 [[ "$offline_output" == *"could not be enabled and started"* ]] || {
   echo "Avahi activation failure was not explicitly reported" >&2
@@ -439,11 +440,24 @@ unset AVAHI_SYSTEMCTL_FAIL
 
 AVAHI_CHOWN_FAIL=true
 export AVAHI_CHOWN_FAIL
-setup_output="$(announce_pi_bonjour sovereign 2>&1)"
+if setup_output="$(announce_pi_bonjour pentest 2>&1)"; then
+  echo "failed Avahi ownership setup was accepted" >&2; exit 1
+fi
 unset AVAHI_CHOWN_FAIL
 [[ "$setup_output" == *"could not prepare root-owned Avahi service directory"* ]] || {
   echo "Avahi setup failure was not explicitly reported" >&2
   exit 1
 }
+
+if announce_pi_bonjour sovereign >/dev/null 2>&1; then
+  echo "conflicting discovery role was replaced" >&2; exit 1
+fi
+assert_eq "$(cat "$fixture_services/gp-pi.service")" "$service_xml"
+mv "$fixture_services/gp-pi.service" "$fixture_services/original"
+ln -s "$fixture_services/original" "$fixture_services/gp-pi.service"
+if announce_pi_bonjour pentest >/dev/null 2>&1; then
+  echo "symlinked discovery service was replaced" >&2; exit 1
+fi
+assert_eq "$(cat "$fixture_services/original")" "$service_xml"
 
 echo "install-pi-fleet-agent identity tests passed"

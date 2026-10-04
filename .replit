@@ -90,6 +90,10 @@ args = "atombeam-brand-guard-test"
 task = "workflow.run"
 args = "atombeam-grid-test"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "native-approval-boot-source"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -240,6 +244,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "pnpm --filter @workspace/atombeam-grid run test:ci"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "native-approval-boot-source"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/pi-telemetry/test-install-pi-fleet-agent.sh && node --test scripts/pi-telemetry/test-pi-command-approval-guard.mjs scripts/pi-telemetry/test-orchestrator-approval-effects.mjs && python3 scripts/offline/test-configure-mac-mini-boot.py && bash -n scripts/pi-telemetry/install-pi-fleet-agent.sh scripts/pi-telemetry/install-orchestrator-agent.sh scripts/pi-telemetry/gp-orchestrator-agent.sh"
 
 [workflows.workflow.metadata]
 isValidation = true

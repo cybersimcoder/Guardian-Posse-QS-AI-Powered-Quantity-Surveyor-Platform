@@ -63,15 +63,17 @@ this evidence browser is loopback/SSH-tunnel only; do not expose port 8765 on
 the LAN or internet.
 
 On Linux, after local identity preparation the installer also writes the
-root-owned Avahi service `/etc/avahi/services/gp-pi.service` when
-`avahi-daemon` is already available. It advertises `_gp-pi._tcp` on port 22
+root-owned Avahi service `/etc/avahi/services/gp-pi.service`. The approved
+`avahi-daemon` package must already be available. It advertises `_gp-pi._tcp` on port 22
 with only `version=1` and the validated `role` TXT values, and asks systemd to
 enable and start Avahi. This is a spoofable Bonjour discovery hint only: it
 does not identify or authenticate a Pi and does not prove SSH is ready. It
 contains no node/Home ID, key, ticket, or URL. Missing Avahi, an offline/systemd
-failure, or a file setup problem produces a warning and does not interrupt
-fleet-agent installation. The installer does not install packages or require
-network access for this optional announcement.
+failure, or a file setup problem now blocks fleet-agent replacement/activation.
+Foreign, conflicting-role and symlinked service files are not replaced. The
+installer enables Avahi and the fleet agent for OS boot; it does not install
+packages or require network access to stage the announcement. Native cold-boot,
+signed presence and actual enforcement still need separate acceptance.
 
 To associate the Sovereign Pi with an owner-created Home ID, copy the ID shown
 under **Home Networking → Small office**. On the *physical Sovereign Pi*, with

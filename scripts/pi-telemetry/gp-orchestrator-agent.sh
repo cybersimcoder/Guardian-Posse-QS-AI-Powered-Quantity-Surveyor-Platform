@@ -1,8 +1,20 @@
 #!/usr/bin/env bash
 # Compact GP Pi command agent: outbound poll, allowlisted execution, durable ack spool.
 set -euo pipefail
+umask 077
+COMMAND_GUARD="${GP_COMMAND_GUARD:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pi-command-approval-guard.mjs}"
+[[ -f "$COMMAND_GUARD" && ! -L "$COMMAND_GUARD" ]] || {
+  echo "missing trusted command approval guard; refusing execution" >&2; exit 1;
+}
 CONFIG="${GP_ORCHESTRATOR_CONFIG:-/etc/guardian-posse/orchestrator.env}"
 [ -r "$CONFIG" ] || { echo "missing $CONFIG" >&2; exit 1; }
+[[ -f "$CONFIG" && ! -L "$CONFIG" && "$(stat -c '%u' "$CONFIG")" == "$(id -u)" ]] || {
+  echo "unsafe orchestrator configuration owner or file type" >&2; exit 1;
+}
+CONFIG_MODE="$(stat -c '%a' "$CONFIG")"
+[[ "$CONFIG_MODE" =~ ^[0-7]{3,4}$ ]] && (( (8#$CONFIG_MODE & 077) == 0 )) || {
+  echo "orchestrator configuration must be private" >&2; exit 1;
+}
 source "$CONFIG"
 : "${HUB_URL:?}" "${NODE_ID:?}" "${NODE_CREDENTIAL:?}"
 STATE="${STATE_DIR:-/var/lib/guardian-posse/orchestrator}"
@@ -11,6 +23,7 @@ API="${HUB_URL%/}/api/pi/v1"; AUTH=(-H "authorization: Bearer $NODE_CREDENTIAL" 
 
 compact_status(){ jq -nc --arg host "$(hostname)" --arg up "$(cut -d. -f1 /proc/uptime)" \
   --arg load "$(cut -d' ' -f1 /proc/loadavg)" '{hostname:$host,uptimeSeconds:($up|tonumber),load1:$load}'; }
+validate_command(){ printf '%s' "$1" | node "$COMMAND_GUARD" "$NODE_ID" "${2:-}"; }
 execute(){
   local op="$1" p="$2" d service model path
   case "$op" in
@@ -50,10 +63,13 @@ accept(){ local id="$1" lease="$2"; curl -fsS "${AUTH[@]}" -H 'content-type: app
 run_journal(){
   local file="$1" id cmd op p result status expires
   id="$(basename "$file" .json)"; cmd="$(jq -c .command "$file")"
+  validate_command "$cmd" --retained || return 1
+  [[ "$(jq -r .commandId <<<"$cmd")" == "$id" ]] || return 1
   expires="$(jq -r .expiresAt <<<"$cmd")"
   if [ "$(date -d "$expires" +%s 2>/dev/null || echo 0)" -le "$(date +%s)" ]; then
     queue_ack "$id" "" rejected '{"reason":"command_expired_before_execution"}'; rm -f "$file"; return 0
   fi
+  validate_command "$cmd" || return 1
   jq '.state="executing"' "$file" >"$file.tmp"; mv "$file.tmp" "$file"; sync "$file"
   op="$(jq -r .operation <<<"$cmd")"; p="$(jq -c .parameters <<<"$cmd")"
   if result="$(execute "$op" "$p" 2>&1)"; then status=succeeded; else status=failed; result="$(jq -nc --arg error "${result:0:500}" '{error:$error}')"; fi
@@ -63,6 +79,10 @@ journal_expired(){ local cmd expires; cmd="$(jq -c .command "$1")"; expires="$(j
   [ "$(date -d "$expires" +%s 2>/dev/null || echo 0)" -le "$(date +%s)" ]; }
 # A crash before an effect resumes safely; a crash during an effect is never retried.
 for file in "$JOURNAL"/*.json; do [ -e "$file" ] || break
+   validate_command "$(jq -c .command "$file")" --retained || {
+     echo "journal command failed approval validation; refusing recovery" >&2; exit 1;
+   }
+   [[ "$(jq -r .command.commandId "$file")" == "$(basename "$file" .json)" ]] || exit 1
   if [ "$(jq -r .state "$file")" = executing ]; then
     queue_ack "$(basename "$file" .json)" "" indeterminate '{"reason":"agent_restarted_during_execution"}'; rm -f "$file"
   elif journal_expired "$file"; then
@@ -79,6 +99,16 @@ while sleep "${POLL_SECONDS:-15}"; do
   cmd="$(jq -c .command <<<"$raw")"; sig="$(jq -r .signature <<<"$raw")"; lease="$(jq -r .leaseToken <<<"$raw")"; seq="$(jq -r .sequence <<<"$cmd")"
   canon="$(jq -cS '{approvalReference,commandId,expiresAt,issuedAt,nodeId,operation,parameters,proposalHash,sequence,version}' <<<"$cmd")"
   expected="$(printf %s "$canon" | openssl dgst -sha256 -hmac "$NODE_CREDENTIAL" -binary | openssl base64 -A | tr '+/' '-_' | tr -d '=')"
+  # Validate before constructing any journal/outbox path or invoking an effect.
+  # Retain a terminal denial only for a signed, same-node, safe command ID.
+  if ! validate_command "$cmd"; then
+    denied_id="$(jq -r .commandId <<<"$cmd")"
+    if [[ "$sig" == "$expected" && "$(jq -r .nodeId <<<"$cmd")" == "$NODE_ID" &&
+          "$denied_id" =~ ^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$ ]]; then
+      queue_ack "$denied_id" "$lease" rejected '{"reason":"approval_or_command_validation_failed"}'
+    fi
+    continue
+  fi
   id="$(jq -r .commandId <<<"$cmd")"; last="$(cat "$LAST" 2>/dev/null || echo 0)"
   file="$JOURNAL/$id.json"
   if [ -e "$file" ] && [ "$(jq -r .state "$file")" = accepted ]; then

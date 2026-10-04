@@ -25,3 +25,15 @@ acceptance requirements. Implement and qualify real, scoped action adapters;
 do not substitute telemetry-only bridges. Establish the automatic-change policy
 and recovery boundary before changing running systems. Preserve existing node
 identities, independent roles, management access and network configuration.
+
+The approved production policy is **approval for every corrective change**,
+not automatic reversible corrections. Automatic installed startup, existing
+supervision, discovery and telemetry do not authorize a new governor-issued
+restart, security configuration change, isolation or remediation.
+
+**Why:** The operator explicitly selected per-change approval rather than the
+recommended automatic-correction option.
+
+**How to apply:** Require approval bound to the exact device, operation and
+parameters. Preserve existing boot supervision, but never let an agent, model,
+discovery announcement or transport credential manufacture human consent.
