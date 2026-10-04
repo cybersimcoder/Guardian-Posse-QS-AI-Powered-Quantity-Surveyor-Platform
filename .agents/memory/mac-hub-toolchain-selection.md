@@ -60,3 +60,16 @@ executable and scope both Node and pnpm wrappers to the build-child PATH.
 Version and root-only offline policy probes are limited evidence: they do not
 prove all workspace importers, actual dependency installation or native runtime
 acceptance.
+
+Audit declared workspace CLI launchers after compiling their targets, even when
+the frozen install and all compiler steps succeed.
+
+**Why:** A hook-disabled install can attempt bin linking before a workspace's
+compiled CLI exists. Later compilation does not necessarily retry linking.
+Operator-provided native checks confirmed a compiled SDK CLI can be present
+while its consuming workspace's launcher remains unresolvable.
+
+**How to apply:** Check the compiled target and launcher separately. Preserve
+build receipts and request approval for a narrowly scoped staged repair; refuse
+occupied paths rather than overwriting them or rerunning the completed build.
+Launcher presence alone is not runtime or production acceptance.
