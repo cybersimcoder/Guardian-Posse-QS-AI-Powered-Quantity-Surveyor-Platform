@@ -103,8 +103,10 @@ The operator returned `RESTORE_PREREQUISITES_REQUIRE_REVIEW`:
   objects or widen the allowlist merely to produce a pass.
 - No event triggers, foreign servers/tables, subscriptions or publications were
   reported by the catalog checks.
-- The operator could not confirm exclusion of the proposed recovery folder
-  from off-Mac sync and automatic external backups.
+- The operator initially could not confirm off-Mac sync/backup exclusion,
+  then reported no backup or sync services configured on the Mac.
+  Local custody is operator-declared, not machine-wide verified; do not
+  silently treat this as detection or enforcement of upload exclusion.
 - Execution stopped before storage-volume mapping, directory access/ACL and
   free-space checks. Those conditions remain unobserved, not passed.
 - No backup, restore or recovery-file/database creation ran.
@@ -167,8 +169,9 @@ The read-only database metadata check passed;
 an existing matching-major backup/restore pair has been observed.
 Confidential storage and the exact isolated restore destination still need
 preflight before the approved conditional database export may execute.
-Gate 2 is blocked by unreviewed extensions/custom functions and unconfirmed
-local custody; storage checks have not yet run.
+Gate 2 is blocked by unreviewed extensions/custom functions and pending
+storage checks. Local custody is operator-declared (no configured sync/backup
+services reported), not independently enforced or machine-wide verified.
 Gate 2 has not executed any export or restore. Gates 3–5 remain unapproved
 and unexecuted.
 The overall installation remains **NOT_READY** / `productionReady: false`.

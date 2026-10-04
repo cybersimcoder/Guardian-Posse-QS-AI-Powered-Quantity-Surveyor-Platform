@@ -1,10 +1,11 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path");
 const zlib = require("node:zlib"), crypto = require("node:crypto");
-function build() {
+function build({ catalog = false } = {}) {
   const bytes = Buffer.from(JSON.stringify({
     core: fs.readFileSync(path.join(__dirname, "mac-hub-local-db-preflight.cjs"), "utf8"),
-    recovery: fs.readFileSync(path.join(__dirname, "mac-hub-recovery-preflight.cjs"), "utf8")
+    recovery: fs.readFileSync(path.join(__dirname,
+      catalog ? "mac-hub-recovery-catalog.cjs" : "mac-hub-recovery-preflight.cjs"), "utf8")
   }));
   const packed = zlib.gzipSync(bytes).toString("base64");
   const digest = crypto.createHash("sha256").update(bytes).digest("hex");
@@ -26,7 +27,8 @@ const core = load(sources.core, require);
 const recovery = load(sources.recovery, name =>
   name === './mac-hub-local-db-preflight.cjs' ? core : require(name));
 recovery.run().then(v => console.log(JSON.stringify(v, null, 2))).catch(recovery.reportFailure);`;
-  return { script, command: "node <<'GP_RECOVERY_CHECK'\n" + script + "\nGP_RECOVERY_CHECK\n", digest };
+  const marker = catalog ? "GP_RECOVERY_CATALOG" : "GP_RECOVERY_CHECK";
+  return { script, command: `node <<'${marker}'\n${script}\n${marker}\n`, digest };
 }
-if (require.main === module) console.log(build().command);
+if (require.main === module) console.log(build({ catalog: process.argv[2] === "catalog" }).command);
 module.exports = { build };
