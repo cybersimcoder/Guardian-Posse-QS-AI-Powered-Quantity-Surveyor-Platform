@@ -68,7 +68,12 @@ approved custody controls.
 A database-only snapshot taken while the Hub is active is not proof of a
 consistent combined database/filesystem recovery point.
 
-### Proposed rehearsal scope — not yet approved
+### Conditionally approved rehearsal scope
+
+The operator approved this scope after being informed of actual-data export,
+new files/database creation, shared-cluster metadata changes, CPU/disk impact,
+logical-only restore separation and mandatory safety stops. Approval does not
+waive the preconditions below. The first native invocation is preflight-only.
 
 - Source: only the configured local database verified by the read-only preflight.
 - Clients: the observed absolute-path PostgreSQL 16.14 dump/restore pair.
@@ -135,9 +140,11 @@ target, and distinguish application availability from effective enforcement.
 
 ## Current decision
 
-Only Gate 1 has operator approval. Its read-only metadata check passed;
+Gate 1 and the conditional Gate 2 rehearsal have operator approval.
+The read-only database metadata check passed;
 an existing matching-major backup/restore pair has been observed.
 Confidential storage and the exact isolated restore destination still need
-preflight and definition before database export can be authorized.
-Gates 2–5 remain unapproved and unexecuted.
+preflight before the approved conditional database export may execute.
+Gate 2 has not executed any export or restore. Gates 3–5 remain unapproved
+and unexecuted.
 The overall installation remains **NOT_READY** / `productionReady: false`.

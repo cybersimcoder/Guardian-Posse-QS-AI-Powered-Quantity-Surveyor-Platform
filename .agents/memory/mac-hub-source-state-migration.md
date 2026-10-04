@@ -51,6 +51,19 @@ Newer dump output is also not guaranteed to restore into an older-major server.
 discovery is read-only; installation, relinking, backup and restore need their
 own scoped approval and independent recovery evidence.
 
+Startup FileVault status is not blanket custody approval for a database export.
+Verify the actual backup and PostgreSQL data volumes, private access and
+operator-declared exclusions from cloud sync or automatic external backups.
+Treat a same-cluster restore database as logical separation, not an OS sandbox.
+
+**Why:** At-rest protection does not prevent an unlocked Mac from uploading
+plaintext files, and PostgreSQL restore executes database-supplied objects.
+Neither matching client versions nor an empty destination removes those risks.
+
+**How to apply:** Keep initial recovery execution metadata-only until custody
+preconditions are observed. Catalog risk screening is not archive review;
+unsupported objects or uncertain external effects stop restoration.
+
 A fresh Mac Hub source pin applies to the destination, not to the older
 installed runtime. The old runtime may be dirty or extracted without Git.
 Record its observed identity honestly; never execute or copy its application
