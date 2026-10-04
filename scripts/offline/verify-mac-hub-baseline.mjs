@@ -34,7 +34,7 @@ export function collectBaseline({ root, expectedCommit, receipt, platform = proc
     check("configuredPortsAndLan", "bash", [path.join(root, "scripts/offline/verify-hub-ports.sh"), "--quiet"]);
     const accepted = check("installationReceiptAcceptance", process.execPath, [
       path.join(root, "scripts/offline/verify-installation-receipt.mjs"),
-      "verify", "--file", receipt, "--expected-architecture", "arm64",
+      "verify", "--file", receipt, "--expected-architecture", "darwin/arm64",
     ]);
     try {
       const r = JSON.parse(fs.readFileSync(receipt, "utf8"));

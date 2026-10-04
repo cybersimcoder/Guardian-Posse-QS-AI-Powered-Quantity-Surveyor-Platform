@@ -119,5 +119,13 @@ export const hubHealthSchema = z.object({
     platform: z.string(), arch: z.string(), scope: z.literal("api-host"),
     hostIdentityVerified: z.literal(false), controlEffectsVerified: z.literal(false),
   }).optional(),
+  deployment: z.object({
+    profile: z.enum(["all-in-one", "standard"]),
+    scope: z.literal("configuration-not-acceptance"),
+    piRequired: z.literal(false),
+    intelligenceMode: z.enum(["offline", "opportunistic", "blocked", "existing-policy"]),
+    alwaysOn: z.enum(["requested-native-verification-required", "not-requested-by-profile"]),
+    correctiveChanges: z.literal("exact-target-human-approval-required"),
+  }).optional(),
 });
 export type HubHostHealth = z.infer<typeof hubHealthSchema>;

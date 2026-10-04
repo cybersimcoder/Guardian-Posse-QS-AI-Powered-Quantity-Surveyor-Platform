@@ -231,6 +231,13 @@ function Inner({ compact }: { compact: boolean }) {
       </p>
 
       <nav className="flex flex-wrap gap-2 text-xs" aria-label="Related read-only views">
+        {hd?.deployment?.profile === "all-in-one" && (
+          <p className="basis-full text-xs text-slate-400" data-testid="text-hub-all-in-one">
+            Configured all-in-one Hub · Pis optional · GP intelligence: {hd.deployment.intelligenceMode}.
+            {" "}Always-on requested; native power verification required. Corrective changes require exact-target approval.
+            {" "}This profile is not production or mission acceptance.
+          </p>
+        )}
         <Link href="/pcm4-stack" data-testid="link-pcm4-stack" className="rounded border border-amber-800/70 px-2 py-1 text-amber-300 transition-colors hover:bg-amber-950/40">Codebook evaluation (separate approval required)</Link>
         <Link href="/nucleus-kiss-suite" data-testid="link-nucleus-kiss-suite" className="rounded border border-cyan-800/70 px-2 py-1 text-cyan-300 transition-colors hover:bg-cyan-950/40">Evaluation testbed</Link>
         <Link href="/lsoa-dashboard" data-testid="link-lsoa-dashboard" className="rounded border border-slate-700 px-2 py-1 text-slate-300 transition-colors hover:bg-slate-800">LSOA dashboard</Link>

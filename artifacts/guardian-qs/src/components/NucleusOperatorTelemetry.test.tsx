@@ -15,6 +15,16 @@ const base = (o: object = {}) => ({
   refresh: vi.fn(), ...o,
 });
 describe("NucleusOperatorTelemetry", () => {
+  it("shows the configured all-in-one profile without claiming power or mission acceptance", () => {
+    hook.mockReturnValue(base({ health: q({ data: {
+      deployment: { profile: "all-in-one", scope: "configuration-not-acceptance", piRequired: false,
+        intelligenceMode: "offline", alwaysOn: "requested-native-verification-required",
+        correctiveChanges: "exact-target-human-approval-required" },
+    } }) }));
+    render(<NucleusOperatorTelemetry />);
+    expect(screen.getByTestId("text-hub-all-in-one").textContent).toMatch(/Pis optional/);
+    expect(screen.getByTestId("text-hub-all-in-one").textContent).toMatch(/not production or mission acceptance/);
+  });
   beforeEach(() => {
     hook.mockReset(); vi.useFakeTimers(); vi.setSystemTime(now); identity.userId = "fixture-owner";
   });

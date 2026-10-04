@@ -64,6 +64,28 @@ function successfulFetch(
 }
 
 describe("GP shared-key read-only protocol v2", () => {
+  it("all-in-one offline mode does not contact GP or try alternate credentials", async () => {
+    configured();
+    vi.stubEnv("NODE_ROLE", "hub"); vi.stubEnv("GP_HUB_PROFILE", "all-in-one");
+    vi.stubEnv("GP_HUB_INTELLIGENCE_MODE", "offline");
+    const fetcher = vi.fn();
+    const r = await readGpService("security-overview", fetcher);
+    expect(r.ok).toBe(false);
+    expect(r.body).toMatchObject({ error: "gp_relay_offline_local_mode", readOnly: true });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it("all-in-one rejects stale signed intelligence, but accepts a fresh signed advisory snapshot", async () => {
+    configured(); vi.stubEnv("NODE_ROLE", "hub"); vi.stubEnv("GP_HUB_PROFILE", "all-in-one");
+    vi.stubEnv("GP_HUB_INTELLIGENCE_MODE", "opportunistic");
+    const stale = await readGpService("security-overview", successfulFetch());
+    expect(stale.ok).toBe(false);
+    expect(stale.body).toMatchObject({ error: "gp_relay_stale_intelligence" });
+    const body = JSON.stringify({ contractVersion: GP_READ_CONTRACT_VERSION,
+      service: "security-overview", tenantId: "kojie.works", generatedAt: new Date().toISOString(),
+      readOnly: true, data: { status: "advisory" } });
+    const fresh = await readGpService("security-overview", successfulFetch({ body }));
+    expect(fresh.ok).toBe(true);
+  });
   it("matches fixed request and response HMAC vectors", () => {
     expect(gpReadRequestSignature({
       key: "test-secret",

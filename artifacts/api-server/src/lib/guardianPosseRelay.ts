@@ -18,6 +18,16 @@ import { analyzeImageWithTriad } from "./visionAnalysis.js";
 import { db } from "@workspace/db";
 import { measurementsTable, analysisJobsTable, photosTable } from "@workspace/db/schema";
 import { eq, and } from "drizzle-orm";
+import { hubIntelligenceMode } from "../services/hubIntelligencePolicy.js";
+
+function relayPermitted(): boolean {
+  const mode = hubIntelligenceMode();
+  return mode === "existing-policy" || mode === "opportunistic";
+}
+async function relayFetch(input: Parameters<typeof fetch>[0], init?: RequestInit): Promise<Response> {
+  if (!relayPermitted()) throw new Error("hub_intelligence_offline_or_unavailable");
+  return fetch(input, init);
+}
 
 // Hosts the relay is permitted to authenticate against. Registration sends
 // `Authorization: Bearer ${CROSS_PLATFORM_SSO_SECRET}`, so the target host is a
@@ -218,7 +228,7 @@ async function fleetSync(): Promise<boolean> {
   if (!ssoSecret) return false;
   const path = "/local-agent/api/relay/fleet-sync";
   try {
-    const res = await fetch(`${GP_BASE}${path}`, {
+    const res = await relayFetch(`${GP_BASE}${path}`, {
       method: "POST",
       redirect: "error",
       headers: {
@@ -267,7 +277,7 @@ async function fleetProvision(): Promise<void> {
   if (!ssoSecret) return;
   const path = "/local-agent/api/relay/fleet-provision";
   try {
-    const res = await fetch(`${GP_BASE}${path}`, {
+    const res = await relayFetch(`${GP_BASE}${path}`, {
       method: "POST",
       redirect: "error",
       headers: {
@@ -341,7 +351,7 @@ async function register(): Promise<void> {
 
   const path = "/local-agent/api/relay/register";
   try {
-    const res = await fetch(`${GP_BASE}${path}`, {
+    const res = await relayFetch(`${GP_BASE}${path}`, {
       method: "POST",
       redirect: "error",
       headers: {
@@ -408,6 +418,7 @@ export function shouldRecoverRelayCredential(
 }
 
 export async function checkin(allowCredentialRecovery = true): Promise<void> {
+  if (!relayPermitted()) { stopRelay(); return; }
   relayState.lastCheckinAttempt = new Date();
   relayState.online = false;
 
@@ -420,12 +431,12 @@ export async function checkin(allowCredentialRecovery = true): Promise<void> {
   const metrics = {
     status:              "active",
     current_load:        { active_analyses: relayState.activeJobs, queue_depth: 0 },
-    capabilities_active: [
+    capabilities_active: hubIntelligenceMode() === "existing-policy" ? [
       "vision_analysis", "consensus_engine", "marssim_compliance",
       "baseline_management", "approval_workflow", "compliance_scanning",
       "intelligence_reporting", "verigate_attestation",
       "pentest_execution",
-    ],
+    ] : ["intelligence_reporting"],
     system_metrics: {
       cpu_usage:       process.cpuUsage ? Math.round(process.cpuUsage().user / 1000) : 0,
       memory_usage_mb: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
@@ -454,7 +465,7 @@ export async function checkin(allowCredentialRecovery = true): Promise<void> {
   }
 
   try {
-    const res = await fetch(`${GP_BASE}${path}`, {
+    const res = await relayFetch(`${GP_BASE}${path}`, {
       method: "POST",
       redirect: "error",
       headers,
@@ -532,7 +543,10 @@ export async function checkin(allowCredentialRecovery = true): Promise<void> {
     relayState.lastCheckin = new Date();
     relayState.online = true;
 
-    if (data.commands?.length) {
+    if (data.commands?.length && hubIntelligenceMode() !== "existing-policy") {
+      // Receiving a remote command is not an exact-target human approval.
+      console.warn("[Relay] All-in-one Hub declined remote command execution; local approval required. No execution acknowledgement sent.");
+    } else if (data.commands?.length) {
       console.log(`[Relay] Received ${data.commands.length} command(s) from Guardian Posse`);
       for (const cmd of data.commands) {
         handleCommand(cmd).catch(err =>
@@ -834,7 +848,7 @@ async function submitResult(
   }
 
   try {
-    const res = await fetch(`${GP_BASE}${resultPath}`, {
+    const res = await relayFetch(`${GP_BASE}${resultPath}`, {
       method: "POST",
       redirect: "error",
       headers: resultHeaders,
@@ -953,7 +967,7 @@ export async function dispatchGovernanceCommand(
   }
 
   try {
-    const response = await fetch(`${GP_BASE}${path}`, {
+    const response = await relayFetch(`${GP_BASE}${path}`, {
       method: "POST",
       redirect: "error",
       headers,
@@ -1017,6 +1031,7 @@ export async function dispatchGovernanceCommand(
 export async function submitEvidence(
   receipt: RelayReceipt,
 ): Promise<{ relayed: boolean; status: EvidenceStatus; ack?: EvidenceAck }> {
+  if (!relayPermitted()) return { relayed: false, status: "local-only" };
   // Dormant until a live GP session exists — the documented graceful fallback.
   // JWT-only sessions (GP_RELAY_ID + GP_RELAY_JWT_SECRET) are valid; no relayApiKey needed.
   const hasCredentials = relayState.jwtSecret || relayState.relayApiKey;
@@ -1053,7 +1068,7 @@ export async function submitEvidence(
   }
 
   try {
-    const res = await fetch(url, {
+    const res = await relayFetch(url, {
       method: "POST",
       redirect: "error",
       headers: evidenceHeaders,
@@ -1216,6 +1231,7 @@ function nextCheckinDelay(): number {
 }
 
 function scheduleCheckin(): void {
+  if (!relayPermitted()) { stopRelay(); return; }
   const delay = nextCheckinDelay();
   heartbeatTimer = setTimeout(() => {
     checkin()
@@ -1226,6 +1242,7 @@ function scheduleCheckin(): void {
 }
 
 export async function startRelay(): Promise<void> {
+  if (!relayPermitted()) { stopRelay(); console.log("[Relay] Explicit local-only Hub mode; no registration or heartbeat."); return; }
   console.log("[Relay] Starting Guardian Posse relay client…");
   await register();
 
@@ -1261,6 +1278,7 @@ export function stopRelay(): void {
  * Called by POST /api/relay/admin/provision (admin-authenticated).
  */
 export async function forceProvision(): Promise<{ ok: boolean; relayId: string | null; message: string }> {
+  if (!relayPermitted()) return { ok: false, relayId: relayState.relayId, message: "Hub intelligence is offline or unavailable; credentials unchanged." };
   await fleetProvision();
   const id     = relayState.relayId;
   const secret = relayState.jwtSecret ?? relayState.relayApiKey ?? "";
@@ -1287,6 +1305,7 @@ export async function forceProvision(): Promise<{ ok: boolean; relayId: string |
  * Called by POST /api/relay/zapier/activate.
  */
 export function activateWithCredentials(relayId: string, jwtSecret: string): { ok: boolean; message: string } {
+  if (!relayPermitted()) return { ok: false, message: "Hub intelligence is offline or unavailable; credentials unchanged." };
   relayState.relayId    = relayId;
   relayState.jwtSecret  = jwtSecret;
   relayState.relayApiKey = null;

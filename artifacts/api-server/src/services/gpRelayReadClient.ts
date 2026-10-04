@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { hubIntelligenceMode } from "./hubIntelligencePolicy.js";
 
 export const GP_READ_CONTRACT_VERSION = "gp-readonly-v2" as const;
 export const GP_READ_SERVICES = [
@@ -224,6 +225,16 @@ export async function readGpService(
   if (!isGpReadService(service)) {
     return errorResult("unknown", 503, "gp_relay_configuration_unavailable", "configuration");
   }
+  const hubMode = hubIntelligenceMode();
+  const allInOneHub = hubMode !== "existing-policy";
+  if (allInOneHub) {
+    if (hubMode === "offline") {
+      return errorResult(service, 503, "gp_relay_offline_local_mode", "configuration");
+    }
+    if (hubMode !== "opportunistic") {
+      return errorResult(service, 503, "gp_relay_configuration_unavailable", "configuration");
+    }
+  }
   const key = process.env.GP_RELAY_READ_SIGNING_KEY !== undefined
     ? process.env.GP_RELAY_READ_SIGNING_KEY
     : process.env.KOJIE_API_KEY ?? "";
@@ -340,6 +351,13 @@ export async function readGpService(
     }
     const payload = parsePayload(raw, service, tenantId);
     if (!payload) return errorResult(service, 502, "gp_relay_protocol_error", "upstream");
+    if (allInOneHub) {
+      const age = Date.now() - Date.parse(payload.generatedAt);
+      // Signed transport cannot make an old intelligence snapshot current.
+      if (age < -60_000 || age > 10 * 60_000) {
+        return errorResult(service, 502, "gp_relay_stale_intelligence", "upstream");
+      }
+    }
     return { ok: true, status: 200, body: payload };
   } catch {
     return errorResult(

@@ -14,7 +14,8 @@ export const INSTALLATION_READINESS_DOMAINS = [
   "webSurfaces",
 ] as const;
 
-export type InstallationReadinessDomain = typeof INSTALLATION_READINESS_DOMAINS[number];
+type InstallationReadinessBaseDomain = typeof INSTALLATION_READINESS_DOMAINS[number];
+export type InstallationReadinessDomain = InstallationReadinessBaseDomain | "nativeSecurity";
 export interface InstallationReadinessCheck {
   ready: boolean;
   required: boolean;
@@ -90,7 +91,12 @@ export function buildInstallationReadinessReceipt(
 ): Record<string, unknown> {
   const readiness = Object.fromEntries(
     INSTALLATION_READINESS_DOMAINS.map((domain) => [domain, normalizeCheck(domain, config.readiness?.[domain])]),
-  ) as Record<InstallationReadinessDomain, InstallationReadinessCheck>;
+  ) as Record<InstallationReadinessBaseDomain, InstallationReadinessCheck> & Partial<Record<"nativeSecurity", InstallationReadinessCheck>>;
+  const allInOne = config.componentVersions?.deploymentProfile === "all-in-one";
+  if (allInOne || config.readiness?.nativeSecurity !== undefined) {
+    readiness.nativeSecurity = normalizeCheck("nativeSecurity", config.readiness?.nativeSecurity);
+    if (allInOne) readiness.nativeSecurity.required = true;
+  }
   const dependencies = (config.dependencies ?? []).map((dependency) => ({
     name: String(dependency.name),
     required: dependency.required !== false,

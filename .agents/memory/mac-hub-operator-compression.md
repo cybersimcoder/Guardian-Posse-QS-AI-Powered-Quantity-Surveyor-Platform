@@ -13,6 +13,16 @@ process and reviewed GitHub source, not remain conversation-only instructions.
 Mission readiness requires end-to-end hardware-bound governance, with
 SpiderClaw cybersecurity acceptance where required.
 
+The user requires the Mac Hub to be the primary all-in-one governance and
+cybersecurity workstation online and offline, always wall-powered and awake.
+Pis add optional capacity; their absence must not prevent local Hub operation.
+Online V3 enrichment should use gpcybersecurity.com through the intelligence
+layer, without making local authority depend on internet availability.
+
+**Why:** The operator explicitly chose to work entirely from the Hub, with
+Pis available when connected but not mandatory. Existing per-change approval
+rules still apply to active cybersecurity and corrective changes.
+
 The Mac Hub operator view should keep Nucleus compression visible while the
 operator works, alongside LSOA and PCM status. Improve visibility and evaluate
 the tools already built rather than replacing the working installation or

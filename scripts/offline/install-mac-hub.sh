@@ -44,6 +44,9 @@
 #    --production-baseline
 #                        Require a clean exact source pin before host changes;
 #                        collect read-only baseline evidence (not mission authority)
+#    --all-in-one        Production baseline plus supervised AC sleep assertions
+#                        and required read-only Mac security observations.
+#                        Pis are optional; this does not authorize scans/changes.
 #
 #  What this script does (safe to re-run — every step is idempotent):
 #    1.  macOS + Homebrew guard
@@ -52,7 +55,7 @@
 #    4.  Ollama via Homebrew — model sized for Apple Silicon unified memory
 #    5.  .env.offline — hub additions: HOST=0.0.0.0, NODE_ROLE=hub, Nucleus URLs
 #    6.  pnpm install + database schema push
-#    7.  Hub launchd plist (com.guardianposse.hub) — survives reboots
+#    7.  Hub LaunchAgent (com.guardianposse.hub) — starts after user sign-in
 #    8.  Local network IP detection → hub-info.env + Pi connection commands
 #
 #  After install: double-click scripts/offline/start.command, or
@@ -76,6 +79,7 @@ MIGRATE_FROM=""
 BACKUP_RESTORE_CONFIRMED=0
 EXPECTED_SOURCE_COMMIT=""
 PRODUCTION_BASELINE=0
+ALL_IN_ONE=0
 MIGRATION_APPLIED=0
 STRICT_OFFLINE="${GP_STRICT_OFFLINE:-0}"
 FULL_PLATFORMS=0
@@ -113,6 +117,7 @@ while [[ $# -gt 0 ]]; do
     --migrate-from=*) MIGRATE_FROM="${1#*=}"; [[ -n "$MIGRATE_FROM" ]] || { echo "ERROR: --migrate-from requires a source checkout path" >&2; exit 1; }; shift ;;
     --backup-restore-confirmed) BACKUP_RESTORE_CONFIRMED=1; shift ;;
     --production-baseline) PRODUCTION_BASELINE=1; shift ;;
+    --all-in-one) ALL_IN_ONE=1; PRODUCTION_BASELINE=1; shift ;;
     --expected-source-commit) [[ $# -ge 2 && -n "${2:-}" ]] || { echo "ERROR: --expected-source-commit requires an exact Git commit" >&2; exit 1; }
                               EXPECTED_SOURCE_COMMIT="$2"; shift 2 ;;
     --expected-source-commit=*) EXPECTED_SOURCE_COMMIT="${1#*=}"; [[ -n "$EXPECTED_SOURCE_COMMIT" ]] || { echo "ERROR: --expected-source-commit requires an exact Git commit" >&2; exit 1; }; shift ;;
@@ -154,8 +159,10 @@ fi
 # ── Paths ─────────────────────────────────────────────────────────────────────
 REPO_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 if [ -n "$EXPECTED_SOURCE_COMMIT" ]; then
-  bash "$REPO_ROOT/scripts/offline/verify-mac-hub-source-pin.sh" "$REPO_ROOT" "$EXPECTED_SOURCE_COMMIT" ||
+  _source_pin_result="$(bash "$REPO_ROOT/scripts/offline/verify-mac-hub-source-pin.sh" "$REPO_ROOT" "$EXPECTED_SOURCE_COMMIT")" ||
     { echo "ERROR: source provenance failed before host changes." >&2; exit 1; }
+  EXPECTED_SOURCE_COMMIT="${_source_pin_result#SOURCE_PIN_VERIFIED }"
+  echo "$_source_pin_result"
 fi
 if [ -n "$MIGRATE_FROM" ]; then
   command -v perl >/dev/null 2>&1 ||
@@ -198,6 +205,26 @@ _read_env_value() {
   esac
   printf '%s' "$value"
 }
+
+STORED_HUB_PROFILE="$(_read_env_value GP_HUB_PROFILE)"
+if [ "$STORED_HUB_PROFILE" = "all-in-one" ]; then
+  ALL_IN_ONE=1
+  PRODUCTION_BASELINE=1
+  [ -n "$EXPECTED_SOURCE_COMMIT" ] && [ "$UPDATE_URL_ONLY" = 0 ] && [ "$REMOVE_AUTOSTART" = 0 ] ||
+    { echo "ERROR: existing all-in-one profile requires an exact source pin for installation; use the dedicated service-policy tools for changes." >&2; exit 1; }
+fi
+if [ "$ALL_IN_ONE" = 1 ]; then
+  [ -z "$STORED_HUB_PROFILE" ] || [ "$STORED_HUB_PROFILE" = "all-in-one" ] ||
+    { echo "ERROR: preserve and review the existing Hub profile before changing it." >&2; exit 1; }
+  _intelligence_mode="$(_read_env_value GP_HUB_INTELLIGENCE_MODE)"
+  case "$_intelligence_mode" in
+    ""|offline|opportunistic) : ;;
+    *) echo "ERROR: unsupported Hub intelligence mode; preserve and review .env.offline." >&2; exit 1 ;;
+  esac
+  _stored_node_role="$(_read_env_value NODE_ROLE)"
+  [ -z "$_stored_node_role" ] || [ "$_stored_node_role" = "hub" ] ||
+    { echo "ERROR: all-in-one cannot replace another node role." >&2; exit 1; }
+fi
 
 STORED_AI_PROVIDER="$(_read_env_value AI_PROVIDER_DEFAULT)"
 STORED_AI_LOCAL_BASE_URL="$(_read_env_value AI_LOCAL_BASE_URL)"
@@ -269,6 +296,13 @@ _ollama_model_installed() {
 
 # ── macOS guard ────────────────────────────────────────────────────────────────
 [ "$(uname -s)" = Darwin ] || die "This script is macOS only. For Linux, use scripts/offline/install.sh instead."
+if [ "$ALL_IN_ONE" = 1 ]; then
+  for _native_tool in /usr/bin/caffeinate /usr/bin/fdesetup \
+    /usr/libexec/ApplicationFirewall/socketfilterfw /usr/bin/csrutil \
+    /usr/sbin/spctl /usr/bin/pmset /bin/launchctl /bin/ps; do
+    [ -x "$_native_tool" ] || die "All-in-one native prerequisite missing before host setup: $_native_tool"
+  done
+fi
 
 # The Hub launchd agent runs as the invoking user's GUI service account. Keep
 # its document custody under that user's private Application Support tree; the
@@ -324,7 +358,11 @@ assert_hub_document_store() {
 
 sep
 echo -e "${BLD}  Guardian Posse™ — Mac Hub Installer${RST}"
-echo   "  Role   : Pi Mesh Hub (edge device — Pi nodes connect to this Mac)"
+if [ "$ALL_IN_ONE" = 1 ]; then
+  echo "  Role   : All-in-one Mac Hub (Pi capacity optional)"
+else
+  echo "  Role   : Pi Mesh Hub (edge device — Pi nodes connect to this Mac)"
+fi
 echo   "  Model  : $OLLAMA_MODEL"
 echo   "  Repo   : $REPO_ROOT"
 sep
@@ -933,6 +971,22 @@ fi
 }
 
 # ── 7. Hub launchd plist (com.guardianposse.hub) ──────────────────────────────
+if [ "$ALL_IN_ONE" = 1 ]; then
+  [ -x /usr/bin/caffeinate ] ||
+    { echo "ERROR: native caffeinate is required for all-in-one supervision." >&2; exit 1; }
+  if ! grep -q '^GP_HUB_PROFILE=' "$ENV_FILE"; then
+    printf '\nGP_HUB_PROFILE=all-in-one\n' >> "$ENV_FILE"
+  fi
+  _intelligence_mode="$(_read_env_value GP_HUB_INTELLIGENCE_MODE)"
+  case "$_intelligence_mode" in
+    "") printf 'GP_HUB_INTELLIGENCE_MODE=opportunistic\n' >> "$ENV_FILE" ;;
+    offline|opportunistic) : ;;
+    *) echo "ERROR: unsupported Hub intelligence mode; preserve and review .env.offline." >&2; exit 1 ;;
+  esac
+fi
+source "$REPO_ROOT/scripts/offline/lib/mac-hub-power-profile.sh"
+_hub_power_arguments="$(mac_hub_power_arguments "$ALL_IN_ONE")" ||
+  { echo "ERROR: Hub power profile generation failed." >&2; exit 1; }
 step "7. Hub autostart (launchd)"
 
 # REAL_USER/REAL_UID/REAL_HOME were resolved before env provisioning so the
@@ -976,6 +1030,7 @@ cat > "$PLIST_FILE" <<PLIST
     <string>${LOG_STREAM}</string>
     <string>${LOG_DIR}/launchd-hub.log</string>
     <string>--</string>
+${_hub_power_arguments}
     <string>/bin/bash</string>
     <string>${START_SH}</string>
     <string>--no-open</string>
@@ -1333,6 +1388,22 @@ done
 # Write through the common receipt contract, rather than inferring readiness
 # from launchd or from the dashboard alone.  Node constructs JSON so model tags,
 # versions, and source-tree release names cannot corrupt the receipt config.
+_native_security_ready=false
+_native_security_report=""
+if [ "$ALL_IN_ONE" = 1 ]; then
+  mkdir -p "$REPO_ROOT/.guardian-posse"
+  _native_security_report="$REPO_ROOT/.guardian-posse/native-security.$(date -u +%Y%m%dT%H%M%SZ).json"
+  _security_rc=0
+  node "$REPO_ROOT/scripts/offline/collect-mac-hub-security.mjs" \
+    --service-uid "$REAL_UID" --output "$_native_security_report" >/dev/null || _security_rc=$?
+  case "$_security_rc" in
+    0) _native_security_ready=true ;;
+    20) warn "Native security/power baseline has failed or unknown checks; no corrective changes were made." ;;
+    *) echo "ERROR: native security observations could not be retained." >&2; exit 21 ;;
+  esac
+  info "Native security observations: $_native_security_report"
+fi
+export ALL_IN_ONE _native_security_ready
 RECEIPT_CONFIG="$(mktemp "${TMPDIR:-/tmp}/gp-mac-hub-receipt.XXXXXX.json")"
 _release_version="$(git -C "$REPO_ROOT" describe --tags --always 2>/dev/null || echo "source-tree")"
 _bundle_digest="$(shasum -a 256 "$REPO_ROOT/pnpm-lock.yaml" 2>/dev/null | awk '{print $1}' || echo "unavailable")"
@@ -1359,6 +1430,11 @@ const config = {
   bundleDigest: `sha256:${env._bundle_digest}`,
   targetArchitecture: env.EXPECTED_ARCHITECTURE,
   componentVersions: {
+    deploymentProfile: env.ALL_IN_ONE === "1" ? "all-in-one" : "standard-hub",
+    piDependency: "OPTIONAL: local Hub services do not require Pi presence",
+    nativeSecurity: env.ALL_IN_ONE === "1"
+      ? yes("_native_security_ready") ? "OBSERVED_PASS: not containment or mission acceptance" : "NOT_READY: failed or unknown native security/power observations"
+      : "NOT_MEASURED: all-in-one profile not selected",
     sourceCommit: env.EXPECTED_SOURCE_COMMIT || "UNPINNED",
     api: env._release_version, node: version("node -v"), pnpm: version("pnpm -v"),
     postgresql: version("psql --version"), nucleus: nucleusVersion,
@@ -1381,6 +1457,10 @@ const config = {
     { name: "ollama", required: true, present: version("command -v ollama") !== "unavailable" },
   ],
   readiness: {
+    ...(env.ALL_IN_ONE === "1" ? {
+      nativeSecurity: { required: true, ready: yes("_native_security_ready"),
+        detail: "Native FileVault, firewall, stealth, SIP, Gatekeeper, AC power and Hub-owned caffeinate assertions; not effective containment." },
+    } : {}),
     api: { required: true, ready: yes("_api_ready"), detail: "API health endpoint.", endpoint: `http://localhost:${env.HUB_PORT}/health` },
     postgresql: { required: true, ready: yes("_postgres_ready"), detail: "PostgreSQL accepted a live readiness probe." },
     nucleusEncoder: { required: true, ready: yes("_encoder_ready"), detail: "Nucleus encoder health endpoint.", endpoint: "http://localhost:7340/health" },

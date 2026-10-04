@@ -10,6 +10,10 @@ import {
   selectFleetSyncRelay,
   shouldRecoverRelayCredential,
   checkin,
+  startRelay,
+  stopRelay,
+  forceProvision,
+  activateWithCredentials,
   submitEvidence,
   verifiedEvidenceAck,
 } from "./guardianPosseRelay.js";
@@ -26,6 +30,42 @@ beforeEach(() => {
   relayState.lastEvidenceDigest = null;
   relayState.lastCheckin = null;
   relayState.lastCheckinAttempt = null;
+});
+
+describe("all-in-one Hub relay policy", () => {
+  function profile(mode: string) {
+    vi.stubEnv("NODE_ROLE", "hub");
+    vi.stubEnv("GP_HUB_PROFILE", "all-in-one");
+    vi.stubEnv("GP_HUB_INTELLIGENCE_MODE", mode);
+  }
+  afterEach(() => { stopRelay(); vi.unstubAllEnvs(); });
+  it.each(["offline", "invalid"])("does not connect or change credentials in %s mode", async mode => {
+    profile(mode);
+    relayState.registered = true; relayState.relayId = "fixture-relay"; relayState.jwtSecret = "fixture-key";
+    const send = vi.fn(); vi.stubGlobal("fetch", send);
+    await startRelay(); await checkin();
+    expect((await forceProvision()).ok).toBe(false);
+    expect(activateWithCredentials("other-fixture", "other-fixture-key").ok).toBe(false);
+    expect((await submitEvidence({} as Parameters<typeof submitEvidence>[0])).status).toBe("local-only");
+    expect(relayState.relayId).toBe("fixture-relay");
+    expect(relayState.jwtSecret).toBe("fixture-key");
+    expect(relayState.online).toBe(false); expect(send).not.toHaveBeenCalled();
+  });
+  it("accepts transport check-in without advertising pentest or executing commands", async () => {
+    profile("opportunistic");
+    relayState.registered = true; relayState.relayId = "fixture-relay"; relayState.jwtSecret = "fixture-key";
+    const send = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      commands: [{ dispatch_id: "fixture-dispatch", command_type: "unqualified-change", payload: {} }],
+    }), { headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", send);
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      await checkin();
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(send.mock.calls[0][1])).not.toContain("pentest_execution");
+      expect(warning).toHaveBeenCalledWith(expect.stringContaining("local approval required"));
+    } finally { warning.mockRestore(); }
+  });
 });
 
 describe("relay transport status — success, not attempted check-in", () => {

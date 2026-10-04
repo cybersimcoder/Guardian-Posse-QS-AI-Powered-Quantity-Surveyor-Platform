@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { hubIntelligenceMode } from "../services/hubIntelligencePolicy.js";
 import { createConnection } from "net";
 
 /**
@@ -136,6 +137,18 @@ router.get("/hub/health", async (_req, res) => {
     services,
     uptime_s: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
+    deployment: {
+      profile: process.env.GP_HUB_PROFILE === "all-in-one" && process.env.NODE_ROLE === "hub"
+        ? "all-in-one" : "standard",
+      scope: "configuration-not-acceptance",
+      piRequired: false,
+      offlineOperation: "local-runtime-designed-for-offline-not-acceptance",
+      intelligenceMode: hubIntelligenceMode(),
+      remoteIntelligenceAuthority: "advisory-only",
+      alwaysOn: process.env.GP_HUB_PROFILE === "all-in-one" && process.env.NODE_ROLE === "hub"
+        ? "requested-native-verification-required" : "not-requested-by-profile",
+      correctiveChanges: "exact-target-human-approval-required",
+    },
     runtime: {
       platform: process.platform,
       arch: process.arch,

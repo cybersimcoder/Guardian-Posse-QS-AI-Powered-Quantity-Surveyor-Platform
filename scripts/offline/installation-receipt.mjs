@@ -9,6 +9,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const RECEIPT_SCHEMA = "guardian-posse.installation-readiness.v1";
 export const DEFAULT_RECEIPT_NAME = "installation-readiness.json";
@@ -64,13 +65,17 @@ function normaliseCheck(value, fallbackDetail) {
   };
 }
 
-function normaliseReadiness(input = {}) {
+function normaliseReadiness(input = {}, allInOne = false) {
   const readiness = {};
   for (const name of REQUIRED_READINESS) {
     readiness[name] = normaliseCheck(
       input[name],
       name === "webSurfaces" ? "No web-surface result was supplied." : `No ${name} result was supplied.`,
     );
+  }
+  if (allInOne || Object.hasOwn(input, "nativeSecurity")) {
+    readiness.nativeSecurity = normaliseCheck(input.nativeSecurity, "Native security/power observations are missing.");
+    if (allInOne) readiness.nativeSecurity.required = true;
   }
   const requiredChecks = Object.values(readiness).filter((check) => check.required);
   const ready = requiredChecks.length > 0 && requiredChecks.every((check) => check.ready);
@@ -97,7 +102,7 @@ function readJson(file) {
 }
 
 export function buildReceipt(config, predecessorHash = null) {
-  const readiness = normaliseReadiness(config.readiness);
+  const readiness = normaliseReadiness(config.readiness, config.componentVersions?.deploymentProfile === "all-in-one");
   const dependencies = normaliseDependencies(config.dependencies);
   const requiredDependencies = dependencies.filter((dependency) => dependency.required);
   const dependenciesReady = requiredDependencies.every((dependency) => dependency.present);
@@ -204,6 +209,12 @@ export function verifyReceipt(receipt, expectedArchitecture = "") {
       errors.push(`missing readiness check: ${name}`);
     }
   }
+  if (receipt?.componentVersions?.deploymentProfile === "all-in-one") {
+    const check = receipt?.readiness?.nativeSecurity;
+    if (!check || typeof check.ready !== "boolean" || check.required !== true) {
+      errors.push("all-in-one requires a mandatory nativeSecurity check");
+    }
+  }
   if (!Array.isArray(receipt?.dependencies)) errors.push("dependencies must be an array");
   else if (receipt.dependencies.some((dependency) => typeof dependency.present !== "boolean")) errors.push("dependency checks must include present booleans");
   if (receipt?.receiptHash !== digestReceipt(receipt)) errors.push("receiptHash does not match receipt contents");
@@ -231,7 +242,8 @@ function verifyFile(file, expectedArchitecture) {
   return result;
 }
 
-const [command, ...args] = process.argv.slice(2);
+export function runReceiptCli(argv = process.argv.slice(2)) {
+const [command, ...args] = argv;
 if (command === "write") {
   const configIndex = args.indexOf("--config");
   const outputIndex = args.indexOf("--output");
@@ -251,3 +263,5 @@ if (command === "write") {
 } else {
   fail("usage: installation-receipt.mjs write|verify ...");
 }
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) runReceiptCli();

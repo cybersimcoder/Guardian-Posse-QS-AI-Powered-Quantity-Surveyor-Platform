@@ -19,7 +19,12 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as crypto from "node:crypto";
 import * as path from "node:path";
-import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { fetchWithTimeout as boundedFetch } from "../lib/aiUtils.js";
+import { assertHubIntelligenceEgress } from "../services/hubIntelligencePolicy.js";
+const fetchWithTimeout: typeof boundedFetch = (url, init, timeout) => {
+  assertHubIntelligenceEgress(url);
+  return boundedFetch(url, { ...init, redirect: "error" }, timeout);
+};
 import { requireClerkAdminOrLegacyAuth } from "../middleware/clerkOrLegacyAdmin.js";
 import { requireAdmin } from "../middleware/security.js";
 import { detectTopics, buildKnowledgeContext } from "../lib/nuclear-dd-knowledge.js";
@@ -1693,7 +1698,7 @@ router.get("/pipeline/connections", requireClerkAdminOrLegacyAuth, requireAdmin,
         ...authDetail,
         additional_header: "X-Seal-HMAC (per-bundle HMAC-SHA256, keyed to node+ts)",
       },
-      delivery_guarantee: "at-least-once with retry; receipt logged to pipeline-log.json",
+      delivery_guarantee: "Sender HTTP acceptance only; durable receiver acknowledgement remains unverified. Pending local evidence is not receiver custody.",
     },
   });
 });
