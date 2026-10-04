@@ -44,3 +44,16 @@ installation. Do not silently migrate configuration, re-resolve dependencies,
 activate a global manager, or erase failed attempt records. A build-local
 manager download or a new staging destination requires explicit operator
 approval when the agreed build profile promises the existing toolchain only.
+
+Keep nested compiler commands on the same Node/pnpm pair as the parent build,
+without changing the interactive shell or login-service environment.
+
+**Why:** Selecting a private pnpm entrypoint for only the first command can
+leave later subprocesses resolving a different global pnpm or Node from PATH,
+reintroducing version/configuration drift during an otherwise isolated build.
+
+**How to apply:** Invoke the private manager with the already-selected Node
+executable and scope both Node and pnpm wrappers to the build-child PATH.
+Version and root-only offline policy probes are limited evidence: they do not
+prove all workspace importers, actual dependency installation or native runtime
+acceptance.

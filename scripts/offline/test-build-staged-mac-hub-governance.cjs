@@ -119,6 +119,20 @@ test("unreviewed pnpm versions are rejected before dependency installation and r
     } finally { f.cleanup(); }
   }
 });
+test("private manager selection uses the existing Node and private PATH for every pnpm call", () => {
+  const f = fixture();
+  try {
+    const toolsBin = path.join(f.stage, "private-tools/bin"), pnpmEntry = path.join(f.stage, "private-tools/pnpm.cjs");
+    fs.mkdirSync(toolsBin, { recursive: true, mode: 0o700 });
+    fs.writeFileSync(pnpmEntry, "// synthetic private entrypoint\n");
+    const report = buildCandidate({ ...f.options, toolsBin, pnpmEntry });
+    assert.equal(report.toolchainSelection, "PRIVATE_STAGE_COPY");
+    const calls = f.calls.filter(x => x.args[0] === pnpmEntry);
+    assert.equal(calls.length, 8);
+    assert.ok(calls.every(x => x.command === process.execPath && x.env.PATH.split(path.delimiter)[0] === toolsBin));
+    assert.ok(f.calls.every(x => x.command !== "pnpm"));
+  } finally { f.cleanup(); }
+});
 test("missing outputs and malformed API fingerprints never produce build acceptance", () => {
   for (const kind of ["missing", "fingerprint"]) {
     const f = fixture();

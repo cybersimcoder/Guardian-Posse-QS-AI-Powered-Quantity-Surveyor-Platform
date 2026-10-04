@@ -63,7 +63,7 @@ function runner(command, args, options) {
       (result.error?.code ? " [" + result.error.code + "]" : ""));
   return result.stdout || "";
 }
-function buildCandidate({ stage, expectedInventoryHash = INVENTORY_HASH, run = runner }) {
+function buildCandidate({ stage, expectedInventoryHash = INVENTORY_HASH, run = runner, pnpmEntry, toolsBin }) {
   stage = directory(stage);
   if (fs.statSync(stage).mode & 0o077) throw Error("STOP: staging directory must be private (0700)");
   const source = directory(path.join(stage, "source"));
@@ -98,11 +98,22 @@ function buildCandidate({ stage, expectedInventoryHash = INVENTORY_HASH, run = r
     JSON.stringify({ status: "BUILD_ATTEMPT_STARTED", productionReady: false }) + "\n",
     { flag: "wx", mode: 0o600 });
   const env = childEnvironment(stage), completed = [];
+  if (pnpmEntry || toolsBin) {
+    if (!pnpmEntry || !toolsBin) throw Error("STOP: incomplete private toolchain selection");
+    pnpmEntry = path.resolve(pnpmEntry);
+    read(stage, path.relative(stage, pnpmEntry));
+    toolsBin = directory(toolsBin);
+    if (!toolsBin.startsWith(stage + path.sep)) throw Error("STOP: private toolchain escaped stage");
+    env.PATH = toolsBin + path.delimiter + env.PATH +
+      path.delimiter + ["/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(path.delimiter);
+  }
   const common = ["--config.manage-package-manager-versions=false", "--config.package-manager-strict=false"];
   let step = "existing-pnpm-version", pnpmVersion = null;
   function execute(label, command, args, capture = false) {
     step = label;
-    const result = run(command, args, { cwd: source, env, step, capture });
+    const result = run(command === "pnpm" && pnpmEntry ? process.execPath : command,
+      command === "pnpm" && pnpmEntry ? [pnpmEntry, ...args] : args,
+      { cwd: source, env, step, capture });
     completed.push(label);
     return result;
   }
@@ -163,6 +174,7 @@ function buildCandidate({ stage, expectedInventoryHash = INVENTORY_HASH, run = r
     const report = { schema: "gp.mac-hub.native-build.v1", status: "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED",
       baseline: PIN, tree: TREE, sourceInventorySha256: expectedInventoryHash,
       node: process.versions.node, pnpm: pnpmVersion, platform: process.platform, architecture: process.arch,
+      toolchainSelection: pnpmEntry ? "PRIVATE_STAGE_COPY" : "EXISTING_PATH",
       completedSteps: completed, entrypointHashes: artifacts, changedSourceFiles,
       artifactInventoryFile: "build-artifact-inventory.json", artifactCount: allArtifacts.length,
       artifactInventorySha256: sha(artifactInventory),
