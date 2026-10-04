@@ -19,9 +19,11 @@ the deferred actions. No active mission is authorized.
   matching the configured database and authentication identity. Configuration
   bytes were unchanged; no application table data was read.
 - The selected psql and pg_dump are 15.18. The metadata query succeeded, but
-  pg_dump 15 cannot back up a PostgreSQL 16 server. Existing version-16 client
-  discovery is next; no installation, global relinking or server upgrade is
-  authorized.
+  pg_dump 15 cannot back up a PostgreSQL 16 server. Subsequent native discovery
+  observed an existing pg_dump/pg_restore 16.14 pair under
+  `/opt/homebrew/Cellar/postgresql@16/16.14_1/bin/`. Use that absolute-path pair
+  for a separately approved rehearsal; no installation, global relinking or
+  server upgrade is needed or authorized.
 - The configured endpoint observation is not an attestation of the running
   Hub's database session or the cluster's independent identity.
 - World-writable code directories and wildcard listeners require access-policy
@@ -113,6 +115,8 @@ target, and distinguish application availability from effective enforcement.
 ## Current decision
 
 Only Gate 1 has operator approval. Its read-only metadata check passed;
-compatible backup/restore tool selection remains unresolved.
+an existing matching-major backup/restore pair has been observed.
+Confidential storage and the exact isolated restore destination still need
+preflight and definition before database export can be authorized.
 Gates 2–5 remain unapproved and unexecuted.
 The overall installation remains **NOT_READY** / `productionReady: false`.
