@@ -1334,3 +1334,17 @@ mtime_ms = 1791140981161
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9c037584-9ede-4dc3-ac09-c0f0581205a2/9fd84730-43c1-4826-9c28-5923f77b71c6"
 storage_version_token = "1791140981893644"
 content_type = "text/html"
+
+[[outputs]]
+id = "fqPifkJ3SbkNcXBvBH0rY"
+uri = "file://.local/exports/mac-hub-reconciled-governance-review.html"
+type = "html"
+title = "Mac Hub — Reconciled Governance Source Review"
+description = "Downloadable review document with the source archive and checksum. Preserves both Mac readiness exceptions; nothing installed or restarted."
+logical_id = "3d949fae-beda-4707-850b-0d125a1291fd"
+content_hash = "sha256:ac0430cff0e4e91a7cf8cd724d53dbdd2a345138393c2b152f32fd0c7369e4fa"
+size = 248131
+mtime_ms = 1791145414073
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3d949fae-beda-4707-850b-0d125a1291fd/2722638f-e47a-446b-b630-3233ae548338"
+storage_version_token = "1791145469277845"
+content_type = "text/html"

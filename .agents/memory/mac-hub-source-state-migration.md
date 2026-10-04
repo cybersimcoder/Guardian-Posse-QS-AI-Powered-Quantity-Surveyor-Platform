@@ -38,3 +38,17 @@ and configured paths or copied receipts do not prove a running new runtime.
 **How to apply:** Keep the old tree intact, require separately accepted
 recovery evidence, and obtain fresh target observations for startup, identity,
 journal continuity, offline operation, and restart acceptance.
+
+Partial operator-supplied source diffs may support review preparation only when
+the complete reconstructed preimage matches the operator-reported Git blob.
+Do not infer that unreported file bytes, new-file absence, or native compatibility
+have also been verified.
+
+**Why:** A working Mac can carry narrow readiness exceptions alongside startup,
+dependency and state changes. Restoring the clean repository baseline would
+discard those field fixes even when the desired UI change is additive.
+
+**How to apply:** Preserve the previous review, reconcile only the identified
+source preimage in a separate review, and require a fresh read-only target check
+before any separately approved publication. Source-review approval is not
+installation, schema execution, restart or service-cutover approval.
