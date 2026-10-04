@@ -17,6 +17,13 @@ a competing daemon or replace the installed stack.
 
 ### Field-fix rollup
 
+Mac Terminal normally uses zsh. Deliver multi-line Bash maintenance commands
+inside an explicit quoted heredoc (`/bin/bash <<'GP_HUB_REVIEW'`, ending with
+`GP_HUB_REVIEW` alone on a line). Do not rely on a bare `( ... )` to select Bash.
+Use `"${pin}:scripts/offline/start.sh"` for Git object specifications, never
+`"$pin:scripts/offline/start.sh"`: zsh interprets the latter as a modifier.
+Linux Bash syntax checks alone do not verify the user's interactive shell.
+
 For every Mac field change: retain the pre-change source/configuration
 identity, approve the exact operation, observe the result and keep recovery
 materials. Integrate only proven changes into the shared native installer or

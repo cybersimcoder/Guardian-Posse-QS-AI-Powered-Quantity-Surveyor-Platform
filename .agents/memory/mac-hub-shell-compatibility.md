@@ -45,4 +45,7 @@ used a mangled revision/file argument and stopped before running the tool.
 
 **How to apply:** For immutable operator instructions, prefer a literal
 `'commit:relative/file'` argument. Bash syntax checks alone cannot detect
-interactive zsh expansion differences.
+interactive zsh expansion differences. Wrap multi-line Bash maintenance
+recipes in an explicit `/bin/bash <<'DELIMITER'` block, not a bare subshell;
+brace Git revision variables inside the block as well. Test the caller-shell
+boundary, not just the inner Bash syntax.
