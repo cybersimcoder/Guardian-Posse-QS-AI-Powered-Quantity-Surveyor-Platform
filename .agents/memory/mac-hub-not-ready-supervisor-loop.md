@@ -18,3 +18,15 @@ exit 20. Give the long-lived LaunchAgent an explicit mode that retains the
 NOT_READY receipt and keeps launched children available for diagnosis; do not
 promote readiness or start update work on that path. After repairing the
 underlying checks, rerun the bounded readiness gate to issue a fresh receipt.
+
+A failed or idle dedicated launchd registration is not proof that its component
+is absent. A component can run under the Hub's child tree or outside that tree.
+
+**Why:** Native metadata showed an inactive dedicated local-model job while a
+separate local-model process was already listening. Reviving the named job
+without checking actual ownership could introduce a duplicate service.
+
+**How to apply:** Observe current process ancestry and listener ownership before
+proposing startup changes. Verify component identity and health separately;
+listeners alone do not establish readiness. Do not restart legacy registrations
+merely because their last exit status is nonzero.
