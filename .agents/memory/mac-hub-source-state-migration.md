@@ -166,3 +166,20 @@ environment without signing/application credentials, frozen-lockfile installs
 with hooks disabled, and private stage-local package configuration/storage.
 Fail explicitly rather than upgrading tools, changing the lockfile, executing
 database tests, or treating an unsigned build as installed/native-accepted.
+
+## Older Hub navigation repair
+
+Treat a narrow native navigation repair separately from a backend migration.
+An explicitly labeled read-only compatibility view may use existing protected
+Mac evidence without installing newer project-governance capabilities.
+
+**Why:** The operator's working Hub retained older frontend source alongside
+Mac-local API and startup changes. A whole-checkout update could discard those
+operational fixes merely to repair navigation and a missing browser route.
+
+**How to apply:** Preserve native backend/startup exceptions, verify incoming
+source preimages and new-path absence, and compile against the exact older source.
+Validate activation with the actual compiled assets, preserve old lazy-load
+chunks, and verify that the selected listener serves the new index. Keep missing
+backend features explicit; an unsigned source hotfix and simulated activation
+do not establish signed-in native acceptance or production readiness.

@@ -1446,3 +1446,17 @@ mtime_ms = 1791210028191
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0fab490f-3f34-4d13-80f9-7436d6a66580/2b2631aa-4d4d-41bc-bdd3-756880a5dd4c"
 storage_version_token = "1791210082446931"
 content_type = "text/html"
+
+[[outputs]]
+id = "1dR4m5KisaiFhWoa60kMJ"
+uri = "file://exports/mac-hub/mac-hub-ui-repair.html"
+type = "html"
+title = "Mac Hub UI repair — check and apply commands"
+description = "Open on the MacBook Pro. Read-only preflight first, then a backed-up frontend-only repair. Preserves native API/startup, database, keys, nginx and Nucleus; no service restart. Physical Mac acceptance remains unverified."
+logical_id = "c524a50b-897e-4df3-a632-636e18f8640a"
+content_hash = "sha256:4586270c26fd764350a46dcaf498414978fe8d57fcd2c50089fe245bfdd939dd"
+size = 190228
+mtime_ms = 1791214191979
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c524a50b-897e-4df3-a632-636e18f8640a/0168368a-b34b-4205-9afc-38e24ab71ac6"
+storage_version_token = "1791214480435514"
+content_type = "text/html"

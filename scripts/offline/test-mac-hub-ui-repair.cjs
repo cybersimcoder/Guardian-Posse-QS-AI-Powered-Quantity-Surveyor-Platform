@@ -36,22 +36,26 @@ function fixture() {
     compile: (_, out) => {
       fs.mkdirSync(path.join(out, "assets"), { recursive: true });
       fs.writeFileSync(path.join(out, "assets/new-12345678.js"), "new chunk");
+      fs.writeFileSync(path.join(out, "assets/pdf-worker-12345678.mjs"), "module worker");
       fs.writeFileSync(path.join(out, "index.html"), '<script src="/assets/new-12345678.js"></script>');
     } };
   return { root, front, payload, options, write,
     read: p => fs.readFileSync(path.join(root, p), "utf8"),
     close: () => fs.rmSync(root, { recursive: true, force: true }) };
 }
-function nativeOptions(f) {
+function nativeOptions(f, t) {
   // CI may run as root; fixtures are owned by its actual UID. Production CLI
   // explicitly rejects sudo, so use a fixture-only owner shim when necessary.
-  if (process.getuid() === 0) return null;
+  if (process.getuid() === 0) {
+    t.skip("Native ownership fixtures require a non-root test runner");
+    return null;
+  }
   return f.options;
 }
 test("dry-run is non-mutating, and retained native files are checked", async () => {
   const f = fixture(); try {
-    const opts = nativeOptions(f);
-    if (!opts) { await assert.rejects(repair(f.options), /without sudo/); return; }
+    if (process.getuid() === 0) { await assert.rejects(repair(f.options), /without sudo/); return; }
+    const opts = f.options;
     const r = await repair(opts);
     assert.equal(r.status, "PREFLIGHT_PASSED");
     assert.equal(f.read(f.front + "src/App.tsx"), "old source");
@@ -60,23 +64,24 @@ test("dry-run is non-mutating, and retained native files are checked", async () 
     await assert.rejects(repair(opts), /preserved native file changed/);
   } finally { f.close(); }
 });
-test("apply preserves old chunks, native files, and a private recovery journal", async () => {
+test("apply preserves old chunks, native files, and a private recovery journal", async t => {
   const f = fixture(); try {
-    const opts = nativeOptions(f); if (!opts) return;
+    const opts = nativeOptions(f, t); if (!opts) return;
     const r = await repair({ ...opts, apply: true });
     assert.equal(r.status, "UI_REPAIR_APPLIED");
     assert.equal(r.productionReady, false);
     assert.equal(r.serviceRestart, false);
     assert.equal(f.read(f.front + "src/App.tsx"), "new source");
     assert.equal(f.read(f.front + "dist/public/assets/old-12345678.js"), "old chunk");
+    assert.equal(f.read(f.front + "dist/public/assets/pdf-worker-12345678.mjs"), "module worker");
     assert.match(f.read("scripts/offline/start.sh"), /^preserved /);
     assert.equal(fs.statSync(r.recovery).mode & 0o077, 0);
     assert.ok(fs.existsSync(path.join(r.recovery, "recovery.json")));
   } finally { f.close(); }
 });
-test("compile failure restores original source without replacing live HTML", async () => {
+test("compile failure restores original source without replacing live HTML", async t => {
   const f = fixture(); try {
-    const opts = nativeOptions(f); if (!opts) return;
+    const opts = nativeOptions(f, t); if (!opts) return;
     await assert.rejects(repair({ ...opts, apply: true,
       compile: () => { throw Error("build failed"); } }), /original source\/index restored/);
     assert.equal(f.read(f.front + "src/App.tsx"), "old source");
@@ -84,33 +89,44 @@ test("compile failure restores original source without replacing live HTML", asy
     assert.equal(fs.existsSync(path.join(f.root, f.front, ".gp-ui-repair-lock")), false);
   } finally { f.close(); }
 });
-test("same-name differing assets stop before index publication", async () => {
+test("same-name differing assets stop before index publication", async t => {
   const f = fixture(); try {
-    const opts = nativeOptions(f); if (!opts) return;
+    const opts = nativeOptions(f, t); if (!opts) return;
     f.write(f.front + "dist/public/assets/new-12345678.js", "operator asset");
     await assert.rejects(repair({ ...opts, apply: true }), /would be overwritten/);
     assert.equal(f.read(f.front + "dist/public/assets/new-12345678.js"), "operator asset");
     assert.equal(f.read(f.front + "dist/public/index.html"), "old index");
   } finally { f.close(); }
 });
-test("wrong web source binding and occupied source paths fail closed", async () => {
+test("wrong web source binding and occupied source paths fail closed", async t => {
   const f = fixture(); try {
-    const opts = nativeOptions(f); if (!opts) return;
+    const opts = nativeOptions(f, t); if (!opts) return;
     await assert.rejects(repair({ ...opts, observe: async () => Buffer.from("other server") }),
       /not serving the selected/);
     f.write(f.front + "src/App.tsx", "operator edit");
     await assert.rejects(repair(opts), /source changed/);
   } finally { f.close(); }
 });
-test("symlinks, host mismatch and corrupt payloads are rejected", async () => {
+test("symlinks, host mismatch and corrupt payloads are rejected", async t => {
   const f = fixture(); try {
     await assert.rejects(repair({ ...f.options, platform: "linux" }), /existing Apple Silicon/);
-    const opts = nativeOptions(f); if (!opts) return;
+    const opts = nativeOptions(f, t); if (!opts) return;
     const file = path.join(f.root, f.front, "src/App.tsx");
     fs.renameSync(file, file + ".kept"); fs.symlinkSync(file + ".kept", file);
     await assert.rejects(repair(opts), /Unsafe repair destination/);
     fs.unlinkSync(file); fs.renameSync(file + ".kept", file);
     f.payload.files[0].content = Buffer.from("corrupt").toString("base64");
     await assert.rejects(repair(opts), /payload integrity/);
+  } finally { f.close(); }
+});
+test("a preview retaining the old index triggers recovery without service calls", async t => {
+  const f = fixture(); try {
+    const opts = nativeOptions(f, t); if (!opts) return;
+    await assert.rejects(repair({ ...opts, apply: true,
+      observe: async () => Buffer.from("old index") }), /Preview did not serve the new index/);
+    assert.equal(f.read(f.front + "dist/public/index.html"), "old index");
+    assert.equal(f.read(f.front + "src/App.tsx"), "old source");
+    assert.equal(f.read(f.front + "dist/public/assets/new-12345678.js"), "new chunk");
+    assert.equal(fs.existsSync(path.join(f.root, f.front, ".gp-ui-repair-lock")), false);
   } finally { f.close(); }
 });
