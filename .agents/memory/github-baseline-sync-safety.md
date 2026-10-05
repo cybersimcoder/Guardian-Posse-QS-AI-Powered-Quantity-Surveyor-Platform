@@ -78,6 +78,18 @@ Validate a curated source export with all workspace-package links resolving insi
 
 **How to apply:** Curate mixed shared-file changes before validation, regenerate clients from the curated API specification, and bind the final file-byte manifest to the source actually tested. Independently reconstruct the full Git tree and verify the published branch's selected blobs/modes. Exclude uploads, credentials, metadata, and unrelated changes rather than treating private-branch approval as permission to copy everything.
 
+In a pristine export, building TypeScript references alone may not prepare
+workspace packages whose runtime exports point to compiled output. Build those
+packages from the isolated source before interpreting consumer typecheck errors.
+
+**Why:** Missing declarations and runtime-export builds can produce a large
+consumer failure even when the source is complete; existing workspace outputs
+would silently hide this prerequisite.
+
+**How to apply:** Separate missing-build-output failures from actual source
+diagnostics, prepare the consumer's complete local dependency closure, and
+never substitute compiled outputs from the live workspace.
+
 Pace GitHub connection requests during source hydration and blob publication;
 do not assume small parallel batches are under the provider's burst limit.
 
