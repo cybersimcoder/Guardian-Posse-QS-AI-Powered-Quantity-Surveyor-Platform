@@ -56,5 +56,9 @@ jobs:
           pnpm --filter @workspace/api-server exec vitest run src/services/gpRelayReadClient.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/services/hubIntelligencePolicy.test.ts src/lib/installationReadiness.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/lib/guardianPosseRelay.test.ts
+      - name: Release and action governance source boundaries
+        run: |
+          node --test scripts/offline/core-release/tests/core-release.test.mjs scripts/offline/core-release/tests/installation-dry-run.test.mjs scripts/pi-telemetry/test-pi-command-approval-guard.mjs scripts/pi-telemetry/test-orchestrator-approval-effects.mjs
+          pnpm --filter @workspace/api-server exec vitest run src/services/sovereignDogfoodingGate.test.ts src/services/piCommandLifecycle.test.ts src/lib/spiderclaw-readonly-command.test.ts src/routes/sc-command-agent.scope.test.ts src/routes/sc-command-agent.boundary.test.ts
       - name: Separate production gates
         run: echo "PASS proves source regressions only. Signed release, native recovery, bounded hardware authority, exact-byte Nucleus acceptance and SpiderClaw end-to-end acceptance remain required."
