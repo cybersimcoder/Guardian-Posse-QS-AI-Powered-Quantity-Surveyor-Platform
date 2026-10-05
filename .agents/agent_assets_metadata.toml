@@ -1432,3 +1432,17 @@ mtime_ms = 1791202757667
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fb41e708-a0ad-476a-9719-7ce7526b935e/a8182f3d-b5bd-4c68-ba34-4c4098912abc"
 storage_version_token = "1791202783557755"
 content_type = "text/html"
+
+[[outputs]]
+id = "1h63Ielu-IWcPvKWf91n4"
+uri = "file://exports/mac-hub/mac-hub-governance-preflight.html"
+type = "html"
+title = "Mac Hub Governance — Read-only Preflight"
+description = "Open this document on the MacBook Pro, copy its source-check command into Terminal, and run the listener check. It does not install, restart, change accounts, or alter keys/data."
+logical_id = "0fab490f-3f34-4d13-80f9-7436d6a66580"
+content_hash = "sha256:f15385027ac58c6cb4f4d3379cbf2b28e80e80023e772a1ec47919cb65167973"
+size = 8284
+mtime_ms = 1791210028191
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0fab490f-3f34-4d13-80f9-7436d6a66580/2b2631aa-4d4d-41bc-bdd3-756880a5dd4c"
+storage_version_token = "1791210082446931"
+content_type = "text/html"

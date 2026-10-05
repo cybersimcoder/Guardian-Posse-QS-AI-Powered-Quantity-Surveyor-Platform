@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Mac Hub — standalone read-only source check</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 22px;color:#172331}h1{line-height:1.2}textarea{width:100%;box-sizing:border-box;height:360px;font:12px/1.5 monospace;padding:14px}button{padding:12px 18px;font:inherit;cursor:pointer}code{overflow-wrap:anywhere}.notice{background:#fff4db;padding:16px;border-left:4px solid #aa751c}@media print{button{display:none}}</style></head><body>
+<h1>Mac Hub: governance update preflight</h1><div class="notice"><strong>GitHub source candidate transferred; physical Mac update pending.</strong><p>Review branch: <code>fix/mac-hub-governance-2026-10-05</code><br>Exact commit: <code>23b47f7dc172ffe0834e80208201e88265cc1686</code><br><a href="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/16">Review pull request #16</a></p><p>The 18-file candidate passed 70 focused tests, Guardian QS typecheck, native-mode frontend build and startup Bash syntax. This does not qualify a signed native release or prove installed-hardware readiness. The default GitHub branch remains unchanged.</p><p>Do not reset the checkout, discard Mac-local edits, recreate accounts, rotate keys, reinstall the database or stop services to make this check pass.</p></div>
+<p>Before updating the installed Mac Hub, identify its existing source without overwriting it. No Git clone, download request, installation or temporary script file is required by this check.</p>
+<ol><li>Open this document locally in your browser.</li><li>Copy the entire command below and paste it into Terminal on the MacBook Pro.</li><li>Share only the resulting JSON or command error.</li></ol>
+<p>Requires your existing Node.js installation. The target is the previously identified <code>$HOME/GuardianPosseHub</code> folder; do not substitute another folder without review.</p>
+<p>The embedded collector is the existing source-identity checker, verified by SHA-256 before import. It reads five allowlisted source files and Git identity. It does not run Git status/diff, fetch or pull; read secrets or database contents; change files, permissions or services; install developer tools; or contact the network.</p>
+<p class="notice"><strong>Observation only.</strong> This does not establish source cleanliness, running-process binding, rollback acceptance, installed-product activation or production readiness. The checksum proves delivery-byte integrity, not a signed release.</p>
+<p>Checker SHA-256: <code>1d9af9ed962612008d26226d0eb3f860b7fc6e98f9266a06afdb98b36c5508f5</code></p>
+<button id="copy">Copy read-only command</button><p id="status" role="status"></p>
+<textarea id="command" readonly aria-label="Complete standalone Mac source-check command">node &lt;&lt;&#39;GP_MAC_SOURCE_CHECK&#39;
+(async () =&gt; {
+  let bytes;
+  try {
+    const packed = [
+      &#39;H4sIAAAAAAAAA41Xa2/bOBb9nl/BCouB3bXkNJMZ7DhIAydxO55N7MB2uyiCbMBIlM2pTGpIyY439X/fc0nJljPFzgJFapH3fc99UC5zbQqWWpYavWSB0onopTY4O5L+JufFonlH3/vbFxYbwQvxK7cLtm3SxWaTF7pJaXO+VtONil8RLmSWPOZGx8LaJn0qM/FpcjPT&#39;,
+      &#39;d2TCAU9pMlAexVrZglldmlh8ALVl5+z+iLHAxkbmhe3qNM2kEl0JOp5l4ZLH4aJ8iuwi6HyPbiWMTDc1Weglh7lUOw5uCpnyGDw8l6EVBixda+JuJp+685KbRHJ1p60VE5HxTVTYv+AzuiyE7aaZEEWoc/sdjlps+Id1LDmfg+MDcYxze8eVyMD1DLYHBKX79i2bCJ5U&#39;,
+      &#39;cWFLUfCEF5xxlTAEQa8zaQuRsKcNFJ8xJWAKE88ihiGM53kmY15IrViMUEfsbfdIPHuQlCr2FzwvSiOmTsEwEaqQxab1wozWBVJQ5TKK10mr3WGmVDjcZZ+cyzNepNosG8T1UYdxEy8aF+5zi4OXbZu9gLnSktoI0MsIjyS2RcftM9x3u/B/qVeCfZQFMyKRRji7u8BL&#39;,
+      &#39;KudMqt/9AVvLYoH4s0zP51LNEaINE2oljVZLeBVBmscYDskCFkVRbRcdbUkfrGYtT/ZVbJhO2fiJFET4si2QtdtMpqyFzwgwNIX9F9S2go/D2WOAu0RkApEH4T1IHkhkJYBbK+eKRHSc54wRz/huNhyP+jePN+Orf057LDgOOu5iNH6cDO5u+leDx/Hlb4OrGV2+c2jy&#39;,
+      &#39;nFfj0YfhR9BNv0xng1t/27z5eDO+7N/gvJuIVVeVWdbgng0mt0PSezcZ397NvGLcbuuozxaC9YEfH/i1AZaArJgrJOGPUiA+nBVaZ/GCS8WqmoyQrLS0ghUL7ruNF7ZeCIXQrESmSQrxWUBDsFLxFZcZf8pEDd5KVE2EfzVE9xl0d/2ak/BVY/DN+TkLEm7WUgXs2zfn&#39;,
+      &#39;LzDbCrqlNd0nqbrPVAko2gxJQcDugzAPHpAS5Aw3AA5iURbpP3BXyKUAonrsp+PjYx87xmyRSN0DH7KpjQBZkMt8//8DYkjQKEp0MFhzfLYzey4J6y1u5rbNzt9XMCA4vTn0qI0gw2PFKGtnjspLMMKWGQlxPkGe9yBUOqRGYsiKMKa/MWyLUrvUShbanKc8syKofWjS&#39;,
+      &#39;LLT+aqkrnzdwQrVBZj7UWIUB66TnyrXDHIb/KlxsyZ8vyzQVpsdOfj55d3r6f0fQE3oosjoU3vWDyLIffmBvqnNhDEq3cUDVxjN2sWdMYFxUGLlstVlvF9rtWQNWOUKLqLbuAyNWCKmxzqwwtAu9DnGfEYiDB2caKp1JO6k6GAWYTguzAZh25ySTQEnqyLzXnQ73becN&#39;,
+      &#39;hfYMvRH9Gj3yhXXfsk/qq9Jrcn2JIrOoFjfTpEiok7PtznCUZSIxF6gUKs0X3/fDD0X6/eugfw1HGpFoTuArvVw6tHb/fc/D9Dj85eHl9HjbuujtPk9Ot+2Lv3UjDJ6itbfg4oIFQRv690evVaTVeG8M+2jJ8xad7+uCwmsX/OSnn9l5oxDccQUCFtwOp9Ph6OPjePL4&#39;,
+      &#39;aTSBS/3Lm0HgKV0mavQ6xZmupuG5a07R71qqlsc06a4At4sEtPjZlNFPl65awitSYExnK8zhP4+yP3G4eieBkbTkO9D47ZuDrRPRHCtuOv7d22pF7ggdp5X/Eew9O333y+mPx6ftnZusEZrRGKOgfzf7NBlcB7XyLRPAaZO+jvB+92sF/jBoR2VOCWx5nxKy9tCndpTI&#39;,
+      &#39;OeU/WIjnYOdi04zLL7PBFDNsOph8bhria7wJ92vNFPylBQUmktO2Q/EtML0tQ3XT8IBeNQ/tBlvPkrmit7ti2PUKv292Kis6tZOu1H1bqQkdl40XqDA0snke7bZKNyBEUu+NstqMolU9hKuplPTR8ZRYs2uKVDsq9HA6nqLNqDktTLHOSJA2k1JRg+zBuFfr0dbL8xoR&#39;,
+      &#39;1WkMR2GNd1ebcGeL33602aDhF2HdDEIMA0VRqfduLw/1T53gc0XVqzpD56DCK9XuZIpoQe9BA0AxX41vb2lTqTL46HB1M+iPHj8PJsMPQyQVFe42oOH1YDQbzr6gFnd3XoMr+Q6G+wphhAO1j6lcibCxyNbhdvShVtmmEkCQy64WXAFuPQ/u4Wh6h8WIdDA/SpIqyH2s&#39;,
+      &#39;7MV3yJwk7CP9lZZJhY5uItMUk00AdTQqNyzOBNYcWFAIY93Ks1uozZMsDCcaWqfrME+doJEuoB5Kc5QyvQlCqhnnQ/ikS4WthPIW7jWFXkfoxSPzlYXGe+FX8kupqjHbDCpz443wV3mJPe4zwl87yUsswwZ4xbXPXJ8Wzcfx6OYLuIGUpHRgo9cFiNz4wsyW2FKBQGpB&#39;,
+      &#39;Bzd+UG6Pjqh77bf5+er+3QONNdeiqhb2+t7Pt4MXYMs/DCN6z0R4ALZ9C9t37NdqokyoOV6O79mPbWyXRq9dzQ2oAbTa+xVJZyLCA6D123Q8QielKsS8a/2vR06PHdh78kAj7ODZg57RcROow07aTtmubx0odu2oFXgtrO4YdaNAJBECjO6RrmoMWQROJP1A93Xk2FjQ&#39;,
+      &#39;6PxbB6sTlizB1liCY4f8JKp77O7h8iyLK2ARnfadM+xo+1/QsaoyBhAAAA==&#39;,
+    ].join(&#39;&#39;);
+    bytes = require(&#39;node:zlib&#39;).gunzipSync(Buffer.from(packed, &#39;base64&#39;), { maxOutputLength: 65536 });
+    if (require(&#39;node:crypto&#39;).createHash(&#39;sha256&#39;).update(bytes).digest(&#39;hex&#39;) !== &#39;1d9af9ed962612008d26226d0eb3f860b7fc6e98f9266a06afdb98b36c5508f5&#39;)
+      throw Error(&#39;Checksum mismatch&#39;);
+  } catch {
+    console.log(JSON.stringify({ status: &#39;DELIVERY_INTEGRITY_FAILED&#39;, productionReady: false }));
+    process.exitCode = 1; return;
+  }
+  try {
+    // Import the verified collector as a module, never run its file-based CLI.
+    process.argv = [process.execPath];
+    const { captureSourceIdentity } = await import(&#39;data:text/javascript;base64,&#39; + bytes.toString(&#39;base64&#39;));
+    const root = require(&#39;node:path&#39;).join(require(&#39;node:os&#39;).homedir(), &#39;GuardianPosseHub&#39;);
+    console.log(JSON.stringify(captureSourceIdentity({ root }), null, 2));
+  } catch {
+    console.log(JSON.stringify({ status: &#39;HUB_SOURCE_CHECK_FAILED&#39;, productionReady: false }));
+    process.exitCode = 1;
+  }
+})();
+GP_MAC_SOURCE_CHECK
+</textarea>
+<p>If the output says <code>HUB_SOURCE_CHECK_FAILED</code> or <code>DELIVERY_INTEGRITY_FAILED</code>, stop and share that result. Do not install, reset, update or restart anything to get past the check.</p>
+<script>document.getElementById('copy').onclick=async()=>{const t=document.getElementById('command');try{await navigator.clipboard.writeText(t.value);document.getElementById('status').textContent='Copied — paste into Terminal on the MacBook Pro.'}catch{t.focus();t.select();document.getElementById('status').textContent='Command selected — use your browser’s Copy command.'}}</script>
+<h2>Confirm the local web listener</h2><p>If your installed Hub uses its default Guardian QS port, also run this read-only command and share its output:</p><pre><code>lsof -nP -iTCP:5173 -sTCP:LISTEN</code></pre><p>If the Hub uses a different port, use its configured port instead; do not change the listener. The source report alone does not bind the selected directory to the running process or establish a verified local account role.</p><p>The update and any restart must be selected after this native preflight, preserving existing source fixes and runtime custody.</p></body></html>
