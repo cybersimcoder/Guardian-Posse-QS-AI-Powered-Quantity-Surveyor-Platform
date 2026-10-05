@@ -9,6 +9,55 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Owner-scoped company mood board with website-backed six-question brief
+ */
+
+
+
+export const GetRecruitingMoodBoardDetailParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetRecruitingMoodBoardDetailHeader = zod.object({
+  "X-Recruiting-Session": zod.string().optional()
+})
+
+export const getRecruitingMoodBoardDetailResponseWebsiteBriefOnePagesReviewedMin = 0;
+
+export const getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsItemFindingsItemExcerptMax = 600;
+
+export const getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsItemFindingsMax = 4;
+
+export const getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsMin = 6;
+export const getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsMax = 6;
+
+
+
+export const GetRecruitingMoodBoardDetailResponse = zod.object({
+  "id": zod.number().int(),
+  "companyName": zod.string(),
+  "websiteBrief": zod.union([zod.object({
+  "version": zod.literal(1),
+  "retrievedAt": zod.date(),
+  "homepageUrl": zod.string().url().nullable(),
+  "pagesReviewed": zod.number().int().min(getRecruitingMoodBoardDetailResponseWebsiteBriefOnePagesReviewedMin),
+  "sections": zod.array(zod.object({
+  "key": zod.enum(['who', 'what', 'when', 'where', 'why', 'how']),
+  "title": zod.string(),
+  "status": zod.enum(['website_stated', 'not_stated']),
+  "findings": zod.array(zod.object({
+  "excerpt": zod.string().max(getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsItemFindingsItemExcerptMax),
+  "sourceUrl": zod.string().url(),
+  "sourcePath": zod.string(),
+  "retrievedAt": zod.date(),
+  "publishedAt": zod.string().nullable()
+})).max(getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsItemFindingsMax)
+})).min(getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsMin).max(getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsMax)
+}),zod.null()])
+})
+
+
+/**
  * Complete owner aggregates. Missing sources are null. Win rates describe current terminal pipeline cards, not financial ROI.
  * @summary Owner-scoped recruiting KPI snapshot
  */

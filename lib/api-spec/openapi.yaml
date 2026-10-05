@@ -48,6 +48,31 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /recruiting/mood-boards/{id}:
+    get:
+      operationId: getRecruitingMoodBoardDetail
+      summary: Owner-scoped company mood board with website-backed six-question brief
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - in: header
+          name: X-Recruiting-Session
+          schema: { type: string }
+      responses:
+        "200":
+          description: Saved board; websiteBrief is null on legacy or invalid stored briefs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitingMoodBoardDetail"
+        "400":
+          description: Invalid board ID
+        "401":
+          description: Owner identity required
+        "404":
+          description: No board visible to this owner
   /recruiting/kpis:
     get:
       operationId: getRecruitingKpis
@@ -3519,6 +3544,52 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    RecruitingMoodBoardDetail:
+      type: object
+      additionalProperties: true
+      required: [id, companyName, websiteBrief]
+      properties:
+        id: { type: integer }
+        companyName: { type: string }
+        websiteBrief:
+          anyOf:
+            - $ref: "#/components/schemas/CompanyWebsiteBrief"
+            - type: "null"
+    CompanyWebsiteBrief:
+      type: object
+      required: [version, retrievedAt, homepageUrl, pagesReviewed, sections]
+      properties:
+        version: { type: integer, enum: [1] }
+        retrievedAt: { type: string, format: date-time }
+        homepageUrl: { type: [string, "null"], format: uri }
+        pagesReviewed: { type: integer, minimum: 0 }
+        sections:
+          type: array
+          minItems: 6
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/CompanyWebsiteBriefSection"
+    CompanyWebsiteBriefSection:
+      type: object
+      required: [key, title, status, findings]
+      properties:
+        key: { type: string, enum: [who, what, when, where, why, how] }
+        title: { type: string }
+        status: { type: string, enum: [website_stated, not_stated] }
+        findings:
+          type: array
+          maxItems: 4
+          items:
+            $ref: "#/components/schemas/CompanyWebsiteBriefFinding"
+    CompanyWebsiteBriefFinding:
+      type: object
+      required: [excerpt, sourceUrl, sourcePath, retrievedAt, publishedAt]
+      properties:
+        excerpt: { type: string, maxLength: 600 }
+        sourceUrl: { type: string, format: uri }
+        sourcePath: { type: string }
+        retrievedAt: { type: string, format: date-time }
+        publishedAt: { type: [string, "null"] }
     RecruitingKpiSnapshot:
       type: object
       required: [capturedAt, days, since, personnelTotal, personnelAdditions, positionsIdentified, positionsPosted, wins, losses, winPercent, sourceState, sourcesTruncated, sources]

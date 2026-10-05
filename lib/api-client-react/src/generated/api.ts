@@ -168,6 +168,7 @@ import type {
   RecruitingCareerPrimarySelection,
   RecruitingCareerResumeDetail,
   RecruitingKpiSnapshot,
+  RecruitingMoodBoardDetail,
   RegisterPhotoRequest,
   RegulationsReference,
   SpiderClawOverwatchCatalog,
@@ -209,6 +210,83 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetRecruitingMoodBoardDetailUrl = (id: number,) => {
+
+
+
+
+  return `/api/recruiting/mood-boards/${id}`
+}
+
+/**
+ * @summary Owner-scoped company mood board with website-backed six-question brief
+ */
+export const getRecruitingMoodBoardDetail = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<RecruitingMoodBoardDetail> => {
+
+  return customFetch<RecruitingMoodBoardDetail>(getGetRecruitingMoodBoardDetailUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecruitingMoodBoardDetailQueryKey = (id: number,) => {
+    return [
+    `/api/recruiting/mood-boards/${id}`
+    ] as const;
+    }
+
+
+export const getGetRecruitingMoodBoardDetailQueryOptions = <TData = Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecruitingMoodBoardDetailQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>> = ({ signal }) => getRecruitingMoodBoardDetail(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecruitingMoodBoardDetailQueryResult = NonNullable<Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>>
+export type GetRecruitingMoodBoardDetailQueryError = ErrorType<void>
+
+
+/**
+ * @summary Owner-scoped company mood board with website-backed six-question brief
+ */
+
+export function useGetRecruitingMoodBoardDetail<TData = Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingMoodBoardDetail>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecruitingMoodBoardDetailQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetRecruitingKpisUrl = (params?: GetRecruitingKpisParams,) => {
   const normalizedParams = new URLSearchParams();

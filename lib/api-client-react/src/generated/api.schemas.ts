@@ -5,6 +5,72 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type CompanyWebsiteBriefVersion = typeof CompanyWebsiteBriefVersion[keyof typeof CompanyWebsiteBriefVersion];
+
+
+export const CompanyWebsiteBriefVersion = {
+  NUMBER_1: 1,
+} as const;
+
+export type CompanyWebsiteBriefSectionKey = typeof CompanyWebsiteBriefSectionKey[keyof typeof CompanyWebsiteBriefSectionKey];
+
+
+export const CompanyWebsiteBriefSectionKey = {
+  who: 'who',
+  what: 'what',
+  when: 'when',
+  where: 'where',
+  why: 'why',
+  how: 'how',
+} as const;
+
+export type CompanyWebsiteBriefSectionStatus = typeof CompanyWebsiteBriefSectionStatus[keyof typeof CompanyWebsiteBriefSectionStatus];
+
+
+export const CompanyWebsiteBriefSectionStatus = {
+  website_stated: 'website_stated',
+  not_stated: 'not_stated',
+} as const;
+
+export interface CompanyWebsiteBriefFinding {
+  /** @maxLength 600 */
+  excerpt: string;
+  sourceUrl: string;
+  sourcePath: string;
+  retrievedAt: string;
+  /** @nullable */
+  publishedAt: string | null;
+}
+
+export interface CompanyWebsiteBriefSection {
+  key: CompanyWebsiteBriefSectionKey;
+  title: string;
+  status: CompanyWebsiteBriefSectionStatus;
+  /** @maxItems 4 */
+  findings: CompanyWebsiteBriefFinding[];
+}
+
+export interface CompanyWebsiteBrief {
+  version: CompanyWebsiteBriefVersion;
+  retrievedAt: string;
+  /** @nullable */
+  homepageUrl: string | null;
+  /** @minimum 0 */
+  pagesReviewed: number;
+  /**
+     * @minItems 6
+     * @maxItems 6
+     */
+  sections: CompanyWebsiteBriefSection[];
+}
+
+export interface RecruitingMoodBoardDetail {
+  id: number;
+  companyName: string;
+  websiteBrief: CompanyWebsiteBrief | null;
+  [key: string]: unknown;
+ }
+
 export type RecruitingKpiSnapshotSourceState = typeof RecruitingKpiSnapshotSourceState[keyof typeof RecruitingKpiSnapshotSourceState];
 
 
