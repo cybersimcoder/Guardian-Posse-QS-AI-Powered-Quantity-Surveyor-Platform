@@ -89,6 +89,21 @@ The verifier refuses evaluation-profile fallback. If the current decoder
 proxies to a field-server contract instead of decoding NC2, it records the
 protocol failure rather than activating embedded mode or changing services.
 
+### First controlled NC2 test result
+
+The operator returned a checksum-matching verifier report captured at
+`2026-10-05T23:07:12.214Z`. The Mac ARM64 client submitted a 1919-byte disposable
+payload. `/api/nucleus/compress-transfer` returned HTTP 500 JSON; restoration
+was not attempted. No API activation, session reset, source replacement or
+service restart occurred. This is a failed encode gate, not a codec roundtrip
+pass and not evidence that the local encoder/decoder listeners are unavailable.
+
+A current-workspace source reproduction of that same payload encoded to
+211 NC2 bytes and restored all 1919 bytes exactly through the strict decoder.
+That reproduction is source-only and does not qualify the Mac's installed
+runtime. The next diagnostic must obtain the installed handler's specific
+non-secret error before selecting a bounded repair.
+
 Use actual Mac and Pi 1 terminals. No remote access from the cloud workspace is
 assumed. Preserve current runtimes, keys, journals and recovery material.
 
