@@ -56,6 +56,16 @@ both white-label installation delivery and the KojieHub/Mac Hub installer,
 plus every other affected product download and installation path. A fix that
 works only through conversation instructions is not complete product delivery.
 
+Initial source checks must also work when the installed Mac has no current
+diagnostic script. Do not require a source update before observing the old Hub.
+
+**Why:** The operator's existing checkout lacked the exact checker in all
+expected working/review folders; that absence did not diagnose a broken Hub.
+
+**How to apply:** Supply a self-contained, checksum-verified copy of the
+reviewed read-only collector. Keep the physical target explicit, stop on
+delivery or target errors, and do not treat a checksum as a release signature.
+
 **Why:** The operator explicitly requested using their hands for Mac changes,
 then pushing to GitHub if needed, with no conversation-only installation fixes.
 

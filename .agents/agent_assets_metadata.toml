@@ -1418,3 +1418,17 @@ mtime_ms = 1791163298154
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a74cf95c-037a-4c2e-8848-05fc7d367f02/b7f8e86c-b92e-44e0-80dc-b475d6bbad79"
 storage_version_token = "1791163340771327"
 content_type = "text/html"
+
+[[outputs]]
+id = "lMkvhNlAHMK2Jd7H8Of75"
+uri = "file://exports/mac-hub/guardianpossehub-standalone-source-check.html"
+type = "html"
+title = "MacBook Pro — standalone read-only Hub check"
+description = "Copyable, checksum-verified diagnostic that requires no installed checker, Git clone or update. Reads selected source hashes and Git identity; does not change the Hub or database."
+logical_id = "fb41e708-a0ad-476a-9719-7ce7526b935e"
+content_hash = "sha256:f303f4f6c193196e8919958a7c72ae4e542fffc8fab3a6b87ba88dfef12c5503"
+size = 6892
+mtime_ms = 1791202757667
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fb41e708-a0ad-476a-9719-7ce7526b935e/a8182f3d-b5bd-4c68-ba34-4c4098912abc"
+storage_version_token = "1791202783557755"
+content_type = "text/html"
