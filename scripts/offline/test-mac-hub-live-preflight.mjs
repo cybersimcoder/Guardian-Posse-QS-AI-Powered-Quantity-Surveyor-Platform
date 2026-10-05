@@ -77,6 +77,44 @@ test("individual service failure is not hidden by overall healthy API", async ()
   assert.equal(report.checks.services.nucleus_decoder.result, "fail");
 });
 
+test("observed legacy Mac health preserves service evidence without inventing native binding", async () => {
+  const legacy = body();
+  delete legacy.runtime;
+  legacy.uptime_s = 107835;
+  const report = await collectHubPreflight({
+    inventory: native, now: () => NOW, fetchImpl: fetcher(legacy),
+  });
+  assert.equal(report.checks.localApi.result, "pass");
+  assert.equal(report.checks.localApi.responseSchema, "legacy-services");
+  assert.equal(report.checks.localApi.freshNativeHost, false);
+  assert.equal(report.checks.apiRuntimeBinding.result, "blocked");
+  assert.equal(report.checks.services.nucleus_encoder.result, "pass");
+  assert.equal(report.checks.services.nucleus_decoder.result, "pass");
+});
+
+test("malformed or non-Mac explicit runtime cannot masquerade as legacy", async () => {
+  for (const runtime of [null, {}, { platform: "linux", arch: "arm64", scope: "api-host" }]) {
+    const report = await collectHubPreflight({
+      inventory: native, now: () => NOW,
+      fetchImpl: fetcher({ ...body(), uptime_s: 107835, runtime }),
+    });
+    assert.equal(report.checks.localApi.result, "blocked");
+    assert.equal(report.checks.services.nucleus_encoder.result, "blocked");
+  }
+});
+
+test("stale legacy health is not promoted to current service evidence", async () => {
+  const legacy = body();
+  delete legacy.runtime;
+  legacy.uptime_s = 107835;
+  legacy.timestamp = new Date(NOW - 31000).toISOString();
+  const report = await collectHubPreflight({
+    inventory: native, now: () => NOW, fetchImpl: fetcher(legacy),
+  });
+  assert.equal(report.checks.localApi.result, "blocked");
+  assert.equal(report.checks.services.postgres.result, "blocked");
+});
+
 test("anonymous journal success fails the denial check; 404 does not pass it", async () => {
   for (const [status, expected] of [[200, "fail"], [404, "blocked"], [500, "blocked"], [403, "pass"]]) {
     const report = await collectHubPreflight({

@@ -34,6 +34,28 @@ A pass means the named preflight observations passed. Nucleus restoration,
 authenticated workflows, signed receipt custody and lifecycle trials still
 require their own actual execution evidence.
 
+The working Mac's operator-supplied health observation on 2026-10-05 used a
+legacy service-health schema without API-host metadata. Fresh legacy health
+and its reported service checks are retained separately from native upstream
+binding. nginx on loopback can proxy another process or host; do not discard
+useful service observations, but do not infer the upstream's location or
+replace the working runtime just to make it emit newer fields.
+
+### First operator-supplied equipment observation
+
+At the reported API timestamp `2026-10-05T22:52:35.866Z`, the operator copied
+Mac-terminal output showing Darwin ARM64, macOS 26.5.1, model Mac17,6,
+48 GiB physical memory, and Node v26.10.0 running ARM64. Loopback port 8080
+returned HTTP 200 JSON through nginx/1.31.3. PostgreSQL, Ollama, Nucleus encoder,
+Nucleus decoder and Guardian QS were all reported `ok`, with API uptime
+107835 seconds.
+
+This is an operator-supplied point-in-time observation, not independently
+authenticated or signed equipment evidence. It establishes reported hardware
+and loopback health observations; it does not establish a codec roundtrip,
+native upstream source identity, approval enforcement, lifecycle recovery
+or the complete Hub–Pi topology.
+
 Use actual Mac and Pi 1 terminals. No remote access from the cloud workspace is
 assumed. Preserve current runtimes, keys, journals and recovery material.
 

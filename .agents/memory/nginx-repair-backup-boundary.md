@@ -31,3 +31,14 @@ does not identify nginx's upstream API source or its compiled runtime.
 **How to apply:** Revalidate gateway and upstream ownership before a Mac update.
 Preserve nginx unless a separately scoped, verified gateway repair is needed.
 Do not dump its full configuration into chat; configured headers can hold secrets.
+
+Legacy native Hub health may report healthy services without newer API-host
+metadata. Keep those observations separate from native upstream binding.
+
+**Why:** The operator's Mac terminal returned fresh healthy JSON through nginx,
+but the response did not identify the upstream's platform or source. A proxy's
+loopback address alone cannot establish where the upstream executed.
+
+**How to apply:** Preserve useful reported health evidence, verify actual
+upstream/listener identity separately, and do not replace a working runtime
+merely to make it satisfy a newer diagnostic response schema.

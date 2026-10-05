@@ -81,6 +81,7 @@ export async function collectHubPreflight(options = {}) {
       meaning: "Mac ARM64 hardware description only; not enrolled identity.",
     },
     localApi: { result: "not_run" },
+    apiRuntimeBinding: { result: "not_run" },
     services: Object.fromEntries(SERVICE_NAMES.map(name => [name, { result: "not_run" }])),
     anonymousJournalAccess: { result: "not_run" },
   };
@@ -107,23 +108,39 @@ export async function collectHubPreflight(options = {}) {
   const body = health.body;
   const now = (options.now ?? Date.now)();
   const age = typeof body?.timestamp === "string" ? now - Date.parse(body.timestamp) : NaN;
+  const freshReportedHealth = health.status === 200 && health.kind === "json" &&
+    ["ok", "degraded"].includes(body?.status) &&
+    Number.isFinite(age) && age >= -5000 && age <= 30000;
   const isFreshNativeApi = health.status === 200 && health.kind === "json" &&
     ["ok", "degraded"].includes(body?.status) &&
     Number.isFinite(age) && age >= -5000 && age <= 30000 &&
     body?.runtime?.platform === "darwin" && body?.runtime?.arch === "arm64" &&
     body?.runtime?.scope === "api-host";
+  // The observed working Mac exposes a legacy schema through nginx. Retain
+  // its fresh service observations without inventing native upstream identity.
+  // Explicit malformed/non-Mac metadata may never fall back to legacy.
+  const isLegacySchema = body !== null && typeof body === "object" && !Array.isArray(body) &&
+    !Object.hasOwn(body, "runtime") &&
+    Number.isFinite(body.uptime_s) && body.uptime_s >= 0 &&
+    SERVICE_NAMES.every(name => typeof body.services?.[name]?.status === "string");
+  const isObservedApi = freshReportedHealth && (isFreshNativeApi || isLegacySchema);
   checks.localApi = {
-    result: isFreshNativeApi ? "pass" : "blocked",
+    result: isObservedApi ? "pass" : "blocked",
     httpStatus: health.status,
     responseKind: health.kind,
     freshNativeHost: Boolean(isFreshNativeApi),
-    meaning: "Fresh loopback API-host observation; not release or enrollment acceptance.",
+    responseSchema: isFreshNativeApi ? "native-host" : isLegacySchema ? "legacy-services" : "unsupported",
+    meaning: "Fresh loopback API health observation; upstream identity is assessed separately.",
+  };
+  checks.apiRuntimeBinding = {
+    result: isFreshNativeApi ? "pass" : "blocked",
+    meaning: "API declares a fresh Darwin ARM64 host. A legacy nginx response alone cannot bind its upstream to this Mac.",
   };
   for (const name of SERVICE_NAMES) {
     const observed = body?.services?.[name]?.status;
     checks.services[name] = {
-      result: !isFreshNativeApi ? "blocked" : observed === "ok" ? "pass" : "fail",
-      observedStatus: isFreshNativeApi && ["ok", "error", "unconfigured", "not_observed"].includes(observed)
+      result: !isObservedApi ? "blocked" : observed === "ok" ? "pass" : "fail",
+      observedStatus: isObservedApi && ["ok", "error", "unconfigured", "not_observed"].includes(observed)
         ? observed : null,
       meaning: "API-reported service probe only; not a functional roundtrip.",
     };
@@ -149,6 +166,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(JSON.stringify(report, null, 2));
     const results = [
       report.checks.nativeHardware.result, report.checks.localApi.result,
+      report.checks.apiRuntimeBinding.result,
       report.checks.anonymousJournalAccess.result,
       ...Object.values(report.checks.services).map(check => check.result),
     ];
