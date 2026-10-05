@@ -1,6 +1,6 @@
 ---
 name: Nginx repair backup boundary
-description: Keep repair backups outside nginx include paths and validate the complete effective configuration after rollback.
+description: Preserve the Mac nginx gateway, keep backups outside include paths, and validate the complete effective configuration after rollback.
 ---
 
 Store nginx repair backups outside every included configuration directory.
@@ -17,3 +17,17 @@ a private, non-included directory, and stage temporary files there too. After fa
 file and verify the entire configuration again before any reload or restart.
 For recovery, preserve rather than delete backups; relocate only explicitly
 identified files after checking their bytes, ownership, and destination.
+
+## Mac listener ownership
+
+The operator's native listener check showed nginx owning the API-facing port
+8080, while the Guardian QS Node listener used port 5173. Do not assume the
+installer's API-port default identifies a direct Node listener.
+
+**Why:** Starting or replacing an API process on the gateway port would collide
+with the existing native routing stack. A web process working directory also
+does not identify nginx's upstream API source or its compiled runtime.
+
+**How to apply:** Revalidate gateway and upstream ownership before a Mac update.
+Preserve nginx unless a separately scoped, verified gateway repair is needed.
+Do not dump its full configuration into chat; configured headers can hold secrets.
