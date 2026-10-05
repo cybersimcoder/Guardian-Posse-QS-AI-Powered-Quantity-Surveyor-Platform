@@ -145,6 +145,29 @@ export class ObjectStorageService {
     return this.getObjectEntityUploadURL("cbs-corpus/staging");
   }
 
+  /** Private resume originals can only be written by the parsing handler and
+   * read after candidate/version ownership has been verified by the caller. */
+  async storeCandidateResumeObject(objectPath: string, bytes: Buffer, mimeType: string): Promise<void> {
+    if (!/^\/objects\/candidate-resumes\/[0-9a-f-]{36}$/i.test(objectPath) ||
+        bytes.length > 20 * 1024 * 1024) throw new Error("Invalid resume object");
+    await this.getObjectEntityFileHandle(objectPath).save(bytes, {
+      resumable: false, preconditionOpts: { ifGenerationMatch: 0 },
+      metadata: { contentType: mimeType || "application/octet-stream", cacheControl: "private, no-store" },
+    });
+  }
+
+  async readCandidateResumeObject(objectPath: string): Promise<Buffer> {
+    if (!/^\/objects\/candidate-resumes\/[0-9a-f-]{36}$/i.test(objectPath)) throw new Error("Invalid resume object");
+    const file = this.getObjectEntityFileHandle(objectPath);
+    const [metadata] = await file.getMetadata();
+    const size = Number(metadata.size);
+    if (!Number.isSafeInteger(size) || size < 1 || size > 20 * 1024 * 1024)
+      throw new Error("Invalid resume object size");
+    const [bytes] = await file.download();
+    if (bytes.length !== size) throw new Error("Resume object size changed");
+    return bytes;
+  }
+
   /**
    * Store already-encrypted corpus bytes at a create-only final location. Source
    * bytes are never stored in the generic uploads path or served by the generic

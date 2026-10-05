@@ -48,6 +48,113 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /recruiting/career:
+    get:
+      operationId: getRecruitingCareerOverview
+      summary: Candidate-linked resume versions and operator-recorded application KPIs
+      parameters:
+        - in: query
+          name: scoutId
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Owner-scoped prospects and separately retained personal resume versions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecruitingCareerOverview" }
+  /recruiting/career/resumes/{key}:
+    parameters:
+      - in: path
+        name: key
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getRecruitingCareerResume
+      summary: Match an exact candidate resume to open first-party jobs
+      responses:
+        "200":
+          description: Independently scored resume, candidate history and application tracker
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecruitingCareerResumeDetail" }
+  /recruiting/career/resumes/{key}/applications:
+    parameters:
+      - in: path
+        name: key
+        required: true
+        schema: { type: string }
+    post:
+      operationId: recordRecruitingCareerApplication
+      summary: Record an operator-attested application or shortlist; sends nothing externally
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecruitingCareerApplicationInput" }
+      responses:
+        "201":
+          description: Exact resume linked to one candidate/job tracker
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecruitingCareerApplicationEnvelope" }
+  /recruiting/career/applications/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer, minimum: 1 }
+    patch:
+      operationId: updateRecruitingCareerApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecruitingCareerApplicationUpdate" }
+      responses:
+        "200":
+          description: Saved operator-recorded status, date and notes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecruitingCareerApplicationEnvelope" }
+    delete:
+      operationId: deleteRecruitingCareerApplication
+      summary: Remove a tracker entry without deleting its resume or job
+      responses:
+        "200":
+          description: Tracker removed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecruitingCareerDeletion" }
+  /recruiting/career/resumes/{key}/primary:
+    parameters:
+      - in: path
+        name: key
+        required: true
+        schema: { type: string }
+    post:
+      operationId: selectRecruitingCareerPrimaryResume
+      summary: Select a saved personal version without deleting other versions
+      responses:
+        "200":
+          description: Primary version selected
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecruitingCareerPrimarySelection" }
+  /recruiting/career/resumes/{key}/original:
+    parameters:
+      - in: path
+        name: key
+        required: true
+        schema: { type: string }
+    get:
+      operationId: downloadRecruitingCareerResumeOriginal
+      summary: Download retained original after owner and hash verification
+      responses:
+        "200":
+          description: Private original document
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
   /platform/hub-governor/projects:
     get:
       operationId: listLocalGovernorProjects
@@ -3387,6 +3494,133 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    RecruitingCareerResume:
+      type: object
+      required: [key, source, id, scoutId, contactId, filename, skills, fitScore, createdAt, originalAvailable]
+      properties:
+        key: { type: string }
+        source: { type: string, enum: [scout, personal] }
+        id: { type: integer }
+        scoutId: { type: [integer, "null"] }
+        contactId: { type: [integer, "null"] }
+        filename: { type: string }
+        skills: { type: array, items: { type: string } }
+        fitScore: { type: [integer, "null"] }
+        createdAt: { type: string, format: date-time }
+        primary: { type: boolean }
+        originalAvailable: { type: boolean }
+    RecruitingCareerKpis:
+      type: object
+      required: [trackedJobs, applied, interviews, offers, portalSubmissions]
+      properties:
+        trackedJobs: { type: integer }
+        applied: { type: integer }
+        interviews: { type: integer }
+        offers: { type: integer }
+        portalSubmissions: { type: integer }
+    RecruitingCareerCandidate:
+      type: object
+      required: [candidateKey, contactId, name, email, resumes, kpis]
+      properties:
+        candidateKey: { type: string }
+        contactId: { type: integer }
+        name: { type: string }
+        email: { type: [string, "null"] }
+        resumes:
+          type: array
+          items: { $ref: "#/components/schemas/RecruitingCareerResume" }
+        kpis: { $ref: "#/components/schemas/RecruitingCareerKpis" }
+    RecruitingCareerOverview:
+      type: object
+      required: [candidates, personalResumes]
+      properties:
+        candidates:
+          type: array
+          items: { $ref: "#/components/schemas/RecruitingCareerCandidate" }
+        personalResumes:
+          type: array
+          items: { $ref: "#/components/schemas/RecruitingCareerResume" }
+    RecruitingCareerApplication:
+      type: object
+      required: [id, jobId, jobTitle, companyName, resumeKey, resumeFilename, status, notes, appliedAt, updatedAt, source]
+      properties:
+        id: { type: integer }
+        jobId: { type: integer }
+        jobTitle: { type: string }
+        companyName: { type: [string, "null"] }
+        resumeKey: { type: string }
+        resumeFilename: { type: string }
+        status: { type: string, enum: [shortlisted, applied, interview, offer, hired, rejected, withdrawn] }
+        notes: { type: string }
+        appliedAt: { type: [string, "null"], format: date-time }
+        updatedAt: { type: string, format: date-time }
+        source: { type: string, enum: [operator_recorded] }
+    RecruitingCareerMatch:
+      type: object
+      required: [jobId, title, companyName, location, status, visibility, applyUrl, score, matched, missing, application]
+      properties:
+        jobId: { type: integer }
+        title: { type: string }
+        companyName: { type: [string, "null"] }
+        location: { type: [string, "null"] }
+        status: { type: string }
+        visibility: { type: string, enum: [owned, public] }
+        applyUrl: { type: [string, "null"] }
+        score: { type: integer }
+        matched: { type: array, items: { type: string } }
+        missing: { type: array, items: { type: string } }
+        application:
+          anyOf:
+            - { $ref: "#/components/schemas/RecruitingCareerApplication" }
+            - { type: "null" }
+    RecruitingCareerResumeDetail:
+      type: object
+      required: [resume, candidateKey, candidateName, versions, matches, scannedJobs, applications, kpis]
+      properties:
+        resume: { $ref: "#/components/schemas/RecruitingCareerResume" }
+        candidateKey: { type: string }
+        candidateName: { type: string }
+        versions:
+          type: array
+          items: { $ref: "#/components/schemas/RecruitingCareerResume" }
+        matches:
+          type: array
+          items: { $ref: "#/components/schemas/RecruitingCareerMatch" }
+        scannedJobs: { type: integer }
+        applications:
+          type: array
+          items: { $ref: "#/components/schemas/RecruitingCareerApplication" }
+        kpis: { $ref: "#/components/schemas/RecruitingCareerKpis" }
+    RecruitingCareerApplicationUpdate:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [shortlisted, applied, interview, offer, hired, rejected, withdrawn] }
+        notes: { type: string, maxLength: 4000 }
+        appliedAt: { type: [string, "null"], format: date-time }
+    RecruitingCareerApplicationInput:
+      allOf:
+        - { $ref: "#/components/schemas/RecruitingCareerApplicationUpdate" }
+        - type: object
+          required: [jobId]
+          properties:
+            jobId: { type: integer, minimum: 1 }
+    RecruitingCareerApplicationEnvelope:
+      type: object
+      required: [application]
+      properties:
+        application: { $ref: "#/components/schemas/RecruitingCareerApplication" }
+    RecruitingCareerDeletion:
+      type: object
+      required: [deleted]
+      properties:
+        deleted: { type: boolean }
+    RecruitingCareerPrimarySelection:
+      type: object
+      required: [primary, resumeKey]
+      properties:
+        primary: { type: boolean }
+        resumeKey: { type: string }
     LocalGovernorProjectInput:
       type: object
       additionalProperties: false

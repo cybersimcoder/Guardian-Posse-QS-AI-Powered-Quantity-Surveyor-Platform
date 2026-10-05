@@ -103,6 +103,7 @@ import type {
   GetCrmAuditTrailParams,
   GetLocalGovernorEvidenceParams,
   GetOTComplyReadObservationParams,
+  GetRecruitingCareerOverviewParams,
   GetWhiteLabelWorkspaceTelemetryParams,
   GovernanceReportPostureImport,
   GovernanceReportPostureImportInput,
@@ -158,6 +159,13 @@ import type {
   ProjectStats,
   Question,
   RadiationMeasurement,
+  RecruitingCareerApplicationEnvelope,
+  RecruitingCareerApplicationInput,
+  RecruitingCareerApplicationUpdate,
+  RecruitingCareerDeletion,
+  RecruitingCareerOverview,
+  RecruitingCareerPrimarySelection,
+  RecruitingCareerResumeDetail,
   RegisterPhotoRequest,
   RegulationsReference,
   SpiderClawOverwatchCatalog,
@@ -199,6 +207,540 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetRecruitingCareerOverviewUrl = (params?: GetRecruitingCareerOverviewParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/recruiting/career?${stringifiedParams}` : `/api/recruiting/career`
+}
+
+/**
+ * @summary Candidate-linked resume versions and operator-recorded application KPIs
+ */
+export const getRecruitingCareerOverview = async (params?: GetRecruitingCareerOverviewParams, options?: Parameters<typeof customFetch>[1]): Promise<RecruitingCareerOverview> => {
+
+  return customFetch<RecruitingCareerOverview>(getGetRecruitingCareerOverviewUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecruitingCareerOverviewQueryKey = (params?: GetRecruitingCareerOverviewParams,) => {
+    return [
+    `/api/recruiting/career`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetRecruitingCareerOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getRecruitingCareerOverview>>, TError = ErrorType<unknown>>(params?: GetRecruitingCareerOverviewParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingCareerOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecruitingCareerOverviewQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecruitingCareerOverview>>> = ({ signal }) => getRecruitingCareerOverview(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecruitingCareerOverview>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecruitingCareerOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getRecruitingCareerOverview>>>
+export type GetRecruitingCareerOverviewQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Candidate-linked resume versions and operator-recorded application KPIs
+ */
+
+export function useGetRecruitingCareerOverview<TData = Awaited<ReturnType<typeof getRecruitingCareerOverview>>, TError = ErrorType<unknown>>(
+ params?: GetRecruitingCareerOverviewParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingCareerOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecruitingCareerOverviewQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetRecruitingCareerResumeUrl = (key: string,) => {
+
+
+
+
+  return `/api/recruiting/career/resumes/${key}`
+}
+
+/**
+ * @summary Match an exact candidate resume to open first-party jobs
+ */
+export const getRecruitingCareerResume = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<RecruitingCareerResumeDetail> => {
+
+  return customFetch<RecruitingCareerResumeDetail>(getGetRecruitingCareerResumeUrl(key),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecruitingCareerResumeQueryKey = (key: string,) => {
+    return [
+    `/api/recruiting/career/resumes/${key}`
+    ] as const;
+    }
+
+
+export const getGetRecruitingCareerResumeQueryOptions = <TData = Awaited<ReturnType<typeof getRecruitingCareerResume>>, TError = ErrorType<unknown>>(key: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingCareerResume>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecruitingCareerResumeQueryKey(key);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecruitingCareerResume>>> = ({ signal }) => getRecruitingCareerResume(key, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: key !== null && key !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecruitingCareerResume>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecruitingCareerResumeQueryResult = NonNullable<Awaited<ReturnType<typeof getRecruitingCareerResume>>>
+export type GetRecruitingCareerResumeQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Match an exact candidate resume to open first-party jobs
+ */
+
+export function useGetRecruitingCareerResume<TData = Awaited<ReturnType<typeof getRecruitingCareerResume>>, TError = ErrorType<unknown>>(
+ key: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingCareerResume>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecruitingCareerResumeQueryOptions(key,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRecordRecruitingCareerApplicationUrl = (key: string,) => {
+
+
+
+
+  return `/api/recruiting/career/resumes/${key}/applications`
+}
+
+/**
+ * @summary Record an operator-attested application or shortlist; sends nothing externally
+ */
+export const recordRecruitingCareerApplication = async (key: string,
+    recruitingCareerApplicationInput: RecruitingCareerApplicationInput, options?: Parameters<typeof customFetch>[1]): Promise<RecruitingCareerApplicationEnvelope> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<RecruitingCareerApplicationEnvelope>(getRecordRecruitingCareerApplicationUrl(key),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(recruitingCareerApplicationInput)
+  }
+);}
+
+
+
+
+
+export const getRecordRecruitingCareerApplicationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordRecruitingCareerApplication>>, TError,RecordRecruitingCareerApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordRecruitingCareerApplication>>, TError,RecordRecruitingCareerApplicationMutationVariables, TContext> => {
+
+const mutationKey = ['recordRecruitingCareerApplication'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordRecruitingCareerApplication>>, RecordRecruitingCareerApplicationMutationVariables> = (props) => {
+          const {key,data} = props ?? {};
+
+          return  recordRecruitingCareerApplication(key,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordRecruitingCareerApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof recordRecruitingCareerApplication>>>
+    export type RecordRecruitingCareerApplicationMutationBody = BodyType<RecruitingCareerApplicationInput>
+    export type RecordRecruitingCareerApplicationMutationError = ErrorType<unknown>
+    export type RecordRecruitingCareerApplicationMutationVariables = {key: string;data: BodyType<RecruitingCareerApplicationInput>}
+
+    /**
+ * @summary Record an operator-attested application or shortlist; sends nothing externally
+ */
+export const useRecordRecruitingCareerApplication = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordRecruitingCareerApplication>>, TError,RecordRecruitingCareerApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recordRecruitingCareerApplication>>,
+        TError,
+        RecordRecruitingCareerApplicationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordRecruitingCareerApplicationMutationOptions(options));
+    }
+
+export const getUpdateRecruitingCareerApplicationUrl = (id: number,) => {
+
+
+
+
+  return `/api/recruiting/career/applications/${id}`
+}
+
+export const updateRecruitingCareerApplication = async (id: number,
+    recruitingCareerApplicationUpdate: RecruitingCareerApplicationUpdate, options?: Parameters<typeof customFetch>[1]): Promise<RecruitingCareerApplicationEnvelope> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<RecruitingCareerApplicationEnvelope>(getUpdateRecruitingCareerApplicationUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(recruitingCareerApplicationUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateRecruitingCareerApplicationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRecruitingCareerApplication>>, TError,UpdateRecruitingCareerApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateRecruitingCareerApplication>>, TError,UpdateRecruitingCareerApplicationMutationVariables, TContext> => {
+
+const mutationKey = ['updateRecruitingCareerApplication'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRecruitingCareerApplication>>, UpdateRecruitingCareerApplicationMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateRecruitingCareerApplication(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateRecruitingCareerApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof updateRecruitingCareerApplication>>>
+    export type UpdateRecruitingCareerApplicationMutationBody = BodyType<RecruitingCareerApplicationUpdate>
+    export type UpdateRecruitingCareerApplicationMutationError = ErrorType<unknown>
+    export type UpdateRecruitingCareerApplicationMutationVariables = {id: number;data: BodyType<RecruitingCareerApplicationUpdate>}
+
+    export const useUpdateRecruitingCareerApplication = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRecruitingCareerApplication>>, TError,UpdateRecruitingCareerApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateRecruitingCareerApplication>>,
+        TError,
+        UpdateRecruitingCareerApplicationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateRecruitingCareerApplicationMutationOptions(options));
+    }
+
+export const getDeleteRecruitingCareerApplicationUrl = (id: number,) => {
+
+
+
+
+  return `/api/recruiting/career/applications/${id}`
+}
+
+/**
+ * @summary Remove a tracker entry without deleting its resume or job
+ */
+export const deleteRecruitingCareerApplication = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<RecruitingCareerDeletion> => {
+
+  return customFetch<RecruitingCareerDeletion>(getDeleteRecruitingCareerApplicationUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteRecruitingCareerApplicationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRecruitingCareerApplication>>, TError,DeleteRecruitingCareerApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteRecruitingCareerApplication>>, TError,DeleteRecruitingCareerApplicationMutationVariables, TContext> => {
+
+const mutationKey = ['deleteRecruitingCareerApplication'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteRecruitingCareerApplication>>, DeleteRecruitingCareerApplicationMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteRecruitingCareerApplication(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteRecruitingCareerApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRecruitingCareerApplication>>>
+
+    export type DeleteRecruitingCareerApplicationMutationError = ErrorType<unknown>
+    export type DeleteRecruitingCareerApplicationMutationVariables = {id: number}
+
+    /**
+ * @summary Remove a tracker entry without deleting its resume or job
+ */
+export const useDeleteRecruitingCareerApplication = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRecruitingCareerApplication>>, TError,DeleteRecruitingCareerApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteRecruitingCareerApplication>>,
+        TError,
+        DeleteRecruitingCareerApplicationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteRecruitingCareerApplicationMutationOptions(options));
+    }
+
+export const getSelectRecruitingCareerPrimaryResumeUrl = (key: string,) => {
+
+
+
+
+  return `/api/recruiting/career/resumes/${key}/primary`
+}
+
+/**
+ * @summary Select a saved personal version without deleting other versions
+ */
+export const selectRecruitingCareerPrimaryResume = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<RecruitingCareerPrimarySelection> => {
+
+  return customFetch<RecruitingCareerPrimarySelection>(getSelectRecruitingCareerPrimaryResumeUrl(key),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSelectRecruitingCareerPrimaryResumeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof selectRecruitingCareerPrimaryResume>>, TError,SelectRecruitingCareerPrimaryResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof selectRecruitingCareerPrimaryResume>>, TError,SelectRecruitingCareerPrimaryResumeMutationVariables, TContext> => {
+
+const mutationKey = ['selectRecruitingCareerPrimaryResume'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof selectRecruitingCareerPrimaryResume>>, SelectRecruitingCareerPrimaryResumeMutationVariables> = (props) => {
+          const {key} = props ?? {};
+
+          return  selectRecruitingCareerPrimaryResume(key,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SelectRecruitingCareerPrimaryResumeMutationResult = NonNullable<Awaited<ReturnType<typeof selectRecruitingCareerPrimaryResume>>>
+
+    export type SelectRecruitingCareerPrimaryResumeMutationError = ErrorType<unknown>
+    export type SelectRecruitingCareerPrimaryResumeMutationVariables = {key: string}
+
+    /**
+ * @summary Select a saved personal version without deleting other versions
+ */
+export const useSelectRecruitingCareerPrimaryResume = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof selectRecruitingCareerPrimaryResume>>, TError,SelectRecruitingCareerPrimaryResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof selectRecruitingCareerPrimaryResume>>,
+        TError,
+        SelectRecruitingCareerPrimaryResumeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSelectRecruitingCareerPrimaryResumeMutationOptions(options));
+    }
+
+export const getDownloadRecruitingCareerResumeOriginalUrl = (key: string,) => {
+
+
+
+
+  return `/api/recruiting/career/resumes/${key}/original`
+}
+
+/**
+ * @summary Download retained original after owner and hash verification
+ */
+export const downloadRecruitingCareerResumeOriginal = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadRecruitingCareerResumeOriginalUrl(key),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadRecruitingCareerResumeOriginalQueryKey = (key: string,) => {
+    return [
+    `/api/recruiting/career/resumes/${key}/original`
+    ] as const;
+    }
+
+
+export const getDownloadRecruitingCareerResumeOriginalQueryOptions = <TData = Awaited<ReturnType<typeof downloadRecruitingCareerResumeOriginal>>, TError = ErrorType<unknown>>(key: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadRecruitingCareerResumeOriginal>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadRecruitingCareerResumeOriginalQueryKey(key);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadRecruitingCareerResumeOriginal>>> = ({ signal }) => downloadRecruitingCareerResumeOriginal(key, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: key !== null && key !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadRecruitingCareerResumeOriginal>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadRecruitingCareerResumeOriginalQueryResult = NonNullable<Awaited<ReturnType<typeof downloadRecruitingCareerResumeOriginal>>>
+export type DownloadRecruitingCareerResumeOriginalQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Download retained original after owner and hash verification
+ */
+
+export function useDownloadRecruitingCareerResumeOriginal<TData = Awaited<ReturnType<typeof downloadRecruitingCareerResumeOriginal>>, TError = ErrorType<unknown>>(
+ key: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadRecruitingCareerResumeOriginal>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadRecruitingCareerResumeOriginalQueryOptions(key,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListLocalGovernorProjectsUrl = () => {
 

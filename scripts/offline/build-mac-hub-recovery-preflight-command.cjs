@@ -1,14 +1,16 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path");
 const zlib = require("node:zlib"), crypto = require("node:crypto");
-function build({ catalog = false, routines = false } = {}) {
-  if (catalog && routines) throw Error("Choose one diagnostic");
+function build({ catalog = false, routines = false, routineMetadata = false } = {}) {
+  if ([catalog, routines, routineMetadata].filter(Boolean).length > 1) throw Error("Choose one diagnostic");
+  const routineDiagnostic = routines || routineMetadata;
   const bytes = Buffer.from(JSON.stringify({
     core: fs.readFileSync(path.join(__dirname, "mac-hub-local-db-preflight.cjs"), "utf8"),
     recovery: fs.readFileSync(path.join(__dirname,
-      routines ? "mac-hub-recovery-routines.cjs" :
+      routineMetadata ? "mac-hub-routine-review-metadata.cjs" :
+        routines ? "mac-hub-recovery-routines.cjs" :
         catalog ? "mac-hub-recovery-catalog.cjs" : "mac-hub-recovery-preflight.cjs"), "utf8"),
-    ...(routines ? {
+    ...(routineDiagnostic ? {
       catalog: fs.readFileSync(path.join(__dirname, "mac-hub-recovery-catalog.cjs"), "utf8"),
       references: require("./build-mac-hub-routine-references.cjs").buildReferences()
     } : {})
@@ -30,17 +32,18 @@ function load(text, req) {
   return m.exports;
 }
 const core = load(sources.core, require);
-${routines ? `const catalog = load(sources.catalog, name =>
+${routineDiagnostic ? `const catalog = load(sources.catalog, name =>
   name === './mac-hub-local-db-preflight.cjs' ? core : require(name));` : ""}
 const recovery = load(sources.recovery, name =>
   name === './mac-hub-local-db-preflight.cjs' ? core :
-${routines ? `  name === './mac-hub-recovery-catalog.cjs' ? catalog :
+${routineDiagnostic ? `  name === './mac-hub-recovery-catalog.cjs' ? catalog :
   name === './build-mac-hub-routine-references.cjs' ? { buildReferences: () => sources.references } :` : ""}
   require(name));
 recovery.run().then(v => console.log(JSON.stringify(v, null, 2))).catch(recovery.reportFailure);`;
-  const marker = routines ? "GP_ROUTINE_COMPARE" : catalog ? "GP_RECOVERY_CATALOG" : "GP_RECOVERY_CHECK";
+  const marker = routineMetadata ? "GP_ROUTINE_PRIVATE_REVIEW" : routines ? "GP_ROUTINE_COMPARE" : catalog ? "GP_RECOVERY_CATALOG" : "GP_RECOVERY_CHECK";
   return { script, command: `node <<'${marker}'\n${script}\n${marker}\n`, digest };
 }
 if (require.main === module) console.log(build({
-  catalog: process.argv[2] === "catalog", routines: process.argv[2] === "routines" }).command);
+  catalog: process.argv[2] === "catalog", routines: process.argv[2] === "routines",
+  routineMetadata: process.argv[2] === "routine-metadata" }).command);
 module.exports = { build };

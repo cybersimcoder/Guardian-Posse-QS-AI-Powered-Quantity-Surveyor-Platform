@@ -252,6 +252,8 @@ export const recruitingResumesTable = pgTable("recruiting_resumes", {
   contactId: integer("contact_id")
     .references(() => recruitingContactsTable.id, { onDelete: "set null" }),
   filename: text("filename").notNull(),
+  objectPath: text("object_path"),
+  objectSha256: text("object_sha256"),
   mimeType: text("mime_type"),
   extractedText: text("extracted_text"),                 // raw text post-extraction (capped)
   parsed: jsonb("parsed"),                               // structured JSON from Gemini

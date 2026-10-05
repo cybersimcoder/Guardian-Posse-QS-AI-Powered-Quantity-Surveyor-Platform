@@ -23,6 +23,7 @@ import {
 import { Sparkles, Wand2, BookOpen, FileUp, Pencil, Save, X, Users, Upload, FileText, Trash2, Target, Star, ExternalLink, Copy } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { API_BASE } from "@/lib/recruitingApi";
+import { CandidateCareerWorkspace } from "@/components/CandidateCareerWorkspace";
 import { verticalLabel, compareVerticalGroups } from "@/lib/verticals";
 
 // Cell colour mapping. Individual cells take the brand teal family;
@@ -1152,7 +1153,9 @@ function YourResumeCard({ selectedScout }: { selectedScout: Scout | null }) {
     mutationFn: (file: File) => uploadMyResume(file),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["my-resume"] });
-      toast({ title: "Resume replaced", description: "Your primary resume was updated." });
+      qc.invalidateQueries({ queryKey: ["career"] });
+      qc.invalidateQueries({ queryKey: ["vault"] });
+      toast({ title: "Primary resume updated", description: "Earlier versions remain in your career workspace." });
     },
     onError: (err: Error) => toast({ title: "Replace failed", description: err.message, variant: "destructive" }),
   });
@@ -1161,7 +1164,9 @@ function YourResumeCard({ selectedScout }: { selectedScout: Scout | null }) {
     mutationFn: () => deleteMyResume(),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["my-resume"] });
-      toast({ title: "Resume removed", description: "Your primary resume is no longer on file." });
+      qc.invalidateQueries({ queryKey: ["career"] });
+      qc.invalidateQueries({ queryKey: ["vault"] });
+      toast({ title: "Primary selection cleared", description: "Saved versions remain in your career workspace." });
     },
     onError: (err: Error) => toast({ title: "Remove failed", description: err.message, variant: "destructive" }),
   });
@@ -1265,11 +1270,12 @@ function YourResumeCard({ selectedScout }: { selectedScout: Scout | null }) {
             size="sm"
             variant="ghost"
             onClick={() => {
-              if (window.confirm("Remove your stored resume? You can upload a new one anytime.")) remove.mutate();
+              if (window.confirm("Clear your primary resume selection? Saved versions remain in your career workspace; nothing will be selected for personal matching.")) remove.mutate();
             }}
             disabled={remove.isPending}
             className="gap-1.5 text-muted-foreground hover:text-destructive"
-            title="Remove your stored resume"
+            title="Clear primary resume selection (saved versions remain)"
+            aria-label="Clear primary resume selection"
           >
             <Trash2 className="w-4 h-4" />
           </Button>
@@ -1621,6 +1627,7 @@ export default function Scouts() {
       <FeaturedClientNLS />
 
       <YourResumeCard selectedScout={selectedScout} />
+      <CandidateCareerWorkspace scoutId={selectedScout?.id ?? null} />
 
       {verticals.length > 1 && (
         <div className="mb-6 flex flex-wrap items-center gap-2">

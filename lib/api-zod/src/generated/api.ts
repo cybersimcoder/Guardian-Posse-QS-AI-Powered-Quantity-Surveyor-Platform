@@ -9,6 +9,253 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Candidate-linked resume versions and operator-recorded application KPIs
+ */
+
+
+
+export const GetRecruitingCareerOverviewQueryParams = zod.object({
+  "scoutId": zod.coerce.number().int().min(1).optional()
+})
+
+export const GetRecruitingCareerOverviewResponse = zod.object({
+  "candidates": zod.array(zod.object({
+  "candidateKey": zod.string(),
+  "contactId": zod.number().int(),
+  "name": zod.string(),
+  "email": zod.string().nullable(),
+  "resumes": zod.array(zod.object({
+  "key": zod.string(),
+  "source": zod.enum(['scout', 'personal']),
+  "id": zod.number().int(),
+  "scoutId": zod.number().int().nullable(),
+  "contactId": zod.number().int().nullable(),
+  "filename": zod.string(),
+  "skills": zod.array(zod.string()),
+  "fitScore": zod.number().int().nullable(),
+  "createdAt": zod.date(),
+  "primary": zod.boolean().optional(),
+  "originalAvailable": zod.boolean()
+})),
+  "kpis": zod.object({
+  "trackedJobs": zod.number().int(),
+  "applied": zod.number().int(),
+  "interviews": zod.number().int(),
+  "offers": zod.number().int(),
+  "portalSubmissions": zod.number().int()
+})
+})),
+  "personalResumes": zod.array(zod.object({
+  "key": zod.string(),
+  "source": zod.enum(['scout', 'personal']),
+  "id": zod.number().int(),
+  "scoutId": zod.number().int().nullable(),
+  "contactId": zod.number().int().nullable(),
+  "filename": zod.string(),
+  "skills": zod.array(zod.string()),
+  "fitScore": zod.number().int().nullable(),
+  "createdAt": zod.date(),
+  "primary": zod.boolean().optional(),
+  "originalAvailable": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary Match an exact candidate resume to open first-party jobs
+ */
+export const GetRecruitingCareerResumeParams = zod.object({
+  "key": zod.coerce.string()
+})
+
+export const GetRecruitingCareerResumeResponse = zod.object({
+  "resume": zod.object({
+  "key": zod.string(),
+  "source": zod.enum(['scout', 'personal']),
+  "id": zod.number().int(),
+  "scoutId": zod.number().int().nullable(),
+  "contactId": zod.number().int().nullable(),
+  "filename": zod.string(),
+  "skills": zod.array(zod.string()),
+  "fitScore": zod.number().int().nullable(),
+  "createdAt": zod.date(),
+  "primary": zod.boolean().optional(),
+  "originalAvailable": zod.boolean()
+}),
+  "candidateKey": zod.string(),
+  "candidateName": zod.string(),
+  "versions": zod.array(zod.object({
+  "key": zod.string(),
+  "source": zod.enum(['scout', 'personal']),
+  "id": zod.number().int(),
+  "scoutId": zod.number().int().nullable(),
+  "contactId": zod.number().int().nullable(),
+  "filename": zod.string(),
+  "skills": zod.array(zod.string()),
+  "fitScore": zod.number().int().nullable(),
+  "createdAt": zod.date(),
+  "primary": zod.boolean().optional(),
+  "originalAvailable": zod.boolean()
+})),
+  "matches": zod.array(zod.object({
+  "jobId": zod.number().int(),
+  "title": zod.string(),
+  "companyName": zod.string().nullable(),
+  "location": zod.string().nullable(),
+  "status": zod.string(),
+  "visibility": zod.enum(['owned', 'public']),
+  "applyUrl": zod.string().nullable(),
+  "score": zod.number().int(),
+  "matched": zod.array(zod.string()),
+  "missing": zod.array(zod.string()),
+  "application": zod.union([zod.object({
+  "id": zod.number().int(),
+  "jobId": zod.number().int(),
+  "jobTitle": zod.string(),
+  "companyName": zod.string().nullable(),
+  "resumeKey": zod.string(),
+  "resumeFilename": zod.string(),
+  "status": zod.enum(['shortlisted', 'applied', 'interview', 'offer', 'hired', 'rejected', 'withdrawn']),
+  "notes": zod.string(),
+  "appliedAt": zod.date().nullable(),
+  "updatedAt": zod.date(),
+  "source": zod.enum(['operator_recorded'])
+}),zod.null()])
+})),
+  "scannedJobs": zod.number().int(),
+  "applications": zod.array(zod.object({
+  "id": zod.number().int(),
+  "jobId": zod.number().int(),
+  "jobTitle": zod.string(),
+  "companyName": zod.string().nullable(),
+  "resumeKey": zod.string(),
+  "resumeFilename": zod.string(),
+  "status": zod.enum(['shortlisted', 'applied', 'interview', 'offer', 'hired', 'rejected', 'withdrawn']),
+  "notes": zod.string(),
+  "appliedAt": zod.date().nullable(),
+  "updatedAt": zod.date(),
+  "source": zod.enum(['operator_recorded'])
+})),
+  "kpis": zod.object({
+  "trackedJobs": zod.number().int(),
+  "applied": zod.number().int(),
+  "interviews": zod.number().int(),
+  "offers": zod.number().int(),
+  "portalSubmissions": zod.number().int()
+})
+})
+
+
+/**
+ * @summary Record an operator-attested application or shortlist; sends nothing externally
+ */
+export const RecordRecruitingCareerApplicationParams = zod.object({
+  "key": zod.coerce.string()
+})
+
+export const recordRecruitingCareerApplicationBodyOneNotesMax = 4000;
+
+
+
+
+export const RecordRecruitingCareerApplicationBody = zod.object({
+  "status": zod.enum(['shortlisted', 'applied', 'interview', 'offer', 'hired', 'rejected', 'withdrawn']),
+  "notes": zod.string().max(recordRecruitingCareerApplicationBodyOneNotesMax).optional(),
+  "appliedAt": zod.date().nullish()
+}).and(zod.object({
+  "jobId": zod.number().int().min(1)
+}))
+
+export const RecordRecruitingCareerApplicationResponse = zod.object({
+  "application": zod.object({
+  "id": zod.number().int(),
+  "jobId": zod.number().int(),
+  "jobTitle": zod.string(),
+  "companyName": zod.string().nullable(),
+  "resumeKey": zod.string(),
+  "resumeFilename": zod.string(),
+  "status": zod.enum(['shortlisted', 'applied', 'interview', 'offer', 'hired', 'rejected', 'withdrawn']),
+  "notes": zod.string(),
+  "appliedAt": zod.date().nullable(),
+  "updatedAt": zod.date(),
+  "source": zod.enum(['operator_recorded'])
+})
+})
+
+
+
+
+
+export const UpdateRecruitingCareerApplicationParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateRecruitingCareerApplicationBodyNotesMax = 4000;
+
+
+
+export const UpdateRecruitingCareerApplicationBody = zod.object({
+  "status": zod.enum(['shortlisted', 'applied', 'interview', 'offer', 'hired', 'rejected', 'withdrawn']),
+  "notes": zod.string().max(updateRecruitingCareerApplicationBodyNotesMax).optional(),
+  "appliedAt": zod.date().nullish()
+})
+
+export const UpdateRecruitingCareerApplicationResponse = zod.object({
+  "application": zod.object({
+  "id": zod.number().int(),
+  "jobId": zod.number().int(),
+  "jobTitle": zod.string(),
+  "companyName": zod.string().nullable(),
+  "resumeKey": zod.string(),
+  "resumeFilename": zod.string(),
+  "status": zod.enum(['shortlisted', 'applied', 'interview', 'offer', 'hired', 'rejected', 'withdrawn']),
+  "notes": zod.string(),
+  "appliedAt": zod.date().nullable(),
+  "updatedAt": zod.date(),
+  "source": zod.enum(['operator_recorded'])
+})
+})
+
+
+/**
+ * @summary Remove a tracker entry without deleting its resume or job
+ */
+
+
+
+export const DeleteRecruitingCareerApplicationParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const DeleteRecruitingCareerApplicationResponse = zod.object({
+  "deleted": zod.boolean()
+})
+
+
+/**
+ * @summary Select a saved personal version without deleting other versions
+ */
+export const SelectRecruitingCareerPrimaryResumeParams = zod.object({
+  "key": zod.coerce.string()
+})
+
+export const SelectRecruitingCareerPrimaryResumeResponse = zod.object({
+  "primary": zod.boolean(),
+  "resumeKey": zod.string()
+})
+
+
+/**
+ * @summary Download retained original after owner and hash verification
+ */
+export const DownloadRecruitingCareerResumeOriginalParams = zod.object({
+  "key": zod.coerce.string()
+})
+
+export const DownloadRecruitingCareerResumeOriginalResponse = zod.unknown()
+
+
+/**
  * @summary List projects owned by the current active local account
  */
 

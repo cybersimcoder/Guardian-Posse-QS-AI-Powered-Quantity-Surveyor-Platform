@@ -1390,3 +1390,17 @@ mtime_ms = 1791160042820
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0c4c2a80-4388-4857-b3f9-bc274373d457/9716552e-f766-454c-bcc2-2178d9902616"
 storage_version_token = "1791160049775012"
 content_type = "text/html"
+
+[[outputs]]
+id = "DD1MTRIJvDnLaVyyC2UGs"
+uri = "file://exports/mac-hub/guardianpossehub-private-routine-review.html"
+type = "html"
+title = "Mac Hub — private routine metadata review"
+description = "Self-contained page with the complete copyable read-only command. Returns bounded routine flags without private source, names, or hashes; grants no restore approval."
+logical_id = "4db2a054-ac86-4aee-ad3c-1817801c9a1b"
+content_hash = "sha256:a356bdc517191ca38e3c6501084256146d21b22b9a635663c553d743ef760b8d"
+size = 15440
+mtime_ms = 1791161184530
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4db2a054-ac86-4aee-ad3c-1817801c9a1b/3570a018-bd38-4fce-aa85-e607a8710b1c"
+storage_version_token = "1791161607002383"
+content_type = "text/html"

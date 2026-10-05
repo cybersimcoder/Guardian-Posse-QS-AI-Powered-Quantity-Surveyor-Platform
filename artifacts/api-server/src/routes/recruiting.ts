@@ -41,6 +41,8 @@ import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
 import { retainApplicationResume, readApplicationResume } from "../services/applicationResumeSnapshot.js";
 import { computeScoutResumeFit } from "../services/scoutResumeMatching.js";
 import { ensureScoutPriorityTables } from "../services/scoutPriorities.js";
+import { ensureCareerTables, savePersonalResume, storeResumeOriginal, clearPersonalPrimary } from "../services/recruitingCareer.js";
+import { createCareerRouter } from "./recruiting-career.js";
 
 const router = Router();
 
@@ -3767,6 +3769,14 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     if (!Number.isFinite(scoutId)) return res.status(400).json({ error: "bad_scout_id" });
     const owner = ownerOf(req);
     if (!owner) return res.status(401).json({ error: "auth_required" });
+    await ensureCareerTables();
+    const requestedContactId = req.body?.contactId;
+    if (requestedContactId !== undefined && (!Number.isSafeInteger(requestedContactId) || requestedContactId < 1))
+      return res.status(400).json({ error: "bad_contact_id" });
+    const [selectedContact] = requestedContactId === undefined ? [] : await db.select().from(recruitingContactsTable)
+      .where(and(eq(recruitingContactsTable.id, requestedContactId), eq(recruitingContactsTable.ownerEmail, owner))).limit(1);
+    if (requestedContactId !== undefined && !selectedContact)
+      return res.status(404).json({ error: "candidate_not_found" });
 
     const body = req.body ?? {};
     const filename = typeof body.filename === "string" ? body.filename : "";
@@ -3851,7 +3861,11 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     // "resume_upload_no_email") so the recruiter still gets a pipeline row
     // they can later attach an email to.
     let contactId: number | null = null;
-    if (parsed.email) {
+    if (selectedContact) {
+      if (selectedContact.email && parsed.email && selectedContact.email.toLowerCase() !== parsed.email.toLowerCase())
+        return res.status(409).json({ error: "resume_candidate_email_mismatch" });
+      contactId = selectedContact.id;
+    } else if (parsed.email) {
       const emailLc = parsed.email.toLowerCase();
       const composed = [parsed.firstName, parsed.lastName].filter(Boolean).join(" ").trim();
       const fullNameForInsert =
@@ -3933,11 +3947,13 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     const outboundDraft = await buildOutboundDraft(scout, tags, parsed, fit);
 
     // 6. Persist (per-scout record).
+    const original = await storeResumeOriginal(buffer, mimeType);
     const [row] = await db.insert(recruitingResumesTable).values({
       ownerKey: owner,
       scoutId,
       contactId,
       filename,
+      ...original,
       mimeType: mimeType || null,
       extractedText: capped,
       parsed: parsed as any,
@@ -4171,7 +4187,8 @@ router.post("/recruiting/scouts/:scoutId/resumes/:resumeId/regenerate", async (r
 //  one round trip. An empty q returns the most recent so the page doubles as a
 //  browse-all view. Strictly owner-scoped (never leaks across tenants),
 //  read-only (no LLM, no writes). Searches the text/JSON we already persist —
-//  no migration, no object storage; raw binaries are not retained today.
+//  Original binaries for new uploads live in private storage; this endpoint
+//  searches only retained parsed/text fields.
 // ─────────────────────────────────────────────────────────────────────────────
 function vaultParsedBits(parsed: any, skillKeyword = ""): { name: string | null; email: string | null; phone: string | null; skills: string[] } {
   const p = parsed && typeof parsed === "object" ? parsed : {};
@@ -4675,29 +4692,16 @@ router.post("/recruiting/me/resume", async (req, res) => {
       return res.status(code).json({ error: "extraction_failed", detail: msg });
     }
 
-    await db.insert(recruitingUserResumesTable).values({
-      ownerKey: owner,
-      filename,
-      mimeType: mimeType || null,
-      sizeBytes: buffer.length,
-      extractedText: extracted,
-      parsed: parsed as any,
-    }).onConflictDoUpdate({
-      target: recruitingUserResumesTable.ownerKey,
-      set: {
-        filename,
-        mimeType: mimeType || null,
-        sizeBytes: buffer.length,
-        extractedText: extracted,
-        parsed: parsed as any,
-        updatedAt: new Date(),
-      },
-    });
+    const original = await storeResumeOriginal(buffer, mimeType);
+    const versionId = await savePersonalResume(owner, {
+      filename, mimeType, sizeBytes: buffer.length, extractedText: extracted, parsed,
+    }, original);
 
     const [row] = await db.select().from(recruitingUserResumesTable)
       .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
     return res.json({
       resume: row ? {
+        versionId,
         filename: row.filename,
         mimeType: row.mimeType,
         sizeBytes: row.sizeBytes,
@@ -4740,8 +4744,7 @@ router.delete("/recruiting/me/resume", async (req, res) => {
   try {
     const owner = ownerOf(req);
     if (!owner) return res.status(401).json({ error: "auth_required" });
-    await db.delete(recruitingUserResumesTable)
-      .where(eq(recruitingUserResumesTable.ownerKey, owner));
+    await clearPersonalPrimary(owner);
     return res.json({ ok: true });
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "delete_failed") });
@@ -5675,5 +5678,14 @@ router.get("/recruiting/scouts/:id/match-resumes", async (req, res) => {
     return res.status(500).json({ error: safeErrorMessage(err, "match_failed") });
   }
 });
+
+router.use(createCareerRouter({
+  ownerOf,
+  loadScoutForOwner,
+  scoreJobs: scoreResumeAgainstOpenPostings,
+  scoreScout: (scout, parsed, text) => computeFit(
+    enrichParsedForMatching(normParsed(parsed), text), effectiveScoutTags(scout), text ?? "",
+  ).score,
+}));
 
 export default router;

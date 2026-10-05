@@ -4,6 +4,7 @@ import {
   User, Briefcase, Star, ExternalLink,
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { CandidateCareerWorkspace } from "@/components/CandidateCareerWorkspace";
 import { ApplicationResumeLink } from "@/components/ApplicationResumeLink";
 import {
   searchVault, getVaultResume, matchVaultResumeJobs,
@@ -403,6 +404,16 @@ function DetailDrawer({ result, onClose }: { result: VaultResult; onClose: () =>
                   </>
                 )}
               </Section>
+
+              {(result.source === "scout" || result.source === "primary") && (
+                <Section title="Career workspace">
+                  <CandidateCareerWorkspace
+                    scoutId={null}
+                    personal={result.source === "primary"}
+                    initialResumeKey={result.source === "scout" ? `scout:${result.id}` : null}
+                  />
+                </Section>
+              )}
 
               {result.source === "application" && (
                 <Section title="Retained candidate copy">

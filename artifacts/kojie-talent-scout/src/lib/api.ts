@@ -128,6 +128,7 @@ export interface ResumeRecord {
 export async function uploadScoutResume(
   scoutId: number,
   file: File,
+  contactId?: number,
 ): Promise<{ resume: ResumeRecord; contactId: number | null }> {
   const buf = await file.arrayBuffer();
   // Base64-encode in chunks to avoid call-stack overflow on big PDFs.
@@ -140,7 +141,7 @@ export async function uploadScoutResume(
   const content = btoa(binary);
   return jsonFetch(`recruiting/scouts/${scoutId}/resume`, {
     method: "POST",
-    body: JSON.stringify({ filename: file.name, mimeType: file.type, content }),
+    body: JSON.stringify({ filename: file.name, mimeType: file.type, content, contactId }),
   });
 }
 
@@ -182,7 +183,7 @@ export async function regenerateScoutResume(
 
 // ── Per-user PRIMARY resume ────────────────────────────────────────────────
 // Persistent across scouts. Tied to login (ownerKey on the server). A fresh
-// upload overwrites the previous one. This slot is for the account holder's
+// upload selects a new primary while retaining earlier versions. This slot is for the account holder's
 // own resume; recruiter-uploaded candidate resumes stay in their per-scout
 // records and must never overwrite it.
 export interface UserResume {

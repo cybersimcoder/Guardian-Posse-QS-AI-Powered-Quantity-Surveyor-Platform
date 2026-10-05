@@ -25,3 +25,9 @@ Personal application evidence and recruiter prospect evidence have different pur
 **Why:** Application matching legitimately supports the applicant's own resume, while a recruiter board must not silently rank that personal resume alongside sourced candidates.
 
 **How to apply:** Preserve explicit candidate-bound application matching, but exclude personal-primary and self-application origins from prospect ranking and plans. Show those exclusions honestly rather than presenting them as candidates awaiting a link.
+
+Retain personal uploads as separate versions rather than discarding an older upload when a new primary is selected. Recruiter versions attach to an explicitly authorized contact; do not infer an application’s resume identity from a shared email or a later primary.
+
+**Why:** The user requested that two resumes remain separately saved and independently scored. Candidate/job counts must not double-count a single application merely because several resume versions exist.
+
+**How to apply:** Bind tracking to the selected immutable resume version, deduplicate per candidate/job, and label operator-recorded statuses separately from portal submission intents. A shortlist or apply-link visit is not an application. Clearing the primary selection must disclose that retained versions remain.

@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac Hub — private routine metadata review</title><style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:1000px;margin:40px auto;padding:0 24px;color:#172331;background:#f6f8fb}
+h1{font-size:30px;line-height:1.2}section{background:white;border:1px solid #d9e1ea;border-radius:12px;padding:22px;margin:20px 0}
+button{font:inherit;font-weight:600;border:0;border-radius:7px;background:#14548c;color:white;padding:12px 18px;cursor:pointer}
+textarea{display:block;width:100%;height:380px;box-sizing:border-box;padding:14px;font:12px/1.5 monospace;border:1px solid #acbbc9;border-radius:6px;margin-top:16px}
+code{overflow-wrap:anywhere}#status{margin-left:12px}.note{background:#fff5df;border-left:4px solid #a96a00;padding:14px}
+</style><h1>Mac Hub: private routine metadata review</h1>
+<p>This is the next diagnostic for the two routines without repository references. It reports bounded flags needed to scope a local, private review.</p>
+<section><h2>What it does—and does not do</h2><ul>
+<li>Connects only to the previously pinned local <code>guardianpossehub</code> endpoint using the existing guarded configuration.</li>
+<li>Starts a read-only transaction and reads PostgreSQL catalogs. It does not invoke any routine.</li>
+<li>Reports query-local routine ordinals, reference-name recognition, bounded language/return classifications, argument counts, and boolean metadata flags.</li>
+<li>Does not select definitions, default expressions, search-path/configuration values or ACLs. Does not emit private names, schemas, owners, native routine hashes or credentials.</li>
+<li>Creates no database backup or restore and writes no database data. Existing private routine source remains local.</li>
+</ul><p class="note"><strong>This is not restore approval.</strong> Permissions, exact signatures, definitions, dependencies, search paths and trigger bindings still require private review. Ordinals identify only this query's ordering—not durable routine identity. Name recognition alone does not confirm definition equivalence.</p></section>
+<section><h2>Run the complete command on the Mac Hub</h2><ol><li>Copy the complete command below.</li><li>Paste it into Terminal on the Mac Hub and press Return. Do not run it on a different machine or change its endpoint.</li><li>Share only the resulting sanitized JSON. Do not send private source or <code>.env</code> files.</li></ol>
+<button id="copy" type="button">Copy complete command</button><span id="status" role="status"></span>
+<textarea id="command" readonly spellcheck="false" aria-label="Complete private metadata diagnostic command">node &lt;&lt;'GP_ROUTINE_PRIVATE_REVIEW'
+const packed = [
+  'H4sIAAAAAAAAA+08C3faRtZ/RfHpF4stxhIgXq2bJTZx2BLwAk63G1x1JI2wGiERSdj1pv7v373zkEaAHaftnnb3bHqO0WPmzp37vneu+vHAjRN60DtYHGxSqqVZErjZ4uCrReTGUZppfqqdaAn9sAkSqi8OotijPT9dHFSqWrznVcxfrUl2vfsSn8LrHLYX7YEAD4/X',
+  'SbwKUsphfdTSNbmNZneRq93vjnevg9CzYYZL01SFPvv7CEb/+HJwPhxr00H/TJuMR9/D69lgNDida+ul7ZKMhPGy9lMaR7azQUCx8xN1M30RaYc3NEmDODqsqkPdTZLQKLNTmmVBtNQPU5rAQFsMtqPN6rBSxekezHBISvfPl2912OEhUD6BYbPBbDacjO3L2WDa62X0',
+  '54wBSijxJlF49wlEsoREKXEzxAKn2DHO4bgQz0uAPGUI13Ga6cp9EFEEx7aDE/QKn7yOk6w8Ux2Jb2Ek0HU6GY1e9k+//epH5EFI0lS7SKgfBsvrbJbFaw02RCMv1QZJEifaR4CtMVYlGzeLE90FdlaQ3Zs1TYC9+WSQyni9ph5yV8uug7SGQ4G5+POVdr+I7iXTcaR4',
+  'oZ18A8Cy6yS+1SJ6W8aFLwZzAVV/EzGqaRlJljR7BcKnM+JrK+JewjYrHNfA1/TjHxaL9C/6ix79GTcON19WXlycv+sf/dO++gu+Ozle1TIKlEUQlQrDCDdzbk/eDqbT4dlgZk8Hf78cTgfw+3Y4+I4LraCFBuiiVuDsWroOg0w/XiySF4tFdFyp+UGYAW1S3NteVM76',
+  '8/7L/mxgX05HHBuOTFrha+AecIVaSKMl6OizkxPNzJFUZ9tvhiCNY0B7ap9dXoyGp/354EziGtJMuyHhBrmA8N4ZV7WErkPi0v002kEM/xxXtQUYnkoNrM5KLzA8/kF/d7g4uKq8g1GLxQwpa34htsKWBcLK5dlvLQ0DWNqsakemAgfnf/HjAv4huC0A+zY9HgzOZvZo',
+  'OB9M+6Mt/uCeN0nIrrPkDoQL7gABFC6YK+CCTGmgJ+41SvKeFYbjt/3RkBESJZcj+uzd4mAN6rgELe0tDpAs8vZDCA+uQOXccOPRVIc1a2DtstiNw2ITgzFYuYE9nszti8lsfj4dgPmTiOMKOO2apNfaL79o72q1Gt6nlCTu9QVJyCqtvad3qV65qqXxiurvUcDeM+lY',
+  'HKRpuAJtAWgwGeHhv535oDn9MNTV4VLIvlFE7HQyHoP1RTM3ucCfx7UBbRSQmGEPlxFZ0ZKcvftlsbj64ngpBOkrlaBh7JIQZ3GCmvV2zYD/TH7b65kluuLAgp7z/vR8MGf0HPwDhX84t0eTyQXatzKGKOKA4XizckAzGXfgiYIJf1ML0mGU0SWMYe+RD2zq15qZX3+j',
+  'tSyrYRVclUtfTKZzSaeSDko3UtXQh6DjTdPbOPEKIeUMk+MAU4+i7bucDk/j1TqOwIdwrME5M/IKTRIGQ2OABQvwEsdoLx6CIkdUtJ60ngKMxOwxDPgIvvCOFimSMxifTs7QNu1XpuMf0B6To38ZR137SrmuHV19NKqt+r20JZIsqmQ/YxsGlqD1MMD2gumVpoO9+jLf',
+  'S2WfWIOFH8+H8+8lv2Z7BVtoiSDstibpW1qH9gDcF01YZFaIuBekxAkpl2gShvGtMB5iMF6LeInfgMcO/Lsjl5Ru/U0YlpRBLF6pcKKITc5m4BUmZ4OHdpbQbJNEwDHUpSoT6eqDElqVJKgWYjaLN4lLe9uyxsj7anh+CcLP/McBSNfi4E3/lIVK9tngVf9yNIfH6M7v',
+  'FY8e30bUexWEVAfPiSgEsO46CW5IRvExkN8nIfL/o8Ia1GcfXGSakQzDTjZZ0eg0A21mUBlv2O3sbuXEoDmjIHrPHz97Z7AFVbJmNXigChs+YnLwXNNVvF5oRmy027BP+K3XK4WkXY5n/VcD+9VwNLDfDOZ9dC6q5VOhPH+uiTWZKcdfjm8a/IuiWW6YRru+A5tTewe6',
+  'YG+abRF5vZzHcai7JPIC4DYnc4miEI6GnKZ4hZaGkTWfodAWjfoxxA7xGgKH42twRk5Cb3/ZpKCGx8yiV+DilIYhSfjIwlH+EgbO+kMFnv11sfAg6IAB7344vvoSfp0gEsNxIMSy3ma1rkg7gGhtCfvpaAh6DEYf4h5U6wdkniGtF3KGkDgBJF+N2DRNxVJwuNyzDE4v',
+  'ITQYDbZIjEC2iOwHkXcBqOsFbX0IonVOYGbaY18Dk3AMlMvpxrX8GKjHaYcxlXQJfGYI8krRKP/4xUeEco+UOkYi/SgMN+4QOEd/DtIsZXzjc2BLAl0hAPwx3/xX6hqAkboA3Kqwn5WBw1uADBMhq9nQEpw1cd+TJU1zUfK8IMknyeA44sGxvisXQiok0yPJcU2DqAey',
+  'GJ1UNaeC04U3d0QEvjj4K3DonXmF6tPtdivakRxCHhoiSaBwiZkz4JLcR84KuUGfmySgFGzo/viLjzhjlyP7eMJM1DZHcqMnkWE+kv0R0jiegBQOZ3N0pq8nbwYvp4Pv7AuIHe1Xk8uxCDVUOaQ/U3cKlNczWKCqQcaUVjUa3VS1IFpvwN7jgE2G28jTdrFPjFeS7cAE',
+  'QwsxpQTyYxkopHceZLlo9jeZ30G5zoIVjTdZTzMN+FeVpHkfhOEsWEYkxMGz4fm3w9EIx6/Izy83PrjFHouyWuCAMi+Ie6g062AtHOT21ZV2/0A8Mga78BaMJdfnv18Opt/br/pgls9Aue1p/zt7cjm/uJyXg5OkRln2C1KS1NDBbFJmm43Kr4Gr2gyA5gE9ilxKZRuS',
+  '9i0vUQgyM/IKypeMNcAAmgu2KKwGMh0diTIH0EVA2EQeBduEei+BKVHOipHsBNVxy/Jqi4V+wTUUM5VFRdNRO2HYYlFjevplhd2kv3xROa4hbJ1jpthdBn7bskKWzaso4+ngdHI+Hv6zCJkFrdg80NUtIgHOEWWXg+hG59UAkEdeO6lqPFD8WIp0IJPiwc3F+WvIu3qi',
+  'hlDjERB/2D87m/YKMBfnGM33tBkwKlqKZXjSIIT44lxmjDm8Ioq6OGflIfmCBVV8GuCSQ5PB9gvAERbsz2bfTaZn+az8/T1EGB/vi4UhxMMILx8oYzR4JUJcez58MwAJRO2yUFMuzvsXF+P+mwE+Wa6P0C5j6eloLQsuMErChwUgeOdLqOGrfC9yQnx55EKi4JNNmNl7',
+  'S1snwDEYgzpEV1gJEwbhxAJzgG/A473PH6KR2BMg8gB4SlNYRhR9tviuGK8bJfW/Aan+22wyBlImKeXFnj2pP7AK5DEPpXaEkhsGrizuNXXfo3OTplHU/ebF7nvazYuafK6dsPQctbGau0k/WG4S6p0JeXmD6NCUzStyQJi3LVccANlk10DKAHYBqw09vM7uVCA8GywA',
+  'KPK3DkB9vD4nmzpHUJJNk2qwjfAFyL86h6fVxTosmRABGis8Cms2hVxyGUE46/VYRcz7aFVbeX4ndAzgCcPFXf59bkImrNxbY6WbVOccqPAaiKgvfaM9kwWjUuDEzfjJntJizvU8E5xMbSxA21iAxrram/789LW0SRoHVcvZzy/EO16/ZCO+yp23MD8iBLnJN8eFm6RY',
+  'Ks9FPNlEulLBFJXy2jokGcQmK1Hk8UhyCyHyAatFiCFAd4gdYPLJPgeVp1/bdQlOH0w2TnZAVTUMTffkAnFawzcQ0OmVcjk0Rl+E42o/xUGk4yh0z+cbkngBicCJpPT1xtmuosbADLKTyeFzxYHIYZDAnUGOjGXoO569KW92UjsZauRjthIsPX+RpwAsh5MEBFP8LQZc',
+  '08lk/niVgOtHaf8IG/dfA/dbi32Qu4jKSUUawieKhDdLNiWv7FBgfMEENoMnZGxWQR8+UCnj8XxRKXpgnjifTOwR1svKuHPF1U7UsroAmMVCMWU0x06TmC0ZRn6sV4o6kgIwNyOqkxVGUKn1gc/TyS0J2PlSLYzj9xtEVhlRqeQmqeSwS6WVT5QLpXfIiQEsnIwuWaqI',
+  'ud3+YqEowX3UMNbuaVyWL/rz1z2ZpkGs3+N/8C5lV/gXsRj1x+c48JTdnNr90UjcCosm0iSIs5C5asZYZU+FzUQKKvEgvhHRjQIFo7RTmaCXJJBdgaIif9jkCguXeWC3VRxdnsGzYtlyzlJaQuRiL8qo8TymNJAnNDIc62nRJgzVwprqHbiFxEMC1c/ngS3bOV8Xo9t/',
+  'cFYfibT56ENflI6Pbvgvlh6nU7Dms/nk4gQFovBjn4wcq3giWdmNL56muUwshfrQDxsSpvoD2lvZ1s/T1yA3kD2cXU7R6py+HmyLJafZG/IT82hvkL8+KE6i7yPmMU+4tkp+PJVBccSKycjOzzwUxyeDoMlL5iDP9sQtr0ENt4JoQds8slBCaQwKensihEfiIKRoVRnQ',
+  'fzziYcMfi41kyVIJh/gjZF4et01FyFYCiNJ3AbTuaVwDFQ2tljWnuk+qqyrbJEg2iz3pZyNK0mxWjOltqeMLGUCUHuf1jBrWM4yrivbNSUlAuMaJBcEyybxcqdEOxmcXkyHkYozvzBxixPD68qUtz7hBiU5Hl7M5xA/9+XwAWRKazi2JeHkHUdxl5F6TaIkBHmdehjkD',
+  'MhZXHTMX2i9kySEuGPwUVB2cOU1nwMcVQWdMkRSBS08ZtDSffImrYqDibXJeAaNYXXgnX0goitkrEoQgPDoLy0RsdXysjSkQCcvLEXhussGT6xXIKWGrYS0mvUshVzlm5Sge06UwkCWeGQkiIHOUBllwQ1nVvCYVNA4prxroLONIme8Ec6araocmKScC2IUUswUepAag',
+  '4yRyaexvHci/kKEnhimF7irZSv9tfzjiFUoly/wE2OfPyyEtJqH8sld+Uc4+E3LLOgPSfuSdgmqiggETJKMGb4ZzdgL9MLOqXDS1ugghZfQJPic75actJmcoK8Xwg5HaCkmPYQREa5uQqhEwKPWNDH9O2FE5M3oYUdfQGug3mCBIHoXxcptDNwpKlRpLDvWSDCGifN0a',
+  'Py5nCSC6iqoSOFXLHqZa8mfVvFJTVZ1nVVQBq2WhBZE+qB5ArBsDjLuHG39Er0ep4aZ2vCLu0fXGOZLzj/J2lJ9KzTfs/ImCcKRbAFiXzVEOBlJziF+PiuHbgP7XxfM7dPE8rYeHo8k5goucTvqjwex0oOsP0Josl/qn6K8dYpiIS2PXAl4DNiFY4A2YRXgc1uBGPH4P',
+  'zkSOxGtmFw5BCTZY3zmNN1FWAGJV4kMef8zv1vkS8CSD217PCZZgiDmMlAKhwVufsVplIsfCY4/6AOaapKfM48g3IvEazjQwPdr4cjTigGBgX+BzxotTqYqSKFilkCsZOxPegAXKR8NgTA7T0hJyP+mMZsp+QDhyYLPNWvKS7YDfal/jgmwAqxZhYl9iIUkScmdzS6az',
+  'mVniI52AiGalCsn91yrKsw/hy9i7y1f5EDpwu0sODFsTESzNQDSFouEc9gpUVwpPDLnxq+nkjSpFcJmA4Uy1714PpgPIp0N2RHJS0iE0uRVtMj0bTLWX3wPwGE/A9oBCtmlrGP03iD223iHcdE1cqkVgQLQIgWBSI4WSvds/VQqrFuLMUJ2Jr2ASxz6qRema4Y80AjD6',
+  'YQHosHoYRMgVFjzaKYtKDitaf3y2NXE0/Hag4cwshvDt/w4BPg7CV+ykZiYJau6jgUfXNPI0j3lUjpdXY714DOvDXYod9noJXfJ2PVzIq4Hyii3iVvkzgIvSgiDoIbMo765gJqr8nt4/ZrlfjfrnM5gAmdWW+mEscZCrnLzb1qvt50x92MNCSURUwsYJzZDTCj2QT4RQ',
+  's9s9ggvZXN63OKU3Ab19StOi2rA45bYTgr6MoGcAx4dgHmxfhBmTyzn2bfHaz0NlYtnimEeh6Wa1IknwL4rxBfjOVKnvPeujqteClP3qNzVp0VlZq7hVqjpYL1f6X8oAOHjsZ8CrGoa48BDDHhQIiP0SsOAODUUhhoc+5V6xZ8qqyvwEA0WQDhR9xhSpaewGHQBWXPiE',
+  '9+qC795f7az2/LlcTdPyjqsZ8ansukpqJUeCM7StZ5jpGE+BVHgdAaZ4gJa/BIKpweO7cCBKoyTCwlRFaVgthFAvJ9siRdqAXK2EzDH8e7vszfMBDBTT0oAVWes6ZJEBO/HW86PoOIGMDk9PA+1LzczPVTGIhOQkTiDqFMGaWntnwsHq5nDFuEt9RTCSGqvm5dAkq09R',
+  '3fgRbLhegp9hvJe/LvsLXhyLgeUOJZQ6DqIC+UVxx9KYyRwsn30xHb7tzwc2ls0u++dFCoOVW0aEb0HG2OI+W2jN/hL293ZrNRRHvhJeFasoQEuy1NsWLoWQyEWx8ZLoIKHq9XaXtTzNp8Pzc4Sv7R/VYaPeTrD7bS860gq9CskSVhInHT5kE4MI1AZ2xUUT5YAJ5rv3',
+  'VSaVV5WKgiwL3dML3lXERbJUxbjPRwvBeVmUBPjhNU8qmQMvCgJnl1NMK21pAeVZSb4BdqwcoLlLpUfg/uItO6uBHLF/OsqTQ+4TlZISc+o8+U8naOxxxphgcn0WQEKe7ckrha5w2Riw02x25qYWCnJ9wupCfw0e9IZ3GuCQ82l/DKDsl0qxS5b1q/Lgaf8JDThYlvnd',
+  'bzVOse8v8GVNSanwfKLImFjInStlqn+iMicpLtVj2/fsVOcg4+f1dBk5YF7yRkiXzjJVlgbveqUqw7zyGVUU3k61U18oTGHR41Jgswssr21+TumkXDVhTvqzKxNb1afvIOp5cqnp6dWLhwoGOQeqKFN7E39BtT/vBz9FAYKfUe2rPrCznCPPKVoMtssGvBeExVilhjjR',
+  'OXhcNIf91Wwdm62a2bTNvNGKkeP4WJtDdEi19cYJA1cLGNv9AEyJtiJ3mkMFfan3FRhbDBTS62CtBSkL1oWJ0IiwETWJ2sXly9Hw1B78Yz4YY5IzE4fIEM7qJT/IDlXc5G6dxfxuswm8ozhN17J5FyNQOdBGebbzbog0D40xlYBkk49zAyxI8OtrhiC/drKEUnvJz5mK',
+  'W9k7j2lDEkflLxNs37vNV8HypniAp8kONgOKZbJMIAxbu8uu46ixye9pEqrX+YubjrJWoGyG30NytI5BjO/4KGzySEEkqOfk+K5Jkq0wqLoqpEKQXgYEW5QvqK6ywOU/RRCysxOBmXj0GXsLMzdULjclXB8sfH03nL8WwZ8tgzmtP9Ow2iJSw7yo8p+XJmv/TXnyIqr8',
+  'r1D5bypUsrwcaYDLPFahhIFMaPIKkniwt4aUQ+WL7OZYymIu3ut/EXC2NHLP/JHQkCfXVplwPio3pUpqXkd1BaICF9vlCW9OADGSn7gz5CUWOYx8b2BYSmD2blY7h6DyQgWtffhUjYgp0inf2a/5OlRMhSjxBuQS0tLf5ytRBaO934gqQe5jRZdCOkXZpXjwcOGlNIpX',
+  'DKhSMaBbRQ92zlZAM0r3X59orYZahJGOroQb/xAEW5f2YaigtrcQclPb1Q+x3d0X2tfaI1WmrRm5quwDl798jJIPzNguPyk1LOG+dmj8yWqQq9STuI58g91yBToPYgOpxMalug5CBdpaEUmU9qUEVEU4nDt7CLqPtw8shDk+33RRNikx/1ECb30YA0niaHL+cE/rbqmK',
+  'R9ADKWDDIpLulQVPfMLBpH4nTsbvV3WGd+4FsOqQXdMkB80oM2UpA/Bvq2rx4FLPHl6rVEbbX3LbfVpVt71FVDYg3ZlX0Fwglig0yANWhpbKQykBBYchs5Wvewq7hUnv5TJ6LwlZfPVC8tE1lmFR/D6TQO7lKCuqZJdIq3t/mPj795vvQN33s09u/Em6o5RciiZ/bD2g',
+  'nh7EVU35KJCdN8pPA99wx/HAp4FB/OCngQ99CqizoiE3LZ5sNGWtiul272lPUz4vLH0qqCIHQB8DqTak9h75EvETnyKypXY/RSyZA/HNYLlz5IFPBrfrXmodibdAJTHGNbxutFsOC2JZDPNZEcxPq6LPmD3EyxcvdnqOc+6wIlvR+Kz0echnlT3d0GyBX9EALRqdQVpK',
+  'jc4MB/YOYO/pelbEk7eHMvEs8fi39UcrC/Be4scXeHoLcpWrh7pAqZmRFwnYp1ultsad71Gf1l+cdzFzCv+7u5hd1rj8pFZmxmLx9bvg8u/T2rwQLbKiv5nLEu9wxnWKfufKH9/wjGC3ZZ9X5biSiQods46qyPDnWyKz/TFtyQJdDMfjwZn8YO7Rfvp/c/817pnLidLD',
+  'LDfEP99iLMs/u+PWhpUf8RBz74bk92yijXdLPCGikcKZtzXLFX9rTzPAfFpjM7PdpZ2VyfGUr6zY/4mmZRhms7L18dSjBCjSvxPpPfTt77J2Dd+T7NJWu/UDZuaz2q3V7wZzzHealvd3IT/ST/xYu+ziN/Xp5odAZL0ORevz/NH+WywqY5gr+j1LJx+/5XTkySdnew6+',
+  'wBzMJ9OBvZO6PHzWtXvGpRyusFOt8nHhGKujL2MvoPlxZT/y+Mnjg4eUm+h9FN+W86GdI6VPnzUOx29B3yfT7/d84PjZR21KAUQ5a0M9+E87aBNJ2H99rzA76lOkk0lraWLhVVWxlp3A8uD4oPfu4wFr2TjoHSyxvTeino2uzN5gE7sNmZyHI20wBjTiFV+AwIv0MIfn',
+  'u/BEpmn4jJ+lwEPMV+CBD5eyMYIpDSx7VTzCFgfxqOh5OOhhW0T1AJsQ+ek9API8v9twfNIwOh2n3upYtEEaxG02jJZPjaZHm27H6Zp+ve1bTsfyjYZBHNJuNxqk67VaDmLOvtQAWCQB/QPTmh6TdXDEi83HaeIeo3bT9FhS4whscBABv2pZms/PMTKIX3c7vku8esur',
+  '06ZjdkzHbXXa1Gq4tNHCP03itQy3bTW6DXB2lktbra7RbHgWtToH99V9DBBLAvmxAB9Sb4kV8z8DCxy/C+SlFGjfbrQdv173m0arQTzquS3Xr9NGu+U5Jmk1rE7bsNpG0zdaXscxTZhptv0nsSDln20UTJgLgrxMAiDFXk60OnXHcruu5XjtOtDbb3dbzWanTjt1lA2r',
+  '24RLp1nv1j2j3TUI9Q3XM6hfbxoNq9tplDgR0iUJbR7D2Dlb6CpgbYO2z3Us/XOwBJIb4IbfaXXcDnEM0nXbbh3232xb9Va37QEtqOWZ9WbHcygIYMczLaPebNKWWzfrDePzWMJI85ZR5lwQZoBSmu7lStPwG902MRuW53ca1HRMlwCNaZO0LNCITqtbB3FynE7bM02v',
+  '5fsNr+k3/bbjNRudLqBU4kq8xEMS241XEJkQZpYS9zq4ofYtZPJ/HAesttN0nXanXjeA/MRsWgZ1SMcjHaPlEKvtNjvNug9Wy4VxtO2AajRoy/ApWKWO51qfY5eACEdAhL3Urlue2yZN0/DBJrXrgESn1WrU24RaXVI3qdfwGn7XsLqgpB3aMJtep9P24U237jQarW6J',
+  '2gl1k02AJ3926sLa9joJYmzptdn/ZYG10/4uJD9Yc2CgX6BXB3s4ULd2edDZ4oFvWA2w/E4XjH/D7datruNYpF73Oo225Xe6jS4ohmH5DWL5Zqvdqndc12k4HcNpNZ365xomRpELThCI//ZbJDA0Fpglt1V3PeB42wMy18EvNYx2y/GbtN5s19vguiyr4dWBI8Q0QIMN',
+  'A3yH7/juZ3PDXpPg92MJHjkKHq/tiN6Ku73sqT6FQ82O0fU8E1xis+61qNuBC9qAHbseqH6TdlzPNRqeC16+Cca7YxKngfa5ZXQsyzS7/7Ec4qvatxiwMnb9cZaqSdxui/gmdQ0IQghszG0Qw205jQ4QwTPqpk9ARajrmmbdgt82OIim4TU9cJ/NZv1PzwOsBtgksLE5',
+  'aE1tCJTt1SZjSewfR3UgtGt1Gh5z0HVqEhdCP8vvWqTTNJxuy2l2nXYb3rUgtIVohBgNMGFd9tgAM/55VCfBgG1+uolmGStN7SF7t+m4sHIHqA2BG6ENrwXxm+eRbsfzrK7X6JC671hm1/XBO4MX81pm02xBaEFanW6TlMieYiBAg2Vke/HSj2MIlbCjB2Q+ZRHstZ3C',
+  'y9/JXfwqDrht6jse7ZB2o+VZTp14FsgdhIngBB0I0JtgZRrdrkddy2ybHfCYXqtLHNOrG14HIt3PlHtJjzNODrAJ5yTbz4gGhKgN03IhigMhoRAIQUDqGx6oAAR0ptGm4Kt8q2GB5nZaxGi2XdcAawgm0nCo3/oEI5h3SGgI6Tf948jftQyTeD4EeA61SLPRbre6TaPu',
+  'dh2Q7i6td5uQQXSNbr0DESGxKDWsZqvrgCFyLMgxPtf0/3nIn2dywgcwW0S9P9ABmG7XJBAXWR5tWA6kqE1CDcgaCDha2nUge4WEumk20RkAMdqeUwetgZzVMcECuH9mTlzd/z+hOs7L22AAAA==',
+].join('');
+const bytes = require('node:zlib').gunzipSync(Buffer.from(packed, 'base64'));
+if (require('node:crypto').createHash('sha256').update(bytes).digest('hex') !== '0ac2654560fed02b07f0862a8275729bc7421e12ea2b9050f46315ab2749bd2c')
+  throw Error('STOP: preflight checksum mismatch');
+const sources = JSON.parse(bytes.toString('utf8'));
+process.argv = [process.argv[0], 'gp-recovery-preflight'];
+function load(text, req) {
+  const m = { exports: {} };
+  new Function('require', 'module', 'exports', text)(req, m, m.exports);
+  return m.exports;
+}
+const core = load(sources.core, require);
+const catalog = load(sources.catalog, name =&gt;
+  name === './mac-hub-local-db-preflight.cjs' ? core : require(name));
+const recovery = load(sources.recovery, name =&gt;
+  name === './mac-hub-local-db-preflight.cjs' ? core :
+  name === './mac-hub-recovery-catalog.cjs' ? catalog :
+  name === './build-mac-hub-routine-references.cjs' ? { buildReferences: () =&gt; sources.references } :
+  require(name));
+recovery.run().then(v =&gt; console.log(JSON.stringify(v, null, 2))).catch(recovery.reportFailure);
+GP_ROUTINE_PRIVATE_REVIEW
+</textarea>
+<p>If clipboard permission is denied, select the command field and copy its full contents manually.</p>
+<details><summary>Command integrity</summary><p>SHA-256 of the complete command, including its trailing newline:</p><code>6f14366cf5b66fb94124f54cea6a9b229645865479d65dcab08d05c964228c28</code>
+<p>This checksum detects accidental changes; it is not a signature or independent trust anchor. The command also verifies all embedded modules before running.</p></details></section>
+<script>document.getElementById("copy").addEventListener("click",async()=>{const t=document.getElementById("command");try{await navigator.clipboard.writeText(t.value);document.getElementById("status").textContent="Complete command copied."}catch{t.focus();t.select();document.getElementById("status").textContent="Command selected. Use your system Copy shortcut."}});</script></html>

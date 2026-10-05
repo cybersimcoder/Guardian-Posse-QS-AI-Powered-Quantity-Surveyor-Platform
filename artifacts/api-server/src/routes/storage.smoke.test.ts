@@ -14,4 +14,10 @@ describe("storage route — module integrity", () => {
     expect(isProtectedPrivateObjectPath("/compliance-sources/cmmc-l2-rev2/nist/file")).toBe(true);
     expect(isProtectedPrivateObjectPath("uploads/normal-file")).toBe(false);
   });
+  it("blocks private resume originals from generic object upload/download paths", () => {
+    for (const path of ["candidate-resumes/private", "/candidate-resumes/private", "CANDIDATE-RESUMES/private",
+      "uploads/../candidate-resumes/private", "%63andidate-resumes/private"]) {
+      expect(isProtectedPrivateObjectPath(path)).toBe(true);
+    }
+  });
 });

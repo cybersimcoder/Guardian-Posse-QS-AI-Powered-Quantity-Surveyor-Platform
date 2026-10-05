@@ -35,8 +35,8 @@ export function isProtectedPrivateObjectPath(rawPath: string): boolean {
   // also catches paths that traverse through a reserved directory using dot
   // segments or alternate slash encodings.
   const lowerSegments = segments.map(segment => segment.toLowerCase());
-  if (lowerSegments.some(segment => segment === "pi2-captures" || segment === "white-label-logos")) return true;
-  return ["evidence", "cbs-corpus", "compliance-sources"]
+  if (lowerSegments.some(segment => segment === "pi2-captures" || segment === "white-label-logos" || segment === "candidate-resumes")) return true;
+  return ["evidence", "cbs-corpus", "compliance-sources", "candidate-resumes"]
     .some(prefix => lowerSegments[0] === prefix);
 }
 

@@ -5,6 +5,165 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type RecruitingCareerResumeSource = typeof RecruitingCareerResumeSource[keyof typeof RecruitingCareerResumeSource];
+
+
+export const RecruitingCareerResumeSource = {
+  scout: 'scout',
+  personal: 'personal',
+} as const;
+
+export interface RecruitingCareerResume {
+  key: string;
+  source: RecruitingCareerResumeSource;
+  id: number;
+  /** @nullable */
+  scoutId: number | null;
+  /** @nullable */
+  contactId: number | null;
+  filename: string;
+  skills: string[];
+  /** @nullable */
+  fitScore: number | null;
+  createdAt: string;
+  primary?: boolean;
+  originalAvailable: boolean;
+}
+
+export interface RecruitingCareerKpis {
+  trackedJobs: number;
+  applied: number;
+  interviews: number;
+  offers: number;
+  portalSubmissions: number;
+}
+
+export interface RecruitingCareerCandidate {
+  candidateKey: string;
+  contactId: number;
+  name: string;
+  /** @nullable */
+  email: string | null;
+  resumes: RecruitingCareerResume[];
+  kpis: RecruitingCareerKpis;
+}
+
+export interface RecruitingCareerOverview {
+  candidates: RecruitingCareerCandidate[];
+  personalResumes: RecruitingCareerResume[];
+}
+
+export type RecruitingCareerApplicationStatus = typeof RecruitingCareerApplicationStatus[keyof typeof RecruitingCareerApplicationStatus];
+
+
+export const RecruitingCareerApplicationStatus = {
+  shortlisted: 'shortlisted',
+  applied: 'applied',
+  interview: 'interview',
+  offer: 'offer',
+  hired: 'hired',
+  rejected: 'rejected',
+  withdrawn: 'withdrawn',
+} as const;
+
+export type RecruitingCareerApplicationSource = typeof RecruitingCareerApplicationSource[keyof typeof RecruitingCareerApplicationSource];
+
+
+export const RecruitingCareerApplicationSource = {
+  operator_recorded: 'operator_recorded',
+} as const;
+
+export interface RecruitingCareerApplication {
+  id: number;
+  jobId: number;
+  jobTitle: string;
+  /** @nullable */
+  companyName: string | null;
+  resumeKey: string;
+  resumeFilename: string;
+  status: RecruitingCareerApplicationStatus;
+  notes: string;
+  /** @nullable */
+  appliedAt: string | null;
+  updatedAt: string;
+  source: RecruitingCareerApplicationSource;
+}
+
+export type RecruitingCareerMatchVisibility = typeof RecruitingCareerMatchVisibility[keyof typeof RecruitingCareerMatchVisibility];
+
+
+export const RecruitingCareerMatchVisibility = {
+  owned: 'owned',
+  public: 'public',
+} as const;
+
+export interface RecruitingCareerMatch {
+  jobId: number;
+  title: string;
+  /** @nullable */
+  companyName: string | null;
+  /** @nullable */
+  location: string | null;
+  status: string;
+  visibility: RecruitingCareerMatchVisibility;
+  /** @nullable */
+  applyUrl: string | null;
+  score: number;
+  matched: string[];
+  missing: string[];
+  application: RecruitingCareerApplication | null;
+}
+
+export interface RecruitingCareerResumeDetail {
+  resume: RecruitingCareerResume;
+  candidateKey: string;
+  candidateName: string;
+  versions: RecruitingCareerResume[];
+  matches: RecruitingCareerMatch[];
+  scannedJobs: number;
+  applications: RecruitingCareerApplication[];
+  kpis: RecruitingCareerKpis;
+}
+
+export type RecruitingCareerApplicationUpdateStatus = typeof RecruitingCareerApplicationUpdateStatus[keyof typeof RecruitingCareerApplicationUpdateStatus];
+
+
+export const RecruitingCareerApplicationUpdateStatus = {
+  shortlisted: 'shortlisted',
+  applied: 'applied',
+  interview: 'interview',
+  offer: 'offer',
+  hired: 'hired',
+  rejected: 'rejected',
+  withdrawn: 'withdrawn',
+} as const;
+
+export interface RecruitingCareerApplicationUpdate {
+  status: RecruitingCareerApplicationUpdateStatus;
+  /** @maxLength 4000 */
+  notes?: string;
+  /** @nullable */
+  appliedAt?: string | null;
+}
+
+export type RecruitingCareerApplicationInput = RecruitingCareerApplicationUpdate & {
+  /** @minimum 1 */
+  jobId: number;
+};
+
+export interface RecruitingCareerApplicationEnvelope {
+  application: RecruitingCareerApplication;
+}
+
+export interface RecruitingCareerDeletion {
+  deleted: boolean;
+}
+
+export interface RecruitingCareerPrimarySelection {
+  primary: boolean;
+  resumeKey: string;
+}
+
 export interface LocalGovernorProjectInput {
   /**
      * @minLength 1
@@ -3678,6 +3837,13 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type GetRecruitingCareerOverviewParams = {
+/**
+ * @minimum 1
+ */
+scoutId?: number;
+};
 
 export type GetLocalGovernorEvidenceParams = {
 /**
