@@ -29,6 +29,21 @@ that shared history or native installation would mislead a future Mac update.
 history synchronization, never force an update or override branch rules, and
 clone into a separate directory until target-state review is accepted.
 
+The managed GitHub OAuth scope set can permit ordinary Git Data writes while
+rejecting a tree containing CI workflow changes with HTTP 404. Do not assume
+repository read/write access includes workflow-file updates.
+
+**Why:** An isolated workflow-only tree write failed while an ordinary source
+tree and a large text tree succeeded; the declared reauthorization scopes did
+not include workflow permission.
+
+**How to apply:** Diagnose the failed path before proposing reconnection. When
+an existing workspace Git credential is authorized, Git may consume it through
+a private askpass subprocess with credential helpers disabled; never display
+its output, persist its value, or put it into a remote URL. If that transport
+also fails, report the missing publication capability rather than omitting CI
+files and claiming full source parity.
+
 For a physical Hub with tracked Mac-local edits in the incoming file set, do not interpret a conflict-free text merge as proof of a safe runtime release. **Why:** Git refuses a normal fast-forward over dirty tracked files, and a receipt matching the resulting commit does not bind the reapplied, still-uncommitted local source. **How to apply:** Keep a Mac-local, path-scoped recovery copy while advancing the verified branch; verify reapplied bytes against a local three-way merge and validate before restarting. Retain recovery until runtime checks finish; never upload it or describe the commit-matching receipt as attesting the local edits.
 
 Persist large recursive Git tree responses to a temporary file and return only a compact summary from the execution notebook. Do not retain raw trees or large historical reports in notebook variables.
