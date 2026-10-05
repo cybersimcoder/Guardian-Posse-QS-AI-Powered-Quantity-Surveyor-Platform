@@ -17,6 +17,11 @@ An independently selected source-only review directory is not a replacement
 installation destination; keep the approved Hub destination unchanged unless
 the operator explicitly authorizes that separate change.
 
+**Why:** The operator confirmed that a uniquely allocated source-review folder
+allowed pinned source preparation without reusing an occupied fresh-Hub
+destination. Successful source staging does not approve that folder for runtime
+activation or establish the installed Hub's identity.
+
 The operator identified `$HOME/GuardianPosseHub` as the existing working
 installation to protect; native directory metadata confirmed that location,
 distinct from the fresh checkout and isolated build stage.
