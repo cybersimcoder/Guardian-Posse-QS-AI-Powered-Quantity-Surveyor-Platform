@@ -56,6 +56,39 @@ and loopback health observations; it does not establish a codec roundtrip,
 native upstream source identity, approval enforcement, lifecycle recovery
 or the complete Hub–Pi topology.
 
+At the subsequent operator-supplied timestamp `2026-10-05T22:59:05Z`, encoder
+and decoder health returned HTTP 200 with the correct roles on ports 7340 and
+7341. The accompanying listener output showed separate Node processes bound
+to literal IPv4 loopback on both ports. No codebook artifact digest was
+reported. This is local listener/role evidence, not enrolled identity,
+compression savings or restoration evidence.
+
+### Controlled NC2 API restoration test
+
+The standalone verifier at
+`artifacts/guardian-qs/public/downloads/gp-mac-nucleus-roundtrip.mjs`
+needs explicit `--run-controlled-test` approval and ARM64 Darwin execution.
+It sends only two fixed loopback requests containing disposable labelled test
+data: NC2 compression through the Hub and restoration through the Hub decode
+route. It reads no credentials and does not activate codecs, reset sessions,
+install, restart or mutate real documents. Normal test receipts/counters may
+be appended by the existing API.
+
+Verify the downloaded script's exact source hash and review it before running.
+This temporary workspace delivery is not a signed customer release or a
+published GitHub baseline. Keep its source hash with the resulting report.
+
+```bash
+node gp-mac-nucleus-roundtrip.mjs --run-controlled-test --port 8080
+```
+
+A pass qualifies one actual loopback NC2 API restoration only. Standalone
+field-server interfaces, native upstream binding, authenticated owner-bound
+receipts, lifecycle recovery and full wire savings remain separate checks.
+The verifier refuses evaluation-profile fallback. If the current decoder
+proxies to a field-server contract instead of decoding NC2, it records the
+protocol failure rather than activating embedded mode or changing services.
+
 Use actual Mac and Pi 1 terminals. No remote access from the cloud workspace is
 assumed. Preserve current runtimes, keys, journals and recovery material.
 
