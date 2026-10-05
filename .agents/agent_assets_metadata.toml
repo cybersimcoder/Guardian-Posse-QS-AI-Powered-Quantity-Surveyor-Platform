@@ -1488,3 +1488,31 @@ mtime_ms = 1791218222494
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5ead0955-888d-40c3-abe4-d1e361f890b0/0b806fcf-3642-45bc-8e88-5f6097346db2"
 storage_version_token = "1791218255162436"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "5B-lJHGQxvD3fjT84B6ca"
+uri = "file://exports/guardian-posse-hub-pi1-flow.png"
+type = "image"
+title = "Guardian Posse Hub + Pi 1 — Flow Diagram"
+description = "Downloadable PNG showing Nucleus and integrated SpiderClaw on the Hub, operator approval, local evidence storage, and the intended GP_RTOS exchange with Sovereign Pi 1."
+logical_id = "ed8eba96-21bc-4750-aab3-c71e3cd17ef5"
+content_hash = "sha256:6a9af84de1e54510b0f2a63213a479b7f976c48dd8e9078dfebe4c34f717d1da"
+size = 936858
+mtime_ms = 1791240146041
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ed8eba96-21bc-4750-aab3-c71e3cd17ef5/3c582a4d-f8b9-428a-975f-e52bde84fde2"
+storage_version_token = "1791240154401441"
+content_type = "image/png"
+
+[[outputs]]
+id = "UOMFkrForQ3GWzcVsL1uL"
+uri = "file://exports/guardian-posse-hub-pi1-flow.pdf"
+type = "pdf"
+title = "Guardian Posse Hub + Pi 1 — Printable PDF"
+description = "Single-page printable version of the concept architecture diagram. Intended flows are distinguished from verified hardware operation."
+logical_id = "c14ae01e-d206-450e-bddf-b179377601e5"
+content_hash = "sha256:e5467da910de529020423dfcda410743a16ad54dac0661da1281a8b77a20f584"
+size = 146935
+mtime_ms = 1791240147373
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c14ae01e-d206-450e-bddf-b179377601e5/f3c1fe53-f195-4c65-b9fb-433784cb75dd"
+storage_version_token = "1791240155170641"
+content_type = "application/pdf"
