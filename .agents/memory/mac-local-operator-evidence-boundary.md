@@ -16,3 +16,11 @@ Creating the first local administrator must not adopt historical Pi keys or rece
 **Why:** Successful Pi-to-Hub HTTP checks can coexist with missing local account setup and unavailable signed fleet evidence. An authentication repair does not establish the existing nodes’ ownership or authorize changing their custody.
 
 **How to apply:** Preserve existing databases, keys and receipt continuity when repairing local sign-in. Report absent owner-scoped records honestly; any ownership reconciliation requires a separately reviewed, evidence-backed handoff.
+
+## Cloud observation is not native Hub readiness
+
+Keep hosted API health separate from physical Hub readiness. A hosted loopback probe observes the cloud host, not the operator's Mac. A denied local-only read is not evidence of a native outage; a successful empty owner-scoped read is not evidence of successful telemetry delivery.
+
+**Why:** Misattributed cloud probes can make working native tools appear down while hiding a separate missing or rejected signed-data handoff. Changing failure colors or weakening ingestion checks does not repair that handoff.
+
+**How to apply:** Preserve fail-closed native preflight checks. Hosted views should use API-scoped observations, require owner-bound signed data for field metrics, and distinguish source identity from current source availability. A failed refresh must not relabel a previously observed native host as a cloud host.

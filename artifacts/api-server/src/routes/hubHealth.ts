@@ -33,8 +33,6 @@ import { createConnection } from "net";
  * Intended consumer: pi-preflight-check.sh, hub-watchdog.sh, monitoring.
  */
 
-const router: IRouter = Router();
-
 const PROBE_TIMEOUT_MS = 3_000;
 
 // ── TCP probe ─────────────────────────────────────────────────────────────────
@@ -62,17 +60,21 @@ function tcpProbe(host: string, port: number): Promise<number> {
 async function probePostgres(): Promise<{ status: string; latency_ms: number }> {
   const url = process.env["DATABASE_URL"] ?? "";
   if (!url) return { status: "unconfigured", latency_ms: -1 };
+  let pool: { query(text: string): Promise<unknown>; end(): Promise<void> } | undefined;
   try {
     // Lazy import — pg is a large module; only load it on this route.
     const { default: pg } = await import("pg") as { default: typeof import("pg") };
-    const pool = new pg.Pool({ connectionString: url, max: 1, connectionTimeoutMillis: PROBE_TIMEOUT_MS });
+    const activePool = new pg.Pool({ connectionString: url, max: 1, connectionTimeoutMillis: PROBE_TIMEOUT_MS,
+      query_timeout: PROBE_TIMEOUT_MS, statement_timeout: PROBE_TIMEOUT_MS });
+    pool = activePool;
     const t0 = Date.now();
-    await pool.query("SELECT 1 AS ping");
+    await activePool.query("SELECT 1 AS ping");
     const latency = Date.now() - t0;
-    await pool.end();
     return { status: "ok", latency_ms: latency };
   } catch {
     return { status: "error", latency_ms: -1 };
+  } finally {
+    await pool?.end().catch(() => {});
   }
 }
 
@@ -107,7 +109,18 @@ async function probeTcp(
 }
 
 // ── Route ─────────────────────────────────────────────────────────────────────
-router.get("/hub/health", async (_req, res) => {
+export function createHubHealthRouter(probes = {
+  postgres: probePostgres, ollama: probeOllama, tcp: probeTcp,
+}): IRouter {
+const router: IRouter = Router();
+router.get("/hub/health", async (req, res) => {
+  if (Object.keys(req.query).some(key => key !== "scope") ||
+      (req.query.scope !== undefined && req.query.scope !== "api-host")) {
+    res.status(400).json({ error: "invalid_health_scope" }); return;
+  }
+  // Opt-in API-host health is not native Hub readiness. Preserve the default
+  // full probe contract used by Pi preflight and the physical Hub watchdog.
+  const apiHostOnly = req.query.scope === "api-host";
   const encPort = Number(process.env["NUCLEUS_ENCODER_PORT"] ?? 7340);
   const decPort = Number(process.env["NUCLEUS_DECODER_PORT"] ?? 7341);
   const gqsPort = Number(process.env["GQS_PORT"] ?? 5175);
@@ -115,20 +128,20 @@ router.get("/hub/health", async (_req, res) => {
   // Run all probes in parallel — max total wall-clock ≈ PROBE_TIMEOUT_MS.
   const [postgres, ollama, nucleus_encoder, nucleus_decoder, guardian_qs] =
     await Promise.all([
-      probePostgres(),
-      probeOllama(),
-      probeTcp("127.0.0.1", encPort),
-      probeTcp("127.0.0.1", decPort),
-      probeTcp("127.0.0.1", gqsPort),
+      probes.postgres(),
+      apiHostOnly ? Promise.resolve({ status: "not_observed", latency_ms: -1 }) : probes.ollama(),
+      apiHostOnly ? Promise.resolve({ status: "not_observed", latency_ms: -1 }) : probes.tcp("127.0.0.1", encPort),
+      apiHostOnly ? Promise.resolve({ status: "not_observed", latency_ms: -1 }) : probes.tcp("127.0.0.1", decPort),
+      apiHostOnly ? Promise.resolve({ status: "not_observed", latency_ms: -1 }) : probes.tcp("127.0.0.1", gqsPort),
     ]);
 
   const services = { postgres, ollama, nucleus_encoder, nucleus_decoder, guardian_qs };
 
   // Critical services (hub cannot function without them)
-  const critical = [postgres, nucleus_encoder, nucleus_decoder];
-  const anyCriticalError = critical.some((s) => s.status === "error");
+  const critical = apiHostOnly ? [postgres] : [postgres, nucleus_encoder, nucleus_decoder];
+  const anyCriticalError = critical.some((s) => s.status !== "ok");
   // Optional services (Pi can degrade gracefully without them)
-  const allOk = Object.values(services).every((s) => s.status === "ok");
+  const allOk = apiHostOnly ? postgres.status === "ok" : Object.values(services).every((s) => s.status === "ok");
 
   const status = anyCriticalError ? "error" : allOk ? "ok" : "degraded";
 
@@ -137,6 +150,7 @@ router.get("/hub/health", async (_req, res) => {
     services,
     uptime_s: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
+    observationScope: apiHostOnly ? "api-host-services" : "hub-service-probes",
     deployment: {
       profile: process.env.GP_HUB_PROFILE === "all-in-one" && process.env.NODE_ROLE === "hub"
         ? "all-in-one" : "standard",
@@ -158,5 +172,7 @@ router.get("/hub/health", async (_req, res) => {
     },
   });
 });
+return router;
+}
 
-export default router;
+export default createHubHealthRouter();

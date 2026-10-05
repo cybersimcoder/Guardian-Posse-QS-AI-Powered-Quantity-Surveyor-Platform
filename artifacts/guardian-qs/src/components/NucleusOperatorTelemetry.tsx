@@ -72,8 +72,9 @@ function Inner({ compact }: { compact: boolean }) {
 
   const { field, nucleus, local, health } = t;
   const fd = field.data;
-  const nd = nucleus.data;
-  const ld = local.data;
+  const cloudRuntime = t.runtimeScope === "api-host";
+  const nd = cloudRuntime ? undefined : nucleus.data;
+  const ld = cloudRuntime ? undefined : local.data;
   const hd = health.data;
   const nodes = fd?.nodes ?? [];
   const fieldState = readState(field as Q, now);
@@ -93,15 +94,17 @@ function Inner({ compact }: { compact: boolean }) {
     field.isError, field.fetchStatus === "paused");
 
   const states = [
-    ["field", fieldState], ["nucleus", nucState], ["local", locState], ["host", hlState],
+    ["field", fieldState],
+    ["nucleus", cloudRuntime ? { tone: "warn" as const, label: "native source required" } : nucState],
+    ["local", cloudRuntime ? { tone: "warn" as const, label: "not queried from cloud" } : locState], ["host", hlState],
   ] as const;
 
   const strip = (
     <div className="flex flex-wrap items-center gap-1.5" data-testid="strip-nucleus-status">
-      <Chip tone={nucState.tone === "ok" && nd ? upTone(nd.encoder.up) : "warn"}>encoder reported {nd ? (nd.encoder.up ? "up" : "down") : NA}</Chip>
-      <Chip tone={nucState.tone === "ok" && nd ? upTone(nd.decoder.up) : "warn"}>decoder reported {nd ? (nd.decoder.up ? "up" : "down") : NA}</Chip>
+      <Chip tone={!cloudRuntime && nucState.tone === "ok" && nd ? upTone(nd.encoder.up) : "warn"}>{cloudRuntime ? "encoder: native source required" : `encoder reported ${nd ? (nd.encoder.up ? "up" : "down") : NA}`}</Chip>
+      <Chip tone={!cloudRuntime && nucState.tone === "ok" && nd ? upTone(nd.decoder.up) : "warn"}>{cloudRuntime ? "decoder: native source required" : `decoder reported ${nd ? (nd.decoder.up ? "up" : "down") : NA}`}</Chip>
       <Chip tone={locState.tone === "ok" && ld?.runtime.ready ? "ok" : "warn"}>LSOA runtime {ld ? (ld.runtime.ready ? "ready" : "not ready") : NA}</Chip>
-      <Chip tone={fieldOld ? "warn" : "ok"}>field {nodes.length} node{nodes.length === 1 ? "" : "s"}</Chip>
+      <Chip tone={fieldOld || !nodes.length ? "warn" : "ok"}>{fd && !nodes.length ? "field: no owned node records" : `field ${nodes.length} node${nodes.length === 1 ? "" : "s"}`}</Chip>
       {states.map(([n, s]) => <Chip key={n} tone={s.tone} id={`status-nucleus-${n}`}>{n}: {s.label}</Chip>)}
       <button type="button" onClick={t.refresh} data-testid="button-nucleus-refresh"
         className="ml-auto rounded border border-cyan-800 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-cyan-300 transition-colors hover:bg-cyan-950/60">Refresh</button>
@@ -169,6 +172,8 @@ function Inner({ compact }: { compact: boolean }) {
         Use the authorized native Hub for that runtime. Field compression metrics need actual
         receipts from nodes owned by this account; missing receipts are not zero savings or a service outage.
         A recent read of zero owned nodes does not mean there are zero nodes on the Mac.
+        {" "}Live cloud metrics require enrolled, owner-bound nodes sending signed heartbeats and receipts to this production API.
+        A successful API read is not a successful data handoff. Cloud reads do not probe native codec ports.
         The Mac-local operational evidence above is a separate, privileged source; it never imports
         other owners' node identities into this list.
       </p>
