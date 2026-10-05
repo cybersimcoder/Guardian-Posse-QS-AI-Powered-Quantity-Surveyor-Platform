@@ -6,6 +6,9 @@ on:
       - 'artifacts/guardian-qs/src/**'
       - 'artifacts/api-server/src/**'
       - 'lib/nucleus-*/**'
+      - 'lib/api-client-react/**'
+      - 'lib/api-zod/**'
+      - 'pnpm-lock.yaml'
       - '.github/workflows/mac-hub-baseline.yml'
   workflow_dispatch:
 permissions:
@@ -18,12 +21,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
-          version: 10
+          version: 10.26.1
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Build shared TypeScript declarations before leaf checks
+        run: pnpm exec tsc --build lib/api-client-react lib/api-zod
       - name: Installer provenance and observation boundaries
         run: |
           bash -n scripts/offline/install-mac-hub.sh scripts/offline/verify-mac-hub-source-pin.sh
