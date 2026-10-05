@@ -1255,14 +1255,14 @@ content_type = "text/markdown"
 id = "CewHrcE5oGhZez6riHD8H"
 uri = "file://docs/offline-edition/SOVEREIGN_PI1_GPRTOS_INSTALLATION.md"
 type = "text"
-title = "Sovereign Pi 1 — GP_RTOS installation instructions"
-description = "Host-specific prerequisite checks, verified published media, independent signing-key trust, gated dry run and installation, receipt checks and recovery. Installation has not been performed."
+title = "Sovereign Pi 1 — GP_RTOS installation guide"
+description = "Existing step-by-step guide: prerequisites, checked download, trusted signing key, dry run, approved installation, verification receipts, and recovery. Covers the Linux POSIX proof package, not a replacement operating system."
 logical_id = "f1ef1011-cb23-4266-914a-b840b63d8fd5"
 content_hash = "sha256:d3fe8acc1ff0acab452aeb1689840e6c8d3321e68eb7fbee31e008d0f047c8c3"
 size = 7602
-mtime_ms = 1791121167708
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f1ef1011-cb23-4266-914a-b840b63d8fd5/c3e9c692-ea94-4e2d-bdc7-429491d17d98"
-storage_version_token = "1791121315382169"
+mtime_ms = 1791158838755
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f1ef1011-cb23-4266-914a-b840b63d8fd5/08b4a95d-439d-4464-af43-6e7487af2082"
+storage_version_token = "1791207264720462"
 content_type = "text/markdown"
 
 [[outputs]]
