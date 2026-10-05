@@ -190,7 +190,9 @@ checkout, not a newer tool checkout used to obtain the collector.
 
 **Why:** A working Mac lacked the newer preflight helper. Running that helper
 from a staged source tree would otherwise report the tool's commit as though
-it were the installed runtime baseline.
+it were the installed runtime baseline. The operator subsequently reported
+successful standalone observation-file creation without updating the checkout;
+file creation alone did not establish health or native acceptance.
 
 **How to apply:** Use a bounded standalone observation or an explicitly
 targeted collector, retain the actual source mismatch, and label unsigned
