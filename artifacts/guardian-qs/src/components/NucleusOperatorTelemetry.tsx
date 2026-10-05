@@ -168,6 +168,9 @@ function Inner({ compact }: { compact: boolean }) {
         are deliberately denied; HTTP 403 here is not evidence that the server is offline.
         Use the authorized native Hub for that runtime. Field compression metrics need actual
         receipts from nodes owned by this account; missing receipts are not zero savings or a service outage.
+        A recent read of zero owned nodes does not mean there are zero nodes on the Mac.
+        The Mac-local operational evidence above is a separate, privileged source; it never imports
+        other owners' node identities into this list.
       </p>
       {compressionReadout}
 
