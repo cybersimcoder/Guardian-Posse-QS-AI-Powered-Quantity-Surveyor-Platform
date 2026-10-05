@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { filterUnselectedVaultCandidates } from "./CandidatePack";
+import { buildExportHtml, filterUnselectedVaultCandidates } from "./CandidatePack";
 
 describe("Candidate Pack Resume Vault selection", () => {
+  it("exports a scout-only pack as safe multiline text", () => {
+    const html = buildExportHtml({ id: 1, name: '<img src=x onerror="bad()">',
+      role_title: "Engineer", client_company: null, description: "Client notes\nSCOUT SNAPSHOT — Saved\n<script>bad()</script>",
+      status: "draft", members: [], created_at: "", updated_at: "" }, false);
+    expect(html).toContain("SCOUT SNAPSHOT — Saved");
+    expect(html).toContain("white-space:pre-wrap");
+    expect(html).not.toContain('<img src=x onerror="bad()">');
+    expect(html).not.toContain("<script>bad()</script>");
+    expect(html).toContain("&lt;script&gt;bad()");
+  });
   it("filters an already selected resume by resume_id even when its contact_id is null", () => {
     const candidates = [
       {

@@ -15,6 +15,20 @@ When the workspace has a large ahead-only gap but the physical Mac is known to h
 
 When normal Git transport authentication fails but a GitHub connection is authorized, the Git Data API can reconstruct missing objects and fast-forward a ref without handling a token. Confirm the uploaded blobs, tree, and commit match the local Git object IDs before updating the branch with `force: false`, then read the ref back. **Why:** A successfully authorized API connection need not grant the local shell Git transport access, and an API-created commit with different metadata would fork the local history. **How to apply:** Use this only when the missing history already exists on the remote except for a small, verifiable tail; never force-update or infer that a remote push makes a dirty physical checkout safe to pull.
 
+Explicit approval to synchronize the default branch is source-transfer approval,
+not authorization to update the running physical Hub. With divergent histories,
+a complete source-snapshot candidate must preserve remote ancestry and pass
+normal branch protection; verify the full resulting Git tree and read the
+branch back. If protection blocks it, leave the candidate on a private review
+branch and report that master remains behind.
+
+**Why:** Matching source bytes can have different commit IDs; silently calling
+that shared history or native installation would mislead a future Mac update.
+
+**How to apply:** Keep the local history intact, disclose snapshot versus
+history synchronization, never force an update or override branch rules, and
+clone into a separate directory until target-state review is accepted.
+
 For a physical Hub with tracked Mac-local edits in the incoming file set, do not interpret a conflict-free text merge as proof of a safe runtime release. **Why:** Git refuses a normal fast-forward over dirty tracked files, and a receipt matching the resulting commit does not bind the reapplied, still-uncommitted local source. **How to apply:** Keep a Mac-local, path-scoped recovery copy while advancing the verified branch; verify reapplied bytes against a local three-way merge and validate before restarting. Retain recovery until runtime checks finish; never upload it or describe the commit-matching receipt as attesting the local edits.
 
 Persist large recursive Git tree responses to a temporary file and return only a compact summary from the execution notebook. Do not retain raw trees or large historical reports in notebook variables.

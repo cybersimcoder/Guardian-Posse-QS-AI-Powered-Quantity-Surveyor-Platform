@@ -26,7 +26,9 @@ import { clerkClient } from "@clerk/express";
 import { optionalAuth } from "../middleware/security.js";
 
 const router = Router();
-router.use(optionalAuth, requirePackOwner);
+// Mounted at the API root; the ownership wall must apply only to pack paths.
+// An unscoped router.use would also block public job listings and other apps.
+router.use("/recruiting/candidate-packs", optionalAuth, requirePackOwner);
 
 const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
@@ -420,6 +422,11 @@ router.put("/recruiting/candidate-packs/:id", async (req, res) => {
   const id = Number(req.params.id);
   if (!await ownedPack(id, owner)) return res.status(404).json({ error: "Not found" });
   const { name, role_title, client_company, description, status } = req.body;
+  const conditional = Object.prototype.hasOwnProperty.call(req.body, "expected_description");
+  const expected = req.body.expected_description;
+  if (conditional && expected !== null && typeof expected !== "string") {
+    return res.status(400).json({ error: "Invalid expected description" });
+  }
   try {
     const result = await db.execute<any>(sql`
       UPDATE candidate_packs SET
@@ -430,8 +437,12 @@ router.put("/recruiting/candidate-packs/:id", async (req, res) => {
         status         = COALESCE(${status || null}, status),
         updated_at     = NOW()
       WHERE id = ${id} AND user_id IN (${ownerSql(owner)})
+      ${conditional ? sql`AND description IS NOT DISTINCT FROM ${expected}` : sql``}
       RETURNING *
     `);
+    if (!(result as any).rows?.length) {
+      return res.status(409).json({ error: "The pack changed. Retry the import to preserve the latest notes." });
+    }
     res.json((result as any).rows?.[0]);
   } catch (e) {
     console.error("[CandidatePacks] update error:", e);

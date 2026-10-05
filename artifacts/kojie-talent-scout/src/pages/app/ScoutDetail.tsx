@@ -3,6 +3,7 @@ import { flagAndRedact, type DcraFlag } from "@workspace/nucleus-pcm";
 import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { ScoutPresentationActions } from "@/components/ScoutPresentationActions";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -76,6 +77,8 @@ export default function ScoutDetail({ id }: { id: number }) {
             <h1 className="text-2xl font-display font-bold">{scout.name}</h1>
             <p className="text-sm text-muted-foreground font-mono uppercase tracking-wider">{scout.roleTitle}</p>
           </div>
+
+          <ScoutPresentationActions scoutId={id} />
 
           <ResumeIntelCard sequenceId={id} roleTitle={scout.roleTitle ?? scout.name} />
 

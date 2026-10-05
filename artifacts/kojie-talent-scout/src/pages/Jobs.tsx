@@ -353,10 +353,10 @@ export default function Jobs() {
       <SiteMeta
         title={activeDiscipline
           ? `${activeDiscipline.label} Jobs — Kojie Talent Scout · Aggregated from Greenhouse, Lever, Workable, Ashby, Workday, BambooHR, USAJOBS`
-          : "Job Board — Kojie Talent Scout · Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, BambooHR"}
+          : "Open Jobs for Career Changers, Veterans & Specialists — Kojie Talent Scout Job Board"}
         description={activeDiscipline
           ? `${activeDiscipline.label} job postings aggregated from public boards (Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, BambooHR, USAJOBS, Google Jobs, Jooble, Adzuna). ${activeDiscipline.blurb} Free to browse and apply. Click 'Find people' on any role to surface candidates in the Lead Finder (sign-in required to protect Hunter enrichment credits).`
-          : "Aggregated public job postings from Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, and BambooHR — plus recruiter postings. Free to browse and apply. Click 'Find people' on any role to surface candidates in the Lead Finder (sign-in required to protect Hunter enrichment credits)."}
+          : "All backgrounds welcome to explore and apply, including career changers, veterans, and experienced specialists. Each role lists its own qualifications. Aggregated public job postings from Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, and BambooHR — plus recruiter postings. Free to browse and apply. Click 'Find people' on any role to surface candidates in the Lead Finder (sign-in required to protect Hunter enrichment credits)."}
         path={activeDiscipline ? `/jobs?discipline=${activeDiscipline.id}` : "/jobs"}
         keywords={activeDiscipline
           ? `${activeDiscipline.keywords.join(", ")}, aggregated job board, Greenhouse jobs API, Lever jobs API, Ashby jobs, Workday jobs, USAJOBS, ${activeDiscipline.label} recruiter`
@@ -451,21 +451,26 @@ export default function Jobs() {
               {activeDiscipline ? (
                 <>
                   {activeDiscipline.label} jobs.{" "}
-                  <em className="gold-text not-italic md:italic">Aggregated and audited.</em>
+                  <em className="gold-text not-italic md:italic">Find work that fits your skills.</em>
                 </>
               ) : (
                 <>
-                  Job Board.{" "}
-                  <em className="gold-text not-italic md:italic">Aggregate, post, and route candidates.</em>
+                  Explore jobs.{" "}
+                  <em className="gold-text not-italic md:italic">Find work that fits your skills.</em>
                 </>
               )}
             </h1>
             <p className="text-base text-muted-foreground leading-relaxed max-w-3xl">
               {activeDiscipline
                 ? activeDiscipline.blurb
-                : "Aggregated listings from public board APIs (Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, BambooHR) plus your own postings."}
+                : "Explore opportunities in nuclear, medical, engineering and other specialized fields. Browse public employer listings and recruiter postings, whether you are starting out, changing careers or bringing years of experience."}
               {" "}Click <span className="text-foreground font-medium">Find people</span> on any
               job to open the Lead Finder and Pipeline (sign-in required — protects Hunter enrichment credits).
+            </p>
+            <p className="mt-3 text-sm text-foreground/80 max-w-3xl" data-testid="text-welcome-jobs">
+              All backgrounds are welcome to explore and apply. Career changers, veterans, and
+              experienced specialists can browse by field; each posting lists its own qualifications,
+              and listings change as employers update them.
             </p>
             <div className="mt-4">
               <BpmPulse />

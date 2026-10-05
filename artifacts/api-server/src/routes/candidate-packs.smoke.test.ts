@@ -3,10 +3,57 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { clerkClient } from "@clerk/express";
+import { db } from "@workspace/db";
 
 afterEach(() => vi.restoreAllMocks());
 
 describe("candidate-packs route — module integrity", () => {
+  it("does not intercept public job listings but still rejects anonymous pack access", async () => {
+    const { default: express } = await import("express");
+    const { default: router } = await import("./candidate-packs.js");
+    const app = express();
+    app.use(router);
+    app.get("/recruiting/jobs", (_req, res) => res.json({ public: true }));
+    const server = app.listen(0, "127.0.0.1");
+    try {
+      await new Promise<void>(resolve => server.once("listening", resolve));
+      const base = `http://127.0.0.1:${(server.address() as any).port}`;
+      const jobs = await fetch(`${base}/recruiting/jobs`);
+      expect(jobs.status).toBe(200);
+      expect(await jobs.json()).toEqual({ public: true });
+      const packs = await fetch(`${base}/recruiting/candidate-packs`);
+      expect(packs.status).toBe(401);
+      expect(await packs.json()).toEqual({ error: "auth_required" });
+    } finally { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); }
+  });
+  it("rejects stale snapshot imports without overwriting another session's pack notes", async () => {
+    const { default: router } = await import("./candidate-packs.js");
+    const execute = vi.spyOn(db, "execute");
+    // Table bootstrap is idempotent and uses this same connection; no real
+    // customer data or database writes occur in this handler fixture.
+    execute.mockResolvedValue({ rows: [] } as any);
+    const handler = (router as any).stack.find((l: any) =>
+      l.route?.path === "/recruiting/candidate-packs/:id" && l.route.methods.put).route.stack[0].handle;
+    execute.mockImplementation(async (query: any) => {
+      const { PgDialect } = await import("drizzle-orm/pg-core");
+      const rendered = new PgDialect().sqlToQuery(query);
+      if (rendered.sql.includes("SELECT id FROM candidate_packs")) return { rows: [{ id: 9 }] } as any;
+      if (rendered.sql.includes("UPDATE candidate_packs")) {
+        expect(rendered.sql).toContain("description IS NOT DISTINCT FROM");
+        expect(rendered.sql).toContain("user_id IN");
+        expect(rendered.params).toContain("old notes");
+        expect(rendered.params).toContain("fixture-owner@example.invalid");
+      }
+      return { rows: [] } as any;
+    });
+    const response = { statusCode: 200, body: null as any,
+      status(code: number) { this.statusCode = code; return this; },
+      json(body: any) { this.body = body; return this; } };
+    await handler({ params: { id: "9" }, body: { description: "old notes\nSCOUT", expected_description: "old notes" },
+      packOwner: { id: "fixture-owner@example.invalid", ids: ["fixture-owner@example.invalid"], email: "fixture-owner@example.invalid" } }, response);
+    expect(response.statusCode).toBe(409);
+    expect(response.body.error).toContain("The pack changed");
+  });
   it("exports a callable (Router)", async () => {
     const mod = await import("./candidate-packs.js");
     const router = mod.default ?? mod[Object.keys(mod).find(k => typeof mod[k] === "function") ?? ""];
@@ -33,7 +80,7 @@ describe("candidate-packs route — module integrity", () => {
 
   it("requires verified owner auth for every pack and member endpoint and never assigns legacy default packs", () => {
     const source = readFileSync(new URL("./candidate-packs.ts", import.meta.url), "utf8");
-    expect(source).toContain("router.use(optionalAuth, requirePackOwner)");
+    expect(source).toContain('router.use("/recruiting/candidate-packs", optionalAuth, requirePackOwner)');
     expect(source).toContain('res.status(401).json({ error: "auth_required" })');
     expect(source).toContain("const ids = [...new Set([clerkId, email].filter(Boolean))]");
     expect(source).toContain("user_id IN (${ownerSql(owner)})");

@@ -575,8 +575,8 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <SiteMeta
-        title="Kojie Talent Scout — The Worthy Lattice™ for Nuclear, Medical & Specialized Recruiting"
-        description="AI candidate sourcing built on The Worthy Lattice — a math-to-keyword ontology (W=A/B + Gilbert's BEM rubric + ACORN accomplishment gate) that scores recruits the same way across every vertical. Starter scouts ship for nuclear D&D, reactor engineering, ICS cybersecurity, and medical. Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, Ashby."
+        title="Kojie Talent Scout — Open Jobs for Career Changers, Veterans & Specialists"
+        description="All backgrounds are welcome to explore and apply: career changers, veterans, and experienced specialists. Browse open roles in nuclear, medical, cleared and technical fields; each job lists its own qualifications. AI candidate sourcing built on The Worthy Lattice — a math-to-keyword ontology (W=A/B + Gilbert's BEM rubric + ACORN accomplishment gate) that scores recruits the same way across every vertical. Starter scouts ship for nuclear D&D, reactor engineering, ICS cybersecurity, and medical. Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, Ashby."
         path="/"
         keywords="Worthy Lattice recruiting, Worthy-Performance Ontology, behavior engineering model recruiting, BEM rubric hiring, ACORN test recruiter, Thomas Gilbert performance engineering, Gilbert worthy performance, W=A/B recruiting, competency ontology software, skills ontology recruiting, AEDT-compliant recruiting, NYC LL144 hiring tool, EU AI Act recruiting, nuclear engineering recruiting, MARSSIM surveyor jobs, DCGL release criteria, DOE EM contractor hiring, 10 CFR 50 design basis hiring, SMR talent pipeline, reactor engineer jobs, ICS cybersecurity engineer jobs, OT cybersecurity hiring, IEC 62443 engineer, NIST CSF 2.0 jobs, 10 CFR 73.54 hiring, physician recruiter software, hospitalist sourcing tool, NP PA recruiting platform, locum tenens AI, multi-vertical recruiting platform, public job board aggregator, Greenhouse Lever Workable SmartRecruiters Ashby aggregator, AI recruiting agent, Apollo Hunter sourcing, decommissioning workforce planning"
         jsonLd={[
@@ -647,7 +647,7 @@ export default function Home() {
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium mb-7"
                 style={{ border: "1px solid rgba(0,229,255,0.45)", background: "rgba(0,229,255,0.10)", color: "#00E5FF", boxShadow: "0 0 20px rgba(0,229,255,0.08)" }}>
                 <BrainCircuit className="w-4 h-4" />
-                <span>AI recruiting for nuclear, medical &amp; cleared talent</span>
+                <span>All backgrounds welcome · nuclear, medical &amp; cleared roles</span>
               </div>
 
               <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-bold mb-6 leading-[1.05]">
@@ -673,6 +673,12 @@ export default function Home() {
                 {" "}<span className="text-[#00E5FF] font-medium">Kojie Talent Scout</span> was built for
                 exactly these verticals — sourcing, staging, and scoring candidates by what they've actually
                 accomplished, so you place the right person and stop burning credits on the wrong ones.
+              </p>
+
+              <p className="text-base text-white/70 mb-7 max-w-xl leading-relaxed" data-testid="text-welcome-home">
+                Exploring a new field? Career changers, veterans, and experienced specialists are all
+                welcome to browse open roles and apply. Every job lists its own qualifications, so you
+                can see what each role asks for. Availability of roles varies and no outcome is guaranteed.
               </p>
 
               {/* Vertical chips — now real <Link>s into the four launched

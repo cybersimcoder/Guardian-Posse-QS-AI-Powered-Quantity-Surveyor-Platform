@@ -8,6 +8,7 @@ description: Topic index for candidate ownership, evidence provenance, proposal 
 - [Sender identity](recruiter-sender-identity-boundary.md) — use the designated reply inbox; never silently substitute another sender.
 - [Candidate ownership](recruiter-candidate-ownership-boundary.md) — both scout and contact ownership govern visibility.
 - [Application resume evidence](application-resume-evidence.md) — candidate-bound retained resumes govern matching; never substitute an account resume.
+- [Welcome and presentations](talent-welcoming-presentation-boundary.md) — inclusive public copy; scout exports are saved role-design snapshots, not candidate evidence.
 - [Proposal generation and revision](proposal-generation-revision-boundary.md) — generation ordering differs from optimistic edit revision.
 - [Source authority](source-authority-serialization.md) — serialize inserted inputs and delayed evidence-persisting reads too.
 - [NAICS provenance](recruiting-naics-provenance.md) — website and award classifications are not registry confirmation.

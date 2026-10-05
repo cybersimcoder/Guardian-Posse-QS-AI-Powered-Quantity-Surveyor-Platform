@@ -1,4 +1,5 @@
 import { useState } from "react";
+import SiteMeta from "@/components/SiteMeta";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,6 +74,11 @@ export default function Auth() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <SiteMeta
+        title="Sign in — Kojie Talent Scout | Career Changers, Veterans & Specialists Welcome"
+        description="Sign in to Kojie Talent Scout with an emailed code, no password. All backgrounds welcome to explore and apply, including career changers, veterans, and experienced specialists."
+        path="/sign-in"
+      />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[300px] bg-primary/[0.07] blur-[120px] rounded-full pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
@@ -85,6 +91,9 @@ export default function Auth() {
         <div className="glass-panel border border-border rounded-xl p-8 shadow-xl">
           <div className="mb-6">
             <h1 className="text-xl font-display font-bold mb-1">Sign in</h1>
+            <p className="text-xs text-muted-foreground mb-2" data-testid="text-welcome-auth">
+              Career changers, veterans, and experienced specialists are welcome here.
+            </p>
             <p className="text-sm text-muted-foreground">
               {step === "email"
                 ? "We'll email you a 6-digit sign-in code. No password."

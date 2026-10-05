@@ -533,6 +533,7 @@ export interface Scout {
   roleTitle: string;
   brief: string;
   requirements: string | null;
+  performanceDescriptionJson?: PerformanceDescription | null;
   // Professional vertical (e.g. "nuclear", "medical"). Backed by a free-form
   // text column; the Scouts page groups/filters on it. Legacy rows backfill
   // to "nuclear" via the boot-time migration.

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { escapePresentationText } from "@/lib/scoutPresentation";
 import { Link } from "wouter";
 import {
   ArrowLeft, Package, Plus, Trash2, Sparkles, Star, StarOff,
@@ -119,7 +120,16 @@ function Avatar({ name, size = 40 }: { name: string | null; size?: number }) {
 
 // ── Export ─────────────────────────────────────────────────────────────────────
 
-function buildExportHtml(pack: Pack, redactEmail: boolean): string {
+export function buildExportHtml(pack: Pack, redactEmail: boolean): string {
+  // All user-authored fields are text, never executable export markup.
+  pack = { ...pack,
+    name: escapePresentationText(pack.name),
+    description: pack.description == null ? null : escapePresentationText(pack.description),
+    role_title: pack.role_title == null ? null : escapePresentationText(pack.role_title),
+    client_company: pack.client_company == null ? null : escapePresentationText(pack.client_company),
+    members: pack.members.map(m => Object.fromEntries(Object.entries(m).map(([key, value]) =>
+      [key, typeof value === "string" ? escapePresentationText(value) : value])) as Member),
+  };
   const today = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
   const featured = pack.members.filter(m => m.is_featured);
   const standard = pack.members.filter(m => !m.is_featured);
@@ -388,7 +398,7 @@ function buildExportHtml(pack: Pack, redactEmail: boolean): string {
     <div>
       <div class="cover-brand">Kojie Talent Scout · Candidate Presentation Package</div>
       <div class="cover-title">${pack.name}</div>
-      <div class="cover-subtitle">
+      <div class="cover-subtitle" style="white-space:pre-wrap;overflow-wrap:anywhere">
         ${pack.description || `Curated candidate shortlist for the ${pack.role_title || "specified role"}${pack.client_company ? ` at ${pack.client_company}` : ""}.`}
       </div>
     </div>
@@ -812,7 +822,7 @@ export default function CandidatePack({ id }: { id: number }) {
                     <span style={{ display: "flex", alignItems: "center", gap: 5 }}><Sparkles size={12} /> {biosCount}/{pack.members.length} bios</span>
                   </div>
                   {pack.description && (
-                    <p style={{ fontSize: 12.5, color: muted, marginTop: 6, maxWidth: 680, lineHeight: 1.5 }}>{pack.description}</p>
+                    <p style={{ fontSize: 12.5, color: muted, marginTop: 6, maxWidth: 680, lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{pack.description}</p>
                   )}
                 </div>
               )}
@@ -839,7 +849,7 @@ export default function CandidatePack({ id }: { id: number }) {
                 </button>
                 <button
                   onClick={exportPack}
-                  disabled={pack.members.length === 0 || exporting}
+                  disabled={(pack.members.length === 0 && !pack.description) || exporting}
                   style={{
                     ...btnPrimary,
                     display: "flex", alignItems: "center", gap: 6,
