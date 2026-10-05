@@ -109,6 +109,9 @@ readiness or authorization to promote a codebook.
 
 **Why:** PostgreSQL and login-Keychain custody extend beyond the checkout,
 and configured paths or copied receipts do not prove a running new runtime.
+The operator confirmed private, checksum-verified source preservation without
+cleaning the working checkout; that successful preservation route establishes
+neither database recovery nor native release acceptance.
 
 **How to apply:** Keep the old tree intact, require separately accepted
 recovery evidence, and obtain fresh target observations for startup, identity,
