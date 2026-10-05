@@ -39,6 +39,15 @@ the working installation or present the hosted product catalogue as its inventor
 observed runtime activity, and evidence-backed compliance. State incomplete
 inventory coverage explicitly; directory or build presence alone is not activation.
 
+For Hub Governance, the operator explicitly selected the installed local Mac
+Hub page instead of adding a Mac-to-cloud telemetry connection.
+
+**Why:** Opening the hosted site on the Mac still reads the hosted API and
+does not identify or authorize the native Mac runtime.
+
+**How to apply:** Use the existing native page and verified local account.
+Do not add a cloud relay or weaken local evidence gates without a new request.
+
 **Why:** The user explicitly redirected work toward the working Mac Hub's
 operator view and always-visible Nucleus compression. Cloud API-host health
 must not be mistaken for a diagnosis of that installed Mac.
