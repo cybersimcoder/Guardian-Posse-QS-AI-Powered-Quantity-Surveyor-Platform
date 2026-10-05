@@ -1,0 +1,133 @@
+# Native Hub and Sovereign Pi 1 acceptance
+
+## Selected target
+
+The operator selected the Apple Silicon Hub with Nucleus and integrated
+SpiderClaw, connected to Sovereign Pi 1 with a native GP_RTOS appliance.
+The existing GCC/POSIX FreeRTOS simulator package is not a substitute for
+this selected native target. Pi 2 and a standalone SpiderClaw collector are
+outside this acceptance effort.
+
+## First step: board selection without changing equipment
+
+### Hub-first sequence
+
+Finish Hub work before Pi work. Pi 1 is on the management LAN but the operator
+does not currently have it at hand. Its physical availability is not a
+prerequisite for the Mac-only phase. Do not probe, install or restart Pi 1 as
+part of this Mac preflight.
+
+The new read-only Mac preflight composes the board inventory with bounded GET
+observations of the loopback Hub health route and anonymous journal-read denial.
+It refuses remote addresses, redirects, oversized or non-JSON responses, stale
+health and non-Mac runtime responses. It does not load secrets or sessions.
+
+After transferring and reviewing both collectors together:
+
+```bash
+node collect-mac-hub-live-preflight.mjs --port 8080
+```
+
+Use the actual API port from the working Mac configuration; do not change
+listeners, move nginx, or guess a replacement port just to make the test pass.
+A pass means the named preflight observations passed. Nucleus restoration,
+authenticated workflows, signed receipt custody and lifecycle trials still
+require their own actual execution evidence.
+
+Use actual Mac and Pi 1 terminals. No remote access from the cloud workspace is
+assumed. Preserve current runtimes, keys, journals and recovery material.
+
+Before transferring a diagnostic script, verify its exact delivered bytes
+against the reviewed source. The new collector is not assumed to exist on the
+GitHub default branch. Do not pull a broad update into a dirty working runtime.
+
+Once the reviewed standalone collector has been transferred, run:
+
+```bash
+# On the Apple Silicon Mac, with its existing ARM64 Node executable:
+node collect-native-appliance-inventory.mjs --target mac-hub
+
+# On the independently identified Sovereign Pi 1:
+node collect-native-appliance-inventory.mjs --target pi1
+```
+
+This prints a bounded JSON inventory, reads board descriptions and invokes
+version/model probes. It never installs, flashes, contacts a network service,
+changes services or writes files. Exit 0 means the hardware description
+matches the declared role; exit 2 means mismatched or unknown equipment.
+Neither exit establishes enrolled node identity or runtime acceptance.
+
+If the new collector has not been transferred, use these existing native
+commands to identify the board before choosing the port:
+
+```bash
+# Mac terminal — read-only; no checkout needed.
+uname -sm
+sw_vers -productVersion
+/usr/sbin/sysctl -n hw.model hw.memsize
+
+# Pi 1 terminal — read-only; no checkout needed.
+uname -sm
+if [ -r /sys/firmware/devicetree/base/model ]; then
+  tr -d '\000' < /sys/firmware/devicetree/base/model
+elif [ -r /proc/device-tree/model ]; then
+  tr -d '\000' < /proc/device-tree/model
+else
+  printf 'Pi board model unavailable'
+fi
+printf '\n'
+```
+
+These outputs contain board/OS/architecture information, not serial numbers,
+addresses, credentials or hostnames. Do not paste full environment dumps,
+private keys or configuration files.
+
+## Native implementation gap
+
+Current source includes the GP-owned C codec, SHA-256/HMAC, CRTA chain and
+governance wrapper, plus the MIT-licensed FreeRTOS kernel. The delivered
+FreeRTOS port is GCC/POSIX. Its build uses pthreads on a Linux host.
+
+For the selected Pi model, native delivery must add and validate:
+
+1. ARM64 startup, linker layout, firmware/boot configuration and board port.
+2. Scheduler context switching, architectural timer and interrupt handling.
+3. Console and bounded memory behavior, with explicit fault reporting.
+4. A real Hub exchange transport and hardware-backed enrollment custody
+   appropriate to the selected board; a simulator queue is not a LAN driver.
+5. GP governance and exact-byte Nucleus restoration in the native runtime.
+6. A signed release, independently pinned trust, recoverable boot media and
+   target-collected acceptance evidence.
+
+Use separate boot media for initial native qualification. Do not overwrite
+Pi 1's existing storage, change its enrolled role or clone its private keys.
+A native image boot removes the running Linux agent for that boot session;
+plan identity custody, continuity and recovery before cutover.
+
+## Acceptance gates
+
+| Gate | Required observation |
+|---|---|
+| Hardware identity | Actual target model/architecture plus independently verified enrolled identity |
+| Release custody | Exact delivered bytes and signature verified with an independently pinned release authority |
+| Native Pi boot | Boot the reviewed native image on the selected Pi, not Linux pthreads or QEMU |
+| Scheduler | Observe native tasks, queues, interrupts and bounded scheduling under documented workloads |
+| Nucleus | Restore exact input bytes on the Mac and selected native Pi runtime with retained hashes |
+| SpiderClaw | Approved bounded test action and denied unauthorized action with actual terminal outcomes |
+| Hub–Pi exchange | Real signed, owner-bound messages and receiver-bound acknowledgements over the selected LAN transport |
+| Lifecycle | Authorized restart/cold-boot/recovery trials with retained state and documented operator intervention |
+
+Timing measurements apply only to tested workloads and equipment. Do not infer
+WCET, safety certification, FIPS certification or universal compliance from
+boot success or a passing demonstration.
+
+## Source checks available before equipment access
+
+```bash
+node --test scripts/offline/test-native-appliance-inventory.mjs
+node --test scripts/offline/test-mac-hub-live-preflight.mjs
+node --check scripts/offline/collect-native-appliance-inventory.mjs
+```
+
+These qualify the diagnostic's behavior only. Board selection and native
+implementation precede the on-equipment acceptance campaign.
