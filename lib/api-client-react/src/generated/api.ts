@@ -45,6 +45,7 @@ import type {
   CnUsage,
   CreateBoqItemRequest,
   CreateClaimRequest,
+  CreateMacHubNetworkDraftBody,
   CreateMarssimSurveyRequest,
   CreatePhotoSetRequest,
   CreateProjectRequest,
@@ -143,11 +144,15 @@ import type {
   LocalGovernorProjectInput,
   LocalGovernorProjectList,
   LocalGovernorRegistration,
+  MacHubNetworkBaseline,
+  MacHubNetworkDraft,
+  MacHubNetworkStatus,
   MarssimSurvey,
   MarssimSurveyUnit,
   Measurement,
   NotFoundResponse,
   OTComplyReadObservationEnvelope,
+  ObserveMacHubNetworkBody,
   PentestPiAiReviewInput,
   Photo,
   PhotoSet,
@@ -210,6 +215,239 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetMacHubNetworkStatusUrl = () => {
+
+
+
+
+  return `/api/platform/hub-network/status`
+}
+
+/**
+ * @summary Active local-admin networking capabilities; never grants execution authority
+ */
+export const getMacHubNetworkStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<MacHubNetworkStatus> => {
+
+  return customFetch<MacHubNetworkStatus>(getGetMacHubNetworkStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMacHubNetworkStatusQueryKey = () => {
+    return [
+    `/api/platform/hub-network/status`
+    ] as const;
+    }
+
+
+export const getGetMacHubNetworkStatusQueryOptions = <TData = Awaited<ReturnType<typeof getMacHubNetworkStatus>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMacHubNetworkStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMacHubNetworkStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMacHubNetworkStatus>>> = ({ signal }) => getMacHubNetworkStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMacHubNetworkStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMacHubNetworkStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getMacHubNetworkStatus>>>
+export type GetMacHubNetworkStatusQueryError = ErrorType<void>
+
+
+/**
+ * @summary Active local-admin networking capabilities; never grants execution authority
+ */
+
+export function useGetMacHubNetworkStatus<TData = Awaited<ReturnType<typeof getMacHubNetworkStatus>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMacHubNetworkStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMacHubNetworkStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getObserveMacHubNetworkUrl = () => {
+
+
+
+
+  return `/api/platform/hub-network/observe`
+}
+
+/**
+ * @summary Explicit read-only Tahoe Apple Silicon network observation on the native Hub
+ */
+export const observeMacHubNetwork = async (observeMacHubNetworkBody: ObserveMacHubNetworkBody, options?: Parameters<typeof customFetch>[1]): Promise<MacHubNetworkBaseline> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<MacHubNetworkBaseline>(getObserveMacHubNetworkUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observeMacHubNetworkBody)
+  }
+);}
+
+
+
+
+
+export const getObserveMacHubNetworkMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof observeMacHubNetwork>>, TError,ObserveMacHubNetworkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof observeMacHubNetwork>>, TError,ObserveMacHubNetworkMutationVariables, TContext> => {
+
+const mutationKey = ['observeMacHubNetwork'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof observeMacHubNetwork>>, ObserveMacHubNetworkMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  observeMacHubNetwork(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ObserveMacHubNetworkMutationResult = NonNullable<Awaited<ReturnType<typeof observeMacHubNetwork>>>
+    export type ObserveMacHubNetworkMutationBody = BodyType<ObserveMacHubNetworkBody>
+    export type ObserveMacHubNetworkMutationError = ErrorType<void>
+    export type ObserveMacHubNetworkMutationVariables = {data: BodyType<ObserveMacHubNetworkBody>}
+
+    /**
+ * @summary Explicit read-only Tahoe Apple Silicon network observation on the native Hub
+ */
+export const useObserveMacHubNetwork = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof observeMacHubNetwork>>, TError,ObserveMacHubNetworkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof observeMacHubNetwork>>,
+        TError,
+        ObserveMacHubNetworkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getObserveMacHubNetworkMutationOptions(options));
+    }
+
+export const getCreateMacHubNetworkDraftUrl = () => {
+
+
+
+
+  return `/api/platform/hub-network/draft`
+}
+
+/**
+ * @summary Reobserve and export an unsigned nonexecuting DNS change draft
+ */
+export const createMacHubNetworkDraft = async (createMacHubNetworkDraftBody: CreateMacHubNetworkDraftBody, options?: Parameters<typeof customFetch>[1]): Promise<MacHubNetworkDraft> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<MacHubNetworkDraft>(getCreateMacHubNetworkDraftUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createMacHubNetworkDraftBody)
+  }
+);}
+
+
+
+
+
+export const getCreateMacHubNetworkDraftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMacHubNetworkDraft>>, TError,CreateMacHubNetworkDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMacHubNetworkDraft>>, TError,CreateMacHubNetworkDraftMutationVariables, TContext> => {
+
+const mutationKey = ['createMacHubNetworkDraft'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMacHubNetworkDraft>>, CreateMacHubNetworkDraftMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createMacHubNetworkDraft(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMacHubNetworkDraftMutationResult = NonNullable<Awaited<ReturnType<typeof createMacHubNetworkDraft>>>
+    export type CreateMacHubNetworkDraftMutationBody = BodyType<CreateMacHubNetworkDraftBody>
+    export type CreateMacHubNetworkDraftMutationError = ErrorType<void>
+    export type CreateMacHubNetworkDraftMutationVariables = {data: BodyType<CreateMacHubNetworkDraftBody>}
+
+    /**
+ * @summary Reobserve and export an unsigned nonexecuting DNS change draft
+ */
+export const useCreateMacHubNetworkDraft = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMacHubNetworkDraft>>, TError,CreateMacHubNetworkDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createMacHubNetworkDraft>>,
+        TError,
+        CreateMacHubNetworkDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateMacHubNetworkDraftMutationOptions(options));
+    }
 
 export const getGetRecruitingMoodBoardDetailUrl = (id: number,) => {
 

@@ -5,6 +5,157 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type MacHubNetworkStatusState = typeof MacHubNetworkStatusState[keyof typeof MacHubNetworkStatusState];
+
+
+export const MacHubNetworkStatusState = {
+  NOT_READY: 'NOT_READY',
+} as const;
+
+export type MacHubNetworkStatusCloudAuthority = typeof MacHubNetworkStatusCloudAuthority[keyof typeof MacHubNetworkStatusCloudAuthority];
+
+
+export const MacHubNetworkStatusCloudAuthority = {
+  NOT_PAIRED: 'NOT_PAIRED',
+} as const;
+
+export type MacHubNetworkStatusRegulatoryApplicability = typeof MacHubNetworkStatusRegulatoryApplicability[keyof typeof MacHubNetworkStatusRegulatoryApplicability];
+
+
+export const MacHubNetworkStatusRegulatoryApplicability = {
+  UNCONFIGURED: 'UNCONFIGURED',
+} as const;
+
+export type MacHubNetworkStatusAgentsItem = {
+  id: string;
+  role: string;
+};
+
+export type MacHubNetworkStatusCapabilitiesItem = {
+  id: string;
+  domain: string;
+  available: boolean;
+  reason: string;
+};
+
+export interface MacHubNetworkStatus {
+  state: MacHubNetworkStatusState;
+  nativeHost: boolean;
+  adminOnly: boolean;
+  expectedPlatform: string;
+  executionEnabled: boolean;
+  cloudAuthority: MacHubNetworkStatusCloudAuthority;
+  regulatoryApplicability: MacHubNetworkStatusRegulatoryApplicability;
+  agents: MacHubNetworkStatusAgentsItem[];
+  capabilities: MacHubNetworkStatusCapabilitiesItem[];
+  blockers: string[];
+}
+
+export type MacHubNetworkBaselineServicesItemDnsState = typeof MacHubNetworkBaselineServicesItemDnsState[keyof typeof MacHubNetworkBaselineServicesItemDnsState];
+
+
+export const MacHubNetworkBaselineServicesItemDnsState = {
+  explicit: 'explicit',
+  automatic: 'automatic',
+  unknown: 'unknown',
+} as const;
+
+export type MacHubNetworkBaselineServicesItem = {
+  name: string;
+  interface: string;
+  disabled: boolean;
+  management: boolean;
+  dnsServers: string[];
+  dnsState: MacHubNetworkBaselineServicesItemDnsState;
+};
+
+export interface MacHubNetworkBaseline {
+  observedAt: string;
+  digest: string;
+  macOSVersion: string;
+  managementInterfaces: string[];
+  services: MacHubNetworkBaselineServicesItem[];
+  gaps: string[];
+}
+
+export type MacHubNetworkDraftState = typeof MacHubNetworkDraftState[keyof typeof MacHubNetworkDraftState];
+
+
+export const MacHubNetworkDraftState = {
+  DRAFT_UNAPPROVED: 'DRAFT_UNAPPROVED',
+} as const;
+
+export type MacHubNetworkDraftOperation = typeof MacHubNetworkDraftOperation[keyof typeof MacHubNetworkDraftOperation];
+
+
+export const MacHubNetworkDraftOperation = {
+  macdnsset: 'mac.dns.set',
+} as const;
+
+export type MacHubNetworkDraftDomain = typeof MacHubNetworkDraftDomain[keyof typeof MacHubNetworkDraftDomain];
+
+
+export const MacHubNetworkDraftDomain = {
+  home: 'home',
+  mint: 'mint',
+} as const;
+
+export type MacHubNetworkDraftTarget = {
+  service: string;
+  interface: string;
+};
+
+export type MacHubNetworkDraftApplicabilityState = typeof MacHubNetworkDraftApplicabilityState[keyof typeof MacHubNetworkDraftApplicabilityState];
+
+
+export const MacHubNetworkDraftApplicabilityState = {
+  UNCONFIGURED: 'UNCONFIGURED',
+} as const;
+
+export type MacHubNetworkDraftApplicability = {
+  state: MacHubNetworkDraftApplicabilityState;
+  references: string[];
+};
+
+export type MacHubNetworkDraftApproval = { [key: string]: unknown } | null;
+
+export type MacHubDnsStateDnsState = typeof MacHubDnsStateDnsState[keyof typeof MacHubDnsStateDnsState];
+
+
+export const MacHubDnsStateDnsState = {
+  explicit: 'explicit',
+  automatic: 'automatic',
+  unknown: 'unknown',
+} as const;
+
+export interface MacHubDnsState {
+  dnsState: MacHubDnsStateDnsState;
+  dnsServers: string[];
+}
+
+export type MacHubNetworkDraftRollback = MacHubDnsState & {
+  qualified: boolean;
+};
+
+export interface MacHubNetworkDraft {
+  schema: string;
+  state: MacHubNetworkDraftState;
+  operation: MacHubNetworkDraftOperation;
+  domain: MacHubNetworkDraftDomain;
+  target: MacHubNetworkDraftTarget;
+  observedAt: string;
+  observedDigest: string;
+  before: MacHubDnsState;
+  after: MacHubDnsState;
+  reason: string;
+  applicability: MacHubNetworkDraftApplicability;
+  approval: MacHubNetworkDraftApproval;
+  signed: boolean;
+  executionEnabled: boolean;
+  rollback: MacHubNetworkDraftRollback;
+  blockers: string[];
+}
+
 export type CompanyWebsiteBriefVersion = typeof CompanyWebsiteBriefVersion[keyof typeof CompanyWebsiteBriefVersion];
 
 
@@ -3973,6 +4124,37 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ObserveMacHubNetworkBody = { [key: string]: unknown };
+
+export type CreateMacHubNetworkDraftBodyDomain = typeof CreateMacHubNetworkDraftBodyDomain[keyof typeof CreateMacHubNetworkDraftBodyDomain];
+
+
+export const CreateMacHubNetworkDraftBodyDomain = {
+  home: 'home',
+  mint: 'mint',
+} as const;
+
+export type CreateMacHubNetworkDraftBody = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  service: string;
+  domain: CreateMacHubNetworkDraftBodyDomain;
+  /**
+     * @minItems 1
+     * @maxItems 4
+     */
+  dnsServers: string[];
+  /** @pattern ^[a-f0-9]{64}$ */
+  observedDigest: string;
+  /**
+     * @minLength 10
+     * @maxLength 1000
+     */
+  reason: string;
+};
 
 export type GetRecruitingKpisParams = {
 days?: GetRecruitingKpisDays;

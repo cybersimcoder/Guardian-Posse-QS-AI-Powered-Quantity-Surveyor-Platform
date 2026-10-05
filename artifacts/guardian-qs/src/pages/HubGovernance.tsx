@@ -3,6 +3,7 @@ import { HubGovernanceTelemetry } from "@/components/HubGovernanceTelemetry";
 import { NucleusOperatorTelemetry } from "@/components/NucleusOperatorTelemetry";
 import { LocalHubOperatorSession } from "@/components/LocalHubOperatorSession";
 import { MacHubEvidencePanel } from "@/components/MacHubEvidencePanel";
+import { MacHubNetworkControl } from "@/components/MacHubNetworkControl";
 import { LocalHubFleetView } from "@/components/LocalHubFleetView";
 import { LocalPiGovernanceTelemetry } from "@/components/LocalPiGovernanceTelemetry";
 import { isOfflineMode } from "@/lib/authContext";
@@ -22,6 +23,7 @@ function OperatorView({ localAccount = false }: { localAccount?: boolean }) {
         </p>
         <p className="text-sm text-slate-400">Nucleus compression, local LSOA runtime and project-scoped Governor receipts. Local project registration is metadata-only; no execution controls.</p>
         {localAccount && <MacHubEvidencePanel />}
+        <MacHubNetworkControl localAccount={localAccount} />
         {localAccount && <LocalHubFleetView title="Hub-received Pi fleet" embedded />}
         {localAccount && <LocalPiGovernanceTelemetry />}
         <NucleusOperatorTelemetry />

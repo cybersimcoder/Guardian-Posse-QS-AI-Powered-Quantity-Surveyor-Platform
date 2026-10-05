@@ -48,6 +48,66 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /platform/hub-network/status:
+    get:
+      operationId: getMacHubNetworkStatus
+      summary: Active local-admin networking capabilities; never grants execution authority
+      responses:
+        "200":
+          description: Explicit source and readiness gaps
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MacHubNetworkStatus" }
+        "401": { description: Unambiguous local account required }
+        "403": { description: Active local admin required }
+  /platform/hub-network/observe:
+    post:
+      operationId: observeMacHubNetwork
+      summary: Explicit read-only Tahoe Apple Silicon network observation on the native Hub
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false }
+      responses:
+        "200":
+          description: Local network services and protected management interfaces; no scans or uploads
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MacHubNetworkBaseline" }
+        "401": { description: Unambiguous local account required }
+        "403": { description: Active local admin required }
+        "409": { description: Native Tahoe Apple Silicon Hub required }
+        "503": { description: Native observation unavailable }
+  /platform/hub-network/draft:
+    post:
+      operationId: createMacHubNetworkDraft
+      summary: Reobserve and export an unsigned nonexecuting DNS change draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [service, domain, dnsServers, observedDigest, reason]
+              properties:
+                service: { type: string, minLength: 1, maxLength: 160 }
+                domain: { type: string, enum: [home, mint] }
+                dnsServers: { type: array, minItems: 1, maxItems: 4, items: { type: string } }
+                observedDigest: { type: string, pattern: "^[a-f0-9]{64}$" }
+                reason: { type: string, minLength: 10, maxLength: 1000 }
+      responses:
+        "200":
+          description: Unsigned draft, not approval or enforcement evidence
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MacHubNetworkDraft" }
+        "400": { description: Invalid bounded operation }
+        "401": { description: Unambiguous local account required }
+        "403": { description: Active local admin required }
+        "409": { description: "Protected management path, stale state, unsupported source or observation gap" }
+        "503": { description: Native observation unavailable }
   /recruiting/mood-boards/{id}:
     get:
       operationId: getRecruitingMoodBoardDetail
@@ -3544,6 +3604,99 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    MacHubNetworkStatus:
+      type: object
+      required: [state, nativeHost, adminOnly, expectedPlatform, executionEnabled, cloudAuthority, regulatoryApplicability, agents, capabilities, blockers]
+      properties:
+        state: { type: string, enum: [NOT_READY] }
+        nativeHost: { type: boolean }
+        adminOnly: { type: boolean }
+        expectedPlatform: { type: string }
+        executionEnabled: { type: boolean }
+        cloudAuthority: { type: string, enum: [NOT_PAIRED] }
+        regulatoryApplicability: { type: string, enum: [UNCONFIGURED] }
+        agents:
+          type: array
+          items:
+            type: object
+            required: [id, role]
+            properties:
+              id: { type: string }
+              role: { type: string }
+        capabilities:
+          type: array
+          items:
+            type: object
+            required: [id, domain, available, reason]
+            properties:
+              id: { type: string }
+              domain: { type: string }
+              available: { type: boolean }
+              reason: { type: string }
+        blockers: { type: array, items: { type: string } }
+    MacHubNetworkBaseline:
+      type: object
+      required: [observedAt, digest, macOSVersion, managementInterfaces, services, gaps]
+      properties:
+        observedAt: { type: string, format: date-time }
+        digest: { type: string }
+        macOSVersion: { type: string }
+        managementInterfaces: { type: array, items: { type: string } }
+        services:
+          type: array
+          items:
+            type: object
+            required: [name, interface, disabled, management, dnsServers, dnsState]
+            properties:
+              name: { type: string }
+              interface: { type: string }
+              disabled: { type: boolean }
+              management: { type: boolean }
+              dnsServers: { type: array, items: { type: string } }
+              dnsState: { type: string, enum: [explicit, automatic, unknown] }
+        gaps: { type: array, items: { type: string } }
+    MacHubNetworkDraft:
+      type: object
+      required: [schema, state, operation, domain, target, observedAt, observedDigest, before, after, reason, applicability, approval, signed, executionEnabled, rollback, blockers]
+      properties:
+        schema: { type: string }
+        state: { type: string, enum: [DRAFT_UNAPPROVED] }
+        operation: { type: string, enum: [mac.dns.set] }
+        domain: { type: string, enum: [home, mint] }
+        target:
+          type: object
+          required: [service, interface]
+          properties:
+            service: { type: string }
+            interface: { type: string }
+        observedAt: { type: string, format: date-time }
+        observedDigest: { type: string }
+        before: { $ref: "#/components/schemas/MacHubDnsState" }
+        after: { $ref: "#/components/schemas/MacHubDnsState" }
+        reason: { type: string }
+        applicability:
+          type: object
+          required: [state, references]
+          properties:
+            state: { type: string, enum: [UNCONFIGURED] }
+            references: { type: array, items: { type: string } }
+        approval: { type: object, nullable: true }
+        signed: { type: boolean }
+        executionEnabled: { type: boolean }
+        rollback:
+          allOf:
+            - { $ref: "#/components/schemas/MacHubDnsState" }
+            - type: object
+              required: [qualified]
+              properties:
+                qualified: { type: boolean }
+        blockers: { type: array, items: { type: string } }
+    MacHubDnsState:
+      type: object
+      required: [dnsState, dnsServers]
+      properties:
+        dnsState: { type: string, enum: [explicit, automatic, unknown] }
+        dnsServers: { type: array, items: { type: string } }
     RecruitingMoodBoardDetail:
       type: object
       additionalProperties: true

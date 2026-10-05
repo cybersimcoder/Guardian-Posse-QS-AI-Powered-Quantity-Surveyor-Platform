@@ -19,6 +19,10 @@ vi.mock("@/components/HubGovernanceTelemetry", () => ({
 vi.mock("@/components/MacHubEvidencePanel", () => ({
   MacHubEvidencePanel: () => <div data-testid="mac-local-evidence-view" />,
 }));
+vi.mock("@/components/MacHubNetworkControl", () => ({
+  MacHubNetworkControl: ({ localAccount }: { localAccount: boolean }) =>
+    <div data-testid={localAccount ? "native-network-view" : "hosted-network-view"} />,
+}));
 vi.mock("@/components/LocalHubFleetView", () => ({
   LocalHubFleetView: () => <div data-testid="pi-local-fleet" />,
 }));
@@ -30,6 +34,7 @@ describe("native operator source separation", () => {
   it("mounts the separately owned local project path without inferring Clerk/email ownership", () => {
     render(<HubGovernance />);
     expect(screen.getByTestId("local-boundary")).toBeTruthy();
+    expect(screen.getByTestId("native-network-view")).toBeTruthy();
     expect(screen.getByTestId("nucleus-view")).toBeTruthy();
     expect(screen.getByTestId("mac-local-evidence-view")).toBeTruthy();
     expect(screen.getByTestId("local-governor-identity-gap").textContent).toMatch(/no Clerk\/email binding/);

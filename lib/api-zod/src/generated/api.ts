@@ -9,6 +9,115 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Active local-admin networking capabilities; never grants execution authority
+ */
+export const GetMacHubNetworkStatusResponse = zod.object({
+  "state": zod.enum(['NOT_READY']),
+  "nativeHost": zod.boolean(),
+  "adminOnly": zod.boolean(),
+  "expectedPlatform": zod.string(),
+  "executionEnabled": zod.boolean(),
+  "cloudAuthority": zod.enum(['NOT_PAIRED']),
+  "regulatoryApplicability": zod.enum(['UNCONFIGURED']),
+  "agents": zod.array(zod.object({
+  "id": zod.string(),
+  "role": zod.string()
+})),
+  "capabilities": zod.array(zod.object({
+  "id": zod.string(),
+  "domain": zod.string(),
+  "available": zod.boolean(),
+  "reason": zod.string()
+})),
+  "blockers": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Explicit read-only Tahoe Apple Silicon network observation on the native Hub
+ */
+export const ObserveMacHubNetworkBody = zod.object({
+
+})
+
+export const ObserveMacHubNetworkResponse = zod.object({
+  "observedAt": zod.date(),
+  "digest": zod.string(),
+  "macOSVersion": zod.string(),
+  "managementInterfaces": zod.array(zod.string()),
+  "services": zod.array(zod.object({
+  "name": zod.string(),
+  "interface": zod.string(),
+  "disabled": zod.boolean(),
+  "management": zod.boolean(),
+  "dnsServers": zod.array(zod.string()),
+  "dnsState": zod.enum(['explicit', 'automatic', 'unknown'])
+})),
+  "gaps": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Reobserve and export an unsigned nonexecuting DNS change draft
+ */
+export const createMacHubNetworkDraftBodyServiceMax = 160;
+
+export const createMacHubNetworkDraftBodyDnsServersMax = 4;
+
+export const createMacHubNetworkDraftBodyObservedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+export const createMacHubNetworkDraftBodyReasonMin = 10;
+export const createMacHubNetworkDraftBodyReasonMax = 1000;
+
+
+
+export const CreateMacHubNetworkDraftBody = zod.object({
+  "service": zod.string().min(1).max(createMacHubNetworkDraftBodyServiceMax),
+  "domain": zod.enum(['home', 'mint']),
+  "dnsServers": zod.array(zod.string()).min(1).max(createMacHubNetworkDraftBodyDnsServersMax),
+  "observedDigest": zod.string().regex(createMacHubNetworkDraftBodyObservedDigestRegExp),
+  "reason": zod.string().min(createMacHubNetworkDraftBodyReasonMin).max(createMacHubNetworkDraftBodyReasonMax)
+})
+
+export const CreateMacHubNetworkDraftResponse = zod.object({
+  "schema": zod.string(),
+  "state": zod.enum(['DRAFT_UNAPPROVED']),
+  "operation": zod.enum(['mac.dns.set']),
+  "domain": zod.enum(['home', 'mint']),
+  "target": zod.object({
+  "service": zod.string(),
+  "interface": zod.string()
+}),
+  "observedAt": zod.date(),
+  "observedDigest": zod.string(),
+  "before": zod.object({
+  "dnsState": zod.enum(['explicit', 'automatic', 'unknown']),
+  "dnsServers": zod.array(zod.string())
+}),
+  "after": zod.object({
+  "dnsState": zod.enum(['explicit', 'automatic', 'unknown']),
+  "dnsServers": zod.array(zod.string())
+}),
+  "reason": zod.string(),
+  "applicability": zod.object({
+  "state": zod.enum(['UNCONFIGURED']),
+  "references": zod.array(zod.string())
+}),
+  "approval": zod.object({
+
+}).passthrough().nullable(),
+  "signed": zod.boolean(),
+  "executionEnabled": zod.boolean(),
+  "rollback": zod.object({
+  "dnsState": zod.enum(['explicit', 'automatic', 'unknown']),
+  "dnsServers": zod.array(zod.string())
+}).and(zod.object({
+  "qualified": zod.boolean()
+})),
+  "blockers": zod.array(zod.string())
+})
+
+
+/**
  * @summary Owner-scoped company mood board with website-backed six-question brief
  */
 
