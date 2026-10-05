@@ -29,7 +29,7 @@ import {
   MoreHorizontal, Usb, Bot, Video, ClipboardCheck, Terminal,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
-import { isAdminEmail } from "@workspace/admin-emails";
+import { canSeeCommandMenu, verifiedLocalNavigationRole } from "@/lib/command-menu-access";
 import { hubConnected, exchangeHubToken } from "@/lib/hubToken";
 import { useUser } from "@clerk/react";
 import { isOfflineMode } from "@/lib/authContext";
@@ -321,8 +321,12 @@ const MORE_KEY = "__more__";
 
 export function GlobalNav() {
   const [location] = useLocation();
-  const { userEmail, signOut, openBillingPortal, isSignedIn } = useAuth();
-  const isAdmin = isAdminEmail(userEmail ?? "");
+  const auth = useAuth();
+  const { userEmail, signOut, openBillingPortal, isSignedIn } = auth;
+  const isAdmin = canSeeCommandMenu(auth, isOfflineMode);
+  const localRole = verifiedLocalNavigationRole(auth);
+  const localAccountLabel = localRole ? `Local account: ${localRole}` :
+    !auth.isLoaded ? "Checking local account" : "Local sign-in required";
   // Online rendering occurs inside ClerkGate, which has already verified
   // subscription/trial/admin access. Offline/customer Hub deployments follow
   // their existing local platform access boundary, so this menu must not be
@@ -685,6 +689,14 @@ export function GlobalNav() {
 
           {/* Desktop user controls */}
           <div className="relative hidden md:flex items-center gap-2 shrink-0">
+            {isOfflineMode && (
+              <Link href="/local-account"
+                data-testid="link-local-account-status"
+                className="rounded border border-border px-2 py-1 text-xs text-foreground/80"
+                title="Inspect or sign in to the existing local Hub account">
+                {localAccountLabel}
+              </Link>
+            )}
             {userEmail && (
               <div
                 className="flex items-center gap-2 h-7 px-2 rounded-lg border border-border/50 bg-background/60 min-w-0"
@@ -872,6 +884,14 @@ export function GlobalNav() {
             })}
 
             {/* User controls */}
+            {isOfflineMode && (
+              <Link href="/local-account"
+                data-testid="link-local-account-status-mobile"
+                onClick={() => setMobileOpen(false)}
+                className="block rounded border border-border px-3 py-2 text-xs text-foreground/80">
+                {localAccountLabel}
+              </Link>
+            )}
             {userEmail && (
               <div className="border-t border-border/40 pt-4 space-y-2">
                 <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border/50 bg-background/60">
