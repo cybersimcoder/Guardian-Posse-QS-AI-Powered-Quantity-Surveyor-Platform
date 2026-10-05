@@ -1404,3 +1404,17 @@ mtime_ms = 1791161184530
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4db2a054-ac86-4aee-ad3c-1817801c9a1b/3570a018-bd38-4fce-aa85-e607a8710b1c"
 storage_version_token = "1791161607002383"
 content_type = "text/html"
+
+[[outputs]]
+id = "t5Ag3ftE4-R7564Ann_zL"
+uri = "file://exports/mac-hub/guardianpossehub-source-readiness.html"
+type = "html"
+title = "Mac Hub — source sync, safe clone and readiness report"
+description = "Verified Replit/GitHub source pin, source-only clone instructions, read-only Mac comparison, and remaining production-release gates. No Mac installation or cutover was performed."
+logical_id = "a74cf95c-037a-4c2e-8848-05fc7d367f02"
+content_hash = "sha256:a74af8127178012f6582c482efc8e5801b6f763e65ebb1fe3a210b51e791af0f"
+size = 7241
+mtime_ms = 1791163298154
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a74cf95c-037a-4c2e-8848-05fc7d367f02/b7f8e86c-b92e-44e0-80dc-b475d6bbad79"
+storage_version_token = "1791163340771327"
+content_type = "text/html"
