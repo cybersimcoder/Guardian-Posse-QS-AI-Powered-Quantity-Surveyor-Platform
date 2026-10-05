@@ -13,6 +13,9 @@ filesystem root.
 **How to apply:** Keep the older runtime intact. An existing destination is a
 collision to investigate, not permission to delete, overwrite, or merge it.
 Folder approval alone does not authorize service cutover or attest recovery.
+An independently selected source-only review directory is not a replacement
+installation destination; keep the approved Hub destination unchanged unless
+the operator explicitly authorizes that separate change.
 
 The operator identified `$HOME/GuardianPosseHub` as the existing working
 installation to protect; native directory metadata confirmed that location,
