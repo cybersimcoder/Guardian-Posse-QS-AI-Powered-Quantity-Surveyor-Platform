@@ -64,6 +64,19 @@ Neither matching client versions nor an empty destination removes those risks.
 preconditions are observed. Catalog risk screening is not archive review;
 unsupported objects or uncertain external effects stop restoration.
 
+Private routine comparison must preserve internal SQL bytes, including line
+endings, and must not emit unknown native definition text or its digests.
+
+**Why:** PL/pgSQL definitions can contain sensitive literals. Rewriting CRLF
+inside a quoted literal can change behavior even when a text-normalization
+check reports a match; returning hashes of unknown sensitive text also adds
+unnecessary disclosure.
+
+**How to apply:** Compare locally against fixed repository references, trim
+only outer whitespace, and return bounded matches or review-required flags.
+Check signatures and execution attributes separately. A definition match is
+not installed-release attestation, trigger-binding review or restore approval.
+
 A fresh Mac Hub source pin applies to the destination, not to the older
 installed runtime. The old runtime may be dirty or extracted without Git.
 Record its observed identity honestly; never execute or copy its application

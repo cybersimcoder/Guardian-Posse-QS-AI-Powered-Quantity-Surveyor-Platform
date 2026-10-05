@@ -63,7 +63,7 @@ function checked(io, file, uid, kind, privateMode = false) {
     stop("UNSAFE_LOCAL_METADATA");
   return st;
 }
-async function run(deps = {}) {
+async function readMetadata(sql, project, deps = {}) {
   const io = deps.fs || fs, uid = deps.uid ?? process.getuid();
   if ((deps.platform || process.platform) !== "darwin" || uid === 0) stop("NATIVE_MAC_USER_REQUIRED");
   const home = io.realpathSync(deps.home || os.homedir());
@@ -83,17 +83,22 @@ async function run(deps = {}) {
   const base = { HOME: home, PATH: "/usr/bin:/bin:/usr/sbin:/sbin", LANG: "C", LC_ALL: "C" };
   if (core.toolVersion(CLIENT, base, deps.execute) !== "16.14") stop("PINNED_CLIENT_VERSION_CHANGED");
   const text = core.execRead(CLIENT, ["-X", "-w", "-qAt", "-v", "ON_ERROR_STOP=1"],
-    core.connectionEnv(target, address, base), SQL, deps.execute);
+    core.connectionEnv(target, address, base), sql, deps.execute);
   if (core.verifyResult(text, target, address) !== 160014) stop("SERVER_VERSION_CHANGED");
-  const inventory = summarize(JSON.parse(text));
+  const inventory = project(JSON.parse(text));
   checked(io, config, uid, "file", true);
   if (!before.equals(io.readFileSync(config))) stop("CONFIG_CHANGED_DURING_CHECK");
-  return { status: "RESTORE_CATALOG_METADATA_OBSERVED", ...inventory,
+  return { ...inventory,
     configuredIdentityMatches: true, transactionReadOnly: true, configBytesUnchanged: true,
     binding: "CONFIGURED_ENDPOINT_ONLY_NOT_LIVE_HUB_SESSION",
-    routineNamesBodiesDefaultsAndOwners: "NOT_SELECTED", applicationTableData: "NOT_READ",
-    unknownIdentifiers: "NOT_EMITTED", restoreApproval: "NOT_GRANTED_BY_INVENTORY",
+    applicationTableData: "NOT_READ",
     storageChecks: "NOT_RUN", backupsRestoresWrites: "NOT_RUN", productionReady: false };
+}
+async function run(deps = {}) {
+  return { status: "RESTORE_CATALOG_METADATA_OBSERVED",
+    ...await readMetadata(SQL, summarize, deps),
+    routineNamesBodiesDefaultsAndOwners: "NOT_SELECTED",
+    unknownIdentifiers: "NOT_EMITTED", restoreApproval: "NOT_GRANTED_BY_INVENTORY" };
 }
 function reportFailure(error) {
   if (!(error instanceof CatalogStop)) return core.reportFailure(error);
@@ -104,4 +109,4 @@ function reportFailure(error) {
 }
 if (require.main === module || process.argv.length === 1)
   run().then(v => console.log(JSON.stringify(v, null, 2))).catch(reportFailure);
-module.exports = { run, summarize, SQL, reportFailure, CLIENT };
+module.exports = { run, summarize, SQL, reportFailure, CLIENT, readMetadata };

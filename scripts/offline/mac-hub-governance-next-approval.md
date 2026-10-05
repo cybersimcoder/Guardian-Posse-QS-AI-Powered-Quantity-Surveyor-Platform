@@ -123,11 +123,13 @@ Repository inspection found multiple possible routine families; the count and
 language alone cannot identify the installed routines. Do not substitute current
 repository SQL for the older installation's actual definitions.
 
-Next investigation: obtain scoped approval for a native local-only definition
+The operator separately approved a native local-only routine definition
 comparison. Definitions can contain sensitive literals; keep them in local
 process memory and return only sanitized comparison/metadata results, never
 SQL bodies, default expressions, credentials or application table data.
 Comparison is not permission to execute the routines or restore an archive.
+The comparison has not yet run on the Mac. Current repository reference hashes
+do not establish the older installed release identity or trigger bindings.
 
 ## Gate 3 — separately approved state/key continuity and access plan
 
