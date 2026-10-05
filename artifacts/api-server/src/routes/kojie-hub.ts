@@ -4361,10 +4361,14 @@ RestartSec=15
 [Install]
 WantedBy=multi-user.target
 SVC
-sudo systemctl daemon-reload && sudo systemctl enable --now gp-fpe-harvest
+sudo systemctl daemon-reload
+# enable --now does not reload an already-running agent after an update.
+sudo systemctl enable gp-fpe-harvest
+_TELEMETRY_SINCE="$(date '+%Y-%m-%d %H:%M:%S.%6N')"
+sudo systemctl restart gp-fpe-harvest
 _TELEMETRY_OK=0
 for _attempt in $(seq 1 10); do
-  if sudo journalctl -u gp-fpe-harvest --since "1 minute ago" --no-pager 2>/dev/null | grep -q 'telemetry:accepted'; then
+  if sudo journalctl -u gp-fpe-harvest --since "$_TELEMETRY_SINCE" --no-pager 2>/dev/null | grep -q 'telemetry:accepted'; then
     _TELEMETRY_OK=1
     break
   fi

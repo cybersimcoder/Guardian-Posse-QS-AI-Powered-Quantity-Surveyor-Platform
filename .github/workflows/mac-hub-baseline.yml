@@ -6,6 +6,10 @@ on:
       - 'artifacts/guardian-qs/src/**'
       - 'artifacts/api-server/src/**'
       - 'lib/nucleus-*/**'
+      - 'lib/api-client-react/**'
+      - 'lib/api-zod/**'
+      - 'lib/db/**'
+      - 'pnpm-lock.yaml'
       - '.github/workflows/mac-hub-baseline.yml'
   workflow_dispatch:
 permissions:
@@ -18,12 +22,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
-          version: 10
+          version: 10.26.1
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Build shared TypeScript declarations before leaf checks
+        run: pnpm exec tsc --build lib/api-client-react lib/api-zod lib/db
       - name: Installer provenance and observation boundaries
         run: |
           bash -n scripts/offline/install-mac-hub.sh scripts/offline/verify-mac-hub-source-pin.sh
@@ -31,6 +37,7 @@ jobs:
           node --test scripts/offline/test-mac-hub-all-in-one.mjs
           node --test scripts/offline/test-mac-hub-qualification.mjs
           node --test scripts/offline/test-mac-hub-source-identity.mjs
+          node --test scripts/offline/test-mac-hub-review-source.cjs
           node --test scripts/offline/test-mac-hub-power.mjs
           bash scripts/offline/test-provision-governed-nucleus-runtime.sh
           bash scripts/offline/test-nucleus-optional-codebook.sh
@@ -43,6 +50,7 @@ jobs:
           pnpm --filter @workspace/guardian-qs exec tsc --noEmit
       - name: API source boundaries
         run: |
+          pnpm --filter @workspace/api-server exec vitest run src/middlewares/clerkProxyMiddleware.test.ts src/services/recruiterMailScheduler.smoke.test.ts src/services/mailDependencyRoundtrip.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/routes/fleet-ops.smoke.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/routes/nucleus-field.telemetry-summary.test.ts src/routes/hubHealth.smoke.test.ts src/routes/guardian-governor.smoke.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/services/gpRelayReadClient.test.ts

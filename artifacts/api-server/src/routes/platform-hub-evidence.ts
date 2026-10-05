@@ -3,6 +3,7 @@ import { isIPv4, isIPv6 } from "node:net";
 import { pool } from "@workspace/db";
 import { requirePlatformAuth, requirePlatformSuperAdmin } from "../middleware/security.js";
 import { verifyNucleusFieldReceipt } from "../lib/nucleusFieldReceiptVerification.js";
+import { readMacHubProductInventory } from "../services/macHubProductInventory.js";
 
 type Row = Record<string, unknown>;
 
@@ -96,6 +97,7 @@ export function createPlatformHubEvidenceRouter(
     }
     res.setHeader("Cache-Control", "private, no-store");
     const capturedAt = new Date();
+    const productInventory = await readMacHubProductInventory();
     try {
       const existence = await pool.query(
         `SELECT to_regclass('nucleus_field_nodes') AS nodes,
@@ -231,7 +233,7 @@ export function createPlatformHubEvidenceRouter(
         }
       }
 
-      res.json({ capturedAt: capturedAt.toISOString(), nucleus, inference });
+      res.json({ capturedAt: capturedAt.toISOString(), nucleus, inference, productInventory });
     } catch {
       res.status(503).json({ error: "hub_evidence_unavailable" });
     }

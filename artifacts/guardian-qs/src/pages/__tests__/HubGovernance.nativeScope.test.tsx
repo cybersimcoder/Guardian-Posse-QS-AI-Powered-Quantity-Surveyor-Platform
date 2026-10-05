@@ -16,12 +16,16 @@ vi.mock("@/components/NucleusOperatorTelemetry", () => ({
 vi.mock("@/components/HubGovernanceTelemetry", () => ({
   HubGovernanceTelemetry: () => <div data-testid="project-governor-view" />,
 }));
+vi.mock("@/components/MacHubEvidencePanel", () => ({
+  MacHubEvidencePanel: () => <div data-testid="mac-local-evidence-view" />,
+}));
 afterEach(() => { cleanup(); mode.offline = true; });
 describe("native operator source separation", () => {
   it("mounts the separately owned local project path without inferring Clerk/email ownership", () => {
     render(<HubGovernance />);
     expect(screen.getByTestId("local-boundary")).toBeTruthy();
     expect(screen.getByTestId("nucleus-view")).toBeTruthy();
+    expect(screen.getByTestId("mac-local-evidence-view")).toBeTruthy();
     expect(screen.getByTestId("local-governor-identity-gap").textContent).toMatch(/no Clerk\/email binding/);
     expect(screen.getByTestId("project-governor-view")).toBeTruthy();
   });
@@ -30,6 +34,7 @@ describe("native operator source separation", () => {
     render(<HubGovernance />);
     expect(screen.queryByTestId("local-boundary")).toBeNull();
     expect(screen.getByTestId("project-governor-view")).toBeTruthy();
+    expect(screen.queryByTestId("mac-local-evidence-view")).toBeNull();
     expect(screen.queryByTestId("local-governor-identity-gap")).toBeNull();
   });
 });

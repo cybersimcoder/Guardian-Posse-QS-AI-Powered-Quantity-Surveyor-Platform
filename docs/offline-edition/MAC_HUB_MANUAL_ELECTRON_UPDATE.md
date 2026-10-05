@@ -46,6 +46,12 @@ unverified source snapshot.
 
 ### Full Mac/LAN runtime source staged for review
 
+The snapshot records below are historical, not current default-branch
+attestations. For newer source, follow the current-source verification section
+in `MAC_HUB_LAN_RUNTIME_REVIEW.md`. Never regenerate an old snapshot manifest
+to make it match newer files, and do not treat a default-branch merge as
+authorization to update the running Hub.
+
 - Private branch: `review/mac-hub-lan-runtime-c1ce0abb74aa`
 - Immutable source: `c1ce0abb74aaf081e71f16b44974f80d3e645b33`
 - Review parent: `3443b37908335e0e350aa75eac9dcc24de3dbf38`

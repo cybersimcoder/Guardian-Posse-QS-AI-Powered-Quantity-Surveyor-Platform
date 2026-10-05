@@ -495,9 +495,9 @@ if [ ! -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ]; then
 fi
 echo "Starting api-server on http://localhost:${PORT:-8080} ..."
 if [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then
-  start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 node "$SOVEREIGN_RUNTIME_ENTRYPOINT"
+  start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 GP_HUB_PRODUCT_ROOT="$REPO_ROOT" node "$SOVEREIGN_RUNTIME_ENTRYPOINT"
 else
-  start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 pnpm --filter @workspace/api-server run dev
+  start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 GP_HUB_PRODUCT_ROOT="$REPO_ROOT" pnpm --filter @workspace/api-server run dev
 fi
 API_PID=$!
 
