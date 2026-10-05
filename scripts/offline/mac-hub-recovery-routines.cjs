@@ -10,7 +10,7 @@ SELECT pg_catalog.json_build_object(
  'routines', COALESCE((SELECT pg_catalog.json_agg(pg_catalog.json_build_object(
   'name', p.proname, 'schema', n.nspname, 'language', l.lanname, 'body', p.prosrc,
   'kind', p.prokind, 'argumentNames', p.proargnames, 'argumentTypes', p.proargtypes::text,
-  'returnType', p.prorettype, 'argumentDefaultsCount', p.pronargdefaults,
+  'returnType', p.prorettype::bigint, 'argumentDefaultsCount', p.pronargdefaults,
   'hasArgumentModes', p.proargmodes IS NOT NULL, 'hasVariadic', p.provariadic <> 0,
   'securityDefiner', p.prosecdef, 'strict', p.proisstrict, 'leakproof', p.proleakproof,
   'returnsSet', p.proretset, 'volatility', p.provolatile, 'parallel', p.proparallel,

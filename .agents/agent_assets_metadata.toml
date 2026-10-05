@@ -1376,3 +1376,17 @@ mtime_ms = 1791147167345
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/cfc10cc1-5dd3-4c92-b3ca-e8d0a24035ec/1140697f-6377-41f5-850f-6751e393d6cb"
 storage_version_token = "1791147391196535"
 content_type = "text/html"
+
+[[outputs]]
+id = "DsXvIvdK9N8tosltbvgk7"
+uri = "file://exports/mac-hub/guardianpossehub-routine-comparison.html"
+type = "html"
+title = "GuardianPosseHub — corrected Terminal command"
+description = "Open the downloaded page and use Copy entire Terminal command. Read-only routine comparison; fixes PostgreSQL return-type JSON serialization without relaxing validation."
+logical_id = "0c4c2a80-4388-4857-b3f9-bc274373d457"
+content_hash = "sha256:4c7a557cf7a373b6b91ac078ef69f01e0327894eaa78de6842da178cf5a6adc6"
+size = 15413
+mtime_ms = 1791160042820
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0c4c2a80-4388-4857-b3f9-bc274373d457/9716552e-f766-454c-bcc2-2178d9902616"
+storage_version_token = "1791160049775012"
+content_type = "text/html"

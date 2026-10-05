@@ -77,6 +77,18 @@ only outer whitespace, and return bounded matches or review-required flags.
 Check signatures and execution attributes separately. A definition match is
 not installed-release attestation, trigger-binding review or restore approval.
 
+Validate native catalog JSON types against real PostgreSQL, not only mocked
+JavaScript metadata. PostgreSQL JSON conversion serializes an uncast OID as a
+string; project a numeric SQL type when the contract requires a JSON number.
+
+**Why:** A native read-only routine comparison stopped on valid catalog metadata
+because synthetic fixtures represented return-type OIDs as numbers and hid the
+database serialization mismatch.
+
+**How to apply:** Verify SQL-to-JSON type boundaries using a read-only database
+probe, preserve strict metadata validation, and never expose native definitions
+or identifiers merely to diagnose a shape mismatch.
+
 A fresh Mac Hub source pin applies to the destination, not to the older
 installed runtime. The old runtime may be dirty or extracted without Git.
 Record its observed identity honestly; never execute or copy its application

@@ -105,6 +105,15 @@ test("native SQL reads only catalogs, never default expressions/owner names or i
   assert.doesNotMatch(SQL, /\bp\.proargdefaults\b|\brolpassword\b|\brolname\s*,/i);
   assert.match(SQL, /'body', p\.prosrc/);
 });
+test("return-type OIDs are cast to a JSON number; string metadata remains rejected", () => {
+  // PostgreSQL json_build_object serializes an uncast oid as a string.
+  // Keep the validator strict and fix the SQL projection, not native data coercion.
+  assert.match(SQL, /'returnType', p\.prorettype::bigint/);
+  assert.throws(() => compare({ routines: [routine({ returnType: "2279" })] },
+    [reference]), e => e.code === "ROUTINE_METADATA_UNRECOGNIZED");
+  assert.equal(compare({ routines: [routine({ returnType: 2279 })] },
+    [reference]).allObservedRoutinesMatchReferenceAndMetadata, true);
+});
 test("changed config, endpoint, permissions or failed clients never leak definitions", async () => {
   await assert.rejects(run(fixture({ changedConfig: true }).deps));
   await assert.rejects(run(fixture({ fail: true }).deps), e => !e.message.includes("synthetic-secret"));
