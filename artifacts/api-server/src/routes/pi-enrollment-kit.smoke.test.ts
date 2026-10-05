@@ -27,7 +27,9 @@ describe("authenticated Pi enrollment kit", () => {
     expect(kit).toContain("--role)");
     expect(kit).not.toContain("enrollmentToken");
     expect(kit).not.toContain("10.0.0.2");
-    expect(kit).not.toMatch(/https?:\/\/[^ "'$]+/);
+    // Browser link and URL-parser sentinel are not embedded enrollment targets.
+    expect(new Set([...kit.matchAll(/https?:\/\/[^ "'$]+/g)].map(match => match[0])))
+      .toEqual(new Set(["http://127.0.0.1:8765/", "http://loopback.invalid"]));
     expect(kit).not.toContain("platform-signed");
     expect(crypto.createHash("sha256").update(Buffer.from(kit)).digest("hex")).toMatch(/^[a-f0-9]{64}$/);
   });
@@ -42,7 +44,7 @@ describe("authenticated Pi enrollment kit", () => {
         "bash",
         [
           "-c",
-          'source "$1"; resolve_identity "$2" false "" false "" https://hub.example; resolve_identity "$2" true pentest false "" https://hub.example',
+          'source "$1"; resolve_identity "$2" true sovereign false "" https://hub.example; resolve_identity "$2" true pentest false "" https://hub.example',
           "bash",
           kitPath,
           configPath,
@@ -149,7 +151,7 @@ esac
     };
     const run = (caseFixture: ReturnType<typeof fixture>, sourceKit = kitPath) => execFileSync(
       "bash",
-      ["-c", 'source "$1"; install_main_impl --api-url https://hub.example </dev/null', "bash", sourceKit],
+      ["-c", 'source "$1"; install_main_impl --api-url https://hub.example --role sovereign </dev/null', "bash", sourceKit],
       { cwd: caseFixture.root, env: caseFixture.env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     );
 
@@ -253,8 +255,10 @@ esac
 
   it("fails closed if the installer replacement command drifts or is duplicated", () => {
     expect(() => createEnrollmentKit(agent, installer.replace("pi-fleet-agent.mjs", "renamed-agent.mjs")))
+      .toThrow(/staging contract drifted/);
+    expect(() => createEnrollmentKit(agent, `${installer}\n${installer.match(/^  # PI_FLEET_AGENT_STAGE_BEGIN\n[\s\S]*?^  # PI_FLEET_AGENT_STAGE_END$/m)?.[0]}\n`))
       .toThrow(/must occur exactly once/);
-    expect(() => createEnrollmentKit(agent, `${installer}\n${installer.match(/^install -o root.*$/m)?.[0]}\n`))
-      .toThrow(/must occur exactly once/);
+    expect(() => createEnrollmentKit(`${agent}\n### EMBEDDED_PI_FLEET_AGENT_BEGIN\n`, installer))
+      .toThrow(/reserved embedding delimiter/);
   });
 });
