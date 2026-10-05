@@ -52,14 +52,17 @@ runtime bytes or permission to overwrite Mac-local work.
 
 The operator performs physical Mac changes with agent-guided Terminal steps
 and handles any GitHub push afterward. Proven field changes must roll into
-both white-label installation delivery and the KojieHub/Mac Hub installer.
+both white-label installation delivery and the KojieHub/Mac Hub installer,
+plus every other affected product download and installation path. A fix that
+works only through conversation instructions is not complete product delivery.
 
 **Why:** The operator explicitly requested using their hands for Mac changes,
 then pushing to GitHub if needed, with no conversation-only installation fixes.
 
 **How to apply:** Give one bounded, exact-target step at a time, retain recovery
 and validate its result before advancing. Reuse shared installer helpers where
-appropriate; validate both delivery paths rather than assuming package parity.
+appropriate; validate affected installer and downloadable package paths rather
+than assuming source changes have updated built delivery bytes.
 Do not push to GitHub on the operator's behalf without new explicit approval.
 
 An older working native Hub can have functional local-account login while its
