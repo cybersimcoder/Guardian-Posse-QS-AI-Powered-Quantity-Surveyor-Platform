@@ -24,6 +24,7 @@ import { Sparkles, Wand2, BookOpen, FileUp, Pencil, Save, X, Users, Upload, File
 import { Link, useLocation } from "wouter";
 import { API_BASE } from "@/lib/recruitingApi";
 import { CandidateCareerWorkspace } from "@/components/CandidateCareerWorkspace";
+import { RecruitingKpiPanel } from "@/components/RecruitingKpiPanel";
 import { verticalLabel, compareVerticalGroups } from "@/lib/verticals";
 
 // Cell colour mapping. Individual cells take the brand teal family;
@@ -1611,6 +1612,7 @@ export default function Scouts() {
 
   return (
     <AppLayout>
+      <RecruitingKpiPanel />
       <div className="mb-8 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold">Scouts</h1>

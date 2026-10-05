@@ -6,6 +6,16 @@ const count = z.number().int().nonnegative().safe();
 /** Bounded, sanitized, cross-owner observations supplied only by the native Hub endpoint. */
 export const macHubEvidenceSchema = z.object({
   capturedAt: time,
+  productInventory: z.object({
+    state: z.enum(["available", "unavailable"]),
+    truncated: z.boolean(),
+    products: z.array(z.object({
+      id: z.string(),
+      title: z.string(),
+      payloadState: z.enum(["built-payload-present", "source-only", "unavailable"]),
+      payloadModifiedAt: time.nullable(),
+    })).max(50),
+  }).optional(),
   nucleus: z.object({
     state: z.enum(["available", "unavailable"]),
     totalNodes: count.nullable(),

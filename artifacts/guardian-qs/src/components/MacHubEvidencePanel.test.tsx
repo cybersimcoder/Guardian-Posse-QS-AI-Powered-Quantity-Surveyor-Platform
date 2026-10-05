@@ -65,4 +65,28 @@ describe("Mac-local governance evidence viewing", () => {
     await waitFor(() => expect(screen.getByTestId("mac-hub-evidence-state").textContent).toContain("Verified local account required"));
     expect(fetcher).not.toHaveBeenCalled();
   });
+  it("shows verified compression and payload inventory without implying activation or certification", async () => {
+    const data = {
+      ...observation,
+      nucleus: { ...observation.nucleus, nodes: [{
+        ...observation.nucleus.nodes[0],
+        latestReceipt: { type: "ENCODER-CRTA", eventTs: capturedAt, verification: "verified",
+          failedBlocksCount: 2, chainValid: true, compressionRatio: 2 },
+      }] },
+      inference: { state: "available", total: 1, events: [{
+        createdAt: capturedAt, kind: "rag", flagged: true, durationMs: 20, tokenCount: 12,
+      }] },
+      productInventory: { state: "available", truncated: false, products: [{
+        id: "test-product", title: "Test product", payloadState: "built-payload-present", payloadModifiedAt: capturedAt,
+      }] },
+    };
+    vi.stubGlobal("fetch", vi.fn(async () => json(data)));
+    mount();
+    expect(await screen.findByText(/50.0% derived payload savings/)).toBeTruthy();
+    expect(screen.getByText(/failed blocks: 2/)).toBeTruthy();
+    expect(screen.getByText(/1 flagged entries/)).toBeTruthy();
+    expect(screen.getByText(/no compliance percentage or certification is inferred/)).toBeTruthy();
+    expect(screen.getByTestId("mac-evidence-products").textContent).toContain("activation unverified");
+    expect(screen.getByTestId("mac-evidence-products").textContent).toContain("not a complete installed-software inventory");
+  });
 });

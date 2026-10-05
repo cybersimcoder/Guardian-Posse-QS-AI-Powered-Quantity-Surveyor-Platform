@@ -48,6 +48,31 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /recruiting/kpis:
+    get:
+      operationId: getRecruitingKpis
+      summary: Owner-scoped recruiting KPI snapshot
+      description: Complete owner aggregates. Missing sources are null. Win rates describe current terminal pipeline cards, not financial ROI.
+      parameters:
+        - in: query
+          name: days
+          schema: { type: integer, enum: [7, 30, 90], default: 30 }
+        - in: header
+          name: X-Recruiting-Session
+          schema: { type: string }
+      responses:
+        "200":
+          description: Recruiting KPI snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitingKpiSnapshot"
+        "400":
+          description: Invalid time window
+        "401":
+          description: Owner identity required
+        "503":
+          description: Snapshot unavailable
   /recruiting/career:
     get:
       operationId: getRecruitingCareerOverview
@@ -3494,6 +3519,36 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    RecruitingKpiSnapshot:
+      type: object
+      required: [capturedAt, days, since, personnelTotal, personnelAdditions, positionsIdentified, positionsPosted, wins, losses, winPercent, sourceState, sourcesTruncated, sources]
+      properties:
+        capturedAt: { type: string, format: date-time }
+        since: { type: string, format: date-time }
+        days: { type: integer }
+        personnelTotal: { type: [integer, "null"], minimum: 0 }
+        personnelAdditions: { type: [integer, "null"], minimum: 0 }
+        positionsIdentified: { type: [integer, "null"], minimum: 0 }
+        positionsPosted: { type: [integer, "null"], minimum: 0 }
+        wins: { type: [integer, "null"], minimum: 0 }
+        losses: { type: [integer, "null"], minimum: 0 }
+        winPercent: { type: [number, "null"], minimum: 0, maximum: 100 }
+        sourceState: { type: string, enum: [available, unavailable] }
+        sourcesTruncated: { type: boolean }
+        sources:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/RecruitingSourceKpi"
+    RecruitingSourceKpi:
+      type: object
+      required: [source, people, wins, closed, score]
+      properties:
+        source: { type: string }
+        people: { type: integer, minimum: 0 }
+        wins: { type: integer, minimum: 0 }
+        closed: { type: integer, minimum: 0 }
+        score: { type: [number, "null"], minimum: 0, maximum: 100 }
     RecruitingCareerResume:
       type: object
       required: [key, source, id, scoutId, contactId, filename, skills, fitScore, createdAt, originalAvailable]

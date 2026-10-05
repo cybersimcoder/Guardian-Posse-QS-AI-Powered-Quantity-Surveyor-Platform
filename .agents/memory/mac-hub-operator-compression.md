@@ -28,6 +28,17 @@ operator works, alongside LSOA and PCM status. Improve visibility and evaluate
 the tools already built rather than replacing the working installation or
 introducing a different compression product.
 
+On 2026-10-05 the operator identified the Hub target as a MacBook Pro and
+requested tracking of all products currently installed there, specifically
+Nucleus compression and SpiderClaw compliance.
+
+**Why:** This is physical-Hub operational visibility, not a request to replace
+the working installation or present the hosted product catalogue as its inventory.
+
+**How to apply:** Distinguish delivered payloads, installed native components,
+observed runtime activity, and evidence-backed compliance. State incomplete
+inventory coverage explicitly; directory or build presence alone is not activation.
+
 **Why:** The user explicitly redirected work toward the working Mac Hub's
 operator view and always-visible Nucleus compression. Cloud API-host health
 must not be mistaken for a diagnosis of that installed Mac.

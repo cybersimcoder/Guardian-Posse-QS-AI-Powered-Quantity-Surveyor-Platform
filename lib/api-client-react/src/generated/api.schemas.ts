@@ -5,6 +5,76 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type RecruitingKpiSnapshotSourceState = typeof RecruitingKpiSnapshotSourceState[keyof typeof RecruitingKpiSnapshotSourceState];
+
+
+export const RecruitingKpiSnapshotSourceState = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export interface RecruitingSourceKpi {
+  source: string;
+  /** @minimum 0 */
+  people: number;
+  /** @minimum 0 */
+  wins: number;
+  /** @minimum 0 */
+  closed: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     * @nullable
+     */
+  score: number | null;
+}
+
+export interface RecruitingKpiSnapshot {
+  capturedAt: string;
+  since: string;
+  days: number;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  personnelTotal: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  personnelAdditions: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  positionsIdentified: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  positionsPosted: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  wins: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  losses: number | null;
+  /**
+     * @minimum 0
+     * @maximum 100
+     * @nullable
+     */
+  winPercent: number | null;
+  sourceState: RecruitingKpiSnapshotSourceState;
+  sourcesTruncated: boolean;
+  /** @maxItems 50 */
+  sources: RecruitingSourceKpi[];
+}
+
 export type RecruitingCareerResumeSource = typeof RecruitingCareerResumeSource[keyof typeof RecruitingCareerResumeSource];
 
 
@@ -3837,6 +3907,19 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type GetRecruitingKpisParams = {
+days?: GetRecruitingKpisDays;
+};
+
+export type GetRecruitingKpisDays = typeof GetRecruitingKpisDays[keyof typeof GetRecruitingKpisDays];
+
+
+export const GetRecruitingKpisDays = {
+  NUMBER_7: 7,
+  NUMBER_30: 30,
+  NUMBER_90: 90,
+} as const;
 
 export type GetRecruitingCareerOverviewParams = {
 /**

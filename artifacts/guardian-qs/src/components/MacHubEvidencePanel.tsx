@@ -63,22 +63,48 @@ export function MacHubEvidencePanel() {
           {" "}{data.inference.state === "available" ? "SpiderClaw audit source available" : "SpiderClaw audit source unavailable"}.</p>
         <div className="grid gap-3 md:grid-cols-2">
           <div className="rounded border border-slate-700 p-3" data-testid="mac-evidence-nucleus">
-            <h3 className="font-semibold">Nucleus field observations</h3>
+            <h3 className="font-semibold">Nucleus compression &amp; field observations</h3>
             <p>{data.nucleus.totalNodes === null ? "Node count unavailable" : `${data.nucleus.totalNodes} recorded nodes`}.
               {" "}{data.nucleus.truncated ? "Only the first 100 are displayed." : "No owner binding is implied."}</p>
-            {data.nucleus.nodes.map((node, index) => <p key={index} className="mt-1 text-xs text-slate-300">
+            {data.nucleus.nodes.map((node, index) => <div key={index} className="mt-2 border-t border-slate-700 pt-2 text-xs text-slate-300">
+              <p>
               {node.role} · {node.active ? "reported active" : "reported inactive"} · heartbeat {node.heartbeatStatus}
               {" "}· receipt {node.latestReceipt ? `${node.latestReceipt.verification} / chain ${node.latestReceipt.chainValid === null ? "unknown" : node.latestReceipt.chainValid ? "valid" : "invalid"}` : "absent"}
-            </p>)}
+              </p>
+              <p>Recorded sessions: {node.sessionsTotal ?? "unavailable"} · blocks: {node.blocksTotal ?? "unavailable"}.</p>
+              <p>Latest receipt payload factor: {node.latestReceipt?.verification === "verified" && node.latestReceipt.compressionRatio != null && node.latestReceipt.compressionRatio > 0
+                ? `${node.latestReceipt.compressionRatio.toFixed(3)}× input/output; ${(100 * (1 - 1 / node.latestReceipt.compressionRatio)).toFixed(1)}% derived payload savings`
+                : "not measured in a verified receipt"}.</p>
+              <p>Receipt time: {node.latestReceipt?.eventTs || "unavailable"} · failed blocks: {node.latestReceipt?.failedBlocksCount ?? "unavailable"}.</p>
+            </div>)}
+            <p className="mt-2 text-xs text-slate-400">Latest receipt only; negative savings indicate expansion. Codebooks, headers, framing and delivery overhead are excluded. Node activity is reported; a recent API read does not make an old receipt current.</p>
           </div>
           <div className="rounded border border-slate-700 p-3" data-testid="mac-evidence-inference">
-            <h3 className="font-semibold">SpiderClaw audit observations</h3>
+            <h3 className="font-semibold">SpiderClaw compliance evidence</h3>
             <p>{data.inference.total === null ? "Audit count unavailable" : `${data.inference.total} stored audit entries`}.
               {" "}Stored activity does not establish standalone activation.</p>
             {data.inference.events.map((event, index) => <p key={index} className="mt-1 text-xs text-slate-300">
               {event.kind} · {event.createdAt || "time unavailable"} · {event.flagged ? "flagged" : "not flagged"}
             </p>)}
+            <p className="mt-2 text-xs text-slate-400">{data.inference.events.filter(event => event.flagged).length} flagged entries in the displayed sample of {data.inference.events.length}. Flags are audit signals, not findings of noncompliance. Requirement mappings, human review, and native enforcement are not established by this feed; no compliance percentage or certification is inferred.</p>
           </div>
+        </div>
+        <div className="mt-3 rounded border border-slate-700 p-3" data-testid="mac-evidence-products">
+          <h3 className="font-semibold">MacBook Pro Hub product payload inventory</h3>
+          <p className="text-xs text-slate-400">Read-only inventory of this native Hub’s delivery root. A built payload is not activation or release acceptance. Native agents and packages outside that root are not covered; this is not a complete installed-software inventory.</p>
+          {data.productInventory?.state !== "available"
+            ? <p className="mt-2 text-xs text-amber-300">Inventory unavailable. Older Hub starts do not declare the delivery root; use the updated existing native start path. Do not infer installed products from the hosted catalogue.</p>
+            : <>
+              {data.productInventory.products.length === 0 && <p className="mt-2 text-xs">No product payload directories observed.</p>}
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                {data.productInventory.products.map(product => <div key={product.id} className="text-xs">
+                  <strong>{product.title}</strong> · {product.payloadState === "built-payload-present" ? "built web payload present — activation unverified" :
+                    product.payloadState === "source-only" ? "source directory only — no built web payload observed" : "payload observation unavailable"}
+                  {product.payloadModifiedAt && <p className="text-slate-400">Payload modified {product.payloadModifiedAt}; not a build-verification receipt.</p>}
+                </div>)}
+              </div>
+              {data.productInventory.truncated && <p className="mt-2 text-xs text-amber-300">First 50 product directories shown; inventory is truncated.</p>}
+            </>}
         </div>
       </div>}
     </section>

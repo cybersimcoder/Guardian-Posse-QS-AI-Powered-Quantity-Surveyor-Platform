@@ -104,6 +104,7 @@ import type {
   GetLocalGovernorEvidenceParams,
   GetOTComplyReadObservationParams,
   GetRecruitingCareerOverviewParams,
+  GetRecruitingKpisParams,
   GetWhiteLabelWorkspaceTelemetryParams,
   GovernanceReportPostureImport,
   GovernanceReportPostureImportInput,
@@ -166,6 +167,7 @@ import type {
   RecruitingCareerOverview,
   RecruitingCareerPrimarySelection,
   RecruitingCareerResumeDetail,
+  RecruitingKpiSnapshot,
   RegisterPhotoRequest,
   RegulationsReference,
   SpiderClawOverwatchCatalog,
@@ -207,6 +209,91 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetRecruitingKpisUrl = (params?: GetRecruitingKpisParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/recruiting/kpis?${stringifiedParams}` : `/api/recruiting/kpis`
+}
+
+/**
+ * Complete owner aggregates. Missing sources are null. Win rates describe current terminal pipeline cards, not financial ROI.
+ * @summary Owner-scoped recruiting KPI snapshot
+ */
+export const getRecruitingKpis = async (params?: GetRecruitingKpisParams, options?: Parameters<typeof customFetch>[1]): Promise<RecruitingKpiSnapshot> => {
+
+  return customFetch<RecruitingKpiSnapshot>(getGetRecruitingKpisUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecruitingKpisQueryKey = (params?: GetRecruitingKpisParams,) => {
+    return [
+    `/api/recruiting/kpis`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetRecruitingKpisQueryOptions = <TData = Awaited<ReturnType<typeof getRecruitingKpis>>, TError = ErrorType<void>>(params?: GetRecruitingKpisParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingKpis>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecruitingKpisQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecruitingKpis>>> = ({ signal }) => getRecruitingKpis(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecruitingKpis>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecruitingKpisQueryResult = NonNullable<Awaited<ReturnType<typeof getRecruitingKpis>>>
+export type GetRecruitingKpisQueryError = ErrorType<void>
+
+
+/**
+ * @summary Owner-scoped recruiting KPI snapshot
+ */
+
+export function useGetRecruitingKpis<TData = Awaited<ReturnType<typeof getRecruitingKpis>>, TError = ErrorType<void>>(
+ params?: GetRecruitingKpisParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingKpis>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecruitingKpisQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetRecruitingCareerOverviewUrl = (params?: GetRecruitingCareerOverviewParams,) => {
   const normalizedParams = new URLSearchParams();

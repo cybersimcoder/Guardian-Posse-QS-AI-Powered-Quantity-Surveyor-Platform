@@ -43,6 +43,7 @@ import { computeScoutResumeFit } from "../services/scoutResumeMatching.js";
 import { ensureScoutPriorityTables } from "../services/scoutPriorities.js";
 import { ensureCareerTables, savePersonalResume, storeResumeOriginal, clearPersonalPrimary } from "../services/recruitingCareer.js";
 import { createCareerRouter } from "./recruiting-career.js";
+import { readRecruitingKpis } from "../services/recruitingKpis.js";
 
 const router = Router();
 
@@ -120,6 +121,19 @@ function ownerOf(req: Request): string {
   if (guest && /^[A-Za-z0-9_-]{8,64}$/.test(guest)) return `guest:${guest}`;
   return "";
 }
+
+router.get("/recruiting/kpis", async (req, res) => {
+  const owner = ownerOf(req);
+  if (!owner) return res.status(401).json({ error: "auth_required" });
+  const days = req.query.days === undefined ? 30 : Number(req.query.days);
+  if (![7, 30, 90].includes(days)) return res.status(400).json({ error: "days_must_be_7_30_or_90" });
+  res.setHeader("Cache-Control", "private, no-store");
+  try {
+    return res.json(await readRecruitingKpis(owner, days));
+  } catch {
+    return res.status(503).json({ error: "recruiting_kpis_unavailable" });
+  }
+});
 
 // Sanitize error messages so we never echo internal URLs (which contain api_key) to clients.
 function safeErrorMessage(err: any, fallback: string): string {

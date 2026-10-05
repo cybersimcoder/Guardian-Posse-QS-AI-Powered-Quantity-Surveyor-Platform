@@ -9,6 +9,71 @@ import * as zod from 'zod';
 
 
 /**
+ * Complete owner aggregates. Missing sources are null. Win rates describe current terminal pipeline cards, not financial ROI.
+ * @summary Owner-scoped recruiting KPI snapshot
+ */
+export const getRecruitingKpisQueryDaysDefault = 30;
+
+export const GetRecruitingKpisQueryParams = zod.object({
+  "days": zod.union([zod.literal(7),zod.literal(30),zod.literal(90)]).default(getRecruitingKpisQueryDaysDefault)
+})
+
+export const GetRecruitingKpisHeader = zod.object({
+  "X-Recruiting-Session": zod.string().optional()
+})
+
+export const getRecruitingKpisResponsePersonnelTotalMin = 0;
+
+export const getRecruitingKpisResponsePersonnelAdditionsMin = 0;
+
+export const getRecruitingKpisResponsePositionsIdentifiedMin = 0;
+
+export const getRecruitingKpisResponsePositionsPostedMin = 0;
+
+export const getRecruitingKpisResponseWinsMin = 0;
+
+export const getRecruitingKpisResponseLossesMin = 0;
+
+export const getRecruitingKpisResponseWinPercentMin = 0;
+export const getRecruitingKpisResponseWinPercentMax = 100;
+
+export const getRecruitingKpisResponseSourcesItemPeopleMin = 0;
+
+export const getRecruitingKpisResponseSourcesItemWinsMin = 0;
+
+export const getRecruitingKpisResponseSourcesItemClosedMin = 0;
+
+export const getRecruitingKpisResponseSourcesItemScoreMin = 0;
+export const getRecruitingKpisResponseSourcesItemScoreMax = 100;
+
+export const getRecruitingKpisResponseSourcesMax = 50;
+
+
+
+export const GetRecruitingKpisResponse = zod.object({
+  "capturedAt": zod.date(),
+  "since": zod.date(),
+  "days": zod.number().int(),
+  "personnelTotal": zod.number().int().min(getRecruitingKpisResponsePersonnelTotalMin).nullable(),
+  "personnelAdditions": zod.number().int().min(getRecruitingKpisResponsePersonnelAdditionsMin).nullable(),
+  "positionsIdentified": zod.number().int().min(getRecruitingKpisResponsePositionsIdentifiedMin).nullable(),
+  "positionsPosted": zod.number().int().min(getRecruitingKpisResponsePositionsPostedMin).nullable(),
+  "wins": zod.number().int().min(getRecruitingKpisResponseWinsMin).nullable(),
+  "losses": zod.number().int().min(getRecruitingKpisResponseLossesMin).nullable(),
+  "winPercent": zod.number().min(getRecruitingKpisResponseWinPercentMin).max(getRecruitingKpisResponseWinPercentMax).nullable(),
+  "sourceState": zod.enum(['available', 'unavailable']),
+  "sourcesTruncated": zod.boolean(),
+  "sources": zod.array(zod.object({
+  "source": zod.string(),
+  "people": zod.number().int().min(getRecruitingKpisResponseSourcesItemPeopleMin),
+  "wins": zod.number().int().min(getRecruitingKpisResponseSourcesItemWinsMin),
+  "closed": zod.number().int().min(getRecruitingKpisResponseSourcesItemClosedMin),
+  "score": zod.number().min(getRecruitingKpisResponseSourcesItemScoreMin).max(getRecruitingKpisResponseSourcesItemScoreMax).nullable()
+})).max(getRecruitingKpisResponseSourcesMax)
+})
+
+
+/**
  * @summary Candidate-linked resume versions and operator-recorded application KPIs
  */
 
