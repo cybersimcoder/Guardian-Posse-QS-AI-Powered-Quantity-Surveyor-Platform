@@ -8,3 +8,16 @@ An offline Hub's metadata-only health read must pass every upstream browser-auth
 **Why:** A fresh local READY self-assessment and responsive direct field endpoints coexisted with a failing aggregate health read. The failure was attributable to missing browser-auth configuration before the public handler, not evidence that the codec failed. A broad initial error classifier was insufficient to distinguish the two.
 
 **How to apply:** Diagnose a failing aggregate route with status and fixed-category signals, not raw response bodies or logs. Inspect middleware ordering before concluding that field services are unhealthy. After a narrowly scoped change, verify both middleware passes, the anonymous response's disclosure boundary, and the exact-path exclusions. Treat receipt readiness and operational enforcement as separate claims.
+
+Missing-Clerk errors on a native Hub are not an instruction to provision or
+copy cloud Clerk credentials. Check whether the requested workflow is intended
+to authenticate with the existing local account instead. Operator writes need
+verified local identity at both middleware layers, not the public-read exemption.
+
+**Why:** The physical Mac's functional NC2 probe failed before encoding despite
+healthy local field services. Adding a cloud key would introduce an unnecessary
+internet identity dependency rather than repair local-account routing.
+
+**How to apply:** Preserve the offline identity boundary; test authenticated
+success and anonymous/invalid-session denial separately. An anonymous diagnostic
+becoming 401 is correct enforcement, not evidence of codec restoration.

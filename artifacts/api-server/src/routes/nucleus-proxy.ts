@@ -18,7 +18,7 @@
  */
 import { Router, type Request, type Response } from "express";
 import * as crypto from "node:crypto";
-import { embeddedCodec, nc2Encode, nc2Decode } from "../lib/embeddedCodec.js";
+import { embeddedCodec, nc2Encode, nc2Decode, nc2DecodeStrict } from "../lib/embeddedCodec.js";
 import { encodeFull, decodeFull, type CodebookEntry } from "@guardian-posse/nucleus-sdk";
 import { optionalAuth, requireAuth, requireSuperAdmin } from "../middleware/security.js";
 import { pcm4CodebookRegistry } from "../services/pcm4CodebookRegistry.js";
@@ -165,6 +165,24 @@ router.post("/nucleus/decode", async (req: Request, res: Response) => {
 
   if (!body || typeof body !== "object") {
     res.status(400).json({ ok: false, error: "Request body must be a JSON object" });
+    return;
+  }
+
+  // compress-transfer always produces NC2. Its explicit decode counterpart
+  // must not depend on service activation or forward NC2 bytes to the separate
+  // GCQ field-server contract. Validate before minting the legacy codec receipt.
+  const transfer = body as { mode?: unknown; compressed?: unknown };
+  if (transfer.mode === "nc2") {
+    if (typeof transfer.compressed !== "string" || !transfer.compressed) {
+      res.status(400).json({ ok: false, error: '"compressed" field required' });
+      return;
+    }
+    try {
+      nc2DecodeStrict(transfer.compressed, { maxOutputBytes: 10 * 1024 * 1024 });
+      res.json(nc2Decode(transfer.compressed));
+    } catch {
+      res.status(400).json({ ok: false, error: "invalid_or_oversized_nc2_payload" });
+    }
     return;
   }
 

@@ -101,8 +101,31 @@ pass and not evidence that the local encoder/decoder listeners are unavailable.
 A current-workspace source reproduction of that same payload encoded to
 211 NC2 bytes and restored all 1919 bytes exactly through the strict decoder.
 That reproduction is source-only and does not qualify the Mac's installed
-runtime. The next diagnostic must obtain the installed handler's specific
-non-secret error before selecting a bounded repair.
+runtime.
+
+The operator's follow-up disposable encode request returned HTTP 500 with
+`Missing Clerk Secret Key`. This identifies an upstream authentication failure;
+it does not establish that the codec handler executed.
+
+The reviewed source repair is limited to the two existing codec POST paths
+at both Clerk middleware passes. When Clerk is absent, these paths require the
+existing verified platform bearer session, reject anonymous/invalid sessions
+with 401, and refuse cookie/bearer identity mixing. No cloud key or global
+authentication exemption is required. With Clerk configured, existing hosted
+behavior is unchanged. Explicit `mode: "nc2"` decoding now uses the local NC2
+contract regardless of field-service activation, validates the stream, and
+bounds restoration to 10 MiB without starting or stopping a service.
+
+The full-app source regression confirms local-session restoration, anonymous
+denial, wrong-key/expired/forged/non-platform-token denial, cookie isolation,
+malformed-stream denial and exact route boundaries. These are source tests,
+not Mac installation evidence. The old anonymous verifier should receive 401
+after this repair; actual restoration must then be tested using the existing
+signed-in local Hub account, with no credentials pasted into chat.
+
+The operator's running API location and baseline must be identified before
+staging a backed-up target-specific repair. No Mac source change, restart,
+GitHub push or rebuilt signed customer distribution has occurred.
 
 Use actual Mac and Pi 1 terminals. No remote access from the cloud workspace is
 assumed. Preserve current runtimes, keys, journals and recovery material.
