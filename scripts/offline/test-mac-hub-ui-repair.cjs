@@ -36,6 +36,7 @@ function fixture() {
     compile: (_, out) => {
       fs.mkdirSync(path.join(out, "assets"), { recursive: true });
       fs.writeFileSync(path.join(out, "assets/new-12345678.js"), "new chunk");
+      fs.writeFileSync(path.join(out, "assets/pdf-worker-12345678.mjs"), "module worker");
       fs.writeFileSync(path.join(out, "index.html"), '<script src="/assets/new-12345678.js"></script>');
     } };
   return { root, front, payload, options, write,
@@ -72,6 +73,7 @@ test("apply preserves old chunks, native files, and a private recovery journal",
     assert.equal(r.serviceRestart, false);
     assert.equal(f.read(f.front + "src/App.tsx"), "new source");
     assert.equal(f.read(f.front + "dist/public/assets/old-12345678.js"), "old chunk");
+    assert.equal(f.read(f.front + "dist/public/assets/pdf-worker-12345678.mjs"), "module worker");
     assert.match(f.read("scripts/offline/start.sh"), /^preserved /);
     assert.equal(fs.statSync(r.recovery).mode & 0o077, 0);
     assert.ok(fs.existsSync(path.join(r.recovery, "recovery.json")));

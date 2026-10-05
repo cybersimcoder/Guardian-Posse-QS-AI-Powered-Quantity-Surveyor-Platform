@@ -108,7 +108,7 @@ function assetFiles(directory) {
       const p = path.join(relative, name), s = fs.lstatSync(path.join(directory, p));
       if (s.isSymbolicLink()) throw Error("Build contains a symlink");
       if (s.isDirectory()) walk(p);
-      else if (s.isFile() && /-[A-Za-z0-9_-]{8,}\.(?:js|css|svg|png|jpe?g|webp|ico|woff2?|ttf)$/.test(name))
+      else if (s.isFile() && /-[A-Za-z0-9_-]{8,}\.(?:m?js|css|svg|png|jpe?g|webp|ico|woff2?|ttf)$/.test(name))
         files.push(p);
       else throw Error("Unsupported build entry");
     }
