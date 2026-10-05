@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { AI_SLOW_MODEL_NOTICE, useAiLoadingMessage } from "@/lib/aiConfig";
 
 const API = getApiBase();
 
@@ -146,6 +147,10 @@ function AuditorChat({ artifacts }: { artifacts: LootArtifact[] }) {
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const { loadingMessage } = useAiLoadingMessage(`${API}/api`, {
+    fast: "Reviewing captures…",
+    slow: `Reviewing captures… ${AI_SLOW_MODEL_NOTICE}`,
+  });
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -227,6 +232,7 @@ Keep responses under 150 words. Be direct and technically precise.`,
                     transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }} />
                 ))}
               </div>
+              <p role="status" className="mt-2 text-xs text-slate-400">{loadingMessage}</p>
             </div>
           </div>
         )}
