@@ -1,0 +1,8 @@
+Selected test-result observations; unsigned; see assessment for scope.
+ ✓ src/lib/spiderclaw-readonly-command.test.ts (12 tests) 5ms
+ ✓ src/routes/sc-command-agent.scope.test.ts (5 tests) 10ms
+ ✓ src/services/piCommandLifecycle.test.ts (5 tests) 13ms
+ ✓ src/routes/sc-command-agent.boundary.test.ts (3 tests) 74ms
+ ✓ src/services/sovereignDogfoodingGate.test.ts (6 tests) 20ms
+ Test Files  5 passed (5)
+      Tests  31 passed (31)

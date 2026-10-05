@@ -1460,3 +1460,31 @@ mtime_ms = 1791214191979
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c524a50b-897e-4df3-a632-636e18f8640a/0168368a-b34b-4205-9afc-38e24ab71ac6"
 storage_version_token = "1791214480435514"
 content_type = "text/html"
+
+[[outputs]]
+id = "WcSkORPaDwOilAPBsFJzk"
+uri = "file://deliverables/production-governance-2026-10-05/Production-Governance-Acceptance.pdf"
+type = "pdf"
+title = "Production governance acceptance checklist"
+description = "Six ordered gates, source-check results, and the native qualification handoff. Production status: NOT_READY."
+logical_id = "b00ce554-7154-4715-9a69-3859dc8fb132"
+content_hash = "sha256:a0c672cf052b67abfbb9aff34fca4f7bd8423822cebb80a34b0ffa941f885a54"
+size = 11867
+mtime_ms = 1791217995219
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b00ce554-7154-4715-9a69-3859dc8fb132/eab738d6-a387-4eeb-8227-4d2cd8c37163"
+storage_version_token = "1791218254575906"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "ZHp8ZxOoQEZ9ij-2Pxqa1"
+uri = "file://deliverables/production-governance-2026-10-05/Production-Governance-Evidence.zip"
+type = "unspecified"
+title = "Unsigned governance evidence dossier"
+description = "Checklist, machine-readable assessment, selected test observations and verified checksums. This is not signed release media or production approval."
+logical_id = "5ead0955-888d-40c3-abe4-d1e361f890b0"
+content_hash = "sha256:f009198ade2e0b4edd473812b30bea8ecc293e6a00dd1c0221a68af89e251e2f"
+size = 19735
+mtime_ms = 1791218222494
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5ead0955-888d-40c3-abe4-d1e361f890b0/0b806fcf-3642-45bc-8e88-5f6097346db2"
+storage_version_token = "1791218255162436"
+content_type = "application/octet-stream"
