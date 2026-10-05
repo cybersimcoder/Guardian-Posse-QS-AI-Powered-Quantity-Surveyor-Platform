@@ -111,3 +111,15 @@ This is a compatibility approach, not permission to claim native acceptance.
 
 For customer identity provisioning and access acceptance, see
 [Mac Hub identity availability](mac-hub-identity-availability.md).
+
+The operator wants the existing Hub to be deployable at a data center as a
+“catalyst for data compression on through and output,” with trained codebooks
+a critical priority when they provide measured value.
+
+**Why:** The requested product outcome is operational ingest-to-restoration
+compression on this physical Hub, not just generation of a codebook file.
+
+**How to apply:** Establish an authorized ingest integration and compatible
+receiver/decoder before claiming throughput compression. Network attachment
+alone is not traffic interception authority. Measure codebook benefits against
+the same-input NC2 baseline; neither codebooks nor compression are encryption.
