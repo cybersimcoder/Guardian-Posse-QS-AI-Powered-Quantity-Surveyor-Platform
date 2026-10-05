@@ -183,3 +183,15 @@ Validate activation with the actual compiled assets, preserve old lazy-load
 chunks, and verify that the selected listener serves the new index. Keep missing
 backend features explicit; an unsigned source hotfix and simulated activation
 do not establish signed-in native acceptance or production readiness.
+
+Missing diagnostics in an older working checkout must not trigger an in-place
+pull or installation. Diagnostic observations must bind the existing runtime
+checkout, not a newer tool checkout used to obtain the collector.
+
+**Why:** A working Mac lacked the newer preflight helper. Running that helper
+from a staged source tree would otherwise report the tool's commit as though
+it were the installed runtime baseline.
+
+**How to apply:** Use a bounded standalone observation or an explicitly
+targeted collector, retain the actual source mismatch, and label unsigned
+HTTP/job observations separately from native acceptance and enforcement.
