@@ -28,7 +28,11 @@ The candidate is not a signed release. Recovery, isolated native acceptance, rec
 <p>Review commit: <code>${esc(report.reviewCommit)}</code><br>Verified base: <code>${esc(report.baseCommit)}</code></p>
 <p>Production platform destination: <code>${esc(report.productionUrl)}</code>. This does not change the primary local Hub destination or enable mirroring.</p>
 <p>Source-transfer state: ${esc(report.sourceTransferState)}. A Git pin and checksums identify source bytes; they are not release signatures.</p>
-<table><thead><tr><th>Changed source path</th><th>SHA-256</th></tr></thead><tbody>${report.files.map(f => `<tr><td>${esc(f.path)}</td><td><code>${esc(f.sha256)}</code></td></tr>`).join("")}</tbody></table></section>
+<p>Verified clone URL: <code>${esc(report.repositoryUrl)}.git</code>. Do not clone over an occupied fresh checkout.</p>
+<p>After the fresh checkout is independently confirmed clean and at this exact commit, this command performs source inspection only:</p>
+<pre>node "$HOME/GuardianPosseHub-fresh/scripts/offline/build-isolated-mac-hub.cjs" --plan --source "$HOME/GuardianPosseHub-fresh" --expected-commit ${esc(report.reviewCommit)}</pre>
+<p>The plan does not fetch source, install dependencies, compile, start services or update the Mac. A different source pin is a stop.</p>
+<table><thead><tr><th>Reviewed source path</th><th>SHA-256</th></tr></thead><tbody>${report.files.map(f => `<tr><td>${esc(f.path)}</td><td><code>${esc(f.sha256)}</code></td></tr>`).join("")}</tbody></table></section>
 <section><h2>Evidence dimensions</h2><table><tr><th>Dimension</th><th>Native production status</th></tr>
 <tr><td>Primary local receiver and optional mirror acceptance</td><td>NOT_VERIFIED</td></tr>
 <tr><td>Fresh repeated exact-byte restoration</td><td>NOT_VERIFIED_ON_MAC</td></tr>
