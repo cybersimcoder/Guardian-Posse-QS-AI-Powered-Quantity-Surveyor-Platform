@@ -40,8 +40,9 @@ from the hardware inventory.
 
 The operator requires a single-Mac data-center demonstration with a device stream
 and API. For the first demonstration, the Mac Hub itself is the telemetry source
-and the Guardian Posse dashboards are the destination. Full-duplex action
-remains a later requirement; no first outbound effect has been specified.
+and both locally served and hosted Guardian Posse dashboards are required.
+Full-duplex action remains a later requirement; no first outbound effect has
+been specified.
 
 **Why:** The first demonstrable step is live, attributed telemetry, not a
 fictional external device action. "Full duplex" is not blanket authority to
@@ -52,3 +53,15 @@ route. Keep the native Mac Hub and its working listeners intact. For later
 outbound actions, require exact scope, human approval for system changes,
 durable accept-before-effect, and signed terminal outcomes before production
 claims.
+
+Dual-receiver telemetry must not alternate one sequence journal between local
+and hosted targets. Preserve the working publisher and require recipient-bound,
+independent replay/acknowledgement state for any additional destination.
+
+**Why:** Independently enrolled receivers can have different accepted sequence
+heads and availability. Sharing an acknowledgement across them can lose events
+or falsely make the disconnected receiver appear current.
+
+**How to apply:** Qualify destination-bound queues and actual receiver readback
+without rotating existing Mac identities or joining local and hosted owners by
+email. Show hosted source-event freshness separately from dashboard read time.

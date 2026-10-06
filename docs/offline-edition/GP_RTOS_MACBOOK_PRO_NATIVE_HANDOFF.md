@@ -158,3 +158,69 @@ There is no production-install command to run yet.
 
 No Mac install, network modification, launchd change or signing operation is
 performed by this handoff.
+
+## First single-Hub demonstration: local and hosted telemetry
+
+The operator selected the **Mac Hub itself** as the first telemetry source and
+requires both local and hosted Guardian Posse dashboards. This is not yet an
+authorization for an outbound device action. Full-duplex action execution
+remains a separate acceptance gate.
+
+### Existing paths and their limits
+
+- The local operator view can poll the configured Mac API's `/api/hub/health`,
+  native codec status and locally owned evidence. A hosted API health response
+  describes the hosted API process, not the physical Mac.
+- `NucleusOperatorTelemetry` is already present in Hub Governance, Kojie Hub,
+  Mac Hub Readiness and Mac Hub Mission Ops. Its field readout uses the
+  authenticated `/api/nucleus/field/telemetry-mine` endpoint. An empty owner
+  result is not proof that the Mac has no nodes.
+- The Nucleus SDK signs heartbeat and compression-receipt metadata with the
+  enrolled Ed25519 identity, retains exact signed events in an encrypted queue
+  and uses separate heartbeat and receipt sequences. It does not forward raw
+  source data or session keys through that telemetry protocol.
+- The current SDK publisher accepts **one** `nucleusApiUrl`. Its presence is
+  not evidence of a dual-receiver publisher or a live Mac-to-hosted connection.
+  Existing field receipts do not report measured wire bytes, processing time
+  or independently verified exact-byte restoration.
+- The previously observed `/api/nucleus/compress-transfer` authentication
+  failure remains unresolved on the Mac. It must not be called a codec port
+  collision or bypassed by exposing loopback services.
+
+### Required dual-receiver contract (not implemented by this handoff)
+
+1. Preserve the existing local API, nginx on 8080, codec loopback listeners on
+   7340/7341, encoder/decoder identities and all existing sequence/queue state.
+   Do not repoint the working publisher or alternate one journal between two
+   receivers.
+2. Require explicit receiver configuration and owner-bound enrollment at each
+   API. Local platform-account ownership and hosted Clerk ownership are
+   separate scopes; matching email addresses never join them automatically.
+   Existing key material must not be replaced to create a new dashboard feed.
+3. Qualify independent destination-bound sequence state, encrypted queue and
+   acknowledgements for each receiver. Lost replies require exact replay,
+   not a new signature or a reset counter. A hosted outage must remain visibly
+   queued/degraded without discarding local observations; queue capacity and
+   persistence failures must fail explicitly.
+4. Use outbound HTTPS to the independently verified published destination.
+   Do not open codec ports, SSH, a remote shell or a new management listener.
+   Recheck deployment routing and signing/owner gates on the real receiver;
+   source tests do not establish what is deployed.
+5. Keep hosted source freshness separate from browser poll freshness. Show
+   source event time, receiver time, node/credential provenance and last
+   accepted sequence. A fresh hosted API response must not make an old Mac
+   event appear live.
+6. Use only operator-approved representative telemetry for the first NC2
+   encode/decode demonstration. Measure actual input, encoded and delivered
+   bytes and processing time, compare restored bytes with the original, and
+   retain the exact release/codec bindings. A factor reported in a receipt is
+   not measured transport savings.
+7. Accept both dashboard paths on the physical Mac: normal delivery,
+   receiver rejection, duplicate delivery/lost acknowledgement, hosted
+   disconnection, queue saturation, process restart and full Mac reboot.
+   Preserve signed source evidence and receiver readback separately. Until
+   then, report telemetry acceptance as `NOT_VERIFIED`.
+
+The GP_RTOS idle service is not a telemetry adapter and remains `NOT_READY`.
+No dual-destination publisher, hosted enrollment, native release delivery or
+active command authority is created by these requirements.
