@@ -129,3 +129,17 @@ approach preserves build records and the lockfile without executing the CLI.
 **How to apply:** Bind the launcher to the existing target's inventory hash and
 the original build's Node selection. Create it exclusively, preserve existing
 bytes, and report creation separately from CLI execution.
+
+Treat compliance-export generation times as document-production metadata,
+not renewed technical evidence or a fresh compliance determination.
+
+**Why:** A native package build regenerated exports and their metadata without
+changing the underlying posture or whitepaper source. Exact before/after
+checksum reconstruction established timestamp-only drift; a newer date did
+not establish new capability, live Nucleus routing, or PCM acceptance.
+
+**How to apply:** Investigate generated-file drift separately from compiler
+failures. Preserve immutable source and failure records; any permitted volatile
+metadata change needs a narrow reviewed boundary and retained hash preimages.
+Do not remove the source-integrity check or relabel regenerated documentation
+as newly verified evidence.
