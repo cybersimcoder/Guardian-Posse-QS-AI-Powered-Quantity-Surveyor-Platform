@@ -159,3 +159,15 @@ Do not reproduce sticker passwords, QR codes, network names, serial numbers or
 MAC addresses in memory or customer materials. Preserve the existing modem/WAN
 connection. Identify the exact Leica payload and supported data interface;
 camera/survey data does not establish aircraft telemetry or command protocol.
+
+The operator selected the MacBook Pro Hub itself as the receiving device for
+the initial equipment qualification. Do not require a second computer before
+the first local lossless-restoration test.
+
+**Why:** The operator explicitly named the Hub as receiver after being asked
+for a separate receiving device; the immediate goal is useful data testing
+rather than another equipment or identity questionnaire.
+
+**How to apply:** Label the initial test single-host and distinguish an
+independent diagnostic decoder from the running field-decoder service.
+Local byte restoration never establishes wire savings or a live drone link.

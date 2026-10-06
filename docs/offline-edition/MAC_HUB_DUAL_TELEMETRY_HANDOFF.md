@@ -138,3 +138,25 @@ looks old; first prove no writer remains and preserve the journal/key.
 
 Until all applicable native/ownership/readback/recovery gates are evidenced,
 both the dual connection and GP_RTOS production installation stay **NOT_READY**.
+
+## Separate first local data test
+
+The operator selected the MacBook Pro Hub as the receiving device for the first
+bench test. The [single-host NC2 diagnostic runbook](generated/MAC_HUB_SINGLE_HOST_NUCLEUS_TEST.html)
+supports one separately authorized synthetic text compression request to the
+existing local API, with independent, in-memory strict decoding and exact-byte
+verification. It neither activates this mirror candidate nor updates the Mac.
+
+The normal API operation may advance embedded counters and create a transfer
+receipt. The checker does not reset field sessions, read Keychain or primary
+state, or call the 7340/7341 field services. Local JSON/body counts are not wire
+savings; a pass does not establish Leica/binary-file support, field-decoder
+operation, signed governance acceptance, SpiderClaw compliance or customer
+production readiness. This is a useful first data-path observation, not
+permission to skip the ordered native-delivery and ownership gates above.
+
+Workspace-only regression command (not a Mac operator command):
+
+```sh
+pnpm --filter @workspace/api-server exec tsx --test ../../scripts/offline/test-mac-nucleus-single-host.mjs
+```

@@ -1656,3 +1656,17 @@ mtime_ms = 1791304379772
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f708b120-5c7b-49b3-812e-28169e75d3a2/5db7e335-1a3c-403b-9bef-96e58041ddb8"
 storage_version_token = "1791304409303355"
 content_type = "text/html"
+
+[[outputs]]
+id = "n1o8XFjzwkwT4eOMWD3fa"
+uri = "file://docs/offline-edition/generated/MAC_HUB_SINGLE_HOST_NUCLEUS_TEST.html"
+type = "html"
+title = "Mac Hub — single-host NC2 test runbook"
+description = "Review before execution. One synthetic text compression request, independent exact-byte restoration, explicit limitations and stop conditions. Source-tested; physical Mac execution is not yet verified."
+logical_id = "0d8eecf9-f93d-4336-a949-07cc45e83cd8"
+content_hash = "sha256:7788d9c26c5d511c91767aeb7a839206289b874dec23831815f9578daa7596d1"
+size = 12137
+mtime_ms = 1791307135346
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0d8eecf9-f93d-4336-a949-07cc45e83cd8/d1f6195d-01b6-48b4-9055-54ec37af483a"
+storage_version_token = "1791307156808709"
+content_type = "text/html"
