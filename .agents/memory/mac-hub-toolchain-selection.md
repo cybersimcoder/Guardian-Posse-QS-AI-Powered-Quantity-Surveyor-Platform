@@ -143,3 +143,16 @@ failures. Preserve immutable source and failure records; any permitted volatile
 metadata change needs a narrow reviewed boundary and retained hash preimages.
 Do not remove the source-integrity check or relabel regenerated documentation
 as newly verified evidence.
+
+Field repairs must be propagated into maintained automated build/install paths
+and shared agent procedures, rather than remaining one-off operator commands.
+
+**Why:** The operator explicitly requested prevention of repeat failures from
+automated installation. Correcting the private review alone is not the same as
+updating delivered customer media or running agent deployments.
+
+**How to apply:** Account separately for canonical source, enforced regression
+gates, shared instructions, qualified release promotion, rebuilt/signed packages
+and installed versions. Ask for release/cutover authority rather than treating
+source-review approval as permission to update production. Instruction updates
+do not imply model training.

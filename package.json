@@ -4,7 +4,8 @@
   "license": "MIT",
   "scripts": {
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
-    "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "build": "pnpm run test:mac-nucleus-build && pnpm run typecheck && pnpm -r --if-present run build",
+    "test:mac-nucleus-build": "node --test scripts/offline/test-build-isolated-mac-hub.cjs scripts/offline/test-isolated-builder-pnpm-options.cjs scripts/offline/test-mac-generated-timestamp-guard.cjs scripts/offline/test-mac-nucleus-source-stage.cjs scripts/offline/test-mac-nucleus-release-gate.cjs && pnpm --filter @workspace/guardian-qs exec vitest run src/components/NucleusCodecPanel.test.tsx",
     "demo:verigate": "pnpm --filter @workspace/verigate-bridge-demo demo",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
@@ -17,7 +18,7 @@
     "bundle:census:test": "node scripts/test-bundle-census.mjs",
     "sovereign:integrity": "node scripts/generate-sovereign-package-integrity.mjs",
     "sovereign:integrity:check": "node scripts/generate-sovereign-package-integrity.mjs --check",
-    "build:sovereign-release": "pnpm --filter @guardian-posse/nucleus-sdk run build && pnpm --filter @workspace/ai-governance-evidence run build && pnpm --filter @workspace/api-server run build && pnpm run sovereign:integrity && pnpm run sovereign:integrity:check",
+    "build:sovereign-release": "pnpm run test:mac-nucleus-build && pnpm --filter @guardian-posse/nucleus-sdk run build && pnpm --filter @workspace/ai-governance-evidence run build && pnpm --filter @workspace/api-server run build && pnpm run sovereign:integrity && pnpm run sovereign:integrity:check",
     "build:verigate-edge-kit": "bash scripts/build-verigate-edge-kit.sh",
     "sign:verigate-edge-kit": "bash scripts/sign-verigate-edge-release.sh",
     "test:verigate-edge-kit": "bash scripts/test-verigate-edge-kit.sh",

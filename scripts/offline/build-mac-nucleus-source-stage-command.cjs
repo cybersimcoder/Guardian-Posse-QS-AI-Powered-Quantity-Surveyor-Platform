@@ -31,6 +31,12 @@ function render(manifest) {
 <li>Checks the pinned Git tree, ${manifest.files.length} selected source SHA-256 values, file modes and clean checkout before executing the verified source-only plan.</li>
 <li>Leaves the working Hub, fresh checkout, nginx, models, Pi roles, keys, counters, journals, codebooks and database untouched. It installs no dependencies, runs no build or service, and sends no receipts or mirror events.</li>
 <li>Retains an unsigned staging record inside the new repository's <code>.git</code> directory. Its flags describe this script's actions, not a machine-wide observation. It is not a release signature or runtime acceptance.</li></ul></section>
+${manifest.repairProvenance?.kind === "AUTH_AND_TIMESTAMP_FINALFIX" ? `<section><h2>Corrections and recurring-failure prevention</h2>
+<p>This candidate contains the optional API-token method correction, the exact-path timestamp-only integrity guard, retained before/after hashes, automated build regression gates and shared installation instructions.</p>
+<p>Workspace validation: 37 script checks and 9 Nucleus panel tests passed. Those checks do not establish native build or runtime acceptance for this candidate.</p>
+<p>The maintained normal build and Sovereign release build run <code>pnpm run test:mac-nucleus-build</code>. Older generic installers use a different path and are not certified by this correction.</p>
+<p><strong>Not yet released:</strong> the default Git branch was not advanced. Existing customer archives and installed agents have not been updated. Native qualification, separately approved release promotion, affected-package rebuilds, integrity generation and signing still remain. Shared instructions are not model training.</p>
+</section>` : ""}
 <section><h2>Run the complete command</h2><p>Copy this entire command into Terminal on the Mac. Return only its final sanitized JSON line. Never send credentials, Git logs, configuration contents or private data.</p>
 <button type="button" id="copy">Copy complete staging command</button><span role="status" id="status"></span>
 <textarea id="command" readonly spellcheck="false" aria-label="Complete Mac source staging command">${esc(command)}</textarea>

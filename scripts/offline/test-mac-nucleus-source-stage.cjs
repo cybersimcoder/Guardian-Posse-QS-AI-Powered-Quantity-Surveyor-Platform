@@ -124,3 +124,19 @@ test("unapproved review folder names cannot stage or build", t => {
     assert.equal(f.calls.length, 0);
   }
 });
+test("approved final-fix review requires the hash-pinned timestamp helper", t => {
+  const f = fixture(t, { reviewFolder: "GuardianPosseHub-codec-finalfix-review" });
+  assert.throws(() => stageSource(f), /UNPINNED_TIMESTAMP_GUARD/);
+  assert.equal(f.calls.length, 0);
+  f.manifest.files.push({ path: "scripts/offline/mac-generated-timestamp-guard.cjs",
+    sha256: "c".repeat(64), mode: "100644" });
+  // Validation is sufficient here; synthetic staging's byte fixtures contain only
+  // the legacy two-file plan. Existing staging tests exercise all actual hashing.
+  assert.doesNotThrow(() => require("./mac-nucleus-source-stage.cjs").validate(f.manifest));
+  assert.ok(render(f.manifest).includes("$HOME/GuardianPosseHub-codec-finalfix-review"));
+  f.manifest.repairProvenance = { kind: "AUTH_AND_TIMESTAMP_FINALFIX", productionReady: true,
+    customerArchivesUpdated: true, installedAgentsUpdated: true, modelTrainingPerformed: true };
+  const html = render(f.manifest);
+  assert.ok(html.includes("Existing customer archives and installed agents have not been updated"));
+  assert.ok(html.includes("Shared instructions are not model training"));
+});

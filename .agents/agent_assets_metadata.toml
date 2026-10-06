@@ -1768,3 +1768,17 @@ mtime_ms = 1791324732997
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0cd5cc56-9654-492e-bc95-2fe19e1b8c5c/daf5c879-819f-4d3f-a238-cf116a3b729d"
 storage_version_token = "1791324824252017"
 content_type = "text/html"
+
+[[outputs]]
+id = "6PeqhOVhmHG_d7U3oi2xV"
+uri = "file://exports/mac-hub/mac-nucleus-finalfix-source-staging.html"
+type = "html"
+title = "Mac final-fix source review — copy complete command"
+description = "Pinned private candidate with both fixes, build regression gates and shared agent instructions. Stages and verifies source only in the approved new folder; no compilation, installation or runtime activation."
+logical_id = "c5112db5-271e-4f1e-bda0-9fb6371f4511"
+content_hash = "sha256:ce03500780722522ec957b9daaffc56a876d245604066c867e152e36eff6fb6c"
+size = 27504
+mtime_ms = 1791326390301
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c5112db5-271e-4f1e-bda0-9fb6371f4511/8f1fb86a-7a1f-42af-a22f-47fbbd4f0a5b"
+storage_version_token = "1791326465722645"
+content_type = "text/html"

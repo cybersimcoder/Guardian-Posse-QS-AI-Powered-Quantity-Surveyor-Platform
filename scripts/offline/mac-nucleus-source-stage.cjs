@@ -9,7 +9,8 @@ const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const stop = code => { throw Object.assign(new Error(code), { code }); };
 function reviewFolder(manifest) {
   const name = manifest?.reviewFolder ?? "GuardianPosseHub-codec-review";
-  if (!["GuardianPosseHub-codec-review", "GuardianPosseHub-codec-buildfix-review"].includes(name))
+  if (!["GuardianPosseHub-codec-review", "GuardianPosseHub-codec-buildfix-review",
+    "GuardianPosseHub-codec-finalfix-review"].includes(name))
     stop("UNAPPROVED_REVIEW_FOLDER");
   return name;
 }
@@ -30,6 +31,8 @@ function validate(manifest) {
     names.add(f.path);
   }
   if (!names.has(BUILDER) || !names.has(INSPECTOR)) stop("UNPINNED_PLAN_CODE");
+  if (reviewFolder(manifest) === "GuardianPosseHub-codec-finalfix-review" &&
+      !names.has("scripts/offline/mac-generated-timestamp-guard.cjs")) stop("UNPINNED_TIMESTAMP_GUARD");
 }
 function processGroupGone(pid) {
   try { process.kill(-pid, 0); return false; }
