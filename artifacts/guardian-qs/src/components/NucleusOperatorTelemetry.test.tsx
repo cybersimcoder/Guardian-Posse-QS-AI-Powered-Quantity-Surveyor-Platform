@@ -15,6 +15,34 @@ const base = (o: object = {}) => ({
   refresh: vi.fn(), ...o,
 });
 describe("NucleusOperatorTelemetry", () => {
+  it("shows queued hosted delivery without claiming hosted acceptance", () => {
+    hook.mockReturnValue(base({ runtimeScope: "native-hub", nucleus: q({ data: {
+      encoder: { up: true, telemetryMirror: {
+        destination: "https://hosted.invalid", state: "delivery-error", queuedEvents: 2,
+        accepted: { heartbeat: 3, receipt: 1 }, issued: { heartbeat: 4, receipt: 2 },
+        lastAcknowledgedAt: new Date(now - 1000).toISOString(), errorCode: "mirror_http_503",
+      } }, decoder: { up: true, telemetryMirror: null },
+    } }) }));
+    render(<NucleusOperatorTelemetry />);
+    expect(screen.getByTestId("mirror-encoder").textContent).toContain("2 queued");
+    expect(screen.getByTestId("mirror-encoder").textContent).toContain("delivery-error");
+    expect(screen.getByTestId("mirror-decoder").textContent).toContain("not configured or unsupported");
+    expect(screen.getByText(/A publisher acknowledgement is not hosted dashboard readback/)).toBeTruthy();
+  });
+  it("ages acknowledgements and hides retained publisher counters on a failed read", () => {
+    const runtime = { encoder: { up: true, telemetryMirror: {
+      destination: "https://hosted.invalid", state: "accepted", queuedEvents: 0,
+      accepted: { heartbeat: 3, receipt: 1 }, issued: { heartbeat: 3, receipt: 1 },
+      lastAcknowledgedAt: new Date(now - 61000).toISOString(), errorCode: null,
+    } }, decoder: { up: true } };
+    hook.mockReturnValue(base({ runtimeScope: "native-hub", nucleus: q({ data: runtime }) }));
+    const { rerender } = render(<NucleusOperatorTelemetry />);
+    expect(screen.getByTestId("mirror-encoder").textContent).toContain("historical acknowledgement, NOT live");
+    hook.mockReturnValue(base({ runtimeScope: "native-hub", nucleus: q({ data: runtime, isError: true }) }));
+    rerender(<NucleusOperatorTelemetry />);
+    expect(screen.getByTestId("mirror-encoder").textContent).toContain("retained, NOT live");
+    expect(screen.getByTestId("mirror-encoder").textContent).not.toContain("heartbeat #3");
+  });
   it("labels cloud-local runtime as unavailable rather than down and empty field data as a missing handoff", () => {
     hook.mockReturnValue(base({ runtimeScope: "api-host", field: q({ data: { ...operatorSnapshot(), nodes: [] } }) }));
     render(<NucleusOperatorTelemetry />);
@@ -23,6 +51,7 @@ describe("NucleusOperatorTelemetry", () => {
     expect(screen.getByText("field: no owned node records")).toBeTruthy();
     expect(screen.getByTestId("status-nucleus-local").textContent).toContain("not queried from cloud");
     expect(screen.queryByText("encoder reported down")).toBeNull();
+    expect(screen.queryByTestId("dual-delivery-readout")).toBeNull();
   });
   it("shows the configured all-in-one profile without claiming power or mission acceptance", () => {
     hook.mockReturnValue(base({ health: q({ data: {

@@ -101,6 +101,7 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
       evoCount:      session.evoCount,
       prevTag:       session.prevTag,
       nucleusApiUrl: cfg.nucleus.nucleusApiUrl,
+      telemetryMirror: client.mirrorStatus(),
       codebook: cfg.codebookMetadata ?? {
         artifactDigest: null,
         sourceDigest: null,
@@ -196,6 +197,7 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
 
       res.json({
         ok:               true,
+        telemetryMirror:  client.mirrorStatus(),
         sessionId:        result.sessionId,
         crtaChainHead:    result.crtaChainHead,
         blockCount:       result.blockCount,
@@ -253,6 +255,7 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
       res.json({
         ok:             true,
         sessionId:      payload.sessionId,
+        telemetryMirror: client.mirrorStatus(),
         decodedHex:     result.decodedHex,
         decodedBytes:   result.decodedBytes,
         chainValid:     result.chainValid,

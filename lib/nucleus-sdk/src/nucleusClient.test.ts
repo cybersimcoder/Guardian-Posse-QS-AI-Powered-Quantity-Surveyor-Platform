@@ -122,4 +122,29 @@ describe("NucleusClient signed delivery", () => {
       globalThis.fetch = old;
     }
   });
+  it("retains new primary receipts behind an unavailable older receipt instead of losing them", async () => {
+    let contents: Buffer | undefined;
+    const store = { async read() { return contents; }, async writeAtomic(bytes: Buffer) { contents = Buffer.from(bytes); } };
+    const old = globalThis.fetch;
+    const calls: Record<string, unknown>[] = [];
+    let offline = true;
+    globalThis.fetch = async (_url, init) => {
+      calls.push(JSON.parse(String(init?.body)));
+      return new Response("{}", { status: offline ? 503 : 200 });
+    };
+    const cfg = { ...config, sequenceStateStore: { commit() {} },
+      offlineEventQueue: { store, key: Buffer.alloc(32, 4), keyVersion: "v1" } };
+    const receipt = { type: "ENCODER-CRTA", sourceReceiptId: "first", sessionId: "s", chainHead: "a".repeat(64), blockCount: 1, originalBytes: 4 };
+    try {
+      const first = new NucleusClient(cfg);
+      await assert.rejects(() => first.sendReceipt(receipt));
+      await assert.rejects(() => first.sendReceipt({ ...receipt, sourceReceiptId: "second" }));
+      offline = false;
+      const restarted = new NucleusClient(cfg);
+      await restarted.sendReceipt({ ...receipt, sourceReceiptId: "second" });
+      assert.deepEqual(calls.slice(-2).map(row => row.sourceReceiptId), ["first", "second"]);
+      assert.deepEqual(calls.slice(-2).map(row => row.sequence), [12, 13]);
+      assert.deepEqual(calls[0], calls.at(-2));
+    } finally { globalThis.fetch = old; }
+  });
 });

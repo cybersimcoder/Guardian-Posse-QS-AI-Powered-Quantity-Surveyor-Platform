@@ -179,15 +179,36 @@ remains a separate acceptance gate.
   enrolled Ed25519 identity, retains exact signed events in an encrypted queue
   and uses separate heartbeat and receipt sequences. It does not forward raw
   source data or session keys through that telemetry protocol.
-- The current SDK publisher accepts **one** `nucleusApiUrl`. Its presence is
-  not evidence of a dual-receiver publisher or a live Mac-to-hosted connection.
+- The SDK retains **one primary** `nucleusApiUrl`, with a newly prepared,
+  explicitly optional hosted metadata mirror. Source implementation is
+  not evidence of an installed dual-receiver publisher or a live Mac connection.
   Existing field receipts do not report measured wire bytes, processing time
   or independently verified exact-byte restoration.
 - The previously observed `/api/nucleus/compress-transfer` authentication
   failure remains unresolved on the Mac. It must not be called a codec port
   collision or bypassed by exposing loopback services.
 
-### Required dual-receiver contract (not implemented by this handoff)
+### Dual-receiver source candidate (not installed or activated)
+
+The opt-in publisher, encrypted destination-bound journal, separate issued/
+accepted counters, exact signed replay, exclusive CLI writer lock and private
+status readout are implemented and tested in the workspace. Hosted delivery
+is bounded and asynchronous; network failures do not block successful local
+delivery. Queue capacity and disk failures are explicit, not successful
+delivery. Default single-destination configuration is unchanged.
+
+The native field server reports `telemetryMirror` in its private `/status` and
+codec results, not public `/health`. The authenticated Mac operator readout
+shows queued events, accepted counters, errors and acknowledgement age.
+The hosted dashboard continues to use owned receiver records rather than
+reporting the hosted API's local runtime as the Mac.
+
+See [Mac Hub dual telemetry handoff](MAC_HUB_DUAL_TELEMETRY_HANDOFF.md) for the
+preparation contract and acceptance steps. The existing node-owner assignment
+path is Pi-evidence-bound: it is **not** an authorized Mac owner-assignment
+procedure. Independent Mac ownership at both receivers remains a blocker.
+
+### Required physical dual-receiver acceptance
 
 1. Preserve the existing local API, nginx on 8080, codec loopback listeners on
    7340/7341, encoder/decoder identities and all existing sequence/queue state.

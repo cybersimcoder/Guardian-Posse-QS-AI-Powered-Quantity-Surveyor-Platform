@@ -86,7 +86,8 @@ async function fieldHealth(url: string): Promise<{ up: boolean; data: Record<str
 
 async function fieldStatus(url: string): Promise<Record<string, unknown>> {
   try {
-    const res = await fetch(`${url}/status`, { signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS) });
+    const res = await fetch(`${url}/status`, { signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS), redirect: "error" });
+    if (!res.ok) return {};
     return await res.json() as Record<string, unknown>;
   } catch {
     return {};
@@ -274,10 +275,11 @@ router.get("/nucleus/status", optionalAuth, async (req: Request, res: Response) 
   }
 
   // External VPS health checks
-  const [encHealth, decHealth, encStatus] = await Promise.all([
+  const [encHealth, decHealth, encStatus, decStatus] = await Promise.all([
     fieldHealth(ENCODER_URL),
     fieldHealth(DECODER_URL),
-    fieldStatus(ENCODER_URL),
+    authenticated ? fieldStatus(ENCODER_URL) : Promise.resolve({} as Record<string, unknown>),
+    authenticated ? fieldStatus(DECODER_URL) : Promise.resolve({} as Record<string, unknown>),
   ]);
 
   res.json({
@@ -286,6 +288,7 @@ router.get("/nucleus/status", optionalAuth, async (req: Request, res: Response) 
       ...(authenticated ? {
         url: ENCODER_URL,
         nodeId: encHealth.data.nodeId,
+        telemetryMirror: encStatus.telemetryMirror ?? null,
         ...(encStatus.blocksEncoded !== undefined
           ? { blocksEncoded: encStatus.blocksEncoded, seq: encStatus.seq }
           : {}),
@@ -294,7 +297,7 @@ router.get("/nucleus/status", optionalAuth, async (req: Request, res: Response) 
       mode:   encHealth.data.mode ?? "encoder",
     },
     decoder: {
-      ...(authenticated ? { url: DECODER_URL, nodeId: decHealth.data.nodeId } : {}),
+      ...(authenticated ? { url: DECODER_URL, nodeId: decHealth.data.nodeId, telemetryMirror: decStatus.telemetryMirror ?? null } : {}),
       up:     decHealth.up,
       mode:   decHealth.data.mode ?? "decoder",
     },

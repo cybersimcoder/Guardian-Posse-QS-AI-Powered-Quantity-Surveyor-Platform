@@ -39,14 +39,18 @@ the working installation or present the hosted product catalogue as its inventor
 observed runtime activity, and evidence-backed compliance. State incomplete
 inventory coverage explicitly; directory or build presence alone is not activation.
 
-For Hub Governance, the operator explicitly selected the installed local Mac
-Hub page instead of adding a Mac-to-cloud telemetry connection.
+On 2026-10-06 the operator changed the earlier local-only demonstration scope:
+the **Mac Hub itself** must now provide telemetry to **both local and hosted**
+Guardian Posse dashboards.
 
 **Why:** Opening the hosted site on the Mac still reads the hosted API and
 does not identify or authorize the native Mac runtime.
 
-**How to apply:** Use the existing native page and verified local account.
-Do not add a cloud relay or weaken local evidence gates without a new request.
+**How to apply:** Preserve the local native page and account. The newly requested
+hosted metadata path is opt-in and must preserve existing signing identities,
+independent receiver ownership and acknowledgements. Neither matching emails
+nor borrowed Pi evidence authorizes a Mac owner binding. This telemetry request
+does not grant full-duplex equipment actions or service activation.
 
 **Why:** The user explicitly redirected work toward the working Mac Hub's
 operator view and always-visible Nucleus compression. Cloud API-host health

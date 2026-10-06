@@ -152,6 +152,8 @@ describe("public Nucleus status disclosure policy", () => {
     expect(body.encoder).not.toHaveProperty("url");
     expect(body.encoder).not.toHaveProperty("nodeId");
     expect(body.encoder).not.toHaveProperty("blocksEncoded");
+    expect(body.encoder).not.toHaveProperty("telemetryMirror");
+    expect(body.decoder).not.toHaveProperty("telemetryMirror");
     expect(body).not.toHaveProperty("chainDepth");
   });
 

@@ -145,6 +145,28 @@ function Inner({ compact }: { compact: boolean }) {
       {fd?.truncated && <p className="text-xs text-amber-300">Node list is truncated. No fleet totals are inferred.</p>}
     </div>
   );
+  const mirrorReadout = !cloudRuntime && (
+    <div data-testid="dual-delivery-readout" className="space-y-2 rounded border border-slate-700 bg-slate-900/40 p-3 text-xs">
+      <h3 className="font-mono text-cyan-300">Hosted telemetry delivery · Mac publisher report</h3>
+      {(["encoder", "decoder"] as const).map(mode => {
+        const mirror = nd?.[mode].telemetryMirror;
+        const retained = nucState.tone !== "ok";
+        const acknowledgement = mirror?.lastAcknowledgedAt ? Date.parse(mirror.lastAcknowledgedAt) : NaN;
+        const recent = Number.isFinite(acknowledgement) && acknowledgement <= now && now - acknowledgement <= LIVE_MS;
+        const state = retained ? "unavailable / retained, NOT live" : !mirror ? "unavailable, not configured or unsupported" :
+          mirror.state === "accepted" && !recent ? "historical acknowledgement, NOT live" : mirror.state;
+        return <div key={mode} data-testid={`mirror-${mode}`} className="break-words text-slate-300">
+          <strong>{mode}</strong>: {state}
+          {mirror && !retained && <span> · {mirror.queuedEvents} queued · receiver {mirror.destination}
+            {" · "}accepted heartbeat #{mirror.accepted.heartbeat}, receipt #{mirror.accepted.receipt}
+            {" · "}last acknowledgement {fmtTime(mirror.lastAcknowledgedAt)}
+            {mirror.errorCode && ` · ${mirror.errorCode}`}
+          </span>}
+        </div>;
+      })}
+      <p className="text-[10px] text-slate-400">A publisher acknowledgement is not hosted dashboard readback, independent Mac identity, command execution or production acceptance. Raw source data and session keys are not mirrored.</p>
+    </div>
+  );
 
   if (compact) {
     return (
@@ -153,6 +175,7 @@ function Inner({ compact }: { compact: boolean }) {
           {head}
           {strip}
           {compressionReadout}
+           {mirrorReadout}
           <p className="text-[10px] text-slate-400">API host: {hd?.runtime ? `${hd.runtime.platform}/${hd.runtime.arch}` : NA}. API scope only, not independent Mac identity.</p>
           <div className="flex flex-wrap gap-3 text-[11px]">
             <Link href="/hub-governance" data-testid="link-operator-view" className="text-cyan-300 underline">Mac Hub Operator View</Link>
@@ -166,6 +189,7 @@ function Inner({ compact }: { compact: boolean }) {
     <section data-testid="nucleus-operator-telemetry" className="space-y-4 rounded-xl border border-cyan-900/60 bg-[#06101c] p-4 text-slate-200">
       {head}
       {strip}
+      {mirrorReadout}
       <p className="rounded border border-slate-700 bg-slate-900/40 p-3 text-xs text-slate-300" data-testid="native-source-scope">
         Local LSOA compression status is restricted to a loopback Hub. Cloud/path-routed requests
         are deliberately denied; HTTP 403 here is not evidence that the server is offline.
