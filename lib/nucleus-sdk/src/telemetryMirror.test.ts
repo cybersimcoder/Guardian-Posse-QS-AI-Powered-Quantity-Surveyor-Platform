@@ -163,7 +163,10 @@ describe("destination-bound Mac telemetry mirror", () => {
     let offline = true;
     globalThis.fetch = async (url, init) => {
       const payload = JSON.parse(String(init?.body));
-      if (String(url).startsWith("http://127.0.0.1")) { local.push(payload); return new Response("{}"); }
+      if (String(url).startsWith("http://127.0.0.1")) {
+        local.push(payload);
+        return acknowledgement(String(url).endsWith("/heartbeat") ? "heartbeat" : "receipt", payload);
+      }
       hosted.push(payload);
       return offline ? new Response("offline", { status: 503 }) :
         acknowledgement(String(url).endsWith("heartbeat") ? "heartbeat" : "receipt", payload);

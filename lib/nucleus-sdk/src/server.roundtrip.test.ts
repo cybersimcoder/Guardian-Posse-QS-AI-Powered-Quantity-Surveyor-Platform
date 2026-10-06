@@ -32,6 +32,13 @@ test("real HTTP field encoder forwards to decoder, keeps session key server-side
     nucleus: { ...identity, mode: "encoder" } });
   const s = await listen(standalone.app);
   try {
+    const manual = await fetch(`${e.url}/encode`, { method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ data: "existing operator manual session", source: "manual" }) });
+    assert.equal((await manual.json() as any).ok, true);
+    const manualBefore = await (await fetch(`${e.url}/session`)).json() as any;
+    assert.ok(manualBefore.seq > 0);
+    const receiptOffset = receipts.length;
     const data = "field HTTP fixture café 日本語\0odd-tail";
     const response = await fetch(`${e.url}/encode`, { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ data, source: "manual", verifyRoundtrip: true }) });
@@ -41,9 +48,22 @@ test("real HTTP field encoder forwards to decoder, keeps session key server-side
     assert.equal(body.roundtrip.verified, true);
     assert.equal(body.roundtrip.inputSha256, body.roundtrip.restoredSha256);
     assert.equal(body.decoderReceipt.type, "DECODER-VERIFY");
-    assert.equal(body.receipt.sourceReceiptId, receipts[0].sourceReceiptId);
-    assert.equal(body.decoderReceipt.sourceReceiptId, receipts[1].sourceReceiptId);
+    assert.equal(body.receipt.sourceReceiptId, receipts[receiptOffset].sourceReceiptId);
+    assert.equal(body.decoderReceipt.sourceReceiptId, receipts[receiptOffset + 1].sourceReceiptId);
     assert.equal(JSON.stringify(body).includes(key), false);
+    const nextResponse = await fetch(`${e.url}/encode`, { method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ data: `${data} second observation`, source: "manual", verifyRoundtrip: true }) });
+    const next = await nextResponse.json() as any;
+    assert.equal(next.ok, true);
+    assert.equal(next.roundtrip.verified, true);
+    assert.equal(next.roundtripSessionScope, "independent-payload-genesis");
+    assert.notEqual(next.sessionId, body.sessionId);
+    assert.equal(next.payload.blocks[0].prevTag, "0".repeat(64));
+    assert.equal(next.receipt.sourceReceiptId, receipts[receiptOffset + 2].sourceReceiptId);
+    assert.equal(next.decoderReceipt.sourceReceiptId, receipts[receiptOffset + 3].sourceReceiptId);
+    assert.deepEqual(await (await fetch(`${e.url}/session`)).json(), manualBefore);
+    assert.equal(JSON.stringify(next).includes(key), false);
     const missing = await fetch(`${s.url}/encode`, { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ data, verifyRoundtrip: true }) });
     assert.equal(missing.status, 409);
@@ -51,6 +71,6 @@ test("real HTTP field encoder forwards to decoder, keeps session key server-side
     const fabricated = await fetch(`${e.url}/encode`, { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ data: "not live", source: "native-host-telemetry", verifyRoundtrip: true }) });
     assert.equal(fabricated.status, 400);
-    assert.equal(receipts.length, 2);
+    assert.equal(receipts.length, receiptOffset + 4);
   } finally { await Promise.all([close(e.server), close(d.server), close(s.server)]); }
 });

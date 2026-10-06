@@ -4,6 +4,11 @@ import * as crypto from "node:crypto";
 import { NucleusClient, canonicalFieldEvent } from "./nucleusClient.js";
 import type { OfflineEventQueueStore } from "./offlineEventQueue.js";
 
+const acknowledgement = () => Response.json({
+  ok: true, acknowledged: new Date().toISOString(),
+  receiptId: "fixture-receipt", nodeSignatureVerification: "verified_ed25519",
+});
+
 describe("NucleusClient signed delivery", () => {
   const pair = crypto.generateKeyPairSync("ed25519");
   const config = {
@@ -14,7 +19,7 @@ describe("NucleusClient signed delivery", () => {
   it("uses canonical Ed25519 payloads and independent restored streams", async () => {
     const calls: Record<string, unknown>[] = [];
     const old = globalThis.fetch;
-    globalThis.fetch = async (_url, init) => { calls.push(JSON.parse(String(init?.body))); return new Response("{}", { status: 200 }); };
+    globalThis.fetch = async (_url, init) => { calls.push(JSON.parse(String(init?.body))); return acknowledgement(); };
     try {
       const client = new NucleusClient(config);
       await client.sendHeartbeat();
@@ -39,7 +44,7 @@ describe("NucleusClient signed delivery", () => {
     globalThis.fetch = async (_url, init) => {
       calls.push(JSON.parse(String(init?.body)));
       if (!failed) { failed = true; return new Response("down", { status: 503 }); }
-      return new Response("{}", { status: 200 });
+      return acknowledgement();
     };
     try {
       const client = new NucleusClient(config);
@@ -54,7 +59,7 @@ describe("NucleusClient signed delivery", () => {
     globalThis.fetch = async (_url, init) => {
       calls.push(JSON.parse(String(init?.body)));
       await new Promise(resolve => setTimeout(resolve, 5));
-      return new Response("{}", { status: 200 });
+      return acknowledgement();
     };
     try {
       const client = new NucleusClient(config);
@@ -71,7 +76,7 @@ describe("NucleusClient signed delivery", () => {
     const old = globalThis.fetch;
     globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
       delivered.push(JSON.parse(String(init?.body)));
-      return new Response("{}", { status: 200 });
+      return acknowledgement();
     }) as typeof fetch;
     let commits = 0;
     const client = new NucleusClient({
@@ -108,7 +113,7 @@ describe("NucleusClient signed delivery", () => {
     globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
       const payload = JSON.parse(String(init?.body));
       delivered.push(payload);
-      return new Response(unavailable ? "offline" : JSON.stringify({ ok: true, idempotentReplay: true }), { status: unavailable ? 503 : 200 });
+      return unavailable ? new Response("offline", { status: 503 }) : acknowledgement();
     }) as typeof fetch;
     const journal = { store, key: Buffer.alloc(32, 7), keyVersion: "event-key-1", maxEvents: 5 };
     try {
@@ -130,7 +135,7 @@ describe("NucleusClient signed delivery", () => {
     let offline = true;
     globalThis.fetch = async (_url, init) => {
       calls.push(JSON.parse(String(init?.body)));
-      return new Response("{}", { status: offline ? 503 : 200 });
+      return offline ? new Response("offline", { status: 503 }) : acknowledgement();
     };
     const cfg = { ...config, sequenceStateStore: { commit() {} },
       offlineEventQueue: { store, key: Buffer.alloc(32, 4), keyVersion: "v1" } };
@@ -145,6 +150,41 @@ describe("NucleusClient signed delivery", () => {
       assert.deepEqual(calls.slice(-2).map(row => row.sourceReceiptId), ["first", "second"]);
       assert.deepEqual(calls.slice(-2).map(row => row.sequence), [12, 13]);
       assert.deepEqual(calls[0], calls.at(-2));
+    } finally { globalThis.fetch = old; }
+  });
+  it("never commits a sequence on HTML, malformed/oversized JSON or an invalid acknowledgement, and retries exact bytes", async () => {
+    const old = globalThis.fetch;
+    try {
+      for (const invalid of [
+        () => new Response("<html>login</html>", { headers: { "Content-Type": "text/html" } }),
+        () => Response.json({ ok: false }),
+        () => Response.json({ ok: true }),
+        () => Response.json({ ok: true, idempotentReplay: true, sequence: 999 }),
+        () => new Response("!", { headers: { "Content-Type": "application/json" } }),
+        () => new Response(" ".repeat(8193), { headers: { "Content-Type": "application/json" } }),
+      ]) {
+        const calls: Record<string, unknown>[] = [];
+        let accepted = false;
+        let commits = 0;
+        globalThis.fetch = async (_url, init) => {
+          assert.equal(init?.redirect, "error");
+          calls.push(JSON.parse(String(init?.body)));
+          return accepted ? acknowledgement() : invalid();
+        };
+        const client = new NucleusClient({ ...config, sequenceStateStore: { commit() { commits++; } } });
+        await assert.rejects(client.sendHeartbeat(), /acknowledgement invalid/);
+        assert.equal(commits, 0);
+        accepted = true;
+        await client.sendHeartbeat();
+        assert.deepEqual(calls[0], calls[1]);
+        assert.equal(commits, 1);
+      }
+      globalThis.fetch = async () => Response.json({ ok: true, receiptId: "unverified" });
+      let commits = 0;
+      const client = new NucleusClient({ ...config, sequenceStateStore: { commit() { commits++; } } });
+      await assert.rejects(client.sendReceipt({ type: "ENCODER-CRTA", sourceReceiptId: "unverified",
+        sessionId: "s", chainHead: "a".repeat(64), blockCount: 1, originalBytes: 1 }), /acknowledgement invalid/);
+      assert.equal(commits, 0);
     } finally { globalThis.fetch = old; }
   });
 });

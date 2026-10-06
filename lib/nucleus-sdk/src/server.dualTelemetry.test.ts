@@ -27,7 +27,9 @@ it("keeps a local codec result explicit about queued hosted metadata and hides j
   const old = globalThis.fetch;
   const mirrored: Record<string, unknown>[] = [];
   globalThis.fetch = async (url, init) => {
-    if (String(url).startsWith("http://127.0.0.1:19001")) return new Response("{}");
+    if (String(url).startsWith("http://127.0.0.1:19001")) return Response.json({
+      ok: true, receiptId: "fixture-primary", nodeSignatureVerification: "verified_ed25519",
+    });
     if (String(url).startsWith("https://hosted.invalid")) {
       mirrored.push(JSON.parse(String(init?.body)));
       return new Response("offline", { status: 503 });

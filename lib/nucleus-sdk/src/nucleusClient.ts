@@ -173,11 +173,47 @@ export class NucleusClient {
     let response: Response;
     try {
       response = await fetch(`${this.cfg.nucleusApiUrl}${path}`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" }, redirect: "error",
         body: JSON.stringify(payload), signal: AbortSignal.timeout(8_000),
       });
     } catch (cause) { throw new Error(`Nucleus delivery failed: ${cause instanceof Error ? cause.message : String(cause)}`); }
-    if (!response.ok) throw new Error(`Nucleus delivery rejected (${response.status}): ${await response.text()}`);
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      throw new Error(`Nucleus delivery rejected (${response.status})`);
+    }
+    // HTTP 200 can be a gateway/login page. Match the receiver acknowledgement
+    // contract before advancing a durable sequence; this is not VeriGate proof.
+    if (!response.headers.get("content-type")?.includes("application/json")) {
+      await response.body?.cancel().catch(() => {});
+      throw new Error("Nucleus delivery acknowledgement invalid");
+    }
+    const reader = response.body?.getReader();
+    if (!reader) throw new Error("Nucleus delivery acknowledgement invalid");
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    let ack: Record<string, unknown>;
+    try {
+      while (true) {
+        const part = await reader.read();
+        if (part.done) break;
+        size += part.value.byteLength;
+        if (size > 8192) throw new Error("acknowledgement exceeds limit");
+        chunks.push(part.value);
+      }
+      ack = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    } catch {
+      throw new Error("Nucleus delivery acknowledgement invalid");
+    } finally {
+      await reader.cancel().catch(() => {});
+      reader.releaseLock();
+    }
+    const receipt = path === "/api/nucleus/field/receipt";
+    const valid = ack?.ok === true && (ack.idempotentReplay === true
+      ? ack.sequence === payload.sequence || (receipt && typeof ack.receiptId === "string" && ack.receiptId.length > 0)
+      : receipt
+        ? typeof ack.receiptId === "string" && ack.receiptId.length > 0 && ack.nodeSignatureVerification === "verified_ed25519"
+        : typeof ack.acknowledged === "string" && Number.isFinite(Date.parse(ack.acknowledged)));
+    if (!valid) throw new Error("Nucleus delivery acknowledgement invalid");
   }
 
   private currentState(heartbeatSequence = this.heartbeatSequence, receiptSequence = this.receiptSequence): NucleusSequenceState {

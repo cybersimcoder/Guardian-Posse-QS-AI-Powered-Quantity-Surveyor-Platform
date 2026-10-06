@@ -157,7 +157,12 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
         buf = encoding === "base64" ? Buffer.from(data, "base64") : Buffer.from(data, "utf8");
       } catch { res.status(400).json({ ok: false, error: "invalid encoding" }); return; }
 
-      const result = encodeBuffer(session, buf);
+      // The decoder verifies complete genesis-bound payloads, not partial stream
+      // continuations. Isolate each observation without resetting the operator's
+      // existing manual session or the client's durable delivery counters.
+      const encodeSession = verifyRoundtrip === true
+        ? createSession(cfg.sessionKeyHex, cfg.initialCodebook) : session;
+      const result = encodeBuffer(encodeSession, buf);
       client.recordSession(result.blockCount, result.crtaChainHead);
 
       const payload: EncodedPayload = {
@@ -205,7 +210,7 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
               "Content-Type": "application/json",
               ...(cfg.apiToken ? { Authorization: `Bearer ${cfg.apiToken}` } : {}),
             },
-            body: JSON.stringify({ payload, sessionKeyHex: session.sessionKeyHex }),
+            body: JSON.stringify({ payload, sessionKeyHex: encodeSession.sessionKeyHex }),
             signal: AbortSignal.timeout(30_000),
           });
           decoderForwardStatus = r.ok ? "forwarded" : `http_${r.status}`;
@@ -226,6 +231,7 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
           ? { error: "decoder_roundtrip_not_verified" } : {}),
         source: source ?? "manual",
         roundtrip,
+        roundtripSessionScope: verifyRoundtrip === true ? "independent-payload-genesis" : null,
         decoderReceipt,
         decoderMirror,
         telemetryMirror:  client.mirrorStatus(),

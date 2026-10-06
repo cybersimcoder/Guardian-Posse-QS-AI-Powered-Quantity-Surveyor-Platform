@@ -13,6 +13,28 @@ For a Mac Hub, encoder and decoder identities must be distinct and non-rotating.
 
 A local Keychain-to-public-record correspondence match does not establish which signer a running server uses, receiver enrollment, or authenticated dashboard ownership. Keep these claims separate; do not promote a local match into receiver acceptance.
 
+Delivery counters must advance only after a bounded, stream-appropriate receiver
+acknowledgement, never on HTTP success alone. Redirects are not receiver admission.
+
+**Why:** A misrouted API request can receive HTTP 200 from an HTML/login fallback
+without storing any signed event. Committing the sender's sequence on that response
+would discard replayable evidence while reporting successful delivery.
+
+**How to apply:** Reject malformed, oversized, negative, or unrelated acknowledgements;
+retain the exact signed pending event for retry. An acknowledgement remains a
+transport claim, distinct from independently re-verifying the retained receipt.
+
+Verified periodic observations use independent genesis-bound codec sessions;
+they do not claim a continuous cross-observation CRTA chain.
+
+**Why:** The field decoder verifies complete genesis-bound payloads. Reusing an
+encoder chain across partial payloads would fail subsequent observations; trusting
+an arbitrary incoming predecessor instead would weaken the genesis boundary.
+
+**How to apply:** Preserve the operator's existing manual session and durable
+signed-event counters. Use the node receipt streams and retained Hub chain for
+cross-observation evidence, not an invented continuous payload-chain claim.
+
 Compression economics must use measured transport bytes, not codeword reduction.
 Permit negative net savings rather than replacing expansion with zero.
 
