@@ -14,3 +14,14 @@ omit terminal evidence despite the worker no longer running.
 and drained output with a bounded watchdog. Confirm the process group is gone
 before calling a result stopped; preserve UNKNOWN if termination is unverified.
 This runtime observation is not an independent OS access observer.
+
+Separate test-runner startup/completion failures from assertion failures.
+
+**Why:** In this workspace, the Node worker-based test runner repeatedly timed
+out without emitting TAP, while the same modules completed and reported their
+assertions when run directly. The runner's underlying failure was not established.
+
+**How to apply:** Preserve the timeout as a runner limitation, not a failing
+assertion or a passing suite. A direct-module check can qualify those same
+assertions without proving that the worker-based workflow is healthy. Keep
+different test files in separate processes when their global mocks require it.

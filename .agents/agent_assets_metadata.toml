@@ -1670,3 +1670,17 @@ mtime_ms = 1791307135346
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0d8eecf9-f93d-4336-a949-07cc45e83cd8/d1f6195d-01b6-48b4-9055-54ec37af483a"
 storage_version_token = "1791307156808709"
 content_type = "text/html"
+
+[[outputs]]
+id = "SSYwqksOdntemWu0FzKw0"
+uri = "file://exports/mac-hub/mac-nucleus-controlled-update-report.html"
+type = "html"
+title = "Mac Nucleus — Controlled Update & Readiness Report"
+description = "Verified private source pin, source checksums, controlled update procedure, recovery/rollback gates, and separate receipt, byte-restoration, bandwidth and VeriGate evidence statuses. Source review only; Mac cutover not performed."
+logical_id = "d174a924-d05d-4721-8a1c-e3e3c36b80dc"
+content_hash = "sha256:0563c7431440525caea37fa4a5161fb28199278f49c004ac8db0b46944ba82a2"
+size = 20339
+mtime_ms = 1791316287480
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d174a924-d05d-4721-8a1c-e3e3c36b80dc/91ddb3df-6eb3-4ca8-b7fc-8efe3ad52d47"
+storage_version_token = "1791316361622235"
+content_type = "text/html"
