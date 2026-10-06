@@ -32,8 +32,12 @@ node scripts/offline/check-gp-rtos-mac-native.mjs --inspect --hub-port 8080
 The default is inspection only. If the local Hub listens on another port, use
 that port. This probes only `http://127.0.0.1:<port>/api/hub/health`; it rejects
 redirects, non-JSON, large responses and anything not a fresh native Darwin
-ARM64 API-host observation. It does not use bearer credentials, send data to
-the cloud, read serial numbers, or change Hub services.
+ARM64 API-host observation. A fresh legacy service response is reported
+separately but cannot establish the identity of the upstream API. It does not
+use bearer credentials, send data to the cloud, read serial numbers, or change
+Hub services. The included read-only collector
+`node scripts/offline/collect-mac-hub-live-preflight.mjs --port 8080` reports
+its exact response class and journal-denial status.
 
 To test the source's hosted FreeRTOS port on the Mac in an isolated temporary
 directory, after confirming the source revision through a trusted channel:
@@ -44,6 +48,10 @@ node scripts/offline/check-gp-rtos-mac-native.mjs --smoke --hub-port 8080
 
 Smoke requires Xcode command-line tools (`xcrun clang`, `make`) and runs five
 NC2/CRTA roundtrips. The temporary build and binary are deleted even on failure.
+If it fails, the JSON reports the failed stage, exit code and up to three
+bounded error fragments with leading compiler file locations removed. Review
+any error fragments for embedded local paths before sharing. A Hub response
+classification does not prevent the independent local smoke run.
 This is an **evaluation build from local source**, not a signed/notarized macOS
 release or an installation. A matching health response means only that a
 native API-host answered, not that GP_RTOS is enrolled or connected to

@@ -20,17 +20,25 @@ const kernelSource = path.join(root, "native/vendor/freertos-kernel");
 export function assessHubObservation(observation, now = Date.now()) {
   const body = observation?.body;
   const age = Date.parse(body?.timestamp);
-  const nativeApi = observation?.status === 200 && observation.kind === "json" &&
+  const fresh = observation?.status === 200 && observation.kind === "json" &&
     ["ok", "degraded"].includes(body?.status) &&
-    Number.isFinite(age) && now - age >= -5000 && now - age <= 30000 &&
+    Number.isFinite(age) && now - age >= -5000 && now - age <= 30000;
+  const nativeApi = fresh &&
     body?.runtime?.platform === "darwin" &&
     body?.runtime?.arch === "arm64" &&
     body?.runtime?.scope === "api-host";
+  const legacyApi = fresh && body !== null && typeof body === "object" &&
+    !Array.isArray(body) && !Object.hasOwn(body, "runtime") &&
+    Number.isFinite(body.uptime_s) && body.uptime_s >= 0 &&
+    ["postgres", "ollama", "nucleus_encoder", "nucleus_decoder"]
+      .every((name) => typeof body.services?.[name]?.status === "string");
   return {
-    result: nativeApi ? "observed_native_api" : "unverified",
+    result: nativeApi ? "observed_native_api" :
+      legacyApi ? "fresh_legacy_api_response" : "unverified",
     // The presence of an API listener is not proof of owner identity, enrollment,
     // a governed connection or all Hub services being healthy.
-    observedStatus: nativeApi ? body.status : null,
+    observedStatus: nativeApi || legacyApi ? body.status : null,
+    upstreamIdentityVerified: false,
   };
 }
 
@@ -47,12 +55,27 @@ export function assessHarnessReceipt(receipt) {
   return ok ? "five_roundtrips_observed" : "failed_or_incomplete";
 }
 
+export function safeCommandDiagnostics(result) {
+  // Do not copy full compiler output, leading file locations, or the environment.
+  // Fragments can still contain paths embedded in error messages: review before sharing.
+  const text = `${result.stderr ?? ""}\n${result.stdout ?? ""}`;
+  return text.split(/\r?\n/).flatMap((line) => {
+    const marker = /fatal error:|error:|undefined symbols for architecture|ld:/i.exec(line);
+    return marker ? [line.slice(marker.index).replace(/[\x00-\x1f\x7f]/g, "").slice(0, 180)] : [];
+  }).slice(0, 3);
+}
+
 function run(command, args, opts = {}) {
   const result = spawnSync(command, args, {
     encoding: "utf8", timeout: 120000, maxBuffer: 2 * 1024 * 1024, ...opts,
   });
   if (result.error || result.status !== 0) {
-    throw new Error(`Target command did not complete successfully: ${path.basename(command)}`);
+    const error = new Error(`Target command did not complete successfully: ${path.basename(command)}`);
+    error.reason = result.error?.code === "ETIMEDOUT" ? "timeout" :
+      result.error ? "spawn_error" : "nonzero_exit";
+    error.exitCode = result.status;
+    error.diagnostics = safeCommandDiagnostics(result);
+    throw error;
   }
   return result.stdout.trim();
 }
@@ -114,24 +137,35 @@ export async function inspectMac(options = {}) {
   report.hub = assessHubObservation(response, options.now?.() ?? Date.now());
   if (options.mode !== "smoke") return report;
 
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "gp-rtos-mac-smoke-"));
+  let temp, stage = "prepare_source";
   try {
+    temp = fs.mkdtempSync(path.join(os.tmpdir(), "gp-rtos-mac-smoke-"));
     const h = copySelectedSource(temp);
+    stage = "find_compiler";
     const clang = run("/usr/bin/xcrun", ["--find", "clang"]);
     // Build and execute only inside the temporary copy, without sudo or launchd.
+    stage = "compile";
     run("/usr/bin/make", ["-C", h, `CC=${clang}`, "all"]);
     const binary = path.join(h, "build/gp_rtos_demo");
     const binaryHash = createHash("sha256").update(fs.readFileSync(binary)).digest("hex");
+    stage = "execute";
     const output = run(binary, [], { cwd: h });
+    stage = "parse_receipt";
     const receipt = JSON.parse(output);
     report.harness = {
       result: assessHarnessReceipt(receipt),
       localBinarySha256: binaryHash,
     };
-  } catch {
-    report.harness = { result: "build_or_run_failed" };
+  } catch (error) {
+    report.harness = {
+      result: "build_or_run_failed",
+      failedAt: stage,
+      reason: error.reason ?? (["ENOENT", "EACCES", "ENOSPC"].includes(error.code) ? error.code : "error"),
+      exitCode: error.exitCode ?? null,
+      diagnostics: error.diagnostics ?? [],
+    };
   } finally {
-    fs.rmSync(temp, { recursive: true, force: true });
+    if (temp) fs.rmSync(temp, { recursive: true, force: true });
   }
   return report;
 }

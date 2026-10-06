@@ -1628,3 +1628,17 @@ mtime_ms = 1791296609711
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4b849dd8-61b0-4a55-8360-a62cc9227ca1/68543097-1b05-4c24-8813-0ebea94060dd"
 storage_version_token = "1791296644248417"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "xVcebgxCW5oGMuqCEhK_I"
+uri = "file://.agents/outputs/gp-rtos/GP_RTOS-Mac-native-smoke-v2-EVALUATION-ONLY.zip"
+type = "unspecified"
+title = "GP_RTOS Mac smoke bundle v2 — failure diagnostics"
+description = "Evaluation-only source check. Distinguishes fresh legacy Hub health and reports the failed smoke stage with bounded diagnostics. Not a production installer."
+logical_id = "088a3fd7-d0ac-4f35-8844-455f3f51a9ef"
+content_hash = "sha256:ca86cd30e4133ae449180bdc5ca2b1222d2b3e2c739b96654b3a405ddada4f5f"
+size = 280256
+mtime_ms = 1791297129760
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/088a3fd7-d0ac-4f35-8844-455f3f51a9ef/d239d593-599e-4ecb-9a98-6e5685bd7ab5"
+storage_version_token = "1791297144109001"
+content_type = "application/octet-stream"

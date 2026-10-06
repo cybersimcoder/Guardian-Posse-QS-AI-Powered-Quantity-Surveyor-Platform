@@ -6,6 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import {
   assessHarnessReceipt, assessHubObservation, copySelectedSource, inspectMac, parseArguments,
+  safeCommandDiagnostics,
 } from "./check-gp-rtos-mac-native.mjs";
 
 const tag = "a".repeat(64);
@@ -32,6 +33,26 @@ test("literal native API, fresh observation required, not just HTTP 200", () => 
   assert.equal(assessHubObservation({ status: 200, kind: "json", body: {
     ...body, timestamp: new Date(now - 60000).toISOString(),
   } }, now).result, "unverified");
+});
+test("fresh legacy service health is an observation, not verified upstream identity", () => {
+  const body = { status: "ok", timestamp: new Date().toISOString(), uptime_s: 15,
+    services: Object.fromEntries(["postgres", "ollama", "nucleus_encoder", "nucleus_decoder"]
+      .map((name) => [name, { status: "ok" }])) };
+  const observed = assessHubObservation({ status: 200, kind: "json", body });
+  assert.equal(observed.result, "fresh_legacy_api_response");
+  assert.equal(observed.observedStatus, "ok");
+  assert.equal(observed.upstreamIdentityVerified, false);
+  assert.equal(assessHubObservation({ status: 200, kind: "json", body: {
+    ...body, runtime: { platform: "linux" },
+  } }).result, "unverified");
+});
+test("compiler error extraction omits paths and caps output", () => {
+  const lines = Array.from({ length: 20 },
+    (_, i) => `/Users/operator/private/smoke.c:${i}:4: fatal error: missing_header_${i}`);
+  const diagnostic = safeCommandDiagnostics({ status: 2, stderr: lines.join("\n"), stdout: "" });
+  assert.equal(diagnostic.length, 3);
+  assert.equal(diagnostic[0], "fatal error: missing_header_0");
+  assert.ok(diagnostic.every((line) => !line.includes("/Users/")));
 });
 test("rejects non-Mac target before network or execution", async () => {
   const report = await inspectMac({
