@@ -1,0 +1,203 @@
+"use strict";
+// Compilation only. No application, installer, database, supervisor or device execution.
+const fs = require("node:fs"), path = require("node:path");
+const { spawnSync } = require("node:child_process");
+const { digest, directory, readInput, inspectSource, stageSource, products } =
+  require("./mac-isolated-build-source.cjs");
+const REQUIRED_PNPM = "10.26.1";
+function childEnvironment(stage, parent = process.env) {
+  const config = path.join(stage, "build-config");
+  const env = {
+    PATH: path.join(stage, "build-tools") + path.delimiter + path.dirname(process.execPath) +
+      path.delimiter + (parent.PATH || "") + path.delimiter + "/usr/bin:/bin:/usr/sbin:/sbin",
+    HOME: path.join(stage, "build-home"), TMPDIR: path.join(stage, "build-tmp"),
+    XDG_CONFIG_HOME: config, XDG_CACHE_HOME: path.join(stage, "build-cache"),
+    NPM_CONFIG_USERCONFIG: path.join(config, "empty-user.npmrc"),
+    NPM_CONFIG_GLOBALCONFIG: path.join(config, "empty-global.npmrc"),
+    NPM_CONFIG_CACHE: path.join(stage, "build-cache"), NPM_CONFIG_IGNORE_SCRIPTS: "true",
+    COREPACK_ENABLE_NETWORK: "0", COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
+    COREPACK_ENABLE_PROJECT_SPEC: "0", CI: "true", NODE_ENV: "production",
+    TZ: "UTC", PORT: "5173", BASE_PATH: "/",
+  };
+  // An explicitly selected existing cache may locate pnpm; it grants no application secrets.
+  if (parent.COREPACK_HOME) env.COREPACK_HOME = parent.COREPACK_HOME;
+  return env;
+}
+function tool(p) {
+  if (!path.isAbsolute(p || "")) throw Error("STOP: supply the existing absolute pnpm executable");
+  p = fs.realpathSync(p);
+  if (!fs.statSync(p).isFile()) throw Error("STOP: pnpm entry is not a file");
+  return /\.[cm]?js$/.test(p) ? { command: process.execPath, prefix: [p] } : { command: p, prefix: [] };
+}
+function runner(command, args, options) {
+  const fd = fs.openSync(options.log, "wx", 0o600);
+  try {
+    const r = spawnSync(command, args, { cwd: options.cwd, env: options.env, detached: true,
+      timeout: 20 * 60 * 1000, killSignal: "SIGKILL",
+      stdio: options.capture ? ["ignore", "pipe", fd] : ["ignore", fd, fd],
+      maxBuffer: 1024 * 1024 });
+    if (r.error || r.signal || r.status !== 0) {
+      if (r.pid > 0) { try { process.kill(-r.pid, "SIGKILL"); } catch (e) { if (e.code !== "ESRCH") throw e; } }
+      throw Error("STOP: compiler/package-manager step failed; inspect its private log");
+    }
+    return r.stdout?.toString() || "";
+  } finally { fs.closeSync(fd); }
+}
+function outputInventory(source, root, out = []) {
+  const stat = fs.lstatSync(root);
+  if (stat.isSymbolicLink()) throw Error("STOP: linked build output");
+  if (stat.isDirectory()) for (const p of fs.readdirSync(root).sort()) outputInventory(source, path.join(root, p), out);
+  else if (stat.isFile()) {
+    const b = fs.readFileSync(root);
+    out.push({ path: path.relative(source, root).split(path.sep).join("/"), bytes: b.length, sha256: digest(b) });
+  } else throw Error("STOP: special build output");
+  return out;
+}
+function build({ snapshot, home, pnpm, run = runner }) {
+  const selected = tool(pnpm), staged = stageSource(snapshot, home);
+  const { stage, source } = staged;
+  for (const name of ["build-home", "build-tools", "build-config", "build-cache", "build-tmp", "logs"])
+    fs.mkdirSync(path.join(stage, name), { mode: 0o700 });
+  // Nested product scripts must use the same selected manager, not a different global shim.
+  const quote = s => "'" + s.replace(/'/g, "'\\''") + "'";
+  fs.writeFileSync(path.join(stage, "build-tools", "pnpm"),
+    "#!/bin/sh\nexec " + [selected.command, ...selected.prefix].map(quote).join(" ") + ' "$@"\n',
+    { flag: "wx", mode: 0o700 });
+  for (const name of ["empty-user.npmrc", "empty-global.npmrc"])
+    fs.writeFileSync(path.join(stage, "build-config", name), "", { flag: "wx", mode: 0o600 });
+  const env = childEnvironment(stage), steps = [], targets = [], artifacts = [];
+  let frontends;
+  const report = { schema: "gp.mac-hub.isolated-build.v1", status: "BUILD_STARTED",
+    stage, sourceCommit: snapshot.pin, sourceInventorySha256: staged.inventorySha256,
+    node: process.versions.node, platform: process.platform, architecture: process.arch,
+    pnpmEntrySha256: digest(fs.readFileSync(selected.prefix[0] || selected.command)),
+    requiredPnpm: REQUIRED_PNPM, sourceCheckoutWrites: "NOT_PERFORMED",
+    originalSourceReverification: "NOT_COMPLETED", runtimeConfiguration: "NOT_PROVISIONED",
+    installHooks: "DISABLED", signing: "NOT_PERFORMED_OR_VERIFIED", nativeBinaries: "NOT_BUILT",
+    nativeAcceptance: "NOT_VERIFIED", installation: "NOT_RUN", schemaExecution: "NOT_RUN",
+    stateMigration: "NOT_RUN", applicationStart: "NOT_RUN", deviceActions: "NOT_RUN",
+    networkSandbox: "NOT_PROVIDED", productionReady: false, steps, targets };
+  const write = () => fs.writeFileSync(path.join(stage, "build-receipt.json"), JSON.stringify(report, null, 2) + "\n",
+    { mode: 0o600 });
+  function execute(id, args, extra = {}, command = selected.command, prefix = selected.prefix) {
+    const step = { id, status: "RUNNING", log: `logs/${steps.length}-${id}.log` };
+    steps.push(step); write();
+    try {
+      const result = run(command, [...prefix, ...args], { cwd: source, env: { ...env, ...extra },
+        log: path.join(stage, step.log), capture: id === "pnpm-version", step: id });
+      step.status = "PASS"; write(); return result;
+    } catch (e) { step.status = "FAILED"; write(); throw e; }
+  }
+  const common = ["--ignore-pnpmfile"];
+  function packageTarget(id, pkg, out, entry, extra = {}) {
+    const target = { id, package: pkg, output: out, status: "NOT_RUN" }; targets.push(target); write();
+    try {
+      if (fs.existsSync(path.join(source, out))) throw Error("STOP: pre-existing active build output");
+      execute(`${id}-typecheck`, [...common, "--filter", pkg, "exec", "tsc", "-p", "tsconfig.json", "--noEmit"], extra);
+      execute(`${id}-build`, [...common, "--filter", pkg, "run", "build"], extra);
+      const p = path.join(source, out, entry);
+      if (!fs.lstatSync(p).isFile() || !fs.statSync(p).size) throw Error("STOP: required compiled entry is missing");
+      artifacts.push(...outputInventory(source, path.join(source, out)));
+      target.status = "COMPILED_NOT_ACCEPTED";
+    } catch (e) { target.status = "FAILED"; target.failure = e.message; }
+    write();
+  }
+  try {
+    frontends = products(source);
+    write();
+    const version = execute("pnpm-version", ["--version"]).trim(); report.pnpm = version;
+    if (version !== REQUIRED_PNPM) throw Error("STOP: required pnpm 10.26.1; no automatic upgrade or fallback");
+    const lockBefore = digest(fs.readFileSync(path.join(source, "pnpm-lock.yaml")));
+    execute("frozen-dependency-install", [...common, "install", "--frozen-lockfile", "--ignore-scripts",
+      "--prod=false", "--store-dir", path.join(stage, "pnpm-store")]);
+    report.dependenciesInstalled = true;
+    if (digest(fs.readFileSync(path.join(source, "pnpm-lock.yaml"))) !== lockBefore)
+      throw Error("STOP: frozen lockfile changed");
+    execute("esbuild-toolcheck", [...common, "--filter", "@workspace/api-server", "exec", "esbuild", "--version"]);
+    execute("shared-library-types", [...common, "exec", "tsc", "--build"]);
+    // SDK's tsc build creates declarations required by the API bundle.
+    execute("nucleus-sdk-build", [...common, "--filter", "@guardian-posse/nucleus-sdk", "run", "build"]);
+    if (!fs.statSync(path.join(source, "lib/nucleus-sdk/dist/index.js")).size)
+      throw Error("STOP: Nucleus SDK output missing");
+    artifacts.push(...outputInventory(source, path.join(source, "lib/nucleus-sdk/dist")));
+    targets.push({ id: "nucleus-sdk", status: "COMPILED_NOT_ACCEPTED" });
+    packageTarget("api-server", "@workspace/api-server", "artifacts/api-server/dist", "index.mjs");
+    for (const f of frontends)
+      packageTarget(f.dir, f.name, f.output, "index.html", { BASE_PATH: f.basePath });
+    try {
+      const monitor = path.join(source, "isolated-governance-monitor");
+      execute("governance-monitor-build", ["scripts/offline/build-hub-governance-monitor.mjs", monitor], {},
+        process.execPath, []);
+      if (!fs.statSync(path.join(monitor, "hub-governance-monitor.mjs")).size) throw Error("STOP: monitor output missing");
+      artifacts.push(...outputInventory(source, monitor));
+      targets.push({ id: "governance-monitor", status: "COMPILED_NOT_ACCEPTED" });
+    } catch (e) { targets.push({ id: "governance-monitor", status: "FAILED", failure: e.message }); }
+    // Reverify complete original identity after compilation, not just before copying.
+    inspectSource(snapshot.source, snapshot.pin, home);
+    report.originalSourceReverification = "PASS";
+    if (digest(fs.readFileSync(path.join(source, "pnpm-lock.yaml"))) !== lockBefore)
+      throw Error("STOP: lockfile changed during compilation");
+    const generatedChanges = [], finalSource = [];
+    for (const row of snapshot.rows) {
+      const p = path.join(source, row.path), st = fs.lstatSync(p);
+      if (row.mode === "120000") {
+        readInput(source, row);
+        finalSource.push({ path: row.path, mode: row.mode, bytes: row.bytes, sha256: row.sha256 }); continue;
+      }
+      if (!st.isFile() || st.isSymbolicLink()) throw Error("STOP: build altered a source file type");
+      const bytes = fs.readFileSync(p), hash = digest(bytes);
+      if (hash !== row.sha256) {
+        const allowed = row.path === "artifacts/api-server/src/services/legalVerifyVerifierAssets.generated.ts" ||
+          row.path === "artifacts/guardian-qs/public/product-catalog.json" ||
+          row.path.startsWith("artifacts/atombeam-grid/public/");
+        if (!allowed) throw Error("STOP: unexpected staged source mutation");
+        generatedChanges.push({ path: row.path, beforeSha256: row.sha256, afterSha256: hash });
+      }
+      finalSource.push({ path: row.path, mode: row.mode, bytes: bytes.length, sha256: hash });
+    }
+    const finalBytes = Buffer.from(JSON.stringify(finalSource) + "\n");
+    fs.writeFileSync(path.join(stage, "postbuild-source-inventory.json"), finalBytes, { flag: "wx", mode: 0o600 });
+    report.postbuildSourceInventorySha256 = digest(finalBytes);
+    report.generatedSourceChanges = generatedChanges;
+    const inventory = Buffer.from(JSON.stringify(artifacts.sort((a, b) =>
+      a.path < b.path ? -1 : a.path > b.path ? 1 : 0)) + "\n");
+    fs.writeFileSync(path.join(stage, "build-artifact-inventory.json"), inventory, { flag: "wx", mode: 0o600 });
+    report.artifactInventorySha256 = digest(inventory); report.artifactCount = artifacts.length;
+    report.frontendCount = frontends.length;
+    report.status = targets.some(x => x.status === "FAILED") ? "NATIVE_BUILD_FAILED" : "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED";
+    write(); return report;
+  } catch (e) {
+    report.status = "NATIVE_BUILD_FAILED"; report.failure = e.message; write();
+    e.stage = stage; throw e;
+  }
+}
+function main(argv) {
+  const args = {};
+  for (let i = 0; i < argv.length; i++) {
+    const key = argv[i];
+    if (key === "--plan" || key === "--build") {
+      if (args.mode) throw Error("STOP: select plan OR build");
+      args.mode = key; continue;
+    }
+    if (!["--source", "--expected-commit", "--pnpm"].includes(key) || !argv[i + 1] || args[key])
+      throw Error("STOP: invalid or duplicate argument");
+    args[key] = argv[++i];
+  }
+  if (!args.mode) throw Error("STOP: select --plan or explicitly --build");
+  const home = directory(process.env.HOME), snapshot = inspectSource(args["--source"], args["--expected-commit"], home);
+  if (args.mode === "--plan") return { status: "PLAN_ONLY", sourceCommit: snapshot.pin,
+    products: products(snapshot.source), requiredNode: "22+", requiredPnpm: REQUIRED_PNPM,
+    writes: false, packageManagerInvoked: false, productionReady: false };
+  if (process.platform !== "darwin" || process.getuid?.() === 0 || Number(process.versions.node.split(".")[0]) < 22)
+    throw Error("STOP: build on the Mac with existing Node 22+, without sudo");
+  const space = fs.statfsSync(home);
+  if (Number(space.bavail) * Number(space.bsize) < 10 * 1024 ** 3)
+    throw Error("STOP: at least 10 GiB free is required before staging");
+  return build({ snapshot, home, pnpm: args["--pnpm"] });
+}
+module.exports = { childEnvironment, tool, outputInventory, build, main, REQUIRED_PNPM };
+if (require.main === module) {
+  try { const r = main(process.argv.slice(2)); console.log(JSON.stringify(r, null, 2));
+    if (r.status === "NATIVE_BUILD_FAILED") process.exitCode = 1;
+  } catch (e) { console.error(e.message); if (e.stage) console.error("Retained build stage: " + e.stage); process.exitCode = 1; }
+}

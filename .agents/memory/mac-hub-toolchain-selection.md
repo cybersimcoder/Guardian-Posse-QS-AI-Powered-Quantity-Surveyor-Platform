@@ -74,6 +74,20 @@ build receipts and request approval for a narrowly scoped staged repair; refuse
 occupied paths rather than overwriting them or rerunning the completed build.
 Launcher presence alone is not runtime or production acceptance.
 
+An isolated native build must not restore the working HOME or inherit application
+environment variables to repair package-manager lookup. Preserve the selected
+Node/pnpm pair for nested build commands as well as the initial install.
+
+**Why:** Corepack cache discovery and user npm configuration depend on HOME.
+Borrowing the working HOME can reintroduce registry credentials and runtime
+state into an otherwise separate build; nested scripts can also select a
+different global manager.
+
+**How to apply:** Keep build HOME/configuration private. Select an already
+installed direct manager or an explicitly reviewed existing tool cache, without
+global relinking or downloading a replacement tool. Treat failed lookup or
+version mismatch as a blocker, not a reason to relax source or lockfile checks.
+
 For a one-file staged repair, use an explicit selected-Node launcher rather
 than changing the compiled target's mode or reinstalling dependencies.
 
