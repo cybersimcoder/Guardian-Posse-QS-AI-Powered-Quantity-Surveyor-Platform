@@ -127,3 +127,19 @@ compression on this physical Hub, not just generation of a codebook file.
 receiver/decoder before claiming throughput compression. Network attachment
 alone is not traffic interception authority. Measure codebook benefits against
 the same-input NC2 baseline; neither codebooks nor compression are encryption.
+
+The operator's intended plug-in product combines SpiderClaw compliance-evidence
+collection, Nucleus compression and PCM governance on the existing MacBook Pro.
+They want an equipment-backed test with a router or other throughput device
+before a customer demonstration, and the same measured data path for the Drone
+Command Center. They explicitly asked to consider workload-specific codebooks.
+
+**Why:** The operator redirected the discussion from identity diagnostics toward
+a usable live data application. A health check, public-key correspondence check
+or capability page is not the requested ingest-to-restoration demonstration.
+
+**How to apply:** Prioritize a bounded local equipment test with an identified
+data source, authorized adapter, compatible decoder and measured wire costs.
+Separate telemetry/evidence collection from automatic compliance determinations
+and flight-control authority. This stated product goal does not itself authorize
+inline routing, network changes, drone commands or activation on the working Mac.
