@@ -13,6 +13,17 @@ For a Mac Hub, encoder and decoder identities must be distinct and non-rotating.
 
 A local Keychain-to-public-record correspondence match does not establish which signer a running server uses, receiver enrollment, or authenticated dashboard ownership. Keep these claims separate; do not promote a local match into receiver acceptance.
 
+Compression economics must use measured transport bytes, not codeword reduction.
+Permit negative net savings rather than replacing expansion with zero.
+
+**Why:** A field representation may retain original bytes and governance metadata
+alongside its codewords. Symbol reduction can therefore coexist with a larger
+transport payload, which cannot support a bandwidth-savings or value-pricing claim.
+
+**How to apply:** Name the measured envelope precisely, separate codeword metrics
+from net transport metrics, and keep codec integrity distinct from compression
+efficiency. A matching digest is also not receiver-verified VeriGate acceptance.
+
 **Why:** Credential rotation must not invalidate historical evidence, and a crash after Hub acceptance but before local state persistence must not permanently strand a node. Exact idempotent replay closes that gap without allowing altered reuse. Automatic replacement of a partially provisioned key would also break the node's identity continuity. Available local signing material can exist without a receiver credential record or an authorized owner binding.
 
 **How to apply:** Preserve credential history, serialize and persist each stream independently, retain an accepted-but-uncommitted signed payload for exact retry, reject future-dated events, and keep every CMMC mapping suggested, non-certifying, and independently reviewed. Verify existing Mac key bundles on reinstall without rotating or treating local key creation as Hub acceptance. Establish running-signer use through fresh verified signed evidence, and verify each receiver's enrollment and immutable owner independently.

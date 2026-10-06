@@ -20,8 +20,8 @@ import { Router, type Request, type Response } from "express";
 import * as crypto from "node:crypto";
 import { embeddedCodec, nc2Encode, nc2Decode, nc2DecodeStrict } from "../lib/embeddedCodec.js";
 import { encodeFull, decodeFull, type CodebookEntry } from "@guardian-posse/nucleus-sdk";
-import { optionalAuth, requireAuth, requireSuperAdmin } from "../middleware/security.js";
-import { requireCodebookStatusAccess } from "../middleware/offlineNucleusAuth.js";
+import { optionalAuth, requireAuth, requireSuperAdmin, requirePlatformAuth, requirePlatformSuperAdmin } from "../middleware/security.js";
+import { requireCodebookStatusAccess, isNativeGovernanceReadHost } from "../middleware/offlineNucleusAuth.js";
 import { pcm4CodebookRegistry } from "../services/pcm4CodebookRegistry.js";
 import { pcm4CodebookAcceptanceRegistry } from "../services/pcm4CodebookAcceptance.js";
 
@@ -63,9 +63,13 @@ async function proxyPost(
   try {
     const res = await fetch(url, {
       method:  "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(process.env.NUCLEUS_FIELD_API_TOKEN ? { Authorization: `Bearer ${process.env.NUCLEUS_FIELD_API_TOKEN}` } : {}),
+      },
       body:    JSON.stringify(body),
-      signal:  AbortSignal.timeout(PROXY_TIMEOUT_MS),
+       signal:  AbortSignal.timeout(
+         (body as { verifyRoundtrip?: unknown })?.verifyRoundtrip === true ? 60_000 : PROXY_TIMEOUT_MS),
     });
     const data: unknown = await res.json().catch(() => ({ error: "non-JSON response" }));
     return { status: res.status, data };
@@ -87,7 +91,11 @@ async function fieldHealth(url: string): Promise<{ up: boolean; data: Record<str
 
 async function fieldStatus(url: string): Promise<Record<string, unknown>> {
   try {
-    const res = await fetch(`${url}/status`, { signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS), redirect: "error" });
+    const res = await fetch(`${url}/status`, {
+      signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS), redirect: "error",
+      headers: process.env.NUCLEUS_FIELD_API_TOKEN
+        ? { Authorization: `Bearer ${process.env.NUCLEUS_FIELD_API_TOKEN}` } : {},
+    });
     if (!res.ok) return {};
     return await res.json() as Record<string, unknown>;
   } catch {
@@ -97,11 +105,22 @@ async function fieldStatus(url: string): Promise<Record<string, unknown>> {
 
 // ── POST /nucleus/encode ───────────────────────────────────────────────────────
 
-router.post("/nucleus/encode", async (req: Request, res: Response) => {
+router.post("/nucleus/encode",
+  (req, res, next) => process.env.CLERK_SECRET_KEY
+    ? requireAuth(req, res, next) : requirePlatformAuth(req, res, next),
+  (req, res, next) => {
+    if (req.body?.source !== "native-host-telemetry") { next(); return; }
+    if (!isNativeGovernanceReadHost(process.platform, process.arch, req.socket.remoteAddress, req.ip)) {
+      res.status(409).json({ ok: false, error: "native_mac_loopback_required" }); return;
+    }
+    requirePlatformSuperAdmin(req, res, next);
+  },
+  async (req: Request, res: Response) => {
   const reqId = crypto.randomBytes(4).toString("hex");
   const body  = req.body as unknown;
 
-  if (!body || typeof body !== "object" || !("data" in (body as object))) {
+  if (!body || typeof body !== "object" ||
+      (!("data" in (body as object)) && req.body?.source !== "native-host-telemetry")) {
     res.status(400).json({ ok: false, error: 'Request body must include a "data" field' });
     return;
   }
@@ -109,6 +128,9 @@ router.post("/nucleus/encode", async (req: Request, res: Response) => {
   // Embedded mode: five-phase Nucleus full pipeline (GP-#1137 NECB)
   // Phases 1–5: LZ pre-scan → entropy gate → GCQ LUT + Huffman
   if (embeddedCodec.active && embeddedCodec.encoderUp) {
+    if (req.body?.source === "native-host-telemetry" || req.body?.verifyRoundtrip === true) {
+      res.status(409).json({ ok: false, error: "native_field_roundtrip_requires_field_services" }); return;
+    }
     const codebook = await getCodebook();
     if (!codebook) {
       res.status(409).json({
@@ -486,6 +508,10 @@ router.post("/nucleus/compress-transfer", async (req: Request, res: Response) =>
   try {
     const raw   = req.body as { data?: unknown; label?: string };
     const label = (typeof raw.label === "string" ? raw.label : "compress-transfer").slice(0, 128);
+    if (!process.env.SESSION_SECRET) {
+      res.status(503).json({ ok: false, error: "transfer_sealing_key_unavailable" });
+      return;
+    }
 
     if (raw.data === undefined || raw.data === null) {
       res.status(400).json({ ok: false, error: "data is required" });
@@ -504,9 +530,7 @@ router.post("/nucleus/compress-transfer", async (req: Request, res: Response) =>
 
     // CRTA seal: HMAC over the compressed bytes + label + timestamp
     const sealedAt = new Date().toISOString();
-    const sealKey  = process.env.SESSION_SECRET
-      ? `compress-xfer:${process.env.SESSION_SECRET}`
-      : "compress-xfer:dev-insecure";
+    const sealKey  = `compress-xfer:${process.env.SESSION_SECRET}`;
     const sealTag  = crypto2
       .createHmac("sha256", sealKey)
       .update([compressed, label, sealedAt].join("|"))
@@ -525,6 +549,10 @@ router.post("/nucleus/compress-transfer", async (req: Request, res: Response) =>
       receiptId,
       seq,
       algorithm: "nc2-lz77-v2",
+      mode: "nc2",
+      originalSha256: crypto2.createHash("sha256").update(dataStr, "utf8").digest("hex"),
+      compressedSha256: crypto2.createHash("sha256").update(Buffer.from(compressed, "base64")).digest("hex"),
+      integrityScope: "transient-envelope-not-retained-verigate-acceptance",
       patent: "GP-#2359 FAM-SCS SCSX-CR",
     });
   } catch (err) {

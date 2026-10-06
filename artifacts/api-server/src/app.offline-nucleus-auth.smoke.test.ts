@@ -58,7 +58,7 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
     });
   }
 
-  it.each(["/nucleus/compress-transfer", "/nucleus/decode"])(
+  it.each(["/nucleus/encode", "/nucleus/compress-transfer", "/nucleus/decode"])(
     "denies anonymous %s with 401 rather than missing-Clerk 500", async route => {
       const response = await post(route, {});
       expect(response.status).toBe(401);
@@ -87,6 +87,18 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
     const response = await post("/nucleus/compress-transfer", { data: "test" }, token, "__session=other");
     expect(response.status).toBe(401);
     expect(await response.json()).toMatchObject({ error: "platform_cookie_isolation_required" });
+  });
+
+  it("admits an authenticated manual encode to validation, not missing-Clerk middleware", async () => {
+    const response = await post("/nucleus/encode", {}, token);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ ok: false, error: 'Request body must include a "data" field' });
+  });
+
+  it("does not collect Mac OS telemetry on a hosted Linux API", async () => {
+    const response = await post("/nucleus/encode", { source: "native-host-telemetry", verifyRoundtrip: true }, token);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: "native_mac_loopback_required" });
   });
 
   it("routes local agent evidence through both Clerk passes without anonymous access", async () => {
@@ -245,6 +257,7 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
 describe("exact offline Nucleus route boundary", () => {
   it.each([
     "/api/nucleus/compress-transfer", "/api/nucleus/decode",
+     "/api/nucleus/encode",
     "/api-server/api/nucleus/decode", "/api/nucleus/decode?test=1",
   ])("matches only intended POST %s", async url => {
     const { isOfflineNucleusCodecPath } = await import("./middleware/offlineNucleusAuth.js");

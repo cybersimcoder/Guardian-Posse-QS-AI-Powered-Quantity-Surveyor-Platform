@@ -1,10 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
 import { requireAuth, requireSuperAdmin, requirePlatformAuth, requirePlatformSuperAdmin } from "./security.js";
 
-/** Only the two existing codec POSTs, never the Nucleus parent namespace. */
+/** Exact codec POSTs only, never the Nucleus parent namespace. */
 export function isOfflineNucleusCodecPath(method: string, url: string): boolean {
   return method === "POST" &&
-    /^\/(?:api|api-server\/api)\/nucleus\/(?:compress-transfer|decode)$/.test(url.split("?")[0]!);
+    /^\/(?:api|api-server\/api)\/nucleus\/(?:encode|compress-transfer|decode)$/.test(url.split("?")[0]!);
 }
 
 /** Exact read-only operator routes; no lifecycle, export or execution namespace. */

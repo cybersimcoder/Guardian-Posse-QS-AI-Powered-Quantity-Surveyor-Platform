@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { resolveHubUrl } from "@/lib/hubUrl";
 import {
@@ -6,6 +6,7 @@ import {
   CheckCircle2, AlertTriangle, BookOpen, Zap, ShieldAlert
 } from "lucide-react";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
 
 const API_BASE = getApiBase();
 
@@ -38,6 +39,15 @@ interface EncodeResult {
   mode?:           string;
   codebookArtifactDigest?: string;
   error?:          string;
+  roundtrip?: {
+    verified: boolean; exactBytes: boolean; chainValid: boolean;
+    inputSha256: string; payloadSha256: string; restoredSha256: string | null;
+    applicationPayloadBytes: number; netPayloadSavingsPercent: number;
+  } | null;
+  receipt?: { sourceReceiptId?: string };
+  decoderReceipt?: { sourceReceiptId?: string };
+  decoderMirror?: { state?: string };
+  telemetryMirror?: { state?: string };
 }
 
 interface DecodeResult {
@@ -45,6 +55,8 @@ interface DecodeResult {
   data?:   string;
   receiptId?: string;
   error?:  string;
+  serverVerified?: boolean;
+  restoredSha256?: string | null;
 }
 
 function AnimatedBytes({ active }: { active: boolean }) {
@@ -92,51 +104,96 @@ function FlowArrow({ active }: { active: boolean }) {
 }
 
 export function NucleusCodecPanel() {
+  const auth = useAuth();
+  const [profile, setProfile] = useState<"field" | "nc2">("field");
+  const [encodedInput, setEncodedInput] = useState<string | null>(null);
+  const [liveStream, setLiveStream] = useState(false);
+  const liveEncodeRef = useRef<(() => Promise<void>) | null>(null);
   const [payloadIdx, setPayloadIdx]   = useState(0);
   const [input, setInput]             = useState(SAMPLE_PAYLOADS[0]!.text);
   const [encoding, setEncoding]       = useState(false);
   const [decoding, setDecoding]       = useState(false);
   const [encResult, setEncResult]     = useState<EncodeResult | null>(null);
   const [decResult, setDecResult]     = useState<DecodeResult | null>(null);
-  const [chainDepth, setChainDepth]   = useState(0);
   const [barWidth, setBarWidth]       = useState(0);
   const [flowActive, setFlowActive]   = useState(false);
   const animRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flowRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (animRef.current) clearInterval(animRef.current);
+    if (flowRef.current) clearTimeout(flowRef.current);
+  }, []);
 
-  const runEncode = useCallback(async () => {
-    if (encoding || !input.trim()) return;
+  const runEncode = useCallback(async (live = false) => {
+    if (encoding || (!live && !input.trim())) return;
     setEncoding(true);
     setDecResult(null);
     setFlowActive(true);
     setBarWidth(0);
+    setEncResult(null);
+    setEncodedInput(null);
 
     try {
-      const res = await fetch(`${API_BASE}/api/nucleus/encode`, {
+      const token = await auth.getApiToken();
+      if (!token) throw new Error("A signed-in API session is required.");
+      const field = live || profile === "field";
+      const res = await fetch(`${API_BASE}/api/nucleus/${field ? "encode" : "compress-transfer"}`, {
         method:  "POST",
-        headers: { ...apiHeaders(), "Content-Type": "application/json" },
-        body:    JSON.stringify({ data: input }),
-        signal:  AbortSignal.timeout(10_000),
+        headers: { ...apiHeaders(), Authorization: `Bearer ${token}` },
+        credentials: "omit",
+        body: JSON.stringify(field
+          ? { ...(live ? {} : { data: input }), source: live ? "native-host-telemetry" : "manual", verifyRoundtrip: true }
+          : { data: input, label: "operator-manual-nc2" }),
+        signal:  AbortSignal.timeout(65_000),
       });
+      if (!(res.headers.get("content-type") ?? "").includes("application/json")) {
+        throw new Error("API returned a page, not codec JSON. Check the same-origin API routing.");
+      }
       const data = await res.json() as EncodeResult;
+      if (!res.ok || data.ok !== true) throw new Error(data.error ?? `Codec request failed (HTTP ${res.status})`);
+      if (field && (!data.roundtrip?.verified || !data.roundtrip.exactBytes ||
+          !data.roundtrip.chainValid || data.roundtrip.inputSha256 !== data.roundtrip.restoredSha256)) {
+        throw new Error("Field service did not return a verified roundtrip. Update the field contract; no proof is asserted.");
+      }
+      if (field && (!data.receipt?.sourceReceiptId || !data.decoderReceipt?.sourceReceiptId)) {
+        throw new Error("Field roundtrip is missing actual receipt references. Receiver acceptance remains unverified.");
+      }
+      if (field) {
+        data.mode = "native-field-gcq-retained-raw";
+        data.compressedBytes = data.roundtrip!.applicationPayloadBytes;
+        data.savingsPercent = data.roundtrip!.netPayloadSavingsPercent;
+        setDecResult({ ok: true, serverVerified: true, restoredSha256: data.roundtrip!.restoredSha256,
+          receiptId: data.decoderReceipt?.sourceReceiptId });
+      } else {
+        data.savingsPercent = (1 - (data.compressedBytes ?? 0) / Math.max(data.originalBytes ?? 0, 1)) * 100;
+        setEncodedInput(input);
+      }
       setEncResult(data);
       if (data.ok && data.savingsPercent !== undefined) {
-        setChainDepth((d) => d + 1);
         const pct = Math.round(data.savingsPercent);
         let w = 0;
         if (animRef.current) clearInterval(animRef.current);
         animRef.current = setInterval(() => {
           w += 2;
-          setBarWidth(Math.min(w, pct));
+          setBarWidth(Math.max(0, Math.min(w, pct, 100)));
           if (w >= pct && animRef.current) clearInterval(animRef.current);
         }, 16);
       }
     } catch (e) {
+      if (live) setLiveStream(false);
       setEncResult({ ok: false, error: e instanceof Error ? e.message : "Network error" });
     } finally {
       setEncoding(false);
-      setTimeout(() => setFlowActive(false), 1500);
+      if (flowRef.current) clearTimeout(flowRef.current);
+      flowRef.current = setTimeout(() => setFlowActive(false), 1500);
     }
-  }, [encoding, input]);
+  }, [encoding, input, profile, auth]);
+  liveEncodeRef.current = () => runEncode(true);
+  useEffect(() => {
+    if (!liveStream) return;
+    const timer = setInterval(() => void liveEncodeRef.current?.(), 30_000);
+    return () => clearInterval(timer);
+  }, [liveStream]);
 
   const runDecode = useCallback(async () => {
     if (decoding || !encResult?.compressed) return;
@@ -144,9 +201,12 @@ export function NucleusCodecPanel() {
     setFlowActive(true);
 
     try {
+      const token = await auth.getApiToken();
+      if (!token) throw new Error("A signed-in API session is required.");
       const res = await fetch(`${API_BASE}/api/nucleus/decode`, {
         method:  "POST",
-        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), Authorization: `Bearer ${token}` },
+        credentials: "omit",
         body:    JSON.stringify({
           compressed: encResult.compressed,
           mode: encResult.mode,
@@ -155,6 +215,8 @@ export function NucleusCodecPanel() {
         signal:  AbortSignal.timeout(10_000),
       });
       const data = await res.json() as DecodeResult;
+      if (!res.ok || data.ok !== true) throw new Error(data.error ?? `Decode failed (HTTP ${res.status})`);
+      if (encodedInput === null || data.data !== encodedInput) throw new Error("Exact-byte restoration failed; no verified roundtrip.");
       setDecResult(data);
     } catch (e) {
       setDecResult({ ok: false, error: e instanceof Error ? e.message : "Network error" });
@@ -162,7 +224,7 @@ export function NucleusCodecPanel() {
       setDecoding(false);
       setTimeout(() => setFlowActive(false), 800);
     }
-  }, [decoding, encResult]);
+  }, [decoding, encResult, encodedInput, auth]);
 
   const pickPayload = (idx: number) => {
     setPayloadIdx(idx);
@@ -173,7 +235,7 @@ export function NucleusCodecPanel() {
   };
 
   const compressionPct = encResult?.savingsPercent !== undefined
-    ? Math.max(0, Math.round(encResult.savingsPercent))
+    ? Math.round(encResult.savingsPercent)
     : 0;
 
   return (
@@ -207,6 +269,30 @@ export function NucleusCodecPanel() {
       </div>
 
       {/* Sample selector */}
+      <div className="text-[11px] text-slate-400 space-y-2">
+        <label>Codec path{" "}
+          <select aria-label="Codec path" value={profile} onChange={event => {
+            setProfile(event.target.value as "field" | "nc2");
+            setEncResult(null); setDecResult(null); setEncodedInput(null);
+          }} className="bg-slate-900 border border-slate-700 rounded px-2 py-1">
+            <option value="field">Native field encoder → decoder</option>
+            <option value="nc2">NC2 on this API host (manual payload only)</option>
+          </select>
+        </label>
+        <p>API: {typeof window === "undefined" ? API_BASE : `${window.location.origin}${API_BASE}`}/api — same origin, no dev-server fallback.</p>
+        <p>Samples below are demonstrations, not live sensor observations. NC2 never proves the Mac field services are running.</p>
+        <button type="button" disabled={encoding} onClick={() => void runEncode(true)}
+          className="rounded border border-cyan-700 px-3 py-1.5 text-cyan-300 disabled:opacity-50">
+          Encode live Mac host telemetry
+        </button>
+        <button type="button" disabled={!liveStream && encoding} onClick={() => {
+          if (liveStream) { setLiveStream(false); return; }
+          setLiveStream(true); void runEncode(true);
+        }} className="rounded border border-cyan-700 px-3 py-1.5 text-cyan-300 disabled:opacity-50">
+          {liveStream ? "Stop live Mac telemetry flow" : "Start live Mac telemetry flow"}
+        </button>
+        <p>One fresh OS observation per click, or every 30 seconds while flow is enabled and this page stays open. Requires a local Mac super-admin and configured field forwarding; no Pi sensor claim. Stop prevents new samples; an in-flight roundtrip may finish.</p>
+      </div>
       <div className="flex gap-2 flex-wrap">
         {SAMPLE_PAYLOADS.map((p, i) => (
           <button
@@ -244,6 +330,7 @@ export function NucleusCodecPanel() {
         {/* Encoder node */}
         <div className="flex flex-col items-center gap-2 min-w-[72px]">
           <motion.div
+            key="encode-result"
             animate={flowActive ? { boxShadow: ["0 0 0px #06b6d4", "0 0 12px #06b6d4", "0 0 0px #06b6d4"] } : {}}
             transition={{ duration: 0.8, repeat: flowActive ? Infinity : 0 }}
             className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center"
@@ -276,6 +363,7 @@ export function NucleusCodecPanel() {
         {/* Decoder node */}
         <div className="flex flex-col items-center gap-2 min-w-[72px]">
           <motion.div
+            key="decode-result"
             animate={decoding ? { boxShadow: ["0 0 0px #34d399", "0 0 12px #34d399", "0 0 0px #34d399"] } : {}}
             transition={{ duration: 0.8, repeat: decoding ? Infinity : 0 }}
             className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center"
@@ -290,7 +378,7 @@ export function NucleusCodecPanel() {
       {/* Action buttons */}
       <div className="flex gap-3">
         <button
-          onClick={runEncode}
+          onClick={() => void runEncode(false)}
           disabled={encoding || !input.trim()}
           className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-[11px] uppercase tracking-wider font-bold bg-cyan-900/40 border border-cyan-700/50 hover:bg-cyan-900/70 hover:border-cyan-600 disabled:opacity-40 disabled:cursor-not-allowed text-cyan-400 transition-all"
         >
@@ -318,6 +406,7 @@ export function NucleusCodecPanel() {
       <AnimatePresence>
         {encResult && (
           <motion.div
+            key="encode-observation"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -331,7 +420,7 @@ export function NucleusCodecPanel() {
               <>
                 <div className="flex items-center gap-2 text-cyan-400 font-bold text-[11px] mb-1">
                   <CheckCircle2 className="w-4 h-4" />
-                  Encode success · {compressionPct}% compression
+                  Encode success · {compressionPct}% net payload savings
                 </div>
                 <div className="text-slate-400">
                   <span className="text-slate-500">Operation Mode:</span>{" "}
@@ -344,9 +433,17 @@ export function NucleusCodecPanel() {
                   </div>
                 )}
                 <div className="text-slate-400">
-                  <span className="text-slate-500">Receipt Chain:</span>{" "}
-                  <span className="text-cyan-400/80">{encResult.receiptId ?? encResult.blockId ?? "Linked"}</span>
+                    <span className="text-slate-500">Encoder reference (not acceptance):</span>{" "}
+                    <span className="text-cyan-400/80">{encResult.receipt?.sourceReceiptId ?? encResult.receiptId ?? encResult.blockId ?? "Not returned"}</span>
                 </div>
+                {encResult.roundtrip && <div className="break-all text-slate-400">
+                  <p>Input SHA-256: {encResult.roundtrip.inputSha256}</p>
+                  <p>Payload SHA-256: {encResult.roundtrip.payloadSha256}</p>
+                  <p>Restored SHA-256: {encResult.roundtrip.restoredSha256}</p>
+                  <p>Decoder reference: {encResult.decoderReceipt?.sourceReceiptId ?? "Not returned"}</p>
+                  <p>Receipt mirror: encoder {encResult.telemetryMirror?.state ?? "not configured"}; decoder {encResult.decoderMirror?.state ?? "not configured"}.</p>
+                  <p>Legacy GCQ transports original blocks; net savings include that payload. Digest observations are not signed VeriGate acceptance.</p>
+                </div>}
                 <div className="text-slate-500 truncate mt-2 pt-2 border-t border-cyan-900/30">
                   {encResult.compressed?.slice(0, 64)}…
                 </div>
@@ -364,6 +461,7 @@ export function NucleusCodecPanel() {
 
         {decResult && (
           <motion.div
+            key="decode-observation"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -379,7 +477,7 @@ export function NucleusCodecPanel() {
                   <CheckCircle2 className="w-4 h-4" />
                   Round-trip verified
                 </div>
-                {decResult.data === input ? (
+                {decResult.serverVerified || (encodedInput !== null && decResult.data === encodedInput) ? (
                   <div className="text-emerald-500/80">✓ Decoded output matches original input exactly</div>
                 ) : (
                   <div className="text-amber-400">⚠ Output differs from original (lossy boundary applied)</div>

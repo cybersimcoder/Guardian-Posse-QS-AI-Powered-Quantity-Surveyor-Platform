@@ -19,6 +19,7 @@ import { timingSafeEqual, randomUUID } from "node:crypto";
 import { createSession, encodeBuffer, decodePayload, type EncodedPayload, type CodebookEntry } from "./codec.js";
 import { codebookArtifactDigest, type CodebookTrainingProvenance } from "./codebookBuilder.js";
 import { NucleusClient, type NucleusClientConfig } from "./nucleusClient.js";
+import { captureNativeHostTelemetry, verifyCodecRoundtrip } from "./roundtripEvidence.js";
 
 export interface FieldServerConfig {
   mode:                 "encoder" | "decoder";
@@ -133,8 +134,21 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
 
   if (cfg.mode === "encoder") {
     app.post("/encode", async (req: Request, res: Response) => {
-      const { data, encoding = "utf8", label } =
-        req.body as { data?: string; encoding?: string; label?: string };
+      let { data, encoding = "utf8", label, source, verifyRoundtrip } =
+        req.body as { data?: string; encoding?: string; label?: string; source?: string; verifyRoundtrip?: boolean };
+
+      if (verifyRoundtrip === true && !cfg.decoderEndpointUrl) {
+        res.status(409).json({ ok: false, error: "decoder_forwarding_not_configured" }); return;
+      }
+      if (source === "native-host-telemetry") {
+        if (data !== undefined) {
+          res.status(400).json({ ok: false, error: "live_source_rejects_supplied_data" }); return;
+        }
+        try { data = captureNativeHostTelemetry(); encoding = "utf8"; }
+        catch { res.status(409).json({ ok: false, error: "native_arm64_mac_required" }); return; }
+      } else if (source !== undefined && source !== "manual") {
+        res.status(400).json({ ok: false, error: "unknown_source" }); return;
+      }
 
       if (!data) { res.status(400).json({ ok: false, error: "data field required" }); return; }
 
@@ -161,10 +175,11 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
       };
 
       // The caller must not be told a receipt was delivered when the Hub rejected it.
+      const encoderSourceReceiptId = randomUUID();
       try {
         await client.sendReceipt({
           type:             "ENCODER-CRTA",
-          sourceReceiptId:  randomUUID(),
+          sourceReceiptId:  encoderSourceReceiptId,
           sessionId:        result.sessionId,
           chainHead:        result.crtaChainHead,
           blockCount:       result.blockCount,
@@ -178,10 +193,14 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
 
       // Optionally forward payload to decoder endpoint
       let decoderForwardStatus: string | null = null;
+      let roundtrip: ReturnType<typeof verifyCodecRoundtrip> | null = null;
+      let decoderReceipt: Record<string, unknown> | null = null;
+      let decoderMirror: unknown = null;
       if (cfg.decoderEndpointUrl) {
         try {
           const r = await fetch(cfg.decoderEndpointUrl, {
             method: "POST",
+            redirect: "error",
             headers: {
               "Content-Type": "application/json",
               ...(cfg.apiToken ? { Authorization: `Bearer ${cfg.apiToken}` } : {}),
@@ -190,13 +209,25 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
             signal: AbortSignal.timeout(30_000),
           });
           decoderForwardStatus = r.ok ? "forwarded" : `http_${r.status}`;
+          if (verifyRoundtrip === true && r.ok) {
+            const decoded = await r.json() as Record<string, unknown>;
+            roundtrip = verifyCodecRoundtrip(buf, payload, decoded);
+            decoderReceipt = decoded.receipt as Record<string, unknown> ?? null;
+            decoderMirror = decoded.telemetryMirror ?? null;
+          }
         } catch (e) {
           decoderForwardStatus = `error:${e instanceof Error ? e.message : "unknown"}`;
         }
       }
 
       res.json({
-        ok:               true,
+        ok:               verifyRoundtrip === true ? roundtrip?.verified === true : true,
+        ...(verifyRoundtrip === true && !roundtrip?.verified
+          ? { error: "decoder_roundtrip_not_verified" } : {}),
+        source: source ?? "manual",
+        roundtrip,
+        decoderReceipt,
+        decoderMirror,
         telemetryMirror:  client.mirrorStatus(),
         sessionId:        result.sessionId,
         crtaChainHead:    result.crtaChainHead,
@@ -209,6 +240,7 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
         payload,         // caller can forward this to the decoder side
         receipt: {
           type:          "ENCODER-CRTA",
+          sourceReceiptId: encoderSourceReceiptId,
           nodeId:        cfg.nodeId,
           sessionId:     result.sessionId,
           chainHead:     result.crtaChainHead,
@@ -236,10 +268,11 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
 
       const result = decodePayload(sessionKeyHex, payload);
 
+      const decoderSourceReceiptId = randomUUID();
       try {
         await client.sendReceipt({
           type:          "DECODER-VERIFY",
-          sourceReceiptId: randomUUID(),
+          sourceReceiptId: decoderSourceReceiptId,
           sessionId:     payload.sessionId,
           chainHead:     result.chainHead,
           blockCount:    payload.blocks.length,
@@ -265,6 +298,7 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
         decodeMs:       result.decodeMs,
         receipt: {
           type:          "DECODER-VERIFY",
+          sourceReceiptId: decoderSourceReceiptId,
           nodeId:        cfg.nodeId,
           sessionId:     payload.sessionId,
           chainHead:     result.chainHead,
