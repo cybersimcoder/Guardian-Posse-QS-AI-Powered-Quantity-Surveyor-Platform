@@ -1698,3 +1698,17 @@ mtime_ms = 1791317255941
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6b89c20d-dc10-47d6-ab97-f7daf2b1a8d5/15741c79-f874-4cf6-9bfb-9b66e8bccd9c"
 storage_version_token = "1791317339584375"
 content_type = "text/html"
+
+[[outputs]]
+id = "qW1S6WW6PWKJOSShskaV8"
+uri = "file://exports/mac-hub/mac-nucleus-isolated-build-command.html"
+type = "html"
+title = "Mac Codec — Copy Isolated Native Build Command"
+description = "Build-only handoff for the verified codec review source. Reuses the existing private pnpm inventory, builds in a new isolated stage, and returns a sanitized summary. No live SDK/Hub update, restart, state migration or readiness promotion."
+logical_id = "5dec48a6-ebc5-4f0a-9296-7a5ae2e75c68"
+content_hash = "sha256:2a248d04c8d23ffaa5a18e7525c11ec5f01d749e9bd630353b97e3d5179dd4a2"
+size = 31507
+mtime_ms = 1791318042214
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5dec48a6-ebc5-4f0a-9296-7a5ae2e75c68/b099dbf5-bf3e-4f04-8e4c-8c350b22d780"
+storage_version_token = "1791318212685474"
+content_type = "text/html"

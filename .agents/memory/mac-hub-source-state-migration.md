@@ -24,6 +24,9 @@ fresh Hub checkout or authorize using the review source as a live runtime.
 
 **Why:** A separate review folder was selected to preserve both existing Hub
 checkouts while staging the codec and matching API candidate.
+The operator reported successful separate-folder staging. Keep this separation
+for codec review rather than treating either existing checkout as disposable;
+successful source transfer still does not authorize runtime activation.
 
 **How to apply:** Create the review folder exclusively and stop if any directory,
 file or link already occupies it. Keep source staging and its source-only plan
