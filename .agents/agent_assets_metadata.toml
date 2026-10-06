@@ -1530,3 +1530,17 @@ mtime_ms = 1791251254786
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8b6c2940-ad95-4cfa-863e-eedc7b89c598/7da880c9-d3f8-44b1-9e97-e66e772a64c7"
 storage_version_token = "1791251255595595"
 content_type = "text/html"
+
+[[outputs]]
+id = "f1hLaIz862fKfTYMlZ3xE"
+uri = "file://.agents/outputs/decision-layer-audit/math-intelligence-audit.html"
+type = "html"
+title = "Math and intelligence decision-layer audit"
+description = "Connected layers, 47 passing tests, scoped proof results, integration gaps and limits. Downloadable standalone report; not a live-fleet or all-menu acceptance certificate."
+logical_id = "6f760ebc-13fa-4ee7-8719-7e14dde1b03b"
+content_hash = "sha256:f433f58e2933794eedbd5de3f4caa77a3e349d83ddacd3da423b673d86732c51"
+size = 8578
+mtime_ms = 1791289330875
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6f760ebc-13fa-4ee7-8719-7e14dde1b03b/3407fd1a-673c-4356-9b4c-418b233cc255"
+storage_version_token = "1791289378610753"
+content_type = "text/html"
