@@ -2,20 +2,51 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NucleusCodecPanel } from "./NucleusCodecPanel";
 
+const authState = vi.hoisted(() => ({
+  missingGetter: false,
+  token: "synthetic-operator-session" as string | null,
+}));
 vi.mock("@/lib/authContext", () => ({
-  useAuth: () => ({ getApiToken: async () => "synthetic-operator-session" }),
+  useAuth: () => ({ getApiToken: authState.missingGetter ? undefined : async () => authState.token }),
 }));
 vi.mock("@/lib/api", () => ({
   getApiBase: () => "",
   apiHeaders: () => ({ "Content-Type": "application/json" }),
 }));
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(() => {
+  cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks();
+  authState.missingGetter = false; authState.token = "synthetic-operator-session";
+});
 const reply = (body: unknown, status = 200) => ({
   ok: status < 400, status, headers: new Headers({ "content-type": "application/json" }),
   json: async () => body,
 });
 
 describe("Nucleus operator encode/decode contract", () => {
+  it.each(["missing getter", "missing token"])("blocks encoding with %s instead of sending an unauthenticated request", async mode => {
+    authState.missingGetter = mode === "missing getter";
+    authState.token = null;
+    const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+    render(<NucleusCodecPanel />);
+    fireEvent.click(screen.getByText("Encode Payload"));
+    await screen.findByText("A signed-in API session is required.");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it.each(["missing getter", "missing token"])("blocks decoding with %s without bypassing the API session", async mode => {
+    const fetcher = vi.fn().mockResolvedValue(reply({
+      ok: true, compressed: "synthetic-bytes", originalBytes: 10, compressedBytes: 6, mode: "nc2",
+    }));
+    vi.stubGlobal("fetch", fetcher);
+    const { rerender } = render(<NucleusCodecPanel />);
+    fireEvent.change(screen.getByLabelText("Codec path"), { target: { value: "nc2" } });
+    fireEvent.click(screen.getByText("Encode Payload"));
+    await screen.findByText(/Encode success/);
+    authState.missingGetter = mode === "missing getter"; authState.token = null;
+    rerender(<NucleusCodecPanel />);
+    fireEvent.click(screen.getByRole("button", { name: /verify/i }));
+    await screen.findByText("A signed-in API session is required.");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   it("uses same-origin native roundtrip, never forwards a session key from the browser, and exposes missing field services", async () => {
     const fetcher = vi.fn().mockResolvedValue(reply({ ok: false, error: "Field server unreachable" }, 503));
     vi.stubGlobal("fetch", fetcher);

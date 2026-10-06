@@ -1754,3 +1754,17 @@ mtime_ms = 1791324120834
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1f894ed3-da23-443d-80fa-ac47896fc761/b1c9d90f-1b37-4add-ac43-eacf721c5463"
 storage_version_token = "1791324190668754"
 content_type = "text/html"
+
+[[outputs]]
+id = "3Rp06OLHDxv5AUgsM8ReP"
+uri = "file://exports/mac-hub/nucleus-pcm-read-only-source-comparison.html"
+type = "html"
+title = "Nucleus / PCM — identify the changed staged source"
+description = "Read-only comparison of the retained Tkx53d build inputs against its hash-bound source inventory. Returns sanitized changed-file paths and checksums only. No rebuild, patching, dependency installation, network access or Mac service restart."
+logical_id = "0cd5cc56-9654-492e-bc95-2fe19e1b8c5c"
+content_hash = "sha256:80f1f88d1c0cc4f96edd2997608230505a333297498814394bc17e6726e450c4"
+size = 17926
+mtime_ms = 1791324732997
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0cd5cc56-9654-492e-bc95-2fe19e1b8c5c/daf5c879-819f-4d3f-a238-cf116a3b729d"
+storage_version_token = "1791324824252017"
+content_type = "text/html"
