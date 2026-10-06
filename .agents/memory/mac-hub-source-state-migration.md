@@ -3,6 +3,18 @@ name: Mac Hub source and state migration
 description: Upgrade source identity separately from preserved local operational custody.
 ---
 
+Mac Hub updates must preserve “all of our products working like they do now,”
+not just demonstrate the core command-center build.
+
+**Why:** The operator explicitly requested the latest local source with
+continuity of the existing product set, rather than a replacement that loses
+working applications or their data.
+
+**How to apply:** Inventory the actual working products and check their routes,
+authentication, records, integrations and entitlement behavior before cutover.
+Keep cloud-connected behavior unless an offline conversion is separately
+requested. A full repository copy or core build is not all-product acceptance.
+
 Use `$HOME/GuardianPosseHub-fresh` as the approved fresh Mac Hub checkout location,
 unless the operator explicitly changes that project destination.
 
