@@ -110,6 +110,11 @@ looks old; first prove no writer remains and preserve the journal/key.
 1. **Source and custody:** independently verify the Mac delivery and native
    signing coverage. Retain the working baseline and approved rollback bytes.
    Do not perform a broad pull, service replacement or port reassignment.
+   The [four-file source snapshot runbook](generated/MAC_HUB_FOUR_FILE_SOURCE_SNAPSHOT.html)
+   supports only the operator's separately approved, private partial capture of
+   `app.ts`, `offlineReadinessProbe.ts`, `pnpm-lock.yaml` and `start.sh`.
+   It excludes withheld configuration, untracked entries, database, Keychain
+   and queues; it is not full recovery evidence or permission for a cutover.
 2. **Enrollment and ownership:** compare the existing public-key fingerprint
    with active credential records at both receivers; establish each immutable
    owner separately. Local platform ownership and hosted Clerk ownership are

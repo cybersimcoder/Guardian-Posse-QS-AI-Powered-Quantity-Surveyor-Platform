@@ -1642,3 +1642,17 @@ mtime_ms = 1791297129760
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/088a3fd7-d0ac-4f35-8844-455f3f51a9ef/d239d593-599e-4ecb-9a98-6e5685bd7ab5"
 storage_version_token = "1791297144109001"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "W1vpdsiZG2RF3zzxNqgmE"
+uri = "file://docs/offline-edition/generated/MAC_HUB_FOUR_FILE_SOURCE_SNAPSHOT.html"
+type = "html"
+title = "Mac Hub — approved four-file snapshot runbook"
+description = "Self-contained operator instructions with a copyable Mac-only command for the approved private four-file source snapshot. Excludes configuration and operational state; not an installer or full recovery backup."
+logical_id = "f708b120-5c7b-49b3-812e-28169e75d3a2"
+content_hash = "sha256:8bff3c3cfca1c6173fb06e76f576066c01ca6b07dc857d17492f9e5c25802938"
+size = 16440
+mtime_ms = 1791304379772
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f708b120-5c7b-49b3-812e-28169e75d3a2/5db7e335-1a3c-403b-9bef-96e58041ddb8"
+storage_version_token = "1791304409303355"
+content_type = "text/html"
