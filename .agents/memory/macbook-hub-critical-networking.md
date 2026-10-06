@@ -26,3 +26,14 @@ to the Hub, not a migration of the Hub or substitution of a Pi proof package.
 **How to apply:** Preserve macOS and the live Hub. Require on-device build,
 trusted release, service and connection acceptance before calling the native
 GP_RTOS installation production-ready.
+
+On 2026-10-06 the operator returned an on-Mac inventory reporting Darwin
+ARM64, model Mac17,6, macOS 26.5.1 and 48 GiB memory. This is a reported
+on-device observation, not independently authenticated device enrollment.
+
+**Why:** Native compatibility needs the actual host architecture and OS
+version, rather than an assumed Apple Silicon profile.
+
+**How to apply:** Test against that macOS/ARM64 target and recheck the version
+at release acceptance. Do not infer Hub connection or GP_RTOS installation
+from the hardware inventory.
