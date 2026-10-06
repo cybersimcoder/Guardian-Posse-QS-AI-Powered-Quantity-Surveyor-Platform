@@ -48,6 +48,176 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /platform/hub-governor/learning/candidates:
+    get:
+      operationId: getLocalHubLearningCandidates
+      summary: Read owner-scoped candidates with explicit optional-source availability
+      responses:
+        "200":
+          description: Metadata candidates, not trained models or correctness certifications
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HubLearningCandidatesReply" }
+  /platform/hub-governor/learning/candidates/{id}/review:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: reviewLocalHubLearningCandidate
+      summary: Explicit administrator review, atomically retained with a checksum-bound workflow record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HubLearningReviewRequest" }
+      responses:
+        "200":
+          description: Saved review; preparation consideration only
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [candidate]
+                properties:
+                  candidate: { $ref: "#/components/schemas/HubLearningCandidate" }
+  /platform/hub-governor/learning/posture-packs:
+    get:
+      operationId: getLocalHubLearningPacks
+      responses:
+        "200":
+          description: Owner-scoped staged metadata snapshots with current approval and checksum status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [packs]
+                properties:
+                  packs:
+                    type: array
+                    items: { $ref: "#/components/schemas/HubLearningPack" }
+    post:
+      operationId: stageLocalHubLearningPack
+      summary: Stage an approved candidate for an explicitly selected active owner-bound target
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HubLearningStageRequest" }
+      responses:
+        "201":
+          description: New staged snapshot, not deployed or activated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HubLearningPackReply" }
+        "200":
+          description: Existing staged snapshot returned without a duplicate stage event
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HubLearningPackReply" }
+  /platform/hub-governor/learning/targets:
+    get:
+      operationId: getLocalHubLearningTargets
+      summary: Read active owner-bound target metadata and server-verified review permissions
+      responses:
+        "200":
+          description: Explicit target availability; connection never implies enrollment
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [targets, permissions, state]
+                properties:
+                  targets:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, fingerprint, status]
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        fingerprint: { type: string }
+                        status: { type: string }
+                  permissions:
+                    type: object
+                    required: [canReview, canStage]
+                    properties:
+                      canReview: { type: boolean }
+                      canStage: { type: boolean }
+                  state: { type: string, enum: [available, unavailable] }
+                  reason: { type: string }
+  /platform/hub-governor/learning/compression-trials:
+    get:
+      operationId: getLocalHubLearningTrials
+      responses:
+        "200":
+          description: Retained owner-scoped metadata round-trip trials
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [trials]
+                properties:
+                  trials:
+                    type: array
+                    items: { type: object, additionalProperties: true }
+  /platform/hub-governor/learning/posture-packs/{id}/compression-trials:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: runLocalHubLearningTrial
+      summary: Execute and record a bounded staged-metadata round trip without delivery or activation
+      responses:
+        "201":
+          description: Trial and workflow record atomically saved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [trial]
+                properties:
+                  trial: { type: object, additionalProperties: true }
+  /platform/hub-governor/learning/bundle-census:
+    get:
+      operationId: getLocalHubLearningCensus
+      responses:
+        "200":
+          description: Administrator-only bounded read-only footprint census
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+  /platform/hub-governor/agent-evidence:
+    get:
+      operationId: getHubAgentEvidence
+      tags: [health]
+      summary: Read local-account-scoped bounded agent evidence
+      responses:
+        "200":
+          description: Scoped summary and keyed diagnostic results; not certification
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HubAgentEvidenceSummary" }
+        "401": { description: Local Hub sign-in required; cookie identity mixing rejected }
+    post:
+      operationId: collectHubAgentEvidence
+      tags: [health]
+      summary: Run bounded read-only Mac Hub diagnostics and atomically retain receipts
+      description: Operator only. Two fixed loopback health reads and local audit writes. Does not scan, remediate, restart, activate codebooks, or contact a Pi.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HubAgentEvidenceCollectionRequest" }
+      responses:
+        "200":
+          description: Verified local storage handoff and refreshed summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HubAgentEvidenceSummary" }
+        "400": { description: Explicit confirmation required; supplied identities and results rejected }
+        "401": { description: Local Hub sign-in required }
+        "403": { description: Local operator required }
+        "409": { description: Actual Apple Silicon Mac API host required }
+        "429": { description: Collection rate limit exceeded }
+        "503": { description: Key or audit storage unavailable; no partial successful receipts }
   /platform/hub-network/status:
     get:
       operationId: getMacHubNetworkStatus
@@ -3604,6 +3774,113 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    HubLearningReviewRequest:
+      type: object
+      additionalProperties: false
+      required: [disposition]
+      properties:
+        disposition: { type: string, enum: [approved-for-preparation, rejected] }
+        reason: { type: string, maxLength: 1000 }
+        expectedDisposition: { type: string, enum: [awaiting-review, approved-for-preparation, rejected, not-evidence-of-correctness] }
+    HubLearningStageRequest:
+      type: object
+      additionalProperties: false
+      required: [candidateId, targetId]
+      properties:
+        candidateId: { type: string, minLength: 1, maxLength: 160 }
+        targetId: { type: string, minLength: 1, maxLength: 160 }
+    HubLearningCandidate:
+      type: object
+      required: [candidateId, ownerScope, sourceClass, sourceType, sourceId, evidenceStatus, evidenceRefs, sourceDigest, disposition]
+      properties:
+        candidateId: { type: string }
+        ownerScope: { type: string }
+        sourceClass: { type: string }
+        sourceType: { type: string }
+        sourceId: { type: string }
+        evidenceStatus: { type: string, enum: [hash-recorded, receipt-recorded, cryptographically-verified, curated-reference, unavailable] }
+        evidenceRefs: { type: array, items: { type: string } }
+        sourceDigest: { type: string }
+        dataHash: { type: string, nullable: true }
+        configHash: { type: string, nullable: true }
+        modelHash: { type: string, nullable: true }
+        disposition: { type: string, enum: [awaiting-review, approved-for-preparation, rejected, not-evidence-of-correctness] }
+        reviewRecord: { type: object, nullable: true, additionalProperties: true }
+    HubLearningCandidatesReply:
+      type: object
+      required: [candidates, sources]
+      properties:
+        candidates: { type: array, items: { $ref: "#/components/schemas/HubLearningCandidate" } }
+        sources:
+          type: array
+          items:
+            type: object
+            required: [source, state]
+            properties:
+              source: { type: string }
+              state: { type: string, enum: [available, unavailable] }
+    HubLearningPack:
+      type: object
+      additionalProperties: true
+      required: [packId, candidateId, targetId, receiptState, canonicalStagedBytesHash]
+      properties:
+        packId: { type: string }
+        candidateId: { type: string }
+        targetId: { type: string }
+        targetFingerprint: { type: string }
+        receiptState: { type: string, enum: [STAGED] }
+        readiness: { type: string, enum: [NOT_OBSERVED, OBSERVED_READY] }
+        canonicalStagedBytesHash: { type: string }
+        currentCandidateDisposition: { type: string }
+        integrity: { type: string, enum: [checksum-verified, unverifiable] }
+    HubLearningPackReply:
+      type: object
+      required: [pack, created]
+      properties:
+        pack: { $ref: "#/components/schemas/HubLearningPack" }
+        created: { type: boolean }
+    HubAgentEvidenceCollectionRequest:
+      type: object
+      additionalProperties: false
+      required: [confirmed]
+      properties:
+        confirmed: { type: boolean, enum: [true] }
+    HubAgentEvidenceSummary:
+      type: object
+      additionalProperties: true
+      required: [generatedAt, agents, agentChecks, agentEvidenceRuntime]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        agents:
+          type: array
+          items:
+            type: object
+            required: [agentId, receipt]
+            properties:
+              agentId: { type: string }
+              receipt: { type: string }
+            additionalProperties: true
+        agentChecks:
+          type: array
+          items:
+            type: object
+            required: [agentId, status, detail, scope]
+            properties:
+              agentId: { type: string }
+              status: { type: string, enum: [passed, blocked, unverifiable] }
+              detail: { type: string }
+              scope: { type: string }
+              observedAt: { type: [string, "null"] }
+              receipt: { type: [string, "null"] }
+            additionalProperties: true
+        agentEvidenceRuntime:
+          type: object
+          required: [nativeMacHub, storageAvailable, scope, detail]
+          properties:
+            nativeMacHub: { type: boolean }
+            storageAvailable: { type: boolean }
+            scope: { type: string }
+            detail: { type: string }
     MacHubNetworkStatus:
       type: object
       required: [state, nativeHost, adminOnly, expectedPlatform, executionEnabled, cloudAuthority, regulatoryApplicability, agents, capabilities, blockers]

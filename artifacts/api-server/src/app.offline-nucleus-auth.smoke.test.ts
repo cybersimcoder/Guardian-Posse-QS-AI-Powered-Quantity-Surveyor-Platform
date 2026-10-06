@@ -29,7 +29,7 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
     const address = server.address();
     if (!address || typeof address === "string") throw new Error("Test server not listening");
     base = `http://127.0.0.1:${address.port}`;
-  }, 60000);
+  }, 120000);
 
   afterAll(async () => {
     if (server) await new Promise<void>((resolve, reject) =>
@@ -78,6 +78,50 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
     const response = await post("/nucleus/compress-transfer", { data: "test" }, token, "__session=other");
     expect(response.status).toBe(401);
     expect(await response.json()).toMatchObject({ error: "platform_cookie_isolation_required" });
+  });
+
+  it("routes local agent evidence through both Clerk passes without anonymous access", async () => {
+    const read = await fetch(`${base}/api/platform/hub-governor/agent-evidence`);
+    expect(read.status).toBe(401);
+    expect(await read.json()).toMatchObject({ error: "platform_auth_required" });
+    const write = await post("/platform/hub-governor/agent-evidence", { confirmed: true });
+    expect(write.status).toBe(401);
+    const forged = await post("/platform/hub-governor/agent-evidence", { confirmed: true }, "not-a-token");
+    expect(forged.status).toBe(401);
+    const mixed = await post("/platform/hub-governor/agent-evidence", { confirmed: true }, token, "fake=cookie");
+    expect(mixed.status).toBe(401);
+  });
+
+  it("denies viewer collection and rejects supplied identities or fabricated results", async () => {
+    const security = await import("./middleware/security.js");
+    const viewer = security.generatePlatformToken("test-viewer", "viewer@example.test", "Viewer", "viewer");
+    expect((await post("/platform/hub-governor/agent-evidence", { confirmed: true }, viewer)).status).toBe(403);
+    expect((await post("/platform/hub-governor/agent-evidence", {
+      confirmed: true, ownerScope: "someone-else", agentId: "GPGV-12", status: "passed",
+    }, token)).status).toBe(400);
+  });
+
+  it("does not collect native Mac evidence on the cloud Linux test host", async () => {
+    const response = await post("/platform/hub-governor/agent-evidence", { confirmed: true }, token);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: "native_mac_hub_required" });
+  });
+
+  it("routes exact local learning reads through both Clerk passes without granting anonymous access", async () => {
+    for (const suffix of ["candidates", "posture-packs", "targets", "compression-trials", "bundle-census"]) {
+      const response = await fetch(`${base}/api/platform/hub-governor/learning/${suffix}`);
+      expect(response.status).toBe(401);
+      expect(await response.json()).toMatchObject({ error: "platform_auth_required" });
+    }
+  });
+
+  it("denies local learning cookie mixing and non-administrator writes before touching records", async () => {
+    const security = await import("./middleware/security.js");
+    const viewer = security.generatePlatformToken("learning-test-viewer", "viewer@example.test", "Viewer", "viewer");
+    const mixed = await post("/platform/hub-governor/learning/posture-packs", {}, token, "fake=cookie");
+    expect(mixed.status).toBe(401);
+    expect((await post("/platform/hub-governor/learning/candidates/glc_a/review", { disposition: "rejected" }, viewer)).status).toBe(403);
+    expect((await post("/platform/hub-governor/learning/posture-packs", { candidateId: "glc_a", targetId: "other" }, viewer)).status).toBe(403);
   });
 
   it("restores UTF-8 and NUL bytes with field-service mode inactive, without activating it", async () => {

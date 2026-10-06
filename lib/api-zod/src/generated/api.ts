@@ -9,6 +9,209 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Read owner-scoped candidates with explicit optional-source availability
+ */
+export const GetLocalHubLearningCandidatesResponse = zod.object({
+  "candidates": zod.array(zod.object({
+  "candidateId": zod.string(),
+  "ownerScope": zod.string(),
+  "sourceClass": zod.string(),
+  "sourceType": zod.string(),
+  "sourceId": zod.string(),
+  "evidenceStatus": zod.enum(['hash-recorded', 'receipt-recorded', 'cryptographically-verified', 'curated-reference', 'unavailable']),
+  "evidenceRefs": zod.array(zod.string()),
+  "sourceDigest": zod.string(),
+  "dataHash": zod.string().nullish(),
+  "configHash": zod.string().nullish(),
+  "modelHash": zod.string().nullish(),
+  "disposition": zod.enum(['awaiting-review', 'approved-for-preparation', 'rejected', 'not-evidence-of-correctness']),
+  "reviewRecord": zod.record(zod.string(), zod.unknown()).nullish()
+})),
+  "sources": zod.array(zod.object({
+  "source": zod.string(),
+  "state": zod.enum(['available', 'unavailable'])
+}))
+})
+
+
+/**
+ * @summary Explicit administrator review, atomically retained with a checksum-bound workflow record
+ */
+export const ReviewLocalHubLearningCandidateParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const reviewLocalHubLearningCandidateBodyReasonMax = 1000;
+
+
+
+export const ReviewLocalHubLearningCandidateBody = zod.object({
+  "disposition": zod.enum(['approved-for-preparation', 'rejected']),
+  "reason": zod.string().max(reviewLocalHubLearningCandidateBodyReasonMax).optional(),
+  "expectedDisposition": zod.enum(['awaiting-review', 'approved-for-preparation', 'rejected', 'not-evidence-of-correctness']).optional()
+})
+
+export const ReviewLocalHubLearningCandidateResponse = zod.object({
+  "candidate": zod.object({
+  "candidateId": zod.string(),
+  "ownerScope": zod.string(),
+  "sourceClass": zod.string(),
+  "sourceType": zod.string(),
+  "sourceId": zod.string(),
+  "evidenceStatus": zod.enum(['hash-recorded', 'receipt-recorded', 'cryptographically-verified', 'curated-reference', 'unavailable']),
+  "evidenceRefs": zod.array(zod.string()),
+  "sourceDigest": zod.string(),
+  "dataHash": zod.string().nullish(),
+  "configHash": zod.string().nullish(),
+  "modelHash": zod.string().nullish(),
+  "disposition": zod.enum(['awaiting-review', 'approved-for-preparation', 'rejected', 'not-evidence-of-correctness']),
+  "reviewRecord": zod.record(zod.string(), zod.unknown()).nullish()
+})
+})
+
+
+export const GetLocalHubLearningPacksResponse = zod.object({
+  "packs": zod.array(zod.object({
+  "packId": zod.string(),
+  "candidateId": zod.string(),
+  "targetId": zod.string(),
+  "targetFingerprint": zod.string().optional(),
+  "receiptState": zod.enum(['STAGED']),
+  "readiness": zod.enum(['NOT_OBSERVED', 'OBSERVED_READY']).optional(),
+  "canonicalStagedBytesHash": zod.string(),
+  "currentCandidateDisposition": zod.string().optional(),
+  "integrity": zod.enum(['checksum-verified', 'unverifiable']).optional()
+}))
+})
+
+
+/**
+ * @summary Stage an approved candidate for an explicitly selected active owner-bound target
+ */
+export const stageLocalHubLearningPackBodyCandidateIdMax = 160;
+
+export const stageLocalHubLearningPackBodyTargetIdMax = 160;
+
+
+
+export const StageLocalHubLearningPackBody = zod.object({
+  "candidateId": zod.string().min(1).max(stageLocalHubLearningPackBodyCandidateIdMax),
+  "targetId": zod.string().min(1).max(stageLocalHubLearningPackBodyTargetIdMax)
+})
+
+export const StageLocalHubLearningPackResponse = zod.object({
+  "pack": zod.object({
+  "packId": zod.string(),
+  "candidateId": zod.string(),
+  "targetId": zod.string(),
+  "targetFingerprint": zod.string().optional(),
+  "receiptState": zod.enum(['STAGED']),
+  "readiness": zod.enum(['NOT_OBSERVED', 'OBSERVED_READY']).optional(),
+  "canonicalStagedBytesHash": zod.string(),
+  "currentCandidateDisposition": zod.string().optional(),
+  "integrity": zod.enum(['checksum-verified', 'unverifiable']).optional()
+}),
+  "created": zod.boolean()
+})
+
+
+/**
+ * @summary Read active owner-bound target metadata and server-verified review permissions
+ */
+export const GetLocalHubLearningTargetsResponse = zod.object({
+  "targets": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "fingerprint": zod.string(),
+  "status": zod.string()
+})),
+  "permissions": zod.object({
+  "canReview": zod.boolean(),
+  "canStage": zod.boolean()
+}),
+  "state": zod.enum(['available', 'unavailable']),
+  "reason": zod.string().optional()
+})
+
+
+export const GetLocalHubLearningTrialsResponse = zod.object({
+  "trials": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
+ * @summary Execute and record a bounded staged-metadata round trip without delivery or activation
+ */
+export const RunLocalHubLearningTrialParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const RunLocalHubLearningTrialResponse = zod.object({
+  "trial": zod.record(zod.string(), zod.unknown())
+})
+
+
+export const GetLocalHubLearningCensusResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * @summary Read local-account-scoped bounded agent evidence
+ */
+export const GetHubAgentEvidenceResponse = zod.object({
+  "generatedAt": zod.date(),
+  "agents": zod.array(zod.object({
+  "agentId": zod.string(),
+  "receipt": zod.string()
+})),
+  "agentChecks": zod.array(zod.object({
+  "agentId": zod.string(),
+  "status": zod.enum(['passed', 'blocked', 'unverifiable']),
+  "detail": zod.string(),
+  "scope": zod.string(),
+  "observedAt": zod.string().nullish(),
+  "receipt": zod.string().nullish()
+})),
+  "agentEvidenceRuntime": zod.object({
+  "nativeMacHub": zod.boolean(),
+  "storageAvailable": zod.boolean(),
+  "scope": zod.string(),
+  "detail": zod.string()
+})
+})
+
+
+/**
+ * Operator only. Two fixed loopback health reads and local audit writes. Does not scan, remediate, restart, activate codebooks, or contact a Pi.
+ * @summary Run bounded read-only Mac Hub diagnostics and atomically retain receipts
+ */
+export const CollectHubAgentEvidenceBody = zod.object({
+  "confirmed": zod.literal(true)
+})
+
+export const CollectHubAgentEvidenceResponse = zod.object({
+  "generatedAt": zod.date(),
+  "agents": zod.array(zod.object({
+  "agentId": zod.string(),
+  "receipt": zod.string()
+})),
+  "agentChecks": zod.array(zod.object({
+  "agentId": zod.string(),
+  "status": zod.enum(['passed', 'blocked', 'unverifiable']),
+  "detail": zod.string(),
+  "scope": zod.string(),
+  "observedAt": zod.string().nullish(),
+  "receipt": zod.string().nullish()
+})),
+  "agentEvidenceRuntime": zod.object({
+  "nativeMacHub": zod.boolean(),
+  "storageAvailable": zod.boolean(),
+  "scope": zod.string(),
+  "detail": zod.string()
+})
+})
+
+
+/**
  * @summary Active local-admin networking capabilities; never grants execution authority
  */
 export const GetMacHubNetworkStatusResponse = zod.object({

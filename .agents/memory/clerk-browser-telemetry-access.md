@@ -11,6 +11,17 @@ Cookie-less, verified API exchanges must remain usable on narrowly scoped owner 
 
 **How to apply:** Test the full application middleware chain, not just the isolated router. Keep exact-path exchange exceptions distinct from the ticket/signature-authenticated machine endpoints, and retain Clerk verification whenever cookies are supplied.
 
+Cookie-only browser sessions also need verified-subject cache partitioning;
+an absent exchanged token is not a stable user identity.
+
+**Why:** Two signed-in subjects can both have a null exchange token during
+session transitions, leaving token-only query keys unchanged.
+
+**How to apply:** Change owner-scoped query identity immediately when the
+verified subject changes and reject stale-session mutations. Cache markers
+are client isolation only; they never authorize access or replace server
+verification.
+
 **Why:** A server-side Clerk user lookup only confirms that a supplied user ID exists; it does not prove that the browser owns that identity. Minting a long-lived API JWT from that value would allow impersonation and bypass the telemetry read gate.
 
 **How to apply:** Keep any Clerk-to-custom-JWT exchange limited to callers that already arrive with a Clerk-verified request. Send cookies with `credentials: "include"` and use the shared authenticated request helper when an exchanged API session is needed. Never put session tokens in URLs or mint an exchange solely from a client identity claim. Preserving an exchange subject grants no cross-domain Governor authority or broader fleet scope. For signed telemetry, show `Verified (Ed25519)` only for cryptographically valid receipts; distinguish accepted legacy transport receipts explicitly.

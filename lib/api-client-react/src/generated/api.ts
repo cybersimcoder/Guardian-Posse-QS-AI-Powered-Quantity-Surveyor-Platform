@@ -103,6 +103,10 @@ import type {
   GeospatialGovernanceReceipt,
   GetCrmAuditTrailParams,
   GetLocalGovernorEvidenceParams,
+  GetLocalHubLearningCensus200,
+  GetLocalHubLearningPacks200,
+  GetLocalHubLearningTargets200,
+  GetLocalHubLearningTrials200,
   GetOTComplyReadObservationParams,
   GetRecruitingCareerOverviewParams,
   GetRecruitingKpisParams,
@@ -127,6 +131,12 @@ import type {
   GuardianGovernorProposalInput,
   GuardianGovernorProposalList,
   HealthStatus,
+  HubAgentEvidenceCollectionRequest,
+  HubAgentEvidenceSummary,
+  HubLearningCandidatesReply,
+  HubLearningPackReply,
+  HubLearningReviewRequest,
+  HubLearningStageRequest,
   ImportFpeFileBody,
   ListCnAuditParams,
   ListCrmActivitiesParams,
@@ -176,6 +186,8 @@ import type {
   RecruitingMoodBoardDetail,
   RegisterPhotoRequest,
   RegulationsReference,
+  ReviewLocalHubLearningCandidate200,
+  RunLocalHubLearningTrial201,
   SpiderClawOverwatchCatalog,
   SpiderClawOverwatchObservationEnvelope,
   SpiderClawOverwatchObserveInput,
@@ -215,6 +227,758 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetLocalHubLearningCandidatesUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/candidates`
+}
+
+/**
+ * @summary Read owner-scoped candidates with explicit optional-source availability
+ */
+export const getLocalHubLearningCandidates = async ( options?: Parameters<typeof customFetch>[1]): Promise<HubLearningCandidatesReply> => {
+
+  return customFetch<HubLearningCandidatesReply>(getGetLocalHubLearningCandidatesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalHubLearningCandidatesQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/learning/candidates`
+    ] as const;
+    }
+
+
+export const getGetLocalHubLearningCandidatesQueryOptions = <TData = Awaited<ReturnType<typeof getLocalHubLearningCandidates>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalHubLearningCandidatesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalHubLearningCandidates>>> = ({ signal }) => getLocalHubLearningCandidates({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningCandidates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalHubLearningCandidatesQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalHubLearningCandidates>>>
+export type GetLocalHubLearningCandidatesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Read owner-scoped candidates with explicit optional-source availability
+ */
+
+export function useGetLocalHubLearningCandidates<TData = Awaited<ReturnType<typeof getLocalHubLearningCandidates>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalHubLearningCandidatesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviewLocalHubLearningCandidateUrl = (id: string,) => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/candidates/${id}/review`
+}
+
+/**
+ * @summary Explicit administrator review, atomically retained with a checksum-bound workflow record
+ */
+export const reviewLocalHubLearningCandidate = async (id: string,
+    hubLearningReviewRequest: HubLearningReviewRequest, options?: Parameters<typeof customFetch>[1]): Promise<ReviewLocalHubLearningCandidate200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ReviewLocalHubLearningCandidate200>(getReviewLocalHubLearningCandidateUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(hubLearningReviewRequest)
+  }
+);}
+
+
+
+
+
+export const getReviewLocalHubLearningCandidateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewLocalHubLearningCandidate>>, TError,ReviewLocalHubLearningCandidateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewLocalHubLearningCandidate>>, TError,ReviewLocalHubLearningCandidateMutationVariables, TContext> => {
+
+const mutationKey = ['reviewLocalHubLearningCandidate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewLocalHubLearningCandidate>>, ReviewLocalHubLearningCandidateMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviewLocalHubLearningCandidate(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewLocalHubLearningCandidateMutationResult = NonNullable<Awaited<ReturnType<typeof reviewLocalHubLearningCandidate>>>
+    export type ReviewLocalHubLearningCandidateMutationBody = BodyType<HubLearningReviewRequest>
+    export type ReviewLocalHubLearningCandidateMutationError = ErrorType<unknown>
+    export type ReviewLocalHubLearningCandidateMutationVariables = {id: string;data: BodyType<HubLearningReviewRequest>}
+
+    /**
+ * @summary Explicit administrator review, atomically retained with a checksum-bound workflow record
+ */
+export const useReviewLocalHubLearningCandidate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewLocalHubLearningCandidate>>, TError,ReviewLocalHubLearningCandidateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewLocalHubLearningCandidate>>,
+        TError,
+        ReviewLocalHubLearningCandidateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewLocalHubLearningCandidateMutationOptions(options));
+    }
+
+export const getGetLocalHubLearningPacksUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/posture-packs`
+}
+
+export const getLocalHubLearningPacks = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetLocalHubLearningPacks200> => {
+
+  return customFetch<GetLocalHubLearningPacks200>(getGetLocalHubLearningPacksUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalHubLearningPacksQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/learning/posture-packs`
+    ] as const;
+    }
+
+
+export const getGetLocalHubLearningPacksQueryOptions = <TData = Awaited<ReturnType<typeof getLocalHubLearningPacks>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningPacks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalHubLearningPacksQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalHubLearningPacks>>> = ({ signal }) => getLocalHubLearningPacks({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningPacks>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalHubLearningPacksQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalHubLearningPacks>>>
+export type GetLocalHubLearningPacksQueryError = ErrorType<unknown>
+
+
+
+export function useGetLocalHubLearningPacks<TData = Awaited<ReturnType<typeof getLocalHubLearningPacks>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningPacks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalHubLearningPacksQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getStageLocalHubLearningPackUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/posture-packs`
+}
+
+/**
+ * @summary Stage an approved candidate for an explicitly selected active owner-bound target
+ */
+export const stageLocalHubLearningPack = async (hubLearningStageRequest: HubLearningStageRequest, options?: Parameters<typeof customFetch>[1]): Promise<HubLearningPackReply> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<HubLearningPackReply>(getStageLocalHubLearningPackUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(hubLearningStageRequest)
+  }
+);}
+
+
+
+
+
+export const getStageLocalHubLearningPackMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stageLocalHubLearningPack>>, TError,StageLocalHubLearningPackMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof stageLocalHubLearningPack>>, TError,StageLocalHubLearningPackMutationVariables, TContext> => {
+
+const mutationKey = ['stageLocalHubLearningPack'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof stageLocalHubLearningPack>>, StageLocalHubLearningPackMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  stageLocalHubLearningPack(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StageLocalHubLearningPackMutationResult = NonNullable<Awaited<ReturnType<typeof stageLocalHubLearningPack>>>
+    export type StageLocalHubLearningPackMutationBody = BodyType<HubLearningStageRequest>
+    export type StageLocalHubLearningPackMutationError = ErrorType<unknown>
+    export type StageLocalHubLearningPackMutationVariables = {data: BodyType<HubLearningStageRequest>}
+
+    /**
+ * @summary Stage an approved candidate for an explicitly selected active owner-bound target
+ */
+export const useStageLocalHubLearningPack = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stageLocalHubLearningPack>>, TError,StageLocalHubLearningPackMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof stageLocalHubLearningPack>>,
+        TError,
+        StageLocalHubLearningPackMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStageLocalHubLearningPackMutationOptions(options));
+    }
+
+export const getGetLocalHubLearningTargetsUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/targets`
+}
+
+/**
+ * @summary Read active owner-bound target metadata and server-verified review permissions
+ */
+export const getLocalHubLearningTargets = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetLocalHubLearningTargets200> => {
+
+  return customFetch<GetLocalHubLearningTargets200>(getGetLocalHubLearningTargetsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalHubLearningTargetsQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/learning/targets`
+    ] as const;
+    }
+
+
+export const getGetLocalHubLearningTargetsQueryOptions = <TData = Awaited<ReturnType<typeof getLocalHubLearningTargets>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningTargets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalHubLearningTargetsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalHubLearningTargets>>> = ({ signal }) => getLocalHubLearningTargets({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningTargets>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalHubLearningTargetsQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalHubLearningTargets>>>
+export type GetLocalHubLearningTargetsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Read active owner-bound target metadata and server-verified review permissions
+ */
+
+export function useGetLocalHubLearningTargets<TData = Awaited<ReturnType<typeof getLocalHubLearningTargets>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningTargets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalHubLearningTargetsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetLocalHubLearningTrialsUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/compression-trials`
+}
+
+export const getLocalHubLearningTrials = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetLocalHubLearningTrials200> => {
+
+  return customFetch<GetLocalHubLearningTrials200>(getGetLocalHubLearningTrialsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalHubLearningTrialsQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/learning/compression-trials`
+    ] as const;
+    }
+
+
+export const getGetLocalHubLearningTrialsQueryOptions = <TData = Awaited<ReturnType<typeof getLocalHubLearningTrials>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningTrials>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalHubLearningTrialsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalHubLearningTrials>>> = ({ signal }) => getLocalHubLearningTrials({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningTrials>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalHubLearningTrialsQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalHubLearningTrials>>>
+export type GetLocalHubLearningTrialsQueryError = ErrorType<unknown>
+
+
+
+export function useGetLocalHubLearningTrials<TData = Awaited<ReturnType<typeof getLocalHubLearningTrials>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningTrials>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalHubLearningTrialsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRunLocalHubLearningTrialUrl = (id: string,) => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/posture-packs/${id}/compression-trials`
+}
+
+/**
+ * @summary Execute and record a bounded staged-metadata round trip without delivery or activation
+ */
+export const runLocalHubLearningTrial = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<RunLocalHubLearningTrial201> => {
+
+  return customFetch<RunLocalHubLearningTrial201>(getRunLocalHubLearningTrialUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRunLocalHubLearningTrialMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runLocalHubLearningTrial>>, TError,RunLocalHubLearningTrialMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runLocalHubLearningTrial>>, TError,RunLocalHubLearningTrialMutationVariables, TContext> => {
+
+const mutationKey = ['runLocalHubLearningTrial'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runLocalHubLearningTrial>>, RunLocalHubLearningTrialMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  runLocalHubLearningTrial(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunLocalHubLearningTrialMutationResult = NonNullable<Awaited<ReturnType<typeof runLocalHubLearningTrial>>>
+
+    export type RunLocalHubLearningTrialMutationError = ErrorType<unknown>
+    export type RunLocalHubLearningTrialMutationVariables = {id: string}
+
+    /**
+ * @summary Execute and record a bounded staged-metadata round trip without delivery or activation
+ */
+export const useRunLocalHubLearningTrial = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runLocalHubLearningTrial>>, TError,RunLocalHubLearningTrialMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof runLocalHubLearningTrial>>,
+        TError,
+        RunLocalHubLearningTrialMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRunLocalHubLearningTrialMutationOptions(options));
+    }
+
+export const getGetLocalHubLearningCensusUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/learning/bundle-census`
+}
+
+export const getLocalHubLearningCensus = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetLocalHubLearningCensus200> => {
+
+  return customFetch<GetLocalHubLearningCensus200>(getGetLocalHubLearningCensusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalHubLearningCensusQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/learning/bundle-census`
+    ] as const;
+    }
+
+
+export const getGetLocalHubLearningCensusQueryOptions = <TData = Awaited<ReturnType<typeof getLocalHubLearningCensus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningCensus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalHubLearningCensusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalHubLearningCensus>>> = ({ signal }) => getLocalHubLearningCensus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningCensus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalHubLearningCensusQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalHubLearningCensus>>>
+export type GetLocalHubLearningCensusQueryError = ErrorType<unknown>
+
+
+
+export function useGetLocalHubLearningCensus<TData = Awaited<ReturnType<typeof getLocalHubLearningCensus>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalHubLearningCensus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalHubLearningCensusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetHubAgentEvidenceUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/agent-evidence`
+}
+
+/**
+ * @summary Read local-account-scoped bounded agent evidence
+ */
+export const getHubAgentEvidence = async ( options?: Parameters<typeof customFetch>[1]): Promise<HubAgentEvidenceSummary> => {
+
+  return customFetch<HubAgentEvidenceSummary>(getGetHubAgentEvidenceUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetHubAgentEvidenceQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/agent-evidence`
+    ] as const;
+    }
+
+
+export const getGetHubAgentEvidenceQueryOptions = <TData = Awaited<ReturnType<typeof getHubAgentEvidence>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getHubAgentEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHubAgentEvidenceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHubAgentEvidence>>> = ({ signal }) => getHubAgentEvidence({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHubAgentEvidence>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetHubAgentEvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof getHubAgentEvidence>>>
+export type GetHubAgentEvidenceQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read local-account-scoped bounded agent evidence
+ */
+
+export function useGetHubAgentEvidence<TData = Awaited<ReturnType<typeof getHubAgentEvidence>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getHubAgentEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetHubAgentEvidenceQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCollectHubAgentEvidenceUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/agent-evidence`
+}
+
+/**
+ * Operator only. Two fixed loopback health reads and local audit writes. Does not scan, remediate, restart, activate codebooks, or contact a Pi.
+ * @summary Run bounded read-only Mac Hub diagnostics and atomically retain receipts
+ */
+export const collectHubAgentEvidence = async (hubAgentEvidenceCollectionRequest: HubAgentEvidenceCollectionRequest, options?: Parameters<typeof customFetch>[1]): Promise<HubAgentEvidenceSummary> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<HubAgentEvidenceSummary>(getCollectHubAgentEvidenceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(hubAgentEvidenceCollectionRequest)
+  }
+);}
+
+
+
+
+
+export const getCollectHubAgentEvidenceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectHubAgentEvidence>>, TError,CollectHubAgentEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof collectHubAgentEvidence>>, TError,CollectHubAgentEvidenceMutationVariables, TContext> => {
+
+const mutationKey = ['collectHubAgentEvidence'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof collectHubAgentEvidence>>, CollectHubAgentEvidenceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  collectHubAgentEvidence(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CollectHubAgentEvidenceMutationResult = NonNullable<Awaited<ReturnType<typeof collectHubAgentEvidence>>>
+    export type CollectHubAgentEvidenceMutationBody = BodyType<HubAgentEvidenceCollectionRequest>
+    export type CollectHubAgentEvidenceMutationError = ErrorType<void>
+    export type CollectHubAgentEvidenceMutationVariables = {data: BodyType<HubAgentEvidenceCollectionRequest>}
+
+    /**
+ * @summary Run bounded read-only Mac Hub diagnostics and atomically retain receipts
+ */
+export const useCollectHubAgentEvidence = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectHubAgentEvidence>>, TError,CollectHubAgentEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof collectHubAgentEvidence>>,
+        TError,
+        CollectHubAgentEvidenceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCollectHubAgentEvidenceMutationOptions(options));
+    }
 
 export const getGetMacHubNetworkStatusUrl = () => {
 

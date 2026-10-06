@@ -5,6 +5,188 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type HubLearningReviewRequestDisposition = typeof HubLearningReviewRequestDisposition[keyof typeof HubLearningReviewRequestDisposition];
+
+
+export const HubLearningReviewRequestDisposition = {
+  'approved-for-preparation': 'approved-for-preparation',
+  rejected: 'rejected',
+} as const;
+
+export type HubLearningReviewRequestExpectedDisposition = typeof HubLearningReviewRequestExpectedDisposition[keyof typeof HubLearningReviewRequestExpectedDisposition];
+
+
+export const HubLearningReviewRequestExpectedDisposition = {
+  'awaiting-review': 'awaiting-review',
+  'approved-for-preparation': 'approved-for-preparation',
+  rejected: 'rejected',
+  'not-evidence-of-correctness': 'not-evidence-of-correctness',
+} as const;
+
+export interface HubLearningReviewRequest {
+  disposition: HubLearningReviewRequestDisposition;
+  /** @maxLength 1000 */
+  reason?: string;
+  expectedDisposition?: HubLearningReviewRequestExpectedDisposition;
+}
+
+export interface HubLearningStageRequest {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  candidateId: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  targetId: string;
+}
+
+export type HubLearningCandidateEvidenceStatus = typeof HubLearningCandidateEvidenceStatus[keyof typeof HubLearningCandidateEvidenceStatus];
+
+
+export const HubLearningCandidateEvidenceStatus = {
+  'hash-recorded': 'hash-recorded',
+  'receipt-recorded': 'receipt-recorded',
+  'cryptographically-verified': 'cryptographically-verified',
+  'curated-reference': 'curated-reference',
+  unavailable: 'unavailable',
+} as const;
+
+export type HubLearningCandidateDisposition = typeof HubLearningCandidateDisposition[keyof typeof HubLearningCandidateDisposition];
+
+
+export const HubLearningCandidateDisposition = {
+  'awaiting-review': 'awaiting-review',
+  'approved-for-preparation': 'approved-for-preparation',
+  rejected: 'rejected',
+  'not-evidence-of-correctness': 'not-evidence-of-correctness',
+} as const;
+
+export type HubLearningCandidateReviewRecord = { [key: string]: unknown } | null;
+
+export interface HubLearningCandidate {
+  candidateId: string;
+  ownerScope: string;
+  sourceClass: string;
+  sourceType: string;
+  sourceId: string;
+  evidenceStatus: HubLearningCandidateEvidenceStatus;
+  evidenceRefs: string[];
+  sourceDigest: string;
+  dataHash?: string | null;
+  configHash?: string | null;
+  modelHash?: string | null;
+  disposition: HubLearningCandidateDisposition;
+  reviewRecord?: HubLearningCandidateReviewRecord;
+}
+
+export type HubLearningCandidatesReplySourcesItemState = typeof HubLearningCandidatesReplySourcesItemState[keyof typeof HubLearningCandidatesReplySourcesItemState];
+
+
+export const HubLearningCandidatesReplySourcesItemState = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export type HubLearningCandidatesReplySourcesItem = {
+  source: string;
+  state: HubLearningCandidatesReplySourcesItemState;
+};
+
+export interface HubLearningCandidatesReply {
+  candidates: HubLearningCandidate[];
+  sources: HubLearningCandidatesReplySourcesItem[];
+}
+
+export type HubLearningPackReceiptState = typeof HubLearningPackReceiptState[keyof typeof HubLearningPackReceiptState];
+
+
+export const HubLearningPackReceiptState = {
+  STAGED: 'STAGED',
+} as const;
+
+export type HubLearningPackReadiness = typeof HubLearningPackReadiness[keyof typeof HubLearningPackReadiness];
+
+
+export const HubLearningPackReadiness = {
+  NOT_OBSERVED: 'NOT_OBSERVED',
+  OBSERVED_READY: 'OBSERVED_READY',
+} as const;
+
+export type HubLearningPackIntegrity = typeof HubLearningPackIntegrity[keyof typeof HubLearningPackIntegrity];
+
+
+export const HubLearningPackIntegrity = {
+  'checksum-verified': 'checksum-verified',
+  unverifiable: 'unverifiable',
+} as const;
+
+export interface HubLearningPack {
+  packId: string;
+  candidateId: string;
+  targetId: string;
+  targetFingerprint?: string;
+  receiptState: HubLearningPackReceiptState;
+  readiness?: HubLearningPackReadiness;
+  canonicalStagedBytesHash: string;
+  currentCandidateDisposition?: string;
+  integrity?: HubLearningPackIntegrity;
+  [key: string]: unknown;
+ }
+
+export interface HubLearningPackReply {
+  pack: HubLearningPack;
+  created: boolean;
+}
+
+export interface HubAgentEvidenceCollectionRequest {
+  confirmed: true;
+}
+
+export type HubAgentEvidenceSummaryAgentsItem = {
+  agentId: string;
+  receipt: string;
+  [key: string]: unknown;
+ };
+
+export type HubAgentEvidenceSummaryAgentChecksItemStatus = typeof HubAgentEvidenceSummaryAgentChecksItemStatus[keyof typeof HubAgentEvidenceSummaryAgentChecksItemStatus];
+
+
+export const HubAgentEvidenceSummaryAgentChecksItemStatus = {
+  passed: 'passed',
+  blocked: 'blocked',
+  unverifiable: 'unverifiable',
+} as const;
+
+export type HubAgentEvidenceSummaryAgentChecksItem = {
+  agentId: string;
+  status: HubAgentEvidenceSummaryAgentChecksItemStatus;
+  detail: string;
+  scope: string;
+  /** @nullable */
+  observedAt?: string | null;
+  /** @nullable */
+  receipt?: string | null;
+  [key: string]: unknown;
+ };
+
+export type HubAgentEvidenceSummaryAgentEvidenceRuntime = {
+  nativeMacHub: boolean;
+  storageAvailable: boolean;
+  scope: string;
+  detail: string;
+};
+
+export interface HubAgentEvidenceSummary {
+  generatedAt: string;
+  agents: HubAgentEvidenceSummaryAgentsItem[];
+  agentChecks: HubAgentEvidenceSummaryAgentChecksItem[];
+  agentEvidenceRuntime: HubAgentEvidenceSummaryAgentEvidenceRuntime;
+  [key: string]: unknown;
+ }
+
 export type MacHubNetworkStatusState = typeof MacHubNetworkStatusState[keyof typeof MacHubNetworkStatusState];
 
 
@@ -4124,6 +4306,55 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ReviewLocalHubLearningCandidate200 = {
+  candidate: HubLearningCandidate;
+};
+
+export type GetLocalHubLearningPacks200 = {
+  packs: HubLearningPack[];
+};
+
+export type GetLocalHubLearningTargets200TargetsItem = {
+  id: string;
+  name: string;
+  fingerprint: string;
+  status: string;
+};
+
+export type GetLocalHubLearningTargets200Permissions = {
+  canReview: boolean;
+  canStage: boolean;
+};
+
+export type GetLocalHubLearningTargets200State = typeof GetLocalHubLearningTargets200State[keyof typeof GetLocalHubLearningTargets200State];
+
+
+export const GetLocalHubLearningTargets200State = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export type GetLocalHubLearningTargets200 = {
+  targets: GetLocalHubLearningTargets200TargetsItem[];
+  permissions: GetLocalHubLearningTargets200Permissions;
+  state: GetLocalHubLearningTargets200State;
+  reason?: string;
+};
+
+export type GetLocalHubLearningTrials200TrialsItem = { [key: string]: unknown };
+
+export type GetLocalHubLearningTrials200 = {
+  trials: GetLocalHubLearningTrials200TrialsItem[];
+};
+
+export type RunLocalHubLearningTrial201Trial = { [key: string]: unknown };
+
+export type RunLocalHubLearningTrial201 = {
+  trial: RunLocalHubLearningTrial201Trial;
+};
+
+export type GetLocalHubLearningCensus200 = { [key: string]: unknown };
 
 export type ObserveMacHubNetworkBody = { [key: string]: unknown };
 

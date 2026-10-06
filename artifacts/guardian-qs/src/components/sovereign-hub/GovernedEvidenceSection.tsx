@@ -8,11 +8,14 @@ import {
   useCompressionTrials,
   useCreateCompressionTrial,
   useBundleCensus,
+  useLearningTargets,
+  GovernedLearningSessionContext,
   type LearningCandidate,
   type PosturePack,
   type CompressionTrial,
 } from "@/hooks/use-governed-learning";
-import { useModelTargets } from "@/hooks/use-sovereign-package";
+import { evidenceSession } from "@/lib/hubAgentEvidenceClient";
+import type { LearningSession } from "@/lib/governedLearningClient";
 import { useToast } from "@/hooks/use-toast";
 import { Check, X, Shield, FileArchive, Zap, Database, Server } from "lucide-react";
 
@@ -54,20 +57,27 @@ export function SectionBlock({
   );
 }
 
-function CandidateRow({ candidate }: { candidate: LearningCandidate }) {
+function CandidateRow({ candidate, targets, canReview, canStage }: {
+  candidate: LearningCandidate;
+  targets: Array<{ id: string; name: string }>;
+  canReview: boolean; canStage: boolean;
+}) {
   const reviewMutation = useReviewCandidate();
   const { toast } = useToast();
-  const { data: targets = [] } = useModelTargets();
   const createPackMutation = useCreatePosturePack();
 
   const [selectedTarget, setSelectedTarget] = useState<string>("");
-  const currentTarget = selectedTarget || targets[0]?.id || "";
+  const [reviewDecision, setReviewDecision] = useState<"approved-for-preparation" | "rejected" | null>(null);
+  const [reason, setReason] = useState("");
+  const currentTarget = targets.some(target => target.id === selectedTarget) ? selectedTarget : "";
 
   const handleReview = (disposition: "approved-for-preparation" | "rejected") => {
     reviewMutation.mutate(
-      { id: candidate.candidateId, disposition },
+      { id: candidate.candidateId, disposition, reason, expectedDisposition: candidate.disposition },
       {
         onSuccess: () => {
+          setReviewDecision(null);
+          setReason("");
           toast({
             title: "Evidence Updated",
             description: `Candidate marked as ${disposition.replace("-", " ")}`,
@@ -92,7 +102,7 @@ function CandidateRow({ candidate }: { candidate: LearningCandidate }) {
         onSuccess: () => {
           toast({
             title: "Pack Staged",
-            description: "Posture pack created successfully.",
+            description: "Metadata pack staged. Nothing was activated, deployed or certified.",
           });
         },
         onError: (err) => {
@@ -115,7 +125,7 @@ function CandidateRow({ candidate }: { candidate: LearningCandidate }) {
 
   return (
     <div className="flex flex-col gap-2 p-4 border-b border-border/30 hover:bg-card/40 transition-colors">
-      <div className="flex justify-between items-start gap-4">
+      <div className="flex flex-col lg:flex-row justify-between items-start gap-4">
         <div className="flex flex-col gap-1 min-w-0">
           <div className="flex items-center gap-2">
             <Shield className="w-3.5 h-3.5 text-accent" />
@@ -139,19 +149,19 @@ function CandidateRow({ candidate }: { candidate: LearningCandidate }) {
             {candidate.sourceType}
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {candidate.disposition === "awaiting-review" && (
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {canReview && (
             <>
               <button
-                onClick={() => handleReview("approved-for-preparation")}
+                onClick={() => setReviewDecision("approved-for-preparation")}
                 disabled={reviewMutation.isPending}
                 className="flex items-center gap-1.5 px-2 py-1 text-[10px] uppercase tracking-widest font-bold font-mono bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 rounded transition-colors disabled:opacity-50"
                 data-testid={`button-approve-${candidate.candidateId}`}
               >
-                <Check className="w-3 h-3" /> Approve
+                <Check className="w-3 h-3" /> Approve for preparation
               </button>
               <button
-                onClick={() => handleReview("rejected")}
+                onClick={() => setReviewDecision("rejected")}
                 disabled={reviewMutation.isPending}
                 className="flex items-center gap-1.5 px-2 py-1 text-[10px] uppercase tracking-widest font-bold font-mono bg-destructive/10 text-destructive border border-destructive/30 hover:bg-destructive/20 rounded transition-colors disabled:opacity-50"
                 data-testid={`button-reject-${candidate.candidateId}`}
@@ -165,6 +175,7 @@ function CandidateRow({ candidate }: { candidate: LearningCandidate }) {
               <select
                 className="bg-card/50 border border-border text-[10px] font-mono rounded px-2 py-1 text-foreground focus:ring-1 focus:ring-primary outline-none"
                 value={currentTarget}
+                aria-label={`Target for ${candidate.candidateId}`}
                 onChange={(e) => setSelectedTarget(e.target.value)}
                 data-testid={`select-target-${candidate.candidateId}`}
               >
@@ -177,7 +188,7 @@ function CandidateRow({ candidate }: { candidate: LearningCandidate }) {
               </select>
               <button
                 onClick={handleStagePack}
-                 disabled={createPackMutation.isPending || !currentTarget}
+                 disabled={createPackMutation.isPending || !currentTarget || !canStage}
                 className="flex items-center gap-1.5 px-2 py-1 text-[10px] uppercase tracking-widest font-bold font-mono bg-accent/10 text-accent border border-accent/30 hover:bg-accent/20 rounded transition-colors disabled:opacity-50"
                 data-testid={`button-stage-${candidate.candidateId}`}
               >
@@ -187,6 +198,33 @@ function CandidateRow({ candidate }: { candidate: LearningCandidate }) {
           )}
         </div>
       </div>
+      <details className="text-xs text-muted-foreground">
+        <summary className="cursor-pointer text-primary">Inspect evidence and review record</summary>
+        <p className="mt-2">References are metadata only. A stored reference or local diagnostic does not prove correctness, model training, production readiness or compliance.</p>
+        <pre className="mt-2 whitespace-pre-wrap break-all">{JSON.stringify({
+          evidenceRefs: candidate.evidenceRefs, sourceDigest: candidate.sourceDigest,
+          dataHash: candidate.dataHash, configHash: candidate.configHash, modelHash: candidate.modelHash,
+          review: candidate.reviewRecord,
+        }, null, 2)}</pre>
+      </details>
+      {!canReview && <p className="text-xs text-muted-foreground">Review is read-only for this session. An evidence administrator must approve or reject.</p>}
+      {candidate.disposition === "approved-for-preparation" && !targets.length &&
+        <p className="text-xs text-secondary">No active owner-bound target is enrolled. Hub connection alone does not enroll a target; staging remains blocked.</p>}
+      {reviewDecision && <div className="p-3 border border-border rounded text-xs space-y-2">
+        <p>{reviewDecision === "rejected" ? "Reject this candidate for preparation?" : "Approve this candidate for preparation consideration only?"} This is not a correctness certification or authorization to deploy.</p>
+        <label className="block">Review reason (optional)
+          <textarea className="block w-full bg-background border border-border rounded p-2 mt-1"
+            aria-label={`Review reason for ${candidate.candidateId}`} maxLength={1000}
+            value={reason} onChange={event => setReason(event.target.value)} />
+        </label>
+        <button type="button" disabled={reviewMutation.isPending} className="border border-primary rounded px-2 py-1"
+          onClick={() => handleReview(reviewDecision)}>
+          {reviewMutation.isPending ? "Saving review…" : reviewDecision === "rejected" ? "Confirm rejection" : "Confirm preparation approval"}
+        </button>
+        <button type="button" className="ml-2 underline" onClick={() => setReviewDecision(null)}>Cancel review</button>
+        {reviewMutation.isError && <p role="alert" className="text-destructive">{reviewMutation.error.message}</p>}
+      </div>}
+      {createPackMutation.isError && <p role="alert" className="text-destructive">{createPackMutation.error.message}</p>}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 bg-background/50 p-2.5 rounded border border-border/50 text-[10px] font-mono">
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
@@ -220,9 +258,11 @@ function CandidateRow({ candidate }: { candidate: LearningCandidate }) {
 function PosturePackRow({
   pack,
   trials,
+  canStage,
 }: {
   pack: PosturePack;
   trials: CompressionTrial[];
+  canStage: boolean;
 }) {
   const trialMutation = useCreateCompressionTrial();
   const { toast } = useToast();
@@ -231,8 +271,8 @@ function PosturePackRow({
     trialMutation.mutate(pack.packId, {
       onSuccess: () => {
         toast({
-          title: "Trial Initiated",
-          description: "Compression trial started successfully.",
+          title: "Trial Recorded",
+          description: "The staged metadata round trip was recorded. No pack was delivered or activated.",
         });
       },
       onError: (err) => {
@@ -278,7 +318,7 @@ function PosturePackRow({
         </div>
         <button
           onClick={handleTrial}
-          disabled={trialMutation.isPending}
+           disabled={trialMutation.isPending || !canStage || pack.currentCandidateDisposition !== "approved-for-preparation" || pack.integrity !== "checksum-verified"}
           className="flex items-center gap-1.5 px-2 py-1 text-[10px] uppercase tracking-widest font-bold font-mono bg-secondary/10 text-secondary border border-secondary/30 hover:bg-secondary/20 rounded transition-colors disabled:opacity-50 shrink-0"
           data-testid={`button-trial-${pack.packId}`}
         >
@@ -312,7 +352,7 @@ function PosturePackRow({
                     </span>
                   </div>
                   <span className="text-secondary">
-                    {(((t.originalBytes - t.compressedBytes) / t.originalBytes) * 100).toFixed(1)}% SAVED
+                    {t.originalBytes > 0 ? `${(Math.abs(t.originalBytes - t.compressedBytes) / t.originalBytes * 100).toFixed(1)}% ${t.compressedBytes <= t.originalBytes ? "SMALLER" : "LARGER"}` : "SIZE CHANGE UNAVAILABLE"}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
@@ -343,11 +383,36 @@ function PosturePackRow({
   );
 }
 
-export function GovernedEvidenceSection() {
-  const { data: candidates = [] } = useCandidates();
-  const { data: packs = [] } = usePosturePacks();
-  const { data: trials = [] } = useCompressionTrials();
-  const { data: census } = useBundleCensus();
+export function GovernedEvidenceSection({ session }: { session?: LearningSession }) {
+  return <GovernedLearningSessionContext.Provider value={session ?? evidenceSession(false)}>
+    <GovernedEvidenceContent />
+  </GovernedLearningSessionContext.Provider>;
+}
+
+function LoadState({ query, label }: {
+  query: { isLoading: boolean; isError: boolean; error: Error | null; refetch: () => unknown };
+  label: string;
+}) {
+  if (query.isLoading) return <p className="p-3 text-xs text-muted-foreground">Loading {label}…</p>;
+  if (!query.isError) return null;
+  return <div role="alert" className="p-3 text-xs text-destructive">
+    {label} unavailable: {query.error?.message} <button type="button" className="underline" onClick={() => query.refetch()}>Retry {label}</button>
+  </div>;
+}
+
+function GovernedEvidenceContent() {
+  const candidateQuery = useCandidates();
+  const packQuery = usePosturePacks();
+  const trialQuery = useCompressionTrials();
+  const censusQuery = useBundleCensus();
+  const targetQuery = useLearningTargets();
+  const candidates = candidateQuery.isError ? [] : candidateQuery.data?.candidates ?? [];
+  const packs = packQuery.isError ? [] : packQuery.data ?? [];
+  const trials = trialQuery.isError ? [] : trialQuery.data ?? [];
+  const census = censusQuery.isError ? undefined : censusQuery.data;
+  const targets = targetQuery.isError || targetQuery.data?.state !== "available" ? [] : targetQuery.data.targets;
+  const canReview = !targetQuery.isError && targetQuery.data?.permissions?.canReview === true;
+  const canStage = !targetQuery.isError && targetQuery.data?.permissions?.canStage === true;
 
   return (
     <div className="mt-8 flex flex-col gap-6">
@@ -357,18 +422,28 @@ export function GovernedEvidenceSection() {
           Evidence Preparation & Analysis
         </h2>
       </div>
+      <p className="text-xs text-muted-foreground">Review authorizes preparation consideration only. Staged packs are metadata snapshots, not deployed posture, approved codebooks, trained models or compliance certifications.</p>
+      <LoadState query={targetQuery} label="targets and review permissions" />
+      {targetQuery.data?.state === "unavailable" && <p role="alert" className="text-xs text-secondary">{targetQuery.data.reason}</p>}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2 flex flex-col gap-6">
           <div className="min-h-[350px]">
             <SectionBlock
               title="Candidate Evidence Review"
-              isEmpty={!candidates.length}
-              emptyMsg="NO CANDIDATES AVAILABLE"
+              action={<button type="button" className="text-xs text-primary underline" onClick={() => { candidateQuery.refetch(); targetQuery.refetch(); }}>Refresh candidates</button>}
+              isEmpty={!candidateQuery.isLoading && !candidateQuery.isError && !candidates.length && !candidateQuery.data?.sources.some(source => source.state === "unavailable")}
+              emptyMsg="NO CANDIDATES OBSERVED FOR THIS OWNER"
             >
+              <LoadState query={candidateQuery} label="candidates" />
+              {(candidateQuery.isError ? [] : candidateQuery.data?.sources ?? []).filter(source => source.state === "unavailable").map(source =>
+                <p key={source.source} role="status" className="px-4 py-1 text-xs text-secondary">{source.source}: unavailable; other available sources remain visible.</p>)}
+              {!candidateQuery.isLoading && !candidateQuery.isError && !candidates.length &&
+                <p className="px-4 py-2 text-xs text-muted-foreground">No candidates observed from available sources. Unavailable sources have not been checked.</p>}
+              <p className="px-4 py-2 text-xs text-muted-foreground">Latest 100 stored candidates. Curated references and local health diagnostics are not evidence of full controls.</p>
               <div className="flex-1 overflow-y-auto max-h-[400px]">
                 {candidates.map((c) => (
-                  <CandidateRow key={c.candidateId} candidate={c} />
+                  <CandidateRow key={c.candidateId} candidate={c} targets={targets} canReview={canReview} canStage={canStage} />
                 ))}
               </div>
             </SectionBlock>
@@ -377,12 +452,25 @@ export function GovernedEvidenceSection() {
           <div className="min-h-[350px]">
             <SectionBlock
               title="Staged Posture Packs"
-              isEmpty={!packs.length}
+              action={<button type="button" className="text-xs text-primary underline" onClick={() => { packQuery.refetch(); trialQuery.refetch(); }}>Refresh posture packs</button>}
+              isEmpty={!packQuery.isLoading && !packQuery.isError && !trialQuery.isLoading && !trialQuery.isError && !packs.length}
               emptyMsg="NO PACKS STAGED"
             >
+              <LoadState query={packQuery} label="posture packs" />
+              <LoadState query={trialQuery} label="compression trials" />
               <div className="flex-1 overflow-y-auto max-h-[400px]">
                 {packs.map((p) => (
-                  <PosturePackRow key={p.packId} pack={p} trials={trials} />
+                  <div key={p.packId}>
+                    <PosturePackRow pack={p} trials={trials} canStage={canStage} />
+                    <div className="px-4 pb-3 text-xs text-muted-foreground">
+                      <p>Checksum: {p.integrity ?? "unavailable"} · Current candidate: {p.currentCandidateDisposition ?? "unavailable"}</p>
+                      <p>Metadata trial only. Nothing is delivered or activated.</p>
+                      {p.currentCandidateDisposition !== "approved-for-preparation" && <p className="text-secondary">Current preparation approval is absent; compression trials are blocked.</p>}
+                      <details><summary className="cursor-pointer text-primary">Inspect staged manifest</summary>
+                        <pre className="mt-2 whitespace-pre-wrap break-all">{JSON.stringify(p, null, 2)}</pre>
+                      </details>
+                    </div>
+                  </div>
                 ))}
               </div>
             </SectionBlock>
@@ -393,9 +481,10 @@ export function GovernedEvidenceSection() {
           <div className="flex-1">
             <SectionBlock
               title="Bundle Census"
-              isEmpty={!census || census.state === "unavailable"}
+              isEmpty={!censusQuery.isLoading && !censusQuery.isError && (!census || census.state === "unavailable")}
               emptyMsg="CENSUS UNAVAILABLE"
             >
+              <LoadState query={censusQuery} label="bundle census" />
               {census?.state === "observed" && census.report && (
                 <div className="p-4 flex flex-col gap-5 overflow-y-auto max-h-[770px]">
                   <div className="bg-primary/10 border border-primary/30 p-4 rounded-lg flex flex-col gap-1 items-center justify-center shadow-[inset_0_0_20px_rgba(0,229,255,0.05)] text-center">
