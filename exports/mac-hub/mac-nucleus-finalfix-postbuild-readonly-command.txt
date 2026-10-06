@@ -1,0 +1,210 @@
+node --input-type=commonjs <<'GP_NUCLEUS_POSTBUILD_READONLY'
+const timestampGuard={exports:{}};
+(function(module,exports){
+"use strict";
+// Only these two compiler metadata inputs contain a known volatile UTC timestamp.
+// No reserialization, whitespace normalization, or broader generated-file exception.
+const PATHS = new Set([
+  "artifacts/atombeam-grid/src/data/oscalExport.generated.json",
+  "artifacts/atombeam-grid/src/data/whitepaperSource.generated.json",
+]);
+function isTimestampOnlyGeneratedChange(file, before, after) {
+  if (!PATHS.has(file) || !Buffer.isBuffer(before) || !Buffer.isBuffer(after) ||
+      before.length > 8192 || after.length > 8192) return false;
+  function normalize(bytes) {
+    const text = bytes.toString("utf8");
+    if (!Buffer.from(text, "utf8").equals(bytes)) return null;
+    const matches = [...text.matchAll(/"generatedAt": "(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)"/g)];
+    if (matches.length !== 1) return null;
+    const match = matches[0], stamp = match[1];
+    try {
+      if (JSON.parse(text)?.generatedAt !== stamp ||
+          new Date(stamp).toISOString() !== stamp.replace(/Z$/, ".000Z")) return null;
+    } catch { return null; }
+    // Replace only the literal timestamp value, leaving every other byte intact.
+    const offset = match.index + '"generatedAt": "'.length;
+    return text.slice(0, offset) + "<UTC_GENERATION_TIMESTAMP>" + text.slice(offset + stamp.length);
+  }
+  const old = normalize(before), next = normalize(after);
+  return old !== null && next !== null && old === next;
+}
+module.exports = { isTimestampOnlyGeneratedChange, isGeneratedTimestampPath: file => PATHS.has(file) };
+
+})(timestampGuard,timestampGuard.exports);
+const observer={exports:{}};
+(function(require,module,exports){
+"use strict";
+// Hash inventory-bound outputs only. Never executes candidate code or writes on the Mac.
+function collect({ binding, home = process.env.HOME, host = {
+  platform: process.platform, arch: process.arch, node: Number(process.versions.node.split(".")[0]), uid: process.getuid?.(),
+}, budgetBytes = 2 * 1024 ** 3, budgetMs = 120000 } = {}) {
+  const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
+  const guard = require("./mac-generated-timestamp-guard.cjs");
+  const fail = code => { throw Object.assign(Error(code), { code }); };
+  const hex = s => /^[a-f0-9]{64}$/.test(s || "");
+  const sha = b => crypto.createHash("sha256").update(b).digest("hex");
+  if (!binding || !/^[a-f0-9]{40}$/.test(binding.sourceCommit || "") ||
+      !/^GuardianPosseHub-isolated-build\.[A-Za-z0-9]+$/.test(binding.stageFolder || "") ||
+      !hex(binding.artifactInventorySha256) || !Number.isSafeInteger(binding.artifactCount) ||
+      binding.artifactCount < 1 || !Number.isSafeInteger(binding.stepCount) || binding.stepCount < 1 ||
+      !Number.isSafeInteger(binding.targetCount) || binding.targetCount < 1 ||
+      !Array.isArray(binding.timestampPreimages) || binding.timestampPreimages.length !== 2)
+    fail("INVALID_POSTBUILD_BINDING");
+  if (!Number.isSafeInteger(budgetBytes) || budgetBytes < 0 || budgetBytes > 2 * 1024 ** 3 ||
+      !Number.isSafeInteger(budgetMs) || budgetMs < 0 || budgetMs > 120000) fail("INVALID_VERIFICATION_BUDGET");
+  if (host.platform !== "darwin" || host.arch !== "arm64" || host.node < 22 ||
+      !Number.isInteger(host.uid) || host.uid <= 0) fail("NATIVE_MAC_NODE22_USER_REQUIRED");
+  function dir(p) {
+    const s = fs.lstatSync(p);
+    if (!s.isDirectory() || s.isSymbolicLink() || s.uid !== host.uid) fail("UNSAFE_POSTBUILD_DIRECTORY");
+  }
+  dir(home); home = fs.realpathSync(home);
+  const stage = path.join(home, binding.stageFolder); dir(stage);
+  const source = path.join(stage, "source"); dir(source);
+  function safe(p) {
+    if (typeof p !== "string" || p.length > 1024 || path.isAbsolute(p) || /[\\\x00-\x1f\x7f]/.test(p) ||
+        p.split("/").some(s => !s || s === "." || s === "..")) fail("UNSAFE_INVENTORY_PATH");
+    const parts = p.split("/"), name = parts.at(-1);
+    if (parts.some(s => [".git", "node_modules", ".ssh", ".aws", ".gnupg", ".guardianposse", ".gp-nucleus"].includes(s)) ||
+        ((name === ".env" || name.startsWith(".env.")) && !/\.(example|sample|template)$/.test(name)) ||
+        /\.(keychain|key|p12|pfx|tsbuildinfo)$/i.test(name) ||
+        (/\.pem$/i.test(name) && !/(\.pub\.pem$|public)/i.test(name))) fail("FORBIDDEN_INVENTORY_PATH");
+  }
+  const start = Date.now(); let bytesRead = 0;
+  function open(root, relative, max) {
+    safe(relative); const parts = relative.split("/");
+    for (let i = 0; i < parts.length; i++) dir(path.join(root, ...parts.slice(0, i)));
+    const p = path.join(root, relative), before = fs.lstatSync(p);
+    if (!before.isFile() || before.isSymbolicLink() || before.uid !== host.uid || before.size > max)
+      fail("UNSAFE_POSTBUILD_FILE");
+    const fd = fs.openSync(p, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+    const same = s => s.isFile() && s.uid === before.uid && s.dev === before.dev &&
+      s.ino === before.ino && s.size === before.size && s.mtimeMs === before.mtimeMs && s.ctimeMs === before.ctimeMs;
+    try {
+      if (!same(fs.fstatSync(fd))) fail("POSTBUILD_FILE_CHANGED");
+      return { fd, before, finish() {
+        if (!same(fs.fstatSync(fd)) || !same(fs.lstatSync(p))) fail("POSTBUILD_FILE_CHANGED");
+      } };
+    } catch (e) { fs.closeSync(fd); throw e; }
+  }
+  function consume(n) {
+    if (bytesRead + n > budgetBytes || Date.now() - start > budgetMs) fail("POSTBUILD_VERIFICATION_BUDGET_REACHED");
+    bytesRead += n;
+  }
+  function metadata(relative, max = 16 * 1024 * 1024) {
+    const f = open(stage, relative, max);
+    try {
+      consume(f.before.size); const bytes = Buffer.alloc(f.before.size);
+      let offset = 0;
+      while (offset < bytes.length) {
+        const n = fs.readSync(f.fd, bytes, offset, bytes.length - offset, offset);
+        if (!n) fail("POSTBUILD_FILE_CHANGED"); offset += n;
+      }
+      f.finish(); return bytes;
+    } finally { fs.closeSync(f.fd); }
+  }
+  const receiptBytes = metadata("build-receipt.json", 1024 * 1024), receipt = JSON.parse(receiptBytes);
+  if (receipt.schema !== "gp.mac-hub.isolated-build.v1" || receipt.stage !== stage ||
+      receipt.sourceCommit !== binding.sourceCommit || receipt.status !== "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED" ||
+      receipt.productionReady !== false || receipt.originalSourceReverification !== "PASS" ||
+      receipt.artifactCount !== binding.artifactCount || receipt.artifactInventorySha256 !== binding.artifactInventorySha256 ||
+      !Array.isArray(receipt.steps) || receipt.steps.length !== binding.stepCount || receipt.steps.some(s => s.status !== "PASS") ||
+      !Array.isArray(receipt.targets) || receipt.targets.length !== binding.targetCount ||
+      receipt.targets.some(t => t.status !== "COMPILED_NOT_ACCEPTED")) fail("SUCCESSFUL_BUILD_BINDING_MISMATCH");
+  const artifactBytes = metadata("build-artifact-inventory.json"),
+    beforeBytes = metadata("source-inventory.json"), afterBytes = metadata("postbuild-source-inventory.json");
+  if (sha(artifactBytes) !== binding.artifactInventorySha256) fail("ARTIFACT_INVENTORY_HASH_MISMATCH");
+  if (!hex(receipt.sourceInventorySha256) || sha(beforeBytes) !== receipt.sourceInventorySha256 ||
+      !hex(receipt.postbuildSourceInventorySha256) || sha(afterBytes) !== receipt.postbuildSourceInventorySha256)
+    fail("SOURCE_INVENTORY_HASH_MISMATCH");
+  function rows(bytes, sourceRows) {
+    const a = JSON.parse(bytes), names = new Set();
+    if (!Array.isArray(a) || !a.length || a.length > 100000) fail("INVALID_INVENTORY");
+    for (const r of a) {
+      if (!r || typeof r !== "object") fail("INVALID_INVENTORY");
+      safe(r.path);
+      if (names.has(r.path) || !hex(r.sha256) || !Number.isSafeInteger(r.bytes) || r.bytes < 0 ||
+          (sourceRows && !["100644", "100755", "120000"].includes(r.mode))) fail("INVALID_INVENTORY");
+      if (!sourceRows && !/^(?:lib\/nucleus-sdk\/dist\/|artifacts\/[a-z0-9-]+\/dist\/|isolated-governance-monitor\/).+/.test(r.path))
+        fail("UNAPPROVED_ARTIFACT_ROOT");
+      names.add(r.path);
+    }
+    return a;
+  }
+  const artifacts = rows(artifactBytes, false), before = rows(beforeBytes, true), after = rows(afterBytes, true);
+  if (artifacts.length !== binding.artifactCount || before.length !== after.length) fail("INVENTORY_COUNT_MISMATCH");
+  const oldByPath = new Map(before.map(r => [r.path, r])), nextByPath = new Map(after.map(r => [r.path, r]));
+  const changed = [];
+  for (const r of after) {
+    const old = oldByPath.get(r.path);
+    if (!old || r.mode !== old.mode) fail("SOURCE_INVENTORY_SHAPE_CHANGED");
+    if (r.sha256 !== old.sha256 || r.bytes !== old.bytes) changed.push(r.path);
+  }
+  const changes = receipt.generatedSourceChanges;
+  if (!Array.isArray(changes) || changes.some(c => !c || typeof c !== "object") ||
+      changes.length > 80 || changes.length !== changed.length ||
+      new Set(changes.map(c => c.path)).size !== changes.length) fail("GENERATED_CHANGE_RECEIPT_MISMATCH");
+  // All paths and change classifications are checked before reading output/source payloads.
+  for (const c of changes) {
+    safe(c.path); const old = oldByPath.get(c.path), next = nextByPath.get(c.path);
+    if (!changed.includes(c.path) || c.beforeSha256 !== old?.sha256 || c.afterSha256 !== next?.sha256)
+      fail("GENERATED_CHANGE_RECEIPT_MISMATCH");
+    if (guard.isGeneratedTimestampPath(c.path)) {
+      if (c.validation !== "TIMESTAMP_ONLY_EXACT_PINNED_PREIMAGE") fail("MISSING_TIMESTAMP_VALIDATION");
+    } else if (c.path !== "artifacts/api-server/src/services/legalVerifyVerifierAssets.generated.ts" &&
+      c.path !== "artifacts/guardian-qs/public/product-catalog.json" &&
+      !c.path.startsWith("artifacts/atombeam-grid/public/")) fail("UNAPPROVED_SOURCE_CHANGE");
+  }
+  const originals = new Map();
+  for (const p of binding.timestampPreimages) {
+    if (!p || typeof p.json !== "string") fail("TIMESTAMP_PREIMAGE_BINDING_MISMATCH");
+    const bytes = Buffer.from(p.json, "utf8"), old = oldByPath.get(p.path);
+    if (!guard.isGeneratedTimestampPath(p.path) || originals.has(p.path) || !old ||
+        bytes.length > 8192 || bytes.length !== old.bytes || sha(bytes) !== old.sha256)
+      fail("TIMESTAMP_PREIMAGE_BINDING_MISMATCH");
+    originals.set(p.path, bytes);
+  }
+  const buffer = Buffer.alloc(65536);
+  function verify(row, capture = false) {
+    const f = open(source, row.path, capture ? 8192 : 512 * 1024 * 1024);
+    try {
+      if (f.before.size !== row.bytes) fail("INVENTORIED_FILE_SIZE_MISMATCH");
+      const hash = crypto.createHash("sha256"), chunks = []; let offset = 0;
+      while (offset < row.bytes) {
+        consume(Math.min(buffer.length, row.bytes - offset));
+        const n = fs.readSync(f.fd, buffer, 0, Math.min(buffer.length, row.bytes - offset), offset);
+        if (!n) fail("POSTBUILD_FILE_CHANGED");
+        hash.update(buffer.subarray(0, n)); if (capture) chunks.push(Buffer.from(buffer.subarray(0, n))); offset += n;
+      }
+      f.finish(); if (hash.digest("hex") !== row.sha256) fail("INVENTORIED_FILE_HASH_MISMATCH");
+      return capture ? Buffer.concat(chunks) : null;
+    } finally { fs.closeSync(f.fd); }
+  }
+  for (const r of artifacts) verify(r);
+  for (const c of changes) if (!guard.isGeneratedTimestampPath(c.path)) verify(nextByPath.get(c.path));
+  let timestamps = 0;
+  for (const [p, original] of originals) {
+    const current = verify(nextByPath.get(p), true);
+    if (!guard.isTimestampOnlyGeneratedChange(p, original, current)) fail("SUBSTANTIVE_GENERATED_SOURCE_CHANGE");
+    if (changed.includes(p)) timestamps++;
+  }
+  // Detect metadata rewritten during the observation; do not overwrite or seal receipts.
+  for (const [name, original] of [["build-receipt.json", receiptBytes], ["build-artifact-inventory.json", artifactBytes],
+    ["source-inventory.json", beforeBytes], ["postbuild-source-inventory.json", afterBytes]])
+    if (!metadata(name).equals(original)) fail("POSTBUILD_METADATA_CHANGED");
+  return { schema: "gp.mac-nucleus.postbuild-readonly.v1", status: "INVENTORIED_OUTPUTS_VERIFIED",
+    sourceCommit: binding.sourceCommit, stageFolder: binding.stageFolder, artifactsVerified: artifacts.length,
+    artifactInventorySha256: binding.artifactInventorySha256, sourceInventoryMetadata: "LOCAL_RECEIPT_HASHES_VERIFIED",
+    sourceInventoryRows: before.length, allSourcePayloadsRehashed: false, generatedChangesVerified: changes.length,
+    timestampOnlyChangesVerified: timestamps, bytesRead, unlistedFiles: "NOT_SCANNED",
+    originalReviewSource: "NOT_RECHECKED_RECEIPT_REPORTS_PASS", writesPerformed: false, subprocessesStarted: false,
+    servicesRestarted: false, signing: "NOT_VERIFIED", nativeRuntimeAcceptance: "NOT_VERIFIED",
+    buildProcessTermination: "NOT_INDEPENDENTLY_VERIFIED", productionReady: false };
+}
+module.exports = { collect };
+
+})((name)=>name==="./mac-generated-timestamp-guard.cjs"?timestampGuard.exports:require(name),observer,observer.exports);
+try { const result=observer.exports.collect({binding:{"sourceCommit":"2d25185f0f00c7d3b32f348004696187e06c6571","stageFolder":"GuardianPosseHub-isolated-build.M3El5H","artifactInventorySha256":"f55d2b4f8a36e606ee70e2bee77de3299a1f3e258d90ccb3db5b7793b9601b75","artifactCount":1063,"stepCount":32,"targetCount":15,"timestampPreimages":[{"path":"artifacts/atombeam-grid/src/data/oscalExport.generated.json","json":"{\n  \"model\": \"component-definition\",\n  \"oscalVersion\": \"1.1.2\",\n  \"docVersion\": \"2026.06.07\",\n  \"generatedAt\": \"2026-10-01T21:01:24Z\",\n  \"familyCount\": 14,\n  \"evidenceLinkCount\": 37,\n  \"href\": \"/guardianposse-grid/oscal/atombeam-cmmc-oscal.json\",\n  \"bytes\": 56688\n}\n"},{"path":"artifacts/atombeam-grid/src/data/whitepaperSource.generated.json","json":"{\n  \"markdownSha256\": \"145b61c4d53ec7b2b2ec4126f66e293d9f3c7ee40fbe77e1610bfd372c3a3edd\",\n  \"generatedAt\": \"2026-10-01T21:01:25Z\"\n}\n"}]}}); console.log(JSON.stringify(result)); }
+catch(e){const reason=typeof e.code==="string"&&/^[A-Z][A-Z0-9_]{0,99}$/.test(e.code)?e.code:"READ_ONLY_PREREQUISITE_OR_IO_FAILED";
+console.log(JSON.stringify({schema:"gp.mac-nucleus.postbuild-readonly.v1",status:"STOPPED",reason,writesPerformed:false,subprocessesStarted:false,productionReady:false}));process.exitCode=1;}
+GP_NUCLEUS_POSTBUILD_READONLY

@@ -68,8 +68,9 @@ corrected source separately rather than patching an immutable physical checkout.
 leave later subprocesses resolving a different global pnpm or Node from PATH,
 reintroducing version/configuration drift during an otherwise isolated build.
 The operator's native ARM64 output confirmed this scoped pairing can complete
-the targeted Hub builds while retaining the frozen lockfile and original source
-bytes. That confirmation is build evidence, not installed-runtime acceptance.
+the full candidate build while retaining the frozen lockfile and original source
+bytes, without restarting the working Hub. A completed artifact inventory is
+a basis for subsequent read-only byte checks, not installed-runtime acceptance.
 
 **How to apply:** Invoke the private manager with the already-selected Node
 executable and scope both Node and pnpm wrappers to the build-child PATH.

@@ -1796,3 +1796,17 @@ mtime_ms = 1791328463420
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/cf8ebdf6-c359-4417-847e-625c66fb6730/7a0cacd4-73d6-419e-92b9-c7cc0d8b0bb8"
 storage_version_token = "1791328488868267"
 content_type = "text/html"
+
+[[outputs]]
+id = "e4TL6d4d9l5N_CZR4bemh"
+uri = "file://exports/mac-hub/mac-nucleus-finalfix-postbuild-readonly.html"
+type = "html"
+title = "Mac successful build — copy read-only verification command"
+description = "Bound to the completed M3El5H stage and your inventory checksum. Verifies all 1,063 inventoried outputs and the timestamp-only change receipts. No rebuild, installation, network calls or runtime activation."
+logical_id = "51d53a2d-0786-49c9-a272-35038cc8cc8d"
+content_hash = "sha256:e4e1606650ac01ec79c5b1dc53221d4c8c8216741a8c6d67a1ec55e42232649a"
+size = 19872
+mtime_ms = 1791329257752
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/51d53a2d-0786-49c9-a272-35038cc8cc8d/ab394b36-609f-4ed7-9b66-027934620537"
+storage_version_token = "1791329316157823"
+content_type = "text/html"
