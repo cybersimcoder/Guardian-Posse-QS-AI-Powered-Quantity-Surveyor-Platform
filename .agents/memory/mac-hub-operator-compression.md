@@ -171,3 +171,16 @@ rather than another equipment or identity questionnaire.
 **How to apply:** Label the initial test single-host and distinguish an
 independent diagnostic decoder from the running field-decoder service.
 Local byte restoration never establishes wire savings or a live drone link.
+
+The operator explicitly includes network routing and telemetry, plus
+hardware-rooted RTOS for measured network savings and compliance evidence, in
+the Hub product scope. Live telemetry must be accessible in navigation.
+
+**Why:** The operator clarified that the requested product is broader than
+compression of an isolated fixture and must enable PCM-governed SpiderClaw
+operations with retained evidence.
+
+**How to apply:** Include routing and hardware RTOS in qualification; do not
+silently narrow the end goal to passive status. Scope alone does not approve
+an unspecified route/firewall change or replace exact-target approval,
+rollback, signed Codebook authority or physical hardware acceptance.

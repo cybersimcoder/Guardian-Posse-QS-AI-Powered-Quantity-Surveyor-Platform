@@ -305,6 +305,9 @@ const COMMAND_MENU: DropdownMenuDef = {
         { name: "Site Command Center",    path: "/site-command-center",        icon: Crosshair },
         { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
         { name: "Hub Governance",         path: "/hub-governance",             icon: ShieldCheck },
+        { name: "Live Telemetry",         path: "/hub-governance",             icon: Activity },
+        { name: "PCM & Codebooks",        path: "/pcm4-stack",                 icon: BookOpen },
+        { name: "Fleet Telemetry",        path: "/fleet-live",                 icon: Radio },
         { name: "Site Composer",          path: "/sovereign-site-composer",    icon: Building2 },
         { name: "Settings",              path: "/settings",                   icon: Settings },
       ],
@@ -606,7 +609,7 @@ export function GlobalNav() {
           );
           return item.external ? (
             <a
-              key={item.path}
+              key={`${item.path}:${item.name}`}
               href={resolveHubUrl(item.path)}
               onClick={() => { setOpen(null); setAnchor(null); }}
               className={linkClass}
@@ -624,7 +627,7 @@ export function GlobalNav() {
             </a>
           ) : (
             <Link
-              key={item.path}
+              key={`${item.path}:${item.name}`}
               href={item.path}
               onClick={() => { setOpen(null); setAnchor(null); }}
               className={linkClass}
@@ -855,7 +858,7 @@ export function GlobalNav() {
                           const ItemIcon = item.icon;
                           return item.external ? (
                             <a
-                              key={item.path}
+                              key={`${item.path}:${item.name}`}
                               href={resolveHubUrl(item.path)}
                               onClick={() => setMobileOpen(false)}
                               className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/80 hover:bg-primary/10 hover:text-white"
@@ -866,7 +869,7 @@ export function GlobalNav() {
                             </a>
                           ) : (
                             <Link
-                              key={item.path}
+                              key={`${item.path}:${item.name}`}
                               href={item.path}
                               onClick={() => setMobileOpen(false)}
                               className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/80 hover:bg-primary/10 hover:text-white"
