@@ -18,6 +18,28 @@ const boolean = value => typeof value === "boolean" ? value : null;
 const integer = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
 const hash = value => typeof value === "string" && /^[a-f0-9]{64}$/i.test(value) ? value : null;
 
+/** Fixed diagnostic labels only. Never return response messages, paths or keys. */
+export function classifyServerError(body) {
+  const text = [body?.error, body?.message].filter(value => typeof value === "string")
+    .join(" ").slice(0, 4096);
+  const clerk = /@clerk\/|clerkMiddleware|Clerk:/i.test(text);
+  const missingPublic = /missing\s+publishable\s*key|requires\s+(?:a\s+)?publishable\s*key|publishable\s*key.{0,64}(?:missing|required|not found)/i.test(text);
+  const missingSecret = /missing\s+secret\s*key|secret\s*key.{0,64}(?:missing|required|not found)/i.test(text);
+  if (clerk && missingPublic) return "CLERK_PUBLIC_KEY_CONFIGURATION_FAILURE";
+  if (clerk && missingSecret) return "CLERK_SECRET_KEY_CONFIGURATION_FAILURE";
+  if (missingPublic) return "PUBLIC_KEY_CONFIGURATION_FAILURE_PROVIDER_UNCONFIRMED";
+  if (clerk && /getAuth/i.test(text) && /without|not initialized|not run/i.test(text))
+    return "CLERK_REQUEST_MIDDLEWARE_FAILURE";
+  if (body?.code === "42P01" || /relation "[^"\r\n]{1,160}" does not exist/i.test(text))
+    return "DATABASE_RELATION_MISSING";
+  if (body?.code === "42703" || /column "[^"\r\n]{1,160}" does not exist/i.test(text))
+    return "DATABASE_COLUMN_MISSING";
+  if (body?.code === "ENOENT" || /\bENOENT\b/.test(text)) return "LOCAL_FILE_MISSING";
+  if (["EACCES", "EPERM"].includes(body?.code) || /\b(?:EACCES|EPERM)\b/.test(text))
+    return "LOCAL_PERMISSION_FAILURE";
+  return "UNCLASSIFIED_SERVER_ERROR";
+}
+
 export function summarize(body) {
   return {
     ok: boolean(body?.ok), status: enumValue(body?.status), mode: enumValue(body?.mode),
@@ -51,7 +73,7 @@ export async function collect(fetchImpl = fetch) {
         headers: { Accept: "application/json" },
       });
       result.httpStatus = response.status;
-      if (![200, 409].includes(response.status)) {
+      if (![200, 409, 500].includes(response.status)) {
         result.result = [401, 403].includes(response.status) ? "AUTH_REQUIRED" : "UNAVAILABLE_OR_UNSUPPORTED";
         await response.body?.cancel().catch(() => {});
         return result;
@@ -71,8 +93,14 @@ export async function collect(fetchImpl = fetch) {
       } finally {
         await reader.cancel().catch(() => {}); reader.releaseLock();
       }
-      result.result = "SANITIZED_STATUS_ONLY";
-      result.observation = summarize(JSON.parse(Buffer.concat(chunks).toString("utf8")));
+      const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      if (response.status === 500) {
+        result.result = "SERVER_ERROR";
+        result.failureClass = classifyServerError(body);
+      } else {
+        result.result = "SANITIZED_STATUS_ONLY";
+        result.observation = summarize(body);
+      }
     } catch {
       result.result = "UNAVAILABLE_OR_INVALID_RESPONSE";
     }

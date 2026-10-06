@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { collect, summarize } from "./collect-mac-pcm-status.mjs";
+import { collect, summarize, classifyServerError } from "./collect-mac-pcm-status.mjs";
 
 test("only fixed loopback GETs; no credentials, redirects, retries or writes", async () => {
   const seen = [];
@@ -53,6 +53,29 @@ test("denied, missing, HTML, malformed, oversize and failed responses are explic
     const report = await collect(async () => factory());
     assert.ok(report.results.every(result => result.result !== "SANITIZED_STATUS_ONLY"));
     assert.ok(!JSON.stringify(report).includes("private-error"));
+    assert.equal(report.readiness, "NOT_CONFIRMED");
+  }
+});
+
+test("500s disclose only fixed failure classes, never raw errors, paths or keys", async () => {
+  const cases = [
+    [{ error: "@clerk/express: Missing publishableKey." }, "CLERK_PUBLIC_KEY_CONFIGURATION_FAILURE"],
+    [{ error: "Clerk: secretKey is required. synthetic-private-value" }, "CLERK_SECRET_KEY_CONFIGURATION_FAILURE"],
+    [{ error: "Missing publishableKey." }, "PUBLIC_KEY_CONFIGURATION_FAILURE_PROVIDER_UNCONFIRMED"],
+    [{ error: "getAuth called without clerkMiddleware" }, "CLERK_REQUEST_MIDDLEWARE_FAILURE"],
+    [{ error: 'relation "synthetic_private_table" does not exist' }, "DATABASE_RELATION_MISSING"],
+    [{ code: "42703" }, "DATABASE_COLUMN_MISSING"],
+    [{ error: "ENOENT: synthetic-private-path" }, "LOCAL_FILE_MISSING"],
+    [{ code: "EACCES" }, "LOCAL_PERMISSION_FAILURE"],
+    [{ error: "unrelated publishable component missing", privateKey: "synthetic-private-value" }, "UNCLASSIFIED_SERVER_ERROR"],
+    [{ error: "Clerk documentation mentioned during unrelated database failure" }, "UNCLASSIFIED_SERVER_ERROR"],
+  ];
+  for (const [body, expected] of cases) {
+    assert.equal(classifyServerError(body), expected);
+    const report = await collect(async () => new Response(JSON.stringify(body),
+      { status: 500, headers: { "content-type": "application/json" } }));
+    assert.ok(report.results.every(result => result.failureClass === expected));
+    assert.ok(!JSON.stringify(report).includes("synthetic-private"));
     assert.equal(report.readiness, "NOT_CONFIRMED");
   }
 });
