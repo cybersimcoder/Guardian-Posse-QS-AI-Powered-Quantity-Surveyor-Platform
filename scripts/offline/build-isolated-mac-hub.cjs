@@ -15,6 +15,7 @@ function childEnvironment(stage, parent = process.env) {
     NPM_CONFIG_USERCONFIG: path.join(config, "empty-user.npmrc"),
     NPM_CONFIG_GLOBALCONFIG: path.join(config, "empty-global.npmrc"),
     NPM_CONFIG_CACHE: path.join(stage, "build-cache"), NPM_CONFIG_IGNORE_SCRIPTS: "true",
+    NPM_CONFIG_IGNORE_PNPMFILE: "true",
     COREPACK_ENABLE_NETWORK: "0", COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
     COREPACK_ENABLE_PROJECT_SPEC: "0", CI: "true", NODE_ENV: "production",
     TZ: "UTC", PORT: "5173", BASE_PATH: "/",
@@ -88,7 +89,10 @@ function build({ snapshot, home, pnpm, run = runner }) {
       step.status = "PASS"; write(); return result;
     } catch (e) { step.status = "FAILED"; write(); throw e; }
   }
-  const common = ["--ignore-pnpmfile"];
+  // pnpm 10 accepts --ignore-pnpmfile for install, but rejects it for exec.
+  // The config form is parser-compatible. The early child-environment setting
+  // above supplies hook suppression before command-specific options are loaded.
+  const common = ["--config.ignore-pnpmfile=true"];
   function packageTarget(id, pkg, out, entry, extra = {}) {
     const target = { id, package: pkg, output: out, status: "NOT_RUN" }; targets.push(target); write();
     try {
@@ -105,7 +109,7 @@ function build({ snapshot, home, pnpm, run = runner }) {
   try {
     frontends = products(source);
     write();
-    const version = execute("pnpm-version", ["--version"]).trim(); report.pnpm = version;
+    const version = execute("pnpm-version", [...common, "--version"]).trim(); report.pnpm = version;
     if (version !== REQUIRED_PNPM) throw Error("STOP: required pnpm 10.26.1; no automatic upgrade or fallback");
     const lockBefore = digest(fs.readFileSync(path.join(source, "pnpm-lock.yaml")));
     execute("frozen-dependency-install", [...common, "install", "--frozen-lockfile", "--ignore-scripts",
