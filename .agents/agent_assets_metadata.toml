@@ -1740,3 +1740,17 @@ mtime_ms = 1791321008611
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/01199acc-feff-43dd-9f81-f3fadeb7b10f/964888d3-4b89-44d1-84f1-8619080fa852"
 storage_version_token = "1791321034863449"
 content_type = "text/html"
+
+[[outputs]]
+id = "GhHmY4MdcVnn5fswi31E9"
+uri = "file://exports/mac-hub/nucleus-pcm-read-only-build-diagnostic.html"
+type = "html"
+title = "Nucleus / PCM — read-only diagnosis of the remaining build failures"
+description = "Checks the retained Tkx53d stage and corrected source pin. Returns TypeScript codes and sanitized locations plus the final build-failure category. No rebuild, source changes, network access or restart. Keep raw logs private."
+logical_id = "1f894ed3-da23-443d-80fa-ac47896fc761"
+content_hash = "sha256:f29e6481d2d9b68bddb556562d90ab5564d9d30964a4f838b627e530ff6d97d0"
+size = 9721
+mtime_ms = 1791324120834
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1f894ed3-da23-443d-80fa-ac47896fc761/b1c9d90f-1b37-4add-ac43-eacf721c5463"
+storage_version_token = "1791324190668754"
+content_type = "text/html"
