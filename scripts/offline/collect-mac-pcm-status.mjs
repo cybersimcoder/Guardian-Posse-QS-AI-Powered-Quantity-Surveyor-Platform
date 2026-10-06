@@ -22,6 +22,10 @@ const hash = value => typeof value === "string" && /^[a-f0-9]{64}$/i.test(value)
 export function classifyServerError(body) {
   const text = [body?.error, body?.message].filter(value => typeof value === "string")
     .join(" ").slice(0, 4096);
+  // Literal errors emitted by @clerk/backend. They have neither a "Clerk:"
+  // prefix nor the contiguous "Missing secretKey" wording.
+  if (/^Missing Clerk Secret Key(?: or API Key)?\./.test(text))
+    return "CLERK_SECRET_KEY_CONFIGURATION_FAILURE";
   const clerk = /@clerk\/|clerkMiddleware|Clerk:/i.test(text);
   const missingPublic = /missing\s+publishable\s*key|requires\s+(?:a\s+)?publishable\s*key|publishable\s*key.{0,64}(?:missing|required|not found)/i.test(text);
   const missingSecret = /missing\s+secret\s*key|secret\s*key.{0,64}(?:missing|required|not found)/i.test(text);

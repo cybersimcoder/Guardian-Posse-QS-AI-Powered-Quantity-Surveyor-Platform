@@ -21,3 +21,16 @@ internet identity dependency rather than repair local-account routing.
 **How to apply:** Preserve the offline identity boundary; test authenticated
 success and anonymous/invalid-session denial separately. An anonymous diagnostic
 becoming 401 is correct enforcement, not evidence of codec restoration.
+
+An unclassified diagnostic is a coverage limit, not evidence against an
+authentication/configuration failure. Do not repeatedly expand speculative
+patterns or infer that failing governance endpoints mean components are absent.
+
+**Why:** Vendor error wording can differ from assumed prefixes and spacing, and
+an upstream middleware failure can affect several otherwise unrelated routes.
+
+**How to apply:** Check literal error formats in the installed dependency source.
+If the result remains unknown, inspect one failing response privately on the
+target and request only operator-reviewed generic wording, with credentials,
+identifiers, paths and stack traces omitted. Do not add cloud auth keys to repair
+a native local-account workflow.

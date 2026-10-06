@@ -59,6 +59,9 @@ test("denied, missing, HTML, malformed, oversize and failed responses are explic
 
 test("500s disclose only fixed failure classes, never raw errors, paths or keys", async () => {
   const cases = [
+    [{ error: "Missing Clerk Secret Key. Go to the provider dashboard." }, "CLERK_SECRET_KEY_CONFIGURATION_FAILURE"],
+    [{ error: "Missing Clerk Secret Key or API Key. Go to the provider dashboard." }, "CLERK_SECRET_KEY_CONFIGURATION_FAILURE"],
+    [{ error: "Unrelated failure quoting Missing Clerk Secret Key." }, "UNCLASSIFIED_SERVER_ERROR"],
     [{ error: "@clerk/express: Missing publishableKey." }, "CLERK_PUBLIC_KEY_CONFIGURATION_FAILURE"],
     [{ error: "Clerk: secretKey is required. synthetic-private-value" }, "CLERK_SECRET_KEY_CONFIGURATION_FAILURE"],
     [{ error: "Missing publishableKey." }, "PUBLIC_KEY_CONFIGURATION_FAILURE_PROVIDER_UNCONFIRMED"],
