@@ -1,10 +1,15 @@
 import { Link } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Activity, Zap, Database, RefreshCw, XCircle } from "lucide-react";
-import { getApiBase, apiHeaders } from "@/lib/api";
+import { evidenceSession, fetchHubEvidence } from "@/lib/hubAgentEvidenceClient";
+import { useAuth } from "@/lib/authContext";
+import { hubAuth } from "@/lib/hub-auth-mode";
+import type { HubAgentEvidenceSummary } from "@workspace/api-client-react";
 
 interface ConvergenceSummary {
   generatedAt?: string;
+  logsAndSiem?: { provenance: string; storageAvailable?: boolean; detail?: string };
   signals?: {
     id: string;
     label: string;
@@ -39,6 +44,8 @@ interface ConvergenceSummary {
     hash: string | null;
     source: string;
     time: string | null;
+    receiptKind?: string;
+    details?: unknown;
   }[];
   agents?: {
     agentId: string;
@@ -48,6 +55,8 @@ interface ConvergenceSummary {
     source: string;
     observedAt: string | null;
   }[];
+  agentChecks?: HubAgentEvidenceSummary["agentChecks"];
+  agentEvidenceRuntime?: HubAgentEvidenceSummary["agentEvidenceRuntime"];
 }
 
 const AGENT_ROLES = [
@@ -81,12 +90,14 @@ function SectionBlock({
   children,
   isEmpty,
   emptyMsg,
+  action,
 }: {
   title: string;
   titleColor?: string;
   children: React.ReactNode;
   isEmpty?: boolean;
   emptyMsg?: string;
+  action?: React.ReactNode;
 }) {
   return (
     <div className="bg-card/10 border border-border rounded-lg flex flex-col h-full overflow-hidden shadow-sm">
@@ -94,6 +105,7 @@ function SectionBlock({
         <span className={`text-[10px] font-mono tracking-widest uppercase ${titleColor}`}>
           {title}
         </span>
+        {action}
       </div>
       <div className="flex-1 flex flex-col overflow-hidden">
         {isEmpty ? <EmptyState msg={emptyMsg || "No evidence"} /> : children}
@@ -105,9 +117,11 @@ function SectionBlock({
 function AgentTile({
   def,
   agentData,
+  check,
 }: {
   def: typeof AGENT_ROLES[0];
   agentData?: NonNullable<ConvergenceSummary["agents"]>[number];
+  check?: NonNullable<ConvergenceSummary["agentChecks"]>[number];
 }) {
   const hasData = !!agentData;
   return (
@@ -146,7 +160,7 @@ function AgentTile({
         {hasData ? (
           <div className="flex flex-col gap-0.5 text-[10px] font-mono">
             <span className="text-primary/90 uppercase tracking-widest truncate">
-              RECEIPT OBSERVED
+              {check ? "LOCAL CHECK PASSED" : "RECEIPT OBSERVED"}
             </span>
             <span
               className="text-muted-foreground truncate opacity-80"
@@ -157,10 +171,20 @@ function AgentTile({
           </div>
         ) : (
           <div className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest border-t border-border/30 pt-1.5 mt-1">
-            Awaiting Evidence
+            {check ? check.status.toUpperCase() : "Awaiting Evidence"}
           </div>
         )}
       </div>
+      <details className="mt-2 text-[10px] text-muted-foreground">
+        <summary className="cursor-pointer text-primary focus-visible:outline focus-visible:outline-primary">
+          Evidence / requirements
+        </summary>
+        <p className="mt-2 leading-relaxed">
+          {check?.detail ?? "No current collection result. Use Collect Hub Evidence on the signed-in local Mac Hub to run supported read-only checks and see missing prerequisites."}
+        </p>
+        {check?.observedAt && <p className="mt-1">Observed: {check.observedAt}</p>}
+        {check?.receipt && <p className="mt-1 break-all">Local keyed receipt: {check.receipt}</p>}
+      </details>
     </div>
   );
 }
@@ -324,10 +348,19 @@ function PackagesPanel({
   );
 }
 
-function EventsPanel({ events }: { events?: ConvergenceSummary["events"] }) {
+export function EventsPanel({ events }: { events?: ConvergenceSummary["events"] }) {
+  const [filter, setFilter] = useState("");
+  const filtered = (events ?? []).filter(event =>
+    `${event.eventId} ${event.eventType} ${event.receipt ?? ""}`.toLowerCase().includes(filter.toLowerCase()));
   return (
     <div className="flex flex-col flex-1 divide-y divide-border/30 bg-card/10 overflow-y-auto max-h-[300px]">
-      {events?.map((e, idx) => (
+      <div className="px-4 py-2 text-xs text-muted-foreground space-y-2">
+        <p>Latest 100 owner-scoped receipt-linked events. A reference or checksum is not an independent signature.</p>
+        <input aria-label="Filter event ledger" className="w-full rounded border border-border bg-background p-2"
+          placeholder="Filter by event, ID or receipt" value={filter} onChange={event => setFilter(event.target.value)} />
+        <p>{filtered.length} matching events</p>
+      </div>
+      {filtered.map((e, idx) => (
         <div
           key={idx}
           className="py-3 px-4 flex flex-col gap-1.5 hover:bg-card/50 transition-colors"
@@ -340,6 +373,13 @@ function EventsPanel({ events }: { events?: ConvergenceSummary["events"] }) {
               {e.time ?? "Not observed"}
             </span>
           </div>
+          <details className="text-xs text-muted-foreground">
+            <summary className="cursor-pointer text-primary">Inspect event receipt</summary>
+            <p className="mt-2 break-all">Receipt: {e.receipt}</p>
+            <p className="break-all">Hash: {e.hash ?? "No stored hash"}</p>
+            <p>Kind: {e.receiptKind ?? "stored-reference-only"}</p>
+            {e.details != null && <pre className="mt-2 whitespace-pre-wrap break-all">{JSON.stringify(e.details, null, 2)}</pre>}
+          </details>
           <div className="flex flex-col gap-1 min-w-0">
             <span className="text-xs font-mono text-foreground truncate">
               {e.eventType} · {e.receipt ?? "UNLINKED RECEIPT"}
@@ -365,23 +405,38 @@ function EventsPanel({ events }: { events?: ConvergenceSummary["events"] }) {
 import { GovernedEvidenceSection } from "@/components/sovereign-hub/GovernedEvidenceSection";
 
 export default function SovereignHubPage() {
-  const { data, isLoading, isError, isFetching } = useQuery({
-    queryKey: ["operational-convergence-summary"],
-    queryFn: async () => {
-      const res = await fetch(
-        `${getApiBase()}/api/operational-convergence/summary`,
-        { headers: apiHeaders() }
-      );
-      if (!res.ok) {
-        if (res.status === 404 || res.status === 401 || res.status === 403) {
-          return null;
-        }
-        throw new Error("Failed to fetch convergence summary");
-      }
-      return res.json() as Promise<ConvergenceSummary>;
-    },
+  const auth = useAuth();
+  const localMode = auth.authSource === "platform" || hubAuth.local;
+  const [sessionState, setSession] = useState(() => evidenceSession(localMode, auth.userId ?? ""));
+  const currentSession = evidenceSession(localMode, auth.userId ?? "");
+  const session = currentSession.key === sessionState.key ? sessionState : currentSession;
+  const [confirmCollection, setConfirmCollection] = useState(false);
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const refresh = () => {
+      const next = evidenceSession(localMode, auth.userId ?? "");
+      setSession(current => next.key === current.key ? current : next);
+    };
+    refresh();
+    const timer = setInterval(refresh, 1000);
+    return () => clearInterval(timer);
+  }, [localMode, auth.userId]);
+  const queryKey = ["operational-convergence-summary", session.key];
+  const { data: responseData, error, isLoading, isError, isFetching, refetch } = useQuery({
+    queryKey,
+    queryFn: ({ signal }) => fetchHubEvidence(session, false, signal) as Promise<ConvergenceSummary>,
     refetchInterval: 15000,
     staleTime: 5000,
+    retry: false,
+  });
+  const data = isError ? undefined : responseData;
+  const collect = useMutation({
+    mutationFn: () => fetchHubEvidence(session, true) as Promise<ConvergenceSummary>,
+    onSuccess: result => {
+      queryClient.setQueryData(queryKey, result);
+      queryClient.invalidateQueries({ queryKey: ["operational-convergence-summary"] });
+      setConfirmCollection(false);
+    },
   });
 
   const connState = isError
@@ -485,10 +540,11 @@ export default function SovereignHubPage() {
             </div>
             <div className="flex items-center gap-2 text-[11px] font-mono">
               <span className="opacity-70 tracking-widest uppercase">
-                 Receipt-backed Agents
+                 Receipt-backed bounded checks
               </span>
                 <span className="font-bold">
-                  {new Set(data?.agents?.map((agent) => agent.agentId) ?? []).size} / 12 evidenced
+                  {isLoading ? "Loading evidence" : isError || data?.agentEvidenceRuntime?.storageAvailable === false
+                    ? "Unavailable" : `${new Set(data?.agents?.map((agent) => agent.agentId) ?? []).size} / 12 evidenced`}
                 </span>
             </div>
           </div>
@@ -496,12 +552,33 @@ export default function SovereignHubPage() {
 
         {/* Bounded Agents */}
         <div className="mb-8">
-          <SectionBlock title="Operational Bounded Agents">
+          <SectionBlock title="Operational Bounded Agents" action={
+            <button type="button" className="text-[10px] text-primary border border-primary/30 rounded px-2 py-1 disabled:opacity-40"
+              disabled={collect.isPending || !session.local || !session.token || !data?.agentEvidenceRuntime?.nativeMacHub}
+              onClick={() => setConfirmCollection(value => !value)}>
+              {collect.isPending ? "Collecting…" : "Collect Hub Evidence"}
+            </button>
+          }>
+            <div className="px-4 pt-3 text-xs text-muted-foreground space-y-2">
+              <p>Connection is not evidence. Collection runs limited read-only diagnostics and stores local keyed receipts—not independent signatures, full agent-control qualification or certification.</p>
+              {!session.local && <p>Open the installed Mac Hub and sign in with its local account to collect native evidence. Hosted evidence is separate.</p>}
+              {session.local && data && !data.agentEvidenceRuntime?.nativeMacHub && <p>Native collection is unavailable: this API is not the Apple Silicon Mac Hub, or the reviewed collector is not installed.</p>}
+              {data?.agentEvidenceRuntime?.storageAvailable === false && <p role="alert">Agent evidence storage is unavailable. This is not a verified zero-evidence result.</p>}
+              {isError && <p role="alert" className="text-destructive">{error instanceof Error ? error.message : "Evidence could not be loaded."} <button type="button" className="underline" onClick={() => refetch()}>Retry</button></p>}
+              {collect.isError && <p role="alert" className="text-destructive">{collect.error.message}</p>}
+              {confirmCollection && <div className="border border-border rounded p-3">
+                <p>Run two fixed loopback health reads and append diagnostic receipts to the local audit database. No scans, corrective changes, restarts, codebook activation or Pi access.</p>
+                <button type="button" className="mt-2 border border-primary rounded px-3 py-1 text-primary disabled:opacity-40"
+                  disabled={collect.isPending} onClick={() => collect.mutate()}>Confirm read-only collection</button>
+                <button type="button" className="ml-3 underline" onClick={() => setConfirmCollection(false)}>Cancel</button>
+              </div>}
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3 p-4 bg-background/50">
               {AGENT_ROLES.map((def) => {
                 const agentData = data?.agents?.find((a) => a.agentId === def.id);
                 return (
-                  <AgentTile key={def.id} def={def} agentData={agentData} />
+                  <AgentTile key={def.id} def={def} agentData={agentData}
+                    check={data?.agentChecks?.find(check => check.agentId === def.id)} />
                 );
               })}
             </div>
@@ -543,16 +620,21 @@ export default function SovereignHubPage() {
             <div className="flex-1 min-h-[300px]">
               <SectionBlock
                 title="Event Ledger"
-                isEmpty={!data?.events?.length}
+                 isEmpty={!isLoading && !isError && !data?.events?.length && data?.logsAndSiem?.storageAvailable === true}
                 emptyMsg="NO EVENT RECEIPTS OBSERVED"
+                 action={<button type="button" className="text-primary text-xs underline" disabled={isFetching} onClick={() => refetch()}>Refresh ledger</button>}
               >
-                <EventsPanel events={data?.events} />
+                 {isLoading ? <p className="p-4 text-xs text-muted-foreground">Loading event ledger…</p>
+                   : isError ? <p role="alert" className="p-4 text-xs text-destructive">Event ledger unavailable: {error.message}</p>
+                   : data?.logsAndSiem?.storageAvailable !== true && !data?.events?.length
+                     ? <p role="alert" className="p-4 text-xs text-muted-foreground">Ledger observation unavailable: {data?.logsAndSiem?.detail ?? "Storage availability could not be confirmed."}</p>
+                     : <EventsPanel events={data?.events} />}
               </SectionBlock>
             </div>
           </div>
         </div>
 
-        <GovernedEvidenceSection />
+         <GovernedEvidenceSection session={session} />
       </div>
     </div>
   );

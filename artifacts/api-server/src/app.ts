@@ -9,6 +9,7 @@ import { calcGuardMiddleware } from "./services/calcPromptGuard.js";
 import { clerkMiddleware } from "@clerk/express";
 import { isOfflineReadinessProbe } from "./lib/offlineReadinessProbe.js";
 import { isOfflineFleetBrowserReadPath } from "./lib/offlineFleetBrowserAccess.js";
+import { handleOfflineNucleusAuth } from "./middleware/offlineNucleusAuth.js";
 import { isPublicOverwatchCatalogPath } from "./lib/publicOverwatchCatalogPath.js";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
 import {
@@ -677,6 +678,7 @@ function isVerifiedExchangePiOwnerRequest(req: Request): boolean {
 }
 
 app.use((req: Request, res: Response, next: NextFunction) => {
+  if (handleOfflineNucleusAuth(req, res, next)) return;
   if (isPlatformPiOperatorRequest(req) || isVerifiedExchangePiOwnerRequest(req)) return next();
   if (!process.env.CLERK_SECRET_KEY && PI_EXCHANGE_OWNER_BROWSER_RE.test(req.originalUrl.split("?")[0])) {
     return res.status(401).json({ error: "local_hub_sign_in_required" });
@@ -817,6 +819,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // other artifacts that don't use Clerk are unaffected.
 // CRM public-read routes skip both Clerk passes — they are fully anonymous.
 app.use((req: Request, res: Response, next: NextFunction) => {
+  if (handleOfflineNucleusAuth(req, res, next)) return;
   if (isPlatformPiOperatorRequest(req) || isVerifiedExchangePiOwnerRequest(req)) return next();
   if (!process.env.CLERK_SECRET_KEY && PI_EXCHANGE_OWNER_BROWSER_RE.test(req.originalUrl.split("?")[0])) {
     return res.status(401).json({ error: "local_hub_sign_in_required" });

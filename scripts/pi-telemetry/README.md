@@ -1,5 +1,9 @@
 # Secure Pi enrollment (MacBook Pro M5 Hub + Mac Mini Edge)
 
+For production preparation, start with [PRODUCTION-HANDOFF.md](PRODUCTION-HANDOFF.md).
+These installers are host-mutating tools, not signed release media or production
+acceptance. Do not run them over the existing Pis merely to obtain diagnostics.
+
 Physical connectivity is not cloud enrollment. A Pi is shown online only after
 the API accepts its Ed25519-signed v1 heartbeat and authenticated freshness is
 within the dashboard window.

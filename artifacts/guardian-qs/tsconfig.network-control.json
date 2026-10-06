@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [],
+  "exclude": [],
+  "files": [
+    "src/components/MacHubNetworkControl.tsx",
+    "src/components/MacHubNetworkControl.test.tsx"
+  ],
+  "references": [{ "path": "../../lib/api-client-react" }]
+}

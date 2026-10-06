@@ -1,0 +1,31 @@
+---
+name: Hub and Pi 1 hardware acceptance scope
+description: Operator-selected topology for hardware verification, distinct from broader fleet and commercial release scope.
+---
+
+The operator selected the architecture graphic as the hardware-verification target: Guardian Posse Hub Computer with Nucleus and integrated SpiderClaw, connected to Sovereign Pi 1 with GP_RTOS.
+
+**Why:** On 2026-10-05 the operator explicitly said, “This is our target and scope, let's make our software ready and verified on hardware.” The request is to demonstrate operation on actual equipment, not suppress readiness warnings.
+
+**How to apply:** Keep this acceptance effort focused on the Hub and Pi 1; do not expand it to Pi 2 or a separate SpiderClaw collector without approval. Distinguish qualification of the existing Linux POSIX proof package from a native GP_RTOS appliance. Source verification, remote publication, and an architecture graphic do not establish hardware acceptance. Preserve existing identities, keys, records, and recoverability while obtaining real target evidence.
+
+The operator explicitly selected **Native GP_RTOS appliance**, not qualification
+of the existing Linux POSIX proof package first, and confirmed that Mac and
+Pi 1 terminals are available.
+
+**Why:** Native hardware readiness is the requested product outcome; running the
+simulator on ARM Linux would not fulfill that choice.
+
+**How to apply:** Use operator-assisted bounded terminal collectors where direct
+hardware access is unavailable. Establish the exact Pi board before choosing
+the native port, and review separate-media boot and recovery before interrupting
+the existing Sovereign Pi runtime.
+
+Qualify the Mac Hub first, then address Pi 1.
+
+**Why:** The operator explicitly requested all Hub work first rather than
+making Mac qualification depend on immediate physical access to Pi 1.
+
+**How to apply:** Keep Mac-only checks and acceptance independent of Pi
+availability. Preserve the existing Pi installation and LAN configuration;
+passing Hub gates does not establish the combined Hub–Pi topology.

@@ -144,7 +144,7 @@
 - [Evidence package snapshots](evidence-package-snapshot-boundary.md) — full-content owner-bound checksums preserve source gaps and never imply signatures or compliance.
 - [Native Overwatch authority](native-overwatch-authority-boundary.md) — shared skills and passive observations do not grant containment authority or prove trusted C2 coordination.
 - [Port preflight parity](port-preflight-configuration-parity.md) — diagnostics and startup must resolve the same literal configuration; failed probes and missing LAN evidence stay unknown.
-- [Nginx repair backups](nginx-repair-backup-boundary.md) — backups must stay outside include paths; rollback must restore and validate the entire effective configuration.
+- [Nginx gateway and repair safety](nginx-repair-backup-boundary.md) — Mac port 8080 may be nginx; preserve gateway ownership and keep backups outside include paths.
 - [Mac Hub source and state migration](mac-hub-source-state-migration.md) — pin the fresh source separately; preserve older runtime custody and require independent target/recovery acceptance.
 - [Checkpoint lock diagnosis](checkpoint-lock-diagnosis.md) — INDEX_LOCKED can indicate an abandoned branch-reference lock, not a corrupt Git index.
 - [CRM operational record custody](crm-operational-record-custody.md) — preserve entered records and hidden-tab history; verify save/reload and rollback without touching real CRM data.
@@ -154,3 +154,5 @@
 - [Mac Hub identity availability](mac-hub-identity-availability.md) — local identity is explicit; optional Clerk keys never grant local/cloud ownership joins or prove all-app access.
 - [Follow-up category contract](follow-up-category-contract.md) — runtime categories can differ from older examples; use the validator's contract.
 - [API date validation boundary](api-date-validation-boundary.md) — adapt PostgreSQL timestamp text and ISO requests to generated Date validators before HTTP serialization.
+- [Talent Scout business KPIs](talent-scout-business-kpis.md) — operator-supplied staffing measures; define wins explicitly and require actual contact, submission, and cost evidence.
+- [Hub and Pi 1 hardware acceptance](hub-pi1-hardware-acceptance-scope.md) — qualify the selected Hub/Nucleus/integrated SpiderClaw/Pi 1 topology on equipment, not by removing warnings.

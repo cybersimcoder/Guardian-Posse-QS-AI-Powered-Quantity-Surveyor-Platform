@@ -14,3 +14,9 @@ Approved quarantine of an abandoned reference lock can be performed without rebu
 **Why:** This recovery path passed Git integrity, commit creation, and reference-lock checks while leaving the original index and main branch unchanged. Earlier assertions that all agent-side Git metadata operations were blocked were too broad.
 
 **How to apply:** Distinguish a verified Git source backup from a platform-created Replit checkpoint and from a database backup. Do not describe the first as proof that either of the latter exists.
+
+A shell-tool Git safety refusal is not itself a diagnosis of an abandoned lock or repository corruption.
+
+**Why:** Read-only diff/status inspections were refused by the tool's metadata-write guard even with optional Git locks disabled. The refusal text named an index lock but did not establish its existence or ownership.
+
+**How to apply:** Separate tool authorization from Git integrity evidence. Never delete or quarantine a lock solely because a tool guard mentions it; preserve the inspection-versus-mutation distinction when choosing an explicitly allowed read-only check.

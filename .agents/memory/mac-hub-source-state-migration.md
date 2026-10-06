@@ -3,6 +3,18 @@ name: Mac Hub source and state migration
 description: Upgrade source identity separately from preserved local operational custody.
 ---
 
+Mac Hub updates must preserve “all of our products working like they do now,”
+not just demonstrate the core command-center build.
+
+**Why:** The operator explicitly requested the latest local source with
+continuity of the existing product set, rather than a replacement that loses
+working applications or their data.
+
+**How to apply:** Inventory the actual working products and check their routes,
+authentication, records, integrations and entitlement behavior before cutover.
+Keep cloud-connected behavior unless an offline conversion is separately
+requested. A full repository copy or core build is not all-product acceptance.
+
 Use `$HOME/GuardianPosseHub-fresh` as the approved fresh Mac Hub checkout location,
 unless the operator explicitly changes that project destination.
 
@@ -13,6 +25,14 @@ filesystem root.
 **How to apply:** Keep the older runtime intact. An existing destination is a
 collision to investigate, not permission to delete, overwrite, or merge it.
 Folder approval alone does not authorize service cutover or attest recovery.
+An independently selected source-only review directory is not a replacement
+installation destination; keep the approved Hub destination unchanged unless
+the operator explicitly authorizes that separate change.
+
+**Why:** The operator confirmed that a uniquely allocated source-review folder
+allowed pinned source preparation without reusing an occupied fresh-Hub
+destination. Successful source staging does not approve that folder for runtime
+activation or establish the installed Hub's identity.
 
 The operator identified `$HOME/GuardianPosseHub` as the existing working
 installation to protect; native directory metadata confirmed that location,
@@ -109,6 +129,9 @@ readiness or authorization to promote a codebook.
 
 **Why:** PostgreSQL and login-Keychain custody extend beyond the checkout,
 and configured paths or copied receipts do not prove a running new runtime.
+The operator confirmed private, checksum-verified source preservation without
+cleaning the working checkout; that successful preservation route establishes
+neither database recovery nor native release acceptance.
 
 **How to apply:** Keep the old tree intact, require separately accepted
 recovery evidence, and obtain fresh target observations for startup, identity,
@@ -166,3 +189,34 @@ environment without signing/application credentials, frozen-lockfile installs
 with hooks disabled, and private stage-local package configuration/storage.
 Fail explicitly rather than upgrading tools, changing the lockfile, executing
 database tests, or treating an unsigned build as installed/native-accepted.
+
+## Older Hub navigation repair
+
+Treat a narrow native navigation repair separately from a backend migration.
+An explicitly labeled read-only compatibility view may use existing protected
+Mac evidence without installing newer project-governance capabilities.
+
+**Why:** The operator's working Hub retained older frontend source alongside
+Mac-local API and startup changes. A whole-checkout update could discard those
+operational fixes merely to repair navigation and a missing browser route.
+
+**How to apply:** Preserve native backend/startup exceptions, verify incoming
+source preimages and new-path absence, and compile against the exact older source.
+Validate activation with the actual compiled assets, preserve old lazy-load
+chunks, and verify that the selected listener serves the new index. Keep missing
+backend features explicit; an unsigned source hotfix and simulated activation
+do not establish signed-in native acceptance or production readiness.
+
+Missing diagnostics in an older working checkout must not trigger an in-place
+pull or installation. Diagnostic observations must bind the existing runtime
+checkout, not a newer tool checkout used to obtain the collector.
+
+**Why:** A working Mac lacked the newer preflight helper. Running that helper
+from a staged source tree would otherwise report the tool's commit as though
+it were the installed runtime baseline. The operator subsequently reported
+successful standalone observation-file creation without updating the checkout;
+file creation alone did not establish health or native acceptance.
+
+**How to apply:** Use a bounded standalone observation or an explicitly
+targeted collector, retain the actual source mismatch, and label unsigned
+HTTP/job observations separately from native acceptance and enforcement.

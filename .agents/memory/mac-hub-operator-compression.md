@@ -28,6 +28,26 @@ operator works, alongside LSOA and PCM status. Improve visibility and evaluate
 the tools already built rather than replacing the working installation or
 introducing a different compression product.
 
+On 2026-10-05 the operator identified the Hub target as a MacBook Pro and
+requested tracking of all products currently installed there, specifically
+Nucleus compression and SpiderClaw compliance.
+
+**Why:** This is physical-Hub operational visibility, not a request to replace
+the working installation or present the hosted product catalogue as its inventory.
+
+**How to apply:** Distinguish delivered payloads, installed native components,
+observed runtime activity, and evidence-backed compliance. State incomplete
+inventory coverage explicitly; directory or build presence alone is not activation.
+
+For Hub Governance, the operator explicitly selected the installed local Mac
+Hub page instead of adding a Mac-to-cloud telemetry connection.
+
+**Why:** Opening the hosted site on the Mac still reads the hosted API and
+does not identify or authorize the native Mac runtime.
+
+**How to apply:** Use the existing native page and verified local account.
+Do not add a cloud relay or weaken local evidence gates without a new request.
+
 **Why:** The user explicitly redirected work toward the working Mac Hub's
 operator view and always-visible Nucleus compression. Cloud API-host health
 must not be mistaken for a diagnosis of that installed Mac.
@@ -52,14 +72,27 @@ runtime bytes or permission to overwrite Mac-local work.
 
 The operator performs physical Mac changes with agent-guided Terminal steps
 and handles any GitHub push afterward. Proven field changes must roll into
-both white-label installation delivery and the KojieHub/Mac Hub installer.
+both white-label installation delivery and the KojieHub/Mac Hub installer,
+plus every other affected product download and installation path. A fix that
+works only through conversation instructions is not complete product delivery.
+
+Initial source checks must also work when the installed Mac has no current
+diagnostic script. Do not require a source update before observing the old Hub.
+
+**Why:** The operator's existing checkout lacked the exact checker in all
+expected working/review folders; that absence did not diagnose a broken Hub.
+
+**How to apply:** Supply a self-contained, checksum-verified copy of the
+reviewed read-only collector. Keep the physical target explicit, stop on
+delivery or target errors, and do not treat a checksum as a release signature.
 
 **Why:** The operator explicitly requested using their hands for Mac changes,
 then pushing to GitHub if needed, with no conversation-only installation fixes.
 
 **How to apply:** Give one bounded, exact-target step at a time, retain recovery
 and validate its result before advancing. Reuse shared installer helpers where
-appropriate; validate both delivery paths rather than assuming package parity.
+appropriate; validate affected installer and downloadable package paths rather
+than assuming source changes have updated built delivery bytes.
 Do not push to GitHub on the operator's behalf without new explicit approval.
 
 An older working native Hub can have functional local-account login while its
@@ -78,3 +111,15 @@ This is a compatibility approach, not permission to claim native acceptance.
 
 For customer identity provisioning and access acceptance, see
 [Mac Hub identity availability](mac-hub-identity-availability.md).
+
+The operator wants the existing Hub to be deployable at a data center as a
+“catalyst for data compression on through and output,” with trained codebooks
+a critical priority when they provide measured value.
+
+**Why:** The requested product outcome is operational ingest-to-restoration
+compression on this physical Hub, not just generation of a codebook file.
+
+**How to apply:** Establish an authorized ingest integration and compatible
+receiver/decoder before claiming throughput compression. Network attachment
+alone is not traffic interception authority. Measure codebook benefits against
+the same-input NC2 baseline; neither codebooks nor compression are encryption.

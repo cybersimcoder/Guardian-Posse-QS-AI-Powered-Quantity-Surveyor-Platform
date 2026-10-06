@@ -87,7 +87,20 @@ export const signingPayload = (r) => canonicalJson({
 export const receiptHash = (p) => crypto.createHash("sha256").update("GP-PI-RECEIPT-v1\0").update(p).digest("hex");
 const endpoint = (base, route) => `${base.replace(/\/$/, "")}${route}`;
 export function assertApiUrl(url) {
+  if (typeof url !== "string" || url !== url.trim() || /[\\\x00-\x20]/.test(url)) {
+    throw new Error("invalid API base URL");
+  }
   let u; try { u = new URL(url); } catch { throw new Error("invalid API base URL"); }
+  let decodedPath;
+  try { decodedPath = decodeURIComponent(u.pathname); } catch { throw new Error("invalid API base path"); }
+  if (u.username || u.password || u.search || u.hash ||
+      /(?:^|\/)api\/?$/i.test(decodedPath) ||
+      decodedPath.includes("//") || /%2f|%5c/i.test(u.pathname)) {
+    throw new Error("API upstream base must not contain credentials, query, fragment, ambiguous separators or a terminal /api");
+  }
+  if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0") {
+    throw new Error("Hub TLS verification must remain enabled");
+  }
   if (u.protocol === "https:") return url;
   const octets = u.hostname.split(".").map(Number);
   const ipv4 = octets.length === 4 && octets.every(n => Number.isInteger(n) && n >= 0 && n <= 255);
@@ -302,10 +315,12 @@ function pendingMarssimSurvey(lastSurveyDigest) {
   }
 }
 async function post(url, body, headers = {}) {
-  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body), signal: AbortSignal.timeout(15000) });
+  const r = await fetch(url, { method: "POST", redirect: "error", headers: { "content-type": "application/json", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body), signal: AbortSignal.timeout(15000) });
+  if (r.redirected || (r.status >= 300 && r.status < 400)) throw new Error("Hub redirects are not permitted");
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
-    const error = new Error(`HTTP ${r.status}: ${data.error || "request failed"}`);
+    // Never reflect arbitrary peer text: it may contain credentials or payloads.
+    const error = new Error(`HTTP ${r.status}: request failed`);
     error.name = "ApiResponseError";
     error.status = r.status;
     throw error;

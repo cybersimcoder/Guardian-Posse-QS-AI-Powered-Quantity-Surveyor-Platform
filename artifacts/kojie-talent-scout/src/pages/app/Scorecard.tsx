@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { RecruitingKpiPanel } from "@/components/RecruitingKpiPanel";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -357,6 +358,7 @@ export default function Scorecard() {
         </header>
 
         {/* ── 1. Hero counts ─────────────────────────────────────────────── */}
+        <RecruitingKpiPanel />
         <div className="grid sm:grid-cols-3 gap-3">
           <HeroTile icon={Briefcase} label="Active reqs" value={activeReqs} sub="scouts with status=active" />
           <HeroTile icon={Users} label="In pipeline" value={inPipeline} sub="excl. hired & rejected" />

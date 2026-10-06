@@ -1255,14 +1255,14 @@ content_type = "text/markdown"
 id = "CewHrcE5oGhZez6riHD8H"
 uri = "file://docs/offline-edition/SOVEREIGN_PI1_GPRTOS_INSTALLATION.md"
 type = "text"
-title = "Sovereign Pi 1 — GP_RTOS installation instructions"
-description = "Host-specific prerequisite checks, verified published media, independent signing-key trust, gated dry run and installation, receipt checks and recovery. Installation has not been performed."
+title = "Sovereign Pi 1 — GP_RTOS installation guide"
+description = "Existing step-by-step guide: prerequisites, checked download, trusted signing key, dry run, approved installation, verification receipts, and recovery. Covers the Linux POSIX proof package, not a replacement operating system."
 logical_id = "f1ef1011-cb23-4266-914a-b840b63d8fd5"
 content_hash = "sha256:d3fe8acc1ff0acab452aeb1689840e6c8d3321e68eb7fbee31e008d0f047c8c3"
 size = 7602
-mtime_ms = 1791121167708
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f1ef1011-cb23-4266-914a-b840b63d8fd5/c3e9c692-ea94-4e2d-bdc7-429491d17d98"
-storage_version_token = "1791121315382169"
+mtime_ms = 1791158838755
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f1ef1011-cb23-4266-914a-b840b63d8fd5/08b4a95d-439d-4464-af43-6e7487af2082"
+storage_version_token = "1791207264720462"
 content_type = "text/markdown"
 
 [[outputs]]
@@ -1404,3 +1404,115 @@ mtime_ms = 1791161184530
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4db2a054-ac86-4aee-ad3c-1817801c9a1b/3570a018-bd38-4fce-aa85-e607a8710b1c"
 storage_version_token = "1791161607002383"
 content_type = "text/html"
+
+[[outputs]]
+id = "t5Ag3ftE4-R7564Ann_zL"
+uri = "file://exports/mac-hub/guardianpossehub-source-readiness.html"
+type = "html"
+title = "Mac Hub — source sync, safe clone and readiness report"
+description = "Verified Replit/GitHub source pin, source-only clone instructions, read-only Mac comparison, and remaining production-release gates. No Mac installation or cutover was performed."
+logical_id = "a74cf95c-037a-4c2e-8848-05fc7d367f02"
+content_hash = "sha256:a74af8127178012f6582c482efc8e5801b6f763e65ebb1fe3a210b51e791af0f"
+size = 7241
+mtime_ms = 1791163298154
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a74cf95c-037a-4c2e-8848-05fc7d367f02/b7f8e86c-b92e-44e0-80dc-b475d6bbad79"
+storage_version_token = "1791163340771327"
+content_type = "text/html"
+
+[[outputs]]
+id = "lMkvhNlAHMK2Jd7H8Of75"
+uri = "file://exports/mac-hub/guardianpossehub-standalone-source-check.html"
+type = "html"
+title = "MacBook Pro — standalone read-only Hub check"
+description = "Copyable, checksum-verified diagnostic that requires no installed checker, Git clone or update. Reads selected source hashes and Git identity; does not change the Hub or database."
+logical_id = "fb41e708-a0ad-476a-9719-7ce7526b935e"
+content_hash = "sha256:f303f4f6c193196e8919958a7c72ae4e542fffc8fab3a6b87ba88dfef12c5503"
+size = 6892
+mtime_ms = 1791202757667
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fb41e708-a0ad-476a-9719-7ce7526b935e/a8182f3d-b5bd-4c68-ba34-4c4098912abc"
+storage_version_token = "1791202783557755"
+content_type = "text/html"
+
+[[outputs]]
+id = "1h63Ielu-IWcPvKWf91n4"
+uri = "file://exports/mac-hub/mac-hub-governance-preflight.html"
+type = "html"
+title = "Mac Hub Governance — Read-only Preflight"
+description = "Open this document on the MacBook Pro, copy its source-check command into Terminal, and run the listener check. It does not install, restart, change accounts, or alter keys/data."
+logical_id = "0fab490f-3f34-4d13-80f9-7436d6a66580"
+content_hash = "sha256:f15385027ac58c6cb4f4d3379cbf2b28e80e80023e772a1ec47919cb65167973"
+size = 8284
+mtime_ms = 1791210028191
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0fab490f-3f34-4d13-80f9-7436d6a66580/2b2631aa-4d4d-41bc-bdd3-756880a5dd4c"
+storage_version_token = "1791210082446931"
+content_type = "text/html"
+
+[[outputs]]
+id = "1dR4m5KisaiFhWoa60kMJ"
+uri = "file://exports/mac-hub/mac-hub-ui-repair.html"
+type = "html"
+title = "Mac Hub UI repair — check and apply commands"
+description = "Open on the MacBook Pro. Read-only preflight first, then a backed-up frontend-only repair. Preserves native API/startup, database, keys, nginx and Nucleus; no service restart. Physical Mac acceptance remains unverified."
+logical_id = "c524a50b-897e-4df3-a632-636e18f8640a"
+content_hash = "sha256:4586270c26fd764350a46dcaf498414978fe8d57fcd2c50089fe245bfdd939dd"
+size = 190228
+mtime_ms = 1791214191979
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c524a50b-897e-4df3-a632-636e18f8640a/0168368a-b34b-4205-9afc-38e24ab71ac6"
+storage_version_token = "1791214480435514"
+content_type = "text/html"
+
+[[outputs]]
+id = "WcSkORPaDwOilAPBsFJzk"
+uri = "file://deliverables/production-governance-2026-10-05/Production-Governance-Acceptance.pdf"
+type = "pdf"
+title = "Production governance acceptance checklist"
+description = "Six ordered gates, source-check results, and the native qualification handoff. Production status: NOT_READY."
+logical_id = "b00ce554-7154-4715-9a69-3859dc8fb132"
+content_hash = "sha256:a0c672cf052b67abfbb9aff34fca4f7bd8423822cebb80a34b0ffa941f885a54"
+size = 11867
+mtime_ms = 1791217995219
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b00ce554-7154-4715-9a69-3859dc8fb132/eab738d6-a387-4eeb-8227-4d2cd8c37163"
+storage_version_token = "1791218254575906"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "ZHp8ZxOoQEZ9ij-2Pxqa1"
+uri = "file://deliverables/production-governance-2026-10-05/Production-Governance-Evidence.zip"
+type = "unspecified"
+title = "Unsigned governance evidence dossier"
+description = "Checklist, machine-readable assessment, selected test observations and verified checksums. This is not signed release media or production approval."
+logical_id = "5ead0955-888d-40c3-abe4-d1e361f890b0"
+content_hash = "sha256:f009198ade2e0b4edd473812b30bea8ecc293e6a00dd1c0221a68af89e251e2f"
+size = 19735
+mtime_ms = 1791218222494
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5ead0955-888d-40c3-abe4-d1e361f890b0/0b806fcf-3642-45bc-8e88-5f6097346db2"
+storage_version_token = "1791218255162436"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "5B-lJHGQxvD3fjT84B6ca"
+uri = "file://exports/guardian-posse-hub-pi1-flow.png"
+type = "image"
+title = "Guardian Posse Hub + Pi 1 — Flow Diagram"
+description = "Downloadable PNG showing Nucleus and integrated SpiderClaw on the Hub, operator approval, local evidence storage, and the intended GP_RTOS exchange with Sovereign Pi 1."
+logical_id = "ed8eba96-21bc-4750-aab3-c71e3cd17ef5"
+content_hash = "sha256:6a9af84de1e54510b0f2a63213a479b7f976c48dd8e9078dfebe4c34f717d1da"
+size = 936858
+mtime_ms = 1791240146041
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ed8eba96-21bc-4750-aab3-c71e3cd17ef5/3c582a4d-f8b9-428a-975f-e52bde84fde2"
+storage_version_token = "1791240154401441"
+content_type = "image/png"
+
+[[outputs]]
+id = "UOMFkrForQ3GWzcVsL1uL"
+uri = "file://exports/guardian-posse-hub-pi1-flow.pdf"
+type = "pdf"
+title = "Guardian Posse Hub + Pi 1 — Printable PDF"
+description = "Single-page printable version of the concept architecture diagram. Intended flows are distinguished from verified hardware operation."
+logical_id = "c14ae01e-d206-450e-bddf-b179377601e5"
+content_hash = "sha256:e5467da910de529020423dfcda410743a16ad54dac0661da1281a8b77a20f584"
+size = 146935
+mtime_ms = 1791240147373
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c14ae01e-d206-450e-bddf-b179377601e5/f3c1fe53-f195-4c65-b9fb-433784cb75dd"
+storage_version_token = "1791240155170641"
+content_type = "application/pdf"

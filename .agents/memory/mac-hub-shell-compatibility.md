@@ -42,6 +42,11 @@ Do not use `"$source_pin:relative/file"`.
 **Why:** zsh treats a colon immediately after an unbraced variable as a
 parameter modifier. A verified fetch succeeded but the subsequent extraction
 used a mangled revision/file argument and stopped before running the tool.
+The operator also observed a Terminal session-save "parameter not set" error
+after a bare strict-subshell staging guard stopped on an existing destination.
+The precise cleanup cause was not independently isolated; it reinforces keeping
+recipe options separate from interactive-shell cleanup. A cleanup error does
+not establish a failed clone or an unhealthy Hub.
 
 **How to apply:** For immutable operator instructions, prefer a literal
 `'commit:relative/file'` argument. Bash syntax checks alone cannot detect

@@ -1,0 +1,12 @@
+Selected test-result observations; unsigned; see assessment for scope.
+ ✓ src/lib/spiderclaw-readonly-command.test.ts (12 tests) 5ms
+ ✓ src/services/piCommandLifecycle.test.ts (5 tests) 11ms
+ ✓ src/services/sovereignDogfoodingGate.test.ts (6 tests) 16ms
+ ✓ src/routes/sovereign-dogfooding.integration.test.ts (4 tests) 3422ms
+ ✓ src/routes/guardian-governor.postgres.integration.test.ts (24 tests) 6247ms
+ FAIL  src/routes/sc-command-agent.boundary.test.ts [ src/routes/sc-command-agent.boundary.test.ts ]
+Error: [vitest] No "requireAdmin" export is defined on the "../middleware/security.js" mock. Did you forget to return it from "vi.mock"?
+ FAIL  src/routes/sc-command-agent.scope.test.ts [ src/routes/sc-command-agent.scope.test.ts ]
+Error: [vitest] No "requireAdmin" export is defined on the "../middleware/security.js" mock. Did you forget to return it from "vi.mock"?
+ Test Files  2 failed | 5 passed (7)
+      Tests  51 passed (51)

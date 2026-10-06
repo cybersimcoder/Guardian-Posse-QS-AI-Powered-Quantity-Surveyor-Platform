@@ -20,7 +20,8 @@ import {
   Heart, Plane, BrainCircuit, Search, X as XIcon, ScanLine,
   Target, Usb, Play, Settings, Hash, Clock,
 } from "lucide-react";
-import { useAuth } from "@/lib/authContext";
+import { useAuth, isOfflineMode } from "@/lib/authContext";
+import { LocalHubFleetView } from "@/components/LocalHubFleetView";
 import { NucleusOperatorTelemetry } from "@/components/NucleusOperatorTelemetry";
 import { isSuperAdminEmail } from "@workspace/admin-emails";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -3761,6 +3762,12 @@ function formatAgeShort(ms: number): string {
 }
 
 function SovereignPiFleetPanel() {
+  return isOfflineMode
+    ? <LocalHubFleetView title="Live Pi Fleet Attestation" embedded />
+    : <LegacySovereignPiFleetPanel />;
+}
+
+function LegacySovereignPiFleetPanel() {
   const [fleet, setFleet] = useState<FleetResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
@@ -3770,6 +3777,7 @@ function SovereignPiFleetPanel() {
     setErr(null);
     try {
       const res = await fetch(`${API}/api/pi-telemetry/sovereignpi-fleet`, {
+        headers: apiHeaders(), credentials: "include", cache: "no-store",
         signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);

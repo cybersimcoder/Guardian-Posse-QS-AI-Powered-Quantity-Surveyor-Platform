@@ -8,8 +8,7 @@ const { query, execFile } = vi.hoisted(() => ({
 }));
 vi.mock("@workspace/db", () => ({ pool: { query } }));
 vi.mock("node:child_process", () => ({ execFile }));
-vi.mock("../middleware/security.js", async (importOriginal) => ({
-  ...await importOriginal<typeof import("../middleware/security.js")>(),
+vi.mock("../middleware/security.js", () => ({
   verifyToken: vi.fn(() => ({ email: "operator@example.invalid", isAdmin: true })),
   requireAuth: (req: express.Request, res: express.Response, next: express.NextFunction) =>
     req.headers.authorization === "Bearer signed-fixture"

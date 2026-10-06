@@ -15,6 +15,15 @@ const base = (o: object = {}) => ({
   refresh: vi.fn(), ...o,
 });
 describe("NucleusOperatorTelemetry", () => {
+  it("labels cloud-local runtime as unavailable rather than down and empty field data as a missing handoff", () => {
+    hook.mockReturnValue(base({ runtimeScope: "api-host", field: q({ data: { ...operatorSnapshot(), nodes: [] } }) }));
+    render(<NucleusOperatorTelemetry />);
+    expect(screen.getByText("encoder: native source required")).toBeTruthy();
+    expect(screen.getByText("decoder: native source required")).toBeTruthy();
+    expect(screen.getByText("field: no owned node records")).toBeTruthy();
+    expect(screen.getByTestId("status-nucleus-local").textContent).toContain("not queried from cloud");
+    expect(screen.queryByText("encoder reported down")).toBeNull();
+  });
   it("shows the configured all-in-one profile without claiming power or mission acceptance", () => {
     hook.mockReturnValue(base({ health: q({ data: {
       deployment: { profile: "all-in-one", scope: "configuration-not-acceptance", piRequired: false,
