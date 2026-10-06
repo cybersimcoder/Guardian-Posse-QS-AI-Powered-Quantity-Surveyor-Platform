@@ -36,6 +36,14 @@ test("bounds first/tail sampling while preserving unclassified text privately", 
   assert.equal(result.sampledLogBytes, 32768); assert.deepEqual(result.failureSignatures, ["UNCLASSIFIED_WITHHELD"]);
   assert.ok(!JSON.stringify(result).includes("PRIVATE_UNKNOWN_MESSAGE"));
 });
+test("recognizes the exact private Mac pnpm-option failure without returning its raw text", t => {
+  const log = "\u2009ERROR\u2009 Unknown option: 'ignore-pnpmfile'\nDid you mean 'ignore-workspace'? Use \"--config.unknown=value\" to force an unknown option.\nFor help, run: pnpm help exec\n";
+  const f = fixture(t, log), result = collect(f);
+  assert.equal(result.logBytes, 166);
+  assert.equal(result.sampledLogSha256, "e33915eef61d759d4e9bc750bcfffba09c93af317434ecf654a0556e8dbd6761");
+  assert.ok(result.failureSignatures.includes("PNPM_OPTION_REJECTED"));
+  assert.equal(result.rawLogReturned, false);
+});
 test("mismatched receipt, wrong host/root and external log links stop", t => {
   const f = fixture(t); f.receipt.sourceCommit = "f".repeat(40);
   f.write("build-receipt.json", JSON.stringify(f.receipt));

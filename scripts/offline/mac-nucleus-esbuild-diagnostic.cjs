@@ -51,6 +51,7 @@ pin = "3babec0c8e062dffa38164b99454644c7d265a15" } = {}) {
   } finally { fs.closeSync(fd); }
   const text = log.toString("utf8"), signatures = [];
   for (const [id, re] of [
+    ["PNPM_OPTION_REJECTED", /Unknown option:\s*['"]ignore-pnpmfile['"]/i],
     ["CLI_COMMAND_NOT_FOUND", /command ["']?esbuild["']? not found|(?:ENOENT[^\n]*esbuild|esbuild[^\n]*ENOENT)|esbuild:\s*(?:command )?not found/i],
     ["MODULE_RESOLUTION_FAILED", /MODULE_NOT_FOUND|Cannot find module|ERR_MODULE_NOT_FOUND/i],
     ["DARWIN_OPTIONAL_PACKAGE_MISSING", /(?:@esbuild\/darwin-arm64[^\n]*(?:not found|could not be found|missing))|Cannot find module ['"]@esbuild\/darwin-arm64/i],

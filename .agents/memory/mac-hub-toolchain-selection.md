@@ -48,6 +48,22 @@ approval when the agreed build profile promises the existing toolchain only.
 Keep nested compiler commands on the same Node/pnpm pair as the parent build,
 without changing the interactive shell or login-service environment.
 
+For pnpm 10.26.1, do not pass the install-only `--ignore-pnpmfile` switch to
+`exec`. Use parser-compatible configuration arguments and early child-environment
+`NPM_CONFIG_IGNORE_PNPMFILE=true` across version, install, exec, run and nested
+commands. The generic config argument alone is not sufficient early suppression.
+
+**Why:** A native esbuild probe stopped in pnpm's argument parser before launching
+the installed binary. Real negative-control testing then showed that even a
+version query could load a workspace hook before command-specific configuration
+was applied; compiler mocks had not exposed either behavior.
+
+**How to apply:** Exercise the actual pinned pnpm parser in disposable fixtures,
+including a workspace hook that throws when loaded. Require hook-disabled
+positive checks and a hook-enabled negative control, with separate empty
+user/global configuration files. Preserve the failed native stage and publish
+corrected source separately rather than patching an immutable physical checkout.
+
 **Why:** Selecting a private pnpm entrypoint for only the first command can
 leave later subprocesses resolving a different global pnpm or Node from PATH,
 reintroducing version/configuration drift during an otherwise isolated build.

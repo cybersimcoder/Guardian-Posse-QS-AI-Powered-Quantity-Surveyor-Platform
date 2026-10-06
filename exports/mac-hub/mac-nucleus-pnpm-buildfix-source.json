@@ -1,0 +1,303 @@
+{
+  "schema": "gp.mac-nucleus.update-review.v1",
+  "repositoryUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
+  "cloneUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git",
+  "baseCommit": "1134fe36eeefcc93b308e7c89deb845f34ca58ad",
+  "reviewCommit": "3d05c99ab8bf6d422d91709f0564e5682f61d553",
+  "reviewTree": "d8825ff7a922476eadb02722a7850601b56cb2ab",
+  "reviewBranch": "review/mac-nucleus-pnpm-config-fix-0a348dbd0e80",
+  "productionUrl": "https://kojieai.com",
+  "sourceTransferState": "GITHUB_PIN_AND_ALL_SELECTED_OBJECTS_VERIFIED_NEW_MAC_TRANSFER_PENDING",
+  "softwareValidation": "SDK source unchanged from the previously built snapshot with 50 passing tests. Corrected builder: 18 existing tests plus 2 real pnpm parser/early-hook regressions passed. Diagnostic: 6 tests passed.",
+  "curatedCompatibility": "FULL_CURATED_API_UI_TREE_NOT_YET_QUALIFIED",
+  "productionReady": false,
+  "files": [
+    {
+      "blob": "cbe4c687dc724e98f22dd371f515216288654ba0",
+      "mode": "100644",
+      "path": "artifacts/api-server/src/app.ts",
+      "sha256": "12d34e28ef77a00589d5eb7fe40b44868910cece5b804b08ea5a0834b1609a86"
+    },
+    {
+      "blob": "349f5815da851080935e19305206fd464745f74c",
+      "mode": "100644",
+      "path": "artifacts/api-server/src/lib/embeddedCodec.smoke.test.ts",
+      "sha256": "e08b44a2365da7507af7b3b7a3895fdfacb101fdb34335f817ce35b0e06b0352"
+    },
+    {
+      "blob": "d3b8ffe45881662277f37ad3f29eb66930c85f2f",
+      "mode": "100644",
+      "path": "artifacts/api-server/src/lib/embeddedCodec.ts",
+      "sha256": "c2c249b747a40a3fe8627f0d04a88938b89d9b8329e62c34354f5bc90992ba3c"
+    },
+    {
+      "blob": "fb2e38a4e2f8efed10d3c0a4b9f78662acd4945b",
+      "mode": "100644",
+      "path": "artifacts/api-server/src/middleware/offlineNucleusAuth.ts",
+      "sha256": "e68029d408a9ffbe0a3dc5f354af37709253f864801e9831dc56430a5dc364c9"
+    },
+    {
+      "blob": "840ddb6bd710fc5ab9ce48911c9787f7b8bbc290",
+      "mode": "100644",
+      "path": "artifacts/api-server/src/routes/nucleus-proxy.auth.integration.test.ts",
+      "sha256": "d6336138db49571e008c4a440899948db0e14d95ab20a9a9841e34eee28d4e94"
+    },
+    {
+      "blob": "1bfc54c3e00a7e0cd2b7185b3d45dd600021aecf",
+      "mode": "100644",
+      "path": "artifacts/api-server/src/routes/nucleus-proxy.smoke.test.ts",
+      "sha256": "fa748bb173ca83fec6fc23a924bd190ef0828d205203fcecd09ad19fc922cb6a"
+    },
+    {
+      "blob": "00fe7095e33c90f2054f9a5576dd9c5e7f3c7525",
+      "mode": "100644",
+      "path": "artifacts/api-server/src/routes/nucleus-proxy.ts",
+      "sha256": "626a44dee1f9ba5656ecf1efde85c5c2f54f27512d65609c34af510d5bc4b998"
+    },
+    {
+      "blob": "322a02adff3233101f0db950e590492e9c2a47fe",
+      "mode": "100644",
+      "path": "artifacts/guardian-qs/src/components/NucleusCodecPanel.test.tsx",
+      "sha256": "2d0014b08f349ab0b0589a3aa37e447a768d8c8765580cb3f49e1228e64c3bf2"
+    },
+    {
+      "blob": "58082502ba28503fdfb2edec175dcfe1ea1828ff",
+      "mode": "100644",
+      "path": "artifacts/guardian-qs/src/components/NucleusCodecPanel.tsx",
+      "sha256": "7c4a679d61925a44e21e6e1dcda3e6e40a8c4c8f4ba1839bcc394d5984d33c53"
+    },
+    {
+      "blob": "ee0f3728806840662acee5e745570d2942bfe6d9",
+      "mode": "100644",
+      "path": "artifacts/guardian-qs/src/hooks/use-nucleus-codebooks.test.tsx",
+      "sha256": "ad1ed99b83ec7e560351af68b233155d11bc1fbea8ff82e1d2299762cd173348"
+    },
+    {
+      "blob": "8cb732f3786308d8ea44aa7cacdf1766604c050b",
+      "mode": "100644",
+      "path": "artifacts/guardian-qs/src/hooks/use-nucleus-codebooks.ts",
+      "sha256": "f4188cdd291db00a7971481008d691fd2a40d5a13f86c6d791fc153b0529981e"
+    },
+    {
+      "blob": "86fcc084797f4dadac6542a28f9ca53c6cb4f356",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/package.json",
+      "sha256": "f6f43ef8861db991983f6637ed3c72accbe55533c5ec9f9b05ff36c53946ec58"
+    },
+    {
+      "blob": "5c55a49be1fc516ed98051d419911100113d3cd3",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/bin/build-codebook.ts",
+      "sha256": "c99eb88a7bc429ffa8a58ce8275f6d0a4b49a7de6756f570b9473c6971fb6ed4"
+    },
+    {
+      "blob": "09c2fdd074278af51ce05307d46e036004e9fe20",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/bin/nucleus-field.ts",
+      "sha256": "67c6aec7f14249f354b1e1fc49efd4d454b2426c22b4bbe80dff9c3d72fb3aba"
+    },
+    {
+      "blob": "a0a7a233aa12964fa0e388b3213711db5d9b64df",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/codebookBuilder.test.ts",
+      "sha256": "4b4f8485de007ba14a8279a11e21fae881103c46d90f31604dc87cd0012245d5"
+    },
+    {
+      "blob": "837559c48a3ba192e1d969506c4e2494c7a69d88",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/codebookBuilder.ts",
+      "sha256": "0ffa61a0dea6350467e6dd0860377600940a0813c2dbffebf378e4c56c04df79"
+    },
+    {
+      "blob": "5ab5233b417637741d5cde0423ae94251f344476",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/codec.ts",
+      "sha256": "bee8e5c213b9616637e38f146239a2faa884b345bd2bed4f889087835039ae0d"
+    },
+    {
+      "blob": "7940800d1812f174fd35a1f5d8366d270a7f59fc",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/credentials.test.ts",
+      "sha256": "2e9ea649ff4e69a67919e18fc7a0b598252a4822d6b44e123b5b23ec98ef59ec"
+    },
+    {
+      "blob": "4d66a07226e6255014e60c515e43a86d50c7fc80",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/credentials.ts",
+      "sha256": "ba7883625508a4d676d9806f6892edbd65348ef57435b8fb004644598f679ace"
+    },
+    {
+      "blob": "f3ba8b25556febc5d0724f0c84339a90fc5ed527",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/fastCodec.ts",
+      "sha256": "1a70d3220087fdb74e573e4e310e4bb32cd07bbd19325355f9cbbc7478792fbd"
+    },
+    {
+      "blob": "0cc8e96332b91d6bf338c311e472d68d9ac98c1c",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/fieldEventWire.ts",
+      "sha256": "c4d6aa588138da81aa547fe7ba7097e63d7f57e11324c327953844e616e6be45"
+    },
+    {
+      "blob": "91eab162d4d8d949f5ab9d4fb0a3dc8ab873cae0",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/index.ts",
+      "sha256": "b4d5d8c855447bb367e646aea65a44a168c834f0a5d21e057d147e5621feaa13"
+    },
+    {
+      "blob": "7e745371ef71ec4f92e2da1fbf008c2ec3c6e905",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/nucleusClient.test.ts",
+      "sha256": "e5721c4a995f0b0db4d9a7fd89d739190116c9ba390f48eab11f254a249557a2"
+    },
+    {
+      "blob": "148bf615bb0f437d0a17d84ac41a2fce8d240116",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/nucleusClient.ts",
+      "sha256": "d0ad4ba31ea48fb3c0fc907fdb136b6f15fe54a3cac53ad653b6b57017522cc1"
+    },
+    {
+      "blob": "42fe232139a3a8350859c28c987bea6bda8306dd",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/offlineEventQueue.test.ts",
+      "sha256": "44177d717ec3b6677100cc0e106d10761baf6d9f232919d5bf47ea7c6881929e"
+    },
+    {
+      "blob": "aaa2ad154a0ba9fc22ede1f3c3e9154759618f56",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/offlineEventQueue.ts",
+      "sha256": "8d9a8be6002037d7d2cbafe5c251b16963069412474396fdb61438d898bc8a7a"
+    },
+    {
+      "blob": "75c9e3c280abfbd9a0ce43b9648e0e13dd44475e",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/privateKeyStorage.test.ts",
+      "sha256": "29848426a749878d393f412a2ebe5c3a5772d4c725febbe5d21de590e54a4f48"
+    },
+    {
+      "blob": "e451d70c013f5942ab2da8a045a7917fd5faf08a",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/privateKeyStorage.ts",
+      "sha256": "6b35c444ea8802574d25082b56046e7ba20d764d28afa938c1ff02f1d186c57e"
+    },
+    {
+      "blob": "f30a3e1de10b3887bb93b6d022cde0e4febeeac7",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/roundtripEvidence.test.ts",
+      "sha256": "4a73ac77e832220790476d2262f64b42a073f3a00fb9cd1b778538ebdcee3844"
+    },
+    {
+      "blob": "fc5c121f0060ed231b7cf0b3e8a837813b2b6c99",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/roundtripEvidence.ts",
+      "sha256": "19e47dc1679bac5fa22a9a17c0e7f7363c1dcdd3c47884d7c46e9a49995ebed2"
+    },
+    {
+      "blob": "e8d300565f155cb99e0074a4b38f5fda2adb2471",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/server.dualTelemetry.test.ts",
+      "sha256": "cb0b36c016f1698f9b00c625a4b1a96fffbb8fae48ae8deeecc332a0f2c3a0dd"
+    },
+    {
+      "blob": "ecc7b9928f50f7f7600b64aefe5aa973aceb0649",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/server.roundtrip.test.ts",
+      "sha256": "4f3b6c592bb627185ad729f1249bfc9717f790b4720d85a41ffd8ae5735b9108"
+    },
+    {
+      "blob": "893e84ebc846ffdab6f7bb2bf61b287336c4c7fd",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/server.test.ts",
+      "sha256": "23ba49a353a5ab7f894191d91d266005f960d7173fda0df594d5b8648410e4ce"
+    },
+    {
+      "blob": "e4fa08b87d6a2c565d3146cb8c17c0b2e57dbdd7",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/server.ts",
+      "sha256": "dac851838a1e6fdb13406eec65a9f93539450f8f995aee7027b75263fffbd332"
+    },
+    {
+      "blob": "387c96a43625073b4cdee5205b8660cb99a00408",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/telemetryMirror.test.ts",
+      "sha256": "84400f761eab9b9b185a4ab5568785cfa8f4f0ad441cb60e5282f7ded6626c51"
+    },
+    {
+      "blob": "c51eea2d2d0d7348b3896658389d67fee8f833dd",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/telemetryMirror.ts",
+      "sha256": "c78b431f040c30269db04f63aa1338092b85801f586203a0836fb751d0898eb9"
+    },
+    {
+      "blob": "c08fb603bb2c491a6cb8569809b0f2722d299123",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/telemetryMirrorFiles.test.ts",
+      "sha256": "cc3b0f3e063866946d042d04782b09e037f7ecff955552e7d6e635c5ad2c74b0"
+    },
+    {
+      "blob": "5ef6acda3dbbdef966664f90d19f4d7d5a88a914",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/src/telemetryMirrorFiles.ts",
+      "sha256": "f992d856572bd7817fab513df5fcb11aa545f5d49ca921c154de0bd9286b4e5d"
+    },
+    {
+      "blob": "2dceb78fd5734dd04be2985ed9ee8ed1d6c73788",
+      "mode": "100644",
+      "path": "lib/nucleus-sdk/tsconfig.json",
+      "sha256": "1e99c9abbde1ec193c6e951cbc6f7f04be112cb03dc471873235b3c5b91021d8"
+    },
+    {
+      "blob": "720059323d07ac03eca1650b49bf2c4a1f81be3f",
+      "mode": "100644",
+      "path": "scripts/offline/build-isolated-mac-hub.cjs",
+      "sha256": "0a348dbd0e80c7e2f7f3ebb6d2d7c856133b1ef8cf7fab216401ef8ad5d82eee"
+    },
+    {
+      "blob": "4ac5adec4065ad52c3b0a45ca424d31ed34a2a23",
+      "mode": "100644",
+      "path": "scripts/offline/mac-isolated-build-source.cjs",
+      "sha256": "ebd295601cc448f69e12ccbf74f155b306fcc73404b60e02af0f3cc2dbce3141"
+    },
+    {
+      "blob": "4151fecb8efded5b6f7f5ff84bf380fd3b048867",
+      "mode": "100644",
+      "path": "scripts/offline/mac-nucleus-controlled-update.md",
+      "sha256": "a64980573825778c5b12ec86ff086c5f60158eb43c8c64999f8c2d1c5aa62637"
+    },
+    {
+      "blob": "cc2f7873f64ddfb0c48f7f43d23fa532558a7ff5",
+      "mode": "100644",
+      "path": "scripts/offline/render-mac-nucleus-update-report.mjs",
+      "sha256": "91a4a2a597ab63de590e078c33211b05d56e20513f370e331769e18e826481ff"
+    },
+    {
+      "blob": "ad483b17adf6b0c202bd4ce20a95df6c5452e5aa",
+      "mode": "100644",
+      "path": "scripts/offline/test-build-isolated-mac-hub.cjs",
+      "sha256": "92acd44d7eeed119d340908d1e171aeb35348ba4921006e74061be9bdcd497b8"
+    },
+    {
+      "blob": "99768de3a183e386b27247e3f7a3ccef6059f283",
+      "mode": "100644",
+      "path": "scripts/offline/test-render-mac-nucleus-update-report.mjs",
+      "sha256": "b88248f27b35b47df896c29ef2f4d124d88a186ef33f1fe16abd9bb81c823326"
+    },
+    {
+      "blob": "28b7fc4becebc94f695b9812780914857f5099dc",
+      "mode": "100644",
+      "path": "scripts/offline/test-isolated-builder-pnpm-options.cjs",
+      "sha256": "e11003ca741816cd3932e4705086b4108abce0d79384104fb5d77e5f73a19c62"
+    }
+  ],
+  "defaultBranchStillAtVerifiedBase": true,
+  "reviewParentCommit": "3babec0c8e062dffa38164b99454644c7d265a15",
+  "selectedFileManifestSha256": "c25833265ea31d4c9425f3aafccedab0a0ec7342053670abe41dfcd8f34db109",
+  "buildRepair": {
+    "cause": "pnpm 10.26.1 rejects the install-only --ignore-pnpmfile flag on exec before esbuild starts",
+    "macFailureLogMatchedBySha256": true,
+    "macFailureLogSha256": "e33915eef61d759d4e9bc750bcfffba09c93af317434ecf654a0556e8dbd6761",
+    "correction": "Parser-compatible config argument plus NPM_CONFIG_IGNORE_PNPMFILE=true for early and inherited hook suppression",
+    "nativeBuildOfCorrection": "NOT_PERFORMED",
+    "originalReviewUnchanged": true
+  }
+}
