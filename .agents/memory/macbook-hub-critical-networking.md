@@ -37,3 +37,16 @@ version, rather than an assumed Apple Silicon profile.
 **How to apply:** Test against that macOS/ARM64 target and recheck the version
 at release acceptance. Do not infer Hub connection or GP_RTOS installation
 from the hardware inventory.
+
+The operator requires the first single-Mac data-center demonstration to include
+both a device stream and an API, with a full-duplex action process. The specific
+device, protocol, action, and data classification are not yet identified.
+
+**Why:** Passive health or one-way compression does not satisfy the requested
+operational use; conversely, "full duplex" is not blanket authority to act on
+equipment.
+
+**How to apply:** Bind an enrolled device stream to an authorized API action
+with exact scope, human approval for system changes, durable accept-before-effect,
+and signed terminal outcome before production claims. Keep the native Mac Hub
+and its working listeners intact while qualifying the first device contract.
