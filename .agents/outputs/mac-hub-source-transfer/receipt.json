@@ -1,0 +1,28 @@
+{
+  "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
+  "private": true,
+  "branch": "mac-hub/latest-source-2026-10-05-4538240",
+  "commit": "6ecc2f9a7e4953b127659c2f34f8430685f79fbf",
+  "sourceTree": "a2868d061189e2d45a0f590819f7c3d3ef672a90",
+  "workspacePin": "4538240a683443a2ab03e18e4e813604e7926817",
+  "fileCount": 9392,
+  "changedFiles": 221,
+  "removedFromCandidate": 5,
+  "defaultBranch": "master",
+  "defaultBefore": "1134fe36eeefcc93b308e7c89deb845f34ca58ad",
+  "defaultAfter": "1134fe36eeefcc93b308e7c89deb845f34ca58ad",
+  "defaultUnchanged": true,
+  "fullFileAndModeVerification": true,
+  "automationException": {
+    "path": ".github/workflows/mac-hub-baseline.yml",
+    "retainedSha": "8b3c74593abcbd50b772d3df044423690d94e4d7",
+    "latestWorkspaceSha": "5bbac25003545f96545dfdb09c03bba533dddb14",
+    "reviewPath": "docs/offline-edition/review/mac-hub-baseline.workflow.yml",
+    "reason": "GitHub connection lacks workflow scope; automation is unchanged"
+  },
+  "sourceOnly": true,
+  "productionReady": false,
+  "signatureVerification": "unsigned source snapshot",
+  "branchUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/tree/mac-hub/latest-source-2026-10-05-4538240",
+  "guideUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/blob/6ecc2f9a7e4953b127659c2f34f8430685f79fbf/docs/offline-edition/MAC_LATEST_SOURCE_REVIEW.md"
+}

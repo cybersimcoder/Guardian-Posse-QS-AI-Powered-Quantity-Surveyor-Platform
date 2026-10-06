@@ -3,6 +3,32 @@ name: GitHub baseline sync safety
 description: How to avoid misreading Git divergence and overwriting a private remote from stale local tracking data.
 ---
 
+A working GitHub OAuth connection with `repo` scope can still lack permission
+to change Actions workflows. A tree write containing a changed workflow may
+return a misleading HTTP 404 while ordinary source writes succeed.
+
+**Why:** Repository administrator/push permissions did not supply the separate
+OAuth `workflow` scope during a private Mac source transfer.
+
+**How to apply:** Diagnose a failing write with a bounded ordinary-source
+comparison and returned scopes before treating it as an inaccessible repo.
+Do not bypass or silently alter automation. For source-only delivery, preserve
+the existing workflow and disclose an exact review-only copy outside the
+automation directory, or obtain the required separate permission.
+
+GitHub source-transfer failures must distinguish JSON authorization errors
+from non-JSON gateway rejections. Raw source/script bodies can fail at the
+gateway even when the same authorized Git data operation accepts encoded bytes.
+
+**Why:** Inline source-tree requests encountered HTML responses and a worker
+disconnect; bounded byte-encoded blob writes and hash-only tree updates
+completed with independently matching source hashes.
+
+**How to apply:** Use supported byte-preserving transport, retain bounded
+progress outside an execution session, and verify side effects before retrying.
+Publish a new branch only after the complete file/mode inventory matches; do
+not treat encoding or source hashes as new authority or release signatures.
+
 When synchronizing this large workspace to GitHub, parse the two numbers from `git rev-list --left-right --count local...remote` separately; compact tool output can visually collapse a tab and turn `95	0` into a misleading `950`. The local remote-tracking ref may be stale, so a fast-forward claim requires checking the live remote tip before pushing. Never use force push to resolve uncertainty.
 
 **Why:** A prior read mistook ahead-only history for divergence because the displayed counts had no visible separator. The private GitHub endpoint can also refuse anonymous smart-HTTP access even while the local tracking ref is available.
