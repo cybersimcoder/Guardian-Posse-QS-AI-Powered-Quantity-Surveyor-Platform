@@ -1782,3 +1782,17 @@ mtime_ms = 1791326390301
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c5112db5-271e-4f1e-bda0-9fb6371f4511/8f1fb86a-7a1f-42af-a22f-47fbbd4f0a5b"
 storage_version_token = "1791326465722645"
 content_type = "text/html"
+
+[[outputs]]
+id = "X8zwowgZLFVAScfI0nay6"
+uri = "file://exports/mac-hub/mac-nucleus-finalfix-isolated-build.html"
+type = "html"
+title = "Mac final-fix — copy isolated native build command"
+description = "Builds the already-staged, pinned candidate in a new private stage using verified existing pnpm 10.26.1. No re-staging, runtime activation, working-Hub restart or state migration."
+logical_id = "cf8ebdf6-c359-4417-847e-625c66fb6730"
+content_hash = "sha256:5e4950004536a991202c37beb2a13f3c0260d54d692c1345504485a29174814a"
+size = 35253
+mtime_ms = 1791328463420
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/cf8ebdf6-c359-4417-847e-625c66fb6730/7a0cacd4-73d6-419e-92b9-c7cc0d8b0bb8"
+storage_version_token = "1791328488868267"
+content_type = "text/html"
