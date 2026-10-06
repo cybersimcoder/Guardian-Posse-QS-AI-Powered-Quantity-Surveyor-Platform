@@ -143,3 +143,19 @@ data source, authorized adapter, compatible decoder and measured wire costs.
 Separate telemetry/evidence collection from automatic compliance determinations
 and flight-control authority. This stated product goal does not itself authorize
 inline routing, network changes, drone commands or activation on the working Mac.
+
+The supplied equipment photos identify a Spectrum WiFi 7 router labeled
+**SBE1V1K**, with LAN ports marked Ethernet 1G and an Internet port marked 10G.
+A separate device is labeled D3.1 SMB Modem. These are observed labels, not
+verified link speeds, management-export capabilities or permission to rewire.
+The operator specified Leica cameras as the intended drone data source.
+
+**Why:** The operator explicitly reminded the agent that router photos were
+already supplied. Asking for that same identification again delayed the
+equipment-first test and ignored available evidence.
+
+**How to apply:** Use the existing photos before asking for router identification.
+Do not reproduce sticker passwords, QR codes, network names, serial numbers or
+MAC addresses in memory or customer materials. Preserve the existing modem/WAN
+connection. Identify the exact Leica payload and supported data interface;
+camera/survey data does not establish aircraft telemetry or command protocol.
