@@ -4,7 +4,7 @@
 - [Host-affecting installer execution boundary](host-installer-execution-boundary.md) — execution is admin-only, host-bound, globally serialized, atomically claimed, and terminated as a process group.
 - [Post-merge reconciliation disconnect](post-merge-reconciliation-disconnect.md) — a runner disconnect can occur after successful setup when reconciliation restarts services; verify side effects before retrying.
 - [LSOA agent boundaries](lsoa-agent-boundaries-index.md) — native releases, loopback models, governed compression, enrollment, GUI evidence and connector limits.
-- [Patent DOCX presentation conversion](patent-docx-presentation-conversion.md) — preserve full visible titles; Word metadata caps at 255 chars; unresolved duplicate dockets block generated filing-style covers.
+- [Patent preparation and evidence](patent-preparation-index.md) — filing-status claims, numbering, DOCX title boundaries, drawing legibility and scoped PDF regeneration.
 - [FPE-HARVEST-Pi governed demo boundary](fpe-harvest-pi-governed-demo.md) — demo controls are human-approved simulated state only; only fresh enrolled Ed25519 nodes qualify; evidence stays sanitized and advisory.
 - [Production readiness validation](production-readiness-validation.md) — Pi guards must distinguish bootstrap from Express readiness; mailparser requires linkify-it 5.0.2, not v6’s changed CommonJS shape.
 - [Vitest mock and hook scoping](vitest-mock-hoisting-scoping.md) — hoisted mock factories cannot rely on test-file variables; returned reset functions may become cleanup callbacks.
@@ -17,7 +17,6 @@
 - [pdf-parse version + import pattern](pdf-parse-import.md) — pin to v1.1.1; use lazy `{ default: pdfParse } = await import("pdf-parse")`; v2 exports a class (PDFParse), not a callable.
 - [SpiderClaw first-boot governance gate](spiderclaw-firstboot-governance-gate.md) — extract verified bundle before schema; poll readiness boundedly; allow tar `./` root but reject traversal.
 - [Admin action OTP gate](admin-action-otp-gate.md) — per-action email OTP on destructive ops; `_adm_:email` key namespace; `requireActionToken(action)` middleware.
-- [Dual PCM numbering tracks](pcm-numbering-two-tracks.md) — patent.ts PATENT_N and pcmTestbed.ts roman-numeral sequences can silently collide; grep BOTH before minting.
 - [VeriGate video + image anchor design](verigate-video-anchor.md) — video: A codec/C temporal/B GOP Merkle/D frame gap/E CRTA; image: C→A→B pHash/sha256/Merkle.
 - [OPM + CRTA chain + formal compliance propagation](opm-crta-chain-formal.md) — OPM asserts Isabelle P3 at runtime; CRTA closes replay gap.
 - [Formal proofs honesty gate](formal-proofs-honesty-gate.md) — Isabelle removed from nix; proofs:check PROOFS_ALLOW_MISSING_ISABELLE=1 → source-audit-only PASS.
@@ -26,9 +25,7 @@
 - [Enclave FIPS + hash-chain posture honesty](enclave-fips-audit-posture.md) — chain single-writer; anchor as sound as store (WORM); SBOM is source not image; skip≠pass.
 - [Audit keyed integrity (AU-3.3)](audit-keyed-integrity.md) — HMAC binds envelope identity; local key-ring rotation + opt-in AWS KMS (fail-closed).
 - [Offline governance proof recovery](offline-governance-proof-recovery.md) — staged receipts are immutable; crash recovery must reconcile signed audit facts, never rewrite linked hashes.
-- [Patent marker honesty + filing record](patent-marker-honesty.md) — 4-stage model: preparing→submitted→pending→granted; ALL 28 FILED 2026-07-07 (stage:"submitted").
 - [GP-MEZA title style](gp-meza-title-style.md) — element-rich, claim-oriented titles expose each candidate's bounded mechanism and receipt/verdict without changing its inventive center.
-- [USPTO patent drawings toolkit](patent-drawings-toolkit.md) — pdfkit specs→PDF renderer; 37 CFR 1.84 ≥9pt text at ONE choke point (clampPt); embed Unicode TTF.
 - [Deploy bootstrap + listen-first + IPv4 bind](deploy-bootstrap-port-bind.md) — bind 0.0.0.0 node:http before heavy init; fast-path health.startup.path above middleware; esbuild splitting:true+outdir defeats eager hoisting.
 - [Deploy: postBuild prune + stale checkpoint](deploy-postbuild-prune-breaks-prod-deps.md) — pnpm prune --prod strips symlinks → 503s; fix = pnpm install --prod; stale checkpoint = task-agent merge + verify boot marker.
 - [Import-time native loads + CORS prod domains](deploy-import-time-native-load.md) — port opens but 503s = app THREW at import; pdf-parse v2 lazy-load; ALLOWED_ORIGINS must list every live deployment domain.
@@ -48,7 +45,6 @@
 - [White-label route isolation](white-label-route-document-isolation.md) — dedicated HTML plus branded auth, denial, and failure states prevent parent-brand leaks.
 - [Clerk browser telemetry access](clerk-browser-telemetry-access.md) — browser reads use verified Clerk session cookies, never a custom JWT minted from a client-supplied Clerk user ID.
 - [Clerk preview proxy isolation](clerk-preview-proxy-isolation.md) — managed proxy values can leak into Vite preview; dev must still load Clerk directly while production uses `/api/__clerk`.
-- [Patent drawing PDF regeneration](patent-drawing-pdf-regeneration.md) — PDFKit rewrites creation metadata and document IDs; use the slug filter to avoid unrelated binary churn.
 - [MARSSIM adjusted-reference WRS guidance](marssim-adjusted-reference-wrs.md) — rank survey data against each raw reference result plus DCGL_W; distinguish published MARSSIM Rev. 1 from Rev. 2 draft guidance.
 - [SovereignPi ARM64 release boundary](sovereignpi-arm64-release-boundary.md) — x64-built archives must be unavailable as Pi installers; only matching ARM64 runtime bundles may pass the installer gate.
 - [Ohio HB 96 operational readiness](ohio-hb96-operational-readiness.md) — covered Ohio political subdivisions need an adopted cyber program, timed incident reports, and public-sector deployment evidence.
@@ -157,3 +153,4 @@
 - [API date validation boundary](api-date-validation-boundary.md) — adapt PostgreSQL timestamp text and ISO requests to generated Date validators before HTTP serialization.
 - [Talent Scout business KPIs](talent-scout-business-kpis.md) — operator-supplied staffing measures; define wins explicitly and require actual contact, submission, and cost evidence.
 - [Hub and Pi 1 hardware acceptance](hub-pi1-hardware-acceptance-scope.md) — qualify the selected Hub/Nucleus/integrated SpiderClaw/Pi 1 topology on equipment, not by removing warnings.
+- [X-326 public sample boundary](x326-public-sample-boundary.md) — owner-approved historical downloads and sample view; raw backup stays private and live projects remain separate.

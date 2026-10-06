@@ -27,6 +27,7 @@ import PiConnect from '@/pages/pi-connect';
 import BaselineStudio from '@/pages/baseline-studio';
 import PiFleet from '@/pages/pi-fleet';
 import PiFleetDefense from '@/pages/pi-fleet-defense';
+import X326Sample from '@/pages/x326-sample';
 
 const queryClient = new QueryClient();
 
@@ -35,6 +36,7 @@ function Router() {
     <FpeShell>
       <Switch>
         <Route path="/" component={Dashboard} />
+        <Route path="/samples/x326" component={X326Sample} />
         <Route path="/projects" component={ProjectsList} />
         <Route path="/projects/:id" component={ProjectOverview} />
         <Route path="/projects/:id/activities" component={ActivityRegister} />

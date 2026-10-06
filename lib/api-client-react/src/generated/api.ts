@@ -8567,6 +8567,83 @@ export function useGetFpeDashboard<TData = Awaited<ReturnType<typeof getFpeDashb
 
 
 
+export const getDownloadFpeX326SampleDocumentUrl = (document: 'report' | 'plan' | 'evidence',) => {
+
+
+
+
+  return `/api/fpe/samples/x326/downloads/${document}`
+}
+
+/**
+ * @summary Download an explicitly published historical X-326 case document
+ */
+export const downloadFpeX326SampleDocument = async (document: 'report' | 'plan' | 'evidence', options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadFpeX326SampleDocumentUrl(document),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadFpeX326SampleDocumentQueryKey = (document: 'report' | 'plan' | 'evidence',) => {
+    return [
+    `/api/fpe/samples/x326/downloads/${document}`
+    ] as const;
+    }
+
+
+export const getDownloadFpeX326SampleDocumentQueryOptions = <TData = Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>, TError = ErrorType<void>>(document: 'report' | 'plan' | 'evidence', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadFpeX326SampleDocumentQueryKey(document);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>> = ({ signal }) => downloadFpeX326SampleDocument(document, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: document !== null && document !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadFpeX326SampleDocumentQueryResult = NonNullable<Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>>
+export type DownloadFpeX326SampleDocumentQueryError = ErrorType<void>
+
+
+/**
+ * @summary Download an explicitly published historical X-326 case document
+ */
+
+export function useDownloadFpeX326SampleDocument<TData = Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>, TError = ErrorType<void>>(
+ document: 'report' | 'plan' | 'evidence', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadFpeX326SampleDocument>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadFpeX326SampleDocumentQueryOptions(document,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getListFpeProjectsUrl = () => {
 
 

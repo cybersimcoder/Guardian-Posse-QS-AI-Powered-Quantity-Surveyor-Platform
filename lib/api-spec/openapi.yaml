@@ -2247,6 +2247,31 @@ paths:
               schema:
                 $ref: "#/components/schemas/FpeDashboard"
 
+  /fpe/samples/x326/downloads/{document}:
+    get:
+      operationId: downloadFpeX326SampleDocument
+      tags: [fpe]
+      summary: Download an explicitly published historical X-326 case document
+      parameters:
+        - in: path
+          name: document
+          required: true
+          schema:
+            type: string
+            enum: [report, plan, evidence]
+      responses:
+        "200":
+          description: Exact-byte attachment verified against the publication manifest
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Document is not in the publication whitelist
+        "503":
+          description: Published document is unavailable or fails integrity validation
+
   /fpe/projects:
     get:
       operationId: listFpeProjects

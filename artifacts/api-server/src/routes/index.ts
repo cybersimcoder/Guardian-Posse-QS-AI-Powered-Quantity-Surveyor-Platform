@@ -14,6 +14,7 @@ import ollamaHealthRouter from "./ollama-health";
 import hubHealthRouter from "./hubHealth";
 import projectsRouter from "./projects";
 import storageRouter from "./storage";
+import fpeSampleDownloadsRouter from "./fpeSampleDownloads";
 import marssimRouter from "./marssim";
 import marsameRouter from "./marsame";
 import photosRouter from "./photos";
@@ -597,6 +598,8 @@ router.use(whiteLabelCustomersRouter);
 
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
+// Owner-approved historical case downloads only; generic storage stays protected.
+router.use(fpeSampleDownloadsRouter);
 protectedRouter.use(requireAuth);
 protectedRouter.use(agentActivityRouter);
 // Immutable, owner-scoped governance report workspaces.

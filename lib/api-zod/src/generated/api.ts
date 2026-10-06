@@ -3041,6 +3041,16 @@ export const GetFpeDashboardResponse = zod.object({
 
 
 /**
+ * @summary Download an explicitly published historical X-326 case document
+ */
+export const DownloadFpeX326SampleDocumentParams = zod.object({
+  "document": zod.enum(['report', 'plan', 'evidence'])
+})
+
+export const DownloadFpeX326SampleDocumentResponse = zod.unknown()
+
+
+/**
  * @summary List all Forward Plan Engine projects
  */
 export const ListFpeProjectsResponseItem = zod.object({
