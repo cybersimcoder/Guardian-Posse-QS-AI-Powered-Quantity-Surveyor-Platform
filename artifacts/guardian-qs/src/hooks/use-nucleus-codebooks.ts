@@ -98,6 +98,7 @@ export function useNucleusStatus() {
     queryFn: async () => {
       const res = await fetch(`${API_BASE}/api/nucleus/codebooks/status`, {
         headers: apiHeaders(),
+        credentials: "omit",
       });
       if (!res.ok) throw new Error("Failed to fetch Nucleus status");
       return res.json() as Promise<NucleusStatus>;

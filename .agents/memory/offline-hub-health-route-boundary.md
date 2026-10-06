@@ -34,3 +34,15 @@ If the result remains unknown, inspect one failing response privately on the
 target and request only operator-reviewed generic wording, with credentials,
 identifiers, paths and stack traces omitted. Do not add cloud auth keys to repair
 a native local-account workflow.
+
+Keep read-only native governance inspection independent of command enablement.
+
+**Why:** An operator must be able to inspect status before authorizing execution.
+Turning on a command-runtime flag just to diagnose authentication would silently
+expand operational authority.
+
+**How to apply:** Newly scoped inspection can require a verified local
+super-admin, the supported native host, both loopback addresses, and cookie
+isolation without changing execution flags. Preserve the stronger existing
+activation/evidence gates elsewhere; do not generalize inspection authority to
+lifecycle writes or hosted email-based authority.

@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import jwt from "jsonwebtoken";
 import type { Server } from "node:http";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
 describe("offline Nucleus local-session auth through both Clerk passes", () => {
   let server: Server;
@@ -8,12 +11,17 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
   let token: string;
   let codec: typeof import("./lib/embeddedCodec.js");
   const syntheticSecret = "offline-nucleus-test-only-signing-secret-not-a-real-key";
+  let fixtureRoot: string;
 
   beforeAll(async () => {
     vi.stubEnv("NODE_ENV", "test");
     vi.stubEnv("SESSION_SECRET", syntheticSecret);
     vi.stubEnv("CLERK_SECRET_KEY", "");
     vi.stubEnv("CLERK_PUBLISHABLE_KEY", "");
+    fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "gp-offline-governance-read-"));
+    vi.stubEnv("SPIDERCLAW_STATE_DIR", path.join(fixtureRoot, "spiderclaw"));
+    vi.stubEnv("PCM4_CODEBOOK_REGISTRY_PATH", path.join(fixtureRoot, "codebooks.json"));
+    vi.stubEnv("PCM4_CODEBOOK_ACCEPTANCE_PATH", path.join(fixtureRoot, "acceptance.json"));
     // Ensure security's process-local JWT key sees only this synthetic key.
     vi.resetModules();
     const security = await import("./middleware/security.js");
@@ -35,6 +43,7 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
     if (server) await new Promise<void>((resolve, reject) =>
       server.close(error => error ? reject(error) : resolve()));
     vi.unstubAllEnvs();
+    if (fixtureRoot) fs.rmSync(fixtureRoot, { recursive: true, force: true });
   });
 
   function post(route: string, body: unknown, bearer?: string, cookie?: string) {
@@ -168,6 +177,67 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
       )).toBe(false);
     } finally {
       vi.stubEnv("CLERK_SECRET_KEY", "");
+    }
+  });
+
+  it.each([
+    "/spiderclaw/health", "/spiderclaw/governance/journal/verify", "/nucleus/codebooks/status",
+  ])("denies anonymous governance read %s before both missing-Clerk passes", async route => {
+    for (const prefix of ["/api", "/api-server/api"]) {
+      const response = await fetch(`${base}${prefix}${route}`);
+      expect(response.status).toBe(401);
+      expect(await response.json()).toMatchObject({ error: "platform_auth_required" });
+    }
+  });
+
+  it.each([
+    "/spiderclaw/health", "/spiderclaw/governance/journal/verify", "/nucleus/codebooks/status",
+  ])("does not turn a codec operator into a governance super-admin for %s", async route => {
+    const response = await fetch(`${base}/api${route}`, { headers: { authorization: `Bearer ${token}` } });
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: "platform_super_admin_required" });
+  });
+
+  it("keeps authenticated native governance reads unavailable on the Linux/cloud host", async () => {
+    const security = await import("./middleware/security.js");
+    const nativeToken = security.generatePlatformToken(
+      "native-read-test", "native-super@example.test", "Native Read Test", "superAdmin",
+    );
+    for (const route of ["/spiderclaw/health", "/spiderclaw/governance/journal/verify", "/nucleus/codebooks/status"]) {
+      const response = await fetch(`${base}/api${route}`, {
+        headers: { authorization: `Bearer ${nativeToken}` },
+      });
+      expect(response.status).toBe(404);
+      expect(await response.json()).toMatchObject({ error: "not_found" });
+    }
+  });
+
+  it("serves the actual read routes through both passes with simulated Mac host eligibility", async () => {
+    const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
+    const arch = Object.getOwnPropertyDescriptor(process, "arch")!;
+    const security = await import("./middleware/security.js");
+    const nativeToken = security.generatePlatformToken(
+      "local-native-read-fixture", "local-native@example.test", "Fixture", "superAdmin",
+    );
+    try {
+      Object.defineProperty(process, "platform", { ...platform, value: "darwin" });
+      Object.defineProperty(process, "arch", { ...arch, value: "arm64" });
+      for (const route of ["/spiderclaw/health", "/spiderclaw/governance/journal/verify", "/nucleus/codebooks/status"]) {
+        const response = await fetch(`${base}/api${route}`, {
+          headers: { authorization: `Bearer ${nativeToken}` },
+        });
+        expect([200, 409]).toContain(response.status);
+        expect(response.headers.get("cache-control")).toBe("private, no-store");
+        const body = await response.json() as Record<string, unknown>;
+        expect(body.error).toBeUndefined();
+        if (route === "/nucleus/codebooks/status") {
+          expect(body.codebooks).toEqual([]);
+          expect(body.activeCodebook).toBeNull();
+        }
+      }
+    } finally {
+      Object.defineProperty(process, "platform", platform);
+      Object.defineProperty(process, "arch", arch);
     }
   });
 });

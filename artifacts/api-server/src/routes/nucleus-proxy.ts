@@ -21,6 +21,7 @@ import * as crypto from "node:crypto";
 import { embeddedCodec, nc2Encode, nc2Decode, nc2DecodeStrict } from "../lib/embeddedCodec.js";
 import { encodeFull, decodeFull, type CodebookEntry } from "@guardian-posse/nucleus-sdk";
 import { optionalAuth, requireAuth, requireSuperAdmin } from "../middleware/security.js";
+import { requireCodebookStatusAccess } from "../middleware/offlineNucleusAuth.js";
 import { pcm4CodebookRegistry } from "../services/pcm4CodebookRegistry.js";
 import { pcm4CodebookAcceptanceRegistry } from "../services/pcm4CodebookAcceptance.js";
 
@@ -309,7 +310,7 @@ router.get("/nucleus/status", optionalAuth, async (req: Request, res: Response) 
 
 // Codebook status includes governance state and signer fingerprints; it is an
 // operator-only endpoint rather than a public health probe.
-router.get("/nucleus/codebooks/status", requireAuth, requireSuperAdmin, async (_req: Request, res: Response) => {
+router.get("/nucleus/codebooks/status", requireCodebookStatusAccess, async (_req: Request, res: Response) => {
   try {
     res.json({
        ...await pcm4CodebookRegistry.status(),
