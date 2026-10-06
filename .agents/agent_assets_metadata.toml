@@ -1726,3 +1726,17 @@ mtime_ms = 1791318669866
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1f5ebcc4-391f-480a-98ae-38234604b49e/820a137c-c141-47b7-85f9-576ee43da2ae"
 storage_version_token = "1791318834990096"
 content_type = "text/html"
+
+[[outputs]]
+id = "K6f2PXwEILnsruGdL6Nxd"
+uri = "file://exports/mac-hub/nucleus-pcm-stage-and-isolated-build.html"
+type = "html"
+title = "Nucleus / PCM — stage fix and retry the isolated Mac build"
+description = "One copyable Mac Terminal command: verify the immutable corrected source in the approved new folder, then compile in a separate stage. Preserves the working Hub and original review. No service activation or production-readiness claim."
+logical_id = "01199acc-feff-43dd-9f81-f3fadeb7b10f"
+content_hash = "sha256:9828d0a7bc1f86fdf269bc4ed87dbe714625d576057dde625e13ecfc75832551"
+size = 34166
+mtime_ms = 1791321008611
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/01199acc-feff-43dd-9f81-f3fadeb7b10f/964888d3-4b89-44d1-84f1-8619080fa852"
+storage_version_token = "1791321034863449"
+content_type = "text/html"

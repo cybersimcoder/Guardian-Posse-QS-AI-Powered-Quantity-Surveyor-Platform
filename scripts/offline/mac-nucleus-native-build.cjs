@@ -1,6 +1,6 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
-const { validate } = require("./mac-nucleus-source-stage.cjs");
+const { validate, reviewFolder, stageSource } = require("./mac-nucleus-source-stage.cjs");
 function nativeBuild({ manifest, home = process.env.HOME, host = {
   platform: process.platform, arch: process.arch, node: Number(process.versions.node.split(".")[0]),
   uid: process.getuid?.(),
@@ -25,7 +25,7 @@ function nativeBuild({ manifest, home = process.env.HOME, host = {
   const hs = fs.lstatSync(home);
   if (!hs.isDirectory() || hs.isSymbolicLink() || hs.uid !== host.uid) fail("UNSAFE_HOME");
   home = fs.realpathSync(home);
-  const source = path.join(home, "GuardianPosseHub-codec-review");
+  const source = path.join(home, reviewFolder(manifest));
   const ss = fs.lstatSync(source);
   if (!ss.isDirectory() || ss.isSymbolicLink() || ss.uid !== host.uid) fail("UNSAFE_REVIEW_SOURCE");
   for (const f of manifest.files) {
@@ -104,4 +104,19 @@ function nativeBuild({ manifest, home = process.env.HOME, host = {
     runtimeStart: "NOT_REQUESTED", servicesRestarted: false, databaseAccess: "NOT_REQUESTED",
     stateMigration: "NOT_REQUESTED", productionReady: false };
 }
-module.exports = { nativeBuild };
+function stageAndBuild({ manifest, home = process.env.HOME, stage = stageSource, compile = nativeBuild }) {
+  validate(manifest);
+  if (reviewFolder(manifest) !== "GuardianPosseHub-codec-buildfix-review")
+    throw Object.assign(Error("BUILD_FIX_FOLDER_REQUIRED"), { code: "BUILD_FIX_FOLDER_REQUIRED" });
+  const staged = stage({ manifest, home });
+  if (staged.status !== "SOURCE_STAGED_PLAN_ONLY" || staged.sourceCommit !== manifest.reviewCommit ||
+      staged.sourceTree !== manifest.reviewTree || staged.sourcePlan !== "PASS" ||
+      staged.stagingFolder !== "$HOME/" + reviewFolder(manifest) ||
+      staged.selectedSourceHashesVerified !== manifest.files.length || staged.productionReady !== false)
+    throw Object.assign(Error("INVALID_STAGING_HANDOFF"), { code: "INVALID_STAGING_HANDOFF" });
+  return { ...compile({ manifest, home }), sourceStaging: {
+    status: staged.status, stagingFolder: staged.stagingFolder,
+    selectedSourceHashesVerified: staged.selectedSourceHashesVerified, sourcePlan: staged.sourcePlan,
+  } };
+}
+module.exports = { nativeBuild, stageAndBuild };

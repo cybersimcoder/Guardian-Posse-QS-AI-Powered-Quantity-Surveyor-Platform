@@ -7,7 +7,14 @@ const BUILDER = "scripts/offline/build-isolated-mac-hub.cjs";
 const INSPECTOR = "scripts/offline/mac-isolated-build-source.cjs";
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const stop = code => { throw Object.assign(new Error(code), { code }); };
+function reviewFolder(manifest) {
+  const name = manifest?.reviewFolder ?? "GuardianPosseHub-codec-review";
+  if (!["GuardianPosseHub-codec-review", "GuardianPosseHub-codec-buildfix-review"].includes(name))
+    stop("UNAPPROVED_REVIEW_FOLDER");
+  return name;
+}
 function validate(manifest) {
+  reviewFolder(manifest);
   if (manifest?.schema !== "gp.mac-nucleus.update-review.v1" ||
       manifest.cloneUrl !== REPOSITORY ||
       !/^[a-f0-9]{40}$/.test(manifest.reviewCommit ?? "") ||
@@ -58,7 +65,7 @@ function stageSource({ manifest, home = process.env.HOME, host = {
   const hs = fs.lstatSync(home);
   if (!hs.isDirectory() || hs.isSymbolicLink() || hs.uid !== host.uid) stop("UNSAFE_HOME");
   home = fs.realpathSync(home);
-  const destination = path.join(home, "GuardianPosseHub-codec-review");
+  const destination = path.join(home, reviewFolder(manifest));
   try { fs.lstatSync(destination); stop("REVIEW_FOLDER_OCCUPIED"); }
   catch (e) { if (e.code !== "ENOENT") throw e; }
   const space = fs.statfsSync(home);
@@ -113,7 +120,7 @@ function stageSource({ manifest, home = process.env.HOME, host = {
       plan.productionReady !== false) stop("INVALID_PLAN_RESULT");
   const receipt = { schema: "gp.mac-nucleus.source-stage.v1", status: "SOURCE_STAGED_PLAN_ONLY",
     sourceCommit: manifest.reviewCommit, sourceTree: manifest.reviewTree,
-    selectedSourceHashesVerified: manifest.files.length, stagingFolder: "$HOME/GuardianPosseHub-codec-review",
+    selectedSourceHashesVerified: manifest.files.length, stagingFolder: "$HOME/" + reviewFolder(manifest),
     sourcePlan: "PASS", sourceStagingWrites: true, dependenciesInstalled: false,
     buildPerformed: false, servicesRestarted: false, workingHubChanged: false,
     nucleusKeysAccessed: false, stateCopied: false, databaseAccessed: false,
@@ -122,4 +129,4 @@ function stageSource({ manifest, home = process.env.HOME, host = {
     JSON.stringify(receipt, null, 2) + "\n", { flag: "wx", mode: 0o600 });
   return receipt;
 }
-module.exports = { stageSource, validate, REPOSITORY, BUILDER, INSPECTOR };
+module.exports = { stageSource, validate, reviewFolder, REPOSITORY, BUILDER, INSPECTOR };

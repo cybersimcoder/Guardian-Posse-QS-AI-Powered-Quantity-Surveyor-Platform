@@ -1,11 +1,11 @@
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os"), crypto = require("node:crypto");
-const { nativeBuild } = require("./mac-nucleus-native-build.cjs");
+const { nativeBuild, stageAndBuild } = require("./mac-nucleus-native-build.cjs");
 const { REPOSITORY, BUILDER, INSPECTOR } = require("./mac-nucleus-source-stage.cjs");
 const { build, render } = require("./build-mac-nucleus-native-build-command.cjs");
 const hash = b => crypto.createHash("sha256").update(b).digest("hex");
-function fixture(t) {
+function fixture(t, reviewFolder = "GuardianPosseHub-codec-review") {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "gp-native-build-test-")), uid = process.getuid() || 1000;
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   function own(p) { if (process.getuid() === 0) fs.chownSync(p, uid, process.getgid()); }
@@ -16,8 +16,9 @@ function fixture(t) {
     for (let d = path.dirname(p); d.startsWith(home) && d !== home; d = path.dirname(d)) own(d);
     fs.writeFileSync(p, bytes, { mode: 0o600 }); own(p);
   }
-  const source = path.join(home, "GuardianPosseHub-codec-review"), bytes = Buffer.from("synthetic source\n");
+  const source = path.join(home, reviewFolder), bytes = Buffer.from("synthetic source\n");
   const manifest = { schema: "gp.mac-nucleus.update-review.v1", cloneUrl: REPOSITORY,
+    reviewFolder,
     reviewCommit: "a".repeat(40), reviewTree: "b".repeat(40),
     files: [BUILDER, INSPECTOR].map(p => ({ path: p, mode: "100644", sha256: hash(bytes) })) };
   for (const f of manifest.files) write(source, f.path, bytes);
@@ -88,4 +89,52 @@ test("self-contained Mac command and HTML retain native acceptance/signature lim
   assert.ok(command.includes("--input-type=commonjs")); assert.ok(command.includes("process.exitCode=1"));
   const html = render(f.manifest);
   assert.ok(html.includes("Build only—not live activation")); assert.ok(html.includes("Explicit repository build scripts do run"));
+});
+test("native build consumes the approved build-fix source, not the old occupied review", t => {
+  const f = fixture(t, "GuardianPosseHub-codec-buildfix-review");
+  fs.mkdirSync(path.join(f.home, "GuardianPosseHub-codec-review"));
+  assert.equal(nativeBuild(f).productionReady, false);
+  assert.ok(f.calls[0].includes(f.source));
+});
+test("combined retry orders verified staging before compilation and stops on every handoff failure", t => {
+  const f = fixture(t, "GuardianPosseHub-codec-buildfix-review");
+  const calls = [], receipt = { status: "SOURCE_STAGED_PLAN_ONLY", sourceCommit: f.manifest.reviewCommit,
+    sourceTree: f.manifest.reviewTree, sourcePlan: "PASS", productionReady: false,
+    stagingFolder: "$HOME/" + f.manifest.reviewFolder, selectedSourceHashesVerified: f.manifest.files.length };
+  const options = { manifest: f.manifest, home: f.home,
+    stage: () => { calls.push("stage"); return receipt; },
+    compile: () => { calls.push("build"); return { status: "NATIVE_BUILD_FAILED", productionReady: false }; } };
+  const result = stageAndBuild(options);
+  assert.deepEqual(calls, ["stage", "build"]); assert.equal(result.status, "NATIVE_BUILD_FAILED");
+  assert.equal(result.sourceStaging.selectedSourceHashesVerified, 2);
+  for (const changes of [{ status: "STOPPED" }, { sourceCommit: "c".repeat(40) },
+    { sourceTree: "d".repeat(40) }, { sourcePlan: "FAIL" }, { productionReady: true },
+    { stagingFolder: "$HOME/GuardianPosseHub-codec-review" }, { selectedSourceHashesVerified: 1 }]) {
+    calls.length = 0;
+    assert.throws(() => stageAndBuild({ ...options, stage: () => ({ ...receipt, ...changes }) }), /INVALID_STAGING_HANDOFF/);
+    assert.deepEqual(calls, []);
+  }
+  assert.throws(() => stageAndBuild({ ...options, stage: () => { throw Error("REVIEW_FOLDER_OCCUPIED"); } }), /REVIEW_FOLDER_OCCUPIED/);
+  assert.deepEqual(calls, []);
+});
+test("combined command binds the new folder, remains self-contained and never silently enables staging", t => {
+  const f = fixture(t, "GuardianPosseHub-codec-buildfix-review");
+  const { command } = build(f.manifest, { stageFirst: true });
+  const js = command.slice(command.indexOf("\n") + 1, command.lastIndexOf("GP_NUCLEUS_ISOLATED_BUILD"));
+  assert.doesNotThrow(() => new Function(js));
+  assert.ok(command.includes("building.exports.stageAndBuild("));
+  assert.ok(command.includes(f.manifest.reviewFolder));
+  assert.ok(build(f.manifest).command.includes("building.exports.nativeBuild("));
+  const old = fixture(t);
+  assert.throws(() => build(old.manifest, { stageFirst: true }), /approved build-fix/);
+  assert.ok(render(f.manifest, { stageFirst: true }).includes("does not route live data"));
+  if (process.platform !== "darwin") {
+    const { spawnSync } = require("node:child_process");
+    const r = spawnSync(process.execPath, ["--input-type=commonjs"], { input: js, encoding: "utf8",
+      env: { HOME: f.home, PATH: process.env.PATH }, timeout: 10000 });
+    assert.equal(r.status, 1);
+    const stopped = JSON.parse(r.stdout.trim().split("\n").at(-1));
+    assert.equal(stopped.reason, "NATIVE_MAC_NODE22_USER_REQUIRED");
+    assert.equal(stopped.productionReady, false);
+  }
 });

@@ -10,9 +10,10 @@ function fixture(t, modify = {}) {
   if (process.getuid() === 0) fs.chownSync(home, uid, process.getgid());
   const bytes = Buffer.from("// synthetic source fixture\n");
   const manifest = { schema: "gp.mac-nucleus.update-review.v1", cloneUrl: REPOSITORY,
+    reviewFolder: modify.reviewFolder,
     reviewCommit: "a".repeat(40), reviewTree: "b".repeat(40), files: [BUILDER, INSPECTOR].map(p => ({
       path: p, mode: "100644", sha256: crypto.createHash("sha256").update(bytes).digest("hex") })) };
-  const calls = [], destination = path.join(home, "GuardianPosseHub-codec-review");
+  const calls = [], destination = path.join(home, manifest.reviewFolder ?? "GuardianPosseHub-codec-review");
   const host = { platform: "darwin", architecture: "arm64", nodeMajor: 22, uid };
   const execute = (cmd, args, opts) => {
     calls.push({ cmd, args: [...args], opts });
@@ -104,4 +105,22 @@ test("copy command is self-contained, source-only and syntactically valid", t =>
   assert.doesNotThrow(() => new Function(javascript));
   const html = render(f.manifest);
   assert.ok(html.includes("Production remains NOT_READY")); assert.ok(html.includes("Copy complete staging command"));
+});
+test("approved build-fix staging preserves the occupied original review and reports the new folder", t => {
+  const f = fixture(t, { reviewFolder: "GuardianPosseHub-codec-buildfix-review" });
+  const old = path.join(f.home, "GuardianPosseHub-codec-review");
+  fs.mkdirSync(old); fs.writeFileSync(path.join(old, "keep"), "original");
+  const result = stageSource(f);
+  assert.equal(result.stagingFolder, "$HOME/GuardianPosseHub-codec-buildfix-review");
+  assert.equal(fs.readFileSync(path.join(old, "keep"), "utf8"), "original");
+  assert.ok(fs.existsSync(path.join(f.destination, ".git", "gp-source-staging.json")));
+  assert.throws(() => stageSource(f), /REVIEW_FOLDER_OCCUPIED/);
+  assert.ok(render(f.manifest).includes(result.stagingFolder));
+});
+test("unapproved review folder names cannot stage or build", t => {
+  for (const name of ["GuardianPosseHub", "../escape", "/tmp/source", "GuardianPosseHub-fresh", "arbitrary"]) {
+    const f = fixture(t); f.manifest.reviewFolder = name;
+    assert.throws(() => stageSource(f), /UNAPPROVED_REVIEW_FOLDER/);
+    assert.equal(f.calls.length, 0);
+  }
 });

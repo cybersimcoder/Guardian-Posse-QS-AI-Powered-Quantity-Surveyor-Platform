@@ -18,6 +18,20 @@ requested. A full repository copy or core build is not all-product acceptance.
 Use `$HOME/GuardianPosseHub-fresh` as the approved fresh Mac Hub checkout location,
 unless the operator explicitly changes that project destination.
 
+The operator separately approved `$HOME/GuardianPosseHub-codec-buildfix-review`
+for corrected codec-review source staging followed by an isolated build retry.
+This is not a new live installation destination.
+
+**Why:** The immutable original codec review and failed build stage must remain
+intact while qualifying the corrected builder toward Nucleus compression and
+PCM governance routing.
+
+**How to apply:** Stage exclusively in the approved new folder, stop on any
+occupied path, and build only after source verification and the source-only
+plan pass. Keep the existing private toolchain, frozen dependencies and disabled
+hooks. Approval does not permit activation, state migration, service restarts
+or changes to the original review and working Hub.
+
 For the codec-specific controlled update review, the operator separately
 approved `$HOME/GuardianPosseHub-codec-review`. This does not replace the default
 fresh Hub checkout or authorize using the review source as a live runtime.

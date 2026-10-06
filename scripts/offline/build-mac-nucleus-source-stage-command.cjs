@@ -4,13 +4,14 @@ const { validate } = require("./mac-nucleus-source-stage.cjs");
 function build(manifest) {
   validate(manifest);
   const minimal = { schema: manifest.schema, cloneUrl: manifest.cloneUrl,
+    reviewFolder: manifest.reviewFolder,
     reviewCommit: manifest.reviewCommit, reviewTree: manifest.reviewTree,
     files: manifest.files.map(({ path, sha256, mode }) => ({ path, sha256, mode })) };
   const helper = fs.readFileSync(path.join(__dirname, "mac-nucleus-source-stage.cjs"), "utf8");
   const command = `node <<'GP_NUCLEUS_SOURCE_ONLY'\n${helper}\n` +
     `try {\n  process.umask(0o077);\n  const result = stageSource({ manifest: ${JSON.stringify(minimal)} });\n` +
     `  console.log(JSON.stringify(result));\n} catch (e) {\n` +
-    `  const safe = typeof e.code === "string" && /^[A-Z_]+$/.test(e.code) ? e.code : "STAGING_PREREQUISITE_OR_IO_FAILED";\n` +
+    `  const safe = typeof e.code === "string" && /^[A-Z][A-Z0-9_]{0,99}$/.test(e.code) ? e.code : "STAGING_PREREQUISITE_OR_IO_FAILED";\n` +
     `  console.log(JSON.stringify({ status: "STOPPED", reason: safe, partialSourceMayRemain: true, productionReady: false }));\n` +
     `  process.exitCode = 1;\n}\nGP_NUCLEUS_SOURCE_ONLY\n`;
   return { command, sha256: crypto.createHash("sha256").update(command).digest("hex") };
@@ -24,7 +25,7 @@ function render(manifest) {
 <p class="warning"><strong>Run on the physical Apple Silicon Mac, without sudo.</strong> This command creates a source checkout. It does not update the running encoder, decoder or Hub.</p>
 <section><h2>Approved scope</h2><ul>
 <li>Requires existing native ARM64 Node 22+, Git, private GitHub access and 10 GiB free. It installs no tools.</li>
-<li>Creates only the new <code>$HOME/GuardianPosseHub-codec-review</code> source folder. Stops on any existing folder, file or dangling link at that path.</li>
+<li>Creates only the new <code>$HOME/${esc(manifest.reviewFolder ?? "GuardianPosseHub-codec-review")}</code> source folder. Stops on any existing folder, file or dangling link at that path.</li>
 <li>Uses existing GitHub authentication locally. Git may use its existing credential helper; no Nucleus Keychain identities are read, created or rotated. Missing authentication stops the command.</li>
 <li>Fetches exact commit <code>${esc(manifest.reviewCommit)}</code> from <code>${esc(manifest.cloneUrl)}</code>, not a moving branch.</li>
 <li>Checks the pinned Git tree, ${manifest.files.length} selected source SHA-256 values, file modes and clean checkout before executing the verified source-only plan.</li>
