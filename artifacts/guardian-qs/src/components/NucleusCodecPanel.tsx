@@ -134,7 +134,7 @@ export function NucleusCodecPanel() {
     setEncodedInput(null);
 
     try {
-      const token = await auth.getApiToken();
+      const token = await auth.getApiToken?.();
       if (!token) throw new Error("A signed-in API session is required.");
       const field = live || profile === "field";
       const res = await fetch(`${API_BASE}/api/nucleus/${field ? "encode" : "compress-transfer"}`, {
@@ -201,7 +201,7 @@ export function NucleusCodecPanel() {
     setFlowActive(true);
 
     try {
-      const token = await auth.getApiToken();
+      const token = await auth.getApiToken?.();
       if (!token) throw new Error("A signed-in API session is required.");
       const res = await fetch(`${API_BASE}/api/nucleus/decode`, {
         method:  "POST",

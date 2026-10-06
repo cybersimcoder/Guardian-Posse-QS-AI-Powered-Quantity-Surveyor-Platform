@@ -4,6 +4,7 @@ const fs = require("node:fs"), path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { digest, directory, readInput, inspectSource, stageSource, products } =
   require("./mac-isolated-build-source.cjs");
+const { isGeneratedTimestampPath, isTimestampOnlyGeneratedChange } = require("./mac-generated-timestamp-guard.cjs");
 const REQUIRED_PNPM = "10.26.1";
 function childEnvironment(stage, parent = process.env) {
   const config = path.join(stage, "build-config");
@@ -151,11 +152,14 @@ function build({ snapshot, home, pnpm, run = runner }) {
       if (!st.isFile() || st.isSymbolicLink()) throw Error("STOP: build altered a source file type");
       const bytes = fs.readFileSync(p), hash = digest(bytes);
       if (hash !== row.sha256) {
+        const timestampOnly = isGeneratedTimestampPath(row.path) &&
+          isTimestampOnlyGeneratedChange(row.path, readInput(snapshot.source, row), bytes);
         const allowed = row.path === "artifacts/api-server/src/services/legalVerifyVerifierAssets.generated.ts" ||
           row.path === "artifacts/guardian-qs/public/product-catalog.json" ||
           row.path.startsWith("artifacts/atombeam-grid/public/");
-        if (!allowed) throw Error("STOP: unexpected staged source mutation");
-        generatedChanges.push({ path: row.path, beforeSha256: row.sha256, afterSha256: hash });
+        if (!allowed && !timestampOnly) throw Error("STOP: unexpected staged source mutation");
+        generatedChanges.push({ path: row.path, beforeSha256: row.sha256, afterSha256: hash,
+          ...(timestampOnly ? { validation: "TIMESTAMP_ONLY_EXACT_PINNED_PREIMAGE" } : {}) });
       }
       finalSource.push({ path: row.path, mode: row.mode, bytes: bytes.length, sha256: hash });
     }

@@ -50,6 +50,55 @@ function syntheticRunner(calls, failure, mutate) {
     return "";
   };
 }
+test("two exact generated inputs accept only timestamp drift, record hashes, and preserve pinned originals", t => {
+  const names = ["artifacts/atombeam-grid/src/data/oscalExport.generated.json",
+    "artifacts/atombeam-grid/src/data/whitepaperSource.generated.json"];
+  const originals = {
+    [names[0]]: JSON.stringify({ generatedAt: "2026-10-01T21:01:24Z", familyCount: 14, bytes: 56688 }, null, 2) + "\n",
+    [names[1]]: JSON.stringify({ markdownSha256: "a".repeat(64), generatedAt: "2026-10-01T21:01:25Z" }, null, 2) + "\n",
+  };
+  const f = fixture(t, originals), snapshot = f.snapshot();
+  const result = build({ snapshot, home: f.home, pnpm: process.execPath,
+    run: syntheticRunner([], undefined, options => {
+    if (options.step !== "governance-monitor-build") return;
+    for (const name of names) {
+      fs.writeFileSync(path.join(options.cwd, name),
+        originals[name].replace(/2026-10-01T21:01:2[45]Z/, "2026-10-06T21:56:34Z"));
+    }
+  }) });
+  assert.equal(result.status, "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED");
+  assert.equal(result.generatedSourceChanges.length, 2);
+  for (const r of result.generatedSourceChanges) {
+    assert.equal(r.validation, "TIMESTAMP_ONLY_EXACT_PINNED_PREIMAGE");
+    assert.equal(r.beforeSha256, snapshot.rows.find(row => row.path === r.path).sha256);
+    assert.notEqual(r.beforeSha256, r.afterSha256);
+    assert.equal(fs.readFileSync(path.join(f.source, r.path), "utf8"), originals[r.path]);
+  }
+  assert.match(result.postbuildSourceInventorySha256, /^[a-f0-9]{64}$/);
+  assert.match(result.artifactInventorySha256, /^[a-f0-9]{64}$/);
+  assert.equal(result.productionReady, false);
+});
+test("generated stable-field edits and lookalike generated filenames still stop the builder", t => {
+  for (const name of ["artifacts/atombeam-grid/src/data/oscalExport.generated.json",
+    "artifacts/atombeam-grid/src/data/whitepaperSource.generated.json",
+    "artifacts/atombeam-grid/src/data/other.generated.json"]) {
+    const before = JSON.stringify({ generatedAt: "2026-10-01T21:01:24Z", sourceHash: "a".repeat(64) }, null, 2) + "\n";
+    const f = fixture(t, { [name]: before });
+    let caught;
+    try {
+      build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath,
+        run: syntheticRunner([], undefined, options => {
+        if (options.step === "governance-monitor-build")
+          fs.writeFileSync(path.join(options.cwd, name), before.replace("a".repeat(64), "b".repeat(64)));
+      }) });
+    } catch (e) { caught = e; }
+    assert.match(caught.message, /unexpected staged source mutation/);
+    const receipt = JSON.parse(fs.readFileSync(path.join(caught.stage, "build-receipt.json")));
+    assert.equal(receipt.status, "NATIVE_BUILD_FAILED"); assert.equal(receipt.productionReady, false);
+    assert.equal(receipt.artifactInventorySha256, undefined);
+    assert.equal(fs.readFileSync(path.join(f.source, name), "utf8"), before);
+  }
+});
 test("exact pin, clean source and Mac case collisions are enforced", t => {
   const f = fixture(t);
   assert.throws(() => inspectSource(f.source, "0".repeat(40), f.home), /pin differs/);
