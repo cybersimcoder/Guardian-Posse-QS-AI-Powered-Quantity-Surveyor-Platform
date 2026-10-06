@@ -1,0 +1,107 @@
+"use strict";
+const test = require("node:test"), assert = require("node:assert/strict");
+const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), crypto = require("node:crypto");
+const { stageSource, REPOSITORY, BUILDER, INSPECTOR, validate } = require("./mac-nucleus-source-stage.cjs");
+const { build, render } = require("./build-mac-nucleus-source-stage-command.cjs");
+function fixture(t, modify = {}) {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "gp-codec-stage-"));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const uid = process.getuid() || 1000;
+  if (process.getuid() === 0) fs.chownSync(home, uid, process.getgid());
+  const bytes = Buffer.from("// synthetic source fixture\n");
+  const manifest = { schema: "gp.mac-nucleus.update-review.v1", cloneUrl: REPOSITORY,
+    reviewCommit: "a".repeat(40), reviewTree: "b".repeat(40), files: [BUILDER, INSPECTOR].map(p => ({
+      path: p, mode: "100644", sha256: crypto.createHash("sha256").update(bytes).digest("hex") })) };
+  const calls = [], destination = path.join(home, "GuardianPosseHub-codec-review");
+  const host = { platform: "darwin", architecture: "arm64", nodeMajor: 22, uid };
+  const execute = (cmd, args, opts) => {
+    calls.push({ cmd, args: [...args], opts });
+    if (cmd !== "git") return JSON.stringify({ status: "PLAN_ONLY", sourceCommit: manifest.reviewCommit,
+      writes: false, packageManagerInvoked: false, productionReady: false, ...modify.plan });
+    if (args.includes("--name-only")) return modify.filters || "credential.helper\nfilter.lfs.smudge\nfilter.lfs.process\nfilter.lfs.required\n";
+    if (args.includes("init")) fs.mkdirSync(path.join(destination, ".git"));
+    if (args.includes("fetch") && modify.fetchFailure) throw Object.assign(Error("private error"), { code: "EXACT_SOURCE_FETCH_FAILED" });
+    if (args.includes("checkout")) for (const f of manifest.files) {
+      const p = path.join(destination, f.path); fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, modify.tamper ? "tampered" : bytes, { mode: 0o644 });
+      if (process.getuid() === 0) fs.chownSync(p, uid, process.getgid());
+    }
+    if (args.includes("rev-parse")) return args.at(-1) === "HEAD" ? manifest.reviewCommit : modify.tree || manifest.reviewTree;
+    if (args.includes("status")) return modify.dirty ? " M private-file\n" : "";
+    return "";
+  };
+  return { home, manifest, host, execute, calls, destination, parentEnvironment: {
+    PATH: process.env.PATH, DATABASE_URL: "never-forward-this", NODE_OPTIONS: "never-forward-this" } };
+}
+test("stages exact source and pinned plan without invoking a package manager, service or working checkout", t => {
+  const f = fixture(t), result = stageSource(f);
+  assert.equal(result.status, "SOURCE_STAGED_PLAN_ONLY");
+  assert.equal(result.productionReady, false);
+  assert.equal(result.servicesRestarted, false);
+  assert.equal(result.nucleusKeysAccessed, false);
+  assert.deepEqual(new Set(f.calls.map(c => c.cmd)), new Set(["git", process.execPath]));
+  const fetch = f.calls.find(c => c.args.includes("fetch"));
+  assert.equal(fetch.args.at(-1), f.manifest.reviewCommit);
+  assert.ok(!fetch.args.includes("master"));
+  assert.ok(f.calls.filter(c => c.args.includes("checkout")).every(c => c.args.includes("filter.lfs.process=")));
+  const plan = f.calls.at(-1);
+  assert.ok(plan.args.includes("--plan")); assert.ok(!plan.args.includes("--build"));
+  for (const c of f.calls) {
+    assert.equal(c.opts.env.DATABASE_URL, undefined); assert.equal(c.opts.env.NODE_OPTIONS, undefined);
+  }
+  assert.ok(fs.existsSync(path.join(f.destination, ".git", "gp-source-staging.json")));
+});
+test("occupied directories, files and dangling links stop before Git or cleanup", t => {
+  for (const kind of ["directory", "file", "link"]) {
+    const f = fixture(t);
+    if (kind === "directory") fs.mkdirSync(f.destination);
+    else if (kind === "file") fs.writeFileSync(f.destination, "KEEP");
+    else fs.symlinkSync(path.join(f.home, "absent"), f.destination);
+    assert.throws(() => stageSource(f), /REVIEW_FOLDER_OCCUPIED/);
+    assert.equal(f.calls.length, 0); assert.ok(fs.lstatSync(f.destination));
+  }
+});
+test("wrong host/toolchain/root and invalid credential URLs cannot create a source folder", t => {
+  for (const changes of [{ platform: "linux" }, { architecture: "x64" }, { nodeMajor: 20 }, { uid: 0 }]) {
+    const f = fixture(t); Object.assign(f.host, changes);
+    assert.throws(() => stageSource(f), /NATIVE_MAC_NODE22_USER_REQUIRED/);
+    assert.ok(!fs.existsSync(f.destination));
+  }
+  const f = fixture(t); f.manifest.cloneUrl = "https://token@github.com/repo.git";
+  assert.throws(() => stageSource(f), /INVALID_SOURCE_MANIFEST/);
+});
+test("failed fetch retains partial source and never executes candidate code", t => {
+  const f = fixture(t, { fetchFailure: true });
+  assert.throws(() => stageSource(f), /private error/);
+  assert.ok(fs.existsSync(f.destination)); assert.ok(f.calls.every(c => c.cmd === "git"));
+});
+test("tree, bytes, clean-state and plan mismatches are explicit stops", t => {
+  for (const [changes, reason] of [
+    [{ tree: "c".repeat(40) }, /SOURCE_PIN_OR_TREE_MISMATCH/],
+    [{ tamper: true }, /SELECTED_SOURCE_BYTES_MISMATCH/],
+    [{ dirty: true }, /SOURCE_CHECKOUT_NOT_CLEAN/],
+    [{ plan: { productionReady: true } }, /INVALID_PLAN_RESULT/],
+    [{ plan: { writes: true } }, /INVALID_PLAN_RESULT/],
+  ]) {
+    const f = fixture(t, changes);
+    assert.throws(() => stageSource(f), reason);
+    assert.ok(!fs.existsSync(path.join(f.destination, ".git", "gp-source-staging.json")));
+  }
+});
+test("unsafe manifest paths, duplicate files and unsupported filters stop", t => {
+  for (const p of ["../secret", "/private", ".git/config", ".env", "a\\b"]) {
+    const f = fixture(t); f.manifest.files[0].path = p;
+    assert.throws(() => validate(f.manifest), /INVALID_SOURCE_MANIFEST/);
+  }
+  const f = fixture(t, { filters: "filter.unusual.process.other\n" });
+  assert.throws(() => stageSource(f), /UNSUPPORTED_GIT_FILTER_CONFIGURATION/);
+  assert.ok(!fs.existsSync(f.destination));
+});
+test("copy command is self-contained, source-only and syntactically valid", t => {
+  const f = fixture(t), { command } = build(f.manifest);
+  assert.ok(command.includes(f.manifest.reviewCommit)); assert.ok(!command.includes("require('./"));
+  const javascript = command.slice(command.indexOf("\n") + 1, command.lastIndexOf("GP_NUCLEUS_SOURCE_ONLY"));
+  assert.doesNotThrow(() => new Function(javascript));
+  const html = render(f.manifest);
+  assert.ok(html.includes("Production remains NOT_READY")); assert.ok(html.includes("Copy complete staging command"));
+});

@@ -18,6 +18,18 @@ requested. A full repository copy or core build is not all-product acceptance.
 Use `$HOME/GuardianPosseHub-fresh` as the approved fresh Mac Hub checkout location,
 unless the operator explicitly changes that project destination.
 
+For the codec-specific controlled update review, the operator separately
+approved `$HOME/GuardianPosseHub-codec-review`. This does not replace the default
+fresh Hub checkout or authorize using the review source as a live runtime.
+
+**Why:** A separate review folder was selected to preserve both existing Hub
+checkouts while staging the codec and matching API candidate.
+
+**How to apply:** Create the review folder exclusively and stop if any directory,
+file or link already occupies it. Keep source staging and its source-only plan
+separate from dependency installation, builds, recovery, state copying and
+service cutover. Do not overwrite or reset an existing checkout automatically.
+
 The operator identified the original clone as
 `$HOME/Downloads/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/`.
 It predates the later `GuardianPosseHub` folder and may hold historical source

@@ -1684,3 +1684,17 @@ mtime_ms = 1791316287480
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d174a924-d05d-4721-8a1c-e3e3c36b80dc/91ddb3df-6eb3-4ca8-b7fc-8efe3ad52d47"
 storage_version_token = "1791316361622235"
 content_type = "text/html"
+
+[[outputs]]
+id = "xmzA4Q6Z-ut8dJytXe0Tp"
+uri = "file://exports/mac-hub/mac-nucleus-source-staging-command.html"
+type = "html"
+title = "Mac Codec Review — Copy Source-Staging Command"
+description = "One complete Mac-only command for the approved separate review folder. Fetches the exact verified commit, checks its tree and 45 source hashes, then runs the source-only plan. No build, dependency installation, service restart or live Hub update."
+logical_id = "6b89c20d-dc10-47d6-ab97-f7daf2b1a8d5"
+content_hash = "sha256:17a976243197f8c9c138a71e6b33e0f23ea748ce907487856b67f40f68157dc8"
+size = 23897
+mtime_ms = 1791317255941
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6b89c20d-dc10-47d6-ab97-f7daf2b1a8d5/15741c79-f874-4cf6-9bfb-9b66e8bccd9c"
+storage_version_token = "1791317339584375"
+content_type = "text/html"
