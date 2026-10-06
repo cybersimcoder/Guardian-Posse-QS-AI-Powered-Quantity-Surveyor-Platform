@@ -1614,3 +1614,17 @@ mtime_ms = 1791294767043
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/77f4232b-0262-4533-8228-72333fd7c69d/5b5774b4-6e75-4f94-84e6-397ca5e9d758"
 storage_version_token = "1791294828538500"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "XY2UshZMUnjxRqYHimp7w"
+uri = "file://.agents/outputs/gp-rtos/GP_RTOS-Mac-native-smoke-EVALUATION-ONLY.zip"
+type = "unspecified"
+title = "GP_RTOS Mac native smoke bundle — evaluation only"
+description = "Read-only Hub probe and isolated hosted-FreeRTOS build for the Apple Silicon Mac. Unsigned source evaluation; not an installer or production release."
+logical_id = "4b849dd8-61b0-4a55-8360-a62cc9227ca1"
+content_hash = "sha256:66f0efbd13cccceb4f6e8ba36cf9a94a770ea666cc63d0837e9512bd1aa1f139"
+size = 279344
+mtime_ms = 1791296609711
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4b849dd8-61b0-4a55-8360-a62cc9227ca1/68543097-1b05-4c24-8813-0ebea94060dd"
+storage_version_token = "1791296644248417"
+content_type = "application/octet-stream"

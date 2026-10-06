@@ -1,0 +1,78 @@
+# GP_RTOS — MacBook Pro native-target handoff
+
+Target selected by the operator: MacBook Pro M5 Max, 48 GB Apple Silicon.
+Preserve the existing macOS Hub installation, ports, Nucleus, SpiderClaw,
+identities, evidence stores, and launchd services.
+
+## Actual scope
+
+The existing delivered signed installer is **Linux x86_64/aarch64 only** and
+deliberately refuses macOS. Do not run it on the Mac, alter its platform guard,
+or present the Linux proof release as a macOS production release. The vendored
+FreeRTOS GCC/POSIX port contains Apple-specific code but has not been built on
+this physical Mac. It is a hosted simulator, not a replacement operating system
+or a timing-qualified hardware RTOS.
+
+The `GPRTOS_Properties` Isabelle/HOL session is present in the source but its
+theories are not in the kernel-build honesty gate. The existing package does
+not run Isabelle. The owner's report of a verified harness should be retained
+as operator-reported until exact-session build logs and their source revision
+are bound to this release. Do not promote source inclusion or five passing
+roundtrips to a machine-checked or on-target production claim.
+
+## Non-mutating Mac preflight
+
+From an independently approved copy of **this source revision on the Mac**,
+run with the already installed Node.js 20+:
+
+```sh
+node scripts/offline/check-gp-rtos-mac-native.mjs --inspect --hub-port 8080
+```
+
+The default is inspection only. If the local Hub listens on another port, use
+that port. This probes only `http://127.0.0.1:<port>/api/hub/health`; it rejects
+redirects, non-JSON, large responses and anything not a fresh native Darwin
+ARM64 API-host observation. It does not use bearer credentials, send data to
+the cloud, read serial numbers, or change Hub services.
+
+To test the source's hosted FreeRTOS port on the Mac in an isolated temporary
+directory, after confirming the source revision through a trusted channel:
+
+```sh
+node scripts/offline/check-gp-rtos-mac-native.mjs --smoke --hub-port 8080
+```
+
+Smoke requires Xcode command-line tools (`xcrun clang`, `make`) and runs five
+NC2/CRTA roundtrips. The temporary build and binary are deleted even on failure.
+This is an **evaluation build from local source**, not a signed/notarized macOS
+release or an installation. A matching health response means only that a
+native API-host answered, not that GP_RTOS is enrolled or connected to
+governed Hub actions. Both commands always report `productionReadiness:
+NOT_READY` and `installation: not_performed`. The report omits IP addresses,
+hostname, serial numbers and authentication material.
+
+## Remaining physical acceptance for a production installation
+
+1. Record the actual macOS version, compiler and OS-supported architecture;
+   confirm the source/release revision and obtain its independent publisher
+   trust pin. Verify an exact signed ARM64 macOS payload, plus Apple Developer
+   ID/notarization where applicable, using the established native signing
+   process; do not mint another product signing authority.
+2. Build and test on the Mac. Compare exact binary and receipt hashes to the
+   approved release; audit the source and retained Isabelle kernel transcript
+   at that exact revision. Reconcile the formal model with runtime behavior.
+3. Scope a dedicated service identity, private state root and launchd label.
+   Survey existing units, runtime roots and listeners first. No Hub replacement
+   and no colliding listener. Explicitly approve a rollback plan before any
+   service cutover.
+4. Establish an owner-bound governed Hub adapter and versioned compliance
+   mapping; demonstrate fresh, signed, replay-protected runtime receipts and
+   approved/denied/failed/expired outcomes. A health GET is **not** this link.
+   SpiderClaw remains required and supervised under the Hub installation
+   policy, without granting it implicit action authority.
+5. Prove supervised startup, kill/restart, full reboot, stale receipt and
+   disconnected-Hub behavior on the actual Mac. Retain independent operator
+   acceptance and recovery evidence. Until then, report `NOT_READY`.
+
+No Mac install, network modification, launchd change or signing operation is
+performed by this handoff.

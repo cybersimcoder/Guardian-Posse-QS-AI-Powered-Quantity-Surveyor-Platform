@@ -14,3 +14,15 @@ The operator identifies the MacBook Pro as Apple Silicon running macOS Tahoe and
 **How to apply:** Target native Darwin/ARM64/Tahoe compatibility and current active admin authorization. Keep regulatory applicability separate, explicit and reviewable.
 
 **How to apply:** Preserve the live installation and separate management connectivity from static MINT links. Distinguish the reported running tools from independently verified native acceptance. A request for an implementation prompt is not authorization to change physical networks; actual changes need exact target scope, reviewed authority, connectivity protection and verified rollback.
+
+For GP_RTOS the operator selected a native service on the existing MacBook Pro,
+reported as M5 Max Apple Silicon with 48 GB memory, rather than execution on a
+separate Linux node. This hardware description is operator-reported, not
+on-device evidence.
+
+**Why:** The requested result is a working Mac-hosted installation connected
+to the Hub, not a migration of the Hub or substitution of a Pi proof package.
+
+**How to apply:** Preserve macOS and the live Hub. Require on-device build,
+trusted release, service and connection acceptance before calling the native
+GP_RTOS installation production-ready.
