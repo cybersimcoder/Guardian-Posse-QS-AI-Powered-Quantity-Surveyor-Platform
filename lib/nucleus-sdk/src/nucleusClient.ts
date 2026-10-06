@@ -1,4 +1,7 @@
 import * as crypto from "node:crypto";
+import { canonicalFieldEvent } from "./fieldEventWire.js";
+import { TelemetryMirror, type TelemetryMirrorConfig } from "./telemetryMirror.js";
+export { canonicalFieldEvent } from "./fieldEventWire.js";
 import {
   EncryptedOfflineEventQueue,
   type EncryptedOfflineEventQueueConfig,
@@ -38,6 +41,8 @@ export interface NucleusClientConfig {
    * keys. Metadata is bound to this node and cannot be overridden.
    */
   offlineEventQueue?: Omit<EncryptedOfflineEventQueueConfig, "metadata">;
+  /** Opt-in hosted metadata copy; the existing local destination remains primary. */
+  telemetryMirror?: TelemetryMirrorConfig;
 }
 
 export interface NucleusSequenceState {
@@ -81,14 +86,6 @@ export interface ReceiptPayload {
   signature:        string;
 }
 
-/** Shared wire canonicalization. Do not sign JSON.stringify(payload): signature is excluded. */
-export function canonicalFieldEvent(eventType: "heartbeat" | "receipt", body: Record<string, unknown>): string {
-  const text = (value: unknown) => typeof value === "string" ? value : "";
-  return JSON.stringify(eventType === "heartbeat"
-    ? { eventType, nodeId: text(body.nodeId), credentialId: text(body.credentialId), sequence: body.sequence, ts: text(body.ts), nodeLabel: text(body.nodeLabel), mode: text(body.mode), uptimeMs: body.uptimeMs, sessionsTotal: body.sessionsTotal, blocksTotal: body.blocksTotal, lastChainHead: body.lastChainHead ?? null }
-    : { eventType, nodeId: text(body.nodeId), credentialId: text(body.credentialId), sequence: body.sequence, ts: text(body.ts), type: text(body.type), sourceReceiptId: text(body.sourceReceiptId), sessionId: text(body.sessionId), chainHead: text(body.chainHead), blockCount: body.blockCount, originalBytes: body.originalBytes, compressionRatio: body.compressionRatio ?? null, chainValid: body.chainValid ?? null, failedBlocks: body.failedBlocks ?? null, codebookArtifactDigest: body.codebookArtifactDigest ?? null, ...(body.runtimeVersion == null ? {} : { runtimeVersion: text(body.runtimeVersion) }) });
-}
-
 export class NucleusClient {
   private cfg: NucleusClientConfig;
   private startMs: number;
@@ -104,6 +101,8 @@ export class NucleusClient {
   private pendingHeartbeat?: HeartbeatPayload;
   private pendingReceipt?: ReceiptPayload;
   private offlineQueue?: EncryptedOfflineEventQueue;
+  private mirror?: TelemetryMirror;
+  private receiptFlushBusy = false;
 
   constructor(cfg: NucleusClientConfig) {
     this.cfg     = cfg;
@@ -120,17 +119,46 @@ export class NucleusClient {
         metadata: { nodeId: cfg.nodeId, credentialId: cfg.credentialId },
       });
     }
+    if (cfg.telemetryMirror) {
+      const primary = new URL(cfg.nucleusApiUrl);
+      if (!["http:", "https:"].includes(primary.protocol) || primary.username || primary.password ||
+          primary.search || primary.hash || !["localhost", "127.0.0.1", "[::1]"].includes(primary.hostname) ||
+          !cfg.offlineEventQueue || !cfg.sequenceStateStore ||
+          Buffer.from(cfg.offlineEventQueue.key).equals(Buffer.from(cfg.telemetryMirror.key)) ||
+          cfg.offlineEventQueue.store === cfg.telemetryMirror.store)
+        throw Error("Dual delivery requires an unchanged loopback primary, durable primary state and a separate mirror journal/key");
+      this.mirror = new TelemetryMirror(cfg.telemetryMirror, cfg);
+    }
   }
 
   start(): void {
     if (this.timer) return;
     void this.sendHeartbeat().catch(error => this.cfg.onDeliveryError?.(error));
-    this.timer = setInterval(() => { void this.sendHeartbeat().catch(error => this.cfg.onDeliveryError?.(error)); }, this.cfg.heartbeatIntervalMs);
+    this.timer = setInterval(() => {
+      void this.sendHeartbeat().catch(error => this.cfg.onDeliveryError?.(error));
+      this.mirror?.kick();
+      if (this.offlineQueue && !this.receiptFlushBusy) {
+        this.receiptFlushBusy = true;
+        void this.queue("receipt", () => this.drainReceipts()).catch(error => this.cfg.onDeliveryError?.(error))
+          .finally(() => { this.receiptFlushBusy = false; });
+      }
+    }, this.cfg.heartbeatIntervalMs);
   }
 
   stop(): void {
     if (this.timer) { clearInterval(this.timer); this.timer = undefined; }
   }
+
+  mirrorStatus() { return this.mirror?.status() ?? null; }
+
+  /** Used by the native CLI before releasing its exclusive mirror writer lock. */
+  async close(): Promise<void> {
+    this.stop();
+    await this.mirror?.close();
+  }
+
+  /** Explicit retry/readiness surface for tests and operator-controlled acceptance. */
+  async flushMirror(): Promise<void> { await this.mirror?.flush(); }
 
   recordSession(blockCount: number, chainHead: string): void {
     this.sessionsTotal += 1;
@@ -145,11 +173,47 @@ export class NucleusClient {
     let response: Response;
     try {
       response = await fetch(`${this.cfg.nucleusApiUrl}${path}`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" }, redirect: "error",
         body: JSON.stringify(payload), signal: AbortSignal.timeout(8_000),
       });
     } catch (cause) { throw new Error(`Nucleus delivery failed: ${cause instanceof Error ? cause.message : String(cause)}`); }
-    if (!response.ok) throw new Error(`Nucleus delivery rejected (${response.status}): ${await response.text()}`);
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      throw new Error(`Nucleus delivery rejected (${response.status})`);
+    }
+    // HTTP 200 can be a gateway/login page. Match the receiver acknowledgement
+    // contract before advancing a durable sequence; this is not VeriGate proof.
+    if (!response.headers.get("content-type")?.includes("application/json")) {
+      await response.body?.cancel().catch(() => {});
+      throw new Error("Nucleus delivery acknowledgement invalid");
+    }
+    const reader = response.body?.getReader();
+    if (!reader) throw new Error("Nucleus delivery acknowledgement invalid");
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    let ack: Record<string, unknown>;
+    try {
+      while (true) {
+        const part = await reader.read();
+        if (part.done) break;
+        size += part.value.byteLength;
+        if (size > 8192) throw new Error("acknowledgement exceeds limit");
+        chunks.push(part.value);
+      }
+      ack = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    } catch {
+      throw new Error("Nucleus delivery acknowledgement invalid");
+    } finally {
+      await reader.cancel().catch(() => {});
+      reader.releaseLock();
+    }
+    const receipt = path === "/api/nucleus/field/receipt";
+    const valid = ack?.ok === true && (ack.idempotentReplay === true
+      ? ack.sequence === payload.sequence || (receipt && typeof ack.receiptId === "string" && ack.receiptId.length > 0)
+      : receipt
+        ? typeof ack.receiptId === "string" && ack.receiptId.length > 0 && ack.nodeSignatureVerification === "verified_ed25519"
+        : typeof ack.acknowledged === "string" && Number.isFinite(Date.parse(ack.acknowledged)));
+    if (!valid) throw new Error("Nucleus delivery acknowledgement invalid");
   }
 
   private currentState(heartbeatSequence = this.heartbeatSequence, receiptSequence = this.receiptSequence): NucleusSequenceState {
@@ -186,6 +250,16 @@ export class NucleusClient {
   }
 
   async sendHeartbeat(): Promise<void> {
+    const mirrored = this.mirror?.enqueue("heartbeat", {
+      nodeLabel: this.cfg.nodeLabel, mode: this.cfg.mode, uptimeMs: Date.now() - this.startMs,
+      sessionsTotal: this.sessionsTotal, blocksTotal: this.blocksTotal, lastChainHead: this.lastChainHead,
+    });
+    const results = await Promise.allSettled([this.sendPrimaryHeartbeat(), mirrored]);
+    this.mirror?.kick();
+    for (const result of results) if (result.status === "rejected") throw result.reason;
+  }
+
+  private async sendPrimaryHeartbeat(): Promise<void> {
     return this.queue("heartbeat", async () => {
     const queued = await this.offlineQueue?.next("heartbeat");
     if (queued) {
@@ -224,12 +298,43 @@ export class NucleusClient {
   }
 
   async sendReceipt(receipt: Omit<ReceiptPayload, "nodeId" | "ts" | "credentialId" | "sequence" | "signature">): Promise<void> {
+    const results = await Promise.allSettled([
+      this.sendPrimaryReceipt(receipt), this.mirror?.enqueue("receipt", receipt),
+    ]);
+    this.mirror?.kick();
+    for (const result of results) if (result.status === "rejected") throw result.reason;
+  }
+
+  private async drainReceipts(): Promise<void> {
+    for (let i = 0; i < 16; i++) {
+      const event = await this.offlineQueue?.next("receipt");
+      if (!event) return;
+      await this.replayQueued(event);
+    }
+  }
+
+  private async sendPrimaryReceipt(receipt: Omit<ReceiptPayload, "nodeId" | "ts" | "credentialId" | "sequence" | "signature">): Promise<void> {
     return this.queue("receipt", async () => {
-    const queued = await this.offlineQueue?.next("receipt");
-    if (queued) {
-      const queuedSourceReceiptId = String(queued.payload.sourceReceiptId);
-      await this.replayQueued(queued);
-      if (queuedSourceReceiptId === receipt.sourceReceiptId) return;
+    if (this.offlineQueue) {
+      const events = await this.offlineQueue.snapshot("receipt");
+      const existing = events.find(event => event.payload.sourceReceiptId === receipt.sourceReceiptId);
+      if (existing) {
+        const comparable = { ...receipt, nodeId: this.cfg.nodeId, credentialId: this.cfg.credentialId,
+          ts: existing.payload.ts, sequence: existing.payload.sequence };
+        if (canonicalFieldEvent("receipt", comparable) !== canonicalFieldEvent("receipt", existing.payload))
+          throw Error("Source receipt identifier reused with different content");
+      } else {
+        const sequence = Math.max(this.receiptSequence, ...events.map(event => Number(event.payload.sequence))) + 1;
+        if (!Number.isSafeInteger(sequence)) throw Error("Nucleus receipt sequence exhausted");
+        const payload = { ...receipt, nodeId: this.cfg.nodeId, ts: new Date().toISOString(),
+          credentialId: this.cfg.credentialId, sequence, signature: "" };
+        payload.signature = this.sign("receipt", payload);
+        await this.offlineQueue.enqueue({ stream: "receipt", path: "/api/nucleus/field/receipt", payload });
+      }
+      await this.drainReceipts();
+      if ((await this.offlineQueue.snapshot("receipt")).some(event => event.payload.sourceReceiptId === receipt.sourceReceiptId))
+        throw Error("Receipt is durably queued; receiver delivery not yet acknowledged");
+      return;
     }
     if (this.pendingReceipt) {
       const pendingSourceReceiptId = this.pendingReceipt.sourceReceiptId;
@@ -241,11 +346,6 @@ export class NucleusClient {
     const sequence = this.receiptSequence + 1;
     const payload: ReceiptPayload = { ...receipt, nodeId: this.cfg.nodeId, ts: new Date().toISOString(), credentialId: this.cfg.credentialId, sequence, signature: "" };
     payload.signature = this.sign("receipt", payload as unknown as Record<string, unknown>);
-    if (this.offlineQueue) {
-      const event = await this.offlineQueue.enqueue({ stream: "receipt", path: "/api/nucleus/field/receipt", payload: payload as unknown as Record<string, unknown> });
-      await this.replayQueued(event);
-      return;
-    }
     this.pendingReceipt = payload;
     await this.deliver("/api/nucleus/field/receipt", payload as unknown as Record<string, unknown>);
     await this.commitSequence("receipt", sequence);

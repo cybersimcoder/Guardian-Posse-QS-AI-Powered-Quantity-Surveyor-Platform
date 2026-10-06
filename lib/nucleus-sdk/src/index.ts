@@ -102,6 +102,9 @@ export {
   type FieldServerConfig,
 } from "./server.js";
 
+export { TelemetryMirror, mirrorDestination,
+  type TelemetryMirrorConfig, type MirrorIdentity, type MirrorStatus } from "./telemetryMirror.js";
+
 export {
   CODEBOOK_ALGORITHM,
   MAX_TRAINING_VECTORS,

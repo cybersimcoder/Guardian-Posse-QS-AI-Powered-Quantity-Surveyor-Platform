@@ -1,0 +1,200 @@
+"use strict";
+const test = require("node:test"), assert = require("node:assert/strict");
+const fs = require("node:fs"), path = require("node:path"), os = require("node:os");
+const { execFileSync } = require("node:child_process");
+const { inspectSource, stageSource, products } = require("./mac-isolated-build-source.cjs");
+const { build, childEnvironment, outputInventory, main } = require("./build-isolated-mac-hub.cjs");
+function fixture(t, extra = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-isolated-build-test-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const home = path.join(root, "home"), source = path.join(root, "checkout");
+  fs.mkdirSync(home); fs.mkdirSync(source);
+  const files = { "pnpm-lock.yaml": "lockfileVersion: '9.0'\n", "package.json": "{}",
+    "artifacts/api-server/package.json": JSON.stringify({ name: "@workspace/api-server" }),
+    "lib/nucleus-sdk/package.json": JSON.stringify({ name: "@guardian-posse/nucleus-sdk" }),
+    "artifacts/guardian-qs/package.json": JSON.stringify({ name: "@workspace/guardian-qs", scripts: { build: "vite build" } }),
+    "artifacts/guardian-qs/vite.config.ts": "// fixture\n",
+    "artifacts/kojie-talent-scout/package.json": JSON.stringify({ name: "@workspace/kojie-talent-scout", scripts: { build: "vite build" } }),
+    "artifacts/kojie-talent-scout/vite.config.ts": "// fixture\n",
+    "artifacts/guardian-qs/public/product-catalog.json": "{}\n",
+    ...extra };
+  for (const [p, content] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(source, p)), { recursive: true });
+    fs.writeFileSync(path.join(source, p), content);
+  }
+  const git = (...args) => execFileSync("git", ["-C", source, ...args],
+    { stdio: ["ignore", "pipe", "pipe"], env: { PATH: process.env.PATH, GIT_CONFIG_GLOBAL: "/dev/null",
+      GIT_CONFIG_NOSYSTEM: "1", GIT_AUTHOR_NAME: "Fixture", GIT_AUTHOR_EMAIL: "fixture@example.invalid",
+      GIT_COMMITTER_NAME: "Fixture", GIT_COMMITTER_EMAIL: "fixture@example.invalid" } }).toString().trim();
+  git("init", "-q"); git("add", "."); git("commit", "-qm", "Synthetic source");
+  const pin = git("rev-parse", "HEAD");
+  return { root, home, source, pin, git, snapshot: () => inspectSource(source, pin, home) };
+}
+function syntheticRunner(calls, failure, mutate) {
+  return (_command, args, options) => {
+    calls.push({ args, step: options.step, env: options.env, cwd: options.cwd });
+    fs.writeFileSync(options.log, "Synthetic compiler result; not a native build\n");
+    if (failure === options.step) throw Error("Synthetic compiler failure");
+    function emit(p) {
+      const target = path.join(options.cwd, p);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, "synthetic compiled bytes\n");
+    }
+    if (options.step === "pnpm-version") return "10.26.1\n";
+    if (options.step === "nucleus-sdk-build") emit("lib/nucleus-sdk/dist/index.js");
+    if (options.step === "api-server-build") emit("artifacts/api-server/dist/index.mjs");
+    if (options.step === "guardian-qs-build") emit("artifacts/guardian-qs/dist/public/index.html");
+    if (options.step === "kojie-talent-scout-build") emit("artifacts/kojie-talent-scout/dist/public/index.html");
+    if (options.step === "governance-monitor-build") emit("isolated-governance-monitor/hub-governance-monitor.mjs");
+    if (mutate) mutate(options);
+    return "";
+  };
+}
+test("exact pin, clean source and Mac case collisions are enforced", t => {
+  const f = fixture(t);
+  assert.throws(() => inspectSource(f.source, "0".repeat(40), f.home), /pin differs/);
+  fs.writeFileSync(path.join(f.source, "untracked"), "x");
+  assert.throws(f.snapshot, /not clean/);
+  fs.unlinkSync(path.join(f.source, "untracked"));
+  fs.writeFileSync(path.join(f.source, "Case"), "a"); fs.writeFileSync(path.join(f.source, "case"), "b");
+  f.git("add", "."); f.git("commit", "-qm", "Synthetic collision");
+  assert.throws(() => inspectSource(f.source, f.git("rev-parse", "HEAD"), f.home), /collision/);
+});
+test("hidden index flags and working Hub destinations are refused", t => {
+  const f = fixture(t);
+  f.git("update-index", "--assume-unchanged", "package.json");
+  assert.throws(f.snapshot, /hidden index/);
+  const live = path.join(f.home, "GuardianPosseHub"); fs.mkdirSync(live);
+  assert.throws(() => inspectSource(live, f.pin, f.home), /working Hub/);
+});
+test("source drift during copying retains a private failed stage and never installs", t => {
+  const f = fixture(t), snapshot = f.snapshot();
+  fs.writeFileSync(path.join(f.source, "package.json"), '{"drift":true}');
+  let caught;
+  try { stageSource(snapshot, f.home); } catch (e) { caught = e; }
+  assert.match(caught.message, /source bytes differ/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(caught.stage, "staging-failed.json"))).status,
+    "SOURCE_STAGING_FAILED");
+  assert.equal(fs.existsSync(path.join(caught.stage, "pnpm-store")), false);
+});
+for (const filename of [".env.offline", "private.pem", ".ssh/id_ed25519", "cache.tsbuildinfo"]) {
+  test("refuses tracked state/key/cache input: " + filename, t => {
+    const f = fixture(t, { [filename]: "synthetic forbidden bytes\n" });
+    assert.throws(f.snapshot, /tracked credential/);
+  });
+}
+test("ignored runtime state is not read or copied, templates remain available", t => {
+  const f = fixture(t, { ".gitignore": ".env.offline\n", ".env.example": "EXAMPLE=true\n" });
+  fs.writeFileSync(path.join(f.source, ".env.offline"), "synthetic private state");
+  const result = stageSource(f.snapshot(), f.home);
+  assert.equal(fs.existsSync(path.join(result.source, ".env.offline")), false);
+  assert.equal(fs.existsSync(path.join(result.source, ".env.example")), true);
+  assert.equal(fs.statSync(result.stage).mode & 0o777, 0o700);
+  assert.equal(fs.statSync(path.join(result.stage, "source-inventory.json")).mode & 0o777, 0o600);
+});
+test("credential-bearing npm config and arbitrary links are rejected", t => {
+  const f = fixture(t, { ".npmrc": "//registry.example.invalid/:_authToken=synthetic\n" });
+  assert.throws(f.snapshot, /credential-bearing npm/);
+  fs.unlinkSync(path.join(f.source, ".npmrc"));
+  fs.symlinkSync("/tmp", path.join(f.source, "escape"));
+  f.git("add", "."); f.git("commit", "-qm", "Synthetic link");
+  assert.throws(() => inspectSource(f.source, f.git("rev-parse", "HEAD"), f.home), /unapproved source link/);
+});
+test("the one approved internal public alias is copied without escaping stage", t => {
+  const f = fixture(t, { "artifacts/kojie-tools/public/fixture.txt": "fixture",
+    "artifacts/kojie-tools/package.json": JSON.stringify({ name: "@workspace/kojie-tools", scripts: { build: "vite build" } }),
+    "artifacts/kojie-tools/vite.config.ts": "// fixture" });
+  fs.symlinkSync("../../kojie-tools/public", path.join(f.source, "artifacts/guardian-qs/public/kojie-tools"));
+  f.git("add", "."); f.git("commit", "-qm", "Synthetic approved alias");
+  const result = stageSource(inspectSource(f.source, f.git("rev-parse", "HEAD"), f.home), f.home);
+  assert.ok(fs.realpathSync(path.join(result.source, "artifacts/guardian-qs/public/kojie-tools")).startsWith(result.source + "/"));
+});
+test("child environment has private HOME/cache, no credentials, and no inherited app configuration", () => {
+  const e = childEnvironment("/synthetic/stage", { PATH: "/bin", HOME: "/live/home",
+    DATABASE_URL: "synthetic", SSH_AUTH_SOCK: "synthetic", ADMIN_KEY: "synthetic",
+    VITE_CLERK_PUBLISHABLE_KEY: "synthetic", NODE_OPTIONS: "synthetic", BASE_PATH: "/wrong/",
+    COREPACK_HOME: "/explicit/tool/cache" });
+  for (const k of ["DATABASE_URL", "SSH_AUTH_SOCK", "ADMIN_KEY", "VITE_CLERK_PUBLISHABLE_KEY", "NODE_OPTIONS"])
+    assert.equal(k in e, false);
+  assert.equal(e.HOME, "/synthetic/stage/build-home");
+  assert.equal(e.COREPACK_HOME, "/explicit/tool/cache"); assert.equal(e.COREPACK_ENABLE_NETWORK, "0");
+});
+test("full synthetic run compiles every discovered product with canonical base paths; never READY", t => {
+  const f = fixture(t), calls = [], r = build({ snapshot: f.snapshot(), home: f.home,
+    pnpm: process.execPath, run: syntheticRunner(calls) });
+  assert.equal(r.status, "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED");
+  assert.equal(r.frontendCount, 2); assert.equal(r.targets.length, 5);
+  assert.equal(r.productionReady, false); assert.equal(r.applicationStart, "NOT_RUN");
+  assert.equal(r.originalSourceReverification, "PASS");
+  assert.ok(calls.find(c => c.step === "frozen-dependency-install").args.includes("--ignore-scripts"));
+  assert.ok(calls.find(c => c.step === "frozen-dependency-install").args.includes("--frozen-lockfile"));
+  assert.equal(calls.find(c => c.step === "kojie-talent-scout-build").env.BASE_PATH, "/talent-scout/");
+  assert.ok(calls.every(c => c.cwd === path.join(r.stage, "source")));
+  assert.ok(calls.every(c => c.env.PATH.startsWith(path.join(r.stage, "build-tools") + path.delimiter)));
+  assert.ok(fs.readFileSync(path.join(r.stage, "build-tools/pnpm"), "utf8").includes(process.execPath));
+  assert.equal(fs.statSync(path.join(r.stage, "build-tools/pnpm")).mode & 0o777, 0o700);
+  assert.equal(f.git("status", "--porcelain"), "");
+  assert.ok(fs.existsSync(path.join(r.stage, "build-artifact-inventory.json")));
+});
+test("wrong pnpm stops before dependency installation and retains failure receipt", t => {
+  const f = fixture(t), calls = [];
+  assert.throws(() => build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath,
+    run: (...a) => { calls.push(a); return "9.0.0\n"; } }), /required pnpm/);
+  assert.equal(calls.length, 1);
+  const stage = fs.readdirSync(f.home).find(n => n.startsWith("GuardianPosseHub-isolated-build."));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(f.home, stage, "build-receipt.json"))).status, "NATIVE_BUILD_FAILED");
+});
+test("a failed product is reported, not skipped or hidden by later successful builds", t => {
+  const f = fixture(t), calls = [], r = build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath,
+    run: syntheticRunner(calls, "guardian-qs-typecheck") });
+  assert.equal(r.status, "NATIVE_BUILD_FAILED");
+  assert.equal(r.targets.find(x => x.id === "guardian-qs").status, "FAILED");
+  assert.equal(calls.some(c => c.step === "guardian-qs-build"), false);
+  assert.equal(calls.some(c => c.step === "kojie-talent-scout-build"), true);
+});
+test("frozen lockfile and unexpected source mutations fail closed", t => {
+  const f = fixture(t), calls = [];
+  assert.throws(() => build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath,
+    run: syntheticRunner(calls, null, o => {
+      if (o.step === "frozen-dependency-install") fs.appendFileSync(path.join(o.cwd, "pnpm-lock.yaml"), "changed");
+    }) }), /lockfile changed/);
+  assert.equal(calls.some(c => c.step === "shared-library-types"), false);
+});
+test("legitimate generated catalogue changes are inventoried; unapproved source changes stop", t => {
+  const f = fixture(t);
+  const r = build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath,
+    run: syntheticRunner([], null, o => {
+      if (o.step === "guardian-qs-build")
+        fs.writeFileSync(path.join(o.cwd, "artifacts/guardian-qs/public/product-catalog.json"), '{"generated":true}\n');
+    }) });
+  assert.equal(r.generatedSourceChanges.length, 1);
+  assert.throws(() => build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath,
+    run: syntheticRunner([], null, o => {
+      if (o.step === "governance-monitor-build") fs.writeFileSync(path.join(o.cwd, "package.json"), '{"mutated":true}');
+    }) }), /unexpected staged source mutation/);
+});
+test("linked outputs and unsupported product builds are explicit blockers", t => {
+  const f = fixture(t), output = path.join(f.root, "bad-output");
+  fs.symlinkSync(f.source, output); assert.throws(() => outputInventory(f.source, output), /linked build output/);
+  fs.unlinkSync(path.join(f.source, "artifacts/guardian-qs/vite.config.ts"));
+  assert.throws(() => products(f.source), /unsupported product/);
+});
+test("CLI never implicitly builds and plan mode writes no stage or invokes pnpm", t => {
+  const f = fixture(t);
+  assert.throws(() => main(["--source", f.source]), /select --plan/);
+  assert.throws(() => main(["--plan", "--build"]), /plan OR build/);
+  assert.throws(() => main(["--plan", "--unknown"]), /invalid/);
+  const before = fs.readdirSync(f.home);
+  const old = process.env.HOME;
+  try {
+    process.env.HOME = f.home;
+    const r = main(["--plan", "--source", f.source, "--expected-commit", f.pin]);
+    assert.equal(r.status, "PLAN_ONLY"); assert.equal(r.writes, false);
+    assert.deepEqual(fs.readdirSync(f.home), before);
+    if (process.platform !== "darwin") {
+      assert.throws(() => main(["--build", "--source", f.source, "--expected-commit", f.pin,
+        "--pnpm", process.execPath]), /build on the Mac/);
+      assert.deepEqual(fs.readdirSync(f.home), before);
+    }
+  } finally { process.env.HOME = old; }
+});
