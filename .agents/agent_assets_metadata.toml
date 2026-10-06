@@ -1572,3 +1572,45 @@ mtime_ms = 1791291549195
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6ce340f2-c9bc-46ab-9155-05e9e98759db/8578bdd0-6c76-409c-9bb6-43d1fea92edd"
 storage_version_token = "1791291728111502"
 content_type = "text/csv"
+
+[[outputs]]
+id = "gF7Kktglp67ZT6vuQ1ts5"
+uri = "file://.agents/outputs/fpe-x326/delivery/X326-forward-plan-demonstration.html"
+type = "html"
+title = "X-326 — Full project demonstration"
+description = "Self-contained report with reconciled costs, three interactive charts, all 685 work packages, source exceptions and the full plan forward."
+logical_id = "a40f394f-6fba-41db-ad97-dc21db9ae1d8"
+content_hash = "sha256:26d3e4277828b70f7481146f0e1509f7a65876f2724f0f5942f288694a8ea08e"
+size = 2305469
+mtime_ms = 1791294766835
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a40f394f-6fba-41db-ad97-dc21db9ae1d8/ad32aade-44f2-4ed8-ba9c-b8d411a249cb"
+storage_version_token = "1791294826704949"
+content_type = "text/html"
+
+[[outputs]]
+id = "ukYz5maGlauduv2kLlmC6"
+uri = "file://.agents/outputs/fpe-x326/delivery/X326-full-plan-forward.md"
+type = "text"
+title = "X-326 — Full plan forward"
+description = "Staged closeout and successor-planning actions, accountable roles, evidence requirements, approval gates and stop conditions."
+logical_id = "2e9901d9-67a0-4291-9dd4-fdc1ae2b830d"
+content_hash = "sha256:fef59e3a3106faadcab8a415276a66cc7933fb9dd875914b6b9eb3a8e2ba8bca"
+size = 7873
+mtime_ms = 1791294766799
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2e9901d9-67a0-4291-9dd4-fdc1ae2b830d/ba524825-2ada-4a47-8eba-cc89746bb9d0"
+storage_version_token = "1791294827470119"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "Wdv_v4pNnAUlqTiPN5FF0"
+uri = "file://.agents/outputs/fpe-x326/delivery/X326-source-evidence.zip"
+type = "unspecified"
+title = "X-326 — Supporting evidence and data"
+description = "Report and plan plus decimal-exact analysis JSON, complete package/account CSVs, historical snapshots, class summaries, stream inventory and field dictionary."
+logical_id = "77f4232b-0262-4533-8228-72333fd7c69d"
+content_hash = "sha256:8bb40b7fe5e43a3fdc67f167697fa018ea132755c58dd536be81f7154628d77d"
+size = 991626
+mtime_ms = 1791294767043
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/77f4232b-0262-4533-8228-72333fd7c69d/5b5774b4-6e75-4f94-84e6-397ca5e9d758"
+storage_version_token = "1791294828538500"
+content_type = "application/octet-stream"
