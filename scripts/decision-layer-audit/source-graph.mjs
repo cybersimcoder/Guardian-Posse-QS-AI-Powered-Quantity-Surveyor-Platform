@@ -120,8 +120,10 @@ export class SourceGraph {
       const method = node.expression.name.text, receiver = routerKey(node, name(node.expression.expression));
       if (!data.routers.includes(receiver)) return;
       if (method === "use") data.mounts.push({ router: receiver, args: node.arguments });
-      else if (["get", "post", "put", "patch", "delete", "head", "options", "all"].includes(method))
-        data.endpoints.push({ router: receiver, method: method.toUpperCase(), route: this.pattern(node.arguments[0], data), args: node.arguments.slice(1), line: this.line(data, node) });
+      else if (["get", "post", "put", "patch", "delete", "head", "options", "all"].includes(method)) {
+        const paths = ts.isArrayLiteralExpression(node.arguments[0]) ? node.arguments[0].elements : [node.arguments[0]];
+        for (const route of paths) data.endpoints.push({ router: receiver, method: method.toUpperCase(), route: this.pattern(route, data), args: node.arguments.slice(1), line: this.line(data, node) });
+      }
     });
     return data;
   }
@@ -344,7 +346,7 @@ export class SourceGraph {
         if (/evaluateWithTx|buildQuadradisicDecision|verifyQuadradisic|assertHubIntelligenceEgress|requireActionToken|approvalDecision|executionReplayDecision|recordGovernance|evaluatePredicate|appendGovernance|appendGovernorReceipt/i.test(callee)) signals.push({ ...location, layer: "policy", call: callee });
         if (/chat\.completions\.create|messages\.create|generateContent|callLocalModel|synthesize|runInference|resolveOpenAICompatEndpoint|detectTopics|buildKnowledgeContext/i.test(callee)) signals.push({ ...location, layer: "intelligence", call: callee });
         const directPattern = node.arguments[0] ? this.pattern(node.arguments[0], data) : null;
-        const wrapper = directPattern?.startsWith("/api/") && /^(api|post|get|put|patch|del|callApi|apiJson|fetchJson|requestJson)$/.test(callee);
+        const wrapper = directPattern?.startsWith("/api/") && /^(api|post|get|put|patch|del|read|callApi|apiJson|fetchJson|requestJson)$/.test(callee);
         const http = wrapper || /(?:^|\.)(fetch|customFetch|apiGet|apiPost|apiPatch|apiDelete|apiPut|request|apiFetch)$/.test(callee);
         if (http) {
           const url = this.pattern(node.arguments[0], data);

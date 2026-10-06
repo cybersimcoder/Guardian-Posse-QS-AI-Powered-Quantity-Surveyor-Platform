@@ -40,6 +40,11 @@ test("explicitly invoked router factories retain scoped routers and literal loca
   try { const a = f.graph.backend(path.join(f.root, "index.ts")); assert.equal(a.endpoints[0].path, "/api/platform/hub/projects"); }
   finally { f.clean(); }
 });
+test("literal route arrays retain canonical and compatibility paths", () => {
+  const f = fixture({ "router.ts": 'import {Router} from "express";const router=Router();router.get(["/iop/spec","/api/iop/spec"],()=>{});export default router;' });
+  try { assert.deepEqual(f.graph.backend(path.join(f.root, "router.ts")).endpoints.map(e => e.path), ["/api/iop/spec", "/api/api/iop/spec"]); }
+  finally { f.clean(); }
+});
 test("named imports follow only referenced exports, not unrelated AI or governance barrel siblings", () => {
   const f = fixture({
     "page.tsx": 'import {used} from "./barrel"; export default function Page(){used(); return null}',

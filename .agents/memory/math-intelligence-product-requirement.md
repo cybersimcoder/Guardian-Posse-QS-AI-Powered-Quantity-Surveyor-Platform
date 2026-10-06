@@ -29,3 +29,16 @@ or connected-handler counts.
 **How to apply:** Bind coverage to stable source hashes, retain unresolved
 declarations instead of dropping them, and keep source, tested and live
 acceptance states separate. A resolved static trace is never an action permit.
+
+AI risk-register inventory and live intelligence routing are different
+capabilities. A routing request must remain explicitly unavailable until an
+actual qualified selection engine has evidence for its domain, SLA and model
+tier; never substitute registration labels or fabricate model/receipt output.
+
+**Why:** The architecture page's routing request originally had no matching
+selection engine, while a similarly named backend maintained risk records.
+Connecting a URL alone cannot make that inventory an inference authority.
+
+**How to apply:** Keep transport/authentication fixes separate from live
+engine admission. Missing paired posture inputs must remain insufficient data,
+not perfect convergence; preserve the existing formula for valid observations.
