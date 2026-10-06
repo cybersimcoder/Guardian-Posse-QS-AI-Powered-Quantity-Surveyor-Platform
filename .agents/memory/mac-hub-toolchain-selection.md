@@ -74,6 +74,19 @@ build receipts and request approval for a narrowly scoped staged repair; refuse
 occupied paths rather than overwriting them or rerunning the completed build.
 Launcher presence alone is not runtime or production acceptance.
 
+Filename-scoped Node package lookup is not filesystem confinement for a
+failed-stage diagnostic. Filter lookup directories to the approved stage before
+probing metadata, rather than resolving an arbitrary package and checking only
+the returned path.
+
+**Why:** Node can search ancestor and global package directories. That can inspect
+an unrelated working toolchain or conceal a missing staged dependency, even when
+the lookup starts from the staged API's package file.
+
+**How to apply:** Keep diagnostic metadata reads bounded and stage-owned. Inspect
+package metadata, CLI targets and platform binaries separately without executing
+them; do not use a package found outside the candidate as evidence of readiness.
+
 An isolated native build must not restore the working HOME or inherit application
 environment variables to repair package-manager lookup. Preserve the selected
 Node/pnpm pair for nested build commands as well as the initial install.

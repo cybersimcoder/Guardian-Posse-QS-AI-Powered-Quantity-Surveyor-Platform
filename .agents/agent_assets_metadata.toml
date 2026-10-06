@@ -1712,3 +1712,17 @@ mtime_ms = 1791318042214
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5dec48a6-ebc5-4f0a-9296-7a5ae2e75c68/b099dbf5-bf3e-4f04-8e4c-8c350b22d780"
 storage_version_token = "1791318212685474"
 content_type = "text/html"
+
+[[outputs]]
+id = "0_5QOFRQ3ua3xlh8D9Uu7"
+uri = "file://exports/mac-hub/mac-nucleus-esbuild-read-only-diagnostic.html"
+type = "html"
+title = "Mac esbuild — Copy Read-Only Diagnostic"
+description = "Bounded inspection of the failed U4NUA6 stage. Returns classified error signatures and package/file presence only. No raw logs, build retry, install hooks, binary execution, network access or service restart."
+logical_id = "1f5ebcc4-391f-480a-98ae-38234604b49e"
+content_hash = "sha256:4d9fd080215b700afa912e51eeee53802ec043c29c9d14518ac46da037c9a195"
+size = 10128
+mtime_ms = 1791318669866
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1f5ebcc4-391f-480a-98ae-38234604b49e/820a137c-c141-47b7-85f9-576ee43da2ae"
+storage_version_token = "1791318834990096"
+content_type = "text/html"
