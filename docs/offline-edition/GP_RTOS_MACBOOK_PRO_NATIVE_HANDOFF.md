@@ -64,6 +64,77 @@ hostname, serial numbers and authentication material.
 
 ## Remaining physical acceptance for a production installation
 
+### Prepared idle service candidate (not an installation)
+
+The workspace now contains a separate long-running FreeRTOS POSIX host worker,
+a source-pinned macOS candidate builder, and a **verification/staging-only**
+installer. The worker runs an NC2 self-test and prints `NOT_READY`; it has
+no listener, remote shell, action dispatcher, credential fallback, CRTA
+signing authority, or governed Hub adapter. It is not the five-roundtrip
+demo and must not be substituted for production GP_RTOS.
+
+Neither the working Hub checkout nor the fresh checkout reported by the
+operator contains the new scripts. **Do not run these commands against
+either checkout until reviewed source bytes reach a new, independently
+verified source pin on the Mac.** The existing Hub and its nginx listener on
+port 8080 must remain untouched.
+
+On the physical ARM64 Mac, after the exact clean source revision is obtained
+and independently approved, the candidate builder accepts a full 40-character
+pin and a *new* direct child of the already existing private
+`$HOME/Library/Application Support/GuardianPosse/GP_RTOS/builds` directory:
+
+```sh
+bash scripts/offline/build-gp-rtos-mac-candidate.sh \
+  --expected-commit '<independently approved full source commit>' \
+  --output '<new absolute child of the dedicated builds directory>'
+```
+
+The builder uses a source-only Git archive, a temporary copy, `xcrun`'s macOS
+SDK, and a scrubbed compiler environment. It does not use `sudo`, install
+packages, copy application secrets, modify the Hub, sign releases or register
+launchd jobs. It compiles and runs the candidate self-test on the Mac.
+
+The *existing approved native signing process* must sign the Mac executable,
+update `candidate-manifest.txt` with the signed executable's SHA-256, and
+package **exactly** `gp_rtos_service` and `candidate-manifest.txt` at the
+archive root. It must then sign that exact archive with the established
+dedicated GP_RTOS publisher key. We do not generate keys or assume the
+operator-reported signing process signs this particular executable. Obtain
+the approved Apple Developer ID Team ID and publisher public-key ID from
+an independent trust source, never from the archive being verified. A
+same-channel hash or bundled public key is insufficient.
+
+With that signed archive **already on the Mac**, the verifier can be run
+without activation:
+
+```sh
+bash scripts/offline/install-gp-rtos-mac-service.sh --dry-run \
+  --archive '<absolute path to signed Mac archive>' \
+  --signature '<absolute path to detached archive signature>' \
+  --trust-key '<absolute path to independently pinned GP_RTOS public key>' \
+  --expected-key-id '<independently approved 64-character key ID>' \
+  --expected-team-id '<independently approved 10-character Apple Team ID>'
+```
+
+`--stage --root '<new absolute private directory>'` performs the same
+verification, runs the signed candidate's bounded self-test and copies it
+with a review-only LaunchAgent proposal, without a launchd registration. Do not
+copy or bootstrap that proposal while native governance remains missing.
+The parent directory must already exist at
+`$HOME/Library/Application Support/GuardianPosse/GP_RTOS/candidates`, and the
+selected root must be a new direct child there. Do not use either existing
+Hub checkout as a stage location. The installer requires an Ed25519 publisher
+signature, an
+exact two-file archive and binary hash, an ARM64-only executable, a Developer
+ID Application signature with the approved Team ID, and Gatekeeper acceptance.
+It fails closed if the selected OpenSSL executable lacks Ed25519 support;
+an alternate approved executable may be supplied with `--openssl
+<absolute path>`. Do not paste signing keys or credentials into chat.
+`--activate` intentionally fails until the governed Hub adapter, owner
+binding, safe supervisor lifecycle and actual Mac acceptance are implemented.
+There is no production-install command to run yet.
+
 1. Record the actual macOS version, compiler and OS-supported architecture;
    confirm the source/release revision and obtain its independent publisher
    trust pin. Verify an exact signed ARM64 macOS payload, plus Apple Developer

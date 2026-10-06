@@ -18,6 +18,18 @@ requested. A full repository copy or core build is not all-product acceptance.
 Use `$HOME/GuardianPosseHub-fresh` as the approved fresh Mac Hub checkout location,
 unless the operator explicitly changes that project destination.
 
+The operator identified the original clone as
+`$HOME/Downloads/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/`.
+It predates the later `GuardianPosseHub` folder and may hold historical source
+not found in either newer checkout.
+
+**Why:** Launchd could not reliably run from Downloads, so the project was moved.
+An old clone can inform source reconciliation without becoming a runtime target.
+
+**How to apply:** Treat the Downloads tree as read-only historical material.
+Do not start services from it, copy its state into the Hub, or infer that its
+files or history are authoritative without exact-source comparison.
+
 A workspace asset link is not evidence that an evaluation bundle was
 downloaded onto the physical Mac, even when the asset is present in Replit.
 
