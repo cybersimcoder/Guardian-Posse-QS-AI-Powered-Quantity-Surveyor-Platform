@@ -214,6 +214,23 @@ with hooks disabled, and private stage-local package configuration/storage.
 Fail explicitly rather than upgrading tools, changing the lockfile, executing
 database tests, or treating an unsigned build as installed/native-accepted.
 
+## Native working-tree file-mode diagnosis
+
+Before treating a large native tracked-change count as content edits, compare
+Git's normal observation with a one-command `core.fileMode=false` observation.
+Keep permissions, persistent Git configuration, index, source and services unchanged.
+Preserve remaining Git-visible differences and untracked entries separately.
+
+**Why:** Physical Mac inspection showed widespread unstaged modifications that
+mostly disappeared when executable-bit checking was excluded, while a smaller
+set of real Git-visible differences remained. A bulk reset or permission repair
+would have crossed the working installation's custody boundary.
+
+**How to apply:** Use bounded, process-working-directory-bound, read-only Git
+checks with optional locks and filesystem-monitor hooks disabled. This is a
+diagnostic comparison, not proof of byte equivalence, a backup, or permission to
+discard mode differences. Ignored runtime state stays outside Git's assurance.
+
 ## Older Hub navigation repair
 
 Treat a narrow native navigation repair separately from a backend migration.
