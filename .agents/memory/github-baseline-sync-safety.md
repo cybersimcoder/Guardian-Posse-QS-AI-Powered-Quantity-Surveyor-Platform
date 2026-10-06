@@ -16,6 +16,16 @@ Do not bypass or silently alter automation. For source-only delivery, preserve
 the existing workflow and disclose an exact review-only copy outside the
 automation directory, or obtain the required separate permission.
 
+Pair private-repository operator instructions with an owner-delivered standalone
+copy; connected GitHub access does not establish browser-session access.
+
+**Why:** A private guide returned 404 in the operator's browser while the
+authorized API confirmed the exact branch and guide bytes.
+
+**How to apply:** Verify the immutable file before diagnosing a missing artifact.
+Deliver the same instructions directly with the verified pin filled in, while
+keeping source cloning authenticated and never making the repository public.
+
 GitHub source-transfer failures must distinguish JSON authorization errors
 from non-JSON gateway rejections. Raw source/script bodies can fail at the
 gateway even when the same authorized Git data operation accepts encoded bytes.

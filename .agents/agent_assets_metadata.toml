@@ -1516,3 +1516,17 @@ mtime_ms = 1791240147373
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c14ae01e-d206-450e-bddf-b179377601e5/f3c1fe53-f195-4c65-b9fb-433784cb75dd"
 storage_version_token = "1791240155170641"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "9eS42S0WphebaKt-O_V3K"
+uri = "file://.agents/outputs/mac-hub-isolated-build/Mac-Isolated-Build-Instructions.html"
+type = "html"
+title = "Mac isolated build — direct instructions"
+description = "Verified guide with the exact build pin filled in. Download and open locally; no GitHub login is needed to read it. Private source cloning still requires authorized GitHub access."
+logical_id = "8b6c2940-ad95-4cfa-863e-eedc7b89c598"
+content_hash = "sha256:a453af379ad21785818368d09af63fac307a64ba8a1d1568a0b4a95620670982"
+size = 11249
+mtime_ms = 1791251254786
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8b6c2940-ad95-4cfa-863e-eedc7b89c598/7da880c9-d3f8-44b1-9e97-e66e772a64c7"
+storage_version_token = "1791251255595595"
+content_type = "text/html"
