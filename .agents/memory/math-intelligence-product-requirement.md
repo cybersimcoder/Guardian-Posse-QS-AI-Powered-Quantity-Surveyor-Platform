@@ -15,3 +15,17 @@ calculation, policy authorization and evidence verification. Report source
 connection, tested behavior and native-live observations separately. Preserve
 existing product continuity when repairing a missing adapter; an audit is not
 permission for live dispatch, scans, global middleware changes or device control.
+
+For source coverage, resolve the actual exported page/helper symbol rather than
+crediting every engine reachable from a barrel or catch-all route. Preserve
+dynamic targets as review-required, and distinguish arithmetic signals from
+validated decision mathematics.
+
+**Why:** A shared calculator alias or export barrel can otherwise make one menu
+appear to use calculations and intelligence that belong to unrelated pages.
+Dynamic query suffixes and whole-path wrappers can also inflate missing-route
+or connected-handler counts.
+
+**How to apply:** Bind coverage to stable source hashes, retain unresolved
+declarations instead of dropping them, and keep source, tested and live
+acceptance states separate. A resolved static trace is never an action permit.

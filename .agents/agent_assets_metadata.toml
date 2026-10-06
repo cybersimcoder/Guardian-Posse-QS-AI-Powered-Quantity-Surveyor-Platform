@@ -1544,3 +1544,31 @@ mtime_ms = 1791289330875
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6f760ebc-13fa-4ee7-8719-7e14dde1b03b/3407fd1a-673c-4356-9b4c-418b233cc255"
 storage_version_token = "1791289378610753"
 content_type = "text/html"
+
+[[outputs]]
+id = "UFn8JI8aYs3h8CzgOkROG"
+uri = "file://.agents/outputs/decision-layer-audit/menu-to-engine-coverage/coverage.html"
+type = "html"
+title = "Complete menu-to-engine source coverage"
+description = "Searchable 4,901-declaration matrix across 12 frontend source packages, with source evidence, API targets, math/intelligence signals and explicit review states. Static audit—not live enforcement certification."
+logical_id = "136a782c-7ed8-4dd2-8992-61772cc80a58"
+content_hash = "sha256:e588cd4c94104cbff91c0d600f6565330a298735a73b45ead74b9e6da3ac3518"
+size = 9653325
+mtime_ms = 1791291549151
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/136a782c-7ed8-4dd2-8992-61772cc80a58/40227573-4971-4c90-8053-c7caa661e8cc"
+storage_version_token = "1791291726876245"
+content_type = "text/html"
+
+[[outputs]]
+id = "8wMk1EG2EixWqD25iXblL"
+uri = "file://.agents/outputs/decision-layer-audit/menu-to-engine-coverage/coverage.csv"
+type = "table"
+title = "Menu-to-engine coverage spreadsheet"
+description = "All declaration rows, API target states and layer summaries. Formula-safe CSV for sorting and filtering; live acceptance remains unverified."
+logical_id = "6ce340f2-c9bc-46ab-9155-05e9e98759db"
+content_hash = "sha256:62417709ea1f5ab60c0d78d3d11b0e6ec23428f44aac2f21332eab2814bfc6b7"
+size = 1534080
+mtime_ms = 1791291549195
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6ce340f2-c9bc-46ab-9155-05e9e98759db/8578bdd0-6c76-409c-9bb6-43d1fea92edd"
+storage_version_token = "1791291728111502"
+content_type = "text/csv"
