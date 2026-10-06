@@ -38,15 +38,17 @@ version, rather than an assumed Apple Silicon profile.
 at release acceptance. Do not infer Hub connection or GP_RTOS installation
 from the hardware inventory.
 
-The operator requires the first single-Mac data-center demonstration to include
-both a device stream and an API, with a full-duplex action process. The specific
-device, protocol, action, and data classification are not yet identified.
+The operator requires a single-Mac data-center demonstration with a device stream
+and API. For the first demonstration, the Mac Hub itself is the telemetry source
+and the Guardian Posse dashboards are the destination. Full-duplex action
+remains a later requirement; no first outbound effect has been specified.
 
-**Why:** Passive health or one-way compression does not satisfy the requested
-operational use; conversely, "full duplex" is not blanket authority to act on
-equipment.
+**Why:** The first demonstrable step is live, attributed telemetry, not a
+fictional external device action. "Full duplex" is not blanket authority to
+act on equipment.
 
-**How to apply:** Bind an enrolled device stream to an authorized API action
-with exact scope, human approval for system changes, durable accept-before-effect,
-and signed terminal outcome before production claims. Keep the native Mac Hub
-and its working listeners intact while qualifying the first device contract.
+**How to apply:** Verify the actual dashboard destination and Mac-to-dashboard
+route. Keep the native Mac Hub and its working listeners intact. For later
+outbound actions, require exact scope, human approval for system changes,
+durable accept-before-effect, and signed terminal outcomes before production
+claims.
