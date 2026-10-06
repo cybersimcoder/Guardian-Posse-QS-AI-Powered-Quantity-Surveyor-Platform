@@ -46,8 +46,11 @@ directory, after confirming the source revision through a trusted channel:
 node scripts/offline/check-gp-rtos-mac-native.mjs --smoke --hub-port 8080
 ```
 
-Smoke requires Xcode command-line tools (`xcrun clang`, `make`) and runs five
-NC2/CRTA roundtrips. The temporary build and binary are deleted even on failure.
+Smoke requires a usable macOS SDK and Xcode command-line tools (`xcrun clang`,
+`make`). It selects the macOS SDK explicitly; a compiler found without readable
+system headers fails at `find_sdk` instead of treating it as a GP_RTOS source
+error. When the SDK is available it runs five NC2/CRTA roundtrips. The
+temporary build and binary are deleted even on failure.
 If it fails, the JSON reports the failed stage, exit code and up to three
 bounded error fragments with leading compiler file locations removed. Review
 any error fragments for embedded local paths before sharing. A Hub response

@@ -18,6 +18,18 @@ requested. A full repository copy or core build is not all-product acceptance.
 Use `$HOME/GuardianPosseHub-fresh` as the approved fresh Mac Hub checkout location,
 unless the operator explicitly changes that project destination.
 
+A workspace asset link is not evidence that an evaluation bundle was
+downloaded onto the physical Mac, even when the asset is present in Replit.
+
+**Why:** Repeated Mac checks can silently execute an older local source copy
+when a newer workspace bundle has not actually reached the host. Assuming a
+Downloads path can send the operator through the same failing test again.
+
+**How to apply:** Verify the exact script or revision on the Mac before
+interpreting a retest. When transfer is unconfirmed, use read-only diagnostics
+against the source already present on the host rather than prescribing a
+workspace-only archive path as though it were a Mac path.
+
 **Why:** The operator approved a separate user-owned sibling directory rather
 than reusing a state-bearing destination, Downloads, or the protected macOS
 filesystem root.

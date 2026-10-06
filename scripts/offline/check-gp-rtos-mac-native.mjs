@@ -141,11 +141,21 @@ export async function inspectMac(options = {}) {
   try {
     temp = fs.mkdtempSync(path.join(os.tmpdir(), "gp-rtos-mac-smoke-"));
     const h = copySelectedSource(temp);
+    stage = "find_sdk";
+    const sdk = run("/usr/bin/xcrun", ["--sdk", "macosx", "--show-sdk-path"]);
+    if (!path.isAbsolute(sdk) || !fs.existsSync(path.join(sdk, "usr/include/string.h"))) {
+      const error = new Error("macOS SDK system headers unavailable");
+      error.reason = "sdk_headers_missing";
+      throw error;
+    }
     stage = "find_compiler";
-    const clang = run("/usr/bin/xcrun", ["--find", "clang"]);
+    run("/usr/bin/xcrun", ["--sdk", "macosx", "--find", "clang"]);
     // Build and execute only inside the temporary copy, without sudo or launchd.
+    // A found clang binary alone may lack the macOS system-header search path.
+    // Use xcrun's SDK selection and pass the chosen SDK explicitly to make.
     stage = "compile";
-    run("/usr/bin/make", ["-C", h, `CC=${clang}`, "all"]);
+    run("/usr/bin/make", ["-C", h, "CC=/usr/bin/xcrun --sdk macosx clang", "all"],
+      { env: { ...process.env, SDKROOT: sdk } });
     const binary = path.join(h, "build/gp_rtos_demo");
     const binaryHash = createHash("sha256").update(fs.readFileSync(binary)).digest("hex");
     stage = "execute";
