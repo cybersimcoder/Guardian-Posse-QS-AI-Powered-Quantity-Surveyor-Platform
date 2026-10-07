@@ -109,6 +109,16 @@ Print the actual absolute command only after staging. Keep the physical target
 explicit, stop on delivery or target errors, and never represent an unsigned
 operator-review source snapshot as signed release media.
 
+Native handoffs must not depend exclusively on an embedded archive download in
+an HTML document. Deliver the archive separately as well as the instructions.
+
+**Why:** The operator could open the handoff but its embedded ZIP button did not
+download. The failure's browser cause was not independently established.
+
+**How to apply:** Provide a separately downloadable binary archive with the same
+exact filename and checksum used by the staging command; do not make the
+operator change security settings or bypass source-verification gates.
+
 **Why:** The operator explicitly requested using their hands for Mac changes,
 then pushing to GitHub if needed, with no conversation-only installation fixes.
 

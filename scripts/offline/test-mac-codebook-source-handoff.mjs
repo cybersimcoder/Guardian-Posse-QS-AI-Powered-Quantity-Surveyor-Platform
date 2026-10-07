@@ -13,12 +13,15 @@ test("delivered handoff embeds an exact isolated source ZIP with all ESM depende
   t.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
   const result = renderHandoff({ output: path.join(temporary, "handoff.html") });
   assert.equal(result.archiveDigest, hash(result.archive));
+  assert.equal(path.basename(result.archivePath), result.archiveName);
+  assert.deepEqual(fs.readFileSync(result.archivePath), result.archive);
   assert.equal(result.manifest.productionReady, false);
   assert.equal(result.manifest.signature, "NOT_PROVIDED");
   const html = fs.readFileSync(result.output, "utf8");
   assert.ok(html.includes(`data:application/zip;base64,${result.archive.toString("base64")}`));
   assert.ok(html.includes(result.archiveDigest));
   assert.ok(html.includes("Unsigned source for operator review"));
+  assert.ok(html.includes("use the separate ZIP download instead"));
   assert.ok(!result.manifest.files.some(file => /(?:^|\/)(?:\.env|node_modules|state|private-key)(?:\/|$)/.test(file.name)));
   const syntax = spawnSync("/bin/bash", ["-n"], { input: result.command, encoding: "utf8" });
   assert.equal(syntax.status, 0, syntax.stderr);

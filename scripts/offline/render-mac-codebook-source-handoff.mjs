@@ -95,7 +95,7 @@ GP_CODEBOOK_SOURCE_STAGE`;
 <p>The preparation script was not present on your Mac. This document contains the exact source snapshot and its compiled JavaScript dependencies. No repository checkout, npm installation or Hub update is needed.</p>
 <div class="notice"><strong>Unsigned source for operator review — not a signed release.</strong> SHA-256 identifies the bytes delivered with this document; it is not an independent signature or release approval. Review the source before running it. This snapshot is not production acceptance and must not be redistributed as approved customer release media.</div>
 <h2>1. Save the source snapshot</h2>
-<p>Use this embedded download and save it into your Mac's <strong>Downloads</strong> folder with its original filename. If the browser opens this document as text, download the HTML and open it in a browser first.</p>
+<p>Save the separately delivered ZIP into your Mac's <strong>Downloads</strong> folder with its original filename. The embedded button below is optional: if it does not work in the document preview, use the separate ZIP download instead. If the browser opens this document as text, download the HTML and open it in a browser first.</p>
 <a class="download" href="data:application/zip;base64,${archive.toString("base64")}" download="${archiveName}">Download isolated evaluation source ZIP</a>
 <p><strong>Filename:</strong> <code>${archiveName}</code><br><strong>Archive SHA-256:</strong> <code>${archiveDigest}</code><br><strong>Manifest SHA-256:</strong> <code>${snapshotDigest}</code></p>
 <h2>2. Verify and stage — does not run the tools</h2>
@@ -116,10 +116,12 @@ document.getElementById("copy").addEventListener("click",async()=>{
 });
 </script></body></html>`;
   fs.mkdirSync(path.dirname(output), { recursive: true });
+  const archivePath = path.join(path.dirname(output), archiveName);
+  fs.writeFileSync(archivePath, archive);
   fs.writeFileSync(output, html);
-  return { output, archiveName, archiveDigest, snapshotDigest, archive, manifest, command };
+  return { output, archivePath, archiveName, archiveDigest, snapshotDigest, archive, manifest, command };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const result = renderHandoff();
-  console.log(JSON.stringify({ output: result.output, archiveName: result.archiveName, archiveDigest: result.archiveDigest, status: result.manifest.status }));
+  console.log(JSON.stringify({ output: result.output, archivePath: result.archivePath, archiveName: result.archiveName, archiveDigest: result.archiveDigest, status: result.manifest.status }));
 }

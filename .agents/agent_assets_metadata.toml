@@ -2006,3 +2006,17 @@ mtime_ms = 1791387748846
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/58d89526-cf39-4ccb-aa42-58fd84e3a079/c64ae9da-8ae4-4b67-b50e-7e521a428f47"
 storage_version_token = "1791387859955008"
 content_type = "text/html"
+
+[[outputs]]
+id = "xNzv3F4ff2oHw2bxgMIMT"
+uri = "file://docs/offline-edition/generated/GP_MAC_HUB_CODEBOOK_SOURCE_ccdd1c0846a6756e.zip"
+type = "unspecified"
+title = "Mac Hub codebook tools — direct ZIP download"
+description = "The exact isolated evaluation-source archive referenced by the handoff. Save in Downloads with its original filename; unsigned operator-review source, not a production release."
+logical_id = "3eccad6e-e664-487b-b247-5829b7cc4e5a"
+content_hash = "sha256:eb87957c5a3ee25974116dd66e1d2d3f630f7165c7b9fe020b172a21912f94b5"
+size = 25909
+mtime_ms = 1791388098162
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3eccad6e-e664-487b-b247-5829b7cc4e5a/5dcabb83-0231-459c-bea0-06fc2525dc67"
+storage_version_token = "1791388105540120"
+content_type = "application/octet-stream"
