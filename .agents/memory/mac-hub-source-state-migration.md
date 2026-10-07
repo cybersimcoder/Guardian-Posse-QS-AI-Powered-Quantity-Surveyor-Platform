@@ -131,6 +131,18 @@ matching does not establish historical SSO custody. Approval to inspect the
 API-bound database does not authorize other databases, clusters or credential
 inspection for a different purpose.
 
+The selected Mac Hub login architecture is a separate local offline operator
+alongside preserved historical SSO accounts, not SSO-to-platform migration.
+
+**Why:** The operator explicitly selected the separate offline operator path
+after confirming that their historical sign-in used Clerk/SSO.
+
+**How to apply:** Keep the identity authorities separate and credentials
+Mac-local. First local operator enrollment is gated by verified runtime and
+accepted recovery; source cutover, restarts and telemetry execution require
+their own scoped authorization. An unauthenticated interface observation cannot
+substitute for loaded-artifact or recovery evidence.
+
 Verify PostgreSQL backup and restore clients separately from a successful psql
 metadata query. Prefer a same-major client pair for same-major recovery, selected
 by absolute path rather than changing global links or upgrading the live server.

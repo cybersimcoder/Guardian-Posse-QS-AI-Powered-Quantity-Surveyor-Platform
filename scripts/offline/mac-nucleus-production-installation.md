@@ -42,6 +42,15 @@ receipt or reuse its checksum as evidence for changed files.
 1. Preserve the working Hub, both identities, state custody, old reviews and
    failed/completed stages. Identify the current source/runtime and recoverable
    backup without changing services. Verify launchd's actual Node/pnpm pair.
+    The operator identified historical Hub sign-in as Clerk/SSO and selected
+    a separate offline operator login, preserving SSO rather than migrating it.
+    An empty local platform table does not establish loss of SSO accounts.
+    First local superAdmin enrollment is conditional on verified runtime and
+    accepted recovery; that choice does not authorize cutover/restart or Encode.
+    `mac-offline-login-preflight-readonly.cjs` checks the owned local API and
+    three bounded unauthenticated GET interfaces only. Expected platform-auth
+    refusals are interface observations, not exact loaded-artifact attestation,
+    accepted recovery or enrollment eligibility. It never POSTs or creates users.
     If existing local accounts are expected but setup-status reports an empty
     store, do not initialize replacement accounts. With separate operator
     approval, `mac-api-account-custody-readonly.cjs` can match existing API TCP
