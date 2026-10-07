@@ -1908,3 +1908,17 @@ mtime_ms = 1791339410223
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0c8ac0e1-0de8-43f3-bfc2-1813b65fb2c4/292372d9-49a7-4abe-b2b7-17e267d68645"
 storage_version_token = "1791339451700367"
 content_type = "text/html"
+
+[[outputs]]
+id = "KQJ8E7RuTN6mlFR0AkV77"
+uri = "file://exports/mac-hub/mac-hub-pinned-backup-space-tolerant.html"
+type = "html"
+title = "CPWEAEO — Backup command accepting surrounding spaces"
+description = "Corrected confirmation accepts ordinary surrounding spaces/tabs and queued blank lines, while still requiring MAC_LOCAL_BACKUP_ONLY exactly. Storage, source-binding and restore-review gates are unchanged. Tested with 17 focused checks and a pseudo-terminal matching the reported input."
+logical_id = "2abcbaef-58c5-40d0-adb5-1028ff2ea6f9"
+content_hash = "sha256:027b6b09d291dfcb5dc127756acdd82f2e80b4218d6e72c8ff7e564c313d9769"
+size = 69470
+mtime_ms = 1791339622568
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2abcbaef-58c5-40d0-adb5-1028ff2ea6f9/025b546b-570a-44bc-b1cf-6022a52bd948"
+storage_version_token = "1791339631294351"
+content_type = "text/html"

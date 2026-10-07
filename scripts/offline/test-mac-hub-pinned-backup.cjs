@@ -26,8 +26,15 @@ test("queued paste newlines wait for the exact explicit storage phrase, includin
 test("blank lines, EOF, wrong/oversized answers and modified phrases never approve storage", () => {
   for (const input of ["", "\n", "\n".repeat(9) + "MAC_LOCAL_BACKUP_ONLY\n",
     "no\nMAC_LOCAL_BACKUP_ONLY\n", "MAC_LOCAL_BACKUP_ONLY", "mac_local_backup_only\n",
-    " MAC_LOCAL_BACKUP_ONLY\n", "MAC_LOCAL_BACKUP_ONLY \n", "x".repeat(65) + "\n"]) {
+    "MAC_LOCAL_BACKUP_ONLY extra\n", "MAC_LOCAL_ BACKUP_ONLY\n", "\u00a0MAC_LOCAL_BACKUP_ONLY\n",
+    "MAC_LOCAL_BACKUP_ONLY\u200b\n", "x".repeat(65) + "\n"]) {
     assert.equal(confirmation(input).result, false);
+  }
+});
+test("ordinary surrounding spaces/tabs do not erase explicit storage consent", () => {
+  for (const input of [" MAC_LOCAL_BACKUP_ONLY\n", "MAC_LOCAL_BACKUP_ONLY \n",
+    "\t MAC_LOCAL_BACKUP_ONLY \t\r\n", "\n\n MAC_LOCAL_BACKUP_ONLY\n"]) {
+    assert.equal(confirmation(input).result, true);
   }
 });
 function fixture(t, options = {}) {

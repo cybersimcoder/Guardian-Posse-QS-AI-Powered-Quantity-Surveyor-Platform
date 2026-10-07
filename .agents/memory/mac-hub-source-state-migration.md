@@ -338,14 +338,17 @@ HTTP/job observations separately from native acceptance and enforcement.
 ## Pasted-command terminal confirmations
 
 Heredoc-driven Mac commands must tolerate a bounded number of leading blank
-terminal lines while still requiring the exact explicit non-secret consent phrase.
+terminal lines and surrounding ASCII spaces/tabs while still requiring the exact
+explicit non-secret consent phrase. Never normalize internal words or casing.
 Wrong nonempty answers, EOF and excessive blank lines must remain refusals.
 
 **Why:** A native backup attempt showed the consent prompt followed immediately
 by refusal and no writes. Paste can leave newlines queued on `/dev/tty`; treating
 the first blank line as the operator's answer can stop before they can respond.
 The native output alone does not prove which input reached the terminal.
+Another native refusal showed a leading space before the intended consent
+phrase; edge whitespace must not cause a new full-procedure retry.
 
 **How to apply:** Separate the script's heredoc stdin from controlling-terminal
-input, test queued newlines with a pseudo-terminal, and never turn blank input
+input, test queued newlines and edge whitespace with a pseudo-terminal, and never turn blank input
 into consent or remove the local-storage exclusion gate.

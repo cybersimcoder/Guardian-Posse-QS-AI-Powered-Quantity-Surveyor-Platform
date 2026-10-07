@@ -44,7 +44,7 @@ function render(approval) {
 <section><h2>2. Copy and paste once into Mac Terminal</h2>
 <button id="copy" type="button">Copy approved backup command</button><span id="copy-status" role="status"></span>
 <textarea id="command" readonly spellcheck="false" aria-label="Pinned Mac database backup command">${esc(command)}</textarea>
-<p>After pasting, wait for the confirmation prompt, type <code>MAC_LOCAL_BACKUP_ONLY</code> yourself and press Return. Leading blank lines from paste are ignored, never accepted as approval. An incorrect nonempty answer or Ctrl+C stops the operation. If you cannot confirm the exclusion, stop.</p>
+<p>After pasting, wait for the confirmation prompt, type <code>MAC_LOCAL_BACKUP_ONLY</code> yourself and press Return. Ordinary spaces/tabs around the phrase are accepted; words and capitalization must still match exactly. Leading blank lines from paste are ignored, never accepted as approval. An incorrect nonempty answer or Ctrl+C stops the operation. If you cannot confirm the exclusion, stop.</p>
 <p>Transport checksum: <code>${sha256}</code>. Not a release signature or evidence of recoverability.</p></section>
 <section><h2>3. Expected output and restore gate</h2>
 <p><code>BACKUP_RETAINED_ARCHIVE_REVIEW_PENDING</code> with the two source fingerprints, a generated private location and SHA-256/size for the archive and review files. <code>pg_restore --list</code> and SQL extraction establish readability only; the extracted schema is <strong>not executed</strong>.</p>
@@ -55,7 +55,7 @@ function render(approval) {
 }
 if (require.main === module) {
   const approval = { expectedClusterFingerprint: process.argv[2], expectedBoundDatabaseFingerprint: process.argv[3] };
-  const output = path.resolve("exports/mac-hub/mac-hub-pinned-backup.html");
+  const output = path.resolve("exports/mac-hub/mac-hub-pinned-backup-space-tolerant.html");
   fs.mkdirSync(path.dirname(output), { recursive: true }); fs.writeFileSync(output, render(approval)); console.log(output);
 }
 module.exports = { build, render, MARKER };

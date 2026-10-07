@@ -53,8 +53,9 @@ function readStorageConfirmation(io, fd, onBlank = () => {}) {
       answer += String.fromCharCode(byte[0]);
       if (answer.length > 64) return false;
     }
-    if (answer === "MAC_LOCAL_BACKUP_ONLY") return true;
-    if (answer.trim() !== "") return false;
+    const phrase = answer.replace(/^[ \t]+|[ \t]+$/g, "");
+    if (phrase === "MAC_LOCAL_BACKUP_ONLY") return true;
+    if (phrase !== "") return false;
     if (skipped === 0) onBlank();
   }
   return false;
@@ -65,7 +66,7 @@ function confirmLocalStorage() {
   try {
     if (!fs.fstatSync(fd).isCharacterDevice()) stop("LOCAL_STORAGE_CONFIRMATION_REQUIRED");
     fs.writeSync(fd, "\nConfirm $HOME/GuardianPosseHub-recovery is excluded from cloud sync and external backup/export. " +
-      "No secrets requested. Type MAC_LOCAL_BACKUP_ONLY (or Ctrl+C to stop): ");
+      "No secrets requested. Surrounding spaces/tabs are accepted. Type MAC_LOCAL_BACKUP_ONLY (or Ctrl+C to stop): ");
     return readStorageConfirmation(fs, fd, () => fs.writeSync(fd,
       "\nNo confirmation yet. Type MAC_LOCAL_BACKUP_ONLY only if the storage exclusion is confirmed, " +
       "or Ctrl+C to stop: "));
