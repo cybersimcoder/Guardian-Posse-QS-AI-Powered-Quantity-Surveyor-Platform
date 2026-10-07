@@ -26,9 +26,7 @@
 - [Audit keyed integrity (AU-3.3)](audit-keyed-integrity.md) — HMAC binds envelope identity; local key-ring rotation + opt-in AWS KMS (fail-closed).
 - [Offline governance proof recovery](offline-governance-proof-recovery.md) — staged receipts are immutable; crash recovery must reconcile signed audit facts, never rewrite linked hashes.
 - [GP-MEZA title style](gp-meza-title-style.md) — element-rich, claim-oriented titles expose each candidate's bounded mechanism and receipt/verdict without changing its inventive center.
-- [Deploy bootstrap + listen-first + IPv4 bind](deploy-bootstrap-port-bind.md) — bind 0.0.0.0 node:http before heavy init; fast-path health.startup.path above middleware; esbuild splitting:true+outdir defeats eager hoisting.
-- [Deploy: postBuild prune + stale checkpoint](deploy-postbuild-prune-breaks-prod-deps.md) — pnpm prune --prod strips symlinks → 503s; fix = pnpm install --prod; stale checkpoint = task-agent merge + verify boot marker.
-- [Import-time native loads + CORS prod domains](deploy-import-time-native-load.md) — port opens but 503s = app THREW at import; pdf-parse v2 lazy-load; ALLOWED_ORIGINS must list every live deployment domain.
+- [Production runtime boundaries](production-runtime-boundaries-index.md) — bootstrap, dependencies, native Node path, pre-launch failure, shared-API isolation and publish schema.
 - [Cross-artifact linking + edge verification gate](cross-artifact-linking.md) — root-mounted Guardian QS links omit `/guardian-qs`; outer path normalization does not fix gated routes.
 - [OTP durable store atomicity + Sprint DB migration](otp-durable-store-atomicity.md) — SELECT…FOR UPDATE; drizzle-kit push is interactive; use raw SQL via tsx temp file.
 - [KAIROS authorship + brand boundary + AtomBeam rebrand](kairos-attribution.md) — KAIROS=Chris Grauel/Ark-Tos; gpcyber=Kojie Collins; GP™ lead brand; Energration removed front-facing; abcodec identifiers kept.
@@ -60,15 +58,8 @@
 - [Model preparation evidence boundary](model-preparation-evidence-boundary.md) — trust pre-enrolled target keys and exact staged bytes; self-enrolled keys or mutable inputs cannot support activation evidence.
 - [Operational convergence evidence boundary](operational-convergence-evidence-boundary.md) — receipts are historical; denial, stop, quarantine, and sandbox are distinct states.
 - [PDFKit explicit layout](pdfkit-explicit-layout.md) — fixed-coordinate handouts need page-safe margins or PDFKit may create unexpected overflow pages.
-- [Deployment runtime Node path](deploy-runtime-node-path.md) — resolve Node during build and launch through a stable link; autoscale runners may not inherit the Nix PATH.
-- [Autoscale pre-launch failure signature](autoscale-prelaunch-failure.md) — image creation can succeed while service creation stalls before the artifact process starts; distinguish this from app startup failure.
-- [Shared API database cold-start isolation](shared-api-database-cold-start-isolation.md) — transient table-bootstrap failures must disable affected routes, never terminate unrelated products sharing the API.
 - [CyberDoc posture mapping boundary](cyberdoc-posture-mapping-boundary.md) — uploaded-document mappings are fingerprint-bound evidence signals, never automatic compliance determinations.
-- [CMMC Level 2 baseline status](cmmc-level2-baseline-status.md) — retain the 110-requirement Rev. 2 catalog; Phase II is suspended, while Phase I self-assessment remains.
-- [CMMC Level 2 source custody](cmmc-level2-source-custody.md) — authority requires retained NIST Rev. 2 PDF + exact 110-row NIST CSV; the blocked DoD guide remains locator-only.
-- [CMMC policy configuration control](cmmc-policy-configuration-control.md) — every CMMC policy is a linked CM-plan configuration item; linkage never counts as implementation evidence.
-- [CMMC evidence product ownership](cmmc-evidence-product-ownership.md) — AI Governance Evidence is the CMMC L2 system of record; Guardian QS preserves only a compatibility handoff.
-- [OTComply CMMC custody handoff](otcomply-cmmc-custody-handoff.md) — outbound evidence is server-mediated, hash-reverified, idempotent, and generated SANS-example drafts remain documentation-only.
+- [CMMC evidence boundaries](cmmc-evidence-boundaries-index.md) — Level 2 baseline, authoritative sources, policy configuration control, evidence ownership and OTComply custody.
 - [CUI enclave custody boundary](cui-enclave-custody-boundary.md) — bind mutable custody state to signed receipts; require installed zero-egress and directly verified mTLS, never labels or headers.
 - [Audit chain cross-process serialization](audit-chain-cross-process-serialization.md) — every chained append must hold a transaction-scoped PostgreSQL advisory lock for its stream.
 - [Disposable governance stream key](disposable-governance-stream-key.md) — shared-DB test workers need one stream-only key; never set a global audit key for the suite.
@@ -111,7 +102,6 @@
 - [Pi-to-calculator data boundary](pi-calculator-data-boundary.md) — signed inputs and immutable screening receipts never prove site-basis approval, calibration, or release authority.
 - [Nucleus codebook and Edge placement](nucleus-edge-placement.md) — Hub owns GCQ governance; C2 Edge codec runtime needs measured demand and independent exact-byte qualification.
 - [Pi telemetry release boundary](pi-telemetry-release-boundary.md) — only owner-bound signed receipts can support production fleet presence; unsigned legacy ingest remains development-only.
-- [Publish schema constraint introspection](publish-schema-constraint-introspection.md) — an inline boolean CHECK can be doubled by publish-time schema diff; validate generated SQL after changing dev schema.
 - [SovereignPi fleet presence boundary](sovereignpi-fleet-presence-boundary.md) — shared-bearer heartbeats prove recent operational presence, not node identity; command authority stays workspace-bound.
 - [Fleet product attribution boundary](fleet-product-attribution-boundary.md) — configured products, signed Pi presence, and separate product receipts are distinct; never infer a complete action chain.
 - [Pi1 standalone evidence handoff](pi1-standalone-evidence-handoff.md) — extracted installers require explicit byte-verified handoff; a signed sovereign role alone is not an operator-bound Pi1 assignment.
@@ -157,3 +147,4 @@
 - [X-326 public sample boundary](x326-public-sample-boundary.md) — owner-approved historical downloads and sample view; raw backup stays private and live projects remain separate.
 - [Nucleus and PCM routing](nucleus-pcm-routing-framing.md) — frame the data path as Nucleus compression and PCM governance; keep native routing evidence separate from health.
 - [Platform legal delivery](platform-legal-delivery-boundary.md) — pages, exports and installed disclosures must share the intended authority and scope, never a historical customer's template.
+- [Receipt verification latency](receipt-verification-latency.md) — sub-1 ms Governor receipt checks are a qualification target; complete timing and authenticated admission remain distinct.
