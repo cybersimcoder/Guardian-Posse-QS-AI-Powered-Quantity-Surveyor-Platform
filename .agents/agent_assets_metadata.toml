@@ -2034,3 +2034,17 @@ mtime_ms = 1791389204494
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c6561ef0-f23e-4673-88ed-3d582cfe33d2/20456bdb-dd18-426c-aa68-d05eda9f72c1"
 storage_version_token = "1791389213806817"
 content_type = "text/html"
+
+[[outputs]]
+id = "vze2SUGDXgmW0eIn45asE"
+uri = "file://docs/offline-edition/generated/MAC_HUB_NUCLEUS_AUTH_BACKPORT_PLAN.html"
+type = "html"
+title = "Mac Nucleus — read-only authentication repair plan"
+description = "Checks exact Mac source fingerprints and owned API working directory, then calculates a status-route-only backport. Preserves local app changes; no edits, credentials, HTTP requests, rebuilds, restarts or activation."
+logical_id = "e28bc63f-eb5a-42e4-af57-57c3523239b4"
+content_hash = "sha256:78e8268641e7cebcdcec324d0de647f18fd354e2fd00154d7ff851be44385a9b"
+size = 18278
+mtime_ms = 1791390866554
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e28bc63f-eb5a-42e4-af57-57c3523239b4/ddccb7d7-1043-438c-a0b1-6a9708894c59"
+storage_version_token = "1791390924473275"
+content_type = "text/html"

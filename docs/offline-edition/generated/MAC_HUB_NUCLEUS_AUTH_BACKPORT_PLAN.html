@@ -1,0 +1,154 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac Nucleus — read-only authentication backport plan</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:1000px;margin:36px auto;padding:0 24px;color:#172331;background:#f6f8fb}section{background:white;padding:22px;border:1px solid #ced8e2;border-radius:10px;margin:20px 0}textarea{width:100%;height:430px;box-sizing:border-box;font:12px/1.5 monospace;padding:14px}button{font:inherit;border:0;border-radius:6px;background:#14548c;color:white;padding:12px 18px;cursor:pointer}.warning{padding:16px;background:#fff3da;border-left:5px solid #aa6400}code{overflow-wrap:anywhere}</style>
+<h1>Mac Nucleus: preserve local access</h1>
+<p>Local operations with optional cloud sign-in. Clerk is not required for offline access.</p>
+<p class="warning">READ-ONLY SOURCE PLAN — not a repair, installation, backup, signed release or runtime attestation. No services are restarted and no codebook is activated.</p>
+<section><h2>Exact-target checks</h2>
+<p>Run on the existing Apple Silicon Mac as the service owner, without sudo, using existing Node 22+ and lsof. The command binds the unique owned Node listener on port 18080 to its observed API working directory before and after checking three exact source fingerprints. It refuses an occupied new-adapter path.</p>
+<p>Only three API source files are read. No environment/configuration files, key files, account data, HTTP requests or SQL. Only fingerprints and fixed classifications are returned, never source contents. The embedded adapter is reviewed workspace source, not an authority key.</p>
+<p>The proposed changes add a local authentication guard for the exact codebook-status GET at both Clerk passes and at the route. They preserve all other bytes of the Mac app and route, and leave security.ts untouched. All lifecycle writes, frontend files and startup files remain unchanged. This step does not repair other offline workflows.</p></section>
+<section><h2>Copy the complete command</h2><button id="copy">Copy read-only source plan</button><span id="status" role="status"></span>
+<textarea id="command" readonly spellcheck="false" aria-label="Read-only source backport planner">node --input-type=commonjs &lt;&lt;&#39;GP_NUCLEUS_AUTH_BACKPORT_PLAN&#39;
+const planner={exports:{}};
+(function(require,module,exports){
+&quot;use strict&quot;;
+const fs = require(&quot;node:fs&quot;), path = require(&quot;node:path&quot;), os = require(&quot;node:os&quot;);
+const { spawnSync } = require(&quot;node:child_process&quot;);
+const { createHash } = require(&quot;node:crypto&quot;);
+
+const BASELINE = Object.freeze({
+  &quot;src/app.ts&quot;: &quot;cb744cafeb1feb522545ef87b12e66e8db14c3696f77d12f64d4d63f6f5a9f65&quot;,
+  &quot;src/middleware/security.ts&quot;: &quot;6c482ee090df253d3c3ff07f2a324970c44967872f093d174f92571e39c37e2f&quot;,
+  &quot;src/routes/nucleus-proxy.ts&quot;: &quot;c2744d04af06a5aa17ec9c0f55136392ad1867a87d75685e17a6e1cc5a1662e0&quot;,
+});
+const ADAPTER = &quot;src/middleware/offlineNucleusAuth.ts&quot;;
+const CLERK_IMPORT = &#39;import { clerkMiddleware } from &quot;@clerk/express&quot;;&#39;;
+const CLERK_RETURN = &quot;return (clerkMiddleware((req) =&gt; ({&quot;;
+const PROXY_IMPORT = &#39;import { optionalAuth, requireAuth, requireSuperAdmin } from &quot;../middleware/security.js&quot;;&#39;;
+const STATUS_ROUTE = &#39;router.get(&quot;/nucleus/codebooks/status&quot;, requireAuth, requireSuperAdmin,&#39;;
+const APP_GATE = &#39;if (req.method === &quot;GET&quot; &amp;&amp; /^\\/(?:api|api-server\\/api)\\/nucleus\\/codebooks\\/status$/.test(req.originalUrl.split(&quot;?&quot;)[0]!) &amp;&amp;\n&#39; +
+  &quot;      handleOfflineNucleusAuth(req, res, next)) return;\n  &quot;;
+function stop(code) { throw Object.assign(new Error(code), { code }); }
+const sha256 = bytes =&gt; createHash(&quot;sha256&quot;).update(bytes).digest(&quot;hex&quot;);
+const count = (text, anchor) =&gt; text.split(anchor).length - 1;
+
+function transformApp(text) {
+  if (text.includes(&quot;handleOfflineNucleusAuth&quot;) ||
+      count(text, CLERK_IMPORT) !== 1 || count(text, CLERK_RETURN) !== 2)
+    stop(&quot;APP_INSERTION_POINTS_NOT_EXACT&quot;);
+  return text.replace(CLERK_IMPORT, CLERK_IMPORT +
+    &#39;\nimport { handleOfflineNucleusAuth } from &quot;./middleware/offlineNucleusAuth.js&quot;;&#39;)
+    .split(CLERK_RETURN).join(APP_GATE + CLERK_RETURN);
+}
+function transformProxy(text) {
+  if (text.includes(&quot;requireCodebookStatusAccess&quot;) ||
+      count(text, PROXY_IMPORT) !== 1 || count(text, STATUS_ROUTE) !== 1)
+    stop(&quot;STATUS_ROUTE_INSERTION_POINTS_NOT_EXACT&quot;);
+  return text.replace(PROXY_IMPORT, PROXY_IMPORT +
+    &#39;\nimport { requireCodebookStatusAccess } from &quot;../middleware/offlineNucleusAuth.js&quot;;&#39;)
+    .replace(STATUS_ROUTE, &#39;router.get(&quot;/nucleus/codebooks/status&quot;, requireCodebookStatusAccess,&#39;);
+}
+function buildPlan(sources, adapterText, baseline = BASELINE) {
+  for (const [name, expected] of Object.entries(baseline))
+    if (typeof sources[name] !== &quot;string&quot; || sha256(sources[name]) !== expected)
+      stop(&quot;SOURCE_PREIMAGE_MISMATCH&quot;);
+  const security = sources[&quot;src/middleware/security.ts&quot;];
+  for (const name of [&quot;requireAuth&quot;, &quot;requireSuperAdmin&quot;, &quot;requirePlatformAuth&quot;,
+    &quot;requirePlatformSuperAdmin&quot;, &quot;verifyPlatformToken&quot;])
+    if (!security.includes(`export function ${name}(`)) stop(&quot;LOCAL_AUTH_EXPORT_UNAVAILABLE&quot;);
+  if (typeof adapterText !== &quot;string&quot; || Buffer.byteLength(adapterText) &gt; 32768 ||
+      !adapterText.includes(&quot;export function handleOfflineNucleusAuth(&quot;) ||
+      !adapterText.includes(&quot;export function requireCodebookStatusAccess(&quot;))
+    stop(&quot;REVIEWED_ADAPTER_UNAVAILABLE&quot;);
+  const proposed = {
+    &quot;src/app.ts&quot;: transformApp(sources[&quot;src/app.ts&quot;]),
+    &quot;src/routes/nucleus-proxy.ts&quot;: transformProxy(sources[&quot;src/routes/nucleus-proxy.ts&quot;]),
+    [ADAPTER]: adapterText,
+  };
+  const files = Object.entries(proposed).map(([file, content]) =&gt; ({
+    file, action: file === ADAPTER ? &quot;CREATE&quot; : &quot;PATCH&quot;,
+    beforeSha256: baseline[file] ?? null, proposedSha256: sha256(content),
+    proposedBytes: Buffer.byteLength(content),
+  }));
+  return { proposed, files };
+}
+function limits() {
+  return { sourceFilesWritten: false, backupCreated: false, configurationFilesRead: false,
+    credentialsUsed: false, rawSourceReturned: false, httpRequests: false,
+    servicesRestarted: false, compilationPerformed: false, accountsChanged: false,
+    codebookLifecycleChanged: false, loadedRuntimeBinding: &quot;NOT_VERIFIED&quot;,
+    acceptedRecovery: &quot;NOT_VERIFIED&quot;, productionReady: false };
+}
+function collect({ adapterText } = {}) {
+  const uid = process.getuid?.();
+  if (process.platform !== &quot;darwin&quot; || process.arch !== &quot;arm64&quot; ||
+      !Number.isInteger(uid) || uid &lt;= 0 || Number(process.versions.node.split(&quot;.&quot;)[0]) &lt; 22)
+    stop(&quot;NATIVE_MAC_NODE22_OWNER_REQUIRED&quot;);
+  const root = fs.realpathSync(path.join(os.homedir(), &quot;GuardianPosseHub/artifacts/api-server&quot;));
+  const run = args =&gt; {
+    const result = spawnSync(&quot;/usr/sbin/lsof&quot;, args, {
+      env: { PATH: &quot;/usr/bin:/bin:/usr/sbin:/sbin&quot;, HOME: &quot;/nonexistent&quot;, LC_ALL: &quot;C&quot; },
+      encoding: &quot;utf8&quot;, timeout: 3500, killSignal: &quot;SIGKILL&quot;, maxBuffer: 16384,
+    });
+    if (result.error || result.status !== 0) stop(&quot;OWNED_LISTENER_METADATA_UNAVAILABLE&quot;);
+    return result.stdout;
+  };
+  const bind = () =&gt; {
+    const listener = run([&quot;-nP&quot;, &quot;-a&quot;, &quot;-u&quot;, String(uid), &quot;-iTCP:18080&quot;, &quot;-sTCP:LISTEN&quot;, &quot;-Fpc&quot;]);
+    const pids = [...listener.matchAll(/^p(\d+)$/gm)].map(m =&gt; m[1]);
+    if (pids.length !== 1 || !/^c(?:node|nodejs)$/m.test(listener)) stop(&quot;OWNED_NODE_LISTENER_NOT_UNIQUE&quot;);
+    const cwd = run([&quot;-a&quot;, &quot;-p&quot;, pids[0], &quot;-d&quot;, &quot;cwd&quot;, &quot;-Fn&quot;])
+      .split(&quot;\n&quot;).filter(line =&gt; line.startsWith(&quot;n/&quot;)).map(line =&gt; line.slice(1));
+    if (cwd.length !== 1 || fs.realpathSync(cwd[0]) !== root) stop(&quot;API_WORKING_DIRECTORY_MISMATCH&quot;);
+    return pids[0];
+  };
+  const before = bind(), sources = {};
+  try { fs.lstatSync(path.join(root, ADAPTER)); stop(&quot;ADAPTER_PATH_ALREADY_OCCUPIED&quot;); }
+  catch (error) { if (error.code !== &quot;ENOENT&quot;) throw error; }
+  const read = name =&gt; {
+    const file = path.join(root, name), stat = fs.lstatSync(file);
+    if (!stat.isFile() || stat.uid !== uid || stat.size &gt; 524288 ||
+        fs.realpathSync(file) !== file) stop(&quot;SOURCE_METADATA_UNSAFE&quot;);
+    const bytes = fs.readFileSync(file), after = fs.lstatSync(file);
+    if (bytes.length !== stat.size || stat.ino !== after.ino || stat.dev !== after.dev ||
+        stat.mtimeMs !== after.mtimeMs || stat.size !== after.size)
+      stop(&quot;SOURCE_CHANGED_DURING_READ&quot;);
+    return bytes.toString(&quot;utf8&quot;);
+  };
+  for (const name of Object.keys(BASELINE)) sources[name] = read(name);
+  const plan = buildPlan(sources, adapterText);
+  for (const [name, expected] of Object.entries(BASELINE))
+    if (sha256(read(name)) !== expected) stop(&quot;SOURCE_PREIMAGE_MISMATCH&quot;);
+  // Recheck absence without creating the proposed path.
+  try { fs.lstatSync(path.join(root, ADAPTER)); stop(&quot;ADAPTER_PATH_ALREADY_OCCUPIED&quot;); }
+  catch (error) { if (error.code !== &quot;ENOENT&quot;) throw error; }
+  if (bind() !== before) stop(&quot;OWNED_LISTENER_CHANGED&quot;);
+  return { schema: &quot;gp.mac-nucleus.auth-backport-plan.v1&quot;,
+    status: &quot;SOURCE_BACKPORT_PLAN_AVAILABLE_NOT_APPLIED&quot;, files: plan.files,
+    unchangedSecuritySha256: BASELINE[&quot;src/middleware/security.ts&quot;],
+    scope: &quot;EXACT_CODEBOOK_STATUS_GET_ONLY_BOTH_CLERK_PASSES&quot;,
+    sourcePreimagesMatched: true, listenerCwdRechecked: true, ...limits() };
+}
+function failure(error) {
+  const known = new Set([&quot;NATIVE_MAC_NODE22_OWNER_REQUIRED&quot;, &quot;SOURCE_PREIMAGE_MISMATCH&quot;,
+    &quot;APP_INSERTION_POINTS_NOT_EXACT&quot;, &quot;STATUS_ROUTE_INSERTION_POINTS_NOT_EXACT&quot;,
+    &quot;LOCAL_AUTH_EXPORT_UNAVAILABLE&quot;, &quot;REVIEWED_ADAPTER_UNAVAILABLE&quot;,
+    &quot;OWNED_LISTENER_METADATA_UNAVAILABLE&quot;, &quot;OWNED_NODE_LISTENER_NOT_UNIQUE&quot;,
+    &quot;API_WORKING_DIRECTORY_MISMATCH&quot;, &quot;ADAPTER_PATH_ALREADY_OCCUPIED&quot;,
+    &quot;SOURCE_METADATA_UNSAFE&quot;, &quot;SOURCE_CHANGED_DURING_READ&quot;, &quot;OWNED_LISTENER_CHANGED&quot;]);
+  return { schema: &quot;gp.mac-nucleus.auth-backport-plan.v1&quot;, status: &quot;STOPPED&quot;,
+    reason: known.has(error?.code) ? error.code : &quot;BACKPORT_SOURCE_PLAN_UNAVAILABLE&quot;, ...limits() };
+}
+module.exports = { BASELINE, ADAPTER, sha256, transformApp, transformProxy, buildPlan, collect, failure };
+
+})(require,planner,planner.exports);
+try { console.log(JSON.stringify(planner.exports.collect({adapterText:&quot;import type { NextFunction, Request, Response } from \&quot;express\&quot;;\nimport { requireAuth, requireSuperAdmin, requirePlatformAuth, requirePlatformSuperAdmin, verifyPlatformToken } from \&quot;./security.js\&quot;;\n\n/** Exact codec POSTs only, never the Nucleus parent namespace. */\nexport function isOfflineNucleusCodecPath(method: string, url: string): boolean {\n  return method === \&quot;POST\&quot; &amp;&amp;\n    /^\\/(?:api|api-server\\/api)\\/nucleus\\/(?:encode|compress-transfer|decode|failure-reports)$/.test(url.split(\&quot;?\&quot;)[0]!);\n}\n\nexport function isOfflineNucleusReportReadPath(method: string, url: string): boolean {\n  return method === \&quot;GET\&quot; &amp;&amp; /^\\/(?:api|api-server\\/api)\\/nucleus\\/failure-reports$/.test(url.split(\&quot;?\&quot;)[0]!);\n}\n\n/** Exact read-only operator routes; no lifecycle, export or execution namespace. */\nexport function isOfflineGovernanceReadPath(method: string, url: string): boolean {\n  return method === \&quot;GET\&quot; &amp;&amp;\n    /^\\/(?:api|api-server\\/api)\\/(?:nucleus\\/codebooks\\/status|spiderclaw\\/health|spiderclaw\\/governance\\/journal\\/verify)$/.test(url.split(\&quot;?\&quot;)[0]!);\n}\n\nexport function isNativeGovernanceReadHost(\n  platform: string, arch: string, peer: string | undefined, client: string | undefined,\n): boolean {\n  const loopback = (address: string | undefined) =&gt;\n    address === \&quot;127.0.0.1\&quot; || address === \&quot;::1\&quot; || address === \&quot;::ffff:127.0.0.1\&quot;;\n  return platform === \&quot;darwin\&quot; &amp;&amp; arch === \&quot;arm64\&quot; &amp;&amp; loopback(peer) &amp;&amp; loopback(client);\n}\n\nfunction requireNativeGovernanceRead(req: Request, res: Response, next: NextFunction): void {\n  if (req.headers.cookie) {\n    res.status(401).json({ error: \&quot;platform_cookie_isolation_required\&quot; });\n    return;\n  }\n  requirePlatformAuth(req, res, () =&gt; requirePlatformSuperAdmin(req, res, () =&gt; {\n    if (!isNativeGovernanceReadHost(process.platform, process.arch, req.socket.remoteAddress, req.ip)) {\n      res.status(404).json({ error: \&quot;not_found\&quot; });\n      return;\n    }\n    res.setHeader(\&quot;Cache-Control\&quot;, \&quot;private, no-store\&quot;);\n    // Keep platform identity separate. Never set verifiedEmail from a local email\n    // or promote a local role into the hosted/cloud super-admin allowlist.\n    next();\n  }));\n}\n\n/**\n * Separate native local authority from Clerk configuration. Never infer identity\n * from an unverified JWT claim or a local account&#39;s email. Cookie/SSO requests,\n * cloud hosts and non-loopback peers keep the hosted path.\n */\nfunction isNativeLocalRequest(req: Request): boolean {\n  if (!isNativeGovernanceReadHost(process.platform, process.arch, req.socket?.remoteAddress, req.ip) ||\n      req.headers?.cookie) return false;\n  const authorization = req.headers?.authorization;\n  if (!authorization) return true; // Reach the local 401 gate, never admit.\n  return typeof authorization === \&quot;string\&quot; &amp;&amp; authorization.startsWith(\&quot;Bearer \&quot;) &amp;&amp;\n    verifyPlatformToken(authorization.slice(7)) !== null;\n}\n\nexport function requireNucleusCodecAccess(req: Request, res: Response, next: NextFunction): void {\n  if (!process.env.CLERK_SECRET_KEY ||\n      (isOfflineNucleusCodecPath(req.method, req.originalUrl) ||\n        isOfflineNucleusReportReadPath(req.method, req.originalUrl)) &amp;&amp; isNativeLocalRequest(req)) {\n    requirePlatformAuth(req, res, next);\n    return;\n  }\n  requireAuth(req, res, next);\n}\n\n/** Status read only: native local authority or the unchanged hosted authority. */\nexport function requireCodebookStatusAccess(req: Request, res: Response, next: NextFunction): void {\n  if (isOfflineGovernanceReadPath(req.method, req.originalUrl) &amp;&amp;\n      (!process.env.CLERK_SECRET_KEY || isNativeLocalRequest(req))) {\n    requireNativeGovernanceRead(req, res, next);\n    return;\n  }\n  requireAuth(req, res, () =&gt; requireSuperAdmin(req, res, next));\n}\n\n/**\n * Handle exact native local requests independently of optional Clerk keys.\n * With no Clerk configuration, preserve the existing offline-only behavior.\n * Returns true when it authenticated or rejected the request. Call at BOTH\n * Clerk passes. Cloud Clerk behavior and all other paths remain unchanged.\n */\nexport function handleOfflineNucleusAuth(\n  req: Request, res: Response, next: NextFunction,\n): boolean {\n  const read = isOfflineGovernanceReadPath(req.method, req.originalUrl);\n  const codec = isOfflineNucleusCodecPath(req.method, req.originalUrl) ||\n    isOfflineNucleusReportReadPath(req.method, req.originalUrl);\n  if (!read &amp;&amp; !codec) return false;\n  if (process.env.CLERK_SECRET_KEY &amp;&amp; !isNativeLocalRequest(req)) return false;\n  if (read) {\n    requireNativeGovernanceRead(req, res, next);\n    return true;\n  }\n  // A verified local bearer is the sole identity here. Do not silently combine\n  // it with a cookie identity from a different account/provider.\n  if (req.headers.cookie) {\n    res.status(401).json({\n      error: \&quot;platform_cookie_isolation_required\&quot;,\n      message: \&quot;Use the local Hub session without browser cookies for this request.\&quot;,\n    });\n    return true;\n  }\n  requirePlatformAuth(req, res, next);\n  return true;\n}\n&quot;}),null,2)); }
+catch(error) { console.log(JSON.stringify(planner.exports.failure(error),null,2)); process.exitCode=1; }
+GP_NUCLEUS_AUTH_BACKPORT_PLAN
+</textarea>
+<p>If copying is blocked, click inside the command box, select all its text and press Command+C. Paste the entire block into Mac Terminal and return only its JSON output.</p>
+<p>Command SHA-256: <code>54685ef6dae0fb8cb647d12485d060893a95bbbc5592214f0c99bbda84d36fa2</code>. Transport checksum only—not a signature.</p></section>
+<section><h2>What remains</h2><p><code>SOURCE_BACKPORT_PLAN_AVAILABLE_NOT_APPLIED</code> means exact source preimages and insertion points matched, and proposed hashes were calculated in memory. It does not prove those bytes compile on the Mac or identify its loaded executable.</p>
+<p>Keep the working Hub unchanged. Before applying a patch or restarting, retain appropriate recovery evidence, verify the actual build/startup path and obtain separate operator approval. Authenticated local access and denial tests, native build/cutover, and codebook signing remain separate gates. No cloud secrets are requested.</p></section>
+<script>document.getElementById('copy').addEventListener('click',async()=>{const box=document.getElementById('command');try{await navigator.clipboard.writeText(box.value);document.getElementById('status').textContent=' Copied. Paste into Mac Terminal.';}catch{box.focus();box.select();document.getElementById('status').textContent=' Selected. Press Command+C.';}});</script></html>
