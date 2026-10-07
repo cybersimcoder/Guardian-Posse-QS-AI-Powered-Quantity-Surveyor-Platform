@@ -39,3 +39,17 @@ the disposition of server work that outlives the page.
 **How to apply:** Define each rate's byte basis and time scope, retain expansion
 as negative savings, exclude manual examples from live histories and leave
 failed-capture rates unmeasured. Verify retained PCM records independently.
+
+Manual codec operation must remain independent of native field-service
+availability. Keep manual-payload and native-capture dispatch explicit; never
+substitute a successful manual roundtrip for the standing live-data goal.
+
+**Why:** The operator reported repeated Encode Payload failures when manual
+input was sent to unavailable field services or to embedded mode that correctly
+refused a field-roundtrip claim. Activating embedded mode does not repair that
+contract mismatch.
+
+**How to apply:** Offer the supported API-host NC2 path for manual inputs and
+verify their exact restoration. Keep native capture on its separately
+authorized field-service path, with no silent fallback or PCM-acceptance claim
+from a transient transfer envelope.

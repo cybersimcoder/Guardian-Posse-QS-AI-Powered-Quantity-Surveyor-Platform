@@ -64,6 +64,7 @@ describe("Nucleus operator encode/decode contract", () => {
   it("excludes manual examples from the live timeline and clears measurements on account change", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(fieldReply())));
     const view = render(<NucleusCodecPanel />);
+    fireEvent.change(screen.getByLabelText("Codec path"), { target: { value: "field" } });
     fireEvent.click(screen.getByText("Encode Payload"));
     await screen.findByText("Round-trip verified");
     expect(screen.getByText(/No live Mac measurements yet/)).toBeTruthy();
@@ -167,6 +168,7 @@ describe("Nucleus operator encode/decode contract", () => {
     }));
     vi.stubGlobal("fetch", fetcher);
     const { rerender } = render(<NucleusCodecPanel />);
+    fireEvent.change(screen.getByPlaceholderText("Paste payload to compress…"), { target: { value: "abcdefghij" } });
     fireEvent.change(screen.getByLabelText("Codec path"), { target: { value: "nc2" } });
     fireEvent.click(screen.getByText("Encode Payload"));
     await screen.findByText(/Encode success/);
@@ -180,6 +182,7 @@ describe("Nucleus operator encode/decode contract", () => {
     const fetcher = vi.fn().mockResolvedValue(reply({ ok: false, error: "Field server unreachable" }, 503));
     vi.stubGlobal("fetch", fetcher);
     render(<NucleusCodecPanel />);
+    fireEvent.change(screen.getByLabelText("Codec path"), { target: { value: "field" } });
     fireEvent.click(screen.getByText("Encode Payload"));
     await screen.findByText("Field server unreachable");
     const [url, init] = fetcher.mock.calls[0]!;
@@ -197,18 +200,20 @@ describe("Nucleus operator encode/decode contract", () => {
     render(<NucleusCodecPanel />);
     fireEvent.click(screen.getByText("Encode live Mac host telemetry"));
     await screen.findByText("native_mac_loopback_required");
+    expect(screen.queryByText("Use API-host NC2 for manual payload")).toBeNull();
     expect(JSON.parse(fetcher.mock.calls[0]![1].body)).toEqual({
       source: "native-host-telemetry", verifyRoundtrip: true,
     });
   });
 
-  it("requires explicit NC2 selection and rejects changed decoded text instead of claiming restoration", async () => {
+  it("rejects changed NC2 decoded text instead of claiming restoration", async () => {
     const fetcher = vi.fn()
       .mockResolvedValueOnce(reply({ ok: true, compressed: "synthetic-bytes", originalBytes: 10,
         compressedBytes: 6, mode: "nc2" }))
       .mockResolvedValueOnce(reply({ ok: true, data: "changed" }));
     vi.stubGlobal("fetch", fetcher);
     render(<NucleusCodecPanel />);
+    fireEvent.change(screen.getByPlaceholderText("Paste payload to compress…"), { target: { value: "abcdefghij" } });
     fireEvent.change(screen.getByLabelText("Codec path"), { target: { value: "nc2" } });
     fireEvent.click(screen.getByText("Encode Payload"));
     await screen.findByText(/Encode success/);
@@ -222,10 +227,58 @@ describe("Nucleus operator encode/decode contract", () => {
   it("does not accept a legacy encoder response as roundtrip proof", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply({ ok: true, payload: {}, receipt: { sourceReceiptId: "legacy" } })));
     render(<NucleusCodecPanel />);
+    fireEvent.change(screen.getByLabelText("Codec path"), { target: { value: "field" } });
     fireEvent.click(screen.getByText("Encode Payload"));
     await screen.findByText(/Field service did not return a verified roundtrip/);
     expect(screen.queryByText(/Encode success/)).toBeNull();
   });
+  it("defaults manual Encode Payload to API-host NC2 and verifies restoration without field services", async () => {
+    const input = "Nucleus manual input: café 日本語 🛡️\0\n".repeat(8);
+    const fetcher = vi.fn().mockImplementation(async (url: string) => url.endsWith("compress-transfer")
+      ? reply({ ok: true, compressed: "fixture-nc2", mode: "nc2",
+        originalBytes: new TextEncoder().encode(input).byteLength, compressedBytes: 40 })
+      : reply({ ok: true, data: input }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<NucleusCodecPanel />);
+    expect((screen.getByLabelText("Codec path") as HTMLSelectElement).value).toBe("nc2");
+    fireEvent.change(screen.getByPlaceholderText("Paste payload to compress…"), { target: { value: input } });
+    fireEvent.click(screen.getByText("Encode Payload"));
+    await screen.findByText(/Encode success/);
+    expect(fetcher.mock.calls[0]![0]).toBe("/api/nucleus/compress-transfer");
+    expect(JSON.parse(fetcher.mock.calls[0]![1].body)).toMatchObject({ data: input });
+    fireEvent.click(screen.getByRole("button", { name: /verify/i }));
+    await screen.findByText("Round-trip verified");
+    expect(fetcher.mock.calls[1]![0]).toBe("/api/nucleus/decode");
+    expect(JSON.parse(fetcher.mock.calls[1]![1].body).mode).toBe("nc2");
+    expect(screen.getByText(/No live Mac measurements yet/)).toBeTruthy();
+  });
+  it("provides explicit manual recovery from a failed field path, never an automatic fallback", async () => {
+    const fetcher = vi.fn().mockResolvedValue(reply({ ok: false, error: "native_field_roundtrip_requires_field_services" }, 409));
+    vi.stubGlobal("fetch", fetcher);
+    render(<NucleusCodecPanel />);
+    fireEvent.change(screen.getByLabelText("Codec path"), { target: { value: "field" } });
+    fireEvent.click(screen.getByText("Encode Payload"));
+    await screen.findByText("native_field_roundtrip_requires_field_services");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText("Use API-host NC2 for manual payload"));
+    expect((screen.getByLabelText("Codec path") as HTMLSelectElement).value).toBe("nc2");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+  it.each(["wrong mode", "wrong input bytes", "invalid packed bytes"])(
+    "rejects an invalid NC2 response with %s", async reason => {
+      const data = { ok: true, compressed: "fixture-nc2", mode: "nc2", originalBytes: 10, compressedBytes: 6 };
+      if (reason === "wrong mode") data.mode = "nucleus-full";
+      if (reason === "wrong input bytes") data.originalBytes = 9;
+      if (reason === "invalid packed bytes") data.compressedBytes = -1;
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(data)));
+      render(<NucleusCodecPanel />);
+      fireEvent.change(screen.getByPlaceholderText("Paste payload to compress…"), { target: { value: "abcdefghij" } });
+      fireEvent.click(screen.getByText("Encode Payload"));
+      await screen.findByText("NC2 response does not match the requested payload; integrity is unverified.");
+      expect(screen.queryByText(/Encode success/)).toBeNull();
+      expect(screen.queryByText("Round-trip verified")).toBeNull();
+    },
+  );
 
   it("starts a 30-second page-bound flow and stops future sampling without claiming VeriGate acceptance", async () => {
     const digest = "a".repeat(64);

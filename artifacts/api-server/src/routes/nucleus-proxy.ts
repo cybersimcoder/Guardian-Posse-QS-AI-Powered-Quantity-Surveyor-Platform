@@ -197,7 +197,7 @@ router.post("/nucleus/encode",
 
 // ── POST /nucleus/decode ───────────────────────────────────────────────────────
 
-router.post("/nucleus/decode", async (req: Request, res: Response) => {
+router.post("/nucleus/decode", requireNucleusCodecAccess, async (req: Request, res: Response) => {
   const reqId = crypto.randomBytes(4).toString("hex");
   const body  = req.body as unknown;
 
@@ -518,7 +518,7 @@ router.post("/nucleus/codebooks/:digest/revoke", requireAuth, requireSuperAdmin,
 // Body:  { data: string | object, label?: string }
 // Returns the compressed base64 blob + sizes + HMAC seal tag.
 import * as crypto2 from "node:crypto";
-router.post("/nucleus/compress-transfer", async (req: Request, res: Response) => {
+router.post("/nucleus/compress-transfer", requireNucleusCodecAccess, async (req: Request, res: Response) => {
   try {
     const raw   = req.body as { data?: unknown; label?: string };
     const label = (typeof raw.label === "string" ? raw.label : "compress-transfer").slice(0, 128);

@@ -115,7 +115,8 @@ export function NucleusCodecPanel() {
   const [lastVerifiedAt, setLastVerifiedAt] = useState<string | null>(null);
   const [verifiedRuns, setVerifiedRuns] = useState(0);
   const [liveRuns, setLiveRuns] = useState<NucleusLiveRun[]>([]);
-  const [profile, setProfile] = useState<"field" | "nc2">("field");
+  const [profile, setProfile] = useState<"field" | "nc2">("nc2");
+  const [lastSource, setLastSource] = useState<"manual" | "native" | null>(null);
   const [encodedInput, setEncodedInput] = useState<string | null>(null);
   const [liveStream, setLiveStream] = useState(false);
   const liveEncodeRef = useRef<(() => Promise<void>) | null>(null);
@@ -139,6 +140,7 @@ export function NucleusCodecPanel() {
     setEncResult(null); setDecResult(null); setEncodedInput(null);
     setLastVerifiedAt(null); setVerifiedRuns(0); setBarWidth(0);
     setLiveRuns([]);
+    setLastSource(null);
     if (animRef.current) clearInterval(animRef.current);
     if (flowRef.current) clearTimeout(flowRef.current);
   }, [authority]);
@@ -152,6 +154,7 @@ export function NucleusCodecPanel() {
     }
     const pending = operation.begin(65_000);
     if (!pending) return;
+    setLastSource(live ? "native" : "manual");
     setEncoding(true);
     setDecResult(null);
     setFlowActive(true);
@@ -200,6 +203,12 @@ export function NucleusCodecPanel() {
       if (field && (typeof data.receipt?.sourceReceiptId !== "string" || !data.receipt.sourceReceiptId.trim() ||
           typeof data.decoderReceipt?.sourceReceiptId !== "string" || !data.decoderReceipt.sourceReceiptId.trim())) {
         throw new Error("Field roundtrip is missing actual receipt references. Receiver acceptance remains unverified.");
+      }
+      if (!field && (data.mode !== "nc2" || typeof data.compressed !== "string" || !data.compressed ||
+          !Number.isSafeInteger(data.originalBytes) ||
+          data.originalBytes !== new TextEncoder().encode(input).byteLength ||
+          !Number.isSafeInteger(data.compressedBytes) || data.compressedBytes! <= 0)) {
+        throw new Error("NC2 response does not match the requested payload; integrity is unverified.");
       }
       if (field) {
         data.mode = "native-field-gcq-retained-raw";
@@ -347,12 +356,12 @@ export function NucleusCodecPanel() {
             setProfile(event.target.value as "field" | "nc2");
             setEncResult(null); setDecResult(null); setEncodedInput(null);
           }} className="bg-slate-900 border border-slate-700 rounded px-2 py-1">
-            <option value="field">Native field encoder → decoder</option>
-            <option value="nc2">NC2 on this API host (manual payload only)</option>
+            <option value="field">Field encoder → decoder (requires field services)</option>
+            <option value="nc2">NC2 on this API host (manual payload; default)</option>
           </select>
         </label>
         <p>API: {typeof window === "undefined" ? API_BASE : `${window.location.origin}${API_BASE}`}/api — same origin, no dev-server fallback.</p>
-        <p>Samples below are demonstrations, not live sensor observations. NC2 never proves the Mac field services are running.</p>
+        <p>Encode Payload defaults to the API-host NC2 codec, without external field servers. Verify Integrity checks exact restoration of that input. Samples are demonstrations, not live sensor observations; NC2 never proves Mac field-service operation or retained PCM acceptance. Live Mac buttons always use the separate native field path.</p>
         <button type="button" disabled={encoding} onClick={() => void runEncode(true)}
           className="rounded border border-cyan-700 px-3 py-1.5 text-cyan-300 disabled:opacity-50">
           Encode live Mac host telemetry
@@ -574,6 +583,14 @@ export function NucleusCodecPanel() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {encResult && !encResult.ok && profile === "field" && lastSource === "manual" && (
+        <button type="button" disabled={encoding || decoding} onClick={() => {
+          setProfile("nc2"); setEncResult(null); setDecResult(null); setEncodedInput(null);
+        }} className="rounded border border-cyan-700 px-3 py-1.5 text-xs text-cyan-300">
+          Use API-host NC2 for manual payload
+        </button>
+      )}
 
       <NucleusLiveRuns runs={liveRuns} />
 

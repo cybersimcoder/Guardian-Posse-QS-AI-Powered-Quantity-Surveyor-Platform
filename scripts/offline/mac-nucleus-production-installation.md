@@ -129,6 +129,14 @@ receipt or reuse its checksum as evidence for changed files.
    Require separate explicit operator authorization before a working-Hub
    cutover, schema/state migration, key use or service restart. Retain rollback.
 6. On the correctly bound native runtime, sign in with the authorized local
+   operator identity. For a separate manual codec check, **Encode Payload**
+   defaults to the API-host NC2 route; **Verify Integrity** checks restoration
+   against the submitted input. It does not require external field servers or
+   Codebook activation. A failed explicitly selected field request can be
+   switched to NC2 only by the operator, without an automatic retry. Manual
+   success is not native telemetry, a field-service readiness check or retained
+   PCM acceptance; transfer seals are transient envelopes.
+   For the actual native-data qualification, retain the same authorized local
    operator identity. Use the Nucleus panel's **Encode live Mac host telemetry**
    one-shot action first. Native capture requires server-collected input and
    explicit roundtrip verification; client-provided `data` is refused. Both

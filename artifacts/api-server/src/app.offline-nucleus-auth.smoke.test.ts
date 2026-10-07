@@ -145,10 +145,10 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
     expect((await post("/platform/hub-governor/learning/posture-packs", { candidateId: "glc_a", targetId: "other" }, viewer)).status).toBe(403);
   });
 
-  it("restores UTF-8 and NUL bytes with field-service mode inactive, without activating it", async () => {
+  it.each([false, true])("restores NC2 UTF-8 and NUL bytes without field services when embedded active=%s", async active => {
     const old = { active: codec.embeddedCodec.active, decoderUp: codec.embeddedCodec.decoderUp };
-    codec.embeddedCodec.active = false;
-    codec.embeddedCodec.decoderUp = false;
+    codec.embeddedCodec.active = active;
+    codec.embeddedCodec.decoderUp = active;
     try {
       const data = "NC2 disposable source test.\n".repeat(32) + "café 日本語 🛡️\0Odd-tail!";
       const encode = await post("/nucleus/compress-transfer", {
@@ -165,8 +165,8 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
       const decoded = await decode.json();
       expect(decoded.ok).toBe(true);
       expect(Buffer.from(decoded.data)).toEqual(Buffer.from(data));
-      expect(codec.embeddedCodec.active).toBe(false);
-      expect(codec.embeddedCodec.decoderUp).toBe(false);
+      expect(codec.embeddedCodec.active).toBe(active);
+      expect(codec.embeddedCodec.decoderUp).toBe(active);
     } finally {
       Object.assign(codec.embeddedCodec, old);
     }
