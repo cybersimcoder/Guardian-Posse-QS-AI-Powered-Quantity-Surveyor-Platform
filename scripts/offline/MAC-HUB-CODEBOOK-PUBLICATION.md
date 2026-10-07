@@ -12,6 +12,17 @@ These commands do not need environment secrets.
 
 ## 1. Prepare on the MacBook Pro Hub
 
+Confirm the preparation file and its matching SDK dependencies are actually
+present on the Mac before using a relative command. Running from `~` does not
+make workspace-only scripts available. For isolated source review when those
+files have not been transferred, the self-contained
+`docs/offline-edition/generated/MAC_HUB_CODEBOOK_SOURCE_HANDOFF.html` contains an
+embedded exact-source ZIP, checksum verification and a fresh private-stage
+command. This is unsigned operator-review source, not approved release media;
+review before executing the tools. It needs no Git checkout or npm installation.
+Use the absolute preparation path printed by that handoff, not a guessed path
+inside the working Hub. The handoff's checksum is not a production signature.
+
 Have the operator record approval to use and eventually disclose a codebook
 derived from privacy-limited native OS telemetry. Use that real record's ID,
 not a fabricated approval identifier. The CLI verifies the format of the ID,

@@ -1992,3 +1992,17 @@ mtime_ms = 1791386771378
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f9536a37-2688-4b6b-a165-79ecfaba8483/9ebe8b21-1d0f-40ab-be0d-1e00a14815bf"
 storage_version_token = "1791386834134619"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "BufJmbHCM0EeOWafpVEvh"
+uri = "file://docs/offline-edition/generated/MAC_HUB_CODEBOOK_SOURCE_HANDOFF.html"
+type = "html"
+title = "Mac Hub — missing codebook tools handoff"
+description = "Self-contained operator runbook with an embedded source ZIP, checksum verification, and a fresh private staging command. Unsigned review source; no Hub update or activation."
+logical_id = "58d89526-cf39-4ccb-aa42-58fd84e3a079"
+content_hash = "sha256:93dd62d9d8da9eae43e7e521ec54cc5331961faa2ad6cb6bb084f50020c4de60"
+size = 42353
+mtime_ms = 1791387748846
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/58d89526-cf39-4ccb-aa42-58fd84e3a079/c64ae9da-8ae4-4b67-b50e-7e521a428f47"
+storage_version_token = "1791387859955008"
+content_type = "text/html"
