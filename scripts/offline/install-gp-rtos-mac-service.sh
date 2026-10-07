@@ -18,7 +18,7 @@ while (($#)); do
     --root) ROOT="${2:-}"; shift 2 ;;
     --dry-run) MODE=dry-run; shift ;;
     --stage) MODE=stage; shift ;;
-    --activate) die "activation disabled: governed Hub adapter and native acceptance are missing" ;;
+    --activate) die "activation disabled: qualified Hub binding and native acceptance are missing" ;;
     -h|--help)
       echo "Usage: $0 --dry-run|--stage --archive FILE --signature FILE --trust-key INDEPENDENT_KEY --expected-key-id HEX --expected-team-id TEAM [--openssl ABSOLUTE_PATH] [--root NEW_ABSOLUTE_DIRECTORY for --stage]"
       exit 0 ;;
@@ -116,7 +116,7 @@ PY
   /bin/chmod 700 "$ROOT/gp_rtos_service"
   /bin/chmod 600 "$ROOT/candidate-manifest.txt"
   # Reviewable user LaunchAgent proposal only. Do not copy it to LaunchAgents
-  # or bootstrap it: no identity-bound governed adapter exists yet.
+   # or bootstrap it: the prepared bridge is not a qualified live Hub binding.
   /usr/bin/python3 - "$ROOT" <<'PY'
 import pathlib, plistlib, sys
 root = pathlib.Path(sys.argv[1])

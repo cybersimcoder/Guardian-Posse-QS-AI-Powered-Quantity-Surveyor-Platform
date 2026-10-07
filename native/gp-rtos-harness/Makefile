@@ -67,9 +67,9 @@ $(BIN): $(KERNEL_SRC) $(GP_SRC) $(DEMO_SRC)
 # Long-lived, non-admitting host candidate. Not a production governance adapter.
 service: $(SERVICE_BIN)
 
-$(SERVICE_BIN): $(KERNEL_SRC) src/gp_nc2.c $(SERVICE_SRC)
+$(SERVICE_BIN): $(KERNEL_SRC) src/gp_nc2.c src/gp_sha256.c $(SERVICE_SRC)
 	@mkdir -p $(BUILD)
-	$(CC) $(CFLAGS) src/gp_nc2.c $(SERVICE_SRC) $(KERNEL_SRC) -o $@ $(LDFLAGS)
+	$(CC) $(CFLAGS) src/gp_nc2.c src/gp_sha256.c $(SERVICE_SRC) $(KERNEL_SRC) -o $@ $(LDFLAGS)
 
 # Build and run — JSON receipts to stdout, human log to stderr
 run: $(BIN)

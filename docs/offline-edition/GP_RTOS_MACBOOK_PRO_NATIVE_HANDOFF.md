@@ -64,17 +64,23 @@ hostname, serial numbers and authentication material.
 
 ## Remaining physical acceptance for a production installation
 
-### Prepared idle service candidate (not an installation)
+### Prepared service candidate and local bridge (not an installation)
 
 The workspace now contains a separate long-running FreeRTOS POSIX host worker,
 a source-pinned macOS candidate builder, and a **verification/staging-only**
 installer. The worker runs an NC2 self-test and prints `NOT_READY`; it has
-no listener, remote shell, action dispatcher, credential fallback, CRTA
-signing authority, or governed Hub adapter. It is not the five-roundtrip
+no listener, remote shell, arbitrary action dispatcher, credential fallback or
+CRTA signing authority. A separate prepared Node bridge now drives bounded,
+owner-approved `--roundtrip` jobs over local stdin and retains signed hash-only
+acceptance/result receipts. See
+[the bridge protocol](GP_RTOS_MAC_HUB_BRIDGE_PROTOCOL.md) for exact authority,
+key, lifecycle and Hub producer/consumer contracts. The live approval issuer,
+owner/key binding and Hub UI/ledger projection are not yet qualified. This
+is not the five-roundtrip
 demo and must not be substituted for production GP_RTOS.
 
-Neither the working Hub checkout nor the fresh checkout reported by the
-operator contains the new scripts. **Do not run these commands against
+The previously inspected working/fresh Mac checkouts did not contain the new
+scripts; current target contents have not been re-inspected. **Do not run these commands against
 either checkout until reviewed source bytes reach a new, independently
 verified source pin on the Mac.** The existing Hub and its nginx listener on
 port 8080 must remain untouched.
@@ -120,7 +126,7 @@ bash scripts/offline/install-gp-rtos-mac-service.sh --dry-run \
 `--stage --root '<new absolute private directory>'` performs the same
 verification, runs the signed candidate's bounded self-test and copies it
 with a review-only LaunchAgent proposal, without a launchd registration. Do not
-copy or bootstrap that proposal while native governance remains missing.
+copy or bootstrap that proposal while the native Hub binding remains unqualified.
 The parent directory must already exist at
 `$HOME/Library/Application Support/GuardianPosse/GP_RTOS/candidates`, and the
 selected root must be a new direct child there. Do not use either existing
@@ -131,8 +137,8 @@ ID Application signature with the approved Team ID, and Gatekeeper acceptance.
 It fails closed if the selected OpenSSL executable lacks Ed25519 support;
 an alternate approved executable may be supplied with `--openssl
 <absolute path>`. Do not paste signing keys or credentials into chat.
-`--activate` intentionally fails until the governed Hub adapter, owner
-binding, safe supervisor lifecycle and actual Mac acceptance are implemented.
+`--activate` intentionally fails until the prepared bridge's live Hub authority,
+owner binding, supervisor lifecycle and actual Mac acceptance are qualified.
 There is no production-install command to run yet.
 
 1. Record the actual macOS version, compiler and OS-supported architecture;
