@@ -6,6 +6,30 @@ const backup = require("./mac-hub-pinned-backup.cjs");
 const custody = require("./mac-api-account-custody-readonly.cjs");
 const shared = require("./mac-same-cluster-account-discovery-readonly.cjs");
 const renderer = require("./render-mac-hub-pinned-backup.cjs");
+function confirmation(input) {
+  const bytes = Buffer.from(input); let position = 0, notices = 0;
+  const result = backup.readStorageConfirmation({
+    readSync: (_fd, buffer) => {
+      if (position === bytes.length) return 0;
+      buffer[0] = bytes[position++]; return 1;
+    }
+  }, 7, () => notices++);
+  return { result, notices };
+}
+test("queued paste newlines wait for the exact explicit storage phrase, including CRLF", () => {
+  for (const prefix of ["", "\n", "\n\n", "\r\n", " \t\n", "\n".repeat(8)]) {
+    const observed = confirmation(prefix + "MAC_LOCAL_BACKUP_ONLY\n");
+    assert.equal(observed.result, true);
+    assert.equal(observed.notices, prefix ? 1 : 0);
+  }
+});
+test("blank lines, EOF, wrong/oversized answers and modified phrases never approve storage", () => {
+  for (const input of ["", "\n", "\n".repeat(9) + "MAC_LOCAL_BACKUP_ONLY\n",
+    "no\nMAC_LOCAL_BACKUP_ONLY\n", "MAC_LOCAL_BACKUP_ONLY", "mac_local_backup_only\n",
+    " MAC_LOCAL_BACKUP_ONLY\n", "MAC_LOCAL_BACKUP_ONLY \n", "x".repeat(65) + "\n"]) {
+    assert.equal(confirmation(input).result, false);
+  }
+});
 function fixture(t, options = {}) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "gp-backup-test-"));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));

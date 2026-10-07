@@ -41,6 +41,24 @@ function selectClients(context, io, execute, uid = process.getuid()) {
   }
   stop("EXISTING_POSTGRES16_BACKUP_CLIENTS_REQUIRED");
 }
+function readStorageConfirmation(io, fd, onBlank = () => {}) {
+  const byte = Buffer.alloc(1);
+  // Pasted heredocs can leave newline(s) queued on the controlling terminal.
+  // Empty lines are never approval; wait for an explicit nonempty answer.
+  for (let skipped = 0; skipped <= 8; skipped++) {
+    let answer = "";
+    for (;;) {
+      if (!io.readSync(fd, byte, 0, 1, null)) return false;
+      if (byte[0] === 10 || byte[0] === 13) break;
+      answer += String.fromCharCode(byte[0]);
+      if (answer.length > 64) return false;
+    }
+    if (answer === "MAC_LOCAL_BACKUP_ONLY") return true;
+    if (answer.trim() !== "") return false;
+    if (skipped === 0) onBlank();
+  }
+  return false;
+}
 function confirmLocalStorage() {
   // This is a non-secret custody attestation, never a password prompt.
   const fd = fs.openSync("/dev/tty", fs.constants.O_RDWR | fs.constants.O_NOFOLLOW);
@@ -48,13 +66,9 @@ function confirmLocalStorage() {
     if (!fs.fstatSync(fd).isCharacterDevice()) stop("LOCAL_STORAGE_CONFIRMATION_REQUIRED");
     fs.writeSync(fd, "\nConfirm $HOME/GuardianPosseHub-recovery is excluded from cloud sync and external backup/export. " +
       "No secrets requested. Type MAC_LOCAL_BACKUP_ONLY (or Ctrl+C to stop): ");
-    const byte = Buffer.alloc(1); let answer = "";
-    while (answer.length <= 64) {
-      if (!fs.readSync(fd, byte, 0, 1, null)) break;
-      if (byte[0] === 10 || byte[0] === 13) break;
-      answer += String.fromCharCode(byte[0]);
-    }
-    return answer === "MAC_LOCAL_BACKUP_ONLY";
+    return readStorageConfirmation(fs, fd, () => fs.writeSync(fd,
+      "\nNo confirmation yet. Type MAC_LOCAL_BACKUP_ONLY only if the storage exclusion is confirmed, " +
+      "or Ctrl+C to stop: "));
   } finally { fs.closeSync(fd); }
 }
 function privateFile(io, file, uid) {
@@ -251,4 +265,4 @@ function failure(error, state = error?.backupState || {}) {
     restoreExecuted: false, servicesRestarted: false, accountsCreated: false,
     acceptedRecovery: "NOT_VERIFIED" };
 }
-module.exports = { collect, backup, failure, sourceMetadata, digestFile, selectClients, runTool, newOutput, confirmLocalStorage };
+module.exports = { collect, backup, failure, sourceMetadata, digestFile, selectClients, runTool, newOutput, confirmLocalStorage, readStorageConfirmation };

@@ -334,3 +334,18 @@ file creation alone did not establish health or native acceptance.
 **How to apply:** Use a bounded standalone observation or an explicitly
 targeted collector, retain the actual source mismatch, and label unsigned
 HTTP/job observations separately from native acceptance and enforcement.
+
+## Pasted-command terminal confirmations
+
+Heredoc-driven Mac commands must tolerate a bounded number of leading blank
+terminal lines while still requiring the exact explicit non-secret consent phrase.
+Wrong nonempty answers, EOF and excessive blank lines must remain refusals.
+
+**Why:** A native backup attempt showed the consent prompt followed immediately
+by refusal and no writes. Paste can leave newlines queued on `/dev/tty`; treating
+the first blank line as the operator's answer can stop before they can respond.
+The native output alone does not prove which input reached the terminal.
+
+**How to apply:** Separate the script's heredoc stdin from controlling-terminal
+input, test queued newlines with a pseudo-terminal, and never turn blank input
+into consent or remove the local-storage exclusion gate.

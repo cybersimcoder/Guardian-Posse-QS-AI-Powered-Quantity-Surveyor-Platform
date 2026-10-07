@@ -772,6 +772,24 @@ function selectClients(context, io, execute, uid = process.getuid()) {
   }
   stop(&quot;EXISTING_POSTGRES16_BACKUP_CLIENTS_REQUIRED&quot;);
 }
+function readStorageConfirmation(io, fd, onBlank = () =&gt; {}) {
+  const byte = Buffer.alloc(1);
+  // Pasted heredocs can leave newline(s) queued on the controlling terminal.
+  // Empty lines are never approval; wait for an explicit nonempty answer.
+  for (let skipped = 0; skipped &lt;= 8; skipped++) {
+    let answer = &quot;&quot;;
+    for (;;) {
+      if (!io.readSync(fd, byte, 0, 1, null)) return false;
+      if (byte[0] === 10 || byte[0] === 13) break;
+      answer += String.fromCharCode(byte[0]);
+      if (answer.length &gt; 64) return false;
+    }
+    if (answer === &quot;MAC_LOCAL_BACKUP_ONLY&quot;) return true;
+    if (answer.trim() !== &quot;&quot;) return false;
+    if (skipped === 0) onBlank();
+  }
+  return false;
+}
 function confirmLocalStorage() {
   // This is a non-secret custody attestation, never a password prompt.
   const fd = fs.openSync(&quot;/dev/tty&quot;, fs.constants.O_RDWR | fs.constants.O_NOFOLLOW);
@@ -779,13 +797,9 @@ function confirmLocalStorage() {
     if (!fs.fstatSync(fd).isCharacterDevice()) stop(&quot;LOCAL_STORAGE_CONFIRMATION_REQUIRED&quot;);
     fs.writeSync(fd, &quot;\nConfirm $HOME/GuardianPosseHub-recovery is excluded from cloud sync and external backup/export. &quot; +
       &quot;No secrets requested. Type MAC_LOCAL_BACKUP_ONLY (or Ctrl+C to stop): &quot;);
-    const byte = Buffer.alloc(1); let answer = &quot;&quot;;
-    while (answer.length &lt;= 64) {
-      if (!fs.readSync(fd, byte, 0, 1, null)) break;
-      if (byte[0] === 10 || byte[0] === 13) break;
-      answer += String.fromCharCode(byte[0]);
-    }
-    return answer === &quot;MAC_LOCAL_BACKUP_ONLY&quot;;
+    return readStorageConfirmation(fs, fd, () =&gt; fs.writeSync(fd,
+      &quot;\nNo confirmation yet. Type MAC_LOCAL_BACKUP_ONLY only if the storage exclusion is confirmed, &quot; +
+      &quot;or Ctrl+C to stop: &quot;));
   } finally { fs.closeSync(fd); }
 }
 function privateFile(io, file, uid) {
@@ -982,14 +996,15 @@ function failure(error, state = error?.backupState || {}) {
     restoreExecuted: false, servicesRestarted: false, accountsCreated: false,
     acceptedRecovery: &quot;NOT_VERIFIED&quot; };
 }
-module.exports = { collect, backup, failure, sourceMetadata, digestFile, selectClients, runTool, newOutput, confirmLocalStorage };
+module.exports = { collect, backup, failure, sourceMetadata, digestFile, selectClients, runTool, newOutput, confirmLocalStorage, readStorageConfirmation };
 
 })(name=&gt;name===&quot;./mac-api-account-custody-readonly.cjs&quot;?custody.exports:name===&quot;./mac-same-cluster-account-discovery-readonly.cjs&quot;?shared.exports:name===&quot;./mac-hub-local-db-preflight.cjs&quot;?core.exports:name===&quot;./mac-hub-recovery-preflight.cjs&quot;?storage.exports:require(name),backup,backup.exports);
 backup.exports.collect({approvalBinding:{&quot;expectedClusterFingerprint&quot;:&quot;15aba44fedcdad07ead05772eaa13cdd40b8434d4e79dd394c497ab92f8f765e&quot;,&quot;expectedBoundDatabaseFingerprint&quot;:&quot;45514c71de130c7d2e07127f0f26f0cd80c59b57e62ecbce720a47655b9f149c&quot;}}).then(v=&gt;console.log(JSON.stringify(v))).catch(e=&gt;{
 console.log(JSON.stringify(backup.exports.failure(e)));process.exitCode=1;});
 GP_PINNED_MAC_DATABASE_BACKUP
 </textarea>
-<p>Transport checksum: <code>965cb2a1facddd7b378f1f9321dd5ca0bbb1191040f5c230410ceb705d813217</code>. Not a release signature or evidence of recoverability.</p></section>
+<p>After pasting, wait for the confirmation prompt, type <code>MAC_LOCAL_BACKUP_ONLY</code> yourself and press Return. Leading blank lines from paste are ignored, never accepted as approval. An incorrect nonempty answer or Ctrl+C stops the operation. If you cannot confirm the exclusion, stop.</p>
+<p>Transport checksum: <code>4f3e663989c107c2018ced01047a0ce8b6c0c131ec88a73eabdd8a2dfc5165b0</code>. Not a release signature or evidence of recoverability.</p></section>
 <section><h2>3. Expected output and restore gate</h2>
 <p><code>BACKUP_RETAINED_ARCHIVE_REVIEW_PENDING</code> with the two source fingerprints, a generated private location and SHA-256/size for the archive and review files. <code>pg_restore --list</code> and SQL extraction establish readability only; the extracted schema is <strong>not executed</strong>.</p>
 <p>Alternatively <code>STOPPED</code> with a fixed reason and whether private partial files may exist. Return only the JSON line, not terminal prompts, records, schema SQL, archives or raw errors.</p>
