@@ -2020,3 +2020,17 @@ mtime_ms = 1791388098162
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3eccad6e-e664-487b-b247-5829b7cc4e5a/5dcabb83-0231-459c-bea0-06fc2525dc67"
 storage_version_token = "1791388105540120"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "vrDhX3r-zsu8_4MGTGqhE"
+uri = "file://docs/offline-edition/generated/MAC_HUB_NUCLEUS_READ_GATE_READONLY.html"
+type = "html"
+title = "Mac Hub — fresh Nucleus access check"
+description = "Self-contained read-only command: one unauthenticated loopback status GET with stable owned-listener checks. No keys, configuration changes, encoding, activation or service restarts."
+logical_id = "c6561ef0-f23e-4673-88ed-3d582cfe33d2"
+content_hash = "sha256:3dae1aa4589657b6bf202ace2c6c02106e1141af046e8ea492a54bee199b0ad3"
+size = 28470
+mtime_ms = 1791389204494
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c6561ef0-f23e-4673-88ed-3d582cfe33d2/20456bdb-dd18-426c-aa68-d05eda9f72c1"
+storage_version_token = "1791389213806817"
+content_type = "text/html"
