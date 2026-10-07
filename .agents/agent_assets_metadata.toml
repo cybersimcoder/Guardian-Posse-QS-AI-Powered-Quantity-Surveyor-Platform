@@ -1852,3 +1852,17 @@ mtime_ms = 1791335147393
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/08694556-c44a-4f53-b1c7-34ef1dde6591/79e855f8-f839-49e6-98af-e724be03a560"
 storage_version_token = "1791335287341562"
 content_type = "text/html"
+
+[[outputs]]
+id = "WlTaejG_kFSYbA9Cotz89"
+uri = "file://exports/mac-hub/mac-protected-hub-config-target-readonly.html"
+type = "html"
+title = "CPWEAEO — Protected Hub configuration-target comparison"
+description = "Approved local-only parsing of GuardianPosseHub/.env.offline. Returns target-match flags and fingerprints, never credential values or file contents. Queries only the pinned cluster; different configured endpoints remain unqueried. No writes, recovery, restarts or telemetry capture."
+logical_id = "ee456a1e-8161-4c58-89cf-d0bcb875ff2f"
+content_hash = "sha256:d700ebaa4cac255f98a7e1c86127822e5758c1416a6ff880c804223c29a9bb07"
+size = 39300
+mtime_ms = 1791335942329
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ee456a1e-8161-4c58-89cf-d0bcb875ff2f/b8bda593-d442-4c30-8966-2823e34dbca1"
+storage_version_token = "1791335977954325"
+content_type = "text/html"

@@ -59,6 +59,13 @@ receipt or reuse its checksum as evidence for changed files.
     names or account contents. Uncountable targets remain explicit. Positive
     counts are possible store leads, never historical-identity acceptance or
     permission to switch the runtime, recover state, or initialize accounts.
+    Comparing the protected Hub's configured target is a distinct permission:
+    `mac-protected-hub-config-target-readonly.cjs` locally reads only its
+    credential-bearing `.env.offline`, validates unchanged private file bytes,
+    and returns target-match flags/fingerprints without configured credential
+    use or value disclosure. It compares only the pinned cluster's catalog and
+    leaves different configured endpoints unqueried. Never upload that file or
+    equate a configured-target match with recovery of historical identities.
 2. Transfer a clean immutable candidate into a new approved destination. Verify
    its complete source binding and selected installer/legal source. Install
    frozen dependencies under the qualified scoped manager, without inherited
