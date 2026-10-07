@@ -2062,3 +2062,17 @@ mtime_ms = 1789506265892
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/dc387a38-c81c-4c26-a096-474d8e1724e0/98ac8c82-4478-48c6-bf1f-cc72ec73f3f5"
 storage_version_token = "1791395413314417"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "uT-WGsfzE3HNkmXcjS6Q7"
+uri = "file://exports/gp-rtos-bridge-handoff-checklist.html"
+type = "html"
+title = "GP_RTOS — Read-only Mac Bridge Handoff Checklist"
+description = "Printable 43-point checklist covering source handoff, native binding, eight live-result views, and separate execution, PCM/VeriGate admission and compliance-review gates. No activation authorized."
+logical_id = "db4e853e-961b-47c3-9f3c-23c1bb75cc75"
+content_hash = "sha256:a9b8e0db7cfa5af39b5894d239e5de65836654127d5033a06cc13ee98bbf0139"
+size = 15613
+mtime_ms = 1791403633692
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/db4e853e-961b-47c3-9f3c-23c1bb75cc75/7e4d3dcf-d1f1-44d2-b354-9494ca499e68"
+storage_version_token = "1791403651448514"
+content_type = "text/html"

@@ -2,6 +2,11 @@
 
 ## Status and scope
 
+Use [the read-only bridge handoff checklist](GP_RTOS_BRIDGE_HANDOFF_CHECKLIST.md)
+to track source connections, target binding, screen readback and separate
+execution/ledger acceptance. Its source inventory checker never installs or
+promotes a target to READY.
+
 This prepares an **evaluation-only native worker and local Hub integration
 contract**. It does not install, activate, sign, enroll or replace anything on
 the working MacBook Pro. It opens no listener and changes no networking.
