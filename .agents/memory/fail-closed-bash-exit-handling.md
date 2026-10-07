@@ -31,3 +31,17 @@ pasted command instead of the intended answer.
 interactive answers separately from executable blocks, confirm an independently
 approved public-key file before resuming the dry run, and never infer passed
 preconditions merely because an installation approval prompt is visible.
+
+For terminal-mediated privileged installation, keep operator approval separate
+from pasted executable input and deliver the action as one complete parsed
+command with explicit guards. Chain post-install verification only after a
+successful installation.
+
+**Why:** Operator-reported Pi verification succeeded with this delivery after
+the earlier multiline interactive paste lost its grouping. A one-line command
+does not expose subsequent privileged lines as independent commands when its
+opening is rejected.
+
+**How to apply:** Guard occupied roots and exact installer bytes explicitly,
+avoid interactive `read` inside streamed paste blocks, and retain failed
+installation state rather than deleting it or automatically retrying.
