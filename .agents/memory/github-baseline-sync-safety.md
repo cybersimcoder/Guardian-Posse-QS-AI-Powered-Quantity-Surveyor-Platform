@@ -21,7 +21,8 @@ token's effective grant. Compare them with the provider's response scopes.
 
 **Why:** Reauthorization context listed `workflow` as configured while GitHub
 response headers omitted it; ordinary source writes succeeded and workflow
-tree creation returned a JSON 404.
+tree creation returned a JSON 404. Reauthorization added `workflow` to the
+effective response scopes and the formerly rejected tree write then succeeded.
 
 **How to apply:** Use the existing OAuth reauthorization flow for the missing
 grant rather than requesting a raw token, replacing working credentials, or
@@ -158,6 +159,19 @@ assets. Pointing its canonical root at the live workspace would hide that limit.
 **How to apply:** Preserve approved-root and exact-byte checks. Report the suite
 as blocked before collection, not skipped/pass, until matching release assets
 are independently available. Source integrity is still not installation readiness.
+
+Cold source CI must explicitly build the workspace-package entry points its
+consumer tests import. A frozen install with hooks disabled and successful shared
+declarations do not prove all package `dist` exports exist.
+
+**Why:** Offline authentication tests passed in the long-lived workspace but
+failed suite collection in a clean GitHub checkout because the Nucleus SDK's
+compiled entry was absent. Some tests passed before the collection failure;
+that partial count was not a passing authentication suite.
+
+**How to apply:** Build the dependency closure before consumer tests, retain
+disabled installation hooks, and never solve this by exporting cached compiled
+outputs from the working installation.
 
 For private repository creation, prefer the minimum documented SDK payload
 (`name`, `private`, `auto_init`) before adding optional repository settings.

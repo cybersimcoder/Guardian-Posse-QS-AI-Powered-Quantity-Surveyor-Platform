@@ -29,6 +29,8 @@ jobs:
         run: node --test scripts/offline/production-repository/export-source.test.mjs
       - name: Shared declarations
         run: pnpm run typecheck:libs
+      - name: Compile the Nucleus SDK before API imports
+        run: pnpm --filter @guardian-posse/nucleus-sdk run build
       - name: Offline native authentication source boundaries
         run: |
           pnpm --filter @workspace/api-server exec vitest run src/middleware/offlineGovernanceReadAuth.test.ts src/app.offline-nucleus-auth.smoke.test.ts

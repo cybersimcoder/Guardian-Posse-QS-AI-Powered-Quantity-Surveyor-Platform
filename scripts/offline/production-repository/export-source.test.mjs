@@ -4,7 +4,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { eligible, unsafeContent, exportSource } from "./export-source.mjs";
+
+test("clean CI builds the SDK before tests that import its compiled entry", () => {
+  const template = fs.readFileSync(fileURLToPath(new URL("./source-gates.workflow.yml", import.meta.url)), "utf8");
+  const build = template.indexOf("run: pnpm --filter @guardian-posse/nucleus-sdk run build");
+  const tests = template.indexOf("name: Offline native authentication source boundaries");
+  assert.ok(build >= 0 && tests > build, "SDK must be built before API tests; cached dist is not source delivery");
+});
 
 test("source policy includes codec, shared generated types, installers and branding", () => {
   for (const file of ["lib/nucleus-sdk/src/codec.ts", "lib/api-zod/src/generated/api.ts",
