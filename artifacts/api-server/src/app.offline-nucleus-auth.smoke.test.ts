@@ -224,17 +224,26 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
     }
   });
 
-  it("serves the actual read routes through both passes with simulated Mac host eligibility", async () => {
+  it.each(["", "test-only-configured-marker"])("serves native read routes with optional Clerk secret %s without key decoration", async key => {
     const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
     const arch = Object.getOwnPropertyDescriptor(process, "arch")!;
+    const oldCodec = { active: codec.embeddedCodec.active, encoderUp: codec.embeddedCodec.encoderUp };
     const security = await import("./middleware/security.js");
     const nativeToken = security.generatePlatformToken(
       "local-native-read-fixture", "local-native@example.test", "Fixture", "superAdmin",
     );
     try {
+      vi.stubEnv("CLERK_SECRET_KEY", key);
+      vi.stubEnv("CLERK_PUBLISHABLE_KEY", "");
+      // Make the execution boundary explicit; never contact configured field
+      // endpoints while simulating native host eligibility in an HTTP test.
+      Object.assign(codec.embeddedCodec, { active: true, encoderUp: true });
       Object.defineProperty(process, "platform", { ...platform, value: "darwin" });
       Object.defineProperty(process, "arch", { ...arch, value: "arm64" });
       for (const route of ["/spiderclaw/health", "/spiderclaw/governance/journal/verify", "/nucleus/codebooks/status"]) {
+        const anonymous = await fetch(`${base}/api${route}`);
+        expect(anonymous.status).toBe(401);
+        expect(await anonymous.json()).toMatchObject({ error: "platform_auth_required" });
         const response = await fetch(`${base}/api${route}`, {
           headers: { authorization: `Bearer ${nativeToken}` },
         });
@@ -247,7 +256,23 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
           expect(body.activeCodebook).toBeNull();
         }
       }
+      const deniedCapture = await fetch(`${base}/api/nucleus/encode`, {
+        method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+        body: JSON.stringify({ source: "native-host-telemetry" }),
+      });
+      expect(deniedCapture.status).toBe(403);
+      expect(await deniedCapture.json()).toMatchObject({ error: "platform_super_admin_required" });
+      const capture = await fetch(`${base}/api/nucleus/encode`, {
+        method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${nativeToken}` },
+        body: JSON.stringify({ source: "native-host-telemetry" }),
+      });
+      // This harness deliberately has embedded mode, not native field services.
+      // Passing auth must not substitute embedded/synthetic execution for a live witness.
+      expect(capture.status).toBe(409);
+      expect(await capture.json()).toMatchObject({ error: "native_field_roundtrip_requires_field_services" });
     } finally {
+      Object.assign(codec.embeddedCodec, oldCodec);
+      vi.stubEnv("CLERK_SECRET_KEY", "");
       Object.defineProperty(process, "platform", platform);
       Object.defineProperty(process, "arch", arch);
     }

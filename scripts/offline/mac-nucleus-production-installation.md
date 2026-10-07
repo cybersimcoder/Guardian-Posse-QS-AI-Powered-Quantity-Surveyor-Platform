@@ -51,6 +51,15 @@ receipt or reuse its checksum as evidence for changed files.
     three bounded unauthenticated GET interfaces only. Expected platform-auth
     refusals are interface observations, not exact loaded-artifact attestation,
     accepted recovery or enrollment eligibility. It never POSTs or creates users.
+     In maintained source, exact native loopback Nucleus codec and governance-read
+     requests use local authority independently of optional Clerk key configuration.
+     Anonymous requests stop at the local 401 gate; only a signature-verified
+     platform bearer can enter the configured-Clerk local path. Cookie/SSO
+     requests, non-native hosts, remote clients and unrecognized bearers retain
+     hosted authorization. Read super-admin and native telemetry execution gates
+     still apply; local emails never become cloud authority. This source repair
+     does not attest or update the running Mac build, create an operator, or prove
+     Nucleus/PCM data flow. Qualify and authorize activation separately.
     If existing local accounts are expected but setup-status reports an empty
     store, do not initialize replacement accounts. With separate operator
     approval, `mac-api-account-custody-readonly.cjs` can match existing API TCP

@@ -20,8 +20,8 @@ import { Router, type Request, type Response } from "express";
 import * as crypto from "node:crypto";
 import { embeddedCodec, nc2Encode, nc2Decode, nc2DecodeStrict } from "../lib/embeddedCodec.js";
 import { encodeFull, decodeFull, type CodebookEntry } from "@guardian-posse/nucleus-sdk";
-import { optionalAuth, requireAuth, requireSuperAdmin, requirePlatformAuth, requirePlatformSuperAdmin } from "../middleware/security.js";
-import { requireCodebookStatusAccess, isNativeGovernanceReadHost } from "../middleware/offlineNucleusAuth.js";
+import { optionalAuth, requireAuth, requireSuperAdmin, requirePlatformSuperAdmin } from "../middleware/security.js";
+import { requireCodebookStatusAccess, requireNucleusCodecAccess, isNativeGovernanceReadHost } from "../middleware/offlineNucleusAuth.js";
 import { pcm4CodebookRegistry } from "../services/pcm4CodebookRegistry.js";
 import { pcm4CodebookAcceptanceRegistry } from "../services/pcm4CodebookAcceptance.js";
 
@@ -106,8 +106,7 @@ async function fieldStatus(url: string): Promise<Record<string, unknown>> {
 // ── POST /nucleus/encode ───────────────────────────────────────────────────────
 
 router.post("/nucleus/encode",
-  (req, res, next) => process.env.CLERK_SECRET_KEY
-    ? requireAuth(req, res, next) : requirePlatformAuth(req, res, next),
+  requireNucleusCodecAccess,
   (req, res, next) => {
     if (req.body?.source !== "native-host-telemetry") { next(); return; }
     if (!isNativeGovernanceReadHost(process.platform, process.arch, req.socket.remoteAddress, req.ip)) {

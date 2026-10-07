@@ -63,6 +63,9 @@ beforeAll(async () => {
       });
     });
   }
+  app.post("/api/nucleus/encode", auth.requireNucleusCodecAccess, (req, res) => {
+    res.json({ syntheticCodecGate: true, cloudEmailWasAssigned: Object.hasOwn(req, "verifiedEmail") });
+  });
   await new Promise<void>(resolve => { server = app.listen(0, "127.0.0.1", resolve); });
   const address = server.address();
   if (!address || typeof address === "string") throw Error("Fixture server unavailable");
@@ -85,6 +88,58 @@ afterAll(async () => {
 });
 
 describe("exact offline governance read authority", () => {
+  it.each(["", "synthetic-configured-marker"])("denies anonymous native reads without Clerk decoration with secret %s", async key => {
+    vi.stubEnv("CLERK_SECRET_KEY", key);
+    vi.stubEnv("CLERK_PUBLISHABLE_KEY", "");
+    for (const route of routes) {
+      const response = await get(route);
+      expect(response.status).toBe(401);
+      expect(await response.json()).toMatchObject({ error: "platform_auth_required" });
+    }
+    expect(decorations).toBe(0);
+  });
+
+  it("admits verified native super-admin read independently of partial Clerk configuration", async () => {
+    vi.stubEnv("CLERK_SECRET_KEY", "synthetic-configured-marker");
+    vi.stubEnv("CLERK_PUBLISHABLE_KEY", "");
+    const response = await get(routes[2]!, token());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ syntheticRead: true, cloudEmailWasAssigned: false });
+    expect(decorations).toBe(0);
+  });
+
+  it("does not elevate native viewer, mix cookies or accept forged platform tokens with Clerk configured", async () => {
+    vi.stubEnv("CLERK_SECRET_KEY", "synthetic-configured-marker");
+    expect((await get(routes[2]!, token("viewer", "cloud-super@example.test"))).status).toBe(403);
+    expect((await get(routes[2]!, token(), { cookie: "__session=synthetic" })).status).toBe(598);
+    const forged = jwt.sign({ source: "platform", role: "superAdmin" }, "wrong-fixture-secret");
+    expect((await get(routes[2]!, forged)).status).toBe(598);
+    expect(passed).toBe(0);
+  });
+
+  it.each([["linux", "arm64"], ["darwin", "x64"]])("keeps configured Clerk path outside native %s/%s", async (platform, arch) => {
+    vi.stubEnv("CLERK_SECRET_KEY", "synthetic-configured-marker");
+    native(platform, arch);
+    expect((await get(routes[2]!, token())).status).toBe(598);
+    expect(passed).toBe(0);
+  });
+
+  it("keeps forwarded non-loopback clients on hosted auth with Clerk configured", async () => {
+    vi.stubEnv("CLERK_SECRET_KEY", "synthetic-configured-marker");
+    expect((await get(routes[2]!, token(), { "x-forwarded-for": "192.168.1.20" })).status).toBe(598);
+    expect(passed).toBe(0);
+  });
+
+  it("preserves the local codec gate at both passes and encode route with Clerk configured", async () => {
+    vi.stubEnv("CLERK_SECRET_KEY", "synthetic-configured-marker");
+    const response = await fetch(base + "/api/nucleus/encode", {
+      method: "POST", headers: { authorization: `Bearer ${token("operator")}` },
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ syntheticCodecGate: true, cloudEmailWasAssigned: false });
+    expect(passed).toBe(2);
+    expect(decorations).toBe(0);
+  });
   it.each(routes)("admits a signed local super-admin through both passes for %s", async route => {
     for (const url of [route, "/api-server" + route, route + "?read=1"]) {
       const response = await get(url, token());
