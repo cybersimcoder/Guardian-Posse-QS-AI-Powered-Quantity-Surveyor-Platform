@@ -18,3 +18,16 @@ original status is preserved first.
 
 **How to apply:** use explicit failure branches for critical commands. In EXIT
 traps, save `$?` before cleanup and exit with the saved value.
+
+Operator terminal pastes must not be treated as atomic guarded scripts.
+
+**Why:** A Pi installation paste delivered the bracketed-paste opener literally
+and rejected the opening `(`. Subsequent lines ran in the interactive parent
+shell, including `set -eu`, and reached installation approval after the earlier
+public-key path gate had failed. An interactive `read` can also consume a later
+pasted command instead of the intended answer.
+
+**How to apply:** Cancel approval after any parsing or trust failure. Collect
+interactive answers separately from executable blocks, confirm an independently
+approved public-key file before resuming the dry run, and never infer passed
+preconditions merely because an installation approval prompt is visible.
