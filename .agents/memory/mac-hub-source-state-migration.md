@@ -112,21 +112,24 @@ recovery against the uniquely identified local Hub instance. Never point a
 candidate at the live database or infer that "local" authorizes backup, restore
 or schema changes.
 
-Existing local Hub accounts are expected on the working Mac. An empty
-setup-status result, including one corroborated by a zero aggregate count in
-the API-bound account table, is a custody or routing discrepancy to investigate,
-not authorization for first-account initialization.
+Existing working-Hub accounts are expected. The operator clarified that their
+historical sign-in used Clerk/SSO, not the offline/platform email-password flow.
+Do not treat an empty `platform_users` table or setup-status response as evidence
+that those SSO accounts were lost, or as permission to initialize replacements.
 
-**Why:** The operator explicitly confirmed that existing local accounts should
-be present. Creating a new super-admin could conceal an unintended database or
-replace the intended identity authority.
+**Why:** The operator first described existing Hub accounts as local, then
+identified the actual sign-in flow as Clerk/SSO. Local-platform counts measure
+a separate identity system. Creating a platform super-admin could replace the
+intended authority rather than restore it.
 
-**How to apply:** Identify the actual API and intended account store before
-setup, migrations, recovery or cutover. Preserve existing accounts and signing
-identities; do not infer deletion from an empty response or aggregate count
-alone. Matching the live API to a database does not establish that it is the
-intended historical store. Approval to inspect the API-bound database does not
-authorize searching other databases or clusters.
+**How to apply:** Preserve the existing SSO identity model unless an explicit
+offline-identity enrollment or migration is authorized. Diagnose native Clerk
+configuration and independently review native-action authorization; restoring
+SSO is not permission to bypass a local-only execution gate. Do not copy cloud
+keys to the Mac or join local/cloud identities by email. Configuration/database
+matching does not establish historical SSO custody. Approval to inspect the
+API-bound database does not authorize other databases, clusters or credential
+inspection for a different purpose.
 
 Verify PostgreSQL backup and restore clients separately from a successful psql
 metadata query. Prefer a same-major client pair for same-major recovery, selected
