@@ -348,6 +348,8 @@ the first blank line as the operator's answer can stop before they can respond.
 The native output alone does not prove which input reached the terminal.
 Another native refusal showed a leading space before the intended consent
 phrase; edge whitespace must not cause a new full-procedure retry.
+The operator subsequently supplied a successful native backup receipt after
+using the edge-whitespace-tolerant prompt. Preserve this consent behavior.
 
 **How to apply:** Separate the script's heredoc stdin from controlling-terminal
 input, test queued newlines and edge whitespace with a pseudo-terminal, and never turn blank input

@@ -1922,3 +1922,17 @@ mtime_ms = 1791339622568
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2abcbaef-58c5-40d0-adb5-1028ff2ea6f9/025b546b-570a-44bc-b1cf-6022a52bd948"
 storage_version_token = "1791339631294351"
 content_type = "text/html"
+
+[[outputs]]
+id = "ng8r4LlRZSv6H5LwZgtkt"
+uri = "file://exports/mac-hub/mac-hub-exact-archive-review.html"
+type = "html"
+title = "CPWEAEO — Review the exact retained Mac archive"
+description = "Read-only check bound to the reported backup directory and all three file hashes. Inventories retained object types and compares recognized routine bodies locally without SQL execution, database access, file writes or disclosure of private names/bodies. Inventory success does not approve restore or verify recovery."
+logical_id = "78aef728-80c1-4284-b97e-f3f8cf6c5a5f"
+content_hash = "sha256:7c103b7006f049c73fab945f674abd4ba05f05c90958d7cb856af318815055d2"
+size = 28180
+mtime_ms = 1791340087526
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/78aef728-80c1-4284-b97e-f3f8cf6c5a5f/d2898ba5-0029-40a6-a7c0-19008d33928e"
+storage_version_token = "1791340165619262"
+content_type = "text/html"

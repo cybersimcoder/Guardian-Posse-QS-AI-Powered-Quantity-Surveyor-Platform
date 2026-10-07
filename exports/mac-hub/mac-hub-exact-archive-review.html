@@ -1,0 +1,265 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exact Mac backup archive — private review inventory</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:36px auto;padding:0 24px;color:#172331;background:#f6f8fb}section{background:white;padding:22px;border:1px solid #ced8e2;border-radius:10px;margin:20px 0}code{overflow-wrap:anywhere}.warning{padding:16px;background:#fff3da;border-left:5px solid #aa6400}button{font:inherit;border:0;border-radius:6px;background:#14548c;color:white;padding:12px 18px;cursor:pointer}textarea{width:100%;height:430px;box-sizing:border-box;font:12px/1.5 monospace;padding:14px;margin-top:14px}</style>
+<h1>Review the exact retained Mac archive</h1><p>CPWEAEO — read-only archive inventory, not restore approval.</p>
+<div class="warning">The backup exists, but recoverability is not verified. Do not create a new backup, restore the archive, initialize an account, restart, cut over or retry Encode through this check.</div>
+<section><h2>1. Exact target and scope</h2>
+<p>Run on the Apple Silicon Mac as the existing service owner, using the qualified Node 22 or newer, without sudo. Reads only the three reported files under <code>$HOME/GuardianPosseHub-recovery/backup_a24fca0cf4a32446c78139bf</code>. Verifies owner, private mode, single-link files, no symlinks, unchanged file identities, and all three reported hashes before and after inventory.</p>
+<p>Uses bounded native <code>/bin/ls -lde</code> metadata checks to reject granting ACLs; no database connection, PostgreSQL client, shell execution, SQL execution or configuration/key-file read. Files are not modified. Filesystem access times or OS logs may update normally.</p>
+<p>Hashes <code>database.dump</code> without parsing records. Reads <code>archive-list.txt</code> and <code>schema-review.sql</code> privately on the Mac. Returns only public object-type/statement counts and routine ordinals/line ranges. Unknown private names, bodies and their individual hashes are never returned.</p>
+<p>Recognized routine bodies are compared locally with the current repository's public reference hashes, preserving internal SQL bytes. This is not signature, attribute, dependency or trigger-binding review, nor proof of the installed runtime. SQL strings and comments remain opaque to the lexical inventory; it is not a complete SQL security analyzer. Encryption and sync exclusion are not freshly reverified by this inventory.</p></section>
+<section><h2>2. Copy and paste into Mac Terminal</h2>
+<button id="copy" type="button">Copy exact archive-review command</button><span id="copy-status" role="status"></span>
+<textarea id="command" readonly spellcheck="false" aria-label="Read-only exact archive review command">node --input-type=commonjs &lt;&lt;&#39;GP_MAC_EXACT_ARCHIVE_REVIEW&#39;
+const review={exports:{}};(function(require,module,exports){
+&quot;use strict&quot;;
+const fs = require(&quot;node:fs&quot;), os = require(&quot;node:os&quot;), path = require(&quot;node:path&quot;), crypto = require(&quot;node:crypto&quot;);
+const { spawnSync } = require(&quot;node:child_process&quot;);
+function stop(code) { throw Object.assign(new Error(code), { code }); }
+const TYPES = [&quot;SEQUENCE OWNED BY&quot;, &quot;MATERIALIZED VIEW DATA&quot;, &quot;MATERIALIZED VIEW&quot;,
+  &quot;FOREIGN DATA WRAPPER&quot;, &quot;FOREIGN TABLE&quot;, &quot;EVENT TRIGGER&quot;, &quot;DATABASE PROPERTIES&quot;,
+  &quot;PUBLICATION TABLE&quot;, &quot;PUBLICATION TABLES IN SCHEMA&quot;, &quot;PUBLICATION&quot;, &quot;SUBSCRIPTION&quot;,
+  &quot;USER MAPPING&quot;, &quot;DEFAULT ACL&quot;, &quot;FK CONSTRAINT&quot;, &quot;CHECK CONSTRAINT&quot;, &quot;TABLE DATA&quot;,
+  &quot;TABLE ATTACH&quot;, &quot;INDEX ATTACH&quot;, &quot;SEQUENCE SET&quot;, &quot;BLOB COMMENTS&quot;, &quot;BLOB METADATA&quot;,
+  &quot;BLOB ACL&quot;, &quot;ACCESS METHOD&quot;, &quot;SECURITY LABEL&quot;, &quot;POST-DATA BOUNDARY&quot;, &quot;PRE-DATA BOUNDARY&quot;,
+  &quot;ENCODING&quot;, &quot;STDSTRINGS&quot;, &quot;SEARCHPATH&quot;, &quot;DATABASE&quot;, &quot;SCHEMA&quot;, &quot;EXTENSION&quot;, &quot;COMMENT&quot;,
+  &quot;FUNCTION&quot;, &quot;PROCEDURE&quot;, &quot;AGGREGATE&quot;, &quot;LANGUAGE&quot;, &quot;CAST&quot;, &quot;TRANSFORM&quot;, &quot;TYPE&quot;, &quot;DOMAIN&quot;,
+  &quot;TABLE&quot;, &quot;VIEW&quot;, &quot;SEQUENCE&quot;, &quot;DEFAULT&quot;, &quot;CONSTRAINT&quot;, &quot;INDEX&quot;, &quot;TRIGGER&quot;, &quot;RULE&quot;,
+  &quot;POLICY&quot;, &quot;ACL&quot;, &quot;SERVER&quot;, &quot;BLOBS&quot;, &quot;BLOB&quot;].sort((a, b) =&gt; b.length - a.length);
+function tocInventory(text) {
+  const counts = {}; let entries = 0, unsupportedLines = 0;
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim() || line.startsWith(&quot;;&quot;)) continue;
+    const m = /^\d+;\s+\d+\s+\d+\s+(.+)$/.exec(line);
+    if (!m) { unsupportedLines++; continue; }
+    entries++;
+    const type = TYPES.find(t =&gt; m[1] === t || m[1].startsWith(t + &quot; &quot;)) || &quot;UNCLASSIFIED&quot;;
+    counts[type] = (counts[type] || 0) + 1;
+  }
+  return { entries, descriptorCounts: counts, unsupportedLines };
+}
+// Local lexical inventory only, not a SQL validator or executable-schema approval.
+// Strings, quoted identifiers, nested comments and dollar bodies remain opaque;
+// internal body bytes are preserved for comparison with public source references.
+function statements(sql) {
+  const out = []; let tokens = [], i = 0, line = 1, startLine = 1, metacommands = 0;
+  const advance = end =&gt; { for (; i &lt; end; i++) if (sql[i] === &quot;\n&quot;) line++; };
+  const add = (kind, value) =&gt; {
+    if (!tokens.length) startLine = line;
+    tokens.push({ kind, value });
+    if (tokens.length &gt; 200000) stop(&quot;ARCHIVE_SCHEMA_LEXICAL_LIMIT&quot;);
+  };
+  while (i &lt; sql.length) {
+    const c = sql[i];
+    if (/\s/.test(c)) { advance(i + 1); continue; }
+    if (sql.startsWith(&quot;--&quot;, i)) {
+      const end = sql.indexOf(&quot;\n&quot;, i); advance(end &lt; 0 ? sql.length : end); continue;
+    }
+    if (sql.startsWith(&quot;/*&quot;, i)) {
+      let j = i + 2, depth = 1;
+      while (j &lt; sql.length &amp;&amp; depth) {
+        if (sql.startsWith(&quot;/*&quot;, j)) { depth++; j += 2; }
+        else if (sql.startsWith(&quot;*/&quot;, j)) { depth--; j += 2; }
+        else j++;
+      }
+      if (depth) stop(&quot;ARCHIVE_SCHEMA_LEXICALLY_UNSUPPORTED&quot;);
+      advance(j); continue;
+    }
+    if (c === &quot;\\&quot; &amp;&amp; (i === 0 || sql[i - 1] === &quot;\n&quot;)) {
+      const end = sql.indexOf(&quot;\n&quot;, i), j = end &lt; 0 ? sql.length : end;
+      if (!/^\\(?:unrestrict|restrict) [A-Za-z0-9]+\r?$/.test(sql.slice(i, j)) || tokens.length)
+        stop(&quot;ARCHIVE_SCHEMA_METACOMMAND_UNSUPPORTED&quot;);
+      metacommands++; advance(j); continue;
+    }
+    const dollar = c === &quot;$&quot; ? /^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/.exec(sql.slice(i)) : null;
+    if (dollar) {
+      const from = i + dollar[0].length, end = sql.indexOf(dollar[0], from);
+      if (end &lt; 0) stop(&quot;ARCHIVE_SCHEMA_LEXICALLY_UNSUPPORTED&quot;);
+      add(&quot;body&quot;, sql.slice(from, end)); advance(end + dollar[0].length); continue;
+    }
+    const escaped = (c === &quot;E&quot; || c === &quot;e&quot;) &amp;&amp; sql[i + 1] === &quot;&#39;&quot;;
+    if (c === &quot;&#39;&quot; || c === &#39;&quot;&#39; || escaped) {
+      const quote = escaped ? &quot;&#39;&quot; : c; let j = i + (escaped ? 2 : 1), value = &quot;&quot;, closed = false;
+      while (j &lt; sql.length) {
+        if (escaped &amp;&amp; sql[j] === &quot;\\&quot;) {
+          // Opaque strings are not evaluated. Escaped function bodies require
+          // private review rather than normalization to a reference digest.
+          value += sql.slice(j, j + 2); j += 2; continue;
+        }
+        if (sql[j] === quote) {
+          if (sql[j + 1] === quote) { value += quote; j += 2; continue; }
+          j++; closed = true; break;
+        }
+        value += sql[j++];
+      }
+      if (!closed) stop(&quot;ARCHIVE_SCHEMA_LEXICALLY_UNSUPPORTED&quot;);
+      add(quote === &#39;&quot;&#39; ? &quot;identifier&quot; : escaped ? &quot;escapedString&quot; : &quot;string&quot;, value);
+      advance(j); continue;
+    }
+    const word = /^[A-Za-z_][A-Za-z0-9_$]*/.exec(sql.slice(i));
+    if (word) { add(&quot;word&quot;, word[0]); advance(i + word[0].length); continue; }
+    if (c === &quot;;&quot;) {
+      if (tokens.length) out.push({ tokens, startLine, endLine: line });
+      tokens = []; advance(i + 1);
+      if (out.length &gt; 20000) stop(&quot;ARCHIVE_SCHEMA_LEXICAL_LIMIT&quot;);
+      continue;
+    }
+    add(&quot;symbol&quot;, c); advance(i + 1);
+  }
+  if (tokens.length) stop(&quot;ARCHIVE_SCHEMA_UNTERMINATED_STATEMENT&quot;);
+  return { statements: out, metacommands };
+}
+function schemaInventory(text, references) {
+  if (!Array.isArray(references) || !references.length ||
+      references.some(r =&gt; !/^[a-z_]+$/.test(r.label) || !/^[a-f0-9]{64}$/.test(r.bodyDigest)) ||
+      new Set(references.map(r =&gt; r.label)).size !== references.length)
+    stop(&quot;ARCHIVE_PUBLIC_REFERENCES_UNSUPPORTED&quot;);
+  const parsed = statements(text), counts = {}, routines = [];
+  let securityDefinerStatements = 0;
+  for (const statement of parsed.statements) {
+    const tokens = statement.tokens, words = tokens.filter(t =&gt; t.kind === &quot;word&quot;).map(t =&gt; t.value.toUpperCase());
+    const first = words[0] || &quot;OTHER&quot;;
+    const kind = [&quot;CREATE&quot;, &quot;ALTER&quot;, &quot;SET&quot;, &quot;SELECT&quot;, &quot;COMMENT&quot;, &quot;GRANT&quot;, &quot;REVOKE&quot;].includes(first) ? first : &quot;OTHER&quot;;
+    counts[kind] = (counts[kind] || 0) + 1;
+    if (words.some((w, i) =&gt; w === &quot;SECURITY&quot; &amp;&amp; words[i + 1] === &quot;DEFINER&quot;)) securityDefinerStatements++;
+    const k = tokens.findIndex(t =&gt; t.kind === &quot;word&quot; &amp;&amp; [&quot;FUNCTION&quot;, &quot;PROCEDURE&quot;].includes(t.value.toUpperCase()));
+    if (first !== &quot;CREATE&quot; || k &lt; 0 || k &gt; 3) continue;
+    const id = t =&gt; t &amp;&amp; [&quot;word&quot;, &quot;identifier&quot;].includes(t.kind);
+    const name = t =&gt; t.kind === &quot;identifier&quot; ? t.value : t.value.toLowerCase();
+    let label = null, schema = null;
+    if (id(tokens[k + 1]) &amp;&amp; tokens[k + 2]?.value === &quot;.&quot; &amp;&amp; id(tokens[k + 3])) {
+      schema = name(tokens[k + 1]); label = name(tokens[k + 3]);
+    }
+    const ref = references.find(r =&gt; r.label === label);
+    const as = tokens.findIndex(t =&gt; t.kind === &quot;word&quot; &amp;&amp; t.value.toUpperCase() === &quot;AS&quot;);
+    const body = as &gt;= 0 ? tokens[as + 1] : null;
+    const language = tokens.findIndex(t =&gt; t.kind === &quot;word&quot; &amp;&amp; t.value.toUpperCase() === &quot;LANGUAGE&quot;);
+    const languageMatches = language &gt;= 0 &amp;&amp; id(tokens[language + 1]) &amp;&amp;
+      name(tokens[language + 1]) === &quot;plpgsql&quot;;
+    const row = { ordinal: routines.length + 1, startLine: statement.startLine, endLine: statement.endLine,
+      publicReferenceRecognized: Boolean(ref), requiresFurtherPrivateReview: true };
+    if (ref) {
+      row.publicReferenceLabel = ref.label;
+      row.schemaAndLanguageMatch = schema === &quot;public&quot; &amp;&amp; languageMatches;
+      row.bodyMatchesPublicReference = Boolean(body &amp;&amp; [&quot;body&quot;, &quot;string&quot;].includes(body.kind) &amp;&amp;
+        crypto.createHash(&quot;sha256&quot;).update(body.value.trim()).digest(&quot;hex&quot;) === ref.bodyDigest);
+    }
+    // Never return unknown names, source bodies or their hashes.
+    routines.push(row);
+  }
+  return { statementCount: parsed.statements.length, statementClassCounts: counts,
+    recognizedPgDumpMetacommands: parsed.metacommands, securityDefinerStatements,
+    routines, signaturesAttributesDependenciesAndTriggerBindings: &quot;NOT_REVIEWED&quot;,
+    routineReferenceBasis: &quot;CURRENT_WORKSPACE_SOURCE_NOT_INSTALLED_RELEASE_ATTESTATION&quot; };
+}
+function same(a, b) {
+  return [&quot;dev&quot;, &quot;ino&quot;, &quot;uid&quot;, &quot;mode&quot;, &quot;size&quot;, &quot;nlink&quot;, &quot;mtimeMs&quot;, &quot;ctimeMs&quot;].every(k =&gt; a[k] === b[k]);
+}
+function readBoundFile(io, file, uid, expected, text = false) {
+  const before = io.lstatSync(file);
+  if (!before.isFile() || before.isSymbolicLink() || before.uid !== uid || before.nlink !== 1 ||
+      (before.mode &amp; 0o077) || before.size !== expected.bytes) stop(&quot;ARCHIVE_FILE_METADATA_MISMATCH&quot;);
+  const fd = io.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+  try {
+    if (!same(before, io.fstatSync(fd))) stop(&quot;ARCHIVE_FILE_CHANGED&quot;);
+    const hash = crypto.createHash(&quot;sha256&quot;), parts = []; const buffer = Buffer.alloc(65536); let position = 0;
+    for (;;) {
+      const n = io.readSync(fd, buffer, 0, buffer.length, position);
+      if (!n) break;
+      position += n; if (position &gt; before.size) stop(&quot;ARCHIVE_FILE_CHANGED&quot;);
+      hash.update(buffer.subarray(0, n));
+      if (text) parts.push(Buffer.from(buffer.subarray(0, n)));
+    }
+    buffer.fill(0);
+    if (position !== before.size || !same(before, io.fstatSync(fd)) || !same(before, io.lstatSync(file)))
+      stop(&quot;ARCHIVE_FILE_CHANGED&quot;);
+    if (hash.digest(&quot;hex&quot;) !== expected.sha256) stop(&quot;ARCHIVE_REPORTED_HASH_MISMATCH&quot;);
+    return text ? Buffer.concat(parts).toString(&quot;utf8&quot;) : null;
+  } finally { io.closeSync(fd); }
+}
+function validateBinding(binding) {
+  if (!binding || !/^backup_[a-f0-9]{24}$/.test(binding.directory) ||
+      !/^[a-f0-9]{64}$/.test(binding.clusterFingerprint) || !/^[a-f0-9]{64}$/.test(binding.databaseFingerprint) ||
+      !Array.isArray(binding.files) || binding.files.length !== 3 ||
+      new Set(binding.files.map(f =&gt; f.name)).size !== 3 ||
+      ![&quot;database.dump&quot;, &quot;archive-list.txt&quot;, &quot;schema-review.sql&quot;].every(n =&gt; binding.files.some(f =&gt; f.name === n)) ||
+      binding.files.some(f =&gt; !Number.isSafeInteger(f.bytes) || f.bytes &lt; 1 || f.bytes &gt; 16 * 1024 ** 2 ||
+        !/^[a-f0-9]{64}$/.test(f.sha256))) stop(&quot;ARCHIVE_APPROVAL_BINDING_REQUIRED&quot;);
+  return binding;
+}
+function requireNoGrantingACL(file, execute) {
+  const result = execute(&quot;/bin/ls&quot;, [&quot;-lde&quot;, file], {
+    env: { PATH: &quot;/usr/bin:/bin:/usr/sbin:/sbin&quot;, HOME: &quot;/nonexistent&quot;, LC_ALL: &quot;C&quot; },
+    encoding: &quot;utf8&quot;, timeout: 3500, killSignal: &quot;SIGKILL&quot;, maxBuffer: 65536
+  });
+  if (result.error || result.status !== 0) stop(&quot;ARCHIVE_ACCESS_ACL_UNVERIFIED&quot;);
+  const lines = String(result.stdout).trimEnd().split(/\r?\n/);
+  if (!/^[d-][rwxStTs-]{9}(?:[+@])?\s/.test(lines[0]) ||
+      lines.slice(1).some(line =&gt; line.trim() &amp;&amp; !/^\s*\d+:\s/.test(line)) ||
+      lines.slice(1).some(line =&gt; /\ballow\b/.test(line))) stop(&quot;ARCHIVE_ACCESS_ACL_UNVERIFIED&quot;);
+}
+function collect({ binding, references, ...deps }) {
+  validateBinding(binding);
+  const uid = deps.uid ?? process.getuid?.(), node = deps.node ?? Number(process.versions.node.split(&quot;.&quot;)[0]);
+  if ((deps.platform || process.platform) !== &quot;darwin&quot; || (deps.arch || process.arch) !== &quot;arm64&quot; ||
+      !Number.isInteger(uid) || uid &lt;= 0 || !Number.isInteger(node) || node &lt; 22)
+    stop(&quot;NATIVE_MAC_NODE22_USER_REQUIRED&quot;);
+  const io = deps.fs || fs, home = io.realpathSync(deps.home || os.userInfo().homedir);
+  const directory = path.join(home, &quot;GuardianPosseHub-recovery&quot;, binding.directory);
+  const dirs = [home, path.dirname(directory), directory].map((p, i) =&gt; {
+    const st = io.lstatSync(p);
+    if (!st.isDirectory() || st.isSymbolicLink() || st.uid !== uid || (st.mode &amp; (i ? 0o077 : 0o022)))
+      stop(&quot;ARCHIVE_DIRECTORY_ACCESS_UNSAFE&quot;);
+    return { p, st };
+  });
+  const contents = {};
+  const execute = deps.execute || spawnSync;
+  for (const d of dirs.slice(1)) requireNoGrantingACL(d.p, execute);
+  for (const f of binding.files) requireNoGrantingACL(path.join(directory, f.name), execute);
+  for (const f of binding.files) contents[f.name] = readBoundFile(io, path.join(directory, f.name), uid, f, f.name !== &quot;database.dump&quot;);
+  const toc = tocInventory(contents[&quot;archive-list.txt&quot;]), schema = schemaInventory(contents[&quot;schema-review.sql&quot;], references);
+  // Rebind every retained artifact after parsing; no immutable schema is changed.
+  for (const f of binding.files) readBoundFile(io, path.join(directory, f.name), uid, f);
+  for (const d of dirs) {
+    const st = io.lstatSync(d.p);
+    if (!st.isDirectory() || st.isSymbolicLink() || st.uid !== uid || st.mode !== d.st.mode ||
+        st.ino !== d.st.ino || st.dev !== d.st.dev) stop(&quot;ARCHIVE_DIRECTORY_CHANGED&quot;);
+  }
+  for (const d of dirs.slice(1)) requireNoGrantingACL(d.p, execute);
+  for (const f of binding.files) requireNoGrantingACL(path.join(directory, f.name), execute);
+  return { schema: &quot;gp.mac-hub.archive-review-inventory.v1&quot;,
+    status: &quot;EXACT_ARCHIVE_REVIEW_INVENTORY_OBSERVED&quot;, reportedArtifactHashesMatch: true,
+    clusterFingerprint: binding.clusterFingerprint, databaseFingerprint: binding.databaseFingerprint,
+    targetBindingScope: &quot;OPERATOR_REPORTED_BACKUP_FILES_NOT_LIVE_DATABASE_OR_SIGNED_ATTESTATION&quot;,
+    toc, executableSchema: schema, privateNamesBodiesAndUnknownDigestsReturned: false,
+    databaseAccess: &quot;NONE&quot;, subprocessesStarted: true, subprocessScope: &quot;NATIVE_ACL_METADATA_ONLY&quot;,
+    localFilesWritten: false, sqlExecuted: false,
+    tableRecords: &quot;ARCHIVE_HASHED_LOCALLY_NOT_PARSED_OR_RETURNED&quot;, archiveReview: &quot;INCOMPLETE_INVENTORY_ONLY&quot;,
+    restoreApproval: &quot;NOT_GRANTED_BY_INVENTORY_OR_BODY_COMPARISON&quot;, restoreExecuted: false,
+    acceptedRecovery: &quot;NOT_VERIFIED&quot;, servicesRestarted: false, accountsCreated: false, encodeRequested: false };
+}
+function failure(error) {
+  const codes = new Set([&quot;ARCHIVE_APPROVAL_BINDING_REQUIRED&quot;, &quot;NATIVE_MAC_NODE22_USER_REQUIRED&quot;,
+    &quot;ARCHIVE_FILE_METADATA_MISMATCH&quot;, &quot;ARCHIVE_FILE_CHANGED&quot;, &quot;ARCHIVE_REPORTED_HASH_MISMATCH&quot;,
+    &quot;ARCHIVE_DIRECTORY_ACCESS_UNSAFE&quot;, &quot;ARCHIVE_DIRECTORY_CHANGED&quot;, &quot;ARCHIVE_PUBLIC_REFERENCES_UNSUPPORTED&quot;,
+    &quot;ARCHIVE_ACCESS_ACL_UNVERIFIED&quot;,
+    &quot;ARCHIVE_SCHEMA_LEXICAL_LIMIT&quot;, &quot;ARCHIVE_SCHEMA_LEXICALLY_UNSUPPORTED&quot;,
+    &quot;ARCHIVE_SCHEMA_METACOMMAND_UNSUPPORTED&quot;, &quot;ARCHIVE_SCHEMA_UNTERMINATED_STATEMENT&quot;]);
+  return { schema: &quot;gp.mac-hub.archive-review-inventory.v1&quot;, status: &quot;STOPPED&quot;,
+    reason: codes.has(error?.code) ? error.code : &quot;ARCHIVE_REVIEW_UNAVAILABLE&quot;,
+    rawErrorsAndPrivateContentsReturned: false, localFilesWritten: false, sqlExecuted: false,
+    databaseAccess: &quot;NONE&quot;, restoreExecuted: false, acceptedRecovery: &quot;NOT_VERIFIED&quot; };
+}
+module.exports = { collect, failure, validateBinding, tocInventory, statements, schemaInventory, readBoundFile };
+
+})(require,review,review.exports);
+try{const result=review.exports.collect({binding:{&quot;directory&quot;:&quot;backup_a24fca0cf4a32446c78139bf&quot;,&quot;clusterFingerprint&quot;:&quot;15aba44fedcdad07ead05772eaa13cdd40b8434d4e79dd394c497ab92f8f765e&quot;,&quot;databaseFingerprint&quot;:&quot;45514c71de130c7d2e07127f0f26f0cd80c59b57e62ecbce720a47655b9f149c&quot;,&quot;files&quot;:[{&quot;name&quot;:&quot;database.dump&quot;,&quot;bytes&quot;:3677722,&quot;sha256&quot;:&quot;18557a9edac3b98aa5b68fa9854c57db80cb3895436b3890fed38ee0fc756a33&quot;},{&quot;name&quot;:&quot;archive-list.txt&quot;,&quot;bytes&quot;:403989,&quot;sha256&quot;:&quot;de2a8dc900391058957ce3a7e0e862f275b0a5bf760b1200b7b51492baf6cc96&quot;},{&quot;name&quot;:&quot;schema-review.sql&quot;,&quot;bytes&quot;:1297436,&quot;sha256&quot;:&quot;4649dcea16dd035d84a19ec794e4df89f28094182da737b50bbb953b6fb46a84&quot;}]},references:[{&quot;label&quot;:&quot;governed_tool_usage_evidence_append_only&quot;,&quot;schema&quot;:&quot;public&quot;,&quot;language&quot;:&quot;plpgsql&quot;,&quot;kind&quot;:&quot;f&quot;,&quot;argumentNames&quot;:[],&quot;argumentTypes&quot;:[],&quot;returnType&quot;:2279,&quot;bodyDigest&quot;:&quot;ddf93bfa3088b2685e3a3ac4306fe04de4c8b91f27f5b85f030aba7733a9d66b&quot;,&quot;source&quot;:&quot;artifacts/api-server/src/routes/governed-training.ts&quot;,&quot;sourceDigest&quot;:&quot;0af2c8fcad26d2e4b181bc687e53ce363ce34ad60c753936005ce669043d5e58&quot;},{&quot;label&quot;:&quot;governed_training_event_ledger_append_only&quot;,&quot;schema&quot;:&quot;public&quot;,&quot;language&quot;:&quot;plpgsql&quot;,&quot;kind&quot;:&quot;f&quot;,&quot;argumentNames&quot;:[],&quot;argumentTypes&quot;:[],&quot;returnType&quot;:2279,&quot;bodyDigest&quot;:&quot;bf9f27ee85e737bf22f4063adedc6cf2e376db1a6358705704f06d8b11bf917f&quot;,&quot;source&quot;:&quot;artifacts/api-server/src/services/governedTrainingBridge.ts&quot;,&quot;sourceDigest&quot;:&quot;682b5c9c5bd7260cf7964482e82fe045942e8b4292d0790aef0cd0ef24035983&quot;},{&quot;label&quot;:&quot;legal_verify_governed_emission_failures_append_only&quot;,&quot;schema&quot;:&quot;public&quot;,&quot;language&quot;:&quot;plpgsql&quot;,&quot;kind&quot;:&quot;f&quot;,&quot;argumentNames&quot;:[],&quot;argumentTypes&quot;:[],&quot;returnType&quot;:2279,&quot;bodyDigest&quot;:&quot;13185ef868c8ab0a9c7c2cf74752697d0cfe5d1248dbe0058d150244e6c21230&quot;,&quot;source&quot;:&quot;artifacts/api-server/src/services/legalVerifyGovernedEvents.ts&quot;,&quot;sourceDigest&quot;:&quot;40f397a135df83e1b1caabee4a657538692f27bb87d11d6ff3d4f4f7bd4389ce&quot;},{&quot;label&quot;:&quot;log_agg_compliance_archive_worm&quot;,&quot;schema&quot;:&quot;public&quot;,&quot;language&quot;:&quot;plpgsql&quot;,&quot;kind&quot;:&quot;f&quot;,&quot;argumentNames&quot;:[],&quot;argumentTypes&quot;:[],&quot;returnType&quot;:2279,&quot;bodyDigest&quot;:&quot;57b4cb782200a9a1450eba8da806ba57c4842f308cb4ce7b5873e60fe9d68dc5&quot;,&quot;source&quot;:&quot;artifacts/api-server/src/routes/log-agg.ts&quot;,&quot;sourceDigest&quot;:&quot;25dc7a410fc8f720eb866327ae59a21ed3d3f90593768e314d887fa2192b3369&quot;},{&quot;label&quot;:&quot;recruiting_scout_priority_lock_owner&quot;,&quot;schema&quot;:&quot;public&quot;,&quot;language&quot;:&quot;plpgsql&quot;,&quot;kind&quot;:&quot;f&quot;,&quot;argumentNames&quot;:[&quot;p_owner_email&quot;],&quot;argumentTypes&quot;:[25],&quot;returnType&quot;:2278,&quot;bodyDigest&quot;:&quot;f0531f2b927f3c9259bb5a22d8375f8939a9c05f3a5f167628ccb3b80b64b27f&quot;,&quot;source&quot;:&quot;artifacts/api-server/src/services/scoutPriorities.ts&quot;,&quot;sourceDigest&quot;:&quot;6d075682c62cd8737d92b2b853076bf4e2472706f553d2768a10c8a00e53fbfc&quot;},{&quot;label&quot;:&quot;recruiting_scout_priority_lock_owner_pair&quot;,&quot;schema&quot;:&quot;public&quot;,&quot;language&quot;:&quot;plpgsql&quot;,&quot;kind&quot;:&quot;f&quot;,&quot;argumentNames&quot;:[&quot;p_old_owner&quot;,&quot;p_new_owner&quot;],&quot;argumentTypes&quot;:[25,25],&quot;returnType&quot;:2278,&quot;bodyDigest&quot;:&quot;4809dd13ce42d6ec8ce4e3c8acd1d64e8cdc03dcddf479681ab3ef2460855119&quot;,&quot;source&quot;:&quot;artifacts/api-server/src/services/scoutPriorities.ts&quot;,&quot;sourceDigest&quot;:&quot;6d075682c62cd8737d92b2b853076bf4e2472706f553d2768a10c8a00e53fbfc&quot;},{&quot;label&quot;:&quot;recruiting_scout_priority_source_write_lock&quot;,&quot;schema&quot;:&quot;public&quot;,&quot;language&quot;:&quot;plpgsql&quot;,&quot;kind&quot;:&quot;f&quot;,&quot;argumentNames&quot;:[],&quot;argumentTypes&quot;:[],&quot;returnType&quot;:2279,&quot;bodyDigest&quot;:&quot;4ac96af1ec0690af55c3a0c6b38c62d021faf3aecc1125aec723040d4d42e442&quot;,&quot;source&quot;:&quot;artifacts/api-server/src/services/scoutPriorities.ts&quot;,&quot;sourceDigest&quot;:&quot;6d075682c62cd8737d92b2b853076bf4e2472706f553d2768a10c8a00e53fbfc&quot;},{&quot;label&quot;:&quot;reject_ai_escape_run_mutation&quot;,&quot;schema&quot;:&quot;public&quot;,&quot;language&quot;:&quot;plpgsql&quot;,&quot;kind&quot;:&quot;f&quot;,&quot;argumentNames&quot;:[],&quot;argumentTypes&quot;:[],&quot;returnType&quot;:2279,&quot;bodyDigest&quot;:&quot;0afc583d8c8ab2e1ace585f95a840b96b49b778ab6a30359a033c99b49b7020e&quot;,&quot;source&quot;:&quot;artifacts/api-server/src/services/aiEscapeRunStore.ts&quot;,&quot;sourceDigest&quot;:&quot;94bcb968d92dc6ae3d6c6cdda98dd59d38a2fb519cfbb86bad61416c7ca6894a&quot;},{&quot;label&quot;:&quot;sovereign_dogfood_enforce_seventh_signer&quot;,&quot;schema&quot;:&quot;public&quot;,&quot;language&quot;:&quot;plpgsql&quot;,&quot;kind&quot;:&quot;f&quot;,&quot;argumentNames&quot;:[],&quot;argumentTypes&quot;:[],&quot;returnType&quot;:2279,&quot;bodyDigest&quot;:&quot;c7efbde8a736d5b2ad5d0760c314b4ad4460399dec517187aed69ab1d20d8e73&quot;,&quot;source&quot;:&quot;artifacts/api-server/src/services/sovereignDogfoodingGate.ts&quot;,&quot;sourceDigest&quot;:&quot;382e315c131fc5e87d403f0d2b868c107e762f535ac986a047cc01194790bef6&quot;},{&quot;label&quot;:&quot;sovereign_dogfood_lock_release&quot;,&quot;schema&quot;:&quot;public&quot;,&quot;language&quot;:&quot;plpgsql&quot;,&quot;kind&quot;:&quot;f&quot;,&quot;argumentNames&quot;:[],&quot;argumentTypes&quot;:[],&quot;returnType&quot;:2279,&quot;bodyDigest&quot;:&quot;9501adfd6fbe5a437769402c9b20e9e2943ad90928869a5ee05469b3aeb5bf29&quot;,&quot;source&quot;:&quot;artifacts/api-server/src/services/sovereignDogfoodingGate.ts&quot;,&quot;sourceDigest&quot;:&quot;382e315c131fc5e87d403f0d2b868c107e762f535ac986a047cc01194790bef6&quot;},{&quot;label&quot;:&quot;sovereign_dogfood_training_source_mutated&quot;,&quot;schema&quot;:&quot;public&quot;,&quot;language&quot;:&quot;plpgsql&quot;,&quot;kind&quot;:&quot;f&quot;,&quot;argumentNames&quot;:[],&quot;argumentTypes&quot;:[],&quot;returnType&quot;:2279,&quot;bodyDigest&quot;:&quot;41c91aa225de35be364ae0b0aa246e9b1bcac44142d027d47db28a7e66b1614c&quot;,&quot;source&quot;:&quot;artifacts/api-server/src/services/sovereignDogfoodingGate.ts&quot;,&quot;sourceDigest&quot;:&quot;382e315c131fc5e87d403f0d2b868c107e762f535ac986a047cc01194790bef6&quot;}]});
+console.log(JSON.stringify(result));}catch(e){console.log(JSON.stringify(review.exports.failure(e)));process.exitCode=1;}
+GP_MAC_EXACT_ARCHIVE_REVIEW
+</textarea>
+<p>No interactive confirmation prompt is needed: this command makes no backup or restore writes. Checksum: <code>75af70cee6ecba56d82617812dd49addbd1556c005aa67f497a531b93b1c4e03</code> — not a signature.</p></section>
+<section><h2>3. Return only sanitized JSON</h2>
+<p>Expected <code>EXACT_ARCHIVE_REVIEW_INVENTORY_OBSERVED</code>, or <code>STOPPED</code> if bytes/access/format do not match. Preserve the existing backup and review files. Do not upload archives, SQL, records, private names or raw errors.</p>
+<p>The inventory identifies exact retained objects and public-reference comparisons for further private review. Unknown/unclassified objects and lexical limitations remain visible. A successful inventory does <strong>not</strong> approve restoration or establish accepted recovery. Actual executable-schema review must finish before restoration into a newly created test database.</p>
+<p>The source fingerprints are those reported for this backup, not a new live-database attestation. Source activation, account creation, restarts and Encode remain separately gated.</p></section>
+<script>document.getElementById('copy').addEventListener('click',async()=>{const box=document.getElementById('command');try{await navigator.clipboard.writeText(box.value);document.getElementById('copy-status').textContent=' Copied. Paste into Mac Terminal.';}catch{box.focus();box.select();document.getElementById('copy-status').textContent=' Command selected. Press Command+C.';}});</script></html>

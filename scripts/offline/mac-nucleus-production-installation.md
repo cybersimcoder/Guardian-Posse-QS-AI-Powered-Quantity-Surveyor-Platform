@@ -85,6 +85,11 @@ receipt or reuse its checksum as evidence for changed files.
     extraction do not execute restoration or establish accepted recovery.
     Review the actual retained executable archive before using a separately
     targeted new recovery-test database; never restore over the original.
+    `mac-hub-archive-review.cjs` binds operator-reported archive/list/schema bytes
+    for a Mac-local read-only inventory and public routine-body comparison.
+    It never executes SQL or returns private names, bodies or unknown hashes.
+    Its lexical inventory does not review signatures, attributes, dependencies,
+    expressions or trigger behavior and does not grant restore authority.
 2. Transfer a clean immutable candidate into a new approved destination. Verify
    its complete source binding and selected installer/legal source. Install
    frozen dependencies under the qualified scoped manager, without inherited
