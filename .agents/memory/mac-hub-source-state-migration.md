@@ -168,6 +168,19 @@ Neither matching client versions nor an empty destination removes those risks.
 preconditions are observed. Catalog risk screening is not archive review;
 unsupported objects or uncertain external effects stop restoration.
 
+Split backup creation from executable archive approval and isolated restore.
+A readable archive and extracted schema establish review material, not recovery.
+
+**Why:** Archive contents do not exist before the first backup and PostgreSQL
+restoration can execute database-supplied objects even in a new database.
+Blind restoration would turn a recovery safeguard into an unreviewed execution.
+
+**How to apply:** Retain private immutable backup/review files locally, bind
+later review and restoration to their exact bytes, and keep recovery unaccepted
+until an actual isolated restore is verified. Preserve partial files on failure.
+Do not upload schema contents or treat checksums, listings, filesystem encryption
+or operator-declared sync exclusions as signed recovery or enforcement evidence.
+
 Private routine comparison must preserve internal SQL bytes, including line
 endings, and must not emit unknown native definition text or its digests.
 

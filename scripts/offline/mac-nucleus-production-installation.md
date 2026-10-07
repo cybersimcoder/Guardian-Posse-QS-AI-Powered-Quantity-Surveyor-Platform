@@ -75,6 +75,16 @@ receipt or reuse its checksum as evidence for changed files.
     use or value disclosure. It compares only the pinned cluster's catalog and
     leaves different configured endpoints unqueried. Never upload that file or
     equate a configured-target match with recovery of historical identities.
+    With separately approved local backup/restore scope,
+    `mac-hub-pinned-backup.cjs` binds the two observed fingerprints and creates
+    a new private database archive plus local archive-list/schema-review files.
+    It uses OS-user authentication, existing same-major clients and protected
+    storage, never configured passwords or the working Hub's files. Operator
+    sync/export exclusion is an attestation, not an observed enforcement claim.
+    Keep all archive/schema contents Mac-local. Archive listing and schema
+    extraction do not execute restoration or establish accepted recovery.
+    Review the actual retained executable archive before using a separately
+    targeted new recovery-test database; never restore over the original.
 2. Transfer a clean immutable candidate into a new approved destination. Verify
    its complete source binding and selected installer/legal source. Install
    frozen dependencies under the qualified scoped manager, without inherited

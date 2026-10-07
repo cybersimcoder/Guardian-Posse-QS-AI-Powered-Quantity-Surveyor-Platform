@@ -191,6 +191,8 @@ async function collect(deps = {}) {
   const additional = deps.afterBoundObservation
     ? await deps.afterBoundObservation({
       cluster: first.cluster, database, databaseOid: tables.databaseOid,
+      localClient: { path: client, socketDirectory: path.dirname(socket), username, envPath,
+        socket, socketIdentity: { dev: after.dev, ino: after.ino, uid: after.uid } },
       read: (targetDatabase, sql) => readSql(client, env(targetDatabase), sql, execute)
     }) : null;
   return {

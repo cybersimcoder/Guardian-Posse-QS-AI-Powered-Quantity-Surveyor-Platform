@@ -1894,3 +1894,17 @@ mtime_ms = 1791337609100
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/01e4bd05-1ac0-4143-90fa-e5cca3f7f683/9b2375ac-feb8-4cbe-a107-2905404de93b"
 storage_version_token = "1791337637318227"
 content_type = "text/html"
+
+[[outputs]]
+id = "2tRAEaUh93OTKF1LzZXX3"
+uri = "file://exports/mac-hub/mac-hub-pinned-backup.html"
+type = "html"
+title = "CPWEAEO — Pinned Mac database backup"
+description = "Approved recovery stage 1: create a new private backup and local archive-review files for the pinned Mac database. Uses existing PostgreSQL 16 clients and OS-user authentication. No restore, test-database creation, account initialization, restart, source cutover or Encode. Archive review remains mandatory before isolated restore."
+logical_id = "0c8ac0e1-0de8-43f3-bfc2-1813b65fb2c4"
+content_hash = "sha256:c99ae828209d1442ec12e282e211457ced2e3d4d84adf483a2856ed071a7d4fd"
+size = 68291
+mtime_ms = 1791338662644
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0c8ac0e1-0de8-43f3-bfc2-1813b65fb2c4/51518b3b-b90f-42e6-93b1-8aad0efe1c46"
+storage_version_token = "1791338669205654"
+content_type = "text/html"
