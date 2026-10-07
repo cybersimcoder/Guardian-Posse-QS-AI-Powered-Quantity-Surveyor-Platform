@@ -2048,3 +2048,17 @@ mtime_ms = 1791390866554
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e28bc63f-eb5a-42e4-af57-57c3523239b4/ddccb7d7-1043-438c-a0b1-6a9708894c59"
 storage_version_token = "1791390924473275"
 content_type = "text/html"
+
+[[outputs]]
+id = "C0kQwwSQoh0wc0fCvYu9F"
+uri = "file://artifacts/atombeam-grid/public/downloads/gp-rtos/gp-rtos-release-signing-key.pub.pem"
+type = "unspecified"
+title = "GP_RTOS release PUBLIC key — independent approval required"
+description = "Existing public key only; no private key. Its DER SHA-256 matches the installation guide and it verifies the checked release signature. This delivery does not establish independent approval or authorize installation."
+logical_id = "dc387a38-c81c-4c26-a096-474d8e1724e0"
+content_hash = "sha256:4034b2003ebb3cf3c355f64b90a72d65d5f7839b6e9ae1deef4b5398b2a742ab"
+size = 113
+mtime_ms = 1789506265892
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/dc387a38-c81c-4c26-a096-474d8e1724e0/98ac8c82-4478-48c6-bf1f-cc72ec73f3f5"
+storage_version_token = "1791395413314417"
+content_type = "application/octet-stream"
