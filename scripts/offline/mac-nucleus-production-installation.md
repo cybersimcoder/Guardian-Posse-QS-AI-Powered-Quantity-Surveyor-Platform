@@ -97,6 +97,10 @@ receipt or reuse its checksum as evidence for changed files.
     No private names, literal messages or unknown body hashes are returned.
     Even all matched classes leave full executable-schema review and recovery
     acceptance incomplete; this check never creates or restores a database.
+    The private Mac-local review guide supplies read-only hash/pager commands,
+    a qualified human checklist for the complete retained schema, and a
+    sanitized unsigned status template. It requests no private SQL uploads and
+    never turns operator-reported review completion into restore authority.
 2. Transfer a clean immutable candidate into a new approved destination. Verify
    its complete source binding and selected installer/legal source. Install
    frozen dependencies under the qualified scoped manager, without inherited

@@ -1950,3 +1950,17 @@ mtime_ms = 1791340505091
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/96582b4c-6e8c-446c-9ec1-ef6913835098/ddedc1f6-89f2-4e61-8864-17990a479600"
 storage_version_token = "1791340579191353"
 content_type = "text/html"
+
+[[outputs]]
+id = "juSbs8Qh1kOcNkFU4l1FW"
+uri = "file://exports/mac-hub/mac-hub-private-archive-review-guide.html"
+type = "html"
+title = "CPWEAEO — Private Mac-local archive review guide"
+description = "Qualified human review guide for the exact retained backup: before/after hash comparison, restricted local pager, two unclassified functions and all 22 triggers, remaining executable-schema checklist, and a sanitized unsigned review-status template. No restore command or private SQL upload; recovery remains unverified."
+logical_id = "a9037491-d356-4cc0-8624-b5dd7ee33f22"
+content_hash = "sha256:470f321a8c3dbd681804fa71db76fbb7523896f209692ac3dfa6775ccd7aa9b0"
+size = 15202
+mtime_ms = 1791376328117
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a9037491-d356-4cc0-8624-b5dd7ee33f22/ba8311a6-31cd-486c-a055-f06e00d778ee"
+storage_version_token = "1791376351750785"
+content_type = "text/html"
