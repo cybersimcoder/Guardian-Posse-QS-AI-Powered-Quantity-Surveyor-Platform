@@ -22,6 +22,18 @@ internet identity dependency rather than repair local-account routing.
 success and anonymous/invalid-session denial separately. An anonymous diagnostic
 becoming 401 is correct enforcement, not evidence of codec restoration.
 
+The approved Mac Hub authentication policy is local operations with optional
+cloud sign-in: “preserve access but don't require clerk for offline.”
+
+**Why:** The operator explicitly selected hybrid access after a recurring native
+missing-Clerk-secret error. A prior browser sign-in repair did not establish that
+local backend governance requests were independent of cloud authentication.
+
+**How to apply:** Preserve existing local accounts and the working browser repair.
+Never introduce mandatory Clerk credentials or cloud availability for offline
+operations. Keep optional cloud identity separate, validate both upstream auth
+passes, and retain local role checks, cookie isolation and codebook-signing gates.
+
 An unclassified diagnostic is a coverage limit, not evidence against an
 authentication/configuration failure. Do not repeatedly expand speculative
 patterns or infer that failing governance endpoints mean components are absent.
