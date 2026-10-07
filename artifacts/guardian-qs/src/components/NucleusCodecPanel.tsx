@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
+import { useNucleusOperation } from "@/hooks/useNucleusOperation";
 
 const API_BASE = getApiBase();
 
@@ -105,6 +106,11 @@ function FlowArrow({ active }: { active: boolean }) {
 
 export function NucleusCodecPanel() {
   const auth = useAuth();
+  const authority = auth.isSignedIn && auth.userId
+    ? `${auth.authSource}:${auth.userId}` : null;
+  const operation = useNucleusOperation(authority);
+  const [lastVerifiedAt, setLastVerifiedAt] = useState<string | null>(null);
+  const [verifiedRuns, setVerifiedRuns] = useState(0);
   const [profile, setProfile] = useState<"field" | "nc2">("field");
   const [encodedInput, setEncodedInput] = useState<string | null>(null);
   const [liveStream, setLiveStream] = useState(false);
@@ -123,9 +129,24 @@ export function NucleusCodecPanel() {
     if (animRef.current) clearInterval(animRef.current);
     if (flowRef.current) clearTimeout(flowRef.current);
   }, []);
+  useEffect(() => {
+    setLiveStream(false);
+    setEncoding(false); setDecoding(false); setFlowActive(false);
+    setEncResult(null); setDecResult(null); setEncodedInput(null);
+    setLastVerifiedAt(null); setVerifiedRuns(0); setBarWidth(0);
+    if (animRef.current) clearInterval(animRef.current);
+    if (flowRef.current) clearTimeout(flowRef.current);
+  }, [authority]);
 
   const runEncode = useCallback(async (live = false) => {
-    if (encoding || (!live && !input.trim())) return;
+    if (!live && !input.trim()) return;
+    if (!authority) {
+      setEncResult({ ok: false, error: "A signed-in API session is required." });
+      if (live) setLiveStream(false);
+      return;
+    }
+    const pending = operation.begin(65_000);
+    if (!pending) return;
     setEncoding(true);
     setDecResult(null);
     setFlowActive(true);
@@ -134,28 +155,43 @@ export function NucleusCodecPanel() {
     setEncodedInput(null);
 
     try {
-      const token = await auth.getApiToken?.();
+      if (live && auth.authSource !== "platform")
+        throw new Error("Live Mac capture requires a verified local Hub session.");
+      const token = await operation.wait(pending, Promise.resolve(auth.getApiToken?.()));
       if (!token) throw new Error("A signed-in API session is required.");
+      if (!operation.isCurrent(pending)) return;
+      if (pending.controller.signal.aborted) throw new Error("Codec request timed out; execution outcome is unverified.");
       const field = live || profile === "field";
-      const res = await fetch(`${API_BASE}/api/nucleus/${field ? "encode" : "compress-transfer"}`, {
+      const res = await operation.wait(pending, fetch(`${API_BASE}/api/nucleus/${field ? "encode" : "compress-transfer"}`, {
         method:  "POST",
         headers: { ...apiHeaders(), Authorization: `Bearer ${token}` },
         credentials: "omit",
         body: JSON.stringify(field
           ? { ...(live ? {} : { data: input }), source: live ? "native-host-telemetry" : "manual", verifyRoundtrip: true }
           : { data: input, label: "operator-manual-nc2" }),
-        signal:  AbortSignal.timeout(65_000),
-      });
+        signal:  pending.controller.signal,
+      }));
       if (!(res.headers.get("content-type") ?? "").includes("application/json")) {
         throw new Error("API returned a page, not codec JSON. Check the same-origin API routing.");
       }
-      const data = await res.json() as EncodeResult;
+      const data = await operation.wait(pending, res.json()) as EncodeResult;
+      if (!operation.isCurrent(pending)) return;
+      if (pending.controller.signal.aborted) throw new Error("Codec request timed out; execution outcome is unverified.");
       if (!res.ok || data.ok !== true) throw new Error(data.error ?? `Codec request failed (HTTP ${res.status})`);
-      if (field && (!data.roundtrip?.verified || !data.roundtrip.exactBytes ||
-          !data.roundtrip.chainValid || data.roundtrip.inputSha256 !== data.roundtrip.restoredSha256)) {
+      if (field && (data.roundtrip?.verified !== true || data.roundtrip.exactBytes !== true ||
+          data.roundtrip.chainValid !== true ||
+          !/^[a-f0-9]{64}$/.test(data.roundtrip.inputSha256) ||
+          !/^[a-f0-9]{64}$/.test(data.roundtrip.payloadSha256) ||
+          data.roundtrip.inputSha256 !== data.roundtrip.restoredSha256 ||
+          !Number.isSafeInteger(data.originalBytes) || data.originalBytes! <= 0 ||
+          !Number.isSafeInteger(data.roundtrip.applicationPayloadBytes) || data.roundtrip.applicationPayloadBytes < 0 ||
+          !Number.isFinite(data.roundtrip.netPayloadSavingsPercent) ||
+          Math.abs(data.roundtrip.netPayloadSavingsPercent -
+            (1 - data.roundtrip.applicationPayloadBytes / data.originalBytes!) * 100) > 0.01)) {
         throw new Error("Field service did not return a verified roundtrip. Update the field contract; no proof is asserted.");
       }
-      if (field && (!data.receipt?.sourceReceiptId || !data.decoderReceipt?.sourceReceiptId)) {
+      if (field && (typeof data.receipt?.sourceReceiptId !== "string" || !data.receipt.sourceReceiptId.trim() ||
+          typeof data.decoderReceipt?.sourceReceiptId !== "string" || !data.decoderReceipt.sourceReceiptId.trim())) {
         throw new Error("Field roundtrip is missing actual receipt references. Receiver acceptance remains unverified.");
       }
       if (field) {
@@ -169,6 +205,10 @@ export function NucleusCodecPanel() {
         setEncodedInput(input);
       }
       setEncResult(data);
+      if (live) {
+        setLastVerifiedAt(new Date().toISOString());
+        setVerifiedRuns(count => count + 1);
+      }
       if (data.ok && data.savingsPercent !== undefined) {
         const pct = Math.round(data.savingsPercent);
         let w = 0;
@@ -180,14 +220,18 @@ export function NucleusCodecPanel() {
         }, 16);
       }
     } catch (e) {
+      if (!operation.isCurrent(pending)) return;
       if (live) setLiveStream(false);
       setEncResult({ ok: false, error: e instanceof Error ? e.message : "Network error" });
     } finally {
+      if (!operation.isCurrent(pending)) { operation.finish(pending); return; }
+      if (pending.controller.signal.aborted && live) setLiveStream(false);
+      operation.finish(pending);
       setEncoding(false);
       if (flowRef.current) clearTimeout(flowRef.current);
       flowRef.current = setTimeout(() => setFlowActive(false), 1500);
     }
-  }, [encoding, input, profile, auth]);
+  }, [authority, input, profile, auth, operation]);
   liveEncodeRef.current = () => runEncode(true);
   useEffect(() => {
     if (!liveStream) return;
@@ -196,14 +240,18 @@ export function NucleusCodecPanel() {
   }, [liveStream]);
 
   const runDecode = useCallback(async () => {
-    if (decoding || !encResult?.compressed) return;
+    if (!encResult?.compressed) return;
+    const pending = operation.begin(10_000);
+    if (!pending) return;
     setDecoding(true);
     setFlowActive(true);
 
     try {
-      const token = await auth.getApiToken?.();
+      const token = await operation.wait(pending, Promise.resolve(auth.getApiToken?.()));
       if (!token) throw new Error("A signed-in API session is required.");
-      const res = await fetch(`${API_BASE}/api/nucleus/decode`, {
+      if (!operation.isCurrent(pending)) return;
+      if (pending.controller.signal.aborted) throw new Error("Decode request timed out; execution outcome is unverified.");
+      const res = await operation.wait(pending, fetch(`${API_BASE}/api/nucleus/decode`, {
         method:  "POST",
         headers: { ...apiHeaders(), Authorization: `Bearer ${token}` },
         credentials: "omit",
@@ -212,19 +260,25 @@ export function NucleusCodecPanel() {
           mode: encResult.mode,
           codebookArtifactDigest: encResult.codebookArtifactDigest
         }),
-        signal:  AbortSignal.timeout(10_000),
-      });
-      const data = await res.json() as DecodeResult;
+        signal:  pending.controller.signal,
+      }));
+      const data = await operation.wait(pending, res.json()) as DecodeResult;
+      if (!operation.isCurrent(pending)) return;
+      if (pending.controller.signal.aborted) throw new Error("Decode request timed out; execution outcome is unverified.");
       if (!res.ok || data.ok !== true) throw new Error(data.error ?? `Decode failed (HTTP ${res.status})`);
       if (encodedInput === null || data.data !== encodedInput) throw new Error("Exact-byte restoration failed; no verified roundtrip.");
       setDecResult(data);
     } catch (e) {
+      if (!operation.isCurrent(pending)) return;
       setDecResult({ ok: false, error: e instanceof Error ? e.message : "Network error" });
     } finally {
+      if (!operation.isCurrent(pending)) { operation.finish(pending); return; }
+      operation.finish(pending);
       setDecoding(false);
-      setTimeout(() => setFlowActive(false), 800);
+      if (flowRef.current) clearTimeout(flowRef.current);
+      flowRef.current = setTimeout(() => setFlowActive(false), 800);
     }
-  }, [decoding, encResult, encodedInput, auth]);
+  }, [encResult, encodedInput, auth, operation]);
 
   const pickPayload = (idx: number) => {
     setPayloadIdx(idx);
@@ -286,12 +340,19 @@ export function NucleusCodecPanel() {
           Encode live Mac host telemetry
         </button>
         <button type="button" disabled={!liveStream && encoding} onClick={() => {
-          if (liveStream) { setLiveStream(false); return; }
+          if (liveStream) {
+            operation.cancel(); setLiveStream(false);
+            setEncoding(false); setDecoding(false); setFlowActive(false);
+            if (animRef.current) clearInterval(animRef.current);
+            if (flowRef.current) clearTimeout(flowRef.current);
+            return;
+          }
           setLiveStream(true); void runEncode(true);
         }} className="rounded border border-cyan-700 px-3 py-1.5 text-cyan-300 disabled:opacity-50">
           {liveStream ? "Stop live Mac telemetry flow" : "Start live Mac telemetry flow"}
         </button>
-        <p>One fresh OS observation per click, or every 30 seconds while flow is enabled and this page stays open. Requires a local Mac super-admin and configured field forwarding; no Pi sensor claim. Stop prevents new samples; an in-flight roundtrip may finish.</p>
+        <p>One fresh OS observation per click, or every 30 seconds while flow is enabled and this page stays open, with one browser operation at a time. Requires a verified local Mac super-admin and loopback field services; no Pi sensor claim. Stop cancels browser work and discards late results, but does not prove an already-dispatched server action stopped.</p>
+        <p role="status">Live flow: {liveStream ? "sampling enabled" : "stopped"} · Verified live roundtrips this session: {verifiedRuns} · Last verified response: {lastVerifiedAt ?? "none"}. Timestamp is browser receipt time, not sensor freshness. PCM acceptance remains unverified.</p>
       </div>
       <div className="flex gap-2 flex-wrap">
         {SAMPLE_PAYLOADS.map((p, i) => (

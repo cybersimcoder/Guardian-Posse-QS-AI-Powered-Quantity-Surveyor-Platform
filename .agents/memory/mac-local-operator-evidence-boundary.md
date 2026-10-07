@@ -24,3 +24,17 @@ Keep hosted API health separate from physical Hub readiness. A hosted loopback p
 **Why:** Misattributed cloud probes can make working native tools appear down while hiding a separate missing or rejected signed-data handoff. Changing failure colors or weakening ingestion checks does not repair that handoff.
 
 **How to apply:** Preserve fail-closed native preflight checks. Hosted views should use API-scoped observations, require owner-bound signed data for field metrics, and distinguish source identity from current source availability. A failed refresh must not relabel a previously observed native host as a cloud host.
+
+## Native collector locality
+
+A native telemetry label must identify the actual collector host, not merely
+the browser or API host. Remote codec placement is a distinct governed data
+path, not an implicit substitute for Mac-local collection.
+
+**Why:** Forwarding a native-capture request to a field service on another
+machine can change which machine is observed. Loopback configuration reduces
+that ambiguity but does not independently attest the listening process.
+
+**How to apply:** Qualify collector identity, field-service signing authority
+and retained receipt attribution separately. Treat URL checks as configuration
+evidence only; do not promote them into hardware or PCM acceptance evidence.

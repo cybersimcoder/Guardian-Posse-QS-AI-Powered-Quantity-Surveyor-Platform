@@ -130,7 +130,19 @@ receipt or reuse its checksum as evidence for changed files.
    cutover, schema/state migration, key use or service restart. Retain rollback.
 6. On the correctly bound native runtime, sign in with the authorized local
    operator identity. Use the Nucleus panel's **Encode live Mac host telemetry**
-   one-shot action first; never substitute pasted text or a fixture. The
+   one-shot action first. Native capture requires server-collected input and
+   explicit roundtrip verification; client-provided `data` is refused. Both
+   configured field-service base URLs must be loopback with no embedded
+   credentials, query, fragment or path, and proxy POST redirects are refused.
+   These are configuration checks, not listening-process or collector attestation.
+   After a witnessed one-shot, the page-bound **Start live Mac telemetry flow**
+   requests a capture every 30 seconds, with one browser operation at a time.
+   Stop, identity change and page exit invalidate pending browser work and late
+   results; they do not prove that a dispatched server action stopped. Never
+   infer cross-tab, cross-process or native execution serialization from this.
+   Browser receipt time and page-local verified-run counts are not sensor
+   freshness or PCM acceptance. Qualify retained server receipts independently.
+   Never substitute pasted text or a fixture. The
    authenticated loopback native-host route must use actual field services.
    Embedded-mode refusal is a boundary to investigate, not a reason to switch
    to a synthetic payload and declare success.

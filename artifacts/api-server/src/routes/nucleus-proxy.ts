@@ -24,6 +24,7 @@ import { optionalAuth, requireAuth, requireSuperAdmin, requirePlatformSuperAdmin
 import { requireCodebookStatusAccess, requireNucleusCodecAccess, isNativeGovernanceReadHost } from "../middleware/offlineNucleusAuth.js";
 import { pcm4CodebookRegistry } from "../services/pcm4CodebookRegistry.js";
 import { pcm4CodebookAcceptanceRegistry } from "../services/pcm4CodebookAcceptance.js";
+import { isNativeNucleusDestination } from "../lib/nativeNucleusDestination.js";
 
 // ── Module-level Nucleus Full codec cache ─────────────────────────────────────
 // Built once per process; shared across all encode/decode calls in embedded mode.
@@ -63,6 +64,7 @@ async function proxyPost(
   try {
     const res = await fetch(url, {
       method:  "POST",
+      redirect: "error",
       headers: {
         "Content-Type": "application/json",
         ...(process.env.NUCLEUS_FIELD_API_TOKEN ? { Authorization: `Bearer ${process.env.NUCLEUS_FIELD_API_TOKEN}` } : {}),
@@ -113,6 +115,19 @@ router.post("/nucleus/encode",
       res.status(409).json({ ok: false, error: "native_mac_loopback_required" }); return;
     }
     requirePlatformSuperAdmin(req, res, next);
+  },
+  (req, res, next) => {
+    if (req.body?.source === "native-host-telemetry" &&
+        (req.body.verifyRoundtrip !== true || Object.hasOwn(req.body, "data"))) {
+      res.status(400).json({ ok: false, error: "native_capture_requires_server_input_and_roundtrip" });
+      return;
+    }
+    if (req.body?.source === "native-host-telemetry" &&
+        (!isNativeNucleusDestination(ENCODER_URL) || !isNativeNucleusDestination(DECODER_URL))) {
+      res.status(409).json({ ok: false, error: "native_loopback_field_services_required" });
+      return;
+    }
+    next();
   },
   async (req: Request, res: Response) => {
   const reqId = crypto.randomBytes(4).toString("hex");

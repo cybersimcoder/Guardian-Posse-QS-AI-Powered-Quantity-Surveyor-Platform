@@ -264,7 +264,7 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
       expect(await deniedCapture.json()).toMatchObject({ error: "platform_super_admin_required" });
       const capture = await fetch(`${base}/api/nucleus/encode`, {
         method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${nativeToken}` },
-        body: JSON.stringify({ source: "native-host-telemetry" }),
+        body: JSON.stringify({ source: "native-host-telemetry", verifyRoundtrip: true }),
       });
       // This harness deliberately has embedded mode, not native field services.
       // Passing auth must not substitute embedded/synthetic execution for a live witness.

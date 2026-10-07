@@ -5,9 +5,12 @@ import { NucleusCodecPanel } from "./NucleusCodecPanel";
 const authState = vi.hoisted(() => ({
   missingGetter: false,
   token: "synthetic-operator-session" as string | null,
+  userId: "fixture-operator",
+  source: "platform",
 }));
 vi.mock("@/lib/authContext", () => ({
-  useAuth: () => ({ getApiToken: authState.missingGetter ? undefined : async () => authState.token }),
+  useAuth: () => ({ authSource: authState.source, userId: authState.userId, isSignedIn: true,
+    getApiToken: authState.missingGetter ? undefined : async () => authState.token }),
 }));
 vi.mock("@/lib/api", () => ({
   getApiBase: () => "",
@@ -16,13 +19,102 @@ vi.mock("@/lib/api", () => ({
 afterEach(() => {
   cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks();
   authState.missingGetter = false; authState.token = "synthetic-operator-session";
+  authState.userId = "fixture-operator"; authState.source = "platform";
 });
 const reply = (body: unknown, status = 200) => ({
   ok: status < 400, status, headers: new Headers({ "content-type": "application/json" }),
   json: async () => body,
 });
+function fieldReply() {
+  const digest = "a".repeat(64);
+  return {
+    ok: true, originalBytes: 10,
+    receipt: { sourceReceiptId: "fixture-encoder" }, decoderReceipt: { sourceReceiptId: "fixture-decoder" },
+    roundtrip: { verified: true, exactBytes: true, chainValid: true,
+      inputSha256: digest, restoredSha256: digest, payloadSha256: "b".repeat(64),
+      applicationPayloadBytes: 100, netPayloadSavingsPercent: -900 },
+  };
+}
 
 describe("Nucleus operator encode/decode contract", () => {
+  it.each(["truthy flag", "bad hash", "invalid bytes", "false savings"])("rejects unsupported proof %s", async mode => {
+    const data: any = fieldReply();
+    if (mode === "truthy flag") data.roundtrip.verified = "true";
+    if (mode === "bad hash") data.roundtrip.payloadSha256 = "not-a-digest";
+    if (mode === "invalid bytes") data.roundtrip.applicationPayloadBytes = -1;
+    if (mode === "false savings") data.roundtrip.netPayloadSavingsPercent = 99;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(data)));
+    render(<NucleusCodecPanel />);
+    fireEvent.click(screen.getByText("Start live Mac telemetry flow"));
+    await screen.findByText(/Field service did not return a verified roundtrip/);
+    expect(screen.queryByText("Round-trip verified")).toBeNull();
+    expect(screen.getByText("Start live Mac telemetry flow")).toBeTruthy();
+  });
+  it("discards old results after stop and restart while accepting the new run only", async () => {
+    const completions: Array<(value: unknown) => void> = [];
+    const fetcher = vi.fn().mockImplementation(() => new Promise(resolve => { completions.push(resolve); }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<NucleusCodecPanel />);
+    fireEvent.click(screen.getByText("Start live Mac telemetry flow"));
+    await vi.waitFor(() => expect(completions).toHaveLength(1));
+    fireEvent.click(screen.getByText("Stop live Mac telemetry flow"));
+    fireEvent.click(screen.getByText("Start live Mac telemetry flow"));
+    await vi.waitFor(() => expect(completions).toHaveLength(2));
+    completions[0]!(reply(fieldReply()));
+    await Promise.resolve(); await Promise.resolve();
+    expect(screen.queryByText("Round-trip verified")).toBeNull();
+    completions[1]!(reply(fieldReply()));
+    await screen.findByText("Round-trip verified");
+    expect(screen.getByText(/Verified live roundtrips this session: 1/)).toBeTruthy();
+  });
+  it("does not allow cloud identity to start native capture", async () => {
+    authState.source = "clerk";
+    const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+    render(<NucleusCodecPanel />);
+    fireEvent.click(screen.getByText("Start live Mac telemetry flow"));
+    await screen.findByText("Live Mac capture requires a verified local Hub session.");
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(screen.getByText("Start live Mac telemetry flow")).toBeTruthy();
+  });
+  it("serializes double starts and cancels an in-flight browser request on stop", async () => {
+    let resolveResponse!: (value: unknown) => void;
+    const fetcher = vi.fn().mockImplementation(() => new Promise(resolve => { resolveResponse = resolve; }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<NucleusCodecPanel />);
+    fireEvent.click(screen.getByText("Start live Mac telemetry flow"));
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+    const signal = fetcher.mock.calls[0]![1].signal as AbortSignal;
+    fireEvent.click(screen.getByText("Encode live Mac host telemetry"));
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText("Stop live Mac telemetry flow"));
+    expect(signal.aborted).toBe(true);
+    resolveResponse(reply({ ok: false, error: "late-private-error" }, 500));
+    await Promise.resolve(); await Promise.resolve();
+    expect(screen.queryByText("late-private-error")).toBeNull();
+    expect(screen.getByText("Start live Mac telemetry flow")).toBeTruthy();
+  });
+  it("cancels on actor change and clears previous actor results", async () => {
+    const fetcher = vi.fn().mockImplementation(() => new Promise(() => {}));
+    vi.stubGlobal("fetch", fetcher);
+    const view = render(<NucleusCodecPanel />);
+    fireEvent.click(screen.getByText("Start live Mac telemetry flow"));
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+    const signal = fetcher.mock.calls[0]![1].signal as AbortSignal;
+    authState.userId = "different-fixture-operator";
+    view.rerender(<NucleusCodecPanel />);
+    expect(signal.aborted).toBe(true);
+    expect(screen.getByText("Start live Mac telemetry flow")).toBeTruthy();
+    expect(screen.getByText(/Verified live roundtrips this session: 0/)).toBeTruthy();
+  });
+  it("cancels an in-flight browser capture on unmount", async () => {
+    const fetcher = vi.fn().mockImplementation(() => new Promise(() => {}));
+    vi.stubGlobal("fetch", fetcher);
+    const view = render(<NucleusCodecPanel />);
+    fireEvent.click(screen.getByText("Start live Mac telemetry flow"));
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+    view.unmount();
+    expect(fetcher.mock.calls[0]![1].signal.aborted).toBe(true);
+  });
   it.each(["missing getter", "missing token"])("blocks encoding with %s instead of sending an unauthenticated request", async mode => {
     authState.missingGetter = mode === "missing getter";
     authState.token = null;
