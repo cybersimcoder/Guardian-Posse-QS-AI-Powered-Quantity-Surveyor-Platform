@@ -23,6 +23,12 @@ function OperatorView({ localAccount = false }: { localAccount?: boolean }) {
           <Link href="/fleet-live" className="rounded border border-cyan-800 px-3 py-2 text-cyan-300 hover:bg-cyan-950/40">
             Fleet Telemetry
           </Link>
+          <Link href="/governance-chains" data-testid="link-governance-chains" className="rounded border border-cyan-800 px-3 py-2 text-cyan-300 hover:bg-cyan-950/40">
+            Governance Chains
+          </Link>
+          <Link href="/verigate-admission" data-testid="link-verigate-admission" className="rounded border border-cyan-800 px-3 py-2 text-cyan-300 hover:bg-cyan-950/40">
+            VeriGate Admission Prep
+          </Link>
         </nav>
         <p className="rounded border border-amber-800/50 bg-amber-950/20 p-3 text-xs text-amber-100" data-testid="hub-governance-source">
           Reading API at {typeof window === "undefined" ? getApiBase() : `${window.location.origin}${getApiBase()}`}/api.

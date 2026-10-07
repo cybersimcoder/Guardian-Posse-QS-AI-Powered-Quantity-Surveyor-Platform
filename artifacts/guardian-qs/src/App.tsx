@@ -262,6 +262,8 @@ import HomeNetworkSovereignty from "@/pages/HomeNetworkSovereignty";
 import GpHomeNetworkPage from "@/pages/GpHomeNetworkPage";
 import HnLogs from "@/pages/HnLogs";
 import Hak5BunnyWizard from "@/pages/Hak5BunnyWizard";
+import GovernanceChains from "@/pages/GovernanceChains";
+import VeriGateAdmission from "@/pages/VeriGateAdmission";
 import VeriGateSovereignBridge from "@/pages/VeriGateSovereignBridge";
 import VcgSupercharge from "@/pages/VcgSupercharge";
 import GpRtosAiSovereignty from "@/pages/GpRtosAiSovereignty";
@@ -916,6 +918,8 @@ function GatedRouter() {
             <Route path="/hn-logs" component={HnLogs} />
             <Route path="/hak5-bunny" component={Hak5BunnyWizard} />
             <Route path="/verigate-sovereign-bridge" component={VeriGateSovereignBridge} />
+            <Route path="/governance-chains" component={GovernanceChains} />
+            <Route path="/verigate-admission" component={VeriGateAdmission} />
             <Route path="/vcg-bridge" component={VeriGateSovereignBridge} />
             <Route path="/vcg-supercharge" component={VcgSupercharge} />
             <Route path="/sovereign-platform-network" component={SovereignPlatformNetwork} />

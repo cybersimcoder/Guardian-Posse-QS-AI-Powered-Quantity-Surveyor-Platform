@@ -65,6 +65,7 @@
 - [Disposable governance stream key](disposable-governance-stream-key.md) — shared-DB test workers need one stream-only key; never set a global audit key for the suite.
 - [Sovereign software value pricing](sovereign-software-value-pricing.md) — price high-consequence packages against governed economic exposure, not visible competitor seat-license floors.
 - [Governance feed source isolation](governance-feed-source-isolation.md) — optional governance data sources fail independently; missing tables must not hide core audit evidence.
+- [Governance navigation evidence](governance-navigation-evidence-scope.md) — discoverable CRTA views are not verified chain instances; live readback and receiver admission stay separately scoped.
 - [Cross-domain governance identity](cross-domain-governance-identity.md) — a platform account email does not authorize access to Clerk-owned project decisions; keep evidence scopes separate.
 - [DHCP management LAN boundary](dhcp-management-lan-boundary.md) — default-route DHCP for peer URLs; explicit overrides allowed; static MINT crossover stays separate.
 - [Mac Hub field boundaries](mac-hub-boundaries-index.md) — native launch, toolchain, routing, local evidence, LAN discovery, UI freshness, and Edge heartbeat constraints.

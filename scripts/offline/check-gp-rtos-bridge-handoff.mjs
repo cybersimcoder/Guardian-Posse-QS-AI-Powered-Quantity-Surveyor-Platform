@@ -23,10 +23,18 @@ export const FILES = [
   "artifacts/guardian-qs/src/hooks/use-native-bridge-results.ts",
   "artifacts/guardian-qs/src/components/NativeBridgeResults.tsx",
   "artifacts/guardian-qs/src/lib/localHubSession.ts",
+  "artifacts/guardian-qs/src/pages/GovernanceChains.tsx",
+  "artifacts/guardian-qs/src/pages/VeriGateAdmission.tsx",
+  "artifacts/guardian-qs/src/data/verigate-admission.ts",
+  "artifacts/guardian-qs/src/data/governance-chain-catalogue.json",
+  "artifacts/guardian-qs/src/components/layout/GlobalNav.tsx",
+  "artifacts/guardian-qs/src/App.tsx",
+  "scripts/offline/generate-governance-chain-catalogue.mjs",
   ...PAGES.map(n => `artifacts/guardian-qs/src/pages/${n}.tsx`),
   "lib/api-spec/openapi.yaml",
   "docs/offline-edition/GP_RTOS_MAC_HUB_BRIDGE_PROTOCOL.md",
   "docs/offline-edition/GP_RTOS_BRIDGE_HANDOFF_CHECKLIST.md",
+  "docs/offline-edition/VERIGATE_CRTA_GOVERNANCE_ADMISSION_CHECKLIST.md",
 ];
 export function inspectSource(root) {
   const contents = new Map(), gaps = [], files = [];

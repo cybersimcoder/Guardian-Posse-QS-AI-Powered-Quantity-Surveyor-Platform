@@ -1570,6 +1570,10 @@ export default function KojieHub() {
         <Link href="/hub-governance" data-testid="link-hub-governance" className="text-sm text-amber-300 underline">
           Open Mac Hub Operator View
         </Link>
+        <span className="mx-3 text-slate-600">|</span>
+        <Link href="/governance-chains" data-testid="link-governance-chains" className="text-sm text-amber-300 underline">Governance Chains</Link>
+        <span className="mx-3 text-slate-600">|</span>
+        <Link href="/verigate-admission" data-testid="link-verigate-admission" className="text-sm text-amber-300 underline">VeriGate Admission Prep</Link>
       </div>
       {/* ── Identity Banner ────────────────────────────────────────────────── */}
       <div className="border-b border-amber-900/40 bg-gradient-to-r from-amber-950/30 via-[#070711] to-[#070711] px-6 py-8">

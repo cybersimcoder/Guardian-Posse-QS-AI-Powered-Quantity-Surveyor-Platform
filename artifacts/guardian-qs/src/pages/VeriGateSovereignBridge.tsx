@@ -16,6 +16,7 @@ import {
   Network, Layers, Globe, RefreshCw, ChevronRight, BadgeCheck,
   Fingerprint, Zap, AlertTriangle, Eye, Database,
 } from "lucide-react";
+import { Link } from "wouter";
 import { getApiBase } from "@/lib/api";
 
 // ── Palette ──────────────────────────────────────────────────────────────────
@@ -167,7 +168,12 @@ export default function VeriGateSovereignBridge() {
 
   return (
     <div style={{ background: BG, minHeight: "100vh", color: "#e2e8f0" }}>
-      <div className="mx-auto max-w-5xl px-6 pt-4"><NativeBridgeResults /></div>
+      <div className="mx-auto max-w-5xl px-6 pt-4">
+        <div className="mb-3 flex flex-wrap gap-3 text-xs">
+          <Link href="/verigate-admission" className="rounded border border-cyan-800 px-3 py-2 text-cyan-300">Admission preparation (read-only, NOT_READY)</Link>
+          <Link href="/governance-chains" className="rounded border border-cyan-800 px-3 py-2 text-cyan-300">Governance chains directory</Link>
+        </div>
+        <NativeBridgeResults /></div>
 
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden border-b" style={{ borderColor: BORDER }}>

@@ -173,6 +173,8 @@ const ROBOT_GOVERNANCE_GROUPS: NavGroup[] = [
       label: "② Verify Installation",
       items: [
         { name: "VeriGate Receipt Bridge", path: "/verigate-sovereign-bridge",             icon: GitMerge },
+        { name: "VeriGate Admission Prep", path: "/verigate-admission",                    icon: ShieldCheck },
+        { name: "Governance Chains",       path: "/governance-chains",                     icon: GitMerge },
         { name: "Installation Testbed",   path: "/guardianposse-grid/pcm-testbed",         icon: ClipboardCheck, external: true },
       ],
     },
@@ -305,6 +307,8 @@ const COMMAND_MENU: DropdownMenuDef = {
         { name: "Site Command Center",    path: "/site-command-center",        icon: Crosshair },
         { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
         { name: "Hub Governance",         path: "/hub-governance",             icon: ShieldCheck },
+        { name: "Governance Chains",     path: "/governance-chains",          icon: GitMerge },
+        { name: "VeriGate Admission Prep", path: "/verigate-admission",       icon: ShieldCheck },
         { name: "Live Telemetry",         path: "/hub-governance",             icon: Activity },
         { name: "PCM & Codebooks",        path: "/pcm4-stack",                 icon: BookOpen },
         { name: "Fleet Telemetry",        path: "/fleet-live",                 icon: Radio },
