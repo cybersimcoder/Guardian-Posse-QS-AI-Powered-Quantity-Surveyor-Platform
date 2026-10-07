@@ -4,7 +4,11 @@ import { requireAuth, requireSuperAdmin, requirePlatformAuth, requirePlatformSup
 /** Exact codec POSTs only, never the Nucleus parent namespace. */
 export function isOfflineNucleusCodecPath(method: string, url: string): boolean {
   return method === "POST" &&
-    /^\/(?:api|api-server\/api)\/nucleus\/(?:encode|compress-transfer|decode)$/.test(url.split("?")[0]!);
+    /^\/(?:api|api-server\/api)\/nucleus\/(?:encode|compress-transfer|decode|failure-reports)$/.test(url.split("?")[0]!);
+}
+
+export function isOfflineNucleusReportReadPath(method: string, url: string): boolean {
+  return method === "GET" && /^\/(?:api|api-server\/api)\/nucleus\/failure-reports$/.test(url.split("?")[0]!);
 }
 
 /** Exact read-only operator routes; no lifecycle, export or execution namespace. */
@@ -54,7 +58,8 @@ function isNativeLocalRequest(req: Request): boolean {
 
 export function requireNucleusCodecAccess(req: Request, res: Response, next: NextFunction): void {
   if (!process.env.CLERK_SECRET_KEY ||
-      isOfflineNucleusCodecPath(req.method, req.originalUrl) && isNativeLocalRequest(req)) {
+      (isOfflineNucleusCodecPath(req.method, req.originalUrl) ||
+        isOfflineNucleusReportReadPath(req.method, req.originalUrl)) && isNativeLocalRequest(req)) {
     requirePlatformAuth(req, res, next);
     return;
   }
@@ -81,7 +86,8 @@ export function handleOfflineNucleusAuth(
   req: Request, res: Response, next: NextFunction,
 ): boolean {
   const read = isOfflineGovernanceReadPath(req.method, req.originalUrl);
-  const codec = isOfflineNucleusCodecPath(req.method, req.originalUrl);
+  const codec = isOfflineNucleusCodecPath(req.method, req.originalUrl) ||
+    isOfflineNucleusReportReadPath(req.method, req.originalUrl);
   if (!read && !codec) return false;
   if (process.env.CLERK_SECRET_KEY && !isNativeLocalRequest(req)) return false;
   if (read) {

@@ -25,6 +25,17 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
     // Ensure security's process-local JWT key sees only this synthetic key.
     vi.resetModules();
     const security = await import("./middleware/security.js");
+    // Full-app import starts two legacy white-label bootstraps concurrently.
+    // Prime their shared fixture table only in the disposable database so the
+    // unrelated PostgreSQL catalog race cannot hide Nucleus auth/report checks.
+    if (process.env.EPHEMERAL_DATABASE_TESTS === "1") {
+      const { pool } = await import("@workspace/db");
+      await pool.query(`CREATE TABLE IF NOT EXISTS white_label_workspace_members (
+        id SERIAL PRIMARY KEY, partner_slug TEXT NOT NULL, clerk_user_id TEXT, email TEXT,
+        role TEXT NOT NULL DEFAULT 'viewer', status TEXT NOT NULL DEFAULT 'active',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        CHECK (clerk_user_id IS NOT NULL OR email IS NOT NULL))`);
+    }
     token = security.generatePlatformToken(
       "offline-codec-operator", "codec-operator@example.test", "Test Operator", "operator",
     );
@@ -178,6 +189,43 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
       expect(response.status).toBe(400);
       expect(await response.json()).toMatchObject({ error: "invalid_or_oversized_nc2_payload" });
     }
+  });
+
+  it("automatically retains API failures and isolates reports across verified local accounts", async () => {
+    const failed = await post("/nucleus/compress-transfer", {}, token);
+    expect(failed.status).toBe(400);
+    const failure = await failed.json();
+    expect(failure.failureReport?.retention).toBe("RETAINED");
+    expect(failure.failureReport.document).toMatchObject({
+      provenance: "API_OBSERVATION", pcmAcceptance: "UNVERIFIED", effectiveInputBytesPerSecond: null,
+    });
+    const list = await fetch(`${base}/api/nucleus/failure-reports`, { headers: { authorization: `Bearer ${token}` } });
+    expect(list.status).toBe(200);
+    const rows = (await list.json()).reports;
+    expect(rows.some((r: any) => r.document.observation.attemptId === failure.failureReport.document.observation.attemptId)).toBe(true);
+    const { generatePlatformToken } = await import("./middleware/security.js");
+    const other = generatePlatformToken("other-report-operator", "other@example.test", "Other Operator", "operator");
+    const isolated = await fetch(`${base}/api/nucleus/failure-reports`, { headers: { authorization: `Bearer ${other}` } });
+    expect((await isolated.json()).reports).toEqual([]);
+    const anonymous = await fetch(`${base}/api/nucleus/failure-reports`);
+    expect(anonymous.status).toBe(401);
+  });
+
+  it("retains browser observations idempotently and rejects content or owner injection", async () => {
+    const observation = {
+      attemptId: "12345678-1234-4234-8234-123456789abc", source: "native-host-telemetry",
+      codec: "field", operation: "encode", stage: "transport", errorCode: "TRANSPORT_UNAVAILABLE",
+      httpStatus: null, durationMs: 123, inputBytes: null, payloadBytes: null, inputSha256: null, payloadSha256: null,
+    };
+    const first = await post("/nucleus/failure-reports", observation, token);
+    expect(first.status).toBe(201);
+    const retained = await first.json();
+    expect(retained.document.provenance).toBe("BROWSER_OBSERVATION");
+    const retry = await post("/nucleus/failure-reports", observation, token);
+    expect(await retry.json()).toEqual(retained);
+    expect((await post("/nucleus/failure-reports", { ...observation, data: "never retain raw payload" }, token)).status).toBe(400);
+    expect((await post("/nucleus/failure-reports", { ...observation, ownerKey: "injected" }, token)).status).toBe(400);
+    expect((await post("/nucleus/failure-reports", { ...observation, httpStatus: 500 }, token)).status).toBe(409);
   });
 
   it("leaves hosted Clerk decoration unchanged when a key is configured", async () => {

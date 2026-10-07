@@ -25,6 +25,8 @@ import { requireCodebookStatusAccess, requireNucleusCodecAccess, isNativeGoverna
 import { pcm4CodebookRegistry } from "../services/pcm4CodebookRegistry.js";
 import { pcm4CodebookAcceptanceRegistry } from "../services/pcm4CodebookAcceptance.js";
 import { isNativeNucleusDestination } from "../lib/nativeNucleusDestination.js";
+import failureReportsRouter from "./nucleus-failure-reports.js";
+import { reportNucleusFailure } from "../services/nucleusFailureReports.js";
 
 // ── Module-level Nucleus Full codec cache ─────────────────────────────────────
 // Built once per process; shared across all encode/decode calls in embedded mode.
@@ -49,6 +51,7 @@ async function getCodebook(): Promise<{
 }
 
 const router = Router();
+router.use(failureReportsRouter);
 
 const ENCODER_URL       = (process.env.NUCLEUS_ENCODER_URL ?? "http://localhost:7340").replace(/\/$/, "");
 const DECODER_URL       = (process.env.NUCLEUS_DECODER_URL ?? "http://localhost:7341").replace(/\/$/, "");
@@ -109,6 +112,7 @@ async function fieldStatus(url: string): Promise<Record<string, unknown>> {
 
 router.post("/nucleus/encode",
   requireNucleusCodecAccess,
+  reportNucleusFailure,
   (req, res, next) => {
     if (req.body?.source !== "native-host-telemetry") { next(); return; }
     if (!isNativeGovernanceReadHost(process.platform, process.arch, req.socket.remoteAddress, req.ip)) {
@@ -197,7 +201,7 @@ router.post("/nucleus/encode",
 
 // ── POST /nucleus/decode ───────────────────────────────────────────────────────
 
-router.post("/nucleus/decode", requireNucleusCodecAccess, async (req: Request, res: Response) => {
+router.post("/nucleus/decode", requireNucleusCodecAccess, reportNucleusFailure, async (req: Request, res: Response) => {
   const reqId = crypto.randomBytes(4).toString("hex");
   const body  = req.body as unknown;
 
@@ -518,7 +522,7 @@ router.post("/nucleus/codebooks/:digest/revoke", requireAuth, requireSuperAdmin,
 // Body:  { data: string | object, label?: string }
 // Returns the compressed base64 blob + sizes + HMAC seal tag.
 import * as crypto2 from "node:crypto";
-router.post("/nucleus/compress-transfer", requireNucleusCodecAccess, async (req: Request, res: Response) => {
+router.post("/nucleus/compress-transfer", requireNucleusCodecAccess, reportNucleusFailure, async (req: Request, res: Response) => {
   try {
     const raw   = req.body as { data?: unknown; label?: string };
     const label = (typeof raw.label === "string" ? raw.label : "compress-transfer").slice(0, 128);

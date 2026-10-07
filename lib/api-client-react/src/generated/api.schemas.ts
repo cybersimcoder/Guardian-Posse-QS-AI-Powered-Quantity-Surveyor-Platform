@@ -5,6 +5,124 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type NucleusFailureObservationInputSource = typeof NucleusFailureObservationInputSource[keyof typeof NucleusFailureObservationInputSource];
+
+
+export const NucleusFailureObservationInputSource = {
+  manual: 'manual',
+  'native-host-telemetry': 'native-host-telemetry',
+} as const;
+
+export type NucleusFailureObservationInputCodec = typeof NucleusFailureObservationInputCodec[keyof typeof NucleusFailureObservationInputCodec];
+
+
+export const NucleusFailureObservationInputCodec = {
+  nc2: 'nc2',
+  field: 'field',
+} as const;
+
+export type NucleusFailureObservationInputOperation = typeof NucleusFailureObservationInputOperation[keyof typeof NucleusFailureObservationInputOperation];
+
+
+export const NucleusFailureObservationInputOperation = {
+  encode: 'encode',
+  decode: 'decode',
+} as const;
+
+export type NucleusFailureObservationInputStage = typeof NucleusFailureObservationInputStage[keyof typeof NucleusFailureObservationInputStage];
+
+
+export const NucleusFailureObservationInputStage = {
+  session: 'session',
+  transport: 'transport',
+  response: 'response',
+  integrity: 'integrity',
+  api: 'api',
+} as const;
+
+export type NucleusFailureObservationInputErrorCode = typeof NucleusFailureObservationInputErrorCode[keyof typeof NucleusFailureObservationInputErrorCode];
+
+
+export const NucleusFailureObservationInputErrorCode = {
+  AUTH_REQUIRED: 'AUTH_REQUIRED',
+  NATIVE_LOCAL_SESSION_REQUIRED: 'NATIVE_LOCAL_SESSION_REQUIRED',
+  API_RESPONSE_FAILED: 'API_RESPONSE_FAILED',
+  CONTRACT_INVALID: 'CONTRACT_INVALID',
+  ROUNDTRIP_MISMATCH: 'ROUNDTRIP_MISMATCH',
+  REQUEST_TIMED_OUT: 'REQUEST_TIMED_OUT',
+  TRANSPORT_UNAVAILABLE: 'TRANSPORT_UNAVAILABLE',
+} as const;
+
+export interface NucleusFailureObservationInput {
+  attemptId: string;
+  source: NucleusFailureObservationInputSource;
+  codec: NucleusFailureObservationInputCodec;
+  operation: NucleusFailureObservationInputOperation;
+  stage: NucleusFailureObservationInputStage;
+  errorCode: NucleusFailureObservationInputErrorCode;
+  /**
+     * @minimum 100
+     * @maximum 599
+     * @nullable
+     */
+  httpStatus: number | null;
+  /**
+     * @minimum 0
+     * @maximum 86400000
+     * @nullable
+     */
+  durationMs: number | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     * @nullable
+     */
+  inputBytes: number | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     * @nullable
+     */
+  payloadBytes: number | null;
+  /**
+     * @nullable
+     * @pattern ^[a-f0-9]{64}$
+     */
+  inputSha256: string | null;
+  /**
+     * @nullable
+     * @pattern ^[a-f0-9]{64}$
+     */
+  payloadSha256: string | null;
+}
+
+/**
+ * Versioned metadata document; no raw content, tokens, signatures, or automatic PCM approval
+ */
+export type NucleusFailureReportDocument = { [key: string]: unknown };
+
+export type NucleusFailureReportRetention = typeof NucleusFailureReportRetention[keyof typeof NucleusFailureReportRetention];
+
+
+export const NucleusFailureReportRetention = {
+  RETAINED: 'RETAINED',
+  LOCAL_ONLY: 'LOCAL_ONLY',
+  PENDING: 'PENDING',
+  UNCONFIRMED: 'UNCONFIRMED',
+} as const;
+
+export interface NucleusFailureReport {
+  /** Versioned metadata document; no raw content, tokens, signatures, or automatic PCM approval */
+  document: NucleusFailureReportDocument;
+  /** @nullable */
+  recordedAt: string | null;
+  retention: NucleusFailureReportRetention;
+}
+
+export interface NucleusFailureReportList {
+  reports: NucleusFailureReport[];
+}
+
 export type HubLearningReviewRequestDisposition = typeof HubLearningReviewRequestDisposition[keyof typeof HubLearningReviewRequestDisposition];
 
 

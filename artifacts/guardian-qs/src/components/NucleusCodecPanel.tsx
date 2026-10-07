@@ -9,6 +9,9 @@ import { getApiBase, apiHeaders } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { useNucleusOperation } from "@/hooks/useNucleusOperation";
 import { NucleusLiveRuns } from "./NucleusLiveRuns";
+import { NucleusFailureReports } from "./NucleusFailureReports";
+import { useNucleusFailureReports } from "@/hooks/useNucleusFailureReports";
+import { failureCode, type FailureObservation } from "@/lib/nucleusFailureReports";
 import { appendLiveRun, failedLiveRun, observedApiDuration, verifiedLiveRun,
   type NucleusLiveRun } from "@/lib/nucleusLiveMeasurements";
 
@@ -112,6 +115,7 @@ export function NucleusCodecPanel() {
   const authority = auth.isSignedIn && auth.userId
     ? `${auth.authSource}:${auth.userId}` : null;
   const operation = useNucleusOperation(authority);
+  const failureReports = useNucleusFailureReports(auth);
   const [lastVerifiedAt, setLastVerifiedAt] = useState<string | null>(null);
   const [verifiedRuns, setVerifiedRuns] = useState(0);
   const [liveRuns, setLiveRuns] = useState<NucleusLiveRun[]>([]);
@@ -149,6 +153,13 @@ export function NucleusCodecPanel() {
     if (!live && !input.trim()) return;
     if (!authority) {
       setEncResult({ ok: false, error: "A signed-in API session is required." });
+      failureReports.record({
+        attemptId: crypto.randomUUID(), source: live ? "native-host-telemetry" : "manual",
+        codec: live || profile === "field" ? "field" : "nc2", operation: "encode", stage: "session",
+        errorCode: "AUTH_REQUIRED", httpStatus: null, durationMs: null,
+        inputBytes: live ? null : new TextEncoder().encode(input).byteLength,
+        payloadBytes: null, inputSha256: null, payloadSha256: null,
+      });
       if (live) setLiveStream(false);
       return;
     }
@@ -162,6 +173,9 @@ export function NucleusCodecPanel() {
     setEncResult(null);
     setEncodedInput(null);
     let requestStartedAt: number | null = null;
+    let stage: FailureObservation["stage"] = "session";
+    let httpStatus: number | null = null;
+    let serverReport: unknown;
 
     try {
       if (live && auth.authSource !== "platform")
@@ -172,6 +186,7 @@ export function NucleusCodecPanel() {
       if (pending.controller.signal.aborted) throw new Error("Codec request timed out; execution outcome is unverified.");
       const field = live || profile === "field";
       requestStartedAt = performance.now();
+      stage = "transport";
       const res = await operation.wait(pending, fetch(`${API_BASE}/api/nucleus/${field ? "encode" : "compress-transfer"}`, {
         method:  "POST",
         headers: { ...apiHeaders(), Authorization: `Bearer ${token}` },
@@ -181,13 +196,18 @@ export function NucleusCodecPanel() {
           : { data: input, label: "operator-manual-nc2" }),
         signal:  pending.controller.signal,
       }));
+      stage = "response";
+      httpStatus = res.status;
       if (!(res.headers.get("content-type") ?? "").includes("application/json")) {
         throw new Error("API returned a page, not codec JSON. Check the same-origin API routing.");
       }
       const data = await operation.wait(pending, res.json()) as EncodeResult;
+      serverReport = (data as EncodeResult & { failureReport?: unknown }).failureReport;
       if (!operation.isCurrent(pending)) return;
       if (pending.controller.signal.aborted) throw new Error("Codec request timed out; execution outcome is unverified.");
-      if (!res.ok || data.ok !== true) throw new Error(data.error ?? `Codec request failed (HTTP ${res.status})`);
+      if (!res.ok || data.ok !== true) {
+        stage = "api"; throw new Error(data.error ?? `Codec request failed (HTTP ${res.status})`);
+      }
       if (field && (data.roundtrip?.verified !== true || data.roundtrip.exactBytes !== true ||
           data.roundtrip.chainValid !== true ||
           !/^[a-f0-9]{64}$/.test(data.roundtrip.inputSha256) ||
@@ -244,6 +264,14 @@ export function NucleusCodecPanel() {
       }
     } catch (e) {
       if (!operation.isCurrent(pending)) return;
+      failureReports.record({
+        attemptId: crypto.randomUUID(), source: live ? "native-host-telemetry" : "manual",
+        codec: live || profile === "field" ? "field" : "nc2", operation: "encode", stage,
+        errorCode: failureCode(e, stage), httpStatus,
+        durationMs: observedApiDuration(requestStartedAt, performance.now()),
+        inputBytes: live ? null : new TextEncoder().encode(input).byteLength,
+        payloadBytes: null, inputSha256: null, payloadSha256: null,
+      }, serverReport);
       if (live) {
         setLiveStream(false);
         const run = failedLiveRun(new Date().toISOString(), observedApiDuration(requestStartedAt, performance.now()));
@@ -258,7 +286,7 @@ export function NucleusCodecPanel() {
       if (flowRef.current) clearTimeout(flowRef.current);
       flowRef.current = setTimeout(() => setFlowActive(false), 1500);
     }
-  }, [authority, input, profile, auth, operation]);
+  }, [authority, input, profile, auth, operation, failureReports.record]);
   liveEncodeRef.current = () => runEncode(true);
   useEffect(() => {
     if (!liveStream) return;
@@ -272,12 +300,17 @@ export function NucleusCodecPanel() {
     if (!pending) return;
     setDecoding(true);
     setFlowActive(true);
+    let startedAt: number | null = null;
+    let stage: FailureObservation["stage"] = "session";
+    let httpStatus: number | null = null;
+    let serverReport: unknown;
 
     try {
       const token = await operation.wait(pending, Promise.resolve(auth.getApiToken?.()));
       if (!token) throw new Error("A signed-in API session is required.");
       if (!operation.isCurrent(pending)) return;
       if (pending.controller.signal.aborted) throw new Error("Decode request timed out; execution outcome is unverified.");
+      startedAt = performance.now(); stage = "transport";
       const res = await operation.wait(pending, fetch(`${API_BASE}/api/nucleus/decode`, {
         method:  "POST",
         headers: { ...apiHeaders(), Authorization: `Bearer ${token}` },
@@ -289,14 +322,24 @@ export function NucleusCodecPanel() {
         }),
         signal:  pending.controller.signal,
       }));
+      stage = "response"; httpStatus = res.status;
       const data = await operation.wait(pending, res.json()) as DecodeResult;
+      serverReport = (data as DecodeResult & { failureReport?: unknown }).failureReport;
       if (!operation.isCurrent(pending)) return;
       if (pending.controller.signal.aborted) throw new Error("Decode request timed out; execution outcome is unverified.");
-      if (!res.ok || data.ok !== true) throw new Error(data.error ?? `Decode failed (HTTP ${res.status})`);
+      if (!res.ok || data.ok !== true) { stage = "api"; throw new Error(data.error ?? `Decode failed (HTTP ${res.status})`); }
+      stage = "integrity";
       if (encodedInput === null || data.data !== encodedInput) throw new Error("Exact-byte restoration failed; no verified roundtrip.");
       setDecResult(data);
     } catch (e) {
       if (!operation.isCurrent(pending)) return;
+      failureReports.record({
+        attemptId: crypto.randomUUID(), source: "manual", codec: encResult.mode === "nc2" ? "nc2" : "field",
+        operation: "decode", stage, errorCode: failureCode(e, stage), httpStatus,
+        durationMs: observedApiDuration(startedAt, performance.now()),
+        inputBytes: encResult.originalBytes ?? null, payloadBytes: encResult.compressedBytes ?? null,
+        inputSha256: null, payloadSha256: null,
+      }, serverReport);
       setDecResult({ ok: false, error: e instanceof Error ? e.message : "Network error" });
     } finally {
       if (!operation.isCurrent(pending)) { operation.finish(pending); return; }
@@ -305,7 +348,7 @@ export function NucleusCodecPanel() {
       if (flowRef.current) clearTimeout(flowRef.current);
       flowRef.current = setTimeout(() => setFlowActive(false), 800);
     }
-  }, [encResult, encodedInput, auth, operation]);
+  }, [encResult, encodedInput, auth, operation, failureReports.record]);
 
   const pickPayload = (idx: number) => {
     setPayloadIdx(idx);
@@ -593,6 +636,8 @@ export function NucleusCodecPanel() {
       )}
 
       <NucleusLiveRuns runs={liveRuns} />
+      <NucleusFailureReports reports={failureReports.reports} loadError={failureReports.loadError}
+        lastLive={liveRuns.find(run => run.outcome === "VERIFIED_ROUNDTRIP")} />
 
       {/* Footer links */}
       <div className="flex items-center justify-between pt-3 border-t border-slate-800/60">

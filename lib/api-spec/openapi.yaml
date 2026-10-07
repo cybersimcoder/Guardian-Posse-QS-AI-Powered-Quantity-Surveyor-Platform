@@ -48,6 +48,36 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /nucleus/failure-reports:
+    get:
+      operationId: getNucleusFailureReports
+      summary: Latest 25 failure metadata reports for the verified current identity
+      responses:
+        "200":
+          description: Owner-scoped reports; retention is not PCM approval
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NucleusFailureReportList" }
+        "401": { description: Verified session required }
+        "503": { description: Report storage unavailable }
+    post:
+      operationId: recordNucleusFailureReport
+      summary: Retain a browser-observed failure, never raw telemetry or governance approval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NucleusFailureObservationInput" }
+      responses:
+        "201":
+          description: Idempotently retained observation bound to the verified identity
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NucleusFailureReport" }
+        "400": { description: Invalid metadata or unexpected fields }
+        "401": { description: Verified session required }
+        "409": { description: Attempt ID already binds different immutable metadata }
+        "503": { description: Retention could not be confirmed }
   /platform/hub-governor/learning/candidates:
     get:
       operationId: getLocalHubLearningCandidates
@@ -3799,6 +3829,42 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    NucleusFailureObservationInput:
+      type: object
+      additionalProperties: false
+      required: [attemptId, source, codec, operation, stage, errorCode, httpStatus, durationMs, inputBytes, payloadBytes, inputSha256, payloadSha256]
+      properties:
+        attemptId: { type: string, format: uuid }
+        source: { type: string, enum: [manual, native-host-telemetry] }
+        codec: { type: string, enum: [nc2, field] }
+        operation: { type: string, enum: [encode, decode] }
+        stage: { type: string, enum: [session, transport, response, integrity, api] }
+        errorCode:
+          type: string
+          enum: [AUTH_REQUIRED, NATIVE_LOCAL_SESSION_REQUIRED, API_RESPONSE_FAILED, CONTRACT_INVALID, ROUNDTRIP_MISMATCH, REQUEST_TIMED_OUT, TRANSPORT_UNAVAILABLE]
+        httpStatus: { type: [integer, "null"], minimum: 100, maximum: 599 }
+        durationMs: { type: [number, "null"], minimum: 0, maximum: 86400000 }
+        inputBytes: { type: [integer, "null"], minimum: 0, maximum: 9007199254740991 }
+        payloadBytes: { type: [integer, "null"], minimum: 0, maximum: 9007199254740991 }
+        inputSha256: { type: [string, "null"], pattern: "^[a-f0-9]{64}$" }
+        payloadSha256: { type: [string, "null"], pattern: "^[a-f0-9]{64}$" }
+    NucleusFailureReport:
+      type: object
+      required: [document, recordedAt, retention]
+      properties:
+        document:
+          type: object
+          description: Versioned metadata document; no raw content, tokens, signatures, or automatic PCM approval
+          additionalProperties: true
+        recordedAt: { type: [string, "null"] }
+        retention: { type: string, enum: [RETAINED, LOCAL_ONLY, PENDING, UNCONFIRMED] }
+    NucleusFailureReportList:
+      type: object
+      required: [reports]
+      properties:
+        reports:
+          type: array
+          items: { $ref: "#/components/schemas/NucleusFailureReport" }
     HubLearningReviewRequest:
       type: object
       additionalProperties: false

@@ -9,6 +9,59 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Latest 25 failure metadata reports for the verified current identity
+ */
+export const GetNucleusFailureReportsResponse = zod.object({
+  "reports": zod.array(zod.object({
+  "document": zod.record(zod.string(), zod.unknown()).describe('Versioned metadata document; no raw content, tokens, signatures, or automatic PCM approval'),
+  "recordedAt": zod.string().nullable(),
+  "retention": zod.enum(['RETAINED', 'LOCAL_ONLY', 'PENDING', 'UNCONFIRMED'])
+}))
+})
+
+
+/**
+ * @summary Retain a browser-observed failure, never raw telemetry or governance approval
+ */
+export const recordNucleusFailureReportBodyHttpStatusMin = 100;
+export const recordNucleusFailureReportBodyHttpStatusMax = 599;
+
+export const recordNucleusFailureReportBodyDurationMsMin = 0;
+export const recordNucleusFailureReportBodyDurationMsMax = 86400000;
+
+export const recordNucleusFailureReportBodyInputBytesMin = 0;
+export const recordNucleusFailureReportBodyInputBytesMax = 9007199254740991;
+
+export const recordNucleusFailureReportBodyPayloadBytesMin = 0;
+export const recordNucleusFailureReportBodyPayloadBytesMax = 9007199254740991;
+
+export const recordNucleusFailureReportBodyInputSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const recordNucleusFailureReportBodyPayloadSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const RecordNucleusFailureReportBody = zod.object({
+  "attemptId": zod.string().uuid(),
+  "source": zod.enum(['manual', 'native-host-telemetry']),
+  "codec": zod.enum(['nc2', 'field']),
+  "operation": zod.enum(['encode', 'decode']),
+  "stage": zod.enum(['session', 'transport', 'response', 'integrity', 'api']),
+  "errorCode": zod.enum(['AUTH_REQUIRED', 'NATIVE_LOCAL_SESSION_REQUIRED', 'API_RESPONSE_FAILED', 'CONTRACT_INVALID', 'ROUNDTRIP_MISMATCH', 'REQUEST_TIMED_OUT', 'TRANSPORT_UNAVAILABLE']),
+  "httpStatus": zod.number().int().min(recordNucleusFailureReportBodyHttpStatusMin).max(recordNucleusFailureReportBodyHttpStatusMax).nullable(),
+  "durationMs": zod.number().min(recordNucleusFailureReportBodyDurationMsMin).max(recordNucleusFailureReportBodyDurationMsMax).nullable(),
+  "inputBytes": zod.number().int().min(recordNucleusFailureReportBodyInputBytesMin).max(recordNucleusFailureReportBodyInputBytesMax).nullable(),
+  "payloadBytes": zod.number().int().min(recordNucleusFailureReportBodyPayloadBytesMin).max(recordNucleusFailureReportBodyPayloadBytesMax).nullable(),
+  "inputSha256": zod.string().regex(recordNucleusFailureReportBodyInputSha256RegExp).nullable(),
+  "payloadSha256": zod.string().regex(recordNucleusFailureReportBodyPayloadSha256RegExp).nullable()
+})
+
+export const RecordNucleusFailureReportResponse = zod.object({
+  "document": zod.record(zod.string(), zod.unknown()).describe('Versioned metadata document; no raw content, tokens, signatures, or automatic PCM approval'),
+  "recordedAt": zod.string().nullable(),
+  "retention": zod.enum(['RETAINED', 'LOCAL_ONLY', 'PENDING', 'UNCONFIRMED'])
+})
+
+
+/**
  * @summary Read owner-scoped candidates with explicit optional-source availability
  */
 export const GetLocalHubLearningCandidatesResponse = zod.object({

@@ -161,6 +161,9 @@ import type {
   MarssimSurveyUnit,
   Measurement,
   NotFoundResponse,
+  NucleusFailureObservationInput,
+  NucleusFailureReport,
+  NucleusFailureReportList,
   OTComplyReadObservationEnvelope,
   ObserveMacHubNetworkBody,
   PentestPiAiReviewInput,
@@ -227,6 +230,161 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetNucleusFailureReportsUrl = () => {
+
+
+
+
+  return `/api/nucleus/failure-reports`
+}
+
+/**
+ * @summary Latest 25 failure metadata reports for the verified current identity
+ */
+export const getNucleusFailureReports = async ( options?: Parameters<typeof customFetch>[1]): Promise<NucleusFailureReportList> => {
+
+  return customFetch<NucleusFailureReportList>(getGetNucleusFailureReportsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNucleusFailureReportsQueryKey = () => {
+    return [
+    `/api/nucleus/failure-reports`
+    ] as const;
+    }
+
+
+export const getGetNucleusFailureReportsQueryOptions = <TData = Awaited<ReturnType<typeof getNucleusFailureReports>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNucleusFailureReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNucleusFailureReportsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNucleusFailureReports>>> = ({ signal }) => getNucleusFailureReports({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNucleusFailureReports>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNucleusFailureReportsQueryResult = NonNullable<Awaited<ReturnType<typeof getNucleusFailureReports>>>
+export type GetNucleusFailureReportsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Latest 25 failure metadata reports for the verified current identity
+ */
+
+export function useGetNucleusFailureReports<TData = Awaited<ReturnType<typeof getNucleusFailureReports>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNucleusFailureReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNucleusFailureReportsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRecordNucleusFailureReportUrl = () => {
+
+
+
+
+  return `/api/nucleus/failure-reports`
+}
+
+/**
+ * @summary Retain a browser-observed failure, never raw telemetry or governance approval
+ */
+export const recordNucleusFailureReport = async (nucleusFailureObservationInput: NucleusFailureObservationInput, options?: Parameters<typeof customFetch>[1]): Promise<NucleusFailureReport> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<NucleusFailureReport>(getRecordNucleusFailureReportUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(nucleusFailureObservationInput)
+  }
+);}
+
+
+
+
+
+export const getRecordNucleusFailureReportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordNucleusFailureReport>>, TError,RecordNucleusFailureReportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordNucleusFailureReport>>, TError,RecordNucleusFailureReportMutationVariables, TContext> => {
+
+const mutationKey = ['recordNucleusFailureReport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordNucleusFailureReport>>, RecordNucleusFailureReportMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordNucleusFailureReport(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordNucleusFailureReportMutationResult = NonNullable<Awaited<ReturnType<typeof recordNucleusFailureReport>>>
+    export type RecordNucleusFailureReportMutationBody = BodyType<NucleusFailureObservationInput>
+    export type RecordNucleusFailureReportMutationError = ErrorType<void>
+    export type RecordNucleusFailureReportMutationVariables = {data: BodyType<NucleusFailureObservationInput>}
+
+    /**
+ * @summary Retain a browser-observed failure, never raw telemetry or governance approval
+ */
+export const useRecordNucleusFailureReport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordNucleusFailureReport>>, TError,RecordNucleusFailureReportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recordNucleusFailureReport>>,
+        TError,
+        RecordNucleusFailureReportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordNucleusFailureReportMutationOptions(options));
+    }
 
 export const getGetLocalHubLearningCandidatesUrl = () => {
 

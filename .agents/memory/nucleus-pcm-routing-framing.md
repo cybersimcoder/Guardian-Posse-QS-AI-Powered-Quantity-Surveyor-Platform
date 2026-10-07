@@ -53,3 +53,18 @@ contract mismatch.
 verify their exact restoration. Keep native capture on its separately
 authorized field-service path, with no silent fallback or PCM-acceptance claim
 from a transient transfer envelope.
+
+Use actual operational events—not seeded demonstration records—for continued
+Nucleus/PCM work. Every observed failure needs a report with available
+compression measurements and separately stated governance disposition.
+
+**Why:** The operator confirmed the manual routing change worked, then asked
+that subsequent changes continue on live production data and that failures
+produce reports, especially around Nucleus compression and PCM governance.
+
+**How to apply:** Preserve the working manual NC2/native field separation.
+Distinguish API observations from browser-reported observations, confirmed
+retention from unknown retention, and current-failure measurements from
+historical successful measurements. Unknown rates, byte counts or acceptance
+must remain unmeasured/unverified. Metadata report custody and checksums never
+establish PCM approval, signatures or native hardware qualification.

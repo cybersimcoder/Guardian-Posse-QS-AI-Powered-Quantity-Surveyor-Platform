@@ -8,6 +8,10 @@ const authState = vi.hoisted(() => ({
   userId: "fixture-operator",
   source: "platform",
 }));
+const recordFailure = vi.hoisted(() => vi.fn());
+vi.mock("@/hooks/useNucleusFailureReports", () => ({
+  useNucleusFailureReports: () => ({ reports: [], loadError: null, record: recordFailure }),
+}));
 vi.mock("@/lib/authContext", () => ({
   useAuth: () => ({ authSource: authState.source, userId: authState.userId, isSignedIn: true,
     getApiToken: authState.missingGetter ? undefined : async () => authState.token }),
@@ -20,6 +24,7 @@ afterEach(() => {
   cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks();
   authState.missingGetter = false; authState.token = "synthetic-operator-session";
   authState.userId = "fixture-operator"; authState.source = "platform";
+  recordFailure.mockClear();
 });
 const reply = (body: unknown, status = 200) => ({
   ok: status < 400, status, headers: new Headers({ "content-type": "application/json" }),
@@ -55,6 +60,9 @@ describe("Nucleus operator encode/decode contract", () => {
     render(<NucleusCodecPanel />);
     fireEvent.click(screen.getByText("Encode live Mac host telemetry"));
     await screen.findByText("fixture-auth-blocker");
+    expect(recordFailure).toHaveBeenCalledWith(expect.objectContaining({
+      source: "native-host-telemetry", httpStatus: 500, inputBytes: null, payloadBytes: null,
+    }), undefined);
     const history = within(screen.getByRole("region", { name: "Live Mac throughput and governance" }));
     expect(history.getByText("Failed / unverified")).toBeTruthy();
     expect(history.getAllByText(/UNMEASURED/).length).toBeGreaterThan(0);
@@ -221,6 +229,9 @@ describe("Nucleus operator encode/decode contract", () => {
     const decode = screen.getByRole("button", { name: /verify/i });
     fireEvent.click(decode);
     await screen.findByText("Exact-byte restoration failed; no verified roundtrip.");
+    expect(recordFailure).toHaveBeenCalledWith(expect.objectContaining({
+      stage: "integrity", errorCode: "ROUNDTRIP_MISMATCH", inputBytes: 10, payloadBytes: 6,
+    }), undefined);
     expect(JSON.parse(fetcher.mock.calls[1]![1].body).mode).toBe("nc2");
   });
 
