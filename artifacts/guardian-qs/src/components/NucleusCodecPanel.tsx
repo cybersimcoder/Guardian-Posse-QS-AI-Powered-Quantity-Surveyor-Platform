@@ -8,6 +8,9 @@ import {
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { useNucleusOperation } from "@/hooks/useNucleusOperation";
+import { NucleusLiveRuns } from "./NucleusLiveRuns";
+import { appendLiveRun, failedLiveRun, observedApiDuration, verifiedLiveRun,
+  type NucleusLiveRun } from "@/lib/nucleusLiveMeasurements";
 
 const API_BASE = getApiBase();
 
@@ -111,6 +114,7 @@ export function NucleusCodecPanel() {
   const operation = useNucleusOperation(authority);
   const [lastVerifiedAt, setLastVerifiedAt] = useState<string | null>(null);
   const [verifiedRuns, setVerifiedRuns] = useState(0);
+  const [liveRuns, setLiveRuns] = useState<NucleusLiveRun[]>([]);
   const [profile, setProfile] = useState<"field" | "nc2">("field");
   const [encodedInput, setEncodedInput] = useState<string | null>(null);
   const [liveStream, setLiveStream] = useState(false);
@@ -134,6 +138,7 @@ export function NucleusCodecPanel() {
     setEncoding(false); setDecoding(false); setFlowActive(false);
     setEncResult(null); setDecResult(null); setEncodedInput(null);
     setLastVerifiedAt(null); setVerifiedRuns(0); setBarWidth(0);
+    setLiveRuns([]);
     if (animRef.current) clearInterval(animRef.current);
     if (flowRef.current) clearTimeout(flowRef.current);
   }, [authority]);
@@ -153,6 +158,7 @@ export function NucleusCodecPanel() {
     setBarWidth(0);
     setEncResult(null);
     setEncodedInput(null);
+    let requestStartedAt: number | null = null;
 
     try {
       if (live && auth.authSource !== "platform")
@@ -162,6 +168,7 @@ export function NucleusCodecPanel() {
       if (!operation.isCurrent(pending)) return;
       if (pending.controller.signal.aborted) throw new Error("Codec request timed out; execution outcome is unverified.");
       const field = live || profile === "field";
+      requestStartedAt = performance.now();
       const res = await operation.wait(pending, fetch(`${API_BASE}/api/nucleus/${field ? "encode" : "compress-transfer"}`, {
         method:  "POST",
         headers: { ...apiHeaders(), Authorization: `Bearer ${token}` },
@@ -206,7 +213,14 @@ export function NucleusCodecPanel() {
       }
       setEncResult(data);
       if (live) {
-        setLastVerifiedAt(new Date().toISOString());
+        const receivedAt = new Date().toISOString();
+        const run = verifiedLiveRun({
+          receivedAt, elapsedMs: observedApiDuration(requestStartedAt, performance.now()),
+          inputBytes: data.originalBytes!, applicationBytes: data.roundtrip!.applicationPayloadBytes,
+          encoderReference: data.receipt!.sourceReceiptId!, decoderReference: data.decoderReceipt!.sourceReceiptId!,
+        });
+        setLiveRuns(history => appendLiveRun(history, run));
+        setLastVerifiedAt(receivedAt);
         setVerifiedRuns(count => count + 1);
       }
       if (data.ok && data.savingsPercent !== undefined) {
@@ -221,7 +235,11 @@ export function NucleusCodecPanel() {
       }
     } catch (e) {
       if (!operation.isCurrent(pending)) return;
-      if (live) setLiveStream(false);
+      if (live) {
+        setLiveStream(false);
+        const run = failedLiveRun(new Date().toISOString(), observedApiDuration(requestStartedAt, performance.now()));
+        setLiveRuns(history => appendLiveRun(history, run));
+      }
       setEncResult({ ok: false, error: e instanceof Error ? e.message : "Network error" });
     } finally {
       if (!operation.isCurrent(pending)) { operation.finish(pending); return; }
@@ -556,6 +574,8 @@ export function NucleusCodecPanel() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <NucleusLiveRuns runs={liveRuns} />
 
       {/* Footer links */}
       <div className="flex items-center justify-between pt-3 border-t border-slate-800/60">

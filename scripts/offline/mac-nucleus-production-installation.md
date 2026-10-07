@@ -151,6 +151,15 @@ receipt or reuse its checksum as evidence for changed files.
    references. Report raw, codeword, full application-payload and transport
    bytes separately. Raw-retaining GCQ payloads can expand; net bandwidth
    savings remains UNMEASURED without equivalent transport measurements.
+   The panel's live-run history holds only the latest ten verified results or
+   failed requests in page memory. It is not a retained audit ledger, and manual
+   examples never enter it. Its API duration excludes session acquisition but
+   includes request/response and roundtrip checks. Effective input bytes per
+   second is input size divided by that duration, not codec-only throughput,
+   sensor freshness or measured network capacity. Failed requests carry no
+   verified byte/rate measurements; invalid timing remains UNMEASURED. Reconcile
+   retained native and receiver records separately, including work that may have
+   completed after a browser stop.
 8. Re-verify retained local receiver records, applicable signatures,
    owner/workspace/actor and policy scope, continuity, freshness and recorded
    disposition under the actual PCM/governance acceptance procedure.

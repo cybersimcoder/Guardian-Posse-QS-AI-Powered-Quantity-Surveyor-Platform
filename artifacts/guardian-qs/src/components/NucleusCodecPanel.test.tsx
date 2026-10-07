@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { NucleusCodecPanel } from "./NucleusCodecPanel";
 
 const authState = vi.hoisted(() => ({
@@ -37,6 +37,43 @@ function fieldReply() {
 }
 
 describe("Nucleus operator encode/decode contract", () => {
+  it("shows API-inclusive live byte measurements and source references without PCM acceptance", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(fieldReply())));
+    render(<NucleusCodecPanel />);
+    fireEvent.click(screen.getByText("Encode live Mac host telemetry"));
+    await screen.findByText("Round-trip verified");
+    const history = within(screen.getByRole("region", { name: "Live Mac throughput and governance" }));
+    expect(history.getByText("10 B / 100 B")).toBeTruthy();
+    expect(history.getByText("-900 %")).toBeTruthy();
+    expect(history.getByText(/Encoder: fixture-encoder/)).toBeTruthy();
+    expect(history.getByText(/Decoder: fixture-decoder/)).toBeTruthy();
+    expect(history.getByText("UNVERIFIED")).toBeTruthy();
+    expect(history.getByText(/not network capacity/)).toBeTruthy();
+  });
+  it("does not turn a failed live request into zero-rate or zero-byte telemetry", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply({ ok: false, error: "fixture-auth-blocker" }, 500)));
+    render(<NucleusCodecPanel />);
+    fireEvent.click(screen.getByText("Encode live Mac host telemetry"));
+    await screen.findByText("fixture-auth-blocker");
+    const history = within(screen.getByRole("region", { name: "Live Mac throughput and governance" }));
+    expect(history.getByText("Failed / unverified")).toBeTruthy();
+    expect(history.getAllByText(/UNMEASURED/).length).toBeGreaterThan(0);
+    expect(history.queryByText("0 B/s")).toBeNull();
+    expect(history.queryByText("Verified")).toBeNull();
+  });
+  it("excludes manual examples from the live timeline and clears measurements on account change", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(fieldReply())));
+    const view = render(<NucleusCodecPanel />);
+    fireEvent.click(screen.getByText("Encode Payload"));
+    await screen.findByText("Round-trip verified");
+    expect(screen.getByText(/No live Mac measurements yet/)).toBeTruthy();
+    fireEvent.click(screen.getByText("Encode live Mac host telemetry"));
+    await screen.findByText("10 B / 100 B");
+    authState.userId = "different-fixture-operator";
+    view.rerender(<NucleusCodecPanel />);
+    expect(screen.getByText(/No live Mac measurements yet/)).toBeTruthy();
+    expect(screen.queryByText("10 B / 100 B")).toBeNull();
+  });
   it.each(["truthy flag", "bad hash", "invalid bytes", "false savings"])("rejects unsupported proof %s", async mode => {
     const data: any = fieldReply();
     if (mode === "truthy flag") data.roundtrip.verified = "true";

@@ -26,3 +26,16 @@ retained governance acceptance separate. Do not infer PCM approval from codec
 success or call service liveness proof of end-to-end governed routing.
 Keep recovery gates for state-changing work, but do not make completing archive
 review a prerequisite for bounded read-only diagnosis of a Nucleus flow blocker.
+
+Keep operator-facing throughput observations separate from durable governance
+custody. A page-local run history is not the retained receipt ledger, and a
+request-inclusive input rate is not codec-only or network-capacity evidence.
+
+**Why:** A raw-retaining governed roundtrip includes restoration, receipt work
+and API overhead; labeling its effective rate as compression-engine or link
+capacity would misstate what was measured. Browser outcomes also cannot settle
+the disposition of server work that outlives the page.
+
+**How to apply:** Define each rate's byte basis and time scope, retain expansion
+as negative savings, exclude manual examples from live histories and leave
+failed-capture rates unmeasured. Verify retained PCM records independently.
