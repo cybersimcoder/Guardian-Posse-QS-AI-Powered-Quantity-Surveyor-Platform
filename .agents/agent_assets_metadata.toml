@@ -1936,3 +1936,17 @@ mtime_ms = 1791340087526
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/78aef728-80c1-4284-b97e-f3f8cf6c5a5f/d2898ba5-0029-40a6-a7c0-19008d33928e"
 storage_version_token = "1791340165619262"
 content_type = "text/html"
+
+[[outputs]]
+id = "PINRO9miXbWlNxs6vCwFD"
+uri = "file://exports/mac-hub/mac-hub-archive-routine-policy.html"
+type = "html"
+title = "CPWEAEO — Classify retained routines and trigger targets"
+description = "Read-only check of the same hash-bound Mac backup. Classifies finite supported routine bodies and headers, links trigger targets privately by archive ordinal, and flags unsupported syntax, ambiguous bindings and WHEN expressions. Returns no private names or literals; does not restore or approve full executable-schema safety."
+logical_id = "96582b4c-6e8c-446c-9ec1-ef6913835098"
+content_hash = "sha256:2dca6e22bc7c0d70e721f8fa4ef8baa45efb9a8fa0e7dc4ac770cded3ba1512a"
+size = 37186
+mtime_ms = 1791340505091
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/96582b4c-6e8c-446c-9ec1-ef6913835098/ddedc1f6-89f2-4e61-8864-17990a479600"
+storage_version_token = "1791340579191353"
+content_type = "text/html"

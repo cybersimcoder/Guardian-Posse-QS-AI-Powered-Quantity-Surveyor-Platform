@@ -194,6 +194,18 @@ only outer whitespace, and return bounded matches or review-required flags.
 Check signatures and execution attributes separately. A definition match is
 not installed-release attestation, trigger-binding review or restore approval.
 
+Do not treat unqualified SQL calls as known built-ins merely because their names
+look familiar.
+
+**Why:** An explicit search path can put a user schema before `pg_catalog`.
+A routine body containing an unqualified `now()` therefore does not establish
+which function will execute, even when its text resembles a timestamp-only guard.
+
+**How to apply:** Require explicit catalog qualification or independently reviewed
+name resolution when classifying archive expressions. Finite syntax classes and
+trigger-target links remain bounded observations, never full schema or restore
+approval.
+
 Validate native catalog JSON types against real PostgreSQL, not only mocked
 JavaScript metadata. PostgreSQL JSON conversion serializes an uncast OID as a
 string; project a numeric SQL type when the contract requires a JSON number.

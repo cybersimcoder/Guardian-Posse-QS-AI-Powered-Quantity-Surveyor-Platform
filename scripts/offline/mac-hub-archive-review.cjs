@@ -204,6 +204,7 @@ function collect({ binding, references, ...deps }) {
   for (const f of binding.files) requireNoGrantingACL(path.join(directory, f.name), execute);
   for (const f of binding.files) contents[f.name] = readBoundFile(io, path.join(directory, f.name), uid, f, f.name !== "database.dump");
   const toc = tocInventory(contents["archive-list.txt"]), schema = schemaInventory(contents["schema-review.sql"], references);
+  const routinePolicy = deps.schemaPolicy ? deps.schemaPolicy(contents["schema-review.sql"]) : null;
   // Rebind every retained artifact after parsing; no immutable schema is changed.
   for (const f of binding.files) readBoundFile(io, path.join(directory, f.name), uid, f);
   for (const d of dirs) {
@@ -217,7 +218,8 @@ function collect({ binding, references, ...deps }) {
     status: "EXACT_ARCHIVE_REVIEW_INVENTORY_OBSERVED", reportedArtifactHashesMatch: true,
     clusterFingerprint: binding.clusterFingerprint, databaseFingerprint: binding.databaseFingerprint,
     targetBindingScope: "OPERATOR_REPORTED_BACKUP_FILES_NOT_LIVE_DATABASE_OR_SIGNED_ATTESTATION",
-    toc, executableSchema: schema, privateNamesBodiesAndUnknownDigestsReturned: false,
+    toc, executableSchema: schema, ...(routinePolicy ? { routineAndTriggerPolicy: routinePolicy } : {}),
+    privateNamesBodiesAndUnknownDigestsReturned: false,
     databaseAccess: "NONE", subprocessesStarted: true, subprocessScope: "NATIVE_ACL_METADATA_ONLY",
     localFilesWritten: false, sqlExecuted: false,
     tableRecords: "ARCHIVE_HASHED_LOCALLY_NOT_PARSED_OR_RETURNED", archiveReview: "INCOMPLETE_INVENTORY_ONLY",

@@ -90,6 +90,13 @@ receipt or reuse its checksum as evidence for changed files.
     It never executes SQL or returns private names, bodies or unknown hashes.
     Its lexical inventory does not review signatures, attributes, dependencies,
     expressions or trigger behavior and does not grant restore authority.
+    The optional retained-archive routine policy classifies only finite supported
+    PL/pgSQL bodies/headers and links zero-argument trigger calls by private
+    archive identity. Unknown syntax, ambiguous targets and WHEN expressions
+    remain review-required. Unqualified timestamp calls need search-path review.
+    No private names, literal messages or unknown body hashes are returned.
+    Even all matched classes leave full executable-schema review and recovery
+    acceptance incomplete; this check never creates or restores a database.
 2. Transfer a clean immutable candidate into a new approved destination. Verify
    its complete source binding and selected installer/legal source. Install
    frozen dependencies under the qualified scoped manager, without inherited
