@@ -1866,3 +1866,17 @@ mtime_ms = 1791335942329
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ee456a1e-8161-4c58-89cf-d0bcb875ff2f/b8bda593-d442-4c30-8966-2823e34dbca1"
 storage_version_token = "1791335977954325"
 content_type = "text/html"
+
+[[outputs]]
+id = "5qrRdeBQ7CLQgpeJcTaE4"
+uri = "file://exports/mac-hub/mac-clerk-config-presence-readonly.html"
+type = "html"
+title = "CPWEAEO — Mac Clerk configuration presence"
+description = "Approved local read of the protected Hub configuration. Returns only defined/nonempty flags for selected Clerk settings. No credential values or hashes, SQL, network calls, account creation, writes, restarts or Encode retries. Running API configuration and offline login remain unverified."
+logical_id = "fef7e16f-01d4-4c9e-adee-0416b2e2794a"
+content_hash = "sha256:2cf93c4e03cbfb6c060b065c2ed54aeac6364cc83f7078173ed5fe0c0a10e4f1"
+size = 44286
+mtime_ms = 1791336875336
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fef7e16f-01d4-4c9e-adee-0416b2e2794a/5f5a7df9-a27b-4553-9cff-39cf3dda1900"
+storage_version_token = "1791336915788278"
+content_type = "text/html"

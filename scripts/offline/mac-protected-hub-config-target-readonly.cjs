@@ -50,7 +50,7 @@ function readBytes(io, fd, length, state) {
     return bytes;
   } catch (error) { bytes.fill(0); throw error; }
 }
-function readProtectedTarget({ io = fs, uid, home, state }) {
+function readProtectedConfiguration({ io = fs, uid, home, state }, inspect) {
   const root = path.join(io.realpathSync(home), "GuardianPosseHub");
   const rootBefore = io.lstatSync(root);
   if (!rootBefore.isDirectory() || rootBefore.isSymbolicLink() ||
@@ -64,7 +64,7 @@ function readProtectedTarget({ io = fs, uid, home, state }) {
     const opened = io.fstatSync(fd);
     if (!privateFile(opened, uid) || !sameFile(before, opened)) stop("PROTECTED_CONFIG_CHANGED_DURING_READ");
     bytes = readBytes(io, fd, opened.size, state);
-    const target = parseTarget(bytes.toString("utf8"));
+    const target = inspect(bytes.toString("utf8"));
     second = readBytes(io, fd, opened.size, state);
     const after = io.fstatSync(fd), pathname = io.lstatSync(file), rootAfter = io.lstatSync(root);
     if (!bytes.equals(second) || !sameFile(opened, after) || !sameFile(opened, pathname) ||
@@ -77,6 +77,9 @@ function readProtectedTarget({ io = fs, uid, home, state }) {
     bytes?.fill(0); second?.fill(0);
     if (fd !== undefined) io.closeSync(fd);
   }
+}
+function readProtectedTarget(options) {
+  return readProtectedConfiguration(options, parseTarget);
 }
 const CATALOG_SQL = `SELECT pg_catalog.json_build_object('databases',
   COALESCE((SELECT pg_catalog.json_agg(x) FROM (
@@ -160,4 +163,4 @@ function failure(error) {
     credentialValuesReturned: false, configuredCredentialsUsed: false, configFilesWritten: false,
     historicalAccountStore: "NOT_VERIFIED" };
 }
-module.exports = { parseTarget, readProtectedTarget, compare, collect, failure, CATALOG_SQL };
+module.exports = { parseTarget, readProtectedTarget, readProtectedConfiguration, compare, collect, failure, CATALOG_SQL };
