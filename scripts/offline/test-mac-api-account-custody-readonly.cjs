@@ -136,6 +136,22 @@ test("unsupported hosts and root stop before executing any child", async () => {
     await assert.rejects(c.collect({ ...v, execute: () => assert.fail("Must not execute") }),
       e => e.code === "NATIVE_MAC_NONROOT_REQUIRED");
 });
+test("separately approved extension runs only after the API-bound observation is rechecked", async () => {
+  const f = fixture();
+  let invoked = false;
+  const result = await c.collect({ ...f.deps, afterBoundObservation: context => {
+    invoked = true;
+    assert.equal(f.calls.filter(v => v.exe === "/fixture/psql").length, 4);
+    assert.equal(context.database, "fixture_hub");
+    assert.equal(context.cluster, "123456789");
+    assert.equal(context.databaseOid, "123");
+    assert.equal(context.password, undefined);
+    assert.equal(context.config, undefined);
+    return [{ databaseFingerprint: "a".repeat(64), accountCount: 5 }];
+  } });
+  assert.equal(invoked, true);
+  assert.equal(result.additionalDatabases[0].accountCount, 5);
+});
 test("unknown error codes and private exception values never enter delivered output", () => {
   const result = c.failure({ code: "PRIVATE_VALUE", message: "private-value", stderr: "private-value" });
   assert.equal(result.reason, "CUSTODY_OBSERVATION_UNAVAILABLE");

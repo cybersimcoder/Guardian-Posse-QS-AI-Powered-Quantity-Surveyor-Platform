@@ -185,6 +185,14 @@ async function collect(deps = {}) {
       currentApi.length !== 1 || currentApi[0].pid !== api[0].pid ||
       !/^node/i.test(currentApi[0].command))
     stop("BINDING_CHANGED_DURING_OBSERVATION");
+  // Finish/recheck the API binding BEFORE the wider scan: idle API pool sessions
+  // may close normally during a scan. Each wider session has its own cluster
+  // identity guard. Never describe that wider scan as an atomic snapshot.
+  const additional = deps.afterBoundObservation
+    ? await deps.afterBoundObservation({
+      cluster: first.cluster, database, databaseOid: tables.databaseOid,
+      read: (targetDatabase, sql) => readSql(client, env(targetDatabase), sql, execute)
+    }) : null;
   return {
     schema: "gp.mac-api.account-custody-observation.v1",
     status: "BOUND_DATABASE_ACCOUNT_METADATA_OBSERVED",
@@ -192,6 +200,7 @@ async function collect(deps = {}) {
     clusterFingerprint: fingerprint("pg-system-identifier", first.cluster),
     databaseFingerprint: fingerprint("pg-database", `${first.cluster ?? "unattested"}:${tables.databaseOid}:${database}`),
     accountTablePresent: tables.tables.length === 1, accountCount, countStatus,
+    ...(additional ? { additionalDatabases: additional } : {}),
     apiConnectionBinding: "OBSERVED_AND_RECHECKED_METADATA_ONLY",
     intendedAccountStore: "NOT_VERIFIED", loadedRuntimeBinding: "NOT_VERIFIED",
     credentialFilesRead: false, accountContentsReturned: false, databaseWrites: false,
@@ -209,7 +218,11 @@ function failure(error) {
     "POSTGRES_SOCKET_NOT_UNIQUE", "POSTGRES_SOCKET_OWNER_UNVERIFIED",
     "EXISTING_PSQL_NOT_IDENTIFIED", "EXISTING_PSQL_METADATA_UNACCEPTABLE",
     "BOUND_DATABASE_METADATA_UNVERIFIED", "ACCOUNT_TABLE_AMBIGUOUS",
-    "ACCOUNT_COUNT_UNVERIFIED", "BINDING_CHANGED_DURING_OBSERVATION"
+    "ACCOUNT_COUNT_UNVERIFIED", "BINDING_CHANGED_DURING_OBSERVATION",
+    "DISCOVERY_APPROVAL_BINDING_REQUIRED", "APPROVED_CLUSTER_FINGERPRINT_MISMATCH",
+    "APPROVED_API_DATABASE_FINGERPRINT_MISMATCH", "CLUSTER_DATABASE_COUNT_EXCEEDS_BOUND",
+    "CLUSTER_DATABASE_CATALOG_UNVERIFIED", "DISCOVERY_DATABASE_IDENTITY_CHANGED",
+    "DISCOVERY_COUNT_UNVERIFIED", "DISCOVERY_CLUSTER_SESSION_MISMATCH"
   ]);
   return { schema: "gp.mac-api.account-custody-observation.v1", status: "STOPPED",
     reason: reasons.has(error?.code) ? error.code : "CUSTODY_OBSERVATION_UNAVAILABLE",

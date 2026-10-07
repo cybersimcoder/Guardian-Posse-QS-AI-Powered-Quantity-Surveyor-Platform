@@ -1838,3 +1838,17 @@ mtime_ms = 1791334611497
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c5ab379d-e7de-4ca0-82ce-48da1c87bea0/c7f5a5fc-2a6b-45ad-93fa-fd59423e2553"
 storage_version_token = "1791334686254786"
 content_type = "text/html"
+
+[[outputs]]
+id = "bhfJXxvuBQ7gshGNbcqaB"
+uri = "file://exports/mac-hub/mac-same-cluster-account-discovery-readonly.html"
+type = "html"
+title = "CPWEAEO — Same-cluster account discovery, read-only"
+description = "Pinned to your observed cluster and API-database fingerprints. Checks only platform_users metadata and aggregate counts in up to 12 other non-template databases on that cluster. No names, account contents, credentials, writes, restarts or telemetry capture."
+logical_id = "08694556-c44a-4f53-b1c7-34ef1dde6591"
+content_hash = "sha256:79d4f839b109f86513a77ad188da10c5e11f07fec44c19fa18c063da3c23c046"
+size = 27983
+mtime_ms = 1791335147393
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/08694556-c44a-4f53-b1c7-34ef1dde6591/79e855f8-f839-49e6-98af-e724be03a560"
+storage_version_token = "1791335287341562"
+content_type = "text/html"

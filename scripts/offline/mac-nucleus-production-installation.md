@@ -51,6 +51,14 @@ receipt or reuse its checksum as evidence for changed files.
     credentials or searches other databases for accounts. Its fixed 18080/5432
     profile must match prior target observations. A successful read is neither
     historical-store acceptance nor proof of the loaded application build.
+    A separately approved same-cluster search can use
+    `mac-same-cluster-account-discovery-readonly.cjs`, bound to the observed
+    cluster and API-database fingerprints. It checks each wider SQL session's
+    cluster identity before inspecting only `platform_users` metadata/counts,
+    refuses more than 12 other non-template databases, and returns no database
+    names or account contents. Uncountable targets remain explicit. Positive
+    counts are possible store leads, never historical-identity acceptance or
+    permission to switch the runtime, recover state, or initialize accounts.
 2. Transfer a clean immutable candidate into a new approved destination. Verify
    its complete source binding and selected installer/legal source. Install
    frozen dependencies under the qualified scoped manager, without inherited
