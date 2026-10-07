@@ -4425,6 +4425,104 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  */
 export type GeospatialGovernanceSignatureParameter = string;
 
+export type GetNativeBridgeResults200Schema = typeof GetNativeBridgeResults200Schema[keyof typeof GetNativeBridgeResults200Schema];
+
+
+export const GetNativeBridgeResults200Schema = {
+  'gprtoshublive-resultsv1': 'gp.rtos.hub.live-results.v1',
+} as const;
+
+export type GetNativeBridgeResults200IdentityDomain = typeof GetNativeBridgeResults200IdentityDomain[keyof typeof GetNativeBridgeResults200IdentityDomain];
+
+
+export const GetNativeBridgeResults200IdentityDomain = {
+  platform: 'platform',
+} as const;
+
+export type GetNativeBridgeResults200Status = typeof GetNativeBridgeResults200Status[keyof typeof GetNativeBridgeResults200Status];
+
+
+export const GetNativeBridgeResults200Status = {
+  available: 'available',
+  unconfigured: 'unconfigured',
+} as const;
+
+export type GetNativeBridgeResults200BridgesItemState = typeof GetNativeBridgeResults200BridgesItemState[keyof typeof GetNativeBridgeResults200BridgesItemState];
+
+
+export const GetNativeBridgeResults200BridgesItemState = {
+  available: 'available',
+  unavailable: 'unavailable',
+  integrity_error: 'integrity_error',
+  quarantined: 'quarantined',
+} as const;
+
+export type GetNativeBridgeResults200BridgesItemJobsItemAction = typeof GetNativeBridgeResults200BridgesItemJobsItemAction[keyof typeof GetNativeBridgeResults200BridgesItemJobsItemAction];
+
+
+export const GetNativeBridgeResults200BridgesItemJobsItemAction = {
+  nc2roundtrip: 'nc2.roundtrip',
+} as const;
+
+export type GetNativeBridgeResults200BridgesItemJobsItemPhase = typeof GetNativeBridgeResults200BridgesItemJobsItemPhase[keyof typeof GetNativeBridgeResults200BridgesItemJobsItemPhase];
+
+
+export const GetNativeBridgeResults200BridgesItemJobsItemPhase = {
+  queued: 'queued',
+  accepted: 'accepted',
+  completed: 'completed',
+  failed: 'failed',
+  interrupted: 'interrupted',
+  expired: 'expired',
+  denied: 'denied',
+} as const;
+
+export type GetNativeBridgeResults200BridgesItemJobsItem = {
+  jobId: string;
+  action: GetNativeBridgeResults200BridgesItemJobsItemAction;
+  phase: GetNativeBridgeResults200BridgesItemJobsItemPhase;
+  timestamp: string;
+  /** @nullable */
+  inputSha256: string | null;
+  /** @nullable */
+  inputBytes: number | null;
+  /** @nullable */
+  encodedBytes: number | null;
+  /** @nullable */
+  encodedSha256: string | null;
+  ticketHash: string;
+  /** @nullable */
+  receiptHash: string | null;
+  signatureVerified: boolean;
+  /** @nullable */
+  processTerminationVerified: boolean | null;
+  /** @nullable */
+  reason: string | null;
+};
+
+export type GetNativeBridgeResults200BridgesItem = {
+  projectId: number;
+  nodeId: string;
+  state: GetNativeBridgeResults200BridgesItemState;
+  /** @nullable */
+  reason: string | null;
+  capturedAt: string;
+  totalJobs: number;
+  truncated: boolean;
+  jobs: GetNativeBridgeResults200BridgesItemJobsItem[];
+};
+
+export type GetNativeBridgeResults200 = {
+  schema: GetNativeBridgeResults200Schema;
+  identityDomain: GetNativeBridgeResults200IdentityDomain;
+  capturedAt: string;
+  status: GetNativeBridgeResults200Status;
+  productionReady: false;
+  /** @nullable */
+  reason: string | null;
+  bridges: GetNativeBridgeResults200BridgesItem[];
+};
+
 export type ReviewLocalHubLearningCandidate200 = {
   candidate: HubLearningCandidate;
 };

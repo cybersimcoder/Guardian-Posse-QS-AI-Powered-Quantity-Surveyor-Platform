@@ -58,3 +58,11 @@ Another setup-hook pitfall is documented in [hook cleanup returns](vitest-hook-c
 ## How to apply
 
 Any time you write a Vitest test that mocks a module where the mock's behavior needs to vary per test (different DB row content, different session state, etc.), use `vi.fn()` in the factory and `vi.mocked(...).mockImplementation(...)` in `beforeEach`/individual test setup. This applies to all route integration tests that mock `@workspace/db`.
+
+## Filesystem checks versus browser module URLs
+
+Run pure filesystem source checks in the Node test environment and resolve paths from the artifact's working directory, not a browser-transformed module URL.
+
+**Why:** Vite/jsdom can turn `import.meta.url` into a browser `/src/` URL. Resolving a filesystem path from that value produces false missing-file failures even when the source exists.
+
+**How to apply:** Use the Node environment for source-coverage guards. Keep browser component behavior tests in jsdom; do not weaken their assertions to compensate for a filesystem URL mismatch.

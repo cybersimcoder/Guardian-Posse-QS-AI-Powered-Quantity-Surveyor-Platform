@@ -48,6 +48,104 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /platform/hub-governor/native-results:
+    get:
+      operationId: getNativeBridgeResults
+      tags: [native-bridge-results]
+      summary: Read currently owned local GP_RTOS bridge journals
+      description: Local platform bearer only; rejects cookies and mixed identity. Read-only signed journal projection, never execution, approval, hardware attestation or certification.
+      responses:
+        "200":
+          description: Verified owner-scoped source snapshot, or explicit unconfigured source
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [schema, identityDomain, capturedAt, status, productionReady, bridges, reason]
+                properties:
+                  schema:
+                    type: string
+                    enum: [gp.rtos.hub.live-results.v1]
+                  identityDomain:
+                    type: string
+                    enum: [platform]
+                  capturedAt:
+                    type: string
+                    format: date-time
+                  status:
+                    type: string
+                    enum: [available, unconfigured]
+                  productionReady:
+                    type: boolean
+                    enum: [false]
+                  reason:
+                    type: [string, "null"]
+                  bridges:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [projectId, nodeId, state, reason, jobs, capturedAt, totalJobs, truncated]
+                      properties:
+                        projectId:
+                          type: integer
+                        nodeId:
+                          type: string
+                        state:
+                          type: string
+                          enum: [available, unavailable, integrity_error, quarantined]
+                        reason:
+                          type: [string, "null"]
+                        capturedAt:
+                          type: string
+                          format: date-time
+                        totalJobs:
+                          type: integer
+                        truncated:
+                          type: boolean
+                        jobs:
+                          type: array
+                          items:
+                            type: object
+                            additionalProperties: false
+                            required: [jobId, action, phase, timestamp, inputSha256, inputBytes, encodedBytes, encodedSha256, ticketHash, receiptHash, signatureVerified, processTerminationVerified, reason]
+                            properties:
+                              jobId:
+                                type: string
+                              action:
+                                type: string
+                                enum: [nc2.roundtrip]
+                              phase:
+                                type: string
+                                enum: [queued, accepted, completed, failed, interrupted, expired, denied]
+                              timestamp:
+                                type: string
+                                format: date-time
+                              inputSha256:
+                                type: [string, "null"]
+                              inputBytes:
+                                type: [integer, "null"]
+                              encodedBytes:
+                                type: [integer, "null"]
+                              encodedSha256:
+                                type: [string, "null"]
+                              ticketHash:
+                                type: string
+                              receiptHash:
+                                type: [string, "null"]
+                              signatureVerified:
+                                type: boolean
+                              processTerminationVerified:
+                                type: [boolean, "null"]
+                              reason:
+                                type: [string, "null"]
+        "401":
+          description: Missing, inactive or ambiguous local platform identity
+        "400":
+          description: Query parameters are not accepted
+        "503":
+          description: Local ownership store or trusted registry unavailable
   /nucleus/failure-reports:
     get:
       operationId: getNucleusFailureReports

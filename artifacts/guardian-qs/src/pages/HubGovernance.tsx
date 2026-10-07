@@ -1,3 +1,4 @@
+import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { Link } from "wouter";
 import { HubGovernanceTelemetry } from "@/components/HubGovernanceTelemetry";
 import { NucleusOperatorTelemetry } from "@/components/NucleusOperatorTelemetry";
@@ -34,6 +35,7 @@ function OperatorView({ localAccount = false }: { localAccount?: boolean }) {
         <MacHubNetworkControl localAccount={localAccount} />
         {localAccount && <LocalHubFleetView title="Hub-received Pi fleet" embedded />}
         {localAccount && <LocalPiGovernanceTelemetry />}
+        <NativeBridgeResults />
         <NucleusOperatorTelemetry />
         {localAccount && <p className="text-xs text-slate-400" data-testid="local-governor-identity-gap">
           Separate local-project ownership; no Clerk/email binding is inferred. Existing QS projects remain separate.

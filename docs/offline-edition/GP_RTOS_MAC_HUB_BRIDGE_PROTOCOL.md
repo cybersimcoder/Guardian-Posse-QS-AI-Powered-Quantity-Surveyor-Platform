@@ -30,6 +30,8 @@ Receipts contain hashes and counts, not the input or encoded payload.
   canonical signature and binding checks.
 - `scripts/offline/gp-rtos-bridge-process.mjs`: fixed argv, scrubbed environment,
   bounded pipes/deadlines, process-group cancellation and bounded completion.
+- `scripts/offline/gp-rtos-bridge-projection.mjs`: read-only public-key verifier
+  and owner-scoped results projection; never loads a private signing key.
 
 The existing public GP_RTOS dispatch registry does not become a native executor.
 The transaction-held Guardian Governor v1 deterministic adapters are unchanged;
@@ -119,8 +121,51 @@ retained in `jobs/<jobId>/`; complete pairs are copied to `outbox/<jobId>.json`.
 `collectHubReceipts` re-verifies actual journal pairs against the pinned node,
 scope, configuration and chain. It never uploads, repairs missing outcomes or
 substitutes registry counters. `verifyReceiptPair` is the shared Hub verifier.
-The feed is prepared for integration; it is **not yet projected into the live
-Hub UI, PCM ledger or VeriGate acceptance chain**.
+The feed is now connected in source to the Hub, GP_RTOS, Nucleus, PCM, VeriGate,
+SpiderClaw and LSOA results views. This does **not** mean the installed Mac has
+received those changes or that receipts entered the PCM/VeriGate acceptance
+chains; the live issuer and independent ledger admissions remain separate.
+
+### Read-only live screens and native binding
+
+`GET /api/platform/hub-governor/native-results` requires an unambiguous verified
+local platform bearer (no cookies or Clerk identity mixing), then checks the
+account's current active state and local-project ownership in PostgreSQL on
+every request. Browser paths, owner IDs and configuration pins are not accepted
+as selectors. The response is `Cache-Control: no-store`.
+
+On the installed API host, an independently reviewed, owner-only regular file
+at `$HOME/Library/Application Support/GuardianPosse/GP_RTOS/bridge-bindings.json`
+has exactly this structure:
+
+```text
+schema: gp.rtos.hub.bindings.v1
+bindings: [
+  { ownerId, projectId, workspaceId, nodeId, configFile, configHash }
+]
+```
+
+`ownerId` is the actual verified local account UUID; `projectId` is an integer
+from that account's **local** Governor project namespace. All other IDs and
+the exact configuration file-byte hash must match the independently approved
+bridge configuration. Only an authorized target operator provisions this file;
+there is no browser API for changing bindings or joining email identities.
+Do not derive trust pins from a same-channel download or replace existing keys.
+
+The projection uses pinned public keys, validates immutable acceptance/terminal
+pairs, and distinguishes signed queued approvals, expiry, revocation, denied
+attempts, failures and unknown-stop interruptions. It does not read queued raw
+input files merely to render them. A missing source or failed signature is an
+explicit unavailable/integrity state; one broken bridge does not hide another.
+Views show the latest 250 events with a total/truncation notice. Oversized
+directories fail explicitly rather than permitting unbounded reads.
+
+All result panels use one shared hook, refresh every five seconds while visible,
+support manual refresh, show capture/fetch times, clear on identity/logout and
+401/403, and label retained data stale on transient failures. Hosted-only
+sessions do not fetch Mac-local journals or borrow a Clerk/Pi identity. Missing
+bindings remain unavailable, never simulated. These readback signatures are
+not new execution permissions, independent process attestation or certification.
 
 CLI modes:
 
@@ -171,13 +216,14 @@ disabled to prevent unreviewed recovery. The old idle-binary proposal is not
 the bridge proposal; do not register either until separately approved.
 
 The current two-file Mac candidate archive does **not** contain these JavaScript
-modules. Source handoff must independently review/pin all three modules together
+modules. Source handoff must independently review/pin all four modules together
 before staging them. No source bundle, publisher signature or actual Mac
 acceptance was fabricated by these tests.
 
 Remaining gates: approved source handoff; Mac build; existing Apple and publisher
 signing; approved Hub identity/policy/key mapping; authenticated approval issuer
-and owner-scoped receipt projection; no-collision startup survey; synthetic
+and target qualification of the prepared owner-scoped receipt projection;
+no-collision startup survey; synthetic
 round-trip/revocation/crash tests on the Mac; independent target acceptance and
 rollback approval. The installer still rejects `--activate`.
 

@@ -8,6 +8,7 @@
 // re-run on the Sovereign Site Composer output — proving the site is
 // verifiable through the same dual-gate math that governs every data stream.
 
+import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -166,6 +167,7 @@ export default function VeriGateSovereignBridge() {
 
   return (
     <div style={{ background: BG, minHeight: "100vh", color: "#e2e8f0" }}>
+      <div className="mx-auto max-w-5xl px-6 pt-4"><NativeBridgeResults /></div>
 
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden border-b" style={{ borderColor: BORDER }}>

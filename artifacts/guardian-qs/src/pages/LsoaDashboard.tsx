@@ -4,6 +4,7 @@
  * Auto-refreshes, plain-English status, no jargon on first glance.
  */
 
+import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { useState, useEffect, useCallback, useRef } from "react";
 import SiteMeta from "@/components/SiteMeta";
 import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
@@ -371,6 +372,7 @@ export default function LsoaDashboard() {
 
   return (
     <div style={{ background: BG, minHeight: "100vh", color: FG, fontFamily: "system-ui, -apple-system, sans-serif" }}>
+      <div className="mx-auto max-w-5xl px-6 pt-4"><NativeBridgeResults /></div>
       <style>{`
         @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
         @keyframes spin { to{transform:rotate(360deg)} }

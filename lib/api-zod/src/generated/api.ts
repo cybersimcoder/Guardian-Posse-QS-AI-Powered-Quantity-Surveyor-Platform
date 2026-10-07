@@ -9,6 +9,44 @@ import * as zod from 'zod';
 
 
 /**
+ * Local platform bearer only; rejects cookies and mixed identity. Read-only signed journal projection, never execution, approval, hardware attestation or certification.
+ * @summary Read currently owned local GP_RTOS bridge journals
+ */
+export const GetNativeBridgeResultsResponse = zod.object({
+  "schema": zod.enum(['gp.rtos.hub.live-results.v1']),
+  "identityDomain": zod.enum(['platform']),
+  "capturedAt": zod.date(),
+  "status": zod.enum(['available', 'unconfigured']),
+  "productionReady": zod.literal(false),
+  "reason": zod.string().nullable(),
+  "bridges": zod.array(zod.object({
+  "projectId": zod.number().int(),
+  "nodeId": zod.string(),
+  "state": zod.enum(['available', 'unavailable', 'integrity_error', 'quarantined']),
+  "reason": zod.string().nullable(),
+  "capturedAt": zod.date(),
+  "totalJobs": zod.number().int(),
+  "truncated": zod.boolean(),
+  "jobs": zod.array(zod.object({
+  "jobId": zod.string(),
+  "action": zod.enum(['nc2.roundtrip']),
+  "phase": zod.enum(['queued', 'accepted', 'completed', 'failed', 'interrupted', 'expired', 'denied']),
+  "timestamp": zod.date(),
+  "inputSha256": zod.string().nullable(),
+  "inputBytes": zod.number().int().nullable(),
+  "encodedBytes": zod.number().int().nullable(),
+  "encodedSha256": zod.string().nullable(),
+  "ticketHash": zod.string(),
+  "receiptHash": zod.string().nullable(),
+  "signatureVerified": zod.boolean(),
+  "processTerminationVerified": zod.boolean().nullable(),
+  "reason": zod.string().nullable()
+}))
+}))
+})
+
+
+/**
  * @summary Latest 25 failure metadata reports for the verified current identity
  */
 export const GetNucleusFailureReportsResponse = zod.object({

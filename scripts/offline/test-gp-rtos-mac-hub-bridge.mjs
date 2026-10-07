@@ -10,6 +10,7 @@ import { canonical, keyId, sha256, signedEnvelope, verifyReceiptPair, validateWo
 import { loadBridge, executeTicket, collectHubReceipts, reconcileInterrupted,
   submitHubJob, launchdProposal, serveInbox } from "./gp-rtos-mac-hub-bridge.mjs";
 import { runNativeWorker } from "./gp-rtos-bridge-process.mjs";
+import { readBridgeProjection, readOwnedNativeResults } from "./gp-rtos-bridge-projection.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const bin = path.join(repo, "native/gp-rtos-harness/build/gp_rtos_service");
@@ -28,7 +29,7 @@ function fixture(t) {
   const priv = pair => pair.privateKey.export({ type: "pkcs8", format: "pem" });
   const config = {
     schema: "gp.rtos.mac.bridge-config.v1", ownerId: "owner-a", workspaceId: "workspace-a",
-    projectId: "project-a", nodeId: "node-a", policyDigest: sha256("test-only-policy"),
+    projectId: "1", nodeId: "node-a", policyDigest: sha256("test-only-policy"),
     binaryPath: bin, binarySha256: sha256(fs.readFileSync(bin)), appleTeamId: "TESTTEAM00",
     authorityPublicKeyFile: write("authority-public.pem", pub(authority)),
     authorityKeyId: keyId(authority.publicKey),
@@ -256,4 +257,77 @@ test("reconciliation refuses a live or reused supervisor PID without changing ou
     canonical({ pid: process.pid }), { mode: 0o600 });
   assert.throws(() => reconcileInterrupted(f.bridge), /active_or_reused_pid_requires_review/);
   assert.equal(collectHubReceipts(f.bridge).receipts[0].terminal.body.phase, "completed");
+});
+
+function binding(f) {
+  return { ownerId: f.config.ownerId, projectId: 1, workspaceId: f.config.workspaceId,
+    nodeId: f.config.nodeId, configFile: f.configFile, configHash: f.pin };
+}
+test("live projection reads genuine signed results without accessing a private key", async t => {
+  const f = fixture(t);
+  await executeTicket(f.bridge, f.ticket(), f.input);
+  fs.unlinkSync(f.config.nodePrivateKeyFile);
+  const result = readBridgeProjection(binding(f), Date.now(), f.root);
+  assert.equal(result.state, "available");
+  assert.equal(result.jobs[0].phase, "completed");
+  assert.equal(result.jobs[0].signatureVerified, true);
+  assert.equal(result.jobs[0].encodedBytes, collectHubReceipts(f.bridge).receipts[0].terminal.body.result.encodedBytes);
+  const serialized = JSON.stringify(result);
+  assert.ok(!serialized.includes(f.configFile));
+  assert.ok(!serialized.includes("PRIVATE KEY"));
+  assert.ok(!serialized.includes(f.input.toString()));
+});
+test("queued, expired and revoked approvals remain distinct from execution", t => {
+  const f = fixture(t), ticket = f.ticket();
+  submitHubJob(f.bridge, ticket, f.input);
+  let result = readBridgeProjection(binding(f), Date.now(), f.root);
+  assert.equal(result.jobs[0].phase, "queued");
+  assert.equal(result.jobs[0].receiptHash, null);
+  result = readBridgeProjection(binding(f), Date.parse(ticket.body.expiresAt) + 1, f.root);
+  assert.equal(result.jobs[0].phase, "expired");
+  fs.writeFileSync(path.join(f.config.stateRoot, "revoked/job-a"), "", { mode: 0o600 });
+  assert.equal(readBridgeProjection(binding(f), Date.now(), f.root).jobs[0].phase, "denied");
+});
+test("operator registry requires both current owner and project; one bad bridge does not hide others", async t => {
+  const f = fixture(t);
+  await executeTicket(f.bridge, f.ticket(), f.input);
+  const record = { schema: "gp.rtos.hub.bindings.v1", bindings: [binding(f)] };
+  const registry = path.join(f.root, "bindings.json");
+  fs.writeFileSync(registry, canonical(record), { mode: 0o600 });
+  const options = { registry, home: f.root };
+  assert.equal(readOwnedNativeResults("other-owner", [1], options).status, "unconfigured");
+  assert.equal(readOwnedNativeResults(f.config.ownerId, [2], options).status, "unconfigured");
+  assert.equal(readOwnedNativeResults(f.config.ownerId, [1], options).bridges[0].jobs[0].phase, "completed");
+  fs.writeFileSync(registry, canonical({ schema: record.schema, bindings: [
+    { ...binding(f), nodeId: "broken-node", configHash: "0".repeat(64) }, binding(f),
+  ] }));
+  const independent = readOwnedNativeResults(f.config.ownerId, [1], options);
+  assert.equal(independent.bridges[0].state, "integrity_error");
+  assert.equal(independent.bridges[1].jobs[0].phase, "completed");
+  const p = path.join(f.config.stateRoot, "jobs/job-a/terminal.json");
+  const forged = JSON.parse(fs.readFileSync(p)); forged.body.phase = "completed";
+  forged.body.result.inputSha256 = "0".repeat(64);
+  fs.writeFileSync(p, canonical(forged));
+  const bad = readOwnedNativeResults(f.config.ownerId, [1], options);
+  assert.equal(bad.bridges[0].state, "integrity_error");
+  assert.deepEqual(bad.bridges[0].jobs, []);
+});
+test("accepted without terminal and signed interruption never appear completed", async t => {
+  const f = fixture(t);
+  await executeTicket(f.bridge, f.ticket(), f.input);
+  fs.unlinkSync(path.join(f.config.stateRoot, "jobs/job-a/terminal.json"));
+  assert.equal(readBridgeProjection(binding(f), Date.now(), f.root).jobs[0].phase, "accepted");
+  reconcileInterrupted(f.bridge);
+  const projection = readBridgeProjection(binding(f), Date.now(), f.root);
+  assert.equal(projection.state, "quarantined");
+  assert.equal(projection.jobs[0].phase, "interrupted");
+  assert.equal(projection.jobs[0].processTerminationVerified, false);
+});
+test("signed denials have no invented payload or completion data", async t => {
+  const f = fixture(t);
+  await assert.rejects(executeTicket(f.bridge, f.ticket({ projectId: "wrong" }), f.input));
+  const job = readBridgeProjection(binding(f), Date.now(), f.root).jobs[0];
+  assert.equal(job.phase, "denied");
+  assert.equal(job.inputSha256, null);
+  assert.equal(job.encodedBytes, null);
 });

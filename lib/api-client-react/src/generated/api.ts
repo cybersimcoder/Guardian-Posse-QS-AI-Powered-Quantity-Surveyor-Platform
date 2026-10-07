@@ -107,6 +107,7 @@ import type {
   GetLocalHubLearningPacks200,
   GetLocalHubLearningTargets200,
   GetLocalHubLearningTrials200,
+  GetNativeBridgeResults200,
   GetOTComplyReadObservationParams,
   GetRecruitingCareerOverviewParams,
   GetRecruitingKpisParams,
@@ -230,6 +231,84 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetNativeBridgeResultsUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/native-results`
+}
+
+/**
+ * Local platform bearer only; rejects cookies and mixed identity. Read-only signed journal projection, never execution, approval, hardware attestation or certification.
+ * @summary Read currently owned local GP_RTOS bridge journals
+ */
+export const getNativeBridgeResults = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetNativeBridgeResults200> => {
+
+  return customFetch<GetNativeBridgeResults200>(getGetNativeBridgeResultsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNativeBridgeResultsQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/native-results`
+    ] as const;
+    }
+
+
+export const getGetNativeBridgeResultsQueryOptions = <TData = Awaited<ReturnType<typeof getNativeBridgeResults>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNativeBridgeResults>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNativeBridgeResultsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNativeBridgeResults>>> = ({ signal }) => getNativeBridgeResults({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNativeBridgeResults>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNativeBridgeResultsQueryResult = NonNullable<Awaited<ReturnType<typeof getNativeBridgeResults>>>
+export type GetNativeBridgeResultsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read currently owned local GP_RTOS bridge journals
+ */
+
+export function useGetNativeBridgeResults<TData = Awaited<ReturnType<typeof getNativeBridgeResults>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNativeBridgeResults>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNativeBridgeResultsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetNucleusFailureReportsUrl = () => {
 

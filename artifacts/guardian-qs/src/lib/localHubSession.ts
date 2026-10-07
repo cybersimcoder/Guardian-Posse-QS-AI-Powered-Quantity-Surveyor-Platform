@@ -46,6 +46,7 @@ export function useLocalHubSession(): LocalHubSession {
     generation.current++;
     localStorage.removeItem("platform_token");
     localStorage.removeItem("platform_user");
+    window.dispatchEvent(new Event("gp:local-session-change"));
     setUser(null);
     setLoaded(true);
     setError(null);
@@ -63,6 +64,7 @@ export function useLocalHubSession(): LocalHubSession {
           if (response.status === 401 || response.status === 403) {
             if (alive.current && revision === generation.current) {
               localStorage.removeItem("platform_token");
+              window.dispatchEvent(new Event("gp:local-session-change"));
               localStorage.removeItem("platform_user");
             }
           }
@@ -113,6 +115,7 @@ export function useLocalHubSession(): LocalHubSession {
     const verifiedUser = checkedUser((await verified.json()).user);
     if (!alive.current || revision !== generation.current) return;
     localStorage.setItem("platform_token", data.token);
+    window.dispatchEvent(new Event("gp:local-session-change"));
     setUser(verifiedUser);
     setSetupComplete(true);
     setLoaded(true);

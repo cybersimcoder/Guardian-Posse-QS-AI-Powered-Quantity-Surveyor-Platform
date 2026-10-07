@@ -11,6 +11,7 @@
  * Patent application: GP-NP-61 (non-provisional, filed 2026-08-01).
  */
 
+import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -357,6 +358,7 @@ export default function NucleusKissSuite() {
 
   return (
     <div className="min-h-screen bg-[#04080d] text-slate-100">
+      <div className="mx-auto max-w-5xl px-6 pt-4"><NativeBridgeResults /></div>
       {/* ── Hero ── */}
       <div className="relative overflow-hidden border-b border-slate-800 bg-gradient-to-br from-[#04080d] via-[#061018] to-[#040810]">
         <div className="absolute inset-0 opacity-10"

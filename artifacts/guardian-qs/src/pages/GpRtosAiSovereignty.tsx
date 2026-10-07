@@ -10,6 +10,7 @@
  * Route: /gp-rtos-ai
  */
 
+import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import {
@@ -128,6 +129,7 @@ function StackNode({ label, sub, color, Icon }: {
 export default function GpRtosAiSovereignty() {
   return (
     <div className="min-h-screen" style={{ background: BG, color: "#fff" }}>
+      <div className="max-w-5xl mx-auto px-6 pt-4"><NativeBridgeResults /></div>
 
       {/* ── Hero ── */}
       <div className="relative overflow-hidden border-b" style={{ borderColor: BORDER }}>

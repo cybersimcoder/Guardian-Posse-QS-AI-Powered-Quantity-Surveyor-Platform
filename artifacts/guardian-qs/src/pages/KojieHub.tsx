@@ -4,6 +4,7 @@
  * PCM^RTOS + Nucleus + GP_RTOS + SpiderClaw + Automations + Secure Comms
  */
 
+import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { useState, useEffect, useCallback } from "react";
 import { useLocation, Link } from "wouter";
 // NOTE: Do NOT import useClerk/useUser from @clerk/react directly in page
@@ -1564,6 +1565,7 @@ export default function KojieHub() {
   return (
     <div className="min-h-screen bg-[#070711] text-slate-100">
       <NucleusOperatorTelemetry compact />
+      <div className="mx-auto max-w-6xl px-6 pt-4"><NativeBridgeResults /></div>
       <div className="mx-auto max-w-6xl px-6 pt-4">
         <Link href="/hub-governance" data-testid="link-hub-governance" className="text-sm text-amber-300 underline">
           Open Mac Hub Operator View
