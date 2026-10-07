@@ -15,3 +15,14 @@ the relevant tree scope and pinned blobs avoided unnecessary credential recovery
 filtering. Retain the filter scope with the exported inventory; a scoped tree
 proves absence only within that scope. For larger required data, persist it inside
 the impure operation and return a small file/result descriptor instead.
+
+Do not rely on a previously declared impure helper remaining callable across
+execution blocks. Persist progress as plain data and use a fresh impure call.
+
+**Why:** Reinvoking a helper declared in an earlier block twice failed with
+`executeJs is not defined`, while a fresh console call and freshly defined
+impure operations worked. Previously completed remote writes remained valid.
+
+**How to apply:** Re-read saved progress and verify remote side effects rather
+than restarting a transfer. Keep each resumed impure operation self-contained;
+do not mistake this helper-lifetime failure for a provider authorization error.

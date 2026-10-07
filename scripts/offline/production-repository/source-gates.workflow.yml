@@ -1,0 +1,45 @@
+name: Sovereign production source candidate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: source-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PNPM_IGNORE_SCRIPTS: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Frozen installation without dependency or workspace hooks
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
+      - name: Repository export policy
+        run: node --test scripts/offline/production-repository/export-source.test.mjs
+      - name: Shared declarations
+        run: pnpm run typecheck:libs
+      - name: Offline native authentication source boundaries
+        run: |
+          pnpm --filter @workspace/api-server exec vitest run src/middleware/offlineGovernanceReadAuth.test.ts src/app.offline-nucleus-auth.smoke.test.ts
+      - name: Nucleus, installation and current legal disclosures
+        run: pnpm run test:mac-nucleus-build
+      - name: Maintained Sovereign release build and byte inventory
+        run: pnpm run build:sovereign-release
+      - name: Dependency vulnerabilities
+        run: pnpm audit --prod --audit-level=high
+      - name: Remaining production acceptance
+        run: |
+          echo "Source/build checks only."
+          echo "Release signing, independent security review, native Mac/Pi qualification,"
+          echo "accepted recovery and retained PCM acceptance remain separate mandatory gates."

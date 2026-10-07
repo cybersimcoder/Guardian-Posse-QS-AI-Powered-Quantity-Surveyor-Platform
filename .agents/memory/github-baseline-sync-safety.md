@@ -16,6 +16,17 @@ Do not bypass or silently alter automation. For source-only delivery, preserve
 the existing workflow and disclose an exact review-only copy outside the
 automation directory, or obtain the required separate permission.
 
+Configured connector scopes and a healthy connection are not proof of the
+token's effective grant. Compare them with the provider's response scopes.
+
+**Why:** Reauthorization context listed `workflow` as configured while GitHub
+response headers omitted it; ordinary source writes succeeded and workflow
+tree creation returned a JSON 404.
+
+**How to apply:** Use the existing OAuth reauthorization flow for the missing
+grant rather than requesting a raw token, replacing working credentials, or
+claiming review-only workflow text is enabled CI.
+
 Pair private-repository operator instructions with an owner-delivered standalone
 copy; connected GitHub access does not establish browser-session access.
 
@@ -147,3 +158,17 @@ assets. Pointing its canonical root at the live workspace would hide that limit.
 **How to apply:** Preserve approved-root and exact-byte checks. Report the suite
 as blocked before collection, not skipped/pass, until matching release assets
 are independently available. Source integrity is still not installation readiness.
+
+For private repository creation, prefer the minimum documented SDK payload
+(`name`, `private`, `auto_init`) before adding optional repository settings.
+
+**Why:** Creation with optional feature/settings fields returned opaque HTTP 500
+through both proxy and SDK paths while existing-repository reads worked. The
+minimal typed SDK request then succeeded. The specific rejected field was not
+established; this is not evidence that credentials expired or that repository
+creation is unsupported.
+
+**How to apply:** Verify the authenticated owner and target visibility before
+any retry, keep the new repository private, and independently confirm successful
+creation. Never turn an ambiguous write failure into a credential request or
+claim that a private 404 proves the repository does not exist.
