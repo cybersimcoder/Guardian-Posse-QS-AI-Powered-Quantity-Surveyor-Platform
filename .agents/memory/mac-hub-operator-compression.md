@@ -157,6 +157,21 @@ receiver/decoder before claiming throughput compression. Network attachment
 alone is not traffic interception authority. Measure codebook benefits against
 the same-input NC2 baseline; neither codebooks nor compression are encryption.
 
+The operator intends the working Hub to become a customer machine at a
+datacenter and reports Sovereign Pi 1 on the same network. The requested delivery
+is integrated Nucleus compression with PCM governance tracked and reported,
+using configured, current source delivered through GitHub rather than a series
+of standalone diagnostic commands.
+
+**Why:** The operator redirected the work toward a usable customer deployment
+and coordinated hosted/native releases, not further source observation alone.
+
+**How to apply:** Consolidate fixes into the maintained release and installer
+paths. Preserve the working Mac's local changes, identities and custody; keep
+Pi 1 optional and separately verified. Publishing and GitHub synchronization
+are separate actions. Same-network presence does not authorize Pi changes or
+establish production telemetry, source equality or a qualified customer release.
+
 The operator's intended plug-in product combines SpiderClaw compliance-evidence
 collection, Nucleus compression and PCM governance on the existing MacBook Pro.
 They want an equipment-backed test with a router or other throughput device
