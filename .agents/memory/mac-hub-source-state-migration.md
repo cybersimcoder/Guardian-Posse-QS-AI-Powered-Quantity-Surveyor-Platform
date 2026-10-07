@@ -112,6 +112,18 @@ recovery against the uniquely identified local Hub instance. Never point a
 candidate at the live database or infer that "local" authorizes backup, restore
 or schema changes.
 
+Existing local Hub accounts are expected on the working Mac. An empty
+setup-status result is a custody or routing discrepancy to investigate, not
+authorization for first-account initialization.
+
+**Why:** The operator explicitly confirmed that existing local accounts should
+be present. Creating a new super-admin could conceal an unintended database or
+replace the intended identity authority.
+
+**How to apply:** Identify the actual API and intended account store before
+setup, migrations, recovery or cutover. Preserve existing accounts and signing
+identities; do not infer deletion from an empty response alone.
+
 Verify PostgreSQL backup and restore clients separately from a successful psql
 metadata query. Prefer a same-major client pair for same-major recovery, selected
 by absolute path rather than changing global links or upgrading the live server.
