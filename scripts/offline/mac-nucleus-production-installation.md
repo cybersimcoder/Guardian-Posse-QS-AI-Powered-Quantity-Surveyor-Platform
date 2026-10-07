@@ -42,6 +42,15 @@ receipt or reuse its checksum as evidence for changed files.
 1. Preserve the working Hub, both identities, state custody, old reviews and
    failed/completed stages. Identify the current source/runtime and recoverable
    backup without changing services. Verify launchd's actual Node/pnpm pair.
+    If existing local accounts are expected but setup-status reports an empty
+    store, do not initialize replacement accounts. With separate operator
+    approval, `mac-api-account-custody-readonly.cjs` can match existing API TCP
+    sessions to the owned local PostgreSQL instance and report only fingerprints,
+    account-table metadata and an aggregate count. It refuses ambiguous targets,
+    unavailable local authentication and unsafe table shapes; it never reads app
+    credentials or searches other databases for accounts. Its fixed 18080/5432
+    profile must match prior target observations. A successful read is neither
+    historical-store acceptance nor proof of the loaded application build.
 2. Transfer a clean immutable candidate into a new approved destination. Verify
    its complete source binding and selected installer/legal source. Install
    frozen dependencies under the qualified scoped manager, without inherited

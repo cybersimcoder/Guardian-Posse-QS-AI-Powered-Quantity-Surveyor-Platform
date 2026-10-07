@@ -1,0 +1,42 @@
+"use strict";
+const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function build() {
+  const source = fs.readFileSync(path.join(__dirname, "mac-api-account-custody-readonly.cjs"), "utf8");
+  const command = `node --input-type=commonjs <<'GP_API_ACCOUNT_CUSTODY_READONLY'\n` +
+    `const observer={exports:{}};\n(function(require,module,exports){\n${source}\n})(require,observer,observer.exports);\n` +
+    `observer.exports.collect().then(v=>console.log(JSON.stringify(v))).catch(e=>{\n` +
+    `console.log(JSON.stringify(observer.exports.failure(e)));process.exitCode=1;});\n` +
+    `GP_API_ACCOUNT_CUSTODY_READONLY\n`;
+  return { command, sha256: crypto.createHash("sha256").update(command).digest("hex") };
+}
+function render() {
+  const { command, sha256 } = build();
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac API account custody — read-only CPWEAEO</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:36px auto;padding:0 24px;color:#172331;background:#f6f8fb}section{background:white;padding:22px;border:1px solid #ced8e2;border-radius:10px;margin:20px 0}code{overflow-wrap:anywhere}.warning{padding:16px;background:#fff3da;border-left:5px solid #aa6400}button{font:inherit;border:0;border-radius:6px;background:#14548c;color:white;padding:12px 18px;cursor:pointer}textarea{width:100%;height:430px;box-sizing:border-box;font:12px/1.5 monospace;padding:14px;margin-top:14px}</style>
+<h1>Mac API account custody</h1><p>CPWEAEO: metadata and aggregate account counts only.</p>
+<div class="warning"><strong>Preserve the existing accounts.</strong> An empty setup response does not prove deletion. Do not initialize accounts, add Clerk keys, retry Encode, rebuild, restart, migrate or restore.</div>
+<section><h2>1. Prerequisites and scope</h2>
+<p>Run only on your Mac, as the existing service owner, without sudo. Requires an already installed <code>psql</code>. No tools are installed.</p>
+<p>The command identifies the owned API listener on 18080 and owned PostgreSQL listener on 5432, verifies its Unix socket, and matches the API's existing TCP sessions to PostgreSQL session metadata. It uses the existing OS-user identity, not app secrets, passwords or cloud Clerk.</p>
+<p>A maintenance connection to <code>postgres</code> reads only cluster/session binding metadata. Account-table metadata and the aggregate count are queried only in the uniquely API-bound database. No other databases are searched for accounts.</p>
+<p>All SQL transactions are read-only and rolled back. Existing PostgreSQL may log these connections/queries; reads acquire normal database locks. No credential/configuration files, account contents or signing keys are inspected. If local access is denied, the command stops without prompting or changing permissions.</p></section>
+<section><h2>2. Copy, then paste into Mac Terminal</h2>
+<button id="copy" type="button">Copy read-only command</button><span id="copy-status" role="status"></span>
+<textarea id="command" readonly spellcheck="false" aria-label="Read-only Mac command">${esc(command)}</textarea>
+<p>Transport checksum: <code>${sha256}</code>. This checksum is not a release signature or production qualification.</p></section>
+<section><h2>3. Expected output</h2>
+<p>One sanitized JSON line: <code>BOUND_DATABASE_ACCOUNT_METADATA_OBSERVED</code> with cluster/database fingerprints, account-table presence and an aggregate count. An unavailable cluster fingerprint remains null.</p>
+<p>Alternatively <code>STOPPED</code> with a fixed reason. Examples: local SQL access unavailable, no visible API database session, ambiguous binding or account table, or an unsupported table shape. Do not install tools, supply credentials, change access rules or rerun Encode to bypass a stop.</p>
+<p>Return only that JSON line. Zero accounts, a missing table and a denied read are different outcomes. Even a successful observation does not prove this is the intended historical account store, which build is loaded, or PCM acceptance.</p></section>
+<script>document.getElementById('copy').addEventListener('click',async()=>{const box=document.getElementById('command');try{await navigator.clipboard.writeText(box.value);document.getElementById('copy-status').textContent=' Copied. Paste into Mac Terminal.';}catch{box.focus();box.select();document.getElementById('copy-status').textContent=' Command selected. Press Command+C.';}});</script></html>`;
+}
+if (require.main === module) {
+  const output = path.resolve("exports/mac-hub/mac-api-account-custody-readonly.html");
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.writeFileSync(output, render());
+  console.log(output);
+}
+module.exports = { build, render };

@@ -1824,3 +1824,17 @@ mtime_ms = 1791331108679
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3faf7003-c287-4a70-89e3-2dfd22a3b410/e9f24227-90c3-4968-a13d-dd5d3421826e"
 storage_version_token = "1791331221719999"
 content_type = "text/html"
+
+[[outputs]]
+id = "x_Pp8F4WlMhvrOG5SojSN"
+uri = "file://exports/mac-hub/mac-api-account-custody-readonly.html"
+type = "html"
+title = "CPWEAEO — Mac account custody, read-only"
+description = "Copyable Mac command for the approved API-to-PostgreSQL binding check and aggregate account count. No credential files, account contents, migrations, restarts or telemetry capture."
+logical_id = "c5ab379d-e7de-4ca0-82ce-48da1c87bea0"
+content_hash = "sha256:49812f0ce46a1f45de4e8fdd8cef0b0491fe65c11ecf4ab537a53b8ce3362925"
+size = 19002
+mtime_ms = 1791334611497
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c5ab379d-e7de-4ca0-82ce-48da1c87bea0/c7f5a5fc-2a6b-45ad-93fa-fd59423e2553"
+storage_version_token = "1791334686254786"
+content_type = "text/html"
