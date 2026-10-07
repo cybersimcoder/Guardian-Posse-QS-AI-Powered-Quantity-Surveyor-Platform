@@ -113,8 +113,9 @@ candidate at the live database or infer that "local" authorizes backup, restore
 or schema changes.
 
 Existing local Hub accounts are expected on the working Mac. An empty
-setup-status result is a custody or routing discrepancy to investigate, not
-authorization for first-account initialization.
+setup-status result, including one corroborated by a zero aggregate count in
+the API-bound account table, is a custody or routing discrepancy to investigate,
+not authorization for first-account initialization.
 
 **Why:** The operator explicitly confirmed that existing local accounts should
 be present. Creating a new super-admin could conceal an unintended database or
@@ -122,7 +123,10 @@ replace the intended identity authority.
 
 **How to apply:** Identify the actual API and intended account store before
 setup, migrations, recovery or cutover. Preserve existing accounts and signing
-identities; do not infer deletion from an empty response alone.
+identities; do not infer deletion from an empty response or aggregate count
+alone. Matching the live API to a database does not establish that it is the
+intended historical store. Approval to inspect the API-bound database does not
+authorize searching other databases or clusters.
 
 Verify PostgreSQL backup and restore clients separately from a successful psql
 metadata query. Prefer a same-major client pair for same-major recovery, selected
