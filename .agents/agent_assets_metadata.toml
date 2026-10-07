@@ -1978,3 +1978,17 @@ mtime_ms = 1791377215948
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d17af97c-df26-4066-a982-a4f03de2da60/43d30e92-b689-4243-a50d-8a13f80cc696"
 storage_version_token = "1791377237907785"
 content_type = "text/html"
+
+[[outputs]]
+id = "G3imMF4g6BaEzfNAFdQ3g"
+uri = "file://scripts/offline/MAC-HUB-CODEBOOK-PUBLICATION.md"
+type = "text"
+title = "Mac Hub codebook creation and publication"
+description = "Target-side preparation, offline signing, immutable local publication and qualification boundaries."
+logical_id = "f9536a37-2688-4b6b-a165-79ecfaba8483"
+content_hash = "sha256:34b72cf81a21251fc732bc4f19c0f2291b07aae4184c151b9140ae038b5cc4ce"
+size = 5664
+mtime_ms = 1791386771378
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f9536a37-2688-4b6b-a165-79ecfaba8483/9ebe8b21-1d0f-40ab-be0d-1e00a14815bf"
+storage_version_token = "1791386834134619"
+content_type = "text/markdown"

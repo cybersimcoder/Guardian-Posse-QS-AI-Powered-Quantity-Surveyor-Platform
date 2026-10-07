@@ -10,13 +10,15 @@ constitute independently inspected release or physical-host acceptance.
 On 2026-10-07 the operator reported SpiderClaw, LSOA Desktop Agent, the full
 Guardian QS Hub, Nucleus, PCM and VeriGate installed on the MacBook Pro Hub,
 and the Clerk-key blank-page sign-in problem fixed. The requested next outcome
-is their integrated live data flow through Nucleus using the published codebook.
+is their integrated live data flow through Nucleus. The operator clarified that
+this flow requires creating and publishing a codebook, not assuming an already
+published artifact came with the installed components.
 
 **Why:** The operator is moving from component installation to joint operation,
 not requesting another installation or authentication migration.
 
 **How to apply:** Preserve the working native stack and sign-in repair. Identify
-the exact published codebook and its current approval from target-bound evidence;
+the exact created codebook and its current approval from target-bound evidence;
 do not infer activation from publication or silently substitute a demo codebook.
 User-reported installation is not independently witnessed integration.
 

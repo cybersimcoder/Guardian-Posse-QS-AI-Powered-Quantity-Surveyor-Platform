@@ -159,6 +159,13 @@ receipt or reuse its checksum as evidence for changed files.
    references. Report raw, codeword, full application-payload and transport
    bytes separately. Raw-retaining GCQ payloads can expand; net bandwidth
    savings remains UNMEASURED without equivalent transport measurements.
+   If an operator-specific Codebook has not been created and published, follow
+   `scripts/offline/MAC-HUB-CODEBOOK-PUBLICATION.md` from a verified source stage.
+   Its native preparation command creates a separate unsigned host-telemetry
+   candidate and held-out smoke report; it never replaces the running Codebook.
+   Publication requires a detached offline-authority signature and independently
+   pinned public-key fingerprint. Publication is not activation, independent
+   workload acceptance, or proof that SpiderClaw/LSOA events use that artifact.
    The panel's live-run history holds only the latest ten verified results or
    failed requests in page memory. It is not a retained audit ledger, and manual
    examples never enter it. Its API duration excludes session acquisition but
