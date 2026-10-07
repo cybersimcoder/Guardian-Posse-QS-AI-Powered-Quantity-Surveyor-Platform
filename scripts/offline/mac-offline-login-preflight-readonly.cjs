@@ -7,6 +7,16 @@ const ROUTES = Object.freeze([
   ["LOCAL_NUCLEUS_READ_GATE", "/api/nucleus/codebooks/status"]
 ]);
 function stop(code) { throw Object.assign(new Error(code), { code }); }
+function errorSignal(data) {
+  if (data.error === "pcm4_codebook_registry_unavailable") return "CODEBOOK_REGISTRY_UNAVAILABLE_CODE";
+  if (data.error === "platform_cookie_isolation_required") return "PLATFORM_COOKIE_ISOLATION_CODE";
+  if (data.error === "unauthorized") return "HOSTED_AUTH_REQUIRED_CODE";
+  const messages = [data.error, data.message].filter(v => typeof v === "string");
+  if (messages.some(v => /\bclerk\b/i.test(v) && /publishable.?key|secret.?key/i.test(v) &&
+      /missing|invalid|not provided/i.test(v)))
+    return "CLERK_KEY_CONFIGURATION_TEXT_PATTERN_NOT_CAUSE_PROOF";
+  return "UNCLASSIFIED_RESPONSE_NO_RAW_TEXT_RETURNED";
+}
 function listener(uid, envPath, execute) {
   const result = execute("lsof", ["-nP", "-a", "-u", String(uid),
     "-iTCP:18080", "-sTCP:LISTEN", "-Fpc"], {
@@ -48,6 +58,7 @@ async function observe(id, route, fetchImpl) {
       // Never return remote error text, identities, deployment names or contents.
       result.observation = response.status === 200
         ? "EXPECTED_AUTH_BOUNDARY_NOT_OBSERVED" : "EXPECTED_LOCAL_INTERFACE_NOT_OBSERVED";
+      if (id === "LOCAL_NUCLEUS_READ_GATE") result.errorSignal = errorSignal(data);
     }
   } catch { result.observation = "UNREACHABLE_OR_UNSUPPORTED"; }
   finally {
@@ -75,7 +86,8 @@ async function collect(deps = {}) {
   const execute = deps.execute || spawnSync, envPath = deps.envPath ?? process.env.PATH;
   const before = listener(host.uid, envPath, execute), observations = [];
   let blocker = null;
-  for (const [id, route] of ROUTES) {
+  const routes = deps.nucleusOnly === true ? ROUTES.slice(2) : ROUTES;
+  for (const [id, route] of routes) {
     const row = await observe(id, route, deps.fetchImpl || fetch);
     observations.push(row);
     if (id === "LOCAL_SETUP_STATUS") {
@@ -89,11 +101,16 @@ async function collect(deps = {}) {
   }
   if (listener(host.uid, envPath, execute) !== before) stop("API_LISTENER_CHANGED_DURING_OBSERVATION");
   return { schema: "gp.mac-hub.offline-login-preflight.v1",
-    status: blocker ? "OFFLINE_LOGIN_INTERFACE_CHECK_BLOCKED" : "OFFLINE_LOGIN_INTERFACES_OBSERVED",
+    status: deps.nucleusOnly === true
+      ? blocker ? "NUCLEUS_READ_GATE_BLOCKED" : "NUCLEUS_READ_GATE_OBSERVED"
+      : blocker ? "OFFLINE_LOGIN_INTERFACE_CHECK_BLOCKED" : "OFFLINE_LOGIN_INTERFACES_OBSERVED",
     blocker, observations, ownedApiListenerStable: true,
     runtimeProofScope: "OBSERVED_LOCAL_INTERFACES_NOT_COMPILED_ARTIFACT_ATTESTATION",
-    nextGate: blocker ? "REVIEW_INTERFACE_BLOCKER" : "VERIFY_RUNTIME_BINDING_AND_ACCEPTED_RECOVERY",
-    ...limits() };
+    nextGate: deps.nucleusOnly === true
+      ? blocker ? "DIAGNOSE_NUCLEUS_READ_GATE" : "VERIFY_NATIVE_RUNTIME_AND_AUTHORIZED_SESSION_BEFORE_TELEMETRY"
+      : blocker ? "REVIEW_INTERFACE_BLOCKER" : "VERIFY_RUNTIME_BINDING_AND_ACCEPTED_RECOVERY",
+    ...limits(), ...(deps.nucleusOnly === true
+      ? { databaseQueryScope: "NO_DIRECT_SQL_REMOTE_NUCLEUS_HANDLER_READS_NOT_VERIFIED" } : {}) };
 }
 function failure(error) {
   const codes = new Set(["NATIVE_MAC_NODE22_USER_REQUIRED", "OWNED_API_LISTENER_UNAVAILABLE",

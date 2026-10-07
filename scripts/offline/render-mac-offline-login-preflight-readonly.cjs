@@ -3,19 +3,34 @@ const fs = require("node:fs"), path = require("node:path"), crypto = require("no
 const esc = s => String(s).replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const MARKER = "GP_OFFLINE_LOGIN_PREFLIGHT_READONLY";
-function build() {
+const NUCLEUS_MARKER = "GP_NUCLEUS_READ_GATE_READONLY";
+function build({ nucleusOnly = false } = {}) {
   const core = fs.readFileSync(path.join(__dirname, "mac-api-account-custody-readonly.cjs"), "utf8");
   const scanner = fs.readFileSync(path.join(__dirname, "mac-offline-login-preflight-readonly.cjs"), "utf8");
-  const command = `node --input-type=commonjs <<'${MARKER}'\n` +
+  const marker = nucleusOnly ? NUCLEUS_MARKER : MARKER;
+  const command = `node --input-type=commonjs <<'${marker}'\n` +
     `const observer={exports:{}};\n(function(require,module,exports){\n${core}\n})(require,observer,observer.exports);\n` +
     `const preflight={exports:{}};\n(function(require,module,exports){\n${scanner}\n})` +
     `(name=>name==="./mac-api-account-custody-readonly.cjs"?observer.exports:require(name),preflight,preflight.exports);\n` +
-    `preflight.exports.collect().then(v=>console.log(JSON.stringify(v))).catch(e=>{\n` +
-    `console.log(JSON.stringify(preflight.exports.failure(e)));process.exitCode=1;});\n${MARKER}\n`;
+    `preflight.exports.collect(${nucleusOnly ? "{nucleusOnly:true}" : ""}).then(v=>console.log(JSON.stringify(v))).catch(e=>{\n` +
+    `console.log(JSON.stringify(preflight.exports.failure(e)));process.exitCode=1;});\n${marker}\n`;
   return { command, sha256: crypto.createHash("sha256").update(command).digest("hex") };
 }
-function render() {
-  const { command, sha256 } = build();
+function render({ nucleusOnly = false } = {}) {
+  const { command, sha256 } = build({ nucleusOnly });
+  if (nucleusOnly) return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nucleus → PCM: native read-gate blocker check</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:36px auto;padding:0 24px;color:#172331;background:#f6f8fb}section{background:white;padding:22px;border:1px solid #ced8e2;border-radius:10px;margin:20px 0}code{overflow-wrap:anywhere}button{font:inherit;border:0;border-radius:6px;background:#14548c;color:white;padding:12px 18px;cursor:pointer}textarea{width:100%;height:430px;box-sizing:border-box;font:12px/1.5 monospace;padding:14px;margin-top:14px}.warning{padding:16px;background:#fff3da;border-left:5px solid #aa6400}</style>
+<h1>Nucleus → PCM: resolve the native read gate</h1><p>CPWEAEO — live Mac data, Nucleus compression, PCM governance, visible telemetry and retained receipts.</p>
+<div class="warning">Read-only blocker diagnosis, not an encode or governance acceptance test. The last observed Nucleus codebook-status request returned HTTP 500. Cause and loaded runtime remain unverified. No backup review is performed here.</div>
+<section><h2>One bounded read, no changes</h2><p>Run on the Apple Silicon Mac as the existing service owner, without sudo, using qualified Node 22 or newer and existing lsof. Checks the unique owned Node listener on port 18080 before and after <strong>one</strong> unauthenticated GET to <code>http://127.0.0.1:18080/api/nucleus/codebooks/status</code>. No other interface or field server is requested directly.</p>
+<p>No cookies, bearer tokens, key files, config files, SQL clients, backups, account creation, writes, POSTs, restart, cutover, telemetry capture or Encode. The remote handler may log the request and execute its own read behavior; this collector does not prove handler internals or zero remote effects.</p>
+<p>Returns only status and fixed classifications. Known registry/auth codes and a bounded Clerk key-error text pattern can distinguish possible blockers; a text-pattern match is not proof of the cause. Unknown/private error text, paths, keys and codebook contents are never returned. Do not change Clerk keys or bypass auth based on this check.</p></section>
+<section><h2>Copy and paste into Mac Terminal</h2><button id="copy" type="button">Copy Nucleus read-gate check</button><span id="copy-status" role="status"></span><textarea id="command" readonly spellcheck="false" aria-label="Read-only Nucleus gate diagnostic">${esc(command)}</textarea>
+<p>Return only the JSON line. Transport checksum: <code>${sha256}</code> — not a signature.</p></section>
+<section><h2>Interpretation and mission</h2><p><code>NUCLEUS_READ_GATE_OBSERVED</code> means the unauthenticated request returned the expected 401 platform_auth_required. It does not verify a session, permission, native codec, live input, roundtrip or PCM disposition. <code>NUCLEUS_READ_GATE_BLOCKED</code> identifies an unexpected status; <code>STOPPED</code> identifies unsafe/unavailable host-listener conditions.</p>
+<p>The intended witness remains actual native telemetry → authorized Nucleus compression → exact-byte decode comparison → retained PCM governance disposition → visible measurements and linked receipts. Native field execution and local/cloud authority stay separate. No mock input, embedded fallback, auth bypass or inferred PCM approval substitutes for that witness. Account creation, working-Hub changes and execution keep their existing independent gates; read-only diagnosis does not establish recovery or authorize those actions.</p></section>
+<script>document.getElementById('copy').addEventListener('click',async()=>{const box=document.getElementById('command');try{await navigator.clipboard.writeText(box.value);document.getElementById('copy-status').textContent=' Copied. Paste into Mac Terminal.';}catch{box.focus();box.select();document.getElementById('copy-status').textContent=' Command selected. Press Command+C.';}});</script></html>`;
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Offline operator login — prerequisite check</title>
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:36px auto;padding:0 24px;color:#172331;background:#f6f8fb}section{background:white;padding:22px;border:1px solid #ced8e2;border-radius:10px;margin:20px 0}code{overflow-wrap:anywhere}.warning{padding:16px;background:#fff3da;border-left:5px solid #aa6400}button{font:inherit;border:0;border-radius:6px;background:#14548c;color:white;padding:12px 18px;cursor:pointer}textarea{width:100%;height:430px;box-sizing:border-box;font:12px/1.5 monospace;padding:14px;margin-top:14px}</style>
@@ -39,7 +54,9 @@ function render() {
 <script>document.getElementById('copy').addEventListener('click',async()=>{const box=document.getElementById('command');try{await navigator.clipboard.writeText(box.value);document.getElementById('copy-status').textContent=' Copied. Paste into Mac Terminal.';}catch{box.focus();box.select();document.getElementById('copy-status').textContent=' Command selected. Press Command+C.';}});</script></html>`;
 }
 if (require.main === module) {
-  const output = path.resolve("exports/mac-hub/mac-offline-login-preflight-readonly.html");
-  fs.mkdirSync(path.dirname(output), { recursive: true }); fs.writeFileSync(output, render()); console.log(output);
+  const nucleusOnly = process.argv[2] === "--nucleus-only";
+  const output = path.resolve(nucleusOnly
+    ? "exports/mac-hub/mac-nucleus-read-gate-readonly.html" : "exports/mac-hub/mac-offline-login-preflight-readonly.html");
+  fs.mkdirSync(path.dirname(output), { recursive: true }); fs.writeFileSync(output, render({ nucleusOnly })); console.log(output);
 }
-module.exports = { build, render, MARKER };
+module.exports = { build, render, MARKER, NUCLEUS_MARKER };

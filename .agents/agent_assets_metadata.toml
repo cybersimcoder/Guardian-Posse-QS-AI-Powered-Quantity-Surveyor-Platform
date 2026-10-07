@@ -1964,3 +1964,17 @@ mtime_ms = 1791376328117
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a9037491-d356-4cc0-8624-b5dd7ee33f22/ba8311a6-31cd-486c-a055-f06e00d778ee"
 storage_version_token = "1791376351750785"
 content_type = "text/html"
+
+[[outputs]]
+id = "Ho5MpwMZmybrejlHPYiR2"
+uri = "file://exports/mac-hub/mac-nucleus-read-gate-readonly.html"
+type = "html"
+title = "CPWEAEO — Nucleus → PCM read-gate diagnosis"
+description = "Mission-focused, Mac-local check: one bounded unauthenticated GET to the Nucleus codebook-status endpoint, with owned listener verification and fixed sanitized error classifications. No backup review, account creation, credential use, POST, restart or Encode. Native flow and PCM acceptance remain unverified."
+logical_id = "d17af97c-df26-4066-a982-a4f03de2da60"
+content_hash = "sha256:3dae1aa4589657b6bf202ace2c6c02106e1141af046e8ea492a54bee199b0ad3"
+size = 28470
+mtime_ms = 1791377215948
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d17af97c-df26-4066-a982-a4f03de2da60/43d30e92-b689-4243-a50d-8a13f80cc696"
+storage_version_token = "1791377237907785"
+content_type = "text/html"

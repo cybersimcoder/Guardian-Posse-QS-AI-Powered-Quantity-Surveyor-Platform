@@ -137,6 +137,48 @@ test("unknown failures are sanitized and never authorize enrollment", () => {
   assert.equal(JSON.stringify(result).includes(privateValue), false);
   assert.equal(result.enrollmentMayProceed, false);
 });
+test("Nucleus-only mission check makes exactly one GET and never inspects setup or initializes", async () => {
+  const f = fixture(), result = await preflight.collect({ ...f.deps, nucleusOnly: true });
+  assert.equal(f.http.length, 1);
+  assert.equal(result.observations[0].id, "LOCAL_NUCLEUS_READ_GATE");
+  assert.equal(result.status, "NUCLEUS_READ_GATE_OBSERVED");
+  assert.equal(result.accountsCreated, false);
+  assert.equal(result.encodeRequested, false);
+  assert.equal(result.pcmAcceptance, "NOT_VERIFIED");
+  assert.equal(result.databaseQueryScope, "NO_DIRECT_SQL_REMOTE_NUCLEUS_HANDLER_READS_NOT_VERIFIED");
+});
+test("Nucleus response hints are fixed labels, not raw error disclosure or cause proof", async () => {
+  for (const [error, expected] of [
+    ["pcm4_codebook_registry_unavailable", "CODEBOOK_REGISTRY_UNAVAILABLE_CODE"],
+    ["unauthorized", "HOSTED_AUTH_REQUIRED_CODE"],
+    ["@clerk/express: Missing publishableKey. " + privateValue, "CLERK_KEY_CONFIGURATION_TEXT_PATTERN_NOT_CAUSE_PROOF"],
+    [privateValue, "UNCLASSIFIED_RESPONSE_NO_RAW_TEXT_RETURNED"]
+  ]) {
+    const result = await preflight.observe("LOCAL_NUCLEUS_READ_GATE", "/api/nucleus/codebooks/status",
+      async () => new Response(JSON.stringify({ error, message: privateValue }), {
+        status: 500, headers: { "Content-Type": "application/json" }
+      }));
+    assert.equal(result.errorSignal, expected);
+    assert.equal(JSON.stringify(result).includes(privateValue), false);
+    assert.equal(result.observation, "EXPECTED_LOCAL_INTERFACE_NOT_OBSERVED");
+  }
+});
+test("Nucleus-only macro compiles, keeps one-route mode and refuses unsupported host", () => {
+  const renderer = require("./render-mac-offline-login-preflight-readonly.cjs");
+  const { spawnSync } = require("node:child_process"), { createHash } = require("node:crypto");
+  const { command, sha256 } = renderer.build({ nucleusOnly: true });
+  assert.equal(createHash("sha256").update(command).digest("hex"), sha256);
+  assert.match(command, /collect\(\{nucleusOnly:true\}\)/);
+  const body = command.slice(command.indexOf("\n") + 1, command.lastIndexOf(renderer.NUCLEUS_MARKER));
+  const check = spawnSync(process.execPath, ["--check", "--input-type=commonjs"], { input: body, encoding: "utf8" });
+  assert.equal(check.status, 0, check.stderr);
+  if (process.platform !== "darwin") {
+    const run = spawnSync(process.execPath, ["--input-type=commonjs"], { input: body, encoding: "utf8", timeout: 5000 });
+    assert.equal(run.status, 1);
+    assert.equal(JSON.parse(run.stdout).status, "STOPPED");
+    assert.equal(run.stderr, "");
+  }
+});
 test("self-contained macro compiles and refuses unsupported host before native activity", () => {
   const { spawnSync } = require("node:child_process"), { createHash } = require("node:crypto");
   const { command, sha256 } = build();
@@ -153,19 +195,21 @@ test("self-contained macro compiles and refuses unsupported host before native a
 test("rendered Copy and manual fallback provide exactly the tested macro", async () => {
   const { createRequire } = require("node:module");
   const { JSDOM } = createRequire(process.cwd() + "/artifacts/guardian-qs/package.json")("jsdom");
-  assert.doesNotMatch(render(), /<(?:script|link|img)[^>]+(?:src|href)=/i);
-  const dom = new JSDOM(render(), { runScripts: "dangerously", url: "https://local.example/" });
+  for (const options of [{}, { nucleusOnly: true }]) {
+  assert.doesNotMatch(render(options), /<(?:script|link|img)[^>]+(?:src|href)=/i);
+  const dom = new JSDOM(render(options), { runScripts: "dangerously", url: "https://local.example/" });
   let copied;
   Object.defineProperty(dom.window.navigator, "clipboard", { value: {
     writeText: async x => { copied = x; }
   } });
   dom.window.document.getElementById("copy").click();
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.equal(copied, build().command);
+  assert.equal(copied, build(options).command);
   dom.window.navigator.clipboard.writeText = async () => { throw Error("blocked"); };
   dom.window.document.getElementById("copy").click();
   await new Promise(resolve => setTimeout(resolve, 0));
   const box = dom.window.document.getElementById("command");
-  assert.equal(box.selectionEnd - box.selectionStart, build().command.length);
+  assert.equal(box.selectionEnd - box.selectionStart, build(options).command.length);
   dom.window.close();
+  }
 });

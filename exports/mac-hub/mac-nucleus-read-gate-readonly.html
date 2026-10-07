@@ -1,0 +1,383 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nucleus → PCM: native read-gate blocker check</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:36px auto;padding:0 24px;color:#172331;background:#f6f8fb}section{background:white;padding:22px;border:1px solid #ced8e2;border-radius:10px;margin:20px 0}code{overflow-wrap:anywhere}button{font:inherit;border:0;border-radius:6px;background:#14548c;color:white;padding:12px 18px;cursor:pointer}textarea{width:100%;height:430px;box-sizing:border-box;font:12px/1.5 monospace;padding:14px;margin-top:14px}.warning{padding:16px;background:#fff3da;border-left:5px solid #aa6400}</style>
+<h1>Nucleus → PCM: resolve the native read gate</h1><p>CPWEAEO — live Mac data, Nucleus compression, PCM governance, visible telemetry and retained receipts.</p>
+<div class="warning">Read-only blocker diagnosis, not an encode or governance acceptance test. The last observed Nucleus codebook-status request returned HTTP 500. Cause and loaded runtime remain unverified. No backup review is performed here.</div>
+<section><h2>One bounded read, no changes</h2><p>Run on the Apple Silicon Mac as the existing service owner, without sudo, using qualified Node 22 or newer and existing lsof. Checks the unique owned Node listener on port 18080 before and after <strong>one</strong> unauthenticated GET to <code>http://127.0.0.1:18080/api/nucleus/codebooks/status</code>. No other interface or field server is requested directly.</p>
+<p>No cookies, bearer tokens, key files, config files, SQL clients, backups, account creation, writes, POSTs, restart, cutover, telemetry capture or Encode. The remote handler may log the request and execute its own read behavior; this collector does not prove handler internals or zero remote effects.</p>
+<p>Returns only status and fixed classifications. Known registry/auth codes and a bounded Clerk key-error text pattern can distinguish possible blockers; a text-pattern match is not proof of the cause. Unknown/private error text, paths, keys and codebook contents are never returned. Do not change Clerk keys or bypass auth based on this check.</p></section>
+<section><h2>Copy and paste into Mac Terminal</h2><button id="copy" type="button">Copy Nucleus read-gate check</button><span id="copy-status" role="status"></span><textarea id="command" readonly spellcheck="false" aria-label="Read-only Nucleus gate diagnostic">node --input-type=commonjs &lt;&lt;&#39;GP_NUCLEUS_READ_GATE_READONLY&#39;
+const observer={exports:{}};
+(function(require,module,exports){
+&quot;use strict&quot;;
+const { spawnSync } = require(&quot;node:child_process&quot;);
+const fs = require(&quot;node:fs&quot;);
+const path = require(&quot;node:path&quot;);
+const os = require(&quot;node:os&quot;);
+const { createHash } = require(&quot;node:crypto&quot;);
+
+function stop(code) { throw Object.assign(new Error(code), { code }); }
+function fingerprint(kind, value) {
+  return value === null || value === undefined ? null :
+    createHash(&quot;sha256&quot;).update(`${kind}:${value}`).digest(&quot;hex&quot;);
+}
+function processes(text) {
+  const rows = []; let row;
+  for (const line of text.split(&quot;\n&quot;)) {
+    if (/^p\d+$/.test(line)) { row = { pid: line.slice(1), command: &quot;&quot; }; rows.push(row); }
+    else if (row &amp;&amp; line.startsWith(&quot;c&quot;)) row.command = line.slice(1);
+  }
+  return rows;
+}
+function endpoint(text) {
+  const m = /^(?:\[([^\]]+)\]|(.+)):(\d+)$/.exec(text);
+  if (!m) return null;
+  const address = m[1] || m[2], port = Number(m[3]);
+  if (![&quot;127.0.0.1&quot;, &quot;::1&quot;, &quot;::ffff:127.0.0.1&quot;].includes(address) ||
+      !Number.isInteger(port) || port &lt; 1 || port &gt; 65535) return null;
+  return { address, port };
+}
+function apiPeers(text) {
+  const unique = new Map();
+  for (const line of text.split(&quot;\n&quot;)) {
+    if (!line.startsWith(&quot;n&quot;)) continue;
+    const parts = line.slice(1).split(&quot;-&gt;&quot;);
+    if (parts.length !== 2) continue;
+    const local = endpoint(parts[0]), remote = endpoint(parts[1]);
+    if (local &amp;&amp; remote &amp;&amp; remote.port === 5432 &amp;&amp; local.port !== 18080)
+      unique.set(`${local.address}:${local.port}`, local);
+  }
+  const rows = [...unique.values()];
+  if (!rows.length || rows.length &gt; 32) stop(&quot;API_POSTGRES_CONNECTION_NOT_UNIQUELY_BOUNDED&quot;);
+  return rows;
+}
+function bindingSql(peers) {
+  // Addresses and ports must remain literal, strictly validated observations.
+  if (!Array.isArray(peers) || !peers.length || peers.length &gt; 32) stop(&quot;INVALID_PEER_SET&quot;);
+  const clauses = peers.map(p =&gt; {
+    if (!endpoint(`${p.address}:${p.port}`) || !Number.isInteger(p.port)) stop(&quot;INVALID_PEER_SET&quot;);
+    return `(client_addr = &#39;${p.address}&#39;::pg_catalog.inet AND client_port = ${p.port})`;
+  }).join(&quot; OR &quot;);
+  return `SELECT pg_catalog.json_build_object(
+    &#39;serverPort&#39;, pg_catalog.current_setting(&#39;port&#39;)::integer,
+    &#39;serverVersion&#39;, pg_catalog.current_setting(&#39;server_version_num&#39;),
+    &#39;cluster&#39;, CASE WHEN pg_catalog.has_function_privilege(
+      &#39;pg_catalog.pg_control_system()&#39;, &#39;EXECUTE&#39;)
+      THEN (SELECT system_identifier::text FROM pg_catalog.pg_control_system()) ELSE NULL END,
+    &#39;bindings&#39;, COALESCE((SELECT pg_catalog.json_agg(x) FROM (
+      SELECT datname AS database, pid FROM pg_catalog.pg_stat_activity
+      WHERE backend_type = &#39;client backend&#39; AND datname IS NOT NULL AND (${clauses})
+    ) x), &#39;[]&#39;::pg_catalog.json));`;
+}
+const TABLE_SQL = `SELECT pg_catalog.json_build_object(
+  &#39;database&#39;, pg_catalog.current_database(),
+  &#39;databaseOid&#39;, (SELECT oid::text FROM pg_catalog.pg_database WHERE datname = pg_catalog.current_database()),
+  &#39;tables&#39;, COALESCE((SELECT pg_catalog.json_agg(x) FROM (
+    SELECT c.oid::text AS oid, n.nspname AS schema, c.relkind AS kind,
+      c.relrowsecurity AS rls, c.relforcerowsecurity AS forced,
+      EXISTS(SELECT 1 FROM pg_catalog.pg_inherits WHERE inhparent = c.oid) AS children
+    FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relname = &#39;platform_users&#39; AND n.nspname NOT LIKE &#39;pg_%&#39;
+      AND n.nspname &lt;&gt; &#39;information_schema&#39;
+  ) x), &#39;[]&#39;::pg_catalog.json));`;
+function countSql(table) {
+  if (!table || !/^\d+$/.test(table.oid) || table.kind !== &quot;r&quot; ||
+      table.rls !== false || table.forced !== false || table.children !== false ||
+      typeof table.schema !== &quot;string&quot; || !/^[A-Za-z_][A-Za-z0-9_]{0,62}$/.test(table.schema))
+    stop(&quot;ACCOUNT_TABLE_REQUIRES_PRIVATE_REVIEW&quot;);
+  const safe = `EXISTS(SELECT 1 FROM pg_catalog.pg_class c
+    JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.oid = ${table.oid}::pg_catalog.oid AND c.relname = &#39;platform_users&#39;
+      AND n.nspname = &#39;${table.schema}&#39; AND c.relkind = &#39;r&#39;
+      AND NOT c.relrowsecurity AND NOT c.relforcerowsecurity
+      AND NOT EXISTS(SELECT 1 FROM pg_catalog.pg_inherits WHERE inhparent = c.oid))`;
+  return `SELECT pg_catalog.json_build_object(&#39;safe&#39;, ${safe},
+    &#39;accountCount&#39;, CASE WHEN ${safe} THEN
+      (SELECT pg_catalog.count(*)::text FROM ONLY &quot;${table.schema}&quot;.&quot;platform_users&quot;)
+    ELSE NULL END);`;
+}
+function clientEnv(socketDirectory, database, username, envPath) {
+  if (!/^[A-Za-z0-9_.-]{1,63}$/.test(database)) stop(&quot;DATABASE_NAME_REQUIRES_PRIVATE_REVIEW&quot;);
+  return {
+    PATH: envPath, HOME: &quot;/nonexistent&quot;, LC_ALL: &quot;C&quot;, PGHOST: socketDirectory, PGPORT: &quot;5432&quot;,
+    PGDATABASE: database, PGUSER: username, PGCONNECT_TIMEOUT: &quot;3&quot;,
+    PGPASSFILE: &quot;/dev/null&quot;, PGSERVICEFILE: &quot;/dev/null&quot;, PGSYSCONFDIR: &quot;/nonexistent&quot;,
+    PGSSLMODE: &quot;disable&quot;, PGGSSENCMODE: &quot;disable&quot;, KRB5_CONFIG: &quot;/dev/null&quot;,
+    KRB5CCNAME: &quot;FILE:/dev/null&quot;, PGAPPNAME: &quot;gp_account_custody_readonly&quot;,
+    PGOPTIONS: &quot;-c default_transaction_read_only=on -c statement_timeout=3500 -c lock_timeout=1000 -c search_path=pg_catalog&quot;
+  };
+}
+function readSql(client, env, sql, execute = spawnSync) {
+  const result = execute(client, [&quot;-X&quot;, &quot;-w&quot;, &quot;-qAt&quot;, &quot;-v&quot;, &quot;ON_ERROR_STOP=1&quot;], {
+    env, input: `BEGIN READ ONLY;\n${sql}\nROLLBACK;\n`, encoding: &quot;utf8&quot;,
+    timeout: 7000, killSignal: &quot;SIGKILL&quot;, maxBuffer: 65536
+  });
+  // Never echo client errors: stderr may contain private role/database names.
+  if (result.error || result.status !== 0) stop(&quot;LOCAL_SQL_ACCESS_OR_QUERY_UNAVAILABLE&quot;);
+  try {
+    const value = JSON.parse(result.stdout.trim());
+    if (!value || typeof value !== &quot;object&quot; || Array.isArray(value)) throw Error();
+    return value;
+  } catch { stop(&quot;SQL_METADATA_FORMAT_UNSUPPORTED&quot;); }
+}
+function boundDatabase(value) {
+  if (value.serverPort !== 5432 || !Array.isArray(value.bindings) ||
+      !/^\d{1,10}$/.test(value.serverVersion) ||
+      !(value.cluster === null || (typeof value.cluster === &quot;string&quot; &amp;&amp; /^-?\d{1,21}$/.test(value.cluster))) ||
+      !value.bindings.length || value.bindings.some(v =&gt;
+        !v || typeof v.database !== &quot;string&quot; || !Number.isInteger(v.pid) || v.pid &lt;= 0))
+    stop(&quot;API_DATABASE_BINDING_UNRESOLVED&quot;);
+  const names = [...new Set(value.bindings.map(v =&gt; v.database))];
+  if (names.length !== 1) stop(&quot;API_DATABASE_BINDING_AMBIGUOUS&quot;);
+  if (!/^[A-Za-z0-9_.-]{1,63}$/.test(names[0])) stop(&quot;DATABASE_NAME_REQUIRES_PRIVATE_REVIEW&quot;);
+  return names[0];
+}
+async function collect(deps = {}) {
+  const platform = deps.platform ?? process.platform, uid = deps.uid ?? process.getuid?.();
+  if (platform !== &quot;darwin&quot; || !Number.isInteger(uid) || uid &lt;= 0)
+    stop(&quot;NATIVE_MAC_NONROOT_REQUIRED&quot;);
+  const io = deps.fs || fs, execute = deps.execute || spawnSync;
+  const envPath = deps.envPath ?? process.env.PATH;
+  const username = deps.username ?? os.userInfo().username;
+  const diagnosticEnv = { PATH: envPath, HOME: &quot;/nonexistent&quot;, LC_ALL: &quot;C&quot; };
+  const run = (exe, args) =&gt; {
+    const result = execute(exe, args, { env: diagnosticEnv, encoding: &quot;utf8&quot;,
+      timeout: 3500, maxBuffer: 262144, killSignal: &quot;SIGKILL&quot; });
+    if (result.error || result.status !== 0) stop(&quot;LOCAL_TOOL_OR_METADATA_UNAVAILABLE&quot;);
+    return result.stdout;
+  };
+  const api = processes(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-u&quot;, String(uid),
+    &quot;-iTCP:18080&quot;, &quot;-sTCP:LISTEN&quot;, &quot;-Fpc&quot;]));
+  if (api.length !== 1 || !/^node/i.test(api[0].command)) stop(&quot;API_LISTENER_NOT_UNIQUE&quot;);
+  const pg = processes(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-u&quot;, String(uid),
+    &quot;-iTCP:5432&quot;, &quot;-sTCP:LISTEN&quot;, &quot;-Fpc&quot;]));
+  if (!pg.length || pg.some(v =&gt; !/^postgres$/i.test(v.command)))
+    stop(&quot;OWNED_POSTGRES_LISTENER_NOT_VERIFIED&quot;);
+  const socketNames = run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-p&quot;, pg.map(v =&gt; v.pid).join(&quot;,&quot;),
+    &quot;-U&quot;, &quot;-Fn&quot;]).split(&quot;\n&quot;).filter(s =&gt; /^n\/.*\/\.s\.PGSQL\.5432$/.test(s)).map(s =&gt; s.slice(1));
+  const sockets = [...new Set(socketNames.map(s =&gt; path.join(io.realpathSync(path.dirname(s)), path.basename(s))))];
+  if (sockets.length !== 1) stop(&quot;POSTGRES_SOCKET_NOT_UNIQUE&quot;);
+  const socket = sockets[0], before = io.lstatSync(socket);
+  if (!before.isSocket() || before.uid !== uid) stop(&quot;POSTGRES_SOCKET_OWNER_UNVERIFIED&quot;);
+  const found = run(&quot;/usr/bin/which&quot;, [&quot;psql&quot;]).trim();
+  if (!found.startsWith(&quot;/&quot;) || found.includes(&quot;\n&quot;)) stop(&quot;EXISTING_PSQL_NOT_IDENTIFIED&quot;);
+  const client = io.realpathSync(found), stat = io.lstatSync(client);
+  if (!stat.isFile() || ![0, uid].includes(stat.uid) || (stat.mode &amp; 0o022) || !(stat.mode &amp; 0o111))
+    stop(&quot;EXISTING_PSQL_METADATA_UNACCEPTABLE&quot;);
+  // Snapshot the API connections immediately before asking this exact cluster.
+  const peers = apiPeers(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-p&quot;, api[0].pid,
+    &quot;-iTCP&quot;, &quot;-sTCP:ESTABLISHED&quot;, &quot;-Fn&quot;]));
+  const env = database =&gt; clientEnv(path.dirname(socket), database, username, envPath);
+  // postgres is used only for administrative cluster/session binding metadata.
+  const first = readSql(client, env(&quot;postgres&quot;), bindingSql(peers), execute);
+  const database = boundDatabase(first);
+  const tables = readSql(client, env(database), TABLE_SQL, execute);
+  if (tables.database !== database || !Array.isArray(tables.tables) || !/^\d+$/.test(tables.databaseOid))
+    stop(&quot;BOUND_DATABASE_METADATA_UNVERIFIED&quot;);
+  let accountCount = null, countStatus = &quot;ACCOUNT_TABLE_NOT_PRESENT&quot;;
+  if (tables.tables.length &gt; 1) stop(&quot;ACCOUNT_TABLE_AMBIGUOUS&quot;);
+  if (tables.tables.length === 1) {
+    const counted = readSql(client, env(database), countSql(tables.tables[0]), execute);
+    if (counted.safe !== true || typeof counted.accountCount !== &quot;string&quot; ||
+        !/^\d+$/.test(counted.accountCount) || !Number.isSafeInteger(Number(counted.accountCount)))
+      stop(&quot;ACCOUNT_COUNT_UNVERIFIED&quot;);
+    accountCount = Number(counted.accountCount); countStatus = &quot;AGGREGATE_ACCOUNT_COUNT_OBSERVED&quot;;
+  }
+  const again = readSql(client, env(&quot;postgres&quot;), bindingSql(peers), execute);
+  const currentPeers = apiPeers(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-p&quot;, api[0].pid,
+    &quot;-iTCP&quot;, &quot;-sTCP:ESTABLISHED&quot;, &quot;-Fn&quot;]));
+  const peerKey = rows =&gt; rows.map(p =&gt; `${p.address}:${p.port}`).sort().join(&quot;|&quot;);
+  const after = io.lstatSync(socket);
+  const currentApi = processes(run(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-u&quot;, String(uid),
+    &quot;-iTCP:18080&quot;, &quot;-sTCP:LISTEN&quot;, &quot;-Fpc&quot;]));
+  if (boundDatabase(again) !== database || first.cluster !== again.cluster ||
+      peerKey(peers) !== peerKey(currentPeers) ||
+      before.dev !== after.dev || before.ino !== after.ino || !after.isSocket() || after.uid !== uid ||
+      currentApi.length !== 1 || currentApi[0].pid !== api[0].pid ||
+      !/^node/i.test(currentApi[0].command))
+    stop(&quot;BINDING_CHANGED_DURING_OBSERVATION&quot;);
+  // Finish/recheck the API binding BEFORE the wider scan: idle API pool sessions
+  // may close normally during a scan. Each wider session has its own cluster
+  // identity guard. Never describe that wider scan as an atomic snapshot.
+  const additional = deps.afterBoundObservation
+    ? await deps.afterBoundObservation({
+      cluster: first.cluster, database, databaseOid: tables.databaseOid,
+      localClient: { path: client, socketDirectory: path.dirname(socket), username, envPath,
+        socket, socketIdentity: { dev: after.dev, ino: after.ino, uid: after.uid } },
+      read: (targetDatabase, sql) =&gt; readSql(client, env(targetDatabase), sql, execute)
+    }) : null;
+  return {
+    schema: &quot;gp.mac-api.account-custody-observation.v1&quot;,
+    status: &quot;BOUND_DATABASE_ACCOUNT_METADATA_OBSERVED&quot;,
+    serverPort: 5432, serverVersion: /^\d+$/.test(first.serverVersion) ? first.serverVersion : null,
+    clusterFingerprint: fingerprint(&quot;pg-system-identifier&quot;, first.cluster),
+    databaseFingerprint: fingerprint(&quot;pg-database&quot;, `${first.cluster ?? &quot;unattested&quot;}:${tables.databaseOid}:${database}`),
+    accountTablePresent: tables.tables.length === 1, accountCount, countStatus,
+    ...(additional ? { additionalDatabases: additional } : {}),
+    apiConnectionBinding: &quot;OBSERVED_AND_RECHECKED_METADATA_ONLY&quot;,
+    intendedAccountStore: &quot;NOT_VERIFIED&quot;, loadedRuntimeBinding: &quot;NOT_VERIFIED&quot;,
+    credentialFilesRead: false, accountContentsReturned: false, databaseWrites: false,
+    servicesRestarted: false, telemetryCaptured: false, pcmAcceptance: &quot;NOT_VERIFIED&quot;
+  };
+}
+function failure(error) {
+  const reasons = new Set([
+    &quot;API_POSTGRES_CONNECTION_NOT_UNIQUELY_BOUNDED&quot;, &quot;INVALID_PEER_SET&quot;,
+    &quot;ACCOUNT_TABLE_REQUIRES_PRIVATE_REVIEW&quot;, &quot;DATABASE_NAME_REQUIRES_PRIVATE_REVIEW&quot;,
+    &quot;LOCAL_SQL_ACCESS_OR_QUERY_UNAVAILABLE&quot;, &quot;SQL_METADATA_FORMAT_UNSUPPORTED&quot;,
+    &quot;API_DATABASE_BINDING_UNRESOLVED&quot;, &quot;API_DATABASE_BINDING_AMBIGUOUS&quot;,
+    &quot;NATIVE_MAC_NONROOT_REQUIRED&quot;, &quot;LOCAL_TOOL_OR_METADATA_UNAVAILABLE&quot;,
+    &quot;API_LISTENER_NOT_UNIQUE&quot;, &quot;OWNED_POSTGRES_LISTENER_NOT_VERIFIED&quot;,
+    &quot;POSTGRES_SOCKET_NOT_UNIQUE&quot;, &quot;POSTGRES_SOCKET_OWNER_UNVERIFIED&quot;,
+    &quot;EXISTING_PSQL_NOT_IDENTIFIED&quot;, &quot;EXISTING_PSQL_METADATA_UNACCEPTABLE&quot;,
+    &quot;BOUND_DATABASE_METADATA_UNVERIFIED&quot;, &quot;ACCOUNT_TABLE_AMBIGUOUS&quot;,
+    &quot;ACCOUNT_COUNT_UNVERIFIED&quot;, &quot;BINDING_CHANGED_DURING_OBSERVATION&quot;,
+    &quot;DISCOVERY_APPROVAL_BINDING_REQUIRED&quot;, &quot;APPROVED_CLUSTER_FINGERPRINT_MISMATCH&quot;,
+    &quot;APPROVED_API_DATABASE_FINGERPRINT_MISMATCH&quot;, &quot;CLUSTER_DATABASE_COUNT_EXCEEDS_BOUND&quot;,
+    &quot;CLUSTER_DATABASE_CATALOG_UNVERIFIED&quot;, &quot;DISCOVERY_DATABASE_IDENTITY_CHANGED&quot;,
+    &quot;DISCOVERY_COUNT_UNVERIFIED&quot;, &quot;DISCOVERY_CLUSTER_SESSION_MISMATCH&quot;
+  ]);
+  return { schema: &quot;gp.mac-api.account-custody-observation.v1&quot;, status: &quot;STOPPED&quot;,
+    reason: reasons.has(error?.code) ? error.code : &quot;CUSTODY_OBSERVATION_UNAVAILABLE&quot;,
+    credentialFilesRead: false, accountContentsReturned: false, databaseWrites: false,
+    servicesRestarted: false, telemetryCaptured: false, pcmAcceptance: &quot;NOT_VERIFIED&quot; };
+}
+module.exports = { collect, failure, endpoint, apiPeers, processes, bindingSql, countSql,
+  TABLE_SQL, clientEnv, readSql, boundDatabase, fingerprint };
+if (require.main === module) collect().then(v =&gt; console.log(JSON.stringify(v)))
+  .catch(e =&gt; { console.log(JSON.stringify(failure(e))); process.exitCode = 1; });
+
+})(require,observer,observer.exports);
+const preflight={exports:{}};
+(function(require,module,exports){
+&quot;use strict&quot;;
+const { spawnSync } = require(&quot;node:child_process&quot;);
+const custody = require(&quot;./mac-api-account-custody-readonly.cjs&quot;);
+const ROUTES = Object.freeze([
+  [&quot;LOCAL_SETUP_STATUS&quot;, &quot;/api/platform/setup-status&quot;],
+  [&quot;LOCAL_IDENTITY_GATE&quot;, &quot;/api/platform/me&quot;],
+  [&quot;LOCAL_NUCLEUS_READ_GATE&quot;, &quot;/api/nucleus/codebooks/status&quot;]
+]);
+function stop(code) { throw Object.assign(new Error(code), { code }); }
+function errorSignal(data) {
+  if (data.error === &quot;pcm4_codebook_registry_unavailable&quot;) return &quot;CODEBOOK_REGISTRY_UNAVAILABLE_CODE&quot;;
+  if (data.error === &quot;platform_cookie_isolation_required&quot;) return &quot;PLATFORM_COOKIE_ISOLATION_CODE&quot;;
+  if (data.error === &quot;unauthorized&quot;) return &quot;HOSTED_AUTH_REQUIRED_CODE&quot;;
+  const messages = [data.error, data.message].filter(v =&gt; typeof v === &quot;string&quot;);
+  if (messages.some(v =&gt; /\bclerk\b/i.test(v) &amp;&amp; /publishable.?key|secret.?key/i.test(v) &amp;&amp;
+      /missing|invalid|not provided/i.test(v)))
+    return &quot;CLERK_KEY_CONFIGURATION_TEXT_PATTERN_NOT_CAUSE_PROOF&quot;;
+  return &quot;UNCLASSIFIED_RESPONSE_NO_RAW_TEXT_RETURNED&quot;;
+}
+function listener(uid, envPath, execute) {
+  const result = execute(&quot;lsof&quot;, [&quot;-nP&quot;, &quot;-a&quot;, &quot;-u&quot;, String(uid),
+    &quot;-iTCP:18080&quot;, &quot;-sTCP:LISTEN&quot;, &quot;-Fpc&quot;], {
+    env: { PATH: envPath, HOME: &quot;/nonexistent&quot;, LC_ALL: &quot;C&quot; },
+    encoding: &quot;utf8&quot;, timeout: 3500, killSignal: &quot;SIGKILL&quot;, maxBuffer: 16384
+  });
+  if (result.error || result.status !== 0) stop(&quot;OWNED_API_LISTENER_UNAVAILABLE&quot;);
+  const rows = custody.processes(result.stdout);
+  if (rows.length !== 1 || !/^node/i.test(rows[0].command)) stop(&quot;OWNED_API_LISTENER_NOT_UNIQUE&quot;);
+  return rows[0].pid;
+}
+async function observe(id, route, fetchImpl) {
+  let response, reader;
+  const result = { id, httpStatus: null, observation: &quot;UNREACHABLE_OR_UNSUPPORTED&quot; };
+  try {
+    response = await fetchImpl(`http://127.0.0.1:18080${route}`, {
+      method: &quot;GET&quot;, redirect: &quot;error&quot;, credentials: &quot;omit&quot;,
+      headers: { Accept: &quot;application/json&quot; }, signal: AbortSignal.timeout(4000)
+    });
+    result.httpStatus = response.status;
+    if (response.headers.get(&quot;content-type&quot;)?.split(&quot;;&quot;)[0].trim() !== &quot;application/json&quot;) {
+      await response.body?.cancel(); result.observation = &quot;NON_JSON_RESPONSE&quot;; return result;
+    }
+    reader = response.body.getReader();
+    const chunks = []; let bytes = 0;
+    for (;;) {
+      const part = await reader.read(); if (part.done) break;
+      bytes += part.value.byteLength; if (bytes &gt; 8192) throw Error(&quot;RESPONSE_LIMIT&quot;);
+      chunks.push(Buffer.from(part.value));
+    }
+    const data = JSON.parse(Buffer.concat(chunks).toString(&quot;utf8&quot;));
+    if (!data || typeof data !== &quot;object&quot; || Array.isArray(data)) throw Error(&quot;UNSUPPORTED_BODY&quot;);
+    if (id === &quot;LOCAL_SETUP_STATUS&quot; &amp;&amp; response.status === 200 &amp;&amp; typeof data.setupComplete === &quot;boolean&quot;) {
+      result.observation = &quot;LOCAL_SETUP_STATUS_OBSERVED&quot;;
+      result.setupComplete = data.setupComplete;
+    } else if (id !== &quot;LOCAL_SETUP_STATUS&quot; &amp;&amp; response.status === 401 &amp;&amp; data.error === &quot;platform_auth_required&quot;) {
+      result.observation = &quot;LOCAL_PLATFORM_AUTH_REQUIRED&quot;;
+    } else {
+      // Never return remote error text, identities, deployment names or contents.
+      result.observation = response.status === 200
+        ? &quot;EXPECTED_AUTH_BOUNDARY_NOT_OBSERVED&quot; : &quot;EXPECTED_LOCAL_INTERFACE_NOT_OBSERVED&quot;;
+      if (id === &quot;LOCAL_NUCLEUS_READ_GATE&quot;) result.errorSignal = errorSignal(data);
+    }
+  } catch { result.observation = &quot;UNREACHABLE_OR_UNSUPPORTED&quot;; }
+  finally {
+    if (reader) {
+      await reader.cancel().catch(() =&gt; {});
+      reader.releaseLock();
+    }
+  }
+  return result;
+}
+function limits() {
+  return { configurationFilesRead: false, credentialsUsed: false, cookiesSent: false,
+    credentialValuesReturned: false, rawResponseContentsReturned: false,
+    databaseQueryScope: &quot;ONLY_SETUP_STATUS_HANDLER_AGGREGATE_IF_REACHED&quot;,
+    accountWrites: false, accountsCreated: false, configFilesWritten: false,
+    servicesRestarted: false, postRequests: false, encodeRequested: false, telemetryCaptured: false,
+    loadedRuntimeBinding: &quot;NOT_VERIFIED&quot;, acceptedRecovery: &quot;NOT_VERIFIED&quot;,
+    offlineLogin: &quot;NOT_VERIFIED&quot;, pcmAcceptance: &quot;NOT_VERIFIED&quot;, enrollmentMayProceed: false };
+}
+async function collect(deps = {}) {
+  const host = deps.host || { platform: process.platform, arch: process.arch,
+    node: Number(process.versions.node.split(&quot;.&quot;)[0]), uid: process.getuid?.() };
+  if (host.platform !== &quot;darwin&quot; || host.arch !== &quot;arm64&quot; || !Number.isInteger(host.node) || host.node &lt; 22 ||
+      !Number.isInteger(host.uid) || host.uid &lt;= 0) stop(&quot;NATIVE_MAC_NODE22_USER_REQUIRED&quot;);
+  const execute = deps.execute || spawnSync, envPath = deps.envPath ?? process.env.PATH;
+  const before = listener(host.uid, envPath, execute), observations = [];
+  let blocker = null;
+  const routes = deps.nucleusOnly === true ? ROUTES.slice(2) : ROUTES;
+  for (const [id, route] of routes) {
+    const row = await observe(id, route, deps.fetchImpl || fetch);
+    observations.push(row);
+    if (id === &quot;LOCAL_SETUP_STATUS&quot;) {
+      if (row.observation !== &quot;LOCAL_SETUP_STATUS_OBSERVED&quot;) blocker = &quot;LOCAL_SETUP_INTERFACE_UNVERIFIED&quot;;
+      else if (row.setupComplete) blocker = &quot;LOCAL_SETUP_ALREADY_COMPLETE_DO_NOT_INITIALIZE&quot;;
+    } else if (row.observation !== &quot;LOCAL_PLATFORM_AUTH_REQUIRED&quot;) {
+      blocker = id === &quot;LOCAL_IDENTITY_GATE&quot;
+        ? &quot;LOCAL_IDENTITY_AUTH_INTERFACE_UNVERIFIED&quot; : &quot;LOCAL_NUCLEUS_AUTH_INTERFACE_UNVERIFIED&quot;;
+    }
+    if (blocker) break;
+  }
+  if (listener(host.uid, envPath, execute) !== before) stop(&quot;API_LISTENER_CHANGED_DURING_OBSERVATION&quot;);
+  return { schema: &quot;gp.mac-hub.offline-login-preflight.v1&quot;,
+    status: deps.nucleusOnly === true
+      ? blocker ? &quot;NUCLEUS_READ_GATE_BLOCKED&quot; : &quot;NUCLEUS_READ_GATE_OBSERVED&quot;
+      : blocker ? &quot;OFFLINE_LOGIN_INTERFACE_CHECK_BLOCKED&quot; : &quot;OFFLINE_LOGIN_INTERFACES_OBSERVED&quot;,
+    blocker, observations, ownedApiListenerStable: true,
+    runtimeProofScope: &quot;OBSERVED_LOCAL_INTERFACES_NOT_COMPILED_ARTIFACT_ATTESTATION&quot;,
+    nextGate: deps.nucleusOnly === true
+      ? blocker ? &quot;DIAGNOSE_NUCLEUS_READ_GATE&quot; : &quot;VERIFY_NATIVE_RUNTIME_AND_AUTHORIZED_SESSION_BEFORE_TELEMETRY&quot;
+      : blocker ? &quot;REVIEW_INTERFACE_BLOCKER&quot; : &quot;VERIFY_RUNTIME_BINDING_AND_ACCEPTED_RECOVERY&quot;,
+    ...limits(), ...(deps.nucleusOnly === true
+      ? { databaseQueryScope: &quot;NO_DIRECT_SQL_REMOTE_NUCLEUS_HANDLER_READS_NOT_VERIFIED&quot; } : {}) };
+}
+function failure(error) {
+  const codes = new Set([&quot;NATIVE_MAC_NODE22_USER_REQUIRED&quot;, &quot;OWNED_API_LISTENER_UNAVAILABLE&quot;,
+    &quot;OWNED_API_LISTENER_NOT_UNIQUE&quot;, &quot;API_LISTENER_CHANGED_DURING_OBSERVATION&quot;]);
+  return { schema: &quot;gp.mac-hub.offline-login-preflight.v1&quot;, status: &quot;STOPPED&quot;,
+    reason: codes.has(error?.code) ? error.code : &quot;OFFLINE_LOGIN_PREFLIGHT_UNAVAILABLE&quot;, ...limits() };
+}
+module.exports = { ROUTES, collect, observe, failure };
+
+})(name=&gt;name===&quot;./mac-api-account-custody-readonly.cjs&quot;?observer.exports:require(name),preflight,preflight.exports);
+preflight.exports.collect({nucleusOnly:true}).then(v=&gt;console.log(JSON.stringify(v))).catch(e=&gt;{
+console.log(JSON.stringify(preflight.exports.failure(e)));process.exitCode=1;});
+GP_NUCLEUS_READ_GATE_READONLY
+</textarea>
+<p>Return only the JSON line. Transport checksum: <code>52572eb96811481a0c41533ff2e0eed9adf2c7af83215f89adacf7aaca9b08ee</code> — not a signature.</p></section>
+<section><h2>Interpretation and mission</h2><p><code>NUCLEUS_READ_GATE_OBSERVED</code> means the unauthenticated request returned the expected 401 platform_auth_required. It does not verify a session, permission, native codec, live input, roundtrip or PCM disposition. <code>NUCLEUS_READ_GATE_BLOCKED</code> identifies an unexpected status; <code>STOPPED</code> identifies unsafe/unavailable host-listener conditions.</p>
+<p>The intended witness remains actual native telemetry → authorized Nucleus compression → exact-byte decode comparison → retained PCM governance disposition → visible measurements and linked receipts. Native field execution and local/cloud authority stay separate. No mock input, embedded fallback, auth bypass or inferred PCM approval substitutes for that witness. Account creation, working-Hub changes and execution keep their existing independent gates; read-only diagnosis does not establish recovery or authorize those actions.</p></section>
+<script>document.getElementById('copy').addEventListener('click',async()=>{const box=document.getElementById('command');try{await navigator.clipboard.writeText(box.value);document.getElementById('copy-status').textContent=' Copied. Paste into Mac Terminal.';}catch{box.focus();box.select();document.getElementById('copy-status').textContent=' Command selected. Press Command+C.';}});</script></html>
