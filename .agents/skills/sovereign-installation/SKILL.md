@@ -61,3 +61,10 @@ when repairing Nucleus/PCM Mac source builds or promoting installer changes.
 Fix the maintained implementation and its regression gate, not just a pasted command.
 Carry the reviewed procedure with the source candidate. Updating agent instructions
 is not model training, a Training Configuration Receipt, or installed-runtime acceptance.
+
+For production Mac installation and live Nucleus/PCM qualification, follow
+`scripts/offline/mac-nucleus-production-installation.md`. Carry the current
+versioned privacy/terms supplement with customer media, require the qualified
+Node/pnpm pair and frozen hook-disabled install, and witness actual native
+telemetry plus retained governance disposition. Neither endpoint health nor
+the compiled candidate inventory establishes that witnessed path.

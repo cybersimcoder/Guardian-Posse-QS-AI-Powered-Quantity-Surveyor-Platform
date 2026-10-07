@@ -7,8 +7,15 @@ Frame this project's routing work as Nucleus for compression and PCM for
 governance, rather than treating endpoint health or toolchain completion as the
 end goal.
 
+The standing scope is witnessed live data passing through both layers.
+Carry proven field fixes into production installation steps and shared
+procedures, including truthful privacy-policy and terms disclosures. Do not
+expand this into unrelated installation or product work.
+
 **Why:** The operator explicitly asked to continue in the tone of routing data
-through Nucleus for compression and PCM for governance.
+through Nucleus for compression and PCM for governance, then reiterated that
+live telemetry must be witnessed and the production steps and legal
+disclosures must be kept aligned.
 
 **How to apply:** Describe the intended governed data path, and distinguish it
 from interfaces that are built and flows demonstrated on native equipment.

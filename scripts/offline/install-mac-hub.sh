@@ -50,7 +50,7 @@
 #
 #  What this script does (safe to re-run — every step is idempotent):
 #    1.  macOS + Homebrew guard
-#    2.  Node.js 20+ and pnpm
+#    2.  Existing Node.js 22+ and pnpm 10.26.1 (no global provisioning)
 #    3.  PostgreSQL via Homebrew
 #    4.  Ollama via Homebrew — model sized for Apple Silicon unified memory
 #    5.  .env.offline — hub additions: HOST=0.0.0.0, NODE_ROLE=hub, Nucleus URLs
@@ -438,20 +438,24 @@ ok "Homebrew found at $_BREW_BIN"
 # ── 2. Node + pnpm ────────────────────────────────────────────────────────────
 step "2. Node.js and pnpm"
 if ! command -v node >/dev/null 2>&1; then
-  die "Node.js not found. Install Node.js 20+ from https://nodejs.org then re-run."
+  die "Node.js not found. Select an existing Node.js 22+ installation before retrying."
 fi
 NODE_MAJOR="$(node -e 'console.log(process.versions.node.split(".")[0])')"
-[ "$NODE_MAJOR" -ge 20 ] || die "Node.js 20+ required (found $(node -v)). Upgrade and re-run."
+[ "$NODE_MAJOR" -ge 22 ] || die "Node.js 22+ required (found $(node -v)). Select the qualified toolchain; do not relink the working Hub."
 ok "Node $(node -v)"
 
 if ! command -v pnpm >/dev/null 2>&1; then
-  [ "$STRICT_OFFLINE" != 1 ] ||
-    die "Strict offline mode requires pnpm to be installed already; corepack/npm provisioning is disabled."
-  info "pnpm not found — installing via corepack"
-  corepack enable >/dev/null 2>&1 || true
-  corepack prepare pnpm@latest --activate || npm install -g pnpm
+  die "Existing pnpm 10.26.1 is required. No automatic download, Corepack activation or global install is permitted."
 fi
-ok "pnpm $(pnpm -v)"
+# Set early, including for version queries: command arguments alone are too late
+# to suppress workspace hook loading. Keep the selected pair in launchd's PATH.
+export NPM_CONFIG_IGNORE_PNPMFILE=true
+export npm_config_ignore_pnpmfile=true
+export COREPACK_ENABLE_NETWORK=0
+PNPM_VERSION="$(pnpm --version)" || die "Selected pnpm could not report its version."
+[ "$PNPM_VERSION" = "10.26.1" ] ||
+  die "pnpm 10.26.1 required (found $PNPM_VERSION). Preserve the existing working toolchain; select a qualified scoped pair."
+ok "pnpm $PNPM_VERSION"
 
 # ── PostgreSQL helpers (macOS TCP path) ───────────────────────────────────────
 _pg_brew_svc() {
@@ -750,6 +754,9 @@ GP_LOCAL_HUB_ID=${LOCAL_HUB_ID}
 # ── Nucleus codec field servers ───────────────────────────────────────────────
 NUCLEUS_ENCODER_URL=http://localhost:7340
 NUCLEUS_DECODER_URL=http://localhost:7341
+NPM_CONFIG_IGNORE_PNPMFILE=true
+npm_config_ignore_pnpmfile=true
+COREPACK_ENABLE_NETWORK=0
 NUCLEUS_CODEBOOK_PATH=${REPO_ROOT}/.nucleus/codebook.json
 SPIDERCLAW_STATE_DIR=${REPO_ROOT}/.nucleus/state
 SPIDERCLAW_KEYS_DIR=${REPO_ROOT}/.nucleus/spiderclaw-keys
@@ -837,6 +844,9 @@ else
   fi
   set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:7340"
   set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
+  set_env_var "NPM_CONFIG_IGNORE_PNPMFILE" "true"
+  set_env_var "npm_config_ignore_pnpmfile" "true"
+  set_env_var "COREPACK_ENABLE_NETWORK" "0"
   if [ "$MIGRATION_APPLIED" != 1 ] || ! grep -q '^NUCLEUS_CODEBOOK_PATH=' "$ENV_FILE" 2>/dev/null; then
     set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
   fi
@@ -866,9 +876,6 @@ if [ "$UPDATE_URL_ONLY" = 1 ]; then
 fi
 
 # ── 6. Dependencies + schema ──────────────────────────────────────────────────
-if ! node "$REPO_ROOT/scripts/offline/configure-local-hub-auth.cjs" "$ENV_FILE"; then
-  die "Local authentication provisioning failed. Configuration and account custody require review."
-fi
 step "6. Installing workspace dependencies"
 cd "$REPO_ROOT"
 if [ "$STRICT_OFFLINE" = 1 ]; then
@@ -877,18 +884,23 @@ if [ "$STRICT_OFFLINE" = 1 ]; then
   # Native binaries must be staged and accepted as part of release media.
   pnpm install --offline --frozen-lockfile --ignore-scripts
 else
-  pnpm install
+  pnpm install --frozen-lockfile --ignore-scripts
 fi
-if pnpm approve-builds --yes 2>/dev/null; then
-  ok "Native build scripts approved"
-else
-  warn "pnpm approve-builds not available (pnpm < 10) — skipping"
-fi
+# Do not blanket-approve dependency hooks. Delivered platform binaries must
+# already be usable; a missing binary stops before credentials/schema/activation.
+pnpm exec esbuild --version ||
+  die "Qualified native esbuild binary is unavailable. Preserve this attempt; do not enable all dependency hooks."
+pnpm run build:sovereign-release ||
+  die "Qualified SDK/API/frontend build or integrity gate failed; refusing credential/schema/activation steps."
 # api-server imports the SDK package's dist/index.js at boot. pnpm install
 # links workspace packages but does not build their TypeScript output.
-pnpm --filter @guardian-posse/nucleus-sdk run build
+# build:sovereign-release above builds the SDK, legal frontend and API only
+# after the regression gate, then regenerates/checks the package inventory.
 [ -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ] ||
   die "Nucleus SDK build output is missing; Hub API cannot start."
+if ! node "$REPO_ROOT/scripts/offline/configure-local-hub-auth.cjs" "$ENV_FILE"; then
+  die "Local authentication provisioning failed. Configuration and account custody require review."
+fi
 if [ "$(id -un)" = "$REAL_USER" ]; then
   NUCLEUS_CREDENTIALS_DIR="${STORED_NUCLEUS_CREDENTIALS_DIR:-${NUCLEUS_CREDENTIALS_DIR:-}}" \
     node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"

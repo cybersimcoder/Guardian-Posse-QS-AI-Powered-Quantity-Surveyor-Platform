@@ -1,0 +1,96 @@
+# Nucleus compression / PCM governance: production installation steps
+
+## Acceptance objective
+
+Witness real operator-authorized telemetry passing through the native Nucleus
+encoder and decoder, followed by retained, scope-bound PCM/governance evidence.
+Installation success, endpoint health and compilation are prerequisites, not
+the acceptance objective. Keep actual compression economics and governance
+acceptance separate.
+
+## Maintained source propagation
+
+- `install-mac-hub.sh` requires existing Node 22+ and pnpm 10.26.1, disables
+  workspace hooks early, freezes both online/offline dependency installation,
+  forbids blanket dependency-hook approval, checks native esbuild and runs the
+  Sovereign release build (including the Mac/Nucleus regression gate, SDK,
+   legal frontend, API and checked inventory) before local-auth and Nucleus
+   identity provisioning, schema and activation. Earlier installer steps still
+   prepare host dependencies, PostgreSQL and environment configuration; this
+   build gate is not a promise that the full installer is mutation-free.
+   Hook suppression is retained in the local service configuration.
+- `build` and `build:sovereign-release` enforce that gate. The Sovereign release
+  also builds Guardian QS, including its privacy and terms supplement, before
+  generating and checking the delivered integrity inventory.
+- The versioned installation notice is maintained in
+  `artifacts/guardian-qs/src/lib/nucleus-pcm-installation-notice.json`. Both
+   privacy and terms display it; their PDF exports use the current displayed
+   policy instead of the legacy project-specific condensed template, and refuse
+   a missing/mismatched policy. Include the notice in offline customer media and
+  verify its delivered bytes, accessibility and applicable customer review.
+- The shared sovereign-installation procedure carries these requirements.
+  Editing that procedure is not model training.
+
+These source updates do NOT update default Git branches, old packages,
+previously compiled legal bundles, an occupied Mac checkout or installed
+agents. Any release containing these later changes is a different candidate:
+pin, build, inventory, sign and qualify it separately. Do not rewrite an old
+receipt or reuse its checksum as evidence for changed files.
+
+## Release and target sequence
+
+1. Preserve the working Hub, both identities, state custody, old reviews and
+   failed/completed stages. Identify the current source/runtime and recoverable
+   backup without changing services. Verify launchd's actual Node/pnpm pair.
+2. Transfer a clean immutable candidate into a new approved destination. Verify
+   its complete source binding and selected installer/legal source. Install
+   frozen dependencies under the qualified scoped manager, without inherited
+   application secrets or automatically enabling hooks.
+3. Build, record source and complete delivered-byte inventories, and verify
+   only explicitly allowed generated changes. The read-only postbuild check
+   verifies inventoried outputs and generated changes, not every source payload
+   or unlisted file; close those gaps for complete release qualification.
+4. Independently verify applicable release/payload/platform signatures and
+   architecture. A local hash inventory is not signing. Deliver current legal
+   disclosures and record actual agreement/review independently of compilation.
+5. Establish accepted recovery and isolated native-runtime qualification.
+   Audit compiled CLI targets and their actual launchers separately; compilation
+   need not repair bin links created before those targets existed. Verify build
+   process-group termination independently rather than inferring it from a
+   completed receipt.
+   Require separate explicit operator authorization before a working-Hub
+   cutover, schema/state migration, key use or service restart. Retain rollback.
+6. On the correctly bound native runtime, sign in with the authorized local
+   operator identity. Use the Nucleus panel's **Encode live Mac host telemetry**
+   one-shot action first; never substitute pasted text or a fixture. The
+   authenticated loopback native-host route must use actual field services.
+   Embedded-mode refusal is a boundary to investigate, not a reason to switch
+   to a synthetic payload and declare success.
+7. Witness repeated real samples with input/restored SHA-256 correspondence,
+   exact bytes, verified codec chain and actual encoder/decoder receipt
+   references. Report raw, codeword, full application-payload and transport
+   bytes separately. Raw-retaining GCQ payloads can expand; net bandwidth
+   savings remains UNMEASURED without equivalent transport measurements.
+8. Re-verify retained local receiver records, applicable signatures,
+   owner/workspace/actor and policy scope, continuity, freshness and recorded
+   disposition under the actual PCM/governance acceptance procedure.
+   References, a 200 response and codec-chain validity are not PCM approval.
+   Optional mirrors need separate enrollment, authority, destination custody
+   and retained acceptance; never enable them implicitly.
+9. Mark unresolved gates NOT_READY or UNMEASURED. Do not call a digest signed
+   unless it is actually bound by the versioned signature contract; do not infer
+   VeriGate acceptance or compliance certification from a codec roundtrip.
+
+## Next copy/paste observation
+
+The runtime observer performs only bounded unauthenticated GETs to the two
+known loopback Hub ports (8080 and 18080) and encoder/decoder health ports
+(7340 and 7341). It emits only route identifiers, response classification,
+codec mode and up/down booleans. Existing servers may log these requests.
+It reads no configuration, credentials, keys, working data or build stages,
+and does not start processes or capture telemetry.
+
+`RUNTIME_ROUTES_OBSERVED_NOT_FLOW_PROOF` means a status route returned JSON,
+NOT that the candidate is running or data passed through it. Return only the
+sanitized JSON. Missing or unsupported routes remain visible; do not reinstall,
+restart, alter ports, disable authentication or widen collection to bypass them.

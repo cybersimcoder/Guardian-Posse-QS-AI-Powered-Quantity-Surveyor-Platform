@@ -1810,3 +1810,17 @@ mtime_ms = 1791329257752
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/51d53a2d-0786-49c9-a272-35038cc8cc8d/ab394b36-609f-4ed7-9b66-027934620537"
 storage_version_token = "1791329316157823"
 content_type = "text/html"
+
+[[outputs]]
+id = "ypCU6d7_qo-3XJ3SclWWu"
+uri = "file://exports/mac-hub/mac-nucleus-production-runtime-readonly.html"
+type = "html"
+title = "Mac Nucleus / PCM — copy/paste with expected output"
+description = "Production-source changes, release boundaries and a bounded read-only Mac runtime command. Does not restart the Hub, access credentials or claim a witnessed telemetry flow."
+logical_id = "3faf7003-c287-4a70-89e3-2dfd22a3b410"
+content_hash = "sha256:c5d584dbae36d06aec38319a0c0ee1119419b3d9645ae2012467cfe41d5affbd"
+size = 9981
+mtime_ms = 1791331108679
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3faf7003-c287-4a70-89e3-2dfd22a3b410/e9f24227-90c3-4968-a13d-dd5d3421826e"
+storage_version_token = "1791331221719999"
+content_type = "text/html"
