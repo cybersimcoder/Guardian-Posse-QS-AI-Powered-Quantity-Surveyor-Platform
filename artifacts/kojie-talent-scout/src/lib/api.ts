@@ -444,6 +444,9 @@ export interface VaultResult {
   fitScore: number | null;
   createdAt: string;
   snippet: string | null;
+  isSelfApply?: boolean;
+  contactId?: number | null;
+  pipeline?: import("./scout-workspace-api").PipelineFact[];
 }
 export async function searchVault(q: string, skillsOnly = false): Promise<{ query: string; total: number; results: VaultResult[] }> {
   const params = new URLSearchParams();

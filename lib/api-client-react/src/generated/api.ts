@@ -111,6 +111,9 @@ import type {
   GetOTComplyReadObservationParams,
   GetRecruitingCareerOverviewParams,
   GetRecruitingKpisParams,
+  GetScoutCandidateTracking200,
+  GetScoutVaultCandidates200,
+  GetScoutVaultCandidatesParams,
   GetWhiteLabelWorkspaceTelemetryParams,
   GovernanceReportPostureImport,
   GovernanceReportPostureImportInput,
@@ -192,6 +195,8 @@ import type {
   RegulationsReference,
   ReviewLocalHubLearningCandidate200,
   RunLocalHubLearningTrial201,
+  ScoutCsvBatch,
+  ScoutCsvBatchResult,
   SpiderClawOverwatchCatalog,
   SpiderClawOverwatchObservationEnvelope,
   SpiderClawOverwatchObserveInput,
@@ -231,6 +236,252 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getImportScoutCsvBatchUrl = () => {
+
+
+
+
+  return `/api/recruiter/scout-import`
+}
+
+/**
+ * Admin-only. Maximum 1 MiB and 200 rows. Invalid rows block the entire commit. Duplicate name/role pairs are skipped within this owner. New Scouts default to paused; never runs sourcing or outreach.
+ * @summary Preview or atomically import owner-scoped Scout role briefs
+ */
+export const importScoutCsvBatch = async (scoutCsvBatch: ScoutCsvBatch, options?: Parameters<typeof customFetch>[1]): Promise<ScoutCsvBatchResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ScoutCsvBatchResult>(getImportScoutCsvBatchUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(scoutCsvBatch)
+  }
+);}
+
+
+
+
+
+export const getImportScoutCsvBatchMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importScoutCsvBatch>>, TError,ImportScoutCsvBatchMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof importScoutCsvBatch>>, TError,ImportScoutCsvBatchMutationVariables, TContext> => {
+
+const mutationKey = ['importScoutCsvBatch'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importScoutCsvBatch>>, ImportScoutCsvBatchMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  importScoutCsvBatch(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportScoutCsvBatchMutationResult = NonNullable<Awaited<ReturnType<typeof importScoutCsvBatch>>>
+    export type ImportScoutCsvBatchMutationBody = BodyType<ScoutCsvBatch>
+    export type ImportScoutCsvBatchMutationError = ErrorType<void>
+    export type ImportScoutCsvBatchMutationVariables = {data: BodyType<ScoutCsvBatch>}
+
+    /**
+ * @summary Preview or atomically import owner-scoped Scout role briefs
+ */
+export const useImportScoutCsvBatch = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importScoutCsvBatch>>, TError,ImportScoutCsvBatchMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof importScoutCsvBatch>>,
+        TError,
+        ImportScoutCsvBatchMutationVariables,
+        TContext
+      > => {
+      return useMutation(getImportScoutCsvBatchMutationOptions(options));
+    }
+
+export const getGetScoutCandidateTrackingUrl = () => {
+
+
+
+
+  return `/api/recruiter/scout-tracking`
+}
+
+/**
+ * @summary Current candidate and pipeline-stage tags for each owned Scout
+ */
+export const getScoutCandidateTracking = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetScoutCandidateTracking200> => {
+
+  return customFetch<GetScoutCandidateTracking200>(getGetScoutCandidateTrackingUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetScoutCandidateTrackingQueryKey = () => {
+    return [
+    `/api/recruiter/scout-tracking`
+    ] as const;
+    }
+
+
+export const getGetScoutCandidateTrackingQueryOptions = <TData = Awaited<ReturnType<typeof getScoutCandidateTracking>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScoutCandidateTracking>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetScoutCandidateTrackingQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getScoutCandidateTracking>>> = ({ signal }) => getScoutCandidateTracking({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getScoutCandidateTracking>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetScoutCandidateTrackingQueryResult = NonNullable<Awaited<ReturnType<typeof getScoutCandidateTracking>>>
+export type GetScoutCandidateTrackingQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Current candidate and pipeline-stage tags for each owned Scout
+ */
+
+export function useGetScoutCandidateTracking<TData = Awaited<ReturnType<typeof getScoutCandidateTracking>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScoutCandidateTracking>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetScoutCandidateTrackingQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetScoutVaultCandidatesUrl = (scoutId: number,
+    params?: GetScoutVaultCandidatesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/recruiter/scouts/${scoutId}/vault-matches?${stringifiedParams}` : `/api/recruiter/scouts/${scoutId}/vault-matches`
+}
+
+/**
+ * Read-only deterministic matching. Personal and self-application resumes are excluded. Stage facts may belong to different jobs; they never imply a hire attributed to this Scout. No model training or automatic outreach.
+ * @summary Re-score the owned candidate resume vault for a selected Scout
+ */
+export const getScoutVaultCandidates = async (scoutId: number,
+    params?: GetScoutVaultCandidatesParams, options?: Parameters<typeof customFetch>[1]): Promise<GetScoutVaultCandidates200> => {
+
+  return customFetch<GetScoutVaultCandidates200>(getGetScoutVaultCandidatesUrl(scoutId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetScoutVaultCandidatesQueryKey = (scoutId: number,
+    params?: GetScoutVaultCandidatesParams,) => {
+    return [
+    `/api/recruiter/scouts/${scoutId}/vault-matches`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetScoutVaultCandidatesQueryOptions = <TData = Awaited<ReturnType<typeof getScoutVaultCandidates>>, TError = ErrorType<void>>(scoutId: number,
+    params?: GetScoutVaultCandidatesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScoutVaultCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetScoutVaultCandidatesQueryKey(scoutId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getScoutVaultCandidates>>> = ({ signal }) => getScoutVaultCandidates(scoutId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: scoutId !== null && scoutId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getScoutVaultCandidates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetScoutVaultCandidatesQueryResult = NonNullable<Awaited<ReturnType<typeof getScoutVaultCandidates>>>
+export type GetScoutVaultCandidatesQueryError = ErrorType<void>
+
+
+/**
+ * @summary Re-score the owned candidate resume vault for a selected Scout
+ */
+
+export function useGetScoutVaultCandidates<TData = Awaited<ReturnType<typeof getScoutVaultCandidates>>, TError = ErrorType<void>>(
+ scoutId: number,
+    params?: GetScoutVaultCandidatesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScoutVaultCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetScoutVaultCandidatesQueryOptions(scoutId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetNativeBridgeResultsUrl = () => {
 

@@ -5,6 +5,80 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface ScoutCsvBatch {
+  /** @maxLength 1048576 */
+  csv: string;
+  commit: boolean;
+}
+
+export type ScoutCsvBatchResultSequencesItem = {
+  id: number;
+  name: string;
+};
+
+export type ScoutCsvBatchResultRowsItemStatus = typeof ScoutCsvBatchResultRowsItemStatus[keyof typeof ScoutCsvBatchResultRowsItemStatus];
+
+
+export const ScoutCsvBatchResultRowsItemStatus = {
+  active: 'active',
+  paused: 'paused',
+  archived: 'archived',
+} as const;
+
+export type ScoutCsvBatchResultRowsItem = {
+  row: number;
+  name: string;
+  roleTitle: string;
+  brief: string;
+  requirements: string;
+  vertical: string;
+  status: ScoutCsvBatchResultRowsItemStatus;
+  duplicate: boolean;
+  errors: string[];
+};
+
+export interface ScoutCsvBatchResult {
+  valid: number;
+  duplicates: number;
+  invalid: number;
+  imported: number;
+  committed: boolean;
+  sequences: ScoutCsvBatchResultSequencesItem[];
+  rows: ScoutCsvBatchResultRowsItem[];
+}
+
+export interface ScoutPipelineFact {
+  id: number;
+  stage: string;
+  /** @nullable */
+  jobTitle: string | null;
+  lastActivityAt: string;
+}
+
+/**
+ * @nullable
+ */
+export type ScoutVaultCandidateFit = {
+  score: number;
+  matched: string[];
+  missing: string[];
+  signals: string[];
+} | null;
+
+export interface ScoutVaultCandidate {
+  resumeId: number;
+  scoutId: number;
+  /** @nullable */
+  contactId: number | null;
+  candidateName: string;
+  filename: string;
+  sourceScoutName: string;
+  skills: string[];
+  pipeline: ScoutPipelineFact[];
+  /** @nullable */
+  fit: ScoutVaultCandidateFit;
+}
+
 export type NucleusFailureObservationInputSource = typeof NucleusFailureObservationInputSource[keyof typeof NucleusFailureObservationInputSource];
 
 
@@ -4424,6 +4498,36 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type GetScoutCandidateTracking200TrackingItemStages = {[key: string]: number};
+
+export type GetScoutCandidateTracking200TrackingItem = {
+  scoutId: number;
+  candidateCount: number;
+  resumeCount: number;
+  untracked: number;
+  stages: GetScoutCandidateTracking200TrackingItemStages;
+};
+
+export type GetScoutCandidateTracking200 = {
+  asOf: string;
+  tracking: GetScoutCandidateTracking200TrackingItem[];
+};
+
+export type GetScoutVaultCandidatesParams = {
+includeClosed?: boolean;
+};
+
+export type GetScoutVaultCandidates200 = {
+  scanned: number;
+  eligible: number;
+  returned: number;
+  excludedClosed: number;
+  truncated: boolean;
+  asOf: string;
+  scoutName: string;
+  matches: ScoutVaultCandidate[];
+};
 
 export type GetNativeBridgeResults200Schema = typeof GetNativeBridgeResults200Schema[keyof typeof GetNativeBridgeResults200Schema];
 

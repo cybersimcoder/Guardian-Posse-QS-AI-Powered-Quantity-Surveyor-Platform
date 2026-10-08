@@ -9,6 +9,107 @@ import * as zod from 'zod';
 
 
 /**
+ * Admin-only. Maximum 1 MiB and 200 rows. Invalid rows block the entire commit. Duplicate name/role pairs are skipped within this owner. New Scouts default to paused; never runs sourcing or outreach.
+ * @summary Preview or atomically import owner-scoped Scout role briefs
+ */
+export const importScoutCsvBatchBodyCsvMax = 1048576;
+
+
+
+export const ImportScoutCsvBatchBody = zod.object({
+  "csv": zod.string().max(importScoutCsvBatchBodyCsvMax),
+  "commit": zod.boolean()
+})
+
+export const ImportScoutCsvBatchResponse = zod.object({
+  "valid": zod.number().int(),
+  "duplicates": zod.number().int(),
+  "invalid": zod.number().int(),
+  "imported": zod.number().int(),
+  "committed": zod.boolean(),
+  "sequences": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string()
+})),
+  "rows": zod.array(zod.object({
+  "row": zod.number().int(),
+  "name": zod.string(),
+  "roleTitle": zod.string(),
+  "brief": zod.string(),
+  "requirements": zod.string(),
+  "vertical": zod.string(),
+  "status": zod.enum(['active', 'paused', 'archived']),
+  "duplicate": zod.boolean(),
+  "errors": zod.array(zod.string())
+}))
+})
+
+
+/**
+ * @summary Current candidate and pipeline-stage tags for each owned Scout
+ */
+export const GetScoutCandidateTrackingResponse = zod.object({
+  "asOf": zod.date(),
+  "tracking": zod.array(zod.object({
+  "scoutId": zod.number().int(),
+  "candidateCount": zod.number().int(),
+  "resumeCount": zod.number().int(),
+  "untracked": zod.number().int(),
+  "stages": zod.record(zod.string(), zod.number().int())
+}))
+})
+
+
+/**
+ * Read-only deterministic matching. Personal and self-application resumes are excluded. Stage facts may belong to different jobs; they never imply a hire attributed to this Scout. No model training or automatic outreach.
+ * @summary Re-score the owned candidate resume vault for a selected Scout
+ */
+
+
+
+export const GetScoutVaultCandidatesParams = zod.object({
+  "scoutId": zod.coerce.number().int().min(1)
+})
+
+export const getScoutVaultCandidatesQueryIncludeClosedDefault = false;
+
+export const GetScoutVaultCandidatesQueryParams = zod.object({
+  "includeClosed": zod.coerce.boolean().default(getScoutVaultCandidatesQueryIncludeClosedDefault)
+})
+
+export const GetScoutVaultCandidatesResponse = zod.object({
+  "scanned": zod.number().int(),
+  "eligible": zod.number().int(),
+  "returned": zod.number().int(),
+  "excludedClosed": zod.number().int(),
+  "truncated": zod.boolean(),
+  "asOf": zod.date(),
+  "scoutName": zod.string(),
+  "matches": zod.array(zod.object({
+  "resumeId": zod.number().int(),
+  "scoutId": zod.number().int(),
+  "contactId": zod.number().int().nullable(),
+  "candidateName": zod.string(),
+  "filename": zod.string(),
+  "sourceScoutName": zod.string(),
+  "skills": zod.array(zod.string()),
+  "pipeline": zod.array(zod.object({
+  "id": zod.number().int(),
+  "stage": zod.string(),
+  "jobTitle": zod.string().nullable(),
+  "lastActivityAt": zod.date()
+})),
+  "fit": zod.object({
+  "score": zod.number().int(),
+  "matched": zod.array(zod.string()),
+  "missing": zod.array(zod.string()),
+  "signals": zod.array(zod.string())
+}).nullable()
+}))
+})
+
+
+/**
  * Local platform bearer only; rejects cookies and mixed identity. Read-only signed journal projection, never execution, approval, hardware attestation or certification.
  * @summary Read currently owned local GP_RTOS bridge journals
  */

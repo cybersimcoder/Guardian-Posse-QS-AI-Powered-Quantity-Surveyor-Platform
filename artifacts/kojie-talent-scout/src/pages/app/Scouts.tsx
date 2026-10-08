@@ -24,7 +24,9 @@ import { Sparkles, Wand2, BookOpen, FileUp, Pencil, Save, X, Users, Upload, File
 import { Link, useLocation } from "wouter";
 import { API_BASE } from "@/lib/recruitingApi";
 import { CandidateCareerWorkspace } from "@/components/CandidateCareerWorkspace";
-import { RecruitingKpiPanel } from "@/components/RecruitingKpiPanel";
+import { ScoutBulkImport } from "@/components/ScoutBulkImport";
+import { ScoutPipelineTags, useScoutTracking } from "@/components/ScoutPipelineTags";
+import { ScoutVaultMatches } from "@/components/ScoutVaultMatches";
 import { verticalLabel, compareVerticalGroups } from "@/lib/verticals";
 
 // Cell colour mapping. Individual cells take the brand teal family;
@@ -607,6 +609,7 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
 
 function ScoutDetail({ scoutId }: { scoutId: number }) {
   const { toast } = useToast();
+  const detailTracking = useScoutTracking();
   const qc = useQueryClient();
 
   const scoutQ = useQuery({
@@ -730,6 +733,12 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
             <StatusPill status={scout.status} />
           </div>
           <p className="text-sm text-muted-foreground font-mono uppercase tracking-wider">{scout.roleTitle}</p>
+          <ScoutPipelineTags detail loading={detailTracking.isLoading}
+            tracking={detailTracking.data?.tracking.find((t) => t.scoutId === scout.id)} />
+          <div className="mt-1 flex gap-3 text-[11px] font-mono">
+            <Link href="/app/vault" className="text-primary hover:underline">Resumes in vault</Link>
+            <Link href="/app/pipeline" className="text-primary hover:underline">Pipeline</Link>
+          </div>
           <Link href={`/app/scouts/${scout.id}`} className="text-[11px] font-mono text-primary hover:underline">
             Open selection workbench →
           </Link>
@@ -1560,6 +1569,8 @@ export default function Scouts() {
   // crossfade with no translate so users with vestibular sensitivities
   // don't get the slide-in. Matches the pattern used on Home + Guardian QS.
   const reduceMotion = useReducedMotion();
+  const trackingQ = useScoutTracking();
+  const trackingById = new Map((trackingQ.data?.tracking ?? []).map((t) => [t.scoutId, t]));
   const scoutsQ = useQuery({
     queryKey: ["scouts"],
     queryFn: () => listScouts().then((r) => r.sequences),
@@ -1612,7 +1623,6 @@ export default function Scouts() {
 
   return (
     <AppLayout>
-      <RecruitingKpiPanel />
       <div className="mb-8 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold">Scouts</h1>
@@ -1621,6 +1631,7 @@ export default function Scouts() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <ScoutBulkImport onImported={(id) => { if (id != null) { setActiveVertical("all"); setSelectedId(id); } }} />
           <CreateScoutDialog onCreated={(s) => setSelectedId(s.id)} />
         </div>
       </div>
@@ -1756,6 +1767,7 @@ export default function Scouts() {
                         <StatusPill status={s.status} />
                       </div>
                       <div className="text-xs text-muted-foreground font-mono uppercase tracking-wider truncate">{s.roleTitle}</div>
+                      <ScoutPipelineTags tracking={trackingById.get(s.id)} loading={trackingQ.isLoading} />
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-[11px] text-muted-foreground/70">{formatRelative(s.updatedAt)}</span>
                       </div>
@@ -1781,6 +1793,7 @@ export default function Scouts() {
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <ScoutDetail scoutId={selectedId} />
+                  <div className="mt-6"><ScoutVaultMatches scoutId={selectedId} /></div>
                 </motion.div>
               ) : (
                 <motion.div

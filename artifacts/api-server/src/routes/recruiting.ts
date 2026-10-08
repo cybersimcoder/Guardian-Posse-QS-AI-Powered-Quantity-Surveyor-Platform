@@ -45,6 +45,7 @@ import { ensureScoutPriorityTables } from "../services/scoutPriorities.js";
 import { ensureCareerTables, savePersonalResume, storeResumeOriginal, clearPersonalPrimary } from "../services/recruitingCareer.js";
 import { createCareerRouter } from "./recruiting-career.js";
 import { readRecruitingKpis } from "../services/recruitingKpis.js";
+import { getCandidatePipeline } from "../services/scoutVaultIntelligence.js";
 
 const router = Router();
 
@@ -4328,6 +4329,8 @@ router.get("/recruiting/vault/search", async (req, res) => {
 
     // Run all three source queries concurrently — they're independent.
     const [scoutRows, appRows, primRows] = await Promise.all([scoutRowsP, appRowsP, primRowsP]);
+    const pipelineByContact = await getCandidatePipeline(owner, scoutRows.flatMap((row) =>
+      !row.isSelfApply && row.contactId != null ? [row.contactId] : []));
 
     const results: any[] = [];
     for (const r of scoutRows) {
@@ -4345,6 +4348,9 @@ router.get("/recruiting/vault/search", async (req, res) => {
           ? `${r.isSelfApply ? "Applied to" : "Candidate for"} ${r.scoutName}`
           : "Candidate upload",
         scoutId: r.scoutId,
+        isSelfApply: r.isSelfApply,
+        contactId: r.isSelfApply ? null : r.contactId,
+        pipeline: r.isSelfApply || r.contactId == null ? [] : pipelineByContact.get(r.contactId) ?? [],
         fitScore: r.fitScore,
         createdAt: r.createdAt,
         snippet: vaultSnippet(r.extractedText, q),

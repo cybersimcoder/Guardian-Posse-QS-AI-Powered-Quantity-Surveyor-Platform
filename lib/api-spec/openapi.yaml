@@ -48,6 +48,90 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /recruiter/scout-import:
+    post:
+      operationId: importScoutCsvBatch
+      tags: [recruiting]
+      summary: Preview or atomically import owner-scoped Scout role briefs
+      description: Admin-only. Maximum 1 MiB and 200 rows. Invalid rows block the entire commit. Duplicate name/role pairs are skipped within this owner. New Scouts default to paused; never runs sourcing or outreach.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScoutCsvBatch'
+      responses:
+        '200':
+          description: Validated preview or completed import
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoutCsvBatchResult'
+        '400':
+          description: Invalid CSV; no writes performed
+        '401':
+          description: Authentication required
+        '403':
+          description: Verified administrator required
+  /recruiter/scout-tracking:
+    get:
+      operationId: getScoutCandidateTracking
+      tags: [recruiting]
+      summary: Current candidate and pipeline-stage tags for each owned Scout
+      responses:
+        '200':
+          description: Distinct linked candidate counts and recorded stage counts, not attributed wins
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tracking, asOf]
+                properties:
+                  asOf: { type: string, format: date-time }
+                  tracking:
+                    type: array
+                    items:
+                      type: object
+                      required: [scoutId, candidateCount, resumeCount, stages, untracked]
+                      properties:
+                        scoutId: { type: integer }
+                        candidateCount: { type: integer }
+                        resumeCount: { type: integer }
+                        untracked: { type: integer }
+                        stages:
+                          type: object
+                          additionalProperties: { type: integer }
+  /recruiter/scouts/{scoutId}/vault-matches:
+    get:
+      operationId: getScoutVaultCandidates
+      tags: [recruiting]
+      summary: Re-score the owned candidate resume vault for a selected Scout
+      description: Read-only deterministic matching. Personal and self-application resumes are excluded. Stage facts may belong to different jobs; they never imply a hire attributed to this Scout. No model training or automatic outreach.
+      parameters:
+        - { name: scoutId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: includeClosed, in: query, schema: { type: boolean, default: false } }
+      responses:
+        '200':
+          description: Bounded candidate matches and current pipeline context
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [matches, scanned, eligible, returned, excludedClosed, truncated, asOf, scoutName]
+                properties:
+                  scanned: { type: integer }
+                  eligible: { type: integer }
+                  returned: { type: integer }
+                  excludedClosed: { type: integer }
+                  truncated: { type: boolean }
+                  asOf: { type: string, format: date-time }
+                  scoutName: { type: string }
+                  matches:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ScoutVaultCandidate'
+        '404':
+          description: Scout is absent or owned by another operator
   /platform/hub-governor/native-results:
     get:
       operationId: getNativeBridgeResults
@@ -3927,6 +4011,75 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    ScoutCsvBatch:
+      type: object
+      required: [csv, commit]
+      additionalProperties: false
+      properties:
+        csv: { type: string, maxLength: 1048576 }
+        commit: { type: boolean }
+    ScoutCsvBatchResult:
+      type: object
+      required: [rows, valid, duplicates, invalid, imported, committed, sequences]
+      properties:
+        valid: { type: integer }
+        duplicates: { type: integer }
+        invalid: { type: integer }
+        imported: { type: integer }
+        committed: { type: boolean }
+        sequences:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: { type: integer }
+              name: { type: string }
+        rows:
+          type: array
+          items:
+            type: object
+            required: [row, name, roleTitle, brief, requirements, vertical, status, duplicate, errors]
+            properties:
+              row: { type: integer }
+              name: { type: string }
+              roleTitle: { type: string }
+              brief: { type: string }
+              requirements: { type: string }
+              vertical: { type: string }
+              status: { type: string, enum: [active, paused, archived] }
+              duplicate: { type: boolean }
+              errors: { type: array, items: { type: string } }
+    ScoutPipelineFact:
+      type: object
+      required: [id, stage, jobTitle, lastActivityAt]
+      properties:
+        id: { type: integer }
+        stage: { type: string }
+        jobTitle: { type: [string, "null"] }
+        lastActivityAt: { type: string, format: date-time }
+    ScoutVaultCandidate:
+      type: object
+      required: [resumeId, scoutId, contactId, candidateName, filename, sourceScoutName, skills, pipeline, fit]
+      properties:
+        resumeId: { type: integer }
+        scoutId: { type: integer }
+        contactId: { type: [integer, "null"] }
+        candidateName: { type: string }
+        filename: { type: string }
+        sourceScoutName: { type: string }
+        skills: { type: array, items: { type: string } }
+        pipeline:
+          type: array
+          items: { $ref: '#/components/schemas/ScoutPipelineFact' }
+        fit:
+          type: [object, "null"]
+          required: [score, matched, missing, signals]
+          properties:
+            score: { type: integer }
+            matched: { type: array, items: { type: string } }
+            missing: { type: array, items: { type: string } }
+            signals: { type: array, items: { type: string } }
     NucleusFailureObservationInput:
       type: object
       additionalProperties: false
