@@ -2076,3 +2076,17 @@ mtime_ms = 1791403633692
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/db4e853e-961b-47c3-9f3c-23c1bb75cc75/7e4d3dcf-d1f1-44d2-b354-9494ca499e68"
 storage_version_token = "1791403651448514"
 content_type = "text/html"
+
+[[outputs]]
+id = "z7u5bXzWIagoYJ1UHvW3E"
+uri = "file://docs/offline-edition/LSOA_INSIDE_OUTSIDE_GOVERNANCE_HANDOFF.md"
+type = "text"
+title = "LSOA inside / Hub outside — offline operator handoff"
+description = "Data pointing, local custody, replay recovery, package contents and the remaining native release/receiver acceptance gates."
+logical_id = "8beeccf7-0350-42ea-bb4a-cef384e14a3e"
+content_hash = "sha256:e05568001920963c21ac17ae08d8e23a0807e29b8fb955c386c1dfa5a0d9e230"
+size = 5101
+mtime_ms = 1791418898090
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8beeccf7-0350-42ea-bb4a-cef384e14a3e/6e69e92a-c098-4a6b-8606-b21f07e115cd"
+storage_version_token = "1791419808243408"
+content_type = "text/markdown"

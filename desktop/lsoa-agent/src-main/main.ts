@@ -14,6 +14,8 @@ import {
   BrowserWindow,
   ipcMain,
   session,
+  dialog,
+  shell,
 } from "electron";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -24,6 +26,7 @@ import { v4ChainHash } from "./receipt-chain";
 import { makeReceiptRelayEnvelope, queueLocalReceipts, relayQueuedReceipts, SerialReceiptQueue, type ReceiptRelayEnvelope } from "./receipt-sync";
 import { cancelTraining, getTrainingStatus, selectTraining, startTraining, stopTrainingOnExit, type TrainingKind } from "./training";
 import { createGenerationCounter, createOverwatchService, fetchPeerCatalog } from "./overwatch";
+import { NucleusIngress } from "./nucleus-ingress";
 
 const APP_VERSION = "0.1.0";
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
@@ -1032,6 +1035,31 @@ async function enrollSpiderClaw(payload: unknown) {
 }
 
 function installIpcHandlers(): void {
+  const ingress = new NucleusIngress(path.join(paths().root, "nucleus-ingress"));
+  ipcMain.handle("agent:nucleus:status", (_event, payload: unknown) => {
+    if (payload !== undefined) throw new Error("Ingress status accepts no request data.");
+    return ingress.status();
+  });
+  ipcMain.handle("agent:nucleus:configure", (_event, payload: unknown) => ingress.configure(payload));
+  ipcMain.handle("agent:nucleus:connect", (_event, payload: unknown) => {
+    if (payload !== undefined) throw new Error("Local registration accepts no request data.");
+    return ingress.connect();
+  });
+  ipcMain.handle("agent:nucleus:point-text", (_event, text: unknown) => ingress.pointText(text));
+  ipcMain.handle("agent:nucleus:point-file", async (_event, payload: unknown) => {
+    if (payload !== undefined) throw new Error("File ingress uses the native picker, not a caller-supplied path.");
+    const picked = await dialog.showOpenDialog({
+      title: "Approve one local UTF-8 source for Nucleus (no automatic upload)",
+      properties: ["openFile"],
+    });
+    if (picked.canceled || picked.filePaths.length !== 1) return { cancelled: true };
+    return ingress.pointFile(picked.filePaths[0]!);
+  });
+  ipcMain.handle("agent:nucleus:run", (_event, sourceId: unknown) => ingress.run(sourceId));
+  ipcMain.handle("agent:nucleus:view", async (_event, view: unknown) => {
+    await shell.openExternal(await ingress.viewUrl(view));
+    return { opened: true, receiverAccepted: false };
+  });
   ipcMain.handle("training:select", (_event, kind: unknown) => {
     if (typeof kind !== "string") throw new Error("Training input kind is required");
     return selectTraining(kind as TrainingKind);

@@ -186,6 +186,60 @@
         <p class="privacy-note">Corpus bytes and the private key stay on this Mac. The ticket is sent only to your chosen Hub over HTTPS for verification and piped to the local worker; it is also embedded in the plan JSON and signed receipt, so keep those files private. This screen cannot approve or activate a trained model.</p>
       </section>
 
+      <section class="panel nucleus-panel" aria-labelledby="nucleus-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">GOVERNED DATA INGRESS · LOCAL HUB</p>
+            <h2 id="nucleus-heading">Inside agent to outside Hub</h2>
+          </div>
+          <span id="nucleus-state" class="chip" role="status">Not connected</span>
+        </div>
+        <ol class="nucleus-flow">
+          <li>Inside agent: you point text or one file</li>
+          <li>Local Hub outside: receives only after your approval</li>
+          <li>Nucleus compression</li>
+          <li>GP_RTOS proof</li>
+          <li>PCM / VeriGate review</li>
+        </ol>
+        <p class="panel-copy">Nothing is sent automatically and no folder is watched. Data must be operator-approved UTF-8 up to 256 KiB. It is staged in private app memory with an expiry; the renderer sees only byte count and hash. The Hub retains compression output; this app keeps hash-only observations. This path is separate from the cloud receipt relay above.</p>
+        <div class="hub-endpoints">
+          <div><label for="nucleus-hub-url">Local Hub URL (loopback HTTP, /api)</label><input id="nucleus-hub-url" type="url" placeholder="http://127.0.0.1:PORT/api" /></div>
+          <div><label for="nucleus-gui-url">Local GUI URL (loopback HTTP)</label><input id="nucleus-gui-url" type="url" placeholder="http://127.0.0.1:PORT" /></div>
+        </div>
+        <div class="overwatch-actions">
+          <button id="nucleus-save" class="secondary-button" type="button">Save local endpoints</button>
+          <button id="nucleus-connect" class="secondary-button" type="button">Connect to local Hub</button>
+        </div>
+        <label for="nucleus-text" class="nucleus-label">Point text (will be staged, not sent)</label>
+        <textarea id="nucleus-text" rows="3" placeholder="Paste operator-approved text"></textarea>
+        <div class="overwatch-actions">
+          <button id="nucleus-point-text" class="secondary-button" type="button">Stage text</button>
+          <button id="nucleus-point-file" class="secondary-button" type="button">Choose file to stage</button>
+        </div>
+        <p id="nucleus-staged" class="overwatch-note">Nothing staged.</p>
+        <div class="overwatch-actions">
+          <button id="nucleus-run" class="primary-button" type="button" disabled>Approve and send to local Hub</button>
+        </div>
+        <p id="nucleus-message" class="form-message" role="status" aria-live="polite"></p>
+        <div class="overwatch-grid">
+          <div>
+            <h3>Hash-only journal</h3>
+            <p id="nucleus-journal-note" class="overwatch-note">Journal not read.</p>
+            <div id="nucleus-journal" class="overwatch-list"><div class="empty-evidence">No ingress records.</div></div>
+          </div>
+          <div>
+            <h3>Review in local GUI</h3>
+            <p class="overwatch-note">Opens fixed views only. Journal verification checks local metadata hash linkage, not issuer signatures or receiver admission. Receiver accepted: no. Production ready: no.</p>
+            <div class="overwatch-actions">
+              <button class="secondary-button" type="button" data-nucleus-view="gp_rtos">GP_RTOS proof</button>
+              <button class="secondary-button" type="button" data-nucleus-view="pcm">PCM</button>
+              <button class="secondary-button" type="button" data-nucleus-view="verigate">VeriGate</button>
+              <button class="secondary-button" type="button" data-nucleus-view="governance">Governance</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="panel evidence-panel">
         <div class="panel-heading">
           <div><p class="eyebrow">LOCAL PROOF</p><h2>Evidence history</h2></div>

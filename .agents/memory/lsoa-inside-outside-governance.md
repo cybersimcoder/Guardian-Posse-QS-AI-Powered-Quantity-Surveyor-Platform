@@ -1,0 +1,19 @@
+---
+name: LSOA inside and Hub outside governance
+description: Intended product roles and the separation of source ingress from optional cloud relay.
+---
+
+LSOA participates in governance from inside the host; the Hub remains the
+outside governance surface and may retain cloud connectivity or run offline
+alongside it. Make the Nucleus data entry point explicit and operator-approved.
+Keep inside observations, Hub compression/execution facts, GP_RTOS evidence,
+and downstream receiver admission separately scoped.
+
+**Why:** The user explicitly defined these inside/outside roles. A connection,
+view link or successful compression cannot substitute for the rest of that
+governance chain or promote unqualified native operating-system evidence.
+
+**How to apply:** Connect the existing products without merging their identities,
+granting implicit command authority, or forwarding source payloads through
+optional cloud receipt synchronization. Preserve the independent manual
+API-host compression workflow rather than relabeling it as native capture.

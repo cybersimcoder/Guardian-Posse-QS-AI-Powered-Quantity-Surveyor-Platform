@@ -580,3 +580,136 @@ refresh();
 setInterval(() => { if (!busy) void refresh(); }, 30_000);
 setInterval(() => void refreshTraining(), 2_000);
 void refreshTraining();
+// ---- Native Nucleus ingress (local inside/outside handoff; separate from cloud relay) ----
+const nucleusApi = (name) => (typeof lsoaAgent !== "undefined" && typeof lsoaAgent[name] === "function" ? lsoaAgent[name].bind(lsoaAgent) : null);
+let nucleusStaged = null;
+let nucleusBusy = false;
+let nucleusExpiryTimer = null;
+
+function nucleusSay(text, kind = "") {
+  $("nucleus-message").textContent = text;
+  $("nucleus-message").className = `form-message ${kind}`;
+}
+
+function nucleusExpired() {
+  const deadline = nucleusDeadline();
+  return !nucleusStaged || !Number.isFinite(deadline) || deadline <= Date.now();
+}
+
+function nucleusDeadline() {
+  return typeof nucleusStaged?.expiresAt === "number"
+    ? nucleusStaged.expiresAt : Date.parse(nucleusStaged?.expiresAt);
+}
+
+function renderNucleusStaged() {
+  if (nucleusStaged && nucleusExpired()) {
+    nucleusStaged = null;
+    nucleusSay("Staged data expired and was discarded. Point it again to continue.");
+  }
+  $("nucleus-staged").textContent = nucleusStaged
+    ? `Staged ${nucleusStaged.sourceKind} ${nucleusStaged.sourceId} · ${nucleusStaged.inputBytes} bytes · SHA-256 ${nucleusStaged.sourceHash} · expires ${new Date(nucleusStaged.expiresAt).toLocaleTimeString()}. Not sent.`
+    : "Nothing staged.";
+  $("nucleus-run").disabled = nucleusBusy || !nucleusStaged || !nucleusConnected;
+  if (nucleusExpiryTimer !== null) clearTimeout(nucleusExpiryTimer);
+  nucleusExpiryTimer = nucleusStaged
+    ? setTimeout(renderNucleusStaged, Math.max(0, nucleusDeadline() - Date.now()) + 50)
+    : null;
+}
+
+let nucleusConnected = false;
+function renderNucleusStatus(status) {
+  nucleusConnected = status.connected === true;
+  nucleusStaged = status.staged || null;
+  if (document.activeElement !== $("nucleus-hub-url")) $("nucleus-hub-url").value = status.config?.localHubUrl || "";
+  if (document.activeElement !== $("nucleus-gui-url")) $("nucleus-gui-url").value = status.config?.guiUrl || "";
+  $("nucleus-state").textContent = nucleusConnected ? "Local session registered · rechecked on dispatch" : "Not connected";
+  const records = Array.isArray(status.journal?.records) ? status.journal.records : [];
+  $("nucleus-journal-note").textContent = `${records.length} hash-only record${records.length === 1 ? "" : "s"} · local metadata linkage ${status.journal?.verified ? "verified" : "not verified"} · receiver accepted ${status.receiverAccepted === true ? "yes" : "no"} · production ready ${status.productionReady === true ? "yes" : "no"}`;
+  $("nucleus-journal").innerHTML = records.length
+    ? records.slice().reverse().map((record) => `<div class="overwatch-row"><strong>${escapeHtml(record.phase || record.type || "phase")}</strong><span>${escapeHtml(Object.entries(record).filter(([key]) => key !== "phase").map(([key, value]) => `${key}: ${typeof value === "object" ? JSON.stringify(value) : value}`).join(" · "))}</span></div>`).join("")
+    : '<div class="empty-evidence">No ingress records.</div>';
+  document.querySelectorAll("[data-nucleus-view]").forEach((button) => { button.disabled = !nucleusConnected; });
+  renderNucleusStaged();
+}
+
+async function refreshNucleus() {
+  const get = nucleusApi("getNucleusIngressStatus");
+  if (!get) { $("nucleus-state").textContent = "Unavailable in this build"; return; }
+  try { renderNucleusStatus(await get()); } catch (error) {
+    nucleusConnected = false;
+    nucleusStaged = null;
+    $("nucleus-state").textContent = "Local ingress status unavailable";
+    $("nucleus-journal-note").textContent = "Metadata linkage not verified. Do not rely on previous displayed status.";
+    renderNucleusStaged();
+    nucleusSay(error.message || "Local ingress status unavailable.", "error");
+  }
+}
+
+async function nucleusCall(name, args, working, done) {
+  const fn = nucleusApi(name);
+  if (!fn) { nucleusSay("This action is not available in this build.", "error"); return null; }
+  if (nucleusBusy) { nucleusSay("Another ingress action is in progress."); return null; }
+  nucleusBusy = true; renderNucleusStaged();
+  nucleusSay(working);
+  try {
+    const result = await fn(...args);
+    if (done) nucleusSay(done, "success");
+    return result ?? {};
+  } catch (error) {
+    nucleusSay(error.message || "Action failed.", "error");
+    return null;
+  } finally {
+    nucleusBusy = false;
+    await refreshNucleus();
+  }
+}
+
+async function nucleusSave() {
+  await nucleusCall("configureNucleusIngress", [{ localHubUrl: $("nucleus-hub-url").value.trim(), guiUrl: $("nucleus-gui-url").value.trim() }], "Validating loopback endpoints…", "Local endpoints saved. Cloud relay settings were not changed.");
+}
+async function nucleusConnect() {
+  await nucleusCall("connectNucleusIngress", [], "Checking local Hub…", "Local Hub check completed.");
+}
+async function nucleusPointText() {
+  const text = $("nucleus-text").value;
+  if (!text.trim()) { nucleusSay("Enter text to stage first."); return; }
+  const result = await nucleusCall("pointNucleusText", [text], "Staging text in private app memory…", "Text staged. Review bytes and hash, then approve to send.");
+  if (result) $("nucleus-text").value = "";
+}
+async function nucleusPointFile() {
+  const result = await nucleusCall("pointNucleusFile", [], "Waiting for file picker…");
+  if (result && (result.cancelled || result.canceled)) nucleusSay("File selection cancelled. Nothing staged.");
+  else if (result) nucleusSay("File staged. Contents are not shown here. Review bytes and hash, then approve to send.", "success");
+}
+async function nucleusRun() {
+  if (nucleusExpired()) { renderNucleusStaged(); return; }
+  const sourceId = nucleusStaged.sourceId;
+  const fn = nucleusApi("runNucleusIngress");
+  if (!fn || nucleusBusy) return;
+  nucleusBusy = true; renderNucleusStaged();
+  nucleusSay("Sent on your approval. Waiting for the local Hub to compress and the proof phases to finish…");
+  try {
+    await fn(sourceId);
+    nucleusSay("Local Hub returned. Review the proof and PCM / VeriGate views; this is not receiver admission or production readiness.", "success");
+  } catch (error) {
+    nucleusSay(`${error.message || "Ingress failed."} If the request was dispatched, the outcome is unknown; check the journal and Hub before retrying.`, "error");
+  } finally {
+    nucleusBusy = false;
+    await refreshNucleus();
+  }
+}
+
+$("nucleus-save").addEventListener("click", () => void nucleusSave());
+$("nucleus-connect").addEventListener("click", () => void nucleusConnect());
+$("nucleus-point-text").addEventListener("click", () => void nucleusPointText());
+$("nucleus-point-file").addEventListener("click", () => void nucleusPointFile());
+$("nucleus-run").addEventListener("click", () => void nucleusRun());
+document.querySelectorAll("[data-nucleus-view]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const open = nucleusApi("openNucleusView");
+    if (!open) return;
+    try { await open(button.dataset.nucleusView); } catch (error) { nucleusSay(error.message || "Could not open view.", "error"); }
+  });
+});
+void refreshNucleus();
+setInterval(() => { if (!nucleusBusy) void refreshNucleus(); }, 10_000);

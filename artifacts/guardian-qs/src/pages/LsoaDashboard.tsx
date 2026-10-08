@@ -373,6 +373,13 @@ export default function LsoaDashboard() {
   return (
     <div style={{ background: BG, minHeight: "100vh", color: FG, fontFamily: "system-ui, -apple-system, sans-serif" }}>
       <div className="mx-auto max-w-5xl px-6 pt-4"><NativeBridgeResults /></div>
+      <div className="mx-auto max-w-5xl px-6 pt-3" data-testid="lsoa-ingress-handoff">
+        <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 10, padding: "12px 16px", fontSize: "0.75rem", color: MUTED, lineHeight: 1.6 }}>
+          <span style={{ color: MUTEDHI, fontWeight: 600 }}>Inside agent to outside Hub handoff (read-only links). </span>
+          Governed data ingress runs in the native desktop app against a local Hub. This page never sends source bytes and does not read native sessions. Review views:{" "}
+          <a href="/hub-governance" style={{ color: TEAL }}>Governance</a> · <a href="/pcm4-stack" style={{ color: TEAL }}>PCM</a> · <a href="/verigate-admission" style={{ color: TEAL }}>VeriGate</a> · <a href="/gp-rtos-ai" style={{ color: TEAL }}>GP_RTOS</a>
+        </div>
+      </div>
       <style>{`
         @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
         @keyframes spin { to{transform:rotate(360deg)} }
