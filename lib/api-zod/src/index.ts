@@ -13,6 +13,7 @@ export {
   CreateGovernanceReportReviewBody,
   CreateGovernanceReportWorkspaceBody,
   GetGovernanceReportWorkspaceParams,
+  GetScoutVaultCandidatesParams,
   GetWhiteLabelWorkspaceTelemetryParams,
   ImportFpeFileBody,
   ListFpeActivitiesParams,

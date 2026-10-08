@@ -24,6 +24,7 @@ import { pool }    from "@workspace/db";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { loadSpreadsheet, worksheetToObjects } from "../lib/spreadsheet.js";
+import { isCobraFilename, parseCobraBackup } from "../services/cobraBackup.js";
 
 // ─── types ────────────────────────────────────────────────────────────────────
 
@@ -507,7 +508,7 @@ const fpiUpload = multer({
     const name = file.originalname.toLowerCase();
     const byExt = name.endsWith(".xer") || name.endsWith(".xml") || name.endsWith(".mpp")
       || name.endsWith(".csv") || name.endsWith(".xlsx") || name.endsWith(".xls")
-      || name.endsWith(".pdf") || name.endsWith(".jpg") || name.endsWith(".png");
+      || name.endsWith(".pdf") || name.endsWith(".jpg") || name.endsWith(".png") || isCobraFilename(name);
     cb(null, allowed.includes(file.mimetype) || byExt);
   },
 });
@@ -534,7 +535,10 @@ fpeIntelligenceRouter.post(
     let sourceFormat: string;
 
     try {
-      if (name.endsWith(".xer")) {
+      if (isCobraFilename(name)) {
+        pattern = parseCobraBackup(req.file.buffer).pattern;
+        sourceFormat = "cobra_backup";
+      } else if (name.endsWith(".xer")) {
         pattern      = parseP6Xer(content);
         sourceFormat = "p6_xer";
       } else if (name.endsWith(".xml") || name.endsWith(".mpp")) {
@@ -584,7 +588,7 @@ fpeIntelligenceRouter.post(
       );
       res.json({ ok: true, upload: rows[0], pattern });
     } catch (err: unknown) {
-      res.status(500).json({ ok: false, error: String(err instanceof Error ? err.message : err) });
+      res.status(isCobraFilename(req.file?.originalname ?? "") ? 422 : 500).json({ ok: false, error: String(err instanceof Error ? err.message : err) });
     }
   },
 );

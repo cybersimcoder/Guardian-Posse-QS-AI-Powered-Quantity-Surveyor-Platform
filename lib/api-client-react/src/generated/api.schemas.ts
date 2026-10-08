@@ -3863,6 +3863,7 @@ export const FpeUploadedFileFileType = {
   excel: 'excel',
   json: 'json',
   wbs: 'wbs',
+  cobra_backup: 'cobra_backup',
 } as const;
 
 export type FpeUploadedFileParseStatus = typeof FpeUploadedFileParseStatus[keyof typeof FpeUploadedFileParseStatus];
@@ -4806,6 +4807,7 @@ export const ImportFpeFileBodyFileType = {
   excel: 'excel',
   json: 'json',
   wbs: 'wbs',
+  cobra_backup: 'cobra_backup',
 } as const;
 
 export type ImportFpeFileBody = {

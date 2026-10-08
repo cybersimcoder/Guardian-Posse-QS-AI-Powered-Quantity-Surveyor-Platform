@@ -127,6 +127,7 @@ export const FILE_TYPE_LABELS: Record<string, string> = {
   excel: 'Excel Workbook',
   json: 'JSON',
   wbs: 'WBS Export',
+  cobra_backup: 'Cobra Backup (.bkcp / Cobra .bak)',
 };
 
 export const EXPORT_FORMAT_LABELS: Record<string, string> = {

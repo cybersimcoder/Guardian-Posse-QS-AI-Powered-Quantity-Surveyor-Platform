@@ -3326,7 +3326,7 @@ export const ImportFpeFileParams = zod.object({
 
 export const ImportFpeFileBody = zod.object({
   "file": zod.instanceof(File),
-  "fileType": zod.enum(['xer', 'p6xml', 'csv_schedule', 'csv_cost', 'excel', 'json', 'wbs'])
+  "fileType": zod.enum(['xer', 'p6xml', 'csv_schedule', 'csv_cost', 'excel', 'json', 'wbs', 'cobra_backup'])
 })
 
 export const ImportFpeFileResponse = zod.object({
@@ -3349,7 +3349,7 @@ export const ListFpeFilesResponseItem = zod.object({
   "id": zod.number().int(),
   "projectId": zod.number().int(),
   "filename": zod.string(),
-  "fileType": zod.enum(['xer', 'p6xml', 'csv_schedule', 'csv_cost', 'excel', 'json', 'wbs']),
+  "fileType": zod.enum(['xer', 'p6xml', 'csv_schedule', 'csv_cost', 'excel', 'json', 'wbs', 'cobra_backup']),
   "parseStatus": zod.enum(['pending', 'success', 'failed']),
   "activitiesImported": zod.number().int().nullish(),
   "parseError": zod.string().nullish(),

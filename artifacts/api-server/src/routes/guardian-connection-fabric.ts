@@ -12,7 +12,7 @@ import { ensureGuardianFabricReady } from "../services/guardianFabricBootstrap.j
 import { discoverGuardianFabric, pollSignedReceipt, submitSignedEnvelope, type DiscoveredGuardianFabric } from "../lib/guardianFabric.js";
 
 const router = Router();
-router.use(async (_req, res, next) => {
+router.use("/guardian-fabric", async (_req, res, next) => {
   try { await ensureGuardianFabricReady(); next(); }
   catch { res.status(503).json({ error: "guardian_fabric_store_unavailable" }); }
 });

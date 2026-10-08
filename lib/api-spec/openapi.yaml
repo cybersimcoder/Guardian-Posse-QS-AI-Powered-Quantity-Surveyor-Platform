@@ -2577,7 +2577,7 @@ paths:
                   format: binary
                 fileType:
                   type: string
-                  enum: [xer, p6xml, csv_schedule, csv_cost, excel, json, wbs]
+                  enum: [xer, p6xml, csv_schedule, csv_cost, excel, json, wbs, cobra_backup]
               required: [file, fileType]
       responses:
         "200":
@@ -7678,7 +7678,7 @@ components:
           type: string
         fileType:
           type: string
-          enum: [xer, p6xml, csv_schedule, csv_cost, excel, json, wbs]
+          enum: [xer, p6xml, csv_schedule, csv_cost, excel, json, wbs, cobra_backup]
         parseStatus:
           type: string
           enum: [pending, success, failed]
