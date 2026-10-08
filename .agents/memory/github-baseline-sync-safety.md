@@ -186,3 +186,25 @@ creation is unsupported.
 any retry, keep the new repository private, and independently confirm successful
 creation. Never turn an ambiguous write failure into a credential request or
 claim that a private 404 proves the repository does not exist.
+
+Large flat Git tree writes can fail at the connector gateway even after every
+blob has been accepted. Keep a verified base tree and bounded file/mode/deletion
+deltas available; independently reconstruct the complete expected tree.
+
+**Why:** A full hash-only tree request returned a gateway 502, while the smaller
+base-tree delta produced the independently matching complete tree.
+
+**How to apply:** Check whether the expected tree already exists before retrying,
+apply bounded deltas when necessary, and compare full recursive readback—not
+just the changed files—before creating the new branch reference.
+
+Source-asset discovery must distinguish runtime imports from synthetic fixture
+paths. Preserve safe internal Git symlink bytes/modes rather than replacing them
+with compiled output.
+
+**Why:** A fixture's imaginary customer image falsely appeared to be a missing
+application asset, and the real internal asset alias was a Git symlink.
+
+**How to apply:** Discover required assets from actual application/build code,
+exclude test fixtures from that discovery, and reject symlinks escaping the
+candidate root. A preserved alias does not prove its build output exists.

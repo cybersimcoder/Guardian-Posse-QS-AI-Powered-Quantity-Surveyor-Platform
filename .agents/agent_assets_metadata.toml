@@ -2104,3 +2104,17 @@ mtime_ms = 1791425216674
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6f1882b1-095c-4729-9b60-8cc4c4d523e2/920c8237-2795-42b8-afd9-06fc4cbe6d2f"
 storage_version_token = "1791425275456452"
 content_type = "text/html"
+
+[[outputs]]
+id = "TpmTMjj-bysXXgqR24ZPX"
+uri = "file://exports/macbook-review/macbook-review-branch-handoff.html"
+type = "html"
+title = "Verified MacBook review branch — clone and inspection guide"
+description = "Exact verified GitHub commit/tree, guarded shallow-clone command, branch instructions, source tests and read-only Mac collection. Preserves the current Hub; does not install or cut over."
+logical_id = "5565d862-cc47-4a22-8194-994c5abf124e"
+content_hash = "sha256:fe67de766a2cecd5ecc61d1673c03d8f800ced3f2d78d4834260960c64c41b6f"
+size = 11006
+mtime_ms = 1791426922245
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5565d862-cc47-4a22-8194-994c5abf124e/9d701c3d-f0e8-43e8-922d-d37c460d21e7"
+storage_version_token = "1791426997924647"
+content_type = "text/html"

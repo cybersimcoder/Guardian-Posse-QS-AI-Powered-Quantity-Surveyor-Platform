@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MacBook review branch handoff</title>
+<style>body{margin:0;background:#f3f5f5;color:#19342d;font:16px/1.65 system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:40px 24px 70px}h1{font-size:34px;line-height:1.2}h2{font-size:24px;margin-top:0}section{background:white;border:1px solid #dae3de;border-radius:12px;padding:24px;margin:20px 0}.label{font-size:12px;font-weight:750;letter-spacing:1.5px;color:#15715a}.notice{border-left:4px solid #bc8121;background:#fff6e4;padding:16px}.good{border-color:#17745b;background:#eff8f2}code{font-size:13px;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#132d26;color:#e8f6ec;border-radius:8px;padding:18px;font:12px/1.65 ui-monospace,monospace}button{background:#176d56;color:white;border:0;border-radius:6px;font:inherit;padding:8px 14px;cursor:pointer}a{color:#11654c}.muted{font-size:14px;color:#536a60}li{margin:8px 0}details{border-top:1px solid #d9e3de;padding-top:15px}summary{cursor:pointer;font-weight:700}@media(max-width:600px){main{padding:24px 14px}section{padding:20px 16px}h1{font-size:28px}}@media print{button{display:none}body{background:white}main{padding:0}}</style></head><body><main>
+<div class="label">GUARDIAN POSSE · VERIFIED PRIVATE SOURCE TRANSFER</div><h1>MacBook review branch handoff</h1>
+<p class="notice good"><strong>Published and independently read back:</strong> 8,356 source entries and modes. Default branch unchanged. No Mac installation or cutover performed.</p>
+<section><h2>1. Exact source identity</h2><p>Private branch: <code>review/macbook-full-baseline-2026-10-07-88a550285755</code><br>Verified commit: <code>4514b372a6cedc68bd2d55e91344e5304a29d347</code><br>Verified tree: <code>30f583b0ba2494e55431453c1c4af005e48febdd</code></p>
+<p><a href="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/tree/4514b372a6cedc68bd2d55e91344e5304a29d347">Open the exact source snapshot on GitHub</a></p><p class="muted">Private GitHub access is required; this standalone guide remains readable if your browser is not authenticated. Workspace input: 88a550285755553284ed528f92e3793ad8590092. The candidate is a curated source snapshot, not full-workspace parity or shared local Git history. Its unsigned receipt is not a release signature.</p>
+<p>Included: current implementation, tests, build configuration, maintained instructions, native LSOA governance/replay/training-source changes, API/SDK/Hub changes and public trust references. Excluded: raw uploads, private records/backups, generated operational reports and non-source delivery/filing material. Source does not contain the Mac's environment, Keychain identities, database, installed models or live receipts.</p></section>
+<section><h2>2. Clone safely on the Mac</h2><p>Use your existing authenticated GitHub access and native Apple Silicon Terminal. Do not use sudo. This is a shallow, no-checkout clone that verifies commit/tree before checkout and refuses occupied paths. It changes source files only in the new folder.</p>
+<p class="notice"><strong>Preserve <code>~/GuardianPosseHub</code>.</strong> Stop on any failed check or occupied destination. Keep failed stages; do not reset/delete them or run a pull in the working Hub.</p>
+<button data-copy="clone">Copy guarded clone command</button><pre id="clone">bash &lt;&lt;&#39;GP_MAC_SOURCE_REVIEW&#39;
+set -euo pipefail
+if [ &quot;$(uname -s)&quot; != &quot;Darwin&quot; ] || [ &quot;$(uname -m)&quot; != &quot;arm64&quot; ] || [ &quot;$(id -u)&quot; = &quot;0&quot; ]; then
+  printf &#39;%s\n&#39; &quot;STOP: use a native Apple Silicon Mac Terminal as your normal user.&quot;
+  exit 1
+fi
+dest=&quot;$HOME/GuardianPosseHub-fresh&quot;
+if [ -e &quot;$dest&quot; ] || [ -L &quot;$dest&quot; ]; then
+  printf &#39;%s\n&#39; &quot;STOP: the fresh destination is occupied. Nothing was replaced.&quot;
+  exit 1
+fi
+repo=&quot;https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git&quot;
+branch=&quot;review/macbook-full-baseline-2026-10-07-88a550285755&quot;
+pin=&quot;4514b372a6cedc68bd2d55e91344e5304a29d347&quot;
+tree=&quot;30f583b0ba2494e55431453c1c4af005e48febdd&quot;
+flags=(-c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.autocrlf=false
+       -c core.eol=lf -c submodule.recurse=false -c maintenance.auto=false -c gc.auto=0
+       -c http.followRedirects=false -c protocol.file.allow=never -c protocol.ext.allow=never)
+# Names only; never print credential/configuration values.
+filter_names=&quot;$(git -C &quot;$HOME&quot; config --name-only --list)&quot;
+while IFS= read -r key; do
+  lower=&quot;$(printf &#39;%s&#39; &quot;$key&quot; | tr &#39;[:upper:]&#39; &#39;[:lower:]&#39;)&quot;
+  case &quot;$lower&quot; in
+    filter.*)
+      if [[ ! &quot;$lower&quot; =~ ^filter\.[a-z0-9_-]+\.(smudge|clean|process|required)$ ]]; then
+        printf &#39;%s\n&#39; &quot;STOP: unsupported checkout-filter configuration. Review locally.&quot;
+        exit 1
+      fi
+      case &quot;$lower&quot; in
+        *.required) flags+=(-c &quot;$key=false&quot;) ;;
+        *) flags+=(-c &quot;$key=&quot;) ;;
+      esac ;;
+  esac
+done &lt;&lt;&lt; &quot;$filter_names&quot;
+umask 077
+# Reserve the new directory exclusively; an empty directory created by another
+# process is not permission to overwrite it.
+mkdir -m 700 &quot;$dest&quot;
+# Shallow, no-checkout source clone; no old history or package hooks.
+git &quot;${flags[@]}&quot; clone --template= --depth 1 --single-branch --no-checkout --branch &quot;$branch&quot; &quot;$repo&quot; &quot;$dest&quot;
+test &quot;$(git &quot;${flags[@]}&quot; -C &quot;$dest&quot; rev-parse HEAD)&quot; = &quot;$pin&quot;
+test &quot;$(git &quot;${flags[@]}&quot; -C &quot;$dest&quot; rev-parse &#39;HEAD^{tree}&#39;)&quot; = &quot;$tree&quot;
+git &quot;${flags[@]}&quot; -c core.worktree=&quot;$dest&quot; -C &quot;$dest&quot; checkout --detach &quot;$pin&quot;
+test -z &quot;$(git &quot;${flags[@]}&quot; -c core.worktree=&quot;$dest&quot; -C &quot;$dest&quot; status --porcelain --untracked-files=no)&quot;
+printf &#39;%s\n&#39; &quot;Pinned review source verified. NOT installed; working Hub unchanged.&quot;
+GP_MAC_SOURCE_REVIEW</pre></section>
+<section><h2>3. Read the included instructions</h2><ul>
+<li><code>docs/offline-edition/MACBOOK_REVIEW_BRANCH_USAGE.md</code></li>
+<li><code>docs/offline-edition/MACBOOK_BASELINE_PREPARATION.md</code></li>
+<li><code>docs/offline-edition/LSOA_GOVERNED_SKILLS_AND_TRAINING.md</code></li>
+<li><code>scripts/offline/mac-nucleus-production-installation.md</code></li>
+<li><code>docs/offline-edition/macbook-review-source-inventory.json</code></li></ul>
+<p>The inventory records SHA-256 bytes and Git modes. One existing internal asset symlink is preserved; it points to the Kojie Tools build output and does not mean that product has been built.</p></section>
+<section><h2>4. Optional focused checks</h2><p>Use an existing native Node 22+ toolchain. These source tests use temporary synthetic fixtures; they do not install or operate the live Hub. A matching exported-source run passed 37 tests in the cloud, not native Mac acceptance.</p><button data-copy="check">Copy source-test command</button><pre id="check">node --test \
+  &quot;$HOME/GuardianPosseHub-fresh/scripts/offline/test-macbook-baseline-preparation.mjs&quot; \
+  &quot;$HOME/GuardianPosseHub-fresh/scripts/offline/test-mac-hub-live-preflight.mjs&quot; \
+  &quot;$HOME/GuardianPosseHub-fresh/scripts/offline/test-native-appliance-inventory.mjs&quot; \
+  &quot;$HOME/GuardianPosseHub-fresh/scripts/offline/test-mac-hub-baseline.mjs&quot;</pre></section>
+<section><h2>5. Read-only observation of the existing Hub</h2><p>Resolve the actual gateway/API port first. 8080 is a selected probe port, not proof of the correct upstream. Do not stop nginx or replace listeners.</p><button data-copy="observe">Copy observation command</button><pre id="observe">umask 077
+node &quot;$HOME/GuardianPosseHub-fresh/scripts/offline/collect-macbook-baseline-preparation.mjs&quot; \
+  --root &quot;$HOME/GuardianPosseHub&quot; --port 8080</pre>
+<p>Exit <strong>20</strong> means observations only / NOT_READY. Exit 21 means collection blocked. The collector does not read environment values, database records, Keychain secrets or private PEM bodies. Optional explicit PEM selections yield public metadata, not trusted enrollment.</p></section>
+<section><h2>6. Stop before installation</h2><p>No permission to install dependencies, build, migrate data, initialize identities, restart services, train models or switch the live Hub is implied by this publication. Do not execute old release archives merely because they are present.</p>
+<p>Next acceptance work must measure each selected product's navigation, access, records and bridges; native Nucleus exact-byte roundtrip plus retained PCM/VeriGate evidence; authorized LSOA/SpiderClaw outcomes; and restart/reboot/recovery. Internal functional acceptance and a signed customer-ready release remain separate.</p>
+<details><summary>Recorded publication scope</summary><pre>{
+  &quot;schema&quot;: &quot;gp.macbook.review-publication.v1&quot;,
+  &quot;capturedAt&quot;: &quot;2026-10-08T02:29:51.252Z&quot;,
+  &quot;privateRepository&quot;: true,
+  &quot;repository&quot;: &quot;https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git&quot;,
+  &quot;branch&quot;: &quot;review/macbook-full-baseline-2026-10-07-88a550285755&quot;,
+  &quot;githubCommit&quot;: &quot;4514b372a6cedc68bd2d55e91344e5304a29d347&quot;,
+  &quot;githubTree&quot;: &quot;30f583b0ba2494e55431453c1c4af005e48febdd&quot;,
+  &quot;workspaceInputCommit&quot;: &quot;88a550285755553284ed528f92e3793ad8590092&quot;,
+  &quot;verifiedEntries&quot;: 8356,
+  &quot;completeFileModeParity&quot;: true,
+  &quot;scope&quot;: &quot;CURATED_CURRENT_SOURCE_SNAPSHOT_NOT_FULL_WORKSPACE_OR_SHARED_HISTORY&quot;,
+  &quot;excludedCategoryCounts&quot;: {
+    &quot;generated-operational-reports&quot;: 121,
+    &quot;private-or-non-source-record&quot;: 4,
+    &quot;unreferenced-raw-upload&quot;: 476,
+    &quot;generated-delivery-or-filing-material&quot;: 772
+  },
+  &quot;defaultBranch&quot;: &quot;master&quot;,
+  &quot;defaultCommitBefore&quot;: &quot;1134fe36eeefcc93b308e7c89deb845f34ca58ad&quot;,
+  &quot;defaultCommitAfter&quot;: &quot;1134fe36eeefcc93b308e7c89deb845f34ca58ad&quot;,
+  &quot;defaultBranchUnchanged&quot;: true,
+  &quot;signature&quot;: &quot;NOT_PROVIDED&quot;,
+  &quot;macInstalled&quot;: false,
+  &quot;baselineAccepted&quot;: false
+}</pre></details></section></main>
+<script>document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent="Copied";}catch{b.textContent="Select and copy the command below";}}));</script></body></html>
