@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import { ClerkProvider } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { CustomerClerkBridge } from '@/lib/customer-api';
+import { LocalOperatorGate } from '@workspace/api-client-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -68,7 +69,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        {content}
+        <LocalOperatorGate apiUrl={import.meta.env.DEV ? '/api-server/api' : '/api'} appName="White-label Composer">{content}</LocalOperatorGate>
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>

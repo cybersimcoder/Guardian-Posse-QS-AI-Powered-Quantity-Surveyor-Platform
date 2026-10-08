@@ -4,6 +4,7 @@
  * PCM^RTOS + Nucleus + GP_RTOS + SpiderClaw + Automations + Secure Comms
  */
 
+import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { useState, useEffect, useCallback } from "react";
 import { useLocation, Link } from "wouter";
 // NOTE: Do NOT import useClerk/useUser from @clerk/react directly in page
@@ -20,7 +21,8 @@ import {
   Heart, Plane, BrainCircuit, Search, X as XIcon, ScanLine,
   Target, Usb, Play, Settings, Hash, Clock,
 } from "lucide-react";
-import { useAuth } from "@/lib/authContext";
+import { useAuth, isOfflineMode } from "@/lib/authContext";
+import { LocalHubFleetView } from "@/components/LocalHubFleetView";
 import { NucleusOperatorTelemetry } from "@/components/NucleusOperatorTelemetry";
 import { isSuperAdminEmail } from "@workspace/admin-emails";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -1563,10 +1565,15 @@ export default function KojieHub() {
   return (
     <div className="min-h-screen bg-[#070711] text-slate-100">
       <NucleusOperatorTelemetry compact />
+      <div className="mx-auto max-w-6xl px-6 pt-4"><NativeBridgeResults /></div>
       <div className="mx-auto max-w-6xl px-6 pt-4">
         <Link href="/hub-governance" data-testid="link-hub-governance" className="text-sm text-amber-300 underline">
           Open Mac Hub Operator View
         </Link>
+        <span className="mx-3 text-slate-600">|</span>
+        <Link href="/governance-chains" data-testid="link-governance-chains" className="text-sm text-amber-300 underline">Governance Chains</Link>
+        <span className="mx-3 text-slate-600">|</span>
+        <Link href="/verigate-admission" data-testid="link-verigate-admission" className="text-sm text-amber-300 underline">VeriGate Admission Prep</Link>
       </div>
       {/* ── Identity Banner ────────────────────────────────────────────────── */}
       <div className="border-b border-amber-900/40 bg-gradient-to-r from-amber-950/30 via-[#070711] to-[#070711] px-6 py-8">
@@ -3761,6 +3768,12 @@ function formatAgeShort(ms: number): string {
 }
 
 function SovereignPiFleetPanel() {
+  return isOfflineMode
+    ? <LocalHubFleetView title="Live Pi Fleet Attestation" embedded />
+    : <LegacySovereignPiFleetPanel />;
+}
+
+function LegacySovereignPiFleetPanel() {
   const [fleet, setFleet] = useState<FleetResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
@@ -3770,6 +3783,7 @@ function SovereignPiFleetPanel() {
     setErr(null);
     try {
       const res = await fetch(`${API}/api/pi-telemetry/sovereignpi-fleet`, {
+        headers: apiHeaders(), credentials: "include", cache: "no-store",
         signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);

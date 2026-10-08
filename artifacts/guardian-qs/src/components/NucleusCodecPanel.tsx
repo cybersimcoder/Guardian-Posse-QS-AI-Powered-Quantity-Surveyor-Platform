@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { resolveHubUrl } from "@/lib/hubUrl";
 import {
@@ -6,6 +6,14 @@ import {
   CheckCircle2, AlertTriangle, BookOpen, Zap, ShieldAlert
 } from "lucide-react";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
+import { useNucleusOperation } from "@/hooks/useNucleusOperation";
+import { NucleusLiveRuns } from "./NucleusLiveRuns";
+import { NucleusFailureReports } from "./NucleusFailureReports";
+import { useNucleusFailureReports } from "@/hooks/useNucleusFailureReports";
+import { failureCode, type FailureObservation } from "@/lib/nucleusFailureReports";
+import { appendLiveRun, failedLiveRun, observedApiDuration, verifiedLiveRun,
+  type NucleusLiveRun } from "@/lib/nucleusLiveMeasurements";
 
 const API_BASE = getApiBase();
 
@@ -38,6 +46,15 @@ interface EncodeResult {
   mode?:           string;
   codebookArtifactDigest?: string;
   error?:          string;
+  roundtrip?: {
+    verified: boolean; exactBytes: boolean; chainValid: boolean;
+    inputSha256: string; payloadSha256: string; restoredSha256: string | null;
+    applicationPayloadBytes: number; netPayloadSavingsPercent: number;
+  } | null;
+  receipt?: { sourceReceiptId?: string };
+  decoderReceipt?: { sourceReceiptId?: string };
+  decoderMirror?: { state?: string };
+  telemetryMirror?: { state?: string };
 }
 
 interface DecodeResult {
@@ -45,6 +62,8 @@ interface DecodeResult {
   data?:   string;
   receiptId?: string;
   error?:  string;
+  serverVerified?: boolean;
+  restoredSha256?: string | null;
 }
 
 function AnimatedBytes({ active }: { active: boolean }) {
@@ -92,77 +111,244 @@ function FlowArrow({ active }: { active: boolean }) {
 }
 
 export function NucleusCodecPanel() {
+  const auth = useAuth();
+  const authority = auth.isSignedIn && auth.userId
+    ? `${auth.authSource}:${auth.userId}` : null;
+  const operation = useNucleusOperation(authority);
+  const failureReports = useNucleusFailureReports(auth);
+  const [lastVerifiedAt, setLastVerifiedAt] = useState<string | null>(null);
+  const [verifiedRuns, setVerifiedRuns] = useState(0);
+  const [liveRuns, setLiveRuns] = useState<NucleusLiveRun[]>([]);
+  const [profile, setProfile] = useState<"field" | "nc2">("nc2");
+  const [lastSource, setLastSource] = useState<"manual" | "native" | null>(null);
+  const [encodedInput, setEncodedInput] = useState<string | null>(null);
+  const [liveStream, setLiveStream] = useState(false);
+  const liveEncodeRef = useRef<(() => Promise<void>) | null>(null);
   const [payloadIdx, setPayloadIdx]   = useState(0);
   const [input, setInput]             = useState(SAMPLE_PAYLOADS[0]!.text);
   const [encoding, setEncoding]       = useState(false);
   const [decoding, setDecoding]       = useState(false);
   const [encResult, setEncResult]     = useState<EncodeResult | null>(null);
   const [decResult, setDecResult]     = useState<DecodeResult | null>(null);
-  const [chainDepth, setChainDepth]   = useState(0);
   const [barWidth, setBarWidth]       = useState(0);
   const [flowActive, setFlowActive]   = useState(false);
   const animRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flowRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (animRef.current) clearInterval(animRef.current);
+    if (flowRef.current) clearTimeout(flowRef.current);
+  }, []);
+  useEffect(() => {
+    setLiveStream(false);
+    setEncoding(false); setDecoding(false); setFlowActive(false);
+    setEncResult(null); setDecResult(null); setEncodedInput(null);
+    setLastVerifiedAt(null); setVerifiedRuns(0); setBarWidth(0);
+    setLiveRuns([]);
+    setLastSource(null);
+    if (animRef.current) clearInterval(animRef.current);
+    if (flowRef.current) clearTimeout(flowRef.current);
+  }, [authority]);
 
-  const runEncode = useCallback(async () => {
-    if (encoding || !input.trim()) return;
+  const runEncode = useCallback(async (live = false) => {
+    if (!live && !input.trim()) return;
+    if (!authority) {
+      setEncResult({ ok: false, error: "A signed-in API session is required." });
+      failureReports.record({
+        attemptId: crypto.randomUUID(), source: live ? "native-host-telemetry" : "manual",
+        codec: live || profile === "field" ? "field" : "nc2", operation: "encode", stage: "session",
+        errorCode: "AUTH_REQUIRED", httpStatus: null, durationMs: null,
+        inputBytes: live ? null : new TextEncoder().encode(input).byteLength,
+        payloadBytes: null, inputSha256: null, payloadSha256: null,
+      });
+      if (live) setLiveStream(false);
+      return;
+    }
+    const pending = operation.begin(65_000);
+    if (!pending) return;
+    setLastSource(live ? "native" : "manual");
     setEncoding(true);
     setDecResult(null);
     setFlowActive(true);
     setBarWidth(0);
+    setEncResult(null);
+    setEncodedInput(null);
+    let requestStartedAt: number | null = null;
+    let stage: FailureObservation["stage"] = "session";
+    let httpStatus: number | null = null;
+    let serverReport: unknown;
 
     try {
-      const res = await fetch(`${API_BASE}/api/nucleus/encode`, {
+      if (live && auth.authSource !== "platform")
+        throw new Error("Live Mac capture requires a verified local Hub session.");
+      const token = await operation.wait(pending, Promise.resolve(auth.getApiToken?.()));
+      if (!token) throw new Error("A signed-in API session is required.");
+      if (!operation.isCurrent(pending)) return;
+      if (pending.controller.signal.aborted) throw new Error("Codec request timed out; execution outcome is unverified.");
+      const field = live || profile === "field";
+      requestStartedAt = performance.now();
+      stage = "transport";
+      const res = await operation.wait(pending, fetch(`${API_BASE}/api/nucleus/${field ? "encode" : "compress-transfer"}`, {
         method:  "POST",
-        headers: { ...apiHeaders(), "Content-Type": "application/json" },
-        body:    JSON.stringify({ data: input }),
-        signal:  AbortSignal.timeout(10_000),
-      });
-      const data = await res.json() as EncodeResult;
+        headers: { ...apiHeaders(), Authorization: `Bearer ${token}` },
+        credentials: "omit",
+        body: JSON.stringify(field
+          ? { ...(live ? {} : { data: input }), source: live ? "native-host-telemetry" : "manual", verifyRoundtrip: true }
+          : { data: input, label: "operator-manual-nc2" }),
+        signal:  pending.controller.signal,
+      }));
+      stage = "response";
+      httpStatus = res.status;
+      if (!(res.headers.get("content-type") ?? "").includes("application/json")) {
+        throw new Error("API returned a page, not codec JSON. Check the same-origin API routing.");
+      }
+      const data = await operation.wait(pending, res.json()) as EncodeResult;
+      serverReport = (data as EncodeResult & { failureReport?: unknown }).failureReport;
+      if (!operation.isCurrent(pending)) return;
+      if (pending.controller.signal.aborted) throw new Error("Codec request timed out; execution outcome is unverified.");
+      if (!res.ok || data.ok !== true) {
+        stage = "api"; throw new Error(data.error ?? `Codec request failed (HTTP ${res.status})`);
+      }
+      if (field && (data.roundtrip?.verified !== true || data.roundtrip.exactBytes !== true ||
+          data.roundtrip.chainValid !== true ||
+          !/^[a-f0-9]{64}$/.test(data.roundtrip.inputSha256) ||
+          !/^[a-f0-9]{64}$/.test(data.roundtrip.payloadSha256) ||
+          data.roundtrip.inputSha256 !== data.roundtrip.restoredSha256 ||
+          !Number.isSafeInteger(data.originalBytes) || data.originalBytes! <= 0 ||
+          !Number.isSafeInteger(data.roundtrip.applicationPayloadBytes) || data.roundtrip.applicationPayloadBytes < 0 ||
+          !Number.isFinite(data.roundtrip.netPayloadSavingsPercent) ||
+          Math.abs(data.roundtrip.netPayloadSavingsPercent -
+            (1 - data.roundtrip.applicationPayloadBytes / data.originalBytes!) * 100) > 0.01)) {
+        throw new Error("Field service did not return a verified roundtrip. Update the field contract; no proof is asserted.");
+      }
+      if (field && (typeof data.receipt?.sourceReceiptId !== "string" || !data.receipt.sourceReceiptId.trim() ||
+          typeof data.decoderReceipt?.sourceReceiptId !== "string" || !data.decoderReceipt.sourceReceiptId.trim())) {
+        throw new Error("Field roundtrip is missing actual receipt references. Receiver acceptance remains unverified.");
+      }
+      if (!field && (data.mode !== "nc2" || typeof data.compressed !== "string" || !data.compressed ||
+          !Number.isSafeInteger(data.originalBytes) ||
+          data.originalBytes !== new TextEncoder().encode(input).byteLength ||
+          !Number.isSafeInteger(data.compressedBytes) || data.compressedBytes! <= 0)) {
+        throw new Error("NC2 response does not match the requested payload; integrity is unverified.");
+      }
+      if (field) {
+        data.mode = "native-field-gcq-retained-raw";
+        data.compressedBytes = data.roundtrip!.applicationPayloadBytes;
+        data.savingsPercent = data.roundtrip!.netPayloadSavingsPercent;
+        setDecResult({ ok: true, serverVerified: true, restoredSha256: data.roundtrip!.restoredSha256,
+          receiptId: data.decoderReceipt?.sourceReceiptId });
+      } else {
+        data.savingsPercent = (1 - (data.compressedBytes ?? 0) / Math.max(data.originalBytes ?? 0, 1)) * 100;
+        setEncodedInput(input);
+      }
       setEncResult(data);
+      if (live) {
+        const receivedAt = new Date().toISOString();
+        const run = verifiedLiveRun({
+          receivedAt, elapsedMs: observedApiDuration(requestStartedAt, performance.now()),
+          inputBytes: data.originalBytes!, applicationBytes: data.roundtrip!.applicationPayloadBytes,
+          encoderReference: data.receipt!.sourceReceiptId!, decoderReference: data.decoderReceipt!.sourceReceiptId!,
+        });
+        setLiveRuns(history => appendLiveRun(history, run));
+        setLastVerifiedAt(receivedAt);
+        setVerifiedRuns(count => count + 1);
+      }
       if (data.ok && data.savingsPercent !== undefined) {
-        setChainDepth((d) => d + 1);
         const pct = Math.round(data.savingsPercent);
         let w = 0;
         if (animRef.current) clearInterval(animRef.current);
         animRef.current = setInterval(() => {
           w += 2;
-          setBarWidth(Math.min(w, pct));
+          setBarWidth(Math.max(0, Math.min(w, pct, 100)));
           if (w >= pct && animRef.current) clearInterval(animRef.current);
         }, 16);
       }
     } catch (e) {
+      if (!operation.isCurrent(pending)) return;
+      failureReports.record({
+        attemptId: crypto.randomUUID(), source: live ? "native-host-telemetry" : "manual",
+        codec: live || profile === "field" ? "field" : "nc2", operation: "encode", stage,
+        errorCode: failureCode(e, stage), httpStatus,
+        durationMs: observedApiDuration(requestStartedAt, performance.now()),
+        inputBytes: live ? null : new TextEncoder().encode(input).byteLength,
+        payloadBytes: null, inputSha256: null, payloadSha256: null,
+      }, serverReport);
+      if (live) {
+        setLiveStream(false);
+        const run = failedLiveRun(new Date().toISOString(), observedApiDuration(requestStartedAt, performance.now()));
+        setLiveRuns(history => appendLiveRun(history, run));
+      }
       setEncResult({ ok: false, error: e instanceof Error ? e.message : "Network error" });
     } finally {
+      if (!operation.isCurrent(pending)) { operation.finish(pending); return; }
+      if (pending.controller.signal.aborted && live) setLiveStream(false);
+      operation.finish(pending);
       setEncoding(false);
-      setTimeout(() => setFlowActive(false), 1500);
+      if (flowRef.current) clearTimeout(flowRef.current);
+      flowRef.current = setTimeout(() => setFlowActive(false), 1500);
     }
-  }, [encoding, input]);
+  }, [authority, input, profile, auth, operation, failureReports.record]);
+  liveEncodeRef.current = () => runEncode(true);
+  useEffect(() => {
+    if (!liveStream) return;
+    const timer = setInterval(() => void liveEncodeRef.current?.(), 30_000);
+    return () => clearInterval(timer);
+  }, [liveStream]);
 
   const runDecode = useCallback(async () => {
-    if (decoding || !encResult?.compressed) return;
+    if (!encResult?.compressed) return;
+    const pending = operation.begin(10_000);
+    if (!pending) return;
     setDecoding(true);
     setFlowActive(true);
+    let startedAt: number | null = null;
+    let stage: FailureObservation["stage"] = "session";
+    let httpStatus: number | null = null;
+    let serverReport: unknown;
 
     try {
-      const res = await fetch(`${API_BASE}/api/nucleus/decode`, {
+      const token = await operation.wait(pending, Promise.resolve(auth.getApiToken?.()));
+      if (!token) throw new Error("A signed-in API session is required.");
+      if (!operation.isCurrent(pending)) return;
+      if (pending.controller.signal.aborted) throw new Error("Decode request timed out; execution outcome is unverified.");
+      startedAt = performance.now(); stage = "transport";
+      const res = await operation.wait(pending, fetch(`${API_BASE}/api/nucleus/decode`, {
         method:  "POST",
-        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), Authorization: `Bearer ${token}` },
+        credentials: "omit",
         body:    JSON.stringify({
           compressed: encResult.compressed,
           mode: encResult.mode,
           codebookArtifactDigest: encResult.codebookArtifactDigest
         }),
-        signal:  AbortSignal.timeout(10_000),
-      });
-      const data = await res.json() as DecodeResult;
+        signal:  pending.controller.signal,
+      }));
+      stage = "response"; httpStatus = res.status;
+      const data = await operation.wait(pending, res.json()) as DecodeResult;
+      serverReport = (data as DecodeResult & { failureReport?: unknown }).failureReport;
+      if (!operation.isCurrent(pending)) return;
+      if (pending.controller.signal.aborted) throw new Error("Decode request timed out; execution outcome is unverified.");
+      if (!res.ok || data.ok !== true) { stage = "api"; throw new Error(data.error ?? `Decode failed (HTTP ${res.status})`); }
+      stage = "integrity";
+      if (encodedInput === null || data.data !== encodedInput) throw new Error("Exact-byte restoration failed; no verified roundtrip.");
       setDecResult(data);
     } catch (e) {
+      if (!operation.isCurrent(pending)) return;
+      failureReports.record({
+        attemptId: crypto.randomUUID(), source: "manual", codec: encResult.mode === "nc2" ? "nc2" : "field",
+        operation: "decode", stage, errorCode: failureCode(e, stage), httpStatus,
+        durationMs: observedApiDuration(startedAt, performance.now()),
+        inputBytes: encResult.originalBytes ?? null, payloadBytes: encResult.compressedBytes ?? null,
+        inputSha256: null, payloadSha256: null,
+      }, serverReport);
       setDecResult({ ok: false, error: e instanceof Error ? e.message : "Network error" });
     } finally {
+      if (!operation.isCurrent(pending)) { operation.finish(pending); return; }
+      operation.finish(pending);
       setDecoding(false);
-      setTimeout(() => setFlowActive(false), 800);
+      if (flowRef.current) clearTimeout(flowRef.current);
+      flowRef.current = setTimeout(() => setFlowActive(false), 800);
     }
-  }, [decoding, encResult]);
+  }, [encResult, encodedInput, auth, operation, failureReports.record]);
 
   const pickPayload = (idx: number) => {
     setPayloadIdx(idx);
@@ -173,7 +359,7 @@ export function NucleusCodecPanel() {
   };
 
   const compressionPct = encResult?.savingsPercent !== undefined
-    ? Math.max(0, Math.round(encResult.savingsPercent))
+    ? Math.round(encResult.savingsPercent)
     : 0;
 
   return (
@@ -207,6 +393,37 @@ export function NucleusCodecPanel() {
       </div>
 
       {/* Sample selector */}
+      <div className="text-[11px] text-slate-400 space-y-2">
+        <label>Codec path{" "}
+          <select aria-label="Codec path" value={profile} onChange={event => {
+            setProfile(event.target.value as "field" | "nc2");
+            setEncResult(null); setDecResult(null); setEncodedInput(null);
+          }} className="bg-slate-900 border border-slate-700 rounded px-2 py-1">
+            <option value="field">Field encoder → decoder (requires field services)</option>
+            <option value="nc2">NC2 on this API host (manual payload; default)</option>
+          </select>
+        </label>
+        <p>API: {typeof window === "undefined" ? API_BASE : `${window.location.origin}${API_BASE}`}/api — same origin, no dev-server fallback.</p>
+        <p>Encode Payload defaults to the API-host NC2 codec, without external field servers. Verify Integrity checks exact restoration of that input. Samples are demonstrations, not live sensor observations; NC2 never proves Mac field-service operation or retained PCM acceptance. Live Mac buttons always use the separate native field path.</p>
+        <button type="button" disabled={encoding} onClick={() => void runEncode(true)}
+          className="rounded border border-cyan-700 px-3 py-1.5 text-cyan-300 disabled:opacity-50">
+          Encode live Mac host telemetry
+        </button>
+        <button type="button" disabled={!liveStream && encoding} onClick={() => {
+          if (liveStream) {
+            operation.cancel(); setLiveStream(false);
+            setEncoding(false); setDecoding(false); setFlowActive(false);
+            if (animRef.current) clearInterval(animRef.current);
+            if (flowRef.current) clearTimeout(flowRef.current);
+            return;
+          }
+          setLiveStream(true); void runEncode(true);
+        }} className="rounded border border-cyan-700 px-3 py-1.5 text-cyan-300 disabled:opacity-50">
+          {liveStream ? "Stop live Mac telemetry flow" : "Start live Mac telemetry flow"}
+        </button>
+        <p>One fresh OS observation per click, or every 30 seconds while flow is enabled and this page stays open, with one browser operation at a time. Requires a verified local Mac super-admin and loopback field services; no Pi sensor claim. Stop cancels browser work and discards late results, but does not prove an already-dispatched server action stopped.</p>
+        <p role="status">Live flow: {liveStream ? "sampling enabled" : "stopped"} · Verified live roundtrips this session: {verifiedRuns} · Last verified response: {lastVerifiedAt ?? "none"}. Timestamp is browser receipt time, not sensor freshness. PCM acceptance remains unverified.</p>
+      </div>
       <div className="flex gap-2 flex-wrap">
         {SAMPLE_PAYLOADS.map((p, i) => (
           <button
@@ -244,6 +461,7 @@ export function NucleusCodecPanel() {
         {/* Encoder node */}
         <div className="flex flex-col items-center gap-2 min-w-[72px]">
           <motion.div
+            key="encode-result"
             animate={flowActive ? { boxShadow: ["0 0 0px #06b6d4", "0 0 12px #06b6d4", "0 0 0px #06b6d4"] } : {}}
             transition={{ duration: 0.8, repeat: flowActive ? Infinity : 0 }}
             className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center"
@@ -276,6 +494,7 @@ export function NucleusCodecPanel() {
         {/* Decoder node */}
         <div className="flex flex-col items-center gap-2 min-w-[72px]">
           <motion.div
+            key="decode-result"
             animate={decoding ? { boxShadow: ["0 0 0px #34d399", "0 0 12px #34d399", "0 0 0px #34d399"] } : {}}
             transition={{ duration: 0.8, repeat: decoding ? Infinity : 0 }}
             className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center"
@@ -290,7 +509,7 @@ export function NucleusCodecPanel() {
       {/* Action buttons */}
       <div className="flex gap-3">
         <button
-          onClick={runEncode}
+          onClick={() => void runEncode(false)}
           disabled={encoding || !input.trim()}
           className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-[11px] uppercase tracking-wider font-bold bg-cyan-900/40 border border-cyan-700/50 hover:bg-cyan-900/70 hover:border-cyan-600 disabled:opacity-40 disabled:cursor-not-allowed text-cyan-400 transition-all"
         >
@@ -318,6 +537,7 @@ export function NucleusCodecPanel() {
       <AnimatePresence>
         {encResult && (
           <motion.div
+            key="encode-observation"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -331,7 +551,7 @@ export function NucleusCodecPanel() {
               <>
                 <div className="flex items-center gap-2 text-cyan-400 font-bold text-[11px] mb-1">
                   <CheckCircle2 className="w-4 h-4" />
-                  Encode success · {compressionPct}% compression
+                  Encode success · {compressionPct}% net payload savings
                 </div>
                 <div className="text-slate-400">
                   <span className="text-slate-500">Operation Mode:</span>{" "}
@@ -344,9 +564,17 @@ export function NucleusCodecPanel() {
                   </div>
                 )}
                 <div className="text-slate-400">
-                  <span className="text-slate-500">Receipt Chain:</span>{" "}
-                  <span className="text-cyan-400/80">{encResult.receiptId ?? encResult.blockId ?? "Linked"}</span>
+                    <span className="text-slate-500">Encoder reference (not acceptance):</span>{" "}
+                    <span className="text-cyan-400/80">{encResult.receipt?.sourceReceiptId ?? encResult.receiptId ?? encResult.blockId ?? "Not returned"}</span>
                 </div>
+                {encResult.roundtrip && <div className="break-all text-slate-400">
+                  <p>Input SHA-256: {encResult.roundtrip.inputSha256}</p>
+                  <p>Payload SHA-256: {encResult.roundtrip.payloadSha256}</p>
+                  <p>Restored SHA-256: {encResult.roundtrip.restoredSha256}</p>
+                  <p>Decoder reference: {encResult.decoderReceipt?.sourceReceiptId ?? "Not returned"}</p>
+                  <p>Receipt mirror: encoder {encResult.telemetryMirror?.state ?? "not configured"}; decoder {encResult.decoderMirror?.state ?? "not configured"}.</p>
+                  <p>Legacy GCQ transports original blocks; net savings include that payload. Digest observations are not signed VeriGate acceptance.</p>
+                </div>}
                 <div className="text-slate-500 truncate mt-2 pt-2 border-t border-cyan-900/30">
                   {encResult.compressed?.slice(0, 64)}…
                 </div>
@@ -364,6 +592,7 @@ export function NucleusCodecPanel() {
 
         {decResult && (
           <motion.div
+            key="decode-observation"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -379,7 +608,7 @@ export function NucleusCodecPanel() {
                   <CheckCircle2 className="w-4 h-4" />
                   Round-trip verified
                 </div>
-                {decResult.data === input ? (
+                {decResult.serverVerified || (encodedInput !== null && decResult.data === encodedInput) ? (
                   <div className="text-emerald-500/80">✓ Decoded output matches original input exactly</div>
                 ) : (
                   <div className="text-amber-400">⚠ Output differs from original (lossy boundary applied)</div>
@@ -397,6 +626,18 @@ export function NucleusCodecPanel() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {encResult && !encResult.ok && profile === "field" && lastSource === "manual" && (
+        <button type="button" disabled={encoding || decoding} onClick={() => {
+          setProfile("nc2"); setEncResult(null); setDecResult(null); setEncodedInput(null);
+        }} className="rounded border border-cyan-700 px-3 py-1.5 text-xs text-cyan-300">
+          Use API-host NC2 for manual payload
+        </button>
+      )}
+
+      <NucleusLiveRuns runs={liveRuns} />
+      <NucleusFailureReports reports={failureReports.reports} loadError={failureReports.loadError}
+        lastLive={liveRuns.find(run => run.outcome === "VERIFIED_ROUNDTRIP")} />
 
       {/* Footer links */}
       <div className="flex items-center justify-between pt-3 border-t border-slate-800/60">

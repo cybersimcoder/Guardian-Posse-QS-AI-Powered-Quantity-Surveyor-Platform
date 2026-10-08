@@ -37,18 +37,49 @@ function mockSources(fieldResponse = () => json(operatorSnapshot())) {
 describe("Nucleus operator source reads", () => {
   beforeEach(() => {
     clients.push(new QueryClient({ defaultOptions: { queries: { retry: false } } }));
-    auth.isSignedIn = true; auth.userId = "fixture-owner"; auth.apiSessionStatus = "ready";
+    auth.authSource = "platform"; auth.isSignedIn = true; auth.userId = "fixture-owner"; auth.apiSessionStatus = "ready";
   });
   afterEach(() => { cleanup(); clients.splice(0).forEach((c) => c.clear()); vi.unstubAllGlobals(); });
-  it("reads owner compression independently of a blocked local-only LSOA runtime", async () => {
+  it("reads owner compression without treating a Linux API as a native Mac", async () => {
     const fetcher = mockSources();
     const { result } = renderHook(() => useNucleusOperatorTelemetry(), { wrapper });
     await waitFor(() => expect(result.current.field.isSuccess).toBe(true));
-    await waitFor(() => expect(result.current.local.isError).toBe(true));
     await waitFor(() => expect(result.current.health.data?.runtime?.platform).toBe("linux"));
+    expect(result.current.runtimeScope).toBe("api-host");
+    expect(fetcher.mock.calls.some(([url]) => url === "/api/lsoa/compression/status" || url === "/api/nucleus/status")).toBe(false);
     expect(fetcher.mock.calls.every(([, opts]) => !opts?.method || opts.method === "GET")).toBe(true);
     expect(fetcher.mock.calls.every(([, opts]) => opts?.cache === "no-store")).toBe(true);
     expect(fetcher.mock.calls.some(([url]) => url.includes("telemetry-summary"))).toBe(false);
+  });
+  it("never probes local-only sources from Clerk cloud view, including manual refresh", async () => {
+    auth.authSource = "clerk";
+    const fetcher = mockSources();
+    const { result } = renderHook(() => useNucleusOperatorTelemetry(), { wrapper });
+    await waitFor(() => expect(result.current.health.isSuccess).toBe(true));
+    result.current.refresh();
+    await waitFor(() => expect(fetcher.mock.calls.filter(([url]) => url === "/api/hub/health?scope=api-host").length).toBeGreaterThanOrEqual(2));
+    expect(fetcher.mock.calls.some(([url]) => url === "/api/lsoa/compression/status" || url === "/api/nucleus/status")).toBe(false);
+  });
+  it("reads local runtime only after the API reports Darwin ARM64, without suppressing owner data on a local denial", async () => {
+    let healthFailed = false;
+    const fetcher = vi.fn(async (url: string) => {
+      if (url === "/api/hub/health" && healthFailed) return json({ error: "probe unavailable" }, 500);
+      if (url === "/api/hub/health") return json({ status: "ok", timestamp: new Date().toISOString(), uptime_s: 1,
+        services: {}, runtime: { platform: "darwin", arch: "arm64", scope: "api-host",
+          hostIdentityVerified: false, controlEffectsVerified: false } });
+      if (url === "/api/nucleus/field/telemetry-mine") return json(operatorSnapshot());
+      return json({ error: "native source denied" }, 403);
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const { result } = renderHook(() => useNucleusOperatorTelemetry(), { wrapper });
+    await waitFor(() => expect(result.current.local.isError).toBe(true));
+    expect(result.current.runtimeScope).toBe("native-hub");
+    expect(result.current.field.isSuccess).toBe(true);
+    expect(fetcher.mock.calls.some(([url]) => url === "/api/lsoa/compression/status")).toBe(true);
+    healthFailed = true;
+    await result.current.health.refetch();
+    await waitFor(() => expect(result.current.health.isError).toBe(true));
+    expect(result.current.runtimeScope).toBe("native-hub");
   });
   it("makes no requests without a verified session", () => {
     const fetcher = mockSources(); auth.apiSessionStatus = "error";

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ensureLocalOperatorSession, isLocalOperatorAccessEnabled, LOCAL_OPERATOR_CHANGED_EVENT } from "@workspace/api-client-react";
 import { getApiBase } from "./api";
 
 type LocalUser = { id: string; email: string; name: string; role: string };
@@ -43,9 +44,11 @@ export function useLocalHubSession(): LocalHubSession {
   const alive = useRef(true);
 
   const signOut = useCallback(() => {
+    if (isLocalOperatorAccessEnabled()) return; // device session has no sign-out; the gate renews it
     generation.current++;
     localStorage.removeItem("platform_token");
     localStorage.removeItem("platform_user");
+    window.dispatchEvent(new Event("gp:local-session-change"));
     setUser(null);
     setLoaded(true);
     setError(null);
@@ -54,6 +57,14 @@ export function useLocalHubSession(): LocalHubSession {
   const refresh = useCallback(async () => {
     const revision = ++generation.current;
     try {
+      if (isLocalOperatorAccessEnabled()) {
+        // Login-free Hub computer: recover/renew the device session; never fall to sign-in.
+        const operator = await ensureLocalOperatorSession(`${getApiBase()}/api`);
+        if (!alive.current || revision !== generation.current) return;
+        setUser(checkedUser(operator));
+        setError(null);
+        return;
+      }
       const token = localStorage.getItem("platform_token");
       if (token) {
         const response = await localFetch(`${getApiBase()}/api/platform/me`, {
@@ -63,6 +74,7 @@ export function useLocalHubSession(): LocalHubSession {
           if (response.status === 401 || response.status === 403) {
             if (alive.current && revision === generation.current) {
               localStorage.removeItem("platform_token");
+              window.dispatchEvent(new Event("gp:local-session-change"));
               localStorage.removeItem("platform_user");
             }
           }
@@ -113,6 +125,7 @@ export function useLocalHubSession(): LocalHubSession {
     const verifiedUser = checkedUser((await verified.json()).user);
     if (!alive.current || revision !== generation.current) return;
     localStorage.setItem("platform_token", data.token);
+    window.dispatchEvent(new Event("gp:local-session-change"));
     setUser(verifiedUser);
     setSetupComplete(true);
     setLoaded(true);
@@ -125,12 +138,14 @@ export function useLocalHubSession(): LocalHubSession {
     const onFocus = () => { void refresh(); };
     window.addEventListener("focus", onFocus);
     window.addEventListener("storage", onFocus);
+    window.addEventListener(LOCAL_OPERATOR_CHANGED_EVENT, onFocus);
     const timer = window.setInterval(onFocus, 60_000);
     return () => {
       alive.current = false;
       generation.current++;
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("storage", onFocus);
+      window.removeEventListener(LOCAL_OPERATOR_CHANGED_EVENT, onFocus);
       window.clearInterval(timer);
     };
   }, [refresh]);

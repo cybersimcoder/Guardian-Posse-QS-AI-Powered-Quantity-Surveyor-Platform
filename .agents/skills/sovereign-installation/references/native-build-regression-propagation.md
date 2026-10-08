@@ -1,0 +1,55 @@
+# Native build regression and propagation procedure
+
+## Diagnose without altering retained hardware evidence
+
+Preserve the working Hub, review checkouts and failed stages. Bind observations
+to the exact source commit and stage. Classify compiler failures separately from
+postbuild source-integrity failures; a missing final inventory is not proof that
+no products compiled. Use bounded read-only diagnostics before another build.
+
+## Repair the canonical source
+
+- Keep pnpm 10.26.1 on the selected native Node, including nested product scripts.
+  Use `--config.ignore-pnpmfile=true` for exec/run and early, inherited
+  `NPM_CONFIG_IGNORE_PNPMFILE=true`. The install-only flag is not valid on exec.
+  Keep private HOME, empty npm configuration, frozen lockfiles and disabled hooks.
+- `NucleusCodecPanel` must guard an optional API-token method and fail explicitly
+  when it is absent or returns no token. Never substitute an unverified identity,
+  session key, anonymous request or browser cookie as a workaround.
+- Generated compliance exports may renew production timestamps without renewing
+  their technical evidence. The timestamp guard accepts only literal UTC
+  `generatedAt` replacement for the two exact reviewed metadata paths. All other
+  bytes must equal the pinned preimage. Reject substantive fields, source hashes,
+  whitespace changes, duplicate dates, invalid calendars and lookalike paths.
+- Retain before/after hashes and the timestamp-only validation basis in the
+  postbuild receipt. Never broadly exempt `*.generated.*` files or remove the
+  source-integrity check. Keep compiler success distinct from signed release,
+  native execution, live compression measurements and PCM/VeriGate acceptance.
+
+## Regression and source propagation
+
+1. Run `pnpm run test:mac-nucleus-build` after installing the pinned development
+   dependencies in an appropriate build environment. It runs disposable source
+   and real pnpm-parser/hook fixtures plus the panel authentication tests.
+   The root build and Sovereign release build invoke this gate automatically.
+2. Preserve all existing release checks. The gate does not substitute for
+   frontend typechecking, complete product builds, package freshness, integrity
+   generation, release signing, clean-hardware testing or governed acceptance.
+3. If a helper is imported by a transferred builder, include and hash-pin that
+   helper, not just the caller. The final-fix staging manifest must include the
+   timestamp guard. Carry the regression tests, root build gate and these shared
+   instructions with the reviewed source.
+4. Verify the live private repository and original review/default branch tips.
+   Publish corrections to a new immutable private review candidate. Do not move
+   the default branch, force-push or overwrite an occupied Mac checkout.
+5. Source staging needs an approved new destination and must remain separate
+   from compilation, installation, data migration, runtime cutover or service
+   changes. Stop on occupied paths. Staging success is not production readiness.
+6. Following native qualification and separately approved release promotion,
+   rebuild and sign affected customer packages, regenerate complete delivered
+   byte inventories, verify the downloadable versions and exact included source,
+   and propagate the reviewed instructions to actual agent deployments.
+   Workspace edits do not update already-installed agents or old archives.
+7. Older generic installers may have different manager/configuration behavior.
+   Audit their actual call graph before extending the fix; never infer that
+   correcting this source-review builder fixes every installer or package tier.

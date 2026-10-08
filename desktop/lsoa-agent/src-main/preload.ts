@@ -1,6 +1,23 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 const lsoaAgent = {
+  getSkillGovernance: () => ipcRenderer.invoke("agent:skills:status"),
+  setGovernancePaused: (paused: boolean) => ipcRenderer.invoke("agent:skills:paused", paused),
+  setSkillEnabled: (id: string, enabled: boolean) => ipcRenderer.invoke("agent:skills:enabled", id, enabled),
+  verifySkillLedger: () => ipcRenderer.invoke("agent:skills:verify"),
+  verifySkillReplay: (id: string) => ipcRenderer.invoke("agent:skills:replay", id),
+  replaySkillChat: (id: string) => ipcRenderer.invoke("agent:skills:repeat-chat", id),
+  deleteSkillReplay: (id: string) => ipcRenderer.invoke("agent:skills:delete", id),
+  exportSkillTrainingDraft: (ids: string[]) => ipcRenderer.invoke("agent:skills:training-draft", ids),
+  getNucleusIngressStatus: () => ipcRenderer.invoke("agent:nucleus:status"),
+  configureNucleusIngress: (payload: { localHubUrl: string; guiUrl: string }) =>
+    ipcRenderer.invoke("agent:nucleus:configure", payload),
+  connectNucleusIngress: () => ipcRenderer.invoke("agent:nucleus:connect"),
+  pointNucleusText: (text: string) => ipcRenderer.invoke("agent:nucleus:point-text", text),
+  pointNucleusFile: () => ipcRenderer.invoke("agent:nucleus:point-file"),
+  runNucleusIngress: (sourceId: string) => ipcRenderer.invoke("agent:nucleus:run", sourceId),
+  openNucleusView: (view: "pcm" | "governance" | "verigate" | "gp_rtos") =>
+    ipcRenderer.invoke("agent:nucleus:view", view),
   getAppInfo: () => ipcRenderer.invoke("app:info"),
   getStatus: () => ipcRenderer.invoke("agent:status"),
   getConfig: () => ipcRenderer.invoke("agent:config"),

@@ -3,8 +3,73 @@ name: Mac Hub source and state migration
 description: Upgrade source identity separately from preserved local operational custody.
 ---
 
+Mac Hub updates must preserve “all of our products working like they do now,”
+not just demonstrate the core command-center build.
+
+**Why:** The operator explicitly requested the latest local source with
+continuity of the existing product set, rather than a replacement that loses
+working applications or their data.
+
+**How to apply:** Inventory the actual working products and check their routes,
+authentication, records, integrations and entitlement behavior before cutover.
+Keep cloud-connected behavior unless an offline conversion is separately
+requested. A full repository copy or core build is not all-product acceptance.
+
 Use `$HOME/GuardianPosseHub-fresh` as the approved fresh Mac Hub checkout location,
 unless the operator explicitly changes that project destination.
+
+The operator separately approved `$HOME/GuardianPosseHub-codec-buildfix-review`
+for corrected codec-review source staging followed by an isolated build retry.
+This is not a new live installation destination.
+
+**Why:** The immutable original codec review and failed build stage must remain
+intact while qualifying the corrected builder toward Nucleus compression and
+PCM governance routing.
+
+**How to apply:** Stage exclusively in the approved new folder, stop on any
+occupied path, and build only after source verification and the source-only
+plan pass. Keep the existing private toolchain, frozen dependencies and disabled
+hooks. Approval does not permit activation, state migration, service restarts
+or changes to the original review and working Hub.
+
+For the codec-specific controlled update review, the operator separately
+approved `$HOME/GuardianPosseHub-codec-review`. This does not replace the default
+fresh Hub checkout or authorize using the review source as a live runtime.
+
+**Why:** A separate review folder was selected to preserve both existing Hub
+checkouts while staging the codec and matching API candidate.
+The operator reported successful separate-folder staging. Keep this separation
+for codec review rather than treating either existing checkout as disposable;
+successful source transfer still does not authorize runtime activation.
+
+**How to apply:** Create the review folder exclusively and stop if any directory,
+file or link already occupies it. Keep source staging and its source-only plan
+separate from dependency installation, builds, recovery, state copying and
+service cutover. Do not overwrite or reset an existing checkout automatically.
+
+The operator identified the original clone as
+`$HOME/Downloads/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/`.
+It predates the later `GuardianPosseHub` folder and may hold historical source
+not found in either newer checkout.
+
+**Why:** Launchd could not reliably run from Downloads, so the project was moved.
+An old clone can inform source reconciliation without becoming a runtime target.
+
+**How to apply:** Treat the Downloads tree as read-only historical material.
+Do not start services from it, copy its state into the Hub, or infer that its
+files or history are authoritative without exact-source comparison.
+
+A workspace asset link is not evidence that an evaluation bundle was
+downloaded onto the physical Mac, even when the asset is present in Replit.
+
+**Why:** Repeated Mac checks can silently execute an older local source copy
+when a newer workspace bundle has not actually reached the host. Assuming a
+Downloads path can send the operator through the same failing test again.
+
+**How to apply:** Verify the exact script or revision on the Mac before
+interpreting a retest. When transfer is unconfirmed, use read-only diagnostics
+against the source already present on the host rather than prescribing a
+workspace-only archive path as though it were a Mac path.
 
 **Why:** The operator approved a separate user-owned sibling directory rather
 than reusing a state-bearing destination, Downloads, or the protected macOS
@@ -13,6 +78,14 @@ filesystem root.
 **How to apply:** Keep the older runtime intact. An existing destination is a
 collision to investigate, not permission to delete, overwrite, or merge it.
 Folder approval alone does not authorize service cutover or attest recovery.
+An independently selected source-only review directory is not a replacement
+installation destination; keep the approved Hub destination unchanged unless
+the operator explicitly authorizes that separate change.
+
+**Why:** The operator confirmed that a uniquely allocated source-review folder
+allowed pinned source preparation without reusing an occupied fresh-Hub
+destination. Successful source staging does not approve that folder for runtime
+activation or establish the installed Hub's identity.
 
 The operator identified `$HOME/GuardianPosseHub` as the existing working
 installation to protect; native directory metadata confirmed that location,
@@ -39,6 +112,37 @@ recovery against the uniquely identified local Hub instance. Never point a
 candidate at the live database or infer that "local" authorizes backup, restore
 or schema changes.
 
+Existing working-Hub accounts are expected. The operator clarified that their
+historical sign-in used Clerk/SSO, not the offline/platform email-password flow.
+Do not treat an empty `platform_users` table or setup-status response as evidence
+that those SSO accounts were lost, or as permission to initialize replacements.
+
+**Why:** The operator first described existing Hub accounts as local, then
+identified the actual sign-in flow as Clerk/SSO. Local-platform counts measure
+a separate identity system. Creating a platform super-admin could replace the
+intended authority rather than restore it.
+
+**How to apply:** Preserve the existing SSO identity model unless an explicit
+offline-identity enrollment or migration is authorized. Diagnose native Clerk
+configuration and independently review native-action authorization; restoring
+SSO is not permission to bypass a local-only execution gate. Do not copy cloud
+keys to the Mac or join local/cloud identities by email. Configuration/database
+matching does not establish historical SSO custody. Approval to inspect the
+API-bound database does not authorize other databases, clusters or credential
+inspection for a different purpose.
+
+The selected Mac Hub login architecture is a separate local offline operator
+alongside preserved historical SSO accounts, not SSO-to-platform migration.
+
+**Why:** The operator explicitly selected the separate offline operator path
+after confirming that their historical sign-in used Clerk/SSO.
+
+**How to apply:** Keep the identity authorities separate and credentials
+Mac-local. First local operator enrollment is gated by verified runtime and
+accepted recovery; source cutover, restarts and telemetry execution require
+their own scoped authorization. An unauthenticated interface observation cannot
+substitute for loaded-artifact or recovery evidence.
+
 Verify PostgreSQL backup and restore clients separately from a successful psql
 metadata query. Prefer a same-major client pair for same-major recovery, selected
 by absolute path rather than changing global links or upgrading the live server.
@@ -64,6 +168,19 @@ Neither matching client versions nor an empty destination removes those risks.
 preconditions are observed. Catalog risk screening is not archive review;
 unsupported objects or uncertain external effects stop restoration.
 
+Split backup creation from executable archive approval and isolated restore.
+A readable archive and extracted schema establish review material, not recovery.
+
+**Why:** Archive contents do not exist before the first backup and PostgreSQL
+restoration can execute database-supplied objects even in a new database.
+Blind restoration would turn a recovery safeguard into an unreviewed execution.
+
+**How to apply:** Retain private immutable backup/review files locally, bind
+later review and restoration to their exact bytes, and keep recovery unaccepted
+until an actual isolated restore is verified. Preserve partial files on failure.
+Do not upload schema contents or treat checksums, listings, filesystem encryption
+or operator-declared sync exclusions as signed recovery or enforcement evidence.
+
 Private routine comparison must preserve internal SQL bytes, including line
 endings, and must not emit unknown native definition text or its digests.
 
@@ -76,6 +193,18 @@ unnecessary disclosure.
 only outer whitespace, and return bounded matches or review-required flags.
 Check signatures and execution attributes separately. A definition match is
 not installed-release attestation, trigger-binding review or restore approval.
+
+Do not treat unqualified SQL calls as known built-ins merely because their names
+look familiar.
+
+**Why:** An explicit search path can put a user schema before `pg_catalog`.
+A routine body containing an unqualified `now()` therefore does not establish
+which function will execute, even when its text resembles a timestamp-only guard.
+
+**How to apply:** Require explicit catalog qualification or independently reviewed
+name resolution when classifying archive expressions. Finite syntax classes and
+trigger-target links remain bounded observations, never full schema or restore
+approval.
 
 Validate native catalog JSON types against real PostgreSQL, not only mocked
 JavaScript metadata. PostgreSQL JSON conversion serializes an uncast OID as a
@@ -109,6 +238,9 @@ readiness or authorization to promote a codebook.
 
 **Why:** PostgreSQL and login-Keychain custody extend beyond the checkout,
 and configured paths or copied receipts do not prove a running new runtime.
+The operator confirmed private, checksum-verified source preservation without
+cleaning the working checkout; that successful preservation route establishes
+neither database recovery nor native release acceptance.
 
 **How to apply:** Keep the old tree intact, require separately accepted
 recovery evidence, and obtain fresh target observations for startup, identity,
@@ -166,3 +298,71 @@ environment without signing/application credentials, frozen-lockfile installs
 with hooks disabled, and private stage-local package configuration/storage.
 Fail explicitly rather than upgrading tools, changing the lockfile, executing
 database tests, or treating an unsigned build as installed/native-accepted.
+
+## Native working-tree file-mode diagnosis
+
+Before treating a large native tracked-change count as content edits, compare
+Git's normal observation with a one-command `core.fileMode=false` observation.
+Keep permissions, persistent Git configuration, index, source and services unchanged.
+Preserve remaining Git-visible differences and untracked entries separately.
+
+**Why:** Physical Mac inspection showed widespread unstaged modifications that
+mostly disappeared when executable-bit checking was excluded, while a smaller
+set of real Git-visible differences remained. A bulk reset or permission repair
+would have crossed the working installation's custody boundary.
+
+**How to apply:** Use bounded, process-working-directory-bound, read-only Git
+checks with optional locks and filesystem-monitor hooks disabled. This is a
+diagnostic comparison, not proof of byte equivalence, a backup, or permission to
+discard mode differences. Ignored runtime state stays outside Git's assurance.
+
+## Older Hub navigation repair
+
+Treat a narrow native navigation repair separately from a backend migration.
+An explicitly labeled read-only compatibility view may use existing protected
+Mac evidence without installing newer project-governance capabilities.
+
+**Why:** The operator's working Hub retained older frontend source alongside
+Mac-local API and startup changes. A whole-checkout update could discard those
+operational fixes merely to repair navigation and a missing browser route.
+
+**How to apply:** Preserve native backend/startup exceptions, verify incoming
+source preimages and new-path absence, and compile against the exact older source.
+Validate activation with the actual compiled assets, preserve old lazy-load
+chunks, and verify that the selected listener serves the new index. Keep missing
+backend features explicit; an unsigned source hotfix and simulated activation
+do not establish signed-in native acceptance or production readiness.
+
+Missing diagnostics in an older working checkout must not trigger an in-place
+pull or installation. Diagnostic observations must bind the existing runtime
+checkout, not a newer tool checkout used to obtain the collector.
+
+**Why:** A working Mac lacked the newer preflight helper. Running that helper
+from a staged source tree would otherwise report the tool's commit as though
+it were the installed runtime baseline. The operator subsequently reported
+successful standalone observation-file creation without updating the checkout;
+file creation alone did not establish health or native acceptance.
+
+**How to apply:** Use a bounded standalone observation or an explicitly
+targeted collector, retain the actual source mismatch, and label unsigned
+HTTP/job observations separately from native acceptance and enforcement.
+
+## Pasted-command terminal confirmations
+
+Heredoc-driven Mac commands must tolerate a bounded number of leading blank
+terminal lines and surrounding ASCII spaces/tabs while still requiring the exact
+explicit non-secret consent phrase. Never normalize internal words or casing.
+Wrong nonempty answers, EOF and excessive blank lines must remain refusals.
+
+**Why:** A native backup attempt showed the consent prompt followed immediately
+by refusal and no writes. Paste can leave newlines queued on `/dev/tty`; treating
+the first blank line as the operator's answer can stop before they can respond.
+The native output alone does not prove which input reached the terminal.
+Another native refusal showed a leading space before the intended consent
+phrase; edge whitespace must not cause a new full-procedure retry.
+The operator subsequently supplied a successful native backup receipt after
+using the edge-whitespace-tolerant prompt. Preserve this consent behavior.
+
+**How to apply:** Separate the script's heredoc stdin from controlling-terminal
+input, test queued newlines and edge whitespace with a pseudo-terminal, and never turn blank input
+into consent or remove the local-storage exclusion gate.

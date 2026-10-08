@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/pages/GovernanceChains.tsx",
+    "src/pages/VeriGateAdmission.tsx",
+    "src/data/verigate-admission.ts",
+    "src/components/layout/GlobalNav.tsx"
+  ],
+  "exclude": ["**/*.test.ts", "**/*.test.tsx"],
+  "references": [{ "path": "../../lib/api-client-react" }]
+}

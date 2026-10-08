@@ -5,6 +5,7 @@ import { useWorkspaceStore } from '@/lib/use-workspace';
 import { useCustomerSession } from '@/lib/customer-api';
 import InstallationReceipts from '@/components/customer-setup/installation-receipts';
 import PiComplianceIntelligence from '@/components/customer-setup/pi-compliance-intelligence';
+import ReceiptDestinations from '@/components/customer-setup/receipt-destinations';
 import {
   buildSetupChecklist, DEFAULT_SUPPORTED_INSTALLATION_PROFILE, deriveSetupStatus, parseSetupProgress,
   serializeSetupProgress, SPIDERCLAW_REQUIRED_CONNECTIONS, validateCustomerSetupConfig,
@@ -132,6 +133,7 @@ export default function SetupPage() {
 
       <InstallationReceipts />
       <PiComplianceIntelligence />
+      <ReceiptDestinations showModel />
 
       <section aria-labelledby="scope-title" className="rounded-2xl border border-border bg-card p-5 md:p-6 space-y-6">
         <h2 id="scope-title" className="text-xl font-semibold">Scope and values</h2>

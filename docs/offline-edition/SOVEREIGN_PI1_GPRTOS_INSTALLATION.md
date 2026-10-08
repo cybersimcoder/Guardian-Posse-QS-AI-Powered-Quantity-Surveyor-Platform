@@ -4,10 +4,21 @@
 
 Target selected by the operator: **Sovereign Pi 1**.
 
-**NOT INSTALLED / NOT READY.** Workspace TCP connections to the retained Pi
-and Mac Hub addresses timed out. This is an access limitation, not evidence
-that the devices are down. The existing outbound command agent has no
-allowlisted GP_RTOS installation operation.
+**OPERATOR-REPORTED INSTALLED AND VERIFIED: POSIX_PROOF_READY (2026-10-07).**
+The operator supplied a successful installed-verifier receipt for version
+`1.0.0` at `/opt/gp-rtos-proof`, with Ed25519 archive-signature verification,
+the documented publisher key ID, and `limitationsAcknowledged:true`.
+`targetRtosReady:false` and `certification:false` remain explicit.
+This is operator-provided terminal evidence, not a direct workspace inspection,
+a signed node-identity attestation, or production/native-appliance acceptance.
+
+Earlier workspace TCP connections to the retained Pi and Mac Hub addresses
+timed out. That was an access limitation, not evidence that the devices were
+down. The installation was performed through the operator's Pi terminal.
+
+The first-install instructions below must not be repeated against an occupied
+root. Preserve the installed release and receipts; use verification-only checks
+for an existing installation.
 
 Run the following only in a verified local Pi 1 terminal or an existing,
 authenticated SSH session from the management LAN. Do not open router ports,
@@ -161,7 +172,13 @@ On actual success, retain:
 Expected bounded result: **POSIX_PROOF_READY**, `targetRtosReady:false`,
 `certification:false`, exactly five passing round-trip payload receipts. This
 does not prove that a native RTOS or production defense service is running.
-No installation result from Pi 1 has yet been received or verified.
+On 2026-10-07, the operator supplied an installed-verifier result with
+`status:"passed"`, `readiness:"POSIX_PROOF_READY"` and detail
+`"installed POSIX proof verified"`. Its `archive` and `archiveSha256` fields
+were null because this was verification-only output; retain the separate
+installation receipt and harness receipt listed above for the installation
+record. Their actual target-side file contents were not retrieved by the
+workspace.
 
 If installation fails, stop and retain the output and residual root for review;
 do not delete it or overwrite credentials. There is no prior GP_RTOS release

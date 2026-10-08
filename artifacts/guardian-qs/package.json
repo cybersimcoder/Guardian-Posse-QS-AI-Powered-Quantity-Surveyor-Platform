@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
-    "build": "node scripts/generate-product-catalog.mjs && node scripts/generate-product-catalog.mjs --check && vite build --config vite.config.ts",
+    "build": "node ../../scripts/offline/generate-governance-chain-catalogue.mjs --check && node scripts/generate-product-catalog.mjs && node scripts/generate-product-catalog.mjs --check && vite build --config vite.config.ts",
+    "governance:catalog:check": "node ../../scripts/offline/generate-governance-chain-catalogue.mjs --check",
+    "governance:catalog:generate": "node ../../scripts/offline/generate-governance-chain-catalogue.mjs",
     "catalog:check": "node scripts/generate-product-catalog.mjs --check",
     "catalog:test": "node --test scripts/generate-product-catalog.test.mjs",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",

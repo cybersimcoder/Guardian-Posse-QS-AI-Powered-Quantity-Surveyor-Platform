@@ -49,6 +49,7 @@ import {
 } from "../lib/governedNucleusRuntime.js";
 import type { GovernedCompressionStage } from "../lib/governedNucleusRuntime.js";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
+import { parseNativeIngress } from "../lib/lsoaNativeIngress.js";
 import { buildPreSeal, verifyLink, sha256 } from "./lsoa-seal.js";
 import {
   CMMC_CONTROLS,
@@ -800,6 +801,31 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
     return;
   }
 
+  let nativeIngress;
+  try {
+    nativeIngress = parseNativeIngress(req.body.nativeIngress, data);
+  } catch {
+    res.status(400).json({ error: "Native ingress must bind a fresh source approval and exact source bytes." });
+    return;
+  }
+  if (nativeIngress) {
+    const credential = bearerCredential(req);
+    if (!credential) {
+      res.status(401).json({ error: "Native ingress requires the dedicated opaque local session credential." });
+      return;
+    }
+    const authenticated = await pool.query(
+      `SELECT c.session_id FROM lsoa_session_relay_credentials c
+       JOIN lsoa_sessions s ON s.session_id=c.session_id
+       WHERE c.session_id=$1 AND c.credential_hash=$2`,
+      [sessionId, sha256(credential)],
+    );
+    if (authenticated.rowCount !== 1) {
+      res.status(401).json({ error: "Native ingress session is unknown or its credential does not match." });
+      return;
+    }
+  }
+
   const policy = localNucleusPolicy();
   if (!policy.runtime.ready) {
     res.status(503).json({
@@ -840,14 +866,19 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
 
     const source = Buffer.from(data, "utf8");
     const sourceHash = sha256(data);
-    const actionId = uuid();
+    // Native approval IDs are unique durable action claims: a repeated request
+    // conflicts on action_id BEFORE compression executes, never auto-replays.
+    const actionId = nativeIngress?.sourceId ?? uuid();
     const sealedAt = new Date().toISOString();
     const { hash: priorHash, seq } = await getLastChainHash(sessionId);
+    const instruction = nativeIngress
+      ? `Compress approved ${nativeIngress.sourceKind} ${nativeIngress.sourceId} sha256:${sourceHash} (${source.byteLength} bytes) with codec ${policy.codec.fingerprint}`
+      : `Losslessly compress ${sourceLabel.slice(0, 120)} with the approved local Nucleus codec`;
     const { preSealHash, chainHash } = buildPreSeal({
       actionId,
       sessionId,
       actionType: "other",
-      instruction: `Losslessly compress ${sourceLabel.slice(0, 120)} with the approved local Nucleus codec`,
+      instruction,
       timestamp: sealedAt,
       priorHash,
     });
@@ -860,6 +891,7 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
       codebookGovernance: policy.codebookGovernance.status,
       mode: policy.approvedMode,
       gpRtosTask: policy.gpRtos.taskId,
+      ...(nativeIngress ? { nativeIngress, sessionAuthority: "opaque-session-token" } : {}),
     };
     await pool.query(
       `INSERT INTO lsoa_audit_chain
@@ -871,7 +903,7 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
         seq + 1,
         sessionId,
         actionId,
-        `Losslessly compress ${sourceLabel.slice(0, 120)} with the approved local Nucleus codec`,
+        instruction,
         JSON.stringify(sealedParams),
         sealedAt,
         preSealHash,
@@ -929,6 +961,8 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
       compressionFactor,
       roundTripVerified: true,
       policy,
+      ...(nativeIngress ? { nativeIngress: { ...nativeIngress, sessionAuthority: "opaque-session-token",
+        receiverAccepted: false, productionReady: false } } : {}),
       audit: {
         actionId,
         chainHash,
@@ -940,6 +974,10 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
       },
     });
   } catch (err) {
+    if (nativeIngress && (err as { code?: string }).code === "23505") {
+      res.status(409).json({ error: "This native approval ID was already claimed. Inspect its Hub receipt; do not replay it." });
+      return;
+    }
     if (err instanceof GovernedRuntimeError) {
       console.error("[LSOA] governed compression runtime failed:", err.message);
       res.status(500).json({

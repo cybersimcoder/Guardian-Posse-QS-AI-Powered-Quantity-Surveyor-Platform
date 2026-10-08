@@ -2,10 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const INSTALL_AGENT_COMMAND =
-  'install -o root -g root -m 755 "$(dirname "$0")/pi-fleet-agent.mjs" /usr/local/sbin/pi-fleet-agent';
 const EMBED_MARKER = "### EMBEDDED_PI_FLEET_AGENT_BEGIN";
-const INSTALL_AGENT_LINE = new RegExp(`^${INSTALL_AGENT_COMMAND.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "gm");
+const INSTALL_AGENT_STAGE = /^  # PI_FLEET_AGENT_STAGE_BEGIN\n[\s\S]*?^  # PI_FLEET_AGENT_STAGE_END$/gm;
 
 export interface EnrollmentKitAssetPaths {
   agent: string;
@@ -40,7 +38,7 @@ function developmentSourceAssetPaths(moduleUrl: string): EnrollmentKitAssetPaths
  * a script whose agent-install step was not replaced.
  */
 export function createEnrollmentKit(agent: string, installer: string): Buffer {
-  const matches = installer.match(INSTALL_AGENT_LINE) ?? [];
+  const matches = installer.match(INSTALL_AGENT_STAGE) ?? [];
   if (matches.length !== 1) {
     throw new Error(`Pi installer agent replacement point must occur exactly once (found ${matches.length})`);
   }
@@ -50,10 +48,17 @@ export function createEnrollmentKit(agent: string, installer: string): Buffer {
   if (!agent.trim() || !agent.includes("pi-fleet-agent")) {
     throw new Error("Pi fleet agent source is empty or unexpected");
   }
+  if (agent.split(/\r?\n/).includes(EMBED_MARKER)) {
+    throw new Error("Pi fleet agent contains the reserved embedding delimiter");
+  }
+  if (!matches[0].includes('local agent_source="$(dirname "${BASH_SOURCE[0]}")/pi-fleet-agent.mjs"') ||
+      !matches[0].includes('"$agent_source" "$staged_agent"')) {
+    throw new Error("Pi installer staging contract drifted");
+  }
 
   const embedded = installer.replace(
-    INSTALL_AGENT_LINE,
-    `  cat > "$staged_agent" <<'${EMBED_MARKER}'\n${agent.replace(/\n$/, "")}\n${EMBED_MARKER}\n  chmod 755 "$staged_agent"`,
+    INSTALL_AGENT_STAGE,
+    `  if ! cat > "$staged_agent" <<'${EMBED_MARKER}'\n${agent.replace(/\n$/, "")}\n${EMBED_MARKER}\n  then\n    rm -f "$staged_config" "$staged_agent"\n    echo "Embedded Pi fleet payload staging failed" >&2\n    return 1\n  fi\n  if ! chmod 755 "$staged_agent"; then\n    rm -f "$staged_config" "$staged_agent"\n    return 1\n  fi`,
   );
   return Buffer.from(embedded, "utf8");
 }

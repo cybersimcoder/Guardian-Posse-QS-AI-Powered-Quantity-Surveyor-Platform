@@ -124,6 +124,7 @@ export function summarizeGovernance(data: GovernanceEvidence, now = Date.now()) 
 }
 
 export const hubHealthSchema = z.object({
+  observationScope: z.enum(["api-host-services", "hub-service-probes"]).optional(),
   status: z.enum(["ok", "degraded", "error"]),
   services: z.record(z.string(), z.object({ status: z.string(), latency_ms: z.number() })),
   uptime_s: z.number(), timestamp,

@@ -9,6 +9,523 @@ import * as zod from 'zod';
 
 
 /**
+ * Local platform bearer only; rejects cookies and mixed identity. Read-only signed journal projection, never execution, approval, hardware attestation or certification.
+ * @summary Read currently owned local GP_RTOS bridge journals
+ */
+export const GetNativeBridgeResultsResponse = zod.object({
+  "schema": zod.enum(['gp.rtos.hub.live-results.v1']),
+  "identityDomain": zod.enum(['platform']),
+  "capturedAt": zod.date(),
+  "status": zod.enum(['available', 'unconfigured']),
+  "productionReady": zod.literal(false),
+  "reason": zod.string().nullable(),
+  "bridges": zod.array(zod.object({
+  "projectId": zod.number().int(),
+  "nodeId": zod.string(),
+  "state": zod.enum(['available', 'unavailable', 'integrity_error', 'quarantined']),
+  "reason": zod.string().nullable(),
+  "capturedAt": zod.date(),
+  "totalJobs": zod.number().int(),
+  "truncated": zod.boolean(),
+  "jobs": zod.array(zod.object({
+  "jobId": zod.string(),
+  "action": zod.enum(['nc2.roundtrip']),
+  "phase": zod.enum(['queued', 'accepted', 'completed', 'failed', 'interrupted', 'expired', 'denied']),
+  "timestamp": zod.date(),
+  "inputSha256": zod.string().nullable(),
+  "inputBytes": zod.number().int().nullable(),
+  "encodedBytes": zod.number().int().nullable(),
+  "encodedSha256": zod.string().nullable(),
+  "ticketHash": zod.string(),
+  "receiptHash": zod.string().nullable(),
+  "signatureVerified": zod.boolean(),
+  "processTerminationVerified": zod.boolean().nullable(),
+  "reason": zod.string().nullable()
+}))
+}))
+})
+
+
+/**
+ * @summary Latest 25 failure metadata reports for the verified current identity
+ */
+export const GetNucleusFailureReportsResponse = zod.object({
+  "reports": zod.array(zod.object({
+  "document": zod.record(zod.string(), zod.unknown()).describe('Versioned metadata document; no raw content, tokens, signatures, or automatic PCM approval'),
+  "recordedAt": zod.string().nullable(),
+  "retention": zod.enum(['RETAINED', 'LOCAL_ONLY', 'PENDING', 'UNCONFIRMED'])
+}))
+})
+
+
+/**
+ * @summary Retain a browser-observed failure, never raw telemetry or governance approval
+ */
+export const recordNucleusFailureReportBodyHttpStatusMin = 100;
+export const recordNucleusFailureReportBodyHttpStatusMax = 599;
+
+export const recordNucleusFailureReportBodyDurationMsMin = 0;
+export const recordNucleusFailureReportBodyDurationMsMax = 86400000;
+
+export const recordNucleusFailureReportBodyInputBytesMin = 0;
+export const recordNucleusFailureReportBodyInputBytesMax = 9007199254740991;
+
+export const recordNucleusFailureReportBodyPayloadBytesMin = 0;
+export const recordNucleusFailureReportBodyPayloadBytesMax = 9007199254740991;
+
+export const recordNucleusFailureReportBodyInputSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const recordNucleusFailureReportBodyPayloadSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const RecordNucleusFailureReportBody = zod.object({
+  "attemptId": zod.string().uuid(),
+  "source": zod.enum(['manual', 'native-host-telemetry']),
+  "codec": zod.enum(['nc2', 'field']),
+  "operation": zod.enum(['encode', 'decode']),
+  "stage": zod.enum(['session', 'transport', 'response', 'integrity', 'api']),
+  "errorCode": zod.enum(['AUTH_REQUIRED', 'NATIVE_LOCAL_SESSION_REQUIRED', 'API_RESPONSE_FAILED', 'CONTRACT_INVALID', 'ROUNDTRIP_MISMATCH', 'REQUEST_TIMED_OUT', 'TRANSPORT_UNAVAILABLE']),
+  "httpStatus": zod.number().int().min(recordNucleusFailureReportBodyHttpStatusMin).max(recordNucleusFailureReportBodyHttpStatusMax).nullable(),
+  "durationMs": zod.number().min(recordNucleusFailureReportBodyDurationMsMin).max(recordNucleusFailureReportBodyDurationMsMax).nullable(),
+  "inputBytes": zod.number().int().min(recordNucleusFailureReportBodyInputBytesMin).max(recordNucleusFailureReportBodyInputBytesMax).nullable(),
+  "payloadBytes": zod.number().int().min(recordNucleusFailureReportBodyPayloadBytesMin).max(recordNucleusFailureReportBodyPayloadBytesMax).nullable(),
+  "inputSha256": zod.string().regex(recordNucleusFailureReportBodyInputSha256RegExp).nullable(),
+  "payloadSha256": zod.string().regex(recordNucleusFailureReportBodyPayloadSha256RegExp).nullable()
+})
+
+export const RecordNucleusFailureReportResponse = zod.object({
+  "document": zod.record(zod.string(), zod.unknown()).describe('Versioned metadata document; no raw content, tokens, signatures, or automatic PCM approval'),
+  "recordedAt": zod.string().nullable(),
+  "retention": zod.enum(['RETAINED', 'LOCAL_ONLY', 'PENDING', 'UNCONFIRMED'])
+})
+
+
+/**
+ * @summary Read owner-scoped candidates with explicit optional-source availability
+ */
+export const GetLocalHubLearningCandidatesResponse = zod.object({
+  "candidates": zod.array(zod.object({
+  "candidateId": zod.string(),
+  "ownerScope": zod.string(),
+  "sourceClass": zod.string(),
+  "sourceType": zod.string(),
+  "sourceId": zod.string(),
+  "evidenceStatus": zod.enum(['hash-recorded', 'receipt-recorded', 'cryptographically-verified', 'curated-reference', 'unavailable']),
+  "evidenceRefs": zod.array(zod.string()),
+  "sourceDigest": zod.string(),
+  "dataHash": zod.string().nullish(),
+  "configHash": zod.string().nullish(),
+  "modelHash": zod.string().nullish(),
+  "disposition": zod.enum(['awaiting-review', 'approved-for-preparation', 'rejected', 'not-evidence-of-correctness']),
+  "reviewRecord": zod.record(zod.string(), zod.unknown()).nullish()
+})),
+  "sources": zod.array(zod.object({
+  "source": zod.string(),
+  "state": zod.enum(['available', 'unavailable'])
+}))
+})
+
+
+/**
+ * @summary Explicit administrator review, atomically retained with a checksum-bound workflow record
+ */
+export const ReviewLocalHubLearningCandidateParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const reviewLocalHubLearningCandidateBodyReasonMax = 1000;
+
+
+
+export const ReviewLocalHubLearningCandidateBody = zod.object({
+  "disposition": zod.enum(['approved-for-preparation', 'rejected']),
+  "reason": zod.string().max(reviewLocalHubLearningCandidateBodyReasonMax).optional(),
+  "expectedDisposition": zod.enum(['awaiting-review', 'approved-for-preparation', 'rejected', 'not-evidence-of-correctness']).optional()
+})
+
+export const ReviewLocalHubLearningCandidateResponse = zod.object({
+  "candidate": zod.object({
+  "candidateId": zod.string(),
+  "ownerScope": zod.string(),
+  "sourceClass": zod.string(),
+  "sourceType": zod.string(),
+  "sourceId": zod.string(),
+  "evidenceStatus": zod.enum(['hash-recorded', 'receipt-recorded', 'cryptographically-verified', 'curated-reference', 'unavailable']),
+  "evidenceRefs": zod.array(zod.string()),
+  "sourceDigest": zod.string(),
+  "dataHash": zod.string().nullish(),
+  "configHash": zod.string().nullish(),
+  "modelHash": zod.string().nullish(),
+  "disposition": zod.enum(['awaiting-review', 'approved-for-preparation', 'rejected', 'not-evidence-of-correctness']),
+  "reviewRecord": zod.record(zod.string(), zod.unknown()).nullish()
+})
+})
+
+
+export const GetLocalHubLearningPacksResponse = zod.object({
+  "packs": zod.array(zod.object({
+  "packId": zod.string(),
+  "candidateId": zod.string(),
+  "targetId": zod.string(),
+  "targetFingerprint": zod.string().optional(),
+  "receiptState": zod.enum(['STAGED']),
+  "readiness": zod.enum(['NOT_OBSERVED', 'OBSERVED_READY']).optional(),
+  "canonicalStagedBytesHash": zod.string(),
+  "currentCandidateDisposition": zod.string().optional(),
+  "integrity": zod.enum(['checksum-verified', 'unverifiable']).optional()
+}))
+})
+
+
+/**
+ * @summary Stage an approved candidate for an explicitly selected active owner-bound target
+ */
+export const stageLocalHubLearningPackBodyCandidateIdMax = 160;
+
+export const stageLocalHubLearningPackBodyTargetIdMax = 160;
+
+
+
+export const StageLocalHubLearningPackBody = zod.object({
+  "candidateId": zod.string().min(1).max(stageLocalHubLearningPackBodyCandidateIdMax),
+  "targetId": zod.string().min(1).max(stageLocalHubLearningPackBodyTargetIdMax)
+})
+
+export const StageLocalHubLearningPackResponse = zod.object({
+  "pack": zod.object({
+  "packId": zod.string(),
+  "candidateId": zod.string(),
+  "targetId": zod.string(),
+  "targetFingerprint": zod.string().optional(),
+  "receiptState": zod.enum(['STAGED']),
+  "readiness": zod.enum(['NOT_OBSERVED', 'OBSERVED_READY']).optional(),
+  "canonicalStagedBytesHash": zod.string(),
+  "currentCandidateDisposition": zod.string().optional(),
+  "integrity": zod.enum(['checksum-verified', 'unverifiable']).optional()
+}),
+  "created": zod.boolean()
+})
+
+
+/**
+ * @summary Read active owner-bound target metadata and server-verified review permissions
+ */
+export const GetLocalHubLearningTargetsResponse = zod.object({
+  "targets": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "fingerprint": zod.string(),
+  "status": zod.string()
+})),
+  "permissions": zod.object({
+  "canReview": zod.boolean(),
+  "canStage": zod.boolean()
+}),
+  "state": zod.enum(['available', 'unavailable']),
+  "reason": zod.string().optional()
+})
+
+
+export const GetLocalHubLearningTrialsResponse = zod.object({
+  "trials": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
+ * @summary Execute and record a bounded staged-metadata round trip without delivery or activation
+ */
+export const RunLocalHubLearningTrialParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const RunLocalHubLearningTrialResponse = zod.object({
+  "trial": zod.record(zod.string(), zod.unknown())
+})
+
+
+export const GetLocalHubLearningCensusResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * @summary Read local-account-scoped bounded agent evidence
+ */
+export const GetHubAgentEvidenceResponse = zod.object({
+  "generatedAt": zod.date(),
+  "agents": zod.array(zod.object({
+  "agentId": zod.string(),
+  "receipt": zod.string()
+})),
+  "agentChecks": zod.array(zod.object({
+  "agentId": zod.string(),
+  "status": zod.enum(['passed', 'blocked', 'unverifiable']),
+  "detail": zod.string(),
+  "scope": zod.string(),
+  "observedAt": zod.string().nullish(),
+  "receipt": zod.string().nullish()
+})),
+  "agentEvidenceRuntime": zod.object({
+  "nativeMacHub": zod.boolean(),
+  "storageAvailable": zod.boolean(),
+  "scope": zod.string(),
+  "detail": zod.string()
+})
+})
+
+
+/**
+ * Operator only. Two fixed loopback health reads and local audit writes. Does not scan, remediate, restart, activate codebooks, or contact a Pi.
+ * @summary Run bounded read-only Mac Hub diagnostics and atomically retain receipts
+ */
+export const CollectHubAgentEvidenceBody = zod.object({
+  "confirmed": zod.literal(true)
+})
+
+export const CollectHubAgentEvidenceResponse = zod.object({
+  "generatedAt": zod.date(),
+  "agents": zod.array(zod.object({
+  "agentId": zod.string(),
+  "receipt": zod.string()
+})),
+  "agentChecks": zod.array(zod.object({
+  "agentId": zod.string(),
+  "status": zod.enum(['passed', 'blocked', 'unverifiable']),
+  "detail": zod.string(),
+  "scope": zod.string(),
+  "observedAt": zod.string().nullish(),
+  "receipt": zod.string().nullish()
+})),
+  "agentEvidenceRuntime": zod.object({
+  "nativeMacHub": zod.boolean(),
+  "storageAvailable": zod.boolean(),
+  "scope": zod.string(),
+  "detail": zod.string()
+})
+})
+
+
+/**
+ * @summary Active local-admin networking capabilities; never grants execution authority
+ */
+export const GetMacHubNetworkStatusResponse = zod.object({
+  "state": zod.enum(['NOT_READY']),
+  "nativeHost": zod.boolean(),
+  "adminOnly": zod.boolean(),
+  "expectedPlatform": zod.string(),
+  "executionEnabled": zod.boolean(),
+  "cloudAuthority": zod.enum(['NOT_PAIRED']),
+  "regulatoryApplicability": zod.enum(['UNCONFIGURED']),
+  "agents": zod.array(zod.object({
+  "id": zod.string(),
+  "role": zod.string()
+})),
+  "capabilities": zod.array(zod.object({
+  "id": zod.string(),
+  "domain": zod.string(),
+  "available": zod.boolean(),
+  "reason": zod.string()
+})),
+  "blockers": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Explicit read-only Tahoe Apple Silicon network observation on the native Hub
+ */
+export const ObserveMacHubNetworkBody = zod.object({
+
+})
+
+export const ObserveMacHubNetworkResponse = zod.object({
+  "observedAt": zod.date(),
+  "digest": zod.string(),
+  "macOSVersion": zod.string(),
+  "managementInterfaces": zod.array(zod.string()),
+  "services": zod.array(zod.object({
+  "name": zod.string(),
+  "interface": zod.string(),
+  "disabled": zod.boolean(),
+  "management": zod.boolean(),
+  "dnsServers": zod.array(zod.string()),
+  "dnsState": zod.enum(['explicit', 'automatic', 'unknown'])
+})),
+  "gaps": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Reobserve and export an unsigned nonexecuting DNS change draft
+ */
+export const createMacHubNetworkDraftBodyServiceMax = 160;
+
+export const createMacHubNetworkDraftBodyDnsServersMax = 4;
+
+export const createMacHubNetworkDraftBodyObservedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+export const createMacHubNetworkDraftBodyReasonMin = 10;
+export const createMacHubNetworkDraftBodyReasonMax = 1000;
+
+
+
+export const CreateMacHubNetworkDraftBody = zod.object({
+  "service": zod.string().min(1).max(createMacHubNetworkDraftBodyServiceMax),
+  "domain": zod.enum(['home', 'mint']),
+  "dnsServers": zod.array(zod.string()).min(1).max(createMacHubNetworkDraftBodyDnsServersMax),
+  "observedDigest": zod.string().regex(createMacHubNetworkDraftBodyObservedDigestRegExp),
+  "reason": zod.string().min(createMacHubNetworkDraftBodyReasonMin).max(createMacHubNetworkDraftBodyReasonMax)
+})
+
+export const CreateMacHubNetworkDraftResponse = zod.object({
+  "schema": zod.string(),
+  "state": zod.enum(['DRAFT_UNAPPROVED']),
+  "operation": zod.enum(['mac.dns.set']),
+  "domain": zod.enum(['home', 'mint']),
+  "target": zod.object({
+  "service": zod.string(),
+  "interface": zod.string()
+}),
+  "observedAt": zod.date(),
+  "observedDigest": zod.string(),
+  "before": zod.object({
+  "dnsState": zod.enum(['explicit', 'automatic', 'unknown']),
+  "dnsServers": zod.array(zod.string())
+}),
+  "after": zod.object({
+  "dnsState": zod.enum(['explicit', 'automatic', 'unknown']),
+  "dnsServers": zod.array(zod.string())
+}),
+  "reason": zod.string(),
+  "applicability": zod.object({
+  "state": zod.enum(['UNCONFIGURED']),
+  "references": zod.array(zod.string())
+}),
+  "approval": zod.object({
+
+}).passthrough().nullable(),
+  "signed": zod.boolean(),
+  "executionEnabled": zod.boolean(),
+  "rollback": zod.object({
+  "dnsState": zod.enum(['explicit', 'automatic', 'unknown']),
+  "dnsServers": zod.array(zod.string())
+}).and(zod.object({
+  "qualified": zod.boolean()
+})),
+  "blockers": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Owner-scoped company mood board with website-backed six-question brief
+ */
+
+
+
+export const GetRecruitingMoodBoardDetailParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetRecruitingMoodBoardDetailHeader = zod.object({
+  "X-Recruiting-Session": zod.string().optional()
+})
+
+export const getRecruitingMoodBoardDetailResponseWebsiteBriefOnePagesReviewedMin = 0;
+
+export const getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsItemFindingsItemExcerptMax = 600;
+
+export const getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsItemFindingsMax = 4;
+
+export const getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsMin = 6;
+export const getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsMax = 6;
+
+
+
+export const GetRecruitingMoodBoardDetailResponse = zod.object({
+  "id": zod.number().int(),
+  "companyName": zod.string(),
+  "websiteBrief": zod.union([zod.object({
+  "version": zod.literal(1),
+  "retrievedAt": zod.date(),
+  "homepageUrl": zod.string().url().nullable(),
+  "pagesReviewed": zod.number().int().min(getRecruitingMoodBoardDetailResponseWebsiteBriefOnePagesReviewedMin),
+  "sections": zod.array(zod.object({
+  "key": zod.enum(['who', 'what', 'when', 'where', 'why', 'how']),
+  "title": zod.string(),
+  "status": zod.enum(['website_stated', 'not_stated']),
+  "findings": zod.array(zod.object({
+  "excerpt": zod.string().max(getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsItemFindingsItemExcerptMax),
+  "sourceUrl": zod.string().url(),
+  "sourcePath": zod.string(),
+  "retrievedAt": zod.date(),
+  "publishedAt": zod.string().nullable()
+})).max(getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsItemFindingsMax)
+})).min(getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsMin).max(getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsMax)
+}),zod.null()])
+})
+
+
+/**
+ * Complete owner aggregates. Missing sources are null. Win rates describe current terminal pipeline cards, not financial ROI.
+ * @summary Owner-scoped recruiting KPI snapshot
+ */
+export const getRecruitingKpisQueryDaysDefault = 30;
+
+export const GetRecruitingKpisQueryParams = zod.object({
+  "days": zod.union([zod.literal(7),zod.literal(30),zod.literal(90)]).default(getRecruitingKpisQueryDaysDefault)
+})
+
+export const GetRecruitingKpisHeader = zod.object({
+  "X-Recruiting-Session": zod.string().optional()
+})
+
+export const getRecruitingKpisResponsePersonnelTotalMin = 0;
+
+export const getRecruitingKpisResponsePersonnelAdditionsMin = 0;
+
+export const getRecruitingKpisResponsePositionsIdentifiedMin = 0;
+
+export const getRecruitingKpisResponsePositionsPostedMin = 0;
+
+export const getRecruitingKpisResponseWinsMin = 0;
+
+export const getRecruitingKpisResponseLossesMin = 0;
+
+export const getRecruitingKpisResponseWinPercentMin = 0;
+export const getRecruitingKpisResponseWinPercentMax = 100;
+
+export const getRecruitingKpisResponseSourcesItemPeopleMin = 0;
+
+export const getRecruitingKpisResponseSourcesItemWinsMin = 0;
+
+export const getRecruitingKpisResponseSourcesItemClosedMin = 0;
+
+export const getRecruitingKpisResponseSourcesItemScoreMin = 0;
+export const getRecruitingKpisResponseSourcesItemScoreMax = 100;
+
+export const getRecruitingKpisResponseSourcesMax = 50;
+
+
+
+export const GetRecruitingKpisResponse = zod.object({
+  "capturedAt": zod.date(),
+  "since": zod.date(),
+  "days": zod.number().int(),
+  "personnelTotal": zod.number().int().min(getRecruitingKpisResponsePersonnelTotalMin).nullable(),
+  "personnelAdditions": zod.number().int().min(getRecruitingKpisResponsePersonnelAdditionsMin).nullable(),
+  "positionsIdentified": zod.number().int().min(getRecruitingKpisResponsePositionsIdentifiedMin).nullable(),
+  "positionsPosted": zod.number().int().min(getRecruitingKpisResponsePositionsPostedMin).nullable(),
+  "wins": zod.number().int().min(getRecruitingKpisResponseWinsMin).nullable(),
+  "losses": zod.number().int().min(getRecruitingKpisResponseLossesMin).nullable(),
+  "winPercent": zod.number().min(getRecruitingKpisResponseWinPercentMin).max(getRecruitingKpisResponseWinPercentMax).nullable(),
+  "sourceState": zod.enum(['available', 'unavailable']),
+  "sourcesTruncated": zod.boolean(),
+  "sources": zod.array(zod.object({
+  "source": zod.string(),
+  "people": zod.number().int().min(getRecruitingKpisResponseSourcesItemPeopleMin),
+  "wins": zod.number().int().min(getRecruitingKpisResponseSourcesItemWinsMin),
+  "closed": zod.number().int().min(getRecruitingKpisResponseSourcesItemClosedMin),
+  "score": zod.number().min(getRecruitingKpisResponseSourcesItemScoreMin).max(getRecruitingKpisResponseSourcesItemScoreMax).nullable()
+})).max(getRecruitingKpisResponseSourcesMax)
+})
+
+
+/**
  * @summary Candidate-linked resume versions and operator-recorded application KPIs
  */
 
@@ -2612,6 +3129,16 @@ export const GetFpeDashboardResponse = zod.object({
   "avgSpi": zod.number().nullish(),
   "avgCpi": zod.number().nullish()
 })
+
+
+/**
+ * @summary Download an explicitly published historical X-326 case document
+ */
+export const DownloadFpeX326SampleDocumentParams = zod.object({
+  "document": zod.enum(['report', 'plan', 'evidence'])
+})
+
+export const DownloadFpeX326SampleDocumentResponse = zod.unknown()
 
 
 /**

@@ -1,7 +1,8 @@
 import { jsPDF } from "jspdf";
+import nucleusPcmNotice from "./nucleus-pcm-installation-notice.json";
 
-const EFFECTIVE_DATE = "4 August 2026";
-const VERSION = "v4.11.0";
+const EFFECTIVE_DATE = "6 October 2026";
+const VERSION = "v4.13.0";
 
 const dark = [10, 15, 28] as [number, number, number];
 const mid = [20, 30, 55] as [number, number, number];
@@ -95,7 +96,9 @@ function addHeader(doc: jsPDF, title: string, page: number) {
 
   doc.setTextColor(...muted);
   doc.setFontSize(5.5);
-  doc.text("WCOC Elk Creek Generating Station Decommissioning  ·  Guardian Posse Federal", textX, 36);
+  doc.text(title === TAB_TITLES.privacy || title === TAB_TITLES.terms
+    ? "Guardian Posse, LLC · Platform policy · Deployment-specific obligations remain separately governed."
+    : "WCOC Elk Creek Generating Station Decommissioning  ·  Guardian Posse Federal", textX, 36);
 
   if (page > 1) {
     doc.setTextColor(...muted);
@@ -104,7 +107,7 @@ function addHeader(doc: jsPDF, title: string, page: number) {
   }
 }
 
-function addFooter(doc: jsPDF) {
+function addFooter(doc: jsPDF, currentTab?: string) {
   const w = doc.internal.pageSize.getWidth();
   const h = doc.internal.pageSize.getHeight();
   doc.setDrawColor(...mid);
@@ -113,7 +116,9 @@ function addFooter(doc: jsPDF) {
   doc.setTextColor(...muted);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
-  doc.text("Verified AI Systems · Guardian QS  ·  kojie@kojie.works  ·  Kansas Law / KDHE K.A.R. 28-35 / 10 CFR 20.1402", 10, h - 9);
+  doc.text(currentTab === "privacy" || currentTab === "terms"
+    ? "Guardian Posse, LLC · Kojie.works · Jurisdiction and obligations follow the applicable policy and agreement."
+    : "Verified AI Systems · Guardian QS  ·  kojie@kojie.works  ·  Kansas Law / KDHE K.A.R. 28-35 / 10 CFR 20.1402", 10, h - 9);
   doc.setTextColor(...gold);
   doc.setFont("helvetica", "bold");
   doc.text("KOJIE", w - 10, h - 9, { align: "right" });
@@ -121,7 +126,7 @@ function addFooter(doc: jsPDF) {
 
 function addSection(doc: jsPDF, y: number, title: string, lines: string[], pageW: number, currentTab?: string): number {
   if (y > 240) {
-    addFooter(doc);
+    addFooter(doc, currentTab);
     doc.addPage();
     addHeader(doc, TAB_TITLES[currentTab ?? "privacy"] ?? title, doc.getNumberOfPages());
     y = 50;
@@ -138,29 +143,38 @@ function addSection(doc: jsPDF, y: number, title: string, lines: string[], pageW
   doc.setFontSize(8);
   doc.setFont("helvetica", "normal");
   for (const line of lines) {
-    if (y > 255) {
-      addFooter(doc);
-      doc.addPage();
-      addHeader(doc, "", doc.getNumberOfPages());
-      y = 50;
-    }
     const isItem = line.startsWith("• ");
-    if (isItem) {
-      doc.setTextColor(...muted);
-      const wrapped = doc.splitTextToSize(line, pageW - 32);
-      doc.text(wrapped, 18, y);
-      y += wrapped.length * 5.5;
-    } else {
-      doc.setTextColor(...light);
-      const wrapped = doc.splitTextToSize(line, pageW - 20);
-      doc.text(wrapped, 10, y);
-      y += wrapped.length * 5.5 + 1;
+    const wrapped: string[] = doc.splitTextToSize(line, pageW - (isItem ? 32 : 20));
+    for (const row of wrapped) {
+      if (y > 255) {
+        addFooter(doc, currentTab);
+        doc.addPage();
+        addHeader(doc, TAB_TITLES[currentTab ?? "privacy"] ?? "", doc.getNumberOfPages());
+        y = 50;
+      }
+      doc.setTextColor(...(isItem ? muted : light));
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "normal");
+      doc.text(row, isItem ? 18 : 10, y);
+      y += 5.5;
     }
+    if (!isItem) y += 1;
   }
   return y + 6;
 }
 
 export function exportLegalPDF(tab: string) {
+  // Privacy/terms export the actual current policy, not the historical
+  // project-specific condensed copy below. Refuse stale/mismatched DOM.
+  const policy = tab === "privacy" || tab === "terms"
+    ? document.getElementById("legal-policy-content") : null;
+  let policyLines: string[] | null = null;
+  if (tab === "privacy" || tab === "terms") {
+    const text = policy?.innerText ?? policy?.textContent ?? "";
+    if (policy?.dataset.legalTab !== tab || !text.includes(nucleusPcmNotice.version))
+      throw new Error("Current privacy/terms policy is not rendered; refusing a stale PDF export.");
+    policyLines = text.split(/\n+/).map(line => line.trim()).filter(Boolean);
+  }
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
   const title = TAB_TITLES[tab] || "Legal Document";
@@ -168,6 +182,15 @@ export function exportLegalPDF(tab: string) {
   addHeader(doc, title, 1);
 
   let y = 50;
+  if (policyLines) {
+    y = addSection(doc, y, `${title} - current displayed policy`, [
+      `Effective Date: ${EFFECTIVE_DATE} | Version: ${VERSION}`,
+      ...policyLines,
+    ], pageW, tab);
+    addFooter(doc, tab);
+    doc.save(`KojieAI_${title.replace(/\s+/g, "_")}_${VERSION}.pdf`);
+    return;
+  }
 
   // Cover intro block
   doc.setFillColor(0, 30, 25);

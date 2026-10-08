@@ -73,6 +73,9 @@ describe("GlobalNav — operational flow curation", () => {
       ["Site Command Center", "/site-command-center"],
       ["Kojie Hub", "/kojie"],
       ["Hub Governance", "/hub-governance"],
+      ["Live Telemetry", "/hub-governance"],
+      ["PCM & Codebooks", "/pcm4-stack"],
+      ["Fleet Telemetry", "/fleet-live"],
       ["Site Composer", "/sovereign-site-composer"],
       ["Settings", "/settings"],
     ]);

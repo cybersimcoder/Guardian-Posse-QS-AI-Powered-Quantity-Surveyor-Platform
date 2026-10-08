@@ -1,5 +1,6 @@
 import {
   CONTRACT_VERSION,
+  canonicalize,
   hashInput,
   digestReceipt,
   type AttestationReceipt,
@@ -86,8 +87,10 @@ export function computeVts(checks: CheckResult[], p: VtsPolicy): number {
 }
 
 export interface EdgeTiming {
-  /** Measured hot-path latency in microseconds. */
+  /** Full synchronous call through receipt assembly and digest, in microseconds. */
   totalMicros: number;
+  /** Checks, confidence and input hashing only; also stored in the receipt. */
+  checksMicros: number;
   /** Configured fast-path budget in microseconds. */
   budgetMicros: number;
   /** Whether the measured latency stayed within budget on this host. */
@@ -105,7 +108,14 @@ export interface VerifyResult {
  * synchronous hot-path call that returns a digest-stamped attestation receipt.
  */
 export class EdgeVerifier {
-  constructor(private readonly cfg: VerifierConfig = DEFAULT_CONFIG) {}
+  constructor(
+    private readonly cfg: VerifierConfig = DEFAULT_CONFIG,
+    /** Trusted SHA-256 implementation over the EXACT canonical string.
+     * Node hosts can supply native crypto; browsers retain portable SHA-256.
+     * This is an implementation dependency, never an untrusted packet field.
+     */
+    private readonly nativeSha256?: (canonical: string) => string,
+  ) {}
 
   verify(env: PayloadEnvelope): VerifyResult {
     const start = performance.now();
@@ -113,7 +123,8 @@ export class EdgeVerifier {
     const checks = runChecks(env, this.cfg);
     const verdict = deriveVerdict(checks);
     const confidence = computeVts(checks, this.cfg.vts);
-    const inputHash = hashInput(env);
+    const inputHash = this.nativeSha256
+      ? this.nativeSha256(canonicalize(env)) : hashInput(env);
     const latencyMicros = Math.round((performance.now() - start) * 1000);
 
     const formalAssertions = runOpm(checks, confidence, this.cfg.vts);
@@ -136,16 +147,21 @@ export class EdgeVerifier {
 
     const receipt: AttestationReceipt = {
       ...body,
-      digest: digestReceipt(body),
+      digest: this.nativeSha256
+        ? this.nativeSha256(canonicalize(body)) : digestReceipt(body),
     };
 
+    // Do not mutate the digest-bound receipt after hashing. Its latencyMicros
+    // measures the checks phase; outer timing includes OPM and receipt hashing.
+    const totalMicros = (performance.now() - start) * 1000;
     const budgetMicros = this.cfg.fastPathBudgetMicros;
     return {
       receipt,
       timing: {
-        totalMicros: latencyMicros,
+        totalMicros,
+        checksMicros: latencyMicros,
         budgetMicros,
-        withinBudget: latencyMicros <= budgetMicros,
+        withinBudget: totalMicros < budgetMicros,
       },
     };
   }

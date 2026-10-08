@@ -19,7 +19,7 @@
  *   app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
  */
 
-import { createProxyServer } from "httpxy";
+import { createProxyMiddleware } from "http-proxy-middleware";
 import type { RequestHandler } from "express";
 import type { IncomingHttpHeaders } from "http";
 
@@ -63,38 +63,29 @@ export function clerkProxyMiddleware(): RequestHandler {
     return (_req, _res, next) => next();
   }
 
-  // Use the wrapper's existing engine directly: this route has a literal mount
-  // and does not need its glob matcher (whose braces dependency is unpatched).
-  const proxy = createProxyServer({
+  return createProxyMiddleware({
     target: CLERK_FAPI,
     changeOrigin: true,
-    followRedirects: false,
-  });
-  proxy.on("proxyReq", (proxyReq, req) => {
-    const protocol = req.headers["x-forwarded-proto"] || "https";
-    const host = getClerkProxyHost(req) || "";
-    const proxyUrl = `${protocol}://${host}${CLERK_PROXY_PATH}`;
+    pathRewrite: (path: string) =>
+      path.replace(new RegExp(`^${CLERK_PROXY_PATH}`), ""),
+    on: {
+      proxyReq: (proxyReq, req) => {
+        const protocol = req.headers["x-forwarded-proto"] || "https";
+        const host = getClerkProxyHost(req) || "";
+        const proxyUrl = `${protocol}://${host}${CLERK_PROXY_PATH}`;
 
-    proxyReq.setHeader("Clerk-Proxy-Url", proxyUrl);
-    proxyReq.setHeader("Clerk-Secret-Key", secretKey);
+        proxyReq.setHeader("Clerk-Proxy-Url", proxyUrl);
+        proxyReq.setHeader("Clerk-Secret-Key", secretKey);
 
-    const xff = req.headers["x-forwarded-for"];
-    const clientIp =
-      (Array.isArray(xff) ? xff[0] : xff)?.split(",")[0]?.trim() ||
-      req.socket?.remoteAddress ||
-      "";
-    if (clientIp) {
-      proxyReq.setHeader("X-Forwarded-For", clientIp);
-    }
-  });
-  return async (req, res, next) => {
-    // Express removes the literal mount prefix before invoking this handler.
-    // Keep the streamed body, method and query; never resolve a client URL as
-    // the upstream target or follow redirects outside the fixed Clerk target.
-    try {
-      await proxy.web(req, res);
-    } catch (error) {
-      next(error);
-    }
-  };
+        const xff = req.headers["x-forwarded-for"];
+        const clientIp =
+          (Array.isArray(xff) ? xff[0] : xff)?.split(",")[0]?.trim() ||
+          req.socket?.remoteAddress ||
+          "";
+        if (clientIp) {
+          proxyReq.setHeader("X-Forwarded-For", clientIp);
+        }
+      },
+    },
+  }) as RequestHandler;
 }

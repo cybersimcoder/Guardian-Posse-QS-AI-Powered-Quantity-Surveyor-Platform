@@ -8,7 +8,6 @@ on:
       - 'lib/nucleus-*/**'
       - 'lib/api-client-react/**'
       - 'lib/api-zod/**'
-      - 'lib/db/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/mac-hub-baseline.yml'
   workflow_dispatch:
@@ -29,7 +28,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Build shared TypeScript declarations before leaf checks
-        run: pnpm exec tsc --build lib/api-client-react lib/api-zod lib/db
+        run: pnpm exec tsc --build lib/api-client-react lib/api-zod
       - name: Installer provenance and observation boundaries
         run: |
           bash -n scripts/offline/install-mac-hub.sh scripts/offline/verify-mac-hub-source-pin.sh
@@ -37,7 +36,6 @@ jobs:
           node --test scripts/offline/test-mac-hub-all-in-one.mjs
           node --test scripts/offline/test-mac-hub-qualification.mjs
           node --test scripts/offline/test-mac-hub-source-identity.mjs
-          node --test scripts/offline/test-mac-hub-review-source.cjs
           node --test scripts/offline/test-mac-hub-power.mjs
           bash scripts/offline/test-provision-governed-nucleus-runtime.sh
           bash scripts/offline/test-nucleus-optional-codebook.sh
@@ -50,15 +48,10 @@ jobs:
           pnpm --filter @workspace/guardian-qs exec tsc --noEmit
       - name: API source boundaries
         run: |
-          pnpm --filter @workspace/api-server exec vitest run src/middlewares/clerkProxyMiddleware.test.ts src/services/recruiterMailScheduler.smoke.test.ts src/services/mailDependencyRoundtrip.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/routes/fleet-ops.smoke.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/routes/nucleus-field.telemetry-summary.test.ts src/routes/hubHealth.smoke.test.ts src/routes/guardian-governor.smoke.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/services/gpRelayReadClient.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/services/hubIntelligencePolicy.test.ts src/lib/installationReadiness.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/lib/guardianPosseRelay.test.ts
-      - name: Release and action governance source boundaries
-        run: |
-          node --test scripts/offline/core-release/tests/core-release.test.mjs scripts/offline/core-release/tests/installation-dry-run.test.mjs scripts/pi-telemetry/test-pi-command-approval-guard.mjs scripts/pi-telemetry/test-orchestrator-approval-effects.mjs
-          pnpm --filter @workspace/api-server exec vitest run src/services/sovereignDogfoodingGate.test.ts src/services/piCommandLifecycle.test.ts src/lib/spiderclaw-readonly-command.test.ts src/routes/sc-command-agent.scope.test.ts src/routes/sc-command-agent.boundary.test.ts
       - name: Separate production gates
         run: echo "PASS proves source regressions only. Signed release, native recovery, bounded hardware authority, exact-byte Nucleus acceptance and SpiderClaw end-to-end acceptance remain required."

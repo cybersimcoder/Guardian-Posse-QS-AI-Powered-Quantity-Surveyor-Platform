@@ -49,6 +49,15 @@ describe("existing local fleet-page data", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.getByText(/sign-in is required/)).toBeTruthy();
   });
+  it("embedded Hub panels request signed receipts without discovery or account controls", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot() });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<LocalHubFleetView title="Hub-received Pi fleet" embedded />);
+    expect(await screen.findByText("reporting")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Hub-received Pi fleet", level: 2 })).toBeTruthy();
+    expect(screen.queryByText("Local discovery")).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
   it("drops the prior account's nodes on account switch or logout", async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => snapshot() })
       .mockImplementation(() => new Promise(() => {}));

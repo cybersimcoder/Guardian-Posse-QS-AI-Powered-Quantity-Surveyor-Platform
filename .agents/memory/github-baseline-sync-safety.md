@@ -3,6 +3,54 @@ name: GitHub baseline sync safety
 description: How to avoid misreading Git divergence and overwriting a private remote from stale local tracking data.
 ---
 
+A working GitHub OAuth connection with `repo` scope can still lack permission
+to change Actions workflows. A tree write containing a changed workflow may
+return a misleading HTTP 404 while ordinary source writes succeed.
+
+**Why:** Repository administrator/push permissions did not supply the separate
+OAuth `workflow` scope during a private Mac source transfer.
+
+**How to apply:** Diagnose a failing write with a bounded ordinary-source
+comparison and returned scopes before treating it as an inaccessible repo.
+Do not bypass or silently alter automation. For source-only delivery, preserve
+the existing workflow and disclose an exact review-only copy outside the
+automation directory, or obtain the required separate permission.
+
+Configured connector scopes and a healthy connection are not proof of the
+token's effective grant. Compare them with the provider's response scopes.
+
+**Why:** Reauthorization context listed `workflow` as configured while GitHub
+response headers omitted it; ordinary source writes succeeded and workflow
+tree creation returned a JSON 404. Reauthorization added `workflow` to the
+effective response scopes and the formerly rejected tree write then succeeded.
+
+**How to apply:** Use the existing OAuth reauthorization flow for the missing
+grant rather than requesting a raw token, replacing working credentials, or
+claiming review-only workflow text is enabled CI.
+
+Pair private-repository operator instructions with an owner-delivered standalone
+copy; connected GitHub access does not establish browser-session access.
+
+**Why:** A private guide returned 404 in the operator's browser while the
+authorized API confirmed the exact branch and guide bytes.
+
+**How to apply:** Verify the immutable file before diagnosing a missing artifact.
+Deliver the same instructions directly with the verified pin filled in, while
+keeping source cloning authenticated and never making the repository public.
+
+GitHub source-transfer failures must distinguish JSON authorization errors
+from non-JSON gateway rejections. Raw source/script bodies can fail at the
+gateway even when the same authorized Git data operation accepts encoded bytes.
+
+**Why:** Inline source-tree requests encountered HTML responses and a worker
+disconnect; bounded byte-encoded blob writes and hash-only tree updates
+completed with independently matching source hashes.
+
+**How to apply:** Use supported byte-preserving transport, retain bounded
+progress outside an execution session, and verify side effects before retrying.
+Publish a new branch only after the complete file/mode inventory matches; do
+not treat encoding or source hashes as new authority or release signatures.
+
 When synchronizing this large workspace to GitHub, parse the two numbers from `git rev-list --left-right --count local...remote` separately; compact tool output can visually collapse a tab and turn `95	0` into a misleading `950`. The local remote-tracking ref may be stale, so a fast-forward claim requires checking the live remote tip before pushing. Never use force push to resolve uncertainty.
 
 **Why:** A prior read mistook ahead-only history for divergence because the displayed counts had no visible separator. The private GitHub endpoint can also refuse anonymous smart-HTTP access even while the local tracking ref is available.
@@ -44,6 +92,20 @@ its output, persist its value, or put it into a remote URL. If that transport
 also fails, report the missing publication capability rather than omitting CI
 files and claiming full source parity.
 
+An absent `origin` in the agent checkout is not an authentication failure.
+Verify Git transport against the live, confirmed repository URL in an isolated
+checkout. A working environment credential can support workflow publication
+even when the managed connection rejects workflow-tree writes; consume it only
+through Git's private credential channel, without printing or persisting it.
+
+**Why:** Repository configuration, managed-connection permissions, and Git
+transport authorization are independent; treating them as one failure can
+unnecessarily block a safe, ordinary push.
+
+**How to apply:** Keep the main checkout and default branch intact while
+testing transport, use no force push, and independently read the published
+commit/tree back through the authorized connection.
+
 For a physical Hub with tracked Mac-local edits in the incoming file set, do not interpret a conflict-free text merge as proof of a safe runtime release. **Why:** Git refuses a normal fast-forward over dirty tracked files, and a receipt matching the resulting commit does not bind the reapplied, still-uncommitted local source. **How to apply:** Keep a Mac-local, path-scoped recovery copy while advancing the verified branch; verify reapplied bytes against a local three-way merge and validate before restarting. Retain recovery until runtime checks finish; never upload it or describe the commit-matching receipt as attesting the local edits.
 
 Persist large recursive Git tree responses to a temporary file and return only a compact summary from the execution notebook. Do not retain raw trees or large historical reports in notebook variables.
@@ -63,6 +125,18 @@ Validate a curated source export with all workspace-package links resolving insi
 **Why:** Live-workspace package links can supply omitted helpers or newer generated types and falsely make a narrow export appear complete. A dirty workspace passing checks does not establish that a curated private branch passes them.
 
 **How to apply:** Curate mixed shared-file changes before validation, regenerate clients from the curated API specification, and bind the final file-byte manifest to the source actually tested. Independently reconstruct the full Git tree and verify the published branch's selected blobs/modes. Exclude uploads, credentials, metadata, and unrelated changes rather than treating private-branch approval as permission to copy everything.
+
+In a pristine export, building TypeScript references alone may not prepare
+workspace packages whose runtime exports point to compiled output. Build those
+packages from the isolated source before interpreting consumer typecheck errors.
+
+**Why:** Missing declarations and runtime-export builds can produce a large
+consumer failure even when the source is complete; existing workspace outputs
+would silently hide this prerequisite.
+
+**How to apply:** Separate missing-build-output failures from actual source
+diagnostics, prepare the consumer's complete local dependency closure, and
+never substitute compiled outputs from the live workspace.
 
 Pace GitHub connection requests during source hydration and blob publication;
 do not assume small parallel batches are under the provider's burst limit.
@@ -85,3 +159,30 @@ assets. Pointing its canonical root at the live workspace would hide that limit.
 **How to apply:** Preserve approved-root and exact-byte checks. Report the suite
 as blocked before collection, not skipped/pass, until matching release assets
 are independently available. Source integrity is still not installation readiness.
+
+Cold source CI must explicitly build the workspace-package entry points its
+consumer tests import. A frozen install with hooks disabled and successful shared
+declarations do not prove all package `dist` exports exist.
+
+**Why:** Offline authentication tests passed in the long-lived workspace but
+failed suite collection in a clean GitHub checkout because the Nucleus SDK's
+compiled entry was absent. Some tests passed before the collection failure;
+that partial count was not a passing authentication suite.
+
+**How to apply:** Build the dependency closure before consumer tests, retain
+disabled installation hooks, and never solve this by exporting cached compiled
+outputs from the working installation.
+
+For private repository creation, prefer the minimum documented SDK payload
+(`name`, `private`, `auto_init`) before adding optional repository settings.
+
+**Why:** Creation with optional feature/settings fields returned opaque HTTP 500
+through both proxy and SDK paths while existing-repository reads worked. The
+minimal typed SDK request then succeeded. The specific rejected field was not
+established; this is not evidence that credentials expired or that repository
+creation is unsupported.
+
+**How to apply:** Verify the authenticated owner and target visibility before
+any retry, keep the new repository private, and independently confirm successful
+creation. Never turn an ambiguous write failure into a credential request or
+claim that a private 404 proves the repository does not exist.

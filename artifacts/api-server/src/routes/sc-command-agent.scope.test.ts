@@ -5,8 +5,7 @@ const { query, verifyToken } = vi.hoisted(() => ({
   verifyToken: vi.fn(),
 }));
 vi.mock("@workspace/db", () => ({ pool: { query } }));
-vi.mock("../middleware/security.js", async (importOriginal) => ({
-  ...await importOriginal<typeof import("../middleware/security.js")>(),
+vi.mock("../middleware/security.js", () => ({
   verifyToken,
   requireAuth: (_req: unknown, _res: unknown, next: () => void) => next(),
 }));

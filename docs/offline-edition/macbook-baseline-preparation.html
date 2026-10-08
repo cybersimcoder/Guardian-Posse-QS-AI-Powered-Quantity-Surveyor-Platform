@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardian Posse · MacBook Pro baseline preparation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f5;color:#172c2b;font:16px/1.65 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:48px 24px 80px}header{border-bottom:3px solid #17725c;padding-bottom:24px}h1{font-size:clamp(28px,5vw,42px);line-height:1.18;margin:12px 0}h2{font-size:24px;margin:0 0 12px}h3{font-size:18px;margin:18px 0 6px}section{background:#fff;border:1px solid #d9e2de;border-radius:12px;padding:26px;margin-top:20px}.label{font-size:12px;font-weight:750;letter-spacing:1.5px;color:#17725c;text-transform:uppercase}.status{display:inline-block;background:#fff0d1;color:#744607;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700}.note{border-left:4px solid #bc7f22;background:#fff8e8;padding:16px;margin:16px 0}.ok{border-color:#17725c;background:#eff8f3}code{font-size:14px;background:#edf2f0;padding:2px 5px;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#142c27;color:#e4f4ec;padding:18px;border-radius:8px;font:13px/1.65 ui-monospace,monospace}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #dfe6e2;vertical-align:top}th{color:#17725c}a{color:#12624c}li{margin:8px 0}.muted{color:#536963;font-size:14px}@media(max-width:600px){main{padding:24px 14px 48px}section{padding:20px 16px}table{font-size:12px}td,th{padding:9px 5px}}@media print{body{background:white}main{padding:0}section{break-inside:avoid}}
+</style></head><body><main>
+<header><div class="label">Guardian Posse · Native installation preparation</div>
+<h1>MacBook Pro working baseline</h1><span class="status">PREPARATION ONLY · NOT YET ACCEPTED</span>
+<p>Apple Silicon · macOS Tahoe · 48 GB RAM · 2 TB drive<br>Existing Hub: <code>~/GuardianPosseHub</code></p>
+<p class="muted">Hardware and capacity are operator-reported. Exact chip, available disk space, installed runtime and functional bridges must be measured on the Mac.</p></header>
+<section><h2>Preserve the working installation</h2>
+<p>Use the separate, previously approved fresh-source destination <code>~/GuardianPosseHub-fresh</code>. Stop if occupied—even by a symlink. Preserve existing records, Keychain identities, native LSOA profile and receipts.</p>
+<div class="note ok">This preparation does not install dependencies, move data, regenerate keys, alter networks, stop services or switch the live Hub.</div>
+</section>
+<section><h2>The GitHub handoff must be updated first</h2>
+<p>The live private repository was verified through authenticated, read-only GitHub requests on October 7, 2026:</p>
+<p><a href="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform">Guardian Posse source repository</a></p>
+<p>The observed default <code>master</code> tip was <code>1134fe36eeefcc93b308e7c89deb845f34ca58ad</code>. That version does not contain the new native LSOA skill-governance module. The inspected codec-review tip also lacks it.</p>
+<div class="note">Do not clone the default branch and call it the new baseline. Publish reviewed source to a new private review branch, verify its live commit/tree, then deliver immutable clone instructions. Leave existing branches untouched.</div>
+<p>Transfer reviewed source and required assets only—not private PEMs, credentials, operational databases, raw training inputs or Mac custody. A source review branch is not a signed release.</p>
+</section>
+<section><h2>First Mac collection: observations only</h2>
+<p>The maintained read-only collector inventories hardware, source/build-script presence, free disk space, fresh-destination occupancy and the existing bounded local health observations.</p>
+<p><strong>Run only after verified review source is delivered.</strong> Direct it at the existing Hub; do not copy credentials into the review checkout:</p>
+<pre>umask 077
+node "$HOME/GuardianPosseHub-fresh/scripts/offline/collect-macbook-baseline-preparation.mjs" \
+  --root "$HOME/GuardianPosseHub" --port 8080</pre>
+<p class="muted">8080 is a selected probe port, not verified runtime configuration. Establish the actual gateway/API listener first. Do not stop nginx to free it. Exit 20 means observations/NOT_READY; exit 21 means collection blocked.</p>
+<p>Optional <code>--pem /absolute/path/to/selected.pem</code> arguments inspect at most 16 explicitly selected files. Private inspection stops at the header. Public PEMs yield DER-SPKI fingerprints, without assuming purpose, trust or enrollment.</p>
+</section>
+<section><h2>One clear route through Nucleus</h2>
+<ol><li>Select a small, explicitly approved UTF-8 sample and its project/policy scope.</li>
+<li>Record exact input byte count and hash; do not enable a watched-folder upload.</li>
+<li>Encode using native Nucleus, then decode and compare every original byte/hash.</li>
+<li>Measure actual stored/wire sizes with compressible and incompressible samples.</li>
+<li>Read back retained PCM/VeriGate disposition and verify the evidence chain.</li>
+<li>Verify a receiver-bound acknowledgement before claiming receiver acceptance.</li></ol>
+<p>Health, compression output and governance acceptance are separate facts. No fixed savings percentage is promised.</p>
+<h3>Source navigation to qualify on the Mac</h3>
+<table><thead><tr><th>Destination</th><th>Maintained source location</th></tr></thead><tbody>
+<tr><td>Authoritative product catalogue</td><td>Guardian QS <code>/products</code></td></tr>
+<tr><td>Hub</td><td>Guardian QS <code>/sovereign-hub</code></td></tr>
+<tr><td>Nucleus controls</td><td>Guardian QS <code>NucleusCodecPanel</code> / PCM4 workspace</td></tr>
+<tr><td>Overview / telemetry</td><td>GP PCM <code>/pcm-how-it-works</code>, <code>/pcm-telemetry</code></td></tr>
+<tr><td>Governance / attestation</td><td>Guardian QS <code>/governance-chains</code>, <code>/nucleus-codec-attestation</code></td></tr>
+<tr><td>SpiderClaw</td><td>Guardian QS <code>/spiderclaw-agent-hub</code></td></tr>
+<tr><td>LSOA skills, replay and training</td><td>Installed native Electron app—not the product website</td></tr>
+</tbody></table><p class="muted">These are source locations, not a claim that the installed Mac serves them or that navigation/authentication has passed.</p>
+</section>
+<section><h2>Every tool needs its own acceptance row</h2>
+<p>The inventory covers the Hub/QS, shared API, GP PCM/Nucleus/VeriGate, AI Governance Evidence, CRM, Talent Scout, Kojie nuclear tools, Forward Plan Engine, Verified Legal AI, White-label Composer, the LSOA product page, BFS reference deck and AutoSpec source. Native LSOA is separate.</p>
+<div class="note">The current Sovereign release build does not build every product frontend or native Electron. A successful core build is not full-suite acceptance.</div>
+<p>For each selected tool, verify build, startup owner, serving/base path, access, records, integrations and its actual bridge. Preserve cloud-connected behavior and entitlements unless offline conversion is separately approved.</p>
+</section>
+<section><h2>Put keys in order—without replacing them</h2>
+<table><thead><tr><th>Authority</th><th>Required separation</th></tr></thead><tbody>
+<tr><td>Nucleus encoder / decoder</td><td>Preserve both existing Keychain identities, independently verify each enrollment and continuity.</td></tr>
+<tr><td>GP release / payload</td><td>Independent public trust pin and exact-byte signature verification.</td></tr>
+<tr><td>Apple distribution</td><td>Existing signing/notarization process; not a substitute for payload or evidence signatures.</td></tr>
+<tr><td>Training target</td><td>Enrolled Ed25519 identity, approved exact plan/corpus/evaluation, signed target receipt.</td></tr>
+<tr><td>Action / customer evidence</td><td>Its own bounded owner/project authority and approval.</td></tr>
+<tr><td>Native LSOA custody</td><td>OS-protected profile key; not a PEM release signer or verified human identity.</td></tr>
+<tr><td>Pi 1 / Pi 2 / C2 Edge, if included</td><td>Preserve separate identities; qualify pairing and live evidence independently.</td></tr>
+</tbody></table>
+<p><strong>Keep private keys on the Mac. Do not place them in GitHub or chat.</strong> Public fingerprints alone do not establish matching private keys, trusted enrollment or a working bridge.</p>
+</section>
+<section><h2>When we can call it the working baseline</h2>
+<ul><li>Exact reviewed source and explicitly accepted local trust.</li><li>Every selected tool opens correctly and its actual workflows pass.</li><li>Existing records survive save/reload, scoped backup and recovery.</li><li>Nucleus restores exact bytes, with retained and verified governance evidence.</li><li>LSOA and SpiderClaw approved/denied operations settle with truthful terminal outcomes.</li><li>Authorized restart/reboot preserves startup ownership, evidence and recoverability.</li><li>Any included model training has an actual target run/evaluation—not just a draft.</li></ul>
+<p>Keep failed, blocked and unverified rows visible. An internal functional baseline is distinct from a signed customer-ready release and is never automatic mission authority or regulatory certification.</p>
+<p class="muted">Maintained detailed guide: <code>docs/offline-edition/MACBOOK_BASELINE_PREPARATION.md</code>. Installation procedure: <code>scripts/offline/mac-nucleus-production-installation.md</code>.</p>
+</section></main></body></html>

@@ -23,6 +23,7 @@
 import { Router } from "express";
 import { db, pool } from "@workspace/db";
 import { createHmac, randomUUID } from "crypto";
+import { requireAuth } from "../middleware/security.js";
 
 const router = Router();
 
@@ -249,7 +250,7 @@ function detectDivergences(inside: Record<string, number>, outside: Record<strin
 // ── PUBLIC ROUTES (LSOA / Pi-agent facing) ──────────────────────────────────
 
 /** IOPA — ingest inside posture snapshot from LSOA/LNA */
-router.post("/api/iop/inside/ingest", async (req, res) => {
+router.post(["/iop/inside/ingest", "/api/iop/inside/ingest"], requireAuth, async (req, res) => {
   try {
     const {
       source = "lsoa",
@@ -290,7 +291,10 @@ router.post("/api/iop/inside/ingest", async (req, res) => {
 });
 
 /** IOPB — retrieve a public outside broadcast by ID */
-router.get("/api/iop/outside/:broadcastId", async (req, res) => {
+router.get(["/iop/outside/:broadcastId", "/api/iop/outside/:broadcastId"], async (req, res, next) => {
+  // The private collection is not a publicly published broadcast identifier.
+  // Allow its later authenticated handler to run instead of exposing history.
+  if (req.params.broadcastId === "broadcasts") { next("route"); return; }
   try {
     const { broadcastId } = req.params;
     const r = await pool.query(
@@ -307,7 +311,7 @@ router.get("/api/iop/outside/:broadcastId", async (req, res) => {
 });
 
 /** IOP spec — machine-readable capability manifest */
-router.get("/api/iop/spec", (_req, res) => {
+router.get(["/iop/spec", "/api/iop/spec"], (_req, res) => {
   res.json({
     family: "FAM-IOP",
     name: "Inside/Outside Posture Convergence Suite",
@@ -329,10 +333,12 @@ router.get("/api/iop/spec", (_req, res) => {
   });
 });
 
-// ── PROTECTED ROUTES (require auth via protectedRouter in index.ts) ──────────
+// This router is mounted before the root auth wall. Scope the guard to both
+// canonical and legacy IOP paths so it never intercepts unrelated products.
+router.use(["/iop", "/api/iop"], requireAuth);
 
 /** IOPA — list inside snapshots */
-router.get("/api/iop/inside/snapshots", async (_req, res) => {
+router.get(["/iop/inside/snapshots", "/api/iop/inside/snapshots"], async (_req, res) => {
   try {
     const r = await db.execute(
       `SELECT snapshot_id,source,lan_device_count,open_port_count,risk_score,
@@ -347,7 +353,7 @@ router.get("/api/iop/inside/snapshots", async (_req, res) => {
 });
 
 /** IOPH — compose + CRTA-seal an outside broadcast from latest inside snapshot */
-router.post("/api/iop/outside/broadcast", async (req, res) => {
+router.post(["/iop/outside/broadcast", "/api/iop/outside/broadcast"], async (req, res) => {
   try {
     const { title, audience = "regulator", snapshot_id } = req.body as {
       title: string; audience?: string; snapshot_id?: string;
@@ -408,7 +414,7 @@ router.post("/api/iop/outside/broadcast", async (req, res) => {
 });
 
 /** IOPB — list outside broadcasts */
-router.get("/api/iop/outside/broadcasts", async (_req, res) => {
+router.get(["/iop/outside/broadcasts", "/api/iop/outside/broadcasts"], async (_req, res) => {
   try {
     const r = await db.execute(
       `SELECT broadcast_id,title,audience,framework_scores,control_count,crta_tag,created_at
@@ -422,7 +428,7 @@ router.get("/api/iop/outside/broadcasts", async (_req, res) => {
 });
 
 /** IOPD — list divergence alerts */
-router.get("/api/iop/divergence", async (_req, res) => {
+router.get(["/iop/divergence", "/api/iop/divergence"], async (_req, res) => {
   try {
     const r = await db.execute(
       `SELECT alert_id,inside_snapshot_id,outside_broadcast_id,divergence_type,
@@ -437,7 +443,7 @@ router.get("/api/iop/divergence", async (_req, res) => {
 });
 
 /** IOPD — reconcile a divergence alert */
-router.post("/api/iop/divergence/reconcile/:alertId", async (req, res) => {
+router.post(["/iop/divergence/reconcile/:alertId", "/api/iop/divergence/reconcile/:alertId"], async (req, res) => {
   try {
     const { alertId } = req.params;
     const { note = "", actor = "admin" } = req.body as { note?: string; actor?: string };
@@ -456,7 +462,7 @@ router.post("/api/iop/divergence/reconcile/:alertId", async (req, res) => {
 });
 
 /** IOPC — create a perimeter evidence relay record */
-router.post("/api/iop/evidence-relay/create", async (req, res) => {
+router.post(["/iop/evidence-relay/create", "/api/iop/evidence-relay/create"], async (req, res) => {
   try {
     const {
       direction = "inside_to_outside",
@@ -484,7 +490,7 @@ router.post("/api/iop/evidence-relay/create", async (req, res) => {
 });
 
 /** IOPC — list perimeter evidence relays */
-router.get("/api/iop/evidence-relay", async (_req, res) => {
+router.get(["/iop/evidence-relay", "/api/iop/evidence-relay"], async (_req, res) => {
   try {
     const r = await db.execute(
       `SELECT relay_id,direction,evidence_type,payload_hash,destination,crta_tag,relayed_at
@@ -498,7 +504,7 @@ router.get("/api/iop/evidence-relay", async (_req, res) => {
 });
 
 /** IOPE — list visibility gates */
-router.get("/api/iop/visibility-gates", async (_req, res) => {
+router.get(["/iop/visibility-gates", "/api/iop/visibility-gates"], async (_req, res) => {
   try {
     const r = await db.execute(
       `SELECT gate_id,stakeholder,stakeholder_type,visible_fields,masked_fields,active,created_at
@@ -512,7 +518,7 @@ router.get("/api/iop/visibility-gates", async (_req, res) => {
 });
 
 /** IOPE — create or update a visibility gate */
-router.post("/api/iop/visibility-gates", async (req, res) => {
+router.post(["/iop/visibility-gates", "/api/iop/visibility-gates"], async (req, res) => {
   try {
     const { stakeholder, stakeholder_type = "regulator", visible_fields = [], masked_fields = [] } = req.body as {
       stakeholder: string; stakeholder_type?: string;
@@ -534,7 +540,7 @@ router.post("/api/iop/visibility-gates", async (req, res) => {
 });
 
 /** IOPF — regulatory submission bridge */
-router.post("/api/iop/regulatory/submit", async (req, res) => {
+router.post(["/iop/regulatory/submit", "/api/iop/regulatory/submit"], async (req, res) => {
   try {
     const { framework, broadcast_id } = req.body as { framework: string; broadcast_id: string };
     if (!framework || !broadcast_id)
@@ -565,7 +571,7 @@ router.post("/api/iop/regulatory/submit", async (req, res) => {
 });
 
 /** IOPG — cross-domain trust negotiation record */
-router.post("/api/iop/trust/negotiate", async (req, res) => {
+router.post(["/iop/trust/negotiate", "/api/iop/trust/negotiate"], async (req, res) => {
   try {
     const { counterparty, trust_level = "verified", scope_labels = [] } = req.body as {
       counterparty: string; trust_level?: string; scope_labels?: string[];
@@ -585,7 +591,7 @@ router.post("/api/iop/trust/negotiate", async (req, res) => {
 });
 
 /** IOPI — CRTA audit trail */
-router.get("/api/iop/audit", async (_req, res) => {
+router.get(["/iop/audit", "/api/iop/audit"], async (_req, res) => {
   try {
     const r = await db.execute(
       `SELECT event_type,actor,payload,crta_tag,prev_crta_tag,ts
@@ -599,7 +605,7 @@ router.get("/api/iop/audit", async (_req, res) => {
 });
 
 /** IOPQ — dual-view convergence report */
-router.get("/api/iop/convergence-report", async (_req, res) => {
+router.get(["/iop/convergence-report", "/api/iop/convergence-report"], async (_req, res) => {
   try {
     const [snapR, bcR, divR, relayR, subR] = await Promise.all([
       db.execute(`SELECT snapshot_id,source,risk_score,framework_scores,crta_tag,captured_at
@@ -627,8 +633,12 @@ router.get("/api/iop/convergence-report", async (_req, res) => {
     const totalDivergences = parseInt(divStats.total ?? "0", 10);
 
     // Compute posture convergence score
-    let convergenceScore = 100;
-    if (latestInside && latestOutside) {
+    let convergenceScore: number | null = null;
+    const validScores = (scores: unknown): scores is Record<string, number> =>
+      !!scores && typeof scores === "object" && !Array.isArray(scores)
+      && Object.values(scores).length > 0
+      && Object.values(scores).every(value => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100);
+    if (latestInside && latestOutside && validScores(latestInside.framework_scores) && validScores(latestOutside.framework_scores)) {
       const insideScores = latestInside.framework_scores as Record<string, number>;
       const outsideScores = latestOutside.framework_scores as Record<string, number>;
       const fws = [...new Set([...Object.keys(insideScores), ...Object.keys(outsideScores)])];
@@ -641,7 +651,7 @@ router.get("/api/iop/convergence-report", async (_req, res) => {
     res.json({
       generated_at: new Date().toISOString(),
       convergence_score: convergenceScore,
-      convergence_posture: convergenceScore >= 90 ? "CONVERGED" : convergenceScore >= 70 ? "DRIFTING" : "DIVERGED",
+      convergence_posture: convergenceScore === null ? "INSUFFICIENT_DATA" : convergenceScore >= 90 ? "CONVERGED" : convergenceScore >= 70 ? "DRIFTING" : "DIVERGED",
       inside: {
         latest_snapshot: latestInside ?? null,
         total_snapshots: snapR.rows.length,

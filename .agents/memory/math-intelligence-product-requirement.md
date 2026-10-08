@@ -1,0 +1,44 @@
+---
+name: Mathematical and intelligence decision layers
+description: Product requirement to preserve actual math and intelligence in governance and cybersecurity decisions, not just menu labels.
+---
+
+The product's governance and cybersecurity decisions must continue using its
+mathematical and intelligence layers. Verify actual decision-path connections,
+not merely the presence of those layers in menus or capability copy.
+
+**Why:** The operator explicitly stated that math is how the product makes
+decisions and requested assurance that those layers remain in use.
+
+**How to apply:** Distinguish interpretation/recommendation, deterministic
+calculation, policy authorization and evidence verification. Report source
+connection, tested behavior and native-live observations separately. Preserve
+existing product continuity when repairing a missing adapter; an audit is not
+permission for live dispatch, scans, global middleware changes or device control.
+
+For source coverage, resolve the actual exported page/helper symbol rather than
+crediting every engine reachable from a barrel or catch-all route. Preserve
+dynamic targets as review-required, and distinguish arithmetic signals from
+validated decision mathematics.
+
+**Why:** A shared calculator alias or export barrel can otherwise make one menu
+appear to use calculations and intelligence that belong to unrelated pages.
+Dynamic query suffixes and whole-path wrappers can also inflate missing-route
+or connected-handler counts.
+
+**How to apply:** Bind coverage to stable source hashes, retain unresolved
+declarations instead of dropping them, and keep source, tested and live
+acceptance states separate. A resolved static trace is never an action permit.
+
+AI risk-register inventory and live intelligence routing are different
+capabilities. A routing request must remain explicitly unavailable until an
+actual qualified selection engine has evidence for its domain, SLA and model
+tier; never substitute registration labels or fabricate model/receipt output.
+
+**Why:** The architecture page's routing request originally had no matching
+selection engine, while a similarly named backend maintained risk records.
+Connecting a URL alone cannot make that inventory an inference authority.
+
+**How to apply:** Keep transport/authentication fixes separate from live
+engine admission. Missing paired posture inputs must remain insufficient data,
+not perfect convergence; preserve the existing formula for valid observations.

@@ -19,9 +19,16 @@ export const nucleusOwnerSnapshotSchema = z.object({
     latestReceipt: nucleusFieldReceiptSchema.nullable(),
   })).max(100),
 });
+const mirror = z.object({
+  destination: z.string().url(), state: z.enum(["idle", "queued", "accepted", "delivery-error", "persistence-error"]),
+  queuedEvents: count, accepted: z.object({ heartbeat: count, receipt: count }),
+  issued: z.object({ heartbeat: count, receipt: count }), lastAcknowledgedAt: time.nullable(),
+  errorCode: z.string().nullable(), acceptance: z.literal("receiver-acknowledgement-only"),
+});
 const service = z.object({
   up: z.boolean(), mode: z.string(),
   blocksEncoded: count.optional(),
+  telemetryMirror: mirror.nullable().optional(),
 });
 export const nucleusRuntimeSnapshotSchema = z.object({
   ok: z.boolean(), mode: z.string(), ts: time,

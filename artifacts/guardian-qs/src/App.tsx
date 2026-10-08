@@ -11,6 +11,7 @@ import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { OllamaBanner } from "@/components/OllamaBanner";
 import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscriptionRequired";
 import { AuthProvider } from "@/lib/authContext";
+import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
 import LocalHubAccess from "@/pages/LocalHubAccess";
 import { logNav, getApiBase, apiHeaders } from "@/lib/api";
@@ -262,6 +263,8 @@ import HomeNetworkSovereignty from "@/pages/HomeNetworkSovereignty";
 import GpHomeNetworkPage from "@/pages/GpHomeNetworkPage";
 import HnLogs from "@/pages/HnLogs";
 import Hak5BunnyWizard from "@/pages/Hak5BunnyWizard";
+import GovernanceChains from "@/pages/GovernanceChains";
+import VeriGateAdmission from "@/pages/VeriGateAdmission";
 import VeriGateSovereignBridge from "@/pages/VeriGateSovereignBridge";
 import VcgSupercharge from "@/pages/VcgSupercharge";
 import GpRtosAiSovereignty from "@/pages/GpRtosAiSovereignty";
@@ -916,6 +919,8 @@ function GatedRouter() {
             <Route path="/hn-logs" component={HnLogs} />
             <Route path="/hak5-bunny" component={Hak5BunnyWizard} />
             <Route path="/verigate-sovereign-bridge" component={VeriGateSovereignBridge} />
+            <Route path="/governance-chains" component={GovernanceChains} />
+            <Route path="/verigate-admission" component={VeriGateAdmission} />
             <Route path="/vcg-bridge" component={VeriGateSovereignBridge} />
             <Route path="/vcg-supercharge" component={VcgSupercharge} />
             <Route path="/sovereign-platform-network" component={SovereignPlatformNetwork} />
@@ -1229,7 +1234,7 @@ function App() {
   </main>;
   return (
     <WouterRouter base={basePath}>
-      {isOfflineMode ? <OfflineApp /> : (
+      {isOfflineMode ? <LocalOperatorGate apiUrl={`${getApiBase()}/api`} appName="Guardian QS"><OfflineApp /></LocalOperatorGate> : (
         <ClerkErrorBoundary>
           <ClerkProviderWithRoutes />
         </ClerkErrorBoundary>

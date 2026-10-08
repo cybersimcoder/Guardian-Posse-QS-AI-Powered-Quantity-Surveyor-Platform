@@ -131,6 +131,11 @@ export default function ProjectsList() {
     );
   }, [data, search]);
 
+  const showSample = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return !q || 'x-326 x326 demolition historical sample read-only'.includes(q);
+  }, [search]);
+
   function handleCreate() {
     if (!name.trim()) return;
     createProject.mutate(
@@ -304,6 +309,20 @@ export default function ProjectsList() {
             data-testid="input-search-projects"
           />
         </div>
+
+        {showSample && (
+          <div className="rounded-lg border border-card-border bg-card px-4 py-3" data-testid="row-sample-x326">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <Link href="/samples/x326" className="font-semibold hover:text-primary" data-testid="link-sample-x326">
+                  X-326 Demolition - Historical Sample
+                </Link>
+                <div className="text-xs text-muted-foreground">685 work packages, 20 control accounts. Read-only published case.</div>
+              </div>
+              <Badge variant="outline" className="font-mono text-[10px] uppercase">Sample</Badge>
+            </div>
+          </div>
+        )}
 
         {isError && <FpeErrorState testId="error-projects" onRetry={() => refetch()} />}
         {!isError && isLoading && <TableSkeleton rows={6} cols={5} />}

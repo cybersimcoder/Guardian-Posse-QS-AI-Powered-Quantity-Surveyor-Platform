@@ -10,9 +10,10 @@
   "license": "SEE LICENSE IN LICENSE.txt",
   "main": "dist/main.js",
   "scripts": {
-    "build:main": "tsc -p tsconfig.json && node scripts/stage-overwatch.mjs",
+    "build:main": "tsc -p tsconfig.json && node scripts/stage-overwatch.mjs && node scripts/stage-governance.mjs",
     "copy:renderer": "node scripts/copy-renderer.mjs",
     "build": "pnpm run build:main && pnpm run copy:renderer",
+    "package:governance-review": "pnpm run build && node scripts/build-governance-review-package.mjs",
     "dev": "pnpm run build && cross-env LSOA_DEV=1 electron dist/main.js",
     "test": "pnpm run build:main && node --test test/*.test.mjs",
     "dist:mac": "pnpm run build && electron-builder --mac dmg zip --arm64 --publish never",
@@ -32,7 +33,7 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "cross-env": "^7.0.3",
-    "electron": "^43.7.7",
+    "electron": "^43.0.0",
     "electron-builder": "^26.15.3",
     "rimraf": "^6.0.1",
     "typescript": "^5.6.3"

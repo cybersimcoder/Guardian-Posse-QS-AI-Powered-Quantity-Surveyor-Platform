@@ -138,6 +138,7 @@ type OverwatchServiceOptions = TimerFunctions & {
   platform: string;
   api?: CyberOverwatchApi;
   executeSkill?: (skillId: string, platform: string) => Promise<unknown>;
+  governObservation?: (skillId: string, effect: () => Promise<OverwatchObservationSummary>) => Promise<OverwatchObservationSummary>;
   intervalMs?: number;
   onWatchStatus?: (status: WatchStatus) => void;
 };
@@ -478,6 +479,7 @@ export function createOverwatchService(options: OverwatchServiceOptions) {
 
   async function executeSkillUnlocked(skillId: unknown): Promise<OverwatchObservationSummary> {
     assertReadOnlySkill(skillId);
+    const observe = async () => {
     const raw = options.executeSkill
       ? await options.executeSkill(skillId, options.platform)
       : await api().executeReadOnlySkill(skillId, {
@@ -486,6 +488,8 @@ export function createOverwatchService(options: OverwatchServiceOptions) {
         maxStdoutBytes: 96 * 1024,
       });
     return normalizeObservation(raw, skillId, options.platform);
+    };
+    return options.governObservation ? options.governObservation(skillId, observe) : observe();
   }
 
   async function executeReadOnlySkill(skillId: unknown): Promise<OverwatchObservationSummary> {

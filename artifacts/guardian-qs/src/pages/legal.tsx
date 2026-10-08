@@ -3,6 +3,7 @@ import { Shield, Lock, Eye, FileText, AlertTriangle, CheckCircle2, ChevronRight,
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { exportLegalPDF } from "@/lib/export-legal-pdf";
+import nucleusPcmNotice from "@/lib/nucleus-pcm-installation-notice.json";
 
 type Tab = "privacy" | "terms" | "cookies" | "acceptable-use" | "dpa" | "regulation" | "payments" | "software-license" | "government-contracts" | "security-policy";
 
@@ -19,8 +20,8 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "security-policy",      label: "Security Policy",     icon: <Shield className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "15 August 2026";
-const VERSION = "v4.12.0";
+const EFFECTIVE_DATE = "6 October 2026";
+const VERSION = "v4.13.0";
 const COMPANY = "Guardian Posse, LLC";
 const PLATFORM = "Kojie.works";
 
@@ -80,6 +81,15 @@ function Highlight({ children }: { children: React.ReactNode }) {
   return <span className="text-foreground font-medium">{children}</span>;
 }
 
+function NucleusPcmNotice({ kind }: { kind: "privacy" | "terms" }) {
+  return (
+    <SectionBlock title="Nucleus / PCM Sovereign Installation Supplement" icon={<Server className="w-4 h-4" />}>
+      <P>Notice version: {nucleusPcmNotice.version}. {nucleusPcmNotice.reviewStatus}</P>
+      {nucleusPcmNotice[kind].map(text => <P key={text}>{text}</P>)}
+    </SectionBlock>
+  );
+}
+
 // ── PRIVACY POLICY ─────────────────────────────────────────────────────────
 function PrivacyPolicy() {
   return (
@@ -98,9 +108,10 @@ function PrivacyPolicy() {
 
       <SectionBlock title="1. Who We Are" icon={<Users className="w-4 h-4" />}>
         <P><Highlight>{PLATFORM}</Highlight> is an AI-native engineering intelligence platform operated by <Highlight>{COMPANY}</Highlight>. The platform delivers two integrated services: (1) the <Highlight>Guardian QS</Highlight> nuclear decommissioning project management suite — deployed on behalf of each <Highlight>Client organization</Highlight> (the NRC or Agreement State licensee) and managed by a designated <Highlight>Consultant of record</Highlight> (the licensed Radiation Protection Surveyor or Quantity Surveyor contracted to the Client); and (2) <Highlight>Kojie Tools</Highlight>, a publicly accessible library of 263 free engineering calculators spanning nuclear decommissioning, electrical, mechanical, computer, civil, data center, construction management, project controls, oil &amp; gas, software engineering, industrial engineering, and SCADA/controls disciplines across 19 engineering domains.</P>
-        <P>Our data controller contact is available at <Highlight>kojie@kojie.works</Highlight>. This platform operates under the laws of the <Highlight>State of Arkansas</Highlight>, applicable federal regulations including <Highlight>10 CFR Part 20</Highlight> (NRC Standards for Protection Against Radiation), and the radiation protection regulations of the relevant Agreement State. Where federal NRC regulations and state regulations conflict, the more stringent standard applies to radiation data handling. The Kojie Tools free calculators collect no personal data and are not subject to regulatory retention requirements; this Privacy Policy applies exclusively to data processed within the Guardian QS project management environment.</P>
+        <P>Our data controller contact is available at <Highlight>kojie@kojie.works</Highlight>. This platform operates under the laws of the <Highlight>State of Arkansas</Highlight>, applicable federal regulations including <Highlight>10 CFR Part 20</Highlight> (NRC Standards for Protection Against Radiation), and the radiation protection regulations of the relevant Agreement State. Where federal NRC regulations and state regulations conflict, the more stringent standard applies to radiation data handling. Nuclear project retention obligations do not automatically apply to free calculator inputs or every host telemetry measurement. This Privacy Policy covers the Guardian QS project environment and the Sovereign Nucleus / PCM processing described in the supplement below; collection and applicable obligations depend on the deployment and workflow.</P>
         <P>Each Guardian QS Client engagement is governed by a separate Service Agreement that defines project scope, applicable isotopes, DCGL values, and regulatory jurisdiction. Nothing in this Privacy Policy modifies or supersedes those project-specific obligations.</P>
       </SectionBlock>
+      <NucleusPcmNotice kind="privacy" />
 
       <SectionBlock title="2. Data We Collect" icon={<Database className="w-4 h-4" />}>
         <P>We collect the following categories of information within the platform on behalf of each Client project. All data is stored in a logically isolated per-project tenant environment:</P>
@@ -258,6 +269,7 @@ function TermsOfService() {
         <P>By accessing or using {PLATFORM} ("the Platform"), you agree to be bound by these Terms of Service ("Terms"). The Platform encompasses two service tiers: (a) the <Highlight>Guardian QS</Highlight> nuclear decommissioning project management suite, access to which is restricted to personnel authorised under the applicable Client / Consultant service agreement for the specified decommissioning project; and (b) <Highlight>Kojie Tools</Highlight>, 263 free engineering calculators across 19 engineering domains accessible without registration, covering nuclear decommissioning, electrical, mechanical, computer, civil, data center, construction management, project controls, oil &amp; gas, software engineering, industrial engineering, and SCADA/controls disciplines. These Terms apply to both tiers. Regulatory obligations described in §2 apply exclusively to Guardian QS project data and do not apply to use of the free Kojie Tools calculators.</P>
         <P>These Terms are governed by the laws of the <Highlight>State of Arkansas</Highlight>, without regard to conflict of law principles. Any dispute arising from use of this Platform shall be subject to the exclusive jurisdiction of the courts of <Highlight>Pulaski County, Arkansas</Highlight>.</P>
       </SectionBlock>
+      <NucleusPcmNotice kind="terms" />
 
       <SectionBlock title="2. Platform Description & Limitations" icon={<Cpu className="w-4 h-4" />}>
         <P>{PLATFORM} is an AI-assisted quantity surveying, nuclear decommissioning management, and OT/ICS cybersecurity assurance platform. For each Client project, the Platform:</P>
@@ -2024,7 +2036,9 @@ export default function Legal() {
       </div>
 
       <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
-        {tabContent[activeTab]}
+        <div id="legal-policy-content" data-legal-tab={activeTab}>
+          {tabContent[activeTab]}
+        </div>
       </div>
 
       <div className="text-center space-y-2">

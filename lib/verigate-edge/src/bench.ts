@@ -7,6 +7,9 @@ import { EdgeVerifier } from "./verifier.js";
 import { makeTrack, SCENARIOS } from "./synthetic.js";
 
 const ITERATIONS = Number(process.argv[2] ?? 20000);
+if (!Number.isSafeInteger(ITERATIONS) || ITERATIONS < 1 || ITERATIONS > 1_000_000) {
+  throw new Error("Iterations must be an integer between 1 and 1000000");
+}
 
 function percentile(sorted: number[], p: number): number {
   const idx = Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length));
@@ -40,7 +43,7 @@ function main() {
   console.log(`  p99  : ${percentile(samples, 99).toFixed(2)} µs`);
   console.log(`  max  : ${samples[samples.length - 1].toFixed(2)} µs`);
   const budgetUs = 1000;
-  const within = samples.filter((s) => s <= budgetUs).length;
+  const within = samples.filter((s) => s < budgetUs).length;
   console.log(
     `  within <1 ms budget: ${((within / ITERATIONS) * 100).toFixed(2)}%`,
   );

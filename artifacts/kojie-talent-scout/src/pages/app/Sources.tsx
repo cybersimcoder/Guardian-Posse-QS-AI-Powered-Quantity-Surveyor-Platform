@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { RecruitingKpiPanel } from "@/components/RecruitingKpiPanel";
 import { fetchIntegrationsStatus } from "@/lib/api";
 import { CheckCircle2, AlertCircle, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -94,6 +95,7 @@ export default function Sources() {
           />
         </div>
       )}
+      <RecruitingKpiPanel />
     </AppLayout>
   );
 }

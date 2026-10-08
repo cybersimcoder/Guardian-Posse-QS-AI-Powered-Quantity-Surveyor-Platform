@@ -1,5 +1,6 @@
 export * from "./recruiting-career";
 export * from "./projects";
+export * from "./nucleus-failure-reports";
 export * from "./marssim";
 export * from "./marsame";
 export * from "./recruiting";
