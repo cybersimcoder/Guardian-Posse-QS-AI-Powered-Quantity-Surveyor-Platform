@@ -279,6 +279,7 @@ else
 
   _info "Starting API server on port $PORT…"
   start_logged api-server env NODE_ENV=production PORT="$PORT" \
+    GP_AUTH_MODE="${GP_AUTH_MODE:-local}" GP_LOCAL_OPERATOR_ACCESS="${GP_LOCAL_OPERATOR_ACCESS:-loopback}" \
     node "$REPO_ROOT/artifacts/api-server/dist/index.js"
   disown
 
@@ -308,8 +309,9 @@ if nc -z 127.0.0.1 "$GQS_PORT" 2>/dev/null; then
 else
   _info "Starting Guardian QS dev server on port $GQS_PORT…"
   cd "$REPO_ROOT"
-  start_logged guardian-qs env PORT="$GQS_PORT" BASE_PATH="$GQS_BASE_PATH" HUB_API_PORT="$PORT" VITE_GP_AUTH_MODE=local \
-    pnpm --filter @workspace/guardian-qs run dev --host 0.0.0.0
+  start_logged guardian-qs env PORT="$GQS_PORT" BASE_PATH="$GQS_BASE_PATH" HUB_API_PORT="$PORT" \
+    VITE_GP_AUTH_MODE="${GP_AUTH_MODE:-local}" VITE_GP_LOCAL_OPERATOR_ACCESS="${GP_LOCAL_OPERATOR_ACCESS:-loopback}" \
+    pnpm --filter @workspace/guardian-qs run dev --host 127.0.0.1
   disown
 
   gqs_retries=0

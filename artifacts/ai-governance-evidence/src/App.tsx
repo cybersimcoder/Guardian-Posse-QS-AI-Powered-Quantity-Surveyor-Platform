@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { LocalOperatorGate, isLocalOperatorAccessEnabled } from '@workspace/api-client-react';
 import { ClerkProvider, SignIn, SignUp, useAuth, useClerk, useUser } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
@@ -67,7 +68,8 @@ import NotFound from '@/pages/not-found';
 const queryClient = new QueryClient();
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const configuredClerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
-const clerkPubKey = hasClerkProviderConfig(configuredClerkKey) && configuredClerkKey
+const deviceOperator = isLocalOperatorAccessEnabled();
+const clerkPubKey = !deviceOperator && hasClerkProviderConfig(configuredClerkKey) && configuredClerkKey
   ? publishableKeyFromHost(window.location.hostname, configuredClerkKey)
   : undefined;
 const clerkProxyUrl = clerkProxyUrlForEnvironment(import.meta.env.DEV, import.meta.env.VITE_CLERK_PROXY_URL);
@@ -155,6 +157,10 @@ function ProtectedRoute({ component: Component, clerkSubject, clerkLoaded = true
       ? tokenClaims.source === 'clerk' && tokenClaims.clerkUserId === clerkSubject
       : !clerkMode || tokenClaims.source !== 'clerk');
   if (!validToken) {
+    if (deviceOperator) {
+      // Shared device gate renews the grant; never show human sign-in here.
+      return <div role="status" data-testid="device-session-renewing" className="min-h-[70vh] flex items-center justify-center">Renewing Hub computer access…</div>;
+    }
     if (clerkMode && !clerkLoaded) {
       return <div role="status" className="min-h-[70vh] flex items-center justify-center">Checking your signed-in account…</div>;
     }
@@ -843,6 +849,7 @@ function Router({ clerkMode = false }: { clerkMode?: boolean }) {
 
 function App() {
   return (
+    <LocalOperatorGate apiUrl={`${window.location.origin}/api`} appName="AI Governance Evidence">
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={basePath}>
@@ -861,6 +868,7 @@ function App() {
         </WouterRouter>
       </TooltipProvider>
     </QueryClientProvider>
+    </LocalOperatorGate>
   );
 }
 

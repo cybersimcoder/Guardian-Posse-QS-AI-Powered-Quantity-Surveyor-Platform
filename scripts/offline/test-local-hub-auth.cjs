@@ -48,8 +48,13 @@ test("ambiguous, read-only and symlink configurations fail without mutation", ()
 test("launcher and installer bind local mode without using update-url to reprovision identity", () => {
   const start = fs.readFileSync(path.join(__dirname, "start.sh"), "utf8");
   const install = fs.readFileSync(path.join(__dirname, "install-mac-hub.sh"), "utf8");
-  assert.match(start, /export VITE_GP_AUTH_MODE=local/);
-  assert.match(start, /auth:local\|source:/);
+  assert.match(start, /export GP_AUTH_MODE="\$\{GP_AUTH_MODE:-local\}"/);
+  assert.match(start, /export VITE_GP_AUTH_MODE="\$GP_AUTH_MODE"/);
+  assert.match(start, /export GP_LOCAL_OPERATOR_ACCESS="\$\{GP_LOCAL_OPERATOR_ACCESS:-loopback\}"/);
+  assert.match(start, /export VITE_GP_LOCAL_OPERATOR_ACCESS="\$GP_LOCAL_OPERATOR_ACCESS"/);
+  assert.match(start, /operator:\$\{GP_LOCAL_OPERATOR_ACCESS\}/);
+  assert.match(start, /run serve --host 127\.0\.0\.1/);
+  assert.match(start, /auth:\$\{GP_AUTH_MODE\}\|operator:\$\{GP_LOCAL_OPERATOR_ACCESS\}\|source:/);
   assert.match(start, /if \[ -z "\$\{SESSION_SECRET:-\}" \]/);
   assert.ok(install.indexOf('configure-local-hub-auth.cjs" "$ENV_FILE"') > install.indexOf('# Early exit for --update-url mode'));
 });

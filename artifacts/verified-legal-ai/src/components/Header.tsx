@@ -1,10 +1,17 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Show, useUser, useClerk } from "@clerk/react";
+import type { ReactNode } from "react";
+import { Show as ClerkShow, useUser, useClerk } from "@clerk/react";
+import { deviceOperator } from "@/lib/device-mode";
 import { Lock, Menu, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+/** Hosted: Clerk's Show. Hub-computer mode: no account chrome (no sign-in links). */
+function Show({ when, children }: { when: "signed-in" | "signed-out"; children: ReactNode }) {
+  return deviceOperator ? null : <ClerkShow when={when}>{children}</ClerkShow>;
+}
 
 function UserChip() {
   const { user } = useUser();

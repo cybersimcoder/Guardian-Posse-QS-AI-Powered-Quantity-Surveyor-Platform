@@ -15,8 +15,10 @@ must not unexpectedly change a native Hub's identity authority.
 **How to apply:** Qualify local identity separately from each application's data
 ownership and permission model. A local login never proves access to Clerk-owned
 records; no email matching, anonymous fallback or universal admin bypass is
-allowed. Native delivery needs real first-boot/existing-account login, reload,
-expiry/revocation, internet-loss and authenticated recovery acceptance. Source
+allowed. The user has since selected Hub-computer-only automatic installation
+operator access; see [the login-free boundary](offline-hub-login-free-boundary.md).
+Native delivery needs real first-boot access under the selected authority, reload,
+expiry/revocation, internet-loss and verified recovery acceptance. Source
 checks and successful key provisioning do not establish those results.
 
 Do not use the presence of a Clerk secret alone to select native local

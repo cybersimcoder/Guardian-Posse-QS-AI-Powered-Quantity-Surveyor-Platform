@@ -2,6 +2,7 @@ import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { ShieldCheck, Lock, LogIn, UserPlus } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import { LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
 import { ClerkProvider, useUser, useClerk } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { initPostHog, identifyUser } from "@/lib/analytics";
@@ -1013,6 +1014,10 @@ function AppInner() {
 }
 
 function App() {
+  // Login-free Hub computer: no Clerk provider and no site sign-in wall.
+  if (isLocalOperatorAccessEnabled()) {
+    return <LocalOperatorGate apiUrl={`${window.location.origin}/api`} appName="Kojie Tools"><AppInner /></LocalOperatorGate>;
+  }
   if (!clerkPubKey) return <AppInner />;
   return (
     <ClerkProvider

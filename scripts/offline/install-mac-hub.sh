@@ -776,8 +776,11 @@ NODE_ARC_SECRET=$(openssl rand -hex 32 2>/dev/null \
   || die "A cryptographically secure random generator is required for Hub enrollment.")
 #
 # ── Clerk (Guardian QS browser UI) ───────────────────────────────────────────
-# Optional hosted identity; local Hub login does not require a Clerk key.
+# Login-free access is local to this Hub computer, never a cloud/SSO identity.
+GP_AUTH_MODE=local
+GP_LOCAL_OPERATOR_ACCESS=loopback
 VITE_GP_AUTH_MODE=local
+VITE_GP_LOCAL_OPERATOR_ACCESS=loopback
 VITE_CLERK_PUBLISHABLE_KEY=
 #
 # ── Guardian Posse relay ──────────────────────────────────────────────────────

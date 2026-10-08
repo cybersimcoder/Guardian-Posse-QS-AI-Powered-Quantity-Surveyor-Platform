@@ -9,7 +9,7 @@ import NotFound from "@/pages/not-found";
 import { Layout } from "@/components/layout/Layout";
 import { CrmDataRoute } from "@/components/CrmDataRoute";
 import { getGpSessionToken, setClerkAuthMode, setClerkIdentityLoaded } from "@/lib/gp-auth";
-import { setCrmSessionTokenProvider } from "@workspace/api-client-react";
+import { setCrmSessionTokenProvider, LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
 
 import Dashboard from "@/pages/Dashboard";
 import ContactList from "@/pages/ContactList";
@@ -90,7 +90,8 @@ function Router() {
   );
 }
 
-const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const localOperator = isLocalOperatorAccessEnabled();
+const clerkPubKey = localOperator ? undefined : import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 setCrmSessionTokenProvider(getGpSessionToken);
 setClerkAuthMode(Boolean(clerkPubKey));
 
@@ -124,6 +125,9 @@ function App() {
     </QueryClientProvider>
   );
 
+  if (localOperator) {
+    return <LocalOperatorGate apiUrl={`${(import.meta.env.VITE_API_BASE as string | undefined) ?? ""}/api`} appName="Guardian CRM">{inner}</LocalOperatorGate>;
+  }
   if (!clerkPubKey) return inner;
 
   return (

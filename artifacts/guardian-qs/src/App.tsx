@@ -11,6 +11,7 @@ import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { OllamaBanner } from "@/components/OllamaBanner";
 import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscriptionRequired";
 import { AuthProvider } from "@/lib/authContext";
+import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
 import LocalHubAccess from "@/pages/LocalHubAccess";
 import { logNav, getApiBase, apiHeaders } from "@/lib/api";
@@ -1233,7 +1234,7 @@ function App() {
   </main>;
   return (
     <WouterRouter base={basePath}>
-      {isOfflineMode ? <OfflineApp /> : (
+      {isOfflineMode ? <LocalOperatorGate apiUrl={`${getApiBase()}/api`} appName="Guardian QS"><OfflineApp /></LocalOperatorGate> : (
         <ClerkErrorBoundary>
           <ClerkProviderWithRoutes />
         </ClerkErrorBoundary>
