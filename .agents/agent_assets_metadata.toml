@@ -2090,3 +2090,17 @@ mtime_ms = 1791418898090
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8beeccf7-0350-42ea-bb4a-cef384e14a3e/6e69e92a-c098-4a6b-8606-b21f07e115cd"
 storage_version_token = "1791419808243408"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "safK_ytcem-N9H5rvNsWh"
+uri = "file://docs/offline-edition/macbook-baseline-preparation.html"
+type = "html"
+title = "MacBook Pro baseline preparation guide"
+description = "Preservation rules, verified GitHub handoff gap, read-only Mac collection, full-tool acceptance, Nucleus navigation/data flow and separate key authorities. Preparation only—not an accepted installed baseline."
+logical_id = "6f1882b1-095c-4729-9b60-8cc4c4d523e2"
+content_hash = "sha256:74b5de46b6f018229af9043f51dd85c111136cf088dd3c4b499359a2bcc6d756"
+size = 9568
+mtime_ms = 1791425216674
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6f1882b1-095c-4729-9b60-8cc4c4d523e2/920c8237-2795-42b8-afd9-06fc4cbe6d2f"
+storage_version_token = "1791425275456452"
+content_type = "text/html"

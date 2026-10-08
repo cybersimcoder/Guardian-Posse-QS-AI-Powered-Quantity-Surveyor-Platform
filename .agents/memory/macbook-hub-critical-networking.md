@@ -9,6 +9,16 @@ Treat the home network and Layer 3 MINT network as critical services. The user r
 
 The operator identifies the MacBook Pro as Apple Silicon running macOS Tahoe and specifies admins as the networking access scope. Do not infer a regulatory framework from the word “admins.”
 
+The operator reports 48 GB RAM and a 2 TB drive, with the current Hub under
+`~/GuardianPosseHub`. Total drive size is not free-space evidence.
+
+**Why:** Fresh clone preparation must fit the existing live Mac and preserve its
+operational custody rather than treat it as a blank machine.
+
+**How to apply:** Measure available disk space and actual hardware on-device;
+stage fresh source separately and do not replace, reset or copy credentials out
+of the working Hub as an installation prerequisite.
+
 **Why:** These are the operator's supplied platform and access requirements; they are not independently collected hardware evidence or a reviewed regulatory applicability determination.
 
 **How to apply:** Target native Darwin/ARM64/Tahoe compatibility and current active admin authorization. Keep regulatory applicability separate, explicit and reviewable.
