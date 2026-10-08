@@ -1,6 +1,14 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 const lsoaAgent = {
+  getSkillGovernance: () => ipcRenderer.invoke("agent:skills:status"),
+  setGovernancePaused: (paused: boolean) => ipcRenderer.invoke("agent:skills:paused", paused),
+  setSkillEnabled: (id: string, enabled: boolean) => ipcRenderer.invoke("agent:skills:enabled", id, enabled),
+  verifySkillLedger: () => ipcRenderer.invoke("agent:skills:verify"),
+  verifySkillReplay: (id: string) => ipcRenderer.invoke("agent:skills:replay", id),
+  replaySkillChat: (id: string) => ipcRenderer.invoke("agent:skills:repeat-chat", id),
+  deleteSkillReplay: (id: string) => ipcRenderer.invoke("agent:skills:delete", id),
+  exportSkillTrainingDraft: (ids: string[]) => ipcRenderer.invoke("agent:skills:training-draft", ids),
   getNucleusIngressStatus: () => ipcRenderer.invoke("agent:nucleus:status"),
   configureNucleusIngress: (payload: { localHubUrl: string; guiUrl: string }) =>
     ipcRenderer.invoke("agent:nucleus:configure", payload),

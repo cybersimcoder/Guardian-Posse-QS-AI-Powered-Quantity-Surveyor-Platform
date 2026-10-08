@@ -146,7 +146,7 @@ export class NucleusIngress {
     });
   }
   /** Only main's native picker may supply a path; never expose this argument through IPC. */
-  async pointFile(file: string) {
+  async pointFile(file: string, govern?: (text: string, stage: () => Promise<unknown>) => Promise<unknown>) {
     return this.exclusive(async () => {
       const selectedStat = await fs.lstat(file);
       if (selectedStat.isSymbolicLink()) throw new Error("Symlink ingress is not supported.");
@@ -160,7 +160,7 @@ export class NucleusIngress {
         const { bytesRead } = await handle.read(bytes, 0, bytes.length, 0);
         const selected = bytes.subarray(0, bytesRead), text = selected.toString("utf8");
         if (!Buffer.from(text, "utf8").equals(selected)) throw new Error("Binary or invalid UTF-8 data is not supported.");
-        return this.stage(text, "file");
+        return govern ? govern(text, async () => this.stage(text, "file")) : this.stage(text, "file");
       } finally { await handle.close(); }
     });
   }

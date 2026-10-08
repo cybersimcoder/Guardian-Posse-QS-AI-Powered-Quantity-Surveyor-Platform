@@ -713,3 +713,179 @@ document.querySelectorAll("[data-nucleus-view]").forEach((button) => {
 });
 void refreshNucleus();
 setInterval(() => { if (!nucleusBusy) void refreshNucleus(); }, 10_000);
+
+// ---- Native skill governance (metadata only; native dialogs confirm consent/change actions) ----
+let governanceState = null;
+let governanceBusy = false;
+const governanceSelected = new Set();
+const governanceApi = (name) => (typeof lsoaAgent !== "undefined" && typeof lsoaAgent[name] === "function" ? lsoaAgent[name].bind(lsoaAgent) : null);
+
+function governanceSay(text, kind = "") {
+  $("governance-message").textContent = text;
+  $("governance-message").className = `form-message ${kind}`;
+}
+
+function govRow(lines, buttons = []) {
+  const row = document.createElement("div");
+  row.className = "gov-row";
+  lines.forEach((line, index) => {
+    const item = document.createElement(index === 0 ? "strong" : "span");
+    item.textContent = line;
+    row.appendChild(item);
+  });
+  if (buttons.length) {
+    const actions = document.createElement("div");
+    actions.className = "gov-actions";
+    buttons.forEach(({ label, onClick, disabled }) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "text-button";
+      button.textContent = label;
+      button.disabled = Boolean(disabled) || governanceBusy;
+      button.addEventListener("click", onClick);
+      actions.appendChild(button);
+    });
+    row.appendChild(actions);
+  }
+  return row;
+}
+
+function govEmpty(container, text) {
+  container.replaceChildren();
+  const empty = document.createElement("div");
+  empty.className = "empty-evidence";
+  empty.textContent = text;
+  container.appendChild(empty);
+}
+
+function renderGovernance(state) {
+  governanceState = state;
+  const skills = Array.isArray(state.skills) ? state.skills : [];
+  const active = Array.isArray(state.active) ? state.active : [];
+  const events = Array.isArray(state.events) ? state.events : [];
+  $("governance-state").textContent = state.paused ? "Paused" : `Running · ${active.length} active`;
+  $("governance-pause").disabled = governanceBusy || state.paused === true;
+  $("governance-resume").disabled = governanceBusy || state.paused !== true;
+  $("governance-ledger-verify").disabled = governanceBusy;
+  const caps = state.capabilities || {};
+  $("governance-capabilities").textContent = `Training execution: ${caps.trainingExecution || "unknown"} · replay: ${caps.replay || "unknown"} · encrypted retention: ${caps.encryptedRetention || "unknown"}. Capabilities describe policy, not completed work.`;
+
+  const skillList = $("governance-skills");
+  if (!skills.length) govEmpty(skillList, "No skills reported by the native catalog.");
+  else skillList.replaceChildren(...skills.map((skill) => govRow(
+    [`${skill.id} · v${skill.version} · ${skill.enabled ? "enabled" : "revoked"}`,
+      `risk ${skill.risk} · replay ${skill.replayMode} · hash ${skill.hash}`],
+    [{ label: skill.enabled ? "Revoke skill" : "Enable skill", onClick: () => void governanceSetSkill(skill.id, !skill.enabled) }],
+  )));
+
+  const activeList = $("governance-active");
+  if (!active.length) govEmpty(activeList, "None.");
+  else activeList.replaceChildren(...active.map((item) => govRow([`${item.skillId}`, `action ${item.actionId}`])));
+
+  const eventList = $("governance-events");
+  const recent = events.slice(-30).reverse();
+  if (!recent.length) govEmpty(eventList, "No governed activity.");
+  else eventList.replaceChildren(...recent.map((event) => govRow(
+    [`#${event.seq} · ${event.skillId} · ${event.phase}`,
+      `action ${event.actionId} · input ${event.inputHash}${event.resultHash ? ` · result ${event.resultHash}` : ""} · ${event.retained && event.custodyAvailable !== false ? "encrypted input retained" : "no eligible retained input"} · ${event.timestamp} · chain ${String(event.chainHash || "").slice(0, 12)}`],
+    event.retained && event.custodyAvailable !== false ? [
+      { label: "Verify replay", onClick: () => void governanceVerifyReplay(event.actionId) },
+      ...(event.skillId === "local.chat" && event.phase === "completed"
+        ? [{ label: "Repeat local prompt", onClick: () => void governanceRepeatChat(event.actionId) }] : []),
+      { label: "Delete retained input", onClick: () => void governanceDeleteReplay(event.actionId) },
+    ] : [],
+  )));
+
+  const eligible = events.filter((e) => e.skillId === "local.chat" && e.phase === "completed" && e.retained === true && e.custodyAvailable !== false);
+  for (const id of Array.from(governanceSelected)) {
+    if (!eligible.some((e) => e.actionId === id)) governanceSelected.delete(id);
+  }
+  const draftList = $("governance-draft-list");
+  if (!eligible.length) govEmpty(draftList, "No retained completed local.chat records.");
+  else draftList.replaceChildren(...eligible.slice().reverse().map((event) => {
+    const label = document.createElement("label");
+    label.className = "gov-check";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = governanceSelected.has(event.actionId);
+    box.disabled = governanceBusy;
+    box.addEventListener("change", () => {
+      if (box.checked) governanceSelected.add(event.actionId); else governanceSelected.delete(event.actionId);
+      $("governance-export").disabled = governanceBusy || governanceSelected.size === 0;
+    });
+    const text = document.createElement("span");
+    text.textContent = `#${event.seq} · action ${event.actionId} · input ${event.inputHash}`;
+    label.append(box, text);
+    return label;
+  }));
+  $("governance-export").disabled = governanceBusy || governanceSelected.size === 0;
+}
+
+async function refreshGovernance() {
+  const get = governanceApi("getSkillGovernance");
+  if (!get) {
+    governanceState = null;
+    $("governance-state").textContent = "Unavailable in this build";
+    ["governance-pause", "governance-resume", "governance-ledger-verify", "governance-export"].forEach((id) => { $(id).disabled = true; });
+    governanceSay("Skill governance API is not available. Nothing is simulated.", "error");
+    return;
+  }
+  try { renderGovernance(await get()); } catch (error) {
+    $("governance-state").textContent = "Status unavailable";
+    governanceSay(error.message || "Skill governance status is unavailable.", "error");
+  }
+}
+
+async function governanceCall(name, args, working, done) {
+  const fn = governanceApi(name);
+  if (!fn) { governanceSay("This action is not available in this build.", "error"); return null; }
+  if (governanceBusy) { governanceSay("Another governance action is in progress."); return null; }
+  governanceBusy = true;
+  governanceSay(working);
+  let result = null;
+  try {
+    result = await fn(...args);
+    const text = typeof done === "function" ? done(result) : done;
+    if (text) governanceSay(text, "success");
+  } catch (error) {
+    governanceSay(error.message || "Action blocked or cancelled.", "error");
+    result = null;
+  } finally {
+    governanceBusy = false;
+    await refreshGovernance();
+  }
+  return result;
+}
+
+const governancePause = (paused) => governanceCall("setGovernancePaused", [paused],
+  "Waiting for native confirmation…", paused ? "Governance paused." : "Governance resumed.");
+const governanceSetSkill = (id, enabled) => governanceCall("setSkillEnabled", [id, enabled],
+  "Waiting for native confirmation…", `${id} ${enabled ? "enabled" : "revoked"}.`);
+const governanceRepeatChat = (id) => governanceCall("replaySkillChat", [id], "Requesting a newly authorized local inference…",
+  (result) => {
+    addMessage("assistant", result.response, "LSOA · repeated local prompt", result.retrievedSources, result.regulationPack);
+    return "Recorded input repeated as a new governed action. Output may differ; no host or destructive action was repeated.";
+  });
+const governanceVerifyReplay = (id) => governanceCall("verifySkillReplay", [id],
+  "Verifying stored evidence…", (r) => r.verified
+    ? `Stored evidence verified (${r.mode}); input ${r.inputHash}${r.resultHash ? `, result ${r.resultHash}` : ""}. Effects were not repeated and output reproduction is not guaranteed.`
+    : `Not verified: ${r.reason || "no reason reported"}.`);
+const governanceDeleteReplay = (id) => governanceCall("deleteSkillReplay", [id],
+  "Waiting for native confirmation…", "Retained input deletion requested; ledger metadata remains.");
+
+$("governance-pause").addEventListener("click", () => void governancePause(true));
+$("governance-resume").addEventListener("click", () => void governancePause(false));
+$("governance-refresh").addEventListener("click", () => void refreshGovernance());
+$("governance-ledger-verify").addEventListener("click", () => void governanceCall("verifySkillLedger", [],
+  "Verifying skill ledger…", (r) => `Ledger ${r.valid ? "valid" : "INVALID"} · ${r.eventCount} event${r.eventCount === 1 ? "" : "s"} · ${r.pending} pending.`));
+$("governance-export").addEventListener("click", async () => {
+  const ids = Array.from(governanceSelected);
+  if (!ids.length) return;
+  const r = await governanceCall("exportSkillTrainingDraft", [ids], "Waiting for native consent…", null);
+  if (r) {
+    $("governance-draft-result").textContent = `Draft only, not trained: ${r.exampleCount} example${r.exampleCount === 1 ? "" : "s"} · SHA-256 ${r.corpusSha256} · ${r.fileName}. Not an approved corpus.`;
+    governanceSay("Encrypted draft exported.", "success");
+  }
+});
+void refreshGovernance();
+setInterval(() => { if (!governanceBusy) void refreshGovernance(); }, 15_000);

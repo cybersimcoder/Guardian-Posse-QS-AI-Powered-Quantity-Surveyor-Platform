@@ -30,3 +30,17 @@ custody, execution outcomes and verification. Distinguish skill qualification
 from executed model training, and retained-input replay from hash-only evidence.
 Never interpret reproducibility as automatic repetition of destructive effects
 or a guarantee of identical AI output or live-host state.
+
+The user chose both governed skill development and actual local model
+fine-tuning, with only explicitly approved replay inputs retained encrypted
+on-device and no raw-input cloud relay.
+
+**Why:** Tracking claims must cover real execution evidence and consent-bound
+input custody, not merely catalogs or hash labels; model training needs its own
+approved assets and target evidence.
+
+**How to apply:** Preserve historical receipt preimages when changing custody
+formats. Apply encrypted retention prospectively with explicit consent rather
+than rewriting old evidence. Repeat only bounded local inference under fresh
+authorization; never reinterpret replay as permission to repeat host effects
+or turn a training draft into corpus/model approval.
