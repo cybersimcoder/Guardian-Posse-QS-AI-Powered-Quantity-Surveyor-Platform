@@ -15,6 +15,7 @@ import {
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { apiHeaders, getApiBase } from "@/lib/api";
+import { ReceiptDestinationsPanel } from "@/components/ReceiptDestinationsPanel";
 
 // ── Bundle-size arithmetic helper ────────────────────────────────────────────
 const BG   = "#070711";
@@ -561,6 +562,8 @@ export default function SovereignSiteComposer() {
             </Link>
           </div>
         </div>
+
+        <ReceiptDestinationsPanel scope="Site composition does not prove any receipt; coverage figures above are profile descriptions, not verified results." />
 
         {/* ── Grandma Strip ────────────────────────────────────────────── */}
         <div

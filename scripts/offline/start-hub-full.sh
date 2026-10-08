@@ -118,6 +118,11 @@ source "$ENV_FILE"
 set +a
 
 PORT="${PORT:-8080}"
+GQS_PORT="${GQS_PORT:-5175}"
+GQS_BASE_PATH="${GQS_BASE_PATH:-/}"
+# Validate the literal GUI configuration before starting services. Discovery
+# report only: this does not read private receipts or claim host acceptance.
+node "$SCRIPT_DIR/receipt-gui-links.mjs" "$GQS_PORT" "$GQS_BASE_PATH" >/dev/null
 NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-7340}"
 NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
 
@@ -298,14 +303,12 @@ _info "Stage 5/6 — Guardian QS web artifact (command center UI)"
 # API server or a static file server.  In development (pnpm run dev), they
 # each run their own Vite server.  The hub runs the dev server so the full
 # React app is available with HMR for demo iterations.
-GQS_PORT="${GQS_PORT:-5175}"
-
 if nc -z 127.0.0.1 "$GQS_PORT" 2>/dev/null; then
   _ok "Guardian QS UI already running on port $GQS_PORT"
 else
   _info "Starting Guardian QS dev server on port $GQS_PORT…"
   cd "$REPO_ROOT"
-  start_logged guardian-qs env PORT="$GQS_PORT" \
+  start_logged guardian-qs env PORT="$GQS_PORT" BASE_PATH="$GQS_BASE_PATH" HUB_API_PORT="$PORT" VITE_GP_AUTH_MODE=local \
     pnpm --filter @workspace/guardian-qs run dev --host 0.0.0.0
   disown
 
@@ -345,7 +348,7 @@ fi
 
 echo ""
 printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "API Server (all families):" "http://$HUB_ADVERTISE_HOST:$PORT"
-printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Guardian QS (command center):" "http://$HUB_ADVERTISE_HOST:$GQS_PORT/guardian-qs/site-command-center"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Guardian QS (command center):" "http://$HUB_ADVERTISE_HOST:$GQS_PORT${GQS_BASE_PATH}site-command-center"
 printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Pi Telemetry Mesh:" "http://$HUB_ADVERTISE_HOST:$GQS_PORT/guardian-qs/pi-telemetry"
 printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "ARCS Certification:" "http://$HUB_ADVERTISE_HOST:$GQS_PORT/guardian-qs/arc-certification"
 printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "CMMC L2 Evidence Hub:" "http://$HUB_ADVERTISE_HOST:$GQS_PORT/guardian-qs/cmmc-evidence"
@@ -422,10 +425,12 @@ fi
 
 # ── Browser launch ────────────────────────────────────────────────────────────
 if [[ "$NO_OPEN" == 0 ]]; then
-  COMMAND_CENTER_URL="http://127.0.0.1:$GQS_PORT/guardian-qs/site-command-center"
+  COMMAND_CENTER_URL="http://127.0.0.1:$GQS_PORT${GQS_BASE_PATH}site-command-center"
   _info "Opening Site Command Center in browser…"
   open "$COMMAND_CENTER_URL" 2>/dev/null || true
 fi
+
+node "$SCRIPT_DIR/receipt-gui-links.mjs" "$GQS_PORT" "$GQS_BASE_PATH" "composer-unavailable"
 
 echo ""
 if [[ "$QUIET" == 0 ]]; then

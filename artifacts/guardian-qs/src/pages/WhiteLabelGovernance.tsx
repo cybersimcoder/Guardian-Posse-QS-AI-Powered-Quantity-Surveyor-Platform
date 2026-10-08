@@ -12,6 +12,7 @@ import {
 import { useAuth } from "@/lib/authContext";
 import { isSuperAdminEmail } from "@workspace/admin-emails";
 import { getApiBase } from "@/lib/api";
+import { ReceiptDestinationsPanel } from "@/components/ReceiptDestinationsPanel";
 
 const BG     = "#070711";
 const CARD   = "#0d0f1f";
@@ -538,6 +539,8 @@ export default function WhiteLabelGovernance() {
             </div>
           </section>
         )}
+
+        <ReceiptDestinationsPanel scope="White-label change orders are cloud-project records; PCM and VeriGate receipts are separate source evidence." />
 
         {/* ── Admin: CO inbox ─────────────────────────────────────────────── */}
         {isAdmin && (

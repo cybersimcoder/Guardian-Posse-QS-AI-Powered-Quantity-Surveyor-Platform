@@ -83,11 +83,11 @@ describe("pagination", () => {
   });
 });
 describe("external and context links", () => {
-  it("external is plain anchor; context goes to /projects", () => {
+  it("external uses installed sibling port; context goes to /dashboard", () => {
     const ext = { ...e("x", "domain"), external: true, path: "/guardianposse-grid/x" };
     const ctx = { ...e("c", "domain"), requiresContext: true, path: "/projects/:id/foo", routeTemplates: ["/projects/:id/foo"] };
     render(<ChainDirectory catalogue={{ ...cat, entries: [ext, ctx] }} />);
-    expect(screen.getByTestId("gc-link-x").getAttribute("href")).toBe("/guardianposse-grid/x");
+    expect(screen.getByTestId("gc-link-x").getAttribute("href")).toBe("http://localhost:5176/guardianposse-grid/x");
     expect(screen.getByTestId("gc-external-x")).toBeTruthy();
     expect(screen.getByTestId("gc-link-c").getAttribute("href")).toBe("/dashboard");
     expect(screen.getByTestId("gc-context-c")).toBeTruthy();

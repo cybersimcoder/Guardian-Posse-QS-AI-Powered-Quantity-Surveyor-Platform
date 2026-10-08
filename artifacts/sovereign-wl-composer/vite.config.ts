@@ -29,6 +29,11 @@ if (!basePath) {
 
 export default defineConfig({
   base: basePath,
+  define: {
+    'import.meta.env.VITE_GP_GUARDIAN_PORT': JSON.stringify(process.env.VITE_GP_GUARDIAN_PORT ?? '5173'),
+    'import.meta.env.VITE_GP_GUARDIAN_BASE_PATH': JSON.stringify(process.env.VITE_GP_GUARDIAN_BASE_PATH ?? '/'),
+    'import.meta.env.VITE_GP_AUTH_MODE': JSON.stringify(process.env.VITE_GP_AUTH_MODE ?? 'auto'),
+  },
   plugins: [
     react(),
     tailwindcss(),

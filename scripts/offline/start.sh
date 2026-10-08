@@ -679,7 +679,7 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     _dist="${REPO_ROOT}/artifacts/${_app}/dist/public/index.html"
     _base_marker="${REPO_ROOT}/artifacts/${_app}/dist/public/.hub-base-path"
     _auth_config_fingerprint="$(printf '%s\n' "${VITE_CLERK_PUBLISHABLE_KEY:-}" "${VITE_CLERK_PROXY_URL:-}" | shasum -a 256 | awk '{print $1}')"
-    _build_marker="${_base}|auth:local|config:${_auth_config_fingerprint}|source:$(_app_source_fingerprint "$_app")"
+    _build_marker="${_base}|auth:local|config:${_auth_config_fingerprint}|guardian-gui:${GUARDIAN_PORT}:/|source:$(_app_source_fingerprint "$_app")"
     if [ "$_app" = "atombeam-grid" ]; then
       _build_marker="${_base}|local-platform-auth|api-port:${PORT:-8080}|source:$(_app_source_fingerprint "$_app")"
     fi
@@ -695,6 +695,9 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
       else
         BASE_PATH="${_base}" \
         PORT="${_port}" \
+        VITE_GP_GUARDIAN_PORT="${GUARDIAN_PORT}" \
+        VITE_GP_GUARDIAN_BASE_PATH="/" \
+        VITE_GP_AUTH_MODE="local" \
         VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
           pnpm --filter "${_pkg}" run build
       fi
@@ -703,7 +706,7 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
       if [ "$_app" = "atombeam-grid" ]; then
         _build_marker="${_base}|local-platform-auth|api-port:${PORT:-8080}|source:$(_app_source_fingerprint "$_app")"
       else
-        _build_marker="${_base}|auth:local|config:${_auth_config_fingerprint}|source:$(_app_source_fingerprint "$_app")"
+        _build_marker="${_base}|auth:local|config:${_auth_config_fingerprint}|guardian-gui:${GUARDIAN_PORT}:/|source:$(_app_source_fingerprint "$_app")"
       fi
       printf '%s\n' "$_build_marker" > "$_base_marker"
       echo "  -> ${_app} build complete"
@@ -907,6 +910,11 @@ echo "  API server:             http://localhost:${PORT:-8080}"
 echo "  Nucleus Encoder:        http://localhost:${NUCLEUS_ENCODER_PORT}  (POST /encode, GET /health)"
 echo "  Nucleus Decoder:        http://localhost:${NUCLEUS_DECODER_PORT}  (POST /decode, GET /health)"
 echo "  Guardian QS:            http://localhost:${GUARDIAN_PORT}"
+_receipt_composer_mode="composer-unavailable"
+if [[ "${CORE_ONLY:-0}" != "1" ]]; then
+  _receipt_composer_mode="composer-started"
+fi
+node "$REPO_ROOT/scripts/offline/receipt-gui-links.mjs" "$GUARDIAN_PORT" "/" "$_receipt_composer_mode"
 if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   echo "  Forward Plan Engine:    http://localhost:5174/forward-plan-engine/"
   echo "  PCM^RTOS Grid:          http://localhost:5176/guardianposse-grid/"

@@ -6,6 +6,7 @@ import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { LocalHubOperatorSession } from "@/components/LocalHubOperatorSession";
 import { isOfflineMode } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
+import { resolveHubUrl } from "@/lib/hubUrl";
 
 export type CatalogueEntry = {
   id: string; name: string; path: string; aliases: string[]; component: string; source: string;
@@ -57,7 +58,7 @@ export function ChainDirectory({ catalogue }: { catalogue: Catalogue }) {
           {shown.map(e => (
             <li key={e.id} className="rounded border border-slate-800 bg-slate-900/50 p-3" data-testid={`gc-card-${e.id}`}>
               {e.external ? (
-                <a href={e.path} className="font-semibold text-cyan-300 hover:underline" data-testid={`gc-link-${e.id}`}>{e.name}</a>
+                <a href={resolveHubUrl(e.path)} className="font-semibold text-cyan-300 hover:underline" data-testid={`gc-link-${e.id}`}>{e.name}</a>
               ) : (
                 <Link href={e.requiresContext ? "/dashboard" : e.path} className="font-semibold text-cyan-300 hover:underline" data-testid={`gc-link-${e.id}`}>{e.name}</Link>
               )}
