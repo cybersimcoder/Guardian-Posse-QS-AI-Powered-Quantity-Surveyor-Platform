@@ -81,6 +81,20 @@ local Mac signing process. Its default branch can lag the workspace source.
 retain existing Apple authorities, stage separately from the default branch,
 and obtain authorization before remote source staging or dispatch.
 
+Match the native Mac CI pnpm generation to the source lockfile generator while
+retaining frozen installation. Direct dependency specifiers must also agree
+with exact root overrides and their locked importer specifiers.
+
+**Why:** Both pnpm 9 in CI and pnpm 10 locally rejected a caret esbuild importer
+specifier while the exact root override required the manifest's effective
+specifier to be `0.28.2`. Changing the CI tool version alone did not solve it.
+
+**How to apply:** Pin the verified workspace pnpm version in the Mac setup step;
+align manifest/importer specifiers without changing the already approved resolved
+version, then verify a frozen lockfile-only install. Existing node_modules and a
+passing source build do not establish fresh-checkout installability. Never drop
+`--frozen-lockfile` or weaken native acceptance to make a build pass.
+
 The canonical registry's unsigned QA archive hash cannot be reused as the
 expected digest of a newly signed/notarized Mac release.
 
