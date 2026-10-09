@@ -1,0 +1,98 @@
+import { useEffect, useState } from "react";
+import { getApiBase } from "@/lib/api";
+
+type Delivery = {
+  schema: string;
+  kind: string;
+  status: string;
+  completeSourceCheckoutRequired: boolean;
+  nativeReleaseIncluded: boolean;
+  independentReleaseSignatureVerified: boolean;
+  files: { name: string; bytes: number; sha256: string }[];
+};
+
+export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
+  const endpoint = `${apiBase}/api/kojie/full-hub`;
+  const [delivery, setDelivery] = useState<Delivery | null>(null);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setError(false);
+    setDelivery(null);
+    fetch(endpoint, { signal: controller.signal, cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw Error("Delivery unavailable");
+        const value = await response.json() as Delivery;
+        if (value.schema !== "gp.full-hub.delivery.v1" || value.kind !== "SOURCE_INSTALLER_TOOLS" ||
+            !value.completeSourceCheckoutRequired || value.nativeReleaseIncluded ||
+            value.independentReleaseSignatureVerified || value.status !== "TARGET_ACCEPTANCE_REQUIRED" ||
+            !Array.isArray(value.files) || value.files.length !== 3 ||
+            !["install-mac-hub.sh", "check-full-hub-links.mjs", "FULL_HUB_INSTALL.md"].every(name =>
+              value.files.some(file => file?.name === name && /^[a-f0-9]{64}$/.test(file.sha256) &&
+                Number.isSafeInteger(file.bytes) && file.bytes > 0))) {
+          throw Error("Unexpected delivery contract");
+        }
+        if (!controller.signal.aborted) setDelivery(value);
+      })
+      .catch(() => { if (!controller.signal.aborted) setError(true); });
+    return () => controller.abort();
+  }, [endpoint, attempt]);
+  const downloadUrl = (name: string) =>
+    `${endpoint}/${name}?sha256=${delivery?.files.find(file => file.name === name)?.sha256}`;
+
+  return <section data-testid="full-hub-install-flow" className="space-y-4 text-xs text-slate-400">
+    <h3 className="font-semibold text-emerald-300">Full native Mac Hub · all local platforms</h3>
+    <p>Use the maintained installer from a reviewed, complete source checkout. It selects local
+      authentication and full-platform startup. No Clerk key or cloud sign-in is required for
+      supported local workflows. This replaces the older Node 20/nginx bootstrap for this path.</p>
+    <div className="rounded-lg border border-amber-800/50 bg-amber-950/20 p-3 text-amber-200">
+      Source installer tools—not a signed, self-contained Mac release. Preserve the working Hub,
+      database, keys and existing Pi identities. Target installation and workflow acceptance remain required.
+    </div>
+    {error ? <div role="alert">
+      Installation downloads are unavailable. No stale or partial package is offered.
+      <button className="ml-2 underline" onClick={() => setAttempt(x => x + 1)}>Retry</button>
+    </div> : !delivery ? <p role="status">Checking installation downloads…</p> : <>
+      <div className="flex flex-wrap gap-3">
+        <a className="text-emerald-300 underline" href={downloadUrl("install-mac-hub.sh")} download>Native installer source</a>
+        <a className="text-emerald-300 underline" href={downloadUrl("check-full-hub-links.mjs")} download>Read-only link checker</a>
+        <a className="text-emerald-300 underline" href={downloadUrl("FULL_HUB_INSTALL.md")} download>Installation and Pi acceptance guide</a>
+        <a className="text-emerald-300 underline" href={`${endpoint}/SHA256SUMS`} download>SHA-256 checksums</a>
+      </div>
+      <ol className="list-decimal space-y-3 pl-5">
+        <li>Stage the approved source separately. Confirm Node.js 22+, pnpm 10.26.1,
+          native prerequisites, reviewed recovery and source identity.</li>
+        <li>Compare the installer bytes in that source checkout with the download metadata:
+          <pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-2">shasum -a 256 scripts/offline/install-mac-hub.sh</pre>
+          <p className="mt-1 break-all font-mono text-[10px]">
+            Expected SHA-256: {delivery.files.find(file => file.name === "install-mac-hub.sh")?.sha256}
+          </p>
+          <p>A matching checksum is not an independent release signature or whole-source verification.</p>
+        </li>
+        <li>After approval, run from the complete source root:
+          <pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-2">bash scripts/offline/install-mac-hub.sh --full-platforms</pre>
+          <p>Use the approved port/network/model options. Do not overwrite an occupied gateway or runtime.</p>
+        </li>
+        <li>After launch, check every full-platform listener:
+          <pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-2">node scripts/offline/check-full-hub-links.mjs</pre>
+          <p>Use --api-port and --guardian-port for non-default target ports. A page responding
+            does not verify login, save/reload, governance or Pi presence.</p>
+        </li>
+      </ol>
+    </>}
+    <p>Integrated SpiderClaw and Nucleus require their own target evidence. Existing Sovereign Pi 1
+      and pentesting/HAK5 Pi 2 retain separate credentials, roles and signed heartbeat checks.
+      Cloud-owned records and unsupported offline integrations remain restricted.</p>
+  </section>;
+}
+
+/** Public, read-only installation information; never a private Kojie identity bypass. */
+export function FullHubInstallPage() {
+  return <main className="mx-auto max-w-4xl space-y-6 px-6 py-10">
+    <h1 className="text-3xl font-semibold">Full Hub installation</h1>
+    <p className="text-sm text-slate-400">KojieHub-linked applications and existing Pis.
+      Installation tools and checks are available without granting access to personal command-center records.</p>
+    <FullHubInstallFlow apiBase={getApiBase()} />
+  </main>;
+}

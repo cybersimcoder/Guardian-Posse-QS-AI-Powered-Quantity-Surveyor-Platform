@@ -1905,6 +1905,14 @@ export default function Hub() {
 
             {/* Talent Scout */}
             <a
+              href="/full-hub-install"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border/50 text-muted-foreground font-semibold text-sm hover:border-primary/40 hover:text-foreground transition-colors"
+            >
+              Full Hub installation
+            </a>
+
+            {/* Talent Scout */}
+            <a
               href={resolveHubUrl("/talent-scout/")}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border/50 text-muted-foreground font-semibold text-sm hover:border-primary/40 hover:text-foreground transition-colors"
             >

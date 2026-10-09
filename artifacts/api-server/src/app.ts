@@ -28,6 +28,7 @@ import path from "node:path";
 import { getPiBundle, resetPiBundleCache } from "./routes/kojie-hub.js";
 import { guardianFabricManifest } from "./lib/guardianFabric.js";
 import { isAllowedCorsOrigin } from "./lib/corsOrigin.js";
+import { mountFullHubDelivery } from "./routes/full-hub-delivery.js";
 
 const app: Express = express();
 
@@ -64,6 +65,9 @@ app.use(cors({
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization", "x-api-key", "x-user-email", "x-admin-key", "x-admin-action-token", "x-gp-local-operator"],
 }));
+
+// Read-only installer source downloads. No application/session/device authority.
+mountFullHubDelivery(app);
 
 // ── Response compression (gzip) ─────────────────────────────────────────────
 app.use(compression({

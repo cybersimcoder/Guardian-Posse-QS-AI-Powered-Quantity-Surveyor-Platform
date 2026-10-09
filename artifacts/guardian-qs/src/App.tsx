@@ -285,6 +285,7 @@ import EhrChain from "@/pages/EhrChain";
 import RxChain from "@/pages/RxChain";
 import MedicalBreakthroughs from "@/pages/MedicalBreakthroughs";
 import KojieHub from "@/pages/KojieHub";
+import { FullHubInstallPage } from "@/components/FullHubInstallFlow";
 import LogAggPage from "@/pages/LogAggPage";
 import DemoLivePage from "@/pages/DemoLivePage";
 import DemoLiveCmmcPage from "@/pages/DemoLiveCmmcPage";
@@ -776,6 +777,7 @@ function GatedRouter() {
           <NavLogger />
           <Switch>
             <Route path="/" component={Hub} />
+            <Route path="/full-hub-install" component={FullHubInstallPage} />
             <Route path="/dashboard" component={Dashboard} />
             <Route path="/signin">{() => <Redirect to="/dashboard" />}</Route>
             <Route path="/intelligence" component={IntelligenceShowcase} />
@@ -1101,6 +1103,9 @@ function Router() {
 
   // Root hub — always public (guardianposse.com, kojie.works, and all visitors)
   if (normalized === "/" || normalized === "") return <Hub />;
+
+  // Installation documentation and source tools only; no private workspace access.
+  if (normalized === "/full-hub-install") return <PublicShell><FullHubInstallPage /></PublicShell>;
 
   if (normalized === "/about") return <PublicShell><About /></PublicShell>;
   if (normalized === "/team") return <PublicShell><Team /></PublicShell>;

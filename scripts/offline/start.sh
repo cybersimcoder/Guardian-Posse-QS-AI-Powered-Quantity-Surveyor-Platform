@@ -103,6 +103,9 @@ case "$GP_AUTH_MODE:$GP_LOCAL_OPERATOR_ACCESS" in
 esac
 export VITE_GP_AUTH_MODE="$GP_AUTH_MODE"
 export VITE_GP_LOCAL_OPERATOR_ACCESS="$GP_LOCAL_OPERATOR_ACCESS"
+# Keep retained cloud settings out of every offline frontend build. Stored keys
+# remain untouched and cloud workflows retain their own configuration.
+export VITE_CLERK_PUBLISHABLE_KEY=""
 if [ -z "${SESSION_SECRET:-}" ]; then
   echo "ERROR: local session signing is not configured; no applications will be declared ready." >&2
   echo "Reconcile authentication configuration with the approved Mac installer; do not reset existing accounts or keys." >&2

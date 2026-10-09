@@ -26,6 +26,7 @@ const HUB_APP_PORTS: [string, number][] = [
   ["/talent-scout",           5181],
   ["/sovereign-wl-composer",  5182],
   ["/lsoa-desktop-agent",     5183],
+  ["/autospec",               5184],
 ];
 
 /**
@@ -79,7 +80,8 @@ export function resolveHubUrl(path: string): string {
     if (
       path === prefix ||
       path.startsWith(prefix + "/") ||
-      path.startsWith(prefix + "?")
+      path.startsWith(prefix + "?") ||
+      path.startsWith(prefix + "#")
     ) {
       return `http://${host}:${port}${path}`;
     }

@@ -5,6 +5,8 @@
  */
 
 import { NativeBridgeResults } from "@/components/NativeBridgeResults";
+import { FullHubInstallFlow } from "@/components/FullHubInstallFlow";
+import { resolveHubUrl } from "@/lib/hubUrl";
 import { useState, useEffect, useCallback } from "react";
 import { useLocation, Link } from "wouter";
 // NOTE: Do NOT import useClerk/useUser from @clerk/react directly in page
@@ -503,40 +505,12 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 // ──────────────────────────────────────────────────────────────────────────────
 
 function HubMacFlow() {
-  return (
-    <div className="space-y-4 pt-1">
-      <p className="text-slate-500 text-xs leading-relaxed">
-        Turns your Mac into the <strong className="text-slate-300">GP command hub</strong> — PostgreSQL, Ollama (local AI, no cloud),
-        nginx, and launchd auto-start. Optimised for Apple Silicon; runs on Intel too.
-        Safe to re-run — every step is idempotent.
-      </p>
-      <div className="space-y-4">
-        <Step n={1} title="Generate a 30-minute signed install URL, then run it">
-          <GenerateInstallLinkButton
-            target="mac-hub"
-            filename="gp-mac-hub-install.sh"
-            curlPrefix=""
-          />
-          <p className="text-slate-600 text-[10px] mt-2">Options: <code className="font-mono">--port 8080</code> · <code className="font-mono">--hub-ip 192.168.x.x</code> · <code className="font-mono">--skip-model</code></p>
-        </Step>
-        <Step n={2} title="Add your Clerk key (first install only)">
-          <CmdBlock cmd="VITE_CLERK_PUBLISHABLE_KEY=pk_test_…" label="open .env.offline and set:" />
-          <p className="text-slate-600 text-[10px] mt-1.5">Get it at dashboard.clerk.com → API Keys. <code className="font-mono">pk_test_…</code> works on localhost.</p>
-        </Step>
-        <Step n={3} title="Start the hub">
-          <CmdBlock cmd="bash scripts/offline/start.sh" />
-          <p className="text-slate-600 text-[10px] mt-1.5">Or double-click <code className="font-mono">start.command</code>. Opens at <code className="font-mono">http://&lt;MAC-IP&gt;:8080</code></p>
-        </Step>
-      </div>
-      <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-3 text-[10px] text-slate-500 space-y-0.5">
-        <p className="font-semibold text-slate-400 mb-1">What the script installs automatically</p>
-        <p>① Homebrew · Node.js 20 · pnpm&nbsp;&nbsp; ② PostgreSQL 16 (brew service)</p>
-        <p>③ Ollama + model sized for your RAM&nbsp;&nbsp; ④ GP repo + full build</p>
-        <p>⑤ nginx on :8080 · hub-info.env with Pi connect commands</p>
-        <p>⑥ launchd plist (com.guardianposse.hub) — survives reboots</p>
-      </div>
-    </div>
-  );
+  return <div className="space-y-3">
+    <a className="text-xs text-emerald-300 underline" href="/full-hub-install">
+      Open the public installation guide without command-center access
+    </a>
+    <FullHubInstallFlow apiBase={API} />
+  </div>;
 }
 
 function HubWindowsFlow() {
@@ -792,7 +766,7 @@ function InstallationTab({
               curlPrefix="sudo "
             />
             <a
-              href="/kojie-tools/pentest-pi"
+              href={resolveHubUrl("/kojie-tools/pentest-pi")}
               className="mt-2 flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-red-800/60 bg-red-950/30 text-red-200 hover:bg-red-900/40 text-xs font-semibold transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -1217,11 +1191,12 @@ function ComplianceCard({
     orange:  "border-orange-800/50 bg-orange-950/20 hover:border-orange-600/60",
   };
   const cls = colors[color] ?? colors.emerald;
+  const resolvedHref = resolveHubUrl(href);
   const isExternal = href.startsWith("http");
   const isCrossArtifact = href.startsWith("/guardianposse-grid/");
   const handleClick = () => {
     if (isExternal) window.open(href, "_blank");
-    else if (isCrossArtifact) window.location.href = href;
+    else if (isCrossArtifact || resolvedHref !== href) window.location.href = resolvedHref;
     else setLoc(href);
   };
   return (
@@ -1257,7 +1232,7 @@ function QuickLink({ label, path, href, icon: Icon, color = "violet" }: {
   };
   const cls = colors[color] ?? colors.violet;
   const handleClick = () => {
-    if (href) { window.location.href = href; }
+    if (href) { window.location.href = resolveHubUrl(href); }
     else if (path) { setLoc(path); }
   };
   return (
@@ -2387,7 +2362,7 @@ export default function KojieHub() {
                       curl -fsSL "{scriptUrl}" | bash
                     </p>
                   </div>
-                  <a href={scriptUrl} download="install-mac-hub.sh"
+                  <a href={scriptUrl} download="install-macos-monitor.sh"
                     className="flex items-center justify-center gap-2 py-2 rounded-lg bg-blue-950/40 border border-blue-800/50 hover:bg-blue-900/40 transition-colors text-blue-300 text-sm font-semibold">
                     <Download className="w-4 h-4" />
                     Download macOS Script
@@ -2652,7 +2627,7 @@ export default function KojieHub() {
           {/* CTA row */}
           <div className="flex flex-wrap gap-3">
             <a
-              href="/kojie-tools/pentest-pi"
+              href={resolveHubUrl("/kojie-tools/pentest-pi")}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-sm font-semibold transition-colors"
@@ -2849,7 +2824,7 @@ export default function KojieHub() {
 
               {/* Launch to full GUI */}
               <a
-                href="/kojie-tools/pentest-pi"
+                href={resolveHubUrl("/kojie-tools/pentest-pi")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-auto flex items-center justify-center gap-2 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-sm font-semibold transition-colors"
@@ -3144,7 +3119,7 @@ export default function KojieHub() {
                 filename="gp-mac-wifi-defense-install.sh"
               />
               <a
-                href="/kojie-tools/pentest-pi"
+                href={resolveHubUrl("/kojie-tools/pentest-pi")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-700/50 bg-slate-900/40 hover:border-blue-700/40 text-slate-400 hover:text-blue-300 text-xs font-semibold transition-colors"
@@ -3199,7 +3174,7 @@ export default function KojieHub() {
                 ))}
               </div>
               <a
-                href="/kojie-tools/pentest-pi"
+                href={resolveHubUrl("/kojie-tools/pentest-pi")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-auto flex items-center justify-center gap-2 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-sm font-semibold transition-colors"
@@ -3501,7 +3476,7 @@ export default function KojieHub() {
           <SectionHeader icon={FlaskConical} label="PCM^RTOS + Nucleus Testbed" color="cyan" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <a
-              href="/guardianposse-grid/pcm-testbed"
+              href={resolveHubUrl("/guardianposse-grid/pcm-testbed")}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-xl border border-cyan-800/50 bg-cyan-950/20 hover:border-cyan-600/60 p-5 flex flex-col gap-3 transition-all cursor-pointer"
@@ -3703,7 +3678,7 @@ export default function KojieHub() {
               <p className="text-slate-500 text-xs">VeriGate + PCM^RTOS · VTGWR win rate as cryptographic claim</p>
               <span className="text-xs font-mono text-rose-400">FAM-VTG · GP-#1368</span>
             </button>
-            <a href="/kojie-tools/authentiaad-speed" target="_blank" rel="noopener noreferrer"
+            <a href={resolveHubUrl("/kojie-tools/authentiaad-speed")} target="_blank" rel="noopener noreferrer"
               className="rounded-xl border border-amber-800/50 bg-amber-950/10 hover:border-amber-600/60 p-5 flex flex-col gap-2 text-left transition-all cursor-pointer">
               <div className="flex items-center justify-between">
                 <span className="text-amber-300 font-bold text-sm">AuthentiAAD Speed</span>
