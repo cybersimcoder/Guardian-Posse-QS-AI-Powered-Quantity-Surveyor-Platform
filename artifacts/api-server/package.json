@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-kms": "^3.1080.0",
-    "@clerk/express": "^2.1.74",
+    "@clerk/express": "^2.1.77",
     "@clerk/shared": "^4.37.1",
     "@e965/xlsx": "^0.20.3",
     "@google-cloud/storage": "^7.19.0",

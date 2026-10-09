@@ -12,7 +12,7 @@ import { ShieldCheck } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import SignInModal from '@/components/SignInModal';
-import { clerkProxyUrlForEnvironment, ClerkExchangeError, clearToken, decodeTokenPayload, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken, tokenSecondsUntilExpiry } from '@/lib/auth';
+import { clerkProxyUrlForEnvironment, ClerkExchangeError, clerkExchangeFailureMessage, clearToken, decodeTokenPayload, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken, tokenSecondsUntilExpiry } from '@/lib/auth';
 import { getApiBase } from '@/lib/api';
 
 import Home from '@/pages/Home';
@@ -554,7 +554,7 @@ function ClerkAuthLifecycle() {
       clearToken({ requestClerkSignOut: false });
       try {
         const token = await exchangeClerkSession(
-          getApiBase(), requestController.signal, () => getClerkTokenRef.current(),
+          getApiBase(), requestController.signal, () => getClerkTokenRef.current({ skipCache: true }),
         );
         if (!isCurrentRequest()) return;
         const claims = decodeTokenPayload(token);
@@ -594,14 +594,7 @@ function ClerkAuthLifecycle() {
               : CLERK_RETRY_DELAY_MS);
           } else {
             retriesStopped = true;
-            const message = error instanceof ClerkExchangeError && error.status === 403 &&
-              error.message === 'verified_email_required'
-              ? 'Verify an email address on your Clerk account, then retry the API session.'
-              : error instanceof ClerkExchangeError && error.status === 401
-                ? 'The Clerk session was not accepted by the API. Sign in again or retry.'
-                : error instanceof ClerkExchangeError && error.status === 408
-                  ? 'The sign-in request timed out. Check the connection, then retry the session.'
-                : 'Could not establish a verified API session. Check the connection, then retry.';
+            const message = clerkExchangeFailureMessage(error);
             retainClerkSessionFailure(userId, message);
             window.dispatchEvent(new CustomEvent('gp-auth-session-error', { detail: { userId, message } }));
           }

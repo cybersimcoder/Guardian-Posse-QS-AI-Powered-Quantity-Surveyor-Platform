@@ -26,6 +26,30 @@ export class ClerkExchangeError extends Error {
   }
 }
 
+/** Safe, actionable diagnostics; never display credentials or provider payloads. */
+export function clerkExchangeFailureMessage(error: unknown): string {
+  if (error instanceof ClerkExchangeError) {
+    if (error.message === 'verified_email_required')
+      return 'Verify an email address on your Clerk account, then retry the API session.';
+    if (error.message === 'clerk_token_unavailable')
+      return 'Clerk could not supply an active session credential. Sign out and sign in again.';
+    if (error.message === 'clerk_exchange_invalid_response')
+      return 'The session endpoint returned an unexpected response. Reload the preview and retry.';
+    if (error.message === 'clerk_subject_mismatch')
+      return 'The returned session did not match your signed-in account. Sign out and sign in again.';
+    if (error.status === 401)
+      return 'The API rejected the Clerk session (HTTP 401). Retry for a fresh credential, or sign out and sign in again.';
+    if (error.status === 408)
+      return 'The sign-in request timed out. Check the connection, then retry the session.';
+    if (error.status === 429)
+      return 'The identity service is rate-limited. Wait a minute, then retry the session.';
+    if (error.status >= 500)
+      return 'The identity service is temporarily unavailable. Wait briefly, then retry the session.';
+    return `The session request was denied (HTTP ${error.status}). Sign out and sign in again.`;
+  }
+  return 'Could not establish a verified API session. Check the connection and browser storage access, then retry.';
+}
+
 /** Honor both forms of Retry-After and the API's explicit cooldown. */
 export function authRetryDelayMs(
   response: Pick<Response, 'status' | 'headers'>,
@@ -127,7 +151,9 @@ export async function exchangeClerkSession(
         signal: controller.signal,
         ...(credential ? { headers: { Authorization: `Bearer ${credential}` } } : {}),
       });
-      const result = await response.json().catch(() => ({})) as { token?: string; error?: string; retryAfterMs?: unknown };
+      const result = await response.json().catch(() => {
+        throw new ClerkExchangeError(response.status >= 400 ? response.status : 502, 'clerk_exchange_invalid_response');
+      }) as { token?: string; error?: string; retryAfterMs?: unknown };
       if (!response.ok) {
         throw new ClerkExchangeError(
           response.status,
@@ -135,7 +161,8 @@ export async function exchangeClerkSession(
           authRetryDelayMs(response, result) ?? undefined,
         );
       }
-      if (!result.token) throw new Error('Clerk session exchange returned no API token.');
+      if (typeof result?.token !== 'string' || !result.token)
+        throw new ClerkExchangeError(502, 'clerk_exchange_invalid_response');
       return result.token;
     })();
     return await Promise.race([deadline, request]);

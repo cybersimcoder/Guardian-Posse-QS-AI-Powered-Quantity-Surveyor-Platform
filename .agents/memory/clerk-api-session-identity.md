@@ -26,3 +26,9 @@ Bound the entire browser-to-API session handoff, including SDK credential acquis
 **Why:** A pending handoff can leave the completion page waiting indefinitely and make a retry button ineffective. A loaded Clerk user alone does not prove that the API received an acceptable credential.
 
 **How to apply:** Account changes must cancel pending work; failures must survive route transitions and remain visible. Automated checks of these states do not establish that an existing user's published browser session now works.
+
+A verified Clerk request subject and a subsequent provider user lookup are separate trust steps. A temporary lookup outage or rate limit must fail closed without being mislabeled as an invalid browser session. Explicit handoff retries should acquire a fresh SDK credential, not replay a potentially stale cached one.
+
+**Why:** Generic rejection hides whether the credential failed, identity lookup was unavailable, email verification was missing, or the endpoint returned the wrong response. Reusing cached credentials can make an explicit retry ineffective.
+
+**How to apply:** Retain canonical subject and verified-email requirements, return retryable provider failures without issuing a token, and show safe failure reasons. A passing mocked recovery test does not prove the user's preview session now completes.
