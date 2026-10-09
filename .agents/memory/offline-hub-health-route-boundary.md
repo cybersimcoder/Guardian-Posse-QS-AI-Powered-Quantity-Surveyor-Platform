@@ -22,17 +22,17 @@ internet identity dependency rather than repair local-account routing.
 success and anonymous/invalid-session denial separately. An anonymous diagnostic
 becoming 401 is correct enforcement, not evidence of codec restoration.
 
-The approved Mac Hub authentication policy is local operations with optional
-cloud sign-in: “preserve access but don't require clerk for offline.”
+Offline installations must now use local identity exclusively; optional Clerk
+sign-in remains on cloud deployments only. Do not remove cloud authentication.
 
-**Why:** The operator explicitly selected hybrid access after a recurring native
-missing-Clerk-secret error. A prior browser sign-in repair did not establish that
-local backend governance requests were independent of cloud authentication.
+**Why:** The user explicitly selected removing Clerk from all offline
+installations, rather than migrating cloud apps, after recurring LSOA errors and
+suspected Pi connection reporting failures.
 
-**How to apply:** Preserve existing local accounts and the working browser repair.
-Never introduce mandatory Clerk credentials or cloud availability for offline
-operations. Keep optional cloud identity separate, validate both upstream auth
-passes, and retain local role checks, cookie isolation and codebook-signing gates.
+**How to apply:** Disable hosted middleware/proxy initialization in explicit
+offline mode, including when old Clerk settings are present. Retain local
+sessions, device credentials, roles, tenant isolation and native host restrictions.
+Do not claim this proves physical Pi connectivity or joins local and cloud owners.
 
 An unclassified diagnostic is a coverage limit, not evidence against an
 authentication/configuration failure. Do not repeatedly expand speculative

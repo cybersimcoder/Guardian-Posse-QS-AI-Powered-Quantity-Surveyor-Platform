@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import { isOfflineIdentityMode } from "../lib/offlineIdentityMode.js";
 import { requireAuth, requireSuperAdmin, requirePlatformAuth, requirePlatformSuperAdmin, verifyPlatformToken } from "./security.js";
 
 /** Exact codec POSTs only, never the Nucleus parent namespace. */
@@ -57,7 +58,7 @@ function isNativeLocalRequest(req: Request): boolean {
 }
 
 export function requireNucleusCodecAccess(req: Request, res: Response, next: NextFunction): void {
-  if (!process.env.CLERK_SECRET_KEY ||
+  if (isOfflineIdentityMode() || !process.env.CLERK_SECRET_KEY ||
       (isOfflineNucleusCodecPath(req.method, req.originalUrl) ||
         isOfflineNucleusReportReadPath(req.method, req.originalUrl)) && isNativeLocalRequest(req)) {
     requirePlatformAuth(req, res, next);
@@ -69,7 +70,7 @@ export function requireNucleusCodecAccess(req: Request, res: Response, next: Nex
 /** Status read only: native local authority or the unchanged hosted authority. */
 export function requireCodebookStatusAccess(req: Request, res: Response, next: NextFunction): void {
   if (isOfflineGovernanceReadPath(req.method, req.originalUrl) &&
-      (!process.env.CLERK_SECRET_KEY || isNativeLocalRequest(req))) {
+      (isOfflineIdentityMode() || !process.env.CLERK_SECRET_KEY || isNativeLocalRequest(req))) {
     requireNativeGovernanceRead(req, res, next);
     return;
   }
@@ -89,7 +90,7 @@ export function handleOfflineNucleusAuth(
   const codec = isOfflineNucleusCodecPath(req.method, req.originalUrl) ||
     isOfflineNucleusReportReadPath(req.method, req.originalUrl);
   if (!read && !codec) return false;
-  if (process.env.CLERK_SECRET_KEY && !isNativeLocalRequest(req)) return false;
+  if (!isOfflineIdentityMode() && process.env.CLERK_SECRET_KEY && !isNativeLocalRequest(req)) return false;
   if (read) {
     requireNativeGovernanceRead(req, res, next);
     return true;

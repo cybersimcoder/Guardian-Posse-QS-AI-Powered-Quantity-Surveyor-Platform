@@ -15,12 +15,13 @@ test("first boot provisions once without printing or bundling a Clerk secret", (
   const first = fs.readFileSync(file, "utf8");
   assert.match(first, /^SESSION_SECRET=[a-f0-9]{64}$/m);
   assert.match(first, /^VITE_GP_AUTH_MODE=local$/m);
+  assert.match(first, /^GP_AUTH_MODE=local$/m);
   configure(file, {});
   assert.equal(fs.readFileSync(file, "utf8"), first);
   assert.equal(fs.statSync(file).mode & 0o777, 0o600);
 }));
 test("updates preserve existing keys and unrelated configuration exactly", () => fixture(
-  "SESSION_SECRET='fixture-existing-key-only'\nVITE_CLERK_PUBLISHABLE_KEY=fixture-public\nDATABASE_URL=fixture\nVITE_GP_AUTH_MODE=clerk\n",
+  "SESSION_SECRET='fixture-existing-key-only'\nVITE_CLERK_PUBLISHABLE_KEY=fixture-public\nDATABASE_URL=fixture\nGP_AUTH_MODE=clerk\nVITE_GP_AUTH_MODE=clerk\n",
   file => {
     const result = configure(file, { SESSION_SECRET: "fixture-different-key" });
     assert.equal(result.sessionSecret, "PRESERVED");
@@ -29,6 +30,7 @@ test("updates preserve existing keys and unrelated configuration exactly", () =>
     assert.match(text, /VITE_CLERK_PUBLISHABLE_KEY=fixture-public/);
     assert.match(text, /DATABASE_URL=fixture/);
     assert.match(text, /VITE_GP_AUTH_MODE=local/);
+    assert.match(text, /^GP_AUTH_MODE=local$/m);
 }));
 test("an existing inherited signing key is retained rather than rotated", () => fixture("SESSION_SECRET=\"\"\n", file => {
   configure(file, { SESSION_SECRET: "fixture-inherited-signing-key" });
@@ -48,7 +50,10 @@ test("ambiguous, read-only and symlink configurations fail without mutation", ()
 test("launcher and installer bind local mode without using update-url to reprovision identity", () => {
   const start = fs.readFileSync(path.join(__dirname, "start.sh"), "utf8");
   const install = fs.readFileSync(path.join(__dirname, "install-mac-hub.sh"), "utf8");
-  assert.match(start, /export GP_AUTH_MODE="\$\{GP_AUTH_MODE:-local\}"/);
+  assert.match(start, /export GP_AUTH_MODE="local"/);
+  const windows = fs.readFileSync(path.join(__dirname, "start-windows.ps1"), "utf8");
+  assert.match(windows, /\$env:GP_AUTH_MODE = "local"/);
+  assert.match(windows, /\$env:VITE_GP_AUTH_MODE = "local"/);
   assert.match(start, /export VITE_GP_AUTH_MODE="\$GP_AUTH_MODE"/);
   assert.match(start, /export GP_LOCAL_OPERATOR_ACCESS="\$\{GP_LOCAL_OPERATOR_ACCESS:-loopback\}"/);
   assert.match(start, /export VITE_GP_LOCAL_OPERATOR_ACCESS="\$GP_LOCAL_OPERATOR_ACCESS"/);

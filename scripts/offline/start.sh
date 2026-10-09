@@ -95,12 +95,10 @@ GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"
 export GQS_PORT="$GUARDIAN_PORT"
 # Native Hub identity is local regardless of optional Clerk key configuration.
 # Do not write, generate or rotate credentials during startup.
-export GP_AUTH_MODE="${GP_AUTH_MODE:-local}"
+export GP_AUTH_MODE="local"
 export GP_LOCAL_OPERATOR_ACCESS="${GP_LOCAL_OPERATOR_ACCESS:-loopback}"
 case "$GP_AUTH_MODE:$GP_LOCAL_OPERATOR_ACCESS" in
-  local:loopback|local:disabled|clerk:disabled) ;;
-  clerk:loopback)
-    echo "ERROR: Clerk mode and login-free local access conflict. Select one authority." >&2; exit 2 ;;
+  local:loopback|local:disabled) ;;
   *) echo "ERROR: Invalid Hub authentication/access configuration." >&2; exit 2 ;;
 esac
 export VITE_GP_AUTH_MODE="$GP_AUTH_MODE"

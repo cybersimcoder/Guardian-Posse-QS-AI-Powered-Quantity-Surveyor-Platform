@@ -14,7 +14,7 @@ function configureLocked(file, environment) {
   const original = fs.readFileSync(file, "utf8");
   let text = original;
   function rows(key) { return text.split(/\r?\n/).filter(line => new RegExp("^\\s*(?:export\\s+)?" + key + "\\s*=").test(line)); }
-  for (const key of ["SESSION_SECRET", "VITE_GP_AUTH_MODE"]) {
+  for (const key of ["SESSION_SECRET", "GP_AUTH_MODE", "VITE_GP_AUTH_MODE"]) {
     if (rows(key).length > 1) throw Error("Duplicate authentication setting: " + key);
   }
   const storedRow = rows("SESSION_SECRET")[0];
@@ -34,9 +34,11 @@ function configureLocked(file, environment) {
       : text.trimEnd() + "\nSESSION_SECRET=" + secret + "\n";
   }
   // Explicit native mode; do not delete/rotate any Clerk or existing session key.
-  text = rows("VITE_GP_AUTH_MODE").length
-    ? text.replace(/^\s*(?:export\s+)?VITE_GP_AUTH_MODE\s*=.*$/m, "VITE_GP_AUTH_MODE=local")
-    : text.trimEnd() + "\nVITE_GP_AUTH_MODE=local\n";
+  for (const key of ["GP_AUTH_MODE", "VITE_GP_AUTH_MODE"]) {
+    text = rows(key).length
+      ? text.replace(new RegExp("^\\s*(?:export\\s+)?" + key + "\\s*=.*$", "m"), key + "=local")
+      : text.trimEnd() + "\n" + key + "=local\n";
+  }
   if (fs.readFileSync(file, "utf8") !== original || fs.lstatSync(file).ino !== stat.ino)
     throw Error("Configuration changed during provisioning; no update was published.");
   if (text !== original) {

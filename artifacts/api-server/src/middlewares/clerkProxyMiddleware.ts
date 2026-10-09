@@ -20,6 +20,7 @@
  */
 
 import { createProxyMiddleware } from "http-proxy-middleware";
+import { isOfflineIdentityMode } from "../lib/offlineIdentityMode.js";
 import type { RequestHandler } from "express";
 import type { IncomingHttpHeaders } from "http";
 
@@ -53,6 +54,9 @@ export function getClerkProxyHost(req: {
 }
 
 export function clerkProxyMiddleware(): RequestHandler {
+  if (isOfflineIdentityMode()) {
+    return (_req, res) => { res.status(404).json({ error: "cloud_identity_disabled_offline" }); };
+  }
   // Only run proxy in production — Clerk proxying doesn't work for dev instances
   if (process.env.NODE_ENV !== "production") {
     return (_req, _res, next) => next();
