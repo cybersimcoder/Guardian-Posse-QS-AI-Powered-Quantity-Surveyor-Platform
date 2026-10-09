@@ -580,3 +580,374 @@ refresh();
 setInterval(() => { if (!busy) void refresh(); }, 30_000);
 setInterval(() => void refreshTraining(), 2_000);
 void refreshTraining();
+// ---- Native Nucleus ingress (local inside/outside handoff; separate from cloud relay) ----
+const nucleusApi = (name) => (typeof lsoaAgent !== "undefined" && typeof lsoaAgent[name] === "function" ? lsoaAgent[name].bind(lsoaAgent) : null);
+let nucleusStaged = null;
+let nucleusBusy = false;
+let nucleusExpiryTimer = null;
+
+function nucleusSay(text, kind = "") {
+  $("nucleus-message").textContent = text;
+  $("nucleus-message").className = `form-message ${kind}`;
+}
+
+function nucleusExpired() {
+  const deadline = nucleusDeadline();
+  return !nucleusStaged || !Number.isFinite(deadline) || deadline <= Date.now();
+}
+
+function nucleusDeadline() {
+  return typeof nucleusStaged?.expiresAt === "number"
+    ? nucleusStaged.expiresAt : Date.parse(nucleusStaged?.expiresAt);
+}
+
+function renderNucleusStaged() {
+  if (nucleusStaged && nucleusExpired()) {
+    nucleusStaged = null;
+    nucleusSay("Staged data expired and was discarded. Point it again to continue.");
+  }
+  $("nucleus-staged").textContent = nucleusStaged
+    ? `Staged ${nucleusStaged.sourceKind} ${nucleusStaged.sourceId} · ${nucleusStaged.inputBytes} bytes · SHA-256 ${nucleusStaged.sourceHash} · expires ${new Date(nucleusStaged.expiresAt).toLocaleTimeString()}. Not sent.`
+    : "Nothing staged.";
+  $("nucleus-run").disabled = nucleusBusy || !nucleusStaged || !nucleusConnected;
+  if (nucleusExpiryTimer !== null) clearTimeout(nucleusExpiryTimer);
+  nucleusExpiryTimer = nucleusStaged
+    ? setTimeout(renderNucleusStaged, Math.max(0, nucleusDeadline() - Date.now()) + 50)
+    : null;
+}
+
+let nucleusConnected = false;
+function renderNucleusStatus(status) {
+  nucleusConnected = status.connected === true;
+  nucleusStaged = status.staged || null;
+  if (document.activeElement !== $("nucleus-hub-url")) $("nucleus-hub-url").value = status.config?.localHubUrl || "";
+  if (document.activeElement !== $("nucleus-gui-url")) $("nucleus-gui-url").value = status.config?.guiUrl || "";
+  $("nucleus-state").textContent = nucleusConnected ? "Local session registered · rechecked on dispatch" : "Not connected";
+  const records = Array.isArray(status.journal?.records) ? status.journal.records : [];
+  $("nucleus-journal-note").textContent = `${records.length} hash-only record${records.length === 1 ? "" : "s"} · local metadata linkage ${status.journal?.verified ? "verified" : "not verified"} · receiver accepted ${status.receiverAccepted === true ? "yes" : "no"} · production ready ${status.productionReady === true ? "yes" : "no"}`;
+  $("nucleus-journal").innerHTML = records.length
+    ? records.slice().reverse().map((record) => `<div class="overwatch-row"><strong>${escapeHtml(record.phase || record.type || "phase")}</strong><span>${escapeHtml(Object.entries(record).filter(([key]) => key !== "phase").map(([key, value]) => `${key}: ${typeof value === "object" ? JSON.stringify(value) : value}`).join(" · "))}</span></div>`).join("")
+    : '<div class="empty-evidence">No ingress records.</div>';
+  document.querySelectorAll("[data-nucleus-view]").forEach((button) => { button.disabled = !nucleusConnected; });
+  renderNucleusStaged();
+}
+
+async function refreshNucleus() {
+  const get = nucleusApi("getNucleusIngressStatus");
+  if (!get) { $("nucleus-state").textContent = "Unavailable in this build"; return; }
+  try { renderNucleusStatus(await get()); } catch (error) {
+    nucleusConnected = false;
+    nucleusStaged = null;
+    $("nucleus-state").textContent = "Local ingress status unavailable";
+    $("nucleus-journal-note").textContent = "Metadata linkage not verified. Do not rely on previous displayed status.";
+    renderNucleusStaged();
+    nucleusSay(error.message || "Local ingress status unavailable.", "error");
+  }
+}
+
+async function nucleusCall(name, args, working, done) {
+  const fn = nucleusApi(name);
+  if (!fn) { nucleusSay("This action is not available in this build.", "error"); return null; }
+  if (nucleusBusy) { nucleusSay("Another ingress action is in progress."); return null; }
+  nucleusBusy = true; renderNucleusStaged();
+  nucleusSay(working);
+  try {
+    const result = await fn(...args);
+    if (done) nucleusSay(done, "success");
+    return result ?? {};
+  } catch (error) {
+    nucleusSay(error.message || "Action failed.", "error");
+    return null;
+  } finally {
+    nucleusBusy = false;
+    await refreshNucleus();
+  }
+}
+
+async function nucleusSave() {
+  await nucleusCall("configureNucleusIngress", [{ localHubUrl: $("nucleus-hub-url").value.trim(), guiUrl: $("nucleus-gui-url").value.trim() }], "Validating loopback endpoints…", "Local endpoints saved. Cloud relay settings were not changed.");
+}
+async function nucleusConnect() {
+  await nucleusCall("connectNucleusIngress", [], "Checking local Hub…", "Local Hub check completed.");
+}
+async function nucleusPointText() {
+  const text = $("nucleus-text").value;
+  if (!text.trim()) { nucleusSay("Enter text to stage first."); return; }
+  const result = await nucleusCall("pointNucleusText", [text], "Staging text in private app memory…", "Text staged. Review bytes and hash, then approve to send.");
+  if (result) $("nucleus-text").value = "";
+}
+async function nucleusPointFile() {
+  const result = await nucleusCall("pointNucleusFile", [], "Waiting for file picker…");
+  if (result && (result.cancelled || result.canceled)) nucleusSay("File selection cancelled. Nothing staged.");
+  else if (result) nucleusSay("File staged. Contents are not shown here. Review bytes and hash, then approve to send.", "success");
+}
+async function nucleusRun() {
+  if (nucleusExpired()) { renderNucleusStaged(); return; }
+  const sourceId = nucleusStaged.sourceId;
+  const fn = nucleusApi("runNucleusIngress");
+  if (!fn || nucleusBusy) return;
+  nucleusBusy = true; renderNucleusStaged();
+  nucleusSay("Sent on your approval. Waiting for the local Hub to compress and the proof phases to finish…");
+  try {
+    await fn(sourceId);
+    nucleusSay("Local Hub returned. Review the proof and PCM / VeriGate views; this is not receiver admission or production readiness.", "success");
+  } catch (error) {
+    nucleusSay(`${error.message || "Ingress failed."} If the request was dispatched, the outcome is unknown; check the journal and Hub before retrying.`, "error");
+  } finally {
+    nucleusBusy = false;
+    await refreshNucleus();
+  }
+}
+
+$("nucleus-save").addEventListener("click", () => void nucleusSave());
+$("nucleus-connect").addEventListener("click", () => void nucleusConnect());
+$("nucleus-point-text").addEventListener("click", () => void nucleusPointText());
+$("nucleus-point-file").addEventListener("click", () => void nucleusPointFile());
+$("nucleus-run").addEventListener("click", () => void nucleusRun());
+document.querySelectorAll("[data-nucleus-view]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const open = nucleusApi("openNucleusView");
+    if (!open) return;
+    try { await open(button.dataset.nucleusView); } catch (error) { nucleusSay(error.message || "Could not open view.", "error"); }
+  });
+});
+void refreshNucleus();
+setInterval(() => { if (!nucleusBusy) void refreshNucleus(); }, 10_000);
+
+// ---- Native skill governance (metadata only; native dialogs confirm consent/change actions) ----
+let governanceState = null;
+let governanceBusy = false;
+const governanceSelected = new Set();
+const governanceApi = (name) => (typeof lsoaAgent !== "undefined" && typeof lsoaAgent[name] === "function" ? lsoaAgent[name].bind(lsoaAgent) : null);
+
+function governanceSay(text, kind = "") {
+  $("governance-message").textContent = text;
+  $("governance-message").className = `form-message ${kind}`;
+}
+
+function govRow(lines, buttons = []) {
+  const row = document.createElement("div");
+  row.className = "gov-row";
+  lines.forEach((line, index) => {
+    const item = document.createElement(index === 0 ? "strong" : "span");
+    item.textContent = line;
+    row.appendChild(item);
+  });
+  if (buttons.length) {
+    const actions = document.createElement("div");
+    actions.className = "gov-actions";
+    buttons.forEach(({ label, onClick, disabled }) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "text-button";
+      button.textContent = label;
+      button.disabled = Boolean(disabled) || governanceBusy;
+      button.addEventListener("click", onClick);
+      actions.appendChild(button);
+    });
+    row.appendChild(actions);
+  }
+  return row;
+}
+
+function govEmpty(container, text) {
+  container.replaceChildren();
+  const empty = document.createElement("div");
+  empty.className = "empty-evidence";
+  empty.textContent = text;
+  container.appendChild(empty);
+}
+
+function renderGovernance(state) {
+  governanceState = state;
+  const skills = Array.isArray(state.skills) ? state.skills : [];
+  const active = Array.isArray(state.active) ? state.active : [];
+  const events = Array.isArray(state.events) ? state.events : [];
+  $("governance-state").textContent = state.paused ? "Paused" : `Running · ${active.length} active`;
+  $("governance-pause").disabled = governanceBusy || state.paused === true;
+  $("governance-resume").disabled = governanceBusy || state.paused !== true;
+  $("governance-ledger-verify").disabled = governanceBusy;
+  const caps = state.capabilities || {};
+  $("governance-capabilities").textContent = `Training execution: ${caps.trainingExecution || "unknown"} · replay: ${caps.replay || "unknown"} · encrypted retention: ${caps.encryptedRetention || "unknown"}. Capabilities describe policy, not completed work.`;
+
+  const skillList = $("governance-skills");
+  if (!skills.length) govEmpty(skillList, "No skills reported by the native catalog.");
+  else skillList.replaceChildren(...skills.map((skill) => govRow(
+    [`${skill.id} · v${skill.version} · ${skill.enabled ? "enabled" : "revoked"}`,
+      `risk ${skill.risk} · replay ${skill.replayMode} · hash ${skill.hash}`],
+    [{ label: skill.enabled ? "Revoke skill" : "Enable skill", onClick: () => void governanceSetSkill(skill.id, !skill.enabled) }],
+  )));
+
+  const activeList = $("governance-active");
+  if (!active.length) govEmpty(activeList, "None.");
+  else activeList.replaceChildren(...active.map((item) => govRow([`${item.skillId}`, `action ${item.actionId}`])));
+
+  const eventList = $("governance-events");
+  const recent = events.slice(-30).reverse();
+  if (!recent.length) govEmpty(eventList, "No governed activity.");
+  else eventList.replaceChildren(...recent.map((event) => govRow(
+    [`#${event.seq} · ${event.skillId} · ${event.phase}`,
+      `action ${event.actionId} · input ${event.inputHash}${event.resultHash ? ` · result ${event.resultHash}` : ""} · ${event.retained && event.custodyAvailable !== false ? "encrypted input retained" : "no eligible retained input"} · ${event.timestamp} · chain ${String(event.chainHash || "").slice(0, 12)}`],
+    event.retained && event.custodyAvailable !== false ? [
+      { label: "Verify replay", onClick: () => void governanceVerifyReplay(event.actionId) },
+      ...(event.skillId === "local.chat" && event.phase === "completed"
+        ? [{ label: "Repeat local prompt", onClick: () => void governanceRepeatChat(event.actionId) }] : []),
+      { label: "Delete retained input", onClick: () => void governanceDeleteReplay(event.actionId) },
+    ] : [],
+  )));
+
+  const eligible = events.filter((e) => e.skillId === "local.chat" && e.phase === "completed" && e.retained === true && e.custodyAvailable !== false);
+  for (const id of Array.from(governanceSelected)) {
+    if (!eligible.some((e) => e.actionId === id)) governanceSelected.delete(id);
+  }
+  const draftList = $("governance-draft-list");
+  if (!eligible.length) govEmpty(draftList, "No retained completed local.chat records.");
+  else draftList.replaceChildren(...eligible.slice().reverse().map((event) => {
+    const label = document.createElement("label");
+    label.className = "gov-check";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = governanceSelected.has(event.actionId);
+    box.disabled = governanceBusy;
+    box.addEventListener("change", () => {
+      if (box.checked) governanceSelected.add(event.actionId); else governanceSelected.delete(event.actionId);
+      $("governance-export").disabled = governanceBusy || governanceSelected.size === 0;
+    });
+    const text = document.createElement("span");
+    text.textContent = `#${event.seq} · action ${event.actionId} · input ${event.inputHash}`;
+    label.append(box, text);
+    return label;
+  }));
+  $("governance-export").disabled = governanceBusy || governanceSelected.size === 0;
+}
+
+async function refreshGovernance() {
+  const get = governanceApi("getSkillGovernance");
+  if (!get) {
+    governanceState = null;
+    $("governance-state").textContent = "Unavailable in this build";
+    ["governance-pause", "governance-resume", "governance-ledger-verify", "governance-export"].forEach((id) => { $(id).disabled = true; });
+    governanceSay("Skill governance API is not available. Nothing is simulated.", "error");
+    return;
+  }
+  try { renderGovernance(await get()); } catch (error) {
+    $("governance-state").textContent = "Status unavailable";
+    governanceSay(error.message || "Skill governance status is unavailable.", "error");
+  }
+}
+
+async function governanceCall(name, args, working, done) {
+  const fn = governanceApi(name);
+  if (!fn) { governanceSay("This action is not available in this build.", "error"); return null; }
+  if (governanceBusy) { governanceSay("Another governance action is in progress."); return null; }
+  governanceBusy = true;
+  governanceSay(working);
+  let result = null;
+  try {
+    result = await fn(...args);
+    const text = typeof done === "function" ? done(result) : done;
+    if (text) governanceSay(text, "success");
+  } catch (error) {
+    governanceSay(error.message || "Action blocked or cancelled.", "error");
+    result = null;
+  } finally {
+    governanceBusy = false;
+    await refreshGovernance();
+  }
+  return result;
+}
+
+const governancePause = (paused) => governanceCall("setGovernancePaused", [paused],
+  "Waiting for native confirmation…", paused ? "Governance paused." : "Governance resumed.");
+const governanceSetSkill = (id, enabled) => governanceCall("setSkillEnabled", [id, enabled],
+  "Waiting for native confirmation…", `${id} ${enabled ? "enabled" : "revoked"}.`);
+const governanceRepeatChat = (id) => governanceCall("replaySkillChat", [id], "Requesting a newly authorized local inference…",
+  (result) => {
+    addMessage("assistant", result.response, "LSOA · repeated local prompt", result.retrievedSources, result.regulationPack);
+    return "Recorded input repeated as a new governed action. Output may differ; no host or destructive action was repeated.";
+  });
+const governanceVerifyReplay = (id) => governanceCall("verifySkillReplay", [id],
+  "Verifying stored evidence…", (r) => r.verified
+    ? `Stored evidence verified (${r.mode}); input ${r.inputHash}${r.resultHash ? `, result ${r.resultHash}` : ""}. Effects were not repeated and output reproduction is not guaranteed.`
+    : `Not verified: ${r.reason || "no reason reported"}.`);
+const governanceDeleteReplay = (id) => governanceCall("deleteSkillReplay", [id],
+  "Waiting for native confirmation…", "Retained input deletion requested; ledger metadata remains.");
+
+$("governance-pause").addEventListener("click", () => void governancePause(true));
+$("governance-resume").addEventListener("click", () => void governancePause(false));
+$("governance-refresh").addEventListener("click", () => void refreshGovernance());
+$("governance-ledger-verify").addEventListener("click", () => void governanceCall("verifySkillLedger", [],
+  "Verifying skill ledger…", (r) => `Ledger ${r.valid ? "valid" : "INVALID"} · ${r.eventCount} event${r.eventCount === 1 ? "" : "s"} · ${r.pending} pending.`));
+$("governance-export").addEventListener("click", async () => {
+  const ids = Array.from(governanceSelected);
+  if (!ids.length) return;
+  const r = await governanceCall("exportSkillTrainingDraft", [ids], "Waiting for native consent…", null);
+  if (r) {
+    $("governance-draft-result").textContent = `Draft only, not trained: ${r.exampleCount} example${r.exampleCount === 1 ? "" : "s"} · SHA-256 ${r.corpusSha256} · ${r.fileName}. Not an approved corpus.`;
+    governanceSay("Encrypted draft exported.", "success");
+  }
+});
+void refreshGovernance();
+setInterval(() => { if (!governanceBusy) void refreshGovernance(); }, 15_000);
+
+// ---- Offline recruiting (explicit, operator-run; no automatic runs) ----
+let recruitingTasks = [];
+let recruitingSelected = null;
+let recruitingBusy = false;
+const recruitingApi = (name) => (typeof lsoaAgent !== "undefined" && typeof lsoaAgent[name] === "function" ? lsoaAgent[name].bind(lsoaAgent) : null);
+function recruitingSay(text, kind = "") {
+  $("recruiting-message").textContent = text;
+  $("recruiting-message").className = `form-message ${kind}`;
+}
+function renderRecruiting() {
+  const list = $("recruiting-list");
+  if (!recruitingTasks.length) {
+    list.innerHTML = '<div class="empty-evidence">No queued tasks.</div>';
+  } else {
+    list.innerHTML = recruitingTasks.map((task) => `<label class="recruit-row"><input type="radio" name="recruiting-task" value="${escapeHtml(task.id)}"${task.id === recruitingSelected ? " checked" : ""} /><span>${escapeHtml(task.label)} · ${escapeHtml(task.kind)} · ${escapeHtml(task.status)}</span></label>`).join("");
+    list.querySelectorAll("input[name=recruiting-task]").forEach((radio) => {
+      radio.addEventListener("change", () => { recruitingSelected = radio.value; renderRecruiting(); });
+    });
+  }
+  $("recruiting-run").disabled = recruitingBusy || !recruitingSelected;
+}
+async function listRecruiting() {
+  const call = recruitingApi("listRecruitingTasks");
+  if (!call) { recruitingSay("Recruiting is not available in this build.", "error"); return; }
+  recruitingSay("Reading queued tasks from the local CRM...");
+  try {
+    const tasks = await call($("recruiting-api").value.trim());
+    recruitingTasks = tasks.filter((task) => task.status === "queued");
+    if (!recruitingTasks.some((task) => task.id === recruitingSelected)) recruitingSelected = null;
+    $("recruiting-state").textContent = `${recruitingTasks.length} queued`;
+    recruitingSay(`${recruitingTasks.length} queued task${recruitingTasks.length === 1 ? "" : "s"}.`);
+    renderRecruiting();
+  } catch (error) {
+    recruitingSay(error.message || "Could not list tasks.", "error");
+  }
+}
+async function runRecruiting() {
+  const call = recruitingApi("runRecruitingTask");
+  if (!call || !recruitingSelected || recruitingBusy) return;
+  recruitingBusy = true;
+  renderRecruiting();
+  recruitingSay("Running with the local model. Consent is handled by the app.");
+  try {
+    const task = await call($("recruiting-api").value.trim(), recruitingSelected);
+    if (task.status === "failed") {
+      recruitingSay(`Task failed: ${task.error || "unknown error"}`, "error");
+      $("recruiting-result").textContent = "";
+    } else {
+      recruitingSay(`Task ${task.status}. Saved in the local CRM; review and approve it there.`, "success");
+      $("recruiting-result").textContent = task.result ? JSON.stringify(task.result, null, 2) : "";
+    }
+    recruitingSelected = null;
+  } catch (error) {
+    recruitingSay(error.message || "Run failed.", "error");
+  } finally {
+    recruitingBusy = false;
+    await listRecruiting();
+  }
+}
+$("recruiting-refresh").addEventListener("click", () => void listRecruiting());
+$("recruiting-run").addEventListener("click", () => void runRecruiting());
