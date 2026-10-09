@@ -60,6 +60,33 @@ test("tagged releases refuse the unsigned fallback", () => {
   assert.match(workflow, /GITHUB_REF:-.*refs\/tags\/\*.*\|\|.*ALLOW_UNSIGNED:-false.*!= "true"/);
 });
 
+test("manual Mac QA is separate from tagged registry admission and publication", () => {
+  assert.match(workflow, /default: macos/);
+  assert.match(workflow, /options:\n\s+- macos\n\s+- all/);
+  for (const job of ["linux", "windows-x64"]) {
+    const section = workflow.split(`  ${job}:\n`)[1].split(/\n  (?=\S)/)[0];
+    assert.match(section, /if: startsWith\(github\.ref, 'refs\/tags\/'\) \|\| inputs\.target == 'all'/);
+  }
+  const mac = workflow.split("  macos-arm64:\n")[1].split("\n  publish:")[0];
+  const tagged = mac.split("- name: Verify registered Mac archive before tagged release")[1];
+  assert.ok(tagged, "Tagged Mac archive gate must exist");
+  assert.match(tagged.split("- name: Hash release files")[0],
+    /if: startsWith\(github\.ref, 'refs\/tags\/'\)\s+run: node .*verify-release-hash\.mjs --platform macos/);
+  assert.doesNotMatch(mac.split("- name: Verify registered Mac archive before tagged release")[0], /verify-release-hash\.mjs/);
+  assert.match(workflow.split("  publish:\n")[1], /if: startsWith\(github\.ref, 'refs\/tags\/'\)/);
+});
+
+test("all Mac artifacts receive source parity and signed status follows Apple checks", () => {
+  const mac = workflow.split("  macos-arm64:\n")[1].split("\n  publish:")[0];
+  const parity = mac.split("- name: Verify packaged source parity for every Mac build")[1]
+    .split("- name: Verify signed release acceptance")[0];
+  assert.match(parity, /check-macos-payload\.py --app/);
+  assert.doesNotMatch(parity, /\n\s+if:/);
+  assert.ok(mac.indexOf('echo "status=signed-and-notarized"') > mac.indexOf("xcrun stapler validate"));
+  assert.match(mac, /smoke-macos-release\.sh --skip-launch/);
+  assert.doesNotMatch(mac, /release\/\*\.(?:zip|dmg)/);
+});
+
 test("native release surface does not reference admin credentials", () => {
   for (const source of [packageJson, builder, workflow, smoke, linuxPackageCheck, linuxArm64PackageCheck, windowsPackageCheck, releaseHashCheck]) {
     assert.doesNotMatch(JSON.stringify(source), /ADMIN_KEY|SESSION_SECRET|RELAY_OPERATOR_KEY/);

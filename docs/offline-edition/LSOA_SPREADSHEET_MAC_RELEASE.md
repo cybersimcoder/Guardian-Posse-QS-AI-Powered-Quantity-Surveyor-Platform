@@ -101,6 +101,39 @@ enforcement on physical equipment.
 Use the same reviewed source and lockfile in the established Apple-native build
 and signing process. Do not introduce replacement signing keys in Replit.
 
+### Selected GitHub handoff
+
+The selected process is `.github/workflows/release-lsoa-agent.yml` in the private
+`cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform` repository.
+The workflow was verified active through the connected GitHub API. That does
+not establish that its default branch contains the updated spreadsheet source,
+or that Apple secrets are complete and valid.
+
+Stage the exact reviewed source and lockfile on an isolated review branch before
+running the workflow. Do not build the older default branch, update it in place,
+create a release tag, or publish as part of QA. Workflow changes and source
+staging still require review; this workspace edit does not update GitHub.
+
+For an approved manual signing test, use:
+
+- Ref: the verified review branch containing this source.
+- `target`: `macos`.
+- `allow_unsigned`: `false`.
+
+Missing signing configuration must fail, not fall back to an unsigned build.
+With complete existing Apple configuration, the manual job performs the native
+tests, packages, verifies source parity, codesign, Gatekeeper and notarization,
+and uploads the ZIP, DMG, checksums and smoke instructions as Actions artifacts.
+It does **not** publish a GitHub release, register production trust, or verify
+the interactive GUI on a clean Mac. Production registry comparison remains
+mandatory for tags, but is intentionally not applied to manual test artifacts.
+The unsigned QA digest is not a valid expectation for newly signed bytes.
+
+The Linux and Windows jobs retain their existing gates. They run for every
+release tag or an explicit manual `target=all`, not for the default Mac-only QA.
+
+### Remaining production acceptance
+
 1. Run `pnpm install --frozen-lockfile`, the native tests, and the normal native
    build. The spreadsheet worker bundle is part of `build:main`.
 2. Build the ARM64 release with `pnpm --filter @workspace/lsoa-agent run dist:mac`
@@ -138,6 +171,10 @@ The existing tagged workflow remains fail-closed on its package registry hash
 check. The repository's LSOA Mac hash records the unsigned QA archive. A newly
 signed archive cannot pass that check using the QA digest; the established
 release process must register its exact final bytes before tagged publication.
+Repeated signing can change bytes again: production promotion must use the
+approved immutable signed artifact, not assume a fresh tagged rebuild will
+reproduce a previously approved digest. That promotion step is not implemented
+or accepted by these manual-QA changes; the existing tag gate remains blocking.
 Do not silently replace that requirement with a self-issued “production ready”
 receipt. Manual unsigned CI builds require explicit `allow_unsigned=true`;
 tagged releases never permit that fallback.

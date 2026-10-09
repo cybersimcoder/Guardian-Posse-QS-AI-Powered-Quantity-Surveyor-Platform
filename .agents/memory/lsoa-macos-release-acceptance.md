@@ -70,6 +70,17 @@ packaged worker availability or module resolution.
 compare its delivered bytes with the source build, and keep actual Electron/Mac
 execution acceptance separate from that portable Node test.
 
+Use the existing GitHub native-release workflow for the LSOA production handoff.
+Manual signed builds are review/test artifacts, not production registry
+admission or a reason to publish automatically.
+
+**Why:** The user selected the GitHub native-release process, not a replacement
+local Mac signing process. Its default branch can lag the workspace source.
+
+**How to apply:** Verify live repository/workflow and exact reviewed source ref;
+retain existing Apple authorities, stage separately from the default branch,
+and obtain authorization before remote source staging or dispatch.
+
 The canonical registry's unsigned QA archive hash cannot be reused as the
 expected digest of a newly signed/notarized Mac release.
 

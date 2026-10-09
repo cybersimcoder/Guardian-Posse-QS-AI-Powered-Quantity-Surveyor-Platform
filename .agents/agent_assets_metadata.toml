@@ -2174,3 +2174,17 @@ mtime_ms = 1791559436655
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e298e637-19b3-4d10-a7e5-2fa3d36fe9fd/87bd4a38-532a-443f-a52b-d7a83b27faba"
 storage_version_token = "1791559462525050"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "xP0lZDxs_4jB2i7ebhPlV"
+uri = "file://desktop/lsoa-agent/release/LSOA-GitHub-Native-Release-Handoff.pdf"
+type = "pdf"
+title = "LSOA — GitHub Native-Release Handoff"
+description = "Updated GitHub-specific instructions: isolated source staging, signed Mac-only QA, preserved tagged-release admission, native acceptance, and no automatic publication."
+logical_id = "d470404b-f916-43e5-b5bc-7d71c9f8df38"
+content_hash = "sha256:5658a343ec54eb69a417d77db7edd0b471d33a7081cb206829ce81e0320601bc"
+size = 10448
+mtime_ms = 1791560126711
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d470404b-f916-43e5-b5bc-7d71c9f8df38/f08846a4-72c1-405d-8867-6ee767e19846"
+storage_version_token = "1791560160807821"
+content_type = "application/pdf"

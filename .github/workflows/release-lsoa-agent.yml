@@ -3,6 +3,14 @@ name: Release LSOA desktop agent
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: "Manual QA targets; tagged releases always require every platform"
+        required: true
+        default: macos
+        type: choice
+        options:
+          - macos
+          - all
       allow_unsigned:
         description: "Allow an unsigned artifact for manual QA only (never use for a tagged release)"
         required: true
@@ -18,6 +26,7 @@ permissions:
 jobs:
   linux:
     name: Build LSOA Linux packages
+    if: startsWith(github.ref, 'refs/tags/') || inputs.target == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -52,6 +61,7 @@ jobs:
 
   windows-x64:
     name: Build LSOA Windows x86_64 package
+    if: startsWith(github.ref, 'refs/tags/') || inputs.target == 'all'
     runs-on: windows-2022
     timeout-minutes: 35
     steps:
@@ -120,17 +130,16 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -n "${CSC_LINK:-}" && -n "${CSC_KEY_PASSWORD:-}" && -n "${APPLE_ID:-}" && -n "${APPLE_APP_SPECIFIC_PASSWORD:-}" && -n "${APPLE_TEAM_ID:-}" ]]; then
-            echo "status=signed-and-notarized" >> "$GITHUB_OUTPUT"
             pnpm --filter @workspace/lsoa-agent run dist:mac
-            node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform macos --architecture aarch64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.zip
             APP_PATH="$(find desktop/lsoa-agent -path '*/node_modules' -prune -o -type d -name '*.app' -print -quit)"
             test -n "$APP_PATH"
             codesign --verify --deep --strict --verbose=2 "$APP_PATH"
             spctl --assess --type execute --verbose=4 "$APP_PATH"
             xcrun stapler validate "$APP_PATH"
+            echo "status=signed-and-notarized" >> "$GITHUB_OUTPUT"
           else
             if [[ "${GITHUB_REF:-}" == refs/tags/* || "${ALLOW_UNSIGNED:-false}" != "true" ]]; then
-              echo "::error::Refusing tagged publication without complete Apple signing and notarization secrets."
+              echo "::error::Refusing tagged publication without complete Apple signing and notarization secrets. Manual unsigned QA also requires explicit allow_unsigned=true."
               exit 1
             fi
             echo "status=unsigned" >> "$GITHUB_OUTPUT"
@@ -138,28 +147,42 @@ jobs:
             pnpm --filter @workspace/lsoa-agent run dist:mac
           fi
 
+      - name: Verify packaged source parity for every Mac build
+        run: |
+          set -euo pipefail
+          APP_PATH="$(find desktop/lsoa-agent -path '*/node_modules' -prune -o -type d -name '*.app' -print -quit)"
+          test -n "$APP_PATH"
+          python3 desktop/lsoa-agent/scripts/check-macos-payload.py --app "$APP_PATH"
+
       - name: Verify signed release acceptance
         if: steps.package.outputs.status == 'signed-and-notarized'
         run: |
           set -euo pipefail
           APP_PATH="$(find desktop/lsoa-agent -path '*/node_modules' -prune -o -type d -name '*.app' -print -quit)"
           test -n "$APP_PATH"
-          python3 desktop/lsoa-agent/scripts/check-macos-payload.py --app "$APP_PATH"
           bash desktop/lsoa-agent/scripts/smoke-macos-release.sh --skip-launch "$APP_PATH"
+
+      # Manual signed builds are review/test artifacts, never registry admission.
+      # A signed archive cannot match the unsigned QA digest. Keep exact-byte
+      # registry admission mandatory for tags; do not automatically rewrite it.
+      - name: Verify registered Mac archive before tagged release
+        if: startsWith(github.ref, 'refs/tags/')
+        run: node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform macos --architecture aarch64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.zip
 
       - name: Hash release files
         working-directory: desktop/lsoa-agent/release
-        run: shasum -a 256 *.dmg *.zip > MAC-SHA256SUMS.txt && cat MAC-SHA256SUMS.txt
+        run: shasum -a 256 GuardianPosse-LSOA-0.1.0-mac-arm64.dmg GuardianPosse-LSOA-0.1.0-mac-arm64.zip > MAC-SHA256SUMS.txt && cat MAC-SHA256SUMS.txt
 
       - name: Upload LSOA macOS artifacts
         uses: actions/upload-artifact@v4
         with:
           name: guardian-posse-lsoa-macos-arm64
           path: |
-            desktop/lsoa-agent/release/*.dmg
-            desktop/lsoa-agent/release/*.zip
+            desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.dmg
+            desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.zip
             desktop/lsoa-agent/release/MAC-SHA256SUMS.txt
             desktop/lsoa-agent/scripts/smoke-macos-release.sh
+            docs/offline-edition/LSOA_SPREADSHEET_MAC_RELEASE.md
           if-no-files-found: error
           retention-days: 14
 

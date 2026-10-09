@@ -103,7 +103,15 @@ def validate_payload(app, root):
                     if relative != "dist/spreadsheet-parser-worker.cjs":
                         raise ValueError(f"Unexpected unpacked source file: {relative}")
                     unpacked = app / "Contents/Resources/app.asar.unpacked" / relative
-                    if unpacked.is_symlink() or not unpacked.is_file():
+                    worker_paths = [
+                        unpacked,
+                        unpacked.parent,
+                        unpacked.parent.parent,
+                        unpacked.parent.parent.parent,
+                    ]
+                    if (any(candidate.is_symlink() for candidate in worker_paths)
+                            or not unpacked.is_file()
+                            or not unpacked.resolve().is_relative_to(app)):
                         raise ValueError(f"Missing regular unpacked worker: {relative}")
                     if unpacked.read_bytes() != local.read_bytes():
                         raise ValueError(f"Stale app payload: {relative}; rebuild before repacking")

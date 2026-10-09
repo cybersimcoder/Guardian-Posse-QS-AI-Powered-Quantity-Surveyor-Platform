@@ -143,6 +143,26 @@ class QaPackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot replace a signed app"):
             qa.validate_app(self.app, self.root)
 
+    def test_worker_file_and_parent_symlinks_are_rejected(self):
+        relative = "dist/spreadsheet-parser-worker.cjs"
+        contents = b"standalone parser"
+        (self.source.parent / "spreadsheet-parser-worker.cjs").write_bytes(contents)
+        self.write_asar({relative: contents}, {relative})
+        outside = self.root / "outside"
+        outside.mkdir()
+        (outside / "worker.cjs").write_bytes(contents)
+        target = self.app / "Contents/Resources/app.asar.unpacked" / relative
+        target.parent.mkdir(parents=True)
+        target.symlink_to(outside / "worker.cjs")
+        with self.assertRaisesRegex(ValueError, "Missing regular unpacked worker"):
+            qa.validate_payload(self.app, self.root)
+        target.unlink()
+        target.parent.rmdir()
+        (outside / target.name).write_bytes(contents)
+        target.parent.symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "Missing regular unpacked worker"):
+            qa.validate_payload(self.app, self.root)
+
     def test_typescript_and_source_maps_are_excluded_from_both_file_sets(self):
         (self.source.parent / "main.ts").write_text("source-only TypeScript")
         (self.regulations / "regulations.map").write_text("source map")
