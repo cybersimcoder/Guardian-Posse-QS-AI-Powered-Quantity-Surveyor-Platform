@@ -5,7 +5,7 @@ import test from "node:test";
 const read = (f) => fs.readFileSync(new URL(`../src-renderer/${f}`, import.meta.url), "utf8");
 const html = read("index.html");
 const js = read("app.js");
-const section = js.slice(js.indexOf("// ---- Native skill governance"));
+const section = js.slice(js.indexOf("// ---- Native skill governance"), js.indexOf("// ---- Offline recruiting"));
 
 test("panel ids referenced by script exist in html", () => {
   const ids = [...section.matchAll(/\$\("(governance-[a-z-]+)"\)/g)].map((m) => m[1]);

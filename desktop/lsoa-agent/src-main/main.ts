@@ -21,6 +21,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
+import { SpreadsheetWorkspace } from "./spreadsheet";
 import { verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvidence, type ApprovedModel } from "./model-approval";
 import { v4ChainHash, v5PreSealFields } from "./receipt-chain";
 import { makeReceiptRelayEnvelope, queueLocalReceipts, relayQueuedReceipts, SerialReceiptQueue, type ReceiptRelayEnvelope } from "./receipt-sync";
@@ -143,6 +144,15 @@ const overwatch = createOverwatchService({ platform: process.platform,
     async () => effect(), { observe: true })).value,
 });
 const hubConfigGeneration = createGenerationCounter();
+const spreadsheet = new SpreadsheetWorkspace({
+  govern: async (id, input, effect, observe = false) => (await skills.runtime.run(
+    id, input, ({ signal }) => effect(signal), { observe, forbidRetention: true },
+  )).value,
+  infer: async (prompt, signal) => {
+    if (getTrainingStatus().phase === "running") throw new Error("Spreadsheet model questions are paused during local training.");
+    return (await runLocalChat(prompt, await readConfig(), signal)).response;
+  },
+});
 
 function paths() {
   const home = app.getPath("home");
@@ -1073,7 +1083,7 @@ function installIpcHandlers(): void {
   ipcMain.handle("agent:skills:paused", async (_event, paused: unknown) => {
     if (typeof paused !== "boolean") throw new Error("Pause must be boolean.");
     await confirmControl(paused ? "Pause all governed actions and request active jobs to stop?" : "Resume governed action admission?");
-    if (paused) { skills.runtime.stopActive(); cancelTraining(); overwatch.stopWatch(); }
+    if (paused) { skills.runtime.stopActive(); cancelTraining(); overwatch.stopWatch(); spreadsheet.stopWatch(); }
     const result = await skills.runtime.setPaused(paused);
     return result;
   });
@@ -1082,6 +1092,7 @@ function installIpcHandlers(): void {
     await confirmControl(`${enabled ? "Enable" : "Revoke"} skill ${id}?`);
     const result = await skills.runtime.setSkillEnabled(id, enabled);
     if (!enabled && id === "model.training") cancelTraining();
+    if (!enabled && id.startsWith("spreadsheet.")) spreadsheet.stopWatch();
     return result;
   });
   ipcMain.handle("agent:skills:replay", (_event, id: unknown) => {
@@ -1192,6 +1203,19 @@ function installIpcHandlers(): void {
     if (typeof instruction !== "string") throw new Error("Instruction must be text.");
     return localChat(instruction);
   });
+  ipc.handle("agent:spreadsheet:status", () => spreadsheet.status());
+  ipc.handle("agent:spreadsheet:clear", () => spreadsheet.clear());
+  ipc.handle("agent:spreadsheet:select", async () => {
+    const result = await dialog.showOpenDialog({
+      title: "Choose a local, read-only company spreadsheet",
+      properties: ["openFile"],
+      filters: [{ name: "Excel workbook or CSV (no macros)", extensions: ["xlsx", "csv"] }],
+    });
+    if (result.canceled || !result.filePaths[0]) return spreadsheet.status();
+    return spreadsheet.select(result.filePaths[0]);
+  });
+  ipc.handle("agent:spreadsheet:watch", (_event, enabled: unknown) => spreadsheet.setWatch(enabled));
+  ipc.handle("agent:spreadsheet:ask", (_event, input: unknown) => spreadsheet.ask(input));
   ipc.handle("agent:recruiting:list", async (_event, apiBase: unknown) => {
     if (process.platform !== "darwin") throw new Error("Offline recruiting is supported on the Mac Hub.");
     const client = new RecruitingClient(apiBase);
@@ -1345,6 +1369,7 @@ if (!gotLock) {
   let quittingAfterTraining = false;
   app.on("before-quit", (event) => {
     overwatch.stopWatch();
+    spreadsheet.clear();
     if (quittingAfterTraining || getTrainingStatus().phase !== "running") return;
     event.preventDefault();
     quittingAfterTraining = true;

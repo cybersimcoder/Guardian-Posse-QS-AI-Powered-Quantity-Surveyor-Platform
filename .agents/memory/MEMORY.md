@@ -152,3 +152,4 @@
 - [Receipt verification latency](receipt-verification-latency.md) — sub-1 ms Governor receipt checks are a qualification target; complete timing and authenticated admission remain distinct.
 - [LSOA inside/outside governance](lsoa-inside-outside-governance.md) — inside observations, outside Hub execution, GP_RTOS evidence and optional cloud relay remain distinct.
 - [Offline Hub login-free access](offline-hub-login-free-boundary.md) — Hub computer only; automatic installation-operator access never grants human identity or privileged authority.
+- [LSOA spreadsheet custody](lsoa-spreadsheet-custody.md) — approved local questions and read-only watch stay separate from training, raw retention, and corrective authority.

@@ -18,7 +18,9 @@ const READS = new Set(["app:info", "agent:status", "agent:config", "agent:eviden
   "agent:nucleus:status", "training:status", "agent:overwatch:catalog", "agent:overwatch:skill",
   "agent:overwatch:scan", "agent:overwatch:watch:status", "training:cancel", "training:start", "agent:chat"]);
 // Picker reads happen first; main delegates the exact approved UTF-8 bytes to runtime.run before staging.
-const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", "agent:recruiting:run"]);
+const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", "agent:recruiting:run",
+  "agent:spreadsheet:select", "agent:spreadsheet:ask", "agent:spreadsheet:watch",
+  "agent:spreadsheet:status", "agent:spreadsheet:clear"]);
 const SECRET_CHANNELS = new Set(["agent:spiderclaw:enroll", "agent:hub:config", "training:select"]);
 
 async function consent(id: string, request?: { inputHash: string; byteCount: number; actionId: string }): Promise<"retain" | "hash-only" | "deny"> {

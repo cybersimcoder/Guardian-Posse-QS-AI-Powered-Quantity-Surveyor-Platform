@@ -148,3 +148,22 @@ textarea:focus, input[type="url"]:focus { border-color: rgba(99,230,178,.6); box
 .recruiting-panel label { display: block; color: var(--faint); font-size: 11px; margin: 12px 0 6px; }
 .recruiting-result { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; color: var(--muted); margin-top: 12px; }
 .recruiting-panel .recruit-row { display: flex; gap: 8px; align-items: center; padding: 8px 2px; font-size: 12px; }
+
+.sheet-panel { margin-top: 14px; }
+.sheet-panel label { display: block; color: var(--faint); font-size: 11px; margin: 12px 0 6px; }
+.sheet-panel select, .sheet-panel input[type="text"] { width: 100%; color: var(--text); background: rgba(0,0,0,.24); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+.sheet-panel button:focus-visible, .sheet-panel select:focus-visible, .sheet-panel input:focus-visible, .sheet-preview-wrap:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.sheet-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 18px; margin: 12px 0; }
+.sheet-meta dt { color: var(--faint); font-size: 11px; }
+.sheet-meta dd { margin: 2px 0 0; font: 11px ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.sheet-stale { border: 1px solid rgba(244,200,107,.5); color: var(--amber); border-radius: 8px; padding: 10px 12px; font-size: 12px; margin: 10px 0; }
+.sheet-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.sheet-preview-wrap { max-height: 260px; overflow: auto; margin: 16px 0; border: 1px solid var(--border); border-radius: 8px; }
+.sheet-preview { width: 100%; border-collapse: collapse; font-size: 11px; }
+.sheet-preview th, .sheet-preview td { text-align: left; padding: 6px 10px; border-bottom: 1px solid rgba(149,226,204,.08); overflow-wrap: anywhere; }
+.sheet-preview th { color: var(--green); font: 10px ui-monospace, Menlo, monospace; white-space: nowrap; width: 90px; }
+.sheet-answer { margin-top: 14px; font-size: 12px; line-height: 1.6; }
+.sheet-answer .sheet-reply { white-space: pre-wrap; border-left: 2px solid var(--green-deep); padding-left: 10px; }
+.sheet-answer .sheet-review { color: var(--amber); }
+.sheet-answer.busy { opacity: .6; }
+@media (max-width: 740px) { .sheet-controls { grid-template-columns: 1fr; } }

@@ -3,6 +3,40 @@
 This package is the native application that the public `install.sh` bootstrap
 prepares for. It is separate from the Kojie Field Toolkit.
 
+## Local Spreadsheet Workspace
+
+The native GUI accepts **.xlsx and .csv** through the OS file picker. Select a
+workbook, inspect its addressed preview, and select a sheet. Freeform questions
+use only the configured loopback Ollama model and a bounded cell extract; answers
+must cite actual supplied cells and remain human-reviewed interpretations.
+There is no cloud-model fallback. Sum, missing-value and duplicate checks run
+locally without a model: enter a column letter (for example `B`). Row 1 is treated
+as the header. Duplicate matching is exact and case-sensitive. Totals reject
+non-numeric values and use compensated binary floating-point arithmetic, not
+an inferred currency precision.
+
+Workbooks are read-only and held in session memory. No formulas or macros are
+executed, and deterministic checks reject formula cells with potentially stale
+cached values. Export independently verified values to CSV when necessary.
+Bounds are 8 MiB per source file, 10 sheets, 5,000 rows / 100 columns per sheet,
+20,000 populated cells, and 1 MiB of extracted text. Unsupported/oversized input
+fails explicitly; it is not silently truncated. Excel parsing runs in a bounded
+worker with actual ZIP-expansion validation.
+
+**Start watching file** authorizes selected-file hash monitoring every 30 seconds,
+not automated remediation or business-rule certification. Missing/changed files
+block questions; reselect the file to approve a fresh snapshot. Every question
+rechecks source bytes before and after inference even when watch is off. Pause
+or skill revocation stops monitoring. Clear removes the visible workspace and
+aborts its pending model question.
+
+Workbook actions use the native governed ledger with hashes only; no raw workbook
+retention or relay is introduced. Uploads and answers do **not** train a model or
+approve a training corpus. The separately approved LoRA workflow is unchanged.
+Build with `pnpm --filter @workspace/lsoa-agent run build`. Existing installed
+applications need an updated native build; this source change does not update
+already-installed Macs or publish a signed/notarized release.
+
 ## Local development
 
 ### Unsigned Mac QA archive integrity

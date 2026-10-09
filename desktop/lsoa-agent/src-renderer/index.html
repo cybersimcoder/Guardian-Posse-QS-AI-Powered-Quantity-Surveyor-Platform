@@ -296,6 +296,38 @@
         <pre id="recruiting-result" class="recruiting-result"></pre>
       </section>
 
+      <section class="panel sheet-panel" aria-labelledby="sheet-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">LOCAL SPREADSHEET WORKSPACE</p><h2 id="sheet-heading">Ask about a selected workbook</h2></div>
+          <span id="sheet-state" class="chip" role="status">No workbook</span>
+        </div>
+        <p class="panel-copy">Choose one local Excel or CSV file. The full workbook stays in the native main process; this view receives only a bounded preview. Formulas are not executed, and cached values may be stale. Session memory only; nothing is saved by this page. Monitoring detects changes to the selected file only; it does not remediate anything or certify business controls. Selecting the same workbook again refreshes a stale snapshot.</p>
+        <div class="overwatch-actions">
+          <button id="sheet-select" class="secondary-button" type="button">Choose Excel or CSV file</button>
+          <button id="sheet-watch" class="secondary-button" type="button" disabled>Start watching file</button>
+          <button id="sheet-clear" class="text-button" type="button" disabled>Clear workspace</button>
+        </div>
+        <p id="sheet-message" class="form-message" role="status" aria-live="polite"></p>
+        <dl id="sheet-meta" class="sheet-meta" hidden></dl>
+        <div id="sheet-stale" class="sheet-stale" role="alert" hidden>The file changed after this snapshot was captured. Questions are blocked. Choose the same workbook again to refresh.</div>
+        <div id="sheet-work" hidden>
+          <div class="sheet-controls">
+            <div><label for="sheet-sheet">Sheet</label><select id="sheet-sheet"></select></div>
+            <div><label for="sheet-op">Operation</label><select id="sheet-op"><option value="question">Question</option><option value="sum">Sum a column</option><option value="missing">Find missing values</option><option value="duplicates">Find duplicates</option></select></div>
+            <div><label for="sheet-column">Column letter (for example B)</label><input id="sheet-column" type="text" autocomplete="off" maxlength="2" disabled /></div>
+          </div>
+          <div id="sheet-preview-wrap" class="sheet-preview-wrap" tabindex="0" role="region" aria-label="Sheet preview"></div>
+          <form id="sheet-form">
+            <label for="sheet-question">Question</label>
+            <textarea id="sheet-question" rows="2" required></textarea>
+            <div class="overwatch-actions"><button id="sheet-ask" class="primary-button" type="submit">Ask locally</button></div>
+          </form>
+          <div id="sheet-answer" class="sheet-answer" aria-live="polite"></div>
+        </div>
+        <div id="sheet-changes" class="overwatch-list"></div>
+        <p class="privacy-note">Answers are not model training and are not an audit opinion. Check cited cells against the source file before relying on them.</p>
+      </section>
+
       <section class="panel evidence-panel">
         <div class="panel-heading">
           <div><p class="eyebrow">LOCAL PROOF</p><h2>Evidence history</h2></div>
@@ -314,5 +346,6 @@
       </footer>
     </main>
     <script src="./app.js"></script>
+    <script src="./spreadsheet.js"></script>
   </body>
 </html>

@@ -2973,6 +2973,9 @@ importers:
       '@workspace/cyber-overwatch':
         specifier: workspace:*
         version: link:../../lib/cyber-overwatch
+      exceljs:
+        specifier: ^4.4.0
+        version: 4.4.0
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -2986,6 +2989,9 @@ importers:
       electron-builder:
         specifier: ^26.15.3
         version: 26.15.3
+      jsdom:
+        specifier: 25.0.1
+        version: 25.0.1
       rimraf:
         specifier: ^6.0.1
         version: 6.1.3
@@ -16654,7 +16660,7 @@ snapshots:
     dependencies:
       bytes: 3.1.2
       http-errors: 2.0.1
-      iconv-lite: 0.7.2
+      iconv-lite: 0.7.3
       unpipe: 1.0.0
 
   rdf-canonize@3.4.0:

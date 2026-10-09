@@ -1,6 +1,12 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 const lsoaAgent = {
+  selectSpreadsheet: () => ipcRenderer.invoke("agent:spreadsheet:select"),
+  getSpreadsheetStatus: () => ipcRenderer.invoke("agent:spreadsheet:status"),
+  clearSpreadsheet: () => ipcRenderer.invoke("agent:spreadsheet:clear"),
+  setSpreadsheetWatch: (enabled: boolean) => ipcRenderer.invoke("agent:spreadsheet:watch", enabled),
+  askSpreadsheet: (input: { sheet: string; operation: "question" | "sum" | "missing" | "duplicates"; column?: string; question: string }) =>
+    ipcRenderer.invoke("agent:spreadsheet:ask", input),
   listRecruitingTasks: (apiBase: string) => ipcRenderer.invoke("agent:recruiting:list", apiBase),
   runRecruitingTask: (apiBase: string, id: string) => ipcRenderer.invoke("agent:recruiting:run", apiBase, id),
   getSkillGovernance: () => ipcRenderer.invoke("agent:skills:status"),
