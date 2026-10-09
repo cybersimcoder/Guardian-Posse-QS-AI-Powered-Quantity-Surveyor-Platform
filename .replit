@@ -22,7 +22,7 @@ env = { "CI" = "true" }
 args = [
   "bash",
   "-lc",
-  "set -e; bash scripts/stage-api-production-runtime.sh; rm -rf attached_assets .cache .local desktop/lsoa-agent/release/mac-arm64 desktop/lsoa-agent/release/linux-unpacked desktop/lsoa-agent/release/linux-arm64-unpacked desktop/lsoa-agent/release/win-unpacked desktop/*/resources/web desktop/*/dist; pnpm store prune || true",
+  "set -e; bash scripts/stage-api-production-runtime.sh; node scripts/cleanup-deployment-artifacts.mjs attached_assets .cache .local desktop/lsoa-agent/release/mac-arm64 desktop/lsoa-agent/release/linux-unpacked desktop/lsoa-agent/release/linux-arm64-unpacked desktop/lsoa-agent/release/win-unpacked desktop/*/resources/web desktop/*/dist; pnpm store prune || true",
 ]
 env = { "CI" = "true" }
 
