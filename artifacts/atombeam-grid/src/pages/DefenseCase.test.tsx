@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { BOUNDARIES, PHASES, REPLAY_OFFSETS_SECONDS, simulateBoundary, type BoundaryId, type ProductId } from "./defenseCaseModel";
 import DefenseCase from "./DefenseCase";
 
 // The owner-scoped live lane has its own tests; these assertions isolate the
 // local replay so its controls cannot accidentally start a network request.
-vi.mock("./DefenseLiveSignals", () => ({ default: () => null }));
-vi.mock("./DefenseTelemetry", () => ({ default: () => null }));
+vi.mock("./DefenseLiveSignals", () => ({ default: () => <div data-testid="mock-fleet-telemetry">Signed receipt source</div> }));
+vi.mock("./DefenseTelemetry", () => ({ default: ({ view }: { view?: string }) => <div data-testid="mock-source-telemetry">{view}</div> }));
 
 afterEach(() => {
   cleanup();
@@ -52,7 +52,7 @@ describe("Pi Fleet defense-case synthetic replay", () => {
     expect(screen.getByTestId("section-synthetic-replay").textContent).toContain("SYNTHETIC REPLAY");
     expect(screen.getByTestId("link-defense-back-fleet").getAttribute("href")).toBe("/pi-fleet");
     expect(screen.getByTestId("link-defense-product-governance").getAttribute("href")).toBe("/pi-fleet");
-    expect(screen.getByTestId("table-control-mapping").querySelectorAll("tbody tr")).toHaveLength(5);
+    expect(screen.queryByTestId("table-control-mapping")).toBeNull();
     expect(screen.getByTestId("text-replay-stage").textContent).toBe("Awaiting playback");
     expect((screen.getByTestId("button-download-simulation") as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByTestId("button-advance-simulation"));
@@ -106,5 +106,40 @@ describe("Pi Fleet defense-case synthetic replay", () => {
   it("remains registered as an exact route from the fleet", () => {
     expect(readFileSync("src/App.tsx", "utf8")).toContain('<Route path="/pi-fleet/defense-case" component={DefenseCase} />');
     expect(readFileSync("src/pages/PiFleetDashboard.tsx", "utf8")).toContain('<Link href="/pi-fleet/defense-case" data-testid="link-defense-case"');
+  });
+
+  it("opens three separate telemetry modals on demand and closes each before mounting another source", async () => {
+    render(<DefenseCase />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByTestId("mock-fleet-telemetry")).toBeNull();
+    expect(screen.queryByTestId("mock-source-telemetry")).toBeNull();
+    for (const source of ["fleet", "alerts", "relay"]) {
+      fireEvent.click(screen.getByTestId(`button-telemetry-${source}`));
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
+      expect(screen.getByTestId(`modal-telemetry-${source}`)).toBeTruthy();
+      if (source === "fleet") {
+        expect(screen.getByTestId("mock-fleet-telemetry")).toBeTruthy();
+        expect(screen.queryByTestId("mock-source-telemetry")).toBeNull();
+      } else {
+        expect(screen.getByTestId("mock-source-telemetry").textContent).toBe(source);
+        expect(screen.queryByTestId("mock-fleet-telemetry")).toBeNull();
+      }
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
+      expect(screen.queryByRole("dialog")).toBeNull();
+      await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId(`button-telemetry-${source}`)));
+    }
+    fireEvent.click(screen.getByTestId("button-telemetry-fleet"));
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("removes passive copy while keeping scenario controls and essential provenance", () => {
+    render(<DefenseCase />);
+    expect(screen.queryByText("From model to evidence.")).toBeNull();
+    expect(screen.queryByText("Prove the stop point")).toBeNull();
+    expect(screen.queryByText("Keep provenance separate")).toBeNull();
+    expect(screen.getByText(/No live enforcement/)).toBeTruthy();
+    expect(screen.getByTestId("button-toggle-playback")).toBeTruthy();
+    expect(screen.getByTestId("button-download-simulation")).toBeTruthy();
   });
 });

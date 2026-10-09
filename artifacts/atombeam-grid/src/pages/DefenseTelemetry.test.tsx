@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import DefenseTelemetry from "./DefenseTelemetry";
 
@@ -13,9 +13,9 @@ vi.mock("./defenseTelemetryApi", async importOriginal => ({
   fetchRelayTransport: telemetry.fetchRelayTransport,
 }));
 
-function mount() {
+function mount(mode: "all" | "alerts" | "relay" = "all") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
-  const view = render(<QueryClientProvider client={client}><DefenseTelemetry /></QueryClientProvider>);
+  const view = render(<QueryClientProvider client={client}><DefenseTelemetry view={mode} /></QueryClientProvider>);
   return { ...view, client };
 }
 
@@ -27,6 +27,18 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe("Defense Case telemetry", () => {
+  it.each(["alerts", "relay"] as const)("reads and retries only the selected %s source", async mode => {
+    const selected = mode === "alerts" ? telemetry.fetchReceiptAlerts : telemetry.fetchRelayTransport;
+    const other = mode === "alerts" ? telemetry.fetchRelayTransport : telemetry.fetchReceiptAlerts;
+    selected.mockRejectedValue(new Error("Source unavailable"));
+    mount(mode);
+    await screen.findByRole("alert");
+    expect(selected).toHaveBeenCalledTimes(1);
+    expect(other).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(selected).toHaveBeenCalledTimes(2));
+    expect(other).not.toHaveBeenCalled();
+  });
   it("does not request protected sources before sign-in, and keeps the vectors unverified", () => {
     auth.useAuth.mockReturnValue({ isLoaded: true, isSignedIn: false, userId: null, getToken: vi.fn() });
     mount();
