@@ -6,7 +6,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const ExcelJS = require("exceljs");
-const { SpreadsheetWorkspace, readSpreadsheetFile, parseIsolated } = require("../dist/spreadsheet.js");
+const { SpreadsheetWorkspace, readSpreadsheetFile, parseIsolated, spreadsheetWorkerPath } = require("../dist/spreadsheet.js");
 const { parseSpreadsheet, checkXlsxArchive } = require("../dist/spreadsheet-parser.js");
 
 async function fixture(t, options = {}) {
@@ -172,4 +172,19 @@ test("in-flight failure cannot mark a newly selected workbook stale", async t =>
   finish();
   await assert.rejects(result, /Old model failure/);
   assert.equal(workspace.status().stale, false);
+});
+test("packaged worker runs without node_modules or Electron ASAR access", async t => {
+  const { Worker } = await import("node:worker_threads");
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "lsoa-packaged-worker-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const directory = path.join(root, "Contents/Resources/app.asar.unpacked/dist");
+  await fs.mkdir(directory, { recursive: true });
+  const destination = path.join(directory, "spreadsheet-parser-worker.cjs");
+  await fs.copyFile(new URL("../dist/spreadsheet-parser-worker.cjs", import.meta.url), destination);
+  assert.equal(spreadsheetWorkerPath(path.join(root, "Contents/Resources/app.asar/dist")), destination);
+  const worker = new Worker(destination, { workerData: { spreadsheet: true, bytes: Buffer.from("Name,Amount\nA,10\n"), extension: ".csv" } });
+  t.after(() => worker.terminate());
+  const result = await new Promise((resolve, reject) => { worker.once("message", resolve); worker.once("error", reject); });
+  assert.equal(result.error, undefined);
+  assert.equal(result.sheets[0].cells.find(cell => cell.address === "B2").value, "10");
 });

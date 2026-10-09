@@ -21,7 +21,9 @@ for (const file of ["dist/main.js", "dist/preload.js", "dist/nucleus-ingress.js"
 }
 walk(path.join(native, "dist"));
 entries.push("artifacts/api-server/src/routes/lsoa.ts", "artifacts/api-server/src/lib/lsoaNativeIngress.ts",
-  "docs/offline-edition/LSOA_INSIDE_OUTSIDE_GOVERNANCE_HANDOFF.md");
+  "docs/offline-edition/LSOA_INSIDE_OUTSIDE_GOVERNANCE_HANDOFF.md",
+  "docs/offline-edition/LSOA_SPREADSHEET_MAC_RELEASE.md",
+  ".github/workflows/release-lsoa-agent.yml");
 entries.sort();
 const hash = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 const manifest = { schema: "guardian-posse.lsoa-governance-review-package.v1",

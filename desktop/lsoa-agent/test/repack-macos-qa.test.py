@@ -36,7 +36,7 @@ class QaPackageTests(unittest.TestCase):
         (self.source.parent.parent / "package.json").write_text(json.dumps({"main": "dist/main.js"}))
         self.write_asar()
 
-    def write_asar(self, extra_files=None):
+    def write_asar(self, extra_files=None, unpacked_files=None):
         files = {
             "dist/main.js": self.source.read_bytes(),
             "regulations/rule.json": self.regulation_source.read_bytes(),
@@ -49,9 +49,11 @@ class QaPackageTests(unittest.TestCase):
             node = tree
             for part in parts[:-1]:
                 node = node["files"].setdefault(part, {"files": {}})
-            node["files"][parts[-1]] = {
-                "offset": str(len(payload)), "size": len(contents),
-            }
+            node["files"][parts[-1]] = (
+                {"unpacked": True, "size": len(contents)}
+                if path in (unpacked_files or set())
+                else {"offset": str(len(payload)), "size": len(contents)}
+            )
             payload.extend(contents)
         header = json.dumps(tree).encode()
         (self.app / "Contents/Resources/app.asar").write_bytes(
@@ -118,6 +120,27 @@ class QaPackageTests(unittest.TestCase):
     def test_extra_stale_asar_file_is_rejected(self):
         self.write_asar({"dist/old-bundle.js": b"stale build output"})
         with self.assertRaisesRegex(ValueError, "extra packaged files: dist/old-bundle.js"):
+            qa.validate_app(self.app, self.root)
+
+    def test_standalone_worker_requires_exact_unpacked_bytes(self):
+        relative = "dist/spreadsheet-parser-worker.cjs"
+        contents = b"standalone parser"
+        (self.source.parent / "spreadsheet-parser-worker.cjs").write_bytes(contents)
+        self.write_asar({relative: contents}, {relative})
+        target = self.app / "Contents/Resources/app.asar.unpacked" / relative
+        with self.assertRaisesRegex(ValueError, "Missing regular unpacked worker"):
+            qa.validate_app(self.app, self.root)
+        target.parent.mkdir(parents=True)
+        target.write_bytes(contents)
+        self.assertEqual(qa.validate_app(self.app, self.root), self.app)
+        target.write_bytes(b"stale")
+        with self.assertRaisesRegex(ValueError, "Stale app payload"):
+            qa.validate_app(self.app, self.root)
+
+    def test_payload_parity_does_not_allow_qa_repacking_a_signed_app(self):
+        (self.app / "Contents/_CodeSignature").mkdir()
+        self.assertEqual(qa.validate_payload(self.app, self.root), self.app)
+        with self.assertRaisesRegex(ValueError, "cannot replace a signed app"):
             qa.validate_app(self.app, self.root)
 
     def test_typescript_and_source_maps_are_excluded_from_both_file_sets(self):

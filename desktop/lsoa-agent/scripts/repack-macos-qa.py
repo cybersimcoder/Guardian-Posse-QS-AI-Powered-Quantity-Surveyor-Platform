@@ -36,15 +36,13 @@ def _asar_runtime_entries(name, directory):
     return entries
 
 
-def validate_app(app, root):
+def validate_payload(app, root):
     app = Path(app).resolve()
     plist = plistlib.loads((app / "Contents/Info.plist").read_bytes())
     if plist.get("CFBundleIdentifier") != "com.guardianposse.lsoa":
         raise ValueError("Unexpected app identity")
     if plist.get("CFBundleShortVersionString") != "0.1.0":
         raise ValueError("Unexpected app version")
-    if any(app.rglob("_CodeSignature")):
-        raise ValueError("QA repacking cannot replace a signed app")
     executable = app / "Contents/MacOS" / plist["CFBundleExecutable"]
     with executable.open("rb") as f:
         magic, cpu = struct.unpack("<II", f.read(8))
@@ -101,12 +99,27 @@ def validate_app(app, root):
                 raise ValueError(f"ASAR {directory} file set differs from local runtime files ({'; '.join(details)})")
             for relative, local in expected.items():
                 entry = packaged[relative]
-                if entry.get("unpacked") or "offset" not in entry:
+                if entry.get("unpacked"):
+                    if relative != "dist/spreadsheet-parser-worker.cjs":
+                        raise ValueError(f"Unexpected unpacked source file: {relative}")
+                    unpacked = app / "Contents/Resources/app.asar.unpacked" / relative
+                    if unpacked.is_symlink() or not unpacked.is_file():
+                        raise ValueError(f"Missing regular unpacked worker: {relative}")
+                    if unpacked.read_bytes() != local.read_bytes():
+                        raise ValueError(f"Stale app payload: {relative}; rebuild before repacking")
+                    continue
+                if "offset" not in entry:
                     raise ValueError(f"Expected an ASAR-contained source file: {relative}")
                 f.seek(data_start + int(entry["offset"]))
                 if f.read(entry["size"]) != local.read_bytes():
                     raise ValueError(f"Stale app payload: {relative}; rebuild before repacking")
     return app
+
+
+def validate_app(app, root):
+    if any(Path(app).rglob("_CodeSignature")):
+        raise ValueError("QA repacking cannot replace a signed app")
+    return validate_payload(app, root)
 
 
 def repack(app, destination):

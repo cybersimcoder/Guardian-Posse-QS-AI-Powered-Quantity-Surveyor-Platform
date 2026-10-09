@@ -37,6 +37,12 @@ Build with `pnpm --filter @workspace/lsoa-agent run build`. Existing installed
 applications need an updated native build; this source change does not update
 already-installed Macs or publish a signed/notarized release.
 
+The spreadsheet worker is bundled with its JavaScript dependencies and shipped
+outside `app.asar`. Both QA and production payload checks verify the exact worker
+bytes against the source build. See
+`docs/offline-edition/LSOA_SPREADSHEET_MAC_RELEASE.md` for the on-Mac test and
+production acceptance checklist.
+
 ## Local development
 
 ### Unsigned Mac QA archive integrity

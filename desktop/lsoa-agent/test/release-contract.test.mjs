@@ -57,6 +57,7 @@ test("tagged releases refuse the unsigned fallback", () => {
   assert.match(workflow, /GITHUB_REF.*refs\/tags/);
   assert.match(workflow, /Refusing tagged publication without complete Apple signing/);
   assert.match(workflow, /smoke-macos-release\.sh/);
+  assert.match(workflow, /GITHUB_REF:-.*refs\/tags\/\*.*\|\|.*ALLOW_UNSIGNED:-false.*!= "true"/);
 });
 
 test("native release surface does not reference admin credentials", () => {

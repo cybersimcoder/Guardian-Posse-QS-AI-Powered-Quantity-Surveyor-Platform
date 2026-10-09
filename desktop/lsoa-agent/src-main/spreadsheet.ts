@@ -41,9 +41,14 @@ export async function readSpreadsheetFile(filePath: string) {
   } finally { await handle.close(); }
 }
 
+export function spreadsheetWorkerPath(runtimeDirectory = __dirname) {
+  // Packaged Worker threads read a real, dependency-complete file, not ASAR.
+  return path.join(runtimeDirectory.replace(/app\.asar([/\\])/, "app.asar.unpacked$1"), "spreadsheet-parser-worker.cjs");
+}
+
 export function parseIsolated(bytes: Buffer, extension: string): Promise<SheetData[]> {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(path.join(__dirname, "spreadsheet-parser.js"), {
+    const worker = new Worker(spreadsheetWorkerPath(), {
       workerData: { spreadsheet: true, bytes, extension },
       resourceLimits: { maxOldGenerationSizeMb: 128, maxYoungGenerationSizeMb: 16 },
     });

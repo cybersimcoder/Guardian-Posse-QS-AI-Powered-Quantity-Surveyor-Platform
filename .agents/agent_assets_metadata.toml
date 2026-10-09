@@ -2132,3 +2132,45 @@ mtime_ms = 1791554355779
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6e9e486c-c811-4632-8111-197f4f5a82c1/9c10243e-2cb4-4fe9-8f6b-d41c79e2649c"
 storage_version_token = "1791554688182069"
 content_type = "text/html"
+
+[[outputs]]
+id = "ghWN_jpoXaFam3Zy8tOrA"
+uri = "file://desktop/lsoa-agent/release/LSOA-Mac-QA-Transport-Part-1-of-2.zip"
+type = "unspecified"
+title = "LSOA Mac QA — Part 1 of 2"
+description = "Unsigned Apple Silicon test package, first transport part. Download both parts; reassemble and verify using the attached guide before extracting the app."
+logical_id = "899533be-d238-4941-98fb-c71a962c7999"
+content_hash = "sha256:64f5b7ad732393fb6e52696ffcf2e508080c48b85ff035fd40742337c046990b"
+size = 61374005
+mtime_ms = 1791559432123
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/899533be-d238-4941-98fb-c71a962c7999/2c2e67e1-a87e-458f-a967-822422c3dc0b"
+storage_version_token = "1791559460512023"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "qzwY5Kii4yjlAor-GjvHb"
+uri = "file://desktop/lsoa-agent/release/LSOA-Mac-QA-Transport-Part-2-of-2.zip"
+type = "unspecified"
+title = "LSOA Mac QA — Part 2 of 2"
+description = "Second transport part of the same native QA archive. Not independently installable. Production signing, notarization, and on-Mac acceptance remain outstanding."
+logical_id = "83bdd884-0e10-4a11-a189-154b15254761"
+content_hash = "sha256:686c8c28a17ef6268801b2c84daf6944fd99d9e78aa0bddd64cc7bf1be52c9d1"
+size = 61374004
+mtime_ms = 1791559432327
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/83bdd884-0e10-4a11-a189-154b15254761/9b9bf281-8c70-4c42-a0e7-0b38633bccb6"
+storage_version_token = "1791559461948626"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "MCIzI5KtCjDV4bWYsBmX3"
+uri = "file://desktop/lsoa-agent/release/LSOA-Spreadsheet-Mac-Testing-and-Production-Handoff.pdf"
+type = "pdf"
+title = "LSOA Mac — Testing and Production Guide"
+description = "Reassembly commands and exact checksum, spreadsheet test cases, state-preservation guidance, and the remaining production acceptance requirements."
+logical_id = "e298e637-19b3-4d10-a7e5-2fa3d36fe9fd"
+content_hash = "sha256:c575465573785b5a76c66a67c437b7d112098fc391dd950823ee8f23974fbd7f"
+size = 8345
+mtime_ms = 1791559436655
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e298e637-19b3-4d10-a7e5-2fa3d36fe9fd/87bd4a38-532a-443f-a52b-d7a83b27faba"
+storage_version_token = "1791559462525050"
+content_type = "application/pdf"
