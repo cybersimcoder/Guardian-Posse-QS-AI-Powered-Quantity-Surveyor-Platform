@@ -87,6 +87,12 @@ test("all Mac artifacts receive source parity and signed status follows Apple ch
   assert.doesNotMatch(mac, /release\/\*\.(?:zip|dmg)/);
 });
 
+test("Mac CI retains a frozen install using the source workspace pnpm generation", () => {
+  const mac = workflow.split("  macos-arm64:\n")[1].split("\n  publish:")[0];
+  assert.match(mac, /name: Setup pnpm\n\s+uses: pnpm\/action-setup@v4\n\s+with:\n\s+version: 10\.26\.1/);
+  assert.match(mac, /run: pnpm install --frozen-lockfile/);
+  assert.doesNotMatch(mac, /--no-frozen-lockfile/);
+});
 test("native release surface does not reference admin credentials", () => {
   for (const source of [packageJson, builder, workflow, smoke, linuxPackageCheck, linuxArm64PackageCheck, windowsPackageCheck, releaseHashCheck]) {
     assert.doesNotMatch(JSON.stringify(source), /ADMIN_KEY|SESSION_SECRET|RELAY_OPERATOR_KEY/);

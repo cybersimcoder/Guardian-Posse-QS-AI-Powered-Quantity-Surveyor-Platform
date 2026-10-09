@@ -2990,7 +2990,7 @@ importers:
         specifier: ^26.15.3
         version: 26.15.3
       esbuild:
-        specifier: ^0.28.2
+        specifier: 0.28.2
         version: 0.28.2
       jsdom:
         specifier: 25.0.1
