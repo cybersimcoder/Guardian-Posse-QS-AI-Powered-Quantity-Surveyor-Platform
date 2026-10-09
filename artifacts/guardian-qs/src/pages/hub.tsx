@@ -18,6 +18,7 @@ import { SecureLawInfraModal } from "@/components/SecureLawInfraModal";
 import GpStackModal from "@/components/GpStackModal";
 import AiGovernanceMap from "@/components/AiGovernanceMap";
 import { getApiBase } from "@/lib/api";
+import { resolveHubUrl } from "@/lib/hubUrl";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
@@ -385,7 +386,7 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
           {p.links.map(l => (
             <a
               key={l.href}
-              href={l.href}
+              href={resolveHubUrl(l.href)}
               className={`inline-flex items-center gap-1.5 text-sm font-medium ${t.text} hover:opacity-80 transition-opacity`}
             >
               {l.label}
@@ -400,7 +401,7 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
   return (
     <motion.a
       {...cardReveal(i)}
-      href={p.href}
+      href={resolveHubUrl(p.href)}
       className="glass-panel group relative rounded-xl border border-border p-9 flex flex-col transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)] hover:-translate-y-0.5"
       data-testid={`hub-product-${p.title.toLowerCase().replace(/\s+/g, "-")}`}
     >
@@ -599,7 +600,7 @@ function LaunchAiGovernerModal({ open, onClose, platformScores }: { open: boolea
                 return (
                   <a
                     key={e.name}
-                    href={e.href}
+                    href={resolveHubUrl(e.href)}
                     className="group flex items-center gap-4 rounded-xl border border-border/40 bg-white/2 px-4 py-3 hover:border-primary/30 hover:bg-primary/5 transition-all"
                   >
                     <div className="flex-1 min-w-0">
@@ -1904,7 +1905,7 @@ export default function Hub() {
 
             {/* Talent Scout */}
             <a
-              href="/talent-scout/"
+              href={resolveHubUrl("/talent-scout/")}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border/50 text-muted-foreground font-semibold text-sm hover:border-primary/40 hover:text-foreground transition-colors"
             >
               <Users className="w-4 h-4" />
@@ -1913,7 +1914,7 @@ export default function Hub() {
 
             {/* Nuclear Calculators — PRIMARY CTA */}
             <a
-              href="/kojie-tools/"
+              href={resolveHubUrl("/kojie-tools/")}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cyan-500 text-background font-bold text-sm hover:bg-cyan-400 transition-colors shadow-[0_4px_24px_-4px_rgba(0,229,255,0.55)]"
             >
               <Atom className="w-4 h-4" />
@@ -1922,7 +1923,7 @@ export default function Hub() {
 
             {/* GP Governance */}
             <a
-              href="/guardianposse-grid/"
+              href={resolveHubUrl("/guardianposse-grid/")}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/18 hover:border-cyan-400/60 transition-colors"
             >
               <Network className="w-4 h-4" />
@@ -1949,7 +1950,7 @@ export default function Hub() {
             ].map(({ label, href, Icon }) => (
               <a
                 key={href}
-                href={href}
+                href={resolveHubUrl(href)}
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-border/40 bg-background/30 text-muted-foreground text-xs font-medium hover:border-cyan-500/50 hover:bg-cyan-500/5 hover:text-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 transition-colors"
               >
                 <Icon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1966,7 +1967,7 @@ export default function Hub() {
             className="text-center mt-5"
           >
             <a
-              href="/forward-plan-engine/"
+              href={resolveHubUrl("/forward-plan-engine/")}
               className="text-[11px] font-mono text-muted-foreground/50 hover:text-cyan-400/80 transition-colors underline underline-offset-2"
             >
               See the full partnership story →
@@ -2028,7 +2029,7 @@ export default function Hub() {
               </div>
             </div>
             <a
-              href="/kojie-tools/"
+              href={resolveHubUrl("/kojie-tools/")}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-amber-500/30 bg-amber-500/8 text-amber-300 text-xs font-mono font-semibold hover:bg-amber-500/15 hover:border-amber-400/50 transition-all shrink-0"
             >
               <Calculator className="h-3.5 w-3.5" />
@@ -2153,7 +2154,7 @@ export default function Hub() {
             ].map((tool, i) => (
               <motion.a
                 key={tool.path}
-                href={tool.path}
+                href={resolveHubUrl(tool.path)}
                 {...cardReveal(i)}
                 className={`flex flex-col gap-2.5 p-4 rounded-xl border ${tool.border} ${tool.bg} transition-all group cursor-pointer`}
               >
@@ -2183,14 +2184,14 @@ export default function Hub() {
             ].map(t => (
               <a
                 key={t.path}
-                href={t.path}
+                href={resolveHubUrl(t.path)}
                 className="px-2.5 py-1 rounded border border-border/40 bg-background/50 text-[11px] text-muted-foreground hover:text-foreground hover:border-amber-500/40 transition-colors font-mono"
               >
                 {t.name}
               </a>
             ))}
             <a
-              href="/kojie-tools/"
+              href={resolveHubUrl("/kojie-tools/")}
               className="ml-auto text-[11px] font-mono text-amber-400/70 hover:text-amber-300 transition-colors underline underline-offset-2"
             >
               All 50+ nuclear tools →
@@ -2536,7 +2537,7 @@ export default function Hub() {
               </div>
               <div className="flex flex-wrap gap-3 pt-1">
                 <a
-                  href="/guardianposse-grid/aigoverner-rtos"
+                  href={resolveHubUrl("/guardianposse-grid/aigoverner-rtos")}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors"
                 >
                   <Cpu className="w-3.5 h-3.5" />
@@ -2544,7 +2545,7 @@ export default function Hub() {
                   <ArrowUpRight className="w-3 h-3" />
                 </a>
                 <a
-                  href="/guardianposse-grid/on-prem-deploy"
+                  href={resolveHubUrl("/guardianposse-grid/on-prem-deploy")}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-400 hover:text-violet-300 transition-colors"
                 >
                   <Network className="w-3.5 h-3.5" />
@@ -2552,7 +2553,7 @@ export default function Hub() {
                   <ArrowUpRight className="w-3 h-3" />
                 </a>
                 <a
-                  href="/guardianposse-grid/pcm-testbed"
+                  href={resolveHubUrl("/guardianposse-grid/pcm-testbed")}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <Globe className="w-3.5 h-3.5" />
@@ -2848,7 +2849,7 @@ export default function Hub() {
               <motion.a
                 key={a.fam}
                 {...cardReveal(i)}
-                href={a.href}
+                href={resolveHubUrl(a.href)}
                 className="glass-panel group relative rounded-xl border border-border p-5 flex flex-col hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)] hover:-translate-y-0.5 transition-all"
               >
                 <div className="flex items-start justify-between mb-3">
@@ -2888,7 +2889,7 @@ export default function Hub() {
                 <motion.a
                   key={p.title}
                   {...cardReveal(i)}
-                  href={p.href}
+                  href={resolveHubUrl(p.href)}
                   data-testid={`hub-platform-${p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}`}
                   className="glass-panel group relative rounded-xl border border-border p-6 flex flex-col hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)] hover:-translate-y-0.5 transition-all"
                 >
@@ -3460,7 +3461,7 @@ export default function Hub() {
                 </div>
               </div>
               <div className="px-4 pb-3 pt-2 border-t border-border/30">
-                <a href="/guardianposse-grid/" className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 text-xs font-medium transition-colors">
+                <a href={resolveHubUrl("/guardianposse-grid/")} className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 text-xs font-medium transition-colors">
                   <Layers className="w-3.5 h-3.5" /> View Nucleus Platform
                 </a>
               </div>
@@ -3514,7 +3515,7 @@ export default function Hub() {
                 </div>
               </div>
               <div className="px-4 pb-3 pt-2 border-t border-border/30">
-                <a href="/guardianposse-grid/aigoverner-rtos" className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 text-xs font-medium transition-colors">
+                <a href={resolveHubUrl("/guardianposse-grid/aigoverner-rtos")} className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 text-xs font-medium transition-colors">
                   <Cpu className="w-3.5 h-3.5" /> View AIGoverner™ RTOS
                 </a>
               </div>
@@ -3883,7 +3884,7 @@ export default function Hub() {
                   <Boxes className="w-3 h-3" /> White Label Intelligence Stack · Pick your tier · Ship today
                 </span>
                 <a
-                  href="/sovereign-wl-composer/"
+                  href={resolveHubUrl("/sovereign-wl-composer/")}
                   className="inline-flex items-center gap-1.5 rounded-md border border-violet-400/30 bg-violet-500/10 px-2.5 py-1.5 text-[10px] font-mono tracking-normal text-violet-300 hover:border-violet-300/60 hover:bg-violet-500/20 transition-colors"
                 >
                   Open Sovereign WL Composer <ArrowUpRight className="w-3 h-3" />
@@ -4090,7 +4091,7 @@ export default function Hub() {
             {/* CTA */}
             <div className="mt-8">
               <a
-                href="/guardianposse-grid/"
+                href={resolveHubUrl("/guardianposse-grid/")}
                 className="inline-flex items-center gap-2 text-sm font-medium text-rose-400 hover:opacity-80 transition-opacity group"
               >
                 Explore the PCM<sup className="text-[9px] font-bold align-super">rtos</sup> codec →
@@ -4330,7 +4331,7 @@ export default function Hub() {
               title: "Talent Scout",
               tagline: "AI sourcing · Nuclear &amp; ICS-cyber hiring",
               desc: "Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, and Ashby — plus a feedback-driven AI scout for nuclear, engineering, and ICS-cybersecurity hiring.",
-              href: "/kojie-talent-scout/",
+              href: "/talent-scout/",
               icon: Briefcase,
               color: "#e879f9",
               badge: "Platform",
@@ -4339,7 +4340,7 @@ export default function Hub() {
           ].map((app, i) => (
             <motion.a
               key={app.title}
-              href={app.href}
+              href={resolveHubUrl(app.href)}
               {...cardReveal(i)}
               className="group flex flex-col rounded-2xl border border-border/50 bg-card/50 hover:border-border hover:bg-card/80 transition-all overflow-hidden"
             >

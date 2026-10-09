@@ -38,6 +38,7 @@
 - [Partner showcase confidentiality + team capability matrix](partner-showcase-confidentiality.md) — never publish confidential investor PDF; /team data-driven via team.ts TEAM; required `basis` field.
 - [GP/Ark-Tos due-diligence response](gp-arktos-diligence-response.md) — NO CPWE holding co; gpcybersecurity.com; patents filed≠"Patent Pending"; legal/financial deferred to counsel.
 - [Recruiting governance](recruiting-governance-index.md) — ownership, resume and source provenance, location scope, proposal revisions, sender identity, and review-versus-dispatch boundaries.
+- [Offline recruiting custody](offline-recruiting-custody.md) — all three Mac-local tasks save to CRM; native authorization never adopts cloud recruiting ownership.
 - [DARPA NeurPac proposal evidence](darpa-neurpac-proposal-evidence.md) — cybersecurity/regulatory mapping, >90% compaction claim, GP proofs/patents as evidence.
 - [SACL route auth pattern](sacl-route-auth.md) — POST /api/agentic/report + GET /api/agentic/stream are legitimately public (Pi agents / Zapier); all other SACL routes (/reports /metrics /synthesize /intelligence /command /status) require requireAuth.
 - [White-label route isolation](white-label-route-document-isolation.md) — dedicated HTML plus branded auth, denial, and failure states prevent parent-brand leaks.

@@ -15,6 +15,7 @@ import { API_BASE } from "@/lib/api";
 import NotFound from "@/pages/not-found";
 
 import Home from "@/pages/Home";
+import OfflineRecruitingEntry from "@/pages/OfflineRecruitingEntry";
 import Jobs from "@/pages/Jobs";
 import Legal from "@/pages/legal";
 import Match from "@/pages/Match";
@@ -337,6 +338,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/offline-recruiting" component={OfflineRecruitingEntry} />
       <Route path="/jobs" component={Jobs} />
       <Route path="/match" component={Match} />
       <Route path="/legal" component={Legal} />
@@ -418,6 +420,7 @@ function DeviceRouter() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/offline-recruiting" component={OfflineRecruitingEntry} />
       <Route path="/jobs" component={Jobs} />
       <Route path="/match" component={Match} />
       <Route path="/legal" component={Legal} />
@@ -440,6 +443,9 @@ export function DeviceApp() {
     <WouterRouter base={basePath}>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
+          <a href={`${basePath}/offline-recruiting`} className="block border-b px-6 py-3 text-sm font-semibold">
+            Offline recruiting: résumé profiles, role matching, and unsent drafts with LSOA + CRM
+          </a>
           <DeviceRouter />
           <Toaster />
         </TooltipProvider>

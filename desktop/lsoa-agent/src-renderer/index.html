@@ -279,6 +279,23 @@
         <p id="governance-draft-result" class="overwatch-note" role="status"></p>
       </section>
 
+      <section class="panel recruiting-panel" aria-labelledby="recruiting-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">OFFLINE RECRUITING</p><h2 id="recruiting-heading">Run queued recruiting tasks</h2></div>
+          <span id="recruiting-state" class="chip" role="status">Not loaded</span>
+        </div>
+        <p class="panel-copy">Tasks are queued in the local Guardian CRM. Enter the loopback API URL for this install, choose one task and run it explicitly. Results are saved for operator review in the CRM; nothing is sent or run automatically.</p>
+        <label for="recruiting-api">Local CRM API URL (loopback HTTP, ending /api)</label>
+        <input id="recruiting-api" type="url" placeholder="http://127.0.0.1:PORT/api" />
+        <div class="overwatch-actions">
+          <button id="recruiting-refresh" class="secondary-button" type="button">List queued tasks</button>
+          <button id="recruiting-run" class="primary-button" type="button" disabled>Run selected task with LSOA</button>
+        </div>
+        <p id="recruiting-message" class="form-message" role="status" aria-live="polite"></p>
+        <div id="recruiting-list" class="overwatch-list"><div class="empty-evidence">No tasks loaded.</div></div>
+        <pre id="recruiting-result" class="recruiting-result"></pre>
+      </section>
+
       <section class="panel evidence-panel">
         <div class="panel-heading">
           <div><p class="eyebrow">LOCAL PROOF</p><h2>Evidence history</h2></div>

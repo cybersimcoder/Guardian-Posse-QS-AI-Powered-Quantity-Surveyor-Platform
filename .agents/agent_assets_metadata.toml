@@ -2118,3 +2118,17 @@ mtime_ms = 1791426922245
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5565d862-cc47-4a22-8194-994c5abf124e/9d701c3d-f0e8-43e8-922d-d37c460d21e7"
 storage_version_token = "1791426997924647"
 content_type = "text/html"
+
+[[outputs]]
+id = "Kox7iaNdYj8TriGgLWyTz"
+uri = "file://docs/mac-hub-reinstall-recruiting.html"
+type = "html"
+title = "Mac Hub reinstall and offline recruiting guide"
+description = "Verified-source gate, data-preserving Mac cutover, app-link checks, and all three local recruiting workflows. Hardware acceptance remains unperformed."
+logical_id = "6e9e486c-c811-4632-8111-197f4f5a82c1"
+content_hash = "sha256:035d967e2df1c4246ab3837caabf57c0fe60d1a07868e2915a5948fb1b7c685b"
+size = 9762
+mtime_ms = 1791554355779
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6e9e486c-c811-4632-8111-197f4f5a82c1/9c10243e-2cb4-4fe9-8f6b-d41c79e2649c"
+storage_version_token = "1791554688182069"
+content_type = "text/html"

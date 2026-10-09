@@ -27,6 +27,7 @@ import { makeReceiptRelayEnvelope, queueLocalReceipts, relayQueuedReceipts, Seri
 import { cancelTraining, getTrainingStatus, getTrainingGovernanceInput, recoverTrainingWorkingInputs, selectTraining, startTraining, stopTrainingOnExit, type TrainingKind } from "./training";
 import { createGenerationCounter, createOverwatchService, fetchPeerCatalog } from "./overwatch";
 import { createNativeSkillGovernance, confirmControl } from "./skill-native";
+import { RecruitingClient, runRecruitingTask } from "./recruiting";
 import { NucleusIngress } from "./nucleus-ingress";
 
 const APP_VERSION = "0.1.0";
@@ -495,7 +496,7 @@ function groundedPrompt(instruction: string, pack: RegulationPack, sources: Retr
   ].join("\n");
 }
 
-async function runLocalChat(instruction: string, config: Config, signal?: AbortSignal): Promise<{ response: string; pack: RegulationPack; sources: RetrievedSource[] }> {
+async function runLocalChat(instruction: string, config: Config, signal?: AbortSignal, json = false): Promise<{ response: string; pack: RegulationPack; sources: RetrievedSource[] }> {
   const cleanInstruction = instruction.trim();
   if (!cleanInstruction) throw new Error("Enter an instruction before sending.");
   const pack = await loadRegulationPack();
@@ -520,6 +521,7 @@ async function runLocalChat(instruction: string, config: Config, signal?: AbortS
         model: config.model,
         messages: [{ role: "user", content: groundedPrompt(cleanInstruction, pack, sources) }],
         stream: false,
+        ...(json ? { format: "json" } : {}),
       }),
     },
     CHAT_TIMEOUT_MS,
@@ -1189,6 +1191,25 @@ function installIpcHandlers(): void {
   ipc.handle("agent:chat", (_event, instruction: unknown) => {
     if (typeof instruction !== "string") throw new Error("Instruction must be text.");
     return localChat(instruction);
+  });
+  ipc.handle("agent:recruiting:list", async (_event, apiBase: unknown) => {
+    if (process.platform !== "darwin") throw new Error("Offline recruiting is supported on the Mac Hub.");
+    const client = new RecruitingClient(apiBase);
+    await client.connect();
+    return (await skills.runtime.run("recruiting.read", { apiBase: client.base },
+      async () => client.list(), { forbidRetention: true })).value;
+  });
+  ipc.handle("agent:recruiting:run", async (_event, apiBase: unknown, id: unknown) => {
+    if (process.platform !== "darwin") throw new Error("Offline recruiting is supported on the Mac Hub.");
+    if (getTrainingStatus().phase === "running") throw new Error("Recruiting is paused during model training.");
+    const client = new RecruitingClient(apiBase);
+    await client.connect();
+    const config = await readConfig();
+    return runRecruitingTask(client, id, async (prompt, signal) => {
+      const output = await runLocalChat(prompt, config, signal, true);
+      return { response: output.response, model: config.model };
+    }, async (task, effect) => (await skills.runtime.run("recruiting.execute", task,
+      async ({ signal }) => effect(signal), { forbidRetention: true })).value);
   });
   ipc.handle("agent:evidence", () => readReceipts());
   ipc.handle("agent:evidence:verify", () => verifyReceipts());

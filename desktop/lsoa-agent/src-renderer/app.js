@@ -889,3 +889,65 @@ $("governance-export").addEventListener("click", async () => {
 });
 void refreshGovernance();
 setInterval(() => { if (!governanceBusy) void refreshGovernance(); }, 15_000);
+
+// ---- Offline recruiting (explicit, operator-run; no automatic runs) ----
+let recruitingTasks = [];
+let recruitingSelected = null;
+let recruitingBusy = false;
+const recruitingApi = (name) => (typeof lsoaAgent !== "undefined" && typeof lsoaAgent[name] === "function" ? lsoaAgent[name].bind(lsoaAgent) : null);
+function recruitingSay(text, kind = "") {
+  $("recruiting-message").textContent = text;
+  $("recruiting-message").className = `form-message ${kind}`;
+}
+function renderRecruiting() {
+  const list = $("recruiting-list");
+  if (!recruitingTasks.length) {
+    list.innerHTML = '<div class="empty-evidence">No queued tasks.</div>';
+  } else {
+    list.innerHTML = recruitingTasks.map((task) => `<label class="recruit-row"><input type="radio" name="recruiting-task" value="${escapeHtml(task.id)}"${task.id === recruitingSelected ? " checked" : ""} /><span>${escapeHtml(task.label)} · ${escapeHtml(task.kind)} · ${escapeHtml(task.status)}</span></label>`).join("");
+    list.querySelectorAll("input[name=recruiting-task]").forEach((radio) => {
+      radio.addEventListener("change", () => { recruitingSelected = radio.value; renderRecruiting(); });
+    });
+  }
+  $("recruiting-run").disabled = recruitingBusy || !recruitingSelected;
+}
+async function listRecruiting() {
+  const call = recruitingApi("listRecruitingTasks");
+  if (!call) { recruitingSay("Recruiting is not available in this build.", "error"); return; }
+  recruitingSay("Reading queued tasks from the local CRM...");
+  try {
+    const tasks = await call($("recruiting-api").value.trim());
+    recruitingTasks = tasks.filter((task) => task.status === "queued");
+    if (!recruitingTasks.some((task) => task.id === recruitingSelected)) recruitingSelected = null;
+    $("recruiting-state").textContent = `${recruitingTasks.length} queued`;
+    recruitingSay(`${recruitingTasks.length} queued task${recruitingTasks.length === 1 ? "" : "s"}.`);
+    renderRecruiting();
+  } catch (error) {
+    recruitingSay(error.message || "Could not list tasks.", "error");
+  }
+}
+async function runRecruiting() {
+  const call = recruitingApi("runRecruitingTask");
+  if (!call || !recruitingSelected || recruitingBusy) return;
+  recruitingBusy = true;
+  renderRecruiting();
+  recruitingSay("Running with the local model. Consent is handled by the app.");
+  try {
+    const task = await call($("recruiting-api").value.trim(), recruitingSelected);
+    if (task.status === "failed") {
+      recruitingSay(`Task failed: ${task.error || "unknown error"}`, "error");
+      $("recruiting-result").textContent = "";
+    } else {
+      recruitingSay(`Task ${task.status}. Saved in the local CRM; review and approve it there.`, "success");
+      $("recruiting-result").textContent = task.result ? JSON.stringify(task.result, null, 2) : "";
+    }
+    recruitingSelected = null;
+  } catch (error) {
+    recruitingSay(error.message || "Run failed.", "error");
+  } finally {
+    recruitingBusy = false;
+    await listRecruiting();
+  }
+}
+$("recruiting-refresh").addEventListener("click", () => void listRecruiting());
+$("recruiting-run").addEventListener("click", () => void runRecruiting());

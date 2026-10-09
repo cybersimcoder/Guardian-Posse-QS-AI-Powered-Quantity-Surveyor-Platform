@@ -1,6 +1,8 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 const lsoaAgent = {
+  listRecruitingTasks: (apiBase: string) => ipcRenderer.invoke("agent:recruiting:list", apiBase),
+  runRecruitingTask: (apiBase: string, id: string) => ipcRenderer.invoke("agent:recruiting:run", apiBase, id),
   getSkillGovernance: () => ipcRenderer.invoke("agent:skills:status"),
   setGovernancePaused: (paused: boolean) => ipcRenderer.invoke("agent:skills:paused", paused),
   setSkillEnabled: (id: string, enabled: boolean) => ipcRenderer.invoke("agent:skills:enabled", id, enabled),

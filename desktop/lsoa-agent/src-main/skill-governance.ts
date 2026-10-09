@@ -19,6 +19,8 @@ export const SKILLS = [
   { id: "host.listeners", risk: "read-only", replayMode: "recorded-observation" },
   { id: "host.security-posture", risk: "read-only", replayMode: "recorded-observation" },
   { id: "local.chat", risk: "local-inference", replayMode: "recorded-ai-output" },
+  { id: "recruiting.read", risk: "source-custody", replayMode: "verify-only" },
+  { id: "recruiting.execute", risk: "approved-execution", replayMode: "verify-only" },
   { id: "nucleus.stage", risk: "source-custody", replayMode: "verify-only" },
   { id: "nucleus.execute", risk: "approved-execution", replayMode: "verify-only" },
   { id: "model.training", risk: "approved-execution", replayMode: "verify-only" },

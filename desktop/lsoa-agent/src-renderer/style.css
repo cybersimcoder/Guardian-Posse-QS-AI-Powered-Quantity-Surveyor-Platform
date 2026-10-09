@@ -143,3 +143,8 @@ textarea:focus, input[type="url"]:focus { border-color: rgba(99,230,178,.6); box
 .governance-panel .gov-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .governance-panel .gov-check { display: flex; gap: 8px; align-items: center; padding: 8px 2px; font-size: 12px; }
 .governance-panel button:focus-visible, .governance-panel input:focus-visible { outline: 2px solid var(--accent, #95e2cc); outline-offset: 2px; }
+
+.recruiting-panel { margin-top: 14px; }
+.recruiting-panel label { display: block; color: var(--faint); font-size: 11px; margin: 12px 0 6px; }
+.recruiting-result { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; color: var(--muted); margin-top: 12px; }
+.recruiting-panel .recruit-row { display: flex; gap: 8px; align-items: center; padding: 8px 2px; font-size: 12px; }
