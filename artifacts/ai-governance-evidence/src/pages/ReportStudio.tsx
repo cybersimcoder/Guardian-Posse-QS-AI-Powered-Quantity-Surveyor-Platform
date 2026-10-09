@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import SpiderClawDrafts from './SpiderClawDrafts';
 import { ACTIVE_FRAMEWORKS, type ActiveFramework } from '@/lib/governanceEvidenceModel';
 import { buildPrintableComplianceReport, ReportValidationError, type ReportType, type ApprovalState, type ReportFinding, type PrintableReportInput } from '@/lib/printableComplianceReport';
 import { FileText, Plus, Trash2, Download, Eye, ShieldCheck, AlertCircle, FileSignature, Save, UploadCloud, History, MessageSquare, CheckCircle, Database, Copy, WandSparkles } from 'lucide-react';
@@ -826,6 +827,10 @@ export default function ReportStudio() {
           )}
         </div>
 
+        <SpiderClawDrafts onCreated={async id => {
+          await refetchWorkspaces();
+          setActiveWorkspaceId(id);
+        }} />
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           <div className="lg:col-span-3 space-y-6">
 

@@ -11,7 +11,7 @@ interface L2Control {
   title: string; description: string; level: "L1" | "L2";
 }
 
-const CMMC_L2_CONTROLS: L2Control[] = [
+export const CMMC_L2_CONTROLS: L2Control[] = [
   // ── AC: Access Control (22) ─────────────────────────────────────────────────
   { id:"AC.L1-3.1.1",  domain:"AC", domainFull:"Access Control", level:"L1", title:"Authorized Access", description:"Limit system access to authorized users, processes, and devices." },
   { id:"AC.L1-3.1.2",  domain:"AC", domainFull:"Access Control", level:"L1", title:"Authorized Transactions", description:"Limit access to permitted transaction types and functions." },
