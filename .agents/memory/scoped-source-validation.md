@@ -17,3 +17,14 @@ packages or the application.
 installing anything. Validate against the actual source/dependency context being
 claimed. A passing slice and passing shared-library build do not establish a full
 application build, native target build or signed-in visual acceptance.
+
+Validation must run in the workspace execution environment, not assume the
+connector sandbox shares its executable paths.
+
+**Why:** A sandbox subprocess returned no exit status or test output while the
+same Node tests completed normally through the workspace shell. No status is
+not a successful check.
+
+**How to apply:** Use the workspace shell or its documented callback for tests.
+For a narrow external source transfer, also compare the transferred file hashes
+with the exact bytes tested; sandbox API success alone does not validate code.
