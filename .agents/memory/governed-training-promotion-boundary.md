@@ -14,3 +14,9 @@ Hash-only events are not trainable bytes. A real run must use a separately retai
 Training targets must present current, canonical Ed25519-signed capability evidence tied to an admin-pinned key. Local execution is fail-closed to the measured target, fixed command, no-egress OS sandbox, private run root, bounded process group, and contained immutable output.
 
 Lease ownership gates every publish and certification transition. Durable keyed TCR issuance and final job state must commit atomically in one database transaction; post-commit event projection cannot redefine whether certification occurred.
+
+The requested LSOA company-spreadsheet workflow includes GUI file inputs, questions about workbook operations, and Overwatch. This is desired product scope, not proof of existing workbook ingestion or monitoring.
+
+**Why:** The user asked how to train LSOA on company spreadsheet operations while using the GUI for file inputs and questions.
+
+**How to apply:** Separate local workbook grounding and read-only change monitoring from approved training examples, an executed model-training run, and authority to modify business records. Preserve explicit approval for every corrective change.
