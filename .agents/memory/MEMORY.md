@@ -126,6 +126,7 @@
 - [NIST SP 800-160 alignment boundary](nist-800-160-alignment-boundary.md) — both volumes use native engineering elements and never masquerade as 800-53 controls.
 - [MINT home-network product boundary](mint-home-network-product-boundary.md) — first Pi 5 candidate stays pilot-only until signed release and clean-hardware qualification gates pass.
 - [GitHub baseline sync safety](github-baseline-sync-safety.md) — split ahead/behind counts explicitly; verify the live private remote before a fast-forward push, never force from a stale tracking ref.
+- [Effective pnpm security policy](pnpm-effective-security-policy.md) — verify root override precedence and include dependency-free manifests in isolated release qualification.
 - [Perplexity Computer authorization boundary](perplexity-computer-authorization-boundary.md) — Agent API credentials do not grant Computer MCP access; require separate user OAuth before automated handoff.
 - [Guardian Posse SDVOSB status provenance](guardian-posse-sdvosb-status.md) — user confirmed current certified/verified SDVOSB status; no independent certification record was inspected.
 - [Clerk API-session identity](clerk-api-session-identity.md) — retain the verified subject across session exchange; changing to an email key can hide purchases or reset trials.
