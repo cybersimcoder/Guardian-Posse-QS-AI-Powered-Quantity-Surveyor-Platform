@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "35c154f7be0780e6928c23b383e64c06f2740616",
   "binding": "inventoried-source-subset-not-claim-of-complete-legacy-repository-or-identical-history",
-  "inventorySha256": "682db589453de6f40557dd342a242568fb44ce2040890f44c98d78778c02a8cb",
+  "inventorySha256": "61531dbeacdf9ac704cf99945853b13f011fcd835137f1e4089bc8cdeb9091a4",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2717,8 +2717,8 @@
     {
       "path": "artifacts/api-server/src/lib/sovereignPackage.nativeDelivery.test.ts",
       "mode": "100644",
-      "bytes": 4148,
-      "sha256": "dc11b75d909020b9b916301e081268654555e76fe749a04d576f5a684eef793b"
+      "bytes": 5119,
+      "sha256": "4e0fd1ba5764b4076ea0060de58e4978d8daf55ed8029cd2c7d1a983500cb18c"
     },
     {
       "path": "artifacts/api-server/src/lib/sovereignPackage.test.ts",
@@ -7481,8 +7481,8 @@
     {
       "path": "artifacts/api-server/src/routes/sc-command-agent.boundary.test.ts",
       "mode": "100644",
-      "bytes": 3173,
-      "sha256": "d214b8b7aa54ee7f2893bd2b7016692b6268eb5c386ed289a315b7966a472840"
+      "bytes": 3383,
+      "sha256": "a4b42244f19a69a7a9fb1356d692e5d6f5fbf3cc07f78cfaf038317f1a5396b9"
     },
     {
       "path": "artifacts/api-server/src/routes/sc-command-agent.overwatch.test.ts",
@@ -7493,8 +7493,8 @@
     {
       "path": "artifacts/api-server/src/routes/sc-command-agent.scope.test.ts",
       "mode": "100644",
-      "bytes": 3229,
-      "sha256": "b1f39260730ff92f6e702d3c5158623531b45002ba74d828ac46996bb8db5716"
+      "bytes": 3386,
+      "sha256": "ed203cde9c3754552ee28c9ea8acd644d2e10b6ebcd00fe96dc1a4384a1d5907"
     },
     {
       "path": "artifacts/api-server/src/routes/sc-command-agent.smoke.test.ts",
@@ -8579,8 +8579,8 @@
     {
       "path": "artifacts/api-server/src/routes/white-label-installation-receipts.test.ts",
       "mode": "100644",
-      "bytes": 24371,
-      "sha256": "2c7fb7ed1c424d2e213973364b5591bd875ce667f844377d58f68a7f2dedca51"
+      "bytes": 25601,
+      "sha256": "8c911e12eab20aaa790f8070fcb7bf6330fcb7ac8f653cea8558fa31dbacd2a7"
     },
     {
       "path": "artifacts/api-server/src/routes/white-label-installation-receipts.ts",
@@ -8597,8 +8597,8 @@
     {
       "path": "artifacts/api-server/src/routes/white-label-registry.ts",
       "mode": "100644",
-      "bytes": 9407,
-      "sha256": "44abe1039fcbb70c5a3edd174913e874e1095e6a83684cc0591c4c7b928469c9"
+      "bytes": 10430,
+      "sha256": "91523ba0182410c58f50b0b45cd630f8db16173c790cd6da334bd1c56fa6e987"
     },
     {
       "path": "artifacts/api-server/src/routes/white-label-telemetry.integration.test.ts",
@@ -8783,8 +8783,8 @@
     {
       "path": "artifacts/api-server/src/scripts/legal-posture-runs.ts",
       "mode": "100644",
-      "bytes": 5215,
-      "sha256": "5322ea3cce40d1ce77c41662022f7e062b84e4c9a68332a511babc64a2a9b484"
+      "bytes": 5353,
+      "sha256": "dc71917459b368c84ba96462cbf06210686020142996d5e5db51580119666599"
     },
     {
       "path": "artifacts/api-server/src/scripts/legal-verify-eval.smoke.test.ts",
@@ -8795,8 +8795,8 @@
     {
       "path": "artifacts/api-server/src/scripts/legal-verify-eval.ts",
       "mode": "100644",
-      "bytes": 22210,
-      "sha256": "874b63f2d54e12037fa82c0dcc982b7022e226be02201aa47290a5700b54bb6d"
+      "bytes": 22315,
+      "sha256": "e34cab259a850e8b01bcba3f092d3f1f986887ad8a2a870a2f77e9b16c9f82f3"
     },
     {
       "path": "artifacts/api-server/src/scripts/migrateAipt.smoke.test.ts",
@@ -22517,8 +22517,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/AiTaskScheduler.test.tsx",
       "mode": "100644",
-      "bytes": 736,
-      "sha256": "f824e593c6a09bbc6dcd8e93ec1ed81b4de5a095ff6930de65565ead29860c45"
+      "bytes": 827,
+      "sha256": "7ce966b00e9d25fe0df3f2c29df875da861ccf0c28582610aff649c6ee5e57be"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/AiTransparency.smoke.test.tsx",
@@ -22601,8 +22601,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/calendar.test.tsx",
       "mode": "100644",
-      "bytes": 1134,
-      "sha256": "82fb0f686e417604ba7a34fef36868200608bc0cd313083892002350f1cf6868"
+      "bytes": 1225,
+      "sha256": "e2d086450383e48e15a39c8b72ebcd2141e8300f03be427a9d619aacbef05566"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/careers-index.smoke.test.tsx",
@@ -22781,8 +22781,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/enclave.test.tsx",
       "mode": "100644",
-      "bytes": 596,
-      "sha256": "3c1e5e9825fb8730eab421de1e80233a347a9326911c2273baab738000938d21"
+      "bytes": 1047,
+      "sha256": "95af02b4ab0c6f7a4b8894755b2175eb8557afa49861898816f649af6127e39c"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/EvidenceCollectionCenter.smoke.test.tsx",

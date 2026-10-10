@@ -1,14 +1,31 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
-import { sovereignPackageManifest } from "./sovereignPackage.js";
+import { resolveSovereignReleaseBinding, sovereignPackageManifest } from "./sovereignPackage.js";
 
 // Requires actual delivered packages. A source-only qualification does not
 // collect this suite and reports native delivery as BLOCKED, never as passed.
-// Ordinary full API runs and explicit delivery runs still execute both tests.
+// Ordinary full API runs and explicit delivery runs still execute these tests.
 describe("Sovereign Package native delivery acceptance", () => {
+  it("resolves a release binding from actual delivered files, not a route fixture", () => {
+    const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
+    vi.stubEnv("SOVEREIGN_CANONICAL_WORKSPACE_ROOT", workspaceRoot);
+    try {
+      const binding = resolveSovereignReleaseBinding("spiderclaw", "spiderclaw", "1.0.0");
+      const component = sovereignPackageManifest.components.find(item => item.id === "spiderclaw")!;
+      expect(binding.manifestDigest).toBe(createHash("sha256").update(readFileSync(
+        resolve(workspaceRoot, "artifacts/api-server/src/data/sovereign-package-manifest.json"),
+      )).digest("hex"));
+      expect(binding.sourceDescriptor.artifacts.map(item => item.sha256)).toEqual(
+        component.deliveryIntegrity.artifacts.map(item => item.sha256),
+      );
+      expect(binding.artifactDigest).toMatch(/^[a-f0-9]{64}$/);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
   it("qualifies actual delivered native files against every declared hash", () => {
     const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
     expect(createHash("sha256").update(readFileSync(

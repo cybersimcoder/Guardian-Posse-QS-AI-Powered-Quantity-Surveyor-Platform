@@ -1,7 +1,9 @@
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
+import { describe, it, expect, afterEach } from "vitest";
+import { render, screen, cleanup } from "@testing-library/react";
 import ProjectCalendar from "../calendar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+afterEach(() => cleanup());
 
 describe("ProjectCalendar UI accessibility and structure", () => {
   const queryClient = new QueryClient();

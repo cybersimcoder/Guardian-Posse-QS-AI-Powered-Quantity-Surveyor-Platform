@@ -11,6 +11,33 @@ import {
   installationReceiptSigningPayload,
 } from "../services/whiteLabelInstallationReceipts.js";
 
+// Route/transaction qualification uses an explicitly unsigned synthetic release.
+// Actual delivered-file resolution remains in sovereignPackage.nativeDelivery.
+const { syntheticReleaseBinding } = vi.hoisted(() => ({
+  syntheticReleaseBinding: {
+    packageId: "spiderclaw", componentId: "spiderclaw", version: "1.0.0",
+    manifestDigest: "c".repeat(64), artifactDigest: "b".repeat(64),
+    manifestSignatureVerified: false,
+    sourceDescriptor: {
+      manifestPath: "synthetic-unit-fixture", componentId: "spiderclaw", version: "1.0.0",
+      artifacts: [{
+        kind: "synthetic-unit-fixture", path: "synthetic-unit-fixture",
+        sha256: "a".repeat(64), signatureStatus: "unsigned",
+        signatureKeyId: null, signatureVerified: false,
+      }],
+    },
+  },
+}));
+vi.mock("../lib/sovereignPackage.js", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../lib/sovereignPackage.js")>(),
+  resolveSovereignReleaseBinding: vi.fn((packageId: string, componentId: string, version: string) => {
+    if (packageId !== "spiderclaw" || componentId !== "spiderclaw" || version !== "1.0.0") {
+      throw new Error("Unknown synthetic unit release");
+    }
+    return syntheticReleaseBinding;
+  }),
+}));
+
 const {
   getUser, poolQuery, poolConnect, workspaceRole, enrolledTargetRows, optionsTargetRows,
   releaseRows, mappingInserts, evaluateRelease,
@@ -229,7 +256,7 @@ describe("customer installation-receipt authorization", () => {
     expect(poolQuery.mock.calls.some(([sql]) => String(sql).includes("FROM sovereign_dogfood_releases"))).toBe(false);
   });
 
-  it("offers canonical server release bindings with explicit unqualified reasons", async () => {
+  it("offers server-owned fixture release bindings with explicit unqualified reasons", async () => {
     workspaceRole.value = "superuser";
     optionsTargetRows.push({
       public_node_id: "pi-node-01",
