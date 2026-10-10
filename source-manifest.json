@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "35c154f7be0780e6928c23b383e64c06f2740616",
   "binding": "inventoried-source-subset-not-claim-of-complete-legacy-repository-or-identical-history",
-  "inventorySha256": "4296cf472a10a7908f9fbeabe5568fc07449448d508fe2acdfd174ab9387ee85",
+  "inventorySha256": "7fb3fc6321a5a45adc4faaed98d3103c0b21ed1eb8eb3eec5f7eb7da21201d6a",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -5759,8 +5759,8 @@
     {
       "path": "artifacts/api-server/src/routes/macAgentC2.smoke.test.ts",
       "mode": "100644",
-      "bytes": 39252,
-      "sha256": "293ace839049dfd8a10eaad803bd6056f8def4c378841fb1a04670a4538dc156"
+      "bytes": 40039,
+      "sha256": "8b14d9c89d8d0aabf7b4bed3e52c52aca2b2440e2748e2b9128771cc6dcead14"
     },
     {
       "path": "artifacts/api-server/src/routes/macAgentWifiDefense.rogue.test.ts",

@@ -38,7 +38,21 @@ const TARGET_HOSTNAME = "gpcybersecurity.com";
 const CAMPAIGN_FIELDS = { campaignId: CAMPAIGN_ID, targetHostname: TARGET_HOSTNAME };
 
 beforeAll(async () => {
+  if (process.env.EPHEMERAL_DATABASE_TESTS !== "1") {
+    throw new Error("Mac C2 fixtures require the disposable-database runner");
+  }
   await ensurePentestCampaignTables();
+  // The real result gate checks enrolled signing keys even for an unenrolled
+  // legacy fixture. Do not depend on another test file creating this table,
+  // and never weaken that gate by treating a missing key store as no keys.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS pi_telemetry_node_keys (
+      key_id TEXT PRIMARY KEY, node_id TEXT NOT NULL, public_key_pem TEXT NOT NULL,
+      algorithm TEXT NOT NULL DEFAULT 'Ed25519', status TEXT NOT NULL DEFAULT 'active',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), revoked_at TIMESTAMPTZ,
+      public_node_id TEXT, public_key_id TEXT, owner_id TEXT, deployment_id TEXT
+    )
+  `);
   await createCampaign({
     campaignId: CAMPAIGN_ID,
     campaignName: "Mac C2 bounded smoke test",
