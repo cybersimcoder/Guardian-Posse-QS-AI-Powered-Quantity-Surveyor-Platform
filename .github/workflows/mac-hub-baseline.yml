@@ -1,15 +1,9 @@
 name: Mac Hub baseline source gates
 on:
   pull_request:
-    paths:
-      - 'scripts/offline/**'
-      - 'artifacts/guardian-qs/src/**'
-      - 'artifacts/api-server/src/**'
-      - 'lib/nucleus-*/**'
-      - 'lib/api-client-react/**'
-      - 'lib/api-zod/**'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/mac-hub-baseline.yml'
+  push:
+    branches:
+      - master
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,9 +20,11 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
       - name: Build shared TypeScript declarations before leaf checks
-        run: pnpm exec tsc --build lib/api-client-react lib/api-zod
+        run: pnpm run typecheck:libs
+      - name: Compile Nucleus SDK before API consumer tests
+        run: pnpm --filter @guardian-posse/nucleus-sdk run build
       - name: Installer provenance and observation boundaries
         run: |
           bash -n scripts/offline/install-mac-hub.sh scripts/offline/verify-mac-hub-source-pin.sh

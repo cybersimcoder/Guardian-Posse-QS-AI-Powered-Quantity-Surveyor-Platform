@@ -252,3 +252,51 @@ GitHub-only source separately and verify its blob digest. Preserve all unselecte
 legacy entries; do not stage absent sparse paths as deletions. A checksum inventory
 generated from a damaged checkout can be internally consistent, so independently
 compare its source files and final Git tree to the trusted baseline.
+
+Before any nested-checkout Git mutation, verify that its reported top-level is
+the exact intended checkout. Directory existence alone is not sufficient.
+
+**Why:** After a workspace restart, nested repository metadata disappeared and
+Git silently searched upward into the main workspace repository. Temporary test
+logs and source inventories also did not survive the restart.
+
+**How to apply:** Refuse to mutate when the Git root differs. Recover candidate
+state from the live remote and prefer durable CI results over interrupted local
+runs; an interrupted run is never a pass.
+
+Cold regression qualification must use explicit synthetic identity/encryption
+fixtures and build every consumer's compiled entry point. Do not rely on bound
+development credentials or leftover build outputs.
+
+**Why:** Local focused tests masked missing session configuration and native
+controller exports in clean CI. Encryption fixtures must have the actual required
+byte length; a plausible-looking hexadecimal string is not sufficient.
+
+**How to apply:** Qualify under an environment without development secrets.
+Keep fake credentials job-local and do not introduce a global audit signing key.
+Native delivered-file acceptance stays a separate, blocked suite when packages
+are absent; neither skipped tests nor source checks establish delivery readiness.
+
+Hosted-token UI fixtures must select hosted authentication explicitly; native
+Hub fixtures must select local identity and use the local token namespace.
+
+**Why:** Bound development Clerk configuration made bearer assertions pass
+locally, while credential-free CI correctly refused an unconfigured hosted
+identity. Mocking a user alone did not configure the transport's identity mode.
+
+**How to apply:** Make each fixture's identity mode explicit. Preserve the real
+fail-closed unconfigured mode and the separation of local and hosted tokens.
+Likewise, isolated command fixtures must provision the signing-key store their
+result gate consults, even when no enrolled nodes exist; a missing store is not
+an empty store and must never become an authentication fallback.
+
+Vitest JSON `success: true` and zero failed assertions do not prove the command
+passed. Require a zero shell exit and inspect unhandled errors as well.
+
+**Why:** JSON-only output reported every assertion passed while unhandled
+relative-URL fetches and asynchronous bootstrap failures still produced exit 1.
+The JSON report did not expose those errors in its per-test failure messages.
+
+**How to apply:** Use the default reporter alongside retained JSON for CI and
+diagnostics. Fix import-time CLI execution and uncontrolled fixture I/O rather
+than suppressing unhandled errors or counting assertion totals as a passing run.

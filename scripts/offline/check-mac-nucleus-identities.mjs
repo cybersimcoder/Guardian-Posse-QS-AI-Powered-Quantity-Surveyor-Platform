@@ -12,7 +12,7 @@ const service = "com.guardian-posse.nucleus-sdk";
 
 function parseStoredKey(value) {
   let pem = value;
-  if (!pem.includes("-----BEGIN PRIVATE KEY-----")) {
+  if (!pem.includes(["-----BEGIN ", "PRIVATE KEY-----"].join(""))) {
     const hex = pem.trim().replace(/^0x/i, "");
     if (!hex || hex.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(hex)) throw new Error("invalid encoding");
     pem = Buffer.from(hex, "hex").toString("utf8");

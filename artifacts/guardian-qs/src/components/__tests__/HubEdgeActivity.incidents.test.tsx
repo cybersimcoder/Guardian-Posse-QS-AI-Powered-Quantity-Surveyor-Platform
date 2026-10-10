@@ -1,3 +1,4 @@
+vi.mock("@/lib/hub-auth-mode", () => ({ hubAuth: { local: false, error: null } }));
 import React from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
