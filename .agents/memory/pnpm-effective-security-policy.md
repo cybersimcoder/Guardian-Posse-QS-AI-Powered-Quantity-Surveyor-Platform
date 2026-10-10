@@ -24,3 +24,14 @@ required by workspace links. Importer-only staging failed package discovery.
 **How to apply:** Inventory manifests using the verified release tree and the
 workspace patterns. Reuse local manifest bytes only after their Git blob hashes
 match that release; do not mix a divergent workspace into release qualification.
+
+Treat the pnpm advisory gate and the platform dependency scanner as independent
+checks. A clean result from one does not clear findings reported by the other.
+
+**Why:** The platform's OSV-backed scan found high-severity ZIP-library
+vulnerabilities that pnpm audit did not report, even with the same lockfile.
+
+**How to apply:** For dependency-security reconciliation, verify both results
+after remediation. Preserve the existing gate and waiver policy; do not refresh
+the baseline merely to obtain a passing result. Distinguish dependency clearance
+from full-workspace test, release-integrity, and native-installation acceptance.

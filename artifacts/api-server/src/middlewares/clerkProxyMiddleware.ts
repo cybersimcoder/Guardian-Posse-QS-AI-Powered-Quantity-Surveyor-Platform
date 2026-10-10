@@ -19,7 +19,7 @@
  *   app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
  */
 
-import { createProxyMiddleware } from "http-proxy-middleware";
+import { createProxyServer } from "httpxy";
 import { isOfflineIdentityMode } from "../lib/offlineIdentityMode.js";
 import type { RequestHandler } from "express";
 import type { IncomingHttpHeaders } from "http";
@@ -67,29 +67,40 @@ export function clerkProxyMiddleware(): RequestHandler {
     return (_req, _res, next) => next();
   }
 
-  return createProxyMiddleware({
+  // Use the wrapper's underlying HTTP engine directly. This fixed-path proxy
+  // needs no glob matching, and the wrapper's braces dependency has no patch.
+  const proxy = createProxyServer({
     target: CLERK_FAPI,
     changeOrigin: true,
-    pathRewrite: (path: string) =>
-      path.replace(new RegExp(`^${CLERK_PROXY_PATH}`), ""),
-    on: {
-      proxyReq: (proxyReq, req) => {
-        const protocol = req.headers["x-forwarded-proto"] || "https";
-        const host = getClerkProxyHost(req) || "";
-        const proxyUrl = `${protocol}://${host}${CLERK_PROXY_PATH}`;
+  });
+  proxy.on("proxyReq", (proxyReq, req) => {
+    const protocol = req.headers["x-forwarded-proto"] || "https";
+    const host = getClerkProxyHost(req) || "";
+    const proxyUrl = `${protocol}://${host}${CLERK_PROXY_PATH}`;
 
-        proxyReq.setHeader("Clerk-Proxy-Url", proxyUrl);
-        proxyReq.setHeader("Clerk-Secret-Key", secretKey);
+    proxyReq.setHeader("Clerk-Proxy-Url", proxyUrl);
+    proxyReq.setHeader("Clerk-Secret-Key", secretKey);
 
-        const xff = req.headers["x-forwarded-for"];
-        const clientIp =
-          (Array.isArray(xff) ? xff[0] : xff)?.split(",")[0]?.trim() ||
-          req.socket?.remoteAddress ||
-          "";
-        if (clientIp) {
-          proxyReq.setHeader("X-Forwarded-For", clientIp);
-        }
-      },
-    },
-  }) as RequestHandler;
+    const xff = req.headers["x-forwarded-for"];
+    const clientIp =
+      (Array.isArray(xff) ? xff[0] : xff)?.split(",")[0]?.trim() ||
+      req.socket?.remoteAddress ||
+      "";
+    if (clientIp) {
+      proxyReq.setHeader("X-Forwarded-For", clientIp);
+    }
+  });
+  return (req, res) => {
+    // Express normally strips the mount path already. Keep the original
+    // rewrite for callers that mount this handler without a path prefix.
+    req.url = req.url.replace(/^\/api\/__clerk(?=\/|\?|$)/, "");
+    void proxy.web(req, res).catch(() => {
+      // Do not reflect upstream errors, credentials or URLs into the response.
+      if (res.headersSent) {
+        res.destroy();
+      } else {
+        res.status(502).json({ error: "identity_proxy_unavailable" });
+      }
+    });
+  };
 }
