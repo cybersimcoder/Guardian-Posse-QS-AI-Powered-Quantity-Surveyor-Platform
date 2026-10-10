@@ -94,6 +94,6 @@
     "esbuild": "^0.28.1",
     "jsdom": "^25.0.1",
     "tsx": "catalog:",
-    "vitest": "^3.2.6"
+    "vitest": "^4.1.11"
   }
 }

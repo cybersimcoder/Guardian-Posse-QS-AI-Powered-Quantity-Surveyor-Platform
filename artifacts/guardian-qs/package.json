@@ -119,6 +119,6 @@
     "jsdom": "^25.0.1",
     "tailwindcss": "catalog:",
     "vite": "catalog:",
-    "vitest": "^3.2.6"
+    "vitest": "^4.1.11"
   }
 }
