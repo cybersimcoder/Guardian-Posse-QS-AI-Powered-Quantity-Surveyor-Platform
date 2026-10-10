@@ -236,3 +236,19 @@ local compilation. A larger local machine silently hid that limit.
 step-local build heap within runner capacity, and rerun the full pipeline.
 Do not waive tests, source inventory, release-media checks or hardware gates to
 address a resource failure.
+
+Sparse or filtered review clones require byte verification, not just file-existence
+checks. Stage only the explicitly approved source paths and compare the entire
+resulting Git tree against the baseline plus declared deltas.
+
+**Why:** In this environment, a no-checkout clone with sparse patterns left an
+unpopulated index. Lazy restores fetched individual blobs slowly, and a timed-out
+restore left an empty file. The complete staged-tree comparison caught the
+unintended change before publication.
+
+**How to apply:** For unchanged baseline source, reuse workspace bytes only after
+their Git blob digest and intended mode match the live remote tree. Retrieve
+GitHub-only source separately and verify its blob digest. Preserve all unselected
+legacy entries; do not stage absent sparse paths as deletions. A checksum inventory
+generated from a damaged checkout can be internally consistent, so independently
+compare its source files and final Git tree to the trusted baseline.
