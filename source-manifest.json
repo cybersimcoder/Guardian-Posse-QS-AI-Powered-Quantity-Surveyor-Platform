@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "35c154f7be0780e6928c23b383e64c06f2740616",
   "binding": "inventoried-source-subset-not-claim-of-complete-legacy-repository-or-identical-history",
-  "inventorySha256": "7fb3fc6321a5a45adc4faaed98d3103c0b21ed1eb8eb3eec5f7eb7da21201d6a",
+  "inventorySha256": "682db589453de6f40557dd342a242568fb44ce2040890f44c98d78778c02a8cb",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -6419,8 +6419,8 @@
     {
       "path": "artifacts/api-server/src/routes/pentestPiC2Linux.smoke.test.ts",
       "mode": "100644",
-      "bytes": 43133,
-      "sha256": "529857559d96a119e6004241a2ebec253b03546ab630583d51a82a646edab85a"
+      "bytes": 43706,
+      "sha256": "6a9b743b71f757db26d6a03089e5d4b674d38768584f86f6b2be36fbabcb94c1"
     },
     {
       "path": "artifacts/api-server/src/routes/pentestPiHkat.smoke.test.ts",
@@ -20135,8 +20135,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.operationalFlow.test.tsx",
       "mode": "100644",
-      "bytes": 4098,
-      "sha256": "225299e43c1711c203b9b55eb7a2eb24135494df0053df43ac09646b839bbe90"
+      "bytes": 4207,
+      "sha256": "5776da449bf704fed3f787142102c78a051a0c274eb251cb8a84759124ca1937"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.sovereigntyAccess.test.tsx",
@@ -20189,14 +20189,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/HubEdgeActivity.incidents.test.tsx",
       "mode": "100644",
-      "bytes": 9214,
-      "sha256": "3720748bbb15ae322e739e0db100d3b571ff5bf572f277b21b72a8a77f7ce136"
+      "bytes": 9298,
+      "sha256": "9a9575722c47245f04468c557c073d15d71136e51ececeb3827ff4245b128e68"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/HubEdgeActivity.test.tsx",
       "mode": "100644",
-      "bytes": 13591,
-      "sha256": "0a6928097f966e07de4dd0d644326e669cb2a0c5bedab49557920415b801e740"
+      "bytes": 13753,
+      "sha256": "620c9ec463ccc2ba12e8489b1822e1667b0821a893190736cc79ec16934286bc"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/KevAlertBanner.smoke.test.tsx",
@@ -20225,8 +20225,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/LocalLanDiscoveryPanel.test.tsx",
       "mode": "100644",
-      "bytes": 5336,
-      "sha256": "fce759e0981ffedcce6d8136666ef75bdc4cfcb324117e7fe62de9cfed213043"
+      "bytes": 5431,
+      "sha256": "24b46f50939e32075af158206715490e98767ac81e2b1c85a9c010089c6a4c7e"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/LocalPiGovernanceTelemetry.test.tsx",
@@ -23063,8 +23063,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/NuclearComplianceWorkspace.test.tsx",
       "mode": "100644",
-      "bytes": 11065,
-      "sha256": "8514421828c246bcd9202a6080cf361bc8f88f5f71b19954cd42cb3d31d4531e"
+      "bytes": 11296,
+      "sha256": "b67efe89c967bf86b551f892b1111421ad63e03d5c556e68e4a5ed1a3befa151"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/NuclearHubPreview.smoke.test.tsx",
@@ -23699,8 +23699,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/SovereignCodewordEncryption.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 6165,
-      "sha256": "aa2dd7f884f849580f6df0fbe63df225d55a6d2d01933783bc6df5afc4a49d56"
+      "bytes": 6249,
+      "sha256": "d88a7a283b57f7176d86f8bc24bb10d3509d80a2759721af9fc6a611d8451cd1"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/SovereignComposer.smoke.test.tsx",

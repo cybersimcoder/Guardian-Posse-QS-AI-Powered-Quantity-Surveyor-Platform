@@ -59,6 +59,9 @@ const mockCreatePoam = { mutateAsync: vi.fn(), isPending: false };
 const mockClosePoam = { mutateAsync: vi.fn(), isPending: false };
 
 vi.mock("@/hooks/use-nuclear-compliance", () => ({
+  useCmmcL2SourceCustody: () => ({ data: undefined, isLoading: false }),
+  useImportCmmcL2Sources: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useReverifyCmmcL2Sources: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useGetProjects: (...args: any) => mockGetProjects(...args),
   useGetPilots: (...args: any) => mockGetPilots(...args),
   useCreatePilot: () => mockCreatePilot,

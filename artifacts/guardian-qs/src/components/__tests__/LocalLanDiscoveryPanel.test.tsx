@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { LocalLanDiscoveryPanel, parseLocalDiscovery } from "../LocalLanDiscoveryPanel";
 import { getApiBase } from "@/lib/api";
+vi.mock("@/lib/hub-auth-mode", () => ({ hubAuth: { local: true, error: null } }));
 
 let account = { userId: "local-a", isSignedIn: true, apiSessionStatus: "ready" };
 vi.mock("@/lib/authContext", () => ({ useAuth: () => account }));
@@ -12,11 +13,11 @@ const snapshot = () => ({
     hardwareHint: "possible_raspberry_pi", identity: "unverified", reachability: "unknown" }],
 });
 const reply = (status: number, body: unknown) => ({ ok: status < 300, status, json: async () => body });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.removeItem("gp_token"); account = { userId: "local-a", isSignedIn: true, apiSessionStatus: "ready" }; });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.removeItem("platform_token"); account = { userId: "local-a", isSignedIn: true, apiSessionStatus: "ready" }; });
 
 describe("local discovery-to-registration view", () => {
   it("automatically reads observations but never probes or enrolls in the background", async () => {
-    localStorage.setItem("gp_token", "fixture-local-token");
+    localStorage.setItem("platform_token", "fixture-local-token");
     const request = vi.fn(async () => reply(200, snapshot()));
     vi.stubGlobal("fetch", request);
     render(<LocalLanDiscoveryPanel />);
