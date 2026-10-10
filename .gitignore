@@ -87,3 +87,6 @@ gcp-key.json
 
 # Task-only visual references, not product assets.
 /attached_assets/Screenshot_2026-08-27_at_9.57.11_AM_1787842635107.png
+
+# Isolated source/release candidates and qualification output.
+/generated-artifacts/

@@ -132,7 +132,7 @@
           </div>
           <div>
             <h3>Observed host results</h3>
-            <p class="overwatch-note">Results are not receipts, signed identity, a complete security picture, or proof that the host is safe.</p>
+            <p class="overwatch-note">Execution is recorded in the governed skill ledger. These observations do not establish signed host identity, a complete security picture, or proof that the host is safe.</p>
             <p id="overwatch-listener-comparison" class="overwatch-note">No configured LSOA listener endpoints are available for comparison.</p>
             <div id="overwatch-observations" class="overwatch-list"><div class="empty-evidence">No observation requested.</div></div>
           </div>
@@ -170,7 +170,7 @@
         <div class="training-inputs">
           <div class="training-input"><button class="secondary-button" type="button" data-training-select="plan">Choose Hub plan JSON</button><span id="training-plan" class="training-filename">Not selected</span></div>
           <div class="training-input"><button class="secondary-button" type="button" data-training-select="model">Choose base model</button><span id="training-model" class="training-filename">Not selected</span></div>
-          <div class="training-input"><button class="secondary-button" type="button" data-training-select="corpus">Choose approved corpus folder</button><span id="training-corpus" class="training-filename">Not selected</span></div>
+          <div class="training-input"><button class="secondary-button" type="button" data-training-select="corpus">Choose corpus folder or encrypted draft</button><span id="training-corpus" class="training-filename">Not selected</span></div>
           <div class="training-input"><button class="secondary-button" type="button" data-training-select="approval">Choose approval metadata</button><span id="training-approval" class="training-filename">Not selected</span></div>
           <div class="training-input"><button class="secondary-button" type="button" data-training-select="evaluation">Choose evaluation metadata</button><span id="training-evaluation" class="training-filename">Not selected</span></div>
           <div class="training-input"><button class="secondary-button" type="button" data-training-select="key">Choose enrolled signing key</button><span id="training-key" class="training-filename">Not selected</span></div>
@@ -184,6 +184,148 @@
         <p id="training-message" class="form-message" role="status" aria-live="polite"></p>
         <p id="training-receipt" class="training-receipt"></p>
         <p class="privacy-note">Corpus bytes and the private key stay on this Mac. The ticket is sent only to your chosen Hub over HTTPS for verification and piped to the local worker; it is also embedded in the plan JSON and signed receipt, so keep those files private. This screen cannot approve or activate a trained model.</p>
+      </section>
+
+      <section class="panel nucleus-panel" aria-labelledby="nucleus-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">GOVERNED DATA INGRESS · LOCAL HUB</p>
+            <h2 id="nucleus-heading">Inside agent to outside Hub</h2>
+          </div>
+          <span id="nucleus-state" class="chip" role="status">Not connected</span>
+        </div>
+        <ol class="nucleus-flow">
+          <li>Inside agent: you point text or one file</li>
+          <li>Local Hub outside: receives only after your approval</li>
+          <li>Nucleus compression</li>
+          <li>GP_RTOS proof</li>
+          <li>PCM / VeriGate review</li>
+        </ol>
+        <p class="panel-copy">Nothing is sent automatically and no folder is watched. Data must be operator-approved UTF-8 up to 256 KiB. It is staged in private app memory with an expiry; the renderer sees only byte count and hash. The Hub retains compression output; this app keeps hash-only observations. This path is separate from the cloud receipt relay above.</p>
+        <div class="hub-endpoints">
+          <div><label for="nucleus-hub-url">Local Hub URL (loopback HTTP, /api)</label><input id="nucleus-hub-url" type="url" placeholder="http://127.0.0.1:PORT/api" /></div>
+          <div><label for="nucleus-gui-url">Local GUI URL (loopback HTTP)</label><input id="nucleus-gui-url" type="url" placeholder="http://127.0.0.1:PORT" /></div>
+        </div>
+        <div class="overwatch-actions">
+          <button id="nucleus-save" class="secondary-button" type="button">Save local endpoints</button>
+          <button id="nucleus-connect" class="secondary-button" type="button">Connect to local Hub</button>
+        </div>
+        <label for="nucleus-text" class="nucleus-label">Point text (will be staged, not sent)</label>
+        <textarea id="nucleus-text" rows="3" placeholder="Paste operator-approved text"></textarea>
+        <div class="overwatch-actions">
+          <button id="nucleus-point-text" class="secondary-button" type="button">Stage text</button>
+          <button id="nucleus-point-file" class="secondary-button" type="button">Choose file to stage</button>
+        </div>
+        <p id="nucleus-staged" class="overwatch-note">Nothing staged.</p>
+        <div class="overwatch-actions">
+          <button id="nucleus-run" class="primary-button" type="button" disabled>Approve and send to local Hub</button>
+        </div>
+        <p id="nucleus-message" class="form-message" role="status" aria-live="polite"></p>
+        <div class="overwatch-grid">
+          <div>
+            <h3>Hash-only journal</h3>
+            <p id="nucleus-journal-note" class="overwatch-note">Journal not read.</p>
+            <div id="nucleus-journal" class="overwatch-list"><div class="empty-evidence">No ingress records.</div></div>
+          </div>
+          <div>
+            <h3>Review in local GUI</h3>
+            <p class="overwatch-note">Opens fixed views only. Journal verification checks local metadata hash linkage, not issuer signatures or receiver admission. Receiver accepted: no. Production ready: no.</p>
+            <div class="overwatch-actions">
+              <button class="secondary-button" type="button" data-nucleus-view="gp_rtos">GP_RTOS proof</button>
+              <button class="secondary-button" type="button" data-nucleus-view="pcm">PCM</button>
+              <button class="secondary-button" type="button" data-nucleus-view="verigate">VeriGate</button>
+              <button class="secondary-button" type="button" data-nucleus-view="governance">Governance</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel governance-panel" aria-labelledby="governance-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">GOVERNED SKILLS · REPLAY CUSTODY</p>
+            <h2 id="governance-heading">Skill qualification and replay</h2>
+          </div>
+          <span id="governance-state" class="chip" role="status">Not loaded</span>
+        </div>
+        <p class="panel-copy">Skills are available through the native catalog. Pause stops new governed actions; disabling a skill revokes it until you enable it again. Native confirmation dialogs approve consent and change actions, not this page. Replay verification does not repeat effects. “Repeat local prompt” requires a new authorization and the original runtime/model selection; it does not guarantee the same AI output or live host state. No destructive action is replayed automatically.</p>
+        <div class="overwatch-actions">
+          <button id="governance-pause" class="secondary-button" type="button" disabled>Pause governance</button>
+          <button id="governance-resume" class="secondary-button" type="button" disabled>Resume governance</button>
+          <button id="governance-refresh" class="secondary-button" type="button">Refresh</button>
+          <button id="governance-ledger-verify" class="secondary-button" type="button" disabled>Verify skill ledger</button>
+        </div>
+        <p id="governance-message" class="form-message" role="status" aria-live="polite"></p>
+        <p id="governance-capabilities" class="overwatch-note">Capabilities not loaded.</p>
+        <div class="overwatch-grid">
+          <div>
+            <h3>Skills</h3>
+            <div id="governance-skills" class="overwatch-list"><div class="empty-evidence">Skill governance not loaded.</div></div>
+            <h3 class="readiness-heading">Active actions</h3>
+            <div id="governance-active" class="overwatch-list"><div class="empty-evidence">None.</div></div>
+          </div>
+          <div>
+            <h3>Recent governed activity</h3>
+            <p class="overwatch-note">Metadata only. Retained encrypted inputs can be verified or deleted per action.</p>
+            <div id="governance-events" class="overwatch-list"><div class="empty-evidence">No governed activity.</div></div>
+          </div>
+        </div>
+        <h3 class="readiness-heading">Encrypted training draft</h3>
+        <p class="overwatch-note">Select retained, completed local.chat records. The export is an encrypted draft: it is not an approved corpus and no training is executed. Actual LoRA training uses the signed preparation plan, target and evaluation flow in the training panel above.</p>
+        <div id="governance-draft-list" class="overwatch-list"><div class="empty-evidence">No retained completed local.chat records.</div></div>
+        <div class="overwatch-actions">
+          <button id="governance-export" class="secondary-button" type="button" disabled>Export encrypted draft</button>
+        </div>
+        <p id="governance-draft-result" class="overwatch-note" role="status"></p>
+      </section>
+
+      <section class="panel recruiting-panel" aria-labelledby="recruiting-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">OFFLINE RECRUITING</p><h2 id="recruiting-heading">Run queued recruiting tasks</h2></div>
+          <span id="recruiting-state" class="chip" role="status">Not loaded</span>
+        </div>
+        <p class="panel-copy">Tasks are queued in the local Guardian CRM. Enter the loopback API URL for this install, choose one task and run it explicitly. Results are saved for operator review in the CRM; nothing is sent or run automatically.</p>
+        <label for="recruiting-api">Local CRM API URL (loopback HTTP, ending /api)</label>
+        <input id="recruiting-api" type="url" placeholder="http://127.0.0.1:PORT/api" />
+        <div class="overwatch-actions">
+          <button id="recruiting-refresh" class="secondary-button" type="button">List queued tasks</button>
+          <button id="recruiting-run" class="primary-button" type="button" disabled>Run selected task with LSOA</button>
+        </div>
+        <p id="recruiting-message" class="form-message" role="status" aria-live="polite"></p>
+        <div id="recruiting-list" class="overwatch-list"><div class="empty-evidence">No tasks loaded.</div></div>
+        <pre id="recruiting-result" class="recruiting-result"></pre>
+      </section>
+
+      <section class="panel sheet-panel" aria-labelledby="sheet-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">LOCAL SPREADSHEET WORKSPACE</p><h2 id="sheet-heading">Ask about a selected workbook</h2></div>
+          <span id="sheet-state" class="chip" role="status">No workbook</span>
+        </div>
+        <p class="panel-copy">Choose one local Excel or CSV file. The full workbook stays in the native main process; this view receives only a bounded preview. Formulas are not executed, and cached values may be stale. Session memory only; nothing is saved by this page. Monitoring detects changes to the selected file only; it does not remediate anything or certify business controls. Selecting the same workbook again refreshes a stale snapshot.</p>
+        <div class="overwatch-actions">
+          <button id="sheet-select" class="secondary-button" type="button">Choose Excel or CSV file</button>
+          <button id="sheet-watch" class="secondary-button" type="button" disabled>Start watching file</button>
+          <button id="sheet-clear" class="text-button" type="button" disabled>Clear workspace</button>
+        </div>
+        <p id="sheet-message" class="form-message" role="status" aria-live="polite"></p>
+        <dl id="sheet-meta" class="sheet-meta" hidden></dl>
+        <div id="sheet-stale" class="sheet-stale" role="alert" hidden>The file changed after this snapshot was captured. Questions are blocked. Choose the same workbook again to refresh.</div>
+        <div id="sheet-work" hidden>
+          <div class="sheet-controls">
+            <div><label for="sheet-sheet">Sheet</label><select id="sheet-sheet"></select></div>
+            <div><label for="sheet-op">Operation</label><select id="sheet-op"><option value="question">Question</option><option value="sum">Sum a column</option><option value="missing">Find missing values</option><option value="duplicates">Find duplicates</option></select></div>
+            <div><label for="sheet-column">Column letter (for example B)</label><input id="sheet-column" type="text" autocomplete="off" maxlength="2" disabled /></div>
+          </div>
+          <div id="sheet-preview-wrap" class="sheet-preview-wrap" tabindex="0" role="region" aria-label="Sheet preview"></div>
+          <form id="sheet-form">
+            <label for="sheet-question">Question</label>
+            <textarea id="sheet-question" rows="2" required></textarea>
+            <div class="overwatch-actions"><button id="sheet-ask" class="primary-button" type="submit">Ask locally</button></div>
+          </form>
+          <div id="sheet-answer" class="sheet-answer" aria-live="polite"></div>
+        </div>
+        <div id="sheet-changes" class="overwatch-list"></div>
+        <p class="privacy-note">Answers are not model training and are not an audit opinion. Check cited cells against the source file before relying on them.</p>
       </section>
 
       <section class="panel evidence-panel">
@@ -204,5 +346,6 @@
       </footer>
     </main>
     <script src="./app.js"></script>
+    <script src="./spreadsheet.js"></script>
   </body>
 </html>

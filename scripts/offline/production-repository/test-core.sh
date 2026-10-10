@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Software qualification only. Never installs on, pairs or commands equipment.
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+pnpm --filter @guardian-posse/nucleus-sdk run build
+pnpm --filter @guardian-posse/nucleus-sdk run test
+pnpm run test:mac-nucleus-build
+node --test scripts/offline/test-full-hub-links.mjs
+pnpm --filter @workspace/guardian-qs exec vitest run \
+  src/lib/local-operator.test.tsx
+# A fresh disposable database is mandatory, and workers run sequentially:
+# imported feature-table bootstraps otherwise race PostgreSQL type creation.
+bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
+  src/app.offline-nucleus-auth.smoke.test.ts \
+  src/middleware/offlineGovernanceReadAuth.test.ts \
+  src/lib/offlineIdentityMode.test.ts \
+  src/lib/localOperatorAccess.test.ts \
+  src/lib/nativeNucleusDestination.test.ts \
+  src/lib/dependencyPatches.test.ts \
+  src/middlewares/clerkProxyMiddleware.test.ts \
+  src/routes/nucleus-proxy.auth.integration.test.ts \
+  src/routes/nucleus-proxy.native-egress.test.ts \
+  src/routes/guardian-governor.postgres.integration.test.ts \
+  src/services/nucleusFailureReports.test.ts
+# The local Governor suite requires its separate Unix-socket database guard.
+# Do not count its default skip in the shared disposable cluster as coverage.
+(cd artifacts/api-server && bash scripts/test-local-governor-postgres.sh)

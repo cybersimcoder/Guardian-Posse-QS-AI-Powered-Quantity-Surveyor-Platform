@@ -33,6 +33,7 @@ import {
 import { extractTags } from "../services/scoutScoring.js";
 import { deriveSkillsFromText } from "../services/skillExtraction.js";
 import { assessResumeSafety } from "../services/promptInjectionGuard.js";
+import { buildWebsiteBrief, extractBriefSignals, selectBriefCrawlTargets, storedWebsiteBrief } from "../services/moodBoardWebsiteBrief.js";
 import { findTopJobMatches, scoreResumeAgainstJob, verifyJobKey } from "../services/resumeJobMatcher.js";
 import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -43,6 +44,8 @@ import { computeScoutResumeFit } from "../services/scoutResumeMatching.js";
 import { ensureScoutPriorityTables } from "../services/scoutPriorities.js";
 import { ensureCareerTables, savePersonalResume, storeResumeOriginal, clearPersonalPrimary } from "../services/recruitingCareer.js";
 import { createCareerRouter } from "./recruiting-career.js";
+import { readRecruitingKpis } from "../services/recruitingKpis.js";
+import { getCandidatePipeline } from "../services/scoutVaultIntelligence.js";
 
 const router = Router();
 
@@ -120,6 +123,19 @@ function ownerOf(req: Request): string {
   if (guest && /^[A-Za-z0-9_-]{8,64}$/.test(guest)) return `guest:${guest}`;
   return "";
 }
+
+router.get("/recruiting/kpis", async (req, res) => {
+  const owner = ownerOf(req);
+  if (!owner) return res.status(401).json({ error: "auth_required" });
+  const days = req.query.days === undefined ? 30 : Number(req.query.days);
+  if (![7, 30, 90].includes(days)) return res.status(400).json({ error: "days_must_be_7_30_or_90" });
+  res.setHeader("Cache-Control", "private, no-store");
+  try {
+    return res.json(await readRecruitingKpis(owner, days));
+  } catch {
+    return res.status(503).json({ error: "recruiting_kpis_unavailable" });
+  }
+});
 
 // Sanitize error messages so we never echo internal URLs (which contain api_key) to clients.
 function safeErrorMessage(err: any, fallback: string): string {
@@ -2633,7 +2649,7 @@ async function fetchHomepage(domain: string): Promise<{ url: string; html: strin
 // to attacker-controlled infrastructure to fish for SSRF or amplify our
 // outbound bandwidth.
 
-const MAX_EXTRA_PAGES = 5;
+const MAX_EXTRA_PAGES = 12;
 
 // Hard-coded probes for well-known GovCon / VOSB / small-shop paths. We
 // try these even when the homepage doesn't link them — many SBA-style sites
@@ -2647,6 +2663,9 @@ const PROBE_PATHS = [
   "/contracts", "/naics", "/differentiators",
   "/team", "/leadership", "/our-team",
   "/communityengagement",
+  "/careers", "/jobs", "/news", "/press", "/events",
+  "/contact", "/contact-us", "/locations", "/offices",
+  "/mission", "/approach", "/how-we-work",
 ];
 
 // Scoring weights for anchor-text + path matching. Higher = pulled in
@@ -2662,7 +2681,11 @@ const SIGNAL_KEYWORDS: Array<[RegExp, number]> = [
   [/experience|projects?|portfolio/i, 5],
   [/team|leadership/i,      5],
   [/community\s*engagement|partnership/i, 4],
-  [/faq|contact/i,          1],   // low — bottom-of-page nav, rarely useful
+  [/careers|jobs|hiring|vacanc/i, 7],
+  [/news|press|events|announc/i, 7],
+  [/contact|locations?|offices?/i, 6],
+  [/mission|purpose|approach|process|how[\s-]+we[\s-]+work/i, 6],
+  [/faq/i,                 1],
 ];
 
 // Anchors we never follow regardless of text — wastes a slot and rarely
@@ -2689,7 +2712,7 @@ function extractAnchors(html: string, baseUrl: string): Array<{ url: string; tex
     if (abs.protocol !== "https:" && abs.protocol !== "http:") continue;
     // Same-origin only — refuse off-site links (no cross-domain crawl,
     // no SSRF-through-redirect-target).
-    if (abs.hostname !== base.hostname) continue;
+    if (abs.origin !== base.origin) continue;
     const path = abs.pathname + abs.search;
     if (SKIP_PATHS.some((re) => re.test(path))) continue;
     // Normalize: strip trailing slash, drop fragment, lowercase host.
@@ -2723,6 +2746,7 @@ function extractPageSignal(html: string): {
   ogImage: string | null;
   headings: string[];
   paragraphs: string[];
+  briefSignals: ReturnType<typeof extractBriefSignals>;
 } {
   const base = extractWebsiteIntel(html);
   const paragraphs: string[] = [];
@@ -2733,13 +2757,13 @@ function extractPageSignal(html: string): {
     .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ");
   const pRe = /<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi;
   let m: RegExpExecArray | null;
-  while ((m = pRe.exec(stripped)) !== null && paragraphs.length < 12) {
+  while ((m = pRe.exec(stripped)) !== null && paragraphs.length < 36) {
     const txt = m[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-    if (txt.length >= 40 && txt.length <= 600 && !paragraphs.includes(txt)) {
-      paragraphs.push(txt);
+    if (txt.length >= 20 && !paragraphs.includes(txt.slice(0, 600))) {
+      paragraphs.push(txt.slice(0, 600));
     }
   }
-  return { ...base, paragraphs };
+  return { ...base, paragraphs, briefSignals: extractBriefSignals(html) };
 }
 
 export interface CrawledPage {
@@ -2750,6 +2774,7 @@ export interface CrawledPage {
   ogImage: string | null;
   headings: string[];
   paragraphs: string[];
+  briefSignals?: ReturnType<typeof extractBriefSignals>;
 }
 
 export type MoodBoardNaicsCode = {
@@ -2864,7 +2889,7 @@ async function crawlSite(domain: string): Promise<{
     queue.push(c);
   }
   queue.sort((a, b) => b.score - a.score);
-  const targets = queue.slice(0, MAX_EXTRA_PAGES);
+  const targets = selectBriefCrawlTargets(queue, MAX_EXTRA_PAGES);
 
   // 4) Fetch in parallel; tolerate per-page failures. Origin-pin every
   // subpage fetch to the homepage's host so a 30x cannot bounce us
@@ -3010,7 +3035,7 @@ router.get("/recruiting/mood-boards/:id", async (req, res) => {
       ))
       .limit(1);
     if (!row) return res.status(404).json({ error: "not_found" });
-    return res.json({ ...row, naicsCodes: storedMoodBoardNaics(row.raw) });
+    return res.json({ ...row, naicsCodes: storedMoodBoardNaics(row.raw), websiteBrief: storedWebsiteBrief(row.raw) });
   } catch (err: any) {
     console.error("[recruiting] mood-board get failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "get_failed") });
@@ -3130,7 +3155,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
         .limit(1);
       if (existing && existing.status === "ready") {
         return res.json({
-          board: { ...existing, naicsCodes: storedMoodBoardNaics(existing.raw) },
+          board: { ...existing, naicsCodes: storedMoodBoardNaics(existing.raw), websiteBrief: storedWebsiteBrief(existing.raw) },
           cached: true,
         });
       }
@@ -3238,6 +3263,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
 
     const [crawl, decisionMakers] = await Promise.all([crawlP, decisionMakersP]);
     const naicsCodes = extractMoodBoardNaicsCodes(crawl?.pages || []);
+    const websiteBrief = buildWebsiteBrief(crawl?.pages ?? [], new Date().toISOString(), crawl?.homepageUrl ?? null);
 
     // Homepage signal (back-compat fields the UI already renders) is the
     // first page of the crawl; `pages` carries the full multi-page payload
@@ -3264,6 +3290,11 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
     // the model can't fabricate facts — it has to lean on the website text
     // and (when available) the Hunter people list.
     const intelLines: string[] = [];
+    for (const section of websiteBrief.sections) {
+      for (const finding of section.findings.slice(0, 2)) {
+        intelLines.push(`Website-stated ${section.title} excerpt (${finding.sourceUrl}): ${finding.excerpt}`);
+      }
+    }
     if (websiteIntel?.title) intelLines.push(`Homepage <title>: ${websiteIntel.title}`);
     if (websiteIntel?.description) intelLines.push(`Meta description: ${websiteIntel.description}`);
     if (websiteIntel?.headings?.length) {
@@ -3450,6 +3481,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
           homepageFetched: !!websiteIntel,
           pagesCrawled: crawl?.pages.map((p) => p.path) ?? [],
           naicsCodes,
+          websiteBrief,
           sources,
         },
         generatedAt: new Date(),
@@ -3464,7 +3496,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
       .limit(1);
 
     return res.json({
-      board: board ? { ...board, naicsCodes: storedMoodBoardNaics(board.raw) } : board,
+      board: board ? { ...board, naicsCodes: storedMoodBoardNaics(board.raw), websiteBrief: storedWebsiteBrief(board.raw) } : board,
       cached: false,
     });
   } catch (err: any) {
@@ -4297,6 +4329,8 @@ router.get("/recruiting/vault/search", async (req, res) => {
 
     // Run all three source queries concurrently — they're independent.
     const [scoutRows, appRows, primRows] = await Promise.all([scoutRowsP, appRowsP, primRowsP]);
+    const pipelineByContact = await getCandidatePipeline(owner, scoutRows.flatMap((row) =>
+      !row.isSelfApply && row.contactId != null ? [row.contactId] : []));
 
     const results: any[] = [];
     for (const r of scoutRows) {
@@ -4314,6 +4348,9 @@ router.get("/recruiting/vault/search", async (req, res) => {
           ? `${r.isSelfApply ? "Applied to" : "Candidate for"} ${r.scoutName}`
           : "Candidate upload",
         scoutId: r.scoutId,
+        isSelfApply: r.isSelfApply,
+        contactId: r.isSelfApply ? null : r.contactId,
+        pipeline: r.isSelfApply || r.contactId == null ? [] : pipelineByContact.get(r.contactId) ?? [],
         fitScore: r.fitScore,
         createdAt: r.createdAt,
         snippet: vaultSnippet(r.extractedText, q),

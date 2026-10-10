@@ -57,6 +57,7 @@ const navigationGroups = [
     items: [
       { name: "Meetings", href: "/meetings", icon: Video },
       { name: "Sales AI", href: "/sales-ai", icon: Brain, description: "Governed sales-note intake" },
+      { name: "Offline Recruiting", href: "/offline-recruiting", icon: FileText, description: "Local resume, match and draft review" },
       { name: "Deals", href: "/deals", icon: Briefcase },
       { name: "Pipeline", href: "/pipeline", icon: Kanban },
       { name: "Projects", href: "/projects", icon: FolderOpen },

@@ -26,7 +26,7 @@
 
 import { writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { isGeminiConfigured } from "../lib/geminiClient.js";
 import { runGemini } from "../services/legalVerifyEngine.js";
 import { fitPlatt, type CalibrationSample } from "../services/plattCalibration.js";
@@ -441,7 +441,9 @@ async function main() {
   process.exit(accept ? 0 : 1);
 }
 
-main().catch((err) => {
-  console.error("[legal-verify-eval] fatal:", err);
-  process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error("[legal-verify-eval] fatal:", err);
+    process.exit(1);
+  });
+}

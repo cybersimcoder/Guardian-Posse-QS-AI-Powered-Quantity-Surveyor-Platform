@@ -26,7 +26,7 @@ const allowlist = [
   "express",
   "express-rate-limit",
   "express-session",
-  "http-proxy-middleware",
+  "httpxy",
   "jsonwebtoken",
   "memorystore",
   "multer",

@@ -395,6 +395,9 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Site Command Center",    path: "/site-command-center",        icon: Crosshair },
         { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
         { name: "Hub Governance",         path: "/hub-governance",             icon: ShieldCheck },
+        { name: "Live Telemetry",         path: "/hub-governance",             icon: Activity },
+        { name: "PCM & Codebooks",        path: "/pcm4-stack",                 icon: BookOpen },
+        { name: "Fleet Telemetry",        path: "/fleet-live",                 icon: Radio },
         { name: "Sovereign Package Install", path: "/sovereign-package-install", icon: Package },
         { name: "PCM Testbed",            path: "/guardianposse-grid/pcm-testbed", icon: FlaskConical, external: true },
         { name: "SpiderClaw V2",          path: "/spiderclaw-v2",              icon: Shield },
@@ -676,9 +679,9 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                   );
                   const icon = <item.icon className={cn("w-4 h-4 shrink-0", isActive ? s.iconActive : cn(s.icon, s.iconHover))} />;
                   return item.external ? (
-                    <a key={item.path} href={resolveHubUrl(item.path)} className={cls}>{icon}{item.name}</a>
+                    <a key={`${item.path}:${item.name}`} href={resolveHubUrl(item.path)} className={cls}>{icon}{item.name}</a>
                   ) : (
-                    <Link key={item.path} href={item.path} className={cls}>{icon}{item.name}</Link>
+                    <Link key={`${item.path}:${item.name}`} href={item.path} className={cls}>{icon}{item.name}</Link>
                   );
                 })}
               </nav>
@@ -700,7 +703,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                   const isActive = location === item.path;
                   return (
                     <Link
-                      key={item.path}
+                      key={`${item.path}:${item.name}`}
                       href={item.path}
                       className={cn(
                         "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",

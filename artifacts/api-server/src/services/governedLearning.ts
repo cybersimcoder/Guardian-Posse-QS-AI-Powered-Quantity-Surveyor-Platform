@@ -18,7 +18,7 @@ export type EvidenceStatus =
 export type LearningCandidate = {
   candidateId: string;
   ownerScope: string;
-  sourceClass: "verified-run" | "feedback-receipt" | "governance-run" | "package-run" | "model-preparation" | "curated-reference";
+  sourceClass: "verified-run" | "feedback-receipt" | "governance-run" | "package-run" | "model-preparation" | "curated-reference" | "hub-diagnostic";
   sourceType: string;
   sourceId: string;
   evidenceStatus: EvidenceStatus;

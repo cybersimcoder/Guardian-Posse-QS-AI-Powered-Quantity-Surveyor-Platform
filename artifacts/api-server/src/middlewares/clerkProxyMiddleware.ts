@@ -20,6 +20,7 @@
  */
 
 import { createProxyServer } from "httpxy";
+import { isOfflineIdentityMode } from "../lib/offlineIdentityMode.js";
 import type { RequestHandler } from "express";
 import type { IncomingHttpHeaders } from "http";
 
@@ -53,6 +54,9 @@ export function getClerkProxyHost(req: {
 }
 
 export function clerkProxyMiddleware(): RequestHandler {
+  if (isOfflineIdentityMode()) {
+    return (_req, res) => { res.status(404).json({ error: "cloud_identity_disabled_offline" }); };
+  }
   // Only run proxy in production — Clerk proxying doesn't work for dev instances
   if (process.env.NODE_ENV !== "production") {
     return (_req, _res, next) => next();
@@ -63,12 +67,11 @@ export function clerkProxyMiddleware(): RequestHandler {
     return (_req, _res, next) => next();
   }
 
-  // Use the wrapper's existing engine directly: this route has a literal mount
-  // and does not need its glob matcher (whose braces dependency is unpatched).
+  // Use the wrapper's underlying HTTP engine directly. This fixed-path proxy
+  // needs no glob matching, and the wrapper's braces dependency has no patch.
   const proxy = createProxyServer({
     target: CLERK_FAPI,
     changeOrigin: true,
-    followRedirects: false,
   });
   proxy.on("proxyReq", (proxyReq, req) => {
     const protocol = req.headers["x-forwarded-proto"] || "https";
@@ -87,14 +90,17 @@ export function clerkProxyMiddleware(): RequestHandler {
       proxyReq.setHeader("X-Forwarded-For", clientIp);
     }
   });
-  return async (req, res, next) => {
-    // Express removes the literal mount prefix before invoking this handler.
-    // Keep the streamed body, method and query; never resolve a client URL as
-    // the upstream target or follow redirects outside the fixed Clerk target.
-    try {
-      await proxy.web(req, res);
-    } catch (error) {
-      next(error);
-    }
+  return (req, res) => {
+    // Express normally strips the mount path already. Keep the original
+    // rewrite for callers that mount this handler without a path prefix.
+    req.url = req.url.replace(/^\/api\/__clerk(?=\/|\?|$)/, "");
+    void proxy.web(req, res).catch(() => {
+      // Do not reflect upstream errors, credentials or URLs into the response.
+      if (res.headersSent) {
+        res.destroy();
+      } else {
+        res.status(502).json({ error: "identity_proxy_unavailable" });
+      }
+    });
   };
 }

@@ -48,6 +48,498 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /recruiter/scout-import:
+    post:
+      operationId: importScoutCsvBatch
+      tags: [recruiting]
+      summary: Preview or atomically import owner-scoped Scout role briefs
+      description: Admin-only. Maximum 1 MiB and 200 rows. Invalid rows block the entire commit. Duplicate name/role pairs are skipped within this owner. New Scouts default to paused; never runs sourcing or outreach.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScoutCsvBatch'
+      responses:
+        '200':
+          description: Validated preview or completed import
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoutCsvBatchResult'
+        '400':
+          description: Invalid CSV; no writes performed
+        '401':
+          description: Authentication required
+        '403':
+          description: Verified administrator required
+  /recruiter/scout-tracking:
+    get:
+      operationId: getScoutCandidateTracking
+      tags: [recruiting]
+      summary: Current candidate and pipeline-stage tags for each owned Scout
+      responses:
+        '200':
+          description: Distinct linked candidate counts and recorded stage counts, not attributed wins
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tracking, asOf]
+                properties:
+                  asOf: { type: string, format: date-time }
+                  tracking:
+                    type: array
+                    items:
+                      type: object
+                      required: [scoutId, candidateCount, resumeCount, stages, untracked]
+                      properties:
+                        scoutId: { type: integer }
+                        candidateCount: { type: integer }
+                        resumeCount: { type: integer }
+                        untracked: { type: integer }
+                        stages:
+                          type: object
+                          additionalProperties: { type: integer }
+  /recruiter/scouts/{scoutId}/vault-matches:
+    get:
+      operationId: getScoutVaultCandidates
+      tags: [recruiting]
+      summary: Re-score the owned candidate resume vault for a selected Scout
+      description: Read-only deterministic matching. Personal and self-application resumes are excluded. Stage facts may belong to different jobs; they never imply a hire attributed to this Scout. No model training or automatic outreach.
+      parameters:
+        - { name: scoutId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: includeClosed, in: query, schema: { type: boolean, default: false } }
+      responses:
+        '200':
+          description: Bounded candidate matches and current pipeline context
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [matches, scanned, eligible, returned, excludedClosed, truncated, asOf, scoutName]
+                properties:
+                  scanned: { type: integer }
+                  eligible: { type: integer }
+                  returned: { type: integer }
+                  excludedClosed: { type: integer }
+                  truncated: { type: boolean }
+                  asOf: { type: string, format: date-time }
+                  scoutName: { type: string }
+                  matches:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ScoutVaultCandidate'
+        '404':
+          description: Scout is absent or owned by another operator
+  /platform/hub-governor/native-results:
+    get:
+      operationId: getNativeBridgeResults
+      tags: [native-bridge-results]
+      summary: Read currently owned local GP_RTOS bridge journals
+      description: Local platform bearer only; rejects cookies and mixed identity. Read-only signed journal projection, never execution, approval, hardware attestation or certification.
+      responses:
+        "200":
+          description: Verified owner-scoped source snapshot, or explicit unconfigured source
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [schema, identityDomain, capturedAt, status, productionReady, bridges, reason]
+                properties:
+                  schema:
+                    type: string
+                    enum: [gp.rtos.hub.live-results.v1]
+                  identityDomain:
+                    type: string
+                    enum: [platform]
+                  capturedAt:
+                    type: string
+                    format: date-time
+                  status:
+                    type: string
+                    enum: [available, unconfigured]
+                  productionReady:
+                    type: boolean
+                    enum: [false]
+                  reason:
+                    type: [string, "null"]
+                  bridges:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [projectId, nodeId, state, reason, jobs, capturedAt, totalJobs, truncated]
+                      properties:
+                        projectId:
+                          type: integer
+                        nodeId:
+                          type: string
+                        state:
+                          type: string
+                          enum: [available, unavailable, integrity_error, quarantined]
+                        reason:
+                          type: [string, "null"]
+                        capturedAt:
+                          type: string
+                          format: date-time
+                        totalJobs:
+                          type: integer
+                        truncated:
+                          type: boolean
+                        jobs:
+                          type: array
+                          items:
+                            type: object
+                            additionalProperties: false
+                            required: [jobId, action, phase, timestamp, inputSha256, inputBytes, encodedBytes, encodedSha256, ticketHash, receiptHash, signatureVerified, processTerminationVerified, reason]
+                            properties:
+                              jobId:
+                                type: string
+                              action:
+                                type: string
+                                enum: [nc2.roundtrip]
+                              phase:
+                                type: string
+                                enum: [queued, accepted, completed, failed, interrupted, expired, denied]
+                              timestamp:
+                                type: string
+                                format: date-time
+                              inputSha256:
+                                type: [string, "null"]
+                              inputBytes:
+                                type: [integer, "null"]
+                              encodedBytes:
+                                type: [integer, "null"]
+                              encodedSha256:
+                                type: [string, "null"]
+                              ticketHash:
+                                type: string
+                              receiptHash:
+                                type: [string, "null"]
+                              signatureVerified:
+                                type: boolean
+                              processTerminationVerified:
+                                type: [boolean, "null"]
+                              reason:
+                                type: [string, "null"]
+        "401":
+          description: Missing, inactive or ambiguous local platform identity
+        "400":
+          description: Query parameters are not accepted
+        "503":
+          description: Local ownership store or trusted registry unavailable
+  /nucleus/failure-reports:
+    get:
+      operationId: getNucleusFailureReports
+      summary: Latest 25 failure metadata reports for the verified current identity
+      responses:
+        "200":
+          description: Owner-scoped reports; retention is not PCM approval
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NucleusFailureReportList" }
+        "401": { description: Verified session required }
+        "503": { description: Report storage unavailable }
+    post:
+      operationId: recordNucleusFailureReport
+      summary: Retain a browser-observed failure, never raw telemetry or governance approval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NucleusFailureObservationInput" }
+      responses:
+        "201":
+          description: Idempotently retained observation bound to the verified identity
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NucleusFailureReport" }
+        "400": { description: Invalid metadata or unexpected fields }
+        "401": { description: Verified session required }
+        "409": { description: Attempt ID already binds different immutable metadata }
+        "503": { description: Retention could not be confirmed }
+  /platform/hub-governor/learning/candidates:
+    get:
+      operationId: getLocalHubLearningCandidates
+      summary: Read owner-scoped candidates with explicit optional-source availability
+      responses:
+        "200":
+          description: Metadata candidates, not trained models or correctness certifications
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HubLearningCandidatesReply" }
+  /platform/hub-governor/learning/candidates/{id}/review:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: reviewLocalHubLearningCandidate
+      summary: Explicit administrator review, atomically retained with a checksum-bound workflow record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HubLearningReviewRequest" }
+      responses:
+        "200":
+          description: Saved review; preparation consideration only
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [candidate]
+                properties:
+                  candidate: { $ref: "#/components/schemas/HubLearningCandidate" }
+  /platform/hub-governor/learning/posture-packs:
+    get:
+      operationId: getLocalHubLearningPacks
+      responses:
+        "200":
+          description: Owner-scoped staged metadata snapshots with current approval and checksum status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [packs]
+                properties:
+                  packs:
+                    type: array
+                    items: { $ref: "#/components/schemas/HubLearningPack" }
+    post:
+      operationId: stageLocalHubLearningPack
+      summary: Stage an approved candidate for an explicitly selected active owner-bound target
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HubLearningStageRequest" }
+      responses:
+        "201":
+          description: New staged snapshot, not deployed or activated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HubLearningPackReply" }
+        "200":
+          description: Existing staged snapshot returned without a duplicate stage event
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HubLearningPackReply" }
+  /platform/hub-governor/learning/targets:
+    get:
+      operationId: getLocalHubLearningTargets
+      summary: Read active owner-bound target metadata and server-verified review permissions
+      responses:
+        "200":
+          description: Explicit target availability; connection never implies enrollment
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [targets, permissions, state]
+                properties:
+                  targets:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, fingerprint, status]
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        fingerprint: { type: string }
+                        status: { type: string }
+                  permissions:
+                    type: object
+                    required: [canReview, canStage]
+                    properties:
+                      canReview: { type: boolean }
+                      canStage: { type: boolean }
+                  state: { type: string, enum: [available, unavailable] }
+                  reason: { type: string }
+  /platform/hub-governor/learning/compression-trials:
+    get:
+      operationId: getLocalHubLearningTrials
+      responses:
+        "200":
+          description: Retained owner-scoped metadata round-trip trials
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [trials]
+                properties:
+                  trials:
+                    type: array
+                    items: { type: object, additionalProperties: true }
+  /platform/hub-governor/learning/posture-packs/{id}/compression-trials:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: runLocalHubLearningTrial
+      summary: Execute and record a bounded staged-metadata round trip without delivery or activation
+      responses:
+        "201":
+          description: Trial and workflow record atomically saved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [trial]
+                properties:
+                  trial: { type: object, additionalProperties: true }
+  /platform/hub-governor/learning/bundle-census:
+    get:
+      operationId: getLocalHubLearningCensus
+      responses:
+        "200":
+          description: Administrator-only bounded read-only footprint census
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+  /platform/hub-governor/agent-evidence:
+    get:
+      operationId: getHubAgentEvidence
+      tags: [health]
+      summary: Read local-account-scoped bounded agent evidence
+      responses:
+        "200":
+          description: Scoped summary and keyed diagnostic results; not certification
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HubAgentEvidenceSummary" }
+        "401": { description: Local Hub sign-in required; cookie identity mixing rejected }
+    post:
+      operationId: collectHubAgentEvidence
+      tags: [health]
+      summary: Run bounded read-only Mac Hub diagnostics and atomically retain receipts
+      description: Operator only. Two fixed loopback health reads and local audit writes. Does not scan, remediate, restart, activate codebooks, or contact a Pi.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HubAgentEvidenceCollectionRequest" }
+      responses:
+        "200":
+          description: Verified local storage handoff and refreshed summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HubAgentEvidenceSummary" }
+        "400": { description: Explicit confirmation required; supplied identities and results rejected }
+        "401": { description: Local Hub sign-in required }
+        "403": { description: Local operator required }
+        "409": { description: Actual Apple Silicon Mac API host required }
+        "429": { description: Collection rate limit exceeded }
+        "503": { description: Key or audit storage unavailable; no partial successful receipts }
+  /platform/hub-network/status:
+    get:
+      operationId: getMacHubNetworkStatus
+      summary: Active local-admin networking capabilities; never grants execution authority
+      responses:
+        "200":
+          description: Explicit source and readiness gaps
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MacHubNetworkStatus" }
+        "401": { description: Unambiguous local account required }
+        "403": { description: Active local admin required }
+  /platform/hub-network/observe:
+    post:
+      operationId: observeMacHubNetwork
+      summary: Explicit read-only Tahoe Apple Silicon network observation on the native Hub
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false }
+      responses:
+        "200":
+          description: Local network services and protected management interfaces; no scans or uploads
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MacHubNetworkBaseline" }
+        "401": { description: Unambiguous local account required }
+        "403": { description: Active local admin required }
+        "409": { description: Native Tahoe Apple Silicon Hub required }
+        "503": { description: Native observation unavailable }
+  /platform/hub-network/draft:
+    post:
+      operationId: createMacHubNetworkDraft
+      summary: Reobserve and export an unsigned nonexecuting DNS change draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [service, domain, dnsServers, observedDigest, reason]
+              properties:
+                service: { type: string, minLength: 1, maxLength: 160 }
+                domain: { type: string, enum: [home, mint] }
+                dnsServers: { type: array, minItems: 1, maxItems: 4, items: { type: string } }
+                observedDigest: { type: string, pattern: "^[a-f0-9]{64}$" }
+                reason: { type: string, minLength: 10, maxLength: 1000 }
+      responses:
+        "200":
+          description: Unsigned draft, not approval or enforcement evidence
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MacHubNetworkDraft" }
+        "400": { description: Invalid bounded operation }
+        "401": { description: Unambiguous local account required }
+        "403": { description: Active local admin required }
+        "409": { description: "Protected management path, stale state, unsupported source or observation gap" }
+        "503": { description: Native observation unavailable }
+  /recruiting/mood-boards/{id}:
+    get:
+      operationId: getRecruitingMoodBoardDetail
+      summary: Owner-scoped company mood board with website-backed six-question brief
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - in: header
+          name: X-Recruiting-Session
+          schema: { type: string }
+      responses:
+        "200":
+          description: Saved board; websiteBrief is null on legacy or invalid stored briefs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitingMoodBoardDetail"
+        "400":
+          description: Invalid board ID
+        "401":
+          description: Owner identity required
+        "404":
+          description: No board visible to this owner
+  /recruiting/kpis:
+    get:
+      operationId: getRecruitingKpis
+      summary: Owner-scoped recruiting KPI snapshot
+      description: Complete owner aggregates. Missing sources are null. Win rates describe current terminal pipeline cards, not financial ROI.
+      parameters:
+        - in: query
+          name: days
+          schema: { type: integer, enum: [7, 30, 90], default: 30 }
+        - in: header
+          name: X-Recruiting-Session
+          schema: { type: string }
+      responses:
+        "200":
+          description: Recruiting KPI snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruitingKpiSnapshot"
+        "400":
+          description: Invalid time window
+        "401":
+          description: Owner identity required
+        "503":
+          description: Snapshot unavailable
   /recruiting/career:
     get:
       operationId: getRecruitingCareerOverview
@@ -1967,6 +2459,31 @@ paths:
               schema:
                 $ref: "#/components/schemas/FpeDashboard"
 
+  /fpe/samples/x326/downloads/{document}:
+    get:
+      operationId: downloadFpeX326SampleDocument
+      tags: [fpe]
+      summary: Download an explicitly published historical X-326 case document
+      parameters:
+        - in: path
+          name: document
+          required: true
+          schema:
+            type: string
+            enum: [report, plan, evidence]
+      responses:
+        "200":
+          description: Exact-byte attachment verified against the publication manifest
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Document is not in the publication whitelist
+        "503":
+          description: Published document is unavailable or fails integrity validation
+
   /fpe/projects:
     get:
       operationId: listFpeProjects
@@ -2060,7 +2577,7 @@ paths:
                   format: binary
                 fileType:
                   type: string
-                  enum: [xer, p6xml, csv_schedule, csv_cost, excel, json, wbs]
+                  enum: [xer, p6xml, csv_schedule, csv_cost, excel, json, wbs, cobra_backup]
               required: [file, fileType]
       responses:
         "200":
@@ -3494,6 +4011,387 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    ScoutCsvBatch:
+      type: object
+      required: [csv, commit]
+      additionalProperties: false
+      properties:
+        csv: { type: string, maxLength: 1048576 }
+        commit: { type: boolean }
+    ScoutCsvBatchResult:
+      type: object
+      required: [rows, valid, duplicates, invalid, imported, committed, sequences]
+      properties:
+        valid: { type: integer }
+        duplicates: { type: integer }
+        invalid: { type: integer }
+        imported: { type: integer }
+        committed: { type: boolean }
+        sequences:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: { type: integer }
+              name: { type: string }
+        rows:
+          type: array
+          items:
+            type: object
+            required: [row, name, roleTitle, brief, requirements, vertical, status, duplicate, errors]
+            properties:
+              row: { type: integer }
+              name: { type: string }
+              roleTitle: { type: string }
+              brief: { type: string }
+              requirements: { type: string }
+              vertical: { type: string }
+              status: { type: string, enum: [active, paused, archived] }
+              duplicate: { type: boolean }
+              errors: { type: array, items: { type: string } }
+    ScoutPipelineFact:
+      type: object
+      required: [id, stage, jobTitle, lastActivityAt]
+      properties:
+        id: { type: integer }
+        stage: { type: string }
+        jobTitle: { type: [string, "null"] }
+        lastActivityAt: { type: string, format: date-time }
+    ScoutVaultCandidate:
+      type: object
+      required: [resumeId, scoutId, contactId, candidateName, filename, sourceScoutName, skills, pipeline, fit]
+      properties:
+        resumeId: { type: integer }
+        scoutId: { type: integer }
+        contactId: { type: [integer, "null"] }
+        candidateName: { type: string }
+        filename: { type: string }
+        sourceScoutName: { type: string }
+        skills: { type: array, items: { type: string } }
+        pipeline:
+          type: array
+          items: { $ref: '#/components/schemas/ScoutPipelineFact' }
+        fit:
+          type: [object, "null"]
+          required: [score, matched, missing, signals]
+          properties:
+            score: { type: integer }
+            matched: { type: array, items: { type: string } }
+            missing: { type: array, items: { type: string } }
+            signals: { type: array, items: { type: string } }
+    NucleusFailureObservationInput:
+      type: object
+      additionalProperties: false
+      required: [attemptId, source, codec, operation, stage, errorCode, httpStatus, durationMs, inputBytes, payloadBytes, inputSha256, payloadSha256]
+      properties:
+        attemptId: { type: string, format: uuid }
+        source: { type: string, enum: [manual, native-host-telemetry] }
+        codec: { type: string, enum: [nc2, field] }
+        operation: { type: string, enum: [encode, decode] }
+        stage: { type: string, enum: [session, transport, response, integrity, api] }
+        errorCode:
+          type: string
+          enum: [AUTH_REQUIRED, NATIVE_LOCAL_SESSION_REQUIRED, API_RESPONSE_FAILED, CONTRACT_INVALID, ROUNDTRIP_MISMATCH, REQUEST_TIMED_OUT, TRANSPORT_UNAVAILABLE]
+        httpStatus: { type: [integer, "null"], minimum: 100, maximum: 599 }
+        durationMs: { type: [number, "null"], minimum: 0, maximum: 86400000 }
+        inputBytes: { type: [integer, "null"], minimum: 0, maximum: 9007199254740991 }
+        payloadBytes: { type: [integer, "null"], minimum: 0, maximum: 9007199254740991 }
+        inputSha256: { type: [string, "null"], pattern: "^[a-f0-9]{64}$" }
+        payloadSha256: { type: [string, "null"], pattern: "^[a-f0-9]{64}$" }
+    NucleusFailureReport:
+      type: object
+      required: [document, recordedAt, retention]
+      properties:
+        document:
+          type: object
+          description: Versioned metadata document; no raw content, tokens, signatures, or automatic PCM approval
+          additionalProperties: true
+        recordedAt: { type: [string, "null"] }
+        retention: { type: string, enum: [RETAINED, LOCAL_ONLY, PENDING, UNCONFIRMED] }
+    NucleusFailureReportList:
+      type: object
+      required: [reports]
+      properties:
+        reports:
+          type: array
+          items: { $ref: "#/components/schemas/NucleusFailureReport" }
+    HubLearningReviewRequest:
+      type: object
+      additionalProperties: false
+      required: [disposition]
+      properties:
+        disposition: { type: string, enum: [approved-for-preparation, rejected] }
+        reason: { type: string, maxLength: 1000 }
+        expectedDisposition: { type: string, enum: [awaiting-review, approved-for-preparation, rejected, not-evidence-of-correctness] }
+    HubLearningStageRequest:
+      type: object
+      additionalProperties: false
+      required: [candidateId, targetId]
+      properties:
+        candidateId: { type: string, minLength: 1, maxLength: 160 }
+        targetId: { type: string, minLength: 1, maxLength: 160 }
+    HubLearningCandidate:
+      type: object
+      required: [candidateId, ownerScope, sourceClass, sourceType, sourceId, evidenceStatus, evidenceRefs, sourceDigest, disposition]
+      properties:
+        candidateId: { type: string }
+        ownerScope: { type: string }
+        sourceClass: { type: string }
+        sourceType: { type: string }
+        sourceId: { type: string }
+        evidenceStatus: { type: string, enum: [hash-recorded, receipt-recorded, cryptographically-verified, curated-reference, unavailable] }
+        evidenceRefs: { type: array, items: { type: string } }
+        sourceDigest: { type: string }
+        dataHash: { type: string, nullable: true }
+        configHash: { type: string, nullable: true }
+        modelHash: { type: string, nullable: true }
+        disposition: { type: string, enum: [awaiting-review, approved-for-preparation, rejected, not-evidence-of-correctness] }
+        reviewRecord: { type: object, nullable: true, additionalProperties: true }
+    HubLearningCandidatesReply:
+      type: object
+      required: [candidates, sources]
+      properties:
+        candidates: { type: array, items: { $ref: "#/components/schemas/HubLearningCandidate" } }
+        sources:
+          type: array
+          items:
+            type: object
+            required: [source, state]
+            properties:
+              source: { type: string }
+              state: { type: string, enum: [available, unavailable] }
+    HubLearningPack:
+      type: object
+      additionalProperties: true
+      required: [packId, candidateId, targetId, receiptState, canonicalStagedBytesHash]
+      properties:
+        packId: { type: string }
+        candidateId: { type: string }
+        targetId: { type: string }
+        targetFingerprint: { type: string }
+        receiptState: { type: string, enum: [STAGED] }
+        readiness: { type: string, enum: [NOT_OBSERVED, OBSERVED_READY] }
+        canonicalStagedBytesHash: { type: string }
+        currentCandidateDisposition: { type: string }
+        integrity: { type: string, enum: [checksum-verified, unverifiable] }
+    HubLearningPackReply:
+      type: object
+      required: [pack, created]
+      properties:
+        pack: { $ref: "#/components/schemas/HubLearningPack" }
+        created: { type: boolean }
+    HubAgentEvidenceCollectionRequest:
+      type: object
+      additionalProperties: false
+      required: [confirmed]
+      properties:
+        confirmed: { type: boolean, enum: [true] }
+    HubAgentEvidenceSummary:
+      type: object
+      additionalProperties: true
+      required: [generatedAt, agents, agentChecks, agentEvidenceRuntime]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        agents:
+          type: array
+          items:
+            type: object
+            required: [agentId, receipt]
+            properties:
+              agentId: { type: string }
+              receipt: { type: string }
+            additionalProperties: true
+        agentChecks:
+          type: array
+          items:
+            type: object
+            required: [agentId, status, detail, scope]
+            properties:
+              agentId: { type: string }
+              status: { type: string, enum: [passed, blocked, unverifiable] }
+              detail: { type: string }
+              scope: { type: string }
+              observedAt: { type: [string, "null"] }
+              receipt: { type: [string, "null"] }
+            additionalProperties: true
+        agentEvidenceRuntime:
+          type: object
+          required: [nativeMacHub, storageAvailable, scope, detail]
+          properties:
+            nativeMacHub: { type: boolean }
+            storageAvailable: { type: boolean }
+            scope: { type: string }
+            detail: { type: string }
+    MacHubNetworkStatus:
+      type: object
+      required: [state, nativeHost, adminOnly, expectedPlatform, executionEnabled, cloudAuthority, regulatoryApplicability, agents, capabilities, blockers]
+      properties:
+        state: { type: string, enum: [NOT_READY] }
+        nativeHost: { type: boolean }
+        adminOnly: { type: boolean }
+        expectedPlatform: { type: string }
+        executionEnabled: { type: boolean }
+        cloudAuthority: { type: string, enum: [NOT_PAIRED] }
+        regulatoryApplicability: { type: string, enum: [UNCONFIGURED] }
+        agents:
+          type: array
+          items:
+            type: object
+            required: [id, role]
+            properties:
+              id: { type: string }
+              role: { type: string }
+        capabilities:
+          type: array
+          items:
+            type: object
+            required: [id, domain, available, reason]
+            properties:
+              id: { type: string }
+              domain: { type: string }
+              available: { type: boolean }
+              reason: { type: string }
+        blockers: { type: array, items: { type: string } }
+    MacHubNetworkBaseline:
+      type: object
+      required: [observedAt, digest, macOSVersion, managementInterfaces, services, gaps]
+      properties:
+        observedAt: { type: string, format: date-time }
+        digest: { type: string }
+        macOSVersion: { type: string }
+        managementInterfaces: { type: array, items: { type: string } }
+        services:
+          type: array
+          items:
+            type: object
+            required: [name, interface, disabled, management, dnsServers, dnsState]
+            properties:
+              name: { type: string }
+              interface: { type: string }
+              disabled: { type: boolean }
+              management: { type: boolean }
+              dnsServers: { type: array, items: { type: string } }
+              dnsState: { type: string, enum: [explicit, automatic, unknown] }
+        gaps: { type: array, items: { type: string } }
+    MacHubNetworkDraft:
+      type: object
+      required: [schema, state, operation, domain, target, observedAt, observedDigest, before, after, reason, applicability, approval, signed, executionEnabled, rollback, blockers]
+      properties:
+        schema: { type: string }
+        state: { type: string, enum: [DRAFT_UNAPPROVED] }
+        operation: { type: string, enum: [mac.dns.set] }
+        domain: { type: string, enum: [home, mint] }
+        target:
+          type: object
+          required: [service, interface]
+          properties:
+            service: { type: string }
+            interface: { type: string }
+        observedAt: { type: string, format: date-time }
+        observedDigest: { type: string }
+        before: { $ref: "#/components/schemas/MacHubDnsState" }
+        after: { $ref: "#/components/schemas/MacHubDnsState" }
+        reason: { type: string }
+        applicability:
+          type: object
+          required: [state, references]
+          properties:
+            state: { type: string, enum: [UNCONFIGURED] }
+            references: { type: array, items: { type: string } }
+        approval: { type: object, nullable: true }
+        signed: { type: boolean }
+        executionEnabled: { type: boolean }
+        rollback:
+          allOf:
+            - { $ref: "#/components/schemas/MacHubDnsState" }
+            - type: object
+              required: [qualified]
+              properties:
+                qualified: { type: boolean }
+        blockers: { type: array, items: { type: string } }
+    MacHubDnsState:
+      type: object
+      required: [dnsState, dnsServers]
+      properties:
+        dnsState: { type: string, enum: [explicit, automatic, unknown] }
+        dnsServers: { type: array, items: { type: string } }
+    RecruitingMoodBoardDetail:
+      type: object
+      additionalProperties: true
+      required: [id, companyName, websiteBrief]
+      properties:
+        id: { type: integer }
+        companyName: { type: string }
+        websiteBrief:
+          anyOf:
+            - $ref: "#/components/schemas/CompanyWebsiteBrief"
+            - type: "null"
+    CompanyWebsiteBrief:
+      type: object
+      required: [version, retrievedAt, homepageUrl, pagesReviewed, sections]
+      properties:
+        version: { type: integer, enum: [1] }
+        retrievedAt: { type: string, format: date-time }
+        homepageUrl: { type: [string, "null"], format: uri }
+        pagesReviewed: { type: integer, minimum: 0 }
+        sections:
+          type: array
+          minItems: 6
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/CompanyWebsiteBriefSection"
+    CompanyWebsiteBriefSection:
+      type: object
+      required: [key, title, status, findings]
+      properties:
+        key: { type: string, enum: [who, what, when, where, why, how] }
+        title: { type: string }
+        status: { type: string, enum: [website_stated, not_stated] }
+        findings:
+          type: array
+          maxItems: 4
+          items:
+            $ref: "#/components/schemas/CompanyWebsiteBriefFinding"
+    CompanyWebsiteBriefFinding:
+      type: object
+      required: [excerpt, sourceUrl, sourcePath, retrievedAt, publishedAt]
+      properties:
+        excerpt: { type: string, maxLength: 600 }
+        sourceUrl: { type: string, format: uri }
+        sourcePath: { type: string }
+        retrievedAt: { type: string, format: date-time }
+        publishedAt: { type: [string, "null"] }
+    RecruitingKpiSnapshot:
+      type: object
+      required: [capturedAt, days, since, personnelTotal, personnelAdditions, positionsIdentified, positionsPosted, wins, losses, winPercent, sourceState, sourcesTruncated, sources]
+      properties:
+        capturedAt: { type: string, format: date-time }
+        since: { type: string, format: date-time }
+        days: { type: integer }
+        personnelTotal: { type: [integer, "null"], minimum: 0 }
+        personnelAdditions: { type: [integer, "null"], minimum: 0 }
+        positionsIdentified: { type: [integer, "null"], minimum: 0 }
+        positionsPosted: { type: [integer, "null"], minimum: 0 }
+        wins: { type: [integer, "null"], minimum: 0 }
+        losses: { type: [integer, "null"], minimum: 0 }
+        winPercent: { type: [number, "null"], minimum: 0, maximum: 100 }
+        sourceState: { type: string, enum: [available, unavailable] }
+        sourcesTruncated: { type: boolean }
+        sources:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/RecruitingSourceKpi"
+    RecruitingSourceKpi:
+      type: object
+      required: [source, people, wins, closed, score]
+      properties:
+        source: { type: string }
+        people: { type: integer, minimum: 0 }
+        wins: { type: integer, minimum: 0 }
+        closed: { type: integer, minimum: 0 }
+        score: { type: [number, "null"], minimum: 0, maximum: 100 }
     RecruitingCareerResume:
       type: object
       required: [key, source, id, scoutId, contactId, filename, skills, fitScore, createdAt, originalAvailable]
@@ -6780,7 +7678,7 @@ components:
           type: string
         fileType:
           type: string
-          enum: [xer, p6xml, csv_schedule, csv_cost, excel, json, wbs]
+          enum: [xer, p6xml, csv_schedule, csv_cost, excel, json, wbs, cobra_backup]
         parseStatus:
           type: string
           enum: [pending, success, failed]

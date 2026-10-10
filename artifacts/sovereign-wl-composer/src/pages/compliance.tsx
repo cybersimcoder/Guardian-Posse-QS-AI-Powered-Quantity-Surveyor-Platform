@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { SOC2_CRITERIA } from '@/lib/data';
 import { FileCheck, Shield, CheckCircle2, AlertTriangle, ArrowUpRight, Lock, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import ReceiptDestinations from '@/components/customer-setup/receipt-destinations';
 
 export default function CompliancePage() {
   const { config, isLoaded } = useWorkspaceStore();
@@ -172,6 +173,7 @@ export default function CompliancePage() {
           </div>
         </div>
       </div>
+      <div className="mt-8"><ReceiptDestinations /></div>
     </div>
   );
 }

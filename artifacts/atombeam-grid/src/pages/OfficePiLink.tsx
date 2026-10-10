@@ -49,6 +49,7 @@ export default function OfficePiLink({ homeId }: { homeId: string }) {
       try {
         const result = await requestPi(homeId, getToken);
         if (active) {
+          setNow(Date.now());
           setPi(result.pi); setCandidates(result.candidates);
           setNodeId(current => current || result.pi?.nodeId || "");
           setError("");
@@ -68,6 +69,7 @@ export default function OfficePiLink({ homeId }: { homeId: string }) {
     setBusy(true); setError("");
     try {
       const result = await requestPi(homeId, getToken, method, method === "PUT" ? nodeId.trim() : undefined);
+      setNow(Date.now());
       setPi(result.pi);
       setCandidates(result.candidates);
       setNodeId(result.pi?.nodeId ?? "");

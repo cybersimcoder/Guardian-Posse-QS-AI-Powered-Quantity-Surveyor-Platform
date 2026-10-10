@@ -5,6 +5,667 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface ScoutCsvBatch {
+  /** @maxLength 1048576 */
+  csv: string;
+  commit: boolean;
+}
+
+export type ScoutCsvBatchResultSequencesItem = {
+  id: number;
+  name: string;
+};
+
+export type ScoutCsvBatchResultRowsItemStatus = typeof ScoutCsvBatchResultRowsItemStatus[keyof typeof ScoutCsvBatchResultRowsItemStatus];
+
+
+export const ScoutCsvBatchResultRowsItemStatus = {
+  active: 'active',
+  paused: 'paused',
+  archived: 'archived',
+} as const;
+
+export type ScoutCsvBatchResultRowsItem = {
+  row: number;
+  name: string;
+  roleTitle: string;
+  brief: string;
+  requirements: string;
+  vertical: string;
+  status: ScoutCsvBatchResultRowsItemStatus;
+  duplicate: boolean;
+  errors: string[];
+};
+
+export interface ScoutCsvBatchResult {
+  valid: number;
+  duplicates: number;
+  invalid: number;
+  imported: number;
+  committed: boolean;
+  sequences: ScoutCsvBatchResultSequencesItem[];
+  rows: ScoutCsvBatchResultRowsItem[];
+}
+
+export interface ScoutPipelineFact {
+  id: number;
+  stage: string;
+  /** @nullable */
+  jobTitle: string | null;
+  lastActivityAt: string;
+}
+
+/**
+ * @nullable
+ */
+export type ScoutVaultCandidateFit = {
+  score: number;
+  matched: string[];
+  missing: string[];
+  signals: string[];
+} | null;
+
+export interface ScoutVaultCandidate {
+  resumeId: number;
+  scoutId: number;
+  /** @nullable */
+  contactId: number | null;
+  candidateName: string;
+  filename: string;
+  sourceScoutName: string;
+  skills: string[];
+  pipeline: ScoutPipelineFact[];
+  /** @nullable */
+  fit: ScoutVaultCandidateFit;
+}
+
+export type NucleusFailureObservationInputSource = typeof NucleusFailureObservationInputSource[keyof typeof NucleusFailureObservationInputSource];
+
+
+export const NucleusFailureObservationInputSource = {
+  manual: 'manual',
+  'native-host-telemetry': 'native-host-telemetry',
+} as const;
+
+export type NucleusFailureObservationInputCodec = typeof NucleusFailureObservationInputCodec[keyof typeof NucleusFailureObservationInputCodec];
+
+
+export const NucleusFailureObservationInputCodec = {
+  nc2: 'nc2',
+  field: 'field',
+} as const;
+
+export type NucleusFailureObservationInputOperation = typeof NucleusFailureObservationInputOperation[keyof typeof NucleusFailureObservationInputOperation];
+
+
+export const NucleusFailureObservationInputOperation = {
+  encode: 'encode',
+  decode: 'decode',
+} as const;
+
+export type NucleusFailureObservationInputStage = typeof NucleusFailureObservationInputStage[keyof typeof NucleusFailureObservationInputStage];
+
+
+export const NucleusFailureObservationInputStage = {
+  session: 'session',
+  transport: 'transport',
+  response: 'response',
+  integrity: 'integrity',
+  api: 'api',
+} as const;
+
+export type NucleusFailureObservationInputErrorCode = typeof NucleusFailureObservationInputErrorCode[keyof typeof NucleusFailureObservationInputErrorCode];
+
+
+export const NucleusFailureObservationInputErrorCode = {
+  AUTH_REQUIRED: 'AUTH_REQUIRED',
+  NATIVE_LOCAL_SESSION_REQUIRED: 'NATIVE_LOCAL_SESSION_REQUIRED',
+  API_RESPONSE_FAILED: 'API_RESPONSE_FAILED',
+  CONTRACT_INVALID: 'CONTRACT_INVALID',
+  ROUNDTRIP_MISMATCH: 'ROUNDTRIP_MISMATCH',
+  REQUEST_TIMED_OUT: 'REQUEST_TIMED_OUT',
+  TRANSPORT_UNAVAILABLE: 'TRANSPORT_UNAVAILABLE',
+} as const;
+
+export interface NucleusFailureObservationInput {
+  attemptId: string;
+  source: NucleusFailureObservationInputSource;
+  codec: NucleusFailureObservationInputCodec;
+  operation: NucleusFailureObservationInputOperation;
+  stage: NucleusFailureObservationInputStage;
+  errorCode: NucleusFailureObservationInputErrorCode;
+  /**
+     * @minimum 100
+     * @maximum 599
+     * @nullable
+     */
+  httpStatus: number | null;
+  /**
+     * @minimum 0
+     * @maximum 86400000
+     * @nullable
+     */
+  durationMs: number | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     * @nullable
+     */
+  inputBytes: number | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     * @nullable
+     */
+  payloadBytes: number | null;
+  /**
+     * @nullable
+     * @pattern ^[a-f0-9]{64}$
+     */
+  inputSha256: string | null;
+  /**
+     * @nullable
+     * @pattern ^[a-f0-9]{64}$
+     */
+  payloadSha256: string | null;
+}
+
+/**
+ * Versioned metadata document; no raw content, tokens, signatures, or automatic PCM approval
+ */
+export type NucleusFailureReportDocument = { [key: string]: unknown };
+
+export type NucleusFailureReportRetention = typeof NucleusFailureReportRetention[keyof typeof NucleusFailureReportRetention];
+
+
+export const NucleusFailureReportRetention = {
+  RETAINED: 'RETAINED',
+  LOCAL_ONLY: 'LOCAL_ONLY',
+  PENDING: 'PENDING',
+  UNCONFIRMED: 'UNCONFIRMED',
+} as const;
+
+export interface NucleusFailureReport {
+  /** Versioned metadata document; no raw content, tokens, signatures, or automatic PCM approval */
+  document: NucleusFailureReportDocument;
+  /** @nullable */
+  recordedAt: string | null;
+  retention: NucleusFailureReportRetention;
+}
+
+export interface NucleusFailureReportList {
+  reports: NucleusFailureReport[];
+}
+
+export type HubLearningReviewRequestDisposition = typeof HubLearningReviewRequestDisposition[keyof typeof HubLearningReviewRequestDisposition];
+
+
+export const HubLearningReviewRequestDisposition = {
+  'approved-for-preparation': 'approved-for-preparation',
+  rejected: 'rejected',
+} as const;
+
+export type HubLearningReviewRequestExpectedDisposition = typeof HubLearningReviewRequestExpectedDisposition[keyof typeof HubLearningReviewRequestExpectedDisposition];
+
+
+export const HubLearningReviewRequestExpectedDisposition = {
+  'awaiting-review': 'awaiting-review',
+  'approved-for-preparation': 'approved-for-preparation',
+  rejected: 'rejected',
+  'not-evidence-of-correctness': 'not-evidence-of-correctness',
+} as const;
+
+export interface HubLearningReviewRequest {
+  disposition: HubLearningReviewRequestDisposition;
+  /** @maxLength 1000 */
+  reason?: string;
+  expectedDisposition?: HubLearningReviewRequestExpectedDisposition;
+}
+
+export interface HubLearningStageRequest {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  candidateId: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  targetId: string;
+}
+
+export type HubLearningCandidateEvidenceStatus = typeof HubLearningCandidateEvidenceStatus[keyof typeof HubLearningCandidateEvidenceStatus];
+
+
+export const HubLearningCandidateEvidenceStatus = {
+  'hash-recorded': 'hash-recorded',
+  'receipt-recorded': 'receipt-recorded',
+  'cryptographically-verified': 'cryptographically-verified',
+  'curated-reference': 'curated-reference',
+  unavailable: 'unavailable',
+} as const;
+
+export type HubLearningCandidateDisposition = typeof HubLearningCandidateDisposition[keyof typeof HubLearningCandidateDisposition];
+
+
+export const HubLearningCandidateDisposition = {
+  'awaiting-review': 'awaiting-review',
+  'approved-for-preparation': 'approved-for-preparation',
+  rejected: 'rejected',
+  'not-evidence-of-correctness': 'not-evidence-of-correctness',
+} as const;
+
+export type HubLearningCandidateReviewRecord = { [key: string]: unknown } | null;
+
+export interface HubLearningCandidate {
+  candidateId: string;
+  ownerScope: string;
+  sourceClass: string;
+  sourceType: string;
+  sourceId: string;
+  evidenceStatus: HubLearningCandidateEvidenceStatus;
+  evidenceRefs: string[];
+  sourceDigest: string;
+  dataHash?: string | null;
+  configHash?: string | null;
+  modelHash?: string | null;
+  disposition: HubLearningCandidateDisposition;
+  reviewRecord?: HubLearningCandidateReviewRecord;
+}
+
+export type HubLearningCandidatesReplySourcesItemState = typeof HubLearningCandidatesReplySourcesItemState[keyof typeof HubLearningCandidatesReplySourcesItemState];
+
+
+export const HubLearningCandidatesReplySourcesItemState = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export type HubLearningCandidatesReplySourcesItem = {
+  source: string;
+  state: HubLearningCandidatesReplySourcesItemState;
+};
+
+export interface HubLearningCandidatesReply {
+  candidates: HubLearningCandidate[];
+  sources: HubLearningCandidatesReplySourcesItem[];
+}
+
+export type HubLearningPackReceiptState = typeof HubLearningPackReceiptState[keyof typeof HubLearningPackReceiptState];
+
+
+export const HubLearningPackReceiptState = {
+  STAGED: 'STAGED',
+} as const;
+
+export type HubLearningPackReadiness = typeof HubLearningPackReadiness[keyof typeof HubLearningPackReadiness];
+
+
+export const HubLearningPackReadiness = {
+  NOT_OBSERVED: 'NOT_OBSERVED',
+  OBSERVED_READY: 'OBSERVED_READY',
+} as const;
+
+export type HubLearningPackIntegrity = typeof HubLearningPackIntegrity[keyof typeof HubLearningPackIntegrity];
+
+
+export const HubLearningPackIntegrity = {
+  'checksum-verified': 'checksum-verified',
+  unverifiable: 'unverifiable',
+} as const;
+
+export interface HubLearningPack {
+  packId: string;
+  candidateId: string;
+  targetId: string;
+  targetFingerprint?: string;
+  receiptState: HubLearningPackReceiptState;
+  readiness?: HubLearningPackReadiness;
+  canonicalStagedBytesHash: string;
+  currentCandidateDisposition?: string;
+  integrity?: HubLearningPackIntegrity;
+  [key: string]: unknown;
+ }
+
+export interface HubLearningPackReply {
+  pack: HubLearningPack;
+  created: boolean;
+}
+
+export interface HubAgentEvidenceCollectionRequest {
+  confirmed: true;
+}
+
+export type HubAgentEvidenceSummaryAgentsItem = {
+  agentId: string;
+  receipt: string;
+  [key: string]: unknown;
+ };
+
+export type HubAgentEvidenceSummaryAgentChecksItemStatus = typeof HubAgentEvidenceSummaryAgentChecksItemStatus[keyof typeof HubAgentEvidenceSummaryAgentChecksItemStatus];
+
+
+export const HubAgentEvidenceSummaryAgentChecksItemStatus = {
+  passed: 'passed',
+  blocked: 'blocked',
+  unverifiable: 'unverifiable',
+} as const;
+
+export type HubAgentEvidenceSummaryAgentChecksItem = {
+  agentId: string;
+  status: HubAgentEvidenceSummaryAgentChecksItemStatus;
+  detail: string;
+  scope: string;
+  /** @nullable */
+  observedAt?: string | null;
+  /** @nullable */
+  receipt?: string | null;
+  [key: string]: unknown;
+ };
+
+export type HubAgentEvidenceSummaryAgentEvidenceRuntime = {
+  nativeMacHub: boolean;
+  storageAvailable: boolean;
+  scope: string;
+  detail: string;
+};
+
+export interface HubAgentEvidenceSummary {
+  generatedAt: string;
+  agents: HubAgentEvidenceSummaryAgentsItem[];
+  agentChecks: HubAgentEvidenceSummaryAgentChecksItem[];
+  agentEvidenceRuntime: HubAgentEvidenceSummaryAgentEvidenceRuntime;
+  [key: string]: unknown;
+ }
+
+export type MacHubNetworkStatusState = typeof MacHubNetworkStatusState[keyof typeof MacHubNetworkStatusState];
+
+
+export const MacHubNetworkStatusState = {
+  NOT_READY: 'NOT_READY',
+} as const;
+
+export type MacHubNetworkStatusCloudAuthority = typeof MacHubNetworkStatusCloudAuthority[keyof typeof MacHubNetworkStatusCloudAuthority];
+
+
+export const MacHubNetworkStatusCloudAuthority = {
+  NOT_PAIRED: 'NOT_PAIRED',
+} as const;
+
+export type MacHubNetworkStatusRegulatoryApplicability = typeof MacHubNetworkStatusRegulatoryApplicability[keyof typeof MacHubNetworkStatusRegulatoryApplicability];
+
+
+export const MacHubNetworkStatusRegulatoryApplicability = {
+  UNCONFIGURED: 'UNCONFIGURED',
+} as const;
+
+export type MacHubNetworkStatusAgentsItem = {
+  id: string;
+  role: string;
+};
+
+export type MacHubNetworkStatusCapabilitiesItem = {
+  id: string;
+  domain: string;
+  available: boolean;
+  reason: string;
+};
+
+export interface MacHubNetworkStatus {
+  state: MacHubNetworkStatusState;
+  nativeHost: boolean;
+  adminOnly: boolean;
+  expectedPlatform: string;
+  executionEnabled: boolean;
+  cloudAuthority: MacHubNetworkStatusCloudAuthority;
+  regulatoryApplicability: MacHubNetworkStatusRegulatoryApplicability;
+  agents: MacHubNetworkStatusAgentsItem[];
+  capabilities: MacHubNetworkStatusCapabilitiesItem[];
+  blockers: string[];
+}
+
+export type MacHubNetworkBaselineServicesItemDnsState = typeof MacHubNetworkBaselineServicesItemDnsState[keyof typeof MacHubNetworkBaselineServicesItemDnsState];
+
+
+export const MacHubNetworkBaselineServicesItemDnsState = {
+  explicit: 'explicit',
+  automatic: 'automatic',
+  unknown: 'unknown',
+} as const;
+
+export type MacHubNetworkBaselineServicesItem = {
+  name: string;
+  interface: string;
+  disabled: boolean;
+  management: boolean;
+  dnsServers: string[];
+  dnsState: MacHubNetworkBaselineServicesItemDnsState;
+};
+
+export interface MacHubNetworkBaseline {
+  observedAt: string;
+  digest: string;
+  macOSVersion: string;
+  managementInterfaces: string[];
+  services: MacHubNetworkBaselineServicesItem[];
+  gaps: string[];
+}
+
+export type MacHubNetworkDraftState = typeof MacHubNetworkDraftState[keyof typeof MacHubNetworkDraftState];
+
+
+export const MacHubNetworkDraftState = {
+  DRAFT_UNAPPROVED: 'DRAFT_UNAPPROVED',
+} as const;
+
+export type MacHubNetworkDraftOperation = typeof MacHubNetworkDraftOperation[keyof typeof MacHubNetworkDraftOperation];
+
+
+export const MacHubNetworkDraftOperation = {
+  macdnsset: 'mac.dns.set',
+} as const;
+
+export type MacHubNetworkDraftDomain = typeof MacHubNetworkDraftDomain[keyof typeof MacHubNetworkDraftDomain];
+
+
+export const MacHubNetworkDraftDomain = {
+  home: 'home',
+  mint: 'mint',
+} as const;
+
+export type MacHubNetworkDraftTarget = {
+  service: string;
+  interface: string;
+};
+
+export type MacHubNetworkDraftApplicabilityState = typeof MacHubNetworkDraftApplicabilityState[keyof typeof MacHubNetworkDraftApplicabilityState];
+
+
+export const MacHubNetworkDraftApplicabilityState = {
+  UNCONFIGURED: 'UNCONFIGURED',
+} as const;
+
+export type MacHubNetworkDraftApplicability = {
+  state: MacHubNetworkDraftApplicabilityState;
+  references: string[];
+};
+
+export type MacHubNetworkDraftApproval = { [key: string]: unknown } | null;
+
+export type MacHubDnsStateDnsState = typeof MacHubDnsStateDnsState[keyof typeof MacHubDnsStateDnsState];
+
+
+export const MacHubDnsStateDnsState = {
+  explicit: 'explicit',
+  automatic: 'automatic',
+  unknown: 'unknown',
+} as const;
+
+export interface MacHubDnsState {
+  dnsState: MacHubDnsStateDnsState;
+  dnsServers: string[];
+}
+
+export type MacHubNetworkDraftRollback = MacHubDnsState & {
+  qualified: boolean;
+};
+
+export interface MacHubNetworkDraft {
+  schema: string;
+  state: MacHubNetworkDraftState;
+  operation: MacHubNetworkDraftOperation;
+  domain: MacHubNetworkDraftDomain;
+  target: MacHubNetworkDraftTarget;
+  observedAt: string;
+  observedDigest: string;
+  before: MacHubDnsState;
+  after: MacHubDnsState;
+  reason: string;
+  applicability: MacHubNetworkDraftApplicability;
+  approval: MacHubNetworkDraftApproval;
+  signed: boolean;
+  executionEnabled: boolean;
+  rollback: MacHubNetworkDraftRollback;
+  blockers: string[];
+}
+
+export type CompanyWebsiteBriefVersion = typeof CompanyWebsiteBriefVersion[keyof typeof CompanyWebsiteBriefVersion];
+
+
+export const CompanyWebsiteBriefVersion = {
+  NUMBER_1: 1,
+} as const;
+
+export type CompanyWebsiteBriefSectionKey = typeof CompanyWebsiteBriefSectionKey[keyof typeof CompanyWebsiteBriefSectionKey];
+
+
+export const CompanyWebsiteBriefSectionKey = {
+  who: 'who',
+  what: 'what',
+  when: 'when',
+  where: 'where',
+  why: 'why',
+  how: 'how',
+} as const;
+
+export type CompanyWebsiteBriefSectionStatus = typeof CompanyWebsiteBriefSectionStatus[keyof typeof CompanyWebsiteBriefSectionStatus];
+
+
+export const CompanyWebsiteBriefSectionStatus = {
+  website_stated: 'website_stated',
+  not_stated: 'not_stated',
+} as const;
+
+export interface CompanyWebsiteBriefFinding {
+  /** @maxLength 600 */
+  excerpt: string;
+  sourceUrl: string;
+  sourcePath: string;
+  retrievedAt: string;
+  /** @nullable */
+  publishedAt: string | null;
+}
+
+export interface CompanyWebsiteBriefSection {
+  key: CompanyWebsiteBriefSectionKey;
+  title: string;
+  status: CompanyWebsiteBriefSectionStatus;
+  /** @maxItems 4 */
+  findings: CompanyWebsiteBriefFinding[];
+}
+
+export interface CompanyWebsiteBrief {
+  version: CompanyWebsiteBriefVersion;
+  retrievedAt: string;
+  /** @nullable */
+  homepageUrl: string | null;
+  /** @minimum 0 */
+  pagesReviewed: number;
+  /**
+     * @minItems 6
+     * @maxItems 6
+     */
+  sections: CompanyWebsiteBriefSection[];
+}
+
+export interface RecruitingMoodBoardDetail {
+  id: number;
+  companyName: string;
+  websiteBrief: CompanyWebsiteBrief | null;
+  [key: string]: unknown;
+ }
+
+export type RecruitingKpiSnapshotSourceState = typeof RecruitingKpiSnapshotSourceState[keyof typeof RecruitingKpiSnapshotSourceState];
+
+
+export const RecruitingKpiSnapshotSourceState = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export interface RecruitingSourceKpi {
+  source: string;
+  /** @minimum 0 */
+  people: number;
+  /** @minimum 0 */
+  wins: number;
+  /** @minimum 0 */
+  closed: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     * @nullable
+     */
+  score: number | null;
+}
+
+export interface RecruitingKpiSnapshot {
+  capturedAt: string;
+  since: string;
+  days: number;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  personnelTotal: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  personnelAdditions: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  positionsIdentified: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  positionsPosted: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  wins: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  losses: number | null;
+  /**
+     * @minimum 0
+     * @maximum 100
+     * @nullable
+     */
+  winPercent: number | null;
+  sourceState: RecruitingKpiSnapshotSourceState;
+  sourcesTruncated: boolean;
+  /** @maxItems 50 */
+  sources: RecruitingSourceKpi[];
+}
+
 export type RecruitingCareerResumeSource = typeof RecruitingCareerResumeSource[keyof typeof RecruitingCareerResumeSource];
 
 
@@ -3202,6 +3863,7 @@ export const FpeUploadedFileFileType = {
   excel: 'excel',
   json: 'json',
   wbs: 'wbs',
+  cobra_backup: 'cobra_backup',
 } as const;
 
 export type FpeUploadedFileParseStatus = typeof FpeUploadedFileParseStatus[keyof typeof FpeUploadedFileParseStatus];
@@ -3838,6 +4500,227 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  */
 export type GeospatialGovernanceSignatureParameter = string;
 
+export type GetScoutCandidateTracking200TrackingItemStages = {[key: string]: number};
+
+export type GetScoutCandidateTracking200TrackingItem = {
+  scoutId: number;
+  candidateCount: number;
+  resumeCount: number;
+  untracked: number;
+  stages: GetScoutCandidateTracking200TrackingItemStages;
+};
+
+export type GetScoutCandidateTracking200 = {
+  asOf: string;
+  tracking: GetScoutCandidateTracking200TrackingItem[];
+};
+
+export type GetScoutVaultCandidatesParams = {
+includeClosed?: boolean;
+};
+
+export type GetScoutVaultCandidates200 = {
+  scanned: number;
+  eligible: number;
+  returned: number;
+  excludedClosed: number;
+  truncated: boolean;
+  asOf: string;
+  scoutName: string;
+  matches: ScoutVaultCandidate[];
+};
+
+export type GetNativeBridgeResults200Schema = typeof GetNativeBridgeResults200Schema[keyof typeof GetNativeBridgeResults200Schema];
+
+
+export const GetNativeBridgeResults200Schema = {
+  'gprtoshublive-resultsv1': 'gp.rtos.hub.live-results.v1',
+} as const;
+
+export type GetNativeBridgeResults200IdentityDomain = typeof GetNativeBridgeResults200IdentityDomain[keyof typeof GetNativeBridgeResults200IdentityDomain];
+
+
+export const GetNativeBridgeResults200IdentityDomain = {
+  platform: 'platform',
+} as const;
+
+export type GetNativeBridgeResults200Status = typeof GetNativeBridgeResults200Status[keyof typeof GetNativeBridgeResults200Status];
+
+
+export const GetNativeBridgeResults200Status = {
+  available: 'available',
+  unconfigured: 'unconfigured',
+} as const;
+
+export type GetNativeBridgeResults200BridgesItemState = typeof GetNativeBridgeResults200BridgesItemState[keyof typeof GetNativeBridgeResults200BridgesItemState];
+
+
+export const GetNativeBridgeResults200BridgesItemState = {
+  available: 'available',
+  unavailable: 'unavailable',
+  integrity_error: 'integrity_error',
+  quarantined: 'quarantined',
+} as const;
+
+export type GetNativeBridgeResults200BridgesItemJobsItemAction = typeof GetNativeBridgeResults200BridgesItemJobsItemAction[keyof typeof GetNativeBridgeResults200BridgesItemJobsItemAction];
+
+
+export const GetNativeBridgeResults200BridgesItemJobsItemAction = {
+  nc2roundtrip: 'nc2.roundtrip',
+} as const;
+
+export type GetNativeBridgeResults200BridgesItemJobsItemPhase = typeof GetNativeBridgeResults200BridgesItemJobsItemPhase[keyof typeof GetNativeBridgeResults200BridgesItemJobsItemPhase];
+
+
+export const GetNativeBridgeResults200BridgesItemJobsItemPhase = {
+  queued: 'queued',
+  accepted: 'accepted',
+  completed: 'completed',
+  failed: 'failed',
+  interrupted: 'interrupted',
+  expired: 'expired',
+  denied: 'denied',
+} as const;
+
+export type GetNativeBridgeResults200BridgesItemJobsItem = {
+  jobId: string;
+  action: GetNativeBridgeResults200BridgesItemJobsItemAction;
+  phase: GetNativeBridgeResults200BridgesItemJobsItemPhase;
+  timestamp: string;
+  /** @nullable */
+  inputSha256: string | null;
+  /** @nullable */
+  inputBytes: number | null;
+  /** @nullable */
+  encodedBytes: number | null;
+  /** @nullable */
+  encodedSha256: string | null;
+  ticketHash: string;
+  /** @nullable */
+  receiptHash: string | null;
+  signatureVerified: boolean;
+  /** @nullable */
+  processTerminationVerified: boolean | null;
+  /** @nullable */
+  reason: string | null;
+};
+
+export type GetNativeBridgeResults200BridgesItem = {
+  projectId: number;
+  nodeId: string;
+  state: GetNativeBridgeResults200BridgesItemState;
+  /** @nullable */
+  reason: string | null;
+  capturedAt: string;
+  totalJobs: number;
+  truncated: boolean;
+  jobs: GetNativeBridgeResults200BridgesItemJobsItem[];
+};
+
+export type GetNativeBridgeResults200 = {
+  schema: GetNativeBridgeResults200Schema;
+  identityDomain: GetNativeBridgeResults200IdentityDomain;
+  capturedAt: string;
+  status: GetNativeBridgeResults200Status;
+  productionReady: false;
+  /** @nullable */
+  reason: string | null;
+  bridges: GetNativeBridgeResults200BridgesItem[];
+};
+
+export type ReviewLocalHubLearningCandidate200 = {
+  candidate: HubLearningCandidate;
+};
+
+export type GetLocalHubLearningPacks200 = {
+  packs: HubLearningPack[];
+};
+
+export type GetLocalHubLearningTargets200TargetsItem = {
+  id: string;
+  name: string;
+  fingerprint: string;
+  status: string;
+};
+
+export type GetLocalHubLearningTargets200Permissions = {
+  canReview: boolean;
+  canStage: boolean;
+};
+
+export type GetLocalHubLearningTargets200State = typeof GetLocalHubLearningTargets200State[keyof typeof GetLocalHubLearningTargets200State];
+
+
+export const GetLocalHubLearningTargets200State = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export type GetLocalHubLearningTargets200 = {
+  targets: GetLocalHubLearningTargets200TargetsItem[];
+  permissions: GetLocalHubLearningTargets200Permissions;
+  state: GetLocalHubLearningTargets200State;
+  reason?: string;
+};
+
+export type GetLocalHubLearningTrials200TrialsItem = { [key: string]: unknown };
+
+export type GetLocalHubLearningTrials200 = {
+  trials: GetLocalHubLearningTrials200TrialsItem[];
+};
+
+export type RunLocalHubLearningTrial201Trial = { [key: string]: unknown };
+
+export type RunLocalHubLearningTrial201 = {
+  trial: RunLocalHubLearningTrial201Trial;
+};
+
+export type GetLocalHubLearningCensus200 = { [key: string]: unknown };
+
+export type ObserveMacHubNetworkBody = { [key: string]: unknown };
+
+export type CreateMacHubNetworkDraftBodyDomain = typeof CreateMacHubNetworkDraftBodyDomain[keyof typeof CreateMacHubNetworkDraftBodyDomain];
+
+
+export const CreateMacHubNetworkDraftBodyDomain = {
+  home: 'home',
+  mint: 'mint',
+} as const;
+
+export type CreateMacHubNetworkDraftBody = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  service: string;
+  domain: CreateMacHubNetworkDraftBodyDomain;
+  /**
+     * @minItems 1
+     * @maxItems 4
+     */
+  dnsServers: string[];
+  /** @pattern ^[a-f0-9]{64}$ */
+  observedDigest: string;
+  /**
+     * @minLength 10
+     * @maxLength 1000
+     */
+  reason: string;
+};
+
+export type GetRecruitingKpisParams = {
+days?: GetRecruitingKpisDays;
+};
+
+export type GetRecruitingKpisDays = typeof GetRecruitingKpisDays[keyof typeof GetRecruitingKpisDays];
+
+
+export const GetRecruitingKpisDays = {
+  NUMBER_7: 7,
+  NUMBER_30: 30,
+  NUMBER_90: 90,
+} as const;
+
 export type GetRecruitingCareerOverviewParams = {
 /**
  * @minimum 1
@@ -3924,6 +4807,7 @@ export const ImportFpeFileBodyFileType = {
   excel: 'excel',
   json: 'json',
   wbs: 'wbs',
+  cobra_backup: 'cobra_backup',
 } as const;
 
 export type ImportFpeFileBody = {

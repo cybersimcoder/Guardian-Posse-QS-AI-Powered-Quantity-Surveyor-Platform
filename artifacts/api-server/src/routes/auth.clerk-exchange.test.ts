@@ -68,6 +68,22 @@ async function withAuthServer<T>(
 }
 
 describe("POST /auth/clerk-exchange", () => {
+  it.each([
+    [500, 503, "clerk_identity_unavailable"],
+    [undefined, 503, "clerk_identity_unavailable"],
+    [429, 429, "clerk_identity_rate_limited"],
+    [404, 401, "clerk_verification_failed"],
+  ])("does not turn provider status %s into a successful or falsely rejected session", async (providerStatus, expectedStatus, code) => {
+    mocks.getClerkUser.mockRejectedValueOnce(Object.assign(new Error("provider error"), { status: providerStatus }));
+    await withAuthServer({ userId: "verified_subject" }, async baseUrl => {
+      const response = await fetch(`${baseUrl}/auth/clerk-exchange`, { method: "POST" });
+      const body = await response.json() as Record<string, unknown>;
+      expect(response.status).toBe(expectedStatus);
+      expect(body.error).toBe(code);
+      expect(body.token).toBeUndefined();
+      if (providerStatus === 429) expect(response.headers.get("retry-after")).toBe("60");
+    });
+  });
   it("mints a subject-bound API JWT from a server-verified Clerk subject and email", async () => {
     mocks.getClerkUser.mockResolvedValue({
       id: "user_canonical",

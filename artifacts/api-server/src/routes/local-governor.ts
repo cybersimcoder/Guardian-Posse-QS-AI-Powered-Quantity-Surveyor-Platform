@@ -4,6 +4,7 @@ import { pool } from "@workspace/db";
 import { requirePlatformAuth } from "../middleware/security.js";
 import { createLocalProject, listLocalProjects, readLocalEvidence, LocalGovernorError } from "../lib/local-governor.js";
 import type { LocalGovernorDatabase } from "../lib/local-governor.js";
+import { nativeBridgeResults } from "../lib/native-bridge-results.js";
 
 export function createLocalGovernorRouter(database: LocalGovernorDatabase = pool, authenticate: RequestHandler = requirePlatformAuth) {
   const router = Router();
@@ -40,6 +41,14 @@ export function createLocalGovernorRouter(database: LocalGovernorDatabase = pool
     const input = z.object({ projectId: z.coerce.number().int().positive().safe() }).strict().safeParse(req.query);
     if (!input.success) { res.status(400).json({ error: "invalid_request" }); return; }
     try { res.json(await readLocalEvidence(database, req.platformUserId, input.data.projectId)); }
+    catch (error) { fail(req, res, error); }
+  });
+  router.get(`${prefix}/native-results`, authenticate, principal, async (req: any, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!z.object({}).strict().safeParse(req.query).success) {
+      res.status(400).json({ error: "invalid_request" }); return;
+    }
+    try { res.json(await nativeBridgeResults(database, req.platformUserId)); }
     catch (error) { fail(req, res, error); }
   });
   return router;

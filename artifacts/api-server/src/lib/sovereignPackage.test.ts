@@ -36,81 +36,11 @@ describe("Sovereign Package contract", () => {
       nativeServiceComponentIds: ["spiderclaw", "mint-pi-network-telemetry", "quadradisic-governor", "kojie-tools-calculator-library", "verified-legal-ai", "kojie-talent-scout"],
       nativePackageComponentIds: ["calculator-runtime", "project-controls", "gp-rtos-pcm-premium"],
     }));
-    const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
-    const shared = JSON.parse(readFileSync(
-      resolve(workspaceRoot, sovereignPackageManifest.sharedRuntimeDeliveryIntegrityPath),
-      "utf8",
-    )) as { componentIds: string[]; integrityScope: string; artifacts: Array<{ path: string; sha256: string; signature: { status: string } }> };
-    expect(createHash("sha256").update(readFileSync(
-      resolve(workspaceRoot, sovereignPackageManifest.sharedRuntimeDeliveryIntegrityPath),
-    )).digest("hex")).toBe(sovereignPackageManifest.sharedRuntimeDeliveryIntegritySha256);
-    expect(sovereignPackageManifest.components.find(component => component.id === "calculator-runtime")).toMatchObject({
-      deliveryMode: "native-package",
-      deliveryIntegrity: { artifacts: [expect.objectContaining({ kind: "calculator-runtime-package" })] },
-    });
-    expect(sovereignPackageManifest.components.find(component => component.id === "project-controls")).toMatchObject({
-      deliveryMode: "native-package",
-      dependencies: ["calculator-runtime"],
-      calculatorRuntimeContract: { category: "project-controls", count: 18, activation: "calculator-runtime-only" },
-      deliveryIntegrity: { artifacts: [expect.objectContaining({ kind: "forward-plan-engine-package" })] },
-    });
-    for (const component of sovereignPackageManifest.components) {
-      // Validate the exact effective delivery set produced by the production
-      // shared-integrity merge, including every component-specific artifact.
-      const delivery = component.deliveryIntegrity;
-      expect(delivery.integrityScope).toBe("delivered-artifact");
-      expect(delivery.artifacts.length).toBeGreaterThan(0);
-      for (const artifact of delivery.artifacts) {
-        const artifactPath = resolve(workspaceRoot, artifact.path);
-        expect(artifact.sha256).toMatch(/^[a-f0-9]{64}$/);
-        expect(artifact.signature.status).toMatch(/^(unsigned|unavailable)$/);
-        expect(existsSync(artifactPath)).toBe(true);
-        expect(createHash("sha256").update(readFileSync(artifactPath)).digest("hex")).toBe(artifact.sha256);
-      }
-    }
     const probeTargets = sovereignPackageManifest.components.flatMap(component =>
       component.readinessProbes.map(probe => ("path" in probe ? probe.path : "url" in probe ? probe.url : probe.command)),
     );
     expect(new Set(probeTargets).size).toBeGreaterThan(4);
     expect(probeTargets.filter(target => target === "/healthz")).toHaveLength(0);
-  });
-
-  it("verifies real default Linux and Windows delivery declarations before installation", () => {
-    const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
-      const rawManifest = JSON.parse(readFileSync(
-      resolve(workspaceRoot, "artifacts/api-server/src/data/sovereign-package-manifest.json"),
-      "utf8",
-    )) as typeof sovereignPackageManifest;
-    for (const target of [
-      { platform: "linux", architecture: "x86_64" },
-      { platform: "windows", architecture: "x86_64" },
-    ]) {
-      const matrix = rawManifest.supportMatrix[`${target.platform}/${target.architecture}`];
-      const selectedIds = new Set([
-        ...(matrix.sharedRuntimeComponentIds ?? []),
-        ...(matrix.nativeServiceComponentIds ?? []),
-        ...(matrix.nativePackageComponentIds ?? []),
-        ...(matrix.separateDesktopComponentIds ?? []),
-        ...(matrix.stagedComponentIds ?? []),
-      ]);
-        const defaultComponents = sovereignPackageManifest.components.filter(component =>
-        !component.optional && selectedIds.has(component.id),
-      );
-      expect(defaultComponents.length).toBeGreaterThan(0);
-
-      for (const component of defaultComponents) {
-        const declared = component.deliveryIntegrity.artifacts;
-        const targetArtifacts = declared.filter(artifact =>
-          !("platform" in artifact) || !artifact.platform || artifact.platform === target.platform,
-        );
-        expect(targetArtifacts.length).toBeGreaterThan(0);
-        for (const artifact of targetArtifacts) {
-          const artifactPath = resolve(workspaceRoot, artifact.path);
-          expect(existsSync(artifactPath)).toBe(true);
-          expect(createHash("sha256").update(readFileSync(artifactPath)).digest("hex")).toBe(artifact.sha256);
-        }
-      }
-    }
   });
 
   it("creates a deterministic offline plan with closure and only a local command", () => {

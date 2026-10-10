@@ -71,4 +71,7 @@ echo "[ephemeral-db] applying indexes"
 ( cd "$API_DIR" && pnpm exec tsx scripts/bootstrap-test-db.ts )
 
 echo "[ephemeral-db] running test suite"
-( cd "$API_DIR" && pnpm exec vitest run "$@" )
+# Imported route bootstraps and schema-mutating fixtures share this disposable
+# database. Run files sequentially; PostgreSQL CREATE TABLE IF NOT EXISTS alone
+# does not serialize concurrent creation of its underlying catalogue types.
+( cd "$API_DIR" && pnpm exec vitest run --maxWorkers=1 --no-file-parallelism "$@" )

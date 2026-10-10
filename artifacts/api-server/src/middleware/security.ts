@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { auditLogsTable } from "@workspace/db";
 import { isAdminEmail, isSuperAdminEmail } from "@workspace/admin-emails";
 import jwt from "jsonwebtoken";
+import { validLocalOperatorClaims, isLocalOperatorRequest } from "../lib/localOperatorAccess.js";
 
 const JWT_SECRET = process.env.SESSION_SECRET ?? null;
 const TOKEN_EXPIRY = "30d";
@@ -43,6 +44,10 @@ export function verifyToken(token: string): VerifiedSessionToken | null {
   if (!JWT_SECRET) return null;
   try {
     const payload = jwt.verify(token, JWT_SECRET) as Record<string, unknown>;
+    if (payload.localOperator !== undefined) {
+      if (!validLocalOperatorClaims(payload)) return null;
+      return { email: payload.email as string, isAdmin: false };
+    }
     // Session tokens are the narrow `{ email, isAdmin }` legacy shape.
     // In particular, action/OTP tokens carry a `purpose` and `sub` but are
     // signed by the same secret; never treat their truthy verification as a
@@ -104,6 +109,10 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
     return;
   }
   const payload = verifyToken(authHeader.slice(7));
+  if (!localOperatorTokenRequestAllowed(req, authHeader.slice(7))) {
+    res.status(403).json({ error: "local_operator_loopback_required" });
+    return;
+  }
   if (!payload) {
     res.status(401).json({ error: "Session expired. Please sign in again." });
     return;
@@ -255,19 +264,49 @@ export function generatePlatformToken(
   );
 }
 
+export function generateLocalOperatorToken(user: { id: string; email: string; name: string; role: string; identityKind: string }): string {
+  if (!JWT_SECRET) throw new Error("SESSION_SECRET not configured");
+  const claims = { sub: user.id, email: user.email, name: user.name, role: user.role,
+    source: "platform", localOperator: true, isAdmin: false, identityKind: user.identityKind, scope: "hub-computer-only" };
+  if (!validLocalOperatorClaims(claims)) throw new Error("Local operator authority unavailable.");
+  return jwt.sign(claims, JWT_SECRET, { expiresIn: "30m" });
+}
+
+/** Decode only to impose a restriction; decoded claims never authorize. */
+export function localOperatorTokenRequestAllowed(req: Request, token: string): boolean {
+  const claims = jwt.decode(token);
+  return !(claims && typeof claims === "object" && claims.localOperator !== undefined) ||
+    (validLocalOperatorClaims(claims as Record<string, unknown>) && isLocalOperatorRequest(req));
+}
+
+export function isVerifiedLocalOperatorRequest(req: Request): boolean {
+  const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
+  return !!token && verifyPlatformToken(token)?.localOperator === true && isLocalOperatorRequest(req);
+}
+
+export function guardLocalOperatorToken(req: Request, res: Response, next: NextFunction): void {
+  const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
+  if (token && !localOperatorTokenRequestAllowed(req, token)) {
+    res.status(403).json({ error: "local_operator_loopback_required" }); return;
+  }
+  next();
+}
+
 export function verifyPlatformToken(
   token: string,
-): { userId: string; email: string; name: string; role: string } | null {
+): { userId: string; email: string; name: string; role: string; localOperator?: boolean } | null {
   if (!JWT_SECRET) return null;
   try {
     const p = jwt.verify(token, JWT_SECRET) as Record<string, unknown>;
     if (p.source !== "platform") return null;
+    if (p.localOperator !== undefined && !validLocalOperatorClaims(p)) return null;
     if (!p.sub || !p.email || !p.role) return null;
     return {
       userId: p.sub as string,
       email: p.email as string,
       name: (p.name as string) ?? "",
       role: p.role as string,
+      ...(p.localOperator === true ? { localOperator: true } : {}),
     };
   } catch {
     return null;
@@ -282,6 +321,9 @@ export function requirePlatformAuth(req: Request, res: Response, next: NextFunct
     return;
   }
   const payload = verifyPlatformToken(authHeader.slice(7));
+  if (!localOperatorTokenRequestAllowed(req, authHeader.slice(7))) {
+    res.status(403).json({ error: "local_operator_loopback_required" }); return;
+  }
   if (!payload) {
     res.status(401).json({ error: "platform_token_invalid", message: "Session expired — please sign in again." });
     return;
@@ -290,6 +332,7 @@ export function requirePlatformAuth(req: Request, res: Response, next: NextFunct
   (req as any).platformEmail  = payload.email;
   (req as any).platformName   = payload.name;
   (req as any).platformRole   = payload.role;
+  (req as any).localOperator = payload.localOperator === true;
   next();
 }
 

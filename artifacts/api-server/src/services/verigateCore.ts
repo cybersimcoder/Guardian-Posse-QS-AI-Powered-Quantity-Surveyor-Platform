@@ -26,16 +26,26 @@
  * evidence, not authentication); authenticity via per-node signing is future
  * work. Nothing here fabricates a result; every verdict is derived from inputs.
  */
+import { createHash } from "node:crypto";
 import {
   canonicalize,
-  verifyReceiptDigest,
   type AgentVerdict,
   type CheckResult,
   type DeepCheckResult,
   type UplinkMessage,
   type Verdict,
 } from "@workspace/verigate-contract";
-import { verifyPayload } from "@workspace/verigate-edge";
+import { EdgeVerifier } from "@workspace/verigate-edge";
+
+// Same canonical preimage and SHA-256 protocol as the portable contract, using
+// Node's native implementation. No verdict, authentication or policy shortcuts.
+const nativeSha256 = (canonical: string) =>
+  createHash("sha256").update(canonical, "utf8").digest("hex");
+const coreVerifier = new EdgeVerifier(undefined, nativeSha256);
+function verifyReceiptDigest(receipt: UplinkMessage["receipt"]): boolean {
+  const { digest, ...body } = receipt;
+  return nativeSha256(canonicalize(body)) === digest;
+}
 
 const VERDICT_RANK: Record<Verdict, number> = {
   verified: 0,
@@ -60,7 +70,7 @@ interface Authoritative {
 
 function deriveTruth(msg: UplinkMessage): Authoritative {
   if (msg.payload) {
-    const fresh = verifyPayload(msg.payload).receipt;
+    const fresh = coreVerifier.verify(msg.payload).receipt;
     return {
       checks: fresh.checksRun,
       verdict: fresh.verdict,

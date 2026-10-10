@@ -1,8 +1,10 @@
 import { Router, type Request, type Response } from "express";
 import crypto from "node:crypto";
+import { z } from "zod";
 import { and, desc, eq, sql } from "drizzle-orm";
 import {
   db,
+  pool,
   governanceReportPostureImportsTable,
   governanceReportRevisionsTable,
   governanceReportReviewsTable,
@@ -23,6 +25,9 @@ import {
   governanceDraftProjection,
   requestGrokDraft,
 } from "../services/perplexityGrokDraft.js";
+import { isVerifiedLocalOperatorRequest } from "../middleware/security.js";
+import { localOperatorRuntimeEnabled } from "../lib/localOperatorAccess.js";
+import { CMMC_L2_CONTROLS } from "./sc-cmmc-l2.js";
 
 const REPORT_TYPES = new Set(["SSP", "SAP", "SAR", "POA&M", "cATO Package", "Insurance Package"]);
 const SUPPORTED_POSTURE_FRAMEWORKS = new Set(["NIST CSF 2.0", "NIST SP 800-53", "ISO 27001:2022", "SOC 2 Type II", "CMMC L2", "FedRAMP", "PCI DSS v4", "HIPAA", "GDPR", "NERC CIP", "IEC 62443", "DISA STIG", "CMMC Level 1", "NIST AI RMF", "NIST SP 800-171 Rev 3", "IEC 62443-3-3"]);
@@ -114,6 +119,119 @@ async function responseWorkspaceDetail(workspace: typeof governanceReportWorkspa
     currentExportSha256: base.latestRevision?.htmlSha256 ?? null,
   };
 }
+
+const spiderClawDraftInput = z.object({
+  kind: z.enum(["governance-audit", "cmmc-l2"]),
+  organization: z.string().trim().min(1).max(160),
+  system: z.string().trim().min(1).max(160),
+  boundary: z.string().trim().min(1).max(500),
+  classification: z.string().trim().min(1).max(120),
+}).strict();
+
+/** Hub intake metadata is not automatically implementation evidence. */
+export function buildSpiderClawDraft(
+  input: z.infer<typeof spiderClawDraftInput>,
+  receipts: { source_id: string; event_id: string; event_hash: string; receipt_id: string; received_at: Date }[],
+  capturedAt: string,
+) {
+  const cmmc = input.kind === "cmmc-l2";
+  if (cmmc && (CMMC_L2_CONTROLS.length !== 110 ||
+      new Set(CMMC_L2_CONTROLS.map(c => c.id)).size !== 110 ||
+      new Set(CMMC_L2_CONTROLS.map(c => c.domain)).size !== 14))
+    throw new Error("CMMC Level 2 baseline is incomplete");
+  const source = receipts.map(row => ({
+    sourceId: row.source_id, eventId: row.event_id, eventHash: row.event_hash.trim(),
+    hubReceiptId: row.receipt_id, hubReceivedAt: row.received_at.toISOString(),
+    evidenceStatus: "Hub intake metadata only; no control implementation verified",
+  }));
+  const limitation = "DRAFT ONLY. Hub-received SpiderClaw metadata is not an independently verified control result, a PCM action receipt, an assessment, or a certification. Human review and evidence linkage required.";
+  const gaps = cmmc ? CMMC_L2_CONTROLS.map(c => ({
+    id: c.id, family: c.domain, title: c.title, status: "NOT_ASSESSED",
+    evidenceGap: "No owner-scoped, approved implementation evidence linked to this practice.",
+    policyDraft: `PROPOSED POLICY LANGUAGE — The organization shall define and document how ${c.title.toLowerCase()} is implemented for this system. Specify roles, procedures, and retained evidence before adoption. No implementation is asserted.`,
+  })) : [];
+  const reportType = cmmc ? "SSP" : "SAR";
+  const title = `SpiderClaw ${cmmc ? "CMMC Level 2 SSP" : "governance and audit report"} — ${input.system}`;
+  const documentInput = {
+    ...input, reportType, owner: "Local installation operator (human identity not verified)",
+    preparer: "SpiderClaw Hub documentation compiler", frameworks: cmmc ? ["CMMC L2"] : [],
+    reportingPeriod: capturedAt.slice(0, 10), approvalState: "DRAFT",
+    generatedAt: capturedAt, approvalName: "", approvalDate: "", explicitHumanAttestation: false,
+    documentId: crypto.randomUUID(), spiderClawSource: {
+      status: source.length ? "HUB_RECEIPT_METADATA_ONLY" : "NOT_CONNECTED",
+      capturedAt, receipts: source, limitations: limitation,
+    },
+    spiderClawGaps: gaps,
+    details: cmmc ? {
+      systemDescription: `Operator-supplied system boundary: ${input.boundary}. ${limitation}`,
+      boundaryComponents: [], assets: [], dataTypes: [], users: [], interconnections: [],
+      controlImplementations: gaps.map(g => ({ label: `${g.id} ${g.title}`, value: `${g.status}: ${g.evidenceGap} ${g.policyDraft}` })),
+    } : {
+      assessmentMethodology: `Hub intake metadata review only. ${limitation}`,
+      results: source.map(s => ({ label: s.hubReceiptId, value: `${s.sourceId} / ${s.eventHash} / ${s.hubReceivedAt} — metadata only` })),
+      determinations: [], risks: [], limitations: [limitation],
+      evidenceCitations: source.map(s => `Hub receipt ${s.hubReceiptId}; event ${s.eventId}`),
+    },
+  };
+  const snapshot = { ...documentInput, findings: [], evidenceProvenance: source.map(s => `Hub receipt ${s.hubReceiptId}`) };
+  return { title, reportType, documentInput, snapshot,
+    evidenceReferences: source.map(s => ({ name: `Hub receipt ${s.hubReceiptId}`, ...s })) };
+}
+
+export function buildSpiderClawPoamDraft(ssp: ReturnType<typeof buildSpiderClawDraft>) {
+  const title = ssp.title.replace("SSP", "POA&M");
+  const documentInput = {
+    ...ssp.documentInput, reportType: "POA&M", documentId: crypto.randomUUID(),
+    details: {
+      weaknessSource: "No verified deficiencies have been identified by this generator. The 110 NOT_ASSESSED practices in the companion SSP are assessment gaps, not automatically POA&M weaknesses.",
+      rootCause: "Not determined", resources: "Not determined", milestones: [],
+      closureValidation: "Human assessor must link reviewed evidence and confirm each actual deficiency before entering remediation milestones.",
+    },
+  };
+  const snapshot = { ...documentInput, findings: [], evidenceProvenance: ssp.snapshot.evidenceProvenance };
+  return { title, reportType: "POA&M", documentInput, snapshot, evidenceReferences: ssp.evidenceReferences };
+}
+
+governanceReportWorkspacesRouter.post("/governance-report-workspaces/spiderclaw-drafts", async (req, res) => {
+  // The cloud has no authority to adopt a physical Hub's SpiderClaw receipts.
+  if (!localOperatorRuntimeEnabled() || !isVerifiedLocalOperatorRequest(req))
+    return res.status(403).json({ error: "A Hub loopback installation-operator session is required." });
+  const parsed = spiderClawDraftInput.safeParse(req.body);
+  if (!parsed.success) return invalid(res, parsed.error);
+  try {
+    const exists = await pool.query<{ name: string | null }>("SELECT to_regclass('spiderclaw_event_receipts') AS name");
+    const rows = exists.rows[0]?.name
+      ? (await pool.query<{ source_id: string; event_id: string; event_hash: string; receipt_id: string; received_at: Date }>(
+        `SELECT source_id, event_id, event_hash, receipt_id, received_at FROM spiderclaw_event_receipts
+         ORDER BY received_at DESC, receipt_id DESC LIMIT 100`,
+      )).rows : [];
+    const draft = buildSpiderClawDraft(parsed.data, rows, new Date().toISOString());
+    const drafts = parsed.data.kind === "cmmc-l2" ? [draft, buildSpiderClawPoamDraft(draft)] : [draft];
+    const created = await db.transaction(async tx => {
+      const documents: { id: string; title: string; reportType: string; htmlSha256: string }[] = [];
+      for (const item of drafts) {
+        const id = crypto.randomUUID();
+        await tx.insert(governanceReportWorkspacesTable).values({
+          id, ownerEmail: owner(req), title: item.title, reportType: item.reportType,
+          approvalState: "DRAFT", documentInput: item.documentInput, findings: [],
+          evidenceReferences: item.evidenceReferences, latestRevision: 1,
+        });
+        const htmlSha256 = sha256(renderHtml(item.snapshot));
+        await tx.insert(governanceReportRevisionsTable).values({
+          id: crypto.randomUUID(), workspaceId: id, revisionNumber: 1,
+          inputSnapshot: item.snapshot, htmlSha256, createdBy: owner(req),
+        });
+        documents.push({ id, title: item.title, reportType: item.reportType, htmlSha256 });
+      }
+      return documents;
+    });
+    res.status(201).json({ ...created[0], documents: created,
+      status: "DRAFT", receiptCount: rows.length, gapCount: parsed.data.kind === "cmmc-l2" ? 110 : 0 });
+  } catch (error) {
+    req.log?.error?.({ error }, "SpiderClaw draft could not be saved");
+    res.status(503).json({ error: "SpiderClaw document store unavailable; no draft was saved." });
+  }
+});
 
 governanceReportWorkspacesRouter.get("/governance-report-workspaces", async (req, res) => {
   const filters = [eq(governanceReportWorkspacesTable.archived, false)];

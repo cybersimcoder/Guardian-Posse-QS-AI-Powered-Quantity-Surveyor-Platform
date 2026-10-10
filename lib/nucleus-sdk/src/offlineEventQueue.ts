@@ -93,6 +93,12 @@ export class EncryptedOfflineEventQueue {
     return this.state!.events.find(event => event.stream === stream);
   }
 
+  async snapshot(stream: OfflineEventStream): Promise<OfflineEvent[]> {
+    await this.writeTail.catch(() => undefined);
+    await this.ensureLoaded();
+    return structuredClone(this.state!.events.filter(event => event.stream === stream));
+  }
+
   async enqueue(event: Omit<OfflineEvent, "id">): Promise<OfflineEvent> {
     return this.mutate(async () => {
       if (this.state!.events.length >= this.maxEvents) throw new OfflineEventQueueCapacityError(`Offline event queue capacity (${this.maxEvents}) exceeded; no event was dropped`);
@@ -115,7 +121,9 @@ export class EncryptedOfflineEventQueue {
   private async mutate<T>(operation: () => Promise<T>): Promise<T> {
     const result = this.writeTail.catch(() => undefined).then(async () => {
       await this.ensureLoaded();
-      return operation();
+      const previous = structuredClone(this.state!);
+      try { return await operation(); }
+      catch (error) { this.state = previous; throw error; }
     });
     // Keep serialization alive after a rejected mutation without creating an
     // unobserved rejected tail; the caller still receives the original error.

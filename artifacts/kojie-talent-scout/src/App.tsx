@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
+import { deviceOperator } from "@/lib/device-mode";
+import { DeviceAccountNotice } from "@/components/DeviceAccountNotice";
 import { PaywallGate } from "./components/PaywallGate";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
@@ -13,6 +15,7 @@ import { API_BASE } from "@/lib/api";
 import NotFound from "@/pages/not-found";
 
 import Home from "@/pages/Home";
+import OfflineRecruitingEntry from "@/pages/OfflineRecruitingEntry";
 import Jobs from "@/pages/Jobs";
 import Legal from "@/pages/legal";
 import Match from "@/pages/Match";
@@ -335,6 +338,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/offline-recruiting" component={OfflineRecruitingEntry} />
       <Route path="/jobs" component={Jobs} />
       <Route path="/match" component={Match} />
       <Route path="/legal" component={Legal} />
@@ -412,7 +416,46 @@ function ClerkProviderWithRoutes() {
   );
 }
 
+function DeviceRouter() {
+  return (
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/offline-recruiting" component={OfflineRecruitingEntry} />
+      <Route path="/jobs" component={Jobs} />
+      <Route path="/match" component={Match} />
+      <Route path="/legal" component={Legal} />
+      <Route path="/vertical/:slug">{(params) => <Vertical slug={params.slug} />}</Route>
+      <Route path="/compliance-and-cleared-hiring" component={Bundle} />
+      <Route path="/bundle" component={Bundle} />
+      <Route path="/how-it-works" component={HowItWorks} />
+      <Route path="/brown-ai" component={BrownAi} />
+      <Route path="/sign-in/*?" component={DeviceAccountNotice} />
+      <Route path="/sign-up/*?" component={DeviceAccountNotice} />
+      <Route path="/app/*?" component={DeviceAccountNotice} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+/** Hub computer: public surfaces render outside Clerk; /app/* is a restricted notice. */
+export function DeviceApp() {
+  return (
+    <WouterRouter base={basePath}>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <a href={`${basePath}/offline-recruiting`} className="block border-b px-6 py-3 text-sm font-semibold">
+            Offline recruiting: résumé profiles, role matching, and unsent drafts with LSOA + CRM
+          </a>
+          <DeviceRouter />
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </WouterRouter>
+  );
+}
+
 function App() {
+  if (deviceOperator) return <DeviceApp />;
   if (!clerkPubKey) return <main className="mx-auto max-w-xl space-y-4 p-8" role="status">
     <h1 className="text-2xl font-semibold">Talent Scout needs cloud login</h1>
     <p>Recruiting accounts and protected records require a configured Clerk identity.

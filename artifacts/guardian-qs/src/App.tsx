@@ -11,6 +11,7 @@ import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { OllamaBanner } from "@/components/OllamaBanner";
 import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscriptionRequired";
 import { AuthProvider } from "@/lib/authContext";
+import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
 import LocalHubAccess from "@/pages/LocalHubAccess";
 import { logNav, getApiBase, apiHeaders } from "@/lib/api";
@@ -262,6 +263,8 @@ import HomeNetworkSovereignty from "@/pages/HomeNetworkSovereignty";
 import GpHomeNetworkPage from "@/pages/GpHomeNetworkPage";
 import HnLogs from "@/pages/HnLogs";
 import Hak5BunnyWizard from "@/pages/Hak5BunnyWizard";
+import GovernanceChains from "@/pages/GovernanceChains";
+import VeriGateAdmission from "@/pages/VeriGateAdmission";
 import VeriGateSovereignBridge from "@/pages/VeriGateSovereignBridge";
 import VcgSupercharge from "@/pages/VcgSupercharge";
 import GpRtosAiSovereignty from "@/pages/GpRtosAiSovereignty";
@@ -282,6 +285,7 @@ import EhrChain from "@/pages/EhrChain";
 import RxChain from "@/pages/RxChain";
 import MedicalBreakthroughs from "@/pages/MedicalBreakthroughs";
 import KojieHub from "@/pages/KojieHub";
+import { FullHubInstallPage } from "@/components/FullHubInstallFlow";
 import LogAggPage from "@/pages/LogAggPage";
 import DemoLivePage from "@/pages/DemoLivePage";
 import DemoLiveCmmcPage from "@/pages/DemoLiveCmmcPage";
@@ -773,6 +777,7 @@ function GatedRouter() {
           <NavLogger />
           <Switch>
             <Route path="/" component={Hub} />
+            <Route path="/full-hub-install" component={FullHubInstallPage} />
             <Route path="/dashboard" component={Dashboard} />
             <Route path="/signin">{() => <Redirect to="/dashboard" />}</Route>
             <Route path="/intelligence" component={IntelligenceShowcase} />
@@ -916,6 +921,8 @@ function GatedRouter() {
             <Route path="/hn-logs" component={HnLogs} />
             <Route path="/hak5-bunny" component={Hak5BunnyWizard} />
             <Route path="/verigate-sovereign-bridge" component={VeriGateSovereignBridge} />
+            <Route path="/governance-chains" component={GovernanceChains} />
+            <Route path="/verigate-admission" component={VeriGateAdmission} />
             <Route path="/vcg-bridge" component={VeriGateSovereignBridge} />
             <Route path="/vcg-supercharge" component={VcgSupercharge} />
             <Route path="/sovereign-platform-network" component={SovereignPlatformNetwork} />
@@ -1097,6 +1104,9 @@ function Router() {
   // Root hub — always public (guardianposse.com, kojie.works, and all visitors)
   if (normalized === "/" || normalized === "") return <Hub />;
 
+  // Installation documentation and source tools only; no private workspace access.
+  if (normalized === "/full-hub-install") return <PublicShell><FullHubInstallPage /></PublicShell>;
+
   if (normalized === "/about") return <PublicShell><About /></PublicShell>;
   if (normalized === "/team") return <PublicShell><Team /></PublicShell>;
   if (normalized === "/family") return <PublicShell><Family /></PublicShell>;
@@ -1229,7 +1239,7 @@ function App() {
   </main>;
   return (
     <WouterRouter base={basePath}>
-      {isOfflineMode ? <OfflineApp /> : (
+      {isOfflineMode ? <LocalOperatorGate apiUrl={`${getApiBase()}/api`} appName="Guardian QS"><OfflineApp /></LocalOperatorGate> : (
         <ClerkErrorBoundary>
           <ClerkProviderWithRoutes />
         </ClerkErrorBoundary>

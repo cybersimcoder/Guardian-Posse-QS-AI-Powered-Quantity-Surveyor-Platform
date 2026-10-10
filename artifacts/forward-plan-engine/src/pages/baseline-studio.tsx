@@ -282,7 +282,7 @@ function UploadZone({ onDone }: { onDone: () => void }) {
             {uploadMut.isPending ? 'Uploading…' : 'Drop your completed baseline here'}
           </p>
           <p className="mt-0.5 text-[12px] text-muted-foreground">
-            Excel (.xlsx), CSV, P6 XER, MSP XML · up to 50 MB
+            Excel (.xlsx), CSV, P6 XER, MSP XML, Cobra .bkcp/.bak · up to 50 MB
           </p>
         </div>
         {!uploadMut.isPending && (
@@ -309,7 +309,7 @@ function UploadZone({ onDone }: { onDone: () => void }) {
         </select>
       </div>
       <input ref={fileRef} type="file" className="hidden"
-        accept=".xlsx,.xls,.csv,.xer,.xml,.mpp"
+        accept=".xlsx,.xls,.csv,.xer,.xml,.mpp,.bkcp,.bak"
         onChange={e => { const f = e.target.files?.[0]; if (f) doUpload(f); e.target.value = ''; }}
       />
     </div>
@@ -342,6 +342,7 @@ function BaselineCard({ b, selected, onClick }: { b: BsBaseline; selected: boole
             </span>
           </div>
           <div className="mt-0.5 text-[10px] text-muted-foreground">{b.filename}</div>
+          {b.source_fmt === 'cobra_backup' && <p className="mt-2 text-[10px] text-amber-400">Cobra cost/EVM snapshot — parent accounts only; not an approved linked schedule.</p>}
         </div>
         <button
           className="opacity-0 group-hover:opacity-100 rounded p-0.5 text-muted-foreground hover:text-red-400 transition-opacity"

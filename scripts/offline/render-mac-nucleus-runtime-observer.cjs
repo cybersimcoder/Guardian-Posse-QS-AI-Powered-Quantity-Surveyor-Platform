@@ -1,0 +1,54 @@
+"use strict";
+const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function build() {
+  const source = fs.readFileSync(path.join(__dirname, "mac-nucleus-runtime-observer.cjs"), "utf8");
+  const command = `node --input-type=commonjs <<'GP_NUCLEUS_RUNTIME_READONLY'\n` +
+    `const observer={exports:{}};\n(function(require,module,exports){\n${source}\n})(require,observer,observer.exports);\n` +
+    `(async()=>{try{console.log(JSON.stringify(await observer.exports.collect()));}catch(e){\n` +
+    `const reason=typeof e.code==="string"&&/^[A-Z][A-Z0-9_]{0,99}$/.test(e.code)?e.code:"RUNTIME_OBSERVATION_STOPPED";\n` +
+    `console.log(JSON.stringify({schema:"gp.mac-nucleus.runtime-observation.v1",status:"STOPPED",reason,localFilesWritten:false,servicesRestarted:false,productionReady:false}));process.exitCode=1;}})();\n` +
+    `GP_NUCLEUS_RUNTIME_READONLY\n`;
+  return { command, sha256: crypto.createHash("sha256").update(command).digest("hex") };
+}
+function render() {
+  const { command, sha256 } = build();
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nucleus / PCM — production propagation and next Mac observation</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:36px auto;padding:0 24px;color:#172331;background:#f6f8fb}section{background:white;padding:22px;border:1px solid #ced8e2;border-radius:10px;margin:20px 0}code{overflow-wrap:anywhere}.warning{padding:16px;background:#fff3da;border-left:5px solid #aa6400}button{font:inherit;border:0;border-radius:6px;background:#14548c;color:white;padding:12px 18px;cursor:pointer}textarea{width:100%;height:410px;box-sizing:border-box;font:12px/1.5 monospace;padding:14px;margin-top:14px}</style>
+<h1>Nucleus compression / PCM governance</h1>
+<p><strong>Objective: witness real authorized telemetry pass through Nucleus and verify its retained PCM/governance evidence.</strong></p>
+<p class="warning">The returned inventory verified 1,063 outputs and six generated changes, including two timestamp-only changes.
+That unsigned observation remains build evidence. It does not establish signing, native-runtime acceptance, PCM approval or production readiness.</p>
+<section><h2>Production source updates</h2>
+<ul><li>Mac installer now requires an existing Node 22+ / pnpm 10.26.1 pair, prevents Corepack network provisioning, freezes dependency installs and disables dependency/workspace hooks.</li>
+<li>Native esbuild and the enforced Sovereign release build run before local-auth provisioning, Nucleus identity provisioning, schema and activation steps. Earlier installer stages still prepare host dependencies, PostgreSQL and environment configuration; the installer is not mutation-free. The release builds SDK, API and Guardian QS legal frontend before integrity inventory generation/checking.</li>
+<li>Privacy and terms now share the versioned Nucleus/PCM installation supplement: local telemetry, raw-retaining codec confidentiality, receipt queues, configured destinations, optional mirrors, retention and authority/evidence limits. Counsel/customer review is separate.</li>
+<li>The maintained production procedure and shared installation instructions require witnessed native telemetry, byte restoration and retained governance disposition; service health is not that proof.</li></ul>
+<p>These changes are in maintained workspace source. They do not update the default Git branch, old archives, installed agents or the working Hub.
+The verified <code>2d25185f0f00c7d3b32f348004696187e06c6571</code> stage is unchanged; its inventory cannot attest these later installer/legal changes.
+A release carrying them needs its own source pin, build, complete delivered inventory, applicable signatures and native qualification.</p></section>
+<section><h2>Copy/paste: read-only runtime observation</h2>
+<p>Run without sudo on the physical Apple Silicon Mac using the selected Node 22+. It makes only four unauthenticated, bounded GET requests:
+Hub status on loopback ports 8080 and 18080, and encoder/decoder health on 7340 and 7341. These are the known project ports, not a network scan.</p>
+<p>It starts no candidate or subprocess, reads no config, credentials, keys, database or stages, and writes no local files. Existing servers may log the requests.
+Each response is capped at 16 KiB with a five-second request timeout. Only response classification, codec mode and up/down booleans are returned.</p>
+<button id="copy" type="button">Copy read-only runtime command</button><span id="status" role="status"></span>
+<textarea id="command" readonly spellcheck="false" aria-label="Complete read-only Mac runtime command">${esc(command)}</textarea></section>
+<section><h2>Expected output</h2>
+<p><code>RUNTIME_ROUTES_OBSERVED_NOT_FLOW_PROOF</code> if any route returns valid JSON, otherwise <code>NO_CODEC_ROUTE_OBSERVED</code>.
+Both results keep <code>liveFlowWitness: "NOT_PERFORMED"</code>, <code>pcmGovernanceAcceptance: "NOT_VERIFIED"</code>,
+<code>servicesRestarted: false</code> and <code>productionReady: false</code>.</p>
+<p>Return only the final sanitized JSON line. Do not send raw status responses, node identifiers, tokens, source or logs.
+On missing/unsupported routes or <code>STOPPED</code>, preserve the installation. Do not restart, reinstall, patch, change ports or disable auth to bypass the result.</p>
+<p>Command checksum: <code>${sha256}</code> (not a release signature).</p></section>
+<section><h2>Live witness after runtime qualification</h2>
+<p>On the correctly bound, authorized native runtime, use the Nucleus panel's <strong>Encode live Mac host telemetry</strong> one-shot action.
+Witness real captured input, native encoder/decoder execution, matching input/restored SHA-256, exact bytes and codec-chain validity.
+Then independently verify the retained local receipt records and their actual scope, authority, policy, continuity, freshness, signatures and governance disposition.
+Receipt references alone are not retained PCM acceptance. Keep mirrors off unless separately approved.</p>
+<p>Measure full application payload and attributable transport overhead; a raw-retaining payload can expand.
+Codeword savings is not net bandwidth savings. Missing gates stay NOT_READY or UNMEASURED. Cutover, keys and state/schema changes require separate authority.</p></section>
+<script>document.getElementById("copy").addEventListener("click",async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("status").textContent="Copied."}catch{e.focus();e.select();document.getElementById("status").textContent="Selected; use your system Copy shortcut."}});</script></html>`;
+}
+module.exports = { build, render };

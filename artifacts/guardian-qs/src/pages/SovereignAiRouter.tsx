@@ -163,13 +163,15 @@ const CROSS_LINKS = [
 
 export default function SovereignAiRouter() {
   const [expanded, setExpanded] = useState<number | null>(null);
-  const [routeStatus, setRouteStatus] = useState<"idle" | "loading" | "done">("idle");
+  const [routeStatus, setRouteStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [routeError, setRouteError] = useState("");
   const [routeResult, setRouteResult] = useState<Record<string, unknown> | null>(null);
 
   async function runRouteDemo() {
     setRouteStatus("loading");
+    setRouteError(""); setRouteResult(null);
     try {
-      const res = await fetch(`${getApiBase()}/air/route`, {
+      const res = await fetch(`${getApiBase()}/api/air/route`, {
         method: "POST",
         headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -180,15 +182,26 @@ export default function SovereignAiRouter() {
         }),
       });
       const data = await res.json();
+      if (!res.ok || data.ok === false) throw new Error(data.error ?? `Routing request failed (${res.status}).`);
       setRouteResult(data);
       setRouteStatus("done");
-    } catch {
-      setRouteStatus("idle");
+    } catch (error) {
+      setRouteError(error instanceof Error ? error.message : "Routing request could not be completed.");
+      setRouteStatus("error");
     }
   }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <section className="mx-auto max-w-5xl px-6 py-6" aria-label="Routing availability">
+        <p className="text-sm text-muted-foreground">The routing architecture below is a capability specification. Live model selection is unavailable until a qualified routing engine is connected; this check does not execute inference or issue routing receipts.</p>
+        <button type="button" onClick={runRouteDemo} disabled={routeStatus === "loading"}
+          className="mt-3 rounded border px-4 py-2 disabled:opacity-50">
+          {routeStatus === "loading" ? "Checking routing availability…" : "Check routing availability"}
+        </button>
+        {routeError && <p role="alert" className="mt-3 text-sm text-red-500">{routeError}</p>}
+        {routeStatus === "done" && routeResult && <pre aria-label="Routing response">{JSON.stringify(routeResult, null, 2)}</pre>}
+      </section>
       <SiteMeta
         title="AI Intelligence Router — FAM-AIR | Guardian QS"
         description="FAM-AIR: 10-invention AI routing chain where every inference decision, semantic match, quality gate, and SLA attestation is a GP receipt. AIRSD-CR embeds both SPNSD-CR and CRTA-CR — the mesh IS the AI governance layer."

@@ -7,7 +7,7 @@ const clerkState = vi.hoisted(() => ({
   user: null as { id: string } | null,
   isLoaded: true,
   listener: null as ((state: { user: { id: string } | null }) => void) | null,
-  getToken: vi.fn<() => Promise<string | null>>(),
+  getToken: vi.fn<(options?: { skipCache?: boolean }) => Promise<string | null>>(),
 }));
 
 vi.mock('@clerk/react', async () => {
@@ -114,6 +114,26 @@ function expiredOfflineToken(): string {
 }
 
 describe('configured Clerk routes', () => {
+  it('requests a fresh SDK credential on initial handoff and explicit retry', async () => {
+    clerkState.user = { id: 'fresh_credential_actor' };
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: false, status: 401, json: async () => ({ error: 'clerk_session_required' }),
+    }).mockResolvedValueOnce({
+      ok: true, json: async () => ({ token: tokenForUser('fresh_credential_actor') }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    render(<App />);
+    await screen.findByRole('heading', { name: 'Could not finish sign-in' });
+    expect(clerkState.getToken).toHaveBeenLastCalledWith({ skipCache: true });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Retry session' })[0]);
+    await screen.findByTestId('auth-protected-ready');
+    expect(clerkState.getToken).toHaveBeenCalledTimes(2);
+    expect(clerkState.getToken).toHaveBeenLastCalledWith({ skipCache: true });
+    expect(window.location.pathname).toBe('/ai-governance-evidence/dashboard');
+  }, 20_000);
   it.each(clerkRoutes)('renders the Clerk UI at canonical path %s', async (path, testId, expectedComponentPath) => {
     window.history.replaceState({}, '', path);
     vi.resetModules();
@@ -475,7 +495,7 @@ describe('configured Clerk routes', () => {
     render(<App />);
 
     expect(await screen.findByRole('heading', { name: 'Could not finish sign-in' })).toBeTruthy();
-    expect(screen.getAllByRole('alert').some(alert => /not accepted by the api/i.test(alert.textContent ?? ''))).toBe(true);
+    expect(screen.getAllByRole('alert').some(alert => /api rejected.*401/i.test(alert.textContent ?? ''))).toBe(true);
     expect(window.location.pathname).toBe('/ai-governance-evidence/auth/complete');
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
     expect(screen.queryByText(/otcomply intelligence layer/i)).toBeNull();
@@ -653,7 +673,7 @@ describe('configured Clerk routes', () => {
     render(<App />);
 
     expect(await screen.findByRole('heading', { name: 'Could not finish sign-in' })).toBeTruthy();
-    expect(screen.getAllByRole('alert').some(alert => /not accepted by the api/i.test(alert.textContent ?? ''))).toBe(true);
+    expect(screen.getAllByRole('alert').some(alert => /api rejected.*401/i.test(alert.textContent ?? ''))).toBe(true);
     expect(window.location.pathname).toBe('/ai-governance-evidence/auth/complete');
   });
 

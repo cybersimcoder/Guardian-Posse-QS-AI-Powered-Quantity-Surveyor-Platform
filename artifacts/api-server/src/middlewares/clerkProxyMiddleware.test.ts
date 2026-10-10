@@ -1,110 +1,131 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import { createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { once } from "node:events";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CLERK_PROXY_PATH, clerkProxyMiddleware, getClerkProxyHost } from "./clerkProxyMiddleware.js";
 
-const fixture = vi.hoisted(() => ({
-  upstream: "",
-  configuredTargets: [] as unknown[],
-}));
-vi.mock("httpxy", async (importOriginal) => {
+// Only loopback fixture traffic; never contact Clerk or use real credentials.
+const fixture = vi.hoisted(() => ({ target: "", created: 0 }));
+vi.mock("httpxy", async importOriginal => {
   const actual = await importOriginal<typeof import("httpxy")>();
   return {
     ...actual,
-    createProxyServer: (options: Parameters<typeof actual.createProxyServer>[0]) => {
-      fixture.configuredTargets.push(options?.target);
-      return actual.createProxyServer({ ...options, target: fixture.upstream });
+    createProxyServer(options: Parameters<typeof actual.createProxyServer>[0]) {
+      fixture.created++;
+      return actual.createProxyServer({ ...options, target: fixture.target });
     },
   };
 });
-import { CLERK_PROXY_PATH, clerkProxyMiddleware, getClerkProxyHost } from "./clerkProxyMiddleware";
 
 const servers: Server[] = [];
-async function listen(server: Server) {
+async function listen(server: Server): Promise<string> {
   servers.push(server);
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+  const addr = server.address();
+  if (!addr || typeof addr === "string") throw Error("Missing fixture port");
+  return `http://127.0.0.1:${addr.port}`;
 }
-async function gateway() {
+
+async function startApp(mountWithPrefix = true): Promise<string> {
   const app = express();
-  app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
-  app.use((_req, res) => res.status(404).end("not proxied"));
-  app.use((_error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    res.status(502).end("upstream unavailable");
-  });
+  // Intentionally before any JSON parser, matching production mounting.
+  if (mountWithPrefix) app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+  else app.use(clerkProxyMiddleware());
+  app.use((_req, res) => { res.status(204).end(); });
   return listen(createServer(app));
 }
+
+beforeEach(() => {
+  fixture.created = 0;
+  fixture.target = "";
+  vi.stubEnv("GP_AUTH_MODE", "");
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("CLERK_SECRET_KEY", "synthetic-proxy-test-only");
+});
 afterEach(async () => {
-  await Promise.all(servers.splice(0).map(server => new Promise<void>((resolve) => {
-    server.close(() => resolve());
+  await Promise.all(servers.splice(0).map(server => new Promise<void>((resolve, reject) => {
+    server.close(error => error ? reject(error) : resolve());
     server.closeAllConnections();
   })));
   vi.unstubAllEnvs();
-  fixture.configuredTargets.length = 0;
 });
 
-describe("literal Clerk proxy without glob dependencies", () => {
-  it("streams the mounted method, query, body and existing forwarding headers to a fixed target", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("CLERK_SECRET_KEY", "fixture-not-a-real-credential");
-    fixture.upstream = await listen(createServer(async (req, res) => {
+describe("Clerk fixed-path proxy without vulnerable glob matching", () => {
+  it("retains canonical forwarded host selection", () => {
+    expect(getClerkProxyHost({ headers: { "x-forwarded-host": "public.example.test, internal", host: "internal" } }))
+      .toBe("public.example.test");
+    expect(getClerkProxyHost({ headers: { "x-forwarded-host": ["public.example.test", "internal"] } }))
+      .toBe("public.example.test");
+    expect(getClerkProxyHost({ headers: { host: "fallback.example.test" } }))
+      .toBe("fallback.example.test");
+  });
+
+  it("passes through in development without creating a proxy", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const base = await startApp();
+    expect((await fetch(base + CLERK_PROXY_PATH + "/v1/client")).status).toBe(204);
+    expect(fixture.created).toBe(0);
+  });
+
+  it("passes through when no cloud credential is configured", async () => {
+    vi.stubEnv("CLERK_SECRET_KEY", "");
+    const base = await startApp();
+    expect((await fetch(base + CLERK_PROXY_PATH + "/v1/client")).status).toBe(204);
+    expect(fixture.created).toBe(0);
+  });
+
+  it("fails closed offline even when cloud settings remain", async () => {
+    vi.stubEnv("GP_AUTH_MODE", "local");
+    const base = await startApp();
+    const response = await fetch(base + CLERK_PROXY_PATH + "/v1/client");
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: "cloud_identity_disabled_offline" });
+    expect(fixture.created).toBe(0);
+  });
+
+  it.each([true, false])("preserves path, query, raw body, headers and response (prefix mount=%s)", async prefix => {
+    let observed: Record<string, unknown> = {};
+    fixture.target = await listen(createServer((req, res) => {
       const chunks: Buffer[] = [];
-      for await (const chunk of req) chunks.push(Buffer.from(chunk));
-      res.setHeader("content-type", "application/json");
-      res.setHeader("set-cookie", "fixture-session=1; HttpOnly; SameSite=Lax");
-      res.end(JSON.stringify({ method: req.method, url: req.url,
-        body: Buffer.concat(chunks).toString(), headers: req.headers }));
+      req.on("data", chunk => chunks.push(Buffer.from(chunk)));
+      req.on("end", () => {
+        observed = { url: req.url, method: req.method, headers: req.headers, body: Buffer.concat(chunks).toString() };
+        res.writeHead(201, { "Content-Type": "application/json", "Set-Cookie": "fixture_session=synthetic; HttpOnly" });
+        res.end('{"fixture":true}');
+      });
     }));
-    const base = await gateway();
-    const response = await fetch(`${base}${CLERK_PROXY_PATH}/v1/client?test=1`, {
-      method: "POST", body: "streamed-body",
-      headers: { "x-forwarded-host": "customer.example, gateway.example",
-        "x-forwarded-proto": "https", "x-forwarded-for": "192.0.2.1, 192.0.2.2" },
+    const base = await startApp(prefix);
+    const body = '{"raw":"é and %2F"}';
+    const response = await fetch(base + CLERK_PROXY_PATH + "/v1/client?redirect=%2Fhub", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Forwarded-Host": "public.example.test, internal.example.test",
+        "X-Forwarded-Proto": "https",
+        "X-Forwarded-For": "203.0.113.20, 127.0.0.1",
+        "Clerk-Secret-Key": "synthetic-client-forgery",
+        "Clerk-Proxy-Url": "https://forged.example.test",
+      },
+      body,
     });
-    const echoed = await response.json();
-    expect(echoed).toMatchObject({ method: "POST", url: "/v1/client?test=1", body: "streamed-body",
-      headers: { "clerk-proxy-url": `https://customer.example${CLERK_PROXY_PATH}`,
-        "clerk-secret-key": "fixture-not-a-real-credential", "x-forwarded-for": "192.0.2.1" } });
-    expect(response.headers.get("set-cookie")).toContain("fixture-session=1");
-    expect(fixture.configuredTargets).toEqual(["https://frontend-api.clerk.dev"]);
-    expect((await fetch(`${base}/unrelated`)).status).toBe(404);
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ fixture: true });
+    expect(response.headers.get("set-cookie")).toContain("fixture_session=synthetic");
+    expect(observed).toMatchObject({
+      url: "/v1/client?redirect=%2Fhub", method: "POST", body,
+      headers: {
+        "clerk-secret-key": "synthetic-proxy-test-only",
+        "clerk-proxy-url": "https://public.example.test/api/__clerk",
+        "x-forwarded-for": "203.0.113.20",
+        host: new URL(fixture.target).host,
+      },
+    });
   });
-  it("preserves upstream errors and does not follow redirects", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("CLERK_SECRET_KEY", "fixture-not-a-real-credential");
-    fixture.upstream = await listen(createServer((req, res) => {
-      if (req.url === "/redirect") {
-        res.writeHead(302, { location: "https://untrusted.example/" }).end();
-      } else res.writeHead(503).end("Clerk unavailable");
-    }));
-    const base = await gateway();
-    const redirect = await fetch(`${base}${CLERK_PROXY_PATH}/redirect`, { redirect: "manual" });
-    expect(redirect.status).toBe(302);
-    expect(redirect.headers.get("location")).toBe("https://untrusted.example/");
-    expect((await fetch(`${base}${CLERK_PROXY_PATH}/error`)).status).toBe(503);
-  });
-  it("forwards connection failures to Express without hanging", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("CLERK_SECRET_KEY", "fixture-not-a-real-credential");
-    const unavailable = createServer();
-    fixture.upstream = await listen(unavailable);
-    await new Promise<void>(resolve => unavailable.close(() => resolve()));
-    const base = await gateway();
-    const response = await fetch(`${base}${CLERK_PROXY_PATH}/v1/client`,
-      { signal: AbortSignal.timeout(5000) });
+
+  it("returns a sanitized 502 on upstream failure", async () => {
+    fixture.target = await listen(createServer(req => { req.socket.destroy(); }));
+    const base = await startApp();
+    const response = await fetch(base + CLERK_PROXY_PATH + "/v1/client");
     expect(response.status).toBe(502);
-  });
-  it.each(["development", "production"])("remains a no-op without usable configuration (%s)", async mode => {
-    vi.stubEnv("NODE_ENV", mode);
-    vi.stubEnv("CLERK_SECRET_KEY", mode === "development" ? "fixture-not-a-real-credential" : "");
-    const base = await gateway();
-    expect((await fetch(`${base}${CLERK_PROXY_PATH}/v1/client`)).status).toBe(404);
-    expect(fixture.configuredTargets).toEqual([]);
-  });
-  it("uses the first forwarded hostname and falls back to Host", () => {
-    expect(getClerkProxyHost({ headers: { "x-forwarded-host": ["customer.example, proxy.example"], host: "internal" } })).toBe("customer.example");
-    expect(getClerkProxyHost({ headers: { host: "customer.example" } })).toBe("customer.example");
+    expect(await response.json()).toEqual({ error: "identity_proxy_unavailable" });
   });
 });

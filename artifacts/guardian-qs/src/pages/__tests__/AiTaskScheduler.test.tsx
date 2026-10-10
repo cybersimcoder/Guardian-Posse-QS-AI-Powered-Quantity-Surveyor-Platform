@@ -1,6 +1,8 @@
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
+import { describe, it, expect, afterEach } from "vitest";
+import { render, screen, cleanup } from "@testing-library/react";
 import AiTaskScheduler from "../AiTaskScheduler";
+afterEach(() => cleanup());
 
 describe("AiTaskScheduler UI accessibility and structure", () => {
   it("renders with 44px min-height controls", async () => {

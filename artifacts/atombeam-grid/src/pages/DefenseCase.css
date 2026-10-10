@@ -12,6 +12,28 @@
   font-family: 'Outfit', sans-serif;
 }
 .defense-case * { box-sizing: border-box; }
+.dc-telemetry-modal {
+  --dc-bg: #071723;
+  --dc-surface: #0c2230;
+  --dc-ink: #fff;
+  --dc-muted: #fff;
+  --dc-line: rgba(128, 199, 196, .22);
+  --dc-accent: #87ddd1;
+  --dc-warm: #e7bd82;
+  width: calc(100vw - 32px);
+  max-width: 960px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--dc-bg);
+  color: var(--dc-ink);
+  border: 1px solid var(--dc-line);
+  font-family: 'Outfit', sans-serif;
+}
+.dc-telemetry-modal * { box-sizing: border-box; }
+.dc-modal-scope { color: #c6dce1; padding-right: 20px; }
+.dc-telemetry-modal .dc-live, .dc-telemetry-modal .dc-telemetry { margin: 8px 0 0; }
+.dc-live-grid.dc-live-grid-compact, .dc-telemetry-grid.dc-telemetry-grid-compact { grid-template-columns: minmax(0, 1fr); }
+.dc-telemetry-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
 .dc-shell { max-width: 1420px; margin: auto; padding: 0 clamp(20px, 5vw, 84px); }
 .dc-mono { font-family: 'Space Mono', monospace; font-size: 10px; line-height: 1.6; letter-spacing: .11em; text-transform: uppercase; }
 .dc-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 30px; padding-bottom: 25px; border-bottom: 1px solid var(--dc-line); }
@@ -240,4 +262,18 @@
   .dc-telemetry-events time { grid-column: 2; }
   .dc-telemetry-vectors li { grid-template-columns: 28px 1fr; }
   .dc-telemetry-unverified { grid-column: 2; justify-self: start; }
+}
+.dc-hero { padding-top: 42px; padding-bottom: 28px; gap: 28px; }
+.dc-hero h1 { margin: 16px 0; font-size: clamp(42px, 6vw, 78px); }
+.dc-lead { margin: 0; font-size: 16px; }
+.dc-replay-frame { margin-top: 24px; }
+.dc-section { padding-top: 40px; padding-bottom: 40px; }
+.dc-section-head { margin-bottom: 22px; }
+.dc-source { padding: 22px 0 30px; }
+.dc-telemetry-modal .dc-live-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 550px) {
+  .dc-telemetry-actions .dc-button { width: 100%; }
+  .dc-telemetry-modal { padding: 18px; }
+  .dc-telemetry-modal .dc-telemetry { padding: 0; border: 0; }
+  .dc-telemetry-modal .dc-live-stat .dc-mono { letter-spacing: 0; font-size: 9px; }
 }

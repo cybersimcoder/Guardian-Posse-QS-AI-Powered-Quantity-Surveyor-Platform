@@ -34,8 +34,10 @@ describe("SovereignPi standalone bundle contract", () => {
     expect(launcher).toContain("--allow-network-discovery");
     expect(launcher).toContain("--role pi2 --hub-url");
     expect(launcher).toContain("--enrollment-token");
-    expect(agent).toContain("/api/telemetry/ingest");
-    expect(agent).toContain("/api/telemetry/pi2/enroll");
+    expect(agent).toContain("Hub URL must include the API base path ending in /api");
+    expect(agent).toContain("printf '%s/telemetry/ingest'");
+    expect(agent).toContain("printf '%s/telemetry/pi2/enroll'");
+    expect(agent).not.toContain('printf \'%s/api/telemetry/');
     expect(agent).toContain("openssl pkeyutl -sign");
     expect(agent).not.toContain(">/dev/null || true");
     expect(agent).toContain("sovereignpi-pi2.service");

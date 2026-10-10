@@ -14,6 +14,7 @@ import ollamaHealthRouter from "./ollama-health";
 import hubHealthRouter from "./hubHealth";
 import projectsRouter from "./projects";
 import storageRouter from "./storage";
+import fpeSampleDownloadsRouter from "./fpeSampleDownloads";
 import marssimRouter from "./marssim";
 import marsameRouter from "./marsame";
 import photosRouter from "./photos";
@@ -296,6 +297,8 @@ router.use(platformAuthRouter);
 // Exact handlers authenticate local accounts themselves, before the Clerk wall.
 import localGovernorRouter from "./local-governor.js";
 router.use(localGovernorRouter);
+import macHubNetworkRouter from "./mac-hub-network.js";
+router.use(macHubNetworkRouter);
 router.use(platformHubEvidenceRouter);
 router.use(worldsocialRouter);
 router.use(intakeRouter);
@@ -595,6 +598,8 @@ router.use(whiteLabelCustomersRouter);
 
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
+// Owner-approved historical case downloads only; generic storage stays protected.
+router.use(fpeSampleDownloadsRouter);
 protectedRouter.use(requireAuth);
 protectedRouter.use(agentActivityRouter);
 // Immutable, owner-scoped governance report workspaces.
@@ -644,6 +649,8 @@ protectedRouter.use(thrRouter);
 
 // FAM-AIR — AI Risk Governance (GP-#2875–#2884) · GP-NP-194
 import { airRouter } from "./air.js";
+import { sovereignAirRoutingRouter } from "./sovereign-air-routing.js";
+protectedRouter.use("/air", sovereignAirRoutingRouter);
 protectedRouter.use(airRouter);
 
 // FAM-NSM — Network Security Monitoring (GP-#2885–#2894) · GP-NP-195
@@ -939,7 +946,7 @@ cacTableReady().catch(e => console.error("[DB] CAC bootstrap error:", e.message)
 
 // FAM-IOP — Inside/Outside Posture Convergence Suite (GP-#2345–#2354)
 import iopRouter, { iopTableReady } from "./iop.js";
-router.use(iopRouter);   // public: /api/iop/inside/ingest, /api/iop/outside/:id, /api/iop/spec
+router.use(iopRouter);   // public spec/published broadcast; posture reads and writes authenticate in-router
 
 import sveRouter from "./sve.js";
 router.use("/api/sve", sveRouter);   // public: /api/sve/encode, /api/sve/modes, /api/sve/spec

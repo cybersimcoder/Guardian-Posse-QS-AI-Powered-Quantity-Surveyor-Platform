@@ -1,5 +1,6 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { useEffect } from "react";
+import { LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
 import { ClerkProvider, useUser } from "@clerk/react";
 import { PcmChainProvider } from "@/context/PcmChainContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -121,6 +122,10 @@ function AppInner() {
 }
 
 function App() {
+  // Login-free Hub computer: no Clerk provider, no sign-in prompt.
+  if (isLocalOperatorAccessEnabled()) {
+    return <LocalOperatorGate apiUrl={`${window.location.origin}/api`} appName="AutoSpec"><AppInner /></LocalOperatorGate>;
+  }
   if (!clerkPubKey) return <AppInner />;
   return (
     <ClerkProvider

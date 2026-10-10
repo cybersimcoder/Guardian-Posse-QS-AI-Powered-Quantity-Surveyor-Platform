@@ -54,7 +54,28 @@ export const whiteLabelRegistryReady = pool.query(`
     target TEXT,
     details JSONB NOT NULL DEFAULT '{}'::jsonb,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  )
+  );
+  -- Both customer management and telemetry await this shared promise. Create
+  -- their common membership store before either starts its own schema work:
+  -- concurrent CREATE TABLE IF NOT EXISTS can still race in PostgreSQL's
+  -- type catalogue when the table does not exist yet.
+  CREATE TABLE IF NOT EXISTS white_label_workspace_members (
+    id SERIAL PRIMARY KEY,
+    partner_slug TEXT NOT NULL,
+    clerk_user_id TEXT,
+    email TEXT,
+    role TEXT NOT NULL DEFAULT 'viewer',
+    status TEXT NOT NULL DEFAULT 'active',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (clerk_user_id IS NOT NULL OR email IS NOT NULL)
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS uq_wl_workspace_member_user
+    ON white_label_workspace_members (partner_slug, clerk_user_id)
+    WHERE clerk_user_id IS NOT NULL;
+  CREATE UNIQUE INDEX IF NOT EXISTS uq_wl_workspace_member_email
+    ON white_label_workspace_members (partner_slug, LOWER(email))
+    WHERE email IS NOT NULL;
 `).then(async () => {
   // Retain the BFS partner record without claiming a standalone deployed artifact.
   await pool.query(`

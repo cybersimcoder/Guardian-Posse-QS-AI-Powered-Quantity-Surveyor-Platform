@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
 import { useAuth } from "@/lib/authContext";
 
 export function LocalHubAccountPanel() {
@@ -13,7 +14,9 @@ export function LocalHubAccountPanel() {
   if (!localHub.loaded) return <p role="status">Checking the local Hub account…</p>;
   if (localHub.user) return <div className="flex items-center gap-4 rounded border border-white/20 p-4">
     <span>Local Hub session: {localHub.user.email} · {localHub.user.role}</span>
-    <button type="button" onClick={localHub.signOut} className="underline">Sign out locally</button>
+    {isLocalOperatorAccessEnabled()
+      ? <span className="text-sm">Installation operator on the Hub computer. Administrator and high-risk actions need a separate verified account.</span>
+      : <button type="button" onClick={localHub.signOut} className="underline">Sign out locally</button>}
   </div>;
   const setup = localHub.setupComplete === false;
   return <section className="rounded border border-amber-400/40 bg-slate-900 p-5 space-y-3" aria-label="Local Hub account">

@@ -7,6 +7,7 @@ import {
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import { bg, card, border, muted, text, teal, gold, btnPrimary, btnSecondary } from "@/lib/jobsShared";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { CompanyWebsiteBrief, type WebsiteBrief } from "@/components/CompanyWebsiteBrief";
 import { exportMoodBoardReport, homepageScreenshotUrl } from "@/lib/moodboard-export";
 
 type DecisionMaker = {
@@ -63,6 +64,7 @@ type Board = {
   websiteIntel: WebsiteIntel | null;
   tags: string[] | null;
   naicsCodes: MoodBoardNaicsCode[] | null;
+  websiteBrief?: WebsiteBrief | null;
   generatedAt: string;
   updatedAt: string;
 };
@@ -614,6 +616,10 @@ export default function MoodBoard({ id }: { id: number }) {
             </div>
           )}
         </section>
+
+        <div style={{ marginBottom: 16 }}>
+          <CompanyWebsiteBrief brief={board.websiteBrief} />
+        </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
           {/* Executive Brief — clickable to drill into grounding */}

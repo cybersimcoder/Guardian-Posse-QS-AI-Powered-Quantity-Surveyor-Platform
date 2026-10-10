@@ -1,0 +1,26 @@
+[
+  {
+    "id": "report",
+    "filename": "X326-forward-plan-demonstration.html",
+    "contentType": "text/html; charset=utf-8",
+    "objectPath": "fpe-samples/x326/26d3e4277828b70f7481146f0e1509f7a65876f2724f0f5942f288694a8ea08e/X326-forward-plan-demonstration.html",
+    "bytes": 2305469,
+    "sha256": "26d3e4277828b70f7481146f0e1509f7a65876f2724f0f5942f288694a8ea08e"
+  },
+  {
+    "id": "plan",
+    "filename": "X326-full-plan-forward.md",
+    "contentType": "text/markdown; charset=utf-8",
+    "objectPath": "fpe-samples/x326/fef59e3a3106faadcab8a415276a66cc7933fb9dd875914b6b9eb3a8e2ba8bca/X326-full-plan-forward.md",
+    "bytes": 7873,
+    "sha256": "fef59e3a3106faadcab8a415276a66cc7933fb9dd875914b6b9eb3a8e2ba8bca"
+  },
+  {
+    "id": "evidence",
+    "filename": "X326-source-evidence.zip",
+    "contentType": "application/zip",
+    "objectPath": "fpe-samples/x326/8bb40b7fe5e43a3fdc67f167697fa018ea132755c58dd536be81f7154628d77d/X326-source-evidence.zip",
+    "bytes": 991626,
+    "sha256": "8bb40b7fe5e43a3fdc67f167697fa018ea132755c58dd536be81f7154628d77d"
+  }
+]

@@ -53,3 +53,18 @@ Every supported application and agent installation must declare its governance a
 Test the coherent installer changes with focused installer/service/package regressions, syntax checks, and appropriate builds. Require target-host evidence for claims about device startup or safety enforcement.
 
 Describe capabilities as Built, Measured, Proposed, or Synthetic where applicable. Preserve the strict-honesty requirements of the customer capability skill; never turn installation policy into an unsupported security guarantee.
+
+## Native build fixes and automated release prevention
+
+Follow [the native build regression and propagation procedure](references/native-build-regression-propagation.md)
+when repairing Nucleus/PCM Mac source builds or promoting installer changes.
+Fix the maintained implementation and its regression gate, not just a pasted command.
+Carry the reviewed procedure with the source candidate. Updating agent instructions
+is not model training, a Training Configuration Receipt, or installed-runtime acceptance.
+
+For production Mac installation and live Nucleus/PCM qualification, follow
+`scripts/offline/mac-nucleus-production-installation.md`. Carry the current
+versioned privacy/terms supplement with customer media, require the qualified
+Node/pnpm pair and frozen hook-disabled install, and witness actual native
+telemetry plus retained governance disposition. Neither endpoint health nor
+the compiled candidate inventory establishes that witnessed path.

@@ -449,8 +449,16 @@ router.post('/auth/clerk-exchange', async (req, res) => {
     const token = generateClerkExchangeToken(email, isAdmin, clerkUserId);
     return res.json({ token, email, isAdmin });
   } catch (err: any) {
-    console.error('[auth] clerk-exchange failed:', err?.message ?? err);
-    return res.status(401).json({ error: 'clerk_verification_failed' });
+    // The request subject was already verified by Clerk middleware. A failed
+    // user lookup is not proof that this browser credential is invalid.
+    const status = err?.status;
+    if (status === 404) return res.status(401).json({ error: 'clerk_verification_failed' });
+    if (status === 429) {
+      res.setHeader('Retry-After', '60');
+      return res.status(429).json({ error: 'clerk_identity_rate_limited', retryAfterMs: 60_000 });
+    }
+    req.log?.warn?.({ providerStatus: typeof status === 'number' ? status : null }, 'Clerk identity lookup unavailable');
+    return res.status(503).json({ error: 'clerk_identity_unavailable' });
   }
 });
 

@@ -18,6 +18,8 @@
  *   DELETE /platform/invites/:id     — revoke a pending invite
  */
 import { Router } from "express";
+import { localOperatorRuntimeEnabled, isLocalOperatorRequest, loadLocalOperatorIdentity, localOperatorUser } from "../lib/localOperatorAccess.js";
+import { generateLocalOperatorToken } from "../middleware/security.js";
 import { scrypt, randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { db } from "@workspace/db";
@@ -240,8 +242,25 @@ router.post("/platform/accept-invite", async (req, res) => {
 });
 
 // ── GET /platform/me ──────────────────────────────────────────────────────────
+router.post("/platform/local-operator", async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if (!localOperatorRuntimeEnabled()) return res.status(404).json({ error: "local_operator_unavailable" });
+  if (!isLocalOperatorRequest(req, true)) return res.status(403).json({ error: "local_operator_loopback_required" });
+  if (req.body && Object.keys(req.body).length) return res.status(400).json({ error: "local_operator_accepts_no_identity_claims" });
+  try {
+    const user = await loadLocalOperatorIdentity();
+    return res.json({ token: generateLocalOperatorToken(user), user, loginFree: true, scope: "hub-computer-only" });
+  } catch {
+    return res.status(503).json({ error: "local_operator_state_unavailable", message: "Local operator state could not be verified. No session was issued." });
+  }
+});
+
 router.get("/platform/me", requirePlatformAuth, async (req, res) => {
   const userId = (req as any).platformUserId as string;
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.json({ user: localOperatorUser(userId), loginFree: true, scope: "hub-computer-only" });
+  }
   const [user] = await db.select({
     id: platformUsersTable.id,
     email: platformUsersTable.email,
