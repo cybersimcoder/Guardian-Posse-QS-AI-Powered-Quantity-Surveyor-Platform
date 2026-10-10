@@ -2202,3 +2202,17 @@ mtime_ms = 1791664631402
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/553f5db9-311d-449f-82aa-d12dd3a5ea15/1ffb7bd9-8176-49db-ac02-9bde87108dd7"
 storage_version_token = "1791664645601642"
 content_type = "text/html"
+
+[[outputs]]
+id = "Nw_V-a95FiiFa93yNS_w7"
+uri = "file://generated-artifacts/guardian-hub-nucleus-fresh-repo-handoff.html"
+type = "html"
+title = "Fresh Hub/Nucleus production-source repository handoff"
+description = "Private repo and protected main, reviewed source pin, two green CI runs, independently verified download, safe clone instructions, and remaining native-release gates."
+logical_id = "7f858893-3d4c-4a66-a322-c1b6e65d3d09"
+content_hash = "sha256:e51111768e96af776da764aadc4cff088c1e520a201bbf5dbf1fe8f45aab30f7"
+size = 5809
+mtime_ms = 1791665914030
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7f858893-3d4c-4a66-a322-c1b6e65d3d09/b345da87-4553-45e5-a11f-68e9529e3dc6"
+storage_version_token = "1791665934185562"
+content_type = "text/html"

@@ -21,6 +21,7 @@ const ROOTS = new Set([
   "deploy", "integrations", "testbed", "security",
 ]);
 const EXTRA = [
+  "docs/offline-edition/production-source-provenance.json",
   "scripts/offline/production-repository/export-source.mjs",
   "scripts/offline/production-repository/export-source.test.mjs",
   "scripts/offline/production-repository/README.md",

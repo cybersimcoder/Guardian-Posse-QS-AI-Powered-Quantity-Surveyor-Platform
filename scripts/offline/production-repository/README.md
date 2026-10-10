@@ -1,8 +1,14 @@
 # Guardian Posse Sovereign Production Source
 
-Authoritative release-source repository: `cybersimcoder/guardian-posse-sovereign-production`,
-branch `main`. Changes enter through reviewed pull requests; a source merge is
+Intended production release-source repository: `cybersimcoder/guardian-posse-hub-nucleus-production`,
+branch `main`. The fresh repository's initial source enters through a reviewed
+pull request; its metadata-only bootstrap is not the runnable source. Changes enter through reviewed pull requests; a source merge is
 not release promotion or authority to modify a running Mac or Pi.
+
+The verified predecessor snapshot and its qualification runs are recorded in
+`docs/offline-edition/production-source-provenance.json`. This is a fresh source
+history, not a transfer of operational state or a claim of shared Git ancestry.
+The predecessor repository is retained unchanged.
 
 Private release-source candidate for the native Mac Hub, Nucleus compression,
 PCM governance and the optional, independently enrolled Sovereign Pi 1.
