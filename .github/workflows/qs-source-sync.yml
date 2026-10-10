@@ -3,6 +3,7 @@ on:
   pull_request:
   push:
     branches:
+      - master
       - review/qs-source-sync-20261010
   workflow_dispatch:
 permissions:
@@ -12,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   qs-source-and-build:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref || github.ref_name, 'review/qs-source-sync-')
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master' || startsWith(github.head_ref || github.ref_name, 'review/qs-source-sync-')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -31,7 +32,7 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
       - name: Source inventory and export policy
         run: |
-          node --test scripts/offline/production-repository/export-source.test.mjs scripts/offline/production-repository/verify-source.test.mjs scripts/offline/production-repository/build-inventory.test.mjs
+          node --test scripts/offline/production-repository/export-source.test.mjs scripts/offline/production-repository/verify-source.test.mjs scripts/offline/production-repository/build-inventory.test.mjs scripts/offline/production-repository/release-workflow.test.mjs
           node scripts/offline/production-repository/verify-source.mjs .
       - name: Shared declarations
         run: pnpm run typecheck:libs

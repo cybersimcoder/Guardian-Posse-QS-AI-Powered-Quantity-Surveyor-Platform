@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "35c154f7be0780e6928c23b383e64c06f2740616",
   "binding": "inventoried-source-subset-not-claim-of-complete-legacy-repository-or-identical-history",
-  "inventorySha256": "4dfac293278dd97ff50bc95e933d146a42a5717d48e7df9470f1dc26d80fa862",
+  "inventorySha256": "e359834271908177252caadd77d19a3d9f2ef514b2c23faf55c2f5e5050b38f3",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -47,14 +47,14 @@
     {
       "path": ".github/workflows/qs-source-sync.yml",
       "mode": "100644",
-      "bytes": 2385,
-      "sha256": "27c28112ff7a210594894dcb85b15b4943325088d895e1cc2c7b638c07712453"
+      "bytes": 2501,
+      "sha256": "12937e9bf357a42758c305ba2446d9deb8c50969c967eed640b191e3f93e6343"
     },
     {
       "path": ".github/workflows/release-installer.yml",
       "mode": "100644",
-      "bytes": 14454,
-      "sha256": "c4f320a8768ba081fa3c2f9f2a534db66edd37d6be23a3bc89271571b000854c"
+      "bytes": 14300,
+      "sha256": "fa84704d7299df422e2f340ce753a007dbb99e65ff25be457e3c788ff63a9d44"
     },
     {
       "path": ".github/workflows/release-lsoa-agent.yml",
@@ -42757,6 +42757,12 @@
       "mode": "100644",
       "bytes": 5690,
       "sha256": "7a0f30675d07abe046d97c172d92c1db21b14950e53b7855bf662b4316aaf40b"
+    },
+    {
+      "path": "scripts/offline/production-repository/release-workflow.test.mjs",
+      "mode": "100644",
+      "bytes": 1438,
+      "sha256": "22c7a187dcb7f9b79d3c2d7fdfcee100312f8bb4c284fac00794344168d0fe59"
     },
     {
       "path": "scripts/offline/production-repository/source-gates.workflow.yml",
