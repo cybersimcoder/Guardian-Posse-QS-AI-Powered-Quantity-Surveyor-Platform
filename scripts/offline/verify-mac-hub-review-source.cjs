@@ -4,10 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 function verify(root = path.resolve(__dirname, "../..")) {
-  const manifestPath = path.join(root, "scripts/offline/mac-hub-review-source.manifest.json");
-  if (!fs.existsSync(manifestPath))
-    throw new Error("Historical review manifest is not included in this checkout. For current source, use scripts/offline/verify-mac-hub-source-pin.sh CHECKOUT VERIFIED_COMMIT. Do not generate a replacement attestation or treat source verification as native acceptance.");
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "scripts/offline/mac-hub-review-source.manifest.json"), "utf8"));
   if (manifest.schema !== "gp.mac-hub.review-source.v1" || !Array.isArray(manifest.files) || !manifest.files.length)
     throw new Error("Invalid source manifest");
   const seen = new Set();

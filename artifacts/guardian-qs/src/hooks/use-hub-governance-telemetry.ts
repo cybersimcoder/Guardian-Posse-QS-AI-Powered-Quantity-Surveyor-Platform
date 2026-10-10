@@ -18,6 +18,7 @@ export function useHubGovernanceTelemetry(projectId?: number) {
   const local = operatorAuthSource(auth) === "platform";
   const projectEnabled = enabled;
   const identity = [operatorAuthSource(auth), auth.userId ?? "", enabled];
+  const healthScope = local ? "hub" : "api-host";
   async function read(path: string, signal: AbortSignal, allowHealth503 = false) {
     // Older supported browser engines do not implement AbortSignal.any().
     const controller = new AbortController();
@@ -88,8 +89,9 @@ export function useHubGovernanceTelemetry(projectId?: number) {
     staleTime: 10000, refetchInterval: 30000, retry: false,
   });
   const health = useQuery({
-    queryKey: ["hub-governance", apiBase, ...identity, "health"],
-    enabled, queryFn: async ({ signal }) => hubHealthSchema.parse(await read("/hub/health", signal, true)),
+    queryKey: ["hub-governance", apiBase, ...identity, "health", healthScope],
+    enabled, queryFn: async ({ signal }) => hubHealthSchema.parse(await read(
+      healthScope === "hub" ? "/hub/health" : "/hub/health?scope=api-host", signal, true)),
     staleTime: 5000, refetchInterval: 15000, retry: false,
   });
   const governance = useQuery({

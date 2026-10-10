@@ -55,6 +55,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { formatDate, projectStatusLabel, FILE_TYPE_LABELS } from '@/lib/fpe-format';
+import { BackupWarnings } from '@/components/fpe/backup-warnings';
 
 export default function ProjectsList() {
   const [search, setSearch] = useState('');
@@ -66,6 +67,7 @@ export default function ProjectsList() {
   const [fileType, setFileType] = useState<string>('xer');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [importProgress, setImportProgress] = useState(0);
+  const [lastImportWarnings, setLastImportWarnings] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -131,6 +133,11 @@ export default function ProjectsList() {
     );
   }, [data, search]);
 
+  const showSample = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return !q || 'x-326 x326 demolition historical sample read-only'.includes(q);
+  }, [search]);
+
   function handleCreate() {
     if (!name.trim()) return;
     createProject.mutate(
@@ -155,6 +162,11 @@ export default function ProjectsList() {
   function handleFileSelected(id: number, file: File) {
     setImportTargetId(id);
     setSelectedFile(file);
+    if (/\.(bkcp|bak)$/i.test(file.name)) setFileType('cobra_backup');
+    else if (fileType === 'cobra_backup') {
+      const ext = file.name.split('.').pop()?.toLowerCase();
+      setFileType(ext === 'xer' ? 'xer' : ext === 'xml' ? 'p6xml' : ext === 'json' ? 'json' : ext === 'xlsx' || ext === 'xls' ? 'excel' : 'csv_schedule');
+    }
   }
 
   function runImport() {
@@ -172,6 +184,7 @@ export default function ProjectsList() {
         onSuccess: (result) => {
           clearInterval(tick);
           setImportProgress(100);
+          setLastImportWarnings(fileType === 'cobra_backup' || /\.(bkcp|bak)$/i.test(selectedFile.name) ? result.warnings ?? [] : []);
           queryClient.invalidateQueries({ queryKey: getListFpeProjectsQueryKey() });
           toast({
             title: 'Import complete',
@@ -207,6 +220,7 @@ export default function ProjectsList() {
 
   return (
     <div className="flex-1 overflow-y-auto pb-16">
+      <BackupWarnings pattern={{ source_warnings: lastImportWarnings }} />
       <PageHeader
         eyebrow="Portfolio"
         title="Projects"
@@ -305,6 +319,20 @@ export default function ProjectsList() {
           />
         </div>
 
+        {showSample && (
+          <div className="rounded-lg border border-card-border bg-card px-4 py-3" data-testid="row-sample-x326">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <Link href="/samples/x326" className="font-semibold hover:text-primary" data-testid="link-sample-x326">
+                  X-326 Demolition - Historical Sample
+                </Link>
+                <div className="text-xs text-muted-foreground">685 work packages, 20 control accounts. Read-only published case.</div>
+              </div>
+              <Badge variant="outline" className="font-mono text-[10px] uppercase">Sample</Badge>
+            </div>
+          </div>
+        )}
+
         {isError && <FpeErrorState testId="error-projects" onRetry={() => refetch()} />}
         {!isError && isLoading && <TableSkeleton rows={6} cols={5} />}
 
@@ -381,7 +409,7 @@ export default function ProjectsList() {
                             <DialogHeader>
                               <DialogTitle>Import File — {p.name}</DialogTitle>
                               <DialogDescription>
-                                Upload a P6 XER/XML, cost CSV, Excel, or JSON export to populate the activity register.
+                                Upload a P6 XER/XML, cost CSV, Excel, JSON, or Cobra backup to populate the activity register.
                               </DialogDescription>
                             </DialogHeader>
                             <div className="space-y-4 py-2">
@@ -414,6 +442,7 @@ export default function ProjectsList() {
                                 <input
                                   ref={fileInputRef}
                                   type="file"
+                                  accept=".xer,.xml,.csv,.xlsx,.xls,.json,.bkcp,.bak"
                                   className="hidden"
                                   onChange={(e) => {
                                     const f = e.target.files?.[0];
@@ -422,6 +451,13 @@ export default function ProjectsList() {
                                   data-testid="input-file"
                                 />
                               </div>
+                              {(fileType === 'cobra_backup' || /\.(bkcp|bak)$/i.test(selectedFile?.name ?? '')) && (
+                                <p className="rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-muted-foreground" role="note" data-testid="cobra-import-notice">
+                                  Read-only Cobra extraction; no database restore. Imports parent control accounts without adding their work-package budgets twice.
+                                  This is a historical cost/EVM snapshot, not an approved linked schedule. No dependencies, critical path or PERT estimates are invented.
+                                  Keep the original backup for exact financial reconciliation. SQL Server .bak files are not supported.
+                                </p>
+                              )}
                               {importFile.isPending && (
                                 <div className="space-y-1.5">
                                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">

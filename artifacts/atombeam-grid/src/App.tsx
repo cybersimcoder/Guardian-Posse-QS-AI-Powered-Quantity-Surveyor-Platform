@@ -11,6 +11,7 @@ import { ShieldCheck, Lock, LogIn, UserPlus } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { API_BASE, LOCAL_HUB_MODE } from "@/lib/api";
+import { LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
 
 // ── Lazy page imports — each loads only when its route is visited ─────────────
 const NotFound                           = lazy(() => import("@/pages/not-found"));
@@ -825,9 +826,12 @@ export function LocalHubAuthGate({ children }: { children: React.ReactNode }) {
   const [location, navigate] = useLocation();
   const [status, setStatus] = useState<"checking" | "signed-in" | "signed-out">("checking");
   const [verifiedLocation, setVerifiedLocation] = useState<string | null>(null);
+  // The shared device gate has already verified the Hub-computer session; an
+  // obsolete human sign-in wall must never replace it, even after expiry.
+  const deviceOperator = isLocalOperatorAccessEnabled();
 
   useEffect(() => {
-    if (isPublicPath()) return;
+    if (isPublicPath() || deviceOperator) return;
     setVerifiedLocation(null);
 
     const token = localStorage.getItem("platform_token");
@@ -876,9 +880,9 @@ export function LocalHubAuthGate({ children }: { children: React.ReactNode }) {
         }
       });
     return () => { active = false; };
-  }, [location, navigate]);
+  }, [location, navigate, deviceOperator]);
 
-  if (isPublicPath()) return <>{children}</>;
+  if (isPublicPath() || deviceOperator) return <>{children}</>;
   if (status === "checking" || (status === "signed-in" && verifiedLocation !== location)) {
     return (
       <div className="fixed inset-0 bg-[#060b14] flex flex-col items-center justify-center gap-4 text-cyan-200">
@@ -992,6 +996,9 @@ function AppInner() {
 }
 
 function AppWithClerk() {
+  if (isLocalOperatorAccessEnabled()) {
+    return <LocalOperatorGate apiUrl={API_BASE} appName="Guardian Posse Grid"><AppInner /></LocalOperatorGate>;
+  }
   if (!clerkPubKey) return <AppInner />;
   return (
     <ClerkProvider

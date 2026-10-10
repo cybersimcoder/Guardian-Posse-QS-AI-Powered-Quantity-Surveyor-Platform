@@ -1,3 +1,4 @@
+import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { useState, useEffect, useCallback } from "react";
 import { apiHeaders, getApiBase } from "@/lib/api";
 import { isOfflineHub } from "@/lib/hubUrl";
@@ -721,6 +722,7 @@ export default function SpiderclawAgentHub() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="mb-4"><NativeBridgeResults /></div>
       <div className="mb-6">
         <div className="flex items-center gap-3 flex-wrap">
           <h1 className="text-2xl font-bold">Governed Offline Agent</h1>

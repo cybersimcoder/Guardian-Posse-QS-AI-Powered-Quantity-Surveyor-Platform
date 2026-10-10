@@ -9,7 +9,7 @@ import NotFound from "@/pages/not-found";
 import { Layout } from "@/components/layout/Layout";
 import { CrmDataRoute } from "@/components/CrmDataRoute";
 import { getGpSessionToken, setClerkAuthMode, setClerkIdentityLoaded } from "@/lib/gp-auth";
-import { setCrmSessionTokenProvider } from "@workspace/api-client-react";
+import { setCrmSessionTokenProvider, LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
 
 import Dashboard from "@/pages/Dashboard";
 import ContactList from "@/pages/ContactList";
@@ -38,6 +38,7 @@ import ProjectDetail from "@/pages/ProjectDetail";
 import AgentCommsSlack from "@/pages/AgentCommsSlack";
 import PiNodeStatusEditor from "@/pages/PiNodeStatusEditor";
 import SovereignPiFleet from "@/pages/SovereignPiFleet";
+import OfflineRecruiting from "@/pages/OfflineRecruiting";
 import ConventionHub from "@/pages/ConventionHub";
 
 const queryClient = new QueryClient({
@@ -83,6 +84,7 @@ function Router() {
         <Route path="/agent-comms"><CrmDataRoute component={AgentCommsSlack} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/pi-node-status"><CrmDataRoute component={PiNodeStatusEditor} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/sovereign-pi"><CrmDataRoute component={SovereignPiFleet} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/offline-recruiting"><CrmDataRoute component={OfflineRecruiting} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/convention"><CrmDataRoute component={ConventionHub} clerkAvailable={clerkAvailable} /></Route>
         <Route component={NotFound} />
       </Switch>
@@ -90,7 +92,8 @@ function Router() {
   );
 }
 
-const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const localOperator = isLocalOperatorAccessEnabled();
+const clerkPubKey = localOperator ? undefined : import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 setCrmSessionTokenProvider(getGpSessionToken);
 setClerkAuthMode(Boolean(clerkPubKey));
 
@@ -124,6 +127,9 @@ function App() {
     </QueryClientProvider>
   );
 
+  if (localOperator) {
+    return <LocalOperatorGate apiUrl={`${(import.meta.env.VITE_API_BASE as string | undefined) ?? ""}/api`} appName="Guardian CRM">{inner}</LocalOperatorGate>;
+  }
   if (!clerkPubKey) return inner;
 
   return (

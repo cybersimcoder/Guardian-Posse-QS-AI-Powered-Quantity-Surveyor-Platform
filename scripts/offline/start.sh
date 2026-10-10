@@ -95,7 +95,17 @@ GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"
 export GQS_PORT="$GUARDIAN_PORT"
 # Native Hub identity is local regardless of optional Clerk key configuration.
 # Do not write, generate or rotate credentials during startup.
-export VITE_GP_AUTH_MODE=local
+export GP_AUTH_MODE="local"
+export GP_LOCAL_OPERATOR_ACCESS="${GP_LOCAL_OPERATOR_ACCESS:-loopback}"
+case "$GP_AUTH_MODE:$GP_LOCAL_OPERATOR_ACCESS" in
+  local:loopback|local:disabled) ;;
+  *) echo "ERROR: Invalid Hub authentication/access configuration." >&2; exit 2 ;;
+esac
+export VITE_GP_AUTH_MODE="$GP_AUTH_MODE"
+export VITE_GP_LOCAL_OPERATOR_ACCESS="$GP_LOCAL_OPERATOR_ACCESS"
+# Keep retained cloud settings out of every offline frontend build. Stored keys
+# remain untouched and cloud workflows retain their own configuration.
+export VITE_CLERK_PUBLISHABLE_KEY=""
 if [ -z "${SESSION_SECRET:-}" ]; then
   echo "ERROR: local session signing is not configured; no applications will be declared ready." >&2
   echo "Reconcile authentication configuration with the approved Mac installer; do not reset existing accounts or keys." >&2
@@ -592,12 +602,13 @@ GUARDIAN_DIST="$REPO_ROOT/artifacts/guardian-qs/dist/public/index.html"
 GUARDIAN_BASE_MARKER="$REPO_ROOT/artifacts/guardian-qs/dist/public/.hub-base-path"
 _guardian_source_fingerprint() {
   find "$REPO_ROOT/artifacts/guardian-qs/src" \
+    "$REPO_ROOT/lib/api-client-react/src" \
     "$REPO_ROOT/artifacts/guardian-qs/package.json" \
     "$REPO_ROOT/artifacts/guardian-qs/vite.config.ts" \
     -type f -exec shasum -a 256 {} + |
     LC_ALL=C sort | shasum -a 256 | awk '{print $1}'
 }
-GUARDIAN_BUILD_MARKER="/|auth:local|source:$(_guardian_source_fingerprint)"
+GUARDIAN_BUILD_MARKER="/|auth:${GP_AUTH_MODE}|operator:${GP_LOCAL_OPERATOR_ACCESS}|source:$(_guardian_source_fingerprint)"
 
 # Build the production bundle if it doesn't exist yet.  The build only needs
 # to run once after install (or after a code update via the GP update checker).
@@ -608,7 +619,7 @@ if [ ! -f "$GUARDIAN_DIST" ] || [ "$(cat "$GUARDIAN_BASE_MARKER" 2>/dev/null)" !
   BASE_PATH="/" \
   VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
     pnpm --filter @workspace/guardian-qs run build
-  GUARDIAN_BUILD_MARKER="/|auth:local|source:$(_guardian_source_fingerprint)"
+   GUARDIAN_BUILD_MARKER="/|auth:${GP_AUTH_MODE}|operator:${GP_LOCAL_OPERATOR_ACCESS}|source:$(_guardian_source_fingerprint)"
   printf '%s\n' "$GUARDIAN_BUILD_MARKER" > "$GUARDIAN_BASE_MARKER"
   echo "  -> Guardian QS build complete"
 fi
@@ -618,7 +629,7 @@ echo "Starting Guardian QS on http://localhost:${GUARDIAN_PORT} (opens automatic
 # so the hub runs a production bundle — faster startup, no JIT overhead, and
 # no Vite development-server artefacts in the browser console.
 start_logged guardian-qs env HUB_API_PORT="${PORT:-8080}" PORT="$GUARDIAN_PORT" \
-  pnpm --filter @workspace/guardian-qs run serve
+  pnpm --filter @workspace/guardian-qs run serve --host 127.0.0.1
 WEB_PID=$!
 
 # ── Sibling artifacts (hub mode — all apps on their own ports) ────────────────
@@ -663,7 +674,7 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   # package update. Hash the build inputs, not only the base path/port.
   _app_source_fingerprint() {
     local grid_root="$REPO_ROOT/artifacts/$1"
-    local source_paths=("$grid_root/src" "$grid_root/index.html" "$grid_root/vite.config.ts" "$grid_root/package.json")
+    local source_paths=("$grid_root/src" "$grid_root/index.html" "$grid_root/vite.config.ts" "$grid_root/package.json" "$REPO_ROOT/lib/api-client-react/src")
     [ ! -d "$grid_root/public" ] || source_paths+=("$grid_root/public")
     find "${source_paths[@]}" \
       -type f -exec shasum -a 256 {} + |
@@ -679,9 +690,9 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     _dist="${REPO_ROOT}/artifacts/${_app}/dist/public/index.html"
     _base_marker="${REPO_ROOT}/artifacts/${_app}/dist/public/.hub-base-path"
     _auth_config_fingerprint="$(printf '%s\n' "${VITE_CLERK_PUBLISHABLE_KEY:-}" "${VITE_CLERK_PROXY_URL:-}" | shasum -a 256 | awk '{print $1}')"
-    _build_marker="${_base}|auth:local|config:${_auth_config_fingerprint}|source:$(_app_source_fingerprint "$_app")"
+    _build_marker="${_base}|auth:${GP_AUTH_MODE}|operator:${GP_LOCAL_OPERATOR_ACCESS}|config:${_auth_config_fingerprint}|guardian-gui:${GUARDIAN_PORT}:/|source:$(_app_source_fingerprint "$_app")"
     if [ "$_app" = "atombeam-grid" ]; then
-      _build_marker="${_base}|local-platform-auth|api-port:${PORT:-8080}|source:$(_app_source_fingerprint "$_app")"
+      _build_marker="${_base}|local-platform-auth|operator:${GP_LOCAL_OPERATOR_ACCESS}|api-port:${PORT:-8080}|source:$(_app_source_fingerprint "$_app")"
     fi
 
     if [ ! -f "$_dist" ] || [ "$(cat "$_base_marker" 2>/dev/null)" != "$_build_marker" ]; then
@@ -695,15 +706,18 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
       else
         BASE_PATH="${_base}" \
         PORT="${_port}" \
+        VITE_GP_GUARDIAN_PORT="${GUARDIAN_PORT}" \
+        VITE_GP_GUARDIAN_BASE_PATH="/" \
+        VITE_GP_AUTH_MODE="$GP_AUTH_MODE" \
         VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
           pnpm --filter "${_pkg}" run build
       fi
       # Export generators can update tracked inputs during a build. Record the
       # resulting fingerprint to avoid rebuilding unchanged sources on every boot.
       if [ "$_app" = "atombeam-grid" ]; then
-        _build_marker="${_base}|local-platform-auth|api-port:${PORT:-8080}|source:$(_app_source_fingerprint "$_app")"
+        _build_marker="${_base}|local-platform-auth|operator:${GP_LOCAL_OPERATOR_ACCESS}|api-port:${PORT:-8080}|source:$(_app_source_fingerprint "$_app")"
       else
-        _build_marker="${_base}|auth:local|config:${_auth_config_fingerprint}|source:$(_app_source_fingerprint "$_app")"
+        _build_marker="${_base}|auth:${GP_AUTH_MODE}|operator:${GP_LOCAL_OPERATOR_ACCESS}|config:${_auth_config_fingerprint}|guardian-gui:${GUARDIAN_PORT}:/|source:$(_app_source_fingerprint "$_app")"
       fi
       printf '%s\n' "$_build_marker" > "$_base_marker"
       echo "  -> ${_app} build complete"
@@ -719,7 +733,7 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     # Vite loads this config again for `preview`; a build-time BASE_PATH alone
     # does not carry over to the serving process.
     start_logged "${_app}" env BASE_PATH="${_base}" PORT="${_port}" \
-      pnpm --filter "${_pkg}" run serve
+      pnpm --filter "${_pkg}" run serve --host 127.0.0.1
     SIBLING_PIDS+=($!)
     _SIBLING_COUNT=$((_SIBLING_COUNT + 1))
   done
@@ -907,6 +921,11 @@ echo "  API server:             http://localhost:${PORT:-8080}"
 echo "  Nucleus Encoder:        http://localhost:${NUCLEUS_ENCODER_PORT}  (POST /encode, GET /health)"
 echo "  Nucleus Decoder:        http://localhost:${NUCLEUS_DECODER_PORT}  (POST /decode, GET /health)"
 echo "  Guardian QS:            http://localhost:${GUARDIAN_PORT}"
+_receipt_composer_mode="composer-unavailable"
+if [[ "${CORE_ONLY:-0}" != "1" ]]; then
+  _receipt_composer_mode="composer-started"
+fi
+node "$REPO_ROOT/scripts/offline/receipt-gui-links.mjs" "$GUARDIAN_PORT" "/" "$_receipt_composer_mode"
 if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   echo "  Forward Plan Engine:    http://localhost:5174/forward-plan-engine/"
   echo "  PCM^RTOS Grid:          http://localhost:5176/guardianposse-grid/"

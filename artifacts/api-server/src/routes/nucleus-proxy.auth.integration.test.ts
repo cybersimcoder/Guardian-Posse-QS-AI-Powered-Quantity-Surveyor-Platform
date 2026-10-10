@@ -4,6 +4,12 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { SUPER_ADMINS } from "@workspace/admin-emails";
 import { generateToken } from "../middleware/security.js";
 
+// security.ts captures its signing configuration at import time. These tests
+// must not depend on (or use) the developer's real application signing key.
+vi.hoisted(() => {
+  vi.stubEnv("SESSION_SECRET", "nucleus-proxy-test-fixture-key-not-for-production");
+});
+
 const calls: Array<{ operation: string; actor: string }> = [];
 
 vi.mock("../services/pcm4CodebookRegistry.js", () => ({
@@ -83,7 +89,11 @@ beforeAll(async () => {
   });
 });
 
-afterAll(() => server.close());
+afterAll(async () => {
+  if (server) await new Promise<void>((resolve, reject) =>
+    server.close(error => error ? reject(error) : resolve()));
+  vi.unstubAllEnvs();
+});
 
 async function request(path: string, init?: RequestInit) {
   return fetch(`${baseUrl}${path}`, {
@@ -152,6 +162,8 @@ describe("public Nucleus status disclosure policy", () => {
     expect(body.encoder).not.toHaveProperty("url");
     expect(body.encoder).not.toHaveProperty("nodeId");
     expect(body.encoder).not.toHaveProperty("blocksEncoded");
+    expect(body.encoder).not.toHaveProperty("telemetryMirror");
+    expect(body.decoder).not.toHaveProperty("telemetryMirror");
     expect(body).not.toHaveProperty("chainDepth");
   });
 

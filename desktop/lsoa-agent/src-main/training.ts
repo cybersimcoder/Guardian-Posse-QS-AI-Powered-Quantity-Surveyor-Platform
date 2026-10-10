@@ -5,6 +5,7 @@ import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { spawn, type ChildProcess } from "node:child_process";
+type CorpusAccess = { validate: (raw: unknown) => Promise<{ train: string; valid: string; corpusSha256: string }>; workRoot: string };
 
 export type TrainingKind = "plan" | "model" | "corpus" | "approval" | "evaluation" | "key";
 export type TrainingStatus = {
@@ -124,7 +125,7 @@ export function getTrainingStatus(): TrainingStatus { return JSON.parse(JSON.str
 export async function selectTraining(kind: TrainingKind): Promise<TrainingStatus> {
   if (!["plan", "model", "corpus", "approval", "evaluation", "key"].includes(kind)) throw new Error("Invalid training input");
   if (jobActive) throw new Error("Stop the current job before changing inputs");
-  const result = await dialog.showOpenDialog({ properties: kind === "corpus" ? ["openDirectory"] : kind === "model" ? ["openFile", "openDirectory"] : ["openFile"] });
+  const result = await dialog.showOpenDialog({ properties: kind === "corpus" || kind === "model" ? ["openFile", "openDirectory"] : ["openFile"] });
   if (result.canceled || !result.filePaths[0]) return getTrainingStatus();
   const chosen = result.filePaths[0]; assertRegular(chosen, kind);
   if (kind === "plan") {
@@ -141,18 +142,77 @@ export async function selectTraining(kind: TrainingKind): Promise<TrainingStatus
   }
   return getTrainingStatus();
 }
-export function startTraining(verifyHubPlan: (preparationId: string, ticket: string) => Promise<void>): TrainingStatus {
+export function startTraining(verifyHubPlan: (preparationId: string, ticket: string) => Promise<void>,
+  governJob?: (effect: () => Promise<void>) => Promise<void>, corpusAccess?: CorpusAccess): TrainingStatus {
   if (process.platform !== "darwin" || process.arch !== "arm64") throw new Error("Native LoRA training is supported only on macOS arm64");
+  if (!governJob) throw new Error("Governed training execution is required.");
   if (jobActive) throw new Error("Training is already running");
   if (!selected.plan || !selected.model || !selected.corpus || !selected.approval || !selected.evaluation || !selected.key) throw new Error("Select plan, model, corpus, approval, evaluation, and key");
   jobActive = true; cancelRequested = false;
   setStatus({ phase: "running", message: "Checking selected files", progress: {}, receiptPath: undefined });
-  void runTraining(verifyHubPlan).catch((error) => {
+  const execute = () => runTraining(verifyHubPlan, corpusAccess);
+  void (governJob ? governJob(execute) : execute()).catch((error) => {
     setStatus({ phase: cancelRequested ? "cancelled" : "failed", message: cancelRequested ? "Stopped" : error instanceof Error ? error.message : "Training blocked" });
   }).finally(() => { jobActive = false; });
   return getTrainingStatus();
 }
-async function runTraining(verifyHubPlan: (preparationId: string, ticket: string) => Promise<void>): Promise<void> {
+async function runTraining(verifyHubPlan: (preparationId: string, ticket: string) => Promise<void>, corpusAccess?: CorpusAccess): Promise<void> {
+  const original = selected.corpus;
+  let temporary: string | undefined;
+  try {
+    if (cancelRequested) throw new Error("Stopped before training input access.");
+    if (fs.statSync(original).isFile()) {
+      assertRegular(original, "encrypted corpus");
+      if (!corpusAccess || fs.statSync(original).size > 5 * 1024 * 1024) throw new Error("Encrypted corpus resolver is unavailable or draft exceeds bounds.");
+      const { plan } = validatePlan(JSON.parse(await fsp.readFile(selected.plan, "utf8")));
+      await verifyHubPlan(plan.preparation.id, plan.preparation.request.planTicket);
+      if (cancelRequested) throw new Error("Stopped before corpus materialization.");
+      const corpus = await corpusAccess.validate(JSON.parse(await fsp.readFile(original, "utf8")));
+      if (corpus.corpusSha256 !== plan.preparation.request.corpusApproval.corpusSha256) throw new Error("Encrypted corpus is not the exact corpus in the independently approved plan.");
+      await fsp.mkdir(corpusAccess.workRoot, { recursive: true, mode: 0o700 });
+      const workStat = await fsp.lstat(corpusAccess.workRoot);
+      if (!workStat.isDirectory() || workStat.isSymbolicLink() || (workStat.mode & 0o077)) throw new Error("Training working directory must be private and regular.");
+      temporary = await fsp.mkdtemp(path.join(corpusAccess.workRoot, "corpus-"));
+      await fsp.chmod(temporary, 0o700);
+      await fsp.writeFile(path.join(temporary, "train.jsonl"), corpus.train, { mode: 0o600, flag: "wx" });
+      await fsp.writeFile(path.join(temporary, "valid.jsonl"), corpus.valid, { mode: 0o600, flag: "wx" });
+      selected.corpus = temporary;
+    }
+    await runTrainingChecked(verifyHubPlan);
+  } finally {
+    selected.corpus = original;
+    if (temporary) await fsp.rm(temporary, { recursive: true, force: true });
+  }
+}
+/** Startup-only cleanup: never inspect/delete operator-selected original corpus folders. */
+export async function recoverTrainingWorkingInputs(workRoot: string): Promise<number> {
+  let stat;
+  try { stat = await fsp.lstat(workRoot); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return 0; throw error; }
+  const parent = await fsp.lstat(path.dirname(workRoot));
+  if (!parent.isDirectory() || parent.isSymbolicLink()) throw new Error("Training recovery parent must not be a symlink.");
+  if (!stat.isDirectory() || stat.isSymbolicLink() || (stat.mode & 0o077)) throw new Error("Private training recovery directory is unsafe.");
+  let recovered = 0;
+  for (const name of await fsp.readdir(workRoot)) {
+    if (!/^corpus-[A-Za-z0-9]{6}$/.test(name)) throw new Error("Unexpected training recovery entry; preserve it for review.");
+    const directory = path.join(workRoot, name), info = await fsp.lstat(directory);
+    if (!info.isDirectory() || info.isSymbolicLink() || (info.mode & 0o077) ||
+      (process.getuid && info.uid !== process.getuid())) throw new Error("Unsafe training recovery entry.");
+    if ((await fsp.readdir(directory)).some(file => !["train.jsonl", "valid.jsonl"].includes(file))) throw new Error("Unknown files in training recovery entry.");
+    await fsp.rm(directory, { recursive: true, force: true });
+    recovered++;
+  }
+  return recovered;
+}
+export function getTrainingGovernanceInput() {
+  assertRegular(selected.plan, "training plan");
+  if (fs.statSync(selected.plan).size > 2 * 1024 * 1024) throw new Error("Training plan exceeds bounds.");
+  const raw = fs.readFileSync(selected.plan, "utf8"), { plan } = validatePlan(JSON.parse(raw)), r = plan.preparation.request;
+  return { planSha256: sha256(raw), preparationId: plan.preparation.id, disciplineId: r.disciplineId, modelId: r.modelId,
+    modelSha256: r.modelSha256, corpusSha256: r.corpusApproval.corpusSha256, approvalMetadataSha256: r.corpusApproval.metadataSha256,
+    evaluationMetadataSha256: r.evaluation.metadataSha256, sourceScopeDigest: r.sourceScopeDigest, receiptKeyFingerprint: r.receiptKeyFingerprint };
+}
+async function runTrainingChecked(verifyHubPlan: (preparationId: string, ticket: string) => Promise<void>): Promise<void> {
   const { plan, modelRef } = validatePlan(JSON.parse(await fsp.readFile(selected.plan, "utf8")));
   const r = plan.preparation.request;
   // The Mac cannot verify the Hub's HMAC offline. Authenticate the exact

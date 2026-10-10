@@ -1,0 +1,43 @@
+{
+  "schema": "guardian-posse.lsoa-inside-outside-contract.v1",
+  "implementation": "native-explicit-ingress",
+  "inside": "operator-approved file or text staged in native main-process memory",
+  "outside": "co-hosted loopback Hub; optional cloud receipt relay is a separate connection",
+  "ingress": {
+    "encoding": "UTF-8",
+    "maximumBytes": 262144,
+    "approvalLifetimeSeconds": 300,
+    "automaticCapture": false,
+    "cloudPayloadForwarding": false,
+    "lanPayloadForwarding": false,
+    "redirects": false,
+    "endpoint": "POST /api/lsoa/compression/encode",
+    "requestBindingSchema": "lsoa.native-ingress.v1",
+    "requiredBindingFields": ["schema", "sourceId", "sourceKind", "sourceHash", "inputBytes", "expiresAt"],
+    "sessionAuthority": "dedicated opaque local session token",
+    "replayClaim": "unique sourceId is the Hub action_id, claimed before compression"
+  },
+  "compression": {
+    "mode": "lossless",
+    "codec": "nucleus-embedded-nc2",
+    "approval": "current independently approved Hub codec fingerprint",
+    "roundTrip": "same-operation byte-for-byte Hub decode-after-encode",
+    "fullCodebookQualification": "not established by this bridge"
+  },
+  "custody": {
+    "native": "hash-only ingress observation journal; private session credential in restricted local config",
+    "hub": "source/compressed hashes, sealed approval binding, result metadata and runtime events",
+    "rawSourcePersistedByBridge": false,
+    "compressedArtifactPersistedByBridge": false,
+    "cloudObservationRelay": "not enabled for this ingress journal",
+    "unknownOutcome": "inspect retained Hub evidence before a newly approved attempt; never automatic replay"
+  },
+  "qualification": {
+    "receiverAccepted": false,
+    "productionReady": false,
+    "nodeIdentity": "local opaque session is not independently enrolled Ed25519 identity",
+    "gpRtos": "Hub simulator/proof evidence is not native real-time hardware acceptance",
+    "model": "not required for deterministic ingress; no model supplied or trained",
+    "release": "rebuild and independently qualify/sign target-specific native releases"
+  }
+}

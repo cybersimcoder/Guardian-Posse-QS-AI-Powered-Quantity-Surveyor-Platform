@@ -57,8 +57,42 @@ test("tagged releases refuse the unsigned fallback", () => {
   assert.match(workflow, /GITHUB_REF.*refs\/tags/);
   assert.match(workflow, /Refusing tagged publication without complete Apple signing/);
   assert.match(workflow, /smoke-macos-release\.sh/);
+  assert.match(workflow, /GITHUB_REF:-.*refs\/tags\/\*.*\|\|.*ALLOW_UNSIGNED:-false.*!= "true"/);
 });
 
+test("manual Mac QA is separate from tagged registry admission and publication", () => {
+  assert.match(workflow, /default: macos/);
+  assert.match(workflow, /options:\n\s+- macos\n\s+- all/);
+  for (const job of ["linux", "windows-x64"]) {
+    const section = workflow.split(`  ${job}:\n`)[1].split(/\n  (?=\S)/)[0];
+    assert.match(section, /if: startsWith\(github\.ref, 'refs\/tags\/'\) \|\| inputs\.target == 'all'/);
+  }
+  const mac = workflow.split("  macos-arm64:\n")[1].split("\n  publish:")[0];
+  const tagged = mac.split("- name: Verify registered Mac archive before tagged release")[1];
+  assert.ok(tagged, "Tagged Mac archive gate must exist");
+  assert.match(tagged.split("- name: Hash release files")[0],
+    /if: startsWith\(github\.ref, 'refs\/tags\/'\)\s+run: node .*verify-release-hash\.mjs --platform macos/);
+  assert.doesNotMatch(mac.split("- name: Verify registered Mac archive before tagged release")[0], /verify-release-hash\.mjs/);
+  assert.match(workflow.split("  publish:\n")[1], /if: startsWith\(github\.ref, 'refs\/tags\/'\)/);
+});
+
+test("all Mac artifacts receive source parity and signed status follows Apple checks", () => {
+  const mac = workflow.split("  macos-arm64:\n")[1].split("\n  publish:")[0];
+  const parity = mac.split("- name: Verify packaged source parity for every Mac build")[1]
+    .split("- name: Verify signed release acceptance")[0];
+  assert.match(parity, /check-macos-payload\.py --app/);
+  assert.doesNotMatch(parity, /\n\s+if:/);
+  assert.ok(mac.indexOf('echo "status=signed-and-notarized"') > mac.indexOf("xcrun stapler validate"));
+  assert.match(mac, /smoke-macos-release\.sh --skip-launch/);
+  assert.doesNotMatch(mac, /release\/\*\.(?:zip|dmg)/);
+});
+
+test("Mac CI retains a frozen install using the source workspace pnpm generation", () => {
+  const mac = workflow.split("  macos-arm64:\n")[1].split("\n  publish:")[0];
+  assert.match(mac, /name: Setup pnpm\n\s+uses: pnpm\/action-setup@v4\n\s+with:\n\s+version: 10\.26\.1/);
+  assert.match(mac, /run: pnpm install --frozen-lockfile/);
+  assert.doesNotMatch(mac, /--no-frozen-lockfile/);
+});
 test("native release surface does not reference admin credentials", () => {
   for (const source of [packageJson, builder, workflow, smoke, linuxPackageCheck, linuxArm64PackageCheck, windowsPackageCheck, releaseHashCheck]) {
     assert.doesNotMatch(JSON.stringify(source), /ADMIN_KEY|SESSION_SECRET|RELAY_OPERATOR_KEY/);

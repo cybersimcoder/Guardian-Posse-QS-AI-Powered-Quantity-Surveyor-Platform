@@ -3,13 +3,45 @@ import {
   Search, Archive, FileText, Mail, Phone, Loader2, X, Copy, Check,
   User, Briefcase, Star, ExternalLink,
 } from "lucide-react";
+import { ownerKey } from "@/lib/recruiting-forward-plan";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CandidateCareerWorkspace } from "@/components/CandidateCareerWorkspace";
+import { StageBadge } from "@/components/ScoutPipelineTags";
+import { Link } from "wouter";
 import { ApplicationResumeLink } from "@/components/ApplicationResumeLink";
 import {
   searchVault, getVaultResume, matchVaultResumeJobs,
   type VaultResult, type VaultRecord, type VaultSource, type CandidateJobMatch, type VaultJobMatchResponse,
 } from "@/lib/api";
+
+type PipeFact = { id: number; stage: string; jobTitle: string | null; lastActivityAt: string };
+export const pipelineOf = (r: VaultResult): PipeFact[] => r.pipeline ?? [];
+export const isPersonalResume = (r: VaultResult): boolean =>
+  r.source !== "scout" || r.isSelfApply === true || /^applied to\b/i.test(r.context ?? "");
+
+export function VaultPipelineTags({ r }: { r: VaultResult }) {
+  if (r.source === "primary") return <span data-testid="tag-personal" className="text-[10px] font-mono uppercase text-amber-300">Personal resume, not a candidate</span>;
+  if (r.source === "application" || isPersonalResume(r)) return <span data-testid="tag-personal" className="text-[10px] font-mono uppercase text-sky-300">Self-application, not a prospect</span>;
+  const p = pipelineOf(r);
+  if (p.length === 0) return <span data-testid="tag-untracked" className="text-[10px] font-mono uppercase text-muted-foreground">Not in pipeline</span>;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5" data-testid="tag-pipeline">
+      {p.map((x) => (
+        <span key={x.id} className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+          <StageBadge stage={x.stage} />{x.jobTitle ?? "No job title"}
+        </span>
+      ))}
+      <Link href="/app/pipeline" className="text-[10px] text-primary hover:underline" onClick={(e) => e.stopPropagation()}>Pipeline</Link>
+    </span>
+  );
+}
+
+export function filterByStage(rs: VaultResult[], stage: string): VaultResult[] {
+  if (stage === "all") return rs;
+  if (stage === "personal") return rs.filter(isPersonalResume);
+  if (stage === "untracked") return rs.filter((r) => !isPersonalResume(r) && pipelineOf(r).length === 0);
+  return rs.filter((r) => !isPersonalResume(r) && pipelineOf(r).some((p) => p.stage === stage));
+}
 
 export default function ResumeVaultPage() {
   return <AppLayout><ResumeVault /></AppLayout>;
@@ -61,6 +93,9 @@ function ResumeVault() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<VaultResult | null>(null);
+  const [stage, setStage] = useState("all");
+  const stages = Array.from(new Set(results.filter((r) => !isPersonalResume(r)).flatMap((r) => pipelineOf(r).map((p) => p.stage)))).sort();
+  const shown = filterByStage(results, stage);
 
   // Debounce the query so we don't fire a request per keystroke.
   useEffect(() => {
@@ -68,28 +103,48 @@ function ResumeVault() {
     return () => window.clearTimeout(id);
   }, [query]);
 
-  // Guard against out-of-order responses — only the newest request wins.
-  const reqSeq = useRef(0);
+  // Account namespace: results/selection are cleared when the signed-in owner changes.
+  const owner = ownerKey();
+  const ownerRef = useRef(owner);
+  const [tick, setTick] = useState(0);
+  const [stale, setStale] = useState(false);
   useEffect(() => {
+    const id = window.setInterval(() => setTick((t) => t + 1), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => {
+    if (ownerRef.current === owner) return;
+    ownerRef.current = owner;
+    reqSeq.current++;
+    setResults([]); setTotal(0); setSelected(null); setStage("all"); setError(null); setStale(false); setLoading(true);
+  }, [owner]);
+
+  // Guard against out-of-order responses (query, account, or poll): only the newest request wins.
+  const reqSeq = useRef(0);
+  const lastKey = useRef("");
+  useEffect(() => {
+    const key = `${owner}|${debounced}|${skillsOnly}`;
+    const background = lastKey.current === key && tick > 0;
+    lastKey.current = key;
     const seq = ++reqSeq.current;
-    setLoading(true);
+    if (!background) { setLoading(true); setResults([]); setTotal(0); }
     setError(null);
     searchVault(debounced, skillsOnly)
       .then((r) => {
-        if (seq !== reqSeq.current) return;
+        if (seq !== reqSeq.current || ownerRef.current !== owner) return;
         setResults(r.results);
         setTotal(r.total);
+        setStale(false);
       })
       .catch((e: any) => {
         if (seq !== reqSeq.current) return;
         setError(e?.message ?? "Search failed");
-        setResults([]);
-        setTotal(0);
+        if (background) setStale(true); else { setResults([]); setTotal(0); }
       })
       .finally(() => {
         if (seq === reqSeq.current) setLoading(false);
       });
-  }, [debounced, skillsOnly]);
+  }, [debounced, skillsOnly, tick, owner]);
 
   return (
     <div>
@@ -136,6 +191,17 @@ function ResumeVault() {
         <span className="text-xs text-muted-foreground/70">(search parsed resume skills, not general text)</span>
       </label>
 
+      <label className="flex items-center gap-2 mb-4 text-sm text-muted-foreground">
+        <span>Pipeline stage</span>
+        <select data-testid="select-stage-filter" value={stage} onChange={(e) => setStage(e.target.value)}
+          className="rounded border border-border bg-card px-2 py-1 text-sm text-foreground">
+          <option value="all">All resumes</option>
+          {stages.map((st) => <option key={st} value={st}>{st}</option>)}
+          <option value="untracked">Not in pipeline</option>
+          <option value="personal">Personal / self-application</option>
+        </select>
+      </label>
+
       <div className="flex items-center justify-between mb-3 text-xs text-muted-foreground">
         <span>
           {loading ? "Searching…" : `${total} ${total === 1 ? "resume" : "resumes"}`}
@@ -145,12 +211,13 @@ function ResumeVault() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-lg border border-destructive/40 bg-destructive/10 text-sm text-destructive mb-4">
-          {error}
+        <div role="alert" className="p-4 rounded-lg border border-destructive/40 bg-destructive/10 text-sm text-destructive mb-4">
+          <strong>Vault search failed.</strong> {error}
+          {stale && <span data-testid="text-stale"> Showing the last results loaded; they may be out of date. Retrying every 30 seconds.</span>}
         </div>
       )}
 
-      {!loading && !error && results.length === 0 && (
+      {!loading && !error && shown.length === 0 && (
         <div className="p-10 text-center text-muted-foreground border border-dashed border-border rounded-lg">
           <FileText className="w-8 h-8 mx-auto mb-3 opacity-50" />
           {debounced
@@ -160,7 +227,7 @@ function ResumeVault() {
       )}
 
       <div className="space-y-2">
-        {results.map((r) => (
+        {shown.map((r) => (
           <ResultRow key={r.key} r={r} skillsOnly={skillsOnly && !!debounced} onOpen={() => setSelected(r)} />
         ))}
       </div>
@@ -207,6 +274,7 @@ function ResultRow({ r, skillsOnly, onOpen }: { r: VaultResult; skillsOnly: bool
             {r.email && <span className="inline-flex items-center gap-1 truncate"><Mail className="w-3 h-3" />{r.email}</span>}
             {r.phone && <span className="inline-flex items-center gap-1 truncate"><Phone className="w-3 h-3" />{r.phone}</span>}
           </div>
+          <div className="mt-1.5"><VaultPipelineTags r={r} /></div>
           {r.skills.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {r.skills.slice(0, 8).map((s, i) => (

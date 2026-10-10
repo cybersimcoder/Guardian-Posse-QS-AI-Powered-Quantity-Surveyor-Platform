@@ -1,0 +1,58 @@
+name: QS source sync qualification
+on:
+  pull_request:
+  push:
+    branches:
+      - review/qs-source-sync-20261010
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qs-source-sync-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qs-source-and-build:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref || github.ref_name, 'review/qs-source-sync-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PNPM_IGNORE_SCRIPTS: "true"
+      NPM_CONFIG_IGNORE_PNPMFILE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Frozen installation without dependency or workspace hooks
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
+      - name: Source inventory and export policy
+        run: |
+          node --test scripts/offline/production-repository/export-source.test.mjs scripts/offline/production-repository/verify-source.test.mjs scripts/offline/production-repository/build-inventory.test.mjs
+          node scripts/offline/production-repository/verify-source.mjs .
+      - name: Shared declarations
+        run: pnpm run typecheck:libs
+      - name: Compile Nucleus SDK before consumer tests
+        run: pnpm --filter @guardian-posse/nucleus-sdk run build
+      - name: Disposable PostgreSQL prerequisites
+        run: |
+          test -x "$(pg_config --bindir)/initdb"
+          echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
+      - name: Offline, hosted-auth and Nucleus software qualification
+        run: bash scripts/offline/production-repository/test-core.sh
+      - name: Full workspace typecheck
+        run: pnpm run typecheck
+      - name: Guarded source build, not native release acceptance
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        run: pnpm run build:sovereign-source
+      - name: Dependency audit
+        run: pnpm run security:audit
+      - name: Scope boundary
+        run: |
+          echo "Inventoried source subset and Linux software checks only."
+          echo "Legacy tracked files outside the inventory are preserved, not requalified."
+          echo "No release publication, signed native media or physical Mac/Pi acceptance."

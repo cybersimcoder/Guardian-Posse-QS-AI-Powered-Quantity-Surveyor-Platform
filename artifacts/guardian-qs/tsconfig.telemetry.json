@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [],
+  "exclude": [],
+  "files": [
+    "src/hooks/use-nucleus-operator-telemetry.ts",
+    "src/hooks/use-hub-governance-telemetry.ts",
+    "src/components/NucleusOperatorTelemetry.tsx",
+    "src/components/HubGovernanceTelemetry.tsx"
+  ],
+  "references": [{ "path": "../../lib/api-client-react" }]
+}

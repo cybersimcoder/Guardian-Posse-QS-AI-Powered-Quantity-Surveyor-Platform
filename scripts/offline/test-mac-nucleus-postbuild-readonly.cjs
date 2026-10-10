@@ -1,0 +1,109 @@
+"use strict";
+const test = require("node:test"), assert = require("node:assert/strict");
+const fs = require("node:fs"), path = require("node:path"), os = require("node:os"), crypto = require("node:crypto");
+const { collect } = require("./mac-nucleus-postbuild-readonly.cjs");
+const { build, render } = require("./render-mac-nucleus-postbuild-readonly.cjs");
+const sha = b => crypto.createHash("sha256").update(b).digest("hex"), json = v => Buffer.from(JSON.stringify(v) + "\n");
+function fixture(t) {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "gp-postbuild-readonly-")), uid = process.getuid() || 1000;
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  function own(p) { if (process.getuid() === 0) fs.chownSync(p, uid, process.getgid()); }
+  own(home);
+  const folder = "GuardianPosseHub-isolated-build.fixture", stage = path.join(home, folder), source = path.join(stage, "source");
+  function write(root, relative, b) {
+    const p = path.join(root, relative); fs.mkdirSync(path.dirname(p), { recursive: true });
+    for (let d = path.dirname(p); d.startsWith(home) && d !== home; d = path.dirname(d)) own(d);
+    fs.writeFileSync(p, b); own(p);
+  }
+  const paths = ["artifacts/atombeam-grid/src/data/oscalExport.generated.json",
+    "artifacts/atombeam-grid/src/data/whitepaperSource.generated.json"];
+  const pretty = v => Buffer.from(JSON.stringify(v, null, 2) + "\n");
+  const originals = [pretty({ generatedAt: "2026-10-01T21:01:24Z", familyCount: 14 }),
+    pretty({ generatedAt: "2026-10-01T21:01:25Z", markdownSha256: "b".repeat(64) })];
+  const next = originals.map(b => Buffer.from(b.toString().replace(/2026-10-01T21:01:2[45]Z/, "2026-10-06T23:00:00Z")));
+  const before = paths.map((p, i) => ({ path: p, mode: "100644", bytes: originals[i].length, sha256: sha(originals[i]) }));
+  const after = paths.map((p, i) => ({ ...before[i], sha256: sha(next[i]), bytes: next[i].length }));
+  paths.forEach((p, i) => write(source, p, next[i]));
+  const out = "lib/nucleus-sdk/dist/index.js", output = Buffer.from("synthetic compiled bytes\n");
+  write(source, out, output);
+  const artifacts = [{ path: out, bytes: output.length, sha256: sha(output) }];
+  const a = json(artifacts), b = json(before), c = json(after);
+  const binding = { sourceCommit: "a".repeat(40), stageFolder: folder, artifactCount: 1,
+    artifactInventorySha256: sha(a), stepCount: 1, targetCount: 1,
+    timestampPreimages: paths.map((p, i) => ({ path: p, json: originals[i].toString() })) };
+  const receipt = { schema: "gp.mac-hub.isolated-build.v1", stage, sourceCommit: binding.sourceCommit,
+    status: "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED", productionReady: false, originalSourceReverification: "PASS",
+    steps: [{ status: "PASS" }], targets: [{ status: "COMPILED_NOT_ACCEPTED" }],
+    artifactCount: 1, artifactInventorySha256: sha(a), sourceInventorySha256: sha(b), postbuildSourceInventorySha256: sha(c),
+    generatedSourceChanges: paths.map((p, i) => ({ path: p, beforeSha256: before[i].sha256, afterSha256: after[i].sha256,
+      validation: "TIMESTAMP_ONLY_EXACT_PINNED_PREIMAGE" })) };
+  const save = () => write(stage, "build-receipt.json", json(receipt));
+  save(); write(stage, "build-artifact-inventory.json", a); write(stage, "source-inventory.json", b);
+  write(stage, "postbuild-source-inventory.json", c);
+  return { home, stage, source, paths, binding, receipt, save, write, out, artifacts, before, after,
+    options: { home, binding, host: { platform: "darwin", arch: "arm64", node: 22, uid } } };
+}
+test("verifies inventoried bytes and two exact timestamp preimages without claiming runtime acceptance", t => {
+  const f = fixture(t), receipt = fs.readFileSync(path.join(f.stage, "build-receipt.json"));
+  const r = collect(f.options);
+  assert.equal(r.status, "INVENTORIED_OUTPUTS_VERIFIED"); assert.equal(r.artifactsVerified, 1);
+  assert.equal(r.timestampOnlyChangesVerified, 2); assert.equal(r.writesPerformed, false);
+  assert.equal(r.subprocessesStarted, false); assert.equal(r.productionReady, false);
+  assert.equal(r.allSourcePayloadsRehashed, false); assert.equal(r.unlistedFiles, "NOT_SCANNED");
+  assert.ok(!JSON.stringify(r).includes(f.home)); assert.ok(!JSON.stringify(r).includes("synthetic compiled bytes"));
+  assert.ok(fs.readFileSync(path.join(f.stage, "build-receipt.json")).equals(receipt));
+});
+test("wrong host, failed build, wrong pin and wrong external checksum stop", t => {
+  const f = fixture(t);
+  assert.throws(() => collect({ ...f.options, host: { ...f.options.host, platform: "linux" } }), /NATIVE_MAC/);
+  for (const change of [{ status: "NATIVE_BUILD_FAILED" }, { sourceCommit: "b".repeat(40) },
+    { artifactInventorySha256: "0".repeat(64) }, { productionReady: true }]) {
+    const original = { ...f.receipt }; Object.assign(f.receipt, change); f.save();
+    assert.throws(() => collect(f.options), /SUCCESSFUL_BUILD_BINDING_MISMATCH/);
+    Object.assign(f.receipt, original); f.save();
+  }
+});
+test("tampered inventory, artifact bytes, source bytes and symlink outputs stop", t => {
+  let f = fixture(t); f.write(f.stage, "build-artifact-inventory.json", json([]));
+  assert.throws(() => collect(f.options), /ARTIFACT_INVENTORY_HASH_MISMATCH/);
+  f = fixture(t); f.write(f.source, f.out, "wrong bytes");
+  assert.throws(() => collect(f.options), /INVENTORIED_FILE_SIZE_MISMATCH/);
+  f = fixture(t); const p = path.join(f.source, f.out), bytes = fs.readFileSync(p);
+  bytes[0] ^= 1; f.write(f.source, f.out, bytes);
+  assert.throws(() => collect(f.options), /INVENTORIED_FILE_HASH_MISMATCH/);
+  f = fixture(t); fs.unlinkSync(path.join(f.source, f.out)); fs.symlinkSync("/etc/passwd", path.join(f.source, f.out));
+  assert.throws(() => collect(f.options), /UNSAFE_POSTBUILD_FILE/);
+});
+test("substantive metadata change cannot be hidden behind rewritten local source receipts", t => {
+  const f = fixture(t), p = f.paths[0], bytes = Buffer.from(JSON.stringify({ generatedAt: "2026-10-06T23:00:00Z", familyCount: 15 }) + "\n");
+  f.write(f.source, p, bytes); f.after[0].sha256 = sha(bytes); f.after[0].bytes = bytes.length;
+  const after = json(f.after); f.write(f.stage, "postbuild-source-inventory.json", after);
+  f.receipt.postbuildSourceInventorySha256 = sha(after); f.receipt.generatedSourceChanges[0].afterSha256 = sha(bytes); f.save();
+  assert.throws(() => collect(f.options), /SUBSTANTIVE_GENERATED_SOURCE_CHANGE/);
+});
+test("missing validation, duplicate changes, forged preimages and zero budget fail closed", t => {
+  let f = fixture(t); delete f.receipt.generatedSourceChanges[0].validation; f.save();
+  assert.throws(() => collect(f.options), /MISSING_TIMESTAMP_VALIDATION/);
+  f = fixture(t); f.receipt.generatedSourceChanges.push(f.receipt.generatedSourceChanges[0]); f.save();
+  assert.throws(() => collect(f.options), /GENERATED_CHANGE_RECEIPT_MISMATCH/);
+  f = fixture(t); f.binding.timestampPreimages[0].json += " ";
+  assert.throws(() => collect(f.options), /TIMESTAMP_PREIMAGE_BINDING_MISMATCH/);
+  f = fixture(t); assert.throws(() => collect({ ...f.options, budgetBytes: 0 }), /POSTBUILD_VERIFICATION_BUDGET_REACHED/);
+});
+test("unsafe inventory paths and source set replacement stop before payload hashing", t => {
+  let f = fixture(t); f.artifacts[0].path = "../escape";
+  let a = json(f.artifacts); f.write(f.stage, "build-artifact-inventory.json", a);
+  f.binding.artifactInventorySha256 = sha(a); f.receipt.artifactInventorySha256 = sha(a); f.save();
+  assert.throws(() => collect(f.options), /UNSAFE_INVENTORY_PATH/);
+  f = fixture(t); f.after[0].path = "artifacts/other/src/example.json";
+  a = json(f.after); f.write(f.stage, "postbuild-source-inventory.json", a);
+  f.receipt.postbuildSourceInventorySha256 = sha(a); f.save();
+  assert.throws(() => collect(f.options), /SOURCE_INVENTORY_SHAPE_CHANGED/);
+});
+test("self-contained command compiles and report preserves verification limits", t => {
+  const f = fixture(t), result = build(f.binding), marker = "GP_NUCLEUS_POSTBUILD_READONLY";
+  new Function(result.command.slice(result.command.indexOf("\n") + 1, result.command.lastIndexOf(marker)));
+  const html = render(f.binding);
+  assert.ok(html.includes("Does not rehash every unchanged source payload"));
+  assert.ok(html.includes("not release signing")); assert.ok(html.includes("productionReady: false"));
+});

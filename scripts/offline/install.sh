@@ -568,6 +568,8 @@ AI_LOCAL_MODEL=$OLLAMA_MODEL
 PORT=${PORT_OVERRIDE:-8080}
 #
 # ── Hub security keys (auto-generated — do NOT share these) ──────────────────
+GP_AUTH_MODE=local
+VITE_GP_AUTH_MODE=local
 # SESSION_SECRET signs all platform login tokens. KOJIE_API_KEY authenticates
 # Pi node check-ins. Both are generated randomly for this specific deployment
 # so your customer's keys are independent from every other installation.

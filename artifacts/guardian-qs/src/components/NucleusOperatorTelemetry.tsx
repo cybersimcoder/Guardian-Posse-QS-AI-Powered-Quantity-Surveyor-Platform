@@ -72,8 +72,9 @@ function Inner({ compact }: { compact: boolean }) {
 
   const { field, nucleus, local, health } = t;
   const fd = field.data;
-  const nd = nucleus.data;
-  const ld = local.data;
+  const cloudRuntime = t.runtimeScope === "api-host";
+  const nd = cloudRuntime ? undefined : nucleus.data;
+  const ld = cloudRuntime ? undefined : local.data;
   const hd = health.data;
   const nodes = fd?.nodes ?? [];
   const fieldState = readState(field as Q, now);
@@ -93,15 +94,17 @@ function Inner({ compact }: { compact: boolean }) {
     field.isError, field.fetchStatus === "paused");
 
   const states = [
-    ["field", fieldState], ["nucleus", nucState], ["local", locState], ["host", hlState],
+    ["field", fieldState],
+    ["nucleus", cloudRuntime ? { tone: "warn" as const, label: "native source required" } : nucState],
+    ["local", cloudRuntime ? { tone: "warn" as const, label: "not queried from cloud" } : locState], ["host", hlState],
   ] as const;
 
   const strip = (
     <div className="flex flex-wrap items-center gap-1.5" data-testid="strip-nucleus-status">
-      <Chip tone={nucState.tone === "ok" && nd ? upTone(nd.encoder.up) : "warn"}>encoder reported {nd ? (nd.encoder.up ? "up" : "down") : NA}</Chip>
-      <Chip tone={nucState.tone === "ok" && nd ? upTone(nd.decoder.up) : "warn"}>decoder reported {nd ? (nd.decoder.up ? "up" : "down") : NA}</Chip>
+      <Chip tone={!cloudRuntime && nucState.tone === "ok" && nd ? upTone(nd.encoder.up) : "warn"}>{cloudRuntime ? "encoder: native source required" : `encoder reported ${nd ? (nd.encoder.up ? "up" : "down") : NA}`}</Chip>
+      <Chip tone={!cloudRuntime && nucState.tone === "ok" && nd ? upTone(nd.decoder.up) : "warn"}>{cloudRuntime ? "decoder: native source required" : `decoder reported ${nd ? (nd.decoder.up ? "up" : "down") : NA}`}</Chip>
       <Chip tone={locState.tone === "ok" && ld?.runtime.ready ? "ok" : "warn"}>LSOA runtime {ld ? (ld.runtime.ready ? "ready" : "not ready") : NA}</Chip>
-      <Chip tone={fieldOld ? "warn" : "ok"}>field {nodes.length} node{nodes.length === 1 ? "" : "s"}</Chip>
+      <Chip tone={fieldOld || !nodes.length ? "warn" : "ok"}>{fd && !nodes.length ? "field: no owned node records" : `field ${nodes.length} node${nodes.length === 1 ? "" : "s"}`}</Chip>
       {states.map(([n, s]) => <Chip key={n} tone={s.tone} id={`status-nucleus-${n}`}>{n}: {s.label}</Chip>)}
       <button type="button" onClick={t.refresh} data-testid="button-nucleus-refresh"
         className="ml-auto rounded border border-cyan-800 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-cyan-300 transition-colors hover:bg-cyan-950/60">Refresh</button>
@@ -142,6 +145,28 @@ function Inner({ compact }: { compact: boolean }) {
       {fd?.truncated && <p className="text-xs text-amber-300">Node list is truncated. No fleet totals are inferred.</p>}
     </div>
   );
+  const mirrorReadout = !cloudRuntime && (
+    <div data-testid="dual-delivery-readout" className="space-y-2 rounded border border-slate-700 bg-slate-900/40 p-3 text-xs">
+      <h3 className="font-mono text-cyan-300">Hosted telemetry delivery · Mac publisher report</h3>
+      {(["encoder", "decoder"] as const).map(mode => {
+        const mirror = nd?.[mode].telemetryMirror;
+        const retained = nucState.tone !== "ok";
+        const acknowledgement = mirror?.lastAcknowledgedAt ? Date.parse(mirror.lastAcknowledgedAt) : NaN;
+        const recent = Number.isFinite(acknowledgement) && acknowledgement <= now && now - acknowledgement <= LIVE_MS;
+        const state = retained ? "unavailable / retained, NOT live" : !mirror ? "unavailable, not configured or unsupported" :
+          mirror.state === "accepted" && !recent ? "historical acknowledgement, NOT live" : mirror.state;
+        return <div key={mode} data-testid={`mirror-${mode}`} className="break-words text-slate-300">
+          <strong>{mode}</strong>: {state}
+          {mirror && !retained && <span> · {mirror.queuedEvents} queued · receiver {mirror.destination}
+            {" · "}accepted heartbeat #{mirror.accepted.heartbeat}, receipt #{mirror.accepted.receipt}
+            {" · "}last acknowledgement {fmtTime(mirror.lastAcknowledgedAt)}
+            {mirror.errorCode && ` · ${mirror.errorCode}`}
+          </span>}
+        </div>;
+      })}
+      <p className="text-[10px] text-slate-400">A publisher acknowledgement is not hosted dashboard readback, independent Mac identity, command execution or production acceptance. Raw source data and session keys are not mirrored.</p>
+    </div>
+  );
 
   if (compact) {
     return (
@@ -150,6 +175,7 @@ function Inner({ compact }: { compact: boolean }) {
           {head}
           {strip}
           {compressionReadout}
+           {mirrorReadout}
           <p className="text-[10px] text-slate-400">API host: {hd?.runtime ? `${hd.runtime.platform}/${hd.runtime.arch}` : NA}. API scope only, not independent Mac identity.</p>
           <div className="flex flex-wrap gap-3 text-[11px]">
             <Link href="/hub-governance" data-testid="link-operator-view" className="text-cyan-300 underline">Mac Hub Operator View</Link>
@@ -163,12 +189,15 @@ function Inner({ compact }: { compact: boolean }) {
     <section data-testid="nucleus-operator-telemetry" className="space-y-4 rounded-xl border border-cyan-900/60 bg-[#06101c] p-4 text-slate-200">
       {head}
       {strip}
+      {mirrorReadout}
       <p className="rounded border border-slate-700 bg-slate-900/40 p-3 text-xs text-slate-300" data-testid="native-source-scope">
         Local LSOA compression status is restricted to a loopback Hub. Cloud/path-routed requests
         are deliberately denied; HTTP 403 here is not evidence that the server is offline.
         Use the authorized native Hub for that runtime. Field compression metrics need actual
         receipts from nodes owned by this account; missing receipts are not zero savings or a service outage.
         A recent read of zero owned nodes does not mean there are zero nodes on the Mac.
+        {" "}Live cloud metrics require enrolled, owner-bound nodes sending signed heartbeats and receipts to this production API.
+        A successful API read is not a successful data handoff. Cloud reads do not probe native codec ports.
         The Mac-local operational evidence above is a separate, privileged source; it never imports
         other owners' node identities into this list.
       </p>

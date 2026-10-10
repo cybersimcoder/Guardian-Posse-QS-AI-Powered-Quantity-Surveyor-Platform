@@ -35,8 +35,9 @@ test("renderer receives a narrow, invoke-only LSOA IPC surface", () => {
   assert.doesNotMatch(preload, /exposeInMainWorld\([^)]*ipcRenderer/);
   for (const handler of expectedHandlers) {
     assert.match(preload, new RegExp(`ipcRenderer\\.invoke\\("${handler.replaceAll(":", "\\:")}"`));
-    assert.match(main, new RegExp(`ipcMain\\.handle\\("${handler.replaceAll(":", "\\:")}"`));
+    assert.match(main, new RegExp(`ipc\\.handle\\("${handler.replaceAll(":", "\\:")}"`));
   }
+  assert.match(main, /ipcMain\.handle\(channel, skills\.govern\(channel, handler\)\)/);
 });
 
 test("public configuration never returns Hub credentials", () => {

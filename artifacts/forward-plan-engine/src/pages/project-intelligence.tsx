@@ -7,6 +7,7 @@
  */
 
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { BackupWarnings } from '@/components/fpe/backup-warnings';
 import { Link } from 'wouter';
 import {
   Upload, BrainCircuit, Trash2, CheckCircle, XCircle, ChevronDown,
@@ -143,6 +144,7 @@ function likelihoodColor(l: string) {
 function formatBadge(fmt: string) {
   const map: Record<string, string> = {
     p6_xer:    'P6 XER',
+    cobra_backup: 'Cobra cost/EVM',
     msp_xml:   'MSP XML',
     excel_csv: 'Excel/CSV',
     pdf:       'PDF',
@@ -189,12 +191,12 @@ function DropZone({ onFiles, uploading }: { onFiles: (files: FileList) => void; 
           {uploading ? 'Parsing schedule…' : 'Drop a schedule file here, or click to browse'}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          P6 XER · MSP XML · Excel / CSV · PDF scans — nuclear & construction schedules
+          P6 XER · MSP XML · Excel / CSV · Cobra .bkcp/.bak · PDF scans — nuclear & construction schedules
         </p>
       </div>
       <input
         ref={ref} type="file" className="hidden" multiple
-        accept=".xer,.xml,.mpp,.csv,.xlsx,.xls,.pdf,.jpg,.jpeg,.png,.webp"
+        accept=".xer,.xml,.mpp,.csv,.xlsx,.xls,.bkcp,.bak,.pdf,.jpg,.jpeg,.png,.webp"
         onChange={e => { if (e.target.files?.length) onFiles(e.target.files); }}
       />
     </div>
@@ -221,6 +223,7 @@ function PatternCard({
         selected ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-primary/40',
       )}
     >
+      <BackupWarnings pattern={p} />
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <FormatIcon fmt={upload.source_format} />
@@ -741,7 +744,7 @@ export default function ProjectIntelligence() {
                 <div className="rounded-xl border border-dashed border-border py-12 text-center">
                   <FileText className="mx-auto mb-3 h-8 w-8 text-muted-foreground/40" />
                   <p className="text-sm text-muted-foreground">No patterns yet</p>
-                  <p className="text-xs text-muted-foreground/60 mt-1">Drop a P6 XER, MSP XML, Excel/CSV, or PDF above</p>
+                  <p className="text-xs text-muted-foreground/60 mt-1">Drop a P6 XER, MSP XML, Excel/CSV, Cobra backup, or PDF above</p>
                 </div>
               ) : (
                 uploads.map(u => (

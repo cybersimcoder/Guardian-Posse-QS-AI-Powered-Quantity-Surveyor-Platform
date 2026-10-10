@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+// @vitest-environment-options {"url":"https://hub.example.test/"}
 /**
  * Smoke test — guardian-qs homepage (Hub)
  *

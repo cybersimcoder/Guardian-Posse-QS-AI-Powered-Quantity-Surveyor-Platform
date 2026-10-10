@@ -23,6 +23,7 @@
 
 import { Router }            from "express";
 import multer                from "multer";
+import { isCobraFilename, parseCobraBackup } from "../services/cobraBackup.js";
 import { pool }              from "@workspace/db";
 import { requireAuth }       from "../middleware/security.js";
 import { loadSpreadsheet, worksheetToObjects } from "../lib/spreadsheet.js";
@@ -693,7 +694,7 @@ const bsUpload = multer({
   fileFilter: (_req, file, cb) => {
     const n = file.originalname.toLowerCase();
     const ok = n.endsWith(".xer") || n.endsWith(".xml") || n.endsWith(".mpp")
-      || n.endsWith(".csv") || n.endsWith(".xlsx") || n.endsWith(".xls");
+      || n.endsWith(".csv") || n.endsWith(".xlsx") || n.endsWith(".xls") || isCobraFilename(n);
     cb(null, ok || ["text/plain","text/csv","application/xml","text/xml",
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "application/vnd.ms-excel"].includes(file.mimetype));
@@ -717,7 +718,8 @@ fpeBaselineStudioRouter.post(
     const pType   = (req.body?.project_type as string) || "building_construction";
     let pattern: ProjectPattern; let sourceFmt: string;
     try {
-      if (name.endsWith(".xer"))                    { pattern = parseP6Xer(content);           sourceFmt = "p6_xer"; }
+      if (isCobraFilename(name))                    { pattern = parseCobraBackup(req.file.buffer).pattern; sourceFmt = "cobra_backup"; }
+      else if (name.endsWith(".xer"))               { pattern = parseP6Xer(content);           sourceFmt = "p6_xer"; }
       else if (name.endsWith(".xml") || name.endsWith(".mpp")) { pattern = parseMspXml(content); sourceFmt = "msp_xml"; }
       else if (name.endsWith(".xlsx") || name.endsWith(".xls")) { pattern = await parseXlsx(req.file.buffer); sourceFmt = "excel"; }
       else                                          { pattern = parseCsv(content);             sourceFmt = "csv"; }
@@ -729,7 +731,7 @@ fpeBaselineStudioRouter.post(
       );
       res.json({ ok: true, baseline: rows[0], pattern });
     } catch (err: unknown) {
-      res.status(500).json({ ok: false, error: String(err instanceof Error ? err.message : err) });
+      res.status(isCobraFilename(req.file?.originalname ?? "") ? 422 : 500).json({ ok: false, error: String(err instanceof Error ? err.message : err) });
     }
   },
 );

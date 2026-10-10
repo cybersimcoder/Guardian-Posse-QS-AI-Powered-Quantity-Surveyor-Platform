@@ -6,7 +6,7 @@ import { LocalHubAccountPanel } from "./LocalHubAccountPanel";
 import { LocalLanDiscoveryPanel } from "./LocalLanDiscoveryPanel";
 
 /** Same fleet pages, local owner-scoped receipt source; no HCC command authority. */
-export function LocalHubFleetView({ title = "Fleet Live" }: { title?: string }) {
+export function LocalHubFleetView({ title = "Fleet Live", embedded = false }: { title?: string; embedded?: boolean }) {
   const { userId, isSignedIn, apiSessionStatus } = useAuth();
   const [snapshot, setSnapshot] = useState<LocalSignedFleet | null>(null);
   const [snapshotOwner, setSnapshotOwner] = useState<string | undefined>(undefined);
@@ -16,7 +16,7 @@ export function LocalHubFleetView({ title = "Fleet Live" }: { title?: string }) 
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     setSnapshot(null); setError(null);
-    if (!isSignedIn || apiSessionStatus !== "ready") { setLoading(false); return; }
+    if (!userId || !isSignedIn || apiSessionStatus !== "ready") { setLoading(false); return; }
     let active = true;
     let current: AbortController | null = null;
     async function read() {
@@ -49,13 +49,15 @@ export function LocalHubFleetView({ title = "Fleet Live" }: { title?: string }) 
   }, [userId, isSignedIn, apiSessionStatus, revision]);
   const snapshotFresh = snapshot && now >= Date.parse(snapshot.capturedAt) &&
     now - Date.parse(snapshot.capturedAt) <= snapshot.freshnessSeconds * 1000;
-  return <main className="min-h-screen bg-[#0A0F1E] p-4 text-white sm:p-6">
+  const Container = embedded ? "section" : "main";
+  const Heading = embedded ? "h2" : "h1";
+  return <Container className={`${embedded ? "rounded-xl border border-white/15" : "min-h-screen"} bg-[#0A0F1E] p-4 text-white sm:p-6`}>
     <div className="mx-auto max-w-7xl space-y-5">
-      <header><h1 className="text-2xl font-bold">{title}</h1>
+      <header><Heading className="text-2xl font-bold">{title}</Heading>
         <p className="mt-2 text-sm text-slate-300">Local Mac Hub · owner-scoped, Hub-accepted Ed25519 receipt evidence · refreshes every 30 seconds</p>
       </header>
-      <LocalHubAccountPanel />
-      <LocalLanDiscoveryPanel />
+      {!embedded && <LocalHubAccountPanel />}
+      {!embedded && <LocalLanDiscoveryPanel />}
       <p className="text-sm text-amber-200">Fleet evidence is separate from discovery. Network reachability, cached acknowledgments and an active key alone do not prove current reporting. No subnet sweeps, containment, missions or automatic registration are authorized by this view.</p>
       {isSignedIn && <button className="rounded border border-white/30 px-3 py-2 disabled:opacity-50" type="button" disabled={loading} onClick={() => setRevision(n => n + 1)}>Refresh local fleet</button>}
       {!isSignedIn && <p role="status">Local Hub sign-in is required to read fleet evidence.</p>}
@@ -77,5 +79,5 @@ export function LocalHubFleetView({ title = "Fleet Live" }: { title?: string }) 
       </section>}
       <p className="text-xs text-slate-400">Source: this Mac Hub’s local verified-receipt database, scoped to the verified operator identity. Role comes from signed receipt data. No claim of LAN adjacency, physical location, calibrated health measurements or effective enforcement.</p>
     </div>
-  </main>;
+  </Container>;
 }

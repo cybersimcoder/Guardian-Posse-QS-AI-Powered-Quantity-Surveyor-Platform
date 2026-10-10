@@ -39,4 +39,18 @@ describe("EncryptedOfflineEventQueue", () => {
     store.contents![store.contents!.length - 2] ^= 1;
     await assert.rejects(() => new EncryptedOfflineEventQueue(options(store)).next("heartbeat"), OfflineEventQueueIntegrityError);
   });
+  it("rolls back in-memory queue changes when persistence fails", async () => {
+    const store = new MemoryStore();
+    const queue = new EncryptedOfflineEventQueue(options(store));
+    const first = await queue.enqueue({ stream: "receipt", path: "/r", payload: { sequence: 1 } });
+    const write = store.writeAtomic.bind(store);
+    store.writeAtomic = async () => { throw Error("injected disk failure"); };
+    await assert.rejects(() => queue.enqueue({ stream: "receipt", path: "/r", payload: { sequence: 2 } }));
+    assert.equal((await queue.snapshot("receipt")).length, 1);
+    await assert.rejects(() => queue.acknowledge(first.id));
+    assert.equal((await queue.next("receipt"))?.id, first.id);
+    store.writeAtomic = write;
+    await queue.acknowledge(first.id);
+    assert.equal((await queue.snapshot("receipt")).length, 0);
+  });
 });

@@ -1,0 +1,25 @@
+{
+  "schema": "gp.sovereign.source-provenance.v1",
+  "repository": "cybersimcoder/guardian-posse-hub-nucleus-production",
+  "defaultBranch": "main",
+  "sourceAdmission": "REVIEW_PR_REQUIRED_NOT_RELEASE_PROMOTION",
+  "history": "fresh-repository-source-snapshot-not-shared-predecessor-ancestry",
+  "predecessor": {
+    "repository": "cybersimcoder/guardian-posse-sovereign-production",
+    "sourceCommit": "9421f54583298c3034811bde8492a4b76221946a",
+    "sourceInventorySha256": "4572faab0db9640679e39dc6b30d3e4c1434ea33fa429cbc4f64b1a1a858ce9f",
+    "successfulSourceRuns": [
+      "https://github.com/cybersimcoder/guardian-posse-sovereign-production/actions/runs/38083579721",
+      "https://github.com/cybersimcoder/guardian-posse-sovereign-production/actions/runs/38083582235"
+    ],
+    "candidateZipSha256": "e89197ed75a8444128032f6e22203490f85e1845d5fa797eb1e3cd3ebc1c0504",
+    "predecessorRepositoryModified": false
+  },
+  "scope": {
+    "qualification": "SOURCE_AND_SOFTWARE_ONLY",
+    "nativeReleaseSigned": false,
+    "nativeMacPiQualified": false,
+    "retainedTargetPcmAcceptanceVerified": false,
+    "productionReady": false
+  }
+}

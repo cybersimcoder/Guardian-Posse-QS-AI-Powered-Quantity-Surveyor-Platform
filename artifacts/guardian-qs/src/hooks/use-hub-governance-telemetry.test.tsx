@@ -26,7 +26,7 @@ function json(data: unknown, status = 200) {
 function mockReads(governanceResponse = () => json(evidence)) {
   const fetcher = vi.fn(async (url: string, _options?: RequestInit) => {
     if (url === "/api/projects") return json([{ id: 7, name: "Owned test project" }]);
-    if (url === "/api/hub/health") return json(health, 503);
+    if (url === "/api/hub/health" || url === "/api/hub/health?scope=api-host") return json(health, 503);
     return governanceResponse();
   });
   vi.stubGlobal("fetch", fetcher);
