@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "35c154f7be0780e6928c23b383e64c06f2740616",
   "binding": "inventoried-source-subset-not-claim-of-complete-legacy-repository-or-identical-history",
-  "inventorySha256": "f699953a18fbb941369ba7fefef570f4d413edcb655907113e05d6b406e55290",
+  "inventorySha256": "f2958df70972a6391a5e3a6e358453ce4fb635056b432dd560e70954f9bad24f",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -42779,8 +42779,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 1426,
-      "sha256": "f27b066c5f9c5a545157da38e3ed76572ef713f70b83a63fed2cb167ef068916"
+      "bytes": 1389,
+      "sha256": "a8e04d6168b5ebc66eedf74a2824a69a7ac3959c0459b2918b45aac6d52fb20f"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",

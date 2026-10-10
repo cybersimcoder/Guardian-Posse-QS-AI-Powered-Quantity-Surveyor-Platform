@@ -10,7 +10,7 @@ pnpm --filter @workspace/guardian-qs exec vitest run \
   src/lib/local-operator.test.tsx
 # A fresh disposable database is mandatory, and workers run sequentially:
 # imported feature-table bootstraps otherwise race PostgreSQL type creation.
-bash artifacts/api-server/scripts/test-with-ephemeral-db.sh --maxWorkers=1 --no-file-parallelism \
+bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
   src/app.offline-nucleus-auth.smoke.test.ts \
   src/middleware/offlineGovernanceReadAuth.test.ts \
   src/lib/offlineIdentityMode.test.ts \
