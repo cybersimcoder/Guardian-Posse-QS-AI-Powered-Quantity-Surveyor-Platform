@@ -1,5 +1,9 @@
 # Guardian Posse Sovereign Production Source
 
+Authoritative release-source repository: `cybersimcoder/guardian-posse-sovereign-production`,
+branch `main`. Changes enter through reviewed pull requests; a source merge is
+not release promotion or authority to modify a running Mac or Pi.
+
 Private release-source candidate for the native Mac Hub, Nucleus compression,
 PCM governance and the optional, independently enrolled Sovereign Pi 1.
 
@@ -12,12 +16,47 @@ API; inclusion does not establish that those applications are qualified.
 
 Use Node 22 and pnpm 10.26.1. Install frozen dependencies with dependency scripts
 and workspace hooks disabled. Do not provide application credentials to build
-jobs. The CI template at
+jobs. The maintained CI template at
 `scripts/offline/production-repository/source-gates.workflow.yml` is review-only,
-not enabled automation. Its intended checks are source regressions and the
-maintained Sovereign build; neither executes a host installer. Enabling it
-requires reviewed GitHub workflow write permission. A source snapshot does not
-establish that CI ran.
+exported as `.github/workflows/production-source.yml` only with the explicit
+`--include-workflow` export option and reviewed workflow write permission.
+Verify the actual Actions run for the selected commit, not the template's
+presence. A source snapshot does not establish that CI ran.
+
+CI verifies the downloaded inventory, builds the SDK before API imports,
+qualifies offline/hosted authorization and loopback Nucleus software paths,
+runs PostgreSQL governance tests in a disposable cluster, checks types and the
+existing security policy, and runs `build:sovereign-source`: the same guarded
+compile stages used by the full release build, without claiming delivered
+component media or updating the release manifest.
+Successful CI retains a source archive and **Linux build candidate** as an
+Actions download. Neither is a signed Mac/Pi installer or physical acceptance.
+Its separate build inventory binds the built files to the source inventory and
+commit. `build:sovereign-release` still requires all exact declared component
+archives and the full delivered-byte trust root. A source-only checkout cannot
+pass that release gate without independently provided qualified release media;
+do not omit it from native installation or release promotion.
+
+## Download and verify
+
+Clone the private repository using your authorized GitHub login into a new,
+unoccupied directory. Select the reviewed immutable commit, then run:
+
+```sh
+node scripts/offline/production-repository/verify-source.mjs .
+pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
+```
+
+Do not initialize identities, change services or run an installer as part of
+source verification. Source SHA-256 inventories detect byte drift; they are
+not independent release signatures. For a retained Actions source archive,
+verify its SHA256SUMS and the inventory after extraction. Keep GitHub's exact
+commit and run identity with the download.
+
+An offline dependency installation requires a separately staged, exact-version
+pnpm store for the target OS/architecture. A network-free test or a Linux store
+does not prove a Mac/Pi can install offline. Hosted connectors need their own
+authorized credentials and live acceptance; CI fixtures do not grant access.
 
 The maintained installation procedure is
 `scripts/offline/mac-nucleus-production-installation.md`.

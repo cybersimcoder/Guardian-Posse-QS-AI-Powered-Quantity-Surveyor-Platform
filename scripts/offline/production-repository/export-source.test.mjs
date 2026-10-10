@@ -10,14 +10,25 @@ import { eligible, unsafeContent, exportSource } from "./export-source.mjs";
 test("clean CI builds the SDK before tests that import its compiled entry", () => {
   const template = fs.readFileSync(fileURLToPath(new URL("./source-gates.workflow.yml", import.meta.url)), "utf8");
   const build = template.indexOf("run: pnpm --filter @guardian-posse/nucleus-sdk run build");
-  const tests = template.indexOf("name: Offline native authentication source boundaries");
+  const tests = template.indexOf("name: Offline, hosted-auth and Nucleus software workflow qualification");
   assert.ok(build >= 0 && tests > build, "SDK must be built before API tests; cached dist is not source delivery");
+  assert.match(template, /name: Maintained Sovereign source build \(not release acceptance\)\n\s+env:\n\s+NODE_OPTIONS: "--max-old-space-size=4096"\n\s+run: pnpm run build:sovereign-source/);
+});
+
+test("source build shares the full release compile gate without waiving delivery checks", () => {
+  const pkg = JSON.parse(fs.readFileSync(new URL("../../../package.json", import.meta.url)));
+  assert.equal(pkg.scripts["build:sovereign-release"],
+    `${pkg.scripts["build:sovereign-source"]} && pnpm run sovereign:integrity && pnpm run sovereign:integrity:check`);
+  assert.ok(pkg.scripts["build:sovereign-source"].startsWith("pnpm run test:mac-nucleus-build && "));
 });
 
 test("source policy includes codec, shared generated types, installers and branding", () => {
   for (const file of ["lib/nucleus-sdk/src/codec.ts", "lib/api-zod/src/generated/api.ts",
     "artifacts/api-server/src/middleware/offlineNucleusAuth.ts",
     "scripts/offline/install-mac-hub.sh", "native/gp-rtos/src/runtime.c",
+    "scripts/offline/install-windows.ps1",
+    "artifacts/guardian-qs/src/lib/verification/ontology/schedule.ttl",
+    "artifacts/guardian-qs/src/lib/verification/shapes/dcma.ttl",
     "docs/offline-edition/INSTALLATION.md", "artifacts/guardian-qs/public/logo.png",
     ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md"]) {
     assert.equal(eligible(file), true, file);
@@ -87,4 +98,14 @@ test("unsafe content fails before creating a destination", t => {
   fs.writeFileSync(path.join(f.root, "artifacts/api-server/src/app.ts"), "ghp_" + "c".repeat(36));
   assert.throws(() => exportSource(f.root, f.destination, []), /CONTENT_REVIEW_REQUIRED/);
   assert.equal(fs.existsSync(f.destination), false);
+});
+
+test("explicit workflow inclusion hashes enabled automation without claiming execution", t => {
+  const f = fixture();
+  t.after(() => fs.rmSync(f.base, { recursive: true, force: true }));
+  exportSource(f.root, f.destination, [], { includeWorkflow: true });
+  const manifest = JSON.parse(fs.readFileSync(path.join(f.destination, "source-manifest.json")));
+  assert.equal(manifest.automation.status, "WORKFLOW_INCLUDED_EXECUTION_NOT_VERIFIED");
+  assert.ok(manifest.files.some(f => f.path === ".github/workflows/production-source.yml"));
+  assert.equal(manifest.gates.productionReady, false);
 });

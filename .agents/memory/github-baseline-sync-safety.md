@@ -208,3 +208,31 @@ application asset, and the real internal asset alias was a Git symlink.
 **How to apply:** Discover required assets from actual application/build code,
 exclude test fixtures from that discovery, and reject symlinks escaping the
 candidate root. A preserved alias does not prove its build output exists.
+
+A cold source checkout and a complete native release are different verification
+units. Do not import old component media or weaken a delivered-artifact gate just
+to make source CI green.
+
+**Why:** Source exports intentionally omit compiled installers and historical
+receipts, but the full Hub release inventory requires independently supplied
+component archives. Successful compilation cannot establish their custody,
+signatures, architecture or relationship to the newly selected source.
+
+**How to apply:** Qualify downloaded source and its newly built outputs as an
+explicitly non-installer candidate. Keep complete media inventory, independent
+signing, target-specific offline dependencies, recovery and hardware workflow
+acceptance mandatory before installation or release promotion. Report each
+unavailable stage rather than treating source-build CI as end-to-end readiness.
+
+Cold CI resource budgets must be qualified independently of the long-lived
+workspace, and extra compiler heap must be scoped to the serialized build rather
+than every parallel worker.
+
+**Why:** GitHub's runner selected an approximately 2 GiB Node heap and exhausted
+it while bundling the Hub, despite successful tests, typechecks and isolated
+local compilation. A larger local machine silently hid that limit.
+
+**How to apply:** Diagnose the actual failure log first, configure a bounded
+step-local build heap within runner capacity, and rerun the full pipeline.
+Do not waive tests, source inventory, release-media checks or hardware gates to
+address a resource failure.

@@ -25,3 +25,17 @@ repository installation directions; source tools alone are not the requested res
 signing process after checking its actual coverage and trust pins, qualify both
 authorized workflows and denial cases, and retain target-bound acceptance before
 calling the full Hub ready.
+
+Use the private guardian-posse-sovereign-production repository's main branch
+as the authoritative Hub/Nucleus release source.
+
+**Why:** The operator selected this repository for an end-to-end CI/CD package
+covering authenticated GitHub download and both offline and online operations.
+They require the current Hub fixes and actual Nucleus data-routing changes, not
+only dependency/security PRs or an earlier source snapshot.
+
+**How to apply:** Transfer reviewed current source through a private candidate
+and normal PR. Require clean-download builds, exact-byte inventory, software
+workflow qualification, and the existing signed/native/hardware acceptance.
+Repository selection does not authorize a merge, release publication, physical
+installation or changes to existing Pi roles.

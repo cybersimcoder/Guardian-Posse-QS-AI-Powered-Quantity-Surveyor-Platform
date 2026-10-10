@@ -25,8 +25,13 @@ const EXTRA = [
   "scripts/offline/production-repository/export-source.test.mjs",
   "scripts/offline/production-repository/README.md",
   "scripts/offline/production-repository/source-gates.workflow.yml",
+  "scripts/offline/production-repository/verify-source.mjs",
+  "scripts/offline/production-repository/verify-source.test.mjs",
+  "scripts/offline/production-repository/test-core.sh",
+  "scripts/offline/production-repository/build-inventory.mjs",
+  "scripts/offline/production-repository/build-inventory.test.mjs",
 ];
-const TEXT = /\.(?:[cm]?[jt]sx?|json|ya?ml|sh|py|css|scss|html|toml|sql|md|svg|c|cc|cpp|h|hpp|txt|cmake|thy|smt2|sig|pub|rs|s|ld|readme)$/i;
+const TEXT = /\.(?:[cm]?[jt]sx?|json|ya?ml|sh|ps1|py|css|scss|html|toml|sql|md|svg|ttl|c|cc|cpp|h|hpp|txt|cmake|thy|smt2|sig|pub|rs|s|ld|readme)$/i;
 const DENIED_PART = /^(?:node_modules|dist|build|coverage|tmp|downloads|attached_assets|exports|backups|credentials|\.git|\.agents|\.local|\.nucleus|\.guardian-posse|\.spiderclaw)$/i;
 const sha256 = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 
@@ -54,12 +59,14 @@ export function unsafeContent(bytes) {
     /^(?:\/\/[^\s=]+\/:)?(?:_authToken|_password)\s*=\s*(?!\$\{)\S+/im.test(text);
 }
 
-export function exportSource(root, destination, extra = EXTRA) {
+export function exportSource(root, destination, extra = EXTRA, { includeWorkflow = false } = {}) {
   const resolvedRoot = fs.realpathSync(root);
   const target = path.resolve(destination);
   if (target === resolvedRoot || fs.existsSync(target)) throw Error("DESTINATION_MUST_BE_NEW");
   const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: resolvedRoot, encoding: "utf8" }).trim();
-  const entries = execFileSync("git", ["ls-files", "--stage", "-z"], { cwd: resolvedRoot })
+  const entries = execFileSync("git", ["ls-files", "--stage", "-z"], {
+    cwd: resolvedRoot, maxBuffer: 16 * 1024 * 1024,
+  })
     .toString().split("\0").filter(Boolean).map(line => {
       const match = /^(\d+) ([a-f0-9]{40}) ([0-3])\t(.+)$/.exec(line);
       if (!match || match[3] !== "0") throw Error("UNMERGED_OR_UNSUPPORTED_INDEX");
@@ -83,6 +90,10 @@ export function exportSource(root, destination, extra = EXTRA) {
   // Complete preflight before creating any destination. No source is executed.
   const overrides = [
     { path: "README.md", source: "scripts/offline/production-repository/README.md" },
+    ...(includeWorkflow ? [{
+      path: ".github/workflows/production-source.yml",
+      source: "scripts/offline/production-repository/source-gates.workflow.yml",
+    }] : []),
   ];
   for (const item of overrides) {
     const bytes = fs.readFileSync(path.join(resolvedRoot, item.source));
@@ -108,8 +119,9 @@ export function exportSource(root, destination, extra = EXTRA) {
       exclusions: ["Git history", "customer uploads", "private agent memory", "host state",
         "environment/key files", "compiled installers", "historical release receipts"],
       automation: {
-        status: "REVIEW_ONLY_NOT_ENABLED",
+        status: includeWorkflow ? "WORKFLOW_INCLUDED_EXECUTION_NOT_VERIFIED" : "REVIEW_ONLY_NOT_ENABLED",
         template: "scripts/offline/production-repository/source-gates.workflow.yml",
+        ...(includeWorkflow ? { workflow: ".github/workflows/production-source.yml" } : {}),
         activationRequires: "Reviewed GitHub workflow write permission",
       },
       gates: { sourceTests: "NOT_RECORDED", build: "NOT_RECORDED", secretScan: "HEURISTIC_ONLY",
@@ -126,6 +138,10 @@ export function exportSource(root, destination, extra = EXTRA) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.length !== 3) throw Error("Usage: node export-source.mjs NEW_DESTINATION");
-  console.log(JSON.stringify(exportSource(ROOT, process.argv[2]), null, 2));
+  if (process.argv.length < 3 || process.argv.length > 4 ||
+      (process.argv[3] && process.argv[3] !== "--include-workflow")) {
+    throw Error("Usage: node export-source.mjs NEW_DESTINATION [--include-workflow]");
+  }
+  console.log(JSON.stringify(exportSource(ROOT, process.argv[2], EXTRA,
+    { includeWorkflow: process.argv[3] === "--include-workflow" }), null, 2));
 }

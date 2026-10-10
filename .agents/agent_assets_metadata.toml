@@ -2188,3 +2188,17 @@ mtime_ms = 1791560126711
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d470404b-f916-43e5-b5bc-7d71c9f8df38/f08846a4-72c1-405d-8867-6ee767e19846"
 storage_version_token = "1791560160807821"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "SfQAvXn8J49X-ET1ABAeI"
+uri = "file://generated-artifacts/guardian-sovereign-source-handoff.html"
+type = "html"
+title = "Hub/Nucleus source handoff — verified CI and download"
+description = "Exact source pin, successful Actions runs, verified candidate hashes, safe authenticated download commands, and mandatory native release blockers."
+logical_id = "553f5db9-311d-449f-82aa-d12dd3a5ea15"
+content_hash = "sha256:bab25058eb5f69fe9d248ea3455195834cd02a56f36188d396ea1a16dcb34725"
+size = 5544
+mtime_ms = 1791664631402
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/553f5db9-311d-449f-82aa-d12dd3a5ea15/1ffb7bd9-8176-49db-ac02-9bde87108dd7"
+storage_version_token = "1791664645601642"
+content_type = "text/html"

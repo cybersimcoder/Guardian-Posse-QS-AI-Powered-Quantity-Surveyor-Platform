@@ -66,3 +66,19 @@ Run pure filesystem source checks in the Node test environment and resolve paths
 **Why:** Vite/jsdom can turn `import.meta.url` into a browser `/src/` URL. Resolving a filesystem path from that value produces false missing-file failures even when the source exists.
 
 **How to apply:** Use the Node environment for source-coverage guards. Keep browser component behavior tests in jsdom; do not weaken their assertions to compensate for a filesystem URL mismatch.
+
+## Credential-free cold tests
+
+Tests must establish their own non-production fixture configuration before
+importing modules that capture environment values. A later setup hook cannot
+repair an already captured value.
+
+**Why:** Authorization tests passed in the long-lived workspace by implicitly
+using developer signing configuration, then failed in clean CI without
+application credentials. Partial suite passes and teardown failures masked the
+original missing-configuration error.
+
+**How to apply:** Configure import-time fixtures through hoisted setup, restore
+environment stubs after the suite, and make teardown safe if setup never
+created a resource. Verify with application credentials absent; never provision
+real signing keys merely to make an isolated software test pass.

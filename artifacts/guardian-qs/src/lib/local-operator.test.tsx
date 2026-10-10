@@ -138,7 +138,7 @@ describe("LocalOperatorGate", () => {
       return json({ user });
     });
     vi.stubGlobal("fetch", f);
-    render(createElement(LocalOperatorGate, { apiUrl: "/api", appName: "Test" }, createElement(Child)));
+    render(createElement(LocalOperatorGate, { apiUrl: "/api", appName: "Test", children: createElement(Child) }));
     expect(screen.getByTestId("local-operator-checking")).toBeTruthy();
     expect(screen.queryByText("app content")).toBeNull();
     expect(f.mock.calls.some((c) => c[0] === "/child-request")).toBe(false);
@@ -150,7 +150,7 @@ describe("LocalOperatorGate", () => {
   it("shows failure with retry and never renders children", async () => {
     enable();
     vi.stubGlobal("fetch", vi.fn(async () => json({}, 500)));
-    render(createElement(LocalOperatorGate, { apiUrl: "/api", appName: "Test" }, createElement(Child)));
+    render(createElement(LocalOperatorGate, { apiUrl: "/api", appName: "Test", children: createElement(Child) }));
     await waitFor(() => expect(screen.getByTestId("local-operator-failed")).toBeTruthy());
     expect(screen.queryByText("app content")).toBeNull();
     expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
@@ -159,7 +159,7 @@ describe("LocalOperatorGate", () => {
   it("is a transparent pass-through for hosted/cloud builds (no fetch)", () => {
     vi.stubEnv("VITE_GP_AUTH_MODE", "clerk");
     const f = vi.fn(async () => json({})); vi.stubGlobal("fetch", f);
-    render(createElement(LocalOperatorGate, { apiUrl: "/api", appName: "Test" }, createElement("p", null, "hosted content")));
+    render(createElement(LocalOperatorGate, { apiUrl: "/api", appName: "Test", children: createElement("p", null, "hosted content") }));
     expect(screen.getByText("hosted content")).toBeTruthy();
     expect(f).not.toHaveBeenCalled();
   });

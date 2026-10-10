@@ -18,6 +18,7 @@
     "bundle:census:test": "node scripts/test-bundle-census.mjs",
     "sovereign:integrity": "node scripts/generate-sovereign-package-integrity.mjs",
     "sovereign:integrity:check": "node scripts/generate-sovereign-package-integrity.mjs --check",
+    "build:sovereign-source": "pnpm run test:mac-nucleus-build && pnpm --filter @guardian-posse/nucleus-sdk run build && pnpm --filter @workspace/ai-governance-evidence run build && pnpm --filter @workspace/guardian-qs run build && pnpm --filter @workspace/api-server run build",
     "build:sovereign-release": "pnpm run test:mac-nucleus-build && pnpm --filter @guardian-posse/nucleus-sdk run build && pnpm --filter @workspace/ai-governance-evidence run build && pnpm --filter @workspace/guardian-qs run build && pnpm --filter @workspace/api-server run build && pnpm run sovereign:integrity && pnpm run sovereign:integrity:check",
     "build:verigate-edge-kit": "bash scripts/build-verigate-edge-kit.sh",
     "sign:verigate-edge-kit": "bash scripts/sign-verigate-edge-release.sh",
