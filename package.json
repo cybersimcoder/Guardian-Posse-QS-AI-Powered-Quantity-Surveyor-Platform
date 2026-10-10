@@ -84,7 +84,13 @@
       "body-parser@<1.20.6": "1.20.6",
       "body-parser@>=2.0.0 <2.3.0": "2.3.0",
       "browserslist": "4.28.8",
-      "pptxgenjs>image-size": "-"
+      "pptxgenjs>image-size": "-",
+      "compression": "1.8.2",
+      "prosemirror-view": "1.42.6",
+      "proxy-addr": "2.0.8",
+      "sharp": "0.35.5",
+      "source-map-js": "1.2.2",
+      "tinypool": "2.2.0"
     }
   }
 }
