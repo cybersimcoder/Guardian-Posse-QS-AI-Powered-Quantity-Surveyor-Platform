@@ -244,22 +244,18 @@ describe("mac-mini-edge nginx config (Phase 4)", () => {
 
   it("refuses a placeholder Hub address before reporting readiness", () => {
     expect(src).toContain('HUB_URL still contains a placeholder');
-    expect(src).toContain('HUB_URL=http://10.0.0.1:8080');
+    expect(src).toContain('Configure HUB_URL=https://<TLS-enabled Hub hostname>');
   });
 
-  it("defaults the Mac Mini Edge relay to the confirmed Hub address", () => {
-    expect(src).toContain('HUB_URL="\\${HUB_URL:-http://10.0.0.1:8080}"');
+  it("requires an explicit TLS Hub rather than guessing a static management LAN", () => {
+    expect(src).toContain('HUB_URL="\\${HUB_URL:-}"');
+    expect(src).toContain('Pairing requires HTTPS for non-loopback HUB_URL');
   });
 
   it("does not publish a HUB-IP placeholder in Mac Mini Edge install commands", () => {
-    const edgeCommands = guardianHubSrc.match(
-      /target="mac-mini-edge"[\s\S]{0,180}?curlPrefix="([^"]+)"/g,
-    ) ?? [];
-    expect(edgeCommands.length).toBe(2);
-    for (const command of edgeCommands) {
-      expect(command).toContain("HUB_URL=http://10.0.0.1:8080");
-      expect(command).not.toContain("HUB-IP");
-    }
+    expect(guardianHubSrc).toContain('target="mac-mini-edge"');
+    expect(guardianHubSrc).not.toMatch(/curlPrefix="[^"]*HUB-IP/);
+    expect(guardianHubSrc).not.toContain("HUB_URL=http://10.0.0.1:8080");
   });
 
   it("requires the local relay health endpoint to answer before reporting readiness", () => {
@@ -268,15 +264,17 @@ describe("mac-mini-edge nginx config (Phase 4)", () => {
   });
 
   it("emits valid newline escapes and syntax-checks heartbeat.js", () => {
-    expect(src).toContain(".split('\\\\n').reduce");
-    expect(src).toContain("r.statusCode + '\\\\n'");
-    expect(src).toContain("e.message + '\\\\n'");
+    expect(src).toContain(".split('\\\\n').map(line =>");
+    expect(src).toContain("response.status + '\\\\n'");
+    expect(src).toContain("'request_failed') + '\\\\n'");
+    expect(src).toContain("crypto.sign(null, canonical, privateKey)");
+    expect(src).toContain("/api/telemetry/edge/signed-heartbeat");
     expect(src).toContain('--check "\\$HEARTBEAT_JS"');
   });
 
   it("preserves equals signs in environment values such as padded API keys", () => {
-    expect(src).toContain("const splitAt = l.indexOf('=')");
-    expect(src).toContain("l.slice(splitAt + 1).trim()");
+    expect(src).toContain("const i = line.indexOf('=')");
+    expect(src).toContain("line.slice(i + 1)");
   });
 });
 

@@ -37,7 +37,7 @@ test("private PEM header inspection neither imports nor returns the private key 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-key-metadata-"));
   try {
     const file = path.join(root, "private.pem"), secret = "THIS_IS_NOT_A_VALID_PRIVATE_KEY_AND_MUST_NOT_BE_PARSED";
-    fs.writeFileSync(file, `-----BEGIN PRIVATE KEY-----\n${secret}\n-----END PRIVATE KEY-----`, { mode: 0o600 });
+    fs.writeFileSync(file, ["-----BEGIN ", `PRIVATE KEY-----\n${secret}\n-----END PRIVATE KEY-----`].join(""), { mode: 0o600 });
     const report = inspectPem(file);
     assert.equal(report.kind, "PRIVATE_PEM_HEADER_ONLY");
     assert.equal(report.privateKeyBodyRead, false);

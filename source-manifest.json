@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "35c154f7be0780e6928c23b383e64c06f2740616",
   "binding": "inventoried-source-subset-not-claim-of-complete-legacy-repository-or-identical-history",
-  "inventorySha256": "772cd06c726424cf558560f31075eb0c408267fa26de8622897f98cd70ee7f1d",
+  "inventorySha256": "f699953a18fbb941369ba7fefef570f4d413edcb655907113e05d6b406e55290",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -43,6 +43,12 @@
       "mode": "100644",
       "bytes": 3021,
       "sha256": "0d3d13f97f219455be028679651d8525674d15f21aa28c4fc1d5491297fe4ac2"
+    },
+    {
+      "path": ".github/workflows/qs-platform-regressions.yml",
+      "mode": "100644",
+      "bytes": 2026,
+      "sha256": "0fba475af295acc5eee3ff9779ad5639fc04f3d08d70319f8b81d5ea97c7615f"
     },
     {
       "path": ".github/workflows/qs-source-sync.yml",
@@ -1511,8 +1517,8 @@
     {
       "path": "artifacts/api-server/scripts/test-with-ephemeral-db.sh",
       "mode": "100755",
-      "bytes": 3450,
-      "sha256": "9be9b82ab2e7e6d88c66b32cd88d287f228fd8cd1e30372e62f0d521f8bb8161"
+      "bytes": 3722,
+      "sha256": "0e6a4226b00fce5efba939edbb779d5d040a71743fac3b2d4eab19a36bd067d1"
     },
     {
       "path": "artifacts/api-server/scripts/verify-compliance-evidence-offline.mjs",
@@ -5759,8 +5765,8 @@
     {
       "path": "artifacts/api-server/src/routes/macNginxConfig.smoke.test.ts",
       "mode": "100644",
-      "bytes": 12724,
-      "sha256": "452b55b61f2df41c23faf0a7eebfba0b0a7344fdaa8b3fea4fcf5ed2914668e1"
+      "bytes": 12836,
+      "sha256": "99caa3ee01c34de2ac30cbe4de9ec1a55fe1318f889bb5c6ee415499071daee7"
     },
     {
       "path": "artifacts/api-server/src/routes/marsame.local-model.integration.test.ts",
@@ -6035,8 +6041,8 @@
     {
       "path": "artifacts/api-server/src/routes/nucleus-field.smoke.test.ts",
       "mode": "100644",
-      "bytes": 1192,
-      "sha256": "a3c9ffe926c8091213112e60a1ae6d5d273b4734d56d1b13446f9e609521cd66"
+      "bytes": 1374,
+      "sha256": "4a86a15c7491790e33e76d9d5da96d7fdaa66ca07dd6afd4089e1a12a92429b7"
     },
     {
       "path": "artifacts/api-server/src/routes/nucleus-field.telemetry-summary.test.ts",
@@ -7913,8 +7919,8 @@
     {
       "path": "artifacts/api-server/src/routes/sovereignPiStandaloneBundle.drift.test.ts",
       "mode": "100644",
-      "bytes": 4774,
-      "sha256": "7c535fb1411fbe0b313e2d8a01836f1559895626851c910b985589e70a0903c8"
+      "bytes": 4937,
+      "sha256": "41b3ef6e9137456730ff0425f5ad80389d35867938c1f30474fdf0bd8350f033"
     },
     {
       "path": "artifacts/api-server/src/routes/spareceipt.smoke.test.ts",
@@ -8399,8 +8405,8 @@
     {
       "path": "artifacts/api-server/src/routes/verigate.smoke.test.ts",
       "mode": "100644",
-      "bytes": 2152,
-      "sha256": "fc221149117e9b43f2fa7f1104cdb6e8dffc8765c505d8aa0191f802ff9ec3fa"
+      "bytes": 2197,
+      "sha256": "a31d7086749eb4a926d1dab948dd420a2d790c31105b625f28f3c6e97ab259db"
     },
     {
       "path": "artifacts/api-server/src/routes/verigate.ts",
@@ -10667,8 +10673,8 @@
     {
       "path": "artifacts/api-server/src/services/pi-fleet-agent.smoke.test.ts",
       "mode": "100644",
-      "bytes": 4666,
-      "sha256": "6e091489fc6ca760b632ce247d3b8e2630df46a6ad55625a7e91c8d241e27405"
+      "bytes": 4738,
+      "sha256": "8564343de459937692d447f6e2381ac41cfbfeb74170e0cd9ddce4a37b4e2144"
     },
     {
       "path": "artifacts/api-server/src/services/pi-telemetry-evidence.test.ts",
@@ -14141,8 +14147,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/__tests__/OfficePiLink.test.tsx",
       "mode": "100644",
-      "bytes": 2858,
-      "sha256": "7e00beccd160fce1d861deb3bfe2f6c8b2a7efaa8f761d14fbff1883e7a99af0"
+      "bytes": 3586,
+      "sha256": "28bc7af8807962f3ac598dc7fe7118c29a044e39fdadeedcfab5d98c22b11b23"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/__tests__/OfficeReadiness.test.tsx",
@@ -16235,8 +16241,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/OfficePiLink.tsx",
       "mode": "100644",
-      "bytes": 7364,
-      "sha256": "1636fcf486c8e2f28e607eb689d5fbd4e724d542c03db516d5f2643eb6fd02d4"
+      "bytes": 7420,
+      "sha256": "f49bff0b2b6ad60564b014687f8e9f9488a8a1f9bdf04abbd3ce4fb5ffb2f623"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/OfficeReadiness.tsx",
@@ -41813,8 +41819,8 @@
     {
       "path": "scripts/offline/check-mac-nucleus-identities.mjs",
       "mode": "100644",
-      "bytes": 2991,
-      "sha256": "3a178615a6f3a9bbf06765319dfe8985b824b76c511f6286b5127c0c4523e00c"
+      "bytes": 3006,
+      "sha256": "989303547e6a40a10580b5ef09dc7cfbcad0ce6e45ff98ccca63537a466d1c8c"
     },
     {
       "path": "scripts/offline/check-mac-nucleus-single-host.mjs",
@@ -41855,8 +41861,8 @@
     {
       "path": "scripts/offline/collect-macbook-baseline-preparation.mjs",
       "mode": "100644",
-      "bytes": 9696,
-      "sha256": "1eb0528bdf81b0fec29362ac19b19a4226c504dca2ac2b59605f2ffa85de1ea0"
+      "bytes": 9711,
+      "sha256": "46c7a84803515a82d5367670d6f824d671cc30d826eb4074a5797178970ed2cd"
     },
     {
       "path": "scripts/offline/collect-native-appliance-inventory.mjs",
@@ -42797,8 +42803,8 @@
     {
       "path": "scripts/offline/provision-nucleus-credentials.mjs",
       "mode": "100644",
-      "bytes": 6522,
-      "sha256": "02ff15b1bf1d31052fef106001eb0bc313d03de017adfe5703703cb156297673"
+      "bytes": 6537,
+      "sha256": "096d4760116a0048697f0b9065e115e0197d5bc5fb2f7dc84122f57831573567"
     },
     {
       "path": "scripts/offline/publish-hub-lan-config.sh",
@@ -43349,8 +43355,8 @@
     {
       "path": "scripts/offline/test-mac-hub-codebook.mjs",
       "mode": "100644",
-      "bytes": 7781,
-      "sha256": "c4fcd652e28185bb3985d6247d68f156d7173b42fdde24f1d2dbea51af2d709e"
+      "bytes": 7796,
+      "sha256": "a5006f0aadaae35318220dcee2da7840bf76e6a7b1493cff620b91fb5832edbf"
     },
     {
       "path": "scripts/offline/test-mac-hub-document-store.sh",
@@ -43571,8 +43577,8 @@
     {
       "path": "scripts/offline/test-macbook-baseline-preparation.mjs",
       "mode": "100644",
-      "bytes": 5956,
-      "sha256": "1ddc47cd3362586b02af1f884bcbcc56341f269ea7ccb8eef06140e001179cb8"
+      "bytes": 5971,
+      "sha256": "3e3fe6f9cc37ef8a5e8fdeca1621787830854641107a4cbd86998c9369b24a47"
     },
     {
       "path": "scripts/offline/test-native-appliance-inventory.mjs",

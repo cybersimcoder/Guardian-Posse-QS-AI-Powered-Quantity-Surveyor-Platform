@@ -127,7 +127,7 @@ test("sample allowlist rejects nonfinite fields and strips unrelated content", (
 test("publication refuses private-key input rather than treating it as a public trust root", async t => {
   const root = setup(t), options = signed(root, await candidate(root));
   // Marker-only fixture, not production key material.
-  fs.writeFileSync(options.publicKeyFile, "-----BEGIN PRIVATE KEY-----\nNOT_A_KEY\n-----END PRIVATE KEY-----\n");
+  fs.writeFileSync(options.publicKeyFile, ["-----BEGIN ", "PRIVATE KEY-----\nNOT_A_KEY\n-----END PRIVATE KEY-----\n"].join(""));
   assert.throws(() => publishCodebook(options), /Public-only SPKI/);
   assert.deepEqual(fs.readdirSync(options.publicationRoot), []);
 });

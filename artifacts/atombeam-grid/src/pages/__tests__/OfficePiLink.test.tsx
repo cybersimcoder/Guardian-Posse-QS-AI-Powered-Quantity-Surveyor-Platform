@@ -49,4 +49,21 @@ describe("office Pi reporting", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Reporting status is unknown"));
     expect(screen.queryByText("No Pi linked to this office.")).toBeNull();
   });
+
+  it.each([60_000, -151_000])("does not accept future or expired snapshots (%i ms)", async offset => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        ok: true, candidates: [],
+        pi: {
+          nodeId: "pi-sovereign-1", status: "reporting",
+          capturedAt: new Date(Date.now() + offset).toISOString(), freshnessSeconds: 150,
+          lastVerifiedAt: new Date().toISOString(), receiptHash: "synthetic-receipt",
+        },
+      }),
+    })));
+    render(<OfficePiLink homeId="HOME-TIME-BOUND" />);
+    await screen.findByText(/signed office receipt is stale; not currently reporting/);
+    expect(screen.queryByText(/Signed Pi reports Home ID/)).toBeNull();
+  });
 });

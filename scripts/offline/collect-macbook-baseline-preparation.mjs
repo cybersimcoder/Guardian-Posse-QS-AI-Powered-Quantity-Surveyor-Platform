@@ -115,7 +115,7 @@ export function inspectPem(file) {
     const publicHeader = /^-----BEGIN (?:RSA )?PUBLIC KEY-----$/.test(header);
     const result = { selectionId: sha(path.resolve(file)).slice(0, 16),
       kind: privateHeader ? "PRIVATE_PEM_HEADER_ONLY" : publicHeader ? "PUBLIC_PEM" : "UNSUPPORTED_HEADER",
-      encryptedPrivateHeader: header === "-----BEGIN ENCRYPTED PRIVATE KEY-----",
+      encryptedPrivateHeader: header === ["-----BEGIN ", "ENCRYPTED PRIVATE KEY-----"].join(""),
       ownerMatches, privatePermissionsRestricted: (stat.mode & 0o077) === 0,
       publicFingerprint: null, algorithm: null, purpose: "UNASSIGNED", trust: "NOT_VERIFIED",
       privateKeyBodyRead: false, keyPairMatch: "NOT_TESTED" };

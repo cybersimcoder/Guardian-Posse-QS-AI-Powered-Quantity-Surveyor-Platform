@@ -65,7 +65,8 @@ describe("Pi fleet agent contract", () => {
   it("enforces stable identities, URL policy, and installer secret custody", () => {
     expect(canonicalJson({ role: "sovereign", nodeId: "pi1-sovereign", label: "Sovereign Pi" })).toContain("pi1-sovereign");
     expect(canonicalJson({ role: "pentest", nodeId: "pi2-pentesting", label: "Pentesting Pi" })).toContain("pi2-pentesting");
-    expect(() => assertApiUrl("https://cloud.example/api")).not.toThrow();
+    expect(() => assertApiUrl("https://cloud.example")).not.toThrow();
+    expect(() => assertApiUrl("https://cloud.example/api")).toThrow();
     expect(() => assertApiUrl("http://192.168.1.1:8080")).not.toThrow();
     expect(() => assertApiUrl("http://127.0.0.1:8080")).not.toThrow();
     expect(() => assertApiUrl("http://cloud.example")).toThrow();
@@ -84,6 +85,6 @@ describe("Pi fleet agent contract", () => {
     expect(agent).not.toContain("enrollmentToken");
     expect(agent).not.toContain("console.log(ticket");
     expect(agent).not.toContain("process.env.ENROLLMENT");
-    expect(installer).toContain("ReadWritePaths=/var/lib/pi-fleet");
+    expect(installer).toContain("ReadWritePaths=$data_root $config_dir");
   });
 });
