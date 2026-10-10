@@ -16,6 +16,8 @@ means lowercase bytes under stock Mac Bash and the user's locale.
 same false rejection of Git's normal uppercase `H` was reproduced under an
 English UTF-8 locale with legacy Bash range behavior; C collation retained
 rejection of actual lowercase and skip-worktree tags.
+The operator subsequently confirmed that prefixing the unchanged verifier with
+`LC_ALL=C` passed exact-source verification on the physical Mac.
 
 **How to apply:** Set `LC_ALL=C` for protocol-byte validators and test locale
 collation with modern Bash's ASCII-range optimization disabled. For an immutable
