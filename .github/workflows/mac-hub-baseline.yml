@@ -1,15 +1,9 @@
 name: Mac Hub baseline source gates
 on:
   pull_request:
-    paths:
-      - 'scripts/offline/**'
-      - 'artifacts/guardian-qs/src/**'
-      - 'artifacts/api-server/src/**'
-      - 'lib/nucleus-*/**'
-      - 'lib/api-client-react/**'
-      - 'lib/api-zod/**'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/mac-hub-baseline.yml'
+  push:
+    branches:
+      - master
   workflow_dispatch:
 permissions:
   contents: read

@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "35c154f7be0780e6928c23b383e64c06f2740616",
   "binding": "inventoried-source-subset-not-claim-of-complete-legacy-repository-or-identical-history",
-  "inventorySha256": "e359834271908177252caadd77d19a3d9f2ef514b2c23faf55c2f5e5050b38f3",
+  "inventorySha256": "772cd06c726424cf558560f31075eb0c408267fa26de8622897f98cd70ee7f1d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -41,14 +41,14 @@
     {
       "path": ".github/workflows/mac-hub-baseline.yml",
       "mode": "100644",
-      "bytes": 3261,
-      "sha256": "ce39a63c94a720dec5f3861f96979c8efc0149017fbd5825c36480e957316ecb"
+      "bytes": 3021,
+      "sha256": "0d3d13f97f219455be028679651d8525674d15f21aa28c4fc1d5491297fe4ac2"
     },
     {
       "path": ".github/workflows/qs-source-sync.yml",
       "mode": "100644",
-      "bytes": 2501,
-      "sha256": "12937e9bf357a42758c305ba2446d9deb8c50969c967eed640b191e3f93e6343"
+      "bytes": 2339,
+      "sha256": "355f9ef757d5c5a0f17bb3c2364d5cfe970fe24c68550c3b2e4e3b49eb1e69c5"
     },
     {
       "path": ".github/workflows/release-installer.yml",
