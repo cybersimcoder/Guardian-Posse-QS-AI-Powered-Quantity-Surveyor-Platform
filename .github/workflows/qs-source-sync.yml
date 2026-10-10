@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - master
-      - review/qs-source-sync-20261010
   workflow_dispatch:
 permissions:
   contents: read

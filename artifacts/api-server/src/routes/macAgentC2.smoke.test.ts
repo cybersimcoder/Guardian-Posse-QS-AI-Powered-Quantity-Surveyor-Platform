@@ -682,13 +682,25 @@ describe("D — sharkjack_capture C2 round-trip for Mac node", () => {
   // ── Step 6: Failed capture (agent reports empty pcap) is visible in queue ─
 
   it("D6 — hub records a sharkjack_capture failure (empty pcap indicator) from agent", async () => {
+    // Earlier cases intentionally leave leased commands outstanding. This case
+    // needs its own synthetic node so an earlier lease cannot hide this poll.
+    const failureNodeId = `${MAC_NODE_ID}-empty-capture`;
+    const checkin = await fetch(`${base}/api/pentest-pi/node/checkin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nodeId: failureNodeId, platform: "mac", hostname: "synthetic-empty-capture",
+        iface: "en0", hak5Devices: [], agentVersion: "1.1",
+      }),
+    });
+    expect(checkin.status).toBe(200);
     // First dispatch a second command
     const dispRes = await fetch(`${base}/api/pentest-pi/c2/dispatch`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...AUTH },
       body: JSON.stringify({
         ...CAMPAIGN_FIELDS,
-        nodeId:       MAC_NODE_ID,
+        nodeId:       failureNodeId,
         engagementId: ENGAGEMENT,
         command:      "sharkjack_capture",
         params:       { iface: "en0", durationSecs: 15 },
@@ -701,7 +713,7 @@ describe("D — sharkjack_capture C2 round-trip for Mac node", () => {
     const failCmdId = dispBody.cmdId as string;
 
     const pollRes = await fetch(
-      `${base}/api/pentest-pi/c2/poll?nodeId=${encodeURIComponent(MAC_NODE_ID)}`,
+      `${base}/api/pentest-pi/c2/poll?nodeId=${encodeURIComponent(failureNodeId)}`,
       { headers: AUTH },
     );
     expect(pollRes.status).toBe(200);
@@ -717,7 +729,7 @@ describe("D — sharkjack_capture C2 round-trip for Mac node", () => {
       headers: { "Content-Type": "application/json", ...AUTH },
       body: JSON.stringify({
         cmdId:  failCmdId,
-        nodeId: MAC_NODE_ID,
+        nodeId: failureNodeId,
         status: "done",
         result: failResult,
       }),
@@ -726,7 +738,7 @@ describe("D — sharkjack_capture C2 round-trip for Mac node", () => {
 
     // Verify the failure message is stored — operator can see it is not a silent empty success
     const qRes = await fetch(
-      `${base}/api/pentest-pi/c2/queue?nodeId=${encodeURIComponent(MAC_NODE_ID)}`,
+      `${base}/api/pentest-pi/c2/queue?nodeId=${encodeURIComponent(failureNodeId)}`,
       { headers: AUTH },
     );
     const qBody = await qRes.json() as {

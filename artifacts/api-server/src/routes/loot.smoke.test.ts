@@ -4,7 +4,7 @@
 //   POST /ingest        — requireApiKey      (Pi2 loot-sync.sh, machine-to-machine)
 //   POST /pcap/upload   — requireApiKey      (Pi2 loot-sync.sh, machine-to-machine)
 //   GET  /list          — requireClerkAuth   (browser dashboard)
-//   GET  /pcap/list     — PUBLIC (no auth)   (dashboard poll — metadata only, no file contents)
+//   GET  /pcap/list     — verified global operator only
 //   GET  /pcap/download — requireApiKeyOrClerk (Pi nodes + browser LootViewer)
 //   GET  /:id           — requireClerkAuth   (browser dashboard)
 //
@@ -14,7 +14,8 @@
 // returns filenames, sizes, sha256Partial fingerprints, and timestamps; no file
 // contents are ever exposed.
 
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
+import { describe, it, expect, afterAll, beforeAll, vi } from "vitest";
+vi.hoisted(() => vi.stubEnv("KOJIE_API_KEY", "synthetic-loot-smoke-ingest-fixture"));
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
@@ -71,12 +72,12 @@ describe("loot routes — auth gates enforced", () => {
     expect(status).toBe(401);
   });
 
-  it("GET /pcap/list → 200 (public — dashboard poll, metadata only)", async () => {
+  it("GET /pcap/list → 401 without a verified global operator", async () => {
     const { status } = await get("/pcap/list");
     // /pcap/list is intentionally public: only exposes filenames, sizes, and
     // sha256Partial fingerprints — no file contents. See loot.pcap.smoke.test.ts
     // for the full authorized chain tests.
-    expect(status).toBe(200);
+    expect(status).toBe(401);
   });
 
   it("GET /pcap/download/test.pcap → 401 without x-api-key", async () => {

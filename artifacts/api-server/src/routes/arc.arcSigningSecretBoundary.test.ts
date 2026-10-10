@@ -83,7 +83,7 @@ describe("ARC_SIGNING_SECRET / SESSION_SECRET credential boundary (real requireA
   it("C9b — generateToken()-signed token is accepted (200) by the real requireAuth", async () => {
     // generateToken() uses the same JWT_SECRET that requireAuth uses for
     // verification.  This is the baseline: a legitimately issued token works.
-    const legitimateToken = generateToken("kojie@kojie.works");
+    const legitimateToken = generateToken("fixture@example.test", false);
 
     const res = await fetch(`${baseUrl}/protected`, {
       headers: { Authorization: `Bearer ${legitimateToken}` },

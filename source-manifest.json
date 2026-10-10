@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "35c154f7be0780e6928c23b383e64c06f2740616",
   "binding": "inventoried-source-subset-not-claim-of-complete-legacy-repository-or-identical-history",
-  "inventorySha256": "f2958df70972a6391a5e3a6e358453ce4fb635056b432dd560e70954f9bad24f",
+  "inventorySha256": "4296cf472a10a7908f9fbeabe5568fc07449448d508fe2acdfd174ab9387ee85",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -47,14 +47,14 @@
     {
       "path": ".github/workflows/qs-platform-regressions.yml",
       "mode": "100644",
-      "bytes": 2026,
-      "sha256": "0fba475af295acc5eee3ff9779ad5639fc04f3d08d70319f8b81d5ea97c7615f"
+      "bytes": 2680,
+      "sha256": "1346e98711b4815c6e909d3c9a27bc7d0ce79c799d998350342f77341fd2e995"
     },
     {
       "path": ".github/workflows/qs-source-sync.yml",
       "mode": "100644",
-      "bytes": 2339,
-      "sha256": "355f9ef757d5c5a0f17bb3c2364d5cfe970fe24c68550c3b2e4e3b49eb1e69c5"
+      "bytes": 2300,
+      "sha256": "72035494e68167b06914a0ec98673b1d6ab944e24987262478d8c671be71c69f"
     },
     {
       "path": ".github/workflows/release-installer.yml",
@@ -2715,10 +2715,16 @@
       "sha256": "6d47ec3f02fdda401e31e59ff1e6ac802f5093245ae8954be5a0bb5e07993d7b"
     },
     {
+      "path": "artifacts/api-server/src/lib/sovereignPackage.nativeDelivery.test.ts",
+      "mode": "100644",
+      "bytes": 4148,
+      "sha256": "dc11b75d909020b9b916301e081268654555e76fe749a04d576f5a684eef793b"
+    },
+    {
       "path": "artifacts/api-server/src/lib/sovereignPackage.test.ts",
       "mode": "100644",
-      "bytes": 22838,
-      "sha256": "26d1e485aa4dd915eced6f8ff035557d0b7b7deea3b0b25570be3d468bdf1355"
+      "bytes": 18874,
+      "sha256": "36084b6f0f11cef108b205afabb75401b343b610a413d1dd2cf7085e85a592e0"
     },
     {
       "path": "artifacts/api-server/src/lib/sovereignPackage.ts",
@@ -3365,8 +3371,8 @@
     {
       "path": "artifacts/api-server/src/routes/arc.arcSigningSecretBoundary.test.ts",
       "mode": "100644",
-      "bytes": 5630,
-      "sha256": "c9c7aa57a3d01e41536e92ea14a1f033b7fc8fbd21db86596b1972f4a50859d0"
+      "bytes": 5640,
+      "sha256": "a2c53c3f20bf61f4ce3d627c18deebdccbc8109f67fb9a07f7ef96f39c02840b"
     },
     {
       "path": "artifacts/api-server/src/routes/arc.certPath.test.ts",
@@ -4169,8 +4175,8 @@
     {
       "path": "artifacts/api-server/src/routes/crmTranscriptDownload.smoke.test.ts",
       "mode": "100644",
-      "bytes": 14777,
-      "sha256": "aa7bde94f3b07d6a1afde32f3b6eb8c5aba219db30712a36129afa9696c0f48b"
+      "bytes": 15162,
+      "sha256": "1d2446b5ff5934002310144314aae5daaa7d9e475c88239dc9c808c842cd1346"
     },
     {
       "path": "artifacts/api-server/src/routes/cross-platform-sdk.smoke.test.ts",
@@ -5627,8 +5633,8 @@
     {
       "path": "artifacts/api-server/src/routes/loot.integration.test.ts",
       "mode": "100644",
-      "bytes": 6715,
-      "sha256": "e433c021cb8044d8acd60216cd35bf9c4a651180229cd8401ec77fa417aebb9e"
+      "bytes": 7055,
+      "sha256": "0276f876fb0783391b4ca7ab0979c5762e39f1d563c6ac324dd26437664e3bcd"
     },
     {
       "path": "artifacts/api-server/src/routes/loot.pcap.integration.test.ts",
@@ -5645,8 +5651,8 @@
     {
       "path": "artifacts/api-server/src/routes/loot.smoke.test.ts",
       "mode": "100644",
-      "bytes": 3352,
-      "sha256": "0a98e44ab3974b918805ad3785e1d74237b4c0a5d11f29628847585580f508f0"
+      "bytes": 3392,
+      "sha256": "69e5bac0521637dd6cb4c58cf50e0326d0d5b2fdfc030a325fc3777a550e2f36"
     },
     {
       "path": "artifacts/api-server/src/routes/loot.ts",
@@ -5753,8 +5759,8 @@
     {
       "path": "artifacts/api-server/src/routes/macAgentC2.smoke.test.ts",
       "mode": "100644",
-      "bytes": 38647,
-      "sha256": "a374961d20374383c2c2f1b12242494bc539cd62eb1afdb90bad69593e004e2a"
+      "bytes": 39252,
+      "sha256": "293ace839049dfd8a10eaad803bd6056f8def4c378841fb1a04670a4538dc156"
     },
     {
       "path": "artifacts/api-server/src/routes/macAgentWifiDefense.rogue.test.ts",
