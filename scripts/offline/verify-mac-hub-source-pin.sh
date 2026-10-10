@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Read-only source provenance gate; never fetches, resets, installs or starts.
 set -euo pipefail
+# Git's index tags are ASCII protocol bytes. Locale-sensitive Bash ranges can
+# include ordinary uppercase H in [a-z] (notably stock macOS Bash).
+export LC_ALL=C
 export PATH="/usr/bin:/bin:$PATH"
 root="${1:-}"
 pin="${2:-}"
