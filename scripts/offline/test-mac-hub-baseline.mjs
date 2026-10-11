@@ -86,6 +86,40 @@ test("exact Git pin accepts clean checkout, rejects wrong HEAD, tracked edits an
     fs.writeFileSync(path.join(tmp, "source"), "sparse hidden edit"); assert.equal(check(sha), 1);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+test("source visibility remains exact with legacy Bash ranges in a collating locale", (t) => {
+  const locales = spawnSync("locale", ["-a"], { encoding: "utf8" });
+  const locale = locales.stdout?.split("\n").find(x => /^en_US\.(utf8|UTF-8)$/i.test(x));
+  if (!locale) return t.skip("An English UTF-8 collating locale is unavailable");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "mac-source-locale-"));
+  const git = (...args) => {
+    const r = spawnSync("git", ["-C", tmp, ...args], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  const check = (sha) => spawnSync("bash", ["-c",
+    'shopt -u globasciiranges 2>/dev/null || :; source "$1" "$2" "$3"',
+    "locale-verifier", verifier, tmp, sha],
+    { encoding: "utf8", env: { ...process.env, LC_ALL: locale } });
+  try {
+    git("init", "-q");
+    git("config", "user.email", "fixture@example.invalid");
+    git("config", "user.name", "Locale fixture");
+    fs.writeFileSync(path.join(tmp, "source"), "original");
+    git("add", "source"); git("commit", "-qm", "fixture");
+    const sha = git("rev-parse", "HEAD");
+    assert.equal(git("ls-files", "-v"), "H source");
+    assert.equal(check(sha).status, 0);
+    for (const flag of ["assume-unchanged", "skip-worktree"]) {
+      git("update-index", `--${flag}`, "source");
+      const denied = check(sha);
+      assert.equal(denied.status, 1);
+      assert.match(denied.stderr, /Index flags can hide source changes/);
+      git("update-index", `--no-${flag}`, "source");
+    }
+    fs.writeFileSync(path.join(tmp, "source"), "changed");
+    assert.equal(check(sha).status, 1);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
 test("production profile is pinned before migration or any host setup, and collects its baseline", () => {
   const s = fs.readFileSync(path.join(repo, "scripts/offline/install-mac-hub.sh"), "utf8");
   assert.ok(s.indexOf('verify-mac-hub-source-pin.sh') < s.indexOf('perl "$REPO_ROOT/scripts/offline/migrate-mac-hub-state.pl"'));

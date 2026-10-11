@@ -5,6 +5,7 @@ const { spawnSync } = require("node:child_process");
 const { digest, directory, readInput, inspectSource, stageSource, products } =
   require("./mac-isolated-build-source.cjs");
 const { isGeneratedTimestampPath, isTimestampOnlyGeneratedChange } = require("./mac-generated-timestamp-guard.cjs");
+const { ensureStagedNucleusLauncher } = require("./ensure-staged-nucleus-launcher.cjs");
 const REQUIRED_PNPM = "10.26.1";
 function childEnvironment(stage, parent = process.env) {
   const config = path.join(stage, "build-config");
@@ -19,7 +20,7 @@ function childEnvironment(stage, parent = process.env) {
     NPM_CONFIG_IGNORE_PNPMFILE: "true",
     COREPACK_ENABLE_NETWORK: "0", COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
     COREPACK_ENABLE_PROJECT_SPEC: "0", CI: "true", NODE_ENV: "production",
-    TZ: "UTC", PORT: "5173", BASE_PATH: "/",
+    TZ: "UTC", LC_ALL: "C", LANG: "C", PORT: "5173", BASE_PATH: "/",
   };
   // An explicitly selected existing cache may locate pnpm; it grants no application secrets.
   if (parent.COREPACK_HOME) env.COREPACK_HOME = parent.COREPACK_HOME;
@@ -114,7 +115,8 @@ function build({ snapshot, home, pnpm, run = runner }) {
     if (version !== REQUIRED_PNPM) throw Error("STOP: required pnpm 10.26.1; no automatic upgrade or fallback");
     const lockBefore = digest(fs.readFileSync(path.join(source, "pnpm-lock.yaml")));
     execute("frozen-dependency-install", [...common, "install", "--frozen-lockfile", "--ignore-scripts",
-      "--prod=false", "--store-dir", path.join(stage, "pnpm-store")]);
+      "--prod=false", "--store-dir", path.join(stage, "pnpm-store"),
+      "--network-concurrency=4", "--fetch-retries=3", "--fetch-timeout=180000"]);
     report.dependenciesInstalled = true;
     if (digest(fs.readFileSync(path.join(source, "pnpm-lock.yaml"))) !== lockBefore)
       throw Error("STOP: frozen lockfile changed");
@@ -125,6 +127,11 @@ function build({ snapshot, home, pnpm, run = runner }) {
     if (!fs.statSync(path.join(source, "lib/nucleus-sdk/dist/index.js")).size)
       throw Error("STOP: Nucleus SDK output missing");
     artifacts.push(...outputInventory(source, path.join(source, "lib/nucleus-sdk/dist")));
+    const cli = artifacts.find(a => a.path === "lib/nucleus-sdk/dist/bin/nucleus-field.js");
+    if (!cli) throw Error("STOP: Nucleus SDK CLI output missing");
+    report.nucleusCliLauncher = ensureStagedNucleusLauncher(source, cli.sha256);
+    artifacts.push(...outputInventory(source, path.join(source, report.nucleusCliLauncher.path)));
+    write();
     targets.push({ id: "nucleus-sdk", status: "COMPILED_NOT_ACCEPTED" });
     packageTarget("api-server", "@workspace/api-server", "artifacts/api-server/dist", "index.mjs");
     for (const f of frontends)

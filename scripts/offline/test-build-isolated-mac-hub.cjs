@@ -11,7 +11,8 @@ function fixture(t, extra = {}) {
   fs.mkdirSync(home); fs.mkdirSync(source);
   const files = { "pnpm-lock.yaml": "lockfileVersion: '9.0'\n", "package.json": "{}",
     "artifacts/api-server/package.json": JSON.stringify({ name: "@workspace/api-server" }),
-    "lib/nucleus-sdk/package.json": JSON.stringify({ name: "@guardian-posse/nucleus-sdk" }),
+    "lib/nucleus-sdk/package.json": JSON.stringify({ name: "@guardian-posse/nucleus-sdk",
+      bin: { "nucleus-field": "dist/bin/nucleus-field.js" } }),
     "artifacts/guardian-qs/package.json": JSON.stringify({ name: "@workspace/guardian-qs", scripts: { build: "vite build" } }),
     "artifacts/guardian-qs/vite.config.ts": "// fixture\n",
     "artifacts/kojie-talent-scout/package.json": JSON.stringify({ name: "@workspace/kojie-talent-scout", scripts: { build: "vite build" } }),
@@ -41,7 +42,12 @@ function syntheticRunner(calls, failure, mutate) {
       fs.writeFileSync(target, "synthetic compiled bytes\n");
     }
     if (options.step === "pnpm-version") return "10.26.1\n";
-    if (options.step === "nucleus-sdk-build") emit("lib/nucleus-sdk/dist/index.js");
+    if (options.step === "nucleus-sdk-build") {
+      emit("lib/nucleus-sdk/dist/index.js");
+      emit("lib/nucleus-sdk/dist/bin/nucleus-field.js");
+      fs.mkdirSync(path.join(options.cwd, "artifacts/api-server/node_modules/.bin"),
+        { recursive: true, mode: 0o700 });
+    }
     if (options.step === "api-server-build") emit("artifacts/api-server/dist/index.mjs");
     if (options.step === "guardian-qs-build") emit("artifacts/guardian-qs/dist/public/index.html");
     if (options.step === "kojie-talent-scout-build") emit("artifacts/kojie-talent-scout/dist/public/index.html");
@@ -166,6 +172,7 @@ test("child environment has private HOME/cache, no credentials, and no inherited
   for (const k of ["DATABASE_URL", "SSH_AUTH_SOCK", "ADMIN_KEY", "VITE_CLERK_PUBLISHABLE_KEY", "NODE_OPTIONS"])
     assert.equal(k in e, false);
   assert.equal(e.HOME, "/synthetic/stage/build-home");
+  assert.equal(e.LC_ALL, "C"); assert.equal(e.LANG, "C");
   assert.equal(e.COREPACK_HOME, "/explicit/tool/cache"); assert.equal(e.COREPACK_ENABLE_NETWORK, "0");
 });
 test("full synthetic run compiles every discovered product with canonical base paths; never READY", t => {
@@ -177,6 +184,12 @@ test("full synthetic run compiles every discovered product with canonical base p
   assert.equal(r.originalSourceReverification, "PASS");
   assert.ok(calls.find(c => c.step === "frozen-dependency-install").args.includes("--ignore-scripts"));
   assert.ok(calls.find(c => c.step === "frozen-dependency-install").args.includes("--frozen-lockfile"));
+  for (const flag of ["--network-concurrency=4", "--fetch-retries=3", "--fetch-timeout=180000"])
+    assert.ok(calls.find(c => c.step === "frozen-dependency-install").args.includes(flag));
+  assert.equal(r.nucleusCliLauncher.status, "STAGED_LAUNCHER_CREATED_NOT_EXECUTED");
+  assert.equal(r.nucleusCliLauncher.cliExecution, "NOT_RUN");
+  const inventory = JSON.parse(fs.readFileSync(path.join(r.stage, "build-artifact-inventory.json")));
+  assert.ok(inventory.some(a => a.path === "artifacts/api-server/node_modules/.bin/nucleus-field"));
   assert.equal(calls.find(c => c.step === "kojie-talent-scout-build").env.BASE_PATH, "/talent-scout/");
   assert.ok(calls.every(c => c.cwd === path.join(r.stage, "source")));
   assert.ok(calls.every(c => c.env.PATH.startsWith(path.join(r.stage, "build-tools") + path.delimiter)));

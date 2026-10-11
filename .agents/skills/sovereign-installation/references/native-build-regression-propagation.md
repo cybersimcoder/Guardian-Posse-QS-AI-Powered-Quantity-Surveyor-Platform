@@ -13,6 +13,10 @@ no products compiled. Use bounded read-only diagnostics before another build.
   Use `--config.ignore-pnpmfile=true` for exec/run and early, inherited
   `NPM_CONFIG_IGNORE_PNPMFILE=true`. The install-only flag is not valid on exec.
   Keep private HOME, empty npm configuration, frozen lockfiles and disabled hooks.
+  Numeric registry options must use typed flags (`--network-concurrency=4`,
+  `--fetch-retries=3`, `--fetch-timeout=180000`), never generic `--config.*`
+  assignments. Qualify them with an actual frozen dependency install, not only
+  a version query. Preserve the failed stage and its cached downloads.
 - `NucleusCodecPanel` must guard an optional API-token method and fail explicitly
   when it is absent or returns no token. Never substitute an unverified identity,
   session key, anonymous request or browser cookie as a workaround.
@@ -25,6 +29,15 @@ no products compiled. Use bounded read-only diagnostics before another build.
   postbuild receipt. Never broadly exempt `*.generated.*` files or remove the
   source-integrity check. Keep compiler success distinct from signed release,
   native execution, live compression measurements and PCM/VeriGate acceptance.
+- Keep source-pin protocol parsing in the C locale. A caller's collation must
+  never cause ordinary Git `H` index tags to be mistaken for hidden flags.
+- After SDK compilation, create or verify the explicit-selected-Node
+  `nucleus-field` launcher in the isolated API's `.bin` directory. Inventory its
+  exact bytes; never execute it during packaging or overwrite a foreign file or
+  symlink. A launcher is not live compression, governance or runtime acceptance.
+- A successful resumed build can have a new completion receipt alongside its
+  historical failure. Repair tooling must bind both and preserve them; do not
+  relabel the failed receipt. Checksum comparisons are not release signatures.
 
 ## Regression and source propagation
 
