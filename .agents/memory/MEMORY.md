@@ -155,3 +155,4 @@
 - [Offline Hub login-free access](offline-hub-login-free-boundary.md) — Hub computer only; automatic installation-operator access never grants human identity or privileged authority.
 - [Full Hub installation scope](full-hub-installation-scope.md) — cover KojieHub-linked apps and existing Pis; preserve the working Mac and distinguish links from workflow acceptance.
 - [LSOA spreadsheet custody](lsoa-spreadsheet-custody.md) — approved local questions and read-only watch stay separate from training, raw retention, and corrective authority.
+- [Retained build recovery](retained-build-recovery-boundary.md) — automatic cache-preserving retries stop before compiler-phase recovery; later phases need separate evidence.

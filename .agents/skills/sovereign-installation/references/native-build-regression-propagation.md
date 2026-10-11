@@ -17,6 +17,11 @@ no products compiled. Use bounded read-only diagnostics before another build.
   `--fetch-retries=3`, `--fetch-timeout=180000`), never generic `--config.*`
   assignments. Qualify them with an actual frozen dependency install, not only
   a version query. Preserve the failed stage and its cached downloads.
+  Use the maintained install-only resume command rather than patching retained
+  source or deleting its store. Bind the original receipt hash and toolchain,
+  acquire the exclusive stage lock, and record each attempt separately.
+  Compiled outputs, an earlier passed install, or an unknown/stale lock require
+  review; never broaden resume into automatic application or schema execution.
 - `NucleusCodecPanel` must guard an optional API-token method and fail explicitly
   when it is absent or returns no token. Never substitute an unverified identity,
   session key, anonymous request or browser cookie as a workaround.
@@ -38,6 +43,10 @@ no products compiled. Use bounded read-only diagnostics before another build.
 - A successful resumed build can have a new completion receipt alongside its
   historical failure. Repair tooling must bind both and preserve them; do not
   relabel the failed receipt. Checksum comparisons are not release signatures.
+  Inject launcher write, chmod and fsync failures in the shared exclusive writer.
+  Keep partial output visible and invalid for exact-byte acceptance; failed
+  invalidation requires quarantine. Carry the writer module with either repair
+  tool. Synthetic I/O failures are not power-loss or filesystem qualification.
 
 ## Regression and source propagation
 
