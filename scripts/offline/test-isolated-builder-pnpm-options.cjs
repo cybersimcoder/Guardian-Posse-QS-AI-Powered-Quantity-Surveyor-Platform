@@ -2,13 +2,50 @@
 // Real pnpm 10 parser/config regression. Only disposable /tmp fixtures are changed.
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os");
-const { spawnSync } = require("node:child_process");
+const { spawnSync, execFileSync } = require("node:child_process");
 const builder = fs.readFileSync(path.join(__dirname, "build-isolated-mac-hub.cjs"), "utf8");
 test("builder keeps ignore-pnpmfile as a config value, not an unsupported exec option", () => {
   assert.ok(builder.includes('const common = ["--config.ignore-pnpmfile=true"];'));
   assert.ok(!builder.includes('const common = ["--ignore-pnpmfile"];'));
   assert.ok(builder.includes('NPM_CONFIG_IGNORE_PNPMFILE: "true"'));
   assert.ok(builder.includes('execute("pnpm-version", [...common, "--version"])'));
+});
+test("typed numeric retry flags pass a real frozen offline tarball install; generic concurrency fails", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-pnpm-numeric-"));
+  t.after(() => fs.rmSync(root, {recursive:true,force:true}));
+  const pkg = path.join(root, "package"), home = path.join(root, "home");
+  fs.mkdirSync(pkg); fs.mkdirSync(home);
+  fs.writeFileSync(path.join(pkg,"package.json"),
+    JSON.stringify({name:"typed-network-fixture",version:"1.0.0"}));
+  execFileSync("tar", ["-czf",path.join(root,"fixture.tgz"),"-C",root,"package"]);
+  fs.writeFileSync(path.join(root,"package.json"),JSON.stringify({
+    private:true,packageManager:"pnpm@10.26.1",dependencies:{"typed-network-fixture":"file:./fixture.tgz"}
+  }));
+  fs.writeFileSync(path.join(root,".pnpmfile.cjs"),"throw Error('HOOK_MUST_STAY_DISABLED');\n");
+  for(const name of ["user.npmrc","global.npmrc"]) fs.writeFileSync(path.join(home,name),"");
+  const env = {PATH:path.dirname(process.execPath)+path.delimiter+process.env.PATH,
+    HOME:home,CI:"true",LC_ALL:"C",COREPACK_ENABLE_NETWORK:"0",
+    NPM_CONFIG_USERCONFIG:path.join(home,"user.npmrc"),
+    NPM_CONFIG_GLOBALCONFIG:path.join(home,"global.npmrc"),
+    NPM_CONFIG_IGNORE_PNPMFILE:"true",NPM_CONFIG_IGNORE_SCRIPTS:"true"};
+  const flags = ["--network-concurrency=4","--fetch-retries=3","--fetch-timeout=180000"];
+  const run = args => spawnSync("pnpm", ["--config.ignore-pnpmfile=true",...args],
+    {cwd:root,env,encoding:"utf8",timeout:30000});
+  const lock = run(["install","--offline","--lockfile-only","--ignore-scripts",
+    "--store-dir",path.join(root,"store"),...flags]);
+  assert.equal(lock.status,0,lock.stdout+lock.stderr);
+  const before = fs.readFileSync(path.join(root,"pnpm-lock.yaml"));
+  const negative = run(["install","--offline","--frozen-lockfile","--ignore-scripts",
+    "--store-dir",path.join(root,"store"),"--config.network-concurrency=4"]);
+  assert.notEqual(negative.status,0);
+  assert.match(negative.stdout+negative.stderr,/concurrency.*number|number.*concurrency/i);
+  const install = run(["install","--offline","--frozen-lockfile","--ignore-scripts",
+    "--prod=false","--store-dir",path.join(root,"store"),...flags]);
+  assert.equal(install.status,0,install.stdout+install.stderr);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root,
+    "node_modules/typed-network-fixture/package.json"))).version,"1.0.0");
+  assert.ok(fs.readFileSync(path.join(root,"pnpm-lock.yaml")).equals(before));
+  for(const flag of flags) assert.ok(builder.includes(JSON.stringify(flag)));
 });
 test("pnpm 10.26.1 version/install/exec/run accept the config flag with early hook suppression", t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-pnpm-parser-"));
