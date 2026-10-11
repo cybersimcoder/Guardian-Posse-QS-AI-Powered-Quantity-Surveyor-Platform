@@ -93,6 +93,8 @@ executable and scope both Node and pnpm wrappers to the build-child PATH.
 Version and root-only offline policy probes are limited evidence: they do not
 prove all workspace importers, actual dependency installation or native runtime
 acceptance.
+Successful compilation under a newer Node major adds compilation evidence only;
+it does not extend the qualified runtime range or authorize service cutover.
 
 Audit declared workspace CLI launchers after compiling their targets, even when
 the frozen install and all compiler steps succeed.
