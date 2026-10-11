@@ -32,6 +32,22 @@ function tool(p) {
   if (!fs.statSync(p).isFile()) throw Error("STOP: pnpm entry is not a file");
   return /\.[cm]?js$/.test(p) ? { command: process.execPath, prefix: [p] } : { command: p, prefix: [] };
 }
+function terminateFailedGroup(pid, kill = process.kill.bind(process), pause =
+    () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50)) {
+  if (!Number.isSafeInteger(pid) || pid <= 0) return;
+  try {
+    try { kill(-pid, "SIGKILL"); } catch (e) { if (e.code === "ESRCH") return; throw e; }
+    for (let i = 0; i < 20; i++) {
+      try { kill(-pid, 0); } catch (e) { if (e.code === "ESRCH") return; throw e; }
+      pause();
+    }
+  } catch (cause) {
+    const error = Error("STOP: failed build process-group termination is unconfirmed");
+    error.retainResumeLock = true; error.cause = cause; throw error;
+  }
+  const error = Error("STOP: failed build process group still present; quarantine stage");
+  error.retainResumeLock = true; throw error;
+}
 function runner(command, args, options) {
   const fd = fs.openSync(options.log, "wx", 0o600);
   try {
@@ -40,7 +56,7 @@ function runner(command, args, options) {
       stdio: options.capture ? ["ignore", "pipe", fd] : ["ignore", fd, fd],
       maxBuffer: 1024 * 1024 });
     if (r.error || r.signal || r.status !== 0) {
-      if (r.pid > 0) { try { process.kill(-r.pid, "SIGKILL"); } catch (e) { if (e.code !== "ESRCH") throw e; } }
+      terminateFailedGroup(r.pid);
       throw Error("STOP: compiler/package-manager step failed; inspect its private log");
     }
     return r.stdout?.toString() || "";
@@ -56,11 +72,13 @@ function outputInventory(source, root, out = []) {
   } else throw Error("STOP: special build output");
   return out;
 }
-function build({ snapshot, home, pnpm, run = runner }) {
-  const selected = tool(pnpm), staged = stageSource(snapshot, home);
+function build({ snapshot, home, pnpm, run = runner, retained }) {
+  const selected = tool(pnpm), staged = retained || stageSource(snapshot, home);
   const { stage, source } = staged;
-  for (const name of ["build-home", "build-tools", "build-config", "build-cache", "build-tmp", "logs"])
-    fs.mkdirSync(path.join(stage, name), { mode: 0o700 });
+  const records = retained?.records || stage;
+  if (!retained) {
+    for (const name of ["build-home", "build-tools", "build-config", "build-cache", "build-tmp", "logs"])
+      fs.mkdirSync(path.join(stage, name), { mode: 0o700 });
   // Nested product scripts must use the same selected manager, not a different global shim.
   const quote = s => "'" + s.replace(/'/g, "'\\''") + "'";
   fs.writeFileSync(path.join(stage, "build-tools", "pnpm"),
@@ -68,6 +86,7 @@ function build({ snapshot, home, pnpm, run = runner }) {
     { flag: "wx", mode: 0o700 });
   for (const name of ["empty-user.npmrc", "empty-global.npmrc"])
     fs.writeFileSync(path.join(stage, "build-config", name), "", { flag: "wx", mode: 0o600 });
+  }
   const env = childEnvironment(stage), steps = [], targets = [], artifacts = [];
   let frontends;
   const report = { schema: "gp.mac-hub.isolated-build.v1", status: "BUILD_STARTED",
@@ -80,14 +99,24 @@ function build({ snapshot, home, pnpm, run = runner }) {
     nativeAcceptance: "NOT_VERIFIED", installation: "NOT_RUN", schemaExecution: "NOT_RUN",
     stateMigration: "NOT_RUN", applicationStart: "NOT_RUN", deviceActions: "NOT_RUN",
     networkSandbox: "NOT_PROVIDED", productionReady: false, steps, targets };
-  const write = () => fs.writeFileSync(path.join(stage, "build-receipt.json"), JSON.stringify(report, null, 2) + "\n",
-    { mode: 0o600 });
+  if (retained) Object.assign(report, {
+    historicalReceiptSha256: retained.historicalReceiptSha256,
+    historicalReceipt: "UNCHANGED", retainedDownloadStore: "REUSED",
+    resumeRecords: path.relative(stage, records), procedureSha256: retained.procedureSha256,
+    stageProcessObservation: retained.stageProcessObservation,
+  });
+  let firstWrite = true;
+  const write = () => {
+    fs.writeFileSync(path.join(records, "build-receipt.json"), JSON.stringify(report, null, 2) + "\n",
+      { mode: 0o600, flag: firstWrite ? "wx" : "w" });
+    firstWrite = false;
+  };
   function execute(id, args, extra = {}, command = selected.command, prefix = selected.prefix) {
     const step = { id, status: "RUNNING", log: `logs/${steps.length}-${id}.log` };
     steps.push(step); write();
     try {
       const result = run(command, [...prefix, ...args], { cwd: source, env: { ...env, ...extra },
-        log: path.join(stage, step.log), capture: id === "pnpm-version", step: id });
+        log: path.join(records, step.log), capture: id === "pnpm-version", step: id });
       step.status = "PASS"; write(); return result;
     } catch (e) { step.status = "FAILED"; write(); throw e; }
   }
@@ -105,7 +134,10 @@ function build({ snapshot, home, pnpm, run = runner }) {
       if (!fs.lstatSync(p).isFile() || !fs.statSync(p).size) throw Error("STOP: required compiled entry is missing");
       artifacts.push(...outputInventory(source, path.join(source, out)));
       target.status = "COMPILED_NOT_ACCEPTED";
-    } catch (e) { target.status = "FAILED"; target.failure = e.message; }
+    } catch (e) {
+      target.status = "FAILED"; target.failure = e.message;
+      if (e.retainResumeLock || e.quarantineStage) throw e;
+    }
     write();
   }
   try {
@@ -143,7 +175,10 @@ function build({ snapshot, home, pnpm, run = runner }) {
       if (!fs.statSync(path.join(monitor, "hub-governance-monitor.mjs")).size) throw Error("STOP: monitor output missing");
       artifacts.push(...outputInventory(source, monitor));
       targets.push({ id: "governance-monitor", status: "COMPILED_NOT_ACCEPTED" });
-    } catch (e) { targets.push({ id: "governance-monitor", status: "FAILED", failure: e.message }); }
+    } catch (e) {
+      targets.push({ id: "governance-monitor", status: "FAILED", failure: e.message });
+      if (e.retainResumeLock || e.quarantineStage) throw e;
+    }
     // Reverify complete original identity after compilation, not just before copying.
     inspectSource(snapshot.source, snapshot.pin, home);
     report.originalSourceReverification = "PASS";
@@ -171,17 +206,19 @@ function build({ snapshot, home, pnpm, run = runner }) {
       finalSource.push({ path: row.path, mode: row.mode, bytes: bytes.length, sha256: hash });
     }
     const finalBytes = Buffer.from(JSON.stringify(finalSource) + "\n");
-    fs.writeFileSync(path.join(stage, "postbuild-source-inventory.json"), finalBytes, { flag: "wx", mode: 0o600 });
+    fs.writeFileSync(path.join(records, "postbuild-source-inventory.json"), finalBytes, { flag: "wx", mode: 0o600 });
     report.postbuildSourceInventorySha256 = digest(finalBytes);
     report.generatedSourceChanges = generatedChanges;
     const inventory = Buffer.from(JSON.stringify(artifacts.sort((a, b) =>
       a.path < b.path ? -1 : a.path > b.path ? 1 : 0)) + "\n");
-    fs.writeFileSync(path.join(stage, "build-artifact-inventory.json"), inventory, { flag: "wx", mode: 0o600 });
+    fs.writeFileSync(path.join(records, "build-artifact-inventory.json"), inventory, { flag: "wx", mode: 0o600 });
     report.artifactInventorySha256 = digest(inventory); report.artifactCount = artifacts.length;
     report.frontendCount = frontends.length;
     report.status = targets.some(x => x.status === "FAILED") ? "NATIVE_BUILD_FAILED" : "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED";
     write(); return report;
   } catch (e) {
+    if (e.retainResumeLock) report.processGroupTermination = "UNKNOWN";
+    if (e.quarantineStage) report.stageQuarantine = "REQUIRED";
     report.status = "NATIVE_BUILD_FAILED"; report.failure = e.message; write();
     e.stage = stage; throw e;
   }
@@ -210,7 +247,7 @@ function main(argv) {
     throw Error("STOP: at least 10 GiB free is required before staging");
   return build({ snapshot, home, pnpm: args["--pnpm"] });
 }
-module.exports = { childEnvironment, tool, outputInventory, build, main, REQUIRED_PNPM };
+module.exports = { childEnvironment, tool, outputInventory, build, main, runner, terminateFailedGroup, REQUIRED_PNPM };
 if (require.main === module) {
   try { const r = main(process.argv.slice(2)); console.log(JSON.stringify(r, null, 2));
     if (r.status === "NATIVE_BUILD_FAILED") process.exitCode = 1;
