@@ -3,6 +3,7 @@ const { test } = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os"), crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 const { ensureStagedNucleusLauncher: ensure } = require("./ensure-staged-nucleus-launcher.cjs");
+const { failLauncherWrite } = require("./launcher-write-fault-fixture.cjs");
 const target = "lib/nucleus-sdk/dist/bin/nucleus-field.js";
 const launcher = "artifacts/api-server/node_modules/.bin/nucleus-field";
 function fixture(t) {
@@ -66,3 +67,17 @@ test("linked target or parent, missing parent, and non-private stage stop withou
     assert.equal(fs.existsSync(path.join(f.source,launcher)),false);
   }
 });
+for (const phase of ["write", "chmod", "fsync"]) {
+  test(`interrupted ${phase} preserves incomplete output and blocks successful reuse`, t => {
+    const f = fixture(t), file = path.join(f.source, launcher);
+    const inputs = [target, "lib/nucleus-sdk/package.json"].map(p =>
+      [p, fs.readFileSync(path.join(f.source, p))]);
+    failLauncherWrite(phase, () => ensure(f.source, f.hash));
+    assert.ok(fs.lstatSync(file).isFile());
+    const partial = fs.readFileSync(file);
+    assert.throws(() => ensure(f.source, f.hash), /occupied/);
+    assert.ok(fs.readFileSync(file).equals(partial));
+    for (const [p, bytes] of inputs) assert.ok(fs.readFileSync(path.join(f.source, p)).equals(bytes));
+    assert.equal(fs.readdirSync(path.dirname(file)).length, 1);
+  });
+}

@@ -1,6 +1,7 @@
 "use strict";
 // One new staged launcher. No CLI execution, dependency install or receipt rewrite.
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
+const { writeLauncherExclusively } = require("./write-launcher-exclusively.cjs");
 const PIN = "03ef2952a0f2a7dbf88e2d1b260a51756e1d693d";
 const HISTORICAL_HASH = "f65fc61af6634d529d16d7300efe4a35480c53a160c2f60c5391995591ecce74";
 const SOURCE_HASH = "c9b67180d0b50366136122c64e835ca2c44c299ce52329a2681d05177996a536";
@@ -108,9 +109,7 @@ function repairRetainedLauncher({ stage, historicalHash = HISTORICAL_HASH,
   const before = retained.map(p => [p, sha(read(stage, p))]);
   const script = "#!/bin/sh\nexec " + quote(process.execPath) + " " +
     quote(path.join(stage, TARGET)) + ' "$@"\n';
-  const fd = fs.openSync(output, "wx", 0o700);
-  try { fs.writeFileSync(fd, script); fs.fchmodSync(fd, 0o700); fs.fsyncSync(fd); }
-  finally { fs.closeSync(fd); }
+  writeLauncherExclusively(output, script);
   if (read(stage, LAUNCHER).toString("utf8") !== script ||
       (fs.statSync(output).mode & 0o777) !== 0o700 ||
       before.some(([p, hash]) => sha(read(stage, p)) !== hash))

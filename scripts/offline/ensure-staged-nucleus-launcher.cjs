@@ -1,6 +1,7 @@
 "use strict";
 // Build-time packaging only: never runs the CLI or replaces an occupied path.
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
+const { writeLauncherExclusively } = require("./write-launcher-exclusively.cjs");
 const sha = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 const quote = value => "'" + value.replace(/'/g, "'\\''") + "'";
 function ensureStagedNucleusLauncher(source, expectedCliHash) {
@@ -49,9 +50,7 @@ function ensureStagedNucleusLauncher(source, expectedCliHash) {
       throw Error("STOP: staged launcher path is occupied by an unverified launcher");
   } catch (e) {
     if (e.code !== "ENOENT") throw e;
-    const fd = fs.openSync(output, "wx", 0o700);
-    try { fs.writeFileSync(fd, script); fs.fchmodSync(fd, 0o700); fs.fsyncSync(fd); }
-    finally { fs.closeSync(fd); }
+    writeLauncherExclusively(output, script);
     created = true;
   }
   if (read(launcher).toString("utf8") !== script || (fs.statSync(output).mode & 0o777) !== 0o700 ||

@@ -6,6 +6,8 @@ test("automated production builds retain the Mac/Nucleus regression gate", () =>
   for (const name of ["build", "build:sovereign-release"])
     assert.ok(pkg.scripts[name].startsWith("pnpm run test:mac-nucleus-build && "), name);
   for (const name of ["test-build-isolated-mac-hub.cjs", "test-isolated-builder-pnpm-options.cjs",
+    "test-resume-isolated-mac-hub.cjs", "test-ensure-staged-nucleus-launcher.cjs",
+    "test-repair-retained-nucleus-launcher.cjs",
     "test-mac-generated-timestamp-guard.cjs", "test-mac-nucleus-source-stage.cjs", "test-mac-nucleus-release-gate.cjs"])
     assert.ok(pkg.scripts["test:mac-nucleus-build"].includes("scripts/offline/" + name), name);
   assert.ok(pkg.scripts["test:mac-nucleus-build"].includes("vitest run src/components/NucleusCodecPanel.test.tsx"));

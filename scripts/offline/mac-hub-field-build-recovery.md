@@ -23,6 +23,41 @@ authority, provide release signatures, or establish production readiness.
   linked parent, changed target, or missing parent is an explicit blocker,
   never a reason to overwrite, chmod existing files or reinstall dependencies.
 
+## Guarded dependency-install resume
+
+`resume-isolated-mac-hub.cjs` reuses an operator-owned retained stage and its
+existing `pnpm-store` only after the original frozen-install step failed.
+It requires the exact original source pin, clean original checkout, unchanged
+staged source inventory, original Node/pnpm selection, and an independently
+retained SHA-256 of the historical failed receipt. Hooks stay disabled; the
+lockfile stays frozen. A changed input or already compiled output stops.
+
+The CLI accepts `--stage`, `--source`, `--expected-commit`, `--pnpm`,
+`--historical-receipt-sha256`, and the explicit `--confirm-stopped` operator
+attestation. Use the original absolute paths and independently retained values;
+do not derive approval by hashing a modified receipt. Run it from the reviewed
+source checkout with the original selected Node, on the Apple Silicon Mac
+without sudo. No cloud invocation or automatic upgrade is supported.
+
+Before package execution, it takes an exclusive stage lock and rechecks the
+inputs. Native `lsof` observes other operator-owned processes whose working
+directories are the staged source or package roots. Errors and identified
+other users stop; the bounded observation is not system-wide absence proof,
+so the operator must also confirm the earlier build has terminated.
+
+Each attempt writes a private `resume-attempt.*` directory with its own logs,
+receipt and, after successful compilation, source/output inventories.
+Historical receipts and earlier attempts are never rewritten. A second
+registry interruption can retry with another separate attempt and the same
+download store. Once dependency installation passed, a later failed or
+successful attempt cannot use this install-only resume path.
+
+An occupied or crash-retained `.resume-lock` is never automatically broken.
+Unconfirmed failed-process-group termination or output invalidation keeps the
+lock and requires review. There is no force/resume-lock deletion option.
+The existing successfully completed physical retained stage is not eligible;
+do not rerun it merely to exercise this new capability.
+
 ## Historical retained-stage repair
 
 `repair-retained-nucleus-launcher.cjs` is intentionally bound to one reviewed
@@ -43,7 +78,16 @@ stage and receipt contract. Do not substitute it for the retained-stage tool.
 Run `pnpm run test:mac-nucleus-build` before source publication. This gate is
 also invoked by the maintained source/release build commands. Include
 `ensure-staged-nucleus-launcher.cjs` when transferring the updated isolated
-builder; transferring only the caller omits an executable dependency.
+builder, together with `write-launcher-exclusively.cjs`; transferring only the
+caller omits executable dependencies.
+
+Injected write, chmod and fsync failures leave the exclusively created
+launcher present for inspection. Partial bytes remain; complete-looking bytes
+lose their final newline so exact-byte admission cannot call a failed write
+successful. Existing receipts, target bytes and lockfiles remain unchanged.
+There is no automatic deletion, overwrite or CLI execution. Invalidation
+errors require stage quarantine. These tests do not simulate power loss or
+establish hardware filesystem durability.
 
 The operator supplied successful Apple Silicon compilation, output/source
 byte checks, and a one-file launcher-repair result. These are bounded build

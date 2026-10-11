@@ -3,6 +3,7 @@ const { test } = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os"), crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 const { repairRetainedLauncher, PIN, TARGET, LAUNCHER } = require("./repair-retained-nucleus-launcher.cjs");
+const { failLauncherWrite } = require("./launcher-write-fault-fixture.cjs");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const quote = s => "'" + s.replace(/'/g, "'\\''") + "'";
 function fixture() {
@@ -124,3 +125,17 @@ test("command refuses cloud execution", {skip:process.platform==="darwin"}, () =
     {encoding:"utf8"});
   assert.equal(r.status,1); assert.match(r.stderr,/Apple Silicon Mac/);
 });
+for (const phase of ["write", "chmod", "fsync"]) {
+  test(`interrupted retained ${phase} keeps receipts and partial launcher, never succeeds on rerun`, () => {
+    const f = fixture();
+    try {
+      const before = f.snapshot();
+      failLauncherWrite(phase, () => repairRetainedLauncher(f.options));
+      const after = f.snapshot();
+      assert.deepEqual(Object.keys(after).filter(p => !(p in before)), [LAUNCHER]);
+      for (const p of Object.keys(before)) assert.equal(after[p], before[p]);
+      assert.throws(() => repairRetainedLauncher(f.options), /occupied/);
+      assert.deepEqual(f.snapshot(), after);
+    } finally { f.cleanup(); }
+  });
+}

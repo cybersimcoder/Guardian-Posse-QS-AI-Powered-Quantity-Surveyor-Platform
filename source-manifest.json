@@ -4,15 +4,15 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "04f58c508eddf35986231e06ba5f760d10e51005",
+  "workspaceCommit": "d08e39b32117d8fce5798e07aed0d6d07d9a2d2e",
   "binding": "inventoried-source-subset-not-claim-of-complete-legacy-repository-or-identical-history",
-  "inventorySha256": "bacb3299c27c4795c726a055d5ecc41c2fe3b896dcc57547219158621cfe1125",
+  "inventorySha256": "5f39d011c4eddf82fcd2873295a89f6f16a429c5d708040279b3730337157155",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
       "mode": "100644",
-      "bytes": 4673,
-      "sha256": "f6fd5723380cde27e4550cc568cb08ff02f54a857902c9095fb39bc08092df8f"
+      "bytes": 5377,
+      "sha256": "55c091f900640c40114fec137fabe1fa38f87357640e91fab822803838ac667a"
     },
     {
       "path": ".agents/skills/sovereign-installation/SKILL.md",
@@ -41177,8 +41177,8 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 6518,
-      "sha256": "cbb16de6881e390d9e5a56d76bb741ee4fcda8d4f59a9aa296bced305c4edcda"
+      "bytes": 6567,
+      "sha256": "21b5d667f0f9886e14ce482fd39c6c37a7f92bf03b98089ac3404f8afaa0a063"
     },
     {
       "path": "pnpm-lock.yaml",
@@ -41711,8 +41711,8 @@
     {
       "path": "scripts/offline/build-isolated-mac-hub.cjs",
       "mode": "100644",
-      "bytes": 13904,
-      "sha256": "9c9283a35ba576481a4ad9be4e3f8a46e59fdd7db9eff8bd32f3366feb45ed37"
+      "bytes": 15430,
+      "sha256": "cf647b384c935f004e13a5638863186598b2ef04f99dbb0a03fd00128ed190a8"
     },
     {
       "path": "scripts/offline/build-mac-hub-recovery-preflight-command.cjs",
@@ -41951,8 +41951,8 @@
     {
       "path": "scripts/offline/ensure-staged-nucleus-launcher.cjs",
       "mode": "100644",
-      "bytes": 3520,
-      "sha256": "d7976abe07189c5c7d5bb40dd8a41c4cfb8f0b0ef0688dd5ad7dc82092ad4d33"
+      "bytes": 3479,
+      "sha256": "92eadddf42a8813debd9ba35acd938e2d92f9a24a34bea6181c8aa07848f1445"
     },
     {
       "path": "scripts/offline/export-installation-notes.mjs",
@@ -42285,6 +42285,12 @@
       "sha256": "c3aa976ea1b3ddad5020873158a27d302271ec6806d4f9b94a8c3df7889715b3"
     },
     {
+      "path": "scripts/offline/launcher-write-fault-fixture.cjs",
+      "mode": "100644",
+      "bytes": 949,
+      "sha256": "15020ddc5ea461139c03cb6e9e35bc2ee58b2c961dc46cc735c7c49499de654e"
+    },
+    {
       "path": "scripts/offline/lib-sync-set-env-var-win.sh",
       "mode": "100644",
       "bytes": 1871,
@@ -42377,8 +42383,8 @@
     {
       "path": "scripts/offline/mac-hub-field-build-recovery.md",
       "mode": "100644",
-      "bytes": 3330,
-      "sha256": "bef68acd1460104bbf03ab58e2b4d56b7e2c31c1a03e41040ba9ab437066370a"
+      "bytes": 5972,
+      "sha256": "69ac938436870fcbee11f860804aab416a2861c45d83411c4640a6fe1df61e97"
     },
     {
       "path": "scripts/offline/mac-hub-governance-native-build.md",
@@ -42947,14 +42953,20 @@
     {
       "path": "scripts/offline/repair-retained-nucleus-launcher.cjs",
       "mode": "100644",
-      "bytes": 7947,
-      "sha256": "887731a2d73b156fc1e11d94081d249ed288cfc682c56971abb1717c8476b689"
+      "bytes": 7910,
+      "sha256": "bec086b7112fe3f78757c6aa1fd3dfc0000bde39623c932db68625bcad5dce77"
     },
     {
       "path": "scripts/offline/repair-staged-nucleus-launcher.cjs",
       "mode": "100644",
       "bytes": 7569,
       "sha256": "308764b809185d3a754b7e3d440d8cc62eaa875824ac64c6e5db0b12e3bce79d"
+    },
+    {
+      "path": "scripts/offline/resume-isolated-mac-hub.cjs",
+      "mode": "100644",
+      "bytes": 10970,
+      "sha256": "0eb10119f084faf85eb6fca6d7b41ff61a9790582fac30654b356c91a0c4130b"
     },
     {
       "path": "scripts/offline/safe-extract.py",
@@ -43121,8 +43133,8 @@
     {
       "path": "scripts/offline/test-ensure-staged-nucleus-launcher.cjs",
       "mode": "100644",
-      "bytes": 3641,
-      "sha256": "243512976818ff40856712035577d0f69d48fbd3dd1c0c4d0d7151b1883bd45c"
+      "bytes": 4490,
+      "sha256": "bc9d82a63b2ca118709659703121cec6f4120f38d238aacdc4834720a3cc0eab"
     },
     {
       "path": "scripts/offline/test-full-hub-links.mjs",
@@ -43553,8 +43565,8 @@
     {
       "path": "scripts/offline/test-mac-nucleus-release-gate.cjs",
       "mode": "100644",
-      "bytes": 1183,
-      "sha256": "5cdb1575fddb30e3566c2744e12c45d3779477058f15d8e5988329265a8b6710"
+      "bytes": 1315,
+      "sha256": "e70e6624f9fd476c0b7f103ce1aac4399f63f705a452e813f87deb8cf931e065"
     },
     {
       "path": "scripts/offline/test-mac-nucleus-roundtrip.mjs",
@@ -43745,14 +43757,20 @@
     {
       "path": "scripts/offline/test-repair-retained-nucleus-launcher.cjs",
       "mode": "100644",
-      "bytes": 6489,
-      "sha256": "908fba115e196a03606ec6fa40a5932b9c6dd63265609fcd06d3928c2532eaa2"
+      "bytes": 7223,
+      "sha256": "22214786b4f2e8d1338277cee1c44aec196cb48418714b6916b7fc054aa58c19"
     },
     {
       "path": "scripts/offline/test-repair-staged-nucleus-launcher.cjs",
       "mode": "100644",
       "bytes": 7367,
       "sha256": "bd357a693e3b40ead8be1b717257a009e0883ec002d81ee023f15b403b07daf0"
+    },
+    {
+      "path": "scripts/offline/test-resume-isolated-mac-hub.cjs",
+      "mode": "100644",
+      "bytes": 10060,
+      "sha256": "2bfd3680cc9c9e0601be4dc7387d33d86045a17994c20cf8b40a05adf460055c"
     },
     {
       "path": "scripts/offline/test-safe-extract.sh",
@@ -43927,6 +43945,12 @@
       "mode": "100755",
       "bytes": 3789,
       "sha256": "8011ca869bfdc7db9540ef50dca0323f90100aeb41b1b7be330ae48ebfb15dac"
+    },
+    {
+      "path": "scripts/offline/write-launcher-exclusively.cjs",
+      "mode": "100644",
+      "bytes": 1028,
+      "sha256": "7635653a0383b938fd6dd95c0d440c481277c81fcb1132dcd087c19dd3a5924b"
     },
     {
       "path": "scripts/optimize-training-packs.ts",
@@ -45055,6 +45079,6 @@
     "retainedPcmAcceptance": "NOT_VERIFIED",
     "productionReady": false
   },
-  "parentGitHubCommit": "03ef2952a0f2a7dbf88e2d1b260a51756e1d693d",
-  "changeScope": "Mac source-build field fixes and staged Nucleus CLI packaging only"
+  "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
+  "changeScope": "Guarded dependency-install resume and interrupted staged launcher writes"
 }
