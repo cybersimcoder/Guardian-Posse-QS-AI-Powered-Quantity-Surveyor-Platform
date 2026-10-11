@@ -71,6 +71,9 @@ For numeric pnpm download settings, use typed options such as
 failed actual dependency installation because concurrency remained a string.
 The failure was reproduced with a disposable package install; typed options
 passed a frozen, hook-disabled install against a separate dependency store.
+Operator-supplied Apple Silicon output also confirmed the corrected retained-store
+retry completed. Dependency success remains separate from compilation and native
+runtime acceptance.
 
 **How to apply:** Validate retry options with an actual disposable installation,
 not only `--version`. Preserve build-local caches and the historical failed
