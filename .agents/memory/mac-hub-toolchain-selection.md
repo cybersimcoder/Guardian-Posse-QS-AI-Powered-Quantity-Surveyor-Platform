@@ -64,6 +64,19 @@ positive checks and a hook-enabled negative control, with separate empty
 user/global configuration files. Preserve the failed native stage and publish
 corrected source separately rather than patching an immutable physical checkout.
 
+For numeric pnpm download settings, use typed options such as
+`--network-concurrency=4`, not generic `--config.network-concurrency=4`.
+
+**Why:** pnpm 10.26.1 accepted the generic form during a version query but then
+failed actual dependency installation because concurrency remained a string.
+The failure was reproduced with a disposable package install; typed options
+passed a frozen, hook-disabled install against a separate dependency store.
+
+**How to apply:** Validate retry options with an actual disposable installation,
+not only `--version`. Preserve build-local caches and the historical failed
+receipt; do not weaken frozen-lockfile, hook suppression or integrity checks
+to recover from a registry timeout.
+
 **Why:** Selecting a private pnpm entrypoint for only the first command can
 leave later subprocesses resolving a different global pnpm or Node from PATH,
 reintroducing version/configuration drift during an otherwise isolated build.
