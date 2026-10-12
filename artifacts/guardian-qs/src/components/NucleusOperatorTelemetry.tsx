@@ -5,6 +5,7 @@ import { operatorAuthSource } from "@/lib/hub-operator-auth-source";
 import { useNucleusOperatorTelemetry } from "@/hooks/use-nucleus-operator-telemetry";
 import { compressionFreshness, receiptMetrics } from "@/lib/nucleus-operator-telemetry";
 import { MacPublisherEnrollment } from "./MacPublisherEnrollment";
+import { NucleusBandwidthInputs } from "./NucleusBandwidthInputs";
 
 const LIVE_MS = 60_000;
 const NA = "unavailable";
@@ -197,6 +198,7 @@ function Inner({ compact }: { compact: boolean }) {
 
   return (
     <section data-testid="nucleus-operator-telemetry" className="space-y-4 rounded-xl border border-cyan-900/60 bg-[#06101c] p-4 text-slate-200">
+      <NucleusBandwidthInputs />
       {head}
       {strip}
       {mirrorReadout}

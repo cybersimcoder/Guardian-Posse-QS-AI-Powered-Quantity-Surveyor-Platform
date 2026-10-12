@@ -95,3 +95,12 @@ operations without a manual click for every application record.
 authority, not self-approval or production promotion of new books. Match
 calculator and measured workload identity, byte basis and interval; cable
 connectivity alone never establishes application routing or measured savings.
+
+The operator selected PCM Nucleus bandwidth/savings as the first live-calculator
+integration, ahead of energy/water modeling.
+
+**Why:** The operator explicitly chose the compression/bandwidth calculator.
+
+**How to apply:** Keep live observed samples distinct from fleet forecasts.
+Do not apply a native-host telemetry ratio to a different application's data
+profile or infer physical power/water savings without corresponding measurements.

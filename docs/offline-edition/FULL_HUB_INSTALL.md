@@ -308,7 +308,17 @@ framing/corrections and codebook delivery. Keep expansion negative. Do not feed
 a codeword-only ratio into a calculator as if it were measured bandwidth savings.
 Missing measurements remain unmeasured; estimates stay explicitly labeled.
 
-**Current boundary:** the universal application pipeline and automatic live
-calculator linkage remain NOT_READY. Installing or starting the Hub does not
-prove or enable them. See
+The PCM Nucleus bandwidth calculator and Hub Governance now consume the same
+owner-scoped native-roundtrip byte observation feed, refreshed every 15 seconds.
+Use the same authorized owner session for both; installation-local identity
+does not adopt a different human account's observations. This read-only feed
+does not start captures, change books or authorize actions. Its observations
+expire after 60 seconds and are process memory, not the retained evidence ledger.
+Live mode uses full serialized application-payload bytes, preserves expansion,
+and shows modeled cost only for the measured sample. Annual fleet forecasts stay
+in a separate modeled scenario. Missing transport overhead remains unmeasured.
+
+**Current boundary:** the universal application pipeline, measured wire savings
+and physical-Mac qualification remain NOT_READY. Installing or starting the Hub
+does not prove or enable them. See
 `docs/reviews/HUB_APPLICATION_DATA_DEMO_READINESS.md` for coverage and acceptance.

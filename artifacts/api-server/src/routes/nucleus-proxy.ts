@@ -27,6 +27,7 @@ import { pcm4CodebookAcceptanceRegistry } from "../services/pcm4CodebookAcceptan
 import { isNativeNucleusDestination } from "../lib/nativeNucleusDestination.js";
 import failureReportsRouter from "./nucleus-failure-reports.js";
 import { reportNucleusFailure } from "../services/nucleusFailureReports.js";
+import { observeBandwidth, readBandwidth } from "../services/nucleusBandwidthMeasurements.js";
 
 // ── Module-level Nucleus Full codec cache ─────────────────────────────────────
 // Built once per process; shared across all encode/decode calls in embedded mode.
@@ -57,6 +58,13 @@ const ENCODER_URL       = (process.env.NUCLEUS_ENCODER_URL ?? "http://localhost:
 const DECODER_URL       = (process.env.NUCLEUS_DECODER_URL ?? "http://localhost:7341").replace(/\/$/, "");
 const PROXY_TIMEOUT_MS  = 10_000;
 const HEALTH_TIMEOUT_MS = 3_000;
+
+router.get("/nucleus/bandwidth-measurement", requireNucleusCodecAccess, (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const snapshot = readBandwidth(req);
+  if (!snapshot) { res.status(401).json({ error: "owner_session_required" }); return; }
+  res.json(snapshot);
+});
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -192,7 +200,9 @@ router.post("/nucleus/encode",
   }
 
   // External VPS proxy
+  const observationStart = performance.now();
   const { status, data } = await proxyPost(`${ENCODER_URL}/encode`, body);
+  observeBandwidth(req, status === 200 ? data : null, performance.now() - observationStart);
   if (status !== 200) {
     console.warn(`[nucleus-proxy] encode reqId=${reqId} → encoder returned ${status}`);
   }

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as rtlRender, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NucleusOperatorTelemetry } from "./NucleusOperatorTelemetry";
 import { operatorSnapshot } from "@/lib/nucleus-operator.fixtures";
 
@@ -8,6 +9,11 @@ const identity = vi.hoisted(() => ({ authSource: "platform", userId: "fixture-ow
 vi.mock("@/lib/authContext", () => ({ useAuth: () => identity }));
 vi.mock("@/hooks/use-nucleus-operator-telemetry", () => ({ useNucleusOperatorTelemetry: () => hook() }));
 const now = Date.parse("2026-10-04T12:00:00Z");
+const render = (ui: React.ReactNode) => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return rtlRender(ui, { wrapper: ({ children }) =>
+    <QueryClientProvider client={client}>{children}</QueryClientProvider> });
+};
 const q = (o: object = {}) => ({ isError: false, error: null, isPending: false, isFetching: false,
   fetchStatus: "idle", dataUpdatedAt: now, data: undefined, ...o });
 const base = (o: object = {}) => ({

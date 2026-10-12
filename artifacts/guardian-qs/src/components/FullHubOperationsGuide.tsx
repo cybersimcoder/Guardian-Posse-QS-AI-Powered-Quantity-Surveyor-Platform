@@ -155,8 +155,11 @@ export function FullHubOperationsGuide() {
         window, codec/version and exact book/mode. Use measured encoded/restored byte counts,
         delivery/framing overhead and verified roundtrips; leave missing values unmeasured.
         Codeword ratios, runtime counters and estimates are not measured wire savings.
-        The current all-application pipeline and automatic calculator linkage remain NOT_READY,
-        not features enabled by running the installer.</p>
+        The PCM Nucleus bandwidth calculator now reads the same owner-scoped native-roundtrip
+        byte feed as Hub Governance, refreshing every 15 seconds. It expires after 60 seconds
+        and is process memory, not the evidence ledger. No capture is started by the calculator.
+        All-application routing, actual wire savings and physical-Mac qualification remain
+        NOT_READY, not features enabled by running the installer.</p>
     </section>
   </section>;
 }

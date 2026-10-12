@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/components/NucleusBandwidthLive.tsx", "src/pages/PcmCalculators.tsx", "src/lib/nucleusBandwidthMeasurement.ts"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.test.tsx"]
+}
