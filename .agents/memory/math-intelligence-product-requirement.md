@@ -11,6 +11,8 @@ The operator reports a prior sovereign144.com math-engine connection and wants
 the platforms reconnected with gpcybersecurity.com and their relays for
 real-time PCM governance. Treat the historical connection as operator-reported,
 not independently verified.
+The requested reconnection scope includes both hosted platforms and the existing
+Mac Hub/Pis, with separately qualified evidence for each.
 
 **Why:** Reconnecting the GP governance relay is not an instruction to replace
 the math engine or to infer always-on PCM and complete CRTA from transport health.
