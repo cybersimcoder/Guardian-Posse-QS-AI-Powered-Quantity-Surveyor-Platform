@@ -188,7 +188,16 @@ export default function ChangeControlChain() {
   const scanN = useRef(0);
 
   useEffect(() => {
-    initCcKey().then(k => { keyRef.current = k; setReady(true); });
+    let disposed = false;
+    initCcKey().then(k => {
+      if (disposed) return;
+      keyRef.current = k;
+      setReady(true);
+    });
+    return () => {
+      disposed = true;
+      keyRef.current = null;
+    };
   }, []);
 
   const runScan = useCallback(async (fault: boolean) => {
@@ -223,6 +232,7 @@ export default function ChangeControlChain() {
       issuedAt: now,
       prevCrqTag: prevCrq.current,
     });
+    if (keyRef.current !== key) return;
     prevCrq.current = crq.tag;
     setCrqEvents(p => [crq, ...p].slice(0, 5));
 
@@ -248,6 +258,7 @@ export default function ChangeControlChain() {
       issuedAt: now + 5,
       prevAwpTag: prevAwp.current,
     });
+    if (keyRef.current !== key) return;
     prevAwp.current = awp.tag;
     setAwpEvents(p => [awp, ...p].slice(0, 5));
 
@@ -277,6 +288,7 @@ export default function ChangeControlChain() {
       issuedAt: now + 10,
       prevWexTag: prevWex.current,
     }, estDuration);
+    if (keyRef.current !== key) return;
     prevWex.current = wex.tag;
     setWexEvents(p => [wex, ...p].slice(0, 5));
 
@@ -302,6 +314,7 @@ export default function ChangeControlChain() {
       issuedAt: now + 15,
       prevPcfTag: prevPcf.current,
     });
+    if (keyRef.current !== key) return;
     prevPcf.current = pcf.tag;
     setPcfEvents(p => [pcf, ...p].slice(0, 5));
 

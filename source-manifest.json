@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "e4ffa0ab608fb5af7137aa0c4a4e55ca399a78ff",
+  "workspaceCommit": "e11554f68e30e0e053835c857426db24bfb7b8e8",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "b20e8726eb68474c979db8b31d87ece2f8b6e332016fe57cd59732af3e27d469",
+  "inventorySha256": "dffac169b1f5316c16b73ee64cf369e9e750bd7ad8132a035848cd247594842e",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -13107,6 +13107,12 @@
       "sha256": "26562dcd38f4d508283e14037bddc22776a5ce56bb0bf1470359fde3c579c384"
     },
     {
+      "path": "artifacts/atombeam-grid/src/pages/__tests__/ChangeControlChain.lifecycle.test.tsx",
+      "mode": "100644",
+      "bytes": 2545,
+      "sha256": "2efdde38f932f6df16ad43318fb0e6b477a063ec7cab2d853ee6f83976788922"
+    },
+    {
       "path": "artifacts/atombeam-grid/src/pages/__tests__/ChangeControlChain.smoke.test.tsx",
       "mode": "100644",
       "bytes": 1417,
@@ -15077,8 +15083,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/ChangeControlChain.tsx",
       "mode": "100644",
-      "bytes": 32820,
-      "sha256": "6d97ac09387b2b02e0635b9985ce5253dd62a1795df185e37adefd71204c5cb5"
+      "bytes": 33128,
+      "sha256": "edfffa87cc55167552a2c9d583556b307b99e94457c05beebfe50f759029e4eb"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/CivilianRelayAuth.tsx",

@@ -82,3 +82,17 @@ original missing-configuration error.
 environment stubs after the suite, and make teardown safe if setup never
 created a resource. Verify with application credentials absent; never provision
 real signing keys merely to make an isolated software test pass.
+
+## Browser teardown measurement isolation
+
+When a lifecycle regression intentionally removes browser globals after unmount,
+isolate unrelated animation callbacks from the component work being measured.
+
+**Why:** Animation libraries can retain queued frame callbacks after unmount.
+Removing `window` can make those callbacks fail independently of the delayed
+React update under test, producing a misleading regression result.
+
+**How to apply:** Keep the ordinary smoke test on real presentation dependencies.
+In focused teardown tests, replace only the animation wrapper with inert
+rendering, while retaining React, the component lifecycle, and controlled
+asynchronous completions. Do not suppress Vitest's unhandled-error reporting.
