@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/authContext";
 import { operatorAuthSource } from "@/lib/hub-operator-auth-source";
 import { useNucleusOperatorTelemetry } from "@/hooks/use-nucleus-operator-telemetry";
 import { compressionFreshness, receiptMetrics } from "@/lib/nucleus-operator-telemetry";
+import { MacPublisherEnrollment } from "./MacPublisherEnrollment";
 
 const LIVE_MS = 60_000;
 const NA = "unavailable";
@@ -210,6 +211,7 @@ function Inner({ compact }: { compact: boolean }) {
         The Mac-local operational evidence above is a separate, privileged source; it never imports
         other owners' node identities into this list.
       </p>
+      <MacPublisherEnrollment onEnrolled={t.refresh} />
       {compressionReadout}
 
       <div className="grid gap-2 rounded-lg border border-slate-800 bg-[#081426] p-3 text-xs leading-relaxed text-slate-300 md:grid-cols-2">
