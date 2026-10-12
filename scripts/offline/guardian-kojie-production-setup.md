@@ -73,6 +73,32 @@ Private identities remain solely on their owning platforms.
 
 ## Sanitized handoff report
 
+### Intelligence and Sovereign-linked mathematical acceptance
+
+Trace one explicitly approved event through source, relay, real intelligence
+processing, retained evidence and signed acknowledgment. Retain its correlation
+ID, timestamps, input digest, intelligence/model version, processing result and
+receipt ID. Configuration, health, fixtures, cached output and unavailable
+services do not establish that processing happened.
+
+Verify the pinned Sovereign model version and constants hash against an
+independently approved baseline. Retain actual inputs, method/version, computed
+results, tolerances and every required pass/fail result. Report declared
+normalized omega separately from computed raw omega; never change constants,
+round away differences or assert unverified raw equality. Local model checks do
+not prove authenticated participation or endorsement by sovereign144.com.
+
+Required mathematical evidence that is missing, changed, stale or unverifiable
+must block verified certificate issuance. Bind real intelligence provenance and
+mathematical results directly into signed evidence, or bind the exact digest of
+the retained evidence. Signing a failed check must never make it pass.
+
+Run isolated positive and rejection tests for altered inputs/constants, missing
+provenance, stale evidence, wrong signatures/keys, replay and revoked approvals.
+Require the fresh destination-bound acknowledgment. A certificate never grants
+agent execution or containment authority. Until live and isolated results exist,
+mark them `not tested`, rather than inferring enforcement from this document.
+
 Return production URLs, observed deployed revisions, configured secret names
 only, approved relay/destination, independently verified public-key fingerprints,
 live read-test result, retained ingestion acknowledgment and signed-CRTA

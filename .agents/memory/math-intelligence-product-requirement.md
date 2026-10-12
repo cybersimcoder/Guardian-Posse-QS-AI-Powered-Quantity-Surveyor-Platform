@@ -57,3 +57,25 @@ Connecting a URL alone cannot make that inventory an inference authority.
 **How to apply:** Keep transport/authentication fixes separate from live
 engine admission. Missing paired posture inputs must remain insufficient data,
 not perfect convergence; preserve the existing formula for valid observations.
+
+For the Guardian–Kojie production relay, the user requires Sovereign-linked
+mathematical evidence before verified VeriGate/CRTA issuance: an independently
+approved model/constants baseline, retained real inputs and method, computed
+results/tolerances, intelligence provenance, signed evidence and a fresh
+destination-bound acknowledgment. Missing or unverifiable required evidence
+must block verified issuance.
+
+Declared normalized omega and computed raw omega are separate results. Never
+change constants, round away discrepancies, or assert unverified raw equality.
+Guardian's local model calculation does not establish authenticated
+sovereign144.com participation or endorsement.
+
+**Why:** The user's production-verification specification explicitly rejects
+configuration-only connectivity, simulated success and signatures that promote
+failed intelligence or mathematical checks into passing certificates.
+
+**How to apply:** Trace an approved real event and independently qualify pinned
+peer keys and the mathematical baseline. Report verified / failed / not tested.
+Require positive and negative issuer tests for altered inputs/constants, missing
+provenance, stale evidence, wrong signatures, replay and revoked approvals.
+Certificates never substitute for separate execution or containment authority.
