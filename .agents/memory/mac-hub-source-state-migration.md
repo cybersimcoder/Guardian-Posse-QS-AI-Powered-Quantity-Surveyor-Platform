@@ -3,6 +3,18 @@ name: Mac Hub source and state migration
 description: Upgrade source identity separately from preserved local operational custody.
 ---
 
+Mac field command blocks must include fresh-source staging before verification,
+and resolve every Node entry script from the verified fresh checkout. A
+`--source` argument does not change how Node resolves a relative entry script.
+
+**Why:** Instructions that assumed staging had already occurred were run from
+the older working Hub; Node failed before it could parse the fresh-source
+argument. Repairing that by copying individual scripts would mix source versions.
+
+**How to apply:** Use exclusive destination creation, an immutable source pin,
+and a verified working directory or absolute entry-script paths. Stop on an
+occupied destination. Never patch the protected live Hub to satisfy these checks.
+
 Mac Hub updates must preserve “all of our products working like they do now,”
 not just demonstrate the core command-center build.
 
