@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight, Download, Pause, Play, RotateCcw, Shield } fro
 import { BOUNDARIES, PHASES, simulateBoundary, type BoundaryId } from "./defenseCaseModel";
 import DefenseTelemetryModals from "./DefenseTelemetryModals";
 import DefenseRecordedChecks from "./DefenseRecordedChecks";
+import DefenseTestProcedure from "./DefenseTestProcedure";
 import "./DefenseCase.css";
 
 export default function DefenseCase() {
@@ -65,6 +66,7 @@ export default function DefenseCase() {
 
       <DefenseTelemetryModals />
       <DefenseRecordedChecks />
+      <DefenseTestProcedure />
       <Link href="/pi-fleet" className="dc-link dc-mono" data-testid="link-defense-product-governance">Open Pi Fleet governance <ArrowUpRight size={14} /></Link>
 
       <section className="dc-replay-frame" aria-label="Synthetic replay control path" data-testid="section-synthetic-replay">

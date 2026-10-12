@@ -7,6 +7,13 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { eligible, unsafeContent, exportSource } from "./export-source.mjs";
 
+test("defense build inputs are explicit source dependencies, not confidential report exports", () => {
+  assert.equal(eligible("docs/defense/ai-escape-reconciliation.md"), true);
+  assert.equal(eligible("docs/defense/qualification-manifest.json"), true);
+  assert.equal(eligible("docs/defense/confidential-report.pdf"), false);
+  assert.equal(eligible("docs/defense/original-relay-draft.docx"), false);
+});
+
 test("clean CI builds the SDK before tests that import its compiled entry", () => {
   const template = fs.readFileSync(fileURLToPath(new URL("./source-gates.workflow.yml", import.meta.url)), "utf8");
   const build = template.indexOf("run: pnpm --filter @guardian-posse/nucleus-sdk run build");

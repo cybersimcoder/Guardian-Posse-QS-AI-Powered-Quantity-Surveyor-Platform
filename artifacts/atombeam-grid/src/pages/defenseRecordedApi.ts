@@ -26,12 +26,28 @@ export function parseRecordedChecks(raw: unknown): RecordedChecks | null {
     throw Error("Recorded run count mismatch");
   return { report, reportSha256: meta.reportSha256, sealStatus: meta.sealStatus };
 }
-export async function readRecordedChecks(getToken: () => Promise<string | null>, run = false) {
-  const token = await getToken();
-  if (!token) throw Error("An authorized administrator session is required.");
+export async function readRecordedChecks(getToken: () => Promise<string | null>, run = false, signal?: AbortSignal) {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), run ? 45000 : 12000);
-  try {
+  const cancel = () => controller.abort();
+  signal?.addEventListener("abort", cancel, { once: true });
+  if (signal?.aborted) controller.abort();
+  let timeout: number | undefined;
+  let rejectAbort: () => void = () => {};
+  const aborted = new Promise<never>((_, reject) => {
+    rejectAbort = () => reject(Error("Recorded checks cancelled"));
+    controller.signal.addEventListener("abort", rejectAbort, { once: true });
+  });
+  const deadline = new Promise<never>((_, reject) => {
+    timeout = window.setTimeout(() => {
+      reject(Error("Recorded checks timed out; read latest before retrying a run."));
+      controller.abort();
+    }, run ? 45000 : 12000);
+  });
+  const work = async () => {
+    if (controller.signal.aborted) throw Error("Recorded checks cancelled");
+    const token = await getToken();
+    if (controller.signal.aborted) throw Error("Recorded checks cancelled");
+    if (!token) throw Error("An authorized administrator session is required.");
     const response = await fetch(`${API_BASE}ai-escape-pentest/${run ? "run" : "status"}`, {
       method: run ? "POST" : "GET", credentials: "omit", cache: "no-store",
       headers: { Authorization: `Bearer ${token}` }, redirect: "error", signal: controller.signal,
@@ -40,5 +56,12 @@ export async function readRecordedChecks(getToken: () => Promise<string | null>,
     if (!/^application\/json(?:;|$)/i.test(response.headers.get("content-type") ?? ""))
       throw Error("Recorded checks source did not return JSON.");
     return parseRecordedChecks(await response.json());
-  } finally { window.clearTimeout(timeout); }
+  };
+  try {
+    return await Promise.race([deadline, aborted, work()]);
+  } finally {
+    window.clearTimeout(timeout);
+    signal?.removeEventListener("abort", cancel);
+    controller.signal.removeEventListener("abort", rejectAbort);
+  }
 }

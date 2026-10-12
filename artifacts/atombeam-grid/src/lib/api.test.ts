@@ -9,9 +9,9 @@ describe("API origin resolution", () => {
       .toBe("http://192.168.1.40:8091/api/");
   });
 
-  it("preserves production and preview routing outside local Hub mode", () => {
+  it("uses the registered API path in production and preview outside local Hub mode", () => {
     expect(resolveApiBase(undefined, true, "/guardianposse-grid/", "hub.local")).toBe("/api/");
     expect(resolveApiBase(undefined, false, "/guardianposse-grid/", "preview.local"))
-      .toBe("/api-server/api/");
+      .toBe("/api/");
   });
 });

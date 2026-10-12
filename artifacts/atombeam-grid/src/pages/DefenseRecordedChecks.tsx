@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/react";
 import { getVerifiedLocalOperatorToken } from "@workspace/api-client-react";
 import { API_BASE, LOCAL_HUB_MODE } from "@/lib/api";
@@ -17,19 +17,28 @@ export function RecordedPanel({ getToken }: { getToken: () => Promise<string | n
   const [approved, setApproved] = useState(false);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
+  const requestController = useRef<AbortController | null>(null);
+  useEffect(() => () => requestController.current?.abort(), []);
   const [message, setMessage] = useState("Read a retained run or approve an isolated rerun. No run starts automatically.");
   async function execute(run: boolean) {
     if (pending.current || run && !approved) return;
     pending.current = true;
+    const controller = new AbortController();
+    requestController.current = controller;
     setBusy(true); setResult(null);
     try {
-      const value = await readRecordedChecks(getToken, run);
+      const value = await readRecordedChecks(getToken, run, controller.signal);
+      if (controller.signal.aborted) return;
       setResult(value);
       setMessage(value ? "Retained administrator-scoped application-layer result." : "No retained run is available.");
     } catch {
+      if (controller.signal.aborted) return;
       setMessage(run ? "Run not acknowledged or access denied. Outcome is unverified; read latest before trying again." :
         "Retained results unavailable or administrator access denied.");
-    } finally { pending.current = false; setBusy(false); setApproved(false); }
+    } finally {
+      pending.current = false;
+      if (!controller.signal.aborted) { setBusy(false); setApproved(false); }
+    }
   }
   function download() {
     if (!result) return;

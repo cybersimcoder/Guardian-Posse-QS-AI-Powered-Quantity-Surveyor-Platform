@@ -2,8 +2,44 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readRecordedChecks } from "./defenseRecordedApi";
 
-afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
 describe("recorded-check transport", () => {
+  it("times out credentials and prevents a late production POST", async () => {
+    vi.useFakeTimers();
+    let resolve!: (value: string) => void;
+    const token = new Promise<string>(done => { resolve = done; });
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    const outcome = readRecordedChecks(() => token, true).catch(error => error);
+    await vi.advanceTimersByTimeAsync(45001);
+    expect((await outcome).message).toContain("timed out");
+    resolve("synthetic-credential");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it("bounds parsing and does not automatically repeat a POST", async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn(async () => ({ ok: true, headers: new Headers({ "Content-Type": "application/json" }),
+      json: () => new Promise(() => {}) }));
+    vi.stubGlobal("fetch", fetch);
+    const outcome = readRecordedChecks(async () => "synthetic-credential", true).catch(error => error);
+    await vi.advanceTimersByTimeAsync(45001);
+    expect((await outcome).message).toContain("timed out");
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+  it("cancels pending credentials when the caller leaves or changes accounts", async () => {
+    let resolve!: (value: string) => void;
+    const token = new Promise<string>(done => { resolve = done; });
+    const controller = new AbortController();
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    const outcome = readRecordedChecks(() => token, true, controller.signal).catch(error => error);
+    controller.abort();
+    expect((await outcome).message).toContain("cancelled");
+    resolve("synthetic-credential");
+    await Promise.resolve();
+    expect(fetch).not.toHaveBeenCalled();
+  });
   it("does not request administrator data without a session", async () => {
     const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
     await expect(readRecordedChecks(async () => null)).rejects.toThrow(/administrator session/);

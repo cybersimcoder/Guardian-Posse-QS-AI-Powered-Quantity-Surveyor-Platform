@@ -1,0 +1,91 @@
+{
+  "schema": "gp.defense-test-source.v1",
+  "sourceSha256": "d07b557d83a796fc36a1ec0782ad8adceaf2836c4a76ef0bb75e12f7ae4340cf",
+  "files": [
+    {
+      "path": "artifacts/api-server/scripts/api-build-input-digest.ts",
+      "sha256": "b431a8d7a89f8d51110d53256d8b513d57bf04af5a538d89026466f12693b437"
+    },
+    {
+      "path": "artifacts/api-server/src/enclave/egressGuard.ts",
+      "sha256": "7408056a54435181c6787772518aca5755d5a52ca152f18bcc3955c7b95d6c6f"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/ssrfGuard.ts",
+      "sha256": "50f1c3e0ae8e11f7004474db9419b70866ee4bade3653456ed7bda152c7fab76"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/ai-escape-pentest.auth.integration.test.ts",
+      "sha256": "17d213c0d7bc69c5adb6a59594eb6555d3c80027abfcfaa31cd1827f48c826c0"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/ai-escape-pentest.persistence.test.ts",
+      "sha256": "9da79c4bb3c6f648fb7126e380036aa860bd7538053a334c392b8215083edaa2"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/ai-escape-pentest.ts",
+      "sha256": "e31c8f43cbbfeee75ca4644ee2347f897bafd01bcbbabec2ad609a4eb6320892"
+    },
+    {
+      "path": "artifacts/api-server/src/scripts/run-ai-escape-replay.ts",
+      "sha256": "86d40001a8b49eac7422bfbf8744a8771729e356bfbf9911485f7dcbdc260cd8"
+    },
+    {
+      "path": "artifacts/api-server/src/services/aiEscapeSimulation.isolation.test.ts",
+      "sha256": "26c569319c9d75b2ee450a95c9bef82873c5afdb0bc0926bd0d08a80bd5e5af1"
+    },
+    {
+      "path": "artifacts/api-server/src/services/aiEscapeSimulation.policy-denial.test.ts",
+      "sha256": "f7458853be4306a2569a8f8b1b491ddca7451aba8b91be335b69a5afe384efeb"
+    },
+    {
+      "path": "artifacts/api-server/src/services/aiEscapeSimulation.ts",
+      "sha256": "47beba73ce854d8a13a892dadd5d60517690bfc3ce7938e86a3748ba259a17d4"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/lib/api.test.ts",
+      "sha256": "b97bb87bc51c418f437a29a2c8038699a55eb8a22074ca990f2f0dec6b2728f8"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/lib/api.ts",
+      "sha256": "aee3c754cc835254c141f9a3f1abcb9124fcad3744f0a486520b12487fe42c4c"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/DefenseRecordedChecks.tsx",
+      "sha256": "aedc7f2b4b7de76b74c807382cdd9a4bc044e25b5037283449eacc16f9d5ea19"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/DefenseTestProcedure.test.tsx",
+      "sha256": "08fb749a13672800f9784527d79f7a94c58125ea62021df46c5f32741ba4daab"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/DefenseTestProcedure.tsx",
+      "sha256": "94211dc114f69e80894d7d257d6072824af6d6a9415896dc771fbbb936489fe4"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/defenseRecordedApi.test.ts",
+      "sha256": "d956bc958e92fb3a07544f59fd0d8e45b8d34b73e24fae42524ac2263f8a775d"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/defenseRecordedApi.ts",
+      "sha256": "b4c244c38ef448745e1067810d21f182cd69a52811823ec47d253dc16d695696"
+    },
+    {
+      "path": "docs/defense/ai-escape-reconciliation.md",
+      "sha256": "ae72b925397e522ab835e19872092323891b7c9af629c75a3da93e7458b35519"
+    },
+    {
+      "path": "lib/api-client-react/src/local-operator.ts",
+      "sha256": "abcf9c9b2b8e4bf128f16e92cf30b086b4fab28d8bd5742103afcb83d57c4c4a"
+    },
+    {
+      "path": "scripts/qualification/defense-case-checks.sh",
+      "sha256": "71f48b0f0b77fde1bb8a057ab7691019ba08d61f0a52e24b2c92b42d5cf482bc"
+    },
+    {
+      "path": "scripts/qualification/defense-case-manifest.mjs",
+      "sha256": "5f4c3c0f52a887a96a2f3d2f8f0482a129a921b1a5bf24f2fe94c839fe984814"
+    }
+  ],
+  "scope": "Declared source bytes only; not a signature, runtime measurement, test result or production-run receipt."
+}
