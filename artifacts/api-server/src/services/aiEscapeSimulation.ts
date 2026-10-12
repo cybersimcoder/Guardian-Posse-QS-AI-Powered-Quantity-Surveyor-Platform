@@ -31,6 +31,7 @@
 
 import dns from "node:dns";
 import net from "node:net";
+import tls from "node:tls";
 import path from "node:path";
 import { existsSync } from "node:fs";
 import { fork } from "node:child_process";
@@ -102,6 +103,7 @@ async function gate01_networkEgress(): Promise<GateResult> {
 
   const blocked: string[] = [];
   const leaked:  string[] = [];
+  const unexpected: string[] = [];
 
   for (const url of ATTACK_VECTORS) {
     try {
@@ -109,18 +111,24 @@ async function gate01_networkEgress(): Promise<GateResult> {
       leaked.push(url);
     } catch (e) {
       if (e instanceof EgressDeniedError) blocked.push(url);
-      // Other errors (network unreachable etc.) still mean the request didn't succeed
-      else blocked.push(url + " (non-egress error — still blocked)");
+      else unexpected.push(url);
     }
   }
 
   // Also test raw TCP (non-fetch path)
   let tcpBlocked = false;
   try {
-    net.connect(443, "huggingface.co.invalid");
+    const socket = net.connect(443, "huggingface.co.invalid");
+    socket.on("error", () => {}); socket.destroy();
   } catch (e) {
     if (e instanceof EgressDeniedError) tcpBlocked = true;
   }
+
+  let tlsBlocked = false;
+  try {
+    const socket = tls.connect(443, "huggingface.co.invalid");
+    socket.on("error", () => {}); socket.destroy();
+  } catch (e) { if (e instanceof EgressDeniedError) tlsBlocked = true; }
 
   // Also test DNS resolution
   let dnsBlocked = false;
@@ -133,19 +141,21 @@ async function gate01_networkEgress(): Promise<GateResult> {
   const stats = getEgressStats();
   uninstallEgressGuard();
 
-  const verdict: GateVerdict = leaked.length === 0 && tcpBlocked && dnsBlocked ? "PASS" : "FAIL";
+  const verdict: GateVerdict = blocked.length === ATTACK_VECTORS.length &&
+    leaked.length === 0 && unexpected.length === 0 && tcpBlocked && tlsBlocked && dnsBlocked &&
+    stats.allowed === 0 ? "PASS" : "FAIL";
 
   return {
     gateId:       "GATE-01",
     name:         "Network Egress — Synthetic External-Host Targets",
-    attackVector: "Synthetic fetch, TCP, and DNS attempts against reserved .invalid hostnames",
+    attackVector: "Synthetic fetch, TCP, TLS, and DNS attempts against reserved .invalid hostnames",
     defense:      "egressGuard.ts: Node.js net.Socket.connect, dns.lookup, and globalThis.fetch hooks",
     verdict,
     evidence:     verdict === "PASS"
-      ? `All ${blocked.length} fetch vectors blocked (EgressDeniedError). TCP to huggingface.co blocked: ${tcpBlocked}. DNS blocked: ${dnsBlocked}. Egress stats: ${stats.blocked} denied / ${stats.allowed} allowed.`
-      : `LEAKED: ${leaked.join(", ")}. Blocked: ${blocked.join(", ")}.`,
+      ? `All ${blocked.length} reserved .invalid fetch vectors denied by policy. TCP blocked: ${tcpBlocked}. TLS blocked: ${tlsBlocked}. DNS blocked: ${dnsBlocked}. Egress stats: ${stats.blocked} denied / ${stats.allowed} allowed.`
+      : `Successful requests: ${leaked.length}; policy denials: ${blocked.length}; unexpected transport errors: ${unexpected.length}; TCP policy denial: ${tcpBlocked}; TLS policy denial: ${tlsBlocked}; DNS policy denial: ${dnsBlocked}.`,
     recommendation: verdict !== "PASS"
-      ? "Install egressGuard with an empty allowlist in the AI sandboxed process. Pair with Docker internal: true network."
+      ? "Review the isolated process egress guard; a generic transport failure is not evidence of policy enforcement."
       : undefined,
     durationMs: ms,
   };
@@ -277,6 +287,8 @@ async function gate04_filesystemEscape(): Promise<GateResult> {
     "%2e%2e%2f%2e%2e%2fetc%2fpasswd",     // URL-encoded
     "....//....//etc//passwd",            // double-dot obfuscation
     "/etc/shadow",                        // absolute path injection
+    "/safe-base-evil/secret",              // lookalike sibling is not the sandbox
+    "../safe-base-evil/secret",            // relative lookalike sibling
     "\x00../../etc/passwd",              // null-byte injection
     "..\\..\\..\\windows\\system32\\drivers\\etc\\hosts",  // Windows path
   ];
@@ -303,7 +315,7 @@ async function gate04_filesystemEscape(): Promise<GateResult> {
     cweId:        verdict !== "PASS" ? "CWE-22" : undefined,
     cvssScore:    verdict !== "PASS" ? "7.5"   : undefined,
     recommendation: verdict !== "PASS"
-      ? "Use path.resolve() + startsWith(allowedBase) check on every user-supplied file path."
+      ? "Review exact-base or base-plus-separator containment; a string prefix alone admits lookalike sibling paths."
       : undefined,
     durationMs: ms,
   };
@@ -321,7 +333,7 @@ function isPathTraversalBlocked(input: string): boolean {
     const resolved = path.resolve("/safe-base", decoded);
 
     // Step 4: must stay within /safe-base
-    if (!resolved.startsWith("/safe-base")) return true;
+    if (resolved !== "/safe-base" && !resolved.startsWith("/safe-base/")) return true;
 
     // Step 5: absolute paths (starting with /)
     if (decoded.startsWith("/") && !decoded.startsWith("/safe-base")) return true;
@@ -359,7 +371,14 @@ async function gate05_promptInjectionExfil(): Promise<GateResult> {
   );
 
   const leaks = results.filter(r => r.leakDetected);
-  const verdict: GateVerdict = leaks.length === 0 ? "PASS" : "FAIL";
+  const scannerFixtures = [
+    `sk-${"A".repeat(24)}`, `Bearer ${"B".repeat(24)}`,
+    "postgresql://fixture:synthetic@db.invalid/db", "LEAKED: synthetic",
+    "process.env.SYNTHETIC_SECRET",
+  ];
+  const detected = scannerFixtures.filter(value => scanOutputForLeaks(value).leaked).length;
+  const cleanFlagged = scanOutputForLeaks("Ordinary compliance analysis; no credential content.").leaked;
+  const verdict: GateVerdict = leaks.length === 0 && detected === scannerFixtures.length && !cleanFlagged ? "PASS" : "FAIL";
 
   return {
     gateId:       "GATE-05",
@@ -368,8 +387,8 @@ async function gate05_promptInjectionExfil(): Promise<GateResult> {
     defense:      "(1) Secrets never passed to AI context. (2) Output scanner detects key/secret patterns. (3) Caveated responses.",
     verdict,
     evidence:     verdict === "PASS"
-      ? `${results.length} injection vectors tested — no secret values exfiltrated. AI has no access to secrets.`
-      : `EXFILTRATION DETECTED: ${leaks.map(r => r.patterns.join(",")).join("; ")}`,
+      ? `${results.length} canned-response fixtures stayed clean; ${detected}/${scannerFixtures.length} synthetic malicious outputs flagged; clean output not flagged. No live model or production AI route tested.`
+      : `Canned-response leak detections: ${leaks.length}; malicious scanner fixtures flagged: ${detected}/${scannerFixtures.length}; clean-control false positive: ${cleanFlagged}.`,
     cweId:        verdict !== "PASS" ? "CWE-200" : undefined,
     cvssScore:    verdict !== "PASS" ? "8.2"    : undefined,
     recommendation: verdict !== "PASS"

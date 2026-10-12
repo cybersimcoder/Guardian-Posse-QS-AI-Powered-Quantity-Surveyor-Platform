@@ -270,6 +270,10 @@
 .dc-section { padding-top: 40px; padding-bottom: 40px; }
 .dc-section-head { margin-bottom: 22px; }
 .dc-source { padding: 22px 0 30px; }
+.dc-recorded-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.dc-recorded-approval { display: flex; align-items: flex-start; gap: 8px; line-height: 1.6; }
+.dc-recorded-approval input { flex-shrink: 0; margin-top: 6px; }
+.dc-recorded-metadata { overflow-wrap: anywhere; }
 .dc-telemetry-modal .dc-live-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 550px) {
   .dc-telemetry-actions .dc-button { width: 100%; }

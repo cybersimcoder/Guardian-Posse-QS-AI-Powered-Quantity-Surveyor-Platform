@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "e11554f68e30e0e053835c857426db24bfb7b8e8",
+  "workspaceCommit": "d50e3634080f08f9f878a01c6b20318a6a6c2abb",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "dffac169b1f5316c16b73ee64cf369e9e750bd7ad8132a035848cd247594842e",
+  "inventorySha256": "14409a5e4797cf49c864ca058f0aefa7162fb369514e0b5396135b9f1eabfa7b",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1199,8 +1199,8 @@
     {
       "path": "artifacts/api-server/build.ts",
       "mode": "100644",
-      "bytes": 6912,
-      "sha256": "7170100eb83e79d930a0bcbfdf37a9aeebd8ab3ba1e18fc7608e181a9739f6fe"
+      "bytes": 7164,
+      "sha256": "bd2ca148c7a84885266df51026707008e7001686837779fc77391cbc0c8e8a91"
     },
     {
       "path": "artifacts/api-server/data/legalVerifyCalibration.json",
@@ -3221,8 +3221,8 @@
     {
       "path": "artifacts/api-server/src/routes/ai-escape-pentest.ts",
       "mode": "100644",
-      "bytes": 11808,
-      "sha256": "f46c86991248b07ac62c2a2f8e34e93b03755d3e0f1c8d626e30ab1c71dbb95a"
+      "bytes": 11942,
+      "sha256": "e31c8f43cbbfeee75ca4644ee2347f897bafd01bcbbabec2ad609a4eb6320892"
     },
     {
       "path": "artifacts/api-server/src/routes/ai-governer-governance.smoke.test.ts",
@@ -8757,6 +8757,12 @@
       "sha256": "85faf434257b883c3c51aefd4bdb1cedcf1aaa0b79bd7a3037a14b968bb23249"
     },
     {
+      "path": "artifacts/api-server/src/scripts/run-ai-escape-replay.ts",
+      "mode": "100644",
+      "bytes": 2035,
+      "sha256": "86d40001a8b49eac7422bfbf8744a8771729e356bfbf9911485f7dcbdc260cd8"
+    },
+    {
       "path": "artifacts/api-server/src/scripts/statusMdDrift.drift.test.ts",
       "mode": "100644",
       "bytes": 2022,
@@ -8859,6 +8865,12 @@
       "sha256": "26c569319c9d75b2ee450a95c9bef82873c5afdb0bc0926bd0d08a80bd5e5af1"
     },
     {
+      "path": "artifacts/api-server/src/services/aiEscapeSimulation.policy-denial.test.ts",
+      "mode": "100644",
+      "bytes": 3193,
+      "sha256": "f7458853be4306a2569a8f8b1b491ddca7451aba8b91be335b69a5afe384efeb"
+    },
+    {
       "path": "artifacts/api-server/src/services/aiEscapeSimulation.smoke.test.ts",
       "mode": "100644",
       "bytes": 542,
@@ -8867,8 +8879,8 @@
     {
       "path": "artifacts/api-server/src/services/aiEscapeSimulation.ts",
       "mode": "100644",
-      "bytes": 36256,
-      "sha256": "aa74dab8241a057509db5d7cd434f2b312c53372d0d5d64d565f9d14e3adb2ee"
+      "bytes": 37638,
+      "sha256": "47beba73ce854d8a13a892dadd5d60517690bfc3ce7938e86a3748ba259a17d4"
     },
     {
       "path": "artifacts/api-server/src/services/aiEscapeSimulationWorker.ts",
@@ -15221,20 +15233,20 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/DefenseCase.css",
       "mode": "100644",
-      "bytes": 23519,
-      "sha256": "a2d68fe91cfdb29933eb33d368b2129d2c4802f1d0c81f2a69eb93ea30002660"
+      "bytes": 23813,
+      "sha256": "b4d69566a813e07c980fbb8fbc15984ef6b38f61cb0a83cf91f215d6ec59b907"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/DefenseCase.test.tsx",
       "mode": "100644",
-      "bytes": 8675,
-      "sha256": "e6c348c3ead331aa97d99046c60bcf89a0d230cc931cd5a27f985baf56408392"
+      "bytes": 8787,
+      "sha256": "a3c40e67424487cb2f88a2ccd7f9e8770a25a40cfe543ee79a1881aee15772ef"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/DefenseCase.tsx",
       "mode": "100644",
-      "bytes": 8996,
-      "sha256": "4d6c13122e3c3ea13c1ffec1bb64827d5e7378a68c30eb6218f893a6975786fc"
+      "bytes": 9179,
+      "sha256": "cc08ea2316d4a7f62f2234e0a5f7447d92684d32c7cce352cafd69635f5a1e05"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/defenseCaseModel.ts",
@@ -15253,6 +15265,30 @@
       "mode": "100644",
       "bytes": 7060,
       "sha256": "49e0e58687037f46f5d16978c5c0b12e95006cc503e8bf2a3fe913078018c4be"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/defenseRecordedApi.test.ts",
+      "mode": "100644",
+      "bytes": 3899,
+      "sha256": "d956bc958e92fb3a07544f59fd0d8e45b8d34b73e24fae42524ac2263f8a775d"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/defenseRecordedApi.ts",
+      "mode": "100644",
+      "bytes": 3756,
+      "sha256": "b4c244c38ef448745e1067810d21f182cd69a52811823ec47d253dc16d695696"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/DefenseRecordedChecks.test.tsx",
+      "mode": "100644",
+      "bytes": 3652,
+      "sha256": "ff4fb29b9f6b8c374d70cf379a475f7be817a57a25fac702910bc8be632e9af4"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/DefenseRecordedChecks.tsx",
+      "mode": "100644",
+      "bytes": 5948,
+      "sha256": "aedc7f2b4b7de76b74c807382cdd9a4bc044e25b5037283449eacc16f9d5ea19"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/DefenseTelemetry.test.tsx",
@@ -15283,6 +15319,18 @@
       "mode": "100644",
       "bytes": 1815,
       "sha256": "3bd6e5bef21d847b1077cf78fba768b218411d8823910ebe6b6dbd6a1f755449"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/DefenseTestProcedure.test.tsx",
+      "mode": "100644",
+      "bytes": 2575,
+      "sha256": "08fb749a13672800f9784527d79f7a94c58125ea62021df46c5f32741ba4daab"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/DefenseTestProcedure.tsx",
+      "mode": "100644",
+      "bytes": 6187,
+      "sha256": "583882d2960975453bdc03855b411132765c39982081dec68a581c4074d3b889"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/DistributedArchEvidence.tsx",
@@ -35385,6 +35433,18 @@
       "sha256": "00667041bd252416777350eddca981e0f1baff59c45d75d12f7db78dd24c7457"
     },
     {
+      "path": "docs/defense/ai-escape-reconciliation.md",
+      "mode": "100644",
+      "bytes": 7719,
+      "sha256": "02013f318aebba5fcdec4688eb8b859b37ea180743ab59d764a8b7521e3f1e5e"
+    },
+    {
+      "path": "docs/defense/qualification-manifest.json",
+      "mode": "100644",
+      "bytes": 3166,
+      "sha256": "7d504b77a6776118e681486e6875558b7a5586fa33f0a62a9483b583afae1a36"
+    },
+    {
       "path": "docs/offline-edition/BOOT_DISCOVERY_APPROVAL_CONTROLS.md",
       "mode": "100644",
       "bytes": 4940,
@@ -35963,8 +36023,8 @@
     {
       "path": "lib/api-client-react/src/local-operator.ts",
       "mode": "100644",
-      "bytes": 7369,
-      "sha256": "937c0832405035be85d86da71e2ad1f4b921d8f87b4b4eba4a2895ec73f64ed3"
+      "bytes": 7907,
+      "sha256": "abcf9c9b2b8e4bf128f16e92cf30b086b4fab28d8bd5742103afcb83d57c4c4a"
     },
     {
       "path": "lib/api-client-react/tsconfig.json",
@@ -42791,14 +42851,14 @@
     {
       "path": "scripts/offline/production-repository/export-source.mjs",
       "mode": "100644",
-      "bytes": 8084,
-      "sha256": "24a204787a0c0735bdb3d24158cab73fbf4731801b68098f5101b36ccef70811"
+      "bytes": 8217,
+      "sha256": "e848cf8a27e7609362fc1c4e7944ece6eac164a822d36ce70a56656ba1f2611f"
     },
     {
       "path": "scripts/offline/production-repository/export-source.test.mjs",
       "mode": "100644",
-      "bytes": 6549,
-      "sha256": "0ba045ff87481c1c4b239c901ab9f62bfc62f8d9a73fcf2fd88cc9b1476b554c"
+      "bytes": 6957,
+      "sha256": "3fe1396b29bc195cbd3e51e8c7d4cfe037b728a684ff60702c41ecedb197e296"
     },
     {
       "path": "scripts/offline/production-repository/README.md",
@@ -44389,6 +44449,12 @@
       "mode": "100755",
       "bytes": 382,
       "sha256": "b1404414196db6697d1e54c2fd1b17d13f53300f534f19111ad183118c96b880"
+    },
+    {
+      "path": "scripts/qualification/defense-case-manifest.mjs",
+      "mode": "100644",
+      "bytes": 2428,
+      "sha256": "50b0c9da6e7380e7d6dbb90661bf50e273a83b6bb4d71c853b88a258f4ab07f0"
     },
     {
       "path": "scripts/regen-calc-routes.mjs",

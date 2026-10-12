@@ -21,6 +21,8 @@ const ROOTS = new Set([
   "deploy", "integrations", "testbed", "security",
 ]);
 const EXTRA = [
+  "docs/defense/ai-escape-reconciliation.md",
+  "docs/defense/qualification-manifest.json",
   "docs/offline-edition/production-source-provenance.json",
   "scripts/offline/production-repository/export-source.mjs",
   "scripts/offline/production-repository/export-source.test.mjs",
@@ -42,6 +44,7 @@ export function eligible(file) {
   if (PROCEDURES.has(file)) return true;
   if (file.split("/").some(part => DENIED_PART.test(part))) return false;
   if (/(?:^|\/)(?:\.env(?:\..*)?|hub-info\.env|profile\.md)$|\.(?:pem|key|p12|pfx|sqlite|db|dump|bak|zip|tgz|gz|pdf|docx?|xlsx?|pptx?)$/i.test(file)) return false;
+  if (EXTRA.includes(file)) return true;
   if (/^docs\/offline-edition\//.test(file)) {
     return !file.includes("/generated/") && /\.(?:md|json)$/i.test(file);
   }
