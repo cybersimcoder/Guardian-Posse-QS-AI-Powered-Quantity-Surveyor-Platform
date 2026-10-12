@@ -47,6 +47,8 @@ describe("native Command menu and local account status", () => {
     expect(screen.getByTestId("link-local-account-status").textContent).toContain(role);
     expect(screen.getByTestId("link-local-account-status-mobile").getAttribute("href")).toBe("/local-account");
     expect(screen.getByRole("link", { name: "Hub Governance" }).getAttribute("href")).toBe("/hub-governance");
+    expect(screen.getByRole("link", { name: "CRTA Certificates" }).getAttribute("href")).toBe("/crta-certificates");
+    expect(screen.getByRole("link", { name: "GP Relay Telemetry" }).getAttribute("href")).toBe("/hub-governance");
     expect(screen.getByRole("link", { name: "Live Telemetry" }).getAttribute("href")).toBe("/hub-governance");
     expect(screen.getByRole("link", { name: "PCM & Codebooks" }).getAttribute("href")).toBe("/pcm4-stack");
     expect(screen.getByRole("link", { name: "Fleet Telemetry" }).getAttribute("href")).toBe("/fleet-live");

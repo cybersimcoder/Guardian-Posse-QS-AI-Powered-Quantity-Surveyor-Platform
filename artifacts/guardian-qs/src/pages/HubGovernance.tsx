@@ -18,6 +18,9 @@ function OperatorView({ localAccount = false }: { localAccount?: boolean }) {
         <Link href="/kojie" className="text-xs text-slate-400 hover:text-slate-200">Back to Kojie Hub</Link>
         <h1 className="text-2xl font-bold">Mac Hub Operator View</h1>
         <nav aria-label="Hub telemetry and governance destinations" className="flex flex-wrap gap-3 text-xs">
+          <Link href="/crta-certificates" className="rounded border border-cyan-800 px-3 py-2 text-cyan-300 hover:bg-cyan-950/40">
+            CRTA Certificates
+          </Link>
           <a href="#gp-relay-telemetry" className="rounded border border-cyan-800 px-3 py-2 text-cyan-300 hover:bg-cyan-950/40">
             GP Relay Telemetry
           </a>

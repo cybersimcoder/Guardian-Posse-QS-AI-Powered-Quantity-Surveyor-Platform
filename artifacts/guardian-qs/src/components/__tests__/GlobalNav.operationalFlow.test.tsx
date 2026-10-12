@@ -73,6 +73,8 @@ describe("GlobalNav — operational flow curation", () => {
       ["Site Command Center", "/site-command-center"],
       ["Kojie Hub", "/kojie"],
       ["Hub Governance", "/hub-governance"],
+      ["CRTA Certificates", "/crta-certificates"],
+      ["GP Relay Telemetry", "/hub-governance"],
       ["Governance Chains", "/governance-chains"],
       ["VeriGate Admission Prep", "/verigate-admission"],
       ["Live Telemetry", "/hub-governance"],

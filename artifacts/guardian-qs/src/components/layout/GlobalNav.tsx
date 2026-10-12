@@ -307,6 +307,8 @@ const COMMAND_MENU: DropdownMenuDef = {
         { name: "Site Command Center",    path: "/site-command-center",        icon: Crosshair },
         { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
         { name: "Hub Governance",         path: "/hub-governance",             icon: ShieldCheck },
+        { name: "CRTA Certificates",      path: "/crta-certificates",          icon: ShieldCheck },
+        { name: "GP Relay Telemetry",     path: "/hub-governance",             icon: Radio },
         { name: "Governance Chains",     path: "/governance-chains",          icon: GitMerge },
         { name: "VeriGate Admission Prep", path: "/verigate-admission",       icon: ShieldCheck },
         { name: "Live Telemetry",         path: "/hub-governance",             icon: Activity },

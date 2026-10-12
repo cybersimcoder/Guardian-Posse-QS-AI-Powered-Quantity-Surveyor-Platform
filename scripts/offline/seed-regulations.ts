@@ -9,9 +9,10 @@
  * Idempotent: uses ON CONFLICT DO NOTHING so re-running is safe.
  */
 
-import { db } from "@workspace/db";
-import { fpeRegulationPacks, fpeRegulationCorpus } from "@workspace/db/schema";
-import { sql } from "drizzle-orm";
+// This offline utility lives outside the API package. Resolve the maintained
+// library source explicitly instead of relying on API-only node_modules links.
+import { db } from "../../lib/db/src/index.js";
+import { fpeRegulationPacks, fpeRegulationCorpus } from "../../lib/db/src/schema/index.js";
 
 // ── Pack definitions ──────────────────────────────────────────────────────────
 const PACKS = [

@@ -29,6 +29,7 @@ import PiCrossoverProvision from "@/pages/PiCrossoverProvision";
 import HubProvisionPanel from "@/pages/HubProvisionPanel";
 import FleetOpsPanel from "@/pages/FleetOpsPanel";
 import HubGovernance from "@/pages/HubGovernance";
+import CrtaCertificates from "@/pages/CrtaCertificates";
 import MacHubReadinessPanel from "@/pages/MacHubReadinessPanel";
 import MacHubMissionOpsPanel from "@/pages/MacHubMissionOpsPanel";
 import HubTokenAuthorityPanel from "@/pages/HubTokenAuthorityPanel";
@@ -970,6 +971,7 @@ function GatedRouter() {
             <Route path="/hub-provision-panel" component={HubProvisionPanel} />
             <Route path="/fleet-ops-panel" component={FleetOpsPanel} />
             <Route path="/hub-governance" component={HubGovernance} />
+            <Route path="/crta-certificates" component={CrtaCertificates} />
             <Route path="/local-account" component={LocalHubAccess} />
             <Route path="/sign-in">{isOfflineMode ? <LocalHubAccess /> : <SignInPage />}</Route>
             <Route path="/mac-hub-readiness" component={MacHubReadinessPanel} />
