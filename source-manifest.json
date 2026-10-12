@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "d50e3634080f08f9f878a01c6b20318a6a6c2abb",
+  "workspaceCommit": "55aaecec77de49a2f58cb2eccf7bcd9c96f08549",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "14409a5e4797cf49c864ca058f0aefa7162fb369514e0b5396135b9f1eabfa7b",
+  "inventorySha256": "e52a84dba40a09903f72a7c7c7df234fc07146f28fd6d1ba6b4a897412e6b235",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1295,8 +1295,8 @@
     {
       "path": "artifacts/api-server/scripts/api-build-input-digest.ts",
       "mode": "100644",
-      "bytes": 2803,
-      "sha256": "3a34275a749587d2cdeca2390a7eea1b044d78e93e95adfdde076fec61bff394"
+      "bytes": 2849,
+      "sha256": "b431a8d7a89f8d51110d53256d8b513d57bf04af5a538d89026466f12693b437"
     },
     {
       "path": "artifacts/api-server/scripts/bench-verigate-receipts.ts",
@@ -12587,14 +12587,14 @@
     {
       "path": "artifacts/atombeam-grid/src/lib/api.test.ts",
       "mode": "100644",
-      "bytes": 781,
-      "sha256": "e4678f69a452bf78f46ca2ab99a175976f29058dcede5b8150270046e2149869"
+      "bytes": 784,
+      "sha256": "b97bb87bc51c418f437a29a2c8038699a55eb8a22074ca990f2f0dec6b2728f8"
     },
     {
       "path": "artifacts/atombeam-grid/src/lib/api.ts",
       "mode": "100644",
-      "bytes": 800,
-      "sha256": "9763269123fd904953f9d21f4082c14cafda3857cd787b1301fe9384f129a71c"
+      "bytes": 744,
+      "sha256": "aee3c754cc835254c141f9a3f1abcb9124fcad3744f0a486520b12487fe42c4c"
     },
     {
       "path": "artifacts/atombeam-grid/src/lib/complianceObservation.test.ts",
@@ -15329,8 +15329,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/DefenseTestProcedure.tsx",
       "mode": "100644",
-      "bytes": 6187,
-      "sha256": "583882d2960975453bdc03855b411132765c39982081dec68a581c4074d3b889"
+      "bytes": 6124,
+      "sha256": "94211dc114f69e80894d7d257d6072824af6d6a9415896dc771fbbb936489fe4"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/DistributedArchEvidence.tsx",
@@ -35435,14 +35435,14 @@
     {
       "path": "docs/defense/ai-escape-reconciliation.md",
       "mode": "100644",
-      "bytes": 7719,
-      "sha256": "02013f318aebba5fcdec4688eb8b859b37ea180743ab59d764a8b7521e3f1e5e"
+      "bytes": 7669,
+      "sha256": "ae72b925397e522ab835e19872092323891b7c9af629c75a3da93e7458b35519"
     },
     {
       "path": "docs/defense/qualification-manifest.json",
       "mode": "100644",
-      "bytes": 3166,
-      "sha256": "7d504b77a6776118e681486e6875558b7a5586fa33f0a62a9483b583afae1a36"
+      "bytes": 3801,
+      "sha256": "628da0d44e7ad128c250e1ed226a8b94a737d1d17a7a3160b647829f6748dd7a"
     },
     {
       "path": "docs/offline-edition/BOOT_DISCOVERY_APPROVAL_CONTROLS.md",
@@ -44451,10 +44451,16 @@
       "sha256": "b1404414196db6697d1e54c2fd1b17d13f53300f534f19111ad183118c96b880"
     },
     {
+      "path": "scripts/qualification/defense-case-checks.sh",
+      "mode": "100644",
+      "bytes": 794,
+      "sha256": "71f48b0f0b77fde1bb8a057ab7691019ba08d61f0a52e24b2c92b42d5cf482bc"
+    },
+    {
       "path": "scripts/qualification/defense-case-manifest.mjs",
       "mode": "100644",
-      "bytes": 2428,
-      "sha256": "50b0c9da6e7380e7d6dbb90661bf50e273a83b6bb4d71c853b88a258f4ab07f0"
+      "bytes": 2631,
+      "sha256": "5f4c3c0f52a887a96a2f3d2f8f0482a129a921b1a5bf24f2fe94c839fe984814"
     },
     {
       "path": "scripts/regen-calc-routes.mjs",

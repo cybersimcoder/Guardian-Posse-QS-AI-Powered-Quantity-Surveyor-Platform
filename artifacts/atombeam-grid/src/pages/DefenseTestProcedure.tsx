@@ -2,7 +2,7 @@ import { useState } from "react";
 import { API_BASE, LOCAL_HUB_MODE } from "@/lib/api";
 import manifest from "../../../../docs/defense/qualification-manifest.json";
 
-const cli = "pnpm --filter @workspace/api-server exec tsx src/scripts/run-ai-escape-replay.ts";
+const cli = "PENTEST_WEBHOOK_ALLOWLIST=approved-callback.example.invalid pnpm --filter @workspace/api-server exec tsx src/scripts/run-ai-escape-replay.ts";
 const steps = [
   ["Pin the source", "Record the Git commit, check for local edits, and run the source-manifest check. The manifest binds declared file bytes, not a signed release."],
   ["Start the isolated worker", "Run the CLI below. The parent passes a reduced environment without application credentials. The child must install fetch, TCP, TLS and DNS guards before checking any target; its execution and report size are bounded."],
@@ -59,7 +59,10 @@ export default function DefenseTestProcedure() {
       <span className="dc-mono">STEP {i + 1}</span><strong>{title}</strong><p>{text}</p>
     </li>)}</ol>
     <p><strong>Run from the repository root after installing the pinned dependencies:</strong></p>
-    <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><code>{`node scripts/qualification/defense-case-manifest.mjs --check\n${cli}\nbash artifacts/api-server/scripts/test-with-ephemeral-db.sh src/services/aiEscapeSimulation.policy-denial.test.ts src/services/aiEscapeSimulation.isolation.test.ts src/routes/ai-escape-pentest.auth.integration.test.ts src/routes/ai-escape-pentest.persistence.test.ts\npnpm --filter @workspace/atombeam-grid exec vitest run src/pages/DefenseCase.test.tsx src/pages/DefenseRecordedChecks.test.tsx src/pages/DefenseTestProcedure.test.tsx src/pages/defenseRecordedApi.test.ts`}</code></pre>
+    <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><code>{`node scripts/qualification/defense-case-manifest.mjs --check\n${cli}\nbash scripts/qualification/defense-case-checks.sh`}</code></pre>
+    <p>The CLI command uses a test-only reserved allowlist for local URL validation. It does not change
+      production policy or send callbacks. Without configured allowlist policy, the webhook check must WARN,
+      not silently PASS. The regression script contains the exact test filenames.</p>
     <p>Historical determinism, frame sealing and audit integrity are not executed by these eight checks.
       Representative prompt/session checks do not prove all production routes are isolated.
       The regression wrapper requires PostgreSQL tools and uses a disposable database, never the operational CRM database.</p>

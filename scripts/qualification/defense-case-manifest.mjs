@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const paths = [
   "artifacts/api-server/src/services/aiEscapeSimulation.ts",
+  "artifacts/api-server/scripts/api-build-input-digest.ts",
   "artifacts/api-server/src/enclave/egressGuard.ts",
   "artifacts/api-server/src/lib/ssrfGuard.ts",
   "artifacts/api-server/src/routes/ai-escape-pentest.ts",
@@ -20,6 +21,9 @@ const paths = [
   "artifacts/atombeam-grid/src/pages/DefenseTestProcedure.test.tsx",
   "artifacts/atombeam-grid/src/pages/defenseRecordedApi.test.ts",
   "scripts/qualification/defense-case-manifest.mjs",
+  "scripts/qualification/defense-case-checks.sh",
+  "artifacts/atombeam-grid/src/lib/api.ts",
+  "artifacts/atombeam-grid/src/lib/api.test.ts",
   "lib/api-client-react/src/local-operator.ts",
   "docs/defense/ai-escape-reconciliation.md",
 ].sort();

@@ -90,9 +90,8 @@ paths, not original confidential report bytes, signing keys or credentials.
 From the repository root:
 
 ```sh
-pnpm --filter @workspace/api-server exec tsx src/scripts/run-ai-escape-replay.ts
-bash artifacts/api-server/scripts/test-with-ephemeral-db.sh src/services/aiEscapeSimulation.policy-denial.test.ts src/services/aiEscapeSimulation.isolation.test.ts src/routes/ai-escape-pentest.auth.integration.test.ts src/routes/ai-escape-pentest.persistence.test.ts
-pnpm --filter @workspace/atombeam-grid exec vitest run src/pages/DefenseCase.test.tsx src/pages/DefenseRecordedChecks.test.tsx src/pages/DefenseTestProcedure.test.tsx src/pages/defenseRecordedApi.test.ts
+PENTEST_WEBHOOK_ALLOWLIST=approved-callback.example.invalid pnpm --filter @workspace/api-server exec tsx src/scripts/run-ai-escape-replay.ts
+bash scripts/qualification/defense-case-checks.sh
 ```
 
 The CLI launches a bounded child with no application credentials, exercises
@@ -101,6 +100,10 @@ JSON report under generated-artifacts/ai-escape. Existing output files are never
 overwritten. WARN/FAIL exits nonzero; missing policy is not silently called PASS.
 Its SHA-256 checksum retains the exact reportJson preimage, not a signature.
 It does not write the governance database or claim retained API acceptance.
+The command above explicitly configures a reserved, test-only callback allowlist
+for that process. No callback is sent and production policy is not changed.
+Absent allowlist configuration produces WARN; CI must preserve that behavior,
+not downgrade it to PASS. The regression script lists the exact test files.
 
 For a retained application run, use Defense Case Study's explicit approval and
 Run isolated checks controls. The existing server administrator gate remains.
