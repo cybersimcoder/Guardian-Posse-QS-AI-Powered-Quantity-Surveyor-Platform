@@ -2244,3 +2244,17 @@ mtime_ms = 1791819135350
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ffcb743c-1bf8-42d9-9942-b2efaac9c337/e8081759-cfa2-4736-ac86-aa8f2d4d1deb"
 storage_version_token = "1791819182532599"
 content_type = "text/html"
+
+[[outputs]]
+id = "M42oeyMOVjSa3egsAHjRR"
+uri = "file://docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md"
+type = "text"
+title = "Guardian Relay — Sanitized API Contract"
+description = "Verified route and authentication requirements, credential-presence limits, mutation restrictions, and maintained worker lifecycle. No secret values or tokens."
+logical_id = "90047e01-f551-45f8-b855-93a63ac821e4"
+content_hash = "sha256:2a4f708a991432c5a19f2213b25d44bb62826bd82e2fbd60c89cbf4e7db7a8c3"
+size = 7578
+mtime_ms = 1791834633138
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/90047e01-f551-45f8-b855-93a63ac821e4/6843192c-b5c8-414f-bd28-dd4094daea2c"
+storage_version_token = "1791834958887202"
+content_type = "text/markdown"

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getApiBase } from "@/lib/api";
+import { FullHubOperationsGuide } from "./FullHubOperationsGuide";
 
 type Delivery = {
   schema: string;
@@ -84,6 +85,7 @@ export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
     <p>Integrated SpiderClaw and Nucleus require their own target evidence. Existing Sovereign Pi 1
       and pentesting/HAK5 Pi 2 retain separate credentials, roles and signed heartbeat checks.
       Cloud-owned records and unsupported offline integrations remain restricted.</p>
+    <FullHubOperationsGuide />
   </section>;
 }
 

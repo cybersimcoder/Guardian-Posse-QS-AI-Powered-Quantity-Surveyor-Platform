@@ -539,7 +539,9 @@ if [ ! -f "$_NUCLEUS_CODEBOOK" ]; then
   # nucleus-field; its default field mode can start without claiming approval.
   _NUCLEUS_CODEBOOK=""
 fi
-_API_BASE="http://localhost:${PORT:-8080}/api"
+# The SDK appends /api/nucleus/field/* itself. A trailing /api here would
+# address /api/api/nucleus/field/* and reject otherwise valid signed events.
+_API_BASE="http://localhost:${PORT:-8080}"
 
 # The two field processes must never share an identity or sequence state.
 # Only the macOS installation path provisions Keychain credentials here;

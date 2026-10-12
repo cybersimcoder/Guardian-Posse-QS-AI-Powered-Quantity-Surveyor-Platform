@@ -30,3 +30,18 @@ without checking actual ownership could introduce a duplicate service.
 proposing startup changes. Verify component identity and health separately;
 listeners alone do not establish readiness. Do not restart legacy registrations
 merely because their last exit status is nonzero.
+
+Missing default codec listeners or newer per-codec log files do not establish
+that the codec children exited. The installed supervisor may use another log
+layout or may not have launched those children at all.
+
+**Why:** A physical Mac had a live shared Hub, gateway, API and sibling listeners
+but none of the newer expected codec-log files. Looking up assumed directories
+could not distinguish missing launch instructions from an actual child failure.
+
+**How to apply:** Inspect the owned installed launchd configuration, its declared
+stdout/stderr and wrapper log paths, and the selected installed startup script.
+Return bounded, sanitized metadata only. Treat source text as a launch hint and
+shared-log errors as unattributed history until execution evidence links them.
+Never revive a stale dedicated job or restart the whole Hub to resolve this
+diagnostic uncertainty.

@@ -15,8 +15,12 @@ credential history, existing state, encrypted pending events and supervision.
    PEM, queue keys, `.env.offline`, journals or platform tokens.
    When a codec listener is absent, use `mac-nucleus-log-summary.py` on the
    physical Mac as the installation user, without sudo, after transferring the
-   reviewed helper. It reads only bounded codec-log tails and returns fixed
-   error categories and timestamps, never raw lines. Missing files, unrecognized
+   reviewed helper. It discovers safe log paths from the owned Hub launchd plist,
+   including its log wrapper arguments, rather than assuming a newer log layout.
+   It reads bounded shared-log tails and returns fixed error categories,
+   timestamps, and installed startup text hints, never raw lines or configuration
+   contents. Shared-Hub categories are not automatically attributed to the codecs.
+   Missing files, unrecognized
    errors, and historical listener messages do not establish a running signer
    or a root cause. It performs no credential lookup, startup, or repair.
 3. Confirm the live runtime node matches that role's public enrollment request.

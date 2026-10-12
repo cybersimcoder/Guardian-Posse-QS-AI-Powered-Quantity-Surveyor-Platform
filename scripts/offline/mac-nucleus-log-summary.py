@@ -5,6 +5,7 @@ import json
 import os
 import pathlib
 import platform
+import plistlib
 import re
 import stat
 
@@ -53,28 +54,79 @@ def summarize(path):
     return result
 
 
+def read_owned_small(path, limit):
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
+        raise ValueError("UNSAFE_CONFIGURATION_PATH")
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(descriptor, "rb") as stream:
+        opened = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(opened.st_mode) or opened.st_uid != os.getuid()
+                or (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino)
+                or opened.st_size > limit):
+            raise ValueError("CHANGED_OR_OVERSIZED_CONFIGURATION")
+        value = stream.read(limit + 1)
+        if len(value) > limit:
+            raise ValueError("OVERSIZED_CONFIGURATION")
+        return value
+
+
+def collect_declared(home):
+    report = {
+        "scope": "declared shared-Hub log history; codec attribution and execution unverified",
+        "rawLogLinesReturned": False, "keychainAccess": "NOT_REQUESTED",
+        "servicesRestarted": False, "filesWritten": False, "logs": [],
+    }
+    try:
+        config = plistlib.loads(read_owned_small(
+            home / "Library/LaunchAgents/com.guardianposse.hub.plist", LIMIT))
+        if not isinstance(config, dict) or config.get("Label") != "com.guardianposse.hub":
+            raise ValueError("UNEXPECTED_HUB_LABEL")
+        args = config.get("ProgramArguments", [])
+        if not isinstance(args, list) or not all(isinstance(arg, str) for arg in args):
+            raise ValueError("INVALID_ARGUMENT_METADATA")
+    except Exception:
+        return {**report, "configuration": "DECLARED_CONFIGURATION_UNAVAILABLE"}
+    report["configuration"] = "OWNED_HUB_PLIST_READ"
+    candidates = [("launchd-stdout", config.get("StandardOutPath")),
+                  ("launchd-stderr", config.get("StandardErrorPath"))]
+    candidates += [("argument-log", arg) for arg in args[:64]]
+    seen = set()
+    for source, value in candidates:
+        if not isinstance(value, str) or not pathlib.Path(value).is_absolute():
+            continue
+        path = pathlib.Path(value)
+        if (path.suffix.lower() not in (".log", ".out", ".err", ".stdout", ".stderr", ".txt")
+                or "credentials" in path.parts or path.name.startswith(".env")):
+            continue
+        if value not in seen and len(seen) < 8:
+            seen.add(value)
+            report["logs"].append({"source": source, **summarize(path)})
+    if not report["logs"]:
+        report["logDiscovery"] = "NO_SAFE_LOG_PATHS_DECLARED"
+    starts = [arg for arg in args[:64] if pathlib.Path(arg).is_absolute()
+              and arg.endswith("/scripts/offline/start.sh")]
+    report["startup"] = {"result": "SINGLE_STARTUP_SCRIPT_NOT_IDENTIFIED"}
+    if len(starts) == 1:
+        try:
+            script = read_owned_small(pathlib.Path(starts[0]), 262144).decode("utf-8")
+            active = "\n".join(line for line in script.splitlines()
+                               if not line.lstrip().startswith("#"))
+            report["startup"] = {
+                "result": "STARTUP_TEXT_HINTS_NOT_EXECUTION_PROOF",
+                "encoderModeAssignment": bool(re.search(r"\b(?:NUCLEUS|NEURPAC)_MODE=['\"]?encoder\b", active)),
+                "decoderModeAssignment": bool(re.search(r"\b(?:NUCLEUS|NEURPAC)_MODE=['\"]?decoder\b", active)),
+                "sdkReference": "nucleus-sdk" in active or "nucleus-field" in active,
+            }
+        except Exception:
+            report["startup"] = {"result": "STARTUP_SCRIPT_UNREADABLE"}
+    return report
+
+
 def main():
     if platform.system() != "Darwin" or os.getuid() == 0:
         raise SystemExit("Run as the installation user on the physical Mac, without sudo.")
-    home = pathlib.Path.home()
-    locations = {
-        "hub-private-logs": home / "GuardianPosseHub/.nucleus/logs",
-        "hub-legacy-logs": home / "GuardianPosseHub/logs",
-        "user-library-logs": home / "Library/Logs/Guardian Posse",
-    }
-    results = []
-    for location, directory in locations.items():
-        if directory.is_symlink():
-            results.append({"location": location, "result": "SKIPPED_LINKED_DIRECTORY"})
-            continue
-        for role in ("encoder", "decoder"):
-            results.append({"location": location, **summarize(
-                directory / ("nucleus-" + role + ".log"))})
-    print(json.dumps({
-        "scope": "read-only log clues; not a root-cause or live-feed verdict",
-        "rawLogLinesReturned": False, "keychainAccess": "NOT_REQUESTED",
-        "servicesRestarted": False, "filesWritten": False, "logs": results,
-    }, indent=2))
+    print(json.dumps(collect_declared(pathlib.Path.home()), indent=2))
 
 
 if __name__ == "__main__":

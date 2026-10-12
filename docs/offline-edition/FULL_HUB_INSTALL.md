@@ -98,3 +98,145 @@ GP_RTOS native acceptance and complete action-chain evidence are separate facts.
 
 Missing evidence is a blocker. No physical installation, mission, active scan,
 database restore, default-branch update or publication is performed by these notes.
+
+## Open Local SpiderClaw full Hub and governance
+
+On the Mac, these commands only open existing pages. Port 5173 is the default
+Guardian UI port; replace it with the actual installed value.
+
+```sh
+/usr/bin/open "http://localhost:5173/spiderclaw-agent-hub?tab=status"
+/usr/bin/open "http://localhost:5173/hub-governance"
+/usr/bin/open "http://localhost:5173/pcm4-stack"
+/usr/bin/open "http://localhost:5173/gp-rtos-ai"
+```
+
+Check fresh local SpiderClaw status, model availability, actual process ownership
+and degraded states. Deterministic local output is not an AI Governor decision.
+Opening a page does not start a mission or establish native RTOS acceptance.
+
+## LSOA development command — not installed-release acceptance
+
+From the reviewed complete repository root, only if the intended instance is
+not already running:
+
+```sh
+pnpm --filter @workspace/lsoa-agent run dev
+```
+
+This builds and launches Electron and writes build outputs. Use the qualified
+native app for installed operation; do not launch a duplicate, replace an active
+runtime, or call a development build a signed release.
+
+## Nucleus: listeners are not data acceptance
+
+Use the actual field ports; defaults are encoder 7340 and decoder 7341:
+
+```sh
+curl --fail --silent --show-error --max-time 5 http://127.0.0.1:7340/health
+curl --fail --silent --show-error --max-time 5 http://127.0.0.1:7341/health
+curl --fail --silent --show-error --max-time 5 http://127.0.0.1:7340/status
+curl --fail --silent --show-error --max-time 5 http://127.0.0.1:7341/status
+```
+
+Inspect locally: correct modes, distinct preserved node identities, session and
+sequence, exact codebook metadata, primary receiver and independent mirror state.
+Where field API authentication is configured, status needs the approved Bearer
+token through the local secure client; never paste it into chat. The SDK appends
+`/api/nucleus/field/*` to the receiver base. The maintained launcher now supplies
+the origin without an extra `/api`; verify the actual installed version before
+assuming this correction is present. Preserve actual API port 18080 and nginx
+ownership on an existing target when applicable.
+
+Require two advancing owner-bound signed observations from both roles in the
+Hub Nucleus view, receiver acknowledgement and retained receipt re-verification.
+Enrollment, a queue entry, listener, HTTP 200 and loaded JSON do not prove this.
+
+After explicit approval for a local native OS-telemetry observation, and only
+with a compatible Apple Silicon SDK and configured decoder forwarding:
+
+```sh
+curl --fail --silent --show-error --max-time 30 \
+  -H 'Content-Type: application/json' \
+  -d '{"source":"native-host-telemetry","verifyRoundtrip":true}' \
+  http://127.0.0.1:7340/encode
+```
+
+This produces evidence, not merely a read-only probe. Require `ok=true`,
+`source=native-host-telemetry`, `roundtrip.verified=true`, exact restored-byte/hash
+agreement, verified blocks, matching session/head, and retained encoder/decoder
+receipts. Repeat only in the approved observation scope. `data field required`
+means the installed runtime does not support this request: stop, do not fabricate
+data, reset sessions, rotate keys or rerun retained builds. Never share raw output
+payloads, private configuration, queue files or logs.
+
+## GCQ codebooks: prepare, approve, then load
+
+Generate a new candidate in a separate reviewed source stage with an unused
+output—not over the working Hub's active codebook:
+
+```sh
+bash scripts/offline/build-codebook.sh
+```
+
+This writes `.nucleus/codebook.json`. A private corpus needs separately recorded
+training/use approval. Review provenance, signed publication, applicable PCM4
+approval and representative workload qualification. Computing a candidate's
+digest does not independently approve that same candidate.
+
+For a **fresh approved startup only**, bind to the independently approved digest:
+
+```sh
+printf 'Independently approved codebook digest: '
+IFS= read -r NUCLEUS_CODEBOOK_APPROVED_DIGEST
+export NUCLEUS_CODEBOOK_APPROVED_DIGEST
+node -e 'const c=require("./.nucleus/codebook.json"); if(!/^[a-f0-9]{64}$/i.test(process.env.NUCLEUS_CODEBOOK_APPROVED_DIGEST||"") || c.artifactDigest !== process.env.NUCLEUS_CODEBOOK_APPROVED_DIGEST) process.exit(1)' &&
+bash scripts/offline/start.sh
+```
+
+Do not run `start.sh` over the existing supervised Hub. Its recovery and exact
+service interruption/cutover need separate approval. Both field services must
+report the same exact approved artifact digest and intended mode; null or
+default-uniform metadata is not an approved active GCQ book.
+Loaded GCQ metadata does not prove production NC2-LZ77 uses that book.
+NC2 remains the lossless production path; Codebook Full stays evaluation-only
+until its independent gates pass. See
+`scripts/offline/MAC-HUB-CODEBOOK-PUBLICATION.md` and
+`scripts/offline/mac-nucleus-controlled-update.md` in the reviewed source.
+
+## VeriGate receipts and deterministic PCM/RTOS recall
+
+For each explicitly approved supported workflow, retain the action/correlation
+ID, verified actor/node scope, policy and approval references, input/output
+digests, actual execution steps/tool results and terminal outcome. Distinguish
+completed, denied, failed, expired and interrupted from missing evidence.
+
+In Hub Governance, locate the relevant project receipt and CRTA history.
+For VeriGate require the actual verdict/receipt, issuer authority, signature,
+source/freshness binding and linked predecessor. Recall the record after reload
+and re-verify it. Nucleus codec receipts are not automatically VeriGate verdicts;
+a sender's relayed label is not receiver-bound acknowledgement.
+
+Recall the same correlation ID across PCM decision, execution evidence, terminal
+receipt and applicable GP_RTOS evidence. Check deterministic ordering,
+sequence/predecessor continuity and tamper rejection. Missing or unsupported
+adapters remain explicit gaps: menus and a hosted POSIX harness cannot prove
+native appliance enforcement or that every action is tracked.
+Full coverage requires qualified adapters at every relevant execution boundary.
+
+## Preserve the existing GP relay
+
+Selected approved receiver: `https://ai-comic-art.replit.app`.
+Local relay inspection uses GET `/api/relay/status` with a verified app-session
+Bearer token; GP read inspection additionally needs administrator permission.
+`KOJIE_API_KEY` is not accepted by those relay inspection routes.
+Presence of `GP_RELAY_ID`, `GP_RELAY_JWT_SECRET`, `GP_RELAY_READ_SIGNING_KEY` and
+`CROSS_PLATFORM_SSO_SECRET` is not proof of receiver match.
+
+No generic same-relay configuration PATCH endpoint is established. Admin
+provision and signed activation are mutations, not routine diagnostics; activation
+does not itself enforce the selected identity. Do not invoke either to solve
+an unknown match, provision a replacement, rotate keys or enable actions.
+The deployed control app is Autoscale, so in-process heartbeats are not an
+always-running guarantee. See the complete sanitized source contract in
+`docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md`.
