@@ -76,7 +76,10 @@ dashboard. Treat this as a requested end-to-end outcome, not an achieved claim.
 **Why:** The operator explicitly requested independent verification of this
 demo outcome on 2026-10-12.
 
-**How to apply:** Establish the intended input-stream scope before promising
-universal routing. Qualify that actual stream, the participating codec/book,
-measured delivered-byte costs and fresh retained dashboard readback; source
-tests or a manual payload demonstration cannot substitute for the live path.
+**How to apply:** The operator selected **All Hub application data**, not a
+single telemetry workload or all network traffic. Account for participating
+application ingress, service handoff, stored business payloads and import/export
+paths. Qualify the participating codec/book, measured delivered-byte costs and
+fresh retained dashboard readback; source tests or a manual payload demonstration
+cannot substitute for the live path. This scope choice does not authorize
+credential interception, network changes or disruption of the working Mac.

@@ -2258,3 +2258,17 @@ mtime_ms = 1791834633138
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/90047e01-f551-45f8-b855-93a63ac821e4/6843192c-b5c8-414f-bd28-dd4094daea2c"
 storage_version_token = "1791834958887202"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "W-boFcolkQQP9EQwSsrBB"
+uri = "file://docs/reviews/HUB_APPLICATION_DATA_DEMO_READINESS.md"
+type = "text"
+title = "All Hub Application Data — Demo Readiness Review"
+description = "Independent-review findings, verified 11-application inventory, Nucleus/codebook routing gaps and end-to-end acceptance criteria. Current verdict: NOT_READY; no host or relay changes performed."
+logical_id = "6b7f04f7-b699-4b4f-9862-b5cac7790255"
+content_hash = "sha256:4da66fdc611f4d43dc7f6fd7ada923a833bb3a5051ce12b79d8e4d2d3eebe124"
+size = 9836
+mtime_ms = 1791835888338
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6b7f04f7-b699-4b4f-9862-b5cac7790255/010dce17-ea75-42dd-a50d-039f2f1f9a80"
+storage_version_token = "1791835922804815"
+content_type = "text/markdown"
