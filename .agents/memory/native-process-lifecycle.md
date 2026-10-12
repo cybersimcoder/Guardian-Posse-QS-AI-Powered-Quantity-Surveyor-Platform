@@ -15,6 +15,18 @@ and drained output with a bounded watchdog. Confirm the process group is gone
 before calling a result stopped; preserve UNKNOWN if termination is unverified.
 This runtime observation is not an independent OS access observer.
 
+Treat a live isolated-build worker adopted by PID 1, alongside a RUNNING
+receipt, as supervision-unverified rather than a supervised build still progressing.
+
+**Why:** Mac field observations showed continuing dependency activity from an
+adopted worker while a separate attempt had failed. Receipt state and log growth
+did not establish that the original builder could advance or record completion.
+
+**How to apply:** Verify current process identity and exclusive group membership
+before any authorized stop. Conditional approval to stop a newer duplicate does
+not authorize stopping the remaining older worker. Preserve stale receipts;
+use a separately eligible recorded failure for retained-store recovery.
+
 Separate test-runner startup/completion failures from assertion failures.
 
 **Why:** In this workspace, the Node worker-based test runner repeatedly timed
