@@ -2230,3 +2230,17 @@ mtime_ms = 1791807027118
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/84bf890f-155d-4e82-b982-a16b6efa222a/64ad15fd-233f-49b8-a2e3-4595378c4e66"
 storage_version_token = "1791807064407958"
 content_type = "text/html"
+
+[[outputs]]
+id = "aLW6wXaDfm_ooe9-0VtzI"
+uri = "file://tmp/guardian-kojie-production-verification.html"
+type = "html"
+title = "Guardian–Kojie verification — master merge confirmed"
+description = "All six required PR checks passed and the protected master merge is verified. Production relay authentication, evidence approval, signing and hardware acceptance remain separately bounded."
+logical_id = "ffcb743c-1bf8-42d9-9942-b2efaac9c337"
+content_hash = "sha256:e57f1243e41b73c2ae749104ac11b9c28e142e91542582d2935d9227d582c39e"
+size = 11544
+mtime_ms = 1791819135350
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ffcb743c-1bf8-42d9-9942-b2efaac9c337/e8081759-cfa2-4736-ac86-aa8f2d4d1deb"
+storage_version_token = "1791819182532599"
+content_type = "text/html"
