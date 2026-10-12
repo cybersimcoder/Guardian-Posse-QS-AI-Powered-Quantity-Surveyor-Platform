@@ -2272,3 +2272,17 @@ mtime_ms = 1791835888338
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6b7f04f7-b699-4b4f-9862-b5cac7790255/010dce17-ea75-42dd-a50d-039f2f1f9a80"
 storage_version_token = "1791835922804815"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "TEsj9oVcc7TKjVHjeEj9k"
+uri = "file://docs/offline-edition/FULL_HUB_INSTALL.md"
+type = "text"
+title = "Full Mac Hub — Installation and Operating Guide"
+description = "Which installer to use, explicit install.sh --full-hub delegation, preservation of the working Mac, decoder forwarding, automatic-operation boundaries and live calculator measurement requirements."
+logical_id = "930dfcd3-1078-45ac-bc88-fae020982bf7"
+content_hash = "sha256:b9d09808c177c9ef39dba25ecb49ee9b4de35a91da882669a8af24b8d33efa9e"
+size = 16451
+mtime_ms = 1791836583854
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/930dfcd3-1078-45ac-bc88-fae020982bf7/a21aa066-1848-4cc7-9d07-d4ede7088c9d"
+storage_version_token = "1791836959947730"
+content_type = "text/markdown"

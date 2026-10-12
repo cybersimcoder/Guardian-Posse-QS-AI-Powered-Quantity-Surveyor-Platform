@@ -542,6 +542,9 @@ fi
 # The SDK appends /api/nucleus/field/* itself. A trailing /api here would
 # address /api/api/nucleus/field/* and reject otherwise valid signed events.
 _API_BASE="http://localhost:${PORT:-8080}"
+# The encoder forwards to the actual local decoder port by default. Preserve
+# an explicitly approved endpoint; never infer receiver admission from config.
+_NUCLEUS_DECODER_ENDPOINT="${DECODER_ENDPOINT_URL:-http://127.0.0.1:${NUCLEUS_DECODER_PORT}/decode}"
 
 # The two field processes must never share an identity or sequence state.
 # Only the macOS installation path provisions Keychain credentials here;
@@ -562,7 +565,7 @@ _nucleus_role_env() {
 }
 
 if [ -f "$_NUCLEUS_CODEBOOK" ]; then
-  echo "Starting Nucleus Encoder on http://localhost:${NUCLEUS_ENCODER_PORT} (pre-built codebook loaded) ..."
+  echo "Starting Nucleus Encoder on http://localhost:${NUCLEUS_ENCODER_PORT} (codebook path configured; runtime load unverified) ..."
 else
   echo "Starting Nucleus Encoder on http://localhost:${NUCLEUS_ENCODER_PORT} ..."
   echo "  !! TIP: run 'bash scripts/offline/build-codebook.sh' to generate an optimised codebook"
@@ -573,6 +576,7 @@ fi
   exec node "$LOG_STREAM" "$LOG_DIR/nucleus-encoder.log" -- env \
     PORT="$NUCLEUS_ENCODER_PORT" NUCLEUS_MODE=encoder \
     NUCLEUS_API_URL="$_API_BASE" NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
+    DECODER_ENDPOINT_URL="$_NUCLEUS_DECODER_ENDPOINT" \
     pnpm --filter @guardian-posse/nucleus-sdk run dev
 ) &
 ENCODER_PID=$!
@@ -594,7 +598,7 @@ for _fport in "$NUCLEUS_ENCODER_PORT" "$NUCLEUS_DECODER_PORT"; do
     sleep 1
   done
 done
-echo "  -> Nucleus field servers ready"
+echo "  -> Nucleus field startup attempted; the readiness receipt below determines health."
 
 # ── Guardian QS frontend ──────────────────────────────────────────────────────
 # Port 5000 is reserved by macOS AirPlay Receiver on macOS 12+, causing a

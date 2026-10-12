@@ -81,9 +81,10 @@ GRC/codec participation; backend coverage must still be traced per workflow.
 2. **The installed native path is unqualified.** A source-only receiver-base
    correction does not update the Mac. Verify its actual source, supervisor,
    ports, signer identities and per-role logs before any approved cutover.
-3. **Decoder forwarding is not guaranteed by the launcher.** The encoder needs
-   an approved decoder endpoint for verified roundtrips; otherwise the SDK
-   rejects that request. The existing installed configuration remains unknown.
+3. **Installed decoder forwarding remains unverified.** The maintained launcher
+   now supplies the actual local decoder endpoint by default and preserves an
+   explicit endpoint. This source correction is not an installed repair.
+   Without forwarding, the SDK rejects verified-roundtrip requests.
 4. **Codebook metadata is not compression participation.** The field roundtrip
    retains original block bytes and restores from those bytes. Its codeword
    ratio is not measured delivered or wire savings. NC2 is a separate lossless

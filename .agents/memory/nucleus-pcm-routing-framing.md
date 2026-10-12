@@ -83,3 +83,15 @@ paths. Qualify the participating codec/book, measured delivered-byte costs and
 fresh retained dashboard readback; source tests or a manual payload demonstration
 cannot substitute for the live path. This scope choice does not authorize
 credential interception, network changes or disruption of the working Mac.
+
+The intended operator experience is a switch-to-Hub cable connection followed
+by automatic supported codebook, PCM and compression operations, with live
+dashboard measurements aligned to calculator inputs.
+
+**Why:** The operator reiterated this installation/data-flow goal and expects
+operations without a manual click for every application record.
+
+**How to apply:** Automate qualified runtime operations under bounded standing
+authority, not self-approval or production promotion of new books. Match
+calculator and measured workload identity, byte basis and interval; cable
+connectivity alone never establishes application routing or measured savings.

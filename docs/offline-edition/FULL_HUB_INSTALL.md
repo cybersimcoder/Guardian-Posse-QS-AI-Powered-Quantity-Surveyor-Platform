@@ -16,6 +16,39 @@ Database migration/cutover requires the existing reviewed backup/recovery gates.
 
 ## Mac preparation and installation
 
+### Which install script should I use?
+
+The maintained full native Mac Hub installer is
+`scripts/offline/install-mac-hub.sh`, inside the complete repository.
+It is not a new root-level `install.sh` or a standalone installation package.
+
+| Script / command | Purpose |
+|---|---|
+| `bash scripts/offline/install-mac-hub.sh --full-platforms` | Maintained full native Mac installer; only for an approved target/source transition. |
+| `bash scripts/offline/install.sh --full-hub` | Explicit convenience entry point delegating to the same Mac installer with `--full-platforms`; forwards Mac installer options. |
+| `bash scripts/offline/install.sh` | Existing generic offline setup; unchanged, not the full-Mac selector. |
+| `bash scripts/offline/start.sh` | Starts the configured runtime; not a source update or safe command to launch over an existing supervised Hub. |
+
+If the Mac file tree lacks `scripts/offline/install-mac-hub.sh`, that checkout
+does not contain the maintained installer. The web download contains installer
+source only; saving it does not update the complete checkout, SDK or application
+builds. Stage a reviewed complete source separately, preserving the working
+source and state. Do not move a downloaded script to the repository root or
+execute it from Downloads. The installer rejects an incomplete source checkout.
+
+Read-only checks from the complete repository root:
+
+```sh
+test -f scripts/offline/install-mac-hub.sh && echo "Mac Hub installer present"
+bash scripts/offline/install-mac-hub.sh --help
+bash scripts/offline/install.sh --full-hub --help
+```
+
+**Existing working Mac: do not run a second full install now.** Preserve the
+existing gateway, source, state and keys. Use the separately approved migration,
+recovery and exact-service cutover procedure in
+`scripts/offline/mac-nucleus-controlled-update.md`.
+
 The maintained installer requires macOS, existing Node.js 22+ and pnpm 10.26.1.
 PostgreSQL and Ollama use the existing native Homebrew path. For strict offline
 installation, prerequisites, the pnpm store, qualified native dependency binaries
@@ -147,6 +180,13 @@ token through the local secure client; never paste it into chat. The SDK appends
 the origin without an extra `/api`; verify the actual installed version before
 assuming this correction is present. Preserve actual API port 18080 and nginx
 ownership on an existing target when applicable.
+The maintained launcher now forwards encoder roundtrip requests to
+`http://127.0.0.1:${NUCLEUS_DECODER_PORT}/decode` by default. It preserves an
+explicitly configured `DECODER_ENDPOINT_URL`. Verify the actual installed
+runtime supports this behavior; a source update is not an installed repair.
+Full-Mac refreshes preserve nonempty configured encoder/decoder URLs rather
+than overwriting them with defaults. Actual startup ports and API proxy
+destinations must still agree; preserve approved custom settings.
 
 Require two advancing owner-bound signed observations from both roles in the
 Hub Nucleus view, receiver acknowledgement and retained receipt re-verification.
@@ -240,3 +280,35 @@ an unknown match, provision a replacement, rotate keys or enable actions.
 The deployed control app is Autoscale, so in-process heartbeats are not an
 always-running guarantee. See the complete sanitized source contract in
 `docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md`.
+
+## Automatic application data flow, dashboard and calculator alignment
+
+The required scope is **all Hub application data**: operational inputs/outputs,
+service handoffs, stored business payloads and import/export paths. A cable from
+the existing switch gives the Hub network access; it neither intercepts other
+devices' traffic nor creates the application's Nucleus adapters. Preserve the
+existing gateway and Pi identities; do not alter network routing to clear a
+telemetry warning.
+
+Open `/hub-governance` on the actual local Guardian UI for the Nucleus
+operational dashboard. Under an approved standing policy, supported compression,
+receipt emission and telemetry refresh should run without a manual click for
+each record. This does not authorize self-approval of a generated codebook,
+automatic production promotion, new agent actions or new source capture.
+
+Each participating application needs a qualified adapter, an approved input
+scope, exact-byte restoration, retained receipts and fresh dashboard readback.
+Codebook preparation, independent approval, activation and revocation stay
+separate. A loaded digest alone does not prove the book affects compressed bytes.
+
+Calculator comparisons must use the same application/workload, input-byte
+basis, measurement interval, codec/version and exact codebook/mode as the live
+data path. Include encoded payload, attributable transport bytes, headers,
+framing/corrections and codebook delivery. Keep expansion negative. Do not feed
+a codeword-only ratio into a calculator as if it were measured bandwidth savings.
+Missing measurements remain unmeasured; estimates stay explicitly labeled.
+
+**Current boundary:** the universal application pipeline and automatic live
+calculator linkage remain NOT_READY. Installing or starting the Hub does not
+prove or enable them. See
+`docs/reviews/HUB_APPLICATION_DATA_DEMO_READINESS.md` for coverage and acceptance.

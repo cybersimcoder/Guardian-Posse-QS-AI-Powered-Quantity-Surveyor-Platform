@@ -12,6 +12,10 @@
 # Usage:
 #   bash scripts/offline/install.sh [--db-url <postgresql://...>] [--port <number>]
 #                                   [--update-url | --repair]
+#   bash scripts/offline/install.sh --full-hub [Mac Hub installer options]
+#     Explicit full-Mac entry point; delegates to install-mac-hub.sh
+#     with --full-platforms. Requires a reviewed complete source checkout.
+#     Do not use this to reinstall or restart an occupied working Hub.
 #
 #   --db-url      Override the auto-derived DATABASE_URL (e.g. custom port,
 #                 Unix socket, or remote host).  If omitted and .env.offline
@@ -30,6 +34,28 @@
 # before creating it.
 
 set -euo pipefail
+
+# FULL_HUB_DISPATCH_BEGIN
+# Explicit selection only: existing generic install/repair behavior is unchanged.
+_REQUEST_FULL_HUB=0
+_FULL_HUB_ARGS=(--full-platforms)
+for _install_arg in "$@"; do
+  case "$_install_arg" in
+    --full-hub|--full-platforms) _REQUEST_FULL_HUB=1 ;;
+    *) _FULL_HUB_ARGS+=("$_install_arg") ;;
+  esac
+done
+if [ "$_REQUEST_FULL_HUB" = 1 ]; then
+  _full_hub_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  _full_hub_installer="$_full_hub_dir/install-mac-hub.sh"
+  [ -f "$_full_hub_installer" ] || {
+    echo "ERROR: scripts/offline/install-mac-hub.sh is missing. Obtain the reviewed complete source checkout; do not use a standalone downloaded script." >&2
+    exit 1
+  }
+  echo "Full Mac Hub: delegating to scripts/offline/install-mac-hub.sh --full-platforms."
+  exec bash "$_full_hub_installer" "${_FULL_HUB_ARGS[@]}"
+fi
+# FULL_HUB_DISPATCH_END
 
 # ---------------------------------------------------------------------------
 # Argument parsing

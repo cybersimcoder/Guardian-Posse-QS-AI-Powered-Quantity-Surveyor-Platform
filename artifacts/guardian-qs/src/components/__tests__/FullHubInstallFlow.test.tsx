@@ -15,6 +15,19 @@ const delivery = {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("full Hub install flow", () => {
+  it("documents the explicit existing-install entry point and automatic-operation boundaries", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => delivery }));
+    render(<FullHubInstallFlow apiBase="" />);
+    await screen.findByRole("link", { name: "Native installer source" });
+    const selection = screen.getByTestId("full-hub-script-selection");
+    expect(selection.textContent).toContain("bash scripts/offline/install.sh --full-hub");
+    expect(selection.textContent).toContain("is not an upgrade command");
+    const automation = screen.getByTestId("full-hub-automation-boundary");
+    expect(automation.textContent).toContain("all Hub application data");
+    expect(automation.textContent).toContain("automatic codebook approval");
+    expect(automation.textContent).toContain("same application/workload");
+    expect(automation.textContent).toContain("remain NOT_READY");
+  });
   it("exposes only the installation guide through the existing public router", () => {
     const app = fs.readFileSync(path.resolve(process.cwd(), "src/App.tsx"), "utf8");
     expect(app).toContain('if (normalized === "/full-hub-install") return <PublicShell><FullHubInstallPage /></PublicShell>;');

@@ -158,6 +158,12 @@ fi
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 REPO_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+for _required_source_file in package.json scripts/offline/start.sh scripts/offline/check-full-hub-links.mjs lib/nucleus-sdk/package.json; do
+  [ -f "$REPO_ROOT/$_required_source_file" ] || {
+    echo "ERROR: incomplete Mac Hub source checkout; required file missing: $_required_source_file. A downloaded installer alone is not an installation package." >&2
+    exit 1
+  }
+done
 if [ -n "$EXPECTED_SOURCE_COMMIT" ]; then
   _source_pin_result="$(bash "$REPO_ROOT/scripts/offline/verify-mac-hub-source-pin.sh" "$REPO_ROOT" "$EXPECTED_SOURCE_COMMIT")" ||
     { echo "ERROR: source provenance failed before host changes." >&2; exit 1; }
@@ -845,8 +851,14 @@ else
   if [ -n "$MODEL_OVERRIDE" ] || [ "$MODEL_ENV_BACKFILL" = 1 ]; then
     set_env_var "AI_LOCAL_MODEL" "$OLLAMA_MODEL"
   fi
-  set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:7340"
-  set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
+  # Existing field destinations are operator configuration, not defaults to
+  # overwrite during a full-Hub refresh. Backfill only an absent setting.
+  if ! grep -q '^NUCLEUS_ENCODER_URL=.' "$ENV_FILE"; then
+    set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:${NUCLEUS_ENCODER_PORT:-7340}"
+  fi
+  if ! grep -q '^NUCLEUS_DECODER_URL=.' "$ENV_FILE"; then
+    set_env_var "NUCLEUS_DECODER_URL" "http://localhost:${NUCLEUS_DECODER_PORT:-7341}"
+  fi
   set_env_var "NPM_CONFIG_IGNORE_PNPMFILE" "true"
   set_env_var "npm_config_ignore_pnpmfile" "true"
   set_env_var "COREPACK_ENABLE_NETWORK" "0"

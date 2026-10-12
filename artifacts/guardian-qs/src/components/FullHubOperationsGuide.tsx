@@ -141,5 +141,22 @@ export function FullHubOperationsGuide() {
         at 16 minutes. Idle scaling, cold starts and restarts can interrupt timers. Source
         behavior is not proof of the exact running worker version.</p>
     </section>
+    <section className="space-y-2" data-testid="full-hub-automation-boundary">
+      <h3 className="font-semibold text-emerald-300">7. Automatic application data flow and measured calculator inputs</h3>
+      <p>The acceptance scope is all Hub application data: workflow inputs/outputs, service handoffs,
+        stored business payloads and import/export paths. Connecting an Ethernet cable to the
+        existing switch supplies network access; it does not intercept other switch traffic or
+        install the missing application adapters. Do not change the working gateway or enable scans.</p>
+      <p>Open Hub Governance for the Nucleus operational dashboard. Approved runtime compression,
+        receipt emission and telemetry refresh should not need a click per record. This is not
+        automatic codebook approval: candidate preparation, independent approval, activation
+        and revocation retain their separate authority. Missing adapters remain coverage gaps.</p>
+      <p>Align calculator comparisons to the same application/workload, input-byte basis, time
+        window, codec/version and exact book/mode. Use measured encoded/restored byte counts,
+        delivery/framing overhead and verified roundtrips; leave missing values unmeasured.
+        Codeword ratios, runtime counters and estimates are not measured wire savings.
+        The current all-application pipeline and automatic calculator linkage remain NOT_READY,
+        not features enabled by running the installer.</p>
+    </section>
   </section>;
 }
