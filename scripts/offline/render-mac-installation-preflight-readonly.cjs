@@ -1,0 +1,28 @@
+"use strict";
+const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
+const escape = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function build() {
+  const bytes = fs.readFileSync(path.join(__dirname, "mac-installation-preflight-readonly.cjs"));
+  const digest = crypto.createHash("sha256").update(bytes).digest("hex");
+  const script = `const source = Buffer.from('${bytes.toString("base64")}', 'base64');
+if (require('node:crypto').createHash('sha256').update(source).digest('hex') !== '${digest}')
+  throw Error('STOP: preflight delivery checksum mismatch');
+const module = { exports: {} };
+new Function('require', 'module', 'exports', source.toString('utf8'))(require, module, module.exports);
+try { console.log(JSON.stringify(module.exports.collect(), null, 2)); process.exitCode = 20; }
+catch { console.error('{"status":"STOP","reason":"PREFLIGHT_OBSERVATION_FAILED","writesPerformed":false,"productionReady":false}'); process.exitCode = 21; }`;
+  return { digest, script, command: `/usr/bin/env -u NODE_OPTIONS -u NODE_PATH node <<'GP_MAC_INSTALL_PREFLIGHT'\n${script}\nGP_MAC_INSTALL_PREFLIGHT\n` };
+}
+function render() {
+  const { digest, command } = build();
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac installation — read-only preflight</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:960px;margin:40px auto;padding:0 22px;color:#17263a;background:#f6f8fb}h1{line-height:1.2}section{background:white;border:1px solid #d9e0ea;padding:22px;margin:20px 0;border-radius:10px}textarea{width:100%;height:300px;box-sizing:border-box;font:12px/1.5 monospace}button{padding:10px 18px;background:#173e6c;color:white;border:0;border-radius:5px;cursor:pointer}code{overflow-wrap:anywhere}.warning{border-left:5px solid #bd7c16}</style>
+<h1>Mac installation: read-only preflight</h1><p>Prepared 12 October 2026. Observation only — not installation authorization.</p>
+<section class="warning"><strong>Protect the working Mac.</strong><p>Run only in Mac Terminal, as your normal user, without sudo. Use your existing trusted Node 22+; do not install or upgrade tools for this check. The completed <code>GuardianPosseHub-isolated-build.P9N64Y</code> stage must not be rebuilt or resumed.</p></section>
+<section><h2>What this command observes</h2><ul><li>Apple Silicon, normal-user context and current Node version.</li><li>Working Hub and known review/recovery folder metadata; application configuration permissions without reading its contents.</li><li>Free disk space, FileVault status, and bounded read-only Git checkout/commit identity.</li><li>Hub-linked source folder presence and passive local listener metadata for ports 8080 and 18080.</li></ul><p>Listener presence does not identify the runtime or prove that either port is configured correctly. Folder presence does not prove applications work. Working-tree changes and effective ACL access remain unverified. The GitHub reference <code>d822ad8615a540bb4f8da738d6a73b54e78efbf1</code> is a verified source reference, not an instruction to update your working checkout.</p></section>
+<section><h2>What it never does</h2><p>No builds, resume attempts, package-manager calls, application-code execution, HTTP requests, database queries, backups/restores, service changes, private-key/application-configuration-body reads, Pi contact or target file writes. Git may read its own repository metadata/configuration; no credential values are requested or emitted. Worktree status/diff is omitted to avoid repository-defined filter execution. Native observation subprocesses may run; they are not application startup. No raw subprocess errors, private filenames, usernames, process IDs or credentials are returned.</p></section>
+<section><h2>Copy into Mac Terminal</h2><p>Copy the entire command below. It carries the observer in memory, so no newer helper needs to exist on the Mac. The embedded SHA-256 catches delivery changes; it is not a release signature.</p><button onclick="navigator.clipboard.writeText(document.getElementById('command').value).then(()=>document.getElementById('copy-status').textContent='Copied').catch(()=>document.getElementById('copy-status').textContent='Select the command and copy manually')">Copy preflight command</button> <span id="copy-status" role="status"></span><p><textarea id="command" readonly spellcheck="false" aria-label="Complete read-only Mac preflight command">${escape(command)}</textarea></p><p>Observer SHA-256: <code>${digest}</code></p></section>
+<section><h2>Return only the sanitized JSON</h2><p>The expected report remains <code>NOT_READY</code> even when all metadata checks succeed. Exit code 20 is intentional. <code>MISSING</code>, <code>UNSAFE</code>, <code>UNKNOWN</code> and <code>DIFFERENT_PRESERVE</code> are observations to review — not permission to repair, delete or update anything. A cloud or non-Apple-Silicon invocation stops before native probes.</p><p>Paste only the final JSON into the chat. Do not send <code>.env</code> files, credentials, private keys, database archives or raw service logs.</p></section>
+<section><h2>Still required before installation</h2><p>Qualify the original private Node/pnpm pair, independently verify release signatures and exact delivered bytes, accept recovery and schema review, identify the loaded runtime, qualify login/data/workflows and Nucleus/PCM behavior, preserve Pi identities, and obtain explicit approval for any installation, activation or rollback actions. This preflight does not satisfy those gates.</p></section></html>`;
+}
+module.exports = { build, render };

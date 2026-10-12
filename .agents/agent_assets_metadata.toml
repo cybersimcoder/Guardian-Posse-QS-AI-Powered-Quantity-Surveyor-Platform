@@ -2216,3 +2216,17 @@ mtime_ms = 1791665914030
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7f858893-3d4c-4a66-a322-c1b6e65d3d09/b345da87-4553-45e5-a11f-68e9529e3dc6"
 storage_version_token = "1791665934185562"
 content_type = "text/html"
+
+[[outputs]]
+id = "6PNtFcKJONd8GgpYAWq1B"
+uri = "file://generated-artifacts/mac-installation-preflight-readonly.html"
+type = "html"
+title = "Mac Installation — Read-Only Preflight"
+description = "Self-contained copy-and-paste Mac command, safety limits, expected sanitized JSON, and remaining installation gates. Tested locally; not yet executed on the Mac."
+logical_id = "84bf890f-155d-4e82-b982-a16b6efa222a"
+content_hash = "sha256:34dba867c7ab4249c1b34be066c76d4186bdc006484093f803f8e784203a1889"
+size = 16232
+mtime_ms = 1791807027118
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/84bf890f-155d-4e82-b982-a16b6efa222a/64ad15fd-233f-49b8-a2e3-4595378c4e66"
+storage_version_token = "1791807064407958"
+content_type = "text/html"
