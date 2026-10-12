@@ -1,7 +1,7 @@
 import { Switch, Route, Redirect, Router as WouterRouter } from "wouter";
 import { useLayoutEffect, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ClerkProvider, useUser } from "@clerk/react";
+import { ClerkProvider, useAuth, useUser } from "@clerk/react";
 import { shadcn } from "@clerk/themes";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -100,6 +100,7 @@ setClerkAuthMode(Boolean(clerkPubKey));
 // ── Clerk cookie → verified API session lifecycle ────────────────────────────
 function ClerkExchangeEffect() {
   const { user, isLoaded } = useUser();
+  const { getToken } = useAuth();
   const subject = user?.id ?? null;
   const previousSubject = useRef<string | null | undefined>(undefined);
 
@@ -109,8 +110,8 @@ function ClerkExchangeEffect() {
       queryClient.clear();
     }
     if (isLoaded) previousSubject.current = subject;
-    setClerkIdentityLoaded(isLoaded, subject);
-  }, [isLoaded, subject]);
+    setClerkIdentityLoaded(isLoaded, subject, () => getToken({ skipCache: true }));
+  }, [isLoaded, subject, getToken]);
 
   return null;
 }

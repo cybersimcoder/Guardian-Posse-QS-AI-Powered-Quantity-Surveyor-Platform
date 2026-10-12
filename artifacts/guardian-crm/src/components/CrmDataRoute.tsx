@@ -1,6 +1,6 @@
-import { useRef, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { SignInButton } from "@clerk/react";
-import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
+import { AlertCircle, Loader2, Lock, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { retryClerkSession, useGpAuthState } from "@/lib/gp-auth";
 
@@ -12,13 +12,22 @@ interface CrmDataRouteProps {
 function SessionStatus({ clerkAvailable }: { clerkAvailable: boolean }) {
   const auth = useGpAuthState();
   const retryAvailable = auth.status === "error" || auth.status === "loading" && !!auth.subject;
-  const retryWait = auth.retryAt != null && auth.retryAt > Date.now();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    setNow(Date.now());
+    if (auth.retryAt == null || auth.retryAt <= Date.now()) return;
+    const timer = setTimeout(() => setNow(Date.now()), auth.retryAt - Date.now() + 1);
+    return () => clearTimeout(timer);
+  }, [auth.retryAt]);
+  const retryWait = auth.retryAt != null && auth.retryAt > now;
 
   return (
     <div className="flex min-h-64 flex-col items-center justify-center gap-3 border border-border/40 bg-card/20 p-6 text-center" role="status" data-testid="crm-auth-gate">
       {auth.status === "error"
         ? <AlertCircle className="h-7 w-7 text-red-400" />
-        : <Loader2 className="h-7 w-7 animate-spin text-primary" />}
+        : auth.status === "signed-out"
+          ? <Lock className="h-7 w-7 text-primary" />
+          : <Loader2 className="h-7 w-7 animate-spin text-primary" />}
       <div className="space-y-1">
         <p className="font-mono text-sm text-foreground">
           {auth.status === "signed-out"

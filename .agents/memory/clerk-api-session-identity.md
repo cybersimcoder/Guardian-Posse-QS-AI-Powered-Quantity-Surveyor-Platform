@@ -7,7 +7,7 @@ An API-session wrapper for a verified Clerk login must retain the canonical serv
 
 **Why:** Subscription and trial records may already use the Clerk subject. Falling back to the email after changing authentication transport can hide an existing purchase or create an apparently new trial for the same person.
 
-**How to apply:** For Talent Scout's established session exchange, verify the Clerk session on the server before preserving its subject in the signed API session. Use the existing API-session transport consistently. Never mint identity from a client-supplied user ID; keep genuine legacy email-keyed sessions distinct.
+**How to apply:** For established Talent Scout and CRM session exchanges, verify the Clerk session on the server before preserving its subject in the signed API session. A fresh SDK credential authenticates only the exchange; CRM calls continue using the subject-bound API session, not a shared SDK-token getter. Never mint identity from a client-supplied user ID; keep genuine legacy email-keyed sessions distinct.
 
 Client caches and editable state must follow the stable actor, not a token fragment or the current email alone.
 
@@ -25,7 +25,7 @@ Bound the entire browser-to-API session handoff, including SDK credential acquis
 
 **Why:** A pending handoff can leave the completion page waiting indefinitely and make a retry button ineffective. A loaded Clerk user alone does not prove that the API received an acceptable credential.
 
-**How to apply:** Account changes must cancel pending work; failures must survive route transitions and remain visible. Automated checks of these states do not establish that an existing user's published browser session now works.
+**How to apply:** Account changes must cancel pending work; failures must survive route transitions and remain visible. Retry controls must update when their cooldown expires without depending on navigation or another auth event. Automated checks of these states do not establish that an existing user's published browser session now works.
 
 A verified Clerk request subject and a subsequent provider user lookup are separate trust steps. A temporary lookup outage or rate limit must fail closed without being mislabeled as an invalid browser session. Explicit handoff retries should acquire a fresh SDK credential, not replay a potentially stale cached one.
 

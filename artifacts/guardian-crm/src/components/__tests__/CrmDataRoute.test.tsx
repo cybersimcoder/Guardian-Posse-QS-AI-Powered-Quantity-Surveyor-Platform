@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CrmDataRoute } from "../CrmDataRoute";
 import { useGpAuthState } from "@/lib/gp-auth";
 
@@ -48,6 +48,7 @@ function renderGate(clerkAvailable = false) {
 }
 
 describe("CRM data route auth gate", () => {
+  afterEach(() => vi.useRealTimers());
   beforeEach(() => {
     authMock.state = { status: "loading", subject: null, error: null, retryAt: null };
     authMock.retry.mockReset();
@@ -127,5 +128,22 @@ describe("CRM data route auth gate", () => {
     expect(screen.getByTestId("crm-auth-gate")).toHaveTextContent("Session exchange failed");
     fireEvent.click(screen.getByTestId("button-crm-auth-retry"));
     expect(authMock.retry).toHaveBeenCalledOnce();
+  });
+
+  it("enables retry when the cooldown expires without navigation", async () => {
+    vi.useFakeTimers();
+    authMock.state = { status: "error", subject: "actor-a", error: "Session unavailable", retryAt: Date.now() + 4000 };
+    renderGate();
+    expect(screen.getByTestId("button-crm-auth-retry")).toBeDisabled();
+    await act(async () => { await vi.advanceTimersByTimeAsync(4001); });
+    expect(screen.getByTestId("button-crm-auth-retry")).toBeEnabled();
+    fireEvent.click(screen.getByTestId("button-crm-auth-retry"));
+    expect(authMock.retry).toHaveBeenCalledOnce();
+  });
+
+  it("does not show an animated loading icon after sign-out", () => {
+    authMock.state = { status: "signed-out", subject: null, error: null, retryAt: null };
+    renderGate();
+    expect(screen.getByTestId("crm-auth-gate").querySelector(".animate-spin")).toBeNull();
   });
 });

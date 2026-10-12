@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
+import { CrmSessionExchangeTimeout, requestCrmSessionExchange, type ClerkSessionCredentialGetter } from "./crm-session-exchange";
 
 /**
  * CRM's API-session token lifecycle. Clerk's browser cookie is exchanged by the
- * API server; the Clerk SDK bearer token and client-supplied user ids are never
- * sent to the exchange endpoint.
+ * API server. A Clerk SDK session credential may authenticate that exchange;
+ * client-supplied user ids never establish identity.
  */
 export const GP_SESSION_TOKEN_KEY = "gp_session_token";
 const LEGACY_TOKEN_KEY = "gp_token";
@@ -35,6 +36,7 @@ let expiryTimer: ReturnType<typeof setTimeout> | null = null;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let platformSnapshot: GpAuthState | null = null;
 let cooldownUntil = 0;
+let clerkCredentialGetter: ClerkSessionCredentialGetter | null = null;
 
 export function isClerkAuthEnabled(): boolean {
   return clerkMode;
@@ -149,12 +151,9 @@ async function exchangeClerkSession(subject: string, forced = false): Promise<vo
     const controller = new AbortController();
     activeController = controller;
     try {
-      const response = await fetch(`${getApiBase()}/api/auth/clerk-exchange`, {
-        method: "POST",
-        credentials: "same-origin",
-        signal: controller.signal,
-      });
-      const body = await response.json().catch(() => ({})) as { token?: unknown; error?: unknown; retryAfterMs?: unknown };
+      const { response, body } = await requestCrmSessionExchange(
+        `${getApiBase()}/api/auth/clerk-exchange`, controller, clerkCredentialGetter,
+      );
       if (requestGeneration !== generation || state.subject !== subject) return;
       if (!response.ok) throw Object.assign(new Error(typeof body.error === "string" ? body.error : `CRM session exchange failed (HTTP ${response.status}).`), {
         response, body,
@@ -162,7 +161,8 @@ async function exchangeClerkSession(subject: string, forced = false): Promise<vo
       if (typeof body.token !== "string") throw new Error("CRM session exchange returned no API session token.");
       markReady(body.token, subject);
     } catch (error) {
-      if (controller.signal.aborted || requestGeneration !== generation || state.subject !== subject) return;
+      if ((controller.signal.aborted && !(error instanceof CrmSessionExchangeTimeout))
+        || requestGeneration !== generation || state.subject !== subject) return;
       activeController = null;
       const response = (error as { response?: Response }).response;
       const body = (error as { body?: { retryAfterMs?: unknown } }).body ?? {};
@@ -190,13 +190,15 @@ async function exchangeClerkSession(subject: string, forced = false): Promise<vo
 
 /** Set up the auth mode synchronously, before any CRM consumer reads storage. */
 export function setClerkAuthMode(enabled: boolean) {
+  generation += 1;
+  clearTimers();
+  activeController?.abort();
+  activeController = null;
+  clerkCredentialGetter = null;
   clerkMode = enabled;
   clerkIdentityLoaded = false;
   cooldownUntil = 0;
   if (!enabled) {
-    clearTimers();
-    activeController?.abort();
-    activeController = null;
     const token = getPlatformToken();
     publish({
       status: token ? "ready" : "signed-out",
@@ -211,8 +213,13 @@ export function setClerkAuthMode(enabled: boolean) {
 }
 
 /** Keep loading non-authoritative: a prior browser JWT is never trusted for a new Clerk actor. */
-export function setClerkIdentityLoaded(isLoaded: boolean, subject: string | null) {
+export function setClerkIdentityLoaded(
+  isLoaded: boolean,
+  subject: string | null,
+  getCredential: ClerkSessionCredentialGetter | null = null,
+) {
   clerkIdentityLoaded = isLoaded;
+  clerkCredentialGetter = isLoaded && subject ? getCredential : null;
   if (!clerkMode || !isLoaded) {
     if (clerkMode) {
       activeController?.abort();
