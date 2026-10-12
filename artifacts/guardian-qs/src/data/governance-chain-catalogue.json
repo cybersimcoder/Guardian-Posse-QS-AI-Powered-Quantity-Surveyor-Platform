@@ -939,6 +939,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardian-qs:CrtaCertificates",
+      "name": "Crta Certificates",
+      "path": "/crta-certificates",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "CrtaCertificates",
+      "source": "artifacts/guardian-qs/src/pages/CrtaCertificates.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": false,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:CspPostureDash",
       "name": "Csp Posture Dash",
       "path": "/csp-dashboard",
