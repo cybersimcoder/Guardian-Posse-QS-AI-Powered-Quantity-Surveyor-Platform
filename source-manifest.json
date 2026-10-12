@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "4dba9339114e9fa2862b7bb9caf92fc034461e4a",
+  "workspaceCommit": "3d57362a95c2c92690b2abe781b89f48e7954315",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "905684f1a603ee5e311ac5b6fd253bacb99ca5a4f08242306c57ed64194890c2",
+  "inventorySha256": "cacdd80f86b70f4d3b54ba6376914c95f1b23ad653342a72ecc5578eaae882d4",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -22895,8 +22895,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/HubGovernance.nativeScope.test.tsx",
       "mode": "100644",
-      "bytes": 3240,
-      "sha256": "7ced58698d5f415225ed25640dbeac886e15eaaf0f118205dc01d0fbb876eef6"
+      "bytes": 3494,
+      "sha256": "51d4cc48a2afe5d7aff8d4d521ee431f8cb90c7d94f0851888b1e83b18413221"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/HubGovernanceCompatibility.test.tsx",
