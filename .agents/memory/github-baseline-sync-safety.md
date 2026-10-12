@@ -64,6 +64,18 @@ An active provider connection does not prove that the shell's existing Git
 credential helper works; do not request OAuth reconnection solely from that
 failure when authorized API operations still succeed.
 
+An active Git-provider connection may not be exposed by the generic integration
+data helpers. An empty helper result does not prove its authorization is revoked.
+
+**Why:** The provider reported an active Git/CLI connection while generic
+connection lookup returned no usable client; the approved provider CLI channel
+still verified the live private repository and branch.
+
+**How to apply:** Follow the provider-specific connection instructions, use only
+approved secure credential consumption, and never print or persist credentials.
+Check the live branch and preserve divergent commits through a reviewed merge;
+never infer fast-forward safety from an old tracking reference.
+
 **Why:** The provider connection reported active while default Git
 authentication failed, but the existing authorized GitHub API client could
 verify the repository, protections and live refs.

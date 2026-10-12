@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "d08e39b32117d8fce5798e07aed0d6d07d9a2d2e",
-  "binding": "inventoried-source-subset-not-claim-of-complete-legacy-repository-or-identical-history",
-  "inventorySha256": "5f39d011c4eddf82fcd2873295a89f6f16a429c5d708040279b3730337157155",
+  "workspaceCommit": "4dba9339114e9fa2862b7bb9caf92fc034461e4a",
+  "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
+  "inventorySha256": "905684f1a603ee5e311ac5b6fd253bacb99ca5a4f08242306c57ed64194890c2",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -27,60 +27,6 @@
       "sha256": "516d961abca5143596faef438659c8a2a4bbf9a864202fbeac6be6e7774d06a5"
     },
     {
-      "path": ".gitattributes",
-      "mode": "100644",
-      "bytes": 337,
-      "sha256": "9fd3b16507e6aff205bfc3dff246b2e182d134976c94ed93f55d850867a411cd"
-    },
-    {
-      "path": ".github/workflows/lint.yml",
-      "mode": "100644",
-      "bytes": 882,
-      "sha256": "4021222d965f9f9faad18e640f928067a8d59775aa67d884dbba65e6a0878c07"
-    },
-    {
-      "path": ".github/workflows/mac-hub-baseline.yml",
-      "mode": "100644",
-      "bytes": 3021,
-      "sha256": "0d3d13f97f219455be028679651d8525674d15f21aa28c4fc1d5491297fe4ac2"
-    },
-    {
-      "path": ".github/workflows/qs-platform-regressions.yml",
-      "mode": "100644",
-      "bytes": 2680,
-      "sha256": "1346e98711b4815c6e909d3c9a27bc7d0ce79c799d998350342f77341fd2e995"
-    },
-    {
-      "path": ".github/workflows/qs-source-sync.yml",
-      "mode": "100644",
-      "bytes": 2300,
-      "sha256": "72035494e68167b06914a0ec98673b1d6ab944e24987262478d8c671be71c69f"
-    },
-    {
-      "path": ".github/workflows/release-installer.yml",
-      "mode": "100644",
-      "bytes": 14300,
-      "sha256": "fa84704d7299df422e2f340ce753a007dbb99e65ff25be457e3c788ff63a9d44"
-    },
-    {
-      "path": ".github/workflows/release-lsoa-agent.yml",
-      "mode": "100644",
-      "bytes": 9896,
-      "sha256": "dcc77736e1d6f068f97e6b498846304a8242d60451e97ebc8e1294d1b57a3e62"
-    },
-    {
-      "path": ".github/workflows/security-audit.yml",
-      "mode": "100644",
-      "bytes": 867,
-      "sha256": "768b3014f69486a2f7e29eedc5c60b58e85c9d0e31a1b2230ba55d6847b403e1"
-    },
-    {
-      "path": ".github/workflows/sovereign-pi-arcs-guard.yml",
-      "mode": "100644",
-      "bytes": 1106,
-      "sha256": "d9364d64f688252a7fede042a229802213d135861f072638c669bcd5b56666a5"
-    },
-    {
       "path": ".gitignore",
       "mode": "100644",
       "bytes": 1912,
@@ -91,18 +37,6 @@
       "mode": "100644",
       "bytes": 56,
       "sha256": "1ded4f26f4851b35dae702edd5719d1be5ff31db6983858d088d5e6593ea7c99"
-    },
-    {
-      "path": ".pi-bundle-package.json",
-      "mode": "100644",
-      "bytes": 3418,
-      "sha256": "8f46404a672a23bd94768c57c590dee9ecb1301f66b0629787fac55bc7c5caba"
-    },
-    {
-      "path": ".replitignore",
-      "mode": "100644",
-      "bytes": 1163,
-      "sha256": "2b02c3fe9049e30d57c71ca3e3b1aaa6be45beaf17023114e1f84b43eb74aa92"
     },
     {
       "path": "artifacts/ai-governance-evidence/.replit-artifact/artifact.toml",
@@ -2189,14 +2123,14 @@
     {
       "path": "artifacts/api-server/src/lib/guardianPosseRelay.test.ts",
       "mode": "100644",
-      "bytes": 16675,
-      "sha256": "ee1f87034028f18fe0dda13949ce4d167ecb3bb3415b706dce257ec1fa458a8d"
+      "bytes": 17767,
+      "sha256": "3503234239a90aff6983283ae031629e34cf99f65d375e7d85dff2bfd861c6e0"
     },
     {
       "path": "artifacts/api-server/src/lib/guardianPosseRelay.ts",
       "mode": "100644",
-      "bytes": 53958,
-      "sha256": "d81799d707d399cf6fa9370d667a11a8a0f73c257c71ff27e438723d73709cc7"
+      "bytes": 54369,
+      "sha256": "98be4ed1492f40f323ec584d1a06f449841a4eef64311e481ce025826ef8015c"
     },
     {
       "path": "artifacts/api-server/src/lib/hunterQuota.smoke.test.ts",
@@ -9803,14 +9737,14 @@
     {
       "path": "artifacts/api-server/src/services/gpRelayReadClient.test.ts",
       "mode": "100644",
-      "bytes": 15335,
-      "sha256": "9d49e934d9c70a0e3461cbcf5552023ad0d6e063ed78538fae8027ed7f251e39"
+      "bytes": 17609,
+      "sha256": "d0af30f5fb56b05413835291948cedf272c3f92e8f16a47f6769cf502bac86bd"
     },
     {
       "path": "artifacts/api-server/src/services/gpRelayReadClient.ts",
       "mode": "100644",
-      "bytes": 12388,
-      "sha256": "afe8fda2229fddf5d0c9923f4448f8ce9f8f636f5db8dd7f97a9be42c89144ed"
+      "bytes": 12217,
+      "sha256": "e7d1837cde0bf60002623513e7b5c5e59af76826c30b8f7965e3eb7f89ac6b89"
     },
     {
       "path": "artifacts/api-server/src/services/guardianConnectionFabric.test.ts",
@@ -19949,8 +19883,8 @@
     {
       "path": "artifacts/guardian-qs/src/App.tsx",
       "mode": "100644",
-      "bytes": 66276,
-      "sha256": "768942a6418fefe038f068bdca379e544156492fea2029fe15ced1554699db8e"
+      "bytes": 66410,
+      "sha256": "8a914b3652fece0b5d5c6680a81825182790cca2097610fbe0a24a5da15bbbfd"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/ActiveBridgesCard.smoke.test.tsx",
@@ -20123,8 +20057,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.localCommand.test.tsx",
       "mode": "100644",
-      "bytes": 3237,
-      "sha256": "c3f0a9e7fcafdadc77a3e9e1df66ba88bed2d136d721a8f6e33100275630ef86"
+      "bytes": 3469,
+      "sha256": "5d0ab5fbb96dfd7bd9422c9766c196dcf4da573a7a97700c9acd638dd1f893b7"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.mobileHamburger.test.tsx",
@@ -20135,8 +20069,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.operationalFlow.test.tsx",
       "mode": "100644",
-      "bytes": 4207,
-      "sha256": "5776da449bf704fed3f787142102c78a051a0c274eb251cb8a84759124ca1937"
+      "bytes": 4307,
+      "sha256": "52ae7ca27f123e31d3e004b055ccf9fdcdabe8401129115b2228e6e09e0e6a2e"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.sovereigntyAccess.test.tsx",
@@ -20691,6 +20625,18 @@
       "sha256": "7869aeae270ccb39058a1c7b79c6b414f9816b4f2c249d62a9c88ffcf138eccc"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/GpRelayTelemetry.test.tsx",
+      "mode": "100644",
+      "bytes": 3467,
+      "sha256": "b3426c4aec7567bbcfcec961cd4c6c74e94dad4be33e77900e676216ef8b1b6f"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/GpRelayTelemetry.tsx",
+      "mode": "100644",
+      "bytes": 4303,
+      "sha256": "f039726b2099e86fe0e03077eb82ac3725dde8b4d6f05e4a9b4ae3eb94858377"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/GpStackModal.tsx",
       "mode": "100644",
       "bytes": 14844,
@@ -20729,14 +20675,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/HubGovernanceTelemetry.test.tsx",
       "mode": "100644",
-      "bytes": 7615,
-      "sha256": "5a158693797acf5d402df54f54559480a862f4aed79bc9bd25c39bea4d9dcbac"
+      "bytes": 9138,
+      "sha256": "a73d91fdf9e6e972fec97655adaccc030708a49f9324dd4a97b589d452bf8649"
     },
     {
       "path": "artifacts/guardian-qs/src/components/HubGovernanceTelemetry.tsx",
       "mode": "100644",
-      "bytes": 16116,
-      "sha256": "27a590163c6fe2597e677883f225e4b91daec290736d38c295e4e6271923efe9"
+      "bytes": 16862,
+      "sha256": "6d026f19193f34df4ca835957273dec3e47406819394ce2ec93e23aa89b44b89"
     },
     {
       "path": "artifacts/guardian-qs/src/components/KevAlertBanner.tsx",
@@ -20765,8 +20711,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/layout/GlobalNav.tsx",
       "mode": "100644",
-      "bytes": 43754,
-      "sha256": "f21943b29f5c83b4bea7f2d5b1416fb2126d7cf648957865bf0a77e89e4b7e48"
+      "bytes": 43948,
+      "sha256": "9a43eebc41062fe5101506cf003c69983dc8c33c7dc008f02a46f8cde7eb35f1"
     },
     {
       "path": "artifacts/guardian-qs/src/components/layout/MobileCalcSheet.tsx",
@@ -20783,8 +20729,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/layout/Sidebar.tsx",
       "mode": "100644",
-      "bytes": 49967,
-      "sha256": "065c1613e5dff722636b8603aa5af93afdccf95bbc20dd3a1cb7d8edf8b9e903"
+      "bytes": 50161,
+      "sha256": "b5cf5c38b41a27837b6bb566b9c48b830e8b36e764e2984bc08039b57c7fde99"
     },
     {
       "path": "artifacts/guardian-qs/src/components/layout/TopNav.tsx",
@@ -21531,6 +21477,18 @@
       "sha256": "aec9aff7fe41d2b886cacdb95c1d88e601e42d24488ac3c1f6095737acb3fb6f"
     },
     {
+      "path": "artifacts/guardian-qs/src/hooks/use-gp-relay-telemetry.test.tsx",
+      "mode": "100644",
+      "bytes": 2685,
+      "sha256": "71e8b301f2ca18823e51e5f46e383949a20b0e176c6c8c620741540c6efb1acd"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/hooks/use-gp-relay-telemetry.ts",
+      "mode": "100644",
+      "bytes": 1493,
+      "sha256": "995cc5d9456a964c0a39fa8f4d86e2403bfa22b273d12028c0e1a19e52b457a1"
+    },
+    {
       "path": "artifacts/guardian-qs/src/hooks/use-guardian-fabric.ts",
       "mode": "100644",
       "bytes": 11979,
@@ -22063,6 +22021,12 @@
       "mode": "100644",
       "bytes": 2300,
       "sha256": "6cafc9a1dcb7498377f7860f1c514c79573fd92f32d9f535e6fd4c0906b5b998"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/gp-relay-telemetry.ts",
+      "mode": "100644",
+      "bytes": 1514,
+      "sha256": "db54db74bdb765f6e8e410f3f7f58d7e645d8f6c06ae52ac1067972d7d6f06e8"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/guardianBridge.ts",
@@ -22699,6 +22663,12 @@
       "mode": "100644",
       "bytes": 1263,
       "sha256": "3fe5434e27525ba555b05f1a3539a2f1422b5ccf7557a653e11de7b3530166df"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/pages/__tests__/CrtaCertificates.test.tsx",
+      "mode": "100644",
+      "bytes": 2461,
+      "sha256": "4a49351b9565a6191bec72ac552e3c8d01671b3c30ea258973d14677d0b91baf"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/CtfAlignment.smoke.test.tsx",
@@ -24261,6 +24231,12 @@
       "sha256": "204d767f66ef4c3db3a4298f59c61fd7f6adb0b7c110a5e1a115f2111953e1bb"
     },
     {
+      "path": "artifacts/guardian-qs/src/pages/CrtaCertificates.tsx",
+      "mode": "100644",
+      "bytes": 2901,
+      "sha256": "059ec7c971b6ecd31e264dbc9fdb2b8cf1656c23574d94833767b8e6f54f74bc"
+    },
+    {
       "path": "artifacts/guardian-qs/src/pages/CtfAlignment.tsx",
       "mode": "100644",
       "bytes": 23605,
@@ -24611,8 +24587,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/HubGovernance.tsx",
       "mode": "100644",
-      "bytes": 3699,
-      "sha256": "da47b82fc612600a89455b17568a3e5f6f7fc81f13dbf66a39ffea9a6fc5cf90"
+      "bytes": 4148,
+      "sha256": "305279f8e404e030dc2cab72427fe2dfc6e63cc0fc15fb5969ec6af4829077e3"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/HubGovernanceCompatibility.tsx",
@@ -41177,8 +41153,8 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 6567,
-      "sha256": "21b5d667f0f9886e14ce482fd39c6c37a7f92bf03b98089ac3404f8afaa0a063"
+      "bytes": 6628,
+      "sha256": "40bd12525c609fe35c18e226d4b3ea9aa844abc45c9fa4257735e114896a9657"
     },
     {
       "path": "pnpm-lock.yaml",
@@ -42069,6 +42045,12 @@
       "sha256": "8cb8e0d584da2ec48fc2724ca5d371250e193e6ac83eb080ef90ada2fc74f980"
     },
     {
+      "path": "scripts/offline/gp-relay-reconnection.md",
+      "mode": "100644",
+      "bytes": 3837,
+      "sha256": "b69d5572aa931d67de0e902231cf9485201160c76177c8303303e35ea1cad12d"
+    },
+    {
       "path": "scripts/offline/gp-rtos-bridge-contract.mjs",
       "mode": "100644",
       "bytes": 6730,
@@ -42091,6 +42073,12 @@
       "mode": "100644",
       "bytes": 25010,
       "sha256": "704c8aac869eee611a522d41000e92dc158d84be55c27241ba5485fb21a0ca41"
+    },
+    {
+      "path": "scripts/offline/guardian-kojie-production-setup.md",
+      "mode": "100644",
+      "bytes": 4609,
+      "sha256": "fae89812fed33d6eb67b386333e91e9e0434b53ee1c2edee1cac65809e064787"
     },
     {
       "path": "scripts/offline/harden-hub.sh",
@@ -42239,8 +42227,8 @@
     {
       "path": "scripts/offline/install-usb-watcher.sh",
       "mode": "100755",
-      "bytes": 10929,
-      "sha256": "53f4c70bc55016191511087d48d2e08d124118df377cbf6e676d22615e5eb16f"
+      "bytes": 11198,
+      "sha256": "23c4559b71aacb974d4672bd5ccbfdf3994f19ba9d58f376bcccd836f2d87619"
     },
     {
       "path": "scripts/offline/install-verified-stack.sh",
@@ -42269,8 +42257,8 @@
     {
       "path": "scripts/offline/install.sh",
       "mode": "100755",
-      "bytes": 44132,
-      "sha256": "2b11e47ba853a8e7a9d0b214ff6ce06da64a0994b0e02ec5e3bd83f2bf576c88"
+      "bytes": 45671,
+      "sha256": "33325398724153f09c1a9b78ae0d1c1ae913bbc2e9ad38c8330db0c9e95f1193"
     },
     {
       "path": "scripts/offline/installation-receipt.mjs",
@@ -42349,6 +42337,12 @@
       "mode": "100644",
       "bytes": 4507,
       "sha256": "e499779061f862afab84dc1741682da7e9f4db5063c853a565457ec56b58d78a"
+    },
+    {
+      "path": "scripts/offline/mac-existing-hub-installation-notes.md",
+      "mode": "100644",
+      "bytes": 1799,
+      "sha256": "a3bf0ca5cc27c0cb39cf4b1f9870ecd93bfdccc57f02b48bf09972b269481267"
     },
     {
       "path": "scripts/offline/mac-generated-timestamp-guard.cjs",
@@ -42477,6 +42471,18 @@
       "sha256": "a82f37e5c898cdceae15d01e9a2a0b32ddb5fb92b8eeed16dc4921be2f6a1718"
     },
     {
+      "path": "scripts/offline/mac-installation-preflight-readonly.cjs",
+      "mode": "100644",
+      "bytes": 8215,
+      "sha256": "ef7463613c710ae8df27f97df35e21adaeba1f661ffa92e7a4f7c26c366984c2"
+    },
+    {
+      "path": "scripts/offline/mac-installation-preflight-readonly.md",
+      "mode": "100644",
+      "bytes": 2614,
+      "sha256": "08401dbf27e81387ac0ab799a9614e1f2a656d22de44d0550930a9ced3b199c8"
+    },
+    {
       "path": "scripts/offline/mac-isolated-build-source.cjs",
       "mode": "100644",
       "bytes": 7613,
@@ -42553,6 +42559,12 @@
       "mode": "100644",
       "bytes": 9978,
       "sha256": "77baedce5673735067aca24719b09b66b872f5bf9719a9b22f06b9c2b189b1f2"
+    },
+    {
+      "path": "scripts/offline/mac-relay-path-diagnostic-readonly.cjs",
+      "mode": "100644",
+      "bytes": 2986,
+      "sha256": "9849c1db0783d0a3b59d86470d9f0c9ebd79239f5c0aafb60f0b4f8c51dd53dd"
     },
     {
       "path": "scripts/offline/mac-same-cluster-account-discovery-readonly.cjs",
@@ -42789,6 +42801,18 @@
       "sha256": "7a0f30675d07abe046d97c172d92c1db21b14950e53b7855bf662b4316aaf40b"
     },
     {
+      "path": "scripts/offline/production-repository/refresh-source-inventory.mjs",
+      "mode": "100644",
+      "bytes": 3414,
+      "sha256": "18dfb10801ef2253aef30db2567a8f53f020284edccd3f8d79a281ab9a84a020"
+    },
+    {
+      "path": "scripts/offline/production-repository/refresh-source-inventory.test.mjs",
+      "mode": "100644",
+      "bytes": 2981,
+      "sha256": "6f600c01170b4eae66a0f25b57aba15ef9f7d03ded6c80f8faa6aba4a5bc0be4"
+    },
+    {
       "path": "scripts/offline/production-repository/release-workflow.test.mjs",
       "mode": "100644",
       "bytes": 1438,
@@ -42915,6 +42939,12 @@
       "sha256": "d6cfb5d814c08ac65b92d0533661713750f92c130450e9e93ca3e9eda1c7bfc1"
     },
     {
+      "path": "scripts/offline/render-mac-installation-preflight-readonly.cjs",
+      "mode": "100644",
+      "bytes": 5744,
+      "sha256": "2296852cd141698ef65533d9975416f3ebfa2c3ba229b7212f61bda55b25ecb4"
+    },
+    {
       "path": "scripts/offline/render-mac-nucleus-auth-backport-plan.cjs",
       "mode": "100644",
       "bytes": 4776,
@@ -42977,8 +43007,8 @@
     {
       "path": "scripts/offline/seed-regulations.ts",
       "mode": "100644",
-      "bytes": 27139,
-      "sha256": "9ef11130b3169f67741b77e4e2cbaa98259f91b1d5dfad811daa3c8e39da6406"
+      "bytes": 27286,
+      "sha256": "f8bc3a754e788319a5d4aee554f2b2c4e432a2b5b63e74041304fa1258821837"
     },
     {
       "path": "scripts/offline/simulate-partial-install.mjs",
@@ -43263,6 +43293,12 @@
       "sha256": "f6046679c35fdb030611d6f5de7be466c3d4756fbd616f2989eb893068cd1ab4"
     },
     {
+      "path": "scripts/offline/test-install-mac-field-regressions.cjs",
+      "mode": "100644",
+      "bytes": 3468,
+      "sha256": "6e135d6f1723bb61395ca617ac9093ac833125b273859778854b12a155ffe97d"
+    },
+    {
       "path": "scripts/offline/test-install-mac-hub-env.sh",
       "mode": "100755",
       "bytes": 14311,
@@ -43527,6 +43563,12 @@
       "sha256": "4b2560953a5205e4a943f44c3cc1459fb0fbcca975288bb7a068f1e4d1bc5111"
     },
     {
+      "path": "scripts/offline/test-mac-installation-preflight-readonly.cjs",
+      "mode": "100644",
+      "bytes": 8823,
+      "sha256": "83324d34954611ad7a38db449ba228417a2613e1d0a86f935fbf3e3d27f99029"
+    },
+    {
       "path": "scripts/offline/test-mac-nucleus-auth-backport-plan.cjs",
       "mode": "100644",
       "bytes": 6178,
@@ -43565,8 +43607,8 @@
     {
       "path": "scripts/offline/test-mac-nucleus-release-gate.cjs",
       "mode": "100644",
-      "bytes": 1315,
-      "sha256": "e70e6624f9fd476c0b7f103ce1aac4399f63f705a452e813f87deb8cf931e065"
+      "bytes": 1367,
+      "sha256": "21a9c9c733f731e4365b1ff7e4e5b1b9c0e331183de3df042c120f6d4463c557"
     },
     {
       "path": "scripts/offline/test-mac-nucleus-roundtrip.mjs",
@@ -43931,8 +43973,8 @@
     {
       "path": "scripts/offline/verify-mac-hub-review-source.cjs",
       "mode": "100644",
-      "bytes": 2493,
-      "sha256": "bd920487f95b3291bb4260cd8a5651fa0e1bb40fd471be82db611669b66c97ca"
+      "bytes": 2714,
+      "sha256": "d41baccba10bb5a8897906782bfae90e281f68ed260c68c2bdca44f4d4da4036"
     },
     {
       "path": "scripts/offline/verify-mac-hub-source-pin.sh",
@@ -44453,8 +44495,8 @@
     {
       "path": "scripts/spiderclaw-pi/install-isabelle-harness.sh",
       "mode": "100644",
-      "bytes": 25343,
-      "sha256": "babeb62e11f862e6e4dbe2c1bbae9d8657991bb9363ba8f0a36cb8a0709b2c76"
+      "bytes": 25638,
+      "sha256": "651aad6be84768bddbe9c499f9f9ee25f2b9ab8d9fff6e3fb1d17bee0e594ab5"
     },
     {
       "path": "scripts/spiderclaw-pi/install-pentest-pi.sh",
@@ -45064,7 +45106,7 @@
     "Environment and private signing keys",
     "New generated deliverables or compiled installers"
   ],
-  "legacyBoundary": "All baseline tracked files outside this inventory are preserved unchanged, not copied from workspace, inspected as bytes, or requalified.",
+  "legacyBoundary": "Tracked paths outside this source policy remain outside qualification; this inventory does not claim complete repository or runtime acceptance.",
   "automation": {
     "workflow": ".github/workflows/qs-source-sync.yml",
     "status": "WORKFLOW_INCLUDED_EXECUTION_NOT_VERIFIED"
@@ -45080,5 +45122,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Guarded dependency-install resume and interrupted staged launcher writes"
+  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
 }
