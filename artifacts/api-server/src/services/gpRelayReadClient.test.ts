@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   GP_READ_CONTRACT_VERSION,
   gpLegacyRequestSignature,
@@ -12,6 +12,11 @@ const path = "/api/relay/read-v2/security-overview";
 const vectorPath = "/api/relay/read-v2/manifest";
 const legacyPath = "/api/relay/manifest";
 const fixedNonce = "00000000-0000-4000-8000-000000000000";
+
+beforeEach(() => {
+  // Never inherit the operator's actual dedicated signing key into test vectors.
+  vi.stubEnv("GP_RELAY_READ_SIGNING_KEY", undefined);
+});
 
 afterEach(() => {
   vi.unstubAllEnvs();

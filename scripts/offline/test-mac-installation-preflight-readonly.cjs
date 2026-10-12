@@ -4,6 +4,7 @@ const vm = require("node:vm"), fs = require("node:fs"), path = require("node:pat
 const { spawnSync } = require("node:child_process");
 const { collect, SOURCE_REFERENCE } = require("./mac-installation-preflight-readonly.cjs");
 const { build, render } = require("./render-mac-installation-preflight-readonly.cjs");
+const diagnostic = require("./mac-relay-path-diagnostic-readonly.cjs");
 function fixture(options = {}) {
   const calls = [], inspected = [], home = "/native/home";
   const io = {
@@ -127,4 +128,26 @@ test("complete pasted heredoc executes through the real shell and Node, without 
   const report = JSON.parse(r.stdout);
   assert.equal(report.observation, "NOT_COMPLETED");
   assert.equal(report.buildOrResumeInvoked, false);
+});
+test("native relay-path diagnostic reports only metadata and never crosses an unsafe Hub", () => {
+  const f = fixture({ link: "/native/home/GuardianPosseHub" });
+  const report = diagnostic.collect(f.deps);
+  assert.equal(report.artifactParent.reason, "PARENT_NOT_SAFE");
+  assert.equal(f.inspected.some(p => p.endsWith("/artifacts")), false);
+  const text = JSON.stringify(report);
+  for (const privateValue of ["/native/home", "PRIVATE CHILD ERROR", '"p123"'])
+    assert.equal(text.includes(privateValue), false);
+  assert.equal(report.listeners[8080].processCount, 1);
+  assert.equal(report.listeners[8080].otherOwnerObserved, false);
+});
+test("relay-path diagnostic distinguishes extra field codes and stderr without returning their bodies", () => {
+  const f = fixture({ listener: { status: 0, stdout: "p123\nu501\nf4\n", stderr: "PRIVATE WARNING" } });
+  const report = diagnostic.collect(f.deps);
+  assert.deepEqual(report.listeners[8080].fieldCodes, ["f", "p", "u"]);
+  assert.equal(report.listeners[8080].stderrPresent, true);
+  assert.equal(JSON.stringify(report).includes("PRIVATE WARNING"), false);
+  const cloud = fixture();
+  diagnostic.collect({ ...cloud.deps, host: { ...cloud.deps.host, platform: "linux" } });
+  assert.equal(cloud.calls.length, 0);
+  assert.equal(cloud.inspected.length, 0);
 });

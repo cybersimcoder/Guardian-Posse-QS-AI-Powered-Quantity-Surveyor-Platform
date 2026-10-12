@@ -217,7 +217,9 @@ export function selectFleetSyncRelay(
     relay.status !== "revoked",
   );
   const preferred = usable.find(relay => relay.relay_id === preferredRelayId);
-  if (preferred) return preferred;
+  // Refresh credentials for the selected identity; never adopt a different
+  // relay just because its record is newer or the selected relay was revoked.
+  if (preferredRelayId) return preferred ?? null;
   return usable.sort((a, b) =>
     Date.parse(b.created_at ?? "") - Date.parse(a.created_at ?? ""),
   )[0] ?? null;
@@ -273,6 +275,11 @@ async function fleetSync(): Promise<boolean> {
 // ZeroClaw brief: "Store returned relay_id + jwt_secret → set as GP_RELAY_ID +
 // GP_RELAY_JWT_SECRET, Retry checkin — should now succeed."
 async function fleetProvision(): Promise<void> {
+  if (STATIC_RELAY_ID) {
+    console.warn("[Relay] Configured relay identity is pinned; recovery may refresh it but cannot provision a replacement.");
+    await fleetSync();
+    return;
+  }
   const ssoSecret = fleetApiKey();
   if (!ssoSecret) return;
   const path = "/local-agent/api/relay/fleet-provision";
@@ -346,6 +353,14 @@ async function register(): Promise<void> {
     relayState.registered = true;
     relayState.online     = false; // credentials alone do not establish transport
     console.log(`[Relay] Using static credentials. relay_id=${STATIC_RELAY_ID}`);
+    return;
+  }
+
+  if (STATIC_RELAY_ID) {
+    if (await fleetSync()) return;
+    relayState.registered = false;
+    relayState.online = false;
+    console.warn("[Relay] Configured relay has no usable credential; registration of a replacement is blocked.");
     return;
   }
 
@@ -1032,10 +1047,12 @@ export async function submitEvidence(
   receipt: RelayReceipt,
 ): Promise<{ relayed: boolean; status: EvidenceStatus; ack?: EvidenceAck }> {
   if (!relayPermitted()) return { relayed: false, status: "local-only" };
-  // Dormant until a live GP session exists — the documented graceful fallback.
-  // JWT-only sessions (GP_RELAY_ID + GP_RELAY_JWT_SECRET) are valid; no relayApiKey needed.
-  const hasCredentials = relayState.jwtSecret || relayState.relayApiKey;
-  if (!relayState.registered || !relayState.relayId || !hasCredentials) {
+  // Receiver evidence intake uses an owner-approved per-binding secret, never
+  // a Fleet/session/read credential. Pin its relay identity across re-registration.
+  const evidenceSecret = process.env.GP_RELAY_EVIDENCE_SECRET ?? "";
+  const evidenceRelayId = process.env.GP_RELAY_EVIDENCE_RELAY_ID ?? "";
+  if (!relayState.registered || !relayState.relayId || !evidenceSecret.trim() ||
+      !evidenceRelayId || evidenceRelayId !== relayState.relayId) {
     return { relayed: false, status: "local-only" };
   }
 
@@ -1052,20 +1069,13 @@ export async function submitEvidence(
     return { relayed: false, status: "failed" };
   }
 
-  const jwtSecret = relayState.jwtSecret;
   const evidenceHeaders: Record<string, string> = {
     "Content-Type": "application/json",
     "Accept": "application/json",
     "X-Idempotency-Key": receipt.receiptId,
+    "X-Relay-ID": relayState.relayId,
+    Authorization: hmacAuth("POST", EVIDENCE_PATH, evidenceSecret),
   };
-  if (jwtSecret) {
-    // HMAC-SHA256 for sister-platform cross-platform requests (ZeroClaw brief)
-    evidenceHeaders["Authorization"] = hmacAuth("POST", EVIDENCE_PATH, jwtSecret);
-    evidenceHeaders["X-Relay-ID"]    = relayState.relayId;
-  } else if (relayState.relayApiKey) {
-    evidenceHeaders["X-Relay-ID"]  = relayState.relayId;
-    evidenceHeaders["X-Relay-Key"] = relayState.relayApiKey;
-  }
 
   try {
     const res = await relayFetch(url, {
