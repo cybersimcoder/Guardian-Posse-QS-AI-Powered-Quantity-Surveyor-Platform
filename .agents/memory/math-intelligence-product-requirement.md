@@ -7,6 +7,19 @@ The product's governance and cybersecurity decisions must continue using its
 mathematical and intelligence layers. Verify actual decision-path connections,
 not merely the presence of those layers in menus or capability copy.
 
+The operator reports a prior sovereign144.com math-engine connection and wants
+the platforms reconnected with gpcybersecurity.com and their relays for
+real-time PCM governance. Treat the historical connection as operator-reported,
+not independently verified.
+
+**Why:** Reconnecting the GP governance relay is not an instruction to replace
+the math engine or to infer always-on PCM and complete CRTA from transport health.
+
+**How to apply:** Preserve the math-engine role while identifying its actual
+deployed contract. Qualify compression, current governance authority, signed
+relay delivery, receiver acknowledgement and retained CRTA readback separately
+across the selected hosted and native targets.
+
 **Why:** The operator explicitly stated that math is how the product makes
 decisions and requested assurance that those layers remain in use.
 
