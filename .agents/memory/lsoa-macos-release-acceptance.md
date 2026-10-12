@@ -56,3 +56,64 @@ providing a useful trust boundary.
 cyclic, dangling, or link-ancestor writes, and retain the native Apple trust
 checks. Treat application and launcher activation as one recoverable change;
 retain their previous versions until final verification succeeds.
+
+Node worker threads in a packaged native app must load a dependency-complete
+real file rather than rely on Electron's main-process ASAR filesystem patch.
+Unpacked worker payloads remain subject to exact source parity and runtime
+fingerprinting.
+
+**Why:** The spreadsheet parser adds an isolated worker to a previously
+ASAR-contained application. Source-directory success alone cannot establish
+packaged worker availability or module resolution.
+
+**How to apply:** Verify the standalone worker with no neighboring node_modules,
+compare its delivered bytes with the source build, and keep actual Electron/Mac
+execution acceptance separate from that portable Node test.
+
+Use the existing GitHub native-release workflow for the LSOA production handoff.
+Manual signed builds are review/test artifacts, not production registry
+admission or a reason to publish automatically.
+
+**Why:** The user selected the GitHub native-release process, not a replacement
+local Mac signing process. Its default branch can lag the workspace source.
+
+**How to apply:** Verify live repository/workflow and exact reviewed source ref;
+retain existing Apple authorities, stage separately from the default branch,
+and obtain authorization before remote source staging or dispatch.
+
+Match the native Mac CI pnpm generation to the source lockfile generator while
+retaining frozen installation. Direct dependency specifiers must also agree
+with exact root overrides and their locked importer specifiers.
+
+**Why:** Both pnpm 9 in CI and pnpm 10 locally rejected a caret esbuild importer
+specifier while the exact root override required the manifest's effective
+specifier to be `0.28.2`. Changing the CI tool version alone did not solve it.
+
+**How to apply:** Pin the verified workspace pnpm version in the Mac setup step;
+align manifest/importer specifiers without changing the already approved resolved
+version, then verify a frozen lockfile-only install. Existing node_modules and a
+passing source build do not establish fresh-checkout installability. Never drop
+`--frozen-lockfile` or weaken native acceptance to make a build pass.
+
+The canonical registry's unsigned QA archive hash cannot be reused as the
+expected digest of a newly signed/notarized Mac release.
+
+**Why:** Native signing changes delivered bytes, and the tagged workflow still
+requires exact registry-hash admission rather than an automatically self-issued
+production approval.
+
+**How to apply:** Register final signed bytes through the established release
+authority before tagged publication; preserve the hash gate and keep Apple
+acceptance separate from independent payload signatures.
+
+Large native ZIPs may require numbered transport parts rather than a single
+Library attachment. Never remove Electron runtime components merely to fit a
+download-card limit.
+
+**Why:** The asset registration service rejected the native Mac ZIP above its
+observed 100 MiB limit on 2026-10-09.
+
+**How to apply:** Preserve the canonical archive and its registry digest. Deliver
+bounded transport parts, require exact ordered reconstruction, verify that the
+reassembled bytes match the canonical hash, and label every part as transport
+only—not an independently installable or production-accepted package.

@@ -1,0 +1,63 @@
+"use strict";
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+const root = path.resolve(__dirname, "../..");
+
+function fixture(t, guardExit = 0) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gp-mac-install-regression-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const bin = path.join(dir, "bin"), offline = path.join(dir, "scripts/offline");
+  fs.mkdirSync(bin, { recursive: true });
+  fs.mkdirSync(offline, { recursive: true });
+  function command(name, text) {
+    const file = path.join(bin, name);
+    fs.writeFileSync(file, "#!/bin/sh\n" + text, { mode: 0o755 });
+  }
+  command("uname", 'echo Darwin\n');
+  command("id", 'echo 1000\n');
+  command("pnpm", 'echo 11.17.0\n');
+  command("chmod", 'echo mutation > "$HOME/MUTATED"\n');
+  fs.symlinkSync(process.execPath, path.join(bin, "node"));
+  fs.copyFileSync(path.join(root, "scripts/offline/install.sh"), path.join(offline, "install.sh"));
+  fs.copyFileSync(path.join(root, "scripts/offline/install-usb-watcher.sh"), path.join(offline, "install-usb-watcher.sh"));
+  fs.writeFileSync(path.join(offline, "check-hub-port-collisions.sh"),
+    `#!/bin/bash\nprintf '%s\\n' "$@" > "$HOME/preflight-args"\nexit ${guardExit}\n`);
+  const env = { HOME: dir, PATH: bin + ":/usr/bin:/bin", LANG: "C" };
+  return { dir, offline, env };
+}
+
+test("occupied Mac listeners stop installation before env/schema/dependency changes", t => {
+  const f = fixture(t, 1);
+  const run = spawnSync("/bin/bash", [path.join(f.offline, "install.sh"), "--port", "18080"], { env: f.env, encoding: "utf8" });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /block installation before database\/configuration changes/);
+  assert.match(fs.readFileSync(path.join(f.dir, "preflight-args"), "utf8"), /--api-port\n18080/);
+  assert.equal(fs.existsSync(path.join(f.dir, ".env.offline")), false);
+  assert.equal(fs.existsSync(path.join(f.dir, "MUTATED")), false);
+});
+test("unqualified pnpm 11 stops the Mac installer before configuration changes", t => {
+  const f = fixture(t);
+  const run = spawnSync("/bin/bash", [path.join(f.offline, "install.sh")], { env: f.env, encoding: "utf8" });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /requires pnpm 10\.26\.1; found 11\.17\.0/);
+  assert.equal(fs.existsSync(path.join(f.dir, ".env.offline")), false);
+});
+test("non-admin Mac USB watcher refuses before chmod or launchd writes", t => {
+  const f = fixture(t);
+  const run = spawnSync("/bin/bash", [path.join(f.offline, "install-usb-watcher.sh")], { env: f.env, encoding: "utf8" });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /No watcher changes made/);
+  assert.equal(fs.existsSync(path.join(f.dir, "MUTATED")), false);
+});
+test("lightweight proofs use maintained runners rather than the Bash-4 install harness", () => {
+  const source = fs.readFileSync(path.join(root, "scripts/offline/install.sh"), "utf8");
+  const light = source.slice(source.indexOf('info "Running lightweight'), source.indexOf('bold "8. USB'));
+  assert.match(light, /@workspace\/scripts run proofs:check/);
+  assert.match(light, /@workspace\/scripts run proofs:smt/);
+  assert.doesNotMatch(light, /bash "\$HARNESS" --skip-proofs/);
+  assert.match(source, /@workspace\/scripts exec tsx "\$SEED_SCRIPT"/);
+});

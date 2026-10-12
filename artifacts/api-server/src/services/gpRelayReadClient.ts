@@ -155,9 +155,7 @@ function asciiSafeHeaderValue(value: string): boolean {
 }
 
 export function isGpReadSigningKeyConfigured(): boolean {
-  const selectedKey = process.env.GP_RELAY_READ_SIGNING_KEY !== undefined
-    ? process.env.GP_RELAY_READ_SIGNING_KEY
-    : process.env.KOJIE_API_KEY;
+  const selectedKey = process.env.GP_RELAY_READ_SIGNING_KEY;
   return Boolean(selectedKey?.trim());
 }
 
@@ -235,9 +233,7 @@ export async function readGpService(
       return errorResult(service, 503, "gp_relay_configuration_unavailable", "configuration");
     }
   }
-  const key = process.env.GP_RELAY_READ_SIGNING_KEY !== undefined
-    ? process.env.GP_RELAY_READ_SIGNING_KEY
-    : process.env.KOJIE_API_KEY ?? "";
+  const key = process.env.GP_RELAY_READ_SIGNING_KEY ?? "";
   const relayId = process.env.GP_RELAY_ID ?? "";
   const keyId = process.env.GP_RELAY_READ_KEY_ID || "kojie-relay-read";
   const tenantId = process.env.GP_RELAY_READ_TENANT_ID || "kojie.works";
@@ -277,7 +273,7 @@ export async function readGpService(
     const requestHeaders: Record<string, string> = isLegacy
       ? {
           "X-GP-Timestamp": timestamp,
-          "X-GP-Signature": signature,
+          "X-GP-Signature": `sig=${signature}`,
           "X-Relay-ID": relayId,
           "Content-Type": "application/json",
         }

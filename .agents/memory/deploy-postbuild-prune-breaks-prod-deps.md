@@ -61,5 +61,18 @@ download/install flows reference them; deleting the whole release directory fixe
 image size by breaking production delivery.
 
 Apply `.replit` changes through the platform's schema-validated replacement callback,
-not a direct file edit. Production dependency installation must fail visibly; only the
-nonessential store-prune step may remain best-effort.
+not a direct file edit. The current replacement callback is
+`verifyAndReplaceDotReplit({ tempFilePath })`, using an absolute workspace temp path.
+Production dependency installation must fail visibly.
+
+Volatile cache cleanup may retry transient directory races and warn only if
+an active `.cache` writer still causes ENOTEMPTY after bounded retries. Other
+cleanup errors remain fatal; final archives and staged runtime dependencies stay protected.
+
+**Why:** Concurrent cache writes can abort an otherwise successful build during
+image-size cleanup. A remaining volatile cache entry is not a failed application
+build, but ignoring all cleanup errors would hide permissions, I/O or image-size problems.
+
+**How to apply:** Preserve required cleanup and staging failure boundaries. Check
+the subsequent image-size and promotion results; cleanup success or a warning
+does not establish publishing success.

@@ -16,3 +16,25 @@ Creating the first local administrator must not adopt historical Pi keys or rece
 **Why:** Successful Pi-to-Hub HTTP checks can coexist with missing local account setup and unavailable signed fleet evidence. An authentication repair does not establish the existing nodes’ ownership or authorize changing their custody.
 
 **How to apply:** Preserve existing databases, keys and receipt continuity when repairing local sign-in. Report absent owner-scoped records honestly; any ownership reconciliation requires a separately reviewed, evidence-backed handoff.
+
+## Cloud observation is not native Hub readiness
+
+Keep hosted API health separate from physical Hub readiness. A hosted loopback probe observes the cloud host, not the operator's Mac. A denied local-only read is not evidence of a native outage; a successful empty owner-scoped read is not evidence of successful telemetry delivery.
+
+**Why:** Misattributed cloud probes can make working native tools appear down while hiding a separate missing or rejected signed-data handoff. Changing failure colors or weakening ingestion checks does not repair that handoff.
+
+**How to apply:** Preserve fail-closed native preflight checks. Hosted views should use API-scoped observations, require owner-bound signed data for field metrics, and distinguish source identity from current source availability. A failed refresh must not relabel a previously observed native host as a cloud host.
+
+## Native collector locality
+
+A native telemetry label must identify the actual collector host, not merely
+the browser or API host. Remote codec placement is a distinct governed data
+path, not an implicit substitute for Mac-local collection.
+
+**Why:** Forwarding a native-capture request to a field service on another
+machine can change which machine is observed. Loopback configuration reduces
+that ambiguity but does not independently attest the listening process.
+
+**How to apply:** Qualify collector identity, field-service signing authority
+and retained receipt attribution separately. Treat URL checks as configuration
+evidence only; do not promote them into hardware or PCM acceptance evidence.

@@ -127,6 +127,10 @@ describe("relay transport status — success, not attempted check-in", () => {
 });
 
 describe("submitEvidence — receipt-bound GP acceptance", () => {
+  beforeEach(() => {
+    vi.stubEnv("GP_RELAY_EVIDENCE_SECRET", "test-only-binding-secret");
+    vi.stubEnv("GP_RELAY_EVIDENCE_RELAY_ID", "relay-test");
+  });
   const receipt = {
     receiptId: "synthetic-relay-contract-001",
     contractVersion: "test-only",
@@ -195,7 +199,7 @@ describe("submitEvidence — receipt-bound GP acceptance", () => {
     expect(relayState.evidencePushed).toBe(0);
   });
 
-  it("preserves legacy API-key auth but rejects a missing receiver route", async () => {
+  it("uses the binding secret rather than Fleet credentials and rejects a missing receiver route", async () => {
     relayState.registered = true;
     relayState.relayId = "relay-test";
     relayState.relayApiKey = "test-only-api-key";
@@ -205,10 +209,24 @@ describe("submitEvidence — receipt-bound GP acceptance", () => {
     expect(relayState.evidencePushed).toBe(0);
     expect(fetchMock.mock.calls[0][1].headers).toMatchObject({
       "X-Relay-ID": "relay-test",
-      "X-Relay-Key": "test-only-api-key",
       "X-Idempotency-Key": receipt.receiptId,
+      Authorization: expect.stringMatching(/^HMAC-SHA256 /),
     });
-    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBeUndefined();
+    expect(fetchMock.mock.calls[0][1].headers["X-Relay-Key"]).toBeUndefined();
+  });
+
+  it("sends nothing with Fleet credentials alone or a binding for another relay", async () => {
+    relayState.registered = true;
+    relayState.relayId = "relay-test";
+    relayState.jwtSecret = "test-only-fleet-secret";
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("GP_RELAY_EVIDENCE_SECRET", "");
+    expect(await submitEvidence(receipt)).toEqual({ relayed: false, status: "local-only" });
+    vi.stubEnv("GP_RELAY_EVIDENCE_SECRET", "test-only-binding-secret");
+    vi.stubEnv("GP_RELAY_EVIDENCE_RELAY_ID", "another-relay");
+    expect(await submitEvidence(receipt)).toEqual({ relayed: false, status: "local-only" });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("uses a stable idempotency key and accepts only a matching GP acknowledgement", async () => {
@@ -242,6 +260,7 @@ describe("submitEvidence — receipt-bound GP acceptance", () => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("isApprovedRelayHost — relay outbound trust boundary", () => {
@@ -304,7 +323,7 @@ describe("relay credential recovery", () => {
     expect(shouldRecoverRelayCredential(403, true, true)).toBe(false);
   });
 
-  it("prefers the current relay and otherwise selects the newest usable relay", () => {
+  it("refreshes only the selected relay and selects a newest relay only when no identity was selected", () => {
     const relays = [
       { relay_id: "relay-old", jwt_secret: "old-secret", status: "ready", created_at: "2026-08-01T00:00:00Z" },
       { relay_id: "relay-new", jwt_secret: "new-secret", status: "ready", created_at: "2026-08-27T00:00:00Z" },
@@ -312,7 +331,9 @@ describe("relay credential recovery", () => {
     ];
 
     expect(selectFleetSyncRelay(relays, "relay-old")?.relay_id).toBe("relay-old");
-    expect(selectFleetSyncRelay(relays, "relay-missing")?.relay_id).toBe("relay-new");
+    expect(selectFleetSyncRelay(relays, "relay-missing")).toBeNull();
+    expect(selectFleetSyncRelay(relays, "relay-revoked")).toBeNull();
+    expect(selectFleetSyncRelay(relays, null)?.relay_id).toBe("relay-new");
   });
 });
 

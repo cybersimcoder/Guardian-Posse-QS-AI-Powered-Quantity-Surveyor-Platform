@@ -1,0 +1,173 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width, initial-scale=1'><title>Mac Hub isolated build instructions</title><style>body{margin:0;background:#f3f5f7;color:#17212e;font:16px/1.6 system-ui,sans-serif}main{max-width:960px;margin:36px auto;padding:32px;background:white;border:1px solid #dce1e8;border-radius:12px}h1{font-size:27px;line-height:1.2}.notice{padding:16px;background:#edf4ff;border-left:4px solid #2761ae}.notes{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}.command{padding:20px;background:#142033;color:white;overflow-x:auto;font:13px/1.6 ui-monospace,monospace;border-radius:8px} @media(max-width:600px){main{margin:0;padding:20px}} @media print{main{border:0;margin:0}.command{white-space:pre-wrap;background:#f2f2f2;color:black}}</style><main><h1>Mac Hub isolated build instructions</h1><div class=notice>Direct copy of the verified private-repository guide. The exact delivery pin is filled in below. No GitHub sign-in is needed to read this file. Source cloning still requires an account with access to the private repository. Preparation only: no Mac build, installation or cutover has been performed.</div><pre class=notes># Mac Hub — isolated compile-only build
+
+**PREPARED PROCEDURE / NOT INSTALLED / NOT MAC-QUALIFIED.**
+
+This is the next step after the latest-source review. The separate private
+`mac-hub/isolated-build-2026-10-05-4538240` branch adds the build runner, source
+inspector, tests and this guide to that delivered source. It does not replace
+`master` or the original source-review branch. Use the new full build commit
+provided with this delivery, not the earlier source-only commit.
+
+## Scope and prerequisites
+
+- Run on the Mac, as the normal operator, without `sudo`.
+- Use the existing Node 22+ selection and **pnpm 10.26.1**. No global upgrades,
+  Corepack preparation, npm installations or symlink replacement are performed.
+- Keep at least **10 GiB free**. The runner copies tracked source into a newly
+  allocated private `~/GuardianPosseHub-isolated-build.*` directory. Dependencies,
+  compiler outputs, npm configuration, cache, temporary files, logs and a
+  replacement build-only `HOME` stay there.
+- Dependency installation downloads packages from the configured registries.
+  It uses the frozen lockfile, a private pnpm store, disabled install/lifecycle
+  hooks and no pnpmfile execution. Corepack network acquisition is disabled.
+- This is credential/configuration isolation, **not an operating-system
+  sandbox or zero-egress enforcement**. Reviewed build scripts still execute
+  with the operator's OS permissions.
+- Run during a quiet period: compilation consumes CPU, memory and disk; separate
+  folders do not reserve resources or guarantee unchanged live-service latency.
+- The tracked source permits the one verified internal Kojie Tools public
+  alias. Other links, submodules, source drift, Mac case collisions, runtime
+  environment files, private key files and stale compiler caches are refused.
+  Ignored live state is not copied.
+
+Nothing starts the API, a browser server, a monitor, a desktop application,
+SpiderClaw or a Pi. Nothing runs SQL, provisioning, an installer, launchd,
+nginx, Keychain changes, migrations, account joins or outbound operational jobs.
+Do not copy `.env.offline`, keys, models, journals or database credentials here.
+The working Hub, occupied fresh-install destinations and all Pis stay untouched.
+
+## Mac Terminal — fetch and inspect
+
+Set `GP_MAC_BUILD_PIN` to the **new complete build commit shown with this
+delivery** before running the block. Keep your existing secure GitHub sign-in;
+never put a token in the URL or chat.
+
+</pre><pre class=command><code>export GP_MAC_BUILD_PIN=c3146730744d10bb8676ebc5813c65b341979aab
+/bin/bash &lt;&lt;'BASH'
+set -euo pipefail
+umask 077
+export PATH=&quot;${PATH:+$PATH:}/usr/bin:/bin:/usr/sbin:/sbin&quot;
+: &quot;${GP_MAC_BUILD_PIN:?Set the full verified build delivery commit first}&quot;
+[[ &quot;$GP_MAC_BUILD_PIN&quot; =~ ^[0-9a-f]{40}$ ]] || {
+  echo &quot;STOP: expected a full GitHub commit&quot;; exit 1;
+}
+[ &quot;$(uname -s)&quot; = Darwin ] || { echo &quot;STOP: use the Mac&quot;; exit 1; }
+[ &quot;$(id -u)&quot; != 0 ] || { echo &quot;STOP: do not use sudo&quot;; exit 1; }
+unset NODE_OPTIONS NODE_PATH
+node_exe=&quot;$(command -v node)&quot; || { echo &quot;STOP: existing Node is required&quot;; exit 1; }
+[ -x &quot;$node_exe&quot; ] || { echo &quot;STOP: select the existing Node executable&quot;; exit 1; }
+&quot;$node_exe&quot; -e 'if(Number(process.versions.node.split(&quot;.&quot;)[0])&lt;22)process.exit(1)' || {
+  echo &quot;STOP: existing Node 22+ is required; do not change live tools&quot;; exit 1;
+}
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY \
+  GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS
+export GIT_NO_REPLACE_OBJECTS=1 GIT_LFS_SKIP_SMUDGE=1
+review_dir=&quot;$(mktemp -d &quot;$HOME/GuardianPosseHub-build-review.XXXXXX&quot;)&quot;
+git -c core.hooksPath=/dev/null -c core.fsmonitor=false clone \
+  --depth 1 --single-branch --no-checkout \
+  --branch mac-hub/isolated-build-2026-10-05-4538240 \
+  https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git \
+  &quot;$review_dir&quot;
+[ &quot;$(git -C &quot;$review_dir&quot; rev-parse HEAD)&quot; = &quot;$GP_MAC_BUILD_PIN&quot; ] || {
+  echo &quot;STOP: branch moved; retain $review_dir&quot;; exit 1;
+}
+git -C &quot;$review_dir&quot; -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+  checkout --detach &quot;$GP_MAC_BUILD_PIN&quot;
+bash &quot;$review_dir/scripts/offline/verify-mac-hub-source-pin.sh&quot; \
+  &quot;$review_dir&quot; &quot;$GP_MAC_BUILD_PIN&quot;
+&quot;$node_exe&quot; &quot;$review_dir/scripts/offline/build-isolated-mac-hub.cjs&quot; \
+  --source &quot;$review_dir&quot; --expected-commit &quot;$GP_MAC_BUILD_PIN&quot; --plan
+printf '\nBUILD REVIEW SOURCE: %s\n' &quot;$review_dir&quot;
+BASH</code></pre><pre class=notes>
+
+The final plan performs no dependency installation, creates no build stage and
+invokes no package manager. It inventories the exact source and all frontend
+packages. Keep the printed `BUILD REVIEW SOURCE` path.
+
+## Mac Terminal — explicit isolated build
+
+Set `GP_MAC_BUILD_SOURCE` to that printed path. Do not use your working Hub path.
+The pin remains the new delivery commit.
+
+</pre><pre class=command><code>export GP_MAC_BUILD_SOURCE # set to the printed BUILD REVIEW SOURCE path first
+/bin/bash &lt;&lt;'BASH'
+set -euo pipefail
+export PATH=&quot;${PATH:+$PATH:}/usr/bin:/bin:/usr/sbin:/sbin&quot;
+: &quot;${GP_MAC_BUILD_PIN:?Set the full verified build commit}&quot;
+: &quot;${GP_MAC_BUILD_SOURCE:?Set the printed BUILD REVIEW SOURCE path}&quot;
+unset NODE_OPTIONS NODE_PATH
+node_exe=&quot;$(command -v node)&quot; || { echo &quot;STOP: existing Node is required&quot;; exit 1; }
+pnpm_exe=&quot;$(command -v pnpm)&quot; || { echo &quot;STOP: existing pnpm is required&quot;; exit 1; }
+&quot;$node_exe&quot; &quot;$GP_MAC_BUILD_SOURCE/scripts/offline/build-isolated-mac-hub.cjs&quot; \
+  --source &quot;$GP_MAC_BUILD_SOURCE&quot; --expected-commit &quot;$GP_MAC_BUILD_PIN&quot; \
+  --pnpm &quot;$pnpm_exe&quot; --build
+BASH</code></pre><pre class=notes>
+
+The runner resolves the existing pnpm executable/JavaScript launcher, checks
+its version in the isolated environment and refuses any mismatch before
+dependency installation. If the existing Corepack shim cannot locate its
+already-cached pnpm there, **stop**. Preserve the report and select the already
+installed direct pnpm entry or explicitly existing `COREPACK_HOME` cache only
+after review. Do not run global `corepack prepare`, relink Homebrew or edit the
+working installation. The runner supports an absolute existing `pnpm.cjs`
+entry through the same `--pnpm` argument.
+Nested product scripts use a private launcher for that same selected manager,
+not a different global pnpm. Stock command paths are appended after the existing
+selection; no global PATH or Homebrew links are changed.
+
+## What the runner builds
+
+1. Frozen dependencies, with hooks disabled; check the esbuild compiler.
+2. Shared TypeScript project outputs and Nucleus SDK.
+3. Shared API typecheck and build, without starting the compiled server.
+4. Every discovered Vite product package, each with typecheck and its own
+   reviewed build script. Current source has **12 frontends**, including the
+   AutoSpec source package and BFS reference. Talent Scout uses `/talent-scout/`,
+   GP PCM^RTOS uses `/guardianposse-grid/`, Guardian QS uses `/`; other packages
+   use their matching artifact prefix.
+5. Portable governance-monitor bundle, without invoking the monitor.
+
+The API contains integrated SpiderClaw source. API compilation is not
+SpiderClaw execution or containment acceptance. Public desktop/product pages
+are frontend builds, not signed desktop installers, native GP_RTOS appliances,
+Pi firmware, Nucleus codebook qualification or released Mac applications.
+The build-only `PORT` value satisfies Vite configuration; no listener is opened.
+
+An individual API/frontend failure remains a failure, while other independent
+targets are checked so the report does not hide sibling-product gaps.
+Dependency/shared-library prerequisites stop the attempt immediately on failure.
+The lockfile and original pinned checkout are reverified; legitimate generated
+catalogue/verifier/GP static-export changes are recorded in the staged source.
+
+## Reports and stopping conditions
+
+Each unique stage retains:
+
+- `source-inventory.json` — pinned input file hashes and Git modes;
+- `build-receipt.json` — attempted/completed/failed steps and targets, toolchain,
+  native architecture and unresolved acceptance boundaries;
+- `logs/` — private per-step compiler logs;
+- `build-artifact-inventory.json` — hashes of successfully collected outputs;
+- `postbuild-source-inventory.json` — post-generation hashes of tracked inputs.
+
+The latter inventories are absent if a prerequisite or integrity check stopped
+the attempt. Reports and hashes are **unsigned local build records**, not
+independently anchored receipts or release signatures.
+
+- `NATIVE_BUILD_FAILED` or `SOURCE_STAGING_FAILED`: retain the entire stage.
+  A staging failure has `staging-failed.json` instead of a build receipt.
+  Report `status`, the failed
+  step/target names and relevant redacted compiler errors. Do not repeatedly
+  rerun, relax TypeScript checks, alter the lockfile or enable lifecycle hooks.
+- `NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED`: compilation completed, but
+  `productionReady` is still **false**. Target application configuration,
+  native dependency runtime loading, licenses, cloud identity/ownership,
+  database recovery, native signing/notarization and hardware behavior are
+  not tested or provisioned.
+
+The next separately reviewed step is candidate runtime configuration and
+recovery/acceptance, not startup or cutover. Preserve the all-product acceptance
+matrix in `MAC_LATEST_SOURCE_REVIEW.md`; do not infer that cloud-connected
+products work from an unconfigured frontend build. Before any later candidate
+boot, isolate outbound jobs, dispatch, billing, relays and device commands.
+</pre></main></html>

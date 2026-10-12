@@ -1,0 +1,223 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nucleus / PCM — identify tracked build changes</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:980px;margin:32px auto;padding:0 24px;color:#172331}textarea{width:100%;height:420px;box-sizing:border-box;font:12px/1.5 monospace;padding:14px}button{font:inherit;padding:12px 18px;background:#14548c;color:white;border:0;border-radius:6px;cursor:pointer}.notice{background:#fff3da;padding:16px;border-left:5px solid #aa6400}code{overflow-wrap:anywhere}</style>
+<h1>Nucleus compression / PCM governance: identify the source-integrity blocker</h1>
+<p class="notice"><strong>Read-only. Run on the Mac, without sudo.</strong> Checks only <code>$HOME/GuardianPosseHub-isolated-build.Tkx53d</code>. No rebuild, dependency installation, network access, source changes or service restart.</p>
+<p>Rechecks the failed build binding, verifies its retained source-inventory hash, and compares only inventoried source inputs in that isolated stage. It does not inspect the working Hub, review checkouts, credentials, runtime data, ignored dependencies or caches. Symbolic links are not followed.</p>
+<p>The scan is bounded to 60 seconds and 2 GiB read, with at most 80 changed-file records. Source contents and compiler messages are never returned; only sanitized paths, change classifications and before/after checksums. If a budget is reached, the comparison is explicitly incomplete. Local hash consistency is not a release signature.</p>
+<p>Copy the complete command into Terminal and return only its final sanitized JSON line. Keep the retained stage unchanged. Do not patch, delete, rebuild or broaden the integrity allowlist.</p>
+<button id="copy" type="button">Copy read-only source comparison</button><span id="status" role="status"></span>
+<textarea id="command" readonly spellcheck="false" aria-label="Complete read-only source comparison">node --input-type=commonjs &lt;&lt;&#39;GP_NUCLEUS_SOURCE_MUTATION&#39;
+try { console.log(JSON.stringify((function collectMutations({ home = process.env.HOME, host = {
+  platform: process.platform, arch: process.arch, uid: process.getuid?.(),
+}, diagnose } = {}) {
+  const fs = require(&quot;node:fs&quot;), path = require(&quot;node:path&quot;), crypto = require(&quot;node:crypto&quot;);
+  diagnose ||= require(&quot;./mac-nucleus-build-failure-diagnostic.cjs&quot;).collect;
+  const bound = diagnose({ home, host });
+  const fail = code =&gt; { throw Object.assign(Error(code), { code }); };
+  if (bound.status !== &quot;READ_ONLY_DIAGNOSTIC&quot; || bound.terminalFailureCategory !== &quot;POSTBUILD_SOURCE_MUTATION&quot; ||
+      bound.sourceCommit !== &quot;3d05c99ab8bf6d422d91709f0564e5682f61d553&quot; ||
+      bound.stageFolder !== &quot;GuardianPosseHub-isolated-build.Tkx53d&quot;) fail(&quot;SOURCE_MUTATION_BINDING_MISMATCH&quot;);
+  home = fs.realpathSync(home);
+  const stage = path.join(home, bound.stageFolder), source = path.join(stage, &quot;source&quot;);
+  const sha = b =&gt; crypto.createHash(&quot;sha256&quot;).update(b).digest(&quot;hex&quot;);
+  function safePath(p) {
+    if (typeof p !== &quot;string&quot; || path.isAbsolute(p) || /[\\\x00-\x1f\x7f]/.test(p) ||
+        p.split(&quot;/&quot;).some(s =&gt; !s || s === &quot;.&quot; || s === &quot;..&quot;)) fail(&quot;INVALID_INVENTORY_PATH&quot;);
+    return p;
+  }
+  function parents(root, relative) {
+    const parts = safePath(relative).split(&quot;/&quot;);
+    for (let i = 0; i &lt; parts.length; i++) {
+      const p = i === 0 ? root : path.join(root, ...parts.slice(0, i)), s = fs.lstatSync(p);
+      if (!s.isDirectory() || s.isSymbolicLink() || s.uid !== host.uid) fail(&quot;UNSAFE_SOURCE_PARENT&quot;);
+    }
+  }
+  function metadata(relative, max) {
+    parents(stage, relative);
+    const p = path.join(stage, relative), s = fs.lstatSync(p);
+    if (!s.isFile() || s.isSymbolicLink() || s.uid !== host.uid || s.size &gt; max) fail(&quot;UNSAFE_INVENTORY_METADATA&quot;);
+    const fd = fs.openSync(p, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+    try {
+      const stat = fs.fstatSync(fd);
+      if (!stat.isFile() || stat.uid !== host.uid || stat.size !== s.size) fail(&quot;INVENTORY_METADATA_CHANGED&quot;);
+      const b = Buffer.alloc(stat.size);
+      if (fs.readSync(fd, b, 0, b.length, 0) !== b.length || fs.fstatSync(fd).size !== b.length)
+        fail(&quot;INVENTORY_METADATA_CHANGED&quot;);
+      return b;
+    } finally { fs.closeSync(fd); }
+  }
+  const receipt = JSON.parse(metadata(&quot;build-receipt.json&quot;, 1024 * 1024));
+  if (receipt.sourceCommit !== bound.sourceCommit || receipt.status !== &quot;NATIVE_BUILD_FAILED&quot; ||
+      receipt.failure !== &quot;STOP: unexpected staged source mutation&quot; || receipt.productionReady !== false ||
+      !/^[a-f0-9]{64}$/.test(receipt.sourceInventorySha256 || &quot;&quot;)) fail(&quot;SOURCE_MUTATION_BINDING_MISMATCH&quot;);
+  const bytes = metadata(&quot;source-inventory.json&quot;, 16 * 1024 * 1024);
+  if (sha(bytes) !== receipt.sourceInventorySha256) fail(&quot;SOURCE_INVENTORY_HASH_MISMATCH&quot;);
+  const rows = JSON.parse(bytes), names = new Set();
+  if (!Array.isArray(rows) || !rows.length || rows.length &gt; 100000) fail(&quot;INVALID_SOURCE_INVENTORY&quot;);
+  // Validate every row before any source contents are read.
+  for (const r of rows) {
+    safePath(r.path);
+    if (![&quot;100644&quot;, &quot;100755&quot;, &quot;120000&quot;].includes(r.mode) || !/^[a-f0-9]{64}$/.test(r.sha256 || &quot;&quot;) ||
+        !Number.isSafeInteger(r.bytes) || r.bytes &lt; 0 || names.has(r.path)) fail(&quot;INVALID_SOURCE_INVENTORY&quot;);
+    const parts = r.path.split(&quot;/&quot;), name = parts.at(-1);
+    if (parts.some(p =&gt; [&quot;.git&quot;, &quot;node_modules&quot;, &quot;.ssh&quot;, &quot;.aws&quot;, &quot;.gnupg&quot;, &quot;.guardianposse&quot;, &quot;.gp-nucleus&quot;].includes(p)) ||
+        ((name === &quot;.env&quot; || name.startsWith(&quot;.env.&quot;)) &amp;&amp; !/\.(example|sample|template)$/.test(name)) ||
+        /\.(keychain|key|p12|pfx)$/i.test(name) ||
+        (/\.pem$/i.test(name) &amp;&amp; !/(\.pub\.pem$|public)/i.test(name))) fail(&quot;FORBIDDEN_INVENTORY_PATH&quot;);
+    names.add(r.path);
+  }
+  const start = Date.now(), maxBytes = 2 * 1024 ** 3, buffer = Buffer.alloc(65536);
+  const changes = [];
+  let bytesRead = 0, comparedFiles = 0, changedFiles = 0, limitReached = false;
+  function record(row, state, afterSha256 = null) {
+    changedFiles++;
+    if (changes.length &gt;= 80) return;
+    const visible = /^(?:artifacts|lib|scripts)\/[A-Za-z0-9_./-]{1,300}$/.test(row.path) ||
+      [&quot;package.json&quot;, &quot;pnpm-lock.yaml&quot;, &quot;pnpm-workspace.yaml&quot;, &quot;tsconfig.json&quot;, &quot;tsconfig.base.json&quot;].includes(row.path);
+    const permitted = row.path === &quot;artifacts/api-server/src/services/legalVerifyVerifierAssets.generated.ts&quot; ||
+      row.path === &quot;artifacts/guardian-qs/public/product-catalog.json&quot; || row.path.startsWith(&quot;artifacts/atombeam-grid/public/&quot;);
+    changes.push({ path: visible ? row.path : &quot;PATH_WITHHELD&quot;, state, beforeSha256: row.sha256,
+      afterSha256, permittedByPinnedBuilder: permitted });
+  }
+  for (const row of rows) {
+    if (Date.now() - start &gt; 60000 || bytesRead &gt;= maxBytes) { limitReached = true; break; }
+    parents(source, row.path);
+    const p = path.join(source, row.path);
+    let s;
+    try { s = fs.lstatSync(p); } catch (e) {
+      if (e.code !== &quot;ENOENT&quot;) throw e;
+      comparedFiles++; record(row, &quot;MISSING&quot;); continue;
+    }
+    if (s.uid !== host.uid) { comparedFiles++; record(row, &quot;OWNER_CHANGED&quot;); continue; }
+    if (row.mode === &quot;120000&quot;) {
+      comparedFiles++;
+      if (!s.isSymbolicLink()) { record(row, &quot;TYPE_CHANGED&quot;); continue; }
+      const after = sha(Buffer.from(fs.readlinkSync(p))); // Never follow the link.
+      if (after !== row.sha256) record(row, &quot;LINK_METADATA_CHANGED&quot;, after);
+      continue;
+    }
+    if (!s.isFile() || s.isSymbolicLink()) { comparedFiles++; record(row, &quot;TYPE_CHANGED&quot;); continue; }
+    if (bytesRead + s.size &gt; maxBytes) { limitReached = true; break; }
+    const real = fs.realpathSync(p);
+    if (!real.startsWith(source + path.sep)) fail(&quot;SOURCE_PATH_ESCAPED&quot;);
+    const fd = fs.openSync(real, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+    let after;
+    try {
+      const initial = fs.fstatSync(fd);
+      if (!initial.isFile() || initial.uid !== host.uid || initial.size !== s.size) fail(&quot;SOURCE_CHANGED_DURING_SCAN&quot;);
+      const hash = crypto.createHash(&quot;sha256&quot;); let position = 0;
+      while (position &lt; initial.size) {
+        if (Date.now() - start &gt; 60000) { limitReached = true; break; }
+        const n = fs.readSync(fd, buffer, 0, Math.min(buffer.length, initial.size - position), position);
+        if (!n) fail(&quot;SOURCE_CHANGED_DURING_SCAN&quot;);
+        hash.update(buffer.subarray(0, n)); position += n; bytesRead += n;
+      }
+      if (limitReached) break;
+      const final = fs.fstatSync(fd);
+      if (final.size !== initial.size || final.mtimeMs !== initial.mtimeMs) fail(&quot;SOURCE_CHANGED_DURING_SCAN&quot;);
+      after = hash.digest(&quot;hex&quot;);
+    } finally { fs.closeSync(fd); }
+    comparedFiles++;
+    if (after !== row.sha256) record(row, &quot;BYTES_CHANGED&quot;, after);
+    else if (Boolean(s.mode &amp; 0o111) !== (row.mode === &quot;100755&quot;)) record(row, &quot;EXECUTABLE_MODE_CHANGED&quot;, after);
+  }
+  return { schema: &quot;gp.mac-nucleus.source-mutation-diagnostic.v1&quot;, status: &quot;READ_ONLY_DIAGNOSTIC&quot;,
+    sourceCommit: bound.sourceCommit, stageFolder: bound.stageFolder, sourceInventoryHashVerified: true,
+    originalSourceReverification: bound.originalSourceReverification, inventoriedFiles: rows.length, comparedFiles,
+    comparisonComplete: !limitReached &amp;&amp; comparedFiles === rows.length, bytesRead, changedFiles,
+    changedSources: changes, changedSourcesLimit: 80, maxBytes, maxSeconds: 60,
+    sourceContentsReturned: false, filesChanged: false, packageManagerInvoked: false, compilerInvoked: false,
+    servicesRestarted: false, registryOrReleaseSignaturesVerified: false, productionReady: false };
+})({diagnose:function collect({ home = process.env.HOME, host = {
+  platform: process.platform, arch: process.arch, uid: process.getuid?.(),
+}, stageName = &quot;GuardianPosseHub-isolated-build.Tkx53d&quot;,
+pin = &quot;3d05c99ab8bf6d422d91709f0564e5682f61d553&quot; } = {}) {
+  const fs = require(&quot;node:fs&quot;), path = require(&quot;node:path&quot;), crypto = require(&quot;node:crypto&quot;);
+  const fail = code =&gt; { throw Object.assign(Error(code), { code }); };
+  if (host.platform !== &quot;darwin&quot; || host.arch !== &quot;arm64&quot; || !Number.isInteger(host.uid) || host.uid === 0)
+    fail(&quot;NATIVE_MAC_USER_REQUIRED&quot;);
+  if (!/^GuardianPosseHub-isolated-build\.[A-Za-z0-9]+$/.test(stageName) || !/^[a-f0-9]{40}$/.test(pin))
+    fail(&quot;INVALID_DIAGNOSTIC_TARGET&quot;);
+  const hs = fs.lstatSync(home);
+  if (!hs.isDirectory() || hs.isSymbolicLink() || hs.uid !== host.uid) fail(&quot;UNSAFE_HOME&quot;);
+  home = fs.realpathSync(home);
+  const stage = path.join(home, stageName), st = fs.lstatSync(stage);
+  if (!st.isDirectory() || st.isSymbolicLink() || st.uid !== host.uid) fail(&quot;UNSAFE_FAILED_STAGE&quot;);
+  function open(relative) {
+    if (!/^[A-Za-z0-9_./-]+$/.test(relative) || relative.split(&quot;/&quot;).some(p =&gt; !p || p === &quot;.&quot; || p === &quot;..&quot;))
+      fail(&quot;UNSAFE_DIAGNOSTIC_INPUT&quot;);
+    const p = path.join(stage, relative), s = fs.lstatSync(p), real = fs.realpathSync(p);
+    if (!s.isFile() || s.isSymbolicLink() || !real.startsWith(stage + path.sep))
+      fail(&quot;UNSAFE_DIAGNOSTIC_INPUT&quot;);
+    const fd = fs.openSync(real, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile() || stat.uid !== host.uid) { fs.closeSync(fd); fail(&quot;UNSAFE_DIAGNOSTIC_INPUT&quot;); }
+    return { fd, size: stat.size };
+  }
+  function sample(relative, max, completeRequired = false) {
+    const { fd, size } = open(relative);
+    try {
+      if (completeRequired &amp;&amp; size &gt; max) fail(&quot;OVERSIZED_DIAGNOSTIC_INPUT&quot;);
+      const first = Buffer.alloc(Math.min(size, Math.ceil(max / 2)));
+      const last = Buffer.alloc(Math.min(size - first.length, max - first.length));
+      if (fs.readSync(fd, first, 0, first.length, 0) !== first.length ||
+          fs.readSync(fd, last, 0, last.length, size - last.length) !== last.length ||
+          fs.fstatSync(fd).size !== size) fail(&quot;DIAGNOSTIC_INPUT_CHANGED&quot;);
+      return { bytes: Buffer.concat([first, last]), size, complete: size &lt;= max };
+    } finally { fs.closeSync(fd); }
+  }
+  const receipt = JSON.parse(sample(&quot;build-receipt.json&quot;, 1024 * 1024, true).bytes);
+  if (receipt.schema !== &quot;gp.mac-hub.isolated-build.v1&quot; || receipt.sourceCommit !== pin ||
+      receipt.status !== &quot;NATIVE_BUILD_FAILED&quot; || receipt.productionReady !== false ||
+      !Array.isArray(receipt.steps)) fail(&quot;FAILED_BUILD_BINDING_MISMATCH&quot;);
+  const index = receipt.steps.findIndex(s =&gt; s.id === &quot;guardian-qs-typecheck&quot;);
+  const step = receipt.steps[index];
+  if (index &lt; 0 || step.status !== &quot;FAILED&quot; || step.log !== `logs/${index}-guardian-qs-typecheck.log` ||
+      receipt.steps.filter(s =&gt; s.id === &quot;guardian-qs-typecheck&quot;).length !== 1)
+    fail(&quot;FAILED_STEP_BINDING_MISMATCH&quot;);
+  const log = sample(step.log, 32768);
+  const text = log.bytes.toString(&quot;utf8&quot;).replace(/\x1b\[[0-9;]*m/g, &quot;&quot;);
+  const terminalFailures = [
+    [&quot;POSTBUILD_SOURCE_MUTATION&quot;, &quot;STOP: unexpected staged source mutation&quot;],
+    [&quot;POSTBUILD_SOURCE_TYPE_MUTATION&quot;, &quot;STOP: build altered a source file type&quot;],
+    [&quot;POSTBUILD_LOCKFILE_MUTATION&quot;, &quot;STOP: lockfile changed during compilation&quot;],
+    [&quot;SOURCE_REVERIFICATION_FAILED&quot;, &quot;STOP: source checkout is not clean&quot;],
+    [&quot;LINKED_BUILD_OUTPUT&quot;, &quot;STOP: linked build output&quot;],
+  ];
+  const terminalFailureCategory = receipt.failure === undefined ? &quot;NO_TERMINAL_FAILURE_MESSAGE&quot; :
+    terminalFailures.find(([, message]) =&gt; receipt.failure === message)?.[0] || &quot;UNCLASSIFIED_WITHHELD&quot;;
+  // Only locations and numeric TS codes leave the Mac. Compiler message bodies stay private.
+  const locations = [], seen = new Set();
+  for (const match of text.matchAll(/(?:^|\n)([^\r\n]+?)\((\d+),(\d+)\):\s*error\s+TS(\d+):/g)) {
+    let file = match[1].trim();
+    if (file.startsWith(stage + &quot;/source/artifacts/guardian-qs/&quot;))
+      file = file.slice((stage + &quot;/source/artifacts/guardian-qs/&quot;).length);
+    if (!/^(?:src\/[A-Za-z0-9_./-]{1,220}\.tsx?|vite\.config\.ts)$/.test(file) ||
+        file.split(&quot;/&quot;).some(p =&gt; p === &quot;..&quot; || p === &quot;.&quot;)) file = &quot;PATH_WITHHELD&quot;;
+    const row = { file, line: Number(match[2]), column: Number(match[3]), code: &quot;TS&quot; + match[4] };
+    if (![row.line, row.column].every(n =&gt; Number.isSafeInteger(n) &amp;&amp; n &gt; 0) ||
+        !/^TS\d{3,5}$/.test(row.code)) continue;
+    const key = JSON.stringify(row);
+    if (!seen.has(key) &amp;&amp; locations.length &lt; 80) { seen.add(key); locations.push(row); }
+  }
+  const codes = [...new Set([...text.matchAll(/\berror\s+TS(\d{3,5}):/g)].map(m =&gt; &quot;TS&quot; + m[1]))].sort();
+  const sourceOnly = [&quot;artifacts/api-server/src/services/legalVerifyVerifierAssets.generated.ts&quot;,
+    &quot;artifacts/guardian-qs/public/product-catalog.json&quot;];
+  const knownGeneratedChanges = Array.isArray(receipt.generatedSourceChanges) ?
+    receipt.generatedSourceChanges.filter(r =&gt; sourceOnly.includes(r?.path)).map(r =&gt; r.path) : [];
+  return { schema: &quot;gp.mac-nucleus.build-failure-diagnostic.v1&quot;, status: &quot;READ_ONLY_DIAGNOSTIC&quot;,
+    sourceCommit: pin, stageFolder: stageName, failedStep: &quot;guardian-qs-typecheck&quot;,
+    terminalFailureCategory,
+    originalSourceReverification: receipt.originalSourceReverification === &quot;PASS&quot; ? &quot;PASS&quot; : &quot;NOT_COMPLETED&quot;,
+    artifactInventoryRecorded: /^[a-f0-9]{64}$/.test(receipt.artifactInventorySha256 || &quot;&quot;),
+    logBytes: log.size, sampledLogBytes: log.bytes.length, sampleComplete: log.complete,
+    sampledLogSha256: crypto.createHash(&quot;sha256&quot;).update(log.bytes).digest(&quot;hex&quot;),
+    typeScriptCodes: codes, sourceLocations: locations, sourceLocationsLimit: 80, knownGeneratedChanges,
+    rawLogsReturned: false, rawReceiptReturned: false, compilerMessagesReturned: false,
+    sourceFilesRead: false, packageManagerInvoked: false, compilerInvoked: false,
+    filesChanged: false, servicesRestarted: false, buildProcessTermination: &quot;NOT_INDEPENDENTLY_VERIFIED&quot;,
+    productionReady: false };
+}}))); } catch(e) {const reason=typeof e.code===&quot;string&quot;&amp;&amp;/^[A-Z][A-Z0-9_]{0,99}$/.test(e.code)?e.code:&quot;SOURCE_DIAGNOSTIC_IO_FAILED&quot;;console.log(JSON.stringify({status:&quot;STOPPED&quot;,reason,productionReady:false}));process.exitCode=1;}
+GP_NUCLEUS_SOURCE_MUTATION
+</textarea>
+<script>document.getElementById("copy").addEventListener("click",async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("status").textContent="Copied."}catch{e.focus();e.select();document.getElementById("status").textContent="Selected; use your system Copy shortcut."}});</script></html>

@@ -1,0 +1,26 @@
+{
+  "schema": "gp.macbook.review-publication.v1",
+  "capturedAt": "2026-10-08T02:29:51.252Z",
+  "privateRepository": true,
+  "repository": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git",
+  "branch": "review/macbook-full-baseline-2026-10-07-88a550285755",
+  "githubCommit": "4514b372a6cedc68bd2d55e91344e5304a29d347",
+  "githubTree": "30f583b0ba2494e55431453c1c4af005e48febdd",
+  "workspaceInputCommit": "88a550285755553284ed528f92e3793ad8590092",
+  "verifiedEntries": 8356,
+  "completeFileModeParity": true,
+  "scope": "CURATED_CURRENT_SOURCE_SNAPSHOT_NOT_FULL_WORKSPACE_OR_SHARED_HISTORY",
+  "excludedCategoryCounts": {
+    "generated-operational-reports": 121,
+    "private-or-non-source-record": 4,
+    "unreferenced-raw-upload": 476,
+    "generated-delivery-or-filing-material": 772
+  },
+  "defaultBranch": "master",
+  "defaultCommitBefore": "1134fe36eeefcc93b308e7c89deb845f34ca58ad",
+  "defaultCommitAfter": "1134fe36eeefcc93b308e7c89deb845f34ca58ad",
+  "defaultBranchUnchanged": true,
+  "signature": "NOT_PROVIDED",
+  "macInstalled": false,
+  "baselineAccepted": false
+}

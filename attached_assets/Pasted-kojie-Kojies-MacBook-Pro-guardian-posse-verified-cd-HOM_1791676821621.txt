@@ -1,0 +1,93 @@
+kojie@Kojies-MacBook-Pro guardian-posse-verified % cd "$HOME/guardian-posse-verified" && \
+node --version && \
+pnpm --version && \
+LC_ALL=C node scripts/offline/build-isolated-mac-hub.cjs \
+  --plan \
+  --source "$PWD" \
+  --expected-commit 03ef2952a0f2a7dbf88e2d1b260a51756e1d693d
+v26.10.0
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies", "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+11.17.0
+{
+  "status": "PLAN_ONLY",
+  "sourceCommit": "03ef2952a0f2a7dbf88e2d1b260a51756e1d693d",
+  "products": [
+    {
+      "dir": "ai-governance-evidence",
+      "name": "@workspace/ai-governance-evidence",
+      "basePath": "/ai-governance-evidence/",
+      "output": "artifacts/ai-governance-evidence/dist/public"
+    },
+    {
+      "dir": "atombeam-grid",
+      "name": "@workspace/atombeam-grid",
+      "basePath": "/guardianposse-grid/",
+      "output": "artifacts/atombeam-grid/dist/public"
+    },
+    {
+      "dir": "autospec",
+      "name": "@workspace/autospec",
+      "basePath": "/autospec/",
+      "output": "artifacts/autospec/dist/public"
+    },
+    {
+      "dir": "bfs-recruiter-guide-reference",
+      "name": "@workspace/bfs-recruiter-guide-reference",
+      "basePath": "/bfs-recruiter-guide-reference/",
+      "output": "artifacts/bfs-recruiter-guide-reference/dist/public"
+    },
+    {
+      "dir": "forward-plan-engine",
+      "name": "@workspace/forward-plan-engine",
+      "basePath": "/forward-plan-engine/",
+      "output": "artifacts/forward-plan-engine/dist/public"
+    },
+    {
+      "dir": "guardian-crm",
+      "name": "@workspace/guardian-crm",
+      "basePath": "/guardian-crm/",
+      "output": "artifacts/guardian-crm/dist/public"
+    },
+    {
+      "dir": "guardian-qs",
+      "name": "@workspace/guardian-qs",
+      "basePath": "/",
+      "output": "artifacts/guardian-qs/dist/public"
+    },
+    {
+      "dir": "kojie-talent-scout",
+      "name": "@workspace/kojie-talent-scout",
+      "basePath": "/talent-scout/",
+      "output": "artifacts/kojie-talent-scout/dist/public"
+    },
+    {
+      "dir": "kojie-tools",
+      "name": "@workspace/kojie-tools",
+      "basePath": "/kojie-tools/",
+      "output": "artifacts/kojie-tools/dist/public"
+    },
+    {
+      "dir": "lsoa-desktop-agent",
+      "name": "@workspace/lsoa-desktop-agent",
+      "basePath": "/lsoa-desktop-agent/",
+      "output": "artifacts/lsoa-desktop-agent/dist/public"
+    },
+    {
+      "dir": "sovereign-wl-composer",
+      "name": "@workspace/sovereign-wl-composer",
+      "basePath": "/sovereign-wl-composer/",
+      "output": "artifacts/sovereign-wl-composer/dist/public"
+    },
+    {
+      "dir": "verified-legal-ai",
+      "name": "@workspace/verified-legal-ai",
+      "basePath": "/verified-legal-ai/",
+      "output": "artifacts/verified-legal-ai/dist/public"
+    }
+  ],
+  "requiredNode": "22+",
+  "requiredPnpm": "10.26.1",
+  "writes": false,
+  "packageManagerInvoked": false,
+  "productionReady": false
+}

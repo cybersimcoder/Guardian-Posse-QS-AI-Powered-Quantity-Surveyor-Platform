@@ -52,7 +52,7 @@ Offline Hub operator pages must validate platform sessions independently of the 
 
 **Why:** A signed-in hosted browser was rejected by legacy-only Pi ticket endpoints, while an offline platform token could pass a generic signature check but not the correct admin check. Treating these as interchangeable either blocks the legitimate operator or risks weakening authorization.
 
-**How to apply:** For cross-mode operator routes, distinguish verified platform tokens from Clerk and legacy tokens before authorizing. On the installed Mac Hub, a web page served on a separate port must reach the local API and use the locally validated platform session; never depend on internet access or Clerk for offline operation.
+**How to apply:** For cross-mode operator routes, distinguish verified platform tokens from Clerk and legacy tokens before authorizing. For explicitly offline/platform Mac Hub deployments, a web page served on a separate port must reach the local API and use the locally validated platform session; never depend on internet access or Clerk for offline operation. Do not impose that offline model on an existing SSO installation: the operator identified the working Hub's historical login as Clerk/SSO. See the source/state migration boundary before diagnosing empty local account tables or proposing identity enrollment.
 
 ## Customer delivery
 See `docs/customer-delivery.md` for full handoff runbook including pre-delivery checklist, first-boot instructions, Pi provisioning with per-deployment KOJIE_API_KEY, and key rotation procedure.

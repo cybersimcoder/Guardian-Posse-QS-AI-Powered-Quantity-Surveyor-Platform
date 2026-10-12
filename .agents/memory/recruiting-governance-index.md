@@ -13,3 +13,4 @@ description: Topic index for candidate ownership, evidence provenance, proposal 
 - [Source authority](source-authority-serialization.md) — serialize inserted inputs and delayed evidence-persisting reads too.
 - [NAICS provenance](recruiting-naics-provenance.md) — website and award classifications are not registry confirmation.
 - [Admin email identity](recruiter-admin-email-identity.md) — only verified secondary addresses may establish admin identity.
+- [Company website brief](company-website-brief-provenance.md) — source-backed six-question briefs keep website claims, missing details, dates and recruiting analysis distinct.

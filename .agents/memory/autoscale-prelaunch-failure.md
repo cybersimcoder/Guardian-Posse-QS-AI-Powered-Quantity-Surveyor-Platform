@@ -24,3 +24,17 @@ The available logs did not expose a terminal failure reason.
 cause. Compare image/service milestones with the previous successful build, check
 live availability, and do not attribute this to a compiler error, an application
 health probe, image size, or corrupt packages without specific evidence.
+
+A generic “Deployment container creation failed” can also arrive with the
+available log tail ending immediately after successful dependency staging and
+post-build cleanup, without any recorded image-push or application-start milestone.
+Do not equate that message with a failed application startup probe.
+
+**Why:** Repeated attempts exposed only this generic status message while the
+previous release remained available; bounded build logs and runtime-log queries
+did not expose the underlying container-creation error.
+
+**How to apply:** After an unchanged retry repeats the same failure, stop offering
+another blind retry. Obtain the full Publishing log or platform-side diagnosis,
+keep the previous deployment intact, and change application code only when a
+specific error supports it. Workspace disk headroom is not an image-size measurement.

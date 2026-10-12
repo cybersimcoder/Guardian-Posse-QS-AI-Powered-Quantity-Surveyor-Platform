@@ -104,6 +104,16 @@ bold "Offline Edition installer ($PLATFORM)"
 echo "Repo: $REPO_ROOT"
 echo
 
+# A second checkout must not apply schema/env changes underneath a running Mac
+# Hub. Reuse startup's literal port resolution before any installation mutation.
+if [ "$PLATFORM" = mac ] && [ "$UPDATE_URL_ONLY" != 1 ]; then
+  PREFLIGHT_ARGS=(--env-file "$ENV_FILE")
+  [ -z "$PORT_OVERRIDE" ] || PREFLIGHT_ARGS+=(--api-port "$PORT_OVERRIDE")
+  if ! bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" "${PREFLIGHT_ARGS[@]}"; then
+    die "Existing or unknown Hub listeners block installation before database/configuration changes. Preserve the owning Hub and nginx; do not stop unidentified services."
+  fi
+fi
+
 # ---------------------------------------------------------------------------
 # 1. Node + pnpm
 # ---------------------------------------------------------------------------
@@ -121,9 +131,13 @@ if ! command -v pnpm >/dev/null 2>&1; then
   [ "$STRICT_OFFLINE" != 1 ] || offline_missing "pnpm (automatic corepack/npm installation is disabled)"
   info "pnpm not found — installing via corepack"
   corepack enable >/dev/null 2>&1 || true
-  corepack prepare pnpm@latest --activate || npm install -g pnpm
+  corepack prepare pnpm@10.26.1 --activate || npm install -g pnpm@10.26.1
 fi
-info "pnpm $(pnpm -v) OK"
+PNPM_VERSION="$(pnpm -v)"
+if [ "$PLATFORM" = mac ] && [ "$PNPM_VERSION" != "10.26.1" ]; then
+  die "Mac installation requires pnpm 10.26.1; found $PNPM_VERSION. Select the qualified manager before retrying. No database, configuration or service changes have been made."
+fi
+info "pnpm $PNPM_VERSION OK"
 echo
 
 # ---------------------------------------------------------------------------
@@ -741,7 +755,7 @@ echo
 bold "7. Isabelle formal verification"
 HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
 
-if [ ! -f "$HARNESS" ]; then
+if [ "$WITH_ISABELLE" = 1 ] && [ ! -f "$HARNESS" ]; then
   warn "Harness script not found at $HARNESS — skipping verification"
 elif [ "$WITH_ISABELLE" = 1 ]; then
   [ "$STRICT_OFFLINE" != 1 ] || offline_missing "Isabelle full verification assets (installer download is disabled)"
@@ -752,9 +766,14 @@ elif [ "$WITH_ISABELLE" = 1 ]; then
   }
 else
   info "Running lightweight source-audit + SMT check (pass --with-isabelle for full Isabelle)"
-  bash "$HARNESS" --skip-proofs || {
-    warn "Source-audit check failed — review /tmp/gp-proofs.log for details"
-  }
+  # The full installation harness requires associative arrays (Bash 4+).
+  # Default macOS Bash 3.2 must not enter it for a lightweight source check.
+  if pnpm --filter @workspace/scripts run proofs:check &&
+     pnpm --filter @workspace/scripts run proofs:smt; then
+    info "Source audit and arithmetic SMT checks completed; this is not a full Isabelle proof or a signed CRTA certificate."
+  else
+    warn "Lightweight proof check failed; installation readiness remains unverified."
+  fi
 fi
 echo
 
@@ -800,7 +819,7 @@ if [ -z "$_hub_url" ]; then
     info "USB update watcher installed successfully"
   else
     warn "USB watcher install reported an issue."
-    warn "You can install it later with: bash scripts/offline/install-usb-watcher.sh"
+    warn "It requires a separate administrator-approved installation: sudo bash scripts/offline/install-usb-watcher.sh"
   fi
 else
   info "HUB_URL is set — connected deployment; skipping USB watcher"
@@ -813,7 +832,7 @@ if command -v pnpm >/dev/null 2>&1; then
   if [ -f "$SEED_SCRIPT" ]; then
     info "Seeding DOE/NRC/CMMC/MARSSIM regulation corpus to local database..."
     cd "$REPO_ROOT"
-    pnpm exec tsx "$SEED_SCRIPT" 2>/dev/null && info "Regulation corpus seeded" || warn "Corpus seed failed — run manually: pnpm exec tsx scripts/offline/seed-regulations.ts"
+    pnpm --filter @workspace/scripts exec tsx "$SEED_SCRIPT" && info "Regulation corpus seeded" || warn "Corpus seed failed — run manually: pnpm --filter @workspace/scripts exec tsx scripts/offline/seed-regulations.ts"
   fi
 fi
 echo
@@ -953,7 +972,9 @@ bold "Setup complete."
 echo
 echo "Optional: run the full Isabelle formal verification at any time:"
 echo "  bash scripts/spiderclaw-pi/install-isabelle-harness.sh"
-echo "  bash scripts/spiderclaw-pi/install-isabelle-harness.sh --skip-proofs  # lightweight"
+echo "  pnpm --filter @workspace/scripts run proofs:check  # source audit, not full Isabelle"
+echo "  pnpm --filter @workspace/scripts run proofs:smt    # arithmetic SMT only"
+echo "  Full installation harness requires separately provisioned Bash 4+."
 echo
 echo "Questions or issues? Email: kojie@guardianposse.com"
 echo

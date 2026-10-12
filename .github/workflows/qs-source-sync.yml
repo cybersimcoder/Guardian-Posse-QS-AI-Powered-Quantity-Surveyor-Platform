@@ -30,12 +30,16 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
       - name: Source inventory and export policy
         run: |
-          node --test scripts/offline/production-repository/export-source.test.mjs scripts/offline/production-repository/verify-source.test.mjs scripts/offline/production-repository/build-inventory.test.mjs scripts/offline/production-repository/release-workflow.test.mjs
+          node --test scripts/offline/production-repository/export-source.test.mjs scripts/offline/production-repository/verify-source.test.mjs scripts/offline/production-repository/build-inventory.test.mjs scripts/offline/production-repository/release-workflow.test.mjs scripts/offline/production-repository/refresh-source-inventory.test.mjs
           node scripts/offline/production-repository/verify-source.mjs .
       - name: Shared declarations
         run: pnpm run typecheck:libs
       - name: Compile Nucleus SDK before consumer tests
         run: pnpm --filter @guardian-posse/nucleus-sdk run build
+      - name: Production relay read protocol and Mac installer safeguards
+        run: |
+          pnpm --filter @workspace/api-server exec vitest run src/services/gpRelayReadClient.test.ts --maxWorkers=1 --no-file-parallelism
+          node --test scripts/offline/test-install-mac-field-regressions.cjs scripts/offline/test-mac-hub-review-source.cjs
       - name: Disposable PostgreSQL prerequisites
         run: |
           test -x "$(pg_config --bindir)/initdb"

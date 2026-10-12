@@ -1255,14 +1255,14 @@ content_type = "text/markdown"
 id = "CewHrcE5oGhZez6riHD8H"
 uri = "file://docs/offline-edition/SOVEREIGN_PI1_GPRTOS_INSTALLATION.md"
 type = "text"
-title = "Sovereign Pi 1 — GP_RTOS installation instructions"
-description = "Host-specific prerequisite checks, verified published media, independent signing-key trust, gated dry run and installation, receipt checks and recovery. Installation has not been performed."
+title = "Sovereign Pi 1 — GP_RTOS installation guide"
+description = "Existing step-by-step guide: prerequisites, checked download, trusted signing key, dry run, approved installation, verification receipts, and recovery. Covers the Linux POSIX proof package, not a replacement operating system."
 logical_id = "f1ef1011-cb23-4266-914a-b840b63d8fd5"
 content_hash = "sha256:d3fe8acc1ff0acab452aeb1689840e6c8d3321e68eb7fbee31e008d0f047c8c3"
 size = 7602
-mtime_ms = 1791121167708
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f1ef1011-cb23-4266-914a-b840b63d8fd5/c3e9c692-ea94-4e2d-bdc7-429491d17d98"
-storage_version_token = "1791121315382169"
+mtime_ms = 1791158838755
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f1ef1011-cb23-4266-914a-b840b63d8fd5/08b4a95d-439d-4464-af43-6e7487af2082"
+storage_version_token = "1791207264720462"
 content_type = "text/markdown"
 
 [[outputs]]
@@ -1403,4 +1403,830 @@ size = 15440
 mtime_ms = 1791161184530
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4db2a054-ac86-4aee-ad3c-1817801c9a1b/3570a018-bd38-4fce-aa85-e607a8710b1c"
 storage_version_token = "1791161607002383"
+content_type = "text/html"
+
+[[outputs]]
+id = "t5Ag3ftE4-R7564Ann_zL"
+uri = "file://exports/mac-hub/guardianpossehub-source-readiness.html"
+type = "html"
+title = "Mac Hub — source sync, safe clone and readiness report"
+description = "Verified Replit/GitHub source pin, source-only clone instructions, read-only Mac comparison, and remaining production-release gates. No Mac installation or cutover was performed."
+logical_id = "a74cf95c-037a-4c2e-8848-05fc7d367f02"
+content_hash = "sha256:a74af8127178012f6582c482efc8e5801b6f763e65ebb1fe3a210b51e791af0f"
+size = 7241
+mtime_ms = 1791163298154
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a74cf95c-037a-4c2e-8848-05fc7d367f02/b7f8e86c-b92e-44e0-80dc-b475d6bbad79"
+storage_version_token = "1791163340771327"
+content_type = "text/html"
+
+[[outputs]]
+id = "lMkvhNlAHMK2Jd7H8Of75"
+uri = "file://exports/mac-hub/guardianpossehub-standalone-source-check.html"
+type = "html"
+title = "MacBook Pro — standalone read-only Hub check"
+description = "Copyable, checksum-verified diagnostic that requires no installed checker, Git clone or update. Reads selected source hashes and Git identity; does not change the Hub or database."
+logical_id = "fb41e708-a0ad-476a-9719-7ce7526b935e"
+content_hash = "sha256:f303f4f6c193196e8919958a7c72ae4e542fffc8fab3a6b87ba88dfef12c5503"
+size = 6892
+mtime_ms = 1791202757667
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fb41e708-a0ad-476a-9719-7ce7526b935e/a8182f3d-b5bd-4c68-ba34-4c4098912abc"
+storage_version_token = "1791202783557755"
+content_type = "text/html"
+
+[[outputs]]
+id = "1h63Ielu-IWcPvKWf91n4"
+uri = "file://exports/mac-hub/mac-hub-governance-preflight.html"
+type = "html"
+title = "Mac Hub Governance — Read-only Preflight"
+description = "Open this document on the MacBook Pro, copy its source-check command into Terminal, and run the listener check. It does not install, restart, change accounts, or alter keys/data."
+logical_id = "0fab490f-3f34-4d13-80f9-7436d6a66580"
+content_hash = "sha256:f15385027ac58c6cb4f4d3379cbf2b28e80e80023e772a1ec47919cb65167973"
+size = 8284
+mtime_ms = 1791210028191
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0fab490f-3f34-4d13-80f9-7436d6a66580/2b2631aa-4d4d-41bc-bdd3-756880a5dd4c"
+storage_version_token = "1791210082446931"
+content_type = "text/html"
+
+[[outputs]]
+id = "1dR4m5KisaiFhWoa60kMJ"
+uri = "file://exports/mac-hub/mac-hub-ui-repair.html"
+type = "html"
+title = "Mac Hub UI repair — check and apply commands"
+description = "Open on the MacBook Pro. Read-only preflight first, then a backed-up frontend-only repair. Preserves native API/startup, database, keys, nginx and Nucleus; no service restart. Physical Mac acceptance remains unverified."
+logical_id = "c524a50b-897e-4df3-a632-636e18f8640a"
+content_hash = "sha256:4586270c26fd764350a46dcaf498414978fe8d57fcd2c50089fe245bfdd939dd"
+size = 190228
+mtime_ms = 1791214191979
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c524a50b-897e-4df3-a632-636e18f8640a/0168368a-b34b-4205-9afc-38e24ab71ac6"
+storage_version_token = "1791214480435514"
+content_type = "text/html"
+
+[[outputs]]
+id = "WcSkORPaDwOilAPBsFJzk"
+uri = "file://deliverables/production-governance-2026-10-05/Production-Governance-Acceptance.pdf"
+type = "pdf"
+title = "Production governance acceptance checklist"
+description = "Six ordered gates, source-check results, and the native qualification handoff. Production status: NOT_READY."
+logical_id = "b00ce554-7154-4715-9a69-3859dc8fb132"
+content_hash = "sha256:a0c672cf052b67abfbb9aff34fca4f7bd8423822cebb80a34b0ffa941f885a54"
+size = 11867
+mtime_ms = 1791217995219
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b00ce554-7154-4715-9a69-3859dc8fb132/eab738d6-a387-4eeb-8227-4d2cd8c37163"
+storage_version_token = "1791218254575906"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "ZHp8ZxOoQEZ9ij-2Pxqa1"
+uri = "file://deliverables/production-governance-2026-10-05/Production-Governance-Evidence.zip"
+type = "unspecified"
+title = "Unsigned governance evidence dossier"
+description = "Checklist, machine-readable assessment, selected test observations and verified checksums. This is not signed release media or production approval."
+logical_id = "5ead0955-888d-40c3-abe4-d1e361f890b0"
+content_hash = "sha256:f009198ade2e0b4edd473812b30bea8ecc293e6a00dd1c0221a68af89e251e2f"
+size = 19735
+mtime_ms = 1791218222494
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5ead0955-888d-40c3-abe4-d1e361f890b0/0b806fcf-3642-45bc-8e88-5f6097346db2"
+storage_version_token = "1791218255162436"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "5B-lJHGQxvD3fjT84B6ca"
+uri = "file://exports/guardian-posse-hub-pi1-flow.png"
+type = "image"
+title = "Guardian Posse Hub + Pi 1 — Flow Diagram"
+description = "Downloadable PNG showing Nucleus and integrated SpiderClaw on the Hub, operator approval, local evidence storage, and the intended GP_RTOS exchange with Sovereign Pi 1."
+logical_id = "ed8eba96-21bc-4750-aab3-c71e3cd17ef5"
+content_hash = "sha256:6a9af84de1e54510b0f2a63213a479b7f976c48dd8e9078dfebe4c34f717d1da"
+size = 936858
+mtime_ms = 1791240146041
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ed8eba96-21bc-4750-aab3-c71e3cd17ef5/3c582a4d-f8b9-428a-975f-e52bde84fde2"
+storage_version_token = "1791240154401441"
+content_type = "image/png"
+
+[[outputs]]
+id = "UOMFkrForQ3GWzcVsL1uL"
+uri = "file://exports/guardian-posse-hub-pi1-flow.pdf"
+type = "pdf"
+title = "Guardian Posse Hub + Pi 1 — Printable PDF"
+description = "Single-page printable version of the concept architecture diagram. Intended flows are distinguished from verified hardware operation."
+logical_id = "c14ae01e-d206-450e-bddf-b179377601e5"
+content_hash = "sha256:e5467da910de529020423dfcda410743a16ad54dac0661da1281a8b77a20f584"
+size = 146935
+mtime_ms = 1791240147373
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c14ae01e-d206-450e-bddf-b179377601e5/f3c1fe53-f195-4c65-b9fb-433784cb75dd"
+storage_version_token = "1791240155170641"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "9eS42S0WphebaKt-O_V3K"
+uri = "file://.agents/outputs/mac-hub-isolated-build/Mac-Isolated-Build-Instructions.html"
+type = "html"
+title = "Mac isolated build — direct instructions"
+description = "Verified guide with the exact build pin filled in. Download and open locally; no GitHub login is needed to read it. Private source cloning still requires authorized GitHub access."
+logical_id = "8b6c2940-ad95-4cfa-863e-eedc7b89c598"
+content_hash = "sha256:a453af379ad21785818368d09af63fac307a64ba8a1d1568a0b4a95620670982"
+size = 11249
+mtime_ms = 1791251254786
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8b6c2940-ad95-4cfa-863e-eedc7b89c598/7da880c9-d3f8-44b1-9e97-e66e772a64c7"
+storage_version_token = "1791251255595595"
+content_type = "text/html"
+
+[[outputs]]
+id = "f1hLaIz862fKfTYMlZ3xE"
+uri = "file://.agents/outputs/decision-layer-audit/math-intelligence-audit.html"
+type = "html"
+title = "Math and intelligence decision-layer audit"
+description = "Connected layers, 47 passing tests, scoped proof results, integration gaps and limits. Downloadable standalone report; not a live-fleet or all-menu acceptance certificate."
+logical_id = "6f760ebc-13fa-4ee7-8719-7e14dde1b03b"
+content_hash = "sha256:f433f58e2933794eedbd5de3f4caa77a3e349d83ddacd3da423b673d86732c51"
+size = 8578
+mtime_ms = 1791289330875
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6f760ebc-13fa-4ee7-8719-7e14dde1b03b/3407fd1a-673c-4356-9b4c-418b233cc255"
+storage_version_token = "1791289378610753"
+content_type = "text/html"
+
+[[outputs]]
+id = "UFn8JI8aYs3h8CzgOkROG"
+uri = "file://.agents/outputs/decision-layer-audit/menu-to-engine-coverage/coverage.html"
+type = "html"
+title = "Complete menu-to-engine source coverage"
+description = "Searchable 4,901-declaration matrix across 12 frontend source packages, with source evidence, API targets, math/intelligence signals and explicit review states. Static audit—not live enforcement certification."
+logical_id = "136a782c-7ed8-4dd2-8992-61772cc80a58"
+content_hash = "sha256:e588cd4c94104cbff91c0d600f6565330a298735a73b45ead74b9e6da3ac3518"
+size = 9653325
+mtime_ms = 1791291549151
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/136a782c-7ed8-4dd2-8992-61772cc80a58/40227573-4971-4c90-8053-c7caa661e8cc"
+storage_version_token = "1791291726876245"
+content_type = "text/html"
+
+[[outputs]]
+id = "8wMk1EG2EixWqD25iXblL"
+uri = "file://.agents/outputs/decision-layer-audit/menu-to-engine-coverage/coverage.csv"
+type = "table"
+title = "Menu-to-engine coverage spreadsheet"
+description = "All declaration rows, API target states and layer summaries. Formula-safe CSV for sorting and filtering; live acceptance remains unverified."
+logical_id = "6ce340f2-c9bc-46ab-9155-05e9e98759db"
+content_hash = "sha256:62417709ea1f5ab60c0d78d3d11b0e6ec23428f44aac2f21332eab2814bfc6b7"
+size = 1534080
+mtime_ms = 1791291549195
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6ce340f2-c9bc-46ab-9155-05e9e98759db/8578bdd0-6c76-409c-9bb6-43d1fea92edd"
+storage_version_token = "1791291728111502"
+content_type = "text/csv"
+
+[[outputs]]
+id = "gF7Kktglp67ZT6vuQ1ts5"
+uri = "file://.agents/outputs/fpe-x326/delivery/X326-forward-plan-demonstration.html"
+type = "html"
+title = "X-326 — Full project demonstration"
+description = "Self-contained report with reconciled costs, three interactive charts, all 685 work packages, source exceptions and the full plan forward."
+logical_id = "a40f394f-6fba-41db-ad97-dc21db9ae1d8"
+content_hash = "sha256:26d3e4277828b70f7481146f0e1509f7a65876f2724f0f5942f288694a8ea08e"
+size = 2305469
+mtime_ms = 1791294766835
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a40f394f-6fba-41db-ad97-dc21db9ae1d8/ad32aade-44f2-4ed8-ba9c-b8d411a249cb"
+storage_version_token = "1791294826704949"
+content_type = "text/html"
+
+[[outputs]]
+id = "ukYz5maGlauduv2kLlmC6"
+uri = "file://.agents/outputs/fpe-x326/delivery/X326-full-plan-forward.md"
+type = "text"
+title = "X-326 — Full plan forward"
+description = "Staged closeout and successor-planning actions, accountable roles, evidence requirements, approval gates and stop conditions."
+logical_id = "2e9901d9-67a0-4291-9dd4-fdc1ae2b830d"
+content_hash = "sha256:fef59e3a3106faadcab8a415276a66cc7933fb9dd875914b6b9eb3a8e2ba8bca"
+size = 7873
+mtime_ms = 1791294766799
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2e9901d9-67a0-4291-9dd4-fdc1ae2b830d/ba524825-2ada-4a47-8eba-cc89746bb9d0"
+storage_version_token = "1791294827470119"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "Wdv_v4pNnAUlqTiPN5FF0"
+uri = "file://.agents/outputs/fpe-x326/delivery/X326-source-evidence.zip"
+type = "unspecified"
+title = "X-326 — Supporting evidence and data"
+description = "Report and plan plus decimal-exact analysis JSON, complete package/account CSVs, historical snapshots, class summaries, stream inventory and field dictionary."
+logical_id = "77f4232b-0262-4533-8228-72333fd7c69d"
+content_hash = "sha256:8bb40b7fe5e43a3fdc67f167697fa018ea132755c58dd536be81f7154628d77d"
+size = 991626
+mtime_ms = 1791294767043
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/77f4232b-0262-4533-8228-72333fd7c69d/5b5774b4-6e75-4f94-84e6-397ca5e9d758"
+storage_version_token = "1791294828538500"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "XY2UshZMUnjxRqYHimp7w"
+uri = "file://.agents/outputs/gp-rtos/GP_RTOS-Mac-native-smoke-EVALUATION-ONLY.zip"
+type = "unspecified"
+title = "GP_RTOS Mac native smoke bundle — evaluation only"
+description = "Read-only Hub probe and isolated hosted-FreeRTOS build for the Apple Silicon Mac. Unsigned source evaluation; not an installer or production release."
+logical_id = "4b849dd8-61b0-4a55-8360-a62cc9227ca1"
+content_hash = "sha256:66f0efbd13cccceb4f6e8ba36cf9a94a770ea666cc63d0837e9512bd1aa1f139"
+size = 279344
+mtime_ms = 1791296609711
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4b849dd8-61b0-4a55-8360-a62cc9227ca1/68543097-1b05-4c24-8813-0ebea94060dd"
+storage_version_token = "1791296644248417"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "xVcebgxCW5oGMuqCEhK_I"
+uri = "file://.agents/outputs/gp-rtos/GP_RTOS-Mac-native-smoke-v2-EVALUATION-ONLY.zip"
+type = "unspecified"
+title = "GP_RTOS Mac smoke bundle v2 — failure diagnostics"
+description = "Evaluation-only source check. Distinguishes fresh legacy Hub health and reports the failed smoke stage with bounded diagnostics. Not a production installer."
+logical_id = "088a3fd7-d0ac-4f35-8844-455f3f51a9ef"
+content_hash = "sha256:ca86cd30e4133ae449180bdc5ca2b1222d2b3e2c739b96654b3a405ddada4f5f"
+size = 280256
+mtime_ms = 1791297129760
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/088a3fd7-d0ac-4f35-8844-455f3f51a9ef/d239d593-599e-4ecb-9a98-6e5685bd7ab5"
+storage_version_token = "1791297144109001"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "W1vpdsiZG2RF3zzxNqgmE"
+uri = "file://docs/offline-edition/generated/MAC_HUB_FOUR_FILE_SOURCE_SNAPSHOT.html"
+type = "html"
+title = "Mac Hub — approved four-file snapshot runbook"
+description = "Self-contained operator instructions with a copyable Mac-only command for the approved private four-file source snapshot. Excludes configuration and operational state; not an installer or full recovery backup."
+logical_id = "f708b120-5c7b-49b3-812e-28169e75d3a2"
+content_hash = "sha256:8bff3c3cfca1c6173fb06e76f576066c01ca6b07dc857d17492f9e5c25802938"
+size = 16440
+mtime_ms = 1791304379772
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f708b120-5c7b-49b3-812e-28169e75d3a2/5db7e335-1a3c-403b-9bef-96e58041ddb8"
+storage_version_token = "1791304409303355"
+content_type = "text/html"
+
+[[outputs]]
+id = "n1o8XFjzwkwT4eOMWD3fa"
+uri = "file://docs/offline-edition/generated/MAC_HUB_SINGLE_HOST_NUCLEUS_TEST.html"
+type = "html"
+title = "Mac Hub — single-host NC2 test runbook"
+description = "Review before execution. One synthetic text compression request, independent exact-byte restoration, explicit limitations and stop conditions. Source-tested; physical Mac execution is not yet verified."
+logical_id = "0d8eecf9-f93d-4336-a949-07cc45e83cd8"
+content_hash = "sha256:7788d9c26c5d511c91767aeb7a839206289b874dec23831815f9578daa7596d1"
+size = 12137
+mtime_ms = 1791307135346
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0d8eecf9-f93d-4336-a949-07cc45e83cd8/d1f6195d-01b6-48b4-9055-54ec37af483a"
+storage_version_token = "1791307156808709"
+content_type = "text/html"
+
+[[outputs]]
+id = "SSYwqksOdntemWu0FzKw0"
+uri = "file://exports/mac-hub/mac-nucleus-controlled-update-report.html"
+type = "html"
+title = "Mac Nucleus — Controlled Update & Readiness Report"
+description = "Verified private source pin, source checksums, controlled update procedure, recovery/rollback gates, and separate receipt, byte-restoration, bandwidth and VeriGate evidence statuses. Source review only; Mac cutover not performed."
+logical_id = "d174a924-d05d-4721-8a1c-e3e3c36b80dc"
+content_hash = "sha256:0563c7431440525caea37fa4a5161fb28199278f49c004ac8db0b46944ba82a2"
+size = 20339
+mtime_ms = 1791316287480
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d174a924-d05d-4721-8a1c-e3e3c36b80dc/91ddb3df-6eb3-4ca8-b7fc-8efe3ad52d47"
+storage_version_token = "1791316361622235"
+content_type = "text/html"
+
+[[outputs]]
+id = "xmzA4Q6Z-ut8dJytXe0Tp"
+uri = "file://exports/mac-hub/mac-nucleus-source-staging-command.html"
+type = "html"
+title = "Mac Codec Review — Copy Source-Staging Command"
+description = "One complete Mac-only command for the approved separate review folder. Fetches the exact verified commit, checks its tree and 45 source hashes, then runs the source-only plan. No build, dependency installation, service restart or live Hub update."
+logical_id = "6b89c20d-dc10-47d6-ab97-f7daf2b1a8d5"
+content_hash = "sha256:17a976243197f8c9c138a71e6b33e0f23ea748ce907487856b67f40f68157dc8"
+size = 23897
+mtime_ms = 1791317255941
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6b89c20d-dc10-47d6-ab97-f7daf2b1a8d5/15741c79-f874-4cf6-9bfb-9b66e8bccd9c"
+storage_version_token = "1791317339584375"
+content_type = "text/html"
+
+[[outputs]]
+id = "qW1S6WW6PWKJOSShskaV8"
+uri = "file://exports/mac-hub/mac-nucleus-isolated-build-command.html"
+type = "html"
+title = "Mac Codec — Copy Isolated Native Build Command"
+description = "Build-only handoff for the verified codec review source. Reuses the existing private pnpm inventory, builds in a new isolated stage, and returns a sanitized summary. No live SDK/Hub update, restart, state migration or readiness promotion."
+logical_id = "5dec48a6-ebc5-4f0a-9296-7a5ae2e75c68"
+content_hash = "sha256:2a248d04c8d23ffaa5a18e7525c11ec5f01d749e9bd630353b97e3d5179dd4a2"
+size = 31507
+mtime_ms = 1791318042214
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5dec48a6-ebc5-4f0a-9296-7a5ae2e75c68/b099dbf5-bf3e-4f04-8e4c-8c350b22d780"
+storage_version_token = "1791318212685474"
+content_type = "text/html"
+
+[[outputs]]
+id = "0_5QOFRQ3ua3xlh8D9Uu7"
+uri = "file://exports/mac-hub/mac-nucleus-esbuild-read-only-diagnostic.html"
+type = "html"
+title = "Mac esbuild — Copy Read-Only Diagnostic"
+description = "Bounded inspection of the failed U4NUA6 stage. Returns classified error signatures and package/file presence only. No raw logs, build retry, install hooks, binary execution, network access or service restart."
+logical_id = "1f5ebcc4-391f-480a-98ae-38234604b49e"
+content_hash = "sha256:4d9fd080215b700afa912e51eeee53802ec043c29c9d14518ac46da037c9a195"
+size = 10128
+mtime_ms = 1791318669866
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1f5ebcc4-391f-480a-98ae-38234604b49e/820a137c-c141-47b7-85f9-576ee43da2ae"
+storage_version_token = "1791318834990096"
+content_type = "text/html"
+
+[[outputs]]
+id = "K6f2PXwEILnsruGdL6Nxd"
+uri = "file://exports/mac-hub/nucleus-pcm-stage-and-isolated-build.html"
+type = "html"
+title = "Nucleus / PCM — stage fix and retry the isolated Mac build"
+description = "One copyable Mac Terminal command: verify the immutable corrected source in the approved new folder, then compile in a separate stage. Preserves the working Hub and original review. No service activation or production-readiness claim."
+logical_id = "01199acc-feff-43dd-9f81-f3fadeb7b10f"
+content_hash = "sha256:9828d0a7bc1f86fdf269bc4ed87dbe714625d576057dde625e13ecfc75832551"
+size = 34166
+mtime_ms = 1791321008611
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/01199acc-feff-43dd-9f81-f3fadeb7b10f/964888d3-4b89-44d1-84f1-8619080fa852"
+storage_version_token = "1791321034863449"
+content_type = "text/html"
+
+[[outputs]]
+id = "GhHmY4MdcVnn5fswi31E9"
+uri = "file://exports/mac-hub/nucleus-pcm-read-only-build-diagnostic.html"
+type = "html"
+title = "Nucleus / PCM — read-only diagnosis of the remaining build failures"
+description = "Checks the retained Tkx53d stage and corrected source pin. Returns TypeScript codes and sanitized locations plus the final build-failure category. No rebuild, source changes, network access or restart. Keep raw logs private."
+logical_id = "1f894ed3-da23-443d-80fa-ac47896fc761"
+content_hash = "sha256:f29e6481d2d9b68bddb556562d90ab5564d9d30964a4f838b627e530ff6d97d0"
+size = 9721
+mtime_ms = 1791324120834
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1f894ed3-da23-443d-80fa-ac47896fc761/b1c9d90f-1b37-4add-ac43-eacf721c5463"
+storage_version_token = "1791324190668754"
+content_type = "text/html"
+
+[[outputs]]
+id = "3Rp06OLHDxv5AUgsM8ReP"
+uri = "file://exports/mac-hub/nucleus-pcm-read-only-source-comparison.html"
+type = "html"
+title = "Nucleus / PCM — identify the changed staged source"
+description = "Read-only comparison of the retained Tkx53d build inputs against its hash-bound source inventory. Returns sanitized changed-file paths and checksums only. No rebuild, patching, dependency installation, network access or Mac service restart."
+logical_id = "0cd5cc56-9654-492e-bc95-2fe19e1b8c5c"
+content_hash = "sha256:80f1f88d1c0cc4f96edd2997608230505a333297498814394bc17e6726e450c4"
+size = 17926
+mtime_ms = 1791324732997
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0cd5cc56-9654-492e-bc95-2fe19e1b8c5c/daf5c879-819f-4d3f-a238-cf116a3b729d"
+storage_version_token = "1791324824252017"
+content_type = "text/html"
+
+[[outputs]]
+id = "6PeqhOVhmHG_d7U3oi2xV"
+uri = "file://exports/mac-hub/mac-nucleus-finalfix-source-staging.html"
+type = "html"
+title = "Mac final-fix source review — copy complete command"
+description = "Pinned private candidate with both fixes, build regression gates and shared agent instructions. Stages and verifies source only in the approved new folder; no compilation, installation or runtime activation."
+logical_id = "c5112db5-271e-4f1e-bda0-9fb6371f4511"
+content_hash = "sha256:ce03500780722522ec957b9daaffc56a876d245604066c867e152e36eff6fb6c"
+size = 27504
+mtime_ms = 1791326390301
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c5112db5-271e-4f1e-bda0-9fb6371f4511/8f1fb86a-7a1f-42af-a22f-47fbbd4f0a5b"
+storage_version_token = "1791326465722645"
+content_type = "text/html"
+
+[[outputs]]
+id = "X8zwowgZLFVAScfI0nay6"
+uri = "file://exports/mac-hub/mac-nucleus-finalfix-isolated-build.html"
+type = "html"
+title = "Mac final-fix — copy isolated native build command"
+description = "Builds the already-staged, pinned candidate in a new private stage using verified existing pnpm 10.26.1. No re-staging, runtime activation, working-Hub restart or state migration."
+logical_id = "cf8ebdf6-c359-4417-847e-625c66fb6730"
+content_hash = "sha256:5e4950004536a991202c37beb2a13f3c0260d54d692c1345504485a29174814a"
+size = 35253
+mtime_ms = 1791328463420
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/cf8ebdf6-c359-4417-847e-625c66fb6730/7a0cacd4-73d6-419e-92b9-c7cc0d8b0bb8"
+storage_version_token = "1791328488868267"
+content_type = "text/html"
+
+[[outputs]]
+id = "e4TL6d4d9l5N_CZR4bemh"
+uri = "file://exports/mac-hub/mac-nucleus-finalfix-postbuild-readonly.html"
+type = "html"
+title = "Mac successful build — copy read-only verification command"
+description = "Bound to the completed M3El5H stage and your inventory checksum. Verifies all 1,063 inventoried outputs and the timestamp-only change receipts. No rebuild, installation, network calls or runtime activation."
+logical_id = "51d53a2d-0786-49c9-a272-35038cc8cc8d"
+content_hash = "sha256:e4e1606650ac01ec79c5b1dc53221d4c8c8216741a8c6d67a1ec55e42232649a"
+size = 19872
+mtime_ms = 1791329257752
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/51d53a2d-0786-49c9-a272-35038cc8cc8d/ab394b36-609f-4ed7-9b66-027934620537"
+storage_version_token = "1791329316157823"
+content_type = "text/html"
+
+[[outputs]]
+id = "ypCU6d7_qo-3XJ3SclWWu"
+uri = "file://exports/mac-hub/mac-nucleus-production-runtime-readonly.html"
+type = "html"
+title = "Mac Nucleus / PCM — copy/paste with expected output"
+description = "Production-source changes, release boundaries and a bounded read-only Mac runtime command. Does not restart the Hub, access credentials or claim a witnessed telemetry flow."
+logical_id = "3faf7003-c287-4a70-89e3-2dfd22a3b410"
+content_hash = "sha256:c5d584dbae36d06aec38319a0c0ee1119419b3d9645ae2012467cfe41d5affbd"
+size = 9981
+mtime_ms = 1791331108679
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3faf7003-c287-4a70-89e3-2dfd22a3b410/e9f24227-90c3-4968-a13d-dd5d3421826e"
+storage_version_token = "1791331221719999"
+content_type = "text/html"
+
+[[outputs]]
+id = "x_Pp8F4WlMhvrOG5SojSN"
+uri = "file://exports/mac-hub/mac-api-account-custody-readonly.html"
+type = "html"
+title = "CPWEAEO — Mac account custody, read-only"
+description = "Copyable Mac command for the approved API-to-PostgreSQL binding check and aggregate account count. No credential files, account contents, migrations, restarts or telemetry capture."
+logical_id = "c5ab379d-e7de-4ca0-82ce-48da1c87bea0"
+content_hash = "sha256:49812f0ce46a1f45de4e8fdd8cef0b0491fe65c11ecf4ab537a53b8ce3362925"
+size = 19002
+mtime_ms = 1791334611497
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c5ab379d-e7de-4ca0-82ce-48da1c87bea0/c7f5a5fc-2a6b-45ad-93fa-fd59423e2553"
+storage_version_token = "1791334686254786"
+content_type = "text/html"
+
+[[outputs]]
+id = "bhfJXxvuBQ7gshGNbcqaB"
+uri = "file://exports/mac-hub/mac-same-cluster-account-discovery-readonly.html"
+type = "html"
+title = "CPWEAEO — Same-cluster account discovery, read-only"
+description = "Pinned to your observed cluster and API-database fingerprints. Checks only platform_users metadata and aggregate counts in up to 12 other non-template databases on that cluster. No names, account contents, credentials, writes, restarts or telemetry capture."
+logical_id = "08694556-c44a-4f53-b1c7-34ef1dde6591"
+content_hash = "sha256:79d4f839b109f86513a77ad188da10c5e11f07fec44c19fa18c063da3c23c046"
+size = 27983
+mtime_ms = 1791335147393
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/08694556-c44a-4f53-b1c7-34ef1dde6591/79e855f8-f839-49e6-98af-e724be03a560"
+storage_version_token = "1791335287341562"
+content_type = "text/html"
+
+[[outputs]]
+id = "WlTaejG_kFSYbA9Cotz89"
+uri = "file://exports/mac-hub/mac-protected-hub-config-target-readonly.html"
+type = "html"
+title = "CPWEAEO — Protected Hub configuration-target comparison"
+description = "Approved local-only parsing of GuardianPosseHub/.env.offline. Returns target-match flags and fingerprints, never credential values or file contents. Queries only the pinned cluster; different configured endpoints remain unqueried. No writes, recovery, restarts or telemetry capture."
+logical_id = "ee456a1e-8161-4c58-89cf-d0bcb875ff2f"
+content_hash = "sha256:d700ebaa4cac255f98a7e1c86127822e5758c1416a6ff880c804223c29a9bb07"
+size = 39300
+mtime_ms = 1791335942329
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ee456a1e-8161-4c58-89cf-d0bcb875ff2f/b8bda593-d442-4c30-8966-2823e34dbca1"
+storage_version_token = "1791335977954325"
+content_type = "text/html"
+
+[[outputs]]
+id = "5qrRdeBQ7CLQgpeJcTaE4"
+uri = "file://exports/mac-hub/mac-clerk-config-presence-readonly.html"
+type = "html"
+title = "CPWEAEO — Mac Clerk configuration presence"
+description = "Approved local read of the protected Hub configuration. Returns only defined/nonempty flags for selected Clerk settings. No credential values or hashes, SQL, network calls, account creation, writes, restarts or Encode retries. Running API configuration and offline login remain unverified."
+logical_id = "fef7e16f-01d4-4c9e-adee-0416b2e2794a"
+content_hash = "sha256:2cf93c4e03cbfb6c060b065c2ed54aeac6364cc83f7078173ed5fe0c0a10e4f1"
+size = 44286
+mtime_ms = 1791336875336
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fef7e16f-01d4-4c9e-adee-0416b2e2794a/5f5a7df9-a27b-4553-9cff-39cf3dda1900"
+storage_version_token = "1791336915788278"
+content_type = "text/html"
+
+[[outputs]]
+id = "Ty7EB3NviQ9kXf8CWszdn"
+uri = "file://exports/mac-hub/mac-offline-login-preflight-readonly.html"
+type = "html"
+title = "CPWEAEO — Offline operator login prerequisite check"
+description = "Mac-owned API check and at most three unauthenticated loopback GETs. No credentials, configuration reads, POSTs, account creation, restarts or Encode. Passing interface observations do not substitute for runtime binding or accepted recovery."
+logical_id = "01e4bd05-1ac0-4143-90fa-e5cca3f7f683"
+content_hash = "sha256:e71c713dec243bd6fb4edb7adf7882948eff8469993ff90c0e58756b5237d4a2"
+size = 27286
+mtime_ms = 1791337609100
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/01e4bd05-1ac0-4143-90fa-e5cca3f7f683/9b2375ac-feb8-4cbe-a107-2905404de93b"
+storage_version_token = "1791337637318227"
+content_type = "text/html"
+
+[[outputs]]
+id = "2tRAEaUh93OTKF1LzZXX3"
+uri = "file://exports/mac-hub/mac-hub-pinned-backup.html"
+type = "html"
+title = "CPWEAEO — Backup command with corrected confirmation"
+description = "Updated terminal prompt tolerates leading blank lines from paste but still requires the exact non-secret MAC_LOCAL_BACKUP_ONLY phrase. All source, storage and archive-review gates remain unchanged. No restore, account creation, restart, cutover or Encode."
+logical_id = "0c8ac0e1-0de8-43f3-bfc2-1813b65fb2c4"
+content_hash = "sha256:31000b432ef449c2a833f3080e97f538bf8935fd22fd17da36103c42277a9fb0"
+size = 69266
+mtime_ms = 1791339410223
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0c8ac0e1-0de8-43f3-bfc2-1813b65fb2c4/292372d9-49a7-4abe-b2b7-17e267d68645"
+storage_version_token = "1791339451700367"
+content_type = "text/html"
+
+[[outputs]]
+id = "KQJ8E7RuTN6mlFR0AkV77"
+uri = "file://exports/mac-hub/mac-hub-pinned-backup-space-tolerant.html"
+type = "html"
+title = "CPWEAEO — Backup command accepting surrounding spaces"
+description = "Corrected confirmation accepts ordinary surrounding spaces/tabs and queued blank lines, while still requiring MAC_LOCAL_BACKUP_ONLY exactly. Storage, source-binding and restore-review gates are unchanged. Tested with 17 focused checks and a pseudo-terminal matching the reported input."
+logical_id = "2abcbaef-58c5-40d0-adb5-1028ff2ea6f9"
+content_hash = "sha256:027b6b09d291dfcb5dc127756acdd82f2e80b4218d6e72c8ff7e564c313d9769"
+size = 69470
+mtime_ms = 1791339622568
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2abcbaef-58c5-40d0-adb5-1028ff2ea6f9/025b546b-570a-44bc-b1cf-6022a52bd948"
+storage_version_token = "1791339631294351"
+content_type = "text/html"
+
+[[outputs]]
+id = "ng8r4LlRZSv6H5LwZgtkt"
+uri = "file://exports/mac-hub/mac-hub-exact-archive-review.html"
+type = "html"
+title = "CPWEAEO — Review the exact retained Mac archive"
+description = "Read-only check bound to the reported backup directory and all three file hashes. Inventories retained object types and compares recognized routine bodies locally without SQL execution, database access, file writes or disclosure of private names/bodies. Inventory success does not approve restore or verify recovery."
+logical_id = "78aef728-80c1-4284-b97e-f3f8cf6c5a5f"
+content_hash = "sha256:7c103b7006f049c73fab945f674abd4ba05f05c90958d7cb856af318815055d2"
+size = 28180
+mtime_ms = 1791340087526
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/78aef728-80c1-4284-b97e-f3f8cf6c5a5f/d2898ba5-0029-40a6-a7c0-19008d33928e"
+storage_version_token = "1791340165619262"
+content_type = "text/html"
+
+[[outputs]]
+id = "PINRO9miXbWlNxs6vCwFD"
+uri = "file://exports/mac-hub/mac-hub-archive-routine-policy.html"
+type = "html"
+title = "CPWEAEO — Classify retained routines and trigger targets"
+description = "Read-only check of the same hash-bound Mac backup. Classifies finite supported routine bodies and headers, links trigger targets privately by archive ordinal, and flags unsupported syntax, ambiguous bindings and WHEN expressions. Returns no private names or literals; does not restore or approve full executable-schema safety."
+logical_id = "96582b4c-6e8c-446c-9ec1-ef6913835098"
+content_hash = "sha256:2dca6e22bc7c0d70e721f8fa4ef8baa45efb9a8fa0e7dc4ac770cded3ba1512a"
+size = 37186
+mtime_ms = 1791340505091
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/96582b4c-6e8c-446c-9ec1-ef6913835098/ddedc1f6-89f2-4e61-8864-17990a479600"
+storage_version_token = "1791340579191353"
+content_type = "text/html"
+
+[[outputs]]
+id = "juSbs8Qh1kOcNkFU4l1FW"
+uri = "file://exports/mac-hub/mac-hub-private-archive-review-guide.html"
+type = "html"
+title = "CPWEAEO — Private Mac-local archive review guide"
+description = "Qualified human review guide for the exact retained backup: before/after hash comparison, restricted local pager, two unclassified functions and all 22 triggers, remaining executable-schema checklist, and a sanitized unsigned review-status template. No restore command or private SQL upload; recovery remains unverified."
+logical_id = "a9037491-d356-4cc0-8624-b5dd7ee33f22"
+content_hash = "sha256:470f321a8c3dbd681804fa71db76fbb7523896f209692ac3dfa6775ccd7aa9b0"
+size = 15202
+mtime_ms = 1791376328117
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a9037491-d356-4cc0-8624-b5dd7ee33f22/ba8311a6-31cd-486c-a055-f06e00d778ee"
+storage_version_token = "1791376351750785"
+content_type = "text/html"
+
+[[outputs]]
+id = "Ho5MpwMZmybrejlHPYiR2"
+uri = "file://exports/mac-hub/mac-nucleus-read-gate-readonly.html"
+type = "html"
+title = "CPWEAEO — Nucleus → PCM read-gate diagnosis"
+description = "Mission-focused, Mac-local check: one bounded unauthenticated GET to the Nucleus codebook-status endpoint, with owned listener verification and fixed sanitized error classifications. No backup review, account creation, credential use, POST, restart or Encode. Native flow and PCM acceptance remain unverified."
+logical_id = "d17af97c-df26-4066-a982-a4f03de2da60"
+content_hash = "sha256:3dae1aa4589657b6bf202ace2c6c02106e1141af046e8ea492a54bee199b0ad3"
+size = 28470
+mtime_ms = 1791377215948
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d17af97c-df26-4066-a982-a4f03de2da60/43d30e92-b689-4243-a50d-8a13f80cc696"
+storage_version_token = "1791377237907785"
+content_type = "text/html"
+
+[[outputs]]
+id = "G3imMF4g6BaEzfNAFdQ3g"
+uri = "file://scripts/offline/MAC-HUB-CODEBOOK-PUBLICATION.md"
+type = "text"
+title = "Mac Hub codebook creation and publication"
+description = "Target-side preparation, offline signing, immutable local publication and qualification boundaries."
+logical_id = "f9536a37-2688-4b6b-a165-79ecfaba8483"
+content_hash = "sha256:34b72cf81a21251fc732bc4f19c0f2291b07aae4184c151b9140ae038b5cc4ce"
+size = 5664
+mtime_ms = 1791386771378
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f9536a37-2688-4b6b-a165-79ecfaba8483/9ebe8b21-1d0f-40ab-be0d-1e00a14815bf"
+storage_version_token = "1791386834134619"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "BufJmbHCM0EeOWafpVEvh"
+uri = "file://docs/offline-edition/generated/MAC_HUB_CODEBOOK_SOURCE_HANDOFF.html"
+type = "html"
+title = "Mac Hub — missing codebook tools handoff"
+description = "Self-contained operator runbook with an embedded source ZIP, checksum verification, and a fresh private staging command. Unsigned review source; no Hub update or activation."
+logical_id = "58d89526-cf39-4ccb-aa42-58fd84e3a079"
+content_hash = "sha256:93dd62d9d8da9eae43e7e521ec54cc5331961faa2ad6cb6bb084f50020c4de60"
+size = 42353
+mtime_ms = 1791387748846
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/58d89526-cf39-4ccb-aa42-58fd84e3a079/c64ae9da-8ae4-4b67-b50e-7e521a428f47"
+storage_version_token = "1791387859955008"
+content_type = "text/html"
+
+[[outputs]]
+id = "xNzv3F4ff2oHw2bxgMIMT"
+uri = "file://docs/offline-edition/generated/GP_MAC_HUB_CODEBOOK_SOURCE_ccdd1c0846a6756e.zip"
+type = "unspecified"
+title = "Mac Hub codebook tools — direct ZIP download"
+description = "The exact isolated evaluation-source archive referenced by the handoff. Save in Downloads with its original filename; unsigned operator-review source, not a production release."
+logical_id = "3eccad6e-e664-487b-b247-5829b7cc4e5a"
+content_hash = "sha256:eb87957c5a3ee25974116dd66e1d2d3f630f7165c7b9fe020b172a21912f94b5"
+size = 25909
+mtime_ms = 1791388098162
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3eccad6e-e664-487b-b247-5829b7cc4e5a/5dcabb83-0231-459c-bea0-06fc2525dc67"
+storage_version_token = "1791388105540120"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "vrDhX3r-zsu8_4MGTGqhE"
+uri = "file://docs/offline-edition/generated/MAC_HUB_NUCLEUS_READ_GATE_READONLY.html"
+type = "html"
+title = "Mac Hub — fresh Nucleus access check"
+description = "Self-contained read-only command: one unauthenticated loopback status GET with stable owned-listener checks. No keys, configuration changes, encoding, activation or service restarts."
+logical_id = "c6561ef0-f23e-4673-88ed-3d582cfe33d2"
+content_hash = "sha256:3dae1aa4589657b6bf202ace2c6c02106e1141af046e8ea492a54bee199b0ad3"
+size = 28470
+mtime_ms = 1791389204494
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c6561ef0-f23e-4673-88ed-3d582cfe33d2/20456bdb-dd18-426c-aa68-d05eda9f72c1"
+storage_version_token = "1791389213806817"
+content_type = "text/html"
+
+[[outputs]]
+id = "vze2SUGDXgmW0eIn45asE"
+uri = "file://docs/offline-edition/generated/MAC_HUB_NUCLEUS_AUTH_BACKPORT_PLAN.html"
+type = "html"
+title = "Mac Nucleus — read-only authentication repair plan"
+description = "Checks exact Mac source fingerprints and owned API working directory, then calculates a status-route-only backport. Preserves local app changes; no edits, credentials, HTTP requests, rebuilds, restarts or activation."
+logical_id = "e28bc63f-eb5a-42e4-af57-57c3523239b4"
+content_hash = "sha256:78e8268641e7cebcdcec324d0de647f18fd354e2fd00154d7ff851be44385a9b"
+size = 18278
+mtime_ms = 1791390866554
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e28bc63f-eb5a-42e4-af57-57c3523239b4/ddccb7d7-1043-438c-a0b1-6a9708894c59"
+storage_version_token = "1791390924473275"
+content_type = "text/html"
+
+[[outputs]]
+id = "C0kQwwSQoh0wc0fCvYu9F"
+uri = "file://artifacts/atombeam-grid/public/downloads/gp-rtos/gp-rtos-release-signing-key.pub.pem"
+type = "unspecified"
+title = "GP_RTOS release PUBLIC key — independent approval required"
+description = "Existing public key only; no private key. Its DER SHA-256 matches the installation guide and it verifies the checked release signature. This delivery does not establish independent approval or authorize installation."
+logical_id = "dc387a38-c81c-4c26-a096-474d8e1724e0"
+content_hash = "sha256:4034b2003ebb3cf3c355f64b90a72d65d5f7839b6e9ae1deef4b5398b2a742ab"
+size = 113
+mtime_ms = 1789506265892
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/dc387a38-c81c-4c26-a096-474d8e1724e0/98ac8c82-4478-48c6-bf1f-cc72ec73f3f5"
+storage_version_token = "1791395413314417"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "uT-WGsfzE3HNkmXcjS6Q7"
+uri = "file://exports/gp-rtos-bridge-handoff-checklist.html"
+type = "html"
+title = "GP_RTOS — Read-only Mac Bridge Handoff Checklist"
+description = "Printable 43-point checklist covering source handoff, native binding, eight live-result views, and separate execution, PCM/VeriGate admission and compliance-review gates. No activation authorized."
+logical_id = "db4e853e-961b-47c3-9f3c-23c1bb75cc75"
+content_hash = "sha256:a9b8e0db7cfa5af39b5894d239e5de65836654127d5033a06cc13ee98bbf0139"
+size = 15613
+mtime_ms = 1791403633692
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/db4e853e-961b-47c3-9f3c-23c1bb75cc75/7e4d3dcf-d1f1-44d2-b354-9494ca499e68"
+storage_version_token = "1791403651448514"
+content_type = "text/html"
+
+[[outputs]]
+id = "z7u5bXzWIagoYJ1UHvW3E"
+uri = "file://docs/offline-edition/LSOA_INSIDE_OUTSIDE_GOVERNANCE_HANDOFF.md"
+type = "text"
+title = "LSOA inside / Hub outside — offline operator handoff"
+description = "Data pointing, local custody, replay recovery, package contents and the remaining native release/receiver acceptance gates."
+logical_id = "8beeccf7-0350-42ea-bb4a-cef384e14a3e"
+content_hash = "sha256:e05568001920963c21ac17ae08d8e23a0807e29b8fb955c386c1dfa5a0d9e230"
+size = 5101
+mtime_ms = 1791418898090
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8beeccf7-0350-42ea-bb4a-cef384e14a3e/6e69e92a-c098-4a6b-8606-b21f07e115cd"
+storage_version_token = "1791419808243408"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "safK_ytcem-N9H5rvNsWh"
+uri = "file://docs/offline-edition/macbook-baseline-preparation.html"
+type = "html"
+title = "MacBook Pro baseline preparation guide"
+description = "Preservation rules, verified GitHub handoff gap, read-only Mac collection, full-tool acceptance, Nucleus navigation/data flow and separate key authorities. Preparation only—not an accepted installed baseline."
+logical_id = "6f1882b1-095c-4729-9b60-8cc4c4d523e2"
+content_hash = "sha256:74b5de46b6f018229af9043f51dd85c111136cf088dd3c4b499359a2bcc6d756"
+size = 9568
+mtime_ms = 1791425216674
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6f1882b1-095c-4729-9b60-8cc4c4d523e2/920c8237-2795-42b8-afd9-06fc4cbe6d2f"
+storage_version_token = "1791425275456452"
+content_type = "text/html"
+
+[[outputs]]
+id = "TpmTMjj-bysXXgqR24ZPX"
+uri = "file://exports/macbook-review/macbook-review-branch-handoff.html"
+type = "html"
+title = "Verified MacBook review branch — clone and inspection guide"
+description = "Exact verified GitHub commit/tree, guarded shallow-clone command, branch instructions, source tests and read-only Mac collection. Preserves the current Hub; does not install or cut over."
+logical_id = "5565d862-cc47-4a22-8194-994c5abf124e"
+content_hash = "sha256:fe67de766a2cecd5ecc61d1673c03d8f800ced3f2d78d4834260960c64c41b6f"
+size = 11006
+mtime_ms = 1791426922245
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5565d862-cc47-4a22-8194-994c5abf124e/9d701c3d-f0e8-43e8-922d-d37c460d21e7"
+storage_version_token = "1791426997924647"
+content_type = "text/html"
+
+[[outputs]]
+id = "Kox7iaNdYj8TriGgLWyTz"
+uri = "file://docs/mac-hub-reinstall-recruiting.html"
+type = "html"
+title = "Mac Hub reinstall and offline recruiting guide"
+description = "Verified-source gate, data-preserving Mac cutover, app-link checks, and all three local recruiting workflows. Hardware acceptance remains unperformed."
+logical_id = "6e9e486c-c811-4632-8111-197f4f5a82c1"
+content_hash = "sha256:035d967e2df1c4246ab3837caabf57c0fe60d1a07868e2915a5948fb1b7c685b"
+size = 9762
+mtime_ms = 1791554355779
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6e9e486c-c811-4632-8111-197f4f5a82c1/9c10243e-2cb4-4fe9-8f6b-d41c79e2649c"
+storage_version_token = "1791554688182069"
+content_type = "text/html"
+
+[[outputs]]
+id = "ghWN_jpoXaFam3Zy8tOrA"
+uri = "file://desktop/lsoa-agent/release/LSOA-Mac-QA-Transport-Part-1-of-2.zip"
+type = "unspecified"
+title = "LSOA Mac QA — Part 1 of 2"
+description = "Unsigned Apple Silicon test package, first transport part. Download both parts; reassemble and verify using the attached guide before extracting the app."
+logical_id = "899533be-d238-4941-98fb-c71a962c7999"
+content_hash = "sha256:64f5b7ad732393fb6e52696ffcf2e508080c48b85ff035fd40742337c046990b"
+size = 61374005
+mtime_ms = 1791559432123
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/899533be-d238-4941-98fb-c71a962c7999/2c2e67e1-a87e-458f-a967-822422c3dc0b"
+storage_version_token = "1791559460512023"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "qzwY5Kii4yjlAor-GjvHb"
+uri = "file://desktop/lsoa-agent/release/LSOA-Mac-QA-Transport-Part-2-of-2.zip"
+type = "unspecified"
+title = "LSOA Mac QA — Part 2 of 2"
+description = "Second transport part of the same native QA archive. Not independently installable. Production signing, notarization, and on-Mac acceptance remain outstanding."
+logical_id = "83bdd884-0e10-4a11-a189-154b15254761"
+content_hash = "sha256:686c8c28a17ef6268801b2c84daf6944fd99d9e78aa0bddd64cc7bf1be52c9d1"
+size = 61374004
+mtime_ms = 1791559432327
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/83bdd884-0e10-4a11-a189-154b15254761/9b9bf281-8c70-4c42-a0e7-0b38633bccb6"
+storage_version_token = "1791559461948626"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "MCIzI5KtCjDV4bWYsBmX3"
+uri = "file://desktop/lsoa-agent/release/LSOA-Spreadsheet-Mac-Testing-and-Production-Handoff.pdf"
+type = "pdf"
+title = "LSOA Mac — Testing and Production Guide"
+description = "Reassembly commands and exact checksum, spreadsheet test cases, state-preservation guidance, and the remaining production acceptance requirements."
+logical_id = "e298e637-19b3-4d10-a7e5-2fa3d36fe9fd"
+content_hash = "sha256:c575465573785b5a76c66a67c437b7d112098fc391dd950823ee8f23974fbd7f"
+size = 8345
+mtime_ms = 1791559436655
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e298e637-19b3-4d10-a7e5-2fa3d36fe9fd/87bd4a38-532a-443f-a52b-d7a83b27faba"
+storage_version_token = "1791559462525050"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "xP0lZDxs_4jB2i7ebhPlV"
+uri = "file://desktop/lsoa-agent/release/LSOA-GitHub-Native-Release-Handoff.pdf"
+type = "pdf"
+title = "LSOA — GitHub Native-Release Handoff"
+description = "Updated GitHub-specific instructions: isolated source staging, signed Mac-only QA, preserved tagged-release admission, native acceptance, and no automatic publication."
+logical_id = "d470404b-f916-43e5-b5bc-7d71c9f8df38"
+content_hash = "sha256:5658a343ec54eb69a417d77db7edd0b471d33a7081cb206829ce81e0320601bc"
+size = 10448
+mtime_ms = 1791560126711
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d470404b-f916-43e5-b5bc-7d71c9f8df38/f08846a4-72c1-405d-8867-6ee767e19846"
+storage_version_token = "1791560160807821"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "SfQAvXn8J49X-ET1ABAeI"
+uri = "file://generated-artifacts/guardian-sovereign-source-handoff.html"
+type = "html"
+title = "Hub/Nucleus source handoff — verified CI and download"
+description = "Exact source pin, successful Actions runs, verified candidate hashes, safe authenticated download commands, and mandatory native release blockers."
+logical_id = "553f5db9-311d-449f-82aa-d12dd3a5ea15"
+content_hash = "sha256:bab25058eb5f69fe9d248ea3455195834cd02a56f36188d396ea1a16dcb34725"
+size = 5544
+mtime_ms = 1791664631402
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/553f5db9-311d-449f-82aa-d12dd3a5ea15/1ffb7bd9-8176-49db-ac02-9bde87108dd7"
+storage_version_token = "1791664645601642"
+content_type = "text/html"
+
+[[outputs]]
+id = "Nw_V-a95FiiFa93yNS_w7"
+uri = "file://generated-artifacts/guardian-hub-nucleus-fresh-repo-handoff.html"
+type = "html"
+title = "Fresh Hub/Nucleus production-source repository handoff"
+description = "Private repo and protected main, reviewed source pin, two green CI runs, independently verified download, safe clone instructions, and remaining native-release gates."
+logical_id = "7f858893-3d4c-4a66-a322-c1b6e65d3d09"
+content_hash = "sha256:e51111768e96af776da764aadc4cff088c1e520a201bbf5dbf1fe8f45aab30f7"
+size = 5809
+mtime_ms = 1791665914030
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7f858893-3d4c-4a66-a322-c1b6e65d3d09/b345da87-4553-45e5-a11f-68e9529e3dc6"
+storage_version_token = "1791665934185562"
+content_type = "text/html"
+
+[[outputs]]
+id = "6PNtFcKJONd8GgpYAWq1B"
+uri = "file://generated-artifacts/mac-installation-preflight-readonly.html"
+type = "html"
+title = "Mac Installation — Read-Only Preflight"
+description = "Self-contained copy-and-paste Mac command, safety limits, expected sanitized JSON, and remaining installation gates. Tested locally; not yet executed on the Mac."
+logical_id = "84bf890f-155d-4e82-b982-a16b6efa222a"
+content_hash = "sha256:34dba867c7ab4249c1b34be066c76d4186bdc006484093f803f8e784203a1889"
+size = 16232
+mtime_ms = 1791807027118
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/84bf890f-155d-4e82-b982-a16b6efa222a/64ad15fd-233f-49b8-a2e3-4595378c4e66"
+storage_version_token = "1791807064407958"
 content_type = "text/html"

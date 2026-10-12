@@ -9,6 +9,21 @@ Keep Mac Hub installer, preflight, and supervisor scripts compatible with stock 
 
 **How to apply:** Avoid relying on modern empty-array semantics or Bash 4+ features in shared launch paths. Guard optional arrays with explicit state, and distinguish source curation and Linux fixtures from execution on real macOS/Bash 3.2. Retain physical-host acceptance as a separate gate.
 
+Use C collation for shell checks of ASCII protocol tags; never assume `[a-z]`
+means lowercase bytes under stock Mac Bash and the user's locale.
+
+**Why:** A fresh Mac clone was rejected by index-visibility verification. The
+same false rejection of Git's normal uppercase `H` was reproduced under an
+English UTF-8 locale with legacy Bash range behavior; C collation retained
+rejection of actual lowercase and skip-worktree tags.
+The operator subsequently confirmed that prefixing the unchanged verifier with
+`LC_ALL=C` passed exact-source verification on the physical Mac.
+
+**How to apply:** Set `LC_ALL=C` for protocol-byte validators and test locale
+collation with modern Bash's ASCII-range optimization disabled. For an immutable
+older checkout, prefix the unchanged verifier invocation with `LC_ALL=C` rather
+than modifying pinned source, clearing real index flags or bypassing the gate.
+
 Do not use `path` as a variable in commands pasted into an interactive Mac zsh
 session. Use names such as `endpoint` or `file_path`, or explicitly invoke Bash.
 
@@ -42,6 +57,11 @@ Do not use `"$source_pin:relative/file"`.
 **Why:** zsh treats a colon immediately after an unbraced variable as a
 parameter modifier. A verified fetch succeeded but the subsequent extraction
 used a mangled revision/file argument and stopped before running the tool.
+The operator also observed a Terminal session-save "parameter not set" error
+after a bare strict-subshell staging guard stopped on an existing destination.
+The precise cleanup cause was not independently isolated; it reinforces keeping
+recipe options separate from interactive-shell cleanup. A cleanup error does
+not establish a failed clone or an unhealthy Hub.
 
 **How to apply:** For immutable operator instructions, prefer a literal
 `'commit:relative/file'` argument. Bash syntax checks alone cannot detect

@@ -58,3 +58,41 @@ Another setup-hook pitfall is documented in [hook cleanup returns](vitest-hook-c
 ## How to apply
 
 Any time you write a Vitest test that mocks a module where the mock's behavior needs to vary per test (different DB row content, different session state, etc.), use `vi.fn()` in the factory and `vi.mocked(...).mockImplementation(...)` in `beforeEach`/individual test setup. This applies to all route integration tests that mock `@workspace/db`.
+
+## Filesystem checks versus browser module URLs
+
+Run pure filesystem source checks in the Node test environment and resolve paths from the artifact's working directory, not a browser-transformed module URL.
+
+**Why:** Vite/jsdom can turn `import.meta.url` into a browser `/src/` URL. Resolving a filesystem path from that value produces false missing-file failures even when the source exists.
+
+**How to apply:** Use the Node environment for source-coverage guards. Keep browser component behavior tests in jsdom; do not weaken their assertions to compensate for a filesystem URL mismatch.
+
+## Credential-free cold tests
+
+Tests must establish their own non-production fixture configuration before
+importing modules that capture environment values. A later setup hook cannot
+repair an already captured value.
+
+**Why:** Authorization tests passed in the long-lived workspace by implicitly
+using developer signing configuration, then failed in clean CI without
+application credentials. Partial suite passes and teardown failures masked the
+original missing-configuration error.
+
+**How to apply:** Configure import-time fixtures through hoisted setup, restore
+environment stubs after the suite, and make teardown safe if setup never
+created a resource. Verify with application credentials absent; never provision
+real signing keys merely to make an isolated software test pass.
+
+## Browser teardown measurement isolation
+
+When a lifecycle regression intentionally removes browser globals after unmount,
+isolate unrelated animation callbacks from the component work being measured.
+
+**Why:** Animation libraries can retain queued frame callbacks after unmount.
+Removing `window` can make those callbacks fail independently of the delayed
+React update under test, producing a misleading regression result.
+
+**How to apply:** Keep the ordinary smoke test on real presentation dependencies.
+In focused teardown tests, replace only the animation wrapper with inert
+rendering, while retaining React, the component lifecycle, and controlled
+asynchronous completions. Do not suppress Vitest's unhandled-error reporting.

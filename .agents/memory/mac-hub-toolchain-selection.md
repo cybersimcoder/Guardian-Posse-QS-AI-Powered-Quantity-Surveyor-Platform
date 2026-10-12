@@ -48,18 +48,53 @@ approval when the agreed build profile promises the existing toolchain only.
 Keep nested compiler commands on the same Node/pnpm pair as the parent build,
 without changing the interactive shell or login-service environment.
 
+For pnpm 10.26.1, do not pass the install-only `--ignore-pnpmfile` switch to
+`exec`. Use parser-compatible configuration arguments and early child-environment
+`NPM_CONFIG_IGNORE_PNPMFILE=true` across version, install, exec, run and nested
+commands. The generic config argument alone is not sufficient early suppression.
+
+**Why:** A native esbuild probe stopped in pnpm's argument parser before launching
+the installed binary. Real negative-control testing then showed that even a
+version query could load a workspace hook before command-specific configuration
+was applied; compiler mocks had not exposed either behavior.
+
+**How to apply:** Exercise the actual pinned pnpm parser in disposable fixtures,
+including a workspace hook that throws when loaded. Require hook-disabled
+positive checks and a hook-enabled negative control, with separate empty
+user/global configuration files. Preserve the failed native stage and publish
+corrected source separately rather than patching an immutable physical checkout.
+
+For numeric pnpm download settings, use typed options such as
+`--network-concurrency=4`, not generic `--config.network-concurrency=4`.
+
+**Why:** pnpm 10.26.1 accepted the generic form during a version query but then
+failed actual dependency installation because concurrency remained a string.
+The failure was reproduced with a disposable package install; typed options
+passed a frozen, hook-disabled install against a separate dependency store.
+Operator-supplied Apple Silicon output also confirmed the corrected retained-store
+retry completed. Dependency success remains separate from compilation and native
+runtime acceptance.
+
+**How to apply:** Validate retry options with an actual disposable installation,
+not only `--version`. Preserve build-local caches and the historical failed
+receipt; do not weaken frozen-lockfile, hook suppression or integrity checks
+to recover from a registry timeout.
+
 **Why:** Selecting a private pnpm entrypoint for only the first command can
 leave later subprocesses resolving a different global pnpm or Node from PATH,
 reintroducing version/configuration drift during an otherwise isolated build.
 The operator's native ARM64 output confirmed this scoped pairing can complete
-the targeted Hub builds while retaining the frozen lockfile and original source
-bytes. That confirmation is build evidence, not installed-runtime acceptance.
+the full candidate build while retaining the frozen lockfile and original source
+bytes, without restarting the working Hub. A completed artifact inventory is
+a basis for subsequent read-only byte checks, not installed-runtime acceptance.
 
 **How to apply:** Invoke the private manager with the already-selected Node
 executable and scope both Node and pnpm wrappers to the build-child PATH.
 Version and root-only offline policy probes are limited evidence: they do not
 prove all workspace importers, actual dependency installation or native runtime
 acceptance.
+Successful compilation under a newer Node major adds compilation evidence only;
+it does not extend the qualified runtime range or authorize service cutover.
 
 Audit declared workspace CLI launchers after compiling their targets, even when
 the frozen install and all compiler steps succeed.
@@ -74,6 +109,33 @@ build receipts and request approval for a narrowly scoped staged repair; refuse
 occupied paths rather than overwriting them or rerunning the completed build.
 Launcher presence alone is not runtime or production acceptance.
 
+Filename-scoped Node package lookup is not filesystem confinement for a
+failed-stage diagnostic. Filter lookup directories to the approved stage before
+probing metadata, rather than resolving an arbitrary package and checking only
+the returned path.
+
+**Why:** Node can search ancestor and global package directories. That can inspect
+an unrelated working toolchain or conceal a missing staged dependency, even when
+the lookup starts from the staged API's package file.
+
+**How to apply:** Keep diagnostic metadata reads bounded and stage-owned. Inspect
+package metadata, CLI targets and platform binaries separately without executing
+them; do not use a package found outside the candidate as evidence of readiness.
+
+An isolated native build must not restore the working HOME or inherit application
+environment variables to repair package-manager lookup. Preserve the selected
+Node/pnpm pair for nested build commands as well as the initial install.
+
+**Why:** Corepack cache discovery and user npm configuration depend on HOME.
+Borrowing the working HOME can reintroduce registry credentials and runtime
+state into an otherwise separate build; nested scripts can also select a
+different global manager.
+
+**How to apply:** Keep build HOME/configuration private. Select an already
+installed direct manager or an explicitly reviewed existing tool cache, without
+global relinking or downloading a replacement tool. Treat failed lookup or
+version mismatch as a blocker, not a reason to relax source or lockfile checks.
+
 For a one-file staged repair, use an explicit selected-Node launcher rather
 than changing the compiled target's mode or reinstalling dependencies.
 
@@ -86,3 +148,30 @@ approach preserves build records and the lockfile without executing the CLI.
 **How to apply:** Bind the launcher to the existing target's inventory hash and
 the original build's Node selection. Create it exclusively, preserve existing
 bytes, and report creation separately from CLI execution.
+
+Treat compliance-export generation times as document-production metadata,
+not renewed technical evidence or a fresh compliance determination.
+
+**Why:** A native package build regenerated exports and their metadata without
+changing the underlying posture or whitepaper source. Exact before/after
+checksum reconstruction established timestamp-only drift; a newer date did
+not establish new capability, live Nucleus routing, or PCM acceptance.
+
+**How to apply:** Investigate generated-file drift separately from compiler
+failures. Preserve immutable source and failure records; any permitted volatile
+metadata change needs a narrow reviewed boundary and retained hash preimages.
+Do not remove the source-integrity check or relabel regenerated documentation
+as newly verified evidence.
+
+Field repairs must be propagated into maintained automated build/install paths
+and shared agent procedures, rather than remaining one-off operator commands.
+
+**Why:** The operator explicitly requested prevention of repeat failures from
+automated installation. Correcting the private review alone is not the same as
+updating delivered customer media or running agent deployments.
+
+**How to apply:** Account separately for canonical source, enforced regression
+gates, shared instructions, qualified release promotion, rebuilt/signed packages
+and installed versions. Ask for release/cutover authority rather than treating
+source-review approval as permission to update production. Instruction updates
+do not imply model training.

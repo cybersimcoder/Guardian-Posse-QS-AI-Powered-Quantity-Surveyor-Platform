@@ -395,6 +395,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Site Command Center",    path: "/site-command-center",        icon: Crosshair },
         { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
         { name: "Hub Governance",         path: "/hub-governance",             icon: ShieldCheck },
+        { name: "CRTA Certificates",      path: "/crta-certificates",          icon: ShieldCheck },
+        { name: "GP Relay Telemetry",     path: "/hub-governance",             icon: Radio },
         { name: "Live Telemetry",         path: "/hub-governance",             icon: Activity },
         { name: "PCM & Codebooks",        path: "/pcm4-stack",                 icon: BookOpen },
         { name: "Fleet Telemetry",        path: "/fleet-live",                 icon: Radio },

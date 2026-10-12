@@ -1,0 +1,10 @@
+{
+  "directory": "backup_a24fca0cf4a32446c78139bf",
+  "clusterFingerprint": "15aba44fedcdad07ead05772eaa13cdd40b8434d4e79dd394c497ab92f8f765e",
+  "databaseFingerprint": "45514c71de130c7d2e07127f0f26f0cd80c59b57e62ecbce720a47655b9f149c",
+  "files": [
+    {"name":"database.dump","bytes":3677722,"sha256":"18557a9edac3b98aa5b68fa9854c57db80cb3895436b3890fed38ee0fc756a33"},
+    {"name":"archive-list.txt","bytes":403989,"sha256":"de2a8dc900391058957ce3a7e0e862f275b0a5bf760b1200b7b51492baf6cc96"},
+    {"name":"schema-review.sql","bytes":1297436,"sha256":"4649dcea16dd035d84a19ec794e4df89f28094182da737b50bbb953b6fb46a84"}
+  ]
+}

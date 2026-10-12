@@ -1,0 +1,17 @@
+---
+name: CMMC evidence boundaries
+description: Topic pointers for Level 2 baseline, source custody, policy configuration and product ownership.
+---
+
+Read the relevant CMMC topic before altering baseline, evidence or product scope.
+
+**Why:** Documentation linkage and transferred drafts cannot substitute for
+implementation evidence, authoritative source custody or human acceptance.
+
+**How to apply:** Preserve each topic's distinct authority boundary.
+
+- [Level 2 baseline status](cmmc-level2-baseline-status.md) — retain the 110-requirement Rev. 2 baseline and distinguish assessment phases.
+- [Source custody](cmmc-level2-source-custody.md) — retained authoritative bytes differ from a locator-only guide.
+- [Policy configuration control](cmmc-policy-configuration-control.md) — policies are controlled configuration items, not implementation evidence.
+- [Product ownership](cmmc-evidence-product-ownership.md) — AI Governance Evidence owns CMMC evidence; QS is a compatibility handoff.
+- [OTComply handoff](otcomply-cmmc-custody-handoff.md) — custody transfer is server-mediated and hash-reverified; example drafts remain documentation.

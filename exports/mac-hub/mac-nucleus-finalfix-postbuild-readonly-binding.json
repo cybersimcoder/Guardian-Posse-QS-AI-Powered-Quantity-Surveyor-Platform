@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "2d25185f0f00c7d3b32f348004696187e06c6571",
+  "stageFolder": "GuardianPosseHub-isolated-build.M3El5H",
+  "artifactInventorySha256": "f55d2b4f8a36e606ee70e2bee77de3299a1f3e258d90ccb3db5b7793b9601b75",
+  "artifactCount": 1063,
+  "stepCount": 32,
+  "targetCount": 15,
+  "timestampPreimages": [
+    {
+      "path": "artifacts/atombeam-grid/src/data/oscalExport.generated.json",
+      "json": "{\n  \"model\": \"component-definition\",\n  \"oscalVersion\": \"1.1.2\",\n  \"docVersion\": \"2026.06.07\",\n  \"generatedAt\": \"2026-10-01T21:01:24Z\",\n  \"familyCount\": 14,\n  \"evidenceLinkCount\": 37,\n  \"href\": \"/guardianposse-grid/oscal/atombeam-cmmc-oscal.json\",\n  \"bytes\": 56688\n}\n"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/data/whitepaperSource.generated.json",
+      "json": "{\n  \"markdownSha256\": \"145b61c4d53ec7b2b2ec4126f66e293d9f3c7ee40fbe77e1610bfd372c3a3edd\",\n  \"generatedAt\": \"2026-10-01T21:01:25Z\"\n}\n"
+    }
+  ]
+}

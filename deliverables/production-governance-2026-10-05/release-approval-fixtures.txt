@@ -1,0 +1,6 @@
+Selected test-result observations; unsigned; see assessment for scope.
+# tests 25
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0

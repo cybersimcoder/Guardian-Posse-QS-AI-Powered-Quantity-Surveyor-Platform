@@ -11,6 +11,28 @@ const base = (o: object = {}) => ({ projects: q({ data: [{ id: 3, name: "Alpha" 
   enabled: true, apiBase: "", authState: "ready", refresh: vi.fn(), ...o });
 
 describe("HubGovernanceTelemetry", () => {
+  it("exports the authenticated receipt snapshot without inventing a signed certificate", () => {
+    const evidence = { exportFormat: "guardian-governor-v1", projectId: 3, proposals: [], approvals: [], receipts: [], chainHead: "0".repeat(64), disclaimer: "recorded evidence" };
+    hook.mockReturnValue(base({ governance: q({ data: { evidence, chain: { status: "empty", checked: 0 } } }) }));
+    render(<HubGovernanceTelemetry initialProjectId={3} />);
+    const link = screen.getByRole("link", { name: "Download CRTA receipt snapshot (not a signed certificate)" });
+    const payload = JSON.parse(decodeURIComponent(link.getAttribute("href")!.split(",")[1]));
+    expect(payload.exportKind).toBe("evidence-snapshot-not-issued-certificate");
+    expect(payload.evidence).toEqual(evidence);
+    expect(payload.projectId).toBe(3);
+  });
+  it.each([
+    { isError: true },
+    { fetchStatus: "paused" },
+    { dataUpdatedAt: 0 },
+    { dataUpdatedAt: Date.now() - 120000 },
+    { dataUpdatedAt: Date.now() + 120000 },
+  ])("does not export failed, paused or non-current receipts: %j", state => {
+    const evidence = { exportFormat: "guardian-governor-v1", projectId: 3, proposals: [], approvals: [], receipts: [], chainHead: "0".repeat(64), disclaimer: "recorded evidence" };
+    hook.mockReturnValue(base({ governance: q({ data: { evidence }, ...state }) }));
+    render(<HubGovernanceTelemetry initialProjectId={3} />);
+    expect(screen.queryByRole("link", { name: /Download CRTA receipt snapshot/ })).toBeNull();
+  });
   beforeEach(() => { hook.mockReset(); });
   afterEach(() => { cleanup(); vi.useRealTimers(); });
   it("distinguishes an online API and database from failed native loopback probes", () => {

@@ -1,0 +1,5 @@
+Selected test-result observations; unsigned; see assessment for scope.
+ ✓ src/routes/sc-command-agent.scope.test.ts (5 tests) 9ms
+ ✓ src/routes/sc-command-agent.boundary.test.ts (3 tests) 91ms
+ Test Files  2 passed (2)
+      Tests  8 passed (8)

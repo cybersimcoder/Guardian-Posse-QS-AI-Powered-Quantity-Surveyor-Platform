@@ -70,6 +70,12 @@
 
 set -euo pipefail
 
+if [[ "${BASH_VERSINFO[0]}" -lt 4 ]]; then
+  echo "ERROR: The full Isabelle harness requires Bash 4+; default macOS Bash 3.2 is unsupported." >&2
+  echo "For source-audit and arithmetic SMT only, run pnpm --filter @workspace/scripts run proofs:check and proofs:smt separately." >&2
+  exit 1
+fi
+
 # ── Colours ───────────────────────────────────────────────────────────────────
 RED='\033[0;31m'; GRN='\033[0;32m'; YEL='\033[1;33m'
 CYN='\033[0;36m'; BLD='\033[1m'; RST='\033[0m'

@@ -37,3 +37,15 @@ recommended automatic-correction option.
 **How to apply:** Require approval bound to the exact device, operation and
 parameters. Preserve existing boot supervision, but never let an agent, model,
 discovery announcement or transport credential manufacture human consent.
+
+The operator expects the installed Sovereign Hub's twelve bounded-agent tiles
+to support evidence collection and inspection, not just a connected status or
+passive capability catalogue.
+
+**Why:** The operator reported that a connected Hub offered no way to produce
+evidence for the twelve roles.
+
+**How to apply:** Keep local diagnostic receipts distinct from full control
+qualification. Missing independent peer, memory, council or attestation evidence
+must remain blocked; expose the actual missing workflow rather than forcing
+the evidenced count to twelve.

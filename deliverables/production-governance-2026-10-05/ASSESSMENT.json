@@ -1,0 +1,150 @@
+{
+  "schema": "gp.production-governance.assessment.v1",
+  "observedAt": "2026-10-05T16:33:15.162Z",
+  "status": "NOT_READY",
+  "signature": "NOT_PROVIDED",
+  "productionApproved": false,
+  "releaseSource": {
+    "observedAt": "2026-10-05T16:27:48.042Z",
+    "repository": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
+    "defaultBranch": "master",
+    "commit": "d402c22b64908cf5fafa0145bd8fadeab18c678e",
+    "tree": "c0ffa197fddbff137f2a6370570c7b4bfa647057",
+    "checkedHead": "a53b598db8a277416dc1bc4e2115bcd68a9c79ab",
+    "ci": [
+      {
+        "name": "SovereignPi ARCS marker check",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/actions/runs/37339267378/job/111861873690"
+      },
+      {
+        "name": "lint",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/actions/runs/37339267001/job/111861872104"
+      },
+      {
+        "name": "source-regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/actions/runs/37339266853/job/111861870807"
+      },
+      {
+        "name": "audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/actions/runs/37339266772/job/111861870614"
+      }
+    ],
+    "signature": "NOT_PROVIDED",
+    "scope": "source baseline observations; not release approval"
+  },
+  "reviewChanges": {
+    "number": 17,
+    "url": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/17",
+    "head": "469a951637d37357ec083336f63c725c743ecf7b",
+    "tree": "26d2787d5b8af1f9c49848753bcf07fd555a3f23",
+    "base": "d402c22b64908cf5fafa0145bd8fadeab18c678e",
+    "state": "closed",
+    "merged": true,
+    "mergeSha": "1134fe36eeefcc93b308e7c89deb845f34ca58ad",
+    "master": "1134fe36eeefcc93b308e7c89deb845f34ca58ad",
+    "verifiedTree": true,
+    "checks": [
+      {
+        "name": "lint",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "source-regressions",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "audit",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "productionApproval": false
+  },
+  "checks": {
+    "distinctPassed": 84,
+    "skipped": 0,
+    "firstCombinedRun": "51 passed; two fixture collection failures",
+    "fixtureRepair": "8 checks passed with actual admin middleware retained",
+    "newCiApiStep": "31 passed; subset of the 84, not additional checks",
+    "database": "disposable only; no real customer/development ledger"
+  },
+  "gates": [
+    {
+      "order": 1,
+      "status": "SOURCE_VERIFIED",
+      "remaining": [
+        "human release owner",
+        "native build/configuration binding"
+      ]
+    },
+    {
+      "order": 2,
+      "status": "SOURCE_BOUNDARIES_TESTED",
+      "remaining": [
+        "live workflow coverage and execution evidence"
+      ]
+    },
+    {
+      "order": 3,
+      "status": "BLOCKED",
+      "remaining": [
+        "real native media",
+        "external signer and trust registry",
+        "macOS signing and notarization evidence"
+      ]
+    },
+    {
+      "order": 4,
+      "status": "BLOCKED",
+      "remaining": [
+        "native host observations",
+        "recovery acceptance",
+        "separately scoped qualification window",
+        "live per-component receipts"
+      ]
+    },
+    {
+      "order": 5,
+      "status": "BLOCKED",
+      "remaining": [
+        "exact-release signed evidence",
+        "seven distinct non-owner approvals",
+        "fresh drift/revocation validation"
+      ]
+    },
+    {
+      "order": 6,
+      "status": "PROPOSED_NOT_ACTIVATED",
+      "remaining": [
+        "gates 3–5",
+        "named operators",
+        "bounded UTC window and stop criteria"
+      ]
+    }
+  ],
+  "effects": {
+    "physicalHostsAccessed": false,
+    "installations": [],
+    "restarts": [],
+    "enrollments": [],
+    "activeMissions": [],
+    "networkChanges": [],
+    "productionPublishes": []
+  },
+  "limitations": [
+    "Source tests and fixture keys do not establish signed release or native acceptance.",
+    "This assessment is unsigned observational evidence, not a customer-ready evidence export.",
+    "The physical host state has not been independently observed."
+  ],
+  "finalizedAt": "2026-10-05T16:37:02.441Z"
+}

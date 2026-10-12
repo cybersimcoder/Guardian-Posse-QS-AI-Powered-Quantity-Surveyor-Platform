@@ -32,3 +32,12 @@ listeners, and local HTTP status/content types before selecting an update
 path. Do not kill parentless Node processes without identifying their service
 and ownership. Keep the tray's future-login policy change separate from a
 source cutover or current-process shutdown.
+
+A successful codec-status API response does not establish that the same origin
+serves the dashboard. Resolve the current Guardian QS frontend and its browser
+API routing before giving an `open` command; do not substitute another default
+port without current evidence.
+
+**Why:** The gateway reported healthy external codecs while browser navigation
+to its dashboard path returned an nginx 404. That is a web-routing observation,
+not evidence of a failed codec or permission to replace the gateway.

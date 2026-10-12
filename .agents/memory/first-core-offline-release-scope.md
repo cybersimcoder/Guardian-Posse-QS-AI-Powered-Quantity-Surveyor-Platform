@@ -8,3 +8,19 @@ The first release covers the Apple Silicon Mac Hub and existing ARM64 Sovereign 
 **Why:** The user explicitly chose the smaller core scope. The existing Compose enclosure is for a separate verification enclave, while the Hub needs native launchd, PostgreSQL/Ollama, LAN/Pi identity and macOS host controls. Replacing it with containers would misrepresent what was actually built and tested.
 
 **How to apply:** Ship independently signed, exact-byte media with macOS and ARM64 hardware acceptance before saying customer-ready. Preserve existing Pi identities and endpoints. Treat an offline Hub with no verified Pi receipts as ready for Hub service only, not as proof that either Pi is present.
+
+Discover the existing Pi runtime before applying repository-based source checks.
+A compiled installation need not contain Git or the source tree's diagnostics.
+Missing default-path files must not trigger a clone, reinstall or role change.
+
+**Why:** Native observations found active application services in an extracted
+layout, while checks of the source installer's default directory did not locate
+the API. Requiring a checkout would misclassify that working installation and
+encourage an unnecessary replacement.
+
+**How to apply:** Use bounded service metadata and file-marker observations to
+locate the actual runtime. Keep configured paths, observed process links, file
+presence, source provenance and signed release acceptance as separate facts.
+Unavailable process links remain unknown; never relax permissions just to
+complete a diagnostic. Stage diagnostics separately without treating their source
+pin as the installed runtime's identity.

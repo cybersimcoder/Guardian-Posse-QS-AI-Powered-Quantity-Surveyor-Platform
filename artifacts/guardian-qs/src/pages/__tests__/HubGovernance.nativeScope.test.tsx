@@ -16,6 +16,9 @@ vi.mock("@/components/NucleusOperatorTelemetry", () => ({
 vi.mock("@/components/HubGovernanceTelemetry", () => ({
   HubGovernanceTelemetry: () => <div data-testid="project-governor-view" />,
 }));
+vi.mock("@/components/GpRelayTelemetry", () => ({
+  GpRelayTelemetry: () => <div data-testid="gp-read-only-view" />,
+}));
 vi.mock("@/components/MacHubEvidencePanel", () => ({
   MacHubEvidencePanel: () => <div data-testid="mac-local-evidence-view" />,
 }));
@@ -39,6 +42,7 @@ describe("native operator source separation", () => {
     expect(screen.getByTestId("mac-local-evidence-view")).toBeTruthy();
     expect(screen.getByTestId("local-governor-identity-gap").textContent).toMatch(/no Clerk\/email binding/);
     expect(screen.getByTestId("project-governor-view")).toBeTruthy();
+    expect(screen.getByTestId("gp-read-only-view")).toBeTruthy();
     expect(screen.getByTestId("pi-local-fleet")).toBeTruthy();
     expect(screen.getByTestId("pi-local-governance")).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Hub telemetry and governance destinations" })).toBeTruthy();
@@ -50,6 +54,7 @@ describe("native operator source separation", () => {
     render(<HubGovernance />);
     expect(screen.queryByTestId("local-boundary")).toBeNull();
     expect(screen.getByTestId("project-governor-view")).toBeTruthy();
+    expect(screen.getByTestId("gp-read-only-view")).toBeTruthy();
     expect(screen.queryByTestId("mac-local-evidence-view")).toBeNull();
     expect(screen.queryByTestId("local-governor-identity-gap")).toBeNull();
     expect(screen.queryByTestId("pi-local-fleet")).toBeNull();
