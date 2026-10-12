@@ -271,7 +271,7 @@ function SectionHeader({ icon: Icon, label, color = "amber" }: { icon: React.Com
 // ── System status card ─────────────────────────────────────────────────────────
 
 type SystemStatus = {
-  label: string; ok: boolean; latencyMs: number; data?: unknown; error?: string;
+  label: string; ok: boolean; latencyMs: number; data?: unknown; error?: string; detail?: string;
 };
 
 type StatusResult = {
@@ -395,7 +395,7 @@ function SystemCard({ s }: { s: SystemStatus }) {
         <StatusDot ok={s.ok} />
       </div>
       <div className="text-xs text-slate-500">
-        {s.ok ? `${s.latencyMs} ms` : s.error ?? "offline"}
+        {s.ok ? s.detail ?? `${s.latencyMs} ms` : s.error ?? "offline"}
       </div>
     </div>
   );

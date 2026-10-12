@@ -132,11 +132,20 @@ function Inner({ compact }: { compact: boolean }) {
         <span className="text-slate-400">Receipt {selectedReceipt?.receiptId ?? NA} · {selectedReceipt?.verification ?? "unverified"}</span>
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <Cell k="Nodes in owner snapshot" id="metric-field-node-count" v={fd && !field.isError ? nodes.length : NA} />
         <Cell k="Input · latest receipt" id="metric-compression-input" v={fmtBytes(selectedMetrics.inputBytes)} />
         <Cell k="Reported payload factor" id="metric-compression-factor" v={fmtFactor(selectedMetrics.reportedFactor)} />
         <Cell k="Derived payload savings" id="metric-compression-savings" v={fmtSave(selectedMetrics.payloadSavingsPercent)} />
         <Cell k="Delivered / wire bytes" id="metric-compression-delivered" v="unavailable" />
       </div>
+      {fd && !field.isError && nodes.length === 0 && (
+        <p data-testid="state-nucleus-no-publisher" className="rounded border border-amber-800/60 p-2 text-xs text-amber-200">
+          No owner-bound Nucleus field nodes or compression receipts are available for this identity.
+          The authenticated read succeeded; this is not an admin-permission error.
+          An enrolled Mac/Pi publisher must send signed telemetry before compression readings appear.
+          A healthy API endpoint alone does not supply those readings.
+        </p>
+      )}
       <p className="text-[10px] text-slate-400">
         Latest receipt only, not total savings. Factor is input/output as reported; derived savings
         exclude unreported transport overhead. Processing time and byte-exact round trip: not reported.

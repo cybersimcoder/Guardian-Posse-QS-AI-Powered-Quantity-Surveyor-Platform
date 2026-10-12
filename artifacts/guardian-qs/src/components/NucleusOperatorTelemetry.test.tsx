@@ -15,6 +15,13 @@ const base = (o: object = {}) => ({
   refresh: vi.fn(), ...o,
 });
 describe("NucleusOperatorTelemetry", () => {
+  it("explains an authorized empty publisher feed without inventing readings", () => {
+    hook.mockReturnValue(base({ field: q({ data: { ...operatorSnapshot(), nodes: [] } }) }));
+    render(<NucleusOperatorTelemetry compact />);
+    expect(screen.getByTestId("metric-field-node-count").textContent).toBe("0");
+    expect(screen.getByTestId("state-nucleus-no-publisher").textContent).toContain("not an admin-permission error");
+    expect(screen.getByTestId("metric-compression-input").textContent).toBe("unavailable");
+  });
   it("shows queued hosted delivery without claiming hosted acceptance", () => {
     hook.mockReturnValue(base({ runtimeScope: "native-hub", nucleus: q({ data: {
       encoder: { up: true, telemetryMirror: {
