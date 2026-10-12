@@ -68,3 +68,15 @@ retention from unknown retention, and current-failure measurements from
 historical successful measurements. Unknown rates, byte counts or acceptance
 must remain unmeasured/unverified. Metadata report custody and checksums never
 establish PCM approval, signatures or native hardware qualification.
+
+The data-center demo acceptance goal is a connected physical Hub, "all data
+routed through nucleus and codebooks," and compression telemetry on a live
+dashboard. Treat this as a requested end-to-end outcome, not an achieved claim.
+
+**Why:** The operator explicitly requested independent verification of this
+demo outcome on 2026-10-12.
+
+**How to apply:** Establish the intended input-stream scope before promising
+universal routing. Qualify that actual stream, the participating codec/book,
+measured delivered-byte costs and fresh retained dashboard readback; source
+tests or a manual payload demonstration cannot substitute for the live path.
