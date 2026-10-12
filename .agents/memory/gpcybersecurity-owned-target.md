@@ -5,6 +5,12 @@ description: User-confirmed identity of the first proposed live-containment work
 
 Treat gpcybersecurity.com as the owned target for the proposed containment pilot. The user identifies ai-comic-art as the same product/application, not a second independently authorized target.
 
+The user identifies `https://ai-comic-art.replit.app` as the GP receiver deployment.
+
+**Why:** The operator supplied this address when asked which project hosts the receiver. It identifies the published runtime, not an editable workspace or a verified source revision.
+
+**How to apply:** Use it for bounded receiver connectivity checks. Do not infer cross-project configuration access or change the selected relay identity merely from possession of its public URL.
+
 **Why:** Treating the two names as separate pilots would create an unnecessary and potentially unsafe authorization split. Their shared product identity does not by itself prove that every hostname, route, control provider, or relay event has the same technical trust boundary.
 
 **How to apply:** Scope any future action authority to exact verified deployment identifiers and routes for gpcybersecurity.com. Confirm the available enforcement control and signed event feed before enabling side effects; do not infer a WAF, agent, or authority from a public health response.
