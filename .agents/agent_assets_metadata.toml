@@ -2286,3 +2286,17 @@ mtime_ms = 1791836583854
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/930dfcd3-1078-45ac-bc88-fae020982bf7/a21aa066-1848-4cc7-9d07-d4ede7088c9d"
 storage_version_token = "1791836959947730"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "BVM4LAfGWj_6cIn7uzw8j"
+uri = "file://generated-artifacts/ai-escape/AEPT-a8cc80f7-65ed-46c0-a789-1e719dd3c246-findings.html"
+type = "html"
+title = "GP Nucleus — AI Escape Check Findings"
+description = "Executed 8/8 local checks, historical ten-gate comparison, Nucleus branding corrections and safe installer-port policy. Not signed production acceptance."
+logical_id = "c3897608-a9d2-44b9-b62a-e39a9d28f81c"
+content_hash = "sha256:9b4a73969b6ad3893cc8966fe1fc084b5d99f6475b5469da67f549157d864973"
+size = 6586
+mtime_ms = 1791841310058
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c3897608-a9d2-44b9-b62a-e39a9d28f81c/f907c6ed-d5f7-4da7-a6fb-1f917988588d"
+storage_version_token = "1791841310992496"
+content_type = "text/html"
