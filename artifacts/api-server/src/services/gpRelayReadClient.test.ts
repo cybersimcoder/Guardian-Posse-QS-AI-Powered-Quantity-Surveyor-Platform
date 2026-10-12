@@ -4,6 +4,7 @@ import {
   gpLegacyRequestSignature,
   gpReadRequestSignature,
   gpReadResponseSignature,
+  isGpReadSigningKeyConfigured,
   readGpService,
   type GpReadService,
 } from "./gpRelayReadClient.js";
@@ -25,7 +26,7 @@ afterEach(() => {
 });
 
 function configured() {
-  vi.stubEnv("KOJIE_API_KEY", "test-secret");
+  vi.stubEnv("GP_RELAY_READ_SIGNING_KEY", "test-secret");
   vi.stubEnv("GP_RELAY_ID", "relay-1");
   vi.stubEnv("GP_RELAY_READ_KEY_ID", "kojie-relay-read");
   vi.stubEnv("GP_RELAY_READ_TENANT_ID", "kojie.works");
@@ -69,6 +70,43 @@ function successfulFetch(
 }
 
 describe("GP shared-key read-only protocol v2", () => {
+  it("uses the exact production portfolio path, current Unix seconds and sig= header", async () => {
+    vi.stubEnv("GP_RELAY_READ_SIGNING_KEY", "portfolio-test-read-key");
+    vi.stubEnv("GP_RELAY_READ_PROTOCOL", "legacy-hmac");
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-12T14:00:00Z"));
+    const fetcher = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const portfolioPath = "/api/relay/portfolio";
+      expect(String(url)).toBe(`https://gpcybersecurity.com${portfolioPath}`);
+      expect(init?.method).toBe("GET");
+      expect(init?.redirect).toBe("manual");
+      const headers = new Headers(init?.headers);
+      const timestamp = String(Math.floor(Date.now() / 1000));
+      expect(headers.get("X-GP-Timestamp")).toBe(timestamp);
+      expect(headers.get("X-GP-Signature")).toBe(
+        `sig=${gpLegacyRequestSignature("portfolio-test-read-key", portfolioPath, timestamp)}`,
+      );
+      return new Response('{"success":true}', { headers: { "content-type": "application/json" } });
+    });
+    expect(await readGpService("portfolio", fetcher as typeof fetch)).toMatchObject({ ok: true, status: 200 });
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it.each([undefined, "", " "])("never substitutes other credentials for missing read key %s", async key => {
+    vi.stubEnv("GP_RELAY_READ_SIGNING_KEY", key);
+    vi.stubEnv("GP_RELAY_READ_PROTOCOL", "legacy-hmac");
+    vi.stubEnv("KOJIE_API_KEY", "unrelated-app-key");
+    vi.stubEnv("RELAY_OPERATOR_KEY", "unrelated-operator-key");
+    vi.stubEnv("GP_RELAY_JWT_SECRET", "unrelated-fleet-key");
+    vi.stubEnv("GP_RELAY_EVIDENCE_SECRET", "unrelated-evidence-key");
+    const fetcher = vi.fn();
+    expect(isGpReadSigningKeyConfigured()).toBe(false);
+    expect(await readGpService("portfolio", fetcher)).toMatchObject({
+      ok: false, status: 503, body: { origin: "configuration" },
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it("all-in-one offline mode does not contact GP or try alternate credentials", async () => {
     configured();
     vi.stubEnv("NODE_ROLE", "hub"); vi.stubEnv("GP_HUB_PROFILE", "all-in-one");
@@ -134,7 +172,7 @@ describe("GP shared-key read-only protocol v2", () => {
   });
 
   it("defaults to the original legacy HMAC contract for existing endpoints without requiring a relay ID", async () => {
-    vi.stubEnv("KOJIE_API_KEY", "test-secret");
+    vi.stubEnv("GP_RELAY_READ_SIGNING_KEY", "test-secret");
     vi.stubEnv("GP_RELAY_ID", "");
     vi.stubEnv("GP_RELAY_READ_PROTOCOL", "");
     let capturedUrl = "";
@@ -154,7 +192,7 @@ describe("GP shared-key read-only protocol v2", () => {
     const headers = new Headers(capturedInit?.headers);
     expect(headers.get("X-GP-Timestamp")).toMatch(/^\d+$/);
     expect(headers.get("X-GP-Signature")).toBe(
-      gpLegacyRequestSignature("test-secret", legacyPath, headers.get("X-GP-Timestamp")!),
+      `sig=${gpLegacyRequestSignature("test-secret", legacyPath, headers.get("X-GP-Timestamp")!)}`,
     );
     expect(headers.get("X-Relay-ID")).toBe("");
     expect(headers.get("Content-Type")).toBe("application/json");
@@ -180,7 +218,7 @@ describe("GP shared-key read-only protocol v2", () => {
     expect((await readGpService("manifest", fetcher)).ok).toBe(true);
     const headers = new Headers(capturedInit?.headers);
     expect(headers.get("X-GP-Signature")).toBe(
-      gpLegacyRequestSignature("gp-read-key", legacyPath, headers.get("X-GP-Timestamp")!),
+      `sig=${gpLegacyRequestSignature("gp-read-key", legacyPath, headers.get("X-GP-Timestamp")!)}`,
     );
 
     vi.stubEnv("GP_RELAY_READ_SIGNING_KEY", "");
@@ -195,7 +233,7 @@ describe("GP shared-key read-only protocol v2", () => {
 
   it("keeps legacy services on their legacy path when v2 expansion is enabled", async () => {
     vi.stubEnv("GP_RELAY_READ_PROTOCOL", "gp-readonly-v2");
-    vi.stubEnv("KOJIE_API_KEY", "test-secret");
+    vi.stubEnv("GP_RELAY_READ_SIGNING_KEY", "test-secret");
     vi.stubEnv("GP_RELAY_ID", "");
     let capturedUrl = "";
     let capturedInit: RequestInit | undefined;
@@ -208,7 +246,7 @@ describe("GP shared-key read-only protocol v2", () => {
     expect(capturedUrl).toBe(`https://gpcybersecurity.com${legacyPath}`);
     const headers = new Headers(capturedInit?.headers);
     expect(headers.get("X-GP-Signature")).toBe(
-      gpLegacyRequestSignature("test-secret", legacyPath, headers.get("X-GP-Timestamp")!),
+      `sig=${gpLegacyRequestSignature("test-secret", legacyPath, headers.get("X-GP-Timestamp")!)}`,
     );
     expect(headers.get("X-GP-Protocol")).toBeNull();
   });
@@ -224,7 +262,7 @@ describe("GP shared-key read-only protocol v2", () => {
   });
 
   it("rejects legacy null, array, error, and success:false JSON as unhealthy responses", async () => {
-    vi.stubEnv("KOJIE_API_KEY", "test-secret");
+    vi.stubEnv("GP_RELAY_READ_SIGNING_KEY", "test-secret");
     vi.stubEnv("GP_RELAY_ID", "");
     vi.stubEnv("GP_RELAY_READ_PROTOCOL", "legacy-hmac");
     for (const body of ["null", "[]", '{"error":"private"}', '{"success":false}']) {
@@ -242,7 +280,7 @@ describe("GP shared-key read-only protocol v2", () => {
   });
 
   it("blocks newly proposed paths under the legacy default", async () => {
-    vi.stubEnv("KOJIE_API_KEY", "test-secret");
+    vi.stubEnv("GP_RELAY_READ_SIGNING_KEY", "test-secret");
     vi.stubEnv("GP_RELAY_ID", "relay-1");
     vi.stubEnv("GP_RELAY_READ_PROTOCOL", "");
     const fetcher = vi.fn();
@@ -256,12 +294,12 @@ describe("GP shared-key read-only protocol v2", () => {
 
   it("fails configuration before outbound fetch when key or relay id is missing", async () => {
     vi.stubEnv("GP_RELAY_READ_PROTOCOL", "gp-readonly-v2");
-    vi.stubEnv("KOJIE_API_KEY", "");
+    vi.stubEnv("GP_RELAY_READ_SIGNING_KEY", "");
     vi.stubEnv("GP_RELAY_ID", "relay-1");
     const fetcher = vi.fn();
     const result = await readGpService("security-overview", fetcher);
     expect(result).toMatchObject({ ok: false, status: 503, body: { origin: "configuration" } });
-    vi.stubEnv("KOJIE_API_KEY", "test-secret");
+    vi.stubEnv("GP_RELAY_READ_SIGNING_KEY", "test-secret");
     vi.stubEnv("GP_RELAY_ID", "");
     expect(await readGpService("security-overview", fetcher))
       .toMatchObject({ ok: false, status: 503, body: { origin: "configuration" } });

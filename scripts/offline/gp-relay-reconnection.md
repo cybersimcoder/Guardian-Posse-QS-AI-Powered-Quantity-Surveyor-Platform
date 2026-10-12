@@ -17,6 +17,12 @@ path and timestamp. They return receiver-reported snapshots, not signed
 responses or all-action PCM coverage. Never print credentials or raw response
 bodies while diagnosing authentication.
 
+The production-owner contract requires `X-GP-Timestamp: <Unix seconds>` and
+`X-GP-Signature: sig=<hex>` for `HMAC-SHA256(METHOD + "\n" + PATH + "\n" +
+TIMESTAMP)`. The portfolio path is exactly `/api/relay/portfolio`. Only the
+dedicated read key is eligible; absent or blank configuration fails before
+network access. Operator, Fleet, evidence and application keys are not fallbacks.
+
 Navigation: Hub Governance / Live Telemetry → GP Relay Telemetry. Authenticated
 admin reads poll every 15 seconds. Failed, paused, expired, future-dated and
 signed-out reads must not present retained counters as current. Source counters

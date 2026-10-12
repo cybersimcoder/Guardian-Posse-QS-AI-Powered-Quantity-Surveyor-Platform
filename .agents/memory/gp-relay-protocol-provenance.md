@@ -23,3 +23,15 @@ choosing a newer record or provisioning a replacement automatically. Verify
 retained receiver acknowledgement and exact retry before claiming custody.
 Credential naming or token prefixes alone do not establish their intended role;
 use the operator's stated purpose and the verified receiver contract.
+
+The authorized partner setup now specifies `sig=<hex>` for the legacy read
+signature header and requires the dedicated read secret exclusively.
+
+**Why:** The production setup prompt explicitly separates the existing receiver
+read secret, owner-approved evidence secret, Fleet credentials and signing
+identities. Previous bare-header and application-key fallback behavior must not
+override that instruction.
+
+**How to apply:** Sign the exact method/path/current Unix-seconds tuple. Preserve
+independent credential channels and report a live authenticated 200 separately
+from fixture success, configured names, GitHub publication or deployment identity.
