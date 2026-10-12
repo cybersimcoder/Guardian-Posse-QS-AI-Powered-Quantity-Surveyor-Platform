@@ -13,6 +13,12 @@ credential history, existing state, encrypted pending events and supervision.
 2. Review each existing `.nucleus/credentials/<role>/enrollment-request.json`.
    These SDK files contain public keys only. Never upload Keychain output, private
    PEM, queue keys, `.env.offline`, journals or platform tokens.
+   When a codec listener is absent, use `mac-nucleus-log-summary.py` on the
+   physical Mac as the installation user, without sudo, after transferring the
+   reviewed helper. It reads only bounded codec-log tails and returns fixed
+   error categories and timestamps, never raw lines. Missing files, unrecognized
+   errors, and historical listener messages do not establish a running signer
+   or a root cause. It performs no credential lookup, startup, or repair.
 3. Confirm the live runtime node matches that role's public enrollment request.
    Public files do not prove the running signer uses the corresponding Keychain
    identity. The existing native identity and qualification checks remain required.
