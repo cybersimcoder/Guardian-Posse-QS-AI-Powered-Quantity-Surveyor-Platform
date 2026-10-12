@@ -15,6 +15,16 @@ argument. Repairing that by copying individual scripts would mix source versions
 and a verified working directory or absolute entry-script paths. Stop on an
 occupied destination. Never patch the protected live Hub to satisfy these checks.
 
+Keep field command shell options inside a separate Bash process, with its
+nonzero result handled by an outer conditional rather than exiting interactive zsh.
+
+**Why:** A Mac terminal session-save hook reported an unset-variable failure
+after an occupied-destination stop. The separately handled Bash block completed
+source verification without repeating that shell-session failure.
+
+**How to apply:** Do not set `-e` or `-u` globally in the operator's interactive
+shell. Preserve shell configuration and handle expected safety stops explicitly.
+
 Mac Hub updates must preserve “all of our products working like they do now,”
 not just demonstrate the core command-center build.
 
