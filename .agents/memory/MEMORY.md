@@ -25,20 +25,19 @@
 - [Offline governance proof recovery](offline-governance-proof-recovery.md) — staged receipts are immutable; crash recovery must reconcile signed audit facts, never rewrite linked hashes.
 - [GP-MEZA title style](gp-meza-title-style.md) — element-rich, claim-oriented titles expose each candidate's bounded mechanism and receipt/verdict without changing its inventive center.
 - [Production runtime boundaries](production-runtime-boundaries-index.md) — bootstrap, dependencies, native Node path, pre-launch failure, shared-API isolation and publish schema.
+- [Nix packaging qualification](nix-packaging-qualification.md) — measure real closure content; valid custom Nix expressions are not necessarily supported by managed package installation.
 - [Cross-artifact linking + edge verification gate](cross-artifact-linking.md) — root-mounted Guardian QS links omit `/guardian-qs`; outer path normalization does not fix gated routes.
 - [OTP durable store atomicity + Sprint DB migration](otp-durable-store-atomicity.md) — SELECT…FOR UPDATE; drizzle-kit push is interactive; use raw SQL via tsx temp file.
 - [KAIROS authorship + brand boundary + AtomBeam rebrand](kairos-attribution.md) — KAIROS=Chris Grauel/Ark-Tos; gpcyber=Kojie Collins; GP™ lead brand; Energration removed front-facing; abcodec identifiers kept.
 - [AtomBeam vs GP ownership + brand guard rules](atombeam-gp-ownership-split.md) — guardianposse-grid IS GP's own product (dir name "atombeam-grid" is legacy); NeurPac=AtomBeam codec (3rd-party, IP never delivered); 4-check brand guard script.
 - [Nucleus vs NeurPac IP boundary](nucleus-neurpac-boundary.md) — Nucleus is GP's own compression engine; NeurPac is AtomBeam's (never delivered); AtomBeam holds the codec patents, NOT GP; Nucleus uses "compression" not "compaction"; codewords are 4–12 bit not 3–10 bit.
-- [Clerk live MFA admin gate](clerk-mfa-admin-gate.md) — user.twoFactorEnabled per-request; only legal-verify requireClerkAdmin is MFA-wired.
+- [Clerk trust and runtime boundaries](clerk-boundaries-index.md) — live MFA, verified browser telemetry, preview proxy isolation, API-session identity and React coupling.
 - [Partner showcase confidentiality + team capability matrix](partner-showcase-confidentiality.md) — never publish confidential investor PDF; /team data-driven via team.ts TEAM; required `basis` field.
 - [GP/Ark-Tos due-diligence response](gp-arktos-diligence-response.md) — NO CPWE holding co; gpcybersecurity.com; patents filed≠"Patent Pending"; legal/financial deferred to counsel.
 - [Recruiting governance](recruiting-governance-index.md) — ownership, resume and source provenance, location scope, proposal revisions, sender identity, and review-versus-dispatch boundaries.
 - [Offline recruiting custody](offline-recruiting-custody.md) — all three Mac-local tasks save to CRM; native authorization never adopts cloud recruiting ownership.
 - [SACL route auth pattern](sacl-route-auth.md) — POST /api/agentic/report + GET /api/agentic/stream are legitimately public (Pi agents / Zapier); all other SACL routes (/reports /metrics /synthesize /intelligence /command /status) require requireAuth.
 - [White-label route isolation](white-label-route-document-isolation.md) — dedicated HTML plus branded auth, denial, and failure states prevent parent-brand leaks.
-- [Clerk browser telemetry access](clerk-browser-telemetry-access.md) — browser reads use verified Clerk session cookies, never a custom JWT minted from a client-supplied Clerk user ID.
-- [Clerk preview proxy isolation](clerk-preview-proxy-isolation.md) — managed proxy values can leak into Vite preview; dev must still load Clerk directly while production uses `/api/__clerk`.
 - [MARSSIM adjusted-reference WRS guidance](marssim-adjusted-reference-wrs.md) — rank survey data against each raw reference result plus DCGL_W; distinguish published MARSSIM Rev. 1 from Rev. 2 draft guidance.
 - [SovereignPi ARM64 release boundary](sovereignpi-arm64-release-boundary.md) — x64-built archives must be unavailable as Pi installers; only matching ARM64 runtime bundles may pass the installer gate.
 - [Ohio HB 96 operational readiness](ohio-hb96-operational-readiness.md) — covered Ohio political subdivisions need an adopted cyber program, timed incident reports, and public-sector deployment evidence.
@@ -124,8 +123,6 @@
 - [Effective pnpm security policy](pnpm-effective-security-policy.md) — verify root override precedence and include dependency-free manifests in isolated release qualification.
 - [Perplexity Computer authorization boundary](perplexity-computer-authorization-boundary.md) — Agent API credentials do not grant Computer MCP access; require separate user OAuth before automated handoff.
 - [Guardian Posse SDVOSB status provenance](guardian-posse-sdvosb-status.md) — user confirmed current certified/verified SDVOSB status; no independent certification record was inspected.
-- [Clerk API-session identity](clerk-api-session-identity.md) — retain the verified subject across session exchange; changing to an email key can hide purchases or reset trials.
-- [Clerk and React runtime coupling](clerk-react-runtime-coupling.md) — SDK minor updates can tighten React patch requirements; keep the shared runtime aligned.
 - [BFS co-brand and recruiting scope](bfs-cobrand-recruiting-scope.md) — use supplied artwork at approved placements; keep Talent navigation recruiting-only and customer logo changes explicit.
 - [Evidence package snapshots](evidence-package-snapshot-boundary.md) — full-content owner-bound checksums preserve source gaps and never imply signatures or compliance.
 - [Native Overwatch authority](native-overwatch-authority-boundary.md) — shared skills and passive observations do not grant containment authority or prove trusted C2 coordination.
