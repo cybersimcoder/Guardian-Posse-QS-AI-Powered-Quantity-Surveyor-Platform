@@ -153,3 +153,4 @@
 - [Retained build recovery](retained-build-recovery-boundary.md) — automatic cache-preserving retries stop before compiler-phase recovery; later phases need separate evidence.
 - [Read-only Git execution](read-only-git-execution-boundary.md) — no-mutation Git checks can still execute worktree filters; identity-only preflights leave source changes unverified.
 - [Drizzle BigInt defaults](drizzle-bigint-defaults.md) — use SQL defaults; raw BigInt can break schema diffing despite passing TypeScript and a nonfailing CLI exit.
+- [Talent Scout demo policy](talent-scout-demo-policy.md) — live recruiting starts without auto-created demos; resets preserve history and are environment-scoped.

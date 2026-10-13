@@ -23,7 +23,7 @@ async function jsonFetch(path: string, init: RequestInit = {}) {
   // credentials are still sent (for any future cookie-based flows).
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
-    credentials: "include",
+    credentials: init.credentials ?? "include",
     headers: {
       "Content-Type": "application/json",
       "X-Recruiting-Session": getRecruitingSessionId(),
@@ -39,7 +39,9 @@ async function jsonFetch(path: string, init: RequestInit = {}) {
     // message(s); cannot delete." instead of bare codes like
     // "has_live_correspondence". Falls back to the code, then to a
     // generic status string.
-    const msg = body?.message ?? body?.error ?? `Request failed (${res.status})`;
+    const msg = body?.message ?? (typeof body?.detail === "string"
+      ? `${body?.error ?? "Request failed"}: ${body.detail}`
+      : body?.error ?? `Request failed (${res.status})`);
     throw new Error(msg);
   }
   return body;
@@ -129,8 +131,21 @@ export async function uploadScoutResume(
   scoutId: number,
   file: File,
   contactId?: number,
+  options: { signal?: AbortSignal } = {},
 ): Promise<{ resume: ResumeRecord; contactId: number | null }> {
+  // Pin authorization before asynchronous file reading. A sign-in change
+  // during encoding must never send this candidate's bytes as the new owner.
+  const headers = {
+    "X-Recruiting-Session": getRecruitingSessionId(),
+    Authorization: "",
+    ...authHeaders(),
+  };
+  const checkCancelled = () => {
+    if (options.signal?.aborted) throw new DOMException("Upload canceled", "AbortError");
+  };
+  checkCancelled();
   const buf = await file.arrayBuffer();
+  checkCancelled();
   // Base64-encode in chunks to avoid call-stack overflow on big PDFs.
   let binary = "";
   const bytes = new Uint8Array(buf);
@@ -139,10 +154,18 @@ export async function uploadScoutResume(
     binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
   }
   const content = btoa(binary);
-  return jsonFetch(`recruiting/scouts/${scoutId}/resume`, {
+  checkCancelled();
+  const result = await jsonFetch(`recruiting/scouts/${scoutId}/resume`, {
     method: "POST",
+    headers,
+    credentials: "omit",
+    signal: options.signal,
     body: JSON.stringify({ filename: file.name, mimeType: file.type, content, contactId }),
   });
+  if (!Number.isSafeInteger(result?.resume?.id) || result.resume.id < 1 || result.resume.scoutId !== scoutId) {
+    throw new Error("Server did not confirm a saved resume for this scout. Check the saved list before retrying.");
+  }
+  return result;
 }
 
 export async function listScoutResumes(scoutId: number): Promise<{ resumes: ResumeRecord[] }> {

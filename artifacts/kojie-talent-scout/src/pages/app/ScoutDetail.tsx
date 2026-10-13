@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { flagAndRedact, type DcraFlag } from "@workspace/nucleus-pcm";
 import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -7,6 +6,7 @@ import { ScoutPresentationActions } from "@/components/ScoutPresentationActions"
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ResumeBatchUpload } from "@/components/ResumeBatchUpload";
 import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft, Loader2, Plus, Save, Trash2, ShieldCheck, Sparkles, ListChecks, ExternalLink,
@@ -21,7 +21,7 @@ import {
   listQuestions, createQuestion, deleteQuestion,
   autoProposePerfDesc,
   autoProposeQualifications, autoProposeQuestions,
-  uploadScoutResume, listScoutResumes, regenerateScoutResume,
+  listScoutResumes, regenerateScoutResume,
   matchScoutResumes, listScoutResumeJobMatches,
   type PerformanceDescription, type Qualification, type QualKind,
   type AutoPerfDescProposal, type AutoQuestionProposal,
@@ -1392,55 +1392,8 @@ function ResumeIntelCard({ sequenceId, roleTitle }: { sequenceId: number; roleTi
   const active: ResumeRecord | null =
     resumes.find((r) => r.id === selectedId) ?? resumes[0] ?? null;
 
-  const uploadMut = useMutation({
-    mutationFn: (file: File) => uploadScoutResume(sequenceId, file),
-    onSuccess: (data) => {
-      toast({ title: "Resume parsed", description: `${data.resume.parsed?.fullName ?? data.resume.filename} — fit ${data.resume.fitScore ?? 0}%` });
-      setSelectedId(data.resume.id);
-      qc.invalidateQueries({ queryKey: ["scout-resumes", sequenceId] });
-      qc.invalidateQueries({ queryKey: ["recruiting-contacts"] });
-    },
-    onError: (e) => toast({ title: "Upload failed", description: (e as Error).message, variant: "destructive" }),
-  });
+  const onSaved = (r: ResumeRecord) => setSelectedId(r.id);
 
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
-  const [pendingFlags, setPendingFlags] = useState<DcraFlag[] | null>(null);
-
-  function proceedUpload(f: File) {
-    uploadMut.mutate(f);
-    setPendingFile(null);
-    setPendingFlags(null);
-  }
-
-  function onPick(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    e.target.value = "";
-    if (!f) return;
-    if (f.size > 20 * 1024 * 1024) {
-      toast({ title: "Too large", description: "Max 20 MB.", variant: "destructive" });
-      return;
-    }
-    const isPlainText = /\.(txt|md)$/i.test(f.name);
-    if (!isPlainText) {
-      // PDF/DOCX text extraction happens server-side (pdf-parse) — no client-readable
-      // text to scan here, so this preview only covers plaintext uploads (DCRA, GP-#58).
-      proceedUpload(f);
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const text = typeof reader.result === "string" ? reader.result : "";
-      const { flags, totalFlagged } = flagAndRedact(text);
-      if (totalFlagged === 0) {
-        proceedUpload(f);
-        return;
-      }
-      setPendingFile(f);
-      setPendingFlags(flags);
-    };
-    reader.onerror = () => proceedUpload(f);
-    reader.readAsText(f);
-  }
 
   return (
     <div className="mb-6 rounded-lg border bg-card">
@@ -1450,17 +1403,16 @@ function ResumeIntelCard({ sequenceId, roleTitle }: { sequenceId: number; roleTi
           <h2 className="text-sm font-semibold">Resume intelligence</h2>
           <span className="text-xs text-muted-foreground">— parse → score → draft outreach</span>
         </div>
-        <label className="inline-flex items-center gap-1.5 cursor-pointer rounded-md border bg-background px-3 py-1.5 text-xs font-medium hover:bg-accent">
-          {uploadMut.isPending ? (<><Loader2 className="w-3.5 h-3.5 animate-spin" /> Parsing…</>) : (<><Plus className="w-3.5 h-3.5" /> Upload resume</>)}
-          <input type="file" accept=".pdf,.docx,.txt,.md,application/pdf" className="hidden" onChange={onPick} disabled={uploadMut.isPending} />
-        </label>
       </div>
 
       <div className="p-4">
+        <div className="mb-3">
+          <ResumeBatchUpload scoutId={sequenceId} onSaved={onSaved} />
+        </div>
         {listQ.isLoading && (
           <div className="text-xs text-muted-foreground"><Loader2 className="w-3.5 h-3.5 animate-spin inline mr-1.5" />Loading…</div>
         )}
-        {!listQ.isLoading && resumes.length === 0 && !uploadMut.isPending && (
+        {!listQ.isLoading && resumes.length === 0 && (
           <div className="text-sm text-muted-foreground">
             No resumes yet. Upload a PDF, DOCX, TXT, or Markdown file (up to 20 MB) to extract candidate data, score fit against this scout's tags, and draft outbound email + call opener.
           </div>
@@ -1489,30 +1441,6 @@ function ResumeIntelCard({ sequenceId, roleTitle }: { sequenceId: number; roleTi
         )}
       </div>
 
-      <Dialog open={!!pendingFile} onOpenChange={(open) => { if (!open) { setPendingFile(null); setPendingFlags(null); } }}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Possible PII/CUI detected in this file</DialogTitle>
-            <DialogDescription>
-              A quick in-browser scan (DCRA, GP-#58) found patterns that look like personal or sensitive data before
-              this file is sent for parsing. This is an informational, regex-based first pass — not a certified DLP
-              scan — and it does not change what gets uploaded; the full resume text is still needed server-side to
-              extract and score the candidate.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-wrap gap-1.5 py-2">
-            {pendingFlags?.map((f) => (
-              <span key={f.category} className="text-xs px-2 py-1 rounded-full border bg-muted text-muted-foreground">
-                {f.category.replace(/_/g, " ")} × {f.count}
-              </span>
-            ))}
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => { setPendingFile(null); setPendingFlags(null); }}>Cancel</Button>
-            <Button onClick={() => pendingFile && proceedUpload(pendingFile)}>Upload anyway</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

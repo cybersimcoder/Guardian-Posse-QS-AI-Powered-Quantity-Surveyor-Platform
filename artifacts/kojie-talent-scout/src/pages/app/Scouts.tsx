@@ -1576,7 +1576,9 @@ export default function Scouts() {
     queryFn: () => listScouts().then((r) => r.sequences),
   });
 
-  const allScouts = scoutsQ.data ?? [];
+  // Archival preserves the underlying scout and its history, but removes it
+  // from the working list and its vertical counts.
+  const allScouts = (scoutsQ.data ?? []).filter(scout => scout.status !== "archived");
   // Group by vertical for the pill filter. Legacy rows surface as "nuclear"
   // via the DB default + migration. "all" is a synthetic value that bypasses
   // the filter so a multi-vertical recruiter can see everything at once.
