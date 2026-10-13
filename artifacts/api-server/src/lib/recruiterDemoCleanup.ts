@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import type { pool } from "@workspace/db";
 import approvedRows from "./recruiterDemoArchivePlan.json";
 import previewRows from "./recruiterPreviewArchivePlan.json";
-import partnerJobs from "./recruiterPartnerJobClosurePlan.json";
 
 type Client = Pick<Awaited<ReturnType<typeof pool.connect>>, "query">;
 
@@ -60,24 +59,22 @@ export async function archiveApprovedProductionDemoScouts(
   };
 }
 
-/** Retire exact reviewed partner postings without deleting application history. */
+/** User approved removing all VirtuoCFO postings on 2026-10-13.
+ * Keep other employers and all application history. Cloud boots also prevent
+ * formerly edited partner postings from silently returning to the board. */
 export async function closeApprovedPartnerJobs(
   client: Client, env: NodeJS.ProcessEnv = process.env,
 ): Promise<{ skipped: boolean; closedIds: number[]; remainingIds: number[] }> {
   if (!automaticRecruiterDemosDisabled(env)) {
     return { skipped: true, closedIds: [], remainingIds: [] };
   }
-  const rows = isPublishedRecruiterRuntime(env) ? partnerJobs.production : partnerJobs.development;
   const closed = await client.query<{ id: number }>(`
     UPDATE recruiting_jobs AS job SET status='closed', updated_at=CURRENT_TIMESTAMP
-    FROM jsonb_to_recordset($1::jsonb) AS approved(id integer, "updatedAt" text)
-    WHERE job.id=approved.id AND lower(job.company_name)='virtuocfo'
-      AND job.updated_at=approved."updatedAt"::timestamp AND job.status <> 'closed'
+    WHERE lower(trim(job.company_name))='virtuocfo' AND job.status IN ('published','open')
     RETURNING job.id
-  `, [JSON.stringify(rows)]);
+  `);
   const remaining = await client.query<{ id: number }>(
-    "SELECT id FROM recruiting_jobs WHERE id=ANY($1::integer[]) AND status <> 'closed' ORDER BY id",
-    [rows.map(row => row.id)],
+    "SELECT id FROM recruiting_jobs WHERE lower(trim(company_name))='virtuocfo' AND status IN ('published','open') ORDER BY id",
   );
   return { skipped: false, closedIds: closed.rows.map(row => row.id), remainingIds: remaining.rows.map(row => row.id) };
 }

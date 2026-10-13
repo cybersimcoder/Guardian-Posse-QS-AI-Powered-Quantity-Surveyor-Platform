@@ -48,6 +48,68 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /recruiting/vault/resume/{source}/{id}/metadata:
+    parameters:
+      - in: path
+        name: source
+        required: true
+        schema:
+          type: string
+          enum: [scout, primary, application]
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getVaultResumeMetadata
+      summary: Read owner-private resume display name and notes
+      responses:
+        '200':
+          description: Saved document metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultResumeMetadataEnvelope'
+    patch:
+      operationId: updateVaultResumeMetadata
+      summary: Update owner-private Vault annotations without rewriting submissions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VaultResumeMetadataUpdate'
+      responses:
+        '200':
+          description: Saved document metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultResumeMetadataEnvelope'
+  /recruiting/vault/resume/{source}/{id}:
+    parameters:
+      - in: path
+        name: source
+        required: true
+        schema:
+          type: string
+          enum: [scout, primary, application]
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+    delete:
+      operationId: deleteVaultResume
+      summary: Remove an owned Vault document, preserving candidate and application history
+      responses:
+        '200':
+          description: Removal receipt; private object cleanup can be retried
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultResumeDeletion'
   /recruiter/crm-candidates:
     post:
       operationId: bridgeRecruitingCandidateToCrm
@@ -4346,6 +4408,41 @@ components:
         crmContactId: { type: integer, minimum: 1 }
         confirmedLive: { type: boolean, enum: [true] }
         shareHistory: { type: boolean, enum: [true] }
+    VaultResumeMetadata:
+      type: object
+      required: [filename, notes]
+      properties:
+        filename:
+          type: string
+        notes:
+          type: string
+    VaultResumeMetadataEnvelope:
+      type: object
+      required: [metadata]
+      properties:
+        metadata:
+          $ref: '#/components/schemas/VaultResumeMetadata'
+    VaultResumeMetadataUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        filename:
+          type: string
+          minLength: 1
+          maxLength: 200
+        notes:
+          type: string
+          maxLength: 8000
+    VaultResumeDeletion:
+      type: object
+      required: [removed, historyPreserved, fileCleanupPending]
+      properties:
+        removed:
+          type: boolean
+        historyPreserved:
+          type: boolean
+        fileCleanupPending:
+          type: boolean
     CrmCandidateStage:
       type: string
       enum: [active, placed, on_assignment, available, alumni, archived]

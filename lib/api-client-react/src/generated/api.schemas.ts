@@ -14,6 +14,31 @@ export interface CandidateBridgeInput {
   shareHistory: true;
 }
 
+export interface VaultResumeMetadata {
+  filename: string;
+  notes: string;
+}
+
+export interface VaultResumeMetadataEnvelope {
+  metadata: VaultResumeMetadata;
+}
+
+export interface VaultResumeMetadataUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  filename?: string;
+  /** @maxLength 8000 */
+  notes?: string;
+}
+
+export interface VaultResumeDeletion {
+  removed: boolean;
+  historyPreserved: boolean;
+  fileCleanupPending: boolean;
+}
+
 export type CrmCandidateStage = typeof CrmCandidateStage[keyof typeof CrmCandidateStage];
 
 

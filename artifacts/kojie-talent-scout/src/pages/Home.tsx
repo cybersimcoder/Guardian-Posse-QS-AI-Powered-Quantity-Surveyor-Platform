@@ -506,17 +506,6 @@ export default function Home() {
             <KojieLogo size="md" />
           </Link>
           <div className="flex items-center gap-4">
-            {/* Bundle link — surfaces the cross-sell page so demo visitors
-                find it without typing the URL. Mono-uppercase to read as
-                a navigational signpost, not another CTA. */}
-            <Link
-              href="/compliance-and-cleared-hiring"
-              className="hidden md:inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.18em] text-gold/85 hover:text-gold transition-colors"
-              title="CMMC compliance + cleared hiring on one MSA"
-            >
-              <Shield className="w-3 h-3" />
-              Bundle · CMMC + Hiring
-            </Link>
             {/* Job Board — public, no sign-in required. Surfaced in the nav so
                 candidates can find and browse open roles straight from the
                 landing page (browsing is open; "Find people" still gates on
@@ -530,11 +519,6 @@ export default function Home() {
             </Link>
             <Link href="/sign-in" className="text-sm font-medium text-white/65 hover:text-white transition-colors">
               Sign in
-            </Link>
-            <Link href="/sign-in">
-              <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-                Get Started
-              </Button>
             </Link>
           </div>
         </div>

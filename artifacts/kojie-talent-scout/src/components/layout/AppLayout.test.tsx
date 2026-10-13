@@ -20,7 +20,7 @@ describe("Talent Scout workspace navigation", () => {
     const nav = screen.getByRole("navigation");
     const labels = within(nav).getAllByRole("link").map(link => link.textContent?.trim());
     expect(labels).toEqual([
-      "Morning Brief", "Scorecard",
+      "Morning Brief",
       "Job Board", "Sources", "Scouts", "Resume Vault",
       "Mood Boards", "Pres. Packs", "Inbox", "Draft Reviews", "Calls", "Pipeline", "Learning",
     ]);

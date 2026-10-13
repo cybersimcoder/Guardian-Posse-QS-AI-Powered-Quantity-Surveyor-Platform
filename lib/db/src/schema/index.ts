@@ -1,3 +1,4 @@
+export * from "./recruiting-vault";
 export * from "./recruiting-career";
 export * from "./projects";
 export * from "./nucleus-failure-reports";

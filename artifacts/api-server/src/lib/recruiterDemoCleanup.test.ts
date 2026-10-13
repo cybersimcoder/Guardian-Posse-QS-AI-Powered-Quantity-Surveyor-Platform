@@ -47,7 +47,7 @@ describe("production demo cleanup scope", () => {
     expect(automaticRecruiterDemosDisabled({ NODE_ENV: "development" })).toBe(false);
     expect(automaticRecruiterDemosDisabled({ NODE_ENV: "production" })).toBe(false);
   });
-  it("selects the preview snapshot and never touches native jobs", async () => {
+  it("selects the preview scout snapshot, closes only VirtuoCFO, and never touches native jobs", async () => {
     const client = { query: vi.fn().mockResolvedValue({ rows: [] }) };
     await archiveApprovedProductionDemoScouts(client, { NODE_ENV: "development", REPLIT_DEV_DOMAIN: "preview.test" });
     expect(client.query.mock.calls[0][1]).toEqual([JSON.stringify(previewPlan)]);
@@ -55,7 +55,9 @@ describe("production demo cleanup scope", () => {
     expect((await closeApprovedPartnerJobs(client, { NODE_ENV: "production" })).skipped).toBe(true);
     expect(client.query).not.toHaveBeenCalled();
     await closeApprovedPartnerJobs(client, published);
-    expect(client.query.mock.calls[0][1]).toEqual([JSON.stringify(jobPlan.production)]);
+    expect(client.query.mock.calls[0][0]).toContain("lower(trim(job.company_name))='virtuocfo'");
+    expect(client.query.mock.calls[0][0]).toContain("job.status IN ('published','open')");
+    expect(client.query.mock.calls[0][0]).not.toContain("approved.id");
   });
 });
 
@@ -63,7 +65,7 @@ describe.each([
   { label: "preview", env: { NODE_ENV: "development", REPLIT_DEV_DOMAIN: "preview.test" }, scouts: previewPlan, jobs: jobPlan.development },
   { label: "published", env: published, scouts: plan, jobs: jobPlan.production },
 ])("$label snapshot custody", ({ env, scouts, jobs }) => {
-  it("archives demos, retires jobs, preserves operator/history, and respects later edits", async () => {
+  it("archives approved demos, closes all partner postings, and preserves other employers/history", async () => {
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
@@ -86,14 +88,16 @@ describe.each([
       await client.query("INSERT INTO recruiting_candidate_applications VALUES (1,$1,'retained application evidence')", [jobs[0].id]);
       const lastJob = jobs[jobs.length - 1].id;
       await client.query("UPDATE recruiting_jobs SET updated_at=CURRENT_TIMESTAMP WHERE id=$1", [lastJob]);
+      await client.query("INSERT INTO recruiting_jobs VALUES (999999,'Other Employer',CURRENT_TIMESTAMP,'published')");
       expect((await archiveApprovedProductionDemoScouts(client, env)).archivedIds).toHaveLength(scouts.length);
       const closed = await closeApprovedPartnerJobs(client, env);
-      expect(closed.closedIds).toHaveLength(jobs.length - 1);
-      expect(closed.remainingIds).toEqual([lastJob]);
+      expect(closed.closedIds).toHaveLength(jobs.length);
+      expect(closed.remainingIds).toEqual([]);
       expect((await archiveApprovedProductionDemoScouts(client, env)).archivedIds).toEqual([]);
       expect((await closeApprovedPartnerJobs(client, env)).closedIds).toEqual([]);
       expect((await client.query("SELECT status FROM recruiter_sequences WHERE id=999999")).rows[0].status).toBe("active");
       expect((await client.query("SELECT evidence FROM recruiting_candidate_applications")).rows[0].evidence).toBe("retained application evidence");
+      expect((await client.query("SELECT status FROM recruiting_jobs WHERE id=999999")).rows[0].status).toBe("published");
     } finally {
       await client.query("ROLLBACK");
       client.release();

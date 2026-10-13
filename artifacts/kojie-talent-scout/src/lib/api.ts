@@ -1,6 +1,6 @@
 import { getRecruitingSessionId } from "./recruitingApi";
 import { authHeaders } from "./auth";
-import type { CandidateBridgeInput, CrmCandidate, CrmCandidateDetail } from "@workspace/api-client-react";
+import type { CandidateBridgeInput, CrmCandidate, CrmCandidateDetail, VaultResumeMetadata, VaultResumeMetadataUpdate, VaultResumeDeletion } from "@workspace/api-client-react";
 
 export function bridgeCandidateToCrm(input: CandidateBridgeInput): Promise<CrmCandidate> {
   return jsonFetch("recruiter/crm-candidates", { method: "POST", body: JSON.stringify(input) });
@@ -510,6 +510,7 @@ export interface VaultRecord {
   jobTitle?: string | null;
   companyName?: string | null;
   notes?: string | null;
+  vaultNotes?: string | null;
   status?: string | null;
   // For application records, reflects snapshot presence even if integrity
   // validation fails; it is used to keep owner-authorized removal available.
@@ -518,6 +519,19 @@ export interface VaultRecord {
 }
 export async function getVaultResume(source: VaultSource, id: number | string): Promise<{ record: VaultRecord }> {
   return jsonFetch(`recruiting/vault/resume/${source}/${encodeURIComponent(String(id))}`);
+}
+
+export type { VaultResumeMetadata, VaultResumeMetadataUpdate, VaultResumeDeletion };
+const vaultPath = (source: VaultSource, id: number | string) =>
+  `recruiting/vault/resume/${source}/${encodeURIComponent(String(id))}`;
+export async function getVaultResumeMetadata(source: VaultSource, id: number | string): Promise<{ metadata: VaultResumeMetadata }> {
+  return jsonFetch(`${vaultPath(source, id)}/metadata`);
+}
+export async function updateVaultResumeMetadata(source: VaultSource, id: number | string, input: VaultResumeMetadataUpdate): Promise<{ metadata: VaultResumeMetadata }> {
+  return jsonFetch(`${vaultPath(source, id)}/metadata`, { method: "PATCH", body: JSON.stringify(input) });
+}
+export async function deleteVaultResume(source: VaultSource, id: number | string): Promise<VaultResumeDeletion> {
+  return jsonFetch(vaultPath(source, id), { method: "DELETE" });
 }
 
 export async function retainVaultApplicationResume(id: number | string, source: "scout" | "primary", resumeId: number | string) {

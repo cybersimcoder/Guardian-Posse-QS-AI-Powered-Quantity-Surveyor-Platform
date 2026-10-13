@@ -45,6 +45,9 @@ import { computeScoutResumeFit } from "../services/scoutResumeMatching.js";
 import { ensureScoutPriorityTables } from "../services/scoutPriorities.js";
 import { ensureCareerTables, savePersonalResume, storeResumeOriginal, clearPersonalPrimary } from "../services/recruitingCareer.js";
 import { createCareerRouter } from "./recruiting-career.js";
+import { createVaultManagementRouter } from "./recruiting-vault-management.js";
+import { applyVaultAnnotation, vaultAnnotations, vaultAnnotationMatch, vaultDocumentVisible, cleanVaultOriginals } from "../services/recruitingVaultManagement.js";
+import { extractPdfResumeText } from "../services/resumeTextExtraction.js";
 import { readRecruitingKpis } from "../services/recruitingKpis.js";
 import { getCandidatePipeline } from "../services/scoutVaultIntelligence.js";
 
@@ -3753,11 +3756,7 @@ async function extractResumeText(filename: string, mimeType: string, buffer: Buf
   const ext = filename.split(".").pop()?.toLowerCase() ?? "";
   const lowerMime = (mimeType ?? "").toLowerCase();
   if (ext === "pdf" || lowerMime.includes("pdf")) {
-    const { createRequire } = await import("module");
-    const _req = createRequire(import.meta.url);
-    const pdfParse: (b: Buffer) => Promise<{ text: string }> = _req("pdf-parse");
-    const pdf = await pdfParse(buffer);
-    return (pdf.text ?? "").trim();
+    return extractPdfResumeText(buffer);
   }
   if (ext === "docx" || lowerMime.includes("wordprocessingml") || lowerMime.includes("msword")) {
     const mammoth = (await import("mammoth")).default;
@@ -3828,7 +3827,7 @@ router.post(["/recruiting/scouts/:id/resume", "/recruiting/resumes"], async (req
       return res.status(code).json({ error: "extraction_failed", detail: msg });
     }
     if (extracted.length < 80) {
-      return res.status(422).json({ error: "no_text", detail: `Only ${extracted.length} chars extracted — likely a scanned PDF with no text layer.` });
+      return res.status(422).json({ error: "no_text", detail: `Only ${extracted.length} characters were readable. Upload a complete resume or a clearer document.` });
     }
     const capped = extracted.length > 12000 ? extracted.slice(0, 12000) : extracted;
 
@@ -4262,6 +4261,7 @@ router.get("/recruiting/vault/search", async (req, res) => {
   try {
     const owner = ownerOf(req);
     if (!owner) return res.status(401).json({ error: "auth_required" });
+    await cleanVaultOriginals(owner);
     const q = String(req.query.q ?? "").trim().slice(0, 120);
     const has = q.length > 0;
     const skillsOnly = has && String(req.query.skillsOnly ?? "").toLowerCase() === "true";
@@ -4286,6 +4286,7 @@ router.get("/recruiting/vault/search", async (req, res) => {
             ilike(recruitingResumesTable.filename, pat),
             ilike(recruitingResumesTable.extractedText, pat),
             sql`${recruitingResumesTable.parsed}::text ILIKE ${pat}`,
+            vaultAnnotationMatch(owner,"scout",recruitingResumesTable.id,pat),
           ))
       : eq(recruitingResumesTable.ownerKey, owner);
     const scoutRowsP = db.select({
@@ -4315,10 +4316,11 @@ router.get("/recruiting/vault/search", async (req, res) => {
             ilike(recruitingJobApplicationsTable.resumeFilename, pat),
             ilike(recruitingJobApplicationsTable.jobTitle, pat),
             ilike(recruitingJobApplicationsTable.companyName, pat),
+            vaultAnnotationMatch(owner,"application",recruitingJobApplicationsTable.id,pat),
           ))
         : eq(recruitingJobApplicationsTable.ownerKey, owner);
     const appRowsP = db.select().from(recruitingJobApplicationsTable)
-      .where(appWhere)
+      .where(and(appWhere,vaultDocumentVisible(owner,"application",recruitingJobApplicationsTable.id)))
       .orderBy(desc(recruitingJobApplicationsTable.createdAt))
       .limit(50);
 
@@ -4330,6 +4332,7 @@ router.get("/recruiting/vault/search", async (req, res) => {
             ilike(recruitingUserResumesTable.filename, pat),
             ilike(recruitingUserResumesTable.extractedText, pat),
             sql`${recruitingUserResumesTable.parsed}::text ILIKE ${pat}`,
+            vaultAnnotationMatch(owner,"primary",sql`'me'`,pat),
           ))
       : eq(recruitingUserResumesTable.ownerKey, owner);
     const primRowsP = db.select().from(recruitingUserResumesTable).where(primWhere).limit(1);
@@ -4399,8 +4402,10 @@ router.get("/recruiting/vault/search", async (req, res) => {
       });
     }
     // Most-recent first across all sources, then cap the merged set.
-    results.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    return res.json({ query: q, total: results.length, results: results.slice(0, 80) });
+    const annotations=await vaultAnnotations(owner,results.map(r=>`${r.source}:${r.id}`));
+    const visible=results.map(r=>applyVaultAnnotation(r,annotations)).filter(Boolean);
+    visible.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return res.json({ query: q, total: visible.length, results: visible.slice(0, 80) });
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "vault_search_failed") });
   }
@@ -4413,6 +4418,9 @@ router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
     const owner = ownerOf(req);
     if (!owner) return res.status(401).json({ error: "auth_required" });
     const source = req.params.source;
+    const annotations=await vaultAnnotations(owner,[`${source}:${req.params.id}`]);
+    const annotation=annotations.find(a=>a.source === source && a.source_id === req.params.id);
+    if (annotation?.deleted_at) return res.status(404).json({error:"not_found"});
 
     if (source === "scout") {
       if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ error: "bad_id" });
@@ -4436,7 +4444,7 @@ router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
         .limit(1);
       if (!row) return res.status(404).json({ error: "not_found" });
       return res.json({ record: {
-        source, id: row.id, filename: row.filename, mimeType: row.mimeType,
+        source, id: row.id, filename: annotation?.filename ?? row.filename, vaultNotes:annotation?.notes ?? "", mimeType: row.mimeType,
         parsed: row.parsed, extractedText: row.extractedText,
         fitScore: row.fitScore, fitBreakdown: row.fitBreakdown,
         scoutId: row.scoutId, scoutName: row.scoutName, scoutRole: row.scoutRole,
@@ -4455,7 +4463,7 @@ router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
         .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
       if (!row) return res.status(404).json({ error: "not_found" });
       return res.json({ record: {
-        source, id: "me", filename: row.filename, mimeType: row.mimeType,
+        source, id: "me", filename: annotation?.filename ?? row.filename, vaultNotes:annotation?.notes ?? "", mimeType: row.mimeType,
         parsed: row.parsed, extractedText: row.extractedText,
         fitScore: null, fitBreakdown: null, scoutId: null,
         context: "Your primary resume", createdAt: row.createdAt,
@@ -4471,7 +4479,8 @@ router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
       if (!row) return res.status(404).json({ error: "not_found" });
       const retainedResume = readApplicationResume(row.resumeSnapshot);
       return res.json({ record: {
-        source, id: row.id, filename: retainedResume?.filename ?? row.resumeFilename, mimeType: null,
+        source, id: row.id, filename: annotation?.filename ?? retainedResume?.filename ?? row.resumeFilename,
+        vaultNotes:annotation?.notes ?? "", mimeType: null,
         parsed: retainedResume?.parsed ?? null, extractedText: retainedResume?.extractedText ?? null,
         resumeRetainedAt: retainedResume?.retainedAt ?? null,
         hasRetainedResume: row.resumeSnapshot != null,
@@ -4500,6 +4509,8 @@ router.get("/recruiting/vault/resume/:source/:id/job-matches", async (req, res) 
     if (!owner) return res.status(401).json({ error: "auth_required" });
 
     const { source, id: rawId } = req.params;
+    const annotation=(await vaultAnnotations(owner,[`${source}:${rawId}`])).find(a=>a.source === source && a.source_id === rawId);
+    if (annotation?.deleted_at) return res.status(404).json({error:"not_found"});
     if (!["scout", "primary", "application"].includes(source)) {
       return res.status(400).json({ error: "bad_source" });
     }
@@ -4591,6 +4602,9 @@ router.post("/recruiting/vault/resume/application/:id/document", async (req, res
       eq(recruitingJobApplicationsTable.id, id), eq(recruitingJobApplicationsTable.ownerKey, owner),
     )).returning({ id: recruitingJobApplicationsTable.id });
     if (!retained.length) return res.status(404).json({ error: "not_found" });
+    await ensureCareerTables();
+    await db.execute(sql`DELETE FROM recruiting_vault_metadata WHERE owner_key=${owner}
+      AND source='application' AND source_id=${String(id)} AND deleted_at IS NOT NULL`);
     return res.json({ retainedAt: snapshot.retainedAt, filename: snapshot.filename });
   } catch (err: any) {
     if (err?.message === "candidate_identity_mismatch" || err?.message === "resume_not_parsed") {
@@ -4635,7 +4649,7 @@ async function extractAndParseResume(
 ): Promise<{ extracted: string; parsed: ParsedResume }> {
   const extracted = await extractResumeText(filename, mimeType, buffer);
   if (extracted.length < 80) {
-    const e: any = new Error(`no_text: only ${extracted.length} chars extracted — likely a scanned PDF with no text layer.`);
+    const e: any = new Error(`no_text: only ${extracted.length} characters were readable. Upload a complete resume or a clearer document.`);
     e.code = "no_text";
     throw e;
   }
@@ -5723,6 +5737,7 @@ router.get("/recruiting/scouts/:id/match-resumes", async (req, res) => {
   }
 });
 
+router.use(createVaultManagementRouter(ownerOf));
 router.use(createCareerRouter({
   ownerOf,
   loadScoutForOwner,

@@ -4,6 +4,12 @@ import { sql } from "drizzle-orm";
 import { ObjectStorageService } from "../lib/objectStorage.js";
 
 export const CAREER_DDL = [
+  `CREATE TABLE IF NOT EXISTS recruiting_vault_metadata (
+    owner_key TEXT NOT NULL, source TEXT NOT NULL, source_id TEXT NOT NULL,
+    filename TEXT, notes TEXT NOT NULL DEFAULT '', deleted_at TIMESTAMPTZ,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY(owner_key,source,source_id))`,
+  `CREATE TABLE IF NOT EXISTS recruiting_resume_object_cleanup (
+    object_path TEXT PRIMARY KEY,owner_key TEXT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`,
   `ALTER TABLE recruiting_resumes ADD COLUMN IF NOT EXISTS object_path TEXT`,
   `ALTER TABLE recruiting_resumes ADD COLUMN IF NOT EXISTS object_sha256 TEXT`,
   // Native/offline upgrades use the same additive compatibility schema as
@@ -87,6 +93,7 @@ export async function savePersonalResume(
   await ensureCareerTables();
   return db.transaction(async tx => {
     await archiveExistingPrimary(tx, owner);
+    await tx.execute(sql`DELETE FROM recruiting_vault_metadata WHERE owner_key=${owner} AND source='primary' AND source_id='me'`);
     await tx.execute(sql`UPDATE recruiting_personal_resume_versions SET is_primary = FALSE WHERE owner_key = ${owner}`);
     const result = await tx.execute(sql`INSERT INTO recruiting_personal_resume_versions
       (owner_key, origin, filename, mime_type, size_bytes, extracted_text, parsed, object_path, object_sha256, is_primary)

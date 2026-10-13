@@ -9,6 +9,64 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Read owner-private resume display name and notes
+ */
+export const GetVaultResumeMetadataParams = zod.object({
+  "source": zod.enum(['scout', 'primary', 'application']),
+  "id": zod.coerce.string()
+})
+
+export const GetVaultResumeMetadataResponse = zod.object({
+  "metadata": zod.object({
+  "filename": zod.string(),
+  "notes": zod.string()
+})
+})
+
+
+/**
+ * @summary Update owner-private Vault annotations without rewriting submissions
+ */
+export const UpdateVaultResumeMetadataParams = zod.object({
+  "source": zod.enum(['scout', 'primary', 'application']),
+  "id": zod.coerce.string()
+})
+
+export const updateVaultResumeMetadataBodyFilenameMax = 200;
+
+export const updateVaultResumeMetadataBodyNotesMax = 8000;
+
+
+
+export const UpdateVaultResumeMetadataBody = zod.object({
+  "filename": zod.string().min(1).max(updateVaultResumeMetadataBodyFilenameMax).optional(),
+  "notes": zod.string().max(updateVaultResumeMetadataBodyNotesMax).optional()
+})
+
+export const UpdateVaultResumeMetadataResponse = zod.object({
+  "metadata": zod.object({
+  "filename": zod.string(),
+  "notes": zod.string()
+})
+})
+
+
+/**
+ * @summary Remove an owned Vault document, preserving candidate and application history
+ */
+export const DeleteVaultResumeParams = zod.object({
+  "source": zod.enum(['scout', 'primary', 'application']),
+  "id": zod.coerce.string()
+})
+
+export const DeleteVaultResumeResponse = zod.object({
+  "removed": zod.boolean(),
+  "historyPreserved": zod.boolean(),
+  "fileCleanupPending": zod.boolean()
+})
+
+
+/**
  * @summary Explicitly share an owned real candidate and bounded history with CRM
  */
 

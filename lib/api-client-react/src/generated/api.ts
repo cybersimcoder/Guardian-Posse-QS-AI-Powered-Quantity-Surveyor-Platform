@@ -226,6 +226,9 @@ import type {
   UploadRecruitingCandidateResumeBody,
   UploadUrlRequest,
   UploadUrlResponse,
+  VaultResumeDeletion,
+  VaultResumeMetadataEnvelope,
+  VaultResumeMetadataUpdate,
   VerigateOperationalEvidence,
   WhiteLabelWorkspaceTelemetry
 } from './api.schemas';
@@ -256,6 +259,243 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetVaultResumeMetadataUrl = (source: 'scout' | 'primary' | 'application',
+    id: string,) => {
+
+
+
+
+  return `/api/recruiting/vault/resume/${source}/${id}/metadata`
+}
+
+/**
+ * @summary Read owner-private resume display name and notes
+ */
+export const getVaultResumeMetadata = async (source: 'scout' | 'primary' | 'application',
+    id: string, options?: Parameters<typeof customFetch>[1]): Promise<VaultResumeMetadataEnvelope> => {
+
+  return customFetch<VaultResumeMetadataEnvelope>(getGetVaultResumeMetadataUrl(source,id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetVaultResumeMetadataQueryKey = (source: 'scout' | 'primary' | 'application',
+    id: string,) => {
+    return [
+    `/api/recruiting/vault/resume/${source}/${id}/metadata`
+    ] as const;
+    }
+
+
+export const getGetVaultResumeMetadataQueryOptions = <TData = Awaited<ReturnType<typeof getVaultResumeMetadata>>, TError = ErrorType<unknown>>(source: 'scout' | 'primary' | 'application',
+    id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVaultResumeMetadata>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetVaultResumeMetadataQueryKey(source,id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getVaultResumeMetadata>>> = ({ signal }) => getVaultResumeMetadata(source,id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: source !== null && source !== undefined && id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getVaultResumeMetadata>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetVaultResumeMetadataQueryResult = NonNullable<Awaited<ReturnType<typeof getVaultResumeMetadata>>>
+export type GetVaultResumeMetadataQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Read owner-private resume display name and notes
+ */
+
+export function useGetVaultResumeMetadata<TData = Awaited<ReturnType<typeof getVaultResumeMetadata>>, TError = ErrorType<unknown>>(
+ source: 'scout' | 'primary' | 'application',
+    id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVaultResumeMetadata>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetVaultResumeMetadataQueryOptions(source,id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateVaultResumeMetadataUrl = (source: 'scout' | 'primary' | 'application',
+    id: string,) => {
+
+
+
+
+  return `/api/recruiting/vault/resume/${source}/${id}/metadata`
+}
+
+/**
+ * @summary Update owner-private Vault annotations without rewriting submissions
+ */
+export const updateVaultResumeMetadata = async (source: 'scout' | 'primary' | 'application',
+    id: string,
+    vaultResumeMetadataUpdate: VaultResumeMetadataUpdate, options?: Parameters<typeof customFetch>[1]): Promise<VaultResumeMetadataEnvelope> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<VaultResumeMetadataEnvelope>(getUpdateVaultResumeMetadataUrl(source,id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(vaultResumeMetadataUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateVaultResumeMetadataMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateVaultResumeMetadata>>, TError,UpdateVaultResumeMetadataMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateVaultResumeMetadata>>, TError,UpdateVaultResumeMetadataMutationVariables, TContext> => {
+
+const mutationKey = ['updateVaultResumeMetadata'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateVaultResumeMetadata>>, UpdateVaultResumeMetadataMutationVariables> = (props) => {
+          const {source,id,data} = props ?? {};
+
+          return  updateVaultResumeMetadata(source,id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateVaultResumeMetadataMutationResult = NonNullable<Awaited<ReturnType<typeof updateVaultResumeMetadata>>>
+    export type UpdateVaultResumeMetadataMutationBody = BodyType<VaultResumeMetadataUpdate>
+    export type UpdateVaultResumeMetadataMutationError = ErrorType<unknown>
+    export type UpdateVaultResumeMetadataMutationVariables = {source: 'scout' | 'primary' | 'application';id: string;data: BodyType<VaultResumeMetadataUpdate>}
+
+    /**
+ * @summary Update owner-private Vault annotations without rewriting submissions
+ */
+export const useUpdateVaultResumeMetadata = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateVaultResumeMetadata>>, TError,UpdateVaultResumeMetadataMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateVaultResumeMetadata>>,
+        TError,
+        UpdateVaultResumeMetadataMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateVaultResumeMetadataMutationOptions(options));
+    }
+
+export const getDeleteVaultResumeUrl = (source: 'scout' | 'primary' | 'application',
+    id: string,) => {
+
+
+
+
+  return `/api/recruiting/vault/resume/${source}/${id}`
+}
+
+/**
+ * @summary Remove an owned Vault document, preserving candidate and application history
+ */
+export const deleteVaultResume = async (source: 'scout' | 'primary' | 'application',
+    id: string, options?: Parameters<typeof customFetch>[1]): Promise<VaultResumeDeletion> => {
+
+  return customFetch<VaultResumeDeletion>(getDeleteVaultResumeUrl(source,id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteVaultResumeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteVaultResume>>, TError,DeleteVaultResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteVaultResume>>, TError,DeleteVaultResumeMutationVariables, TContext> => {
+
+const mutationKey = ['deleteVaultResume'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteVaultResume>>, DeleteVaultResumeMutationVariables> = (props) => {
+          const {source,id} = props ?? {};
+
+          return  deleteVaultResume(source,id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteVaultResumeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteVaultResume>>>
+
+    export type DeleteVaultResumeMutationError = ErrorType<unknown>
+    export type DeleteVaultResumeMutationVariables = {source: 'scout' | 'primary' | 'application';id: string}
+
+    /**
+ * @summary Remove an owned Vault document, preserving candidate and application history
+ */
+export const useDeleteVaultResume = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteVaultResume>>, TError,DeleteVaultResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteVaultResume>>,
+        TError,
+        DeleteVaultResumeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteVaultResumeMutationOptions(options));
+    }
 
 export const getBridgeRecruitingCandidateToCrmUrl = () => {
 
