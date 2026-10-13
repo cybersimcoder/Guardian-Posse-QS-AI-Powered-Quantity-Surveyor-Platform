@@ -25,6 +25,7 @@ import {
 } from "@workspace/db";
 import { desc, eq, and, notInArray, sql, inArray, or, ilike, lt } from "drizzle-orm";
 import { serp, synthesize, geminiText, webSearchCapabilities } from "../lib/webSearch.js";
+import { isRecruitingDraftModelConfigured } from "../lib/recruitingAiConfiguration.js";
 import { chat } from "../lib/aiClient.js";
 import {
   ensureCanCharge, chargeCredits, getQuota, respondIfQuotaExceeded,
@@ -85,7 +86,7 @@ router.get("/recruiting/operational-readiness", async (req, res) => {
     email: Boolean(process.env.RESEND_API_KEY || process.env.GMAIL_CLIENT_ID),
     enrichment: Boolean(process.env.APOLLO_API_KEY || process.env.HUNTER_API_KEY),
     jobBoards: Boolean(process.env.SERPAPI_API_KEY || process.env.JOOBLE_API_KEY || process.env.ADZUNA_APP_ID),
-    model: Boolean(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY),
+    model: Boolean(process.env.GEMINI_API_KEY) || isRecruitingDraftModelConfigured(),
   };
   const ready = database && Boolean(process.env.CLERK_SECRET_KEY) && Object.values(providers).every(Boolean);
   return res.status(ready ? 200 : 503).json({ ready, database, authConfigured: Boolean(process.env.CLERK_SECRET_KEY), providers });

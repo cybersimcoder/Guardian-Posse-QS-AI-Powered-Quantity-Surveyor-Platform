@@ -58,6 +58,7 @@ import {
   type BemCell,
 } from "../services/bem.js";
 import { chatWithFallback } from "../lib/aiClient.js";
+import { isRecruitingDraftModelConfigured } from "../lib/recruitingAiConfiguration.js";
 import { composeDraftPrompt, parseDraftResponse, SYSTEM_PROMPT, RULES_SUMMARY } from "../services/scoutDraftPrompt.js";
 import { pickRelevantJdSnippets } from "../services/jdKnowledge.js";
 import { computeDepthBoost } from "../services/depthBoost.js";
@@ -1641,9 +1642,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     .map(([t]) => t);
 
   const recruiterName = actor(req);
-  const localDefault = (process.env.AI_PROVIDER_DEFAULT ?? "").trim().toLowerCase() === "local";
-  const hasLlmKey = localDefault || !!(process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY ||
-                       process.env.AI_INTEGRATIONS_OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY);
+  const hasLlmKey = isRecruitingDraftModelConfigured();
 
   // RAG-lite: pull up to 3 DOE-decommissioning JD entries whose tokens
   // overlap this scout's brief tags. Shared across all candidates in the

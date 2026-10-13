@@ -1,8 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { pool } from "@workspace/db";
 import { readFileSync } from "node:fs";
-import { archiveApprovedProductionDemoScouts, isPublishedRecruiterRuntime } from "./recruiterDemoCleanup.js";
+import { archiveApprovedProductionDemoScouts, automaticRecruiterDemosDisabled, closeApprovedPartnerJobs, isPublishedRecruiterRuntime } from "./recruiterDemoCleanup.js";
 import plan from "./recruiterDemoArchivePlan.json";
+import previewPlan from "./recruiterPreviewArchivePlan.json";
+import jobPlan from "./recruiterPartnerJobClosurePlan.json";
 
 const published = { NODE_ENV: "production", REPLIT_DEPLOYMENT: "1" };
 
@@ -29,15 +31,73 @@ describe("production demo cleanup scope", () => {
     expect(plan.every(row => row.createdBy.startsWith("boot-seed"))).toBe(true);
     expect(plan.some(row => row.id === 1 || row.id === 32)).toBe(false);
   });
-  it("gates every automatic demo creator without gating knowledge or real partner jobs", () => {
+  it("gates every automatic demo creator, keeps knowledge, and never recreates retired partner jobs", () => {
     const source = readFileSync(new URL("./seedRecruiterData.ts", import.meta.url), "utf8");
     for (const creator of [
       "seedSampleScout", "importSamplePCE4", "seedStarterNuclearScouts",
       "seedStarterNuclearCsuiteScouts", "seedStarterNuclearManagementScouts",
       "seedStarterMedicalScouts", "seedStarterDriverScouts", "healHistoricalScoutPrefixes",
-    ]) expect(source).toMatch(new RegExp(`if \\(!publishedRuntime\\) try \\{\\s+const \\w+ = await ${creator}\\(`));
+    ]) expect(source).toMatch(new RegExp(`if \\(!demosDisabled\\) try \\{\\s+const \\w+ = await ${creator}\\(`));
     expect(source).toMatch(/(?<!if \(!publishedRuntime\) )try \{\s+const jd = await ingestJdKnowledge/);
-    expect(source).toMatch(/(?<!if \(!publishedRuntime\) )try \{\s+const dj = await seedStarterDriverJobs/);
+    expect(source).not.toMatch(/await seedStarterDriverJobs\(/);
+  });
+  it("disables automatic demos only in approved cloud environments", () => {
+    expect(automaticRecruiterDemosDisabled({ NODE_ENV: "development", REPLIT_DEV_DOMAIN: "preview.test" })).toBe(true);
+    expect(automaticRecruiterDemosDisabled(published)).toBe(true);
+    expect(automaticRecruiterDemosDisabled({ NODE_ENV: "development" })).toBe(false);
+    expect(automaticRecruiterDemosDisabled({ NODE_ENV: "production" })).toBe(false);
+  });
+  it("selects the preview snapshot and never touches native jobs", async () => {
+    const client = { query: vi.fn().mockResolvedValue({ rows: [] }) };
+    await archiveApprovedProductionDemoScouts(client, { NODE_ENV: "development", REPLIT_DEV_DOMAIN: "preview.test" });
+    expect(client.query.mock.calls[0][1]).toEqual([JSON.stringify(previewPlan)]);
+    client.query.mockClear();
+    expect((await closeApprovedPartnerJobs(client, { NODE_ENV: "production" })).skipped).toBe(true);
+    expect(client.query).not.toHaveBeenCalled();
+    await closeApprovedPartnerJobs(client, published);
+    expect(client.query.mock.calls[0][1]).toEqual([JSON.stringify(jobPlan.production)]);
+  });
+});
+
+describe.each([
+  { label: "preview", env: { NODE_ENV: "development", REPLIT_DEV_DOMAIN: "preview.test" }, scouts: previewPlan, jobs: jobPlan.development },
+  { label: "published", env: published, scouts: plan, jobs: jobPlan.production },
+])("$label snapshot custody", ({ env, scouts, jobs }) => {
+  it("archives demos, retires jobs, preserves operator/history, and respects later edits", async () => {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query(`CREATE TEMP TABLE recruiter_sequences (
+        id integer PRIMARY KEY, created_by text, updated_at timestamp, status text
+      ) ON COMMIT DROP`);
+      await client.query(`CREATE TEMP TABLE recruiting_jobs (
+        id integer PRIMARY KEY, company_name text, updated_at timestamp, status text
+      ) ON COMMIT DROP`);
+      await client.query(`CREATE TEMP TABLE recruiting_candidate_applications (
+        id integer PRIMARY KEY, job_id integer, evidence text
+      ) ON COMMIT DROP`);
+      await client.query(`INSERT INTO recruiter_sequences
+        SELECT id,"createdBy","updatedAt"::timestamp,'active'
+        FROM jsonb_to_recordset($1::jsonb) AS r(id integer,"createdBy" text,"updatedAt" text)`, [JSON.stringify(scouts)]);
+      await client.query("INSERT INTO recruiter_sequences VALUES (999999,'operator',CURRENT_TIMESTAMP,'active')");
+      await client.query(`INSERT INTO recruiting_jobs
+        SELECT id,'VirtuoCFO',"updatedAt"::timestamp,'published'
+        FROM jsonb_to_recordset($1::jsonb) AS r(id integer,"updatedAt" text)`, [JSON.stringify(jobs)]);
+      await client.query("INSERT INTO recruiting_candidate_applications VALUES (1,$1,'retained application evidence')", [jobs[0].id]);
+      const lastJob = jobs[jobs.length - 1].id;
+      await client.query("UPDATE recruiting_jobs SET updated_at=CURRENT_TIMESTAMP WHERE id=$1", [lastJob]);
+      expect((await archiveApprovedProductionDemoScouts(client, env)).archivedIds).toHaveLength(scouts.length);
+      const closed = await closeApprovedPartnerJobs(client, env);
+      expect(closed.closedIds).toHaveLength(jobs.length - 1);
+      expect(closed.remainingIds).toEqual([lastJob]);
+      expect((await archiveApprovedProductionDemoScouts(client, env)).archivedIds).toEqual([]);
+      expect((await closeApprovedPartnerJobs(client, env)).closedIds).toEqual([]);
+      expect((await client.query("SELECT status FROM recruiter_sequences WHERE id=999999")).rows[0].status).toBe("active");
+      expect((await client.query("SELECT evidence FROM recruiting_candidate_applications")).rows[0].evidence).toBe("retained application evidence");
+    } finally {
+      await client.query("ROLLBACK");
+      client.release();
+    }
   });
 });
 
