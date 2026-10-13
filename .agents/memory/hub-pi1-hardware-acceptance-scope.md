@@ -37,8 +37,10 @@ not clone the MacBook's device identity or overwrite its installation.
 
 **Why:** The operator reported that the first demo went well and requested this
 second physical topology on 2026-10-12. Reported demo success is not independently
-inspected production acceptance. The mini's reported 24 GB memory must guide model
-sizing after hardware discovery; its chip description has not been verified.
+inspected production acceptance. Operator-supplied read-only terminal output on
+2026-10-13 identified Apple M4 Pro, 24 GiB memory and native ARM64 Node on the mini.
+These are preparation observations, not independently authenticated hardware
+acceptance. The selected-port probe was inconclusive; do not infer free ports.
 
 **How to apply:** Keep this demo-role change separate from the standing MacBook
 Hub baseline. Establish existing mini services before any cutover, preserve
@@ -51,6 +53,6 @@ identified the MacBook model only as “3.1,” not an exact size or quantizatio
 custody; a model-family label cannot establish memory requirements.
 
 **How to apply:** Require read-only discovery and reviewed cutover before host
-changes. Propose Llama 3.1 8B for the reported 24 GB without silently switching
+changes. Propose Llama 3.1 8B for the observed 24 GiB without silently switching
 models, pulling weights, copying identities or treating sparse use as lower
 loaded-model memory consumption.
