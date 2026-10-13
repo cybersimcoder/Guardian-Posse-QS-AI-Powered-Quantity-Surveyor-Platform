@@ -48,6 +48,49 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /recruiter/readiness:
+    get:
+      operationId: getRecruiterReadiness
+      tags: [recruiting]
+      summary: Read scoped Talent Scout production-readiness observations
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Fresh scoped observations, not a production-readiness certificate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruiterReadiness"
+        "401":
+          description: Verified session required
+        "403":
+          description: Administrator access required
+        "503":
+          description: Readiness sources unavailable; no passing fallback
+  /recruiter/readiness/mailbox-check:
+    post:
+      operationId: checkRecruiterMailboxAccess
+      tags: [recruiting]
+      summary: Authenticate dedicated SMTP and read-only IMAP and retain a masked observation
+      description: Administrator-only. Sends no email, downloads no messages, changes no inbox flags. Writes an operational audit observation, not a signed receipt. Requires existing dedicated secrets; never accepts credentials in this request.
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Access verified and scoped observation persisted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruiterReadiness"
+        "401":
+          description: Verified session required
+        "403":
+          description: Administrator access required
+        "409":
+          description: Check already running
+        "429":
+          description: Check cooldown
+        "503":
+          description: Configuration, authentication, persistence or source failure
   /verigate/operational-evidence:
     get:
       operationId: getVerigateOperationalEvidence
@@ -4187,6 +4230,61 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    RecruiterReadiness:
+      type: object
+      required: [scope, observedAt, summaryState, checks, cleanup, mailbox, limitations]
+      properties:
+        scope:
+          type: string
+          enum: [preview, published, native]
+        observedAt:
+          type: string
+          description: ISO 8601 time of the database readback
+        summaryState:
+          type: string
+          enum: [blocked, pending, observations_current]
+        checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecruiterReadinessCheck"
+        cleanup:
+          $ref: "#/components/schemas/RecruiterReadinessCleanup"
+        mailbox:
+          $ref: "#/components/schemas/RecruiterReadinessMailbox"
+        limitations:
+          type: array
+          items: { type: string }
+    RecruiterReadinessCheck:
+      type: object
+      required: [id, title, status, detail, nextStep, evidenceSource, checkedAt]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        status: { type: string, enum: [passed, blocked, pending, not_applicable] }
+        detail: { type: string }
+        nextStep: { type: string }
+        evidenceSource: { type: string }
+        checkedAt: { type: [string, "null"] }
+    RecruiterReadinessCleanup:
+      type: object
+      required: [approvedScouts, archivedScouts, missingScouts, remainingScouts, approvedJobs, closedJobs, missingJobs, remainingJobs, activeOperatorScouts]
+      properties:
+        approvedScouts: { type: integer, minimum: 0 }
+        archivedScouts: { type: integer, minimum: 0 }
+        missingScouts: { type: integer, minimum: 0 }
+        remainingScouts: { type: integer, minimum: 0 }
+        approvedJobs: { type: integer, minimum: 0 }
+        closedJobs: { type: integer, minimum: 0 }
+        missingJobs: { type: integer, minimum: 0 }
+        remainingJobs: { type: integer, minimum: 0 }
+        activeOperatorScouts: { type: integer, minimum: 0 }
+    RecruiterReadinessMailbox:
+      type: object
+      required: [configured, authenticationStatus, lastCheckedAt]
+      properties:
+        configured: { type: boolean }
+        authenticationStatus: { type: string, enum: [not_configured, not_verified, verified, failed, stale] }
+        lastCheckedAt: { type: [string, "null"] }
     VerigateOperationalEvidence:
       type: object
       required: [capturedAt, expiresAt, scope, retentionState, sampledReceiptCount, recentRetainedCount, latestReceiptId, latestIssuedAt, latestRetainedAt, digestIntegrity, transportConnected, sampledReceiptBoundAcknowledgements, sourceHostVerified, productionReady, blockers]

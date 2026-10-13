@@ -17,6 +17,15 @@ schema reference when that collision occurs.
 using a named request component resolved the collision without weakening the
 validation or changing generator dependencies.
 
-**How to apply:** Run the shared-library declaration build after new generated
-types are added before leaf application checks. Otherwise an exported source
-type can still appear missing through stale project-reference declarations.
+Refresh shared-library declarations after regeneration before checking leaf
+applications. A source export is not evidence that project references already
+expose the same export.
+
+**Why:** Runtime transpilation can resolve regenerated source while TypeScript
+still resolves older compiled declarations. A successful runtime import plus
+a missing-export compiler error can therefore indicate declaration lag, not
+a broken generated barrel or a reason to bypass package imports.
+
+**How to apply:** Run the shared-library declaration build before leaf
+application checks. Preserve the generated naming normalization and normal
+workspace package imports rather than adding relative-source workarounds.

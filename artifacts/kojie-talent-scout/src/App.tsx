@@ -46,6 +46,7 @@ import BrownAi from "@/pages/BrownAi";
 import AiRiskRegister from "@/pages/app/AiRiskRegister";
 import MorningBrief from "@/pages/app/MorningBrief";
 import OutreachReviews from "@/pages/app/OutreachReviews";
+import Readiness from "@/pages/app/Readiness";
 
 const queryClient = new QueryClient();
 
@@ -354,6 +355,7 @@ function Router() {
       <Route path="/app/scouts/:id">{(params) => <Protected><ScoutDetail id={Number(params.id)} /></Protected>}</Route>
       <Route path="/app/inbox">{() => <Protected><Inbox /></Protected>}</Route>
       <Route path="/app/reviews">{() => <Protected><OutreachReviews /></Protected>}</Route>
+      <Route path="/app/readiness">{() => <Protected><Readiness /></Protected>}</Route>
       <Route path="/app/sources">{() => <Protected><Sources /></Protected>}</Route>
       <Route path="/app/feedback">{() => <Protected><Feedback /></Protected>}</Route>
       <Route path="/app/finder">{() => <Protected><Finder /></Protected>}</Route>
@@ -431,6 +433,7 @@ function DeviceRouter() {
       <Route path="/brown-ai" component={BrownAi} />
       <Route path="/sign-in/*?" component={DeviceAccountNotice} />
       <Route path="/sign-up/*?" component={DeviceAccountNotice} />
+      <Route path="/app/readiness" component={DeviceAccountNotice} />
       <Route path="/app/*?" component={DeviceAccountNotice} />
       <Route component={NotFound} />
     </Switch>

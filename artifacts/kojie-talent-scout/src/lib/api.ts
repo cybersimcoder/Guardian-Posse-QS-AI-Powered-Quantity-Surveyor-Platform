@@ -1884,3 +1884,35 @@ export async function spiderclawAnalyze(opts: SpiderclawAnalyzeOptions): Promise
     body: JSON.stringify(opts),
   });
 }
+
+// ── Production readiness (admin) ─────────────────────────────────────────────
+export type ReadinessScope = "preview" | "published" | "native";
+export type ReadinessCheckStatus = "passed" | "blocked" | "pending" | "not_applicable";
+export interface RecruiterReadiness {
+  scope: ReadinessScope;
+  observedAt: string;
+  summaryState: "blocked" | "pending" | "observations_current";
+  checks: Array<{
+    id: string; title: string; status: ReadinessCheckStatus; detail: string;
+    nextStep: string; evidenceSource: string; checkedAt: string | null;
+  }>;
+  cleanup: {
+    approvedScouts: number; archivedScouts: number; missingScouts: number; remainingScouts: number;
+    approvedJobs: number; closedJobs: number; missingJobs: number; remainingJobs: number;
+    activeOperatorScouts: number;
+  };
+  mailbox: {
+    configured: boolean;
+    authenticationStatus: "not_configured" | "not_verified" | "verified" | "failed" | "stale";
+    lastCheckedAt: string | null;
+  };
+  limitations: string[];
+}
+
+export async function getRecruiterReadiness(): Promise<RecruiterReadiness> {
+  return jsonFetch("recruiter/readiness");
+}
+
+export async function verifyRecruiterMailboxAccess(): Promise<RecruiterReadiness> {
+  return jsonFetch("recruiter/readiness/mailbox-check", { method: "POST", body: JSON.stringify({}) });
+}

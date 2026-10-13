@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Users, Inbox, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck, Package, Sunrise, ClipboardCheck } from "lucide-react";
+import { Users, Inbox, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck, Package, Sunrise, ClipboardCheck, ListChecks } from "lucide-react";
 import { useClerk } from "@clerk/react";
 import { KojieLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
@@ -51,6 +51,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       ],
     },
   ];
+
+  if (session?.isAdmin) {
+    navSections.push({
+      section: "Operations",
+      items: [{ href: "/app/readiness", label: "Readiness", icon: ListChecks }],
+    });
+  }
 
   function handleSignOut() {
     clearSession();

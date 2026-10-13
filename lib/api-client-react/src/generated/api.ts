@@ -190,6 +190,7 @@ import type {
   ProjectStats,
   Question,
   RadiationMeasurement,
+  RecruiterReadiness,
   RecruitingCareerApplicationEnvelope,
   RecruitingCareerApplicationInput,
   RecruitingCareerApplicationUpdate,
@@ -247,6 +248,156 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetRecruiterReadinessUrl = () => {
+
+
+
+
+  return `/api/recruiter/readiness`
+}
+
+/**
+ * @summary Read scoped Talent Scout production-readiness observations
+ */
+export const getRecruiterReadiness = async ( options?: Parameters<typeof customFetch>[1]): Promise<RecruiterReadiness> => {
+
+  return customFetch<RecruiterReadiness>(getGetRecruiterReadinessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecruiterReadinessQueryKey = () => {
+    return [
+    `/api/recruiter/readiness`
+    ] as const;
+    }
+
+
+export const getGetRecruiterReadinessQueryOptions = <TData = Awaited<ReturnType<typeof getRecruiterReadiness>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruiterReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecruiterReadinessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecruiterReadiness>>> = ({ signal }) => getRecruiterReadiness({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecruiterReadiness>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecruiterReadinessQueryResult = NonNullable<Awaited<ReturnType<typeof getRecruiterReadiness>>>
+export type GetRecruiterReadinessQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read scoped Talent Scout production-readiness observations
+ */
+
+export function useGetRecruiterReadiness<TData = Awaited<ReturnType<typeof getRecruiterReadiness>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruiterReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecruiterReadinessQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCheckRecruiterMailboxAccessUrl = () => {
+
+
+
+
+  return `/api/recruiter/readiness/mailbox-check`
+}
+
+/**
+ * Administrator-only. Sends no email, downloads no messages, changes no inbox flags. Writes an operational audit observation, not a signed receipt. Requires existing dedicated secrets; never accepts credentials in this request.
+ * @summary Authenticate dedicated SMTP and read-only IMAP and retain a masked observation
+ */
+export const checkRecruiterMailboxAccess = async ( options?: Parameters<typeof customFetch>[1]): Promise<RecruiterReadiness> => {
+
+  return customFetch<RecruiterReadiness>(getCheckRecruiterMailboxAccessUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckRecruiterMailboxAccessMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkRecruiterMailboxAccess>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkRecruiterMailboxAccess>>, TError,void, TContext> => {
+
+const mutationKey = ['checkRecruiterMailboxAccess'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkRecruiterMailboxAccess>>, void> = () => {
+
+
+          return  checkRecruiterMailboxAccess(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckRecruiterMailboxAccessMutationResult = NonNullable<Awaited<ReturnType<typeof checkRecruiterMailboxAccess>>>
+
+    export type CheckRecruiterMailboxAccessMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Authenticate dedicated SMTP and read-only IMAP and retain a masked observation
+ */
+export const useCheckRecruiterMailboxAccess = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkRecruiterMailboxAccess>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof checkRecruiterMailboxAccess>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCheckRecruiterMailboxAccessMutationOptions(options));
+    }
 
 export const getGetVerigateOperationalEvidenceUrl = () => {
 

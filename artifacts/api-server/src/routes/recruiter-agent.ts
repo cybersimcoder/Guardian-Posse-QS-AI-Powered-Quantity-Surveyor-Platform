@@ -65,6 +65,8 @@ import { computeDepthBoost } from "../services/depthBoost.js";
 import scoutWorkspaceRouter from "./scout-workspace.js";
 import { candidateClosed, getCandidatePipeline, getStoredCandidateResumeFit } from "../services/scoutVaultIntelligence.js";
 import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
+import { getRecruiterReadiness, checkRecruiterMailboxAccess, ReadinessCheckError } from "../services/recruiterReadiness.js";
+import { GetRecruiterReadinessResponse as ReadinessResponse } from "@workspace/api-zod";
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Enrichment haystack builder
@@ -186,6 +188,23 @@ const router: IRouter = Router();
 // accidentally forget the gate on a single handler.
 router.use("/recruiter", requireAuth, requireAdmin);
 router.use(scoutWorkspaceRouter);
+
+router.get("/recruiter/readiness", async (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try { res.json(ReadinessResponse.parse(await getRecruiterReadiness())); }
+  catch { res.status(503).json({ error: "readiness_unavailable", message: "Readiness sources are unavailable. No passing snapshot was substituted." }); }
+});
+
+router.post("/recruiter/readiness/mailbox-check", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try { res.json(ReadinessResponse.parse(await checkRecruiterMailboxAccess(actor(req)))); }
+  catch (error) {
+    res.status(error instanceof ReadinessCheckError ? error.statusCode : 503).json({
+      error: "mailbox_check_unavailable",
+      message: error instanceof ReadinessCheckError ? error.message : "Mailbox observation could not be persisted or read back. Verification is not accepted.",
+    });
+  }
+});
 
 // Wrap every handler so an uncaught DB or runtime error becomes an explicit
 // 500 with a structured JSON body and an audit entry — never a silent stack

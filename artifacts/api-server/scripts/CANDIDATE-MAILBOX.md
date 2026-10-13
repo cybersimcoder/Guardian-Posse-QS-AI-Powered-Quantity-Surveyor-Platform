@@ -50,3 +50,26 @@ After publishing, use read-only production queries and public endpoints to
 confirm the reviewed demos are archived, reviewed partner postings are closed,
 operator-created scouts remain active, and historical records remain intact.
 Revision-mismatched rows stay preserved for review rather than forced closed.
+
+## Readiness tracking
+
+Administrators can open Talent Scout **Operations → Readiness**
+(`/app/readiness`). The view refreshes every 30 seconds and separates preview,
+published, and native scope. It reads approved retirement counts without
+changing scouts, jobs, or history. Missing reviewed rows are a blocker, not a
+successful retirement.
+
+**Run mailbox check** authenticates SMTP and admits a read-only IMAP INBOX.
+It sends no email, downloads no messages and changes no inbox flags. Unlike
+the database-free CLI preflight, this action retains a masked operational
+observation in the audit store. Observations are scoped to the runtime and
+bound to dedicated credentials using a keyed internal digest; that binding
+and credential values never appear in the API response. Key/credential
+rotation invalidates earlier observations; successful checks expire after
+24 hours. Configuration, authentication, persistence and refresh failures do
+not become passing results.
+
+These are ordinary operational observations, not signed governance receipts.
+“Tracked observations current” is not overall production acceptance. Delivery,
+end-to-end reply correlation, AI acceptance and historical custody remain
+separate checks. This view does not publish or dispatch outreach.

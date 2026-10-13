@@ -9,6 +9,119 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Read scoped Talent Scout production-readiness observations
+ */
+export const getRecruiterReadinessResponseCleanupApprovedScoutsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupArchivedScoutsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupMissingScoutsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupRemainingScoutsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupApprovedJobsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupClosedJobsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupMissingJobsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupRemainingJobsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupActiveOperatorScoutsMin = 0;
+
+
+
+export const GetRecruiterReadinessResponse = zod.object({
+  "scope": zod.enum(['preview', 'published', 'native']),
+  "observedAt": zod.string().describe('ISO 8601 time of the database readback'),
+  "summaryState": zod.enum(['blocked', 'pending', 'observations_current']),
+  "checks": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "status": zod.enum(['passed', 'blocked', 'pending', 'not_applicable']),
+  "detail": zod.string(),
+  "nextStep": zod.string(),
+  "evidenceSource": zod.string(),
+  "checkedAt": zod.string().nullable()
+})),
+  "cleanup": zod.object({
+  "approvedScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupApprovedScoutsMin),
+  "archivedScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupArchivedScoutsMin),
+  "missingScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupMissingScoutsMin),
+  "remainingScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupRemainingScoutsMin),
+  "approvedJobs": zod.number().int().min(getRecruiterReadinessResponseCleanupApprovedJobsMin),
+  "closedJobs": zod.number().int().min(getRecruiterReadinessResponseCleanupClosedJobsMin),
+  "missingJobs": zod.number().int().min(getRecruiterReadinessResponseCleanupMissingJobsMin),
+  "remainingJobs": zod.number().int().min(getRecruiterReadinessResponseCleanupRemainingJobsMin),
+  "activeOperatorScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupActiveOperatorScoutsMin)
+}),
+  "mailbox": zod.object({
+  "configured": zod.boolean(),
+  "authenticationStatus": zod.enum(['not_configured', 'not_verified', 'verified', 'failed', 'stale']),
+  "lastCheckedAt": zod.string().nullable()
+}),
+  "limitations": zod.array(zod.string())
+})
+
+
+/**
+ * Administrator-only. Sends no email, downloads no messages, changes no inbox flags. Writes an operational audit observation, not a signed receipt. Requires existing dedicated secrets; never accepts credentials in this request.
+ * @summary Authenticate dedicated SMTP and read-only IMAP and retain a masked observation
+ */
+export const checkRecruiterMailboxAccessResponseCleanupApprovedScoutsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupArchivedScoutsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupMissingScoutsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupRemainingScoutsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupApprovedJobsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupClosedJobsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupMissingJobsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupRemainingJobsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupActiveOperatorScoutsMin = 0;
+
+
+
+export const CheckRecruiterMailboxAccessResponse = zod.object({
+  "scope": zod.enum(['preview', 'published', 'native']),
+  "observedAt": zod.string().describe('ISO 8601 time of the database readback'),
+  "summaryState": zod.enum(['blocked', 'pending', 'observations_current']),
+  "checks": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "status": zod.enum(['passed', 'blocked', 'pending', 'not_applicable']),
+  "detail": zod.string(),
+  "nextStep": zod.string(),
+  "evidenceSource": zod.string(),
+  "checkedAt": zod.string().nullable()
+})),
+  "cleanup": zod.object({
+  "approvedScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupApprovedScoutsMin),
+  "archivedScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupArchivedScoutsMin),
+  "missingScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupMissingScoutsMin),
+  "remainingScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupRemainingScoutsMin),
+  "approvedJobs": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupApprovedJobsMin),
+  "closedJobs": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupClosedJobsMin),
+  "missingJobs": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupMissingJobsMin),
+  "remainingJobs": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupRemainingJobsMin),
+  "activeOperatorScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupActiveOperatorScoutsMin)
+}),
+  "mailbox": zod.object({
+  "configured": zod.boolean(),
+  "authenticationStatus": zod.enum(['not_configured', 'not_verified', 'verified', 'failed', 'stale']),
+  "lastCheckedAt": zod.string().nullable()
+}),
+  "limitations": zod.array(zod.string())
+})
+
+
+/**
  * @summary Installation-admin VeriGate retention evidence; never physical issuer acceptance
  */
 export const getVerigateOperationalEvidenceResponseSampledReceiptCountMin = 0;

@@ -5,6 +5,95 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type RecruiterReadinessScope = typeof RecruiterReadinessScope[keyof typeof RecruiterReadinessScope];
+
+
+export const RecruiterReadinessScope = {
+  preview: 'preview',
+  published: 'published',
+  native: 'native',
+} as const;
+
+export type RecruiterReadinessSummaryState = typeof RecruiterReadinessSummaryState[keyof typeof RecruiterReadinessSummaryState];
+
+
+export const RecruiterReadinessSummaryState = {
+  blocked: 'blocked',
+  pending: 'pending',
+  observations_current: 'observations_current',
+} as const;
+
+export type RecruiterReadinessCheckStatus = typeof RecruiterReadinessCheckStatus[keyof typeof RecruiterReadinessCheckStatus];
+
+
+export const RecruiterReadinessCheckStatus = {
+  passed: 'passed',
+  blocked: 'blocked',
+  pending: 'pending',
+  not_applicable: 'not_applicable',
+} as const;
+
+export interface RecruiterReadinessCheck {
+  id: string;
+  title: string;
+  status: RecruiterReadinessCheckStatus;
+  detail: string;
+  nextStep: string;
+  evidenceSource: string;
+  /** @nullable */
+  checkedAt: string | null;
+}
+
+export interface RecruiterReadinessCleanup {
+  /** @minimum 0 */
+  approvedScouts: number;
+  /** @minimum 0 */
+  archivedScouts: number;
+  /** @minimum 0 */
+  missingScouts: number;
+  /** @minimum 0 */
+  remainingScouts: number;
+  /** @minimum 0 */
+  approvedJobs: number;
+  /** @minimum 0 */
+  closedJobs: number;
+  /** @minimum 0 */
+  missingJobs: number;
+  /** @minimum 0 */
+  remainingJobs: number;
+  /** @minimum 0 */
+  activeOperatorScouts: number;
+}
+
+export type RecruiterReadinessMailboxAuthenticationStatus = typeof RecruiterReadinessMailboxAuthenticationStatus[keyof typeof RecruiterReadinessMailboxAuthenticationStatus];
+
+
+export const RecruiterReadinessMailboxAuthenticationStatus = {
+  not_configured: 'not_configured',
+  not_verified: 'not_verified',
+  verified: 'verified',
+  failed: 'failed',
+  stale: 'stale',
+} as const;
+
+export interface RecruiterReadinessMailbox {
+  configured: boolean;
+  authenticationStatus: RecruiterReadinessMailboxAuthenticationStatus;
+  /** @nullable */
+  lastCheckedAt: string | null;
+}
+
+export interface RecruiterReadiness {
+  scope: RecruiterReadinessScope;
+  /** ISO 8601 time of the database readback */
+  observedAt: string;
+  summaryState: RecruiterReadinessSummaryState;
+  checks: RecruiterReadinessCheck[];
+  cleanup: RecruiterReadinessCleanup;
+  mailbox: RecruiterReadinessMailbox;
+  limitations: string[];
+}
+
 export type VerigateOperationalEvidenceScope = typeof VerigateOperationalEvidenceScope[keyof typeof VerigateOperationalEvidenceScope];
 
 
