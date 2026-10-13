@@ -327,13 +327,6 @@ async function fleetProvision(): Promise<void> {
 
 // ── Relay registration ────────────────────────────────────────────────────────
 async function register(): Promise<void> {
-  const ssoSecret = fleetApiKey();
-  if (!ssoSecret) {
-    console.log("[Relay] CROSS_PLATFORM_SSO_SECRET not set — relay operates in local-only mode");
-    relayState.online = false; // registration is not a check-in
-    return;
-  }
-
   // If GP_RELAY_ID + GP_RELAY_JWT_SECRET are already set (static env config from
   // a previous fleet-provision or operator setup), skip registration and go straight
   // to heartbeat. ZeroClaw's Step 2 does a checkin against the platform directly —
@@ -353,6 +346,17 @@ async function register(): Promise<void> {
     relayState.registered = true;
     relayState.online     = false; // credentials alone do not establish transport
     console.log(`[Relay] Using static credentials. relay_id=${STATIC_RELAY_ID}`);
+    return;
+  }
+
+  // Fleet authority is needed to provision/synchronize credentials, not to
+  // use an already provisioned relay identity. Do not strand a valid static
+  // relay just because the separate fleet-registration authority is absent.
+  const ssoSecret = fleetApiKey();
+  if (!ssoSecret) {
+    console.log("[Relay] No fleet authority or complete static credential — local-only mode");
+    relayState.registered = false;
+    relayState.online = false;
     return;
   }
 

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "catalogueType": "commercial-inventory",
   "notice": "Commercial inventory only. Source categories do not establish install readiness, product entitlements, license grants, or current availability.",
-  "sourceHash": "c690b96fa6e3630a321ebea11ceead47efbae63a7dfa376ccec9ab4579603291",
+  "sourceHash": "fcf9f99ed4e4f5bcd7a41f6c373d1e331c2a429c084702e81dcdcc64a5048bb5",
   "offerings": [
     {
       "id": "guardian-qs",
@@ -254,15 +254,13 @@
     {
       "id": "nucleus-codebook",
       "name": "Nucleus Codebook SDK",
-      "description": "Produces the compression dictionary shared between the Encoder and Decoder — sealed by NCLA-CR, and portable across any air-gapped deployment.",
+      "description": "Builds a deterministic v2 compression dictionary from a synthetic baseline or an explicitly approved local corpus, with verified provenance and exact-artifact-bound encode/decode.",
       "category": "SDK · CODEBOOK · GOVERNANCE",
       "href": "/guardianposse-grid/nucleus-pq-evidence",
-      "commercialStatus": "proposed",
+      "commercialStatus": "enterprise",
       "pricing": [],
       "licenseNotes": [],
-      "evidenceBoundary": [
-        "Portable JSON format: deploy into any air-gapped site without network"
-      ]
+      "evidenceBoundary": []
     },
     {
       "id": "pcm-chain",

@@ -3,6 +3,12 @@ name: Native process lifecycle completion
 description: IPC-loss completion and evidence limits for native supervised effects.
 ---
 
+A managed development workflow can report a port conflict while a stale child still serves the same artifact.
+
+**Why:** Failed workflow restarts left Node listeners bound to the configured API and frontend ports.
+
+**How to apply:** Identify the socket owner and verify its executable and exact artifact working directory before stopping that listener. Preserve configured ports and unrelated services; do not kill all Node processes or change routing to hide the conflict.
+
 Do not depend solely on Node's aggregate ChildProcess close event to settle a
 native job after IPC loss. A real disconnect qualification in this workspace
 left that event pending even after the process group had exited.
