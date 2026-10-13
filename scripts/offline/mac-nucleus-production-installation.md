@@ -13,15 +13,23 @@ acceptance separate.
 - `install-mac-hub.sh` requires existing Node 22+ and pnpm 10.26.1, disables
   workspace hooks early, freezes both online/offline dependency installation,
   forbids blanket dependency-hook approval, checks native esbuild and runs the
-  Sovereign release build (including the Mac/Nucleus regression gate, SDK,
+   Mac Hub source build (including the Mac/Nucleus regression gate, SDK,
    legal frontend, API and checked inventory) before local-auth and Nucleus
    identity provisioning, schema and activation. Earlier installer steps still
    prepare host dependencies, PostgreSQL and environment configuration; this
    build gate is not a promise that the full installer is mutation-free.
+   `build:mac-hub-source` uses explicit shared-runtime integrity generation and
+   readback checks rather than requiring every separate desktop/Linux/Windows
+   release archive. The actual API, SDK, governed web and customer/legal frontend
+   bytes remain hashed. The inventory records separate media, signing and
+   activation as unverified, with productionReady false. This is a source
+   installation profile, not a substitute for complete release qualification.
    Hook suppression is retained in the local service configuration.
 - `build` and `build:sovereign-release` enforce that gate. The Sovereign release
   also builds Guardian QS, including its privacy and terms supplement, before
   generating and checking the delivered integrity inventory.
+   `build:sovereign-release` retains complete declared-media checks and continues
+   to reject a missing LSOA or standalone release payload.
 - The versioned installation notice is maintained in
   `artifacts/guardian-qs/src/lib/nucleus-pcm-installation-notice.json`. Both
    privacy and terms display it; their PDF exports use the current displayed

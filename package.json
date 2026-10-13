@@ -5,7 +5,7 @@
   "scripts": {
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
     "build": "pnpm run test:mac-nucleus-build && pnpm run typecheck && pnpm -r --if-present run build",
-    "test:mac-nucleus-build": "node --test scripts/offline/test-build-isolated-mac-hub.cjs scripts/offline/test-resume-isolated-mac-hub.cjs scripts/offline/test-isolated-builder-pnpm-options.cjs scripts/offline/test-ensure-staged-nucleus-launcher.cjs scripts/offline/test-repair-retained-nucleus-launcher.cjs scripts/offline/test-repair-staged-nucleus-launcher.cjs scripts/offline/test-mac-hub-baseline.mjs scripts/offline/test-mac-hub-all-in-one.mjs scripts/offline/test-mac-generated-timestamp-guard.cjs scripts/offline/test-mac-nucleus-source-stage.cjs scripts/offline/test-mac-nucleus-release-gate.cjs scripts/offline/test-mac-nucleus-production-source.cjs scripts/offline/test-mac-nucleus-postbuild-readonly.cjs scripts/offline/test-mac-nucleus-runtime-observer.cjs scripts/offline/test-mac-installation-preflight-readonly.cjs && pnpm --filter @workspace/guardian-qs exec vitest run src/components/NucleusCodecPanel.test.tsx src/pages/__tests__/legal.nucleus-pcm.test.tsx src/pages/__tests__/legal.pdf-nucleus-pcm.test.tsx",
+    "test:mac-nucleus-build": "node --test scripts/test-sovereign-shared-runtime-integrity.mjs scripts/offline/test-build-isolated-mac-hub.cjs scripts/offline/test-resume-isolated-mac-hub.cjs scripts/offline/test-isolated-builder-pnpm-options.cjs scripts/offline/test-ensure-staged-nucleus-launcher.cjs scripts/offline/test-repair-retained-nucleus-launcher.cjs scripts/offline/test-repair-staged-nucleus-launcher.cjs scripts/offline/test-mac-hub-baseline.mjs scripts/offline/test-mac-hub-all-in-one.mjs scripts/offline/test-mac-generated-timestamp-guard.cjs scripts/offline/test-mac-nucleus-source-stage.cjs scripts/offline/test-mac-nucleus-release-gate.cjs scripts/offline/test-mac-nucleus-production-source.cjs scripts/offline/test-mac-nucleus-postbuild-readonly.cjs scripts/offline/test-mac-nucleus-runtime-observer.cjs scripts/offline/test-mac-installation-preflight-readonly.cjs && pnpm --filter @workspace/guardian-qs exec vitest run src/components/NucleusCodecPanel.test.tsx src/pages/__tests__/legal.nucleus-pcm.test.tsx src/pages/__tests__/legal.pdf-nucleus-pcm.test.tsx",
     "demo:verigate": "pnpm --filter @workspace/verigate-bridge-demo demo",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
@@ -33,7 +33,10 @@
     "test:gp-meza": "python3 scripts/test-gp-meza-portfolio.py",
     "bundle:gp-meza:01-20": "python3 scripts/build-gp-meza-counsel-bundle.py 01-20 --output tmp/GP-MEZA-01-20-COUNSEL-BUNDLE.zip",
     "bundle:gp-meza:21-40": "python3 scripts/build-gp-meza-counsel-bundle.py 21-40 --output tmp/GP-MEZA-21-40-COUNSEL-BUNDLE.zip",
-    "bundle:gp-meza:01-40": "python3 scripts/build-gp-meza-counsel-bundle.py 01-40 --output tmp/GP-MEZA-01-40-COUNSEL-BUNDLE.zip"
+    "bundle:gp-meza:01-40": "python3 scripts/build-gp-meza-counsel-bundle.py 01-40 --output tmp/GP-MEZA-01-40-COUNSEL-BUNDLE.zip",
+    "sovereign:integrity:shared": "node scripts/generate-sovereign-package-integrity.mjs --shared-runtime-only",
+    "sovereign:integrity:shared:check": "node scripts/generate-sovereign-package-integrity.mjs --shared-runtime-only --check",
+    "build:mac-hub-source": "pnpm run build:sovereign-source && pnpm run sovereign:integrity:shared && pnpm run sovereign:integrity:shared:check"
   },
   "private": true,
   "devDependencies": {

@@ -13,11 +13,23 @@ test("installer keeps dependency hooks off and gates credential/schema activatio
   assert.ok(dependencyBlock.includes("pnpm install --offline --frozen-lockfile --ignore-scripts"));
   assert.ok(dependencyBlock.includes("pnpm install --frozen-lockfile --ignore-scripts"));
   assert.ok(!dependencyBlock.includes("pnpm approve-builds"));
-  assert.ok(dependencyBlock.includes("pnpm run build:sovereign-release"));
-  assert.ok(dependencyBlock.indexOf("pnpm run build:sovereign-release") < dependencyBlock.indexOf('step "6b. Applying database schema"'));
-  assert.ok(dependencyBlock.indexOf("pnpm exec esbuild --version") < dependencyBlock.indexOf("provision-nucleus-credentials.mjs"));
-  assert.ok(dependencyBlock.indexOf("pnpm run build:sovereign-release") < dependencyBlock.indexOf("configure-local-hub-auth.cjs"));
+  assert.ok(dependencyBlock.includes("pnpm run build:mac-hub-source"));
+  assert.ok(dependencyBlock.indexOf("pnpm run build:mac-hub-source") < dependencyBlock.indexOf('step "6b. Applying database schema"'));
+  const probe = dependencyBlock.indexOf("pnpm --filter @workspace/api-server exec esbuild --version");
+  assert.ok(probe >= 0 && probe < dependencyBlock.indexOf("provision-nucleus-credentials.mjs"));
+  assert.ok(dependencyBlock.indexOf("pnpm run build:mac-hub-source") < dependencyBlock.indexOf("configure-local-hub-auth.cjs"));
   assert.ok(s.includes('set_env_var "NPM_CONFIG_IGNORE_PNPMFILE" "true"'));
+});
+test("Hub source installation verifies shared bytes without weakening release-media validation", () => {
+  const pkg = JSON.parse(read("package.json"));
+  const source = pkg.scripts["build:mac-hub-source"];
+  assert.match(source, /^pnpm run build:sovereign-source && /);
+  assert.ok(source.includes("pnpm run sovereign:integrity:shared && pnpm run sovereign:integrity:shared:check"));
+  assert.ok(pkg.scripts["build:sovereign-source"].includes("pnpm run test:mac-nucleus-build"));
+  for (const scope of ["sovereign:integrity:shared", "sovereign:integrity:shared:check"])
+    assert.ok(pkg.scripts[scope].includes("--shared-runtime-only"));
+  assert.ok(!pkg.scripts["sovereign:integrity"].includes("--shared-runtime-only"));
+  assert.ok(!pkg.scripts["build:sovereign-release"].includes("integrity:shared"));
 });
 test("Sovereign release includes the customer legal frontend before inventory generation", () => {
   const pkg = JSON.parse(read("package.json")), script = pkg.scripts["build:sovereign-release"];

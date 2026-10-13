@@ -894,12 +894,12 @@ fi
 # esbuild is declared in the API package, not the workspace root.
 pnpm --filter @workspace/api-server exec esbuild --version ||
   die "Qualified native esbuild binary is unavailable. Preserve this attempt; do not enable all dependency hooks."
-pnpm run build:sovereign-release ||
+pnpm run build:mac-hub-source ||
   die "Qualified SDK/API/frontend build or integrity gate failed; refusing credential/schema/activation steps."
 # api-server imports the SDK package's dist/index.js at boot. pnpm install
 # links workspace packages but does not build their TypeScript output.
-# build:sovereign-release above builds the SDK, legal frontend and API only
-# after the regression gate, then regenerates/checks the package inventory.
+# build:mac-hub-source preserves regression/build gates and verifies actual shared-runtime bytes.
+# Separate desktop/native media remain unverified; complete release-media checks are unchanged.
 [ -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ] ||
   die "Nucleus SDK build output is missing; Hub API cannot start."
 if ! node "$REPO_ROOT/scripts/offline/configure-local-hub-auth.cjs" "$ENV_FILE"; then

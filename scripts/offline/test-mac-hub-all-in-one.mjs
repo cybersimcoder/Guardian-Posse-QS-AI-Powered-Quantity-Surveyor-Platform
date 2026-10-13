@@ -89,7 +89,7 @@ test("installer probes native esbuild in its owning package and fails closed", (
   const source = fs.readFileSync(path.join(root, "scripts/offline/install-mac-hub.sh"), "utf8");
   const probe = source.match(/^pnpm[^\n]*exec esbuild --version \|\|\n  die "[^"\n]+"/m)?.[0];
   assert.ok(probe, "production esbuild gate must remain explicit");
-  assert.ok(source.indexOf(probe) < source.indexOf("pnpm run build:sovereign-release ||"));
+  assert.ok(source.indexOf(probe) < source.indexOf("pnpm run build:mac-hub-source ||"));
   assert.ok(source.indexOf(probe) < source.indexOf('if ! node "$REPO_ROOT/scripts/offline/configure-local-hub-auth.cjs"'));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hub-esbuild-scope-"));
   try {
