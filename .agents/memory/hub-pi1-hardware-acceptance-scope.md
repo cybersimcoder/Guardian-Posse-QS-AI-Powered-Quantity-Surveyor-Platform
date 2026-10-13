@@ -29,3 +29,17 @@ making Mac qualification depend on immediate physical access to Pi 1.
 **How to apply:** Keep Mac-only checks and acceptance independent of Pi
 availability. Preserve the existing Pi installation and LAN configuration;
 passing Hub gates does not establish the combined Hub–Pi topology.
+
+For the next demonstration, the operator selected the previously Edge-designated
+Mac mini as the **full Hub**, paired with Sovereign Pi 1. It should mirror the
+working MacBook Pro's Nucleus, integrated SpiderClaw, PCM and VeriGate capabilities,
+not clone the MacBook's device identity or overwrite its installation.
+
+**Why:** The operator reported that the first demo went well and requested this
+second physical topology on 2026-10-12. Reported demo success is not independently
+inspected production acceptance. The mini's reported 24 GB memory must guide model
+sizing after hardware discovery; its chip description has not been verified.
+
+**How to apply:** Keep this demo-role change separate from the standing MacBook
+Hub baseline. Establish existing mini services before any cutover, preserve
+independent keys and custody, and require fresh target-bound receipt evidence.
