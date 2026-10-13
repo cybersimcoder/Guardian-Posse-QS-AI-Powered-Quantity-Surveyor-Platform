@@ -112,6 +112,7 @@ import type {
   GetOTComplyReadObservationParams,
   GetRecruitingCareerOverviewParams,
   GetRecruitingKpisParams,
+  GetRecruitingResumeBaseline200,
   GetScoutCandidateTracking200,
   GetScoutVaultCandidates200,
   GetScoutVaultCandidatesParams,
@@ -143,6 +144,12 @@ import type {
   HubLearningReviewRequest,
   HubLearningStageRequest,
   ImportFpeFileBody,
+  IntakeRecruitingReceivedApplication200,
+  IntakeRecruitingReceivedApplicationBody,
+  LinkRecruitingHistoricalPipelineResume200,
+  LinkRecruitingHistoricalPipelineResumeBody,
+  LinkRecruitingResumeCandidate200,
+  LinkRecruitingResumeCandidateBody,
   ListCnAuditParams,
   ListCrmActivitiesParams,
   ListCrmContactsParams,
@@ -206,6 +213,8 @@ import type {
   StitchJob,
   StitchRequest,
   UnauthorizedResponse,
+  UploadRecruitingCandidateResume200,
+  UploadRecruitingCandidateResumeBody,
   UploadUrlRequest,
   UploadUrlResponse,
   VerigateOperationalEvidence,
@@ -2019,6 +2028,368 @@ export function useGetRecruitingKpis<TData = Awaited<ReturnType<typeof getRecrui
 
 
 
+
+export const getUploadRecruitingCandidateResumeUrl = () => {
+
+
+
+
+  return `/api/recruiting/resumes`
+}
+
+export const uploadRecruitingCandidateResume = async (uploadRecruitingCandidateResumeBody: UploadRecruitingCandidateResumeBody, options?: Parameters<typeof customFetch>[1]): Promise<UploadRecruitingCandidateResume200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<UploadRecruitingCandidateResume200>(getUploadRecruitingCandidateResumeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(uploadRecruitingCandidateResumeBody)
+  }
+);}
+
+
+
+
+
+export const getUploadRecruitingCandidateResumeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadRecruitingCandidateResume>>, TError,UploadRecruitingCandidateResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof uploadRecruitingCandidateResume>>, TError,UploadRecruitingCandidateResumeMutationVariables, TContext> => {
+
+const mutationKey = ['uploadRecruitingCandidateResume'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadRecruitingCandidateResume>>, UploadRecruitingCandidateResumeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  uploadRecruitingCandidateResume(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadRecruitingCandidateResumeMutationResult = NonNullable<Awaited<ReturnType<typeof uploadRecruitingCandidateResume>>>
+    export type UploadRecruitingCandidateResumeMutationBody = BodyType<UploadRecruitingCandidateResumeBody>
+    export type UploadRecruitingCandidateResumeMutationError = ErrorType<unknown>
+    export type UploadRecruitingCandidateResumeMutationVariables = {data: BodyType<UploadRecruitingCandidateResumeBody>}
+
+    export const useUploadRecruitingCandidateResume = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadRecruitingCandidateResume>>, TError,UploadRecruitingCandidateResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof uploadRecruitingCandidateResume>>,
+        TError,
+        UploadRecruitingCandidateResumeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUploadRecruitingCandidateResumeMutationOptions(options));
+    }
+
+export const getIntakeRecruitingReceivedApplicationUrl = (id: number,) => {
+
+
+
+
+  return `/api/recruiting/career/received-applications/${id}/intake`
+}
+
+export const intakeRecruitingReceivedApplication = async (id: number,
+    intakeRecruitingReceivedApplicationBody: IntakeRecruitingReceivedApplicationBody, options?: Parameters<typeof customFetch>[1]): Promise<IntakeRecruitingReceivedApplication200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<IntakeRecruitingReceivedApplication200>(getIntakeRecruitingReceivedApplicationUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(intakeRecruitingReceivedApplicationBody)
+  }
+);}
+
+
+
+
+
+export const getIntakeRecruitingReceivedApplicationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof intakeRecruitingReceivedApplication>>, TError,IntakeRecruitingReceivedApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof intakeRecruitingReceivedApplication>>, TError,IntakeRecruitingReceivedApplicationMutationVariables, TContext> => {
+
+const mutationKey = ['intakeRecruitingReceivedApplication'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof intakeRecruitingReceivedApplication>>, IntakeRecruitingReceivedApplicationMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  intakeRecruitingReceivedApplication(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IntakeRecruitingReceivedApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof intakeRecruitingReceivedApplication>>>
+    export type IntakeRecruitingReceivedApplicationMutationBody = BodyType<IntakeRecruitingReceivedApplicationBody>
+    export type IntakeRecruitingReceivedApplicationMutationError = ErrorType<unknown>
+    export type IntakeRecruitingReceivedApplicationMutationVariables = {id: number;data: BodyType<IntakeRecruitingReceivedApplicationBody>}
+
+    export const useIntakeRecruitingReceivedApplication = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof intakeRecruitingReceivedApplication>>, TError,IntakeRecruitingReceivedApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof intakeRecruitingReceivedApplication>>,
+        TError,
+        IntakeRecruitingReceivedApplicationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getIntakeRecruitingReceivedApplicationMutationOptions(options));
+    }
+
+export const getGetRecruitingResumeBaselineUrl = () => {
+
+
+
+
+  return `/api/recruiting/career/baseline`
+}
+
+export const getRecruitingResumeBaseline = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetRecruitingResumeBaseline200> => {
+
+  return customFetch<GetRecruitingResumeBaseline200>(getGetRecruitingResumeBaselineUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecruitingResumeBaselineQueryKey = () => {
+    return [
+    `/api/recruiting/career/baseline`
+    ] as const;
+    }
+
+
+export const getGetRecruitingResumeBaselineQueryOptions = <TData = Awaited<ReturnType<typeof getRecruitingResumeBaseline>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingResumeBaseline>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecruitingResumeBaselineQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecruitingResumeBaseline>>> = ({ signal }) => getRecruitingResumeBaseline({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecruitingResumeBaseline>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecruitingResumeBaselineQueryResult = NonNullable<Awaited<ReturnType<typeof getRecruitingResumeBaseline>>>
+export type GetRecruitingResumeBaselineQueryError = ErrorType<unknown>
+
+
+
+export function useGetRecruitingResumeBaseline<TData = Awaited<ReturnType<typeof getRecruitingResumeBaseline>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecruitingResumeBaseline>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecruitingResumeBaselineQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getLinkRecruitingResumeCandidateUrl = (key: string,) => {
+
+
+
+
+  return `/api/recruiting/career/resumes/${key}/candidate`
+}
+
+export const linkRecruitingResumeCandidate = async (key: string,
+    linkRecruitingResumeCandidateBody: LinkRecruitingResumeCandidateBody, options?: Parameters<typeof customFetch>[1]): Promise<LinkRecruitingResumeCandidate200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<LinkRecruitingResumeCandidate200>(getLinkRecruitingResumeCandidateUrl(key),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(linkRecruitingResumeCandidateBody)
+  }
+);}
+
+
+
+
+
+export const getLinkRecruitingResumeCandidateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkRecruitingResumeCandidate>>, TError,LinkRecruitingResumeCandidateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof linkRecruitingResumeCandidate>>, TError,LinkRecruitingResumeCandidateMutationVariables, TContext> => {
+
+const mutationKey = ['linkRecruitingResumeCandidate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof linkRecruitingResumeCandidate>>, LinkRecruitingResumeCandidateMutationVariables> = (props) => {
+          const {key,data} = props ?? {};
+
+          return  linkRecruitingResumeCandidate(key,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LinkRecruitingResumeCandidateMutationResult = NonNullable<Awaited<ReturnType<typeof linkRecruitingResumeCandidate>>>
+    export type LinkRecruitingResumeCandidateMutationBody = BodyType<LinkRecruitingResumeCandidateBody>
+    export type LinkRecruitingResumeCandidateMutationError = ErrorType<unknown>
+    export type LinkRecruitingResumeCandidateMutationVariables = {key: string;data: BodyType<LinkRecruitingResumeCandidateBody>}
+
+    export const useLinkRecruitingResumeCandidate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkRecruitingResumeCandidate>>, TError,LinkRecruitingResumeCandidateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof linkRecruitingResumeCandidate>>,
+        TError,
+        LinkRecruitingResumeCandidateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLinkRecruitingResumeCandidateMutationOptions(options));
+    }
+
+export const getLinkRecruitingHistoricalPipelineResumeUrl = (id: number,) => {
+
+
+
+
+  return `/api/recruiting/career/baseline/pipeline/${id}/resume`
+}
+
+export const linkRecruitingHistoricalPipelineResume = async (id: number,
+    linkRecruitingHistoricalPipelineResumeBody: LinkRecruitingHistoricalPipelineResumeBody, options?: Parameters<typeof customFetch>[1]): Promise<LinkRecruitingHistoricalPipelineResume200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<LinkRecruitingHistoricalPipelineResume200>(getLinkRecruitingHistoricalPipelineResumeUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(linkRecruitingHistoricalPipelineResumeBody)
+  }
+);}
+
+
+
+
+
+export const getLinkRecruitingHistoricalPipelineResumeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkRecruitingHistoricalPipelineResume>>, TError,LinkRecruitingHistoricalPipelineResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof linkRecruitingHistoricalPipelineResume>>, TError,LinkRecruitingHistoricalPipelineResumeMutationVariables, TContext> => {
+
+const mutationKey = ['linkRecruitingHistoricalPipelineResume'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof linkRecruitingHistoricalPipelineResume>>, LinkRecruitingHistoricalPipelineResumeMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  linkRecruitingHistoricalPipelineResume(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LinkRecruitingHistoricalPipelineResumeMutationResult = NonNullable<Awaited<ReturnType<typeof linkRecruitingHistoricalPipelineResume>>>
+    export type LinkRecruitingHistoricalPipelineResumeMutationBody = BodyType<LinkRecruitingHistoricalPipelineResumeBody>
+    export type LinkRecruitingHistoricalPipelineResumeMutationError = ErrorType<unknown>
+    export type LinkRecruitingHistoricalPipelineResumeMutationVariables = {id: number;data: BodyType<LinkRecruitingHistoricalPipelineResumeBody>}
+
+    export const useLinkRecruitingHistoricalPipelineResume = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkRecruitingHistoricalPipelineResume>>, TError,LinkRecruitingHistoricalPipelineResumeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof linkRecruitingHistoricalPipelineResume>>,
+        TError,
+        LinkRecruitingHistoricalPipelineResumeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLinkRecruitingHistoricalPipelineResumeMutationOptions(options));
+    }
 
 export const getGetRecruitingCareerOverviewUrl = (params?: GetRecruitingCareerOverviewParams,) => {
   const normalizedParams = new URLSearchParams();

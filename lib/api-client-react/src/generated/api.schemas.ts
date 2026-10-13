@@ -854,11 +854,13 @@ export type RecruitingCareerApplicationSource = typeof RecruitingCareerApplicati
 
 export const RecruitingCareerApplicationSource = {
   operator_recorded: 'operator_recorded',
+  portal_submission: 'portal_submission',
 } as const;
 
 export interface RecruitingCareerApplication {
   id: number;
-  jobId: number;
+  /** @nullable */
+  jobId: number | null;
   jobTitle: string;
   /** @nullable */
   companyName: string | null;
@@ -931,7 +933,19 @@ export interface RecruitingCareerApplicationUpdate {
 
 export type RecruitingCareerApplicationInput = RecruitingCareerApplicationUpdate & {
   /** @minimum 1 */
-  jobId: number;
+  jobId?: number;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  jobTitle?: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  companyName?: string;
+  /** @maxLength 1000 */
+  jobReference?: string;
 };
 
 export interface RecruitingCareerApplicationEnvelope {
@@ -4842,6 +4856,81 @@ export const GetRecruitingKpisDays = {
   NUMBER_30: 30,
   NUMBER_90: 90,
 } as const;
+
+export type UploadRecruitingCandidateResumeBody = {
+  filename: string;
+  mimeType?: string;
+  /** Base64 encoded resume; maximum decoded size 20 MB. */
+  content: string;
+  /** @minimum 1 */
+  contactId?: number;
+};
+
+export type UploadRecruitingCandidateResume200Resume = {
+  id: number;
+  /** @nullable */
+  scoutId: number | null;
+  contactId: number;
+  filename: string;
+  [key: string]: unknown;
+ };
+
+export type UploadRecruitingCandidateResume200 = {
+  contactId: number;
+  resume: UploadRecruitingCandidateResume200Resume;
+};
+
+export type IntakeRecruitingReceivedApplicationBody = {
+  /** @minimum 1 */
+  contactId?: number;
+};
+
+export type IntakeRecruitingReceivedApplication200 = {
+  resumeKey: string;
+  contactId: number;
+  /** @nullable */
+  applicationId: number | null;
+};
+
+export type GetRecruitingResumeBaseline200UnlinkedResumesItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200ContactsWithoutResumeItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200LegacyHistoryItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200PortalApplicationsItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200ReceivedApplicationsItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200 = {
+  resumeCount: number;
+  candidateCount: number;
+  unlinkedResumes: GetRecruitingResumeBaseline200UnlinkedResumesItem[];
+  contactsWithoutResume: GetRecruitingResumeBaseline200ContactsWithoutResumeItem[];
+  legacyHistory: GetRecruitingResumeBaseline200LegacyHistoryItem[];
+  portalApplications: GetRecruitingResumeBaseline200PortalApplicationsItem[];
+  receivedApplications?: GetRecruitingResumeBaseline200ReceivedApplicationsItem[];
+  note: string;
+};
+
+export type LinkRecruitingResumeCandidateBody = {
+  /** @minimum 1 */
+  contactId: number;
+};
+
+export type LinkRecruitingResumeCandidate200 = {
+  resumeKey: string;
+  contactId: number;
+};
+
+export type LinkRecruitingHistoricalPipelineResumeBody = {
+  resumeKey: string;
+};
+
+export type LinkRecruitingHistoricalPipelineResume200 = {
+  linked: boolean;
+  resumeKey: string;
+};
 
 export type GetRecruitingCareerOverviewParams = {
 /**

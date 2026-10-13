@@ -211,7 +211,7 @@ function IntelligentLayerPanel() {
   const term = (idx: number, content: React.ReactNode) => (
     <motion.span
       animate={{
-        color: litTerm === idx ? "#f2a900" : "rgba(255,255,255,0.85)",
+        color: litTerm === idx ? "#f2a900" : "rgba(255,255,255,0.98)",
         textShadow: litTerm === idx ? "0 0 18px rgba(242,169,0,0.55)" : "0 0 0 rgba(0,0,0,0)",
       }}
       transition={{ duration: 0.4 }}
@@ -522,7 +522,7 @@ function BrownAiPartnerCard() {
                 ].map(s => (
                   <div key={s.label} className="flex flex-col items-center px-3 py-2 rounded-lg border border-cyan-500/20 bg-cyan-500/5 min-w-[64px]">
                     <span className="text-base font-bold text-cyan-300 leading-none">{s.n}</span>
-                    <span className="text-[10px] font-mono text-cyan-500/70 mt-0.5">{s.label}</span>
+                    <span className="text-[10px] font-mono text-cyan-300/70 mt-0.5">{s.label}</span>
                   </div>
                 ))}
               </div>

@@ -86,13 +86,13 @@ export function RecruitingNav({ current }: { current?: "moderation" | "board" | 
                 </span>
               </a>
               {i < steps.length - 1 && (
-                <ChevronRight className="w-3.5 h-3.5" style={{ color: "rgba(255,255,255,0.25)" }} />
+                <ChevronRight className="w-3.5 h-3.5" style={{ color: "rgba(255,255,255,0.98)" }} />
               )}
             </div>
           );
         })}
       </div>
-      <p className="mt-1.5 text-[10px] font-mono uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.30)" }}>
+      <p className="mt-1.5 text-[10px] font-mono uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.98)" }}>
         Recruiting funnel · counts refresh every 30s · click any chip to jump
       </p>
     </div>

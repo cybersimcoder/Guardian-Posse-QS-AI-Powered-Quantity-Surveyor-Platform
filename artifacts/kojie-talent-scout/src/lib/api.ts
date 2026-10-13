@@ -113,7 +113,7 @@ export interface ParsedResume {
 
 export interface ResumeRecord {
   id: number;
-  scoutId: number;
+  scoutId: number | null;
   contactId: number | null;
   filename: string;
   fitScore: number | null;
@@ -128,7 +128,7 @@ export interface ResumeRecord {
 }
 
 export async function uploadScoutResume(
-  scoutId: number,
+  scoutId: number | null,
   file: File,
   contactId?: number,
   options: { signal?: AbortSignal } = {},
@@ -155,7 +155,7 @@ export async function uploadScoutResume(
   }
   const content = btoa(binary);
   checkCancelled();
-  const result = await jsonFetch(`recruiting/scouts/${scoutId}/resume`, {
+  const result = await jsonFetch(scoutId === null ? "recruiting/resumes" : `recruiting/scouts/${scoutId}/resume`, {
     method: "POST",
     headers,
     credentials: "omit",

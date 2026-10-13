@@ -311,6 +311,8 @@ app.use("/api-server/api/recruiter/jd-writer/parse-file", largeJson);
 // Resume upload for the Scout workbench — base64-in-JSON, 50 MB internal cap.
 app.use(/^\/api\/recruiting\/scouts\/\d+\/resume$/,            largeJson);
 app.use(/^\/api-server\/api\/recruiting\/scouts\/\d+\/resume$/, largeJson);
+app.use("/api/recruiting/resumes", largeJson);
+app.use("/api-server/api/recruiting/resumes", largeJson);
 // Candidate-side primary resume upload — same 50 MB internal cap. Exact
 // path match so the apply/match-scouts sub-routes keep the default 2 MB.
 app.use("/api/recruiting/me/resume",            largeJson);
@@ -427,6 +429,8 @@ app.use([
   "/api-server/api/recruiting/me/resume",
   "/api/recruiting/scouts/:id/resume",
   "/api-server/api/recruiting/scouts/:id/resume",
+  "/api/recruiting/resumes",
+  "/api-server/api/recruiting/resumes",
   // SDK→RTOS validator — guest upload that invokes Gemini for advisory
   // guidance. Bind to the 20/min AI cap so the deterministic scan stays
   // open but the LLM path can't be replayed to drain token credit.

@@ -416,7 +416,7 @@ function JobBoardRow({ rank, job }: { rank: number; job: JobBoardMatch }) {
   const [phase, setPhase] = useState<"idle" | "confirming" | "submitting" | "submitted" | "error">("idle");
   const [msg, setMsg] = useState<string | null>(null);
   const band =
-    job.fit.score >= 50 ? "text-green-500 border-green-500/40 bg-green-500/10" :
+    job.fit.score >= 50 ? "text-green-300 border-green-500/40 bg-green-500/10" :
     job.fit.score >= 25 ? "text-amber-400 border-amber-400/40 bg-amber-400/10" :
     "text-muted-foreground border-border bg-muted";
   const sourceLabel = job.source === "usajobs" ? "USAJobs" : job.source === "adzuna" ? "Adzuna" : "Jooble";
@@ -529,7 +529,7 @@ function MatchRow({ rank, match }: { rank: number; match: ResumeScoutMatch }) {
   const denom = match.tags.length || 1;
   // Color band — green ≥ 50, amber 25-49, slate < 25. Demo-safe (no inline jsx confusion).
   const band =
-    match.fit.score >= 50 ? "text-green-500 border-green-500/40 bg-green-500/10" :
+    match.fit.score >= 50 ? "text-green-300 border-green-500/40 bg-green-500/10" :
     match.fit.score >= 25 ? "text-amber-400 border-amber-400/40 bg-amber-400/10" :
     "text-muted-foreground border-border bg-muted";
 

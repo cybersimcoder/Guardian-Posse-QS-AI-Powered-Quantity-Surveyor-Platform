@@ -230,7 +230,7 @@ export function buildExportHtml(pack: Pack, redactEmail: boolean): string {
   }
   .cover-subtitle {
     font-size: 13px;
-    color: rgba(255,255,255,0.60);
+    color: rgba(255,255,255,0.98);
     margin-bottom: 32px;
     line-height: 1.6;
     max-width: 520px;
@@ -240,7 +240,7 @@ export function buildExportHtml(pack: Pack, redactEmail: boolean): string {
     flex-wrap: wrap;
     gap: 24px;
     font-size: 12px;
-    color: rgba(255,255,255,0.75);
+    color: rgba(255,255,255,0.98);
     border-top: 1px solid rgba(255,255,255,0.12);
     padding-top: 24px;
     margin-top: 24px;

@@ -47,7 +47,7 @@ function PhaseRow({ phase, current }: { phase: typeof PHASES[0]; current: number
             {phase.label}
           </span>
           <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border
-            ${done   ? "border-emerald-500/30 text-emerald-500" : ""}
+            ${done   ? "border-emerald-500/30 text-emerald-300" : ""}
             ${active ? "border-teal-400/30 text-teal-400" : ""}
             ${pending ? "border-border text-muted-foreground" : ""}
           `}>

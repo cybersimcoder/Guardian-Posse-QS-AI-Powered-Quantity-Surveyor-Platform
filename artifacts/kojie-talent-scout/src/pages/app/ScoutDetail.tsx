@@ -1291,7 +1291,7 @@ function SavedResumeRow({ rank, match }: { rank: number; match: ScoutResumeMatch
   const [open, setOpen] = useState(false);
   const denom = (match.fit.matched.length + match.fit.missing.length) || 1;
   const band =
-    match.fit.score >= 50 ? "text-green-500 border-green-500/40 bg-green-500/10" :
+    match.fit.score >= 50 ? "text-green-300 border-green-500/40 bg-green-500/10" :
     match.fit.score >= 25 ? "text-amber-400 border-amber-400/40 bg-amber-400/10" :
     "text-muted-foreground border-border bg-muted";
   const c = match.candidate;
@@ -1451,15 +1451,15 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
   const p = resume.parsed;
   const fit = resume.fitBreakdown;
   const score = resume.fitScore ?? 0;
-  const scoreColor = score >= 70 ? "text-emerald-600" : score >= 40 ? "text-amber-600" : "text-rose-600";
+  const scoreColor = score >= 70 ? "text-emerald-300" : score >= 40 ? "text-amber-300" : "text-rose-300";
   const jobMatchesQ = useQuery({
     queryKey: ["scout-resume-job-matches", resume.scoutId, resume.id],
-    queryFn: () => listScoutResumeJobMatches(resume.scoutId, resume.id),
+    queryFn: () => listScoutResumeJobMatches(resume.scoutId as number, resume.id),
     staleTime: 0,
   });
 
   const regenMut = useMutation({
-    mutationFn: () => regenerateScoutResume(resume.scoutId, resume.id),
+    mutationFn: () => regenerateScoutResume(resume.scoutId as number, resume.id),
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ["scout-resumes", resume.scoutId] });
       toast(
@@ -1513,7 +1513,7 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
           <>
             {fit.matched.length > 0 && (
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-emerald-700 mb-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />Matched</div>
+                <div className="text-[10px] uppercase tracking-wider text-emerald-300 mb-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />Matched</div>
                 <div className="flex flex-wrap gap-1">
                   {fit.matched.map((t) => <span key={t} className="rounded bg-emerald-500/15 text-emerald-300 px-1.5 py-0.5">{t}</span>)}
                 </div>
@@ -1521,7 +1521,7 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
             )}
             {fit.missing.length > 0 && (
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-rose-700 mb-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />Gaps</div>
+                <div className="text-[10px] uppercase tracking-wider text-rose-300 mb-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />Gaps</div>
                 <div className="flex flex-wrap gap-1">
                   {fit.missing.map((t) => <span key={t} className="rounded bg-rose-500/15 text-rose-300 px-1.5 py-0.5">{t}</span>)}
                 </div>
@@ -1556,7 +1556,7 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
           </button>
         </div>
         {resume.outboundDraft?.candidateInterest?.fastTrack && (
-          <div className="rounded-md border border-amber-400/40 bg-amber-50 dark:bg-amber-400/10 p-2 text-[11px] text-amber-900 dark:text-amber-200">
+          <div className="rounded-md border border-amber-400/40 bg-amber-50 dark:bg-amber-400/10 p-2 text-[11px] text-amber-300 dark:text-amber-200">
             <div className="font-semibold">⚡ Candidate-initiated apply · fast-track requested</div>
             <div className="opacity-80">
               This candidate self-applied to this scout

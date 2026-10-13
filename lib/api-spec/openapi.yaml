@@ -573,6 +573,149 @@ paths:
           description: Owner identity required
         "503":
           description: Snapshot unavailable
+  /recruiting/resumes:
+    post:
+      operationId: uploadRecruitingCandidateResume
+      tags: [Recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [filename, content]
+              properties:
+                filename: { type: string }
+                mimeType: { type: string }
+                content: { type: string, description: Base64 encoded resume; maximum decoded size 20 MB. }
+                contactId: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Retained recruiter resume version; no scout required.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [resume, contactId]
+                properties:
+                  contactId: { type: integer }
+                  resume:
+                    type: object
+                    required: [id, scoutId, contactId, filename]
+                    additionalProperties: true
+                    properties:
+                      id: { type: integer }
+                      scoutId: { type: [integer, "null"] }
+                      contactId: { type: integer }
+                      filename: { type: string }
+  /recruiting/career/received-applications/{id}/intake:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: intakeRecruitingReceivedApplication
+      tags: [Recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                contactId: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Explicit intake of a verified submitted snapshot, with no outbound dispatch.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [resumeKey, contactId, applicationId]
+                properties:
+                  resumeKey: { type: string }
+                  contactId: { type: integer }
+                  applicationId: { type: [integer, "null"] }
+  /recruiting/career/baseline:
+    get:
+      operationId: getRecruitingResumeBaseline
+      tags: [Recruiting]
+      responses:
+        "200":
+          description: Owner-scoped historical alignment; gaps are not guessed.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [resumeCount, candidateCount, unlinkedResumes, contactsWithoutResume, legacyHistory, portalApplications, note]
+                properties:
+                  resumeCount: { type: integer }
+                  candidateCount: { type: integer }
+                  unlinkedResumes: { type: array, items: { type: object, additionalProperties: true } }
+                  contactsWithoutResume: { type: array, items: { type: object, additionalProperties: true } }
+                  legacyHistory: { type: array, items: { type: object, additionalProperties: true } }
+                  portalApplications: { type: array, items: { type: object, additionalProperties: true } }
+                  receivedApplications: { type: array, items: { type: object, additionalProperties: true } }
+                  note: { type: string }
+  /recruiting/career/resumes/{key}/candidate:
+    parameters:
+      - name: key
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      operationId: linkRecruitingResumeCandidate
+      tags: [Recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contactId]
+              properties:
+                contactId: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Explicitly linked historical recruiter resume.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [resumeKey, contactId]
+                properties:
+                  resumeKey: { type: string }
+                  contactId: { type: integer }
+  /recruiting/career/baseline/pipeline/{id}/resume:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: linkRecruitingHistoricalPipelineResume
+      tags: [Recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resumeKey]
+              properties:
+                resumeKey: { type: string }
+      responses:
+        "200":
+          description: Operator-confirmed association; original pipeline facts stay unchanged.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [linked, resumeKey]
+                properties:
+                  linked: { type: boolean }
+                  resumeKey: { type: string }
   /recruiting/career:
     get:
       operationId: getRecruitingCareerOverview
@@ -4517,7 +4660,7 @@ components:
       required: [id, jobId, jobTitle, companyName, resumeKey, resumeFilename, status, notes, appliedAt, updatedAt, source]
       properties:
         id: { type: integer }
-        jobId: { type: integer }
+        jobId: { type: [integer, "null"] }
         jobTitle: { type: string }
         companyName: { type: [string, "null"] }
         resumeKey: { type: string }
@@ -4526,7 +4669,7 @@ components:
         notes: { type: string }
         appliedAt: { type: [string, "null"], format: date-time }
         updatedAt: { type: string, format: date-time }
-        source: { type: string, enum: [operator_recorded] }
+        source: { type: string, enum: [operator_recorded, portal_submission] }
     RecruitingCareerMatch:
       type: object
       required: [jobId, title, companyName, location, status, visibility, applyUrl, score, matched, missing, application]
@@ -4574,9 +4717,11 @@ components:
       allOf:
         - { $ref: "#/components/schemas/RecruitingCareerApplicationUpdate" }
         - type: object
-          required: [jobId]
           properties:
             jobId: { type: integer, minimum: 1 }
+            jobTitle: { type: string, minLength: 1, maxLength: 300 }
+            companyName: { type: string, minLength: 1, maxLength: 300 }
+            jobReference: { type: string, maxLength: 1000 }
     RecruitingCareerApplicationEnvelope:
       type: object
       required: [application]

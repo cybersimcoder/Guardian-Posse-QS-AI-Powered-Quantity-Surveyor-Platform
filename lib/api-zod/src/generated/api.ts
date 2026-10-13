@@ -683,6 +683,94 @@ export const GetRecruitingKpisResponse = zod.object({
 })
 
 
+
+
+
+export const UploadRecruitingCandidateResumeBody = zod.object({
+  "filename": zod.string(),
+  "mimeType": zod.string().optional(),
+  "content": zod.string().describe('Base64 encoded resume; maximum decoded size 20 MB.'),
+  "contactId": zod.number().int().min(1).optional()
+})
+
+export const UploadRecruitingCandidateResumeResponse = zod.object({
+  "contactId": zod.number().int(),
+  "resume": zod.object({
+  "id": zod.number().int(),
+  "scoutId": zod.number().int().nullable(),
+  "contactId": zod.number().int(),
+  "filename": zod.string()
+})
+})
+
+
+
+
+
+export const IntakeRecruitingReceivedApplicationParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+
+
+
+export const IntakeRecruitingReceivedApplicationBody = zod.object({
+  "contactId": zod.number().int().min(1).optional()
+})
+
+export const IntakeRecruitingReceivedApplicationResponse = zod.object({
+  "resumeKey": zod.string(),
+  "contactId": zod.number().int(),
+  "applicationId": zod.number().int().nullable()
+})
+
+
+export const GetRecruitingResumeBaselineResponse = zod.object({
+  "resumeCount": zod.number().int(),
+  "candidateCount": zod.number().int(),
+  "unlinkedResumes": zod.array(zod.record(zod.string(), zod.unknown())),
+  "contactsWithoutResume": zod.array(zod.record(zod.string(), zod.unknown())),
+  "legacyHistory": zod.array(zod.record(zod.string(), zod.unknown())),
+  "portalApplications": zod.array(zod.record(zod.string(), zod.unknown())),
+  "receivedApplications": zod.array(zod.record(zod.string(), zod.unknown())).optional(),
+  "note": zod.string()
+})
+
+
+export const LinkRecruitingResumeCandidateParams = zod.object({
+  "key": zod.coerce.string()
+})
+
+
+
+
+export const LinkRecruitingResumeCandidateBody = zod.object({
+  "contactId": zod.number().int().min(1)
+})
+
+export const LinkRecruitingResumeCandidateResponse = zod.object({
+  "resumeKey": zod.string(),
+  "contactId": zod.number().int()
+})
+
+
+
+
+
+export const LinkRecruitingHistoricalPipelineResumeParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const LinkRecruitingHistoricalPipelineResumeBody = zod.object({
+  "resumeKey": zod.string()
+})
+
+export const LinkRecruitingHistoricalPipelineResumeResponse = zod.object({
+  "linked": zod.boolean(),
+  "resumeKey": zod.string()
+})
+
+
 /**
  * @summary Candidate-linked resume versions and operator-recorded application KPIs
  */
@@ -785,7 +873,7 @@ export const GetRecruitingCareerResumeResponse = zod.object({
   "missing": zod.array(zod.string()),
   "application": zod.union([zod.object({
   "id": zod.number().int(),
-  "jobId": zod.number().int(),
+  "jobId": zod.number().int().nullable(),
   "jobTitle": zod.string(),
   "companyName": zod.string().nullable(),
   "resumeKey": zod.string(),
@@ -794,13 +882,13 @@ export const GetRecruitingCareerResumeResponse = zod.object({
   "notes": zod.string(),
   "appliedAt": zod.date().nullable(),
   "updatedAt": zod.date(),
-  "source": zod.enum(['operator_recorded'])
+  "source": zod.enum(['operator_recorded', 'portal_submission'])
 }),zod.null()])
 })),
   "scannedJobs": zod.number().int(),
   "applications": zod.array(zod.object({
   "id": zod.number().int(),
-  "jobId": zod.number().int(),
+  "jobId": zod.number().int().nullable(),
   "jobTitle": zod.string(),
   "companyName": zod.string().nullable(),
   "resumeKey": zod.string(),
@@ -809,7 +897,7 @@ export const GetRecruitingCareerResumeResponse = zod.object({
   "notes": zod.string(),
   "appliedAt": zod.date().nullable(),
   "updatedAt": zod.date(),
-  "source": zod.enum(['operator_recorded'])
+  "source": zod.enum(['operator_recorded', 'portal_submission'])
 })),
   "kpis": zod.object({
   "trackedJobs": zod.number().int(),
@@ -831,6 +919,12 @@ export const RecordRecruitingCareerApplicationParams = zod.object({
 export const recordRecruitingCareerApplicationBodyOneNotesMax = 4000;
 
 
+export const recordRecruitingCareerApplicationBodyTwoJobTitleMax = 300;
+
+export const recordRecruitingCareerApplicationBodyTwoCompanyNameMax = 300;
+
+export const recordRecruitingCareerApplicationBodyTwoJobReferenceMax = 1000;
+
 
 
 export const RecordRecruitingCareerApplicationBody = zod.object({
@@ -838,13 +932,16 @@ export const RecordRecruitingCareerApplicationBody = zod.object({
   "notes": zod.string().max(recordRecruitingCareerApplicationBodyOneNotesMax).optional(),
   "appliedAt": zod.date().nullish()
 }).and(zod.object({
-  "jobId": zod.number().int().min(1)
+  "jobId": zod.number().int().min(1).optional(),
+  "jobTitle": zod.string().min(1).max(recordRecruitingCareerApplicationBodyTwoJobTitleMax).optional(),
+  "companyName": zod.string().min(1).max(recordRecruitingCareerApplicationBodyTwoCompanyNameMax).optional(),
+  "jobReference": zod.string().max(recordRecruitingCareerApplicationBodyTwoJobReferenceMax).optional()
 }))
 
 export const RecordRecruitingCareerApplicationResponse = zod.object({
   "application": zod.object({
   "id": zod.number().int(),
-  "jobId": zod.number().int(),
+  "jobId": zod.number().int().nullable(),
   "jobTitle": zod.string(),
   "companyName": zod.string().nullable(),
   "resumeKey": zod.string(),
@@ -853,7 +950,7 @@ export const RecordRecruitingCareerApplicationResponse = zod.object({
   "notes": zod.string(),
   "appliedAt": zod.date().nullable(),
   "updatedAt": zod.date(),
-  "source": zod.enum(['operator_recorded'])
+  "source": zod.enum(['operator_recorded', 'portal_submission'])
 })
 })
 
@@ -878,7 +975,7 @@ export const UpdateRecruitingCareerApplicationBody = zod.object({
 export const UpdateRecruitingCareerApplicationResponse = zod.object({
   "application": zod.object({
   "id": zod.number().int(),
-  "jobId": zod.number().int(),
+  "jobId": zod.number().int().nullable(),
   "jobTitle": zod.string(),
   "companyName": zod.string().nullable(),
   "resumeKey": zod.string(),
@@ -887,7 +984,7 @@ export const UpdateRecruitingCareerApplicationResponse = zod.object({
   "notes": zod.string(),
   "appliedAt": zod.date().nullable(),
   "updatedAt": zod.date(),
-  "source": zod.enum(['operator_recorded'])
+  "source": zod.enum(['operator_recorded', 'portal_submission'])
 })
 })
 

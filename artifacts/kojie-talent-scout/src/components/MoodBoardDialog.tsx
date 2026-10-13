@@ -82,7 +82,7 @@ export function MoodBoardDialog({ open, onClose, contactId, contactName, scoutId
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-500" />
+            <Sparkles className="w-4 h-4 text-amber-300" />
             Mood board — {contactName || "Candidate"}
           </DialogTitle>
           <DialogDescription>
@@ -137,9 +137,9 @@ export function MoodBoardDialog({ open, onClose, contactId, contactName, scoutId
             <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
             <div className="space-y-1">
               <div className="font-medium">Synthesis failed</div>
-              <div className="text-xs opacity-80">{(error instanceof Error ? error.message : String(error))}</div>
+              <div className="text-xs">{(error instanceof Error ? error.message : String(error))}</div>
               {showWeb && error instanceof Error && error.message.includes("gemini_web_unavailable") && (
-                <div className="text-xs opacity-70">
+                <div className="text-xs">
                   GEMINI_API_KEY is required for the web-grounded variant.
                   The Apollo synthesis path uses Replit&apos;s AI proxy and works without one.
                 </div>
@@ -161,7 +161,7 @@ export function MoodBoardDialog({ open, onClose, contactId, contactName, scoutId
               <Section title="Signal">
                 <ul className="space-y-1.5 text-sm">
                   {active.card.signalHeadlines.map((s, i) => (
-                    <li key={i} className="flex gap-2"><span className="text-amber-500">▸</span><span>{s}</span></li>
+                    <li key={i} className="flex gap-2"><span className="text-amber-300">▸</span><span>{s}</span></li>
                   ))}
                 </ul>
               </Section>
@@ -252,7 +252,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function FlagIcon({ dir }: { dir: "match" | "gap" | "neutral" }) {
-  if (dir === "match")   return <Check  className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />;
-  if (dir === "gap")     return <X      className="w-4 h-4 text-rose-500    flex-shrink-0 mt-0.5" />;
+  if (dir === "match")   return <Check  className="w-4 h-4 text-emerald-300 flex-shrink-0 mt-0.5" />;
+  if (dir === "gap")     return <X      className="w-4 h-4 text-rose-300    flex-shrink-0 mt-0.5" />;
   return                        <Circle className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />;
 }

@@ -84,7 +84,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <nav className="relative z-10 flex-1 p-3 overflow-y-auto">
           {navSections.map((sec) => (
             <div key={sec.section} className="mb-4">
-              <div className="px-3 pb-1 pt-0.5 text-[9px] font-mono uppercase tracking-[0.18em] text-white/25 select-none">
+              <div className="px-3 pb-1 pt-0.5 text-[9px] font-mono uppercase tracking-[0.18em] text-white select-none">
                 {sec.section}
               </div>
               <div className="space-y-0.5">
@@ -94,7 +94,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   const className = `group relative flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-sm font-medium ${
                         isActive
                           ? "text-[#00E5FF]"
-                          : "text-white/50 hover:text-white/90 hover:bg-white/[0.04]"
+                          : "text-white hover:text-white hover:bg-white/[0.04]"
                       }`;
                   const content = (
                     <>
@@ -129,17 +129,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="relative z-10 p-4 space-y-2" style={{ borderTop: "1px solid rgba(0,229,255,0.10)" }}>
           {session && (
             <div className="px-3 mb-1">
-              <div className="text-[10px] font-mono uppercase tracking-widest text-white/35">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-white">
                 Signed in {session.isAdmin ? "· admin" : ""}
               </div>
-              <div className="text-xs font-mono text-white/70 truncate" title={session.email}>
+              <div className="text-xs font-mono text-white truncate" title={session.email}>
                 {session.email}
               </div>
             </div>
           )}
           <button
             onClick={handleSignOut}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-white/50 hover:text-white/90 hover:bg-white/[0.04] transition-all"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-white hover:text-white hover:bg-white/[0.04] transition-all"
           >
             <LogOut className="w-4 h-4" />
             Sign out
@@ -179,10 +179,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <ShieldCheck className="w-4 h-4 text-[#00E5FF] shrink-0" />
               <div className="leading-tight text-left">
                 <div className="text-[11px] font-bold tracking-wider text-white">SDVOSB</div>
-                <div className="text-[9px] font-mono uppercase tracking-wide text-white/55">Service-Disabled Veteran-Owned Small Business</div>
+                <div className="text-[9px] font-mono uppercase tracking-wide text-white">Service-Disabled Veteran-Owned Small Business</div>
               </div>
             </div>
-            <p className="text-[10px] font-mono uppercase tracking-widest text-white/40">Guardian Posse, LLC · Verified AI Systems</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-white">Guardian Posse, LLC · Verified AI Systems</p>
           </footer>
         </div>
       </main>

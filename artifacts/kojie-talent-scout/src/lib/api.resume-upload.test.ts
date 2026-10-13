@@ -78,4 +78,16 @@ describe("resume upload transport scope", () => {
     resolve(new Uint8Array([65]).buffer);
     await expect(upload).rejects.toThrow("Server did not confirm a saved resume for this scout");
   });
+
+  it("uses the generic path for null scout and confirms only a null-scout record", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ resume: { id: 3, scoutId: null }, contactId: 5 }) });
+    const file = { name: "a.txt", type: "text/plain", arrayBuffer: async () => new Uint8Array([65]).buffer } as File;
+    const out = await uploadScoutResume(null, file, 5);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toMatch(/recruiting\/resumes$/);
+    expect(JSON.parse(init.body).contactId).toBe(5);
+    expect(out.contactId).toBe(5);
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ resume: { id: 3, scoutId: 7 }, contactId: 5 }) });
+    await expect(uploadScoutResume(null, file)).rejects.toThrow("Server did not confirm");
+  });
 });

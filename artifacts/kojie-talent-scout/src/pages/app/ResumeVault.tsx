@@ -6,6 +6,7 @@ import {
 import { ownerKey } from "@/lib/recruiting-forward-plan";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CandidateCareerWorkspace } from "@/components/CandidateCareerWorkspace";
+import { ResumeIntake } from "@/components/ResumeIntake";
 import { StageBadge } from "@/components/ScoutPipelineTags";
 import { Link } from "wouter";
 import { ApplicationResumeLink } from "@/components/ApplicationResumeLink";
@@ -161,6 +162,8 @@ function ResumeVault() {
         </div>
       </div>
 
+      <ResumeIntake />
+
       <div className="relative my-5">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <input
@@ -256,7 +259,7 @@ function ResultRow({ r, skillsOnly, onOpen }: { r: VaultResult; skillsOnly: bool
               {r.candidateName || r.filename || "Untitled resume"}
             </span>
             <span className={`text-[10px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded border ${meta.cls}`}>
-              {meta.label}
+              {r.source === "scout" && r.scoutId === null ? "Recruiter upload" : meta.label}
             </span>
             {skillsOnly && (
               <span className="text-[10px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded border bg-violet-500/15 text-violet-300 border-violet-500/30">
@@ -350,7 +353,7 @@ function DetailDrawer({ result, onClose }: { result: VaultResult; onClose: () =>
         <div className="sticky top-0 z-10 bg-card/95 backdrop-blur border-b border-border p-5 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className={`text-[10px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded border ${meta.cls}`}>{meta.label}</span>
+              <span className={`text-[10px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded border ${meta.cls}`}>{result.source === "scout" && result.scoutId === null ? "Recruiter upload" : meta.label}</span>
               <span className="text-xs text-muted-foreground truncate">{result.context}</span>
             </div>
             <h2 className="mt-1 text-lg font-semibold text-foreground truncate flex items-center gap-2">

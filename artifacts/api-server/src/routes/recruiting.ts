@@ -3541,12 +3541,6 @@ export interface ParsedResume {
   certifications: string[];
 }
 
-const EMPTY_PARSED: ParsedResume = {
-  fullName: null, firstName: null, lastName: null, email: null, phone: null,
-  linkedinUrl: null, location: null, currentTitle: null, currentCompany: null,
-  totalYears: null, summary: null, skills: [], experience: [], education: [], certifications: [],
-};
-
 function stripCodeFences(s: string): string {
   let t = s.trim();
   if (t.startsWith("```")) {
@@ -3795,10 +3789,11 @@ async function loadScoutForOwner(scoutId: number, owner: string) {
   return membership ? scout : null;
 }
 
-router.post("/recruiting/scouts/:id/resume", async (req, res) => {
+router.post(["/recruiting/scouts/:id/resume", "/recruiting/resumes"], async (req, res) => {
   try {
-    const scoutId = Number.parseInt(req.params.id, 10);
-    if (!Number.isFinite(scoutId)) return res.status(400).json({ error: "bad_scout_id" });
+    const scoutId = req.params.id === undefined ? null : Number(req.params.id);
+    if (scoutId !== null && (!Number.isSafeInteger(scoutId) || scoutId < 1))
+      return res.status(400).json({ error: "bad_scout_id" });
     const owner = ownerOf(req);
     if (!owner) return res.status(401).json({ error: "auth_required" });
     await ensureCareerTables();
@@ -3819,8 +3814,8 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     const buffer = Buffer.from(content, "base64");
     if (buffer.length > 20 * 1024 * 1024) return res.status(400).json({ error: "file_too_large", detail: "Max 20 MB" });
 
-    const scout = await loadScoutForOwner(scoutId, owner);
-    if (!scout) return res.status(404).json({ error: "scout_not_found" });
+    const scout = scoutId === null ? null : await loadScoutForOwner(scoutId, owner);
+    if (scoutId !== null && !scout) return res.status(404).json({ error: "scout_not_found" });
 
     // 1. Extract text
     let extracted = "";
@@ -3837,7 +3832,7 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     const capped = extracted.length > 12000 ? extracted.slice(0, 12000) : extracted;
 
     // 2. LLM structured extract
-    let parsed: ParsedResume = EMPTY_PARSED;
+    let parsed: ParsedResume = normParsed({});
     const caps = webSearchCapabilities();
     if (caps.geminiGrounded) {
       const prompt = [
@@ -3874,7 +3869,7 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     }
 
     // 3. Fit vs scout
-    const tags = effectiveScoutTags(scout);
+    const tags = scout ? effectiveScoutTags(scout) : [];
     const fit = computeFit(parsed, tags, extracted);
 
     // 4. Upsert contact (owner + email). recruiting_contacts.fullName is NOT NULL,
@@ -3892,10 +3887,15 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     // we synthesize a placeholder contact (email = NULL, source =
     // "resume_upload_no_email") so the recruiter still gets a pipeline row
     // they can later attach an email to.
+    const saved = await db.transaction(async tx => {
+    // Serialize identity resolution per owner so simultaneous first uploads
+    // cannot create two candidate records for the same parsed email.
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`recruiting-resume:${owner}`},0))`);
     let contactId: number | null = null;
     if (selectedContact) {
       if (selectedContact.email && parsed.email && selectedContact.email.toLowerCase() !== parsed.email.toLowerCase())
-        return res.status(409).json({ error: "resume_candidate_email_mismatch" });
+        throw Object.assign(new Error("Resume email does not match the selected candidate."),
+          { resumeConflict: "resume_candidate_email_mismatch" });
       contactId = selectedContact.id;
     } else if (parsed.email) {
       const emailLc = parsed.email.toLowerCase();
@@ -3906,15 +3906,18 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
         || parsed.email.split("@")[0]
         || filename.replace(/\.[^.]+$/, "")
         || "Unnamed candidate";
-      const existing = await db.select().from(recruitingContactsTable)
+      const existing = await tx.select().from(recruitingContactsTable)
         .where(and(
           eq(recruitingContactsTable.ownerEmail, owner),
           sql`lower(${recruitingContactsTable.email}) = ${emailLc}`,
         ))
         .limit(1);
       if (existing.length > 0) {
+        if (scoutId === null) throw Object.assign(new Error(
+          "This email already belongs to a saved candidate. Select that candidate to retain a new resume version, then upload again."),
+          { resumeConflict: "candidate_confirmation_required" });
         contactId = existing[0].id;
-        await db.update(recruitingContactsTable).set({
+        await tx.update(recruitingContactsTable).set({
           fullName: parsed.fullName ?? existing[0].fullName,
           firstName: parsed.firstName ?? existing[0].firstName,
           lastName: parsed.lastName ?? existing[0].lastName,
@@ -3930,7 +3933,7 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
           updatedAt: new Date(),
         }).where(eq(recruitingContactsTable.id, contactId));
       } else {
-        const [ins] = await db.insert(recruitingContactsTable).values({
+        const [ins] = await tx.insert(recruitingContactsTable).values({
           ownerEmail: owner,
           email: parsed.email,
           fullName: fullNameForInsert,
@@ -3958,7 +3961,7 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
         || composed
         || filename.replace(/\.[^.]+$/, "")
         || "Unnamed candidate";
-      const [ins] = await db.insert(recruitingContactsTable).values({
+      const [ins] = await tx.insert(recruitingContactsTable).values({
         ownerEmail: owner,
         email: null,
         fullName: fullNameForInsert,
@@ -3976,11 +3979,11 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     }
 
     // 5. Outbound draft
-    const outboundDraft = await buildOutboundDraft(scout, tags, parsed, fit);
+    const outboundDraft = scout ? await buildOutboundDraft(scout, tags, parsed, fit) : null;
 
     // 6. Persist (per-scout record).
     const original = await storeResumeOriginal(buffer, mimeType);
-    const [row] = await db.insert(recruitingResumesTable).values({
+    const [row] = await tx.insert(recruitingResumesTable).values({
       ownerKey: owner,
       scoutId,
       contactId,
@@ -3989,12 +3992,12 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
       mimeType: mimeType || null,
       extractedText: capped,
       parsed: parsed as any,
-      fitScore: fit.score,
-      fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra, baseScore: fit.baseScore, boost: fit.boost, signals: fit.signals } as any,
+      fitScore: scout ? fit.score : null,
+      fitBreakdown: scout ? { matched: fit.matched, missing: fit.missing, extra: fit.extra, baseScore: fit.baseScore, boost: fit.boost, signals: fit.signals } as any : null,
       outboundDraft: outboundDraft as any,
     }).returning();
 
-    return res.json({
+    return {
       resume: {
         id: row.id,
         scoutId: row.scoutId,
@@ -4007,8 +4010,11 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
         createdAt: row.createdAt,
       },
       contactId,
+    };
     });
+    return res.json(saved);
   } catch (err: any) {
+    if (err?.resumeConflict) return res.status(409).json({ error: err.resumeConflict, detail: err.message });
     console.error("[recruiting] resume upload failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "resume_upload_failed") });
   }
@@ -4634,7 +4640,7 @@ async function extractAndParseResume(
   }
   const capped = extracted.length > 12000 ? extracted.slice(0, 12000) : extracted;
 
-  let parsed: ParsedResume = EMPTY_PARSED;
+  let parsed: ParsedResume = normParsed({});
   const caps = webSearchCapabilities();
   if (caps.geminiGrounded) {
     const prompt = [

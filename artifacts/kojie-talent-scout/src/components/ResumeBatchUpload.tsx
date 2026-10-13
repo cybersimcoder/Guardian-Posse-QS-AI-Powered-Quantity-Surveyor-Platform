@@ -45,11 +45,11 @@ const LABEL: Record<ItemStatus, string> = {
   uploading: "Uploading", saved: "Saved", failed: "Failed", skipped: "Skipped",
 };
 
-export function ResumeBatchUpload({ scoutId, onSaved }: { scoutId: number; onSaved?: (r: ResumeRecord) => void }) {
+export function ResumeBatchUpload({ scoutId = null, contactId, onSaved }: { scoutId?: number | null; contactId?: number | null; onSaved?: (r: ResumeRecord) => void }) {
   const qc = useQueryClient();
   const session = useSession();
   const owner = ownerKey();
-  const scope = `${session?.email ?? "anon"}|${owner}|${scoutId}`;
+  const scope = `${session?.email ?? "anon"}|${owner}|${scoutId ?? "standalone"}|${contactId ?? "new"}`;
   const [allItems, setItems] = useState<BatchItem[]>([]);
   const [batchScope, setBatchScope] = useState<string | null>(null);
   const batchScopeRef = useRef<string | null>(null);
@@ -62,8 +62,8 @@ export function ResumeBatchUpload({ scoutId, onSaved }: { scoutId: number; onSav
   const busyRef = useRef(false); // synchronous guard: state updates are async
   const nextId = useRef(1);
   const itemsRef = useRef<BatchItem[]>([]);
-  const scopeRef = useRef({ scope, owner, scoutId });
-  scopeRef.current = { scope, owner, scoutId };
+  const scopeRef = useRef({ scope, owner, scoutId, contactId });
+  scopeRef.current = { scope, owner, scoutId, contactId };
   const onSavedRef = useRef(onSaved);
   onSavedRef.current = onSaved;
 
@@ -105,12 +105,13 @@ export function ResumeBatchUpload({ scoutId, onSaved }: { scoutId: number; onSav
       try {
         // 4th arg: AbortSignal pins/cancels preparation and encoding (api helper extension).
         const res = await uploadScoutResume(
-          scopeRef.current.scoutId, it.file, undefined, { signal: ctl.signal });
+          scopeRef.current.scoutId, it.file, scopeRef.current.contactId ?? undefined, { signal: ctl.signal });
         // Write already happened server-side; record and invalidate regardless of scope.
         qc.invalidateQueries({ queryKey: ["scout-resumes"] });
         qc.invalidateQueries({ queryKey: ["recruiting-contacts"] });
         qc.invalidateQueries({ queryKey: ["vault"] });
         qc.invalidateQueries({ queryKey: ["resume-vault"] });
+        qc.invalidateQueries({ queryKey: ["career"] });
         if (live()) onSavedRef.current?.(res.resume);
         update(ep, id, { status: "saved", reason: res.resume.parsed?.fullName ? `Parsed ${res.resume.parsed.fullName}, fit ${res.resume.fitScore ?? 0}%` : `Fit ${res.resume.fitScore ?? 0}%` });
       } catch (e) {
@@ -119,6 +120,7 @@ export function ResumeBatchUpload({ scoutId, onSaved }: { scoutId: number; onSav
         qc.invalidateQueries({ queryKey: ["recruiting-contacts"] });
         qc.invalidateQueries({ queryKey: ["vault"] });
         qc.invalidateQueries({ queryKey: ["resume-vault"] });
+        qc.invalidateQueries({ queryKey: ["career"] });
         const aborted = ctl.signal.aborted || (e as Error)?.name === "AbortError";
         update(ep, id, { status: "failed", reason: aborted
           ? "Stopped before a response arrived. If the request was already sent it may have been saved; check the saved list before retrying."
@@ -229,7 +231,7 @@ export function ResumeBatchUpload({ scoutId, onSaved }: { scoutId: number; onSav
             {busy && <Button size="sm" variant="outline" data-testid="button-stop-batch" onClick={stop}>Stop queue</Button>}
           </div>
           {busy && <p className="mb-1 text-muted-foreground">Stopping cancels files not yet started. A file already uploading cannot be recalled and may still be saved.</p>}
-          {notice && <p data-testid="batch-notice" className="mb-1 text-amber-700">{notice}</p>}
+          {notice && <p data-testid="batch-notice" className="mb-1 text-amber-300">{notice}</p>}
           <ul className="space-y-1">
             {items.map((i) => (
               <li key={i.id} data-testid={`batch-item-${i.file.name}`} data-status={i.status} className="flex flex-wrap items-center gap-2">

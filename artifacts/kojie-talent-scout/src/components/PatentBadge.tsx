@@ -29,7 +29,7 @@ export function PatentBadge({
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className={`mt-0.5 h-5 w-5 shrink-0 ${filed ? "text-amber-500" : "text-muted-foreground"}`}
+        className={`mt-0.5 h-5 w-5 shrink-0 ${filed ? "text-amber-300" : "text-muted-foreground"}`}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"
@@ -41,7 +41,7 @@ export function PatentBadge({
       </svg>
       <div>
         <div
-          className={`text-sm font-bold uppercase tracking-wider ${filed ? "text-amber-600 dark:text-amber-300" : "text-foreground"}`}
+          className={`text-sm font-bold uppercase tracking-wider ${filed ? "text-amber-300 dark:text-amber-300" : "text-foreground"}`}
         >
           {label}
         </div>
