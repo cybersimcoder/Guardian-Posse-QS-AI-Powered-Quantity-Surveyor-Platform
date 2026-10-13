@@ -28,7 +28,7 @@ import {
   chargeCredits as chargeRevealCredits,
   QuotaExceededError as RevealQuotaExceededError,
 } from "../lib/hunterQuota.js";
-import { sendGmail, isCandidateGmailConfigured, CANDIDATE_MAILBOX_EMAIL } from "../services/gmailSend.js";
+import { sendCandidateGmail, isCandidateGmailConfigured, CANDIDATE_MAILBOX_EMAIL } from "../services/gmailSend.js";
 import { triggerPollOnce } from "../services/recruiterMailScheduler.js";
 import { triggerFollowupRun } from "../services/followupSequencer.js";
 import { upsertPipelineStageWithEvent } from "../services/scoutPriorities.js";
@@ -2474,7 +2474,7 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
   if (!isCandidateGmailConfigured()) {
     res.status(503).json({
       error: "Candidate sender mailbox not configured",
-      detail: `Candidate email requires GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working GMAIL_APP_PASSWORD for that mailbox. No fallback sender is permitted.`,
+      detail: `Candidate email requires TALENT_SCOUT_GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working TALENT_SCOUT_GMAIL_APP_PASSWORD for that mailbox. Shared Gmail is not a fallback.`,
     });
     return;
   }
@@ -2555,7 +2555,7 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
   let providerMessageId: string | null = null;
   const provider = "gmail";
   try {
-    const r = await sendGmail({
+    const r = await sendCandidateGmail({
       to: contact.email,
       subject,
       html: wrappedHtml,
@@ -2648,7 +2648,7 @@ router.post("/recruiter/messages/:id/send-reply", handle(async (req: Request, re
   if (!isCandidateGmailConfigured()) {
     res.status(503).json({
       error: "Candidate sender mailbox not configured",
-      detail: `Replies require GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working GMAIL_APP_PASSWORD for that mailbox.`,
+      detail: `Replies require TALENT_SCOUT_GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working TALENT_SCOUT_GMAIL_APP_PASSWORD for that mailbox.`,
     });
     return;
   }
@@ -2736,7 +2736,7 @@ router.post("/recruiter/messages/:id/send-reply", handle(async (req: Request, re
 
   let providerMessageId: string | null = null;
   try {
-    const r = await sendGmail({
+    const r = await sendCandidateGmail({
       to: contact.email,
       subject,
       html: wrappedHtml,
