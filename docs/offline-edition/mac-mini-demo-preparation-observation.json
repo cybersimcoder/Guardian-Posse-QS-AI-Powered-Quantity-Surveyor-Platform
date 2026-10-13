@@ -1,0 +1,175 @@
+{
+  "schema": "gp.mac-mini.demo-preparation-record.v1",
+  "status": "NOT_READY",
+  "productionReady": false,
+  "evidenceClass": "operator-supplied-unsigned-preparation-observation",
+  "physicalHostIdentityVerified": false,
+  "scope": "Occupied Edge-designated Mac mini proposed as full Hub; preserve the separate working MacBook Pro.",
+  "deliveryScope": {
+    "operatorSelected": "preparation-only",
+    "includes": [
+      "Retained unsigned read-only target observations.",
+      "Historical authenticated private-source readback.",
+      "Documented protected paths, ports and unresolved acceptance gates."
+    ],
+    "physicalCutoverDeferred": true,
+    "nativeHardwareAcceptanceDeferred": true,
+    "workspaceValidationRepairsAuthorized": true,
+    "validationRepairsEstablishPhysicalReadiness": false,
+    "sourceOrReleaseAdmissionGranted": false,
+    "githubMergePerformed": false,
+    "hostedPublishingPerformed": false
+  },
+  "operatorObservation": {
+    "schema": "gp.mac-mini.demo-preflight.v1",
+    "capturedAt": "2026-10-13T12:42:46.520Z",
+    "mode": "read-only",
+    "status": "NOT_READY",
+    "productionReady": false,
+    "topology": "Mac mini full Hub plus Pi1-Sovereign",
+    "sourceIdentity": "unverified",
+    "memoryGiB": 24,
+    "chip": "Apple M4 Pro",
+    "gpSupervisors": [
+      "com.guardianposse.edge-heartbeat"
+    ],
+    "listeners": [],
+    "proposedModel": "llama3.1:8b",
+    "modelInstalled": "unverified",
+    "blockers": [
+      "Listener probe unavailable or no listeners reported; port availability remains unverified.",
+      "Existing Edge runtime, keys, receipts and custody must be preserved before reviewed cutover.",
+      "Fresh independently bound Hub and Pi1 receipt evidence has not been collected by this preflight.",
+      "Source pin, signed release, backup/recovery and protected workflow acceptance remain required."
+    ]
+  },
+  "additionalOperatorObservation": {
+    "nodeVersionReported": "20.20.2",
+    "discoveryScriptPresentInExistingCheckout": false,
+    "collectionMethod": "Reviewed collector function pasted into native terminal without updating the existing checkout.",
+    "limitations": [
+      "Capture time, hardware and service observations are operator supplied, not independently authenticated.",
+      "User LaunchAgent label observation does not verify heartbeat health, service paths, keys or receipt custody.",
+      "The selected-port probe was inconclusive; an empty list does not establish free ports.",
+      "Node 20 may run discovery but does not meet the full-Hub installer Node 22+ prerequisite."
+    ]
+  },
+  "expandedListenerObservation": {
+    "mode": "read-only",
+    "status": "NOT_READY",
+    "capturedAt": "2026-10-13T13:05:14.861Z",
+    "visibility": "Current-user observations only; absence does not prove free ports or absent services.",
+    "lsofAvailable": true,
+    "listenerProbeExit": 0,
+    "listeners": [
+      {
+        "command": "nginx",
+        "pid": 12215,
+        "port": 8080
+      },
+      {
+        "command": "nginx",
+        "pid": 12218,
+        "port": 8080
+      }
+    ],
+    "supervisorFiles": {
+      "user": [
+        "com.guardianposse.edge-heartbeat.plist",
+        "sh.brew.nginx.plist"
+      ],
+      "systemAgents": [],
+      "systemDaemons": []
+    },
+    "listenerProbeFailed": false
+  },
+  "gatewayBoundary": {
+    "port8080ReservedForObservedNginx": true,
+    "configurationRead": false,
+    "upstreamDestinationVerified": false,
+    "gatewayReplacementApproved": false,
+    "limitations": [
+      "Reported process IDs are historical preparation observations, not persistent service identity.",
+      "Filename observations do not establish loaded system service absence.",
+      "Successful bounded lsof output does not reserve any unreported candidate port."
+    ]
+  },
+  "servicePathObservation": {
+    "evidenceClass": "operator-supplied-read-only-user-LaunchAgent-metadata",
+    "edgeHeartbeat": {
+      "label": "com.guardianposse.edge-heartbeat",
+      "workingDirectory": "not-listed",
+      "program": "not-listed",
+      "programArguments0OperatorReported": "/opt/homebrew/bin/node",
+      "programArguments1OperatorReportedHomeRelative": "$HOME/.guardian-posse-edge/heartbeat.js",
+      "protectedEdgeDirectoryHomeRelative": "$HOME/.guardian-posse-edge",
+      "launchctlPidAtObservation": 12231,
+      "launchctlLastExitStatusAtObservation": 0,
+      "scriptPathVerified": false,
+      "stateCustodyVerified": false
+    },
+    "nginx": {
+      "label": "sh.brew.nginx",
+      "workingDirectory": "/opt/homebrew",
+      "program": "not-listed",
+      "launchctlPidAtObservation": 12215,
+      "launchctlLastExitStatusAtObservation": 0,
+      "gatewayConfigurationVerified": false
+    },
+    "limitations": [
+      "Launchctl's last exit status and a PID do not prove current health or durable restart behavior.",
+      "Missing Program and WorkingDirectory fields may mean a ProgramArguments array is used; do not infer an absent Edge runtime.",
+      "The operator reported Edge launch arguments /opt/homebrew/bin/node and $HOME/.guardian-posse-edge/heartbeat.js; neither loaded executable nor script bytes have been independently verified.",
+      "No keys, receipts, configured upstream or state store were inspected."
+    ]
+  },
+  "liveSourceReadback": {
+    "checkedOn": "2026-10-13",
+    "channel": "Authenticated read-only GitHub API",
+    "repository": "cybersimcoder/guardian-posse-hub-nucleus-production",
+    "private": true,
+    "defaultBranch": "main",
+    "defaultBranchCommit": "3bddb485f4ad1cdd41401bc055fbce471c330ef8",
+    "defaultBranchHasSelectedInstaller": false,
+    "reviewBranch": "review/initial-hub-nucleus-source",
+    "reviewBranchCommit": "6c52f703c620efb8268a566158c922200773b1a8",
+    "reviewPullRequest": 1,
+    "reviewPullRequestState": "open",
+    "reviewPullRequestMerged": false,
+    "reviewApprovalsReturned": 0,
+    "reviewCommitStatusEndpointState": "pending",
+    "reviewHasDiscoveryScript": false,
+    "reviewInstallerMatchesCurrentWorkspaceBlob": false,
+    "reviewSourceCiRunsReportedSuccessful": [
+      "https://github.com/cybersimcoder/guardian-posse-hub-nucleus-production/actions/runs/38085124517",
+      "https://github.com/cybersimcoder/guardian-posse-hub-nucleus-production/actions/runs/38085087424"
+    ],
+    "publishedReleasesReturned": 0,
+    "completeSourceInventoryIndependentlyVerified": false,
+    "releaseSignatureVerified": false,
+    "sourceAdmissionAccepted": false
+  },
+  "downloadObservation": {
+    "operatorReportedDownloadDidNotOccur": true,
+    "terminalCheckWasOutsideAnIdentifiedGitCheckout": true,
+    "downloadedSourcePinVerifiedOnTarget": false,
+    "limitations": [
+      "The terminal check's outside-home label was ambiguous for the home directory itself.",
+      "No physical source transfer or installed-runtime identity is established."
+    ]
+  },
+  "unresolvedGates": [
+    "Reviewed exact immutable source admission and complete source inventory.",
+    "Applicable independently verified native ARM64 release signatures and Mac signing/notarization.",
+    "Existing Edge and nginx service paths, system supervision and configured listener inventory.",
+    "Preserved independent identities, keys, signed receipt continuity and accepted recovery rehearsal.",
+    "Reviewed exact-host cutover approval with isolated native service paths, state and ports.",
+    "Native Node/pnpm qualification and explicit model selection without automatic pull or replacement.",
+    "Actual equipment restart, reboot, protected workflow, degraded-state and recovery acceptance."
+  ],
+  "hostChangesPerformed": false,
+  "fullSourceTransferred": false,
+  "modelChanged": false,
+  "cutoverApproved": false,
+  "readyFromInstallerCompletion": false
+}

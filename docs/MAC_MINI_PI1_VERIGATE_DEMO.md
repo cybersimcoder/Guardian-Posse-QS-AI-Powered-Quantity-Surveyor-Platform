@@ -1,10 +1,31 @@
 # Mac mini full-Hub / Pi1-Sovereign demonstration
 
+## Preparation-only delivery scope
+
+The operator explicitly selected **preparation changes only** for this delivery.
+It retains unsigned read-only observations, the historical live private-source
+readback, and safety instructions. It does not complete the physical migration
+or admit a source/release candidate. The Mac mini remains **NOT_READY**.
+
+Full source transfer, native installation, schema/state migration, model changes,
+service cutover, restart/reboot and recovery acceptance are deferred. The existing
+Edge service and nginx gateway, independent keys and receipt custody, and working
+MacBook Pro remain protected. No GitHub merge or hosted publishing was performed.
+Finishing this preparation delivery does not authorize any of those actions.
+
+The operator separately approved repairs to the configured project checks:
+disposable test-database isolation, authentication test fixtures, refreshed shared
+type declarations, and regenerated source SBOM/build checksum inventories.
+These are workspace validation repairs, not native target acceptance, release
+signing or permission to publish. The regenerated SBOM describes source
+dependencies, not a built appliance image.
+
 ## Selected topology
 
-The Mac mini already has a GP Edge installation. For this demonstration it is the
-full Hub computer, with Nucleus, integrated SpiderClaw, PCM and VeriGate, paired
-with the existing Sovereign Pi 1. Preserve the working MacBook Pro.
+The Mac mini already has a GP Edge installation. For this demonstration it is
+selected to become the full Hub computer, with Nucleus, integrated SpiderClaw,
+PCM and VeriGate, paired with the existing Sovereign Pi 1. Preserve the working
+MacBook Pro.
 
 This mirrors capabilities, not device identities, signing keys, approval authority,
 receipt histories or cloud ownership. Do not clone the MacBook's Keychain, database
@@ -24,6 +45,42 @@ network. It emits preparation observations, always `NOT_READY`, not an attestati
 It does not inventory system LaunchDaemons, all possible ports or all components.
 Missing observations remain unknown. Confirm the actual chip and memory; the
 reported chip/core combination was not independently inspected.
+
+The retained preparation record is
+`docs/offline-edition/mac-mini-demo-preparation-observation.json`. The
+operator-supplied 2026-10-13 observation reports Apple M4 Pro, 24 GiB and the
+`com.guardianposse.edge-heartbeat` user LaunchAgent label. Its listener probe
+was inconclusive, and the earlier terminal output reported Node 20.20.2.
+These are unsigned preparation observations, not verified physical identity,
+service health, free-port evidence or native acceptance. Do not upgrade the
+toolchain or stop Edge merely to satisfy an installer prerequisite.
+
+The subsequent 2026-10-13 expanded listener observation succeeded and reported
+nginx on port 8080, plus Edge-heartbeat and Homebrew-nginx user plist filenames.
+Preserve nginx/8080; neither a missing reported listener on another port nor
+an empty system filename list establishes availability or complete service
+absence. Service paths, gateway upstream, recovery and a distinct Hub port
+still require review.
+
+The operator's next read-only launchd check reported both user jobs loaded.
+Neither plist returned a `Program` field; Edge also had no `WorkingDirectory`
+field, while nginx declared `/opt/homebrew`. The operator subsequently
+reported `/opt/homebrew/bin/node` as Edge's first `ProgramArguments` entry.
+The next path-only observation reported
+`$HOME/.guardian-posse-edge/heartbeat.js` as its second launch argument.
+Protect the existing `$HOME/.guardian-posse-edge` directory and LaunchAgent;
+do not reuse either for the Hub. Declared launch arguments do not verify
+loaded script bytes, keys, receipt custody or recovery.
+Launchd's PID and last exit status are historical observations, not health,
+restart or recovery acceptance.
+
+The live private production-source repository readback recorded there found
+metadata-only `main` and an open initial source-review pull request. Successful
+source CI is not reviewed source admission or signed native release evidence.
+The review candidate lacks this discovery script and its installer differs
+from the current workspace. Do not instruct a default-branch clone-and-install,
+mix individual installer files into the older checkout, or transfer a full
+candidate before its exact source admission has been reviewed.
 
 Retain and independently verify recoverable Edge state and existing signed
 receipt history. Inspect the existing Edge service and any nginx gateway before

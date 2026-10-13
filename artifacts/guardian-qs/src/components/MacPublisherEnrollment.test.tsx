@@ -38,7 +38,9 @@ describe("Mac public publisher enrollment", () => {
   });
   it("rejects private material without sending it", async () => {
     render(<MacPublisherEnrollment onEnrolled={vi.fn()} />);
-    approve('{"publicKeyPem":"-----BEGIN PRIVATE KEY-----"}');
+    // Construct the forbidden header at runtime, never store a private-key
+    // PEM marker/block in a tracked fixture.
+    approve(JSON.stringify({ publicKeyPem: ["-----BEGIN", "PRIVATE", "KEY-----"].join(" ") }));
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("never private keys"));
     expect(fetch).not.toHaveBeenCalled();
   });

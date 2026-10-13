@@ -388,3 +388,18 @@ using the edge-whitespace-tolerant prompt. Preserve this consent behavior.
 **How to apply:** Separate the script's heredoc stdin from controlling-terminal
 input, test queued newlines and edge whitespace with a pseudo-terminal, and never turn blank input
 into consent or remove the local-storage exclusion gate.
+
+## Terminal command/output separation
+
+Keep runnable Mac commands separate from sample or returned terminal output.
+For small diagnostic steps, give one complete command line without a shell prompt
+and explicitly ask for only that command's output.
+
+**Why:** Returned service labels and status headings were pasted into zsh as
+commands, causing command-not-found errors unrelated to service health. Treating
+those errors as runtime failures would invite unnecessary service changes.
+
+**How to apply:** Do not combine expected output and executable commands in one
+copyable block. When returned output is accidentally executed, clarify the
+distinction and repeat only the intended read-only command; do not reinstall or
+restart services to repair a paste error.

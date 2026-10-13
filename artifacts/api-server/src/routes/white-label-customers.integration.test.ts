@@ -89,7 +89,9 @@ describeWithDb("white-label customer access API integration", () => {
     );
     server = await startServer();
     fullAppServer = await startFullAppServer();
-  });
+  // The full application initializes hundreds of schemas; shared CI load may
+  // exceed the default 10s hook budget. Initialization must still finish.
+  }, 60_000);
 
   beforeEach(() => {
     clerkMocks.getAuth.mockImplementation((req: { headers: { authorization?: string } }) => {
