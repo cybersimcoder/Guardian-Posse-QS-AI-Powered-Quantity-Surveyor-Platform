@@ -17,8 +17,6 @@
 - [pdf-parse version + import pattern](pdf-parse-import.md) — pin to v1.1.1; use lazy `{ default: pdfParse } = await import("pdf-parse")`; v2 exports a class (PDFParse), not a callable.
 - [SpiderClaw first-boot governance gate](spiderclaw-firstboot-governance-gate.md) — extract verified bundle before schema; poll readiness boundedly; allow tar `./` root but reject traversal.
 - [Admin action OTP gate](admin-action-otp-gate.md) — per-action email OTP on destructive ops; `_adm_:email` key namespace; `requireActionToken(action)` middleware.
-- [VeriGate video + image anchor design](verigate-video-anchor.md) — video: A codec/C temporal/B GOP Merkle/D frame gap/E CRTA; image: C→A→B pHash/sha256/Merkle.
-- [OPM + CRTA chain + formal compliance propagation](opm-crta-chain-formal.md) — OPM asserts Isabelle P3 at runtime; CRTA closes replay gap.
 - [Formal proofs honesty gate](formal-proofs-honesty-gate.md) — Isabelle removed from nix; proofs:check PROOFS_ALLOW_MISSING_ISABELLE=1 → source-audit-only PASS.
 - [SMT machine-check + non-vacuity gate](smt-machine-check-trust-monoid.md) — Z3 checks arithmetic core ONLY; canonical phrase "arithmetic core machine-checked by SMT (Z3)".
 - [Verifier hashes public surface + signing chain](verifier-hashes-surface.md) — canonical sha256 at /legal-verify/verifier-hashes; signing key must NOT be a Replit env var; gen:verifier-assets + gen:verifier-signature both needed after edits.
@@ -33,13 +31,10 @@
 - [AtomBeam vs GP ownership + brand guard rules](atombeam-gp-ownership-split.md) — guardianposse-grid IS GP's own product (dir name "atombeam-grid" is legacy); NeurPac=AtomBeam codec (3rd-party, IP never delivered); 4-check brand guard script.
 - [Nucleus vs NeurPac IP boundary](nucleus-neurpac-boundary.md) — Nucleus is GP's own compression engine; NeurPac is AtomBeam's (never delivered); AtomBeam holds the codec patents, NOT GP; Nucleus uses "compression" not "compaction"; codewords are 4–12 bit not 3–10 bit.
 - [Clerk live MFA admin gate](clerk-mfa-admin-gate.md) — user.twoFactorEnabled per-request; only legal-verify requireClerkAdmin is MFA-wired.
-- [Hash-Agile CRTA (HACR, PCM-XL, #60)](hash-agile-crta-hacr.md) — CNSA 2.0 SHA-384/512; audit-integrity.ts live (AUDIT_HMAC_ALG, per-record auto-detect).
-- [AtomBeam readiness ladder + OSCAL export](readiness-ladder-model.md) — L0–L4 in readiness.ts; gen:oscal MANUAL; never promotes a rung auto.
 - [Partner showcase confidentiality + team capability matrix](partner-showcase-confidentiality.md) — never publish confidential investor PDF; /team data-driven via team.ts TEAM; required `basis` field.
 - [GP/Ark-Tos due-diligence response](gp-arktos-diligence-response.md) — NO CPWE holding co; gpcybersecurity.com; patents filed≠"Patent Pending"; legal/financial deferred to counsel.
 - [Recruiting governance](recruiting-governance-index.md) — ownership, resume and source provenance, location scope, proposal revisions, sender identity, and review-versus-dispatch boundaries.
 - [Offline recruiting custody](offline-recruiting-custody.md) — all three Mac-local tasks save to CRM; native authorization never adopts cloud recruiting ownership.
-- [DARPA NeurPac proposal evidence](darpa-neurpac-proposal-evidence.md) — cybersecurity/regulatory mapping, >90% compaction claim, GP proofs/patents as evidence.
 - [SACL route auth pattern](sacl-route-auth.md) — POST /api/agentic/report + GET /api/agentic/stream are legitimately public (Pi agents / Zapier); all other SACL routes (/reports /metrics /synthesize /intelligence /command /status) require requireAuth.
 - [White-label route isolation](white-label-route-document-isolation.md) — dedicated HTML plus branded auth, denial, and failure states prevent parent-brand leaks.
 - [Clerk browser telemetry access](clerk-browser-telemetry-access.md) — browser reads use verified Clerk session cookies, never a custom JWT minted from a client-supplied Clerk user ID.
@@ -157,3 +152,4 @@
 - [LSOA spreadsheet custody](lsoa-spreadsheet-custody.md) — approved local questions and read-only watch stay separate from training, raw retention, and corrective authority.
 - [Retained build recovery](retained-build-recovery-boundary.md) — automatic cache-preserving retries stop before compiler-phase recovery; later phases need separate evidence.
 - [Read-only Git execution](read-only-git-execution-boundary.md) — no-mutation Git checks can still execute worktree filters; identity-only preflights leave source changes unverified.
+- [Drizzle BigInt defaults](drizzle-bigint-defaults.md) — use SQL defaults; raw BigInt can break schema diffing despite passing TypeScript and a nonfailing CLI exit.

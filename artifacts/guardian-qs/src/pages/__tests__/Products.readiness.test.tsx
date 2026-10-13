@@ -19,8 +19,8 @@ describe("catalogue runtime qualification boundaries", () => {
     const pcm4 = PRODUCTS.find(p => p.id === "pcm4-nucleus-edge")!;
     const verigate = PRODUCTS.find(p => p.id === "verigate")!;
     expect(pcm4.readiness?.state).toBe("Production baseline");
-    expect(pcm4.readiness?.productionGate).toMatch(/file-backed lifecycle/);
-    expect(pcm4.readiness?.productionGate).toMatch(/Shared transactional migration/);
+    expect(pcm4.readiness?.productionGate).toMatch(/serialized PostgreSQL transactions/);
+    expect(pcm4.readiness?.productionGate).toMatch(/installed target acceptance and independent reviews remain separate/);
     expect(verigate.readiness?.state).toBe("Operational evaluation");
     expect(verigate.readiness?.operational).toMatch(/mocked.*not a live delivery claim/);
     expect(verigate.readiness?.productionGate).toMatch(/does not provide production API\/auth/);
@@ -35,6 +35,6 @@ describe("catalogue runtime qualification boundaries", () => {
     fireEvent.click(screen.getByText("PCM4 Nucleus Edge"));
     await waitFor(() => expect(screen.getByText(/Deployment readiness: Production baseline/)).toBeTruthy());
     readiness = screen.getByRole("region", { name: "Deployment readiness" });
-    expect(within(readiness).getByText(/not a shared transactional authority/)).toBeTruthy();
+    expect(within(readiness).getByText(/serialized PostgreSQL transactions/)).toBeTruthy();
   });
 });

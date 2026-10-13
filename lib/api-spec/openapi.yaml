@@ -48,6 +48,22 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /nucleus/catalog-readiness:
+    get:
+      operationId: getCatalogRuntimeReadiness
+      tags: [nucleus]
+      summary: Read authorized installation evidence and separate runtime readiness signals
+      description: Named installation administrators only. Historical installation records and relay acknowledgements never establish current hardware or production acceptance.
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Fresh bounded snapshot with independently unavailable sources
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CatalogRuntimeReadiness" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: Installation administrator access required
   /recruiter/scout-import:
     post:
       operationId: importScoutCsvBatch
@@ -4011,6 +4027,26 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    CatalogRuntimeReadiness:
+      type: object
+      required: [schema, ownerEmail, ownerSource, observedAt, expiresAt, authorityAvailable, codebookMode, acceptanceState, installedRuntimeState, installedObservedAt, transportConnected, lastSuccessfulCheckin, receiptBoundAcknowledgements, verigateEvidenceState, sourceGaps, productionAccepted]
+      properties:
+        schema: { type: string, enum: [gp.catalog-runtime-readiness.v1] }
+        ownerEmail: { type: string }
+        ownerSource: { type: string, enum: [clerk, platform] }
+        observedAt: { type: string }
+        expiresAt: { type: string }
+        authorityAvailable: { type: boolean }
+        codebookMode: { type: string }
+        acceptanceState: { type: string, enum: [eligible, missing, revoked, unavailable] }
+        installedRuntimeState: { type: string, enum: [historical_receipt, stale, not_reported, unavailable] }
+        installedObservedAt: { type: [string, "null"] }
+        transportConnected: { type: boolean }
+        lastSuccessfulCheckin: { type: [string, "null"] }
+        receiptBoundAcknowledgements: { type: [integer, "null"] }
+        verigateEvidenceState: { type: string, enum: [historical_acknowledgements, missing, unavailable] }
+        sourceGaps: { type: array, items: { type: string } }
+        productionAccepted: { type: boolean, enum: [false] }
     ScoutCsvBatch:
       type: object
       required: [csv, commit]

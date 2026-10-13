@@ -27,6 +27,7 @@ import type {
   AskQuestionRequest,
   BadRequestResponse,
   BoqItem,
+  CatalogRuntimeReadiness,
   CheckOTComplyReadObservationBody,
   CnAppealInput,
   CnAuditEntry,
@@ -236,6 +237,84 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetCatalogRuntimeReadinessUrl = () => {
+
+
+
+
+  return `/api/nucleus/catalog-readiness`
+}
+
+/**
+ * Named installation administrators only. Historical installation records and relay acknowledgements never establish current hardware or production acceptance.
+ * @summary Read authorized installation evidence and separate runtime readiness signals
+ */
+export const getCatalogRuntimeReadiness = async ( options?: Parameters<typeof customFetch>[1]): Promise<CatalogRuntimeReadiness> => {
+
+  return customFetch<CatalogRuntimeReadiness>(getGetCatalogRuntimeReadinessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCatalogRuntimeReadinessQueryKey = () => {
+    return [
+    `/api/nucleus/catalog-readiness`
+    ] as const;
+    }
+
+
+export const getGetCatalogRuntimeReadinessQueryOptions = <TData = Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>, TError = ErrorType<UnauthorizedResponse | void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCatalogRuntimeReadinessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>> = ({ signal }) => getCatalogRuntimeReadiness({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCatalogRuntimeReadinessQueryResult = NonNullable<Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>>
+export type GetCatalogRuntimeReadinessQueryError = ErrorType<UnauthorizedResponse | void>
+
+
+/**
+ * @summary Read authorized installation evidence and separate runtime readiness signals
+ */
+
+export function useGetCatalogRuntimeReadiness<TData = Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>, TError = ErrorType<UnauthorizedResponse | void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCatalogRuntimeReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCatalogRuntimeReadinessQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getImportScoutCsvBatchUrl = () => {
 

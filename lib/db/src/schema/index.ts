@@ -35,3 +35,4 @@ export * from "./otcomply-project-bindings";
 export * from "./otcomply-read-observations";
 export * from "./regulatory-calculation-runs";
 export * from "./recruiting-scout-plans";
+export * from "./pcm4-codebook-authorities";

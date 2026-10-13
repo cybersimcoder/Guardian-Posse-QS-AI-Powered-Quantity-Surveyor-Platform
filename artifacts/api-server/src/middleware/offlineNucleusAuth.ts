@@ -15,7 +15,7 @@ export function isOfflineNucleusReportReadPath(method: string, url: string): boo
 /** Exact read-only operator routes; no lifecycle, export or execution namespace. */
 export function isOfflineGovernanceReadPath(method: string, url: string): boolean {
   return method === "GET" &&
-    /^\/(?:api|api-server\/api)\/(?:nucleus\/codebooks\/status|spiderclaw\/health|spiderclaw\/governance\/journal\/verify)$/.test(url.split("?")[0]!);
+    /^\/(?:api|api-server\/api)\/(?:nucleus\/(?:codebooks\/status|catalog-readiness)|spiderclaw\/health|spiderclaw\/governance\/journal\/verify)$/.test(url.split("?")[0]!);
 }
 
 export function isNativeGovernanceReadHost(

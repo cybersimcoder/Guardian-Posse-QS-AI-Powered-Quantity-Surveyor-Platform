@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import LiveRuntimeEvidence from "@/components/LiveRuntimeEvidence";
 import {
   Shield, Cpu, Lock, Radio, Zap, Package,
   ChevronRight, ExternalLink, CheckCircle2, ArrowRight,
@@ -298,7 +299,7 @@ export const PRODUCTS: Product[] = [
     readiness: {
       state: "Production baseline",
       operational: "NC2 is the production lossless baseline. Codebook v2 construction, exact-artifact encode/decode, signed admission, acceptance, and revocation paths are available for controlled evaluation.",
-      productionGate: "Codebook Full is not production-qualified by this catalogue. Its file-backed lifecycle is not a shared transactional authority for autoscale or HA. Shared transactional migration, independent workload attestation, explicit promotion, and target acceptance remain required.",
+      productionGate: "Codebook Full is not production-qualified by this catalogue. The lifecycle authority now uses serialized PostgreSQL transactions, but installed target acceptance and independent reviews remain separate gates. Independent workload attestation, explicit promotion, and target acceptance remain required.",
     },
     version: "Enterprise Core v1",
     tagline: "Production Lossless Core with Controlled Codebook Promotion",
@@ -526,7 +527,7 @@ export const PRODUCTS: Product[] = [
     readiness: {
       state: "Operational evaluation",
       operational: "The implemented SDK builds and validates v2 artifacts and exercises byte-exact Full codec roundtrips. Artifact integrity digests are checksums, not publisher signatures or NCLA-CR receipts.",
-      productionGate: "Use NC2 for the production baseline. Codebook Full requires independently signed workload acceptance and explicit promotion; shared transactional lifecycle and installed-target qualification remain separate gates. No automatic activation or promotion.",
+      productionGate: "Use NC2 for the production baseline. Codebook Full requires independently signed workload acceptance and explicit promotion; the serialized PostgreSQL lifecycle authority, installed-target acceptance and independent reviews remain separate gates. No automatic activation or promotion.",
     },
     specs: [
       { label: "Builder", value: "pnpm --filter @guardian-posse/nucleus-sdk run build:codebook" },
@@ -835,6 +836,9 @@ export default function Products() {
                             <p className="text-muted-foreground leading-relaxed"><strong className="text-foreground">Production gate: </strong>{selected.readiness.productionGate}</p>
                             <p className="font-mono break-all text-muted-foreground">Reproduce software qualification: bash scripts/qualification/catalog-runtime-checks.sh</p>
                           </section>
+                        )}
+                        {(selected.id === "pcm4-nucleus-edge" || selected.id === "nucleus-codebook" || selected.id === "verigate") && (
+                          <LiveRuntimeEvidence productId={selected.id} />
                         )}
                         {/* Specs */}
                         <div>

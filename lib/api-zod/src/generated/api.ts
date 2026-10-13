@@ -9,6 +9,30 @@ import * as zod from 'zod';
 
 
 /**
+ * Named installation administrators only. Historical installation records and relay acknowledgements never establish current hardware or production acceptance.
+ * @summary Read authorized installation evidence and separate runtime readiness signals
+ */
+export const GetCatalogRuntimeReadinessResponse = zod.object({
+  "schema": zod.enum(['gp.catalog-runtime-readiness.v1']),
+  "ownerEmail": zod.string(),
+  "ownerSource": zod.enum(['clerk', 'platform']),
+  "observedAt": zod.string(),
+  "expiresAt": zod.string(),
+  "authorityAvailable": zod.boolean(),
+  "codebookMode": zod.string(),
+  "acceptanceState": zod.enum(['eligible', 'missing', 'revoked', 'unavailable']),
+  "installedRuntimeState": zod.enum(['historical_receipt', 'stale', 'not_reported', 'unavailable']),
+  "installedObservedAt": zod.string().nullable(),
+  "transportConnected": zod.boolean(),
+  "lastSuccessfulCheckin": zod.string().nullable(),
+  "receiptBoundAcknowledgements": zod.number().int().nullable(),
+  "verigateEvidenceState": zod.enum(['historical_acknowledgements', 'missing', 'unavailable']),
+  "sourceGaps": zod.array(zod.string()),
+  "productionAccepted": zod.literal(false)
+})
+
+
+/**
  * Admin-only. Maximum 1 MiB and 200 rows. Invalid rows block the entire commit. Duplicate name/role pairs are skipped within this owner. New Scouts default to paused; never runs sourcing or outreach.
  * @summary Preview or atomically import owner-scoped Scout role briefs
  */

@@ -5,6 +5,72 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type CatalogRuntimeReadinessSchema = typeof CatalogRuntimeReadinessSchema[keyof typeof CatalogRuntimeReadinessSchema];
+
+
+export const CatalogRuntimeReadinessSchema = {
+  'gpcatalog-runtime-readinessv1': 'gp.catalog-runtime-readiness.v1',
+} as const;
+
+export type CatalogRuntimeReadinessOwnerSource = typeof CatalogRuntimeReadinessOwnerSource[keyof typeof CatalogRuntimeReadinessOwnerSource];
+
+
+export const CatalogRuntimeReadinessOwnerSource = {
+  clerk: 'clerk',
+  platform: 'platform',
+} as const;
+
+export type CatalogRuntimeReadinessAcceptanceState = typeof CatalogRuntimeReadinessAcceptanceState[keyof typeof CatalogRuntimeReadinessAcceptanceState];
+
+
+export const CatalogRuntimeReadinessAcceptanceState = {
+  eligible: 'eligible',
+  missing: 'missing',
+  revoked: 'revoked',
+  unavailable: 'unavailable',
+} as const;
+
+export type CatalogRuntimeReadinessInstalledRuntimeState = typeof CatalogRuntimeReadinessInstalledRuntimeState[keyof typeof CatalogRuntimeReadinessInstalledRuntimeState];
+
+
+export const CatalogRuntimeReadinessInstalledRuntimeState = {
+  historical_receipt: 'historical_receipt',
+  stale: 'stale',
+  not_reported: 'not_reported',
+  unavailable: 'unavailable',
+} as const;
+
+export type CatalogRuntimeReadinessVerigateEvidenceState = typeof CatalogRuntimeReadinessVerigateEvidenceState[keyof typeof CatalogRuntimeReadinessVerigateEvidenceState];
+
+
+export const CatalogRuntimeReadinessVerigateEvidenceState = {
+  historical_acknowledgements: 'historical_acknowledgements',
+  missing: 'missing',
+  unavailable: 'unavailable',
+} as const;
+
+export interface CatalogRuntimeReadiness {
+  schema: CatalogRuntimeReadinessSchema;
+  ownerEmail: string;
+  ownerSource: CatalogRuntimeReadinessOwnerSource;
+  observedAt: string;
+  expiresAt: string;
+  authorityAvailable: boolean;
+  codebookMode: string;
+  acceptanceState: CatalogRuntimeReadinessAcceptanceState;
+  installedRuntimeState: CatalogRuntimeReadinessInstalledRuntimeState;
+  /** @nullable */
+  installedObservedAt: string | null;
+  transportConnected: boolean;
+  /** @nullable */
+  lastSuccessfulCheckin: string | null;
+  /** @nullable */
+  receiptBoundAcknowledgements: number | null;
+  verigateEvidenceState: CatalogRuntimeReadinessVerigateEvidenceState;
+  sourceGaps: string[];
+  productionAccepted: false;
+}
+
 export interface ScoutCsvBatch {
   /** @maxLength 1048576 */
   csv: string;

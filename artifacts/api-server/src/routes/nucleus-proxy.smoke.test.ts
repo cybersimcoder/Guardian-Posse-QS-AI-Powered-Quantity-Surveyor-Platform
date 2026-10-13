@@ -25,6 +25,6 @@ describe("nucleus-proxy route — module integrity", () => {
     expect(routeSource).toContain('"/nucleus/codebooks/:digest/promote"');
     expect(registrySource).toContain("codebooksAreEncryptionKeys: false");
     expect(registrySource).toContain("productionPromotionAllowed: isProduction");
-    expect(registrySource).toContain("codebookModeIsProductionCertified: isProduction");
+    expect(registrySource).toContain("codebookModeIsProductionCertified: false");
   });
 });
