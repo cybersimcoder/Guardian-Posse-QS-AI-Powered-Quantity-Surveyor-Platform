@@ -5,6 +5,62 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type VerigateOperationalEvidenceScope = typeof VerigateOperationalEvidenceScope[keyof typeof VerigateOperationalEvidenceScope];
+
+
+export const VerigateOperationalEvidenceScope = {
+  installation_admin_legacy_unbound: 'installation_admin_legacy_unbound',
+} as const;
+
+export type VerigateOperationalEvidenceRetentionState = typeof VerigateOperationalEvidenceRetentionState[keyof typeof VerigateOperationalEvidenceRetentionState];
+
+
+export const VerigateOperationalEvidenceRetentionState = {
+  recent: 'recent',
+  stale: 'stale',
+  empty: 'empty',
+  invalid: 'invalid',
+} as const;
+
+export type VerigateOperationalEvidenceDigestIntegrity = typeof VerigateOperationalEvidenceDigestIntegrity[keyof typeof VerigateOperationalEvidenceDigestIntegrity];
+
+
+export const VerigateOperationalEvidenceDigestIntegrity = {
+  matches: 'matches',
+  mismatch: 'mismatch',
+  unavailable: 'unavailable',
+} as const;
+
+export interface VerigateOperationalEvidence {
+  capturedAt: string;
+  expiresAt: string;
+  scope: VerigateOperationalEvidenceScope;
+  retentionState: VerigateOperationalEvidenceRetentionState;
+  /**
+     * @minimum 0
+     * @maximum 25
+     */
+  sampledReceiptCount: number;
+  /**
+     * @minimum 0
+     * @maximum 25
+     */
+  recentRetainedCount: number;
+  latestReceiptId: string | null;
+  latestIssuedAt: string | null;
+  latestRetainedAt: string | null;
+  digestIntegrity: VerigateOperationalEvidenceDigestIntegrity;
+  transportConnected: boolean;
+  /**
+     * @minimum 0
+     * @maximum 25
+     */
+  sampledReceiptBoundAcknowledgements: number;
+  sourceHostVerified: false;
+  productionReady: false;
+  blockers: string[];
+}
+
 export type CatalogRuntimeReadinessSchema = typeof CatalogRuntimeReadinessSchema[keyof typeof CatalogRuntimeReadinessSchema];
 
 

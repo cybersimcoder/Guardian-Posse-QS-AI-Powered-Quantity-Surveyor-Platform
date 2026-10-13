@@ -208,6 +208,7 @@ import type {
   UnauthorizedResponse,
   UploadUrlRequest,
   UploadUrlResponse,
+  VerigateOperationalEvidence,
   WhiteLabelWorkspaceTelemetry
 } from './api.schemas';
 
@@ -237,6 +238,83 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetVerigateOperationalEvidenceUrl = () => {
+
+
+
+
+  return `/api/verigate/operational-evidence`
+}
+
+/**
+ * @summary Installation-admin VeriGate retention evidence; never physical issuer acceptance
+ */
+export const getVerigateOperationalEvidence = async ( options?: Parameters<typeof customFetch>[1]): Promise<VerigateOperationalEvidence> => {
+
+  return customFetch<VerigateOperationalEvidence>(getGetVerigateOperationalEvidenceUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetVerigateOperationalEvidenceQueryKey = () => {
+    return [
+    `/api/verigate/operational-evidence`
+    ] as const;
+    }
+
+
+export const getGetVerigateOperationalEvidenceQueryOptions = <TData = Awaited<ReturnType<typeof getVerigateOperationalEvidence>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVerigateOperationalEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetVerigateOperationalEvidenceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getVerigateOperationalEvidence>>> = ({ signal }) => getVerigateOperationalEvidence({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getVerigateOperationalEvidence>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetVerigateOperationalEvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof getVerigateOperationalEvidence>>>
+export type GetVerigateOperationalEvidenceQueryError = ErrorType<void>
+
+
+/**
+ * @summary Installation-admin VeriGate retention evidence; never physical issuer acceptance
+ */
+
+export function useGetVerigateOperationalEvidence<TData = Awaited<ReturnType<typeof getVerigateOperationalEvidence>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVerigateOperationalEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetVerigateOperationalEvidenceQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetCatalogRuntimeReadinessUrl = () => {
 

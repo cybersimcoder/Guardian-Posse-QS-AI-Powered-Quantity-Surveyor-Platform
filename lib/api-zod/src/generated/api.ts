@@ -9,6 +9,39 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Installation-admin VeriGate retention evidence; never physical issuer acceptance
+ */
+export const getVerigateOperationalEvidenceResponseSampledReceiptCountMin = 0;
+export const getVerigateOperationalEvidenceResponseSampledReceiptCountMax = 25;
+
+export const getVerigateOperationalEvidenceResponseRecentRetainedCountMin = 0;
+export const getVerigateOperationalEvidenceResponseRecentRetainedCountMax = 25;
+
+export const getVerigateOperationalEvidenceResponseSampledReceiptBoundAcknowledgementsMin = 0;
+export const getVerigateOperationalEvidenceResponseSampledReceiptBoundAcknowledgementsMax = 25;
+
+
+
+export const GetVerigateOperationalEvidenceResponse = zod.object({
+  "capturedAt": zod.string(),
+  "expiresAt": zod.string(),
+  "scope": zod.enum(['installation_admin_legacy_unbound']),
+  "retentionState": zod.enum(['recent', 'stale', 'empty', 'invalid']),
+  "sampledReceiptCount": zod.number().int().min(getVerigateOperationalEvidenceResponseSampledReceiptCountMin).max(getVerigateOperationalEvidenceResponseSampledReceiptCountMax),
+  "recentRetainedCount": zod.number().int().min(getVerigateOperationalEvidenceResponseRecentRetainedCountMin).max(getVerigateOperationalEvidenceResponseRecentRetainedCountMax),
+  "latestReceiptId": zod.string().nullable(),
+  "latestIssuedAt": zod.string().nullable(),
+  "latestRetainedAt": zod.string().nullable(),
+  "digestIntegrity": zod.enum(['matches', 'mismatch', 'unavailable']),
+  "transportConnected": zod.boolean(),
+  "sampledReceiptBoundAcknowledgements": zod.number().int().min(getVerigateOperationalEvidenceResponseSampledReceiptBoundAcknowledgementsMin).max(getVerigateOperationalEvidenceResponseSampledReceiptBoundAcknowledgementsMax),
+  "sourceHostVerified": zod.literal(false),
+  "productionReady": zod.literal(false),
+  "blockers": zod.array(zod.string())
+})
+
+
+/**
  * Named installation administrators only. Historical installation records and relay acknowledgements never establish current hardware or production acceptance.
  * @summary Read authorized installation evidence and separate runtime readiness signals
  */

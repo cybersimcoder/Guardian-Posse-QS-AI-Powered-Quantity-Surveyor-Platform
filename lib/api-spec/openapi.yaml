@@ -48,6 +48,23 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /verigate/operational-evidence:
+    get:
+      operationId: getVerigateOperationalEvidence
+      summary: Installation-admin VeriGate retention evidence; never physical issuer acceptance
+      responses:
+        "200":
+          description: Bounded retained-receipt sample and explicit production blockers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerigateOperationalEvidence"
+        "401":
+          description: Verified administrator session required
+        "403":
+          description: Administrator access required
+        "503":
+          description: Receipt source unavailable
   /nucleus/catalog-readiness:
     get:
       operationId: getCatalogRuntimeReadiness
@@ -4027,6 +4044,27 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    VerigateOperationalEvidence:
+      type: object
+      required: [capturedAt, expiresAt, scope, retentionState, sampledReceiptCount, recentRetainedCount, latestReceiptId, latestIssuedAt, latestRetainedAt, digestIntegrity, transportConnected, sampledReceiptBoundAcknowledgements, sourceHostVerified, productionReady, blockers]
+      properties:
+        capturedAt: { type: string }
+        expiresAt: { type: string }
+        scope: { type: string, enum: [installation_admin_legacy_unbound] }
+        retentionState: { type: string, enum: [recent, stale, empty, invalid] }
+        sampledReceiptCount: { type: integer, minimum: 0, maximum: 25 }
+        recentRetainedCount: { type: integer, minimum: 0, maximum: 25 }
+        latestReceiptId: { type: string, nullable: true }
+        latestIssuedAt: { type: string, nullable: true }
+        latestRetainedAt: { type: string, nullable: true }
+        digestIntegrity: { type: string, enum: [matches, mismatch, unavailable] }
+        transportConnected: { type: boolean }
+        sampledReceiptBoundAcknowledgements: { type: integer, minimum: 0, maximum: 25 }
+        sourceHostVerified: { type: boolean, enum: [false] }
+        productionReady: { type: boolean, enum: [false] }
+        blockers:
+          type: array
+          items: { type: string }
     CatalogRuntimeReadiness:
       type: object
       required: [schema, ownerEmail, ownerSource, observedAt, expiresAt, authorityAvailable, codebookMode, acceptanceState, installedRuntimeState, installedObservedAt, transportConnected, lastSuccessfulCheckin, receiptBoundAcknowledgements, verigateEvidenceState, sourceGaps, productionAccepted]

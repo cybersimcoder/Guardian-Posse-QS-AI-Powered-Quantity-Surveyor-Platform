@@ -43,3 +43,14 @@ sizing after hardware discovery; its chip description has not been verified.
 **How to apply:** Keep this demo-role change separate from the standing MacBook
 Hub baseline. Establish existing mini services before any cutover, preserve
 independent keys and custody, and require fresh target-bound receipt evidence.
+
+The operator confirmed an **existing GP Edge installation** on the mini and
+identified the MacBook model only as “3.1,” not an exact size or quantization.
+
+**Why:** A clean-install assumption would risk occupied services and existing
+custody; a model-family label cannot establish memory requirements.
+
+**How to apply:** Require read-only discovery and reviewed cutover before host
+changes. Propose Llama 3.1 8B for the reported 24 GB without silently switching
+models, pulling weights, copying identities or treating sparse use as lower
+loaded-model memory consumption.

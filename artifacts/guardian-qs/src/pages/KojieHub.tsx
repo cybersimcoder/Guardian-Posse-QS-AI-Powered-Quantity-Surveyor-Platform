@@ -29,6 +29,8 @@ import { NucleusOperatorTelemetry } from "@/components/NucleusOperatorTelemetry"
 import { isSuperAdminEmail } from "@workspace/admin-emails";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import FleetDeployTab from "@/components/FleetDeployTab";
+import { VerigateOperationalEvidencePanel } from "@/components/VerigateOperationalEvidencePanel";
+import { HubDemoProfileNote } from "@/components/HubDemoProfileNote";
 import { EdgePresencePanel } from "@/components/EdgePresencePanel";
 import { GovernanceFlowModal } from "@/components/GovernanceFlowModal";
 
@@ -3671,6 +3673,8 @@ export default function KojieHub() {
         {/* ── VeriGate + AuthentiAAD ───────────────────────────────────────── */}
         <section id="hub-section-verigate">
           <SectionHeader icon={Key} label="VeriGate + AuthentiAAD" color="rose" />
+          <HubDemoProfileNote />
+          <VerigateOperationalEvidencePanel />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <button onClick={() => setLoc("/vcg-trade-governance")}
               className="rounded-xl border border-rose-800/50 bg-rose-950/10 hover:border-rose-600/60 p-5 flex flex-col gap-2 text-left transition-all">

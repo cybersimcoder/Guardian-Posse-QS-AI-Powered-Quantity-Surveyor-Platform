@@ -280,4 +280,5 @@
   .dc-telemetry-modal { padding: 18px; }
   .dc-telemetry-modal .dc-telemetry { padding: 0; border: 0; }
   .dc-telemetry-modal .dc-live-stat .dc-mono { letter-spacing: 0; font-size: 9px; }
-}
+}.dc-vg { margin: 24px 0; }
+.dc-vg .dc-live-list li { display: block; }
