@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { spawnSync } from "node:child_process";
 import { collectSecurity } from "./collect-mac-hub-security.mjs";
 import { buildReceipt } from "./installation-receipt.mjs";
@@ -82,4 +83,35 @@ test("all-in-one receipts cannot omit or opt out of the native security requirem
   const observed = buildReceipt({ ...config, readiness: { ...readiness, nativeSecurity: true } });
   assert.equal(observed.status, "READY"); // Synthetic availability receipt only.
   assert.equal(observed.integrity.authenticity, "not-authenticated");
+});
+
+test("installer probes native esbuild in its owning package and fails closed", () => {
+  const source = fs.readFileSync(path.join(root, "scripts/offline/install-mac-hub.sh"), "utf8");
+  const probe = source.match(/^pnpm[^\n]*exec esbuild --version \|\|\n  die "[^"\n]+"/m)?.[0];
+  assert.ok(probe, "production esbuild gate must remain explicit");
+  assert.ok(source.indexOf(probe) < source.indexOf("pnpm run build:sovereign-release ||"));
+  assert.ok(source.indexOf(probe) < source.indexOf('if ! node "$REPO_ROOT/scripts/offline/configure-local-hub-auth.cjs"'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hub-esbuild-scope-"));
+  try {
+    fs.writeFileSync(path.join(dir, "pnpm"), `#!/bin/sh
+[ "$*" = "--filter @workspace/api-server exec esbuild --version" ] || exit 88
+printf '0.28.2\\n'
+exit "$PROBE_STATUS"
+`, { mode: 0o700 });
+    for (const status of ["0", "1", "127"]) {
+      const result = spawnSync("bash", ["-c",
+        `set -euo pipefail\ndie() { printf '%s\\n' "$1" >&2; exit 1; }\n${probe}\nprintf 'GATE_PASSED\\n'`],
+      { encoding: "utf8", env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, PROBE_STATUS: status } });
+      if (status === "0") {
+        assert.equal(result.status, 0, result.stderr);
+        assert.match(result.stdout, /GATE_PASSED/);
+      } else {
+        assert.notEqual(result.status, 0);
+        assert.match(result.stderr, /Qualified native esbuild binary is unavailable/);
+        assert.doesNotMatch(result.stdout, /GATE_PASSED/);
+      }
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

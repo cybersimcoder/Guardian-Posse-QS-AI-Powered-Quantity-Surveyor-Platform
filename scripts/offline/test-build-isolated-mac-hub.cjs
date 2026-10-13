@@ -111,8 +111,17 @@ test("exact pin, clean source and Mac case collisions are enforced", t => {
   fs.writeFileSync(path.join(f.source, "untracked"), "x");
   assert.throws(f.snapshot, /not clean/);
   fs.unlinkSync(path.join(f.source, "untracked"));
-  fs.writeFileSync(path.join(f.source, "Case"), "a"); fs.writeFileSync(path.join(f.source, "case"), "b");
-  f.git("add", "."); f.git("commit", "-qm", "Synthetic collision");
+  // A case-insensitive Mac volume cannot create two distinct file bodies.
+  // Explicitly construct the colliding Git tree with identical bytes so its
+  // worktree remains clean on both filesystem types. Production must reject it.
+  fs.writeFileSync(path.join(f.source, "Case"), "a"); fs.writeFileSync(path.join(f.source, "case"), "a");
+  const blob = f.git("hash-object", "-w", path.join(f.source, "Case"));
+  for (const name of ["Case", "case"])
+    f.git("update-index", "--add", "--cacheinfo", `100644,${blob},${name}`);
+  f.git("commit", "-qm", "Synthetic collision");
+  const names = f.git("ls-tree", "--name-only", "HEAD").split("\n");
+  assert.ok(names.includes("Case") && names.includes("case"));
+  assert.equal(f.git("status", "--porcelain"), "");
   assert.throws(() => inspectSource(f.source, f.git("rev-parse", "HEAD"), f.home), /collision/);
 });
 test("hidden index flags and working Hub destinations are refused", t => {

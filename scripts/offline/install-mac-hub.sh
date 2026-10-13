@@ -891,7 +891,8 @@ else
 fi
 # Do not blanket-approve dependency hooks. Delivered platform binaries must
 # already be usable; a missing binary stops before credentials/schema/activation.
-pnpm exec esbuild --version ||
+# esbuild is declared in the API package, not the workspace root.
+pnpm --filter @workspace/api-server exec esbuild --version ||
   die "Qualified native esbuild binary is unavailable. Preserve this attempt; do not enable all dependency hooks."
 pnpm run build:sovereign-release ||
   die "Qualified SDK/API/frontend build or integrity gate failed; refusing credential/schema/activation steps."

@@ -7,7 +7,9 @@ const { failLauncherWrite } = require("./launcher-write-fault-fixture.cjs");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const quote = s => "'" + s.replace(/'/g, "'\\''") + "'";
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-retained-'quoted-"));
+  // macOS temporary paths may use /var while the repair resolves /private/var.
+  // Record the canonical fixture path without weakening the real wrapper check.
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gp-retained-'quoted-")));
   fs.chmodSync(root, 0o700);
   const put = (p, bytes) => {
     fs.mkdirSync(path.dirname(path.join(root, p)), {recursive:true,mode:0o700});
@@ -59,6 +61,17 @@ function fixture() {
   };
   return {root,options,snapshot,cleanup:()=>fs.rmSync(root,{recursive:true,force:true})};
 }
+test("linked temporary parent still exercises the real toolchain and failure gates", () => {
+  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gp-tmp-alias-")));
+  const alias = path.join(base, "alias"), target = path.join(base, "target");
+  try {
+    fs.mkdirSync(target, { mode: 0o700 });
+    fs.symlinkSync(target, alias, "dir");
+    const child = spawnSync(process.execPath, ["--test", "--test-name-pattern=^(creates one quoted launcher|interrupted retained)",
+      __filename], { encoding: "utf8", env: { ...process.env, TMPDIR: alias, TMP: alias, TEMP: alias } });
+    assert.equal(child.status, 0, child.stdout + child.stderr);
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+});
 test("creates one quoted launcher, preserves records, does not execute CLI, refuses rerun", () => {
   const f=fixture();
   try {

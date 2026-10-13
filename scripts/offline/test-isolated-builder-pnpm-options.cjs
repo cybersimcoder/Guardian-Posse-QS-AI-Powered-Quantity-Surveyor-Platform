@@ -4,6 +4,25 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os");
 const { spawnSync, execFileSync } = require("node:child_process");
 const builder = fs.readFileSync(path.join(__dirname, "build-isolated-mac-hub.cjs"), "utf8");
+function existingPnpmCli() {
+  // pnpm lifecycle supplies the already selected CLI. Run that exact file under
+  // the selected Node: a HOME-dependent Corepack shim would otherwise search
+  // the disposable private HOME for a manager and try a forbidden download.
+  let candidate = process.env.npm_execpath;
+  if (!candidate) {
+    for (const dir of (process.env.PATH || "").split(path.delimiter)) {
+      const file = path.join(dir, "pnpm");
+      try { fs.accessSync(file, fs.constants.X_OK); candidate = file; break; } catch {}
+    }
+  }
+  assert.ok(candidate && path.isAbsolute(candidate), "Run the regression gate with the existing pnpm 10.26.1");
+  const cli = fs.realpathSync(candidate);
+  assert.ok(fs.statSync(cli).isFile(), "Selected pnpm CLI must be a regular file");
+  assert.doesNotMatch(fs.readFileSync(cli, "utf8").slice(0, 512),
+    /^#![^\n]*(?:\/(?:ba|z)?sh|\/env\s+(?:ba|z)?sh)(?:\s|$)/,
+    "Run through pnpm run test:mac-nucleus-build to resolve a HOME-dependent shell shim");
+  return cli;
+}
 test("builder keeps ignore-pnpmfile as a config value, not an unsupported exec option", () => {
   assert.ok(builder.includes('const common = ["--config.ignore-pnpmfile=true"];'));
   assert.ok(!builder.includes('const common = ["--ignore-pnpmfile"];'));
@@ -29,8 +48,12 @@ test("typed numeric retry flags pass a real frozen offline tarball install; gene
     NPM_CONFIG_GLOBALCONFIG:path.join(home,"global.npmrc"),
     NPM_CONFIG_IGNORE_PNPMFILE:"true",NPM_CONFIG_IGNORE_SCRIPTS:"true"};
   const flags = ["--network-concurrency=4","--fetch-retries=3","--fetch-timeout=180000"];
-  const run = args => spawnSync("pnpm", ["--config.ignore-pnpmfile=true",...args],
+  const cli = existingPnpmCli();
+  const run = args => spawnSync(process.execPath, [cli, "--config.ignore-pnpmfile=true",...args],
     {cwd:root,env,encoding:"utf8",timeout:30000});
+  const version = run(["--version"]);
+  assert.equal(version.status, 0, version.stdout + version.stderr);
+  assert.equal(version.stdout.trim(), "10.26.1");
   const lock = run(["install","--offline","--lockfile-only","--ignore-scripts",
     "--store-dir",path.join(root,"store"),...flags]);
   assert.equal(lock.status,0,lock.stdout+lock.stderr);
@@ -64,7 +87,8 @@ test("pnpm 10.26.1 version/install/exec/run accept the config flag with early ho
     HOME: home, CI: "true", LANG: "C", LC_ALL: "C", COREPACK_ENABLE_NETWORK: "0",
     NPM_CONFIG_USERCONFIG: userConfig, NPM_CONFIG_GLOBALCONFIG: globalConfig, NPM_CONFIG_IGNORE_SCRIPTS: "true",
     NPM_CONFIG_IGNORE_PNPMFILE: "true" };
-  const run = (args, extra = {}) => spawnSync("pnpm", args, { cwd: root, env: { ...env, ...extra }, encoding: "utf8", timeout: 30000 });
+  const cli = existingPnpmCli();
+  const run = (args, extra = {}) => spawnSync(process.execPath, [cli, ...args], { cwd: root, env: { ...env, ...extra }, encoding: "utf8", timeout: 30000 });
   const v = run(["--config.ignore-pnpmfile=true", "--version"]); assert.equal(v.status, 0, v.stdout + v.stderr); assert.equal(v.stdout.trim(), "10.26.1");
   const control = run(["install", "--offline", "--lockfile-only", "--frozen-lockfile", "--ignore-scripts"],
     { NPM_CONFIG_IGNORE_PNPMFILE: "false" });
@@ -76,4 +100,18 @@ test("pnpm 10.26.1 version/install/exec/run accept the config flag with early ho
   assert.equal(exec.status, 0, exec.stdout + exec.stderr); assert.match(exec.stdout, /EXEC_PASSED/);
   const script = run(["--config.ignore-pnpmfile=true", "--filter", "@workspace/api-server", "run", "probe"]);
   assert.equal(script.status, 0, script.stdout + script.stderr); assert.match(script.stdout, /PROBE_PASSED/);
+});
+test("HOME-dependent pnpm shim cannot replace the selected CLI in private fixtures", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-pnpm-shim-control-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const log = path.join(root, "shim-ran"), shim = path.join(root, "pnpm");
+  fs.writeFileSync(shim, `#!/bin/sh\nprintf 'UNEXPECTED_SHIM\\n' > '${log}'\nexit 99\n`, { mode: 0o700 });
+  const child = spawnSync(process.execPath, ["--test",
+    "--test-name-pattern=^(typed numeric retry|pnpm 10.26.1 version)", __filename], {
+    env: { ...process.env, npm_execpath: existingPnpmCli(),
+      PATH: root + path.delimiter + process.env.PATH, COREPACK_ENABLE_NETWORK: "0" },
+    encoding: "utf8", timeout: 90000,
+  });
+  assert.equal(child.status, 0, child.stdout + child.stderr);
+  assert.equal(fs.existsSync(log), false);
 });
