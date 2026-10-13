@@ -27,6 +27,7 @@ import type {
   AskQuestionRequest,
   BadRequestResponse,
   BoqItem,
+  CandidateBridgeInput,
   CatalogRuntimeReadiness,
   CheckOTComplyReadObservationBody,
   CnAppealInput,
@@ -56,6 +57,10 @@ import type {
   CrmActivityInput,
   CrmAuditEntry,
   CrmAuditVerification,
+  CrmCandidate,
+  CrmCandidateDetail,
+  CrmCandidateList,
+  CrmCandidateUpdate,
   CrmContact,
   CrmContactInput,
   CrmContactUpdate,
@@ -72,6 +77,7 @@ import type {
   DcglRegulatoryRunResponse,
   EmptyObjectInput,
   ErrorEnvelope,
+  FindRecruitingCandidateCrmLink200,
   ForbiddenResponse,
   FpeActivity,
   FpeActivityUpdate,
@@ -103,6 +109,7 @@ import type {
   GeospatialGovernanceEventRecord,
   GeospatialGovernanceReceipt,
   GetCrmAuditTrailParams,
+  GetCrmCandidateRelationshipParams,
   GetLocalGovernorEvidenceParams,
   GetLocalHubLearningCensus200,
   GetLocalHubLearningPacks200,
@@ -152,6 +159,7 @@ import type {
   LinkRecruitingResumeCandidateBody,
   ListCnAuditParams,
   ListCrmActivitiesParams,
+  ListCrmCandidatesParams,
   ListCrmContactsParams,
   ListCrmDealsParams,
   ListFpeActivitiesParams,
@@ -248,6 +256,413 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getBridgeRecruitingCandidateToCrmUrl = () => {
+
+
+
+
+  return `/api/recruiter/crm-candidates`
+}
+
+/**
+ * @summary Explicitly share an owned real candidate and bounded history with CRM
+ */
+export const bridgeRecruitingCandidateToCrm = async (candidateBridgeInput: CandidateBridgeInput, options?: Parameters<typeof customFetch>[1]): Promise<CrmCandidate> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CrmCandidate>(getBridgeRecruitingCandidateToCrmUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(candidateBridgeInput)
+  }
+);}
+
+
+
+
+
+export const getBridgeRecruitingCandidateToCrmMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bridgeRecruitingCandidateToCrm>>, TError,BridgeRecruitingCandidateToCrmMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof bridgeRecruitingCandidateToCrm>>, TError,BridgeRecruitingCandidateToCrmMutationVariables, TContext> => {
+
+const mutationKey = ['bridgeRecruitingCandidateToCrm'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bridgeRecruitingCandidateToCrm>>, BridgeRecruitingCandidateToCrmMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  bridgeRecruitingCandidateToCrm(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BridgeRecruitingCandidateToCrmMutationResult = NonNullable<Awaited<ReturnType<typeof bridgeRecruitingCandidateToCrm>>>
+    export type BridgeRecruitingCandidateToCrmMutationBody = BodyType<CandidateBridgeInput>
+    export type BridgeRecruitingCandidateToCrmMutationError = ErrorType<void>
+    export type BridgeRecruitingCandidateToCrmMutationVariables = {data: BodyType<CandidateBridgeInput>}
+
+    /**
+ * @summary Explicitly share an owned real candidate and bounded history with CRM
+ */
+export const useBridgeRecruitingCandidateToCrm = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bridgeRecruitingCandidateToCrm>>, TError,BridgeRecruitingCandidateToCrmMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof bridgeRecruitingCandidateToCrm>>,
+        TError,
+        BridgeRecruitingCandidateToCrmMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBridgeRecruitingCandidateToCrmMutationOptions(options));
+    }
+
+export const getListCrmCandidatesUrl = (params?: ListCrmCandidatesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/candidates?${stringifiedParams}` : `/api/crm/candidates`
+}
+
+/**
+ * @summary Shared candidate relationships with live CRM details
+ */
+export const listCrmCandidates = async (params?: ListCrmCandidatesParams, options?: Parameters<typeof customFetch>[1]): Promise<CrmCandidateList> => {
+
+  return customFetch<CrmCandidateList>(getListCrmCandidatesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCrmCandidatesQueryKey = (params?: ListCrmCandidatesParams,) => {
+    return [
+    `/api/crm/candidates`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListCrmCandidatesQueryOptions = <TData = Awaited<ReturnType<typeof listCrmCandidates>>, TError = ErrorType<void>>(params?: ListCrmCandidatesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCrmCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCrmCandidatesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCrmCandidates>>> = ({ signal }) => listCrmCandidates(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCrmCandidates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCrmCandidatesQueryResult = NonNullable<Awaited<ReturnType<typeof listCrmCandidates>>>
+export type ListCrmCandidatesQueryError = ErrorType<void>
+
+
+/**
+ * @summary Shared candidate relationships with live CRM details
+ */
+
+export function useListCrmCandidates<TData = Awaited<ReturnType<typeof listCrmCandidates>>, TError = ErrorType<void>>(
+ params?: ListCrmCandidatesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCrmCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCrmCandidatesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCrmCandidateRelationshipUrl = (id: number,
+    params?: GetCrmCandidateRelationshipParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/candidates/${id}?${stringifiedParams}` : `/api/crm/candidates/${id}`
+}
+
+/**
+ * @summary Retained candidate history without resume bytes or private mail bodies
+ */
+export const getCrmCandidateRelationship = async (id: number,
+    params?: GetCrmCandidateRelationshipParams, options?: Parameters<typeof customFetch>[1]): Promise<CrmCandidateDetail> => {
+
+  return customFetch<CrmCandidateDetail>(getGetCrmCandidateRelationshipUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCrmCandidateRelationshipQueryKey = (id: number,
+    params?: GetCrmCandidateRelationshipParams,) => {
+    return [
+    `/api/crm/candidates/${id}`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCrmCandidateRelationshipQueryOptions = <TData = Awaited<ReturnType<typeof getCrmCandidateRelationship>>, TError = ErrorType<void>>(id: number,
+    params?: GetCrmCandidateRelationshipParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCrmCandidateRelationship>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCrmCandidateRelationshipQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCrmCandidateRelationship>>> = ({ signal }) => getCrmCandidateRelationship(id,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCrmCandidateRelationship>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCrmCandidateRelationshipQueryResult = NonNullable<Awaited<ReturnType<typeof getCrmCandidateRelationship>>>
+export type GetCrmCandidateRelationshipQueryError = ErrorType<void>
+
+
+/**
+ * @summary Retained candidate history without resume bytes or private mail bodies
+ */
+
+export function useGetCrmCandidateRelationship<TData = Awaited<ReturnType<typeof getCrmCandidateRelationship>>, TError = ErrorType<void>>(
+ id: number,
+    params?: GetCrmCandidateRelationshipParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCrmCandidateRelationship>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCrmCandidateRelationshipQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateCrmCandidateRelationshipUrl = (id: number,) => {
+
+
+
+
+  return `/api/crm/candidates/${id}`
+}
+
+/**
+ * @summary Record an explicit relationship update and follow-up without changing job stages
+ */
+export const updateCrmCandidateRelationship = async (id: number,
+    crmCandidateUpdate: CrmCandidateUpdate, options?: Parameters<typeof customFetch>[1]): Promise<CrmCandidate> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CrmCandidate>(getUpdateCrmCandidateRelationshipUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(crmCandidateUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateCrmCandidateRelationshipMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCrmCandidateRelationship>>, TError,UpdateCrmCandidateRelationshipMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCrmCandidateRelationship>>, TError,UpdateCrmCandidateRelationshipMutationVariables, TContext> => {
+
+const mutationKey = ['updateCrmCandidateRelationship'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCrmCandidateRelationship>>, UpdateCrmCandidateRelationshipMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateCrmCandidateRelationship(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCrmCandidateRelationshipMutationResult = NonNullable<Awaited<ReturnType<typeof updateCrmCandidateRelationship>>>
+    export type UpdateCrmCandidateRelationshipMutationBody = BodyType<CrmCandidateUpdate>
+    export type UpdateCrmCandidateRelationshipMutationError = ErrorType<void>
+    export type UpdateCrmCandidateRelationshipMutationVariables = {id: number;data: BodyType<CrmCandidateUpdate>}
+
+    /**
+ * @summary Record an explicit relationship update and follow-up without changing job stages
+ */
+export const useUpdateCrmCandidateRelationship = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCrmCandidateRelationship>>, TError,UpdateCrmCandidateRelationshipMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateCrmCandidateRelationship>>,
+        TError,
+        UpdateCrmCandidateRelationshipMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateCrmCandidateRelationshipMutationOptions(options));
+    }
+
+export const getFindRecruitingCandidateCrmLinkUrl = (contactId: number,) => {
+
+
+
+
+  return `/api/recruiter/crm-candidates/${contactId}`
+}
+
+/**
+ * @summary Find the current operator's stable candidate CRM link
+ */
+export const findRecruitingCandidateCrmLink = async (contactId: number, options?: Parameters<typeof customFetch>[1]): Promise<FindRecruitingCandidateCrmLink200> => {
+
+  return customFetch<FindRecruitingCandidateCrmLink200>(getFindRecruitingCandidateCrmLinkUrl(contactId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getFindRecruitingCandidateCrmLinkQueryKey = (contactId: number,) => {
+    return [
+    `/api/recruiter/crm-candidates/${contactId}`
+    ] as const;
+    }
+
+
+export const getFindRecruitingCandidateCrmLinkQueryOptions = <TData = Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>, TError = ErrorType<void>>(contactId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFindRecruitingCandidateCrmLinkQueryKey(contactId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>> = ({ signal }) => findRecruitingCandidateCrmLink(contactId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: contactId !== null && contactId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type FindRecruitingCandidateCrmLinkQueryResult = NonNullable<Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>>
+export type FindRecruitingCandidateCrmLinkQueryError = ErrorType<void>
+
+
+/**
+ * @summary Find the current operator's stable candidate CRM link
+ */
+
+export function useFindRecruitingCandidateCrmLink<TData = Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>, TError = ErrorType<void>>(
+ contactId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof findRecruitingCandidateCrmLink>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getFindRecruitingCandidateCrmLinkQueryOptions(contactId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetRecruiterReadinessUrl = () => {
 

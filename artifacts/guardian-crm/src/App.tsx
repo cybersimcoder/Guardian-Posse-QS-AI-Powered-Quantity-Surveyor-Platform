@@ -40,6 +40,8 @@ import PiNodeStatusEditor from "@/pages/PiNodeStatusEditor";
 import SovereignPiFleet from "@/pages/SovereignPiFleet";
 import OfflineRecruiting from "@/pages/OfflineRecruiting";
 import ConventionHub from "@/pages/ConventionHub";
+import CandidateList from "@/pages/CandidateList";
+import CandidateDetail from "@/pages/CandidateDetail";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -58,6 +60,8 @@ function Router() {
         <Route path="/"><CrmDataRoute component={Dashboard} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/contacts"><CrmDataRoute component={ContactList} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/contacts/:id"><CrmDataRoute component={ContactDetail} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/candidates"><CrmDataRoute component={CandidateList} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/candidates/:id"><CrmDataRoute component={CandidateDetail} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/clients"><CrmDataRoute component={ClientList} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/clients/:id"><CrmDataRoute component={ClientList} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/deals"><CrmDataRoute component={DealList} clerkAvailable={clerkAvailable} /></Route>

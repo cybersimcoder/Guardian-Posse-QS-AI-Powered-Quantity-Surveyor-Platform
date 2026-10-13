@@ -5,6 +5,81 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface CandidateBridgeInput {
+  /** @minimum 1 */
+  contactId: number;
+  /** @minimum 1 */
+  crmContactId?: number;
+  confirmedLive: true;
+  shareHistory: true;
+}
+
+export type CrmCandidateStage = typeof CrmCandidateStage[keyof typeof CrmCandidateStage];
+
+
+export const CrmCandidateStage = {
+  active: 'active',
+  placed: 'placed',
+  on_assignment: 'on_assignment',
+  available: 'available',
+  alumni: 'alumni',
+  archived: 'archived',
+} as const;
+
+export interface CrmCandidateUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  notes: string;
+  lifecycleStage?: CrmCandidateStage;
+  nextFollowUpAt?: string | null;
+}
+
+export interface CrmCandidate {
+  id: number;
+  sourceContactId: number;
+  crmContactId: number;
+  candidateName: string;
+  email: string | null;
+  phone: string | null;
+  company: string | null;
+  title: string | null;
+  lifecycleStage: CrmCandidateStage;
+  nextFollowUpAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  sourceAvailable: boolean;
+}
+
+export type CrmCandidateEventDetails = { [key: string]: unknown };
+
+export interface CrmCandidateEvent {
+  id: number;
+  kind: string;
+  title: string;
+  notes: string | null;
+  occurredAt: string | null;
+  recordedAt: string;
+  sourceType: string;
+  sourceId: string | null;
+  actorEmail: string | null;
+  details: CrmCandidateEventDetails;
+}
+
+export interface CrmCandidateList {
+  candidates: CrmCandidate[];
+  hasMore: boolean;
+  asOf: string;
+}
+
+export interface CrmCandidateDetail {
+  candidate: CrmCandidate;
+  events: CrmCandidateEvent[];
+  hasMore: boolean;
+  limitations: string[];
+}
+
 export type RecruiterReadinessScope = typeof RecruiterReadinessScope[keyof typeof RecruiterReadinessScope];
 
 
@@ -4724,6 +4799,29 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ListCrmCandidatesParams = {
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+/**
+ * @minimum 1
+ */
+beforeId?: number;
+};
+
+export type GetCrmCandidateRelationshipParams = {
+/**
+ * @minimum 1
+ */
+beforeEventId?: number;
+};
+
+export type FindRecruitingCandidateCrmLink200 = {
+  candidate: CrmCandidate | null;
+};
 
 export type GetScoutCandidateTracking200TrackingItemStages = {[key: string]: number};
 

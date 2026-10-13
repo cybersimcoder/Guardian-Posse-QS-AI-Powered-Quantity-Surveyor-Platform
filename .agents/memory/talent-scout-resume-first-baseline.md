@@ -27,3 +27,17 @@ event dates; never manufacture lifecycle events, adopt demos as live records,
 or silently widen access when moving owner-scoped history into shared CRM.
 Ongoing tracking does not override lawful retention, consent or deletion
 requirements.
+
+The CRM bridge uses the shared workspace: signed-in CRM users may see approved
+candidate details and lifecycle history, while resume files stay separately
+protected. An owned candidate must be explicitly confirmed as real before
+sharing; name or email similarity alone does not authorize identity merging.
+
+**Why:** On 2026-10-13 the user explicitly chose “Shared CRM workspace” over
+owner-only CRM visibility.
+
+**How to apply:** Sharing a relationship does not grant access to the source
+owner's private recruiting endpoints or documents. Keep future source
+projections bound to that owner and candidate identity. Preserve historical
+facts and their uncertainty; shared CRM edits must not silently rewrite
+job-specific stages or resume-version associations.

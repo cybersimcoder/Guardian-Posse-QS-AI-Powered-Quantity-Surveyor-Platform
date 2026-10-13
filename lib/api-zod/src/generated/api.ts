@@ -9,6 +9,188 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Explicitly share an owned real candidate and bounded history with CRM
+ */
+
+
+
+
+export const BridgeRecruitingCandidateToCrmBody = zod.object({
+  "contactId": zod.number().int().min(1),
+  "crmContactId": zod.number().int().min(1).optional(),
+  "confirmedLive": zod.literal(true),
+  "shareHistory": zod.literal(true)
+})
+
+export const BridgeRecruitingCandidateToCrmResponse = zod.object({
+  "id": zod.number().int(),
+  "sourceContactId": zod.number().int(),
+  "crmContactId": zod.number().int(),
+  "candidateName": zod.string(),
+  "email": zod.string().nullable(),
+  "phone": zod.string().nullable(),
+  "company": zod.string().nullable(),
+  "title": zod.string().nullable(),
+  "lifecycleStage": zod.enum(['active', 'placed', 'on_assignment', 'available', 'alumni', 'archived']),
+  "nextFollowUpAt": zod.date().nullable(),
+  "createdAt": zod.date(),
+  "updatedAt": zod.date(),
+  "sourceAvailable": zod.boolean()
+})
+
+
+/**
+ * @summary Shared candidate relationships with live CRM details
+ */
+export const listCrmCandidatesQueryLimitDefault = 50;
+export const listCrmCandidatesQueryLimitMax = 100;
+
+
+
+
+export const ListCrmCandidatesQueryParams = zod.object({
+  "limit": zod.coerce.number().int().min(1).max(listCrmCandidatesQueryLimitMax).default(listCrmCandidatesQueryLimitDefault),
+  "beforeId": zod.coerce.number().int().min(1).optional()
+})
+
+export const ListCrmCandidatesResponse = zod.object({
+  "candidates": zod.array(zod.object({
+  "id": zod.number().int(),
+  "sourceContactId": zod.number().int(),
+  "crmContactId": zod.number().int(),
+  "candidateName": zod.string(),
+  "email": zod.string().nullable(),
+  "phone": zod.string().nullable(),
+  "company": zod.string().nullable(),
+  "title": zod.string().nullable(),
+  "lifecycleStage": zod.enum(['active', 'placed', 'on_assignment', 'available', 'alumni', 'archived']),
+  "nextFollowUpAt": zod.date().nullable(),
+  "createdAt": zod.date(),
+  "updatedAt": zod.date(),
+  "sourceAvailable": zod.boolean()
+})),
+  "hasMore": zod.boolean(),
+  "asOf": zod.date()
+})
+
+
+/**
+ * @summary Retained candidate history without resume bytes or private mail bodies
+ */
+
+
+
+export const GetCrmCandidateRelationshipParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+
+
+
+export const GetCrmCandidateRelationshipQueryParams = zod.object({
+  "beforeEventId": zod.coerce.number().int().min(1).optional()
+})
+
+export const GetCrmCandidateRelationshipResponse = zod.object({
+  "candidate": zod.object({
+  "id": zod.number().int(),
+  "sourceContactId": zod.number().int(),
+  "crmContactId": zod.number().int(),
+  "candidateName": zod.string(),
+  "email": zod.string().nullable(),
+  "phone": zod.string().nullable(),
+  "company": zod.string().nullable(),
+  "title": zod.string().nullable(),
+  "lifecycleStage": zod.enum(['active', 'placed', 'on_assignment', 'available', 'alumni', 'archived']),
+  "nextFollowUpAt": zod.date().nullable(),
+  "createdAt": zod.date(),
+  "updatedAt": zod.date(),
+  "sourceAvailable": zod.boolean()
+}),
+  "events": zod.array(zod.object({
+  "id": zod.number().int(),
+  "kind": zod.string(),
+  "title": zod.string(),
+  "notes": zod.string().nullable(),
+  "occurredAt": zod.date().nullable(),
+  "recordedAt": zod.date(),
+  "sourceType": zod.string(),
+  "sourceId": zod.string().nullable(),
+  "actorEmail": zod.string().nullable(),
+  "details": zod.record(zod.string(), zod.unknown())
+})),
+  "hasMore": zod.boolean(),
+  "limitations": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Record an explicit relationship update and follow-up without changing job stages
+ */
+
+
+
+export const UpdateCrmCandidateRelationshipParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateCrmCandidateRelationshipBodyNotesMax = 4000;
+
+
+
+export const UpdateCrmCandidateRelationshipBody = zod.object({
+  "notes": zod.string().min(1).max(updateCrmCandidateRelationshipBodyNotesMax),
+  "lifecycleStage": zod.enum(['active', 'placed', 'on_assignment', 'available', 'alumni', 'archived']).optional(),
+  "nextFollowUpAt": zod.date().nullish()
+})
+
+export const UpdateCrmCandidateRelationshipResponse = zod.object({
+  "id": zod.number().int(),
+  "sourceContactId": zod.number().int(),
+  "crmContactId": zod.number().int(),
+  "candidateName": zod.string(),
+  "email": zod.string().nullable(),
+  "phone": zod.string().nullable(),
+  "company": zod.string().nullable(),
+  "title": zod.string().nullable(),
+  "lifecycleStage": zod.enum(['active', 'placed', 'on_assignment', 'available', 'alumni', 'archived']),
+  "nextFollowUpAt": zod.date().nullable(),
+  "createdAt": zod.date(),
+  "updatedAt": zod.date(),
+  "sourceAvailable": zod.boolean()
+})
+
+
+/**
+ * @summary Find the current operator's stable candidate CRM link
+ */
+
+
+
+export const FindRecruitingCandidateCrmLinkParams = zod.object({
+  "contactId": zod.coerce.number().int().min(1)
+})
+
+export const FindRecruitingCandidateCrmLinkResponse = zod.object({
+  "candidate": zod.object({
+  "id": zod.number().int(),
+  "sourceContactId": zod.number().int(),
+  "crmContactId": zod.number().int(),
+  "candidateName": zod.string(),
+  "email": zod.string().nullable(),
+  "phone": zod.string().nullable(),
+  "company": zod.string().nullable(),
+  "title": zod.string().nullable(),
+  "lifecycleStage": zod.enum(['active', 'placed', 'on_assignment', 'available', 'alumni', 'archived']),
+  "nextFollowUpAt": zod.date().nullable(),
+  "createdAt": zod.date(),
+  "updatedAt": zod.date(),
+  "sourceAvailable": zod.boolean()
+}).nullable()
+})
+
+
+/**
  * @summary Read scoped Talent Scout production-readiness observations
  */
 export const getRecruiterReadinessResponseCleanupApprovedScoutsMin = 0;

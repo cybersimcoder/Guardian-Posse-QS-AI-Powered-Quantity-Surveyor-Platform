@@ -20,6 +20,7 @@ import {
   FolderOpen,
   MapPin,
   Menu,
+  UserCheck,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useState, useEffect } from "react";
@@ -47,6 +48,7 @@ const navigationGroups = [
       { name: "Convention Tracker", href: "/convention", icon: MapPin },
       { name: "Lead Pipeline", href: "/leads", icon: TrendingUp },
       { name: "Contacts", href: "/contacts", icon: Users },
+      { name: "Candidates", href: "/candidates", icon: UserCheck, description: "Bridged recruiting lifecycle" },
       { name: "Clients", href: "/clients", icon: Building2 },
     ],
   },

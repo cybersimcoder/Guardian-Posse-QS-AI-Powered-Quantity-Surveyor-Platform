@@ -198,6 +198,11 @@ crmRouter.delete("/contacts/:id", async (req, res) => {
     });
     res.status(204).send();
   } catch (err) {
+    const pgError = err as { code?: string; cause?: { code?: string } } | null;
+    if ((pgError?.code ?? pgError?.cause?.code) === "23503") {
+      res.status(409).json({ error: "Contact has retained CRM relationships or history. Archive the candidate relationship instead of deleting its identity." });
+      return;
+    }
     res.status(500).json({ error: "Internal server error" });
   }
 });

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Download, Loader2, Star, Trash2, Upload, ExternalLink } from "lucide-react";
 import { uploadMyResume } from "@/lib/api";
+import { CandidateCrmBridge } from "@/components/CandidateCrmBridge";
 import { ResumeBatchUpload } from "@/components/ResumeBatchUpload";
 import {
   APPLICATION_STATUSES, applicationSourceLabel, careerKeys, type ManualApplicationInput, createCareerApplication, deleteCareerApplication, downloadCareerOriginal,
@@ -373,6 +374,7 @@ export function CandidateCareerWorkspace({ scoutId, initialResumeKey, personal }
                   onChange={(e) => { const f = e.target.files?.[0]; if (f) upload.mutate(f); e.target.value = ""; }} />
               </label>
             )}
+            {mode === "candidates" && cand && <CandidateCrmBridge key={`${cand.contactId}`} contactId={cand.contactId} candidateName={cand.name} />}
             {mode === "candidates" && cand && (
               <div data-testid="career-add-version">
                 <p className="mb-1 text-xs text-muted-foreground">Add a new version for {cand.name}. The file is stored as a separate version.</p>

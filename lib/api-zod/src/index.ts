@@ -24,4 +24,5 @@ export {
   LinkRecruitingResumeCandidateBody,
   LinkRecruitingHistoricalPipelineResumeBody,
   IntakeRecruitingReceivedApplicationBody,
+  GetCrmCandidateRelationshipParams,
 } from "./generated/api";

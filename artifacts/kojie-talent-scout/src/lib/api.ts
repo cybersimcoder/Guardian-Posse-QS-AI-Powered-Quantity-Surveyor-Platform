@@ -1,5 +1,17 @@
 import { getRecruitingSessionId } from "./recruitingApi";
 import { authHeaders } from "./auth";
+import type { CandidateBridgeInput, CrmCandidate, CrmCandidateDetail } from "@workspace/api-client-react";
+
+export function bridgeCandidateToCrm(input: CandidateBridgeInput): Promise<CrmCandidate> {
+  return jsonFetch("recruiter/crm-candidates", { method: "POST", body: JSON.stringify(input) });
+}
+export function getCandidateCrmHistory(id: number, beforeEventId?: number): Promise<CrmCandidateDetail> {
+  return jsonFetch(`crm/candidates/${id}${beforeEventId ? `?beforeEventId=${beforeEventId}` : ""}`);
+}
+export async function getCandidateCrmLink(contactId: number): Promise<CrmCandidate | null> {
+  const result = await jsonFetch(`recruiter/crm-candidates/${contactId}`);
+  return result.candidate;
+}
 
 // In dev the workspace proxy strips `/api-server/*` before forwarding to the
 // api-server artifact on its own port — so the frontend hits

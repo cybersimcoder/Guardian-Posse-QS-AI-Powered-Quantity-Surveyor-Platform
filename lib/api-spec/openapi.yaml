@@ -48,6 +48,113 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /recruiter/crm-candidates:
+    post:
+      operationId: bridgeRecruitingCandidateToCrm
+      tags: [recruiting]
+      summary: Explicitly share an owned real candidate and bounded history with CRM
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CandidateBridgeInput" }
+      responses:
+        "200":
+          description: Stable idempotent candidate bridge
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmCandidate" }
+        "400": { description: Invalid input or demo source }
+        "401": { description: Verified operator required }
+        "403": { description: Recruiting administrator required }
+        "404": { description: Owned candidate or selected CRM contact not found }
+        "409": { description: Existing CRM identity requires explicit selection }
+        "503": { description: Source or persistence unavailable }
+  /crm/candidates:
+    get:
+      operationId: listCrmCandidates
+      tags: [crm]
+      summary: Shared candidate relationships with live CRM details
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: beforeId, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Bounded candidate page with explicit continuation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmCandidateList" }
+        "400": { description: Invalid pagination }
+        "401": { description: Authenticated CRM session required }
+        "503": { description: No authoritative result available }
+  /crm/candidates/{id}:
+    get:
+      operationId: getCrmCandidateRelationship
+      tags: [crm]
+      summary: Retained candidate history without resume bytes or private mail bodies
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: beforeEventId, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Candidate and newest 100 events; continue with beforeEventId
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmCandidateDetail" }
+        "400": { description: Invalid identifier }
+        "401": { description: Authenticated CRM session required }
+        "404": { description: Candidate not found }
+        "503": { description: No authoritative result available }
+    patch:
+      operationId: updateCrmCandidateRelationship
+      tags: [crm]
+      summary: Record an explicit relationship update and follow-up without changing job stages
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmCandidateUpdate" }
+      responses:
+        "200":
+          description: Updated relationship and retained event
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmCandidate" }
+        "400": { description: Invalid lifecycle update }
+        "401": { description: Verified CRM actor required }
+        "404": { description: Candidate not found }
+        "503": { description: Update did not complete }
+  /recruiter/crm-candidates/{contactId}:
+    get:
+      operationId: findRecruitingCandidateCrmLink
+      tags: [recruiting]
+      summary: Find the current operator's stable candidate CRM link
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { name: contactId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Owned bridge or no link; no cross-owner identity inference
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [candidate]
+                properties:
+                  candidate:
+                    nullable: true
+                    allOf:
+                      - { $ref: "#/components/schemas/CrmCandidate" }
+        "400": { description: Invalid candidate ID }
+        "401": { description: Verified operator required }
+        "403": { description: Recruiting administrator required }
+        "503": { description: No authoritative result available }
   /recruiter/readiness:
     get:
       operationId: getRecruiterReadiness
@@ -4230,6 +4337,78 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    CandidateBridgeInput:
+      type: object
+      additionalProperties: false
+      required: [contactId, confirmedLive, shareHistory]
+      properties:
+        contactId: { type: integer, minimum: 1 }
+        crmContactId: { type: integer, minimum: 1 }
+        confirmedLive: { type: boolean, enum: [true] }
+        shareHistory: { type: boolean, enum: [true] }
+    CrmCandidateStage:
+      type: string
+      enum: [active, placed, on_assignment, available, alumni, archived]
+    CrmCandidateUpdate:
+      type: object
+      additionalProperties: false
+      required: [notes]
+      properties:
+        notes: { type: string, minLength: 1, maxLength: 4000 }
+        lifecycleStage: { $ref: "#/components/schemas/CrmCandidateStage" }
+        nextFollowUpAt: { type: string, format: date-time, nullable: true }
+    CrmCandidate:
+      type: object
+      required: [id, sourceContactId, crmContactId, candidateName, email, phone, company, title, lifecycleStage, nextFollowUpAt, createdAt, updatedAt, sourceAvailable]
+      properties:
+        id: { type: integer }
+        sourceContactId: { type: integer }
+        crmContactId: { type: integer }
+        candidateName: { type: string }
+        email: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        company: { type: string, nullable: true }
+        title: { type: string, nullable: true }
+        lifecycleStage: { $ref: "#/components/schemas/CrmCandidateStage" }
+        nextFollowUpAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        sourceAvailable: { type: boolean }
+    CrmCandidateEvent:
+      type: object
+      required: [id, kind, title, notes, occurredAt, recordedAt, sourceType, sourceId, actorEmail, details]
+      properties:
+        id: { type: integer }
+        kind: { type: string }
+        title: { type: string }
+        notes: { type: string, nullable: true }
+        occurredAt: { type: string, format: date-time, nullable: true }
+        recordedAt: { type: string, format: date-time }
+        sourceType: { type: string }
+        sourceId: { type: string, nullable: true }
+        actorEmail: { type: string, nullable: true }
+        details: { type: object, additionalProperties: true }
+    CrmCandidateList:
+      type: object
+      required: [candidates, hasMore, asOf]
+      properties:
+        candidates:
+          type: array
+          items: { $ref: "#/components/schemas/CrmCandidate" }
+        hasMore: { type: boolean }
+        asOf: { type: string, format: date-time }
+    CrmCandidateDetail:
+      type: object
+      required: [candidate, events, hasMore, limitations]
+      properties:
+        candidate: { $ref: "#/components/schemas/CrmCandidate" }
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/CrmCandidateEvent" }
+        hasMore: { type: boolean }
+        limitations:
+          type: array
+          items: { type: string }
     RecruiterReadiness:
       type: object
       required: [scope, observedAt, summaryState, checks, cleanup, mailbox, limitations]

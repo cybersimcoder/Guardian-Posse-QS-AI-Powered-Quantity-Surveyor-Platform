@@ -210,6 +210,7 @@ import automationsRouter from "./automations.js";
 import chainEngineRouter from "./chain-engine.js";
 import conventionRouter from "./convention.js";
 import { crmRouter } from "./crm.js";
+import { recruitingCrmBridgeRouter } from "./recruiting-crm-bridge.js";
 // FAM-SACL — Sovereign Agentic Command Loop (GP-#2240–#2249)
 import { fpeRouter } from "./fpe.js";
 import { fpeHarvestDemoRouter } from "./fpe-harvest-demo.js";
@@ -1112,6 +1113,7 @@ router.use(aiRiskRouter);
 // Guardian Posse CRM — Provable Business Development (FAM-CRM GP-#1236+)
 // Every action emits a SHA256-chained CRTA receipt co-signed by GOV^RND.
 // Auth handled internally; dashboard + pipeline are public-read; writes require auth.
+router.use(recruitingCrmBridgeRouter);
 router.use("/crm", crmRouter);
 router.use("/convention", conventionRouter);
 router.use(arcRouter);
