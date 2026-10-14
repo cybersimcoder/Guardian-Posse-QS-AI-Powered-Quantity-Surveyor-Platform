@@ -56,3 +56,18 @@ custody; a model-family label cannot establish memory requirements.
 changes. Propose Llama 3.1 8B for the observed 24 GiB without silently switching
 models, pulling weights, copying identities or treating sparse use as lower
 loaded-model memory consumption.
+
+For the selected Mac mini Hub–Pi 1 test setup, the operator intends to connect
+the mini directly to a router LAN port and Pi1–SovereignPI through a small
+switch uplinked to that router. The operator requests full operational
+visibility, automatic restart recovery, and keep-running/get-running procedures.
+
+**Why:** On 2026-10-13 the operator specified this physical wiring and availability
+goal. It is a router-connected management LAN proposal, not permission to
+renumber the separate static demonstration or MINT security links.
+
+**How to apply:** Reuse the retained router/LAN information, verify actual wired
+DHCP leases rather than assigning historical Wi-Fi addresses, and keep Pi 2
+outside this scope. Clarify whether recovery must occur before user sign-in.
+Do not equate an unmanaged switch with full traffic visibility or source
+supervision settings with witnessed target restart acceptance.
