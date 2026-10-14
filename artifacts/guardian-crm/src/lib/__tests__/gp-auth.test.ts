@@ -4,9 +4,11 @@ import {
   getGpAuthState,
   getGpSessionToken,
   isGpTokenValidForSubject,
+  isConfirmedClerkActorChange,
   setClerkAuthMode,
   setClerkIdentityLoaded,
   retryClerkSession,
+  CRM_IDENTITY_BOOTSTRAP_TIMEOUT_MS,
 } from "../gp-auth";
 import { CRM_SESSION_EXCHANGE_TIMEOUT_MS } from "../crm-session-exchange";
 
@@ -24,6 +26,13 @@ afterEach(() => {
 });
 
 describe("CRM canonical API session", () => {
+  it("clears actor caches only on confirmed account changes, not transient SDK loading", () => {
+    expect(isConfirmedClerkActorChange(false, "actor-a", null)).toBe(false);
+    expect(isConfirmedClerkActorChange(true, "actor-a", "actor-a")).toBe(false);
+    expect(isConfirmedClerkActorChange(true, undefined, "actor-a")).toBe(false);
+    expect(isConfirmedClerkActorChange(true, "actor-a", "actor-b")).toBe(true);
+    expect(isConfirmedClerkActorChange(true, "actor-a", null)).toBe(true);
+  });
   it("migrates the legacy key to the shared canonical session key", () => {
     const legacy = jwt("user_legacy");
     localStorage.setItem("gp_token", legacy);
@@ -148,5 +157,40 @@ describe("CRM canonical API session", () => {
     await vi.advanceTimersByTimeAsync(CRM_SESSION_EXCHANGE_TIMEOUT_MS * 3 + 3000);
     expect(getGpAuthState().status).toBe("error");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("bounds initial identity loading without trusting a stored previous-actor token", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    localStorage.setItem(GP_SESSION_TOKEN_KEY, jwt("previous_actor"));
+    setClerkAuthMode(true);
+    await vi.advanceTimersByTimeAsync(CRM_IDENTITY_BOOTSTRAP_TIMEOUT_MS + 1);
+    expect(getGpAuthState().status).toBe("error");
+    expect(getGpAuthState().error).toMatch(/sign-in service.*loading/i);
+    expect(getGpSessionToken()).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    setClerkIdentityLoaded(false, null);
+    expect(getGpAuthState().status).toBe("error");
+    retryClerkSession();
+    expect(getGpAuthState().status).toBe("loading");
+    await vi.advanceTimersByTimeAsync(CRM_IDENTITY_BOOTSTRAP_TIMEOUT_MS + 1);
+    expect(getGpAuthState().status).toBe("error");
+  });
+
+  it("does not reset the identity deadline on repeated SDK loading notifications, and recovers when identity arrives", async () => {
+    vi.useFakeTimers();
+    const token = jwt("loaded_actor");
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ token }) }));
+    vi.stubGlobal("fetch", fetchMock);
+    setClerkAuthMode(true);
+    await vi.advanceTimersByTimeAsync(CRM_IDENTITY_BOOTSTRAP_TIMEOUT_MS - 1000);
+    setClerkIdentityLoaded(false, null);
+    await vi.advanceTimersByTimeAsync(1001);
+    expect(getGpAuthState().status).toBe("error");
+    setClerkIdentityLoaded(true, "loaded_actor", async () => "synthetic-credential");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(getGpSessionToken()).toBe(token);
+    expect(getGpAuthState().status).toBe("ready");
   });
 });

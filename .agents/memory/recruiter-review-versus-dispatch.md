@@ -14,3 +14,16 @@ Scout priority review, AI forward-plan approval, and milestone progress are sepa
 **Why:** The requested workflow is scout findings → human selection → AI what/why planning → human-controlled milestones and candidate tracking. A planning decision must not bypass the existing exact-message review and delivery safeguards.
 
 **How to apply:** Keep current source evidence bound to priority and plan decisions. Treat dates as proposed targets; edits require appropriate renewed approval, while completion records a human milestone action rather than a delivered message or stage transition.
+
+Keep Inbox and review work together under the retained **Draft Reviews** name.
+**Sources** is removed from the Talent Scout menu, not from retained source
+capabilities or history.
+
+**Why:** On 2026-10-13 the operator requested removing Sources from the menu,
+combining Inbox and Draft Reviews while keeping Draft Reviews, and making the
+email process clean and precise.
+
+**How to apply:** Maintain one navigable email workspace, preserve old message
+links and their context, and keep review decisions, explicit sends, sent
+messages and replies distinguishable. Menu simplification never authorizes
+deleting drafts, messages, sources or candidate history.

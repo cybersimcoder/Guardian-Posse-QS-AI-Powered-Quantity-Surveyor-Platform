@@ -906,7 +906,7 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
                       {candidates.slice(0, 12).map((m) => (
                         <li key={m.id} className="py-1.5">
                           <Link
-                            to={`/app/inbox?scoutId=${scoutId}&tab=found&messageId=${m.id}`}
+                            to={`/app/reviews?section=email&scoutId=${scoutId}&tab=found&messageId=${m.id}`}
                             className="block group"
                           >
                             <div className="flex items-baseline justify-between gap-2">
@@ -926,10 +926,10 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
                     </ul>
                     {candidates.length > 0 && (
                       <Link
-                        to={`/app/inbox?scoutId=${scoutId}&tab=found`}
+                        to={`/app/reviews?section=email&scoutId=${scoutId}&tab=found`}
                         className="text-[11px] font-mono uppercase tracking-wider text-primary hover:underline inline-flex items-center gap-1 mt-2"
                       >
-                        Open all {candidates.length} candidates in Inbox →
+                        Open all {candidates.length} candidates in Draft Reviews →
                       </Link>
                     )}
                   </>
@@ -1047,7 +1047,7 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
           <p className="text-xs text-muted-foreground"><Loader2 className="w-3 h-3 animate-spin inline mr-1.5" />Loading…</p>
         ) : drafts.length === 0 ? (
           <p className="text-xs text-muted-foreground italic">
-            No drafts pending. Approve and send drafts from the Inbox once you've run a scout.
+            No drafts pending. Approve and send drafts from Draft Reviews once you've run a scout.
           </p>
         ) : (
           <ul className="text-sm divide-y divide-border">
@@ -1064,7 +1064,7 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
                   </div>
                 </div>
                 <Link
-                  to={`/app/inbox?scoutId=${scoutId}&messageId=${m.id}`}
+                  to={`/app/reviews?section=email&scoutId=${scoutId}&messageId=${m.id}`}
                   className="text-xs font-mono uppercase tracking-wider text-primary hover:underline shrink-0"
                 >
                   Review →
@@ -1076,10 +1076,10 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
         {drafts.length > 0 && (
           <div className="mt-3 pt-3 border-t border-border/60">
             <Link
-              to={`/app/inbox?scoutId=${scoutId}`}
+              to={`/app/reviews?section=email&scoutId=${scoutId}`}
               className="text-xs font-mono uppercase tracking-wider text-primary hover:underline inline-flex items-center gap-1"
             >
-              Open {drafts.length} draft{drafts.length === 1 ? "" : "s"} in Inbox →
+              Open {drafts.length} draft{drafts.length === 1 ? "" : "s"} in Draft Reviews →
             </Link>
           </div>
         )}

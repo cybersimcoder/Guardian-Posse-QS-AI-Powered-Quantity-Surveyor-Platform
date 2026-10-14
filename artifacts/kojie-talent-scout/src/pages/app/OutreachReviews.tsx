@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSearch, useLocation } from "wouter";
-import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -99,7 +98,7 @@ function DraftCard({ draft, onRequest, activeStatus }: { draft: OutreachDraft; o
   );
 }
 
-export default function OutreachReviews() {
+export function ReviewsView() {
   const session = useSession();
   const isAdmin = session?.isAdmin;
   const [tab, setTab] = useState<"mine" | "queue">("mine");
@@ -136,24 +135,24 @@ export default function OutreachReviews() {
 
   const closeDraftDialog = () => {
     setSelectedDraft(null);
-    if (draftId) setLocation("/app/reviews");
+    if (draftId) setLocation("/app/reviews?section=reviews");
   };
 
   return (
-    <AppLayout>
+    <>
       <div className="max-w-4xl mx-auto space-y-6">
         <Tabs value={tab} onValueChange={(v: any) => setTab(v)}>
           <div className="flex items-center justify-between mb-8 pb-4 border-b border-border/50">
             <div>
-              <h1 className="text-2xl font-serif font-semibold text-white flex items-center gap-3 mb-1">
+              <h2 className="text-2xl font-serif font-semibold text-white flex items-center gap-3 mb-1">
                 <ClipboardCheck className="w-7 h-7 text-[#00E5FF]" />
-                Talent Scout Draft Reviews
-              </h1>
+                Draft Reviews
+              </h2>
               <p className="text-sm text-muted-foreground font-mono">
                 AI-found outreach drafts are held for human review. Approval records a decision only; it does not send outreach.
               </p>
               <p className="text-xs text-amber-300 mt-2 max-w-xl">
-                Approval leaves the draft unsent. Return to Inbox to send the exact approved version; edits require a new human review.
+                Approval leaves the draft unsent. Use the Email workflow section to send the exact approved version; edits require a new human review.
               </p>
             </div>
             <TabsList className="bg-muted/50 border border-border/50">
@@ -239,7 +238,7 @@ export default function OutreachReviews() {
         <RequestReviewDialog draft={selectedDraft} open={!!selectedDraft} onClose={closeDraftDialog} />
         <DecideReviewDialog review={selectedReview} open={!!selectedReview} onClose={() => setSelectedReview(null)} />
       </div>
-    </AppLayout>
+    </>
   );
 }
 
@@ -388,3 +387,4 @@ function DecideReviewDialog({ review, open, onClose }: { review: OutreachReview 
     </Dialog>
   );
 }
+export default ReviewsView;

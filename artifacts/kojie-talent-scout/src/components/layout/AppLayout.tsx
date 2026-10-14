@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Users, Inbox, Brain, LogOut, Search, GitBranch, Briefcase, Phone, Sparkles, Archive, ShieldCheck, Package, Sunrise, ClipboardCheck, ListChecks } from "lucide-react";
+import { Users, Brain, LogOut, GitBranch, Briefcase, Phone, Sparkles, Archive, ShieldCheck, Package, Sunrise, ClipboardCheck, ListChecks } from "lucide-react";
 import { useClerk } from "@clerk/react";
 import { KojieLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
@@ -15,7 +15,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const { signOut } = useClerk();
   const currentChip: "scouts" | "inbox" | "board" | undefined =
     location.startsWith("/app/scouts")  ? "scouts"
-  : location.startsWith("/app/inbox")   ? "inbox"
+  : location.startsWith("/app/reviews")   ? "inbox"
   : location.startsWith("/jobs")        ? "board"
   : undefined;
   const session = useSession();
@@ -32,7 +32,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       section: "Find & Prepare",
       items: [
         { href: "/jobs",                 label: "Job Board",    icon: Briefcase },
-        { href: "/app/sources",          label: "Sources",      icon: Search },
         { href: "/app/scouts",           label: "Scouts",       icon: Users },
         { href: "/app/vault",            label: "Resume Vault", icon: Archive },
       ],
@@ -42,7 +41,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       items: [
         { href: "/app/mood-boards",       label: "Mood Boards",  icon: Sparkles },
         { href: "/app/candidate-packs",  label: "Pres. Packs",  icon: Package },
-        { href: "/app/inbox",            label: "Inbox",        icon: Inbox },
         { href: "/app/reviews",          label: "Draft Reviews",icon: ClipboardCheck },
         { href: "/app/calls",            label: "Calls",        icon: Phone },
         { href: "/app/pipeline",         label: "Pipeline",     icon: GitBranch },

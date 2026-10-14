@@ -19,7 +19,7 @@ const EMPTY: Stats = {
 /**
  * Cross-app recruiting nav strip.
  *
- * Renders the four-step funnel — Moderation → Public Board → Scouts → Inbox —
+ * Renders the four-step funnel — Moderation → Public Board → Scouts → Draft Reviews —
  * with live counts on every chip. Mounted in three places so the user always
  * sees the same numbers regardless of which surface they're on:
  *   • guardian-qs Recruiting Moderation page
@@ -48,9 +48,9 @@ export function RecruitingNav({ current }: { current?: "moderation" | "board" | 
       href: "/talent-scout/jobs",                  accent: "teal" as "teal" | "amber" },
     { key: "scouts",     icon: Users,       label: "Active scouts",    count: s.activeScouts,       sub: "sequences",
       href: "/talent-scout/app/scouts",            accent: "teal" as "teal" | "amber" },
-    { key: "inbox",      icon: Inbox,       label: "Inbox",            count: s.inboxPending + s.inboxSent + s.inboxReplies,
+    { key: "inbox",      icon: Inbox,       label: "Draft Reviews",          count: s.inboxPending + s.inboxSent + s.inboxReplies,
       sub: `${s.inboxPending} pending · ${s.inboxSent} sent · ${s.inboxReplies} replies`,
-      href: "/talent-scout/app/inbox",             accent: "teal" as "teal" | "amber" },
+      href: "/talent-scout/app/reviews?section=email",             accent: "teal" as "teal" | "amber" },
   ];
 
   return (

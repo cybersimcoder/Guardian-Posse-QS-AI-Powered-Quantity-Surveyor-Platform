@@ -3,12 +3,13 @@ import { useLayoutEffect, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ClerkProvider, useAuth, useUser } from "@clerk/react";
 import { shadcn } from "@clerk/themes";
+import { crmClerkConfig } from "@/lib/clerk-config";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import { Layout } from "@/components/layout/Layout";
 import { CrmDataRoute } from "@/components/CrmDataRoute";
-import { getGpSessionToken, setClerkAuthMode, setClerkIdentityLoaded } from "@/lib/gp-auth";
+import { getGpSessionToken, isConfirmedClerkActorChange, setClerkAuthMode, setClerkIdentityLoaded } from "@/lib/gp-auth";
 import { setCrmSessionTokenProvider, LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
 
 import Dashboard from "@/pages/Dashboard";
@@ -97,7 +98,13 @@ function Router() {
 }
 
 const localOperator = isLocalOperatorAccessEnabled();
-const clerkPubKey = localOperator ? undefined : import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const { publishableKey: clerkPubKey, proxyUrl: clerkProxyUrl } = crmClerkConfig({
+  hostname: window.location.hostname,
+  configuredKey: import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined,
+  configuredProxy: import.meta.env.VITE_CLERK_PROXY_URL as string | undefined,
+  development: import.meta.env.DEV,
+  localOperator,
+});
 setCrmSessionTokenProvider(getGpSessionToken);
 setClerkAuthMode(Boolean(clerkPubKey));
 
@@ -109,7 +116,7 @@ function ClerkExchangeEffect() {
   const previousSubject = useRef<string | null | undefined>(undefined);
 
   useLayoutEffect(() => {
-    if (previousSubject.current !== undefined && previousSubject.current !== subject) {
+    if (isConfirmedClerkActorChange(isLoaded, previousSubject.current, subject)) {
       void queryClient.cancelQueries();
       queryClient.clear();
     }
@@ -140,6 +147,7 @@ function App() {
   return (
     <ClerkProvider
       publishableKey={clerkPubKey}
+      proxyUrl={clerkProxyUrl}
       appearance={{ baseTheme: shadcn }}
       afterSignOutUrl="/"
     >

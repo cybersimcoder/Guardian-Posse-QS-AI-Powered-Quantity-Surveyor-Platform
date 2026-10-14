@@ -217,7 +217,7 @@ const RECRUITER_STEPS: Step[] = [
     n: "06",
     title: "Teach the agent",
     body:
-      "Every accept or reject in Learning becomes a numbered weight that survives the session and steers the next batch — your taste, written down. When a candidate replies, the agent drafts a suggested response you can edit and send straight from the Inbox — threaded into the same Gmail conversation. Nothing leaves without your click.",
+      "Every accept or reject in Learning becomes a numbered weight that survives the session and steers the next batch — your taste, written down. When a candidate replies, the agent drafts a suggested response you can edit and send from Draft Reviews → Email workflow — threaded into the same Gmail conversation. Nothing leaves without your click.",
     href: "/app/feedback",
     cta: "Open Learning",
     tone: "violet",

@@ -54,6 +54,16 @@ function SessionStatus({ clerkAvailable }: { clerkAvailable: boolean }) {
           <RefreshCw className="mr-2 h-4 w-4" /> {retryWait ? "RETRY AVAILABLE SHORTLY" : "RETRY SESSION"}
         </Button>
       )}
+      {auth.status === "error" && !auth.subject && clerkAvailable && (
+        <Button
+          variant="outline"
+          className="font-mono"
+          onClick={() => window.location.reload()}
+          data-testid="button-crm-reload-sign-in"
+        >
+          RELOAD CRM SIGN-IN
+        </Button>
+      )}
       {auth.status === "signed-out" && !clerkAvailable && (
         <p className="font-mono text-xs text-muted-foreground">Sign in to Guardian Platform, then return here.</p>
       )}

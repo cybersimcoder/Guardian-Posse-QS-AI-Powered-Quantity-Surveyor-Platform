@@ -146,4 +146,14 @@ describe("CRM data route auth gate", () => {
     renderGate();
     expect(screen.getByTestId("crm-auth-gate").querySelector(".animate-spin")).toBeNull();
   });
+
+  it("offers bounded-bootstrap recovery without mounting private CRM pages", () => {
+    authMock.state = { status: "error", subject: null, error: "Sign-in service did not finish loading", retryAt: null };
+    renderGate(true);
+    expect(screen.getByTestId("button-crm-reload-sign-in")).toBeInTheDocument();
+    expect(screen.queryByText(/private CRM record/)).not.toBeInTheDocument();
+    expect(authMock.queryCount).toBe(0);
+    fireEvent.click(screen.getByTestId("button-crm-auth-retry"));
+    expect(authMock.retry).toHaveBeenCalledOnce();
+  });
 });

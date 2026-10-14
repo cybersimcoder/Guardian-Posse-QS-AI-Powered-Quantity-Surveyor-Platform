@@ -24,7 +24,7 @@ import Bundle from "@/pages/Bundle";
 import HowItWorks from "@/pages/HowItWorks";
 import Scouts from "@/pages/app/Scouts";
 import ScoutDetail from "@/pages/app/ScoutDetail";
-import Inbox from "@/pages/app/Inbox";
+import { LegacyInboxRedirect } from "@/pages/app/DraftReviews";
 import Sources from "@/pages/app/Sources";
 import Feedback from "@/pages/app/Feedback";
 import Finder from "@/pages/app/Finder";
@@ -45,7 +45,7 @@ import SpiderClawPipeline from "@/pages/app/SpiderClawPipeline";
 import BrownAi from "@/pages/BrownAi";
 import AiRiskRegister from "@/pages/app/AiRiskRegister";
 import MorningBrief from "@/pages/app/MorningBrief";
-import OutreachReviews from "@/pages/app/OutreachReviews";
+import DraftReviews from "@/pages/app/DraftReviews";
 import Readiness from "@/pages/app/Readiness";
 
 const queryClient = new QueryClient();
@@ -353,8 +353,8 @@ function Router() {
       <Route path="/app">{() => <Redirect to="/app/morning-brief" />}</Route>
       <Route path="/app/scouts">{() => <Protected><Scouts /></Protected>}</Route>
       <Route path="/app/scouts/:id">{(params) => <Protected><ScoutDetail id={Number(params.id)} /></Protected>}</Route>
-      <Route path="/app/inbox">{() => <Protected><Inbox /></Protected>}</Route>
-      <Route path="/app/reviews">{() => <Protected><OutreachReviews /></Protected>}</Route>
+      <Route path="/app/inbox">{() => <Protected><LegacyInboxRedirect /></Protected>}</Route>
+      <Route path="/app/reviews">{() => <Protected><DraftReviews /></Protected>}</Route>
       <Route path="/app/readiness">{() => <Protected><Readiness /></Protected>}</Route>
       <Route path="/app/sources">{() => <Protected><Sources /></Protected>}</Route>
       <Route path="/app/feedback">{() => <Protected><Feedback /></Protected>}</Route>

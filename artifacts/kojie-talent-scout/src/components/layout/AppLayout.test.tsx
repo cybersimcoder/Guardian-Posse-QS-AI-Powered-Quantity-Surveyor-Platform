@@ -21,8 +21,8 @@ describe("Talent Scout workspace navigation", () => {
     const labels = within(nav).getAllByRole("link").map(link => link.textContent?.trim());
     expect(labels).toEqual([
       "Morning Brief",
-      "Job Board", "Sources", "Scouts", "Resume Vault",
-      "Mood Boards", "Pres. Packs", "Inbox", "Draft Reviews", "Calls", "Pipeline", "Learning",
+      "Job Board", "Scouts", "Resume Vault",
+      "Mood Boards", "Pres. Packs", "Draft Reviews", "Calls", "Pipeline", "Learning",
     ]);
     for (const t of ["Job Moderation", "Compliance", "SpiderClaw AI", "How it works", "Products catalogue", "SpiderClaw Standalone"])
       expect(screen.queryByText(t)).toBeNull();
