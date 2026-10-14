@@ -22,3 +22,17 @@ The passive Pi1 diagnostics add-on is local-only until its measurements have a r
 **How to apply:** Keep the Pi Fleet UI limited to evidence the Hub actually verifies. Require signed/versioned media, on-device reboot/rollback tests and independent approval before suggesting customer installation. Nominal Pi 5 RAM/card sizes can report fewer usable bytes than their marketed capacities; never require exactly the marketed byte count as a sensor check.
 
 Qualification uses 17 independently evaluated gates. Evidence must be explicitly verified, SHA-256-bound, dated, issuer-identified, and reviewer-identified; independent gates reject same-party review, and pilots must prove 30/90-day duration.
+
+For the Mac mini Hub/Pi1 home-network setup, the operator requires SpiderClaw
+or LSOA to gather evidence into the evidence collection before actual iDMZ,
+firewall and three-VLAN enforcement. Monitoring or advertised capability is
+not an acceptable substitute for that requested outcome.
+
+**Why:** The operator explicitly asked for evidence retained as a backup first,
+then the actual controls claimed by the product.
+
+**How to apply:** Keep owner-scoped evidence snapshots separate from protected,
+restorable router/switch/firewall configuration backups. Establish hardware
+capability and recovery access before an exact-target approved change. Preserve
+the existing Pi1 installation; do not flash a different appliance or reroute
+the working LAN merely to demonstrate enforcement.
