@@ -61,6 +61,7 @@ createdb -h "$SOCKET_DIR" -p "$PG_PORT" -U postgres "$PG_DBNAME"
 
 export DATABASE_URL="postgresql://postgres@localhost/${PG_DBNAME}?host=${SOCKET_DIR}&port=${PG_PORT}"
 export EPHEMERAL_DATABASE_TESTS="1"
+export SESSION_SECRET="ephemeral-test-session-secret-not-for-production"
 export GUARDIAN_GOVERNOR_TEST_ROOT="$PGDATA_DIR"
 node -e '
   const fs = require("node:fs");

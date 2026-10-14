@@ -6,6 +6,7 @@ import { sql } from "drizzle-orm";
 import { generateToken } from "../middleware/security.js";
 import { recruitingCrmBridgeRouter } from "./recruiting-crm-bridge.js";
 import { ensureCandidateBridgeTables, isSyntheticCandidateSource } from "../services/recruitingCrmBridge.js";
+import { assertGovernorTestDatabase } from "../../scripts/guardian-governor-test-isolation.js";
 
 describe("candidate source classification", () => {
   it("blocks explicit fixture provenance, not ordinary provider or manual sources", () => {
@@ -34,11 +35,9 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("shared candidate 
   const history = () => request(`/crm/candidates/${bridge}`);
   const eventCount = async () => Number((await db.execute(sql`SELECT count(*) AS n FROM crm_candidate_events WHERE bridge_id=${bridge}`)).rows[0].n);
   beforeAll(async () => {
-    const target = new URL(process.env.DATABASE_URL!);
-    if (target.hostname !== "127.0.0.1" || target.port !== "56432" || target.pathname !== "/candidate_crm_bridge_tests"
-      || process.env.SESSION_SECRET !== "test-only-candidate-crm-secret") {
-      throw new Error("CRM integration requires the isolated local test database and a test-only session secret.");
-    }
+    await assertGovernorTestDatabase(pool);
+    if (process.env.SESSION_SECRET !== "ephemeral-test-session-secret-not-for-production")
+      throw new Error("CRM integration requires the disposable runner's test-only session secret.");
     await ensureCandidateBridgeTables();
     scout = Number((await db.execute(sql`INSERT INTO recruiter_sequences(name,role_title,brief,created_by)
       VALUES ('Disposable real-source fixture','Engineer','Test-only fixture',${owner}) RETURNING id`)).rows[0].id);

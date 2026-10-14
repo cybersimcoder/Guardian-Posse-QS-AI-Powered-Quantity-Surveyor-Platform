@@ -2,6 +2,7 @@ import { afterAll,beforeAll,describe,it,expect,vi } from "vitest";
 import express from "express";
 import http from "node:http";
 import { db,pool,recruitingJobApplicationsTable } from "@workspace/db";
+import { assertGovernorTestDatabase } from "../../scripts/guardian-governor-test-isolation.js";
 import { sql } from "drizzle-orm";
 import { generateToken,requireAuth } from "../middleware/security.js";
 import { ensureCareerTables,savePersonalResume } from "../services/recruitingCareer.js";
@@ -28,9 +29,9 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS!=="1")("Vault management ag
     return {status:r.status,body:await r.json()};
   }
   beforeAll(async()=>{
-    const target=new URL(process.env.DATABASE_URL!);
-    if(target.hostname!=="127.0.0.1" || target.port!=="56432" || target.pathname!=="/candidate_crm_bridge_tests"
-      || process.env.SESSION_SECRET!=="test-only-candidate-crm-secret")throw new Error("Requires the dedicated disposable DB and test-only secret.");
+    await assertGovernorTestDatabase(pool);
+    if(process.env.SESSION_SECRET!=="ephemeral-test-session-secret-not-for-production")
+      throw new Error("Requires the disposable runner's test-only session secret.");
     await ensureCareerTables();
     resume=Number((await db.execute(sql`INSERT INTO recruiting_resumes(owner_key,filename,parsed,extracted_text)
       VALUES (${owner},'original.pdf','{"fullName":"Disposable Candidate","email":"candidate@example.test","skills":["engineering"]}'::jsonb,
