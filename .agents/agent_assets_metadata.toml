@@ -2356,3 +2356,17 @@ mtime_ms = 1791992756187
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b35ce553-cbf5-47c9-98ad-28b0402957a1/c4375a93-6afc-4162-b14c-4bec85fb9d94"
 storage_version_token = "1791992770757222"
 content_type = "text/html"
+
+[[outputs]]
+id = "ACU2diz8AQGRTxrQjlvcw"
+uri = "file://generated-artifacts/mac-network-nucleus-retry-source-review-node22.html"
+type = "html"
+title = "Mac Source Staging — New Retry Folder, Node 22"
+description = "Complete command for the approved new review folder. Checks private GitHub access before folder creation, preserves the occupied review, and uses the confirmed Node 22 executable. Source-only; no build, installation, restart, key rotation, or master promotion."
+logical_id = "3e173965-ed9d-4e68-b0b9-7c1fbb26d080"
+content_hash = "sha256:4cf6cce9f48e75b48076bad5d7285a758ac01659e9ce8f90fad2fc8f1d9a26f9"
+size = 23498
+mtime_ms = 1791993616636
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3e173965-ed9d-4e68-b0b9-7c1fbb26d080/0253eab5-2508-42b3-bc6c-548193687cc4"
+storage_version_token = "1791993650196633"
+content_type = "text/html"

@@ -24,6 +24,10 @@ copy was incomplete, but silently exporting the entire snapshot widened scope.
 **How to apply:** Compare the source delta before transfer. Use a focused,
 dependency-complete candidate or obtain explicit approval for a complete private
 review snapshot. Source-review approval is not installation or cutover approval.
+Before promoting a broad review snapshot to the default branch, clarify whether
+the requested "changes" mean the focused feature or the complete snapshot.
+Private source-transfer consent alone does not establish default-branch scope
+or whole-workspace validation.
 
 A working GitHub OAuth connection with `repo` scope can still lack permission
 to change Actions workflows. A tree write containing a changed workflow may
