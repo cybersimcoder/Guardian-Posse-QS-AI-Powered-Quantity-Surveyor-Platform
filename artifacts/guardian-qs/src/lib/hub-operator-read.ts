@@ -56,7 +56,9 @@ export async function readHubOperatorJSON(
         (value) => { controller.signal.removeEventListener("abort", stopped); resolve(value); },
         (error) => { controller.signal.removeEventListener("abort", stopped); reject(error); },
       );
-    }).catch(() => {
+    }).catch((error) => {
+      // Cancelling a read is not evidence that its browser identity was revoked.
+      if (controller.signal.aborted) throw error;
       throw new HubOperatorReadError("Verified session could not be obtained", 0, "identity");
     });
     const response = await fetch(`${apiBase}/api${path}`, {

@@ -96,6 +96,16 @@ When synchronizing this large workspace to GitHub, parse the two numbers from `g
 
 The user confirmed the fast-forward GitHub sync followed by a normal Mac fetch/pull worked. Continue to prefer this non-destructive route for baseline updates.
 
+Repair branches must have an explicit promotion path to the repository's live
+default branch; branch creation alone is not delivery for production.
+
+**Why:** The user explicitly asked to ensure repair branches reach main or master
+for production rather than remain isolated review snapshots.
+
+**How to apply:** Verify each repository's actual default branch, open a focused
+pull request, and report branch, review, merge and published-source acceptance as
+separate states. Do not bulk-merge older experiments or bypass review/validation.
+
 Treat Git transport and GitHub API authentication as separate capabilities.
 An active provider connection does not prove that the shell's existing Git
 credential helper works; do not request OAuth reconnection solely from that
