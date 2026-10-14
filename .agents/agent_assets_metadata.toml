@@ -2300,3 +2300,17 @@ mtime_ms = 1791841310058
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c3897608-a9d2-44b9-b62a-e39a9d28f81c/f907c6ed-d5f7-4da7-a6fb-1f917988588d"
 storage_version_token = "1791841310992496"
 content_type = "text/html"
+
+[[outputs]]
+id = "qscvjf85Yh4btnJ_-_k_j"
+uri = "file://generated-artifacts/mac-mini-pi1-wired-operations.html"
+type = "html"
+title = "Mac mini + Pi1 — Wired Operations & Recovery"
+description = "Printable offline guide covering router/switch wiring, after-sign-in startup, read-only visibility, keep-running policies, recovery procedures, and physical acceptance tests."
+logical_id = "d103abcb-88c2-40af-b9b9-8f2046f4e7d2"
+content_hash = "sha256:b491645d9a55bb850fe8c2b898289d0d468c4ff670af0ed985512202b3d497a5"
+size = 18663
+mtime_ms = 1791937623719
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d103abcb-88c2-40af-b9b9-8f2046f4e7d2/f3b26597-8221-4207-ab85-8b8c042004a0"
+storage_version_token = "1791937677639619"
+content_type = "text/html"

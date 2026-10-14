@@ -71,3 +71,14 @@ DHCP leases rather than assigning historical Wi-Fi addresses, and keep Pi 2
 outside this scope. Clarify whether recovery must occur before user sign-in.
 Do not equate an unmanaged switch with full traffic visibility or source
 supervision settings with witnessed target restart acceptance.
+
+The operator selected automatic full-Hub startup **after unlock and sign-in**
+for this mini, not unattended pre-login recovery. Keep the desktop interface
+optional and preserve FileVault.
+
+**Why:** This was explicitly selected when distinguishing the installed
+LaunchAgent policy from a separate headless boot design.
+
+**How to apply:** Use the existing user-session supervisor; test reboot recovery
+after sign-in on the mini. Do not add system-wide Hub boot services or automatic
+login under this request.
