@@ -2440,3 +2440,17 @@ mtime_ms = 1792014551583
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6dda3e0f-4fac-465e-8c60-1f3d9ba72618/a9026e79-f93f-420c-bc0e-b8e707d51570"
 storage_version_token = "1792017605988386"
 content_type = "text/html"
+
+[[outputs]]
+id = "t382mLegwYNY98QpgvgPn"
+uri = "file://generated-artifacts/macbook-owner-review/macbook-postbuild-readonly.html"
+type = "html"
+title = "MacBook Pro Hub — next read-only check"
+description = "Checks the exact retained build against its recorded inventories and reports visible listening ports. Does not rebuild, access the database or Keychain, enroll an owner, or change services."
+logical_id = "dd010728-ebd2-491a-8d3d-f1d9218d0e6f"
+content_hash = "sha256:52b88e3eabe6022ec6f36fe7354bdc0c9d85cc14388783413f38d0c00678c62d"
+size = 10299
+mtime_ms = 1792018175047
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/dd010728-ebd2-491a-8d3d-f1d9218d0e6f/0f2dab0f-220f-4fa4-927a-fcbe4d2a82ad"
+storage_version_token = "1792018216802404"
+content_type = "text/html"
