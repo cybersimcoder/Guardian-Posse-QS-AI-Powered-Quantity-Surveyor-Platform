@@ -32,6 +32,7 @@ import FleetDeployTab from "@/components/FleetDeployTab";
 import { VerigateOperationalEvidencePanel } from "@/components/VerigateOperationalEvidencePanel";
 import { HubDemoProfileNote } from "@/components/HubDemoProfileNote";
 import { EdgePresencePanel } from "@/components/EdgePresencePanel";
+import { GlobalFleetPanel } from "@/components/GlobalFleetPanel";
 import { GovernanceFlowModal } from "@/components/GovernanceFlowModal";
 
 const KOJIE_EMAILS = new Set([
@@ -1900,6 +1901,7 @@ export default function KojieHub() {
                   />
                 </div>
                 {/* ── Live fleet attestation panel ─────────────────────────── */}
+                <GlobalFleetPanel />
                 <SovereignPiFleetPanel />
               </div>
             )}

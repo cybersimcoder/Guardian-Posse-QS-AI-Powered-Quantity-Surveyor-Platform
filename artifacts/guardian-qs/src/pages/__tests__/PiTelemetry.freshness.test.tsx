@@ -177,7 +177,7 @@ describe("PiTelemetry source, freshness, and failures", () => {
     expect(await screen.findByText("Cached Node")).toBeTruthy();
     expect(screen.getByTestId("telemetry-node-status-cached-node").textContent).toBe("online");
     failNextNodeRequest = true;
-    fireEvent.click(screen.getByRole("button", { name: /refresh/i }));
+    fireEvent.click(screen.getByTestId("button-refresh-owner-telemetry"));
 
     expect(await screen.findByTestId("telemetry-nodes-error")).toBeTruthy();
     expect(screen.getByTestId("telemetry-node-count").textContent).toMatch(/unknown/i);

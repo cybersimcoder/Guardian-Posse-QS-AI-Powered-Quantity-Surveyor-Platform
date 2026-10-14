@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "catalogueType": "commercial-inventory",
   "notice": "Commercial inventory only. Source categories do not establish install readiness, product entitlements, license grants, or current availability.",
-  "sourceHash": "d679d4a9c4f22535af9a6f5fd381be7d34ec871fc71a1426533d27e44ab3a48f",
+  "sourceHash": "3e1d80fe128947c967fa4b748eeb13e9100b6984a5fec2c647707f6739adbd71",
   "offerings": [
     {
       "id": "guardian-qs",
@@ -155,7 +155,7 @@
       "name": "Sovereign WL Composer",
       "description": "Configure a customer-branded workspace with visibility into reported Pi and security posture, customer-owned user and key governance, and governed compression as an available separately licensed capability.",
       "category": "WHITE LABEL · COMPOSER",
-      "href": "/sovereign-wl-composer",
+      "href": "/sovereign-wl-composer/launch",
       "commercialStatus": "enterprise",
       "pricing": [],
       "licenseNotes": [
