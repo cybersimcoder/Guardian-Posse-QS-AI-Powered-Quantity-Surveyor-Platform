@@ -20,7 +20,38 @@ path is a failure, never permission to bypass authentication.
 
 ## Mac-only command
 
-Use the already qualified Node/pnpm toolchain. Do not install packages, pull over
+### First verify that the Mac checkout contains the required source
+
+New workspace files are not automatically installed on the Mac. From the
+existing checkout root, this standalone shell check reads source-file metadata
+only. It does not use pnpm, Node, application code, credentials or the network:
+
+```sh
+if [ ! -d artifacts/api-server ]; then
+  printf '%s\n' 'STOP: run this source check from the existing checkout root'
+else
+  for file in \
+    src/services/networkNucleusWitness.ts \
+    src/services/networkNucleusEvidence.ts \
+    src/services/networkNucleusCustody.ts \
+    src/routes/network-nucleus.ts
+  do
+    if [ -f "artifacts/api-server/$file" ]; then
+      printf 'PRESENT %s\n' "$file"
+    else
+      printf 'MISSING %s\n' "$file"
+    fi
+  done
+fi
+```
+
+If any required file is missing, stop before invoking the witness command.
+Supply this metadata output for a reviewed source handoff. Do not copy just the
+witness helper and assume an older running API implements the new routes or
+custody history. Source-file presence itself is not running-service acceptance.
+
+Use the already qualified Node/pnpm toolchain (the native installation procedure
+qualifies pnpm 10.26.1). Do not install packages, pull over
 a dirty checkout, change keys or replace the running installation for this check.
 The installed API must contain the Network → Nucleus routes and use its existing
 native local-operator configuration.
@@ -31,7 +62,8 @@ cloud URL, LAN peer or another operator's Hub:
 
 ```sh
 pnpm --filter @workspace/api-server exec tsx src/services/networkNucleusWitness.ts \
-  --hub-url http://127.0.0.1:8080 --confirm-read-only
+  --hub-url http://127.0.0.1:8080 --confirm-read-only \
+  > mac-network-nucleus-witness.json
 ```
 
 Do not run as root or with sudo. The Node runtime must be native Darwin/ARM64 and
@@ -44,6 +76,20 @@ Successful output says `LOCAL_MAC_OBSERVATION_PATH_CHECKED`, with the retained
 record ID, hashed owner scope, input/compressed/artifact hashes and actual byte
 counts. Keep or share this JSON output: it contains no token, raw observation,
 LAN IP inventory, owner email or custody key.
+
+The command redirects its result into `mac-network-nucleus-witness.json` in the
+folder where you ran it. Terminal warnings are not that result. Inspect or upload
+the JSON file before repeating a capture:
+
+```sh
+cat mac-network-nucleus-witness.json
+```
+
+If pnpm warns that it ignores the `pnpm` field in `package.json`, record
+`pnpm --version` and `node --version`. Do not remove dependency overrides, install
+packages or upgrade the working toolchain just to silence the warning. A different
+pnpm configuration policy may affect installations; the warning alone does not
+establish whether this read-only witness command succeeded.
 
 `NOT_WITNESSED`, a nonzero exit, HTML/sign-in response, missing history, mismatched
 bytes, stale observation or `SYNTHETIC_OBSERVATION_PATH_CHECK` is **not** a live

@@ -358,6 +358,9 @@ do not establish signed-in native acceptance or production readiness.
 Missing diagnostics in an older working checkout must not trigger an in-place
 pull or installation. Diagnostic observations must bind the existing runtime
 checkout, not a newer tool checkout used to obtain the collector.
+Before issuing a command that requires a newly built witness helper, explicitly
+verify that the target checkout contains the helper and its backend prerequisites.
+Workspace changes are not automatically present on the installed Mac.
 
 **Why:** A working Mac lacked the newer preflight helper. Running that helper
 from a staged source tree would otherwise report the tool's commit as though

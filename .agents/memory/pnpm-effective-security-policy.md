@@ -3,7 +3,7 @@ name: Effective pnpm security policy
 description: Override precedence and complete manifest inventories for isolated release dependency qualification
 ---
 
-When both policy locations exist, this project's pnpm 10 runtime takes the
+When both policy locations exist, this project's qualified pnpm 10.26.1 runtime takes the
 root package.json pnpm.overrides as the effective override table. Adding fixes
 only to pnpm-workspace.yaml can leave vulnerable locked resolutions unchanged.
 
@@ -14,6 +14,18 @@ updated the lockfile and cleared the targeted audit findings.
 **How to apply:** Inspect the effective lockfile override table after resolution,
 preserve existing compatibility overrides, and run the actual audit. Policy text
 or a successful install alone is not evidence that a security patch took effect.
+
+This precedence observation is version-scoped. A native pnpm warning that the
+root manifest settings are ignored invalidates the assumption for that binary.
+
+**Why:** The Mac operator supplied an ignored-root-settings warning, while the
+qualified workspace runtime did not emit it. Identical source can select
+different dependency policies with a different package-manager runtime.
+
+**How to apply:** Confirm the actual version and effective settings before any
+installation. Preserve the working qualified toolchain; never drop root
+overrides merely to silence warnings. Terminal warnings are not a witness
+result when the command redirects its JSON output into a file.
 
 An isolated workspace dependency calculation needs every applicable workspace
 manifest, including packages absent from the lockfile's importer list.
