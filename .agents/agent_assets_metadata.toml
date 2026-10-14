@@ -2426,3 +2426,17 @@ mtime_ms = 1792013849907
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/30fe1f3d-b61c-420f-a0ba-b1752094f4f8/8929cae0-55a2-4664-9bd0-1799494c312a"
 storage_version_token = "1792013912645717"
 content_type = "text/html"
+
+[[outputs]]
+id = "0M1QozdG1na2nhYW3qBMi"
+uri = "file://generated-artifacts/macbook-owner-review/macbook-native-build.html"
+type = "html"
+title = "MacBook Pro — Isolated Owner-Access Build"
+description = "Copyable command for your staged source: private Node/pnpm selection, frozen hook-disabled dependencies, native owner frontend profile and candidate audit. No enrollment, database work, signing or service startup."
+logical_id = "6dda3e0f-4fac-465e-8c60-1f3d9ba72618"
+content_hash = "sha256:65b4cd94713cdfc8f06055ebf19791e07262c4690ab7099a4ee6aae2dd594fd6"
+size = 21592
+mtime_ms = 1792014551583
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6dda3e0f-4fac-465e-8c60-1f3d9ba72618/d699b0d5-3810-4c86-80b0-73643bbcf44c"
+storage_version_token = "1792014800712474"
+content_type = "text/html"

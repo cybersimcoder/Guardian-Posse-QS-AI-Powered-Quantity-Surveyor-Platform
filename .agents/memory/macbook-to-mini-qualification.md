@@ -10,6 +10,10 @@ MacBook supports the Apple Silicon target before prescribing native build steps.
 **Why:** The operator requested MacBook Pro preparation first, followed by transfer
 to the Mac mini. This avoids using the working mini as the first build/test host,
 but laptop success cannot establish the mini's owner or installed behavior.
+The operator confirmed that separately staged source preparation succeeded with
+explicit Node 22 while leaving the global Node 26/pnpm 11 selection unchanged.
+Keep that scoped approach; the confirmation establishes source preparation only,
+not compiler, Keychain or runtime acceptance.
 
 **How to apply:** Transfer reviewed release bytes and non-secret verification
 material, not the MacBook's owner Keychain credential, owner pin, sessions or live
