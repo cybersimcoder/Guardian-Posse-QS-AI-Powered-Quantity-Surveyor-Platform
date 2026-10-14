@@ -1,14 +1,20 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
-const { validate } = require("./mac-nucleus-source-stage.cjs");
-function build(manifest) {
+const { validate, NETWORK_REVIEW_FOLDERS } = require("./mac-nucleus-source-stage.cjs");
+function build(manifest, { nodeExecutable = "node" } = {}) {
   validate(manifest);
+  if (nodeExecutable !== "node" &&
+      (typeof nodeExecutable !== "string" || !path.isAbsolute(nodeExecutable) ||
+       !/^\/[A-Za-z0-9_./@+-]+\/node$/.test(nodeExecutable) ||
+       nodeExecutable.split("/").some(p => p === "." || p === "..")))
+    throw Error("INVALID_NODE_EXECUTABLE");
   const minimal = { schema: manifest.schema, cloneUrl: manifest.cloneUrl,
     reviewFolder: manifest.reviewFolder,
+    reviewBranch: manifest.reviewBranch,
     reviewCommit: manifest.reviewCommit, reviewTree: manifest.reviewTree,
     files: manifest.files.map(({ path, sha256, mode }) => ({ path, sha256, mode })) };
   const helper = fs.readFileSync(path.join(__dirname, "mac-nucleus-source-stage.cjs"), "utf8");
-  const command = `node <<'GP_NUCLEUS_SOURCE_ONLY'\n${helper}\n` +
+  const command = `${nodeExecutable} <<'GP_NUCLEUS_SOURCE_ONLY'\n${helper}\n` +
     `try {\n  process.umask(0o077);\n  const result = stageSource({ manifest: ${JSON.stringify(minimal)} });\n` +
     `  console.log(JSON.stringify(result));\n} catch (e) {\n` +
     `  const safe = typeof e.code === "string" && /^[A-Z][A-Z0-9_]{0,99}$/.test(e.code) ? e.code : "STAGING_PREREQUISITE_OR_IO_FAILED";\n` +
@@ -16,9 +22,9 @@ function build(manifest) {
     `  process.exitCode = 1;\n}\nGP_NUCLEUS_SOURCE_ONLY\n`;
   return { command, sha256: crypto.createHash("sha256").update(command).digest("hex") };
 }
-function render(manifest) {
-  const { command, sha256 } = build(manifest);
-  const networkReview = manifest.reviewFolder === "GuardianPosseHub-network-nucleus-review";
+function render(manifest, options = {}) {
+  const { command, sha256 } = build(manifest, options);
+  const networkReview = NETWORK_REVIEW_FOLDERS.includes(manifest.reviewFolder);
   const title = networkReview ? "Mac Network → Nucleus review" : "Mac codec review";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -30,6 +36,7 @@ function render(manifest) {
 <li>Creates only the new <code>$HOME/${esc(manifest.reviewFolder ?? "GuardianPosseHub-codec-review")}</code> source folder. Stops on any existing folder, file or dangling link at that path.</li>
 <li>Uses existing GitHub authentication locally. Git may use its existing credential helper; no Nucleus Keychain identities are read, created or rotated. Missing authentication stops the command.</li>
 <li>Fetches exact commit <code>${esc(manifest.reviewCommit)}</code> from <code>${esc(manifest.cloneUrl)}</code>, not a moving branch.</li>
+${manifest.reviewBranch ? `<li>Before creating the new folder, checks existing GitHub access and that <code>${esc(manifest.reviewBranch)}</code> still identifies the pinned commit. A failed access check creates no new folder.</li>` : ""}
 <li>Checks the pinned Git tree, ${manifest.files.length} selected source SHA-256 values, file modes and clean checkout before executing the verified source-only plan.</li>
 <li>Leaves the working Hub, fresh checkout, nginx, models, Pi roles, keys, counters, journals, codebooks and database untouched. It installs no dependencies, runs no build or service, and sends no receipts or mirror events.</li>
 <li>Retains an unsigned staging record inside the new repository's <code>.git</code> directory. Its flags describe this script's actions, not a machine-wide observation. It is not a release signature or runtime acceptance.</li></ul></section>
@@ -39,6 +46,8 @@ ${networkReview ? `<section><h2>Missing feature and handoff boundary</h2>
 <p>The copyable command is self-contained and needs neither an installed staging helper nor pnpm. Node 22+ is its minimum; this does not qualify a different Node/pnpm pair for a native build.</p>
 <p><strong>Do not run the witness against the older running Hub yet.</strong> Staging source does not add routes to that running process. A reviewed isolated build, recovery acceptance, controlled activation and then the live witness remain separate steps. Do not rotate the old session key before legacy evidence is verified with its original key.</p>
 </section>` : ""}
+${manifest.reviewFolder === "GuardianPosseHub-network-nucleus-retry-review" ? `<section><h2>Preserve the occupied review</h2><p>The earlier <code>$HOME/GuardianPosseHub-network-nucleus-review</code> remains unverified and untouched. This command does not delete, rename, repair, or resume it. It creates only the separately approved retry folder and stops if that new path is occupied.</p><p>Source review is separate from promotion to the default GitHub branch. This staging command never pushes or merges Git changes.</p></section>` : ""}
+${options.nodeExecutable && options.nodeExecutable !== "node" ? `<section><h2>Explicit Node executable</h2><p>The complete command uses <code>${esc(options.nodeExecutable)}</code> directly. No manual line replacement, PATH change, Homebrew relinking, or service-toolchain change is needed. The host check still requires macOS ARM64, Node 22+, and a non-root user. This is a staging minimum, not native build or runtime qualification.</p></section>` : ""}
 ${manifest.repairProvenance?.kind === "AUTH_AND_TIMESTAMP_FINALFIX" ? `<section><h2>Corrections and recurring-failure prevention</h2>
 <p>This candidate contains the optional API-token method correction, the exact-path timestamp-only integrity guard, retained before/after hashes, automated build regression gates and shared installation instructions.</p>
 <p>Workspace validation: 37 script checks and 9 Nucleus panel tests passed. Those checks do not establish native build or runtime acceptance for this candidate.</p>
@@ -56,7 +65,8 @@ ${manifest.repairProvenance?.kind === "AUTH_AND_TIMESTAMP_FINALFIX" ? `<section>
 }
 module.exports = { build, render };
 if (require.main === module) {
-  const [input, output] = process.argv.slice(2);
+  const [input, output, nodeExecutable] = process.argv.slice(2);
   if (!input || !output) throw Error("Usage: build-mac-nucleus-source-stage-command.cjs VERIFIED_MANIFEST_JSON NEW_HTML");
-  fs.writeFileSync(output, render(JSON.parse(fs.readFileSync(input, "utf8"))), { flag: "wx", mode: 0o600 });
+  fs.writeFileSync(output, render(JSON.parse(fs.readFileSync(input, "utf8")),
+    nodeExecutable ? { nodeExecutable } : {}), { flag: "wx", mode: 0o600 });
 }

@@ -1,7 +1,8 @@
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), crypto = require("node:crypto");
-const { stageSource, REPOSITORY, BUILDER, INSPECTOR, validate, NETWORK_SOURCE_FILES } = require("./mac-nucleus-source-stage.cjs");
+const { stageSource, REPOSITORY, BUILDER, INSPECTOR, validate, NETWORK_SOURCE_FILES,
+  NETWORK_REVIEW_FOLDERS } = require("./mac-nucleus-source-stage.cjs");
 const { build, render } = require("./build-mac-nucleus-source-stage-command.cjs");
 function fixture(t, modify = {}) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "gp-codec-stage-"));
@@ -11,8 +12,9 @@ function fixture(t, modify = {}) {
   const bytes = Buffer.from("// synthetic source fixture\n");
   const manifest = { schema: "gp.mac-nucleus.update-review.v1", cloneUrl: REPOSITORY,
     reviewFolder: modify.reviewFolder,
+    reviewBranch: modify.reviewBranch,
     reviewCommit: "a".repeat(40), reviewTree: "b".repeat(40), files: [BUILDER, INSPECTOR,
-      ...(modify.reviewFolder === "GuardianPosseHub-network-nucleus-review" ? NETWORK_SOURCE_FILES : [])].map(p => ({
+      ...(NETWORK_REVIEW_FOLDERS.includes(modify.reviewFolder) ? NETWORK_SOURCE_FILES : [])].map(p => ({
       path: p, mode: "100644", sha256: crypto.createHash("sha256").update(bytes).digest("hex") })) };
   const calls = [], destination = path.join(home, manifest.reviewFolder ?? "GuardianPosseHub-codec-review");
   const host = { platform: "darwin", architecture: "arm64", nodeMajor: 22, uid };
@@ -21,6 +23,11 @@ function fixture(t, modify = {}) {
     if (cmd !== "git") return JSON.stringify({ status: "PLAN_ONLY", sourceCommit: manifest.reviewCommit,
       writes: false, packageManagerInvoked: false, productionReady: false, ...modify.plan });
     if (args.includes("--name-only")) return modify.filters || "credential.helper\nfilter.lfs.smudge\nfilter.lfs.process\nfilter.lfs.required\n";
+    if (args.includes("ls-remote")) {
+      assert.equal(fs.existsSync(destination), false);
+      if (modify.preflightFailure) throw Object.assign(Error("private error"), { code: "SOURCE_ACCESS_PREFLIGHT_FAILED" });
+      return `${modify.remoteCommit || manifest.reviewCommit}\trefs/heads/${manifest.reviewBranch}\n`;
+    }
     if (args.includes("init")) fs.mkdirSync(path.join(destination, ".git"));
     if (args.includes("fetch") && modify.fetchFailure) throw Object.assign(Error("private error"), { code: "EXACT_SOURCE_FETCH_FAILED" });
     if (args.includes("checkout")) for (const f of manifest.files) {
@@ -168,5 +175,59 @@ test("network source review refuses a helper-only manifest before writes or Git 
     assert.throws(() => stageSource(f), /UNPINNED_NETWORK_SOURCE/);
     assert.equal(f.calls.length, 0);
     assert.equal(fs.existsSync(f.destination), false);
+  }
+});
+test("approved retry preserves the occupied review and checks access before creating source", t => {
+  const f = fixture(t, { reviewFolder: "GuardianPosseHub-network-nucleus-retry-review",
+    reviewBranch: "review/network-nucleus-retry" });
+  const old = path.join(f.home, "GuardianPosseHub-network-nucleus-review");
+  fs.mkdirSync(old); fs.writeFileSync(path.join(old, "keep"), "unverified-source");
+  const result = stageSource(f);
+  assert.equal(result.sourceAccessPreflight, "PASS");
+  assert.equal(result.stagingFolder, "$HOME/GuardianPosseHub-network-nucleus-retry-review");
+  assert.equal(fs.readFileSync(path.join(old, "keep"), "utf8"), "unverified-source");
+  assert.ok(f.calls.findIndex(c => c.args.includes("ls-remote")) < f.calls.findIndex(c => c.args.includes("init")));
+  assert.equal(f.calls.find(c => c.args.includes("ls-remote")).opts.timeout, 30000);
+  const html = render(f.manifest);
+  assert.ok(html.includes("does not delete, rename, repair, or resume"));
+  assert.ok(html.includes("never pushes or merges Git changes"));
+});
+test("failed access or changed remote pin leaves the retry path absent", t => {
+  for (const changes of [{ preflightFailure: true }, { remoteCommit: "c".repeat(40) }]) {
+    const f = fixture(t, { reviewFolder: "GuardianPosseHub-network-nucleus-retry-review",
+      reviewBranch: "review/network-nucleus-retry", ...changes });
+    assert.throws(() => stageSource(f), /private error|SOURCE_ACCESS_PREFLIGHT_PIN_MISMATCH/);
+    assert.equal(fs.existsSync(f.destination), false);
+    assert.ok(f.calls.every(c => c.cmd === "git" && !c.args.includes("init") && !c.args.includes("fetch")));
+  }
+});
+test("retry requires a safe branch and all network feature pins before writes", t => {
+  const f = fixture(t, { reviewFolder: "GuardianPosseHub-network-nucleus-retry-review" });
+  assert.throws(() => stageSource(f), /SOURCE_ACCESS_PREFLIGHT_REQUIRED/);
+  for (const branch of ["master", "review/../master", "review/bad\nref", "--upload-pack=evil"]) {
+    f.manifest.reviewBranch = branch;
+    assert.throws(() => stageSource(f), /INVALID_REVIEW_BRANCH/);
+  }
+  f.manifest.reviewBranch = "review/network-nucleus-retry";
+  for (const missing of NETWORK_SOURCE_FILES) {
+    const partial = { ...f.manifest, files: f.manifest.files.filter(file => file.path !== missing) };
+    assert.throws(() => validate(partial), /UNPINNED_NETWORK_SOURCE/);
+  }
+  assert.equal(f.calls.length, 0);
+});
+test("explicit Node delivery preserves the command body and rejects shell injection", t => {
+  const f = fixture(t, { reviewFolder: "GuardianPosseHub-network-nucleus-retry-review",
+    reviewBranch: "review/network-nucleus-retry" });
+  const nodeExecutable = "/opt/homebrew/Cellar/node@22/22.23.3/bin/node";
+  const plain = build(f.manifest), explicit = build(f.manifest, { nodeExecutable });
+  assert.equal(explicit.command, nodeExecutable + plain.command.slice(4));
+  assert.notEqual(explicit.sha256, plain.sha256);
+  const html = render(f.manifest, { nodeExecutable });
+  assert.ok(html.includes(nodeExecutable));
+  assert.ok(html.includes(explicit.sha256));
+  assert.ok(html.includes("No manual line replacement"));
+  assert.ok(explicit.command.includes('"reviewBranch":"review/network-nucleus-retry"'));
+  for (const bad of ["node; rm -rf x", "/tmp/node\nbad", "/tmp/../node", "/tmp/my node", "./node", null]) {
+    assert.throws(() => build(f.manifest, { nodeExecutable: bad }), /INVALID_NODE_EXECUTABLE/);
   }
 });
