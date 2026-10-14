@@ -1,5 +1,6 @@
 import { ReactNode, useState } from 'react';
 import { Sidebar } from './sidebar';
+import { Link } from 'wouter';
 import { Menu, X } from 'lucide-react';
 import { useWorkspaceStore } from '@/lib/use-workspace';
 import { cn } from '@/lib/utils';
@@ -22,6 +23,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </>
           )}
         </div>
+        <Link href="/launch" className="text-xs font-semibold underline underline-offset-4 mr-2" data-testid="link-shell-launch">Launch</Link>
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

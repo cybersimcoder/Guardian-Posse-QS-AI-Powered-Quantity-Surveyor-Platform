@@ -1,0 +1,142 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import express from "express";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import { randomUUID, createHash } from "node:crypto";
+import { pool } from "@workspace/db";
+import customerRouter, { whiteLabelCustomersReady } from "./white-label-customers.js";
+
+const clerk = vi.hoisted(() => ({ auth: vi.fn(), user: vi.fn() }));
+vi.mock("@clerk/express", () => ({
+  getAuth: clerk.auth,
+  clerkClient: { users: { getUser: clerk.user } },
+  clerkMiddleware: () => (_req: unknown, _res: unknown, next: () => void) => next(),
+}));
+// Never qualify SQL mutation tests against the development/customer database.
+const withDisposableDb = process.env.EPHEMERAL_DATABASE_TESTS === "1" ? describe : describe.skip;
+withDisposableDb("white-label self-service launch with real PostgreSQL", () => {
+  const prefix = `wl-launch-${randomUUID().slice(0, 8)}`;
+  const owner = `${prefix}-owner`;
+  const other = `${prefix}-other`;
+  const slug = `${prefix}-a`;
+  let server: http.Server;
+  let url: string;
+  let requestNumber = 0;
+  function call(path: string, actor: string | null = owner, method = "GET", body?: object) {
+    return fetch(`${url}/api${path}`, {
+      method, headers: { ...(actor ? { "x-test-user": actor } : {}), "Content-Type": "application/json",
+        "X-Forwarded-For": `192.0.2.${++requestNumber}` },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+  }
+  const brand = { slug, name: "Launch Fixture", tagline: "Private operations",
+    primaryColor: "#123456", secondaryColor: "#DDEEFF", backgroundColor: "#112233" };
+  beforeEach(() => {
+    clerk.auth.mockImplementation((req: express.Request) => ({ userId: req.headers["x-test-user"] ?? null }));
+    clerk.user.mockImplementation(async (id: string) => ({
+      primaryEmailAddressId: "primary", emailAddresses: [{
+        id: "primary", emailAddress: `${id}@example.invalid`,
+        verification: { status: id.endsWith("-unverified") ? "unverified" : "verified" },
+      }],
+    }));
+  });
+  beforeAll(async () => {
+    await whiteLabelCustomersReady;
+    const app = express();
+    app.set("trust proxy", 1); // Isolated fixture only; each call has an independent test client IP.
+    app.use(express.json());
+    app.use("/api", customerRouter);
+    server = http.createServer(app);
+    await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+    url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+  afterAll(async () => {
+    if (server) await new Promise<void>((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
+    for (const table of ["white_label_customer_audit", "white_label_workspace_members", "white_label_customer_api_keys"]) {
+      await pool.query(`DELETE FROM ${table} WHERE partner_slug LIKE $1`, [`${prefix}-%`]);
+    }
+    await pool.query("DELETE FROM white_label_partners WHERE slug LIKE $1", [`${prefix}-%`]);
+  });
+  it("refuses anonymous/unverified identity and caller-selected ownership or entitlements", async () => {
+    expect((await call("/white-label-customers/self-service", null, "POST", brand)).status).toBe(401);
+    expect((await call("/white-label-customers/self-service", `${owner}-unverified`, "POST", brand)).status).toBe(401);
+    for (const illegal of [{ superUserEmail: "someone@example.invalid" }, { licensedModules: ["all"] }, { pi_nodes: ["unowned"] }, { role: "admin" }]) {
+      expect((await call("/white-label-customers/self-service", owner, "POST", { ...brand, ...illegal })).status).toBe(400);
+    }
+  });
+  it("persists creation, binds the verified caller and exposes no newly granted licenses or nodes", async () => {
+    const response = await call("/white-label-customers/self-service", owner, "POST", brand);
+    expect(response.status).toBe(201);
+    const result = await response.json();
+    expect(result.workspace).toMatchObject({ ...brand, status: "onboarding", role: "superuser", licensedModules: [] });
+    const membership = await pool.query("SELECT clerk_user_id,email,role,status FROM white_label_workspace_members WHERE partner_slug=$1", [slug]);
+    expect(membership.rows).toEqual([{ clerk_user_id: owner, email: `${owner}@example.invalid`, role: "superuser", status: "active" }]);
+    const partner = await pool.query("SELECT pi_nodes,desktop_nodes FROM white_label_partners WHERE slug=$1", [slug]);
+    expect(partner.rows[0]).toEqual({ pi_nodes: [], desktop_nodes: [] });
+    expect((await call(`/white-label-customers/${slug}/workspace`)).status).toBe(200);
+    expect((await call(`/white-label-customers/${slug}/workspace`, other)).status).toBe(403);
+    expect((await call("/white-label-customers/self-service", owner, "POST", brand)).status).toBe(409);
+  });
+  it("rejects malformed brands and never overwrites another customer's slug", async () => {
+    expect((await call("/white-label-customers/self-service", other, "POST", brand)).status).toBe(409);
+    for (const illegal of [{ name: "" }, { primaryColor: "url(javascript:bad)" }, { slug: "../tenant" }]) {
+      expect((await call("/white-label-customers/self-service", owner, "POST", { ...brand, ...illegal })).status).toBe(400);
+    }
+    expect((await call(`/white-label-customers/${slug}/workspace`, owner, "PATCH", { licensedModules: ["all"] })).status).toBe(400);
+  });
+  it("requires exact active superuser authority and explicit human confirmation", async () => {
+    expect((await call(`/white-label-customers/${slug}/launch`, other, "POST", { confirmLaunch: true })).status).toBe(403);
+    for (const body of [{}, { confirmLaunch: false }, { confirmLaunch: true, nativeAcceptance: true }]) {
+      expect((await call(`/white-label-customers/${slug}/launch`, owner, "POST", body)).status).toBe(400);
+    }
+    const viewer = `${prefix}-viewer`;
+    await pool.query("INSERT INTO white_label_workspace_members(partner_slug,clerk_user_id,email,role,status) VALUES($1,$2,$3,'viewer','active')",
+      [slug, viewer, `${viewer}@example.invalid`]);
+    expect((await call(`/white-label-customers/${slug}/workspace`, viewer)).status).toBe(200);
+    expect((await call(`/white-label-customers/${slug}/launch`, viewer, "POST", { confirmLaunch: true })).status).toBe(403);
+    expect((await call(`/white-label-customers/${slug}/workspace`, viewer, "PATCH", { name: "Not authorized" })).status).toBe(403);
+  });
+  it("commits a bound launch receipt, reloads it and detects configuration drift", async () => {
+    const response = await call(`/white-label-customers/${slug}/launch`, owner, "POST", { confirmLaunch: true });
+    expect(response.status).toBe(200);
+    const launched = await response.json();
+    expect(launched.workspace.status).toBe("active");
+    expect(launched.launchUrl).toBe(`/sovereign-wl-composer/workspace.html?workspace=${slug}`);
+    expect(launched.receipt.details).toMatchObject({ operatorConfirmed: true, scope: "application-workspace-only",
+      nativeAcceptance: false, licensedProductAccessGranted: false });
+    expect(JSON.parse(launched.receipt.details.configurationCanonicalJson)).toEqual(launched.receipt.details.configurationSnapshot);
+    expect(createHash("sha256").update(launched.receipt.details.configurationCanonicalJson).digest("hex"))
+      .toBe(launched.receipt.details.configurationDigest);
+    const read = await (await call(`/white-label-customers/${slug}/workspace`)).json();
+    expect(read.launchApprovalMatchesCurrentConfiguration).toBe(true);
+    expect(read.governance.some((event: { action: string }) => event.action === "workspace_launch_approved")).toBe(true);
+    expect(JSON.stringify(read.governance)).not.toContain("@example.invalid");
+    const edited = await call(`/white-label-customers/${slug}/workspace`, owner, "PATCH", { name: "Changed Brand", primaryColor: "#654321" });
+    expect(edited.status).toBe(200);
+    expect((await edited.json()).workspace.status).toBe("onboarding");
+    const drift = await (await call(`/white-label-customers/${slug}/workspace`)).json();
+    expect(drift.workspace.name).toBe("Changed Brand");
+    expect(drift.launchApprovalMatchesCurrentConfiguration).toBe(false);
+    const again = await call(`/white-label-customers/${slug}/launch`, owner, "POST", { confirmLaunch: true });
+    expect(again.status).toBe(200);
+    expect((await (await call(`/white-label-customers/${slug}/workspace`)).json()).launchApprovalMatchesCurrentConfiguration).toBe(true);
+  });
+  it("fails closed after membership is disabled and preserves prior governance records", async () => {
+    await pool.query("UPDATE white_label_workspace_members SET status='disabled' WHERE partner_slug=$1 AND clerk_user_id=$2", [slug, owner]);
+    expect((await call(`/white-label-customers/${slug}/launch`, owner, "POST", { confirmLaunch: true })).status).toBe(403);
+    expect((await call(`/white-label-customers/${slug}/workspace`, owner, "PATCH", { name: "Denied" })).status).toBe(403);
+    const receipts = await pool.query("SELECT count(*) AS n FROM white_label_customer_audit WHERE partner_slug=$1 AND action='workspace_launch_approved'", [slug]);
+    expect(Number(receipts.rows[0].n)).toBe(2);
+  });
+  it("serializes conflicting creations and enforces per-identity workspace limits", async () => {
+    const race = { ...brand, slug: `${prefix}-race` };
+    const responses = await Promise.all([call("/white-label-customers/self-service", other, "POST", race), call("/white-label-customers/self-service", other, "POST", race)]);
+    expect(responses.map(response => response.status).sort()).toEqual([201, 409]);
+    for (let i = 0; i < 4; i++) {
+      expect((await call("/white-label-customers/self-service", other, "POST", { ...brand, slug: `${prefix}-quota-${i}` })).status).toBe(201);
+    }
+    const full = await call("/white-label-customers/self-service", other, "POST", { ...brand, slug: `${prefix}-quota-over` });
+    expect(full.status).toBe(409);
+    expect((await full.json()).error).toBe("workspace_limit_reached");
+  });
+});

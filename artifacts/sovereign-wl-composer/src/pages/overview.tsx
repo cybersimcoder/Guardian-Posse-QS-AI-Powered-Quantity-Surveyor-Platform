@@ -38,6 +38,8 @@ export default function OverviewPage() {
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/modules" className="inline-flex items-center gap-2 rounded-lg bg-[#dfb579] px-5 py-3 text-sm font-semibold text-[#172a39] hover:bg-[#f0ca90] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f0ca90]" data-testid="link-explore-capabilities">Explore capabilities <ArrowRight className="size-4" /></Link>
               <Button variant="outline" onClick={() => setDeployDialogOpen(true)} data-testid="button-deploy-configuration" className="border-[#80929a] bg-transparent text-[#f5f3e9] hover:bg-[#ffffff]/10 hover:text-[#f5f3e9]">Review deployment request</Button>
+              {import.meta.env.VITE_GP_AUTH_MODE === 'local' && <a href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}workspace.html?native=1`} className="inline-flex items-center gap-2 rounded-lg border border-[#80929a] px-5 py-3 text-sm font-semibold text-[#f5f3e9] hover:bg-[#ffffff]/10" data-testid="link-local-console">Open installed system console <ArrowUpRight className="size-4" /></a>}
+              <Link href="/launch" className="inline-flex items-center gap-2 rounded-lg border border-[#e1ba7f] px-5 py-3 text-sm font-semibold text-[#e1ba7f] hover:bg-[#ffffff]/10" data-testid="link-create-launch">Create and launch your workspace <ArrowUpRight className="size-4" /></Link>
             </div>
           </div>
           <div className="relative rounded-2xl border border-[#829198]/40 bg-[#ffffff]/5 p-5 md:p-6 backdrop-blur-sm" role="img" aria-label="Composer connects to separate governed product boundaries; it does not provision those products">

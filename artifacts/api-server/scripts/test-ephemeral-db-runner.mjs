@@ -18,7 +18,7 @@ const command = path.basename(process.argv[1]), args = process.argv.slice(2);
 const root = process.env.GUARDIAN_GOVERNOR_TEST_ROOT;
 const marker = root && fs.existsSync(root + "/.guardian-governor-test.json")
   ? JSON.parse(fs.readFileSync(root + "/.guardian-governor-test.json", "utf8")) : null;
-fs.appendFileSync(process.env.TEST_TRACE, JSON.stringify({command,args,marker,url:process.env.DATABASE_URL}) + "\\n");
+fs.appendFileSync(process.env.TEST_TRACE, JSON.stringify({command,args,marker,url:process.env.DATABASE_URL,sessionSecret:process.env.SESSION_SECRET}) + "\\n");
 if (command === "pg_ctl") {
   const data = args[args.indexOf("-D")+1], pid = data + "/postmaster.pid";
   if (args.includes("start")) {
@@ -77,6 +77,7 @@ test("runner uses a private socket and verifies target identity before writes", 
   assert.equal(uri.searchParams.get("host"), calls[0].marker.socketDirectory);
   assert.equal(Number(uri.searchParams.get("port")), calls[0].marker.port);
   assert.equal(uri.pathname, `/${calls[0].marker.database}`);
+  assert.ok(calls.every(call => call.sessionSecret === "ephemeral-test-session-secret-not-for-production"));
   assert.ok(calls[1].args.includes("push-force"));
   assert.ok(calls.at(-1).args.includes("fixture.test.ts"));
   assert.equal(fs.existsSync(start.args[start.args.indexOf("-D") + 1]), false);

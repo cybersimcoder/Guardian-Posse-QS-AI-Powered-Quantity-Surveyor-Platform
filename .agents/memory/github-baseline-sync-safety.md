@@ -14,6 +14,17 @@ completed the same source assembly without modifying the protected repository.
 using existing objects read-only when needed. Verify the live remote parent
 independently and keep the default branch unchanged.
 
+An isolated object store can contain a complete pinned source tree while lacking
+some ancestral commit objects. Tree completeness does not prove cloneable history.
+
+**Why:** Snapshot checkout and byte verification succeeded, but ordinary clone/fetch
+traversal failed on an unavailable older ancestor.
+
+**How to apply:** Preserve the protected workspace metadata, use read-only object
+references and explicitly bounded scratch history for snapshot validation, and
+independently verify live remote ancestry before promotion. Never claim that a
+verified source snapshot also proves complete historical object availability.
+
 A feature handoff does not automatically authorize transfer of a much broader
 workspace snapshot containing unrelated products or attached assets.
 
@@ -294,6 +305,25 @@ local compilation. A larger local machine silently hid that limit.
 step-local build heap within runner capacity, and rerun the full pipeline.
 Do not waive tests, source inventory, release-media checks or hardware gates to
 address a resource failure.
+
+Local source qualification must execute the exact maintained CI command list,
+not only broad suites with similar names.
+
+**Why:** A large installer source regression run passed while the required CI
+job invoked an additional fixture that omitted a newly required shared helper.
+Byte-complete source and successful compilation did not establish command parity.
+
+**How to apply:** Include every source-CI step in isolated validation, preserve
+the fixture's transitive helpers and all preflight observations, and keep blocked
+native delivery stages separate. Fix stale fixtures rather than weakening the
+real installer's refusal or branch protection.
+
+Provision and check real PDF/OCR executables and language data in clean CI before
+running extraction tests. **Why:** The long-lived workspace had Poppler/OCR tools,
+but the cold GitHub runner lacked them and failed real extraction while thousands
+of other API assertions passed. **How to apply:** Keep real OCR tests enabled;
+check command availability and the required language instead of mocking success
+or turning missing tools into skips. CI provisioning is not native deployment.
 
 Sparse or filtered review clones require byte verification, not just file-existence
 checks. Stage only the explicitly approved source paths and compare the entire

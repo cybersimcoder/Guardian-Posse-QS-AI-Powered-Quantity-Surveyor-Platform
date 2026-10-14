@@ -171,17 +171,25 @@ export default function DataCenterChain() {
   const prevCar = useRef("0".repeat(64));
   const prevCap = useRef("0".repeat(64));
   const scanN = useRef(0);
+  const mounted = useRef(false);
 
   // simulate a FAM-EG upstream FDI-CR tag (in prod this would come from the real chain)
   const fdiTag = useRef("a3f2c1b8e4d7906f" + "a3f2c1b8e4d7906f" + "a3f2c1b8e4d7906f" + "a3f2c1b8e4");
 
   useEffect(() => {
-    initDcKey().then(k => { keyRef.current = k; setReady(true); });
+    let active = true;
+    mounted.current = true;
+    initDcKey().then(k => {
+      if (!active) return;
+      keyRef.current = k;
+      setReady(true);
+    });
+    return () => { active = false; mounted.current = false; };
   }, []);
 
   const runScan = useCallback(async (fault: boolean) => {
     const key = keyRef.current;
-    if (!key) return;
+    if (!key || !mounted.current) return;
     const now = Date.now();
     const n = scanN.current++;
 
@@ -200,6 +208,7 @@ export default function DataCenterChain() {
       issuedAt: now,
       prevPueTag: prevPue.current,
     });
+    if (!mounted.current) return;
     prevPue.current = pue.tag;
     if (fault) fdiTag.current = "ff" + fdiTag.current.slice(2); // upstream FDI diverges too
     setPueEvents(p => [pue, ...p].slice(0, 6));
@@ -219,6 +228,7 @@ export default function DataCenterChain() {
       issuedAt: now + 8,
       prevThmTag: prevThm.current,
     });
+    if (!mounted.current) return;
     prevThm.current = thm.tag;
     setThmEvents(p => [thm, ...p].slice(0, 5));
 
@@ -237,6 +247,7 @@ export default function DataCenterChain() {
       issuedAt: now + 16,
       prevCarTag: prevCar.current,
     });
+    if (!mounted.current) return;
     prevCar.current = car.tag;
     setCarEvents(p => [car, ...p].slice(0, 5));
 
@@ -257,6 +268,7 @@ export default function DataCenterChain() {
       issuedAt: now + 24,
       prevCapTag: prevCap.current,
     });
+    if (!mounted.current) return;
     prevCap.current = cap.tag;
     setCapEvents(p => [cap, ...p].slice(0, 5));
   }, []);

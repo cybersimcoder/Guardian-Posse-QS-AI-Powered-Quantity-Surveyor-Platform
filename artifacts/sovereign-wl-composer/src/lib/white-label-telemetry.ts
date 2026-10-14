@@ -1,4 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { createCustomerApi, CustomerApiError, useCustomerSession } from './customer-api';
 
 export type TelemetrySource = {
   id: string;
@@ -44,22 +46,29 @@ export class TelemetryRequestError extends Error {
   }
 }
 
-async function fetchTelemetry(slug: string): Promise<WorkspaceTelemetry> {
-  const response = await fetch(`/api/white-label-workspaces/${encodeURIComponent(slug)}/telemetry?limit=12`, {
-    credentials: 'include',
-    headers: { Accept: 'application/json' },
-  });
-  const body = await response.json().catch(() => ({})) as WorkspaceTelemetry & { error?: string };
-  if (!response.ok) {
-    throw new TelemetryRequestError(response.status, body.error ?? 'workspace_telemetry_unavailable');
-  }
-  return body;
-}
-
+/** Authenticated, owner-scoped telemetry. Disabled unless a verified Clerk session exists. */
 export function useWorkspaceTelemetry(slug: string) {
+  const session = useCustomerSession();
+  const queryClient = useQueryClient();
+  const owner = session.isSignedIn ? session.userId : null;
+  const api = useMemo(() => createCustomerApi(session), [session.userId, session.getToken, session.currentUserId]);
+  // Discard any cached telemetry belonging to another account.
+  useEffect(() => {
+    queryClient.removeQueries({
+      queryKey: ['white-label-workspace-telemetry'],
+      predicate: (q) => q.queryKey[1] !== owner,
+    });
+  }, [owner, queryClient]);
   return useQuery({
-    queryKey: ['white-label-workspace-telemetry', slug],
-    queryFn: () => fetchTelemetry(slug),
+    queryKey: ['white-label-workspace-telemetry', owner, slug],
+    enabled: !!owner && !!slug && session.isLoaded,
+    queryFn: async () => {
+      try { return await api.telemetry(slug); }
+      catch (e) {
+        if (e instanceof CustomerApiError) throw new TelemetryRequestError(e.status, e.message);
+        throw e;
+      }
+    },
     retry: (count, error) => error instanceof TelemetryRequestError && error.status >= 500 && count < 1,
     refetchInterval: 30_000,
     staleTime: 15_000,

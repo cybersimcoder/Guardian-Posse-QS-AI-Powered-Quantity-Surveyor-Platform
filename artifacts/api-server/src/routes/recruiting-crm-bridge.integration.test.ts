@@ -6,6 +6,7 @@ import { sql } from "drizzle-orm";
 import { generateToken } from "../middleware/security.js";
 import { recruitingCrmBridgeRouter } from "./recruiting-crm-bridge.js";
 import { ensureCandidateBridgeTables, isSyntheticCandidateSource } from "../services/recruitingCrmBridge.js";
+import { assertGovernorTestDatabase } from "../../scripts/guardian-governor-test-isolation.js";
 
 describe("candidate source classification", () => {
   it("blocks explicit fixture provenance, not ordinary provider or manual sources", () => {
@@ -34,11 +35,9 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("shared candidate 
   const history = () => request(`/crm/candidates/${bridge}`);
   const eventCount = async () => Number((await db.execute(sql`SELECT count(*) AS n FROM crm_candidate_events WHERE bridge_id=${bridge}`)).rows[0].n);
   beforeAll(async () => {
-    const target = new URL(process.env.DATABASE_URL!);
-    if (target.hostname !== "127.0.0.1" || target.port !== "56432" || target.pathname !== "/candidate_crm_bridge_tests"
-      || process.env.SESSION_SECRET !== "test-only-candidate-crm-secret") {
-      throw new Error("CRM integration requires the isolated local test database and a test-only session secret.");
-    }
+    await assertGovernorTestDatabase(pool);
+    if (process.env.SESSION_SECRET !== "ephemeral-test-session-secret-not-for-production")
+      throw new Error("CRM integration requires the disposable runner's test-only session secret.");
     await ensureCandidateBridgeTables();
     scout = Number((await db.execute(sql`INSERT INTO recruiter_sequences(name,role_title,brief,created_by)
       VALUES ('Disposable real-source fixture','Engineer','Test-only fixture',${owner}) RETURNING id`)).rows[0].id);
@@ -55,7 +54,6 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("shared candidate 
       VALUES (${owner},${contact},${scout},'personal.txt',TRUE)`);
     pipeline = Number((await db.execute(sql`INSERT INTO recruiting_pipeline(contact_id,stage,owner_email)
       VALUES (${contact},'interview',${owner}) RETURNING id`)).rows[0].id);
-    await db.execute(sql`INSERT INTO recruiting_pipeline(contact_id,stage,owner_email) VALUES (${contact},'offer',${other})`);
     application = Number((await db.execute(sql`INSERT INTO recruiting_candidate_applications
       (owner_key,candidate_key,job_key,job_title,resume_key,resume_filename,status)
       VALUES (${owner},${"contact:"+contact},'test-job','Engineer',${"scout:"+resume},'first.txt','applied') RETURNING id`)).rows[0].id);
@@ -108,6 +106,14 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("shared candidate 
     expect((await request("/crm/candidates?limit=0")).status).toBe(400);
     expect((await request("/crm/candidates/not-an-id")).status).toBe(400);
   });
+  it("preserves one pipeline per contact even across different owners", async () => {
+    await expect(db.execute(sql`INSERT INTO recruiting_pipeline(contact_id,stage,owner_email)
+      VALUES (${contact},'offer',${other})`)).rejects.toMatchObject({
+        cause: { code: "23505", constraint: "recruiting_pipeline_contact_unique" },
+      });
+    expect((await db.execute(sql`SELECT id FROM recruiting_pipeline WHERE contact_id=${contact}`)).rows)
+      .toEqual([{ id: pipeline }]);
+  });
   it("captures later stages, applications and versions in the source transaction, not AI drafts", async () => {
     const before = await eventCount();
     await db.execute(sql`UPDATE recruiting_pipeline SET stage='hired',last_activity_at=NOW() WHERE id=${pipeline}`);
@@ -142,8 +148,13 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("shared candidate 
     await db.execute(sql`UPDATE crm_contacts SET title='Current CRM title',updated_at=NOW() WHERE id=${crmContact}`);
     expect((await history()).body.candidate.title).toBe("Current CRM title");
     const count = await eventCount();
-    await db.execute(sql`UPDATE recruiting_pipeline SET stage='rejected',last_activity_at=NOW()
-      WHERE contact_id=${contact} AND owner_email=${other}`);
+    await expect(db.transaction(async tx => {
+      await tx.execute(sql`UPDATE recruiting_pipeline SET stage='rejected',owner_email=${other},last_activity_at=NOW()
+        WHERE id=${pipeline}`);
+      const events = await tx.execute(sql`SELECT count(*) AS n FROM crm_candidate_events WHERE bridge_id=${bridge}`);
+      expect(Number(events.rows[0].n)).toBe(count);
+      throw new Error("Disposable foreign-owner rollback");
+    })).rejects.toThrow("Disposable foreign-owner rollback");
     expect(await eventCount()).toBe(count);
     await db.execute(sql`UPDATE recruiting_contacts SET owner_email=${other} WHERE id=${contact}`);
     await db.execute(sql`UPDATE recruiting_candidate_applications SET status='withdrawn',updated_at=NOW() WHERE id=${application}`);
