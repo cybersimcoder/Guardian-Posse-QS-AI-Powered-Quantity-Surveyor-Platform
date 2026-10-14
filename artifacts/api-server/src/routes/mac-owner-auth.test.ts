@@ -15,12 +15,15 @@ let user: any;
 let enabled: boolean;
 const issue = vi.fn(() => "fixture-owner-session");
 const owner = vi.fn(async () => user);
+const verifySession = vi.fn((token: string) => token === "verified-owner"
+  ? { userId: pin.ownerUserId, email: "local-owner@example.test", name: "Existing owner", role: "admin", macOwner: true }
+  : null);
 beforeEach(async () => {
   clock = Date.now(); enabled = true; issue.mockClear(); owner.mockClear();
   user = { id: pin.ownerUserId, email: "local-owner@example.test", name: "Existing owner", active: true, role: "admin" };
   const app = express();
   app.use(express.json());
-  app.use(createMacOwnerRouter({ enabled: () => enabled, pin: () => pin, now: () => clock, owner, issue }));
+  app.use(createMacOwnerRouter({ enabled: () => enabled, pin: () => pin, now: () => clock, owner, issue, verifySession }));
   server = await new Promise<Server>(resolve => { const s = app.listen(0, "127.0.0.1", () => resolve(s)); });
   const address = server.address() as { port: number };
   base = `http://127.0.0.1:${address.port}/platform/mac-owner`;
@@ -43,6 +46,26 @@ async function handoff() {
 const browser = { Origin: targetOrigin, "X-GP-Local-Operator": "1" };
 
 describe("device-bound native owner unlock", () => {
+  it("renews a verified current owner without changing identity", async () => {
+    const r = await post("renew", {}, { Authorization: "Bearer verified-owner" });
+    expect(r.status).toBe(200);
+    expect(r.body.token).toBe("fixture-owner-session");
+    expect(issue).toHaveBeenCalledWith(user, pin);
+  });
+  it("transfers a verified owner using a new single-use browser grant", async () => {
+    const r = await post("transfer", { targetOrigin }, { Authorization: "Bearer verified-owner" });
+    expect(r.status).toBe(200);
+    expect(r.body).not.toHaveProperty("token");
+    expect((await post("claim", { code: r.body.code }, browser)).status).toBe(200);
+    expect((await post("claim", { code: r.body.code }, browser)).status).toBe(403);
+  });
+  it.each(["role", "email", "name"])("refuses renewal and transfer after the account's %s changes", async field => {
+    user[field] = field === "role" ? "superAdmin" : "changed";
+    for (const route of ["renew", "transfer"]) {
+      expect((await post(route, { targetOrigin }, { Authorization: "Bearer verified-owner" })).status).toBe(403);
+    }
+    expect(issue).not.toHaveBeenCalled();
+  });
   it("preserves the exact existing identity and role without account creation or mutation", async () => {
     const r = await post("claim", { code: await handoff() }, browser);
     expect(r.status).toBe(200);

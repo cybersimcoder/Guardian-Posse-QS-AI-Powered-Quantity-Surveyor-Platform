@@ -13,6 +13,7 @@ type Dependencies = {
   enabled: () => boolean; pin: () => any; now: () => number;
   owner: (id: string) => Promise<Owner | undefined>;
   issue: (owner: Owner, pin: any) => string;
+  verifySession?: typeof verifyPlatformToken;
 };
 const defaults: Dependencies = {
   enabled: localOperatorRuntimeEnabled, pin: () => macOwnerProtocol.readPin(), now: Date.now,
@@ -31,7 +32,7 @@ export function createMacOwnerRouter(deps: Dependencies = defaults) {
   };
   const owner = async (id: string) => {
     const u = await deps.owner(id);
-    if (!u?.active || !["admin", "superAdmin"].includes(u.role)) throw Error("Owner account unavailable or no longer an administrator.");
+    if (!u?.active || u.id !== id || !["admin", "superAdmin"].includes(u.role)) throw Error("Owner account unavailable or no longer an administrator.");
     return u;
   };
   const pin = (req: Request) => {
@@ -103,9 +104,10 @@ export function createMacOwnerRouter(deps: Dependencies = defaults) {
     try {
       const p = pin(req);
       const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
-      const session = token ? verifyPlatformToken(token) : null;
+      const session = token ? (deps.verifySession || verifyPlatformToken)(token) : null;
       if (!session || !session.macOwner || session.userId !== p.ownerUserId) throw Error("Owner session required.");
       const u = await owner(p.ownerUserId);
+      if (u.role !== session.role || u.email !== session.email || u.name !== session.name) throw Error("Owner account changed.");
       res.json(grant(u, p, target(req.body?.targetOrigin, p)));
     } catch { res.status(403).json({ error: "mac_owner_transfer_refused" }); }
   });
@@ -113,9 +115,11 @@ export function createMacOwnerRouter(deps: Dependencies = defaults) {
     try {
       const p = pin(req);
       const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
-      const session = token ? verifyPlatformToken(token) : null;
+      const session = token ? (deps.verifySession || verifyPlatformToken)(token) : null;
       if (!session?.macOwner || session.userId !== p.ownerUserId) throw Error("Owner session required.");
-      res.json({ token: deps.issue(await owner(p.ownerUserId), p) });
+      const u = await owner(p.ownerUserId);
+      if (u.role !== session.role || u.email !== session.email || u.name !== session.name) throw Error("Owner account changed.");
+      res.json({ token: deps.issue(u, p) });
     } catch { res.status(403).json({ error: "mac_owner_renew_refused" }); }
   });
   return router;

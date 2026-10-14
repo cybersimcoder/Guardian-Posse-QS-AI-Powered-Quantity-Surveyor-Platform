@@ -14,6 +14,9 @@ administrator access and is not Guardian Posse cloud-superuser membership.
   requests, and refusal after pin/key/account changes.
 - Automatic native launcher integration in the maintained `start.sh` browser-open
   path. Ordinary browser reload preserves verified owner access.
+- The maintained Electron desktop also obtains a native one-use handoff at initial
+  load and reconnect. Refused proof shows an explicit owner-access error rather
+  than loading a guest session. This is source-tested, not Mac-qualified.
 - Shared local-app gate carries owner authority between enrolled local origins.
   Cloud sites, LAN users, untrusted origins and anonymous operators are excluded.
 
@@ -86,3 +89,25 @@ handoff, token expiry, immediate role/deactivation/pin revocation, service resta
 reboot, internet loss, and all required applications' actual workflow/API rights.
 Retain existing-record readback and rollback evidence. Missing local adapters or
 customer custody mappings remain explicitly NOT_READY.
+
+## Build and audit before target acceptance
+
+The Guardian QS build command now establishes `NODE_ENV=production` before loading
+Vite, independently of its parent service environment. Hosted builds stay hosted.
+An offline-owner frontend additionally needs both explicit native flags:
+
+```sh
+VITE_GP_AUTH_MODE=local VITE_GP_LOCAL_OPERATOR_ACCESS=loopback BASE_PATH=/ \
+  pnpm --filter @workspace/guardian-qs run build
+pnpm --filter @workspace/api-server run build
+node scripts/offline/check-mac-owner-candidate.mjs \
+  --output generated-artifacts/owner-access-candidate/receipt.json
+```
+
+Use a NEW receipt path for each attempt. The checker inventories exact built/source
+bytes, verifies the native frontend profile and its recorded input hashes, checks
+desktop file inclusion and compiled API gates, and does not access live accounts,
+Keychain, credentials or installed services. Its successful status is
+`BUILD_AND_DELIVERY_CHECKED_NATIVE_ACCEPTANCE_PENDING`, never installation READY.
+The existing native release signing/notarization and target acceptance gates remain
+required; this checker is not a replacement or an authorization to overwrite a Hub.

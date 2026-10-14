@@ -40,7 +40,7 @@ async function post(api, route, body) {
   if (!r.ok) throw Error("Native owner API refused access. Check the selected local account, runtime and enrollment; do not disable authentication.");
   return r.json();
 }
-export async function unlock(pin, api, ui, open = true) {
+async function provedHandoff(pin, api, ui) {
   if (!pin.allowedOrigins.includes(ui.origin)) throw Error("Application origin is not enrolled.");
   const { challenge } = await post(api, "challenge", { targetOrigin: ui.origin });
   if (!challenge || challenge.installationId !== pin.installationId || challenge.keyId !== pin.keyId ||
@@ -58,6 +58,22 @@ export async function unlock(pin, api, ui, open = true) {
   const grant = await post(api, "prove", { id: challenge.id, signature });
   if (typeof grant.code !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(grant.code))
     throw Error("Native owner handoff refused.");
+  return grant;
+}
+
+/** Native main-process use only. Never log this URL or return it through IPC. */
+export async function nativeOwnerBrowserURL(apiValue, uiValue) {
+  nativeGuard();
+  const api = checkedUrl(apiValue, true), ui = checkedUrl(uiValue);
+  if (api.hostname !== ui.hostname) throw Error("Use the same loopback hostname for API and browser.");
+  const grant = await provedHandoff(protocol.readPin(), api, ui);
+  ui.hash = new URLSearchParams({ gp_mac_owner: grant.code }).toString();
+  return ui.href;
+}
+
+export async function unlock(pin, api, ui, open = true) {
+  nativeGuard();
+  const grant = await provedHandoff(pin, api, ui);
   if (open) {
     ui.hash = new URLSearchParams({ gp_mac_owner: grant.code }).toString();
     // Keep the one-use capability out of process arguments/process-list output.

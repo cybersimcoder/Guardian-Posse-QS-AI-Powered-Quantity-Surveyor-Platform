@@ -155,3 +155,4 @@
 - [Resume Vault custody](resume-vault-custody.md) — display aliases and private notes stay separate from submissions; deletions preserve history and disclose pending file cleanup.
 - [Talent Scout resume-first baseline](talent-scout-resume-first-baseline.md) — bulk resume intake must connect to job-specific candidate history and preserve historical evidence.
 - [Structured AI output acceptance](structured-ai-output-boundary.md) — HTTP success is not usable model output; empty and malformed structured replies must activate fallback.
+- [Release build profile evidence](release-build-profile-evidence.md) — record changed profiles; successful builds do not prove a unique timeout cause or native acceptance.

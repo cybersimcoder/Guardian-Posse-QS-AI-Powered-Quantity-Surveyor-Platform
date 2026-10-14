@@ -2398,3 +2398,17 @@ mtime_ms = 1792005938776
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c7c1b1d5-1254-4d36-9cda-1140cc6260ba/d56e1f01-e751-4f91-8922-d66e92f8272e"
 storage_version_token = "1792005969228160"
 content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "ZT0XOcH318zDQTNUQiM8B"
+uri = "file://generated-artifacts/owner-access-candidate/readiness.html"
+type = "html"
+title = "Mac Owner Access — Readiness Report"
+description = "Successful builds, 56 passing focused tests, candidate byte inventory, and the remaining native account, Keychain and signing gates."
+logical_id = "32d6e78f-d828-4d1d-bf61-47f2c075d705"
+content_hash = "sha256:7f55b057ccfaae11d2fbe7fc2886c6fcb5c362d6601aeac8567abd0cbb2bd33d"
+size = 3700
+mtime_ms = 1792012295839
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/32d6e78f-d828-4d1d-bf61-47f2c075d705/26783dd4-c097-4e09-93ab-a5392e4a7197"
+storage_version_token = "1792012406613943"
+content_type = "text/html"
