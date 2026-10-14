@@ -1,0 +1,48 @@
+name: Defense case qualification
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  defense-case:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
+      - name: Prepare workspace runtime exports
+        run: |
+          pnpm run typecheck:libs
+          pnpm --filter @guardian-posse/nucleus-sdk run build
+          pnpm --filter @workspace/lsoa-agent run build:main
+      - run: node scripts/qualification/defense-case-manifest.mjs --check
+      - name: Disposable PostgreSQL prerequisites
+        run: echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
+      - name: Isolation, denial classification, authorization and persistence
+        run: bash artifacts/api-server/scripts/test-with-ephemeral-db.sh src/services/aiEscapeSimulation.policy-denial.test.ts src/services/aiEscapeSimulation.isolation.test.ts src/routes/ai-escape-pentest.auth.integration.test.ts src/routes/ai-escape-pentest.persistence.test.ts
+      - name: Case-study UI and installed-definition checks
+        run: pnpm --filter @workspace/atombeam-grid exec vitest run src/pages/DefenseCase.test.tsx src/pages/DefenseRecordedChecks.test.tsx src/pages/DefenseTestProcedure.test.tsx src/pages/defenseRecordedApi.test.ts src/lib/api.test.ts
+      - name: Case-study type safety
+        run: pnpm --filter @workspace/atombeam-grid exec tsc --noEmit
+      - name: Execute the eight isolated synthetic checks
+        env:
+          PENTEST_WEBHOOK_ALLOWLIST: approved-callback.example.invalid
+        run: pnpm --filter @workspace/api-server exec tsx src/scripts/run-ai-escape-replay.ts --output "$RUNNER_TEMP/defense-replay.json"
+      - name: Retain local-only qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: defense-case-local-qualification
+          path: ${{ runner.temp }}/defense-replay.json
+          if-no-files-found: warn
+          retention-days: 14

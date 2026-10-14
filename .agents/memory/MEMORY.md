@@ -17,8 +17,6 @@
 - [pdf-parse version + import pattern](pdf-parse-import.md) — pin to v1.1.1; use lazy `{ default: pdfParse } = await import("pdf-parse")`; v2 exports a class (PDFParse), not a callable.
 - [SpiderClaw first-boot governance gate](spiderclaw-firstboot-governance-gate.md) — extract verified bundle before schema; poll readiness boundedly; allow tar `./` root but reject traversal.
 - [Admin action OTP gate](admin-action-otp-gate.md) — per-action email OTP on destructive ops; `_adm_:email` key namespace; `requireActionToken(action)` middleware.
-- [VeriGate video + image anchor design](verigate-video-anchor.md) — video: A codec/C temporal/B GOP Merkle/D frame gap/E CRTA; image: C→A→B pHash/sha256/Merkle.
-- [OPM + CRTA chain + formal compliance propagation](opm-crta-chain-formal.md) — OPM asserts Isabelle P3 at runtime; CRTA closes replay gap.
 - [Formal proofs honesty gate](formal-proofs-honesty-gate.md) — Isabelle removed from nix; proofs:check PROOFS_ALLOW_MISSING_ISABELLE=1 → source-audit-only PASS.
 - [SMT machine-check + non-vacuity gate](smt-machine-check-trust-monoid.md) — Z3 checks arithmetic core ONLY; canonical phrase "arithmetic core machine-checked by SMT (Z3)".
 - [Verifier hashes public surface + signing chain](verifier-hashes-surface.md) — canonical sha256 at /legal-verify/verifier-hashes; signing key must NOT be a Replit env var; gen:verifier-assets + gen:verifier-signature both needed after edits.
@@ -27,23 +25,19 @@
 - [Offline governance proof recovery](offline-governance-proof-recovery.md) — staged receipts are immutable; crash recovery must reconcile signed audit facts, never rewrite linked hashes.
 - [GP-MEZA title style](gp-meza-title-style.md) — element-rich, claim-oriented titles expose each candidate's bounded mechanism and receipt/verdict without changing its inventive center.
 - [Production runtime boundaries](production-runtime-boundaries-index.md) — bootstrap, dependencies, native Node path, pre-launch failure, shared-API isolation and publish schema.
+- [Nix packaging qualification](nix-packaging-qualification.md) — measure real closure content; valid custom Nix expressions are not necessarily supported by managed package installation.
 - [Cross-artifact linking + edge verification gate](cross-artifact-linking.md) — root-mounted Guardian QS links omit `/guardian-qs`; outer path normalization does not fix gated routes.
 - [OTP durable store atomicity + Sprint DB migration](otp-durable-store-atomicity.md) — SELECT…FOR UPDATE; drizzle-kit push is interactive; use raw SQL via tsx temp file.
 - [KAIROS authorship + brand boundary + AtomBeam rebrand](kairos-attribution.md) — KAIROS=Chris Grauel/Ark-Tos; gpcyber=Kojie Collins; GP™ lead brand; Energration removed front-facing; abcodec identifiers kept.
 - [AtomBeam vs GP ownership + brand guard rules](atombeam-gp-ownership-split.md) — guardianposse-grid IS GP's own product (dir name "atombeam-grid" is legacy); NeurPac=AtomBeam codec (3rd-party, IP never delivered); 4-check brand guard script.
 - [Nucleus vs NeurPac IP boundary](nucleus-neurpac-boundary.md) — Nucleus is GP's own compression engine; NeurPac is AtomBeam's (never delivered); AtomBeam holds the codec patents, NOT GP; Nucleus uses "compression" not "compaction"; codewords are 4–12 bit not 3–10 bit.
-- [Clerk live MFA admin gate](clerk-mfa-admin-gate.md) — user.twoFactorEnabled per-request; only legal-verify requireClerkAdmin is MFA-wired.
-- [Hash-Agile CRTA (HACR, PCM-XL, #60)](hash-agile-crta-hacr.md) — CNSA 2.0 SHA-384/512; audit-integrity.ts live (AUDIT_HMAC_ALG, per-record auto-detect).
-- [AtomBeam readiness ladder + OSCAL export](readiness-ladder-model.md) — L0–L4 in readiness.ts; gen:oscal MANUAL; never promotes a rung auto.
+- [Clerk trust and runtime boundaries](clerk-boundaries-index.md) — live MFA, verified browser telemetry, preview proxy isolation, API-session identity and React coupling.
 - [Partner showcase confidentiality + team capability matrix](partner-showcase-confidentiality.md) — never publish confidential investor PDF; /team data-driven via team.ts TEAM; required `basis` field.
 - [GP/Ark-Tos due-diligence response](gp-arktos-diligence-response.md) — NO CPWE holding co; gpcybersecurity.com; patents filed≠"Patent Pending"; legal/financial deferred to counsel.
 - [Recruiting governance](recruiting-governance-index.md) — ownership, resume and source provenance, location scope, proposal revisions, sender identity, and review-versus-dispatch boundaries.
 - [Offline recruiting custody](offline-recruiting-custody.md) — all three Mac-local tasks save to CRM; native authorization never adopts cloud recruiting ownership.
-- [DARPA NeurPac proposal evidence](darpa-neurpac-proposal-evidence.md) — cybersecurity/regulatory mapping, >90% compaction claim, GP proofs/patents as evidence.
 - [SACL route auth pattern](sacl-route-auth.md) — POST /api/agentic/report + GET /api/agentic/stream are legitimately public (Pi agents / Zapier); all other SACL routes (/reports /metrics /synthesize /intelligence /command /status) require requireAuth.
 - [White-label route isolation](white-label-route-document-isolation.md) — dedicated HTML plus branded auth, denial, and failure states prevent parent-brand leaks.
-- [Clerk browser telemetry access](clerk-browser-telemetry-access.md) — browser reads use verified Clerk session cookies, never a custom JWT minted from a client-supplied Clerk user ID.
-- [Clerk preview proxy isolation](clerk-preview-proxy-isolation.md) — managed proxy values can leak into Vite preview; dev must still load Clerk directly while production uses `/api/__clerk`.
 - [MARSSIM adjusted-reference WRS guidance](marssim-adjusted-reference-wrs.md) — rank survey data against each raw reference result plus DCGL_W; distinguish published MARSSIM Rev. 1 from Rev. 2 draft guidance.
 - [SovereignPi ARM64 release boundary](sovereignpi-arm64-release-boundary.md) — x64-built archives must be unavailable as Pi installers; only matching ARM64 runtime bundles may pass the installer gate.
 - [Ohio HB 96 operational readiness](ohio-hb96-operational-readiness.md) — covered Ohio political subdivisions need an adopted cyber program, timed incident reports, and public-sector deployment evidence.
@@ -79,6 +73,7 @@
 - [BartrBarn governed receipt boundary](bartrbarn-governed-receipt-boundary.md) — signed marketplace events are tenant-scoped, replay-proof, hash-only, chain-ordered, and never automatic compliance.
 - [Reality-capture capacity boundary](reality-capture-capacity-boundary.md) — size validated standard exports; native Leica formats and regulatory claims remain evidence-dependent.
 - [Nucleus field evidence trust](nucleus-field-evidence-trust.md) — retain credential history and per-stream continuity; distinguish node signatures, Hub chains, and unverified imports.
+- [Network observation custody](network-observation-custody.md) — preserve private historical keys and immutable bytes; API-host NC2 source tests do not witness the installed Mac.
 - [Governance report approval boundary](governance-report-approval-boundary.md) — reports never infer evidence or authority; APPROVED requires explicit human attestation.
 - [Geospatial governance integration boundary](geospatial-governance-integration-boundary.md) — tenant-bound signed clients exchange metadata and hashes only; connected sources remain unscored without a real catalog.
 - [Secure API generator upgrades](secure-api-generator-upgrades.md) — prefer a mature patched Orval release; preserve Zod 3 output and generated-file normalization explicitly.
@@ -129,8 +124,6 @@
 - [Effective pnpm security policy](pnpm-effective-security-policy.md) — verify root override precedence and include dependency-free manifests in isolated release qualification.
 - [Perplexity Computer authorization boundary](perplexity-computer-authorization-boundary.md) — Agent API credentials do not grant Computer MCP access; require separate user OAuth before automated handoff.
 - [Guardian Posse SDVOSB status provenance](guardian-posse-sdvosb-status.md) — user confirmed current certified/verified SDVOSB status; no independent certification record was inspected.
-- [Clerk API-session identity](clerk-api-session-identity.md) — retain the verified subject across session exchange; changing to an email key can hide purchases or reset trials.
-- [Clerk and React runtime coupling](clerk-react-runtime-coupling.md) — SDK minor updates can tighten React patch requirements; keep the shared runtime aligned.
 - [BFS co-brand and recruiting scope](bfs-cobrand-recruiting-scope.md) — use supplied artwork at approved placements; keep Talent navigation recruiting-only and customer logo changes explicit.
 - [Evidence package snapshots](evidence-package-snapshot-boundary.md) — full-content owner-bound checksums preserve source gaps and never imply signatures or compliance.
 - [Native Overwatch authority](native-overwatch-authority-boundary.md) — shared skills and passive observations do not grant containment authority or prove trusted C2 coordination.
@@ -157,3 +150,8 @@
 - [LSOA spreadsheet custody](lsoa-spreadsheet-custody.md) — approved local questions and read-only watch stay separate from training, raw retention, and corrective authority.
 - [Retained build recovery](retained-build-recovery-boundary.md) — automatic cache-preserving retries stop before compiler-phase recovery; later phases need separate evidence.
 - [Read-only Git execution](read-only-git-execution-boundary.md) — no-mutation Git checks can still execute worktree filters; identity-only preflights leave source changes unverified.
+- [Drizzle BigInt defaults](drizzle-bigint-defaults.md) — use SQL defaults; raw BigInt can break schema diffing despite passing TypeScript and a nonfailing CLI exit.
+- [Talent Scout demo policy](talent-scout-demo-policy.md) — live recruiting starts without auto-created demos; resets preserve history and are environment-scoped.
+- [Resume Vault custody](resume-vault-custody.md) — display aliases and private notes stay separate from submissions; deletions preserve history and disclose pending file cleanup.
+- [Talent Scout resume-first baseline](talent-scout-resume-first-baseline.md) — bulk resume intake must connect to job-specific candidate history and preserve historical evidence.
+- [Structured AI output acceptance](structured-ai-output-boundary.md) — HTTP success is not usable model output; empty and malformed structured replies must activate fallback.

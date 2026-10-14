@@ -275,7 +275,7 @@ function AnalyzeTool() {
               <div className="w-14 h-14 rounded-full border-2 border-teal-500/20 flex items-center justify-center">
                 <Bot className="w-6 h-6 text-teal-400" />
               </div>
-              <Loader2 className="absolute inset-0 w-14 h-14 text-teal-500/50 animate-spin" />
+              <Loader2 className="absolute inset-0 w-14 h-14 text-teal-300/50 animate-spin" />
             </div>
             <div className="text-center">
               <p className="text-sm font-medium">Analyzing {query}…</p>

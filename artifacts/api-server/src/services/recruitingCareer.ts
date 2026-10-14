@@ -4,8 +4,20 @@ import { sql } from "drizzle-orm";
 import { ObjectStorageService } from "../lib/objectStorage.js";
 
 export const CAREER_DDL = [
+  `CREATE TABLE IF NOT EXISTS recruiting_vault_metadata (
+    owner_key TEXT NOT NULL, source TEXT NOT NULL, source_id TEXT NOT NULL,
+    filename TEXT, notes TEXT NOT NULL DEFAULT '', deleted_at TIMESTAMPTZ,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY(owner_key,source,source_id))`,
+  `CREATE TABLE IF NOT EXISTS recruiting_resume_object_cleanup (
+    object_path TEXT PRIMARY KEY,owner_key TEXT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`,
   `ALTER TABLE recruiting_resumes ADD COLUMN IF NOT EXISTS object_path TEXT`,
   `ALTER TABLE recruiting_resumes ADD COLUMN IF NOT EXISTS object_sha256 TEXT`,
+  // Native/offline upgrades use the same additive compatibility schema as
+  // published installs. No existing document, contact, or application is reset.
+  `ALTER TABLE recruiting_resumes ALTER COLUMN scout_id DROP NOT NULL`,
+  `ALTER TABLE recruiting_resumes ADD COLUMN IF NOT EXISTS received_application_id INTEGER`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS recruiting_resumes_received_application_unique
+    ON recruiting_resumes(owner_key,received_application_id)`,
   `CREATE TABLE IF NOT EXISTS recruiting_personal_resume_versions (
     id SERIAL PRIMARY KEY, owner_key TEXT NOT NULL, origin TEXT NOT NULL,
     filename TEXT NOT NULL, mime_type TEXT, size_bytes INTEGER, extracted_text TEXT,
@@ -23,6 +35,17 @@ export const CAREER_DDL = [
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`,
   `CREATE UNIQUE INDEX IF NOT EXISTS recruiting_candidate_application_job_unique
     ON recruiting_candidate_applications(owner_key, candidate_key, job_id)`,
+  `ALTER TABLE recruiting_candidate_applications ALTER COLUMN job_id DROP NOT NULL`,
+  `ALTER TABLE recruiting_candidate_applications ADD COLUMN IF NOT EXISTS job_key TEXT`,
+  `ALTER TABLE recruiting_candidate_applications ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'operator_recorded'`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS recruiting_candidate_application_job_key_unique
+    ON recruiting_candidate_applications(owner_key, candidate_key, job_key)`,
+  `CREATE TABLE IF NOT EXISTS recruiting_resume_history_links (
+    id SERIAL PRIMARY KEY, owner_key TEXT NOT NULL, pipeline_id INTEGER NOT NULL,
+    resume_key TEXT NOT NULL, candidate_key TEXT NOT NULL,
+    confirmed_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS recruiting_resume_history_pipeline_unique
+    ON recruiting_resume_history_links(owner_key, pipeline_id)`,
 ];
 let schemaReady: Promise<void> | undefined;
 export async function ensureCareerTables() {
@@ -70,6 +93,7 @@ export async function savePersonalResume(
   await ensureCareerTables();
   return db.transaction(async tx => {
     await archiveExistingPrimary(tx, owner);
+    await tx.execute(sql`DELETE FROM recruiting_vault_metadata WHERE owner_key=${owner} AND source='primary' AND source_id='me'`);
     await tx.execute(sql`UPDATE recruiting_personal_resume_versions SET is_primary = FALSE WHERE owner_key = ${owner}`);
     const result = await tx.execute(sql`INSERT INTO recruiting_personal_resume_versions
       (owner_key, origin, filename, mime_type, size_bytes, extracted_text, parsed, object_path, object_sha256, is_primary)

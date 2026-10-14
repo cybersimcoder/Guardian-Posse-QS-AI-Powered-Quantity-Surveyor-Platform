@@ -31,6 +31,8 @@ import { deepCheck } from "../services/verigateCore.js";
 import { submitEvidence, relayState, isRelayTransportConnected } from "../lib/guardianPosseRelay.js";
 import { hashSecret, keyIdFromSecret } from "../lib/verigateKeyProvisioner.js";
 import { classifyEvidenceAck } from "../lib/verigateAckClassification.js";
+import { buildVerigateOperationalEvidence, type OperationalReceiptRow } from "../services/verigateOperationalEvidence.js";
+import { GetVerigateOperationalEvidenceResponse } from "@workspace/api-zod";
 import {
   requireAuth,
   requireAdmin,
@@ -350,6 +352,29 @@ router.post("/verigate/receipts", async (req, res) => {
 
 // Legacy rows have no owner binding. Until owner scoping is added, restrict the
 // global ledger to admins rather than exposing every caller's receipts publicly.
+router.get("/verigate/operational-evidence", (_req, res, next) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("Vary", "Authorization");
+  next();
+}, requireVerigateHistoryAdmin, async (req, res) => {
+  try {
+    const result = await pool.query<OperationalReceiptRow>({
+      text: `SELECT receipt_id AS "receiptId", contract_version AS "contractVersion",
+        input_hash AS "inputHash", codebook_version AS "codebookVersion", verdict,
+        confidence, checks_run AS "checksRun", latency_micros AS "latencyMicros",
+        digest, issued_at AS "issuedAt", created_at AS "createdAt",
+        relay_status AS "relayStatus", gp_ack AS "gpAck"
+        FROM verigate_receipts ORDER BY created_at DESC, id DESC LIMIT 25`,
+      query_timeout: 4000,
+    });
+    const evidence = buildVerigateOperationalEvidence(result.rows, isRelayTransportConnected());
+    res.json(GetVerigateOperationalEvidenceResponse.parse(evidence));
+  } catch {
+    req.log?.warn?.("VeriGate operational receipt source unavailable");
+    res.status(503).json({ error: "verigate_receipt_source_unavailable" });
+  }
+});
+
 router.get("/verigate/receipts", requireVerigateHistoryAdmin, async (req, res) => {
   try {
     const limit = Math.min(Number(req.query.limit) || 50, MAX_RUNS);

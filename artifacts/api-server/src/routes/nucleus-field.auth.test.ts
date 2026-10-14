@@ -14,9 +14,9 @@ async function query(sql: string, values: any[] = []) {
   if (sql.startsWith("CREATE TABLE") || ["BEGIN", "COMMIT", "ROLLBACK"].includes(sql)) return result();
   if (sql.includes("pg_advisory_xact_lock")) return result();
   if (sql.startsWith("INSERT INTO nucleus_field_nodes")) {
-    const [nodeId, nodeLabel, mode, platform, credentialId] = values;
+    const [nodeId, nodeLabel, mode, platform, credentialId, ownerId] = values;
     if (state.nodes.has(nodeId) || [...state.nodes.values()].some(n => n.current_credential_id === credentialId)) throw Object.assign(new Error("duplicate"), { code: "23505" });
-    state.nodes.set(nodeId, { node_id: nodeId, node_label: nodeLabel, mode, platform, current_credential_id: credentialId, active: true, last_heartbeat_sequence: 0, last_receipt_sequence: 0 });
+    state.nodes.set(nodeId, { node_id: nodeId, node_label: nodeLabel, mode, platform, current_credential_id: credentialId, owner_id: ownerId, active: true, last_heartbeat_sequence: 0, last_receipt_sequence: 0 });
     return result();
   }
   if (sql.startsWith("INSERT INTO nucleus_field_credentials")) {
@@ -79,6 +79,12 @@ async function query(sql: string, values: any[] = []) {
 vi.mock("@workspace/db", () => ({
   pool: { query, connect: async () => ({ query, release: vi.fn() }) },
 }));
+vi.mock("./pi-telemetry.js", () => ({
+  requirePiTelemetryOwner: (req: Request, _res: Response, next: NextFunction) => {
+    (req as any).piTelemetryOwnerId = "clerk:verified-test-owner";
+    next();
+  },
+}));
 vi.mock("../middleware/security.js", () => ({
   requireAuth: (req: Request, res: Response, next: NextFunction) => (req as any).actor ? next() : res.status(401).json({ error: "Unauthorized" }),
   requireAdmin: (req: Request, res: Response, next: NextFunction) => (req as any).actor === "admin" ? next() : res.status(403).json({ error: "Forbidden" }),
@@ -122,6 +128,39 @@ const heartbeat = (privateKey: string, credentialId = "cred-1", sequence = 1) =>
 const receipt = (privateKey: string, credentialId = "cred-1", sequence = 1) => signed("receipt", privateKey, { nodeId: "node-1", credentialId, sequence, ts: new Date().toISOString(), type: "ENCODER-CRTA", sourceReceiptId: `source-${sequence}`, sessionId: "session-1", chainHead: "b".repeat(64), blockCount: 1, originalBytes: 4 });
 
 describe("Nucleus Field request authentication", () => {
+  function macEnrollment(pair: { publicKey: crypto.KeyObject; privateKey: crypto.KeyObject }) {
+    const publicKeyPem = pair.publicKey.export({ type: "spki", format: "pem" }).toString();
+    return { version: 1, nodeId: "node-1", nodeLabel: "Mac Encoder", mode: "encoder",
+      credentialId: "cred-1", publicKeyPem,
+      fingerprint: crypto.createHash("sha256").update(pair.publicKey.export({ type: "spki", format: "der" })).digest("hex") };
+  }
+  it("requires administrator approval and rejects client-supplied ownership", async () => {
+    const pair = crypto.generateKeyPairSync("ed25519");
+    const request = macEnrollment(pair);
+    expect((await call("/nucleus/field/enroll-mine", request)).status).toBe(401);
+    expect((await call("/nucleus/field/enroll-mine", request, "member")).status).toBe(403);
+    expect((await call("/nucleus/field/enroll-mine", { ...request, ownerId: "other-owner" }, "admin")).status).toBe(400);
+    expect(state.nodes.size).toBe(0);
+  });
+  it("binds the existing public key to the verified owner and accepts signed publisher events", async () => {
+    const pair = crypto.generateKeyPairSync("ed25519");
+    const request = macEnrollment(pair);
+    expect((await call("/nucleus/field/enroll-mine", request, "admin")).status).toBe(200);
+    expect(state.nodes.get("node-1")?.owner_id).toBe("clerk:verified-test-owner");
+    const privateKey = pair.privateKey.export({ type: "pkcs8", format: "pem" }).toString();
+    expect((await call("/nucleus/field/heartbeat", heartbeat(privateKey))).status).toBe(200);
+    expect((await call("/nucleus/field/receipt", receipt(privateKey))).status).toBe(200);
+    expect((await call("/nucleus/field/enroll-mine", request, "admin")).status).toBe(409);
+    expect(state.nodes.get("node-1")?.owner_id).toBe("clerk:verified-test-owner");
+  });
+  it("rejects mismatched fingerprints and private PEM without enrollment", async () => {
+    const pair = crypto.generateKeyPairSync("ed25519");
+    const request = macEnrollment(pair);
+    expect((await call("/nucleus/field/enroll-mine", { ...request, fingerprint: "0".repeat(64) }, "admin")).status).toBe(400);
+    expect((await call("/nucleus/field/enroll-mine", { ...request,
+      publicKeyPem: pair.privateKey.export({ type: "pkcs8", format: "pem" }).toString() }, "admin")).status).toBe(400);
+    expect(state.nodes.size).toBe(0);
+  });
   it("denies anonymous/non-admin enrollment and all reads", async () => {
     const pair = crypto.generateKeyPairSync("ed25519", { publicKeyEncoding: { format: "pem", type: "spki" }, privateKeyEncoding: { format: "pem", type: "pkcs8" } });
     expect((await call("/nucleus/field/enroll", enrollment(pair))).status).toBe(401);

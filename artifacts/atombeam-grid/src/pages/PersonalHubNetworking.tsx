@@ -381,7 +381,6 @@ export default function PersonalHubNetworking() {
           {[
             { label: "← Pi Fleet Dashboard",  href: "/pi-fleet" },
             { label: "← SovereignPi Series",  href: "/sovereignpi-series" },
-            { label: "Home Network Setup →",   href: "/home-network" },
             { label: "Zero Trust Architecture →", href: "/zero-trust-architecture" },
           ].map(({ label, href }) => (
             <Link key={href} href={href}

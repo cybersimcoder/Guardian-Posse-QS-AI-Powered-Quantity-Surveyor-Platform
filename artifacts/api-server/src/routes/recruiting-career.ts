@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { ObjectStorageService } from "../lib/objectStorage.js";
+import { readApplicationResume, retainApplicationResume } from "../services/applicationResumeSnapshot.js";
 import { ensureCareerTables, ensurePersonalHistory, careerKpis, validateApplicationInput } from "../services/recruitingCareer.js";
 import {
   GetRecruitingCareerOverviewResponse, GetRecruitingCareerResumeResponse,
@@ -22,13 +23,22 @@ const parsedBits = (parsed: any) => ({
   email: typeof parsed?.email === "string" ? parsed.email : null,
   skills: Array.isArray(parsed?.skills) ? parsed.skills.filter((s: unknown) => typeof s === "string") : [],
 });
+function submittedSnapshot(app: any) {
+  const snapshot = readApplicationResume(app?.resume_snapshot);
+  if (!snapshot) return null;
+  try {
+    retainApplicationResume({ candidateEmail: app.candidate_email, candidateName: app.candidate_name },
+      snapshot, snapshot.source);
+    return snapshot;
+  } catch { return null; }
+}
 // Generated API validators use z.date(); pg's raw-query parser returns
 // timestamp strings. Validate Date objects, then let JSON serialize ISO text.
 const iso = (value: unknown) => value == null ? null : new Date(value as string);
 const applicationView = (a: any) => ({
   id: a.id, jobId: a.job_id, jobTitle: a.job_title, companyName: a.company_name,
   resumeKey: a.resume_key, resumeFilename: a.resume_filename, status: a.status,
-  notes: a.notes, appliedAt: iso(a.applied_at), updatedAt: iso(a.updated_at), source: "operator_recorded",
+  notes: a.notes, appliedAt: iso(a.applied_at), updatedAt: iso(a.updated_at), source: a.source ?? "operator_recorded",
 });
 export function createCareerRouter(deps: CareerDeps) {
   const router = Router();
@@ -40,6 +50,7 @@ export function createCareerRouter(deps: CareerDeps) {
     const visibility = new Map<number, any>();
     const rows: any[] = [];
     for (const row of result.rows as any[]) {
+      if (row.scout_id === null) { rows.push(row); continue; }
       if (!visibility.has(row.scout_id)) visibility.set(row.scout_id, await deps.loadScoutForOwner(row.scout_id, owner));
       if (visibility.get(row.scout_id)) rows.push(row);
     }
@@ -78,6 +89,152 @@ export function createCareerRouter(deps: CareerDeps) {
     if (!deps.ownerOf(req)) { res.status(401).json({ error: "auth_required" }); return; }
     try { await ensureCareerTables(); next(); }
     catch { res.status(503).json({ error: "career_storage_unavailable" }); }
+  });
+  router.get("/recruiting/career/baseline", async (req, res) => {
+    const owner = deps.ownerOf(req);
+    const visible = await scoutRows(owner);
+    const contacts = await db.execute(sql`SELECT id,full_name FROM recruiting_contacts WHERE owner_email = ${owner} ORDER BY id`);
+    const candidates = new Set(visible.map(r => r.contact_id));
+    const unlinked = await db.execute(sql`SELECT r.id,r.filename,r.scout_id,r.contact_id
+      FROM recruiting_resumes r LEFT JOIN recruiting_contacts c ON c.id = r.contact_id
+      WHERE r.owner_key = ${owner} AND r.is_self_apply = FALSE
+        AND (r.contact_id IS NULL OR c.owner_email IS DISTINCT FROM ${owner}) ORDER BY r.id`);
+    const unlinkedResumes: any[] = [];
+    for (const r of unlinked.rows as any[]) {
+      if (r.scout_id !== null && !await deps.loadScoutForOwner(r.scout_id, owner)) continue;
+      unlinkedResumes.push({ resumeKey: `scout:${r.id}`, filename: r.filename,
+        reason: r.contact_id === null ? "candidate_link_required" : "candidate_ownership_review_required" });
+    }
+    const history = await db.execute(sql`SELECT p.id,p.contact_id,p.stage,p.last_activity_at,
+      j.title AS job_title,l.resume_key
+      FROM recruiting_pipeline p JOIN recruiting_contacts c ON c.id=p.contact_id AND c.owner_email=${owner}
+      LEFT JOIN recruiting_jobs j ON j.id=p.job_id
+      LEFT JOIN recruiting_resume_history_links l ON l.pipeline_id=p.id AND l.owner_key=${owner}
+      WHERE (p.owner_email=${owner} OR p.owner_email IS NULL) ORDER BY p.created_at,p.id`);
+    const portal = await db.execute(sql`SELECT id,job_title,status,resume_filename,created_at
+      FROM recruiting_job_applications WHERE owner_key=${owner} ORDER BY created_at,id`);
+    const received = await db.execute(sql`SELECT a.*,r.id AS retained_resume_id
+      FROM recruiting_job_applications a JOIN recruiting_jobs j ON a.source='own' AND a.external_id=j.id::text
+      LEFT JOIN recruiting_resumes r ON r.owner_key=${owner} AND r.received_application_id=a.id
+      WHERE j.posted_by=${owner} ORDER BY a.created_at,a.id`);
+    // Read-through alignment retains original IDs, dates and stages. A linked
+    // document is a human association, never retroactive submission proof.
+    res.json({ resumeCount: visible.length + unlinkedResumes.length, candidateCount: candidates.size,
+      unlinkedResumes,
+      contactsWithoutResume: contacts.rows.filter((c: any) => !candidates.has(c.id))
+        .map((c: any) => ({ contactId: c.id, name: c.full_name })),
+      legacyHistory: history.rows.map((p: any) => ({
+        id: p.id, source: "legacy_pipeline", candidateKey: `contact:${p.contact_id}`,
+        jobTitle: p.job_title ?? "Job not recorded", status: p.stage,
+        resumeKey: visible.some(r => `scout:${r.id}` === p.resume_key && r.contact_id === p.contact_id) ? p.resume_key : null,
+        recordedAt: p.last_activity_at == null ? null : new Date(p.last_activity_at).toISOString(),
+      })),
+      portalApplications: portal.rows.map((p: any) => ({ id: p.id, jobTitle: p.job_title, status: p.status,
+        resumeFilename: p.resume_filename, recordedAt: new Date(p.created_at).toISOString() })),
+      receivedApplications: received.rows.map((p: any) => ({ id: p.id, jobTitle: p.job_title, status: p.status,
+        resumeFilename: p.resume_filename, candidateName: p.candidate_name, candidateEmail: p.candidate_email,
+        recordedAt: new Date(p.created_at).toISOString(), canImport: !!submittedSnapshot(p),
+        resumeKey: p.retained_resume_id == null ? null : `scout:${p.retained_resume_id}` })),
+      note: "Existing source history is preserved. Historical resume links are operator-confirmed associations, not proof of the original submitted version. Outreach stages and portal email statuses do not establish an employer application. Personal portal submissions remain separate from recruiter prospects.",
+    });
+  });
+  router.post("/recruiting/career/received-applications/:id/intake", async (req, res) => {
+    const owner = deps.ownerOf(req), id = positive(req.params.id), selectedId = req.body?.contactId;
+    if (!id || (selectedId !== undefined && (!Number.isSafeInteger(selectedId) || selectedId < 1))) {
+      res.status(400).json({ error: "invalid_intake_input" }); return;
+    }
+    const result = await db.execute(sql`SELECT a.*,j.id AS job_id
+      FROM recruiting_job_applications a JOIN recruiting_jobs j ON a.source='own' AND a.external_id=j.id::text
+      WHERE a.id=${id} AND j.posted_by=${owner}`);
+    const app: any = result.rows[0], snapshot = readApplicationResume(app?.resume_snapshot);
+    if (!app) { res.status(404).json({ error: "received_application_not_found" }); return; }
+    if (!snapshot) { res.status(409).json({ error: "submitted_resume_evidence_unavailable" }); return; }
+    try {
+      // The snapshot hash alone does not establish whose resume it contains.
+      retainApplicationResume({ candidateEmail: app.candidate_email, candidateName: app.candidate_name },
+        snapshot, snapshot.source);
+    } catch { res.status(409).json({ error: "submitted_resume_identity_mismatch" }); return; }
+    try {
+      const saved = await db.transaction(async tx => {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`recruiting-resume:${owner}`},0))`);
+        const prior = await tx.execute(sql`SELECT r.id,r.contact_id,a.id AS application_id FROM recruiting_resumes r
+          LEFT JOIN recruiting_candidate_applications a ON a.owner_key=${owner} AND a.resume_key='scout:' || r.id::text
+          WHERE r.owner_key=${owner} AND r.received_application_id=${id}`);
+        if (prior.rows.length) {
+          const r: any = prior.rows[0];
+          if (!r.contact_id) throw new Error("imported_candidate_link_requires_review");
+          return { resumeKey: `scout:${r.id}`, contactId: r.contact_id, applicationId: r.application_id ?? null };
+        }
+        let contact: any;
+        const email = parsedBits(snapshot.parsed).email ?? app.candidate_email;
+        if (selectedId !== undefined) {
+          contact = (await tx.execute(sql`SELECT id,email FROM recruiting_contacts WHERE id=${selectedId} AND owner_email=${owner}`)).rows[0];
+          if (!contact) throw new Error("candidate_not_found");
+          if (contact.email && email && contact.email.toLowerCase() !== email.toLowerCase()) throw new Error("resume_candidate_email_mismatch");
+        } else {
+          if (email && (await tx.execute(sql`SELECT id FROM recruiting_contacts
+            WHERE owner_email=${owner} AND lower(email)=lower(${email})`)).rows.length) throw new Error("candidate_confirmation_required");
+          contact = (await tx.execute(sql`INSERT INTO recruiting_contacts(owner_email,full_name,email,source)
+            VALUES (${owner},${app.candidate_name ?? parsedBits(snapshot.parsed).name ?? "Submitted candidate"},
+              ${email ?? null},'received_application') RETURNING id`)).rows[0];
+        }
+        const r: any = (await tx.execute(sql`INSERT INTO recruiting_resumes
+          (owner_key,scout_id,contact_id,received_application_id,filename,parsed,extracted_text,created_at)
+          VALUES (${owner},NULL,${contact.id},${id},${snapshot.filename},${JSON.stringify(snapshot.parsed)}::jsonb,
+            ${snapshot.extractedText},${app.created_at}::timestamp) RETURNING id`)).rows[0];
+        const key = `scout:${r.id}`;
+        const tracked = await tx.execute(sql`INSERT INTO recruiting_candidate_applications
+          (owner_key,candidate_key,job_id,job_key,job_title,company_name,resume_key,resume_filename,status,notes,applied_at,source)
+          VALUES (${owner},${`contact:${contact.id}`},${app.job_id},${`internal:${app.job_id}`},${app.job_title},
+            ${app.company_name},${key},${snapshot.filename},'applied',
+            ${`Received platform submission ${id}; original delivery status: ${app.status}. Not employer confirmation.`},
+            ${app.created_at}::timestamptz,'portal_submission')
+          ON CONFLICT DO NOTHING RETURNING id`);
+        if (!tracked.rows.length) throw new Error("job_already_tracked_for_candidate");
+        return { resumeKey: key, contactId: contact.id, applicationId: Number(tracked.rows[0].id) };
+      });
+      res.json(saved);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      const allowed = ["candidate_not_found", "resume_candidate_email_mismatch", "candidate_confirmation_required",
+        "job_already_tracked_for_candidate", "imported_candidate_link_requires_review"];
+      if (!allowed.includes(code)) throw error;
+      res.status(code === "candidate_not_found" ? 404 : 409).json({ error: code });
+    }
+  });
+  router.post("/recruiting/career/baseline/pipeline/:id/resume", async (req, res) => {
+    const owner = deps.ownerOf(req), id = positive(req.params.id);
+    const key = typeof req.body?.resumeKey === "string" ? req.body.resumeKey : "";
+    const resume = await resolve(owner, key);
+    if (!id || !resume || resume.source !== "scout") { res.status(404).json({ error: "history_or_resume_not_found" }); return; }
+    const result = await db.execute(sql`INSERT INTO recruiting_resume_history_links(owner_key,pipeline_id,resume_key,candidate_key)
+      SELECT ${owner},p.id,${key},${resume.candidateKey}
+      FROM recruiting_pipeline p JOIN recruiting_contacts c ON c.id=p.contact_id AND c.owner_email=${owner}
+      WHERE p.id=${id} AND p.contact_id=${resume.contact_id} AND (p.owner_email=${owner} OR p.owner_email IS NULL)
+      ON CONFLICT (owner_key,pipeline_id) DO NOTHING RETURNING id`);
+    if (!result.rows.length) { res.status(409).json({ error: "history_mismatch_or_already_linked" }); return; }
+    res.json({ linked: true, resumeKey: key });
+  });
+  router.post("/recruiting/career/resumes/:key/candidate", async (req, res) => {
+    const owner = deps.ownerOf(req), match = /^scout:([1-9]\d*)$/.exec(String(req.params.key));
+    const contactId = req.body?.contactId;
+    if (!match || !Number.isSafeInteger(Number(match[1])) || !Number.isSafeInteger(contactId) || contactId < 1) {
+      res.status(400).json({ error: "invalid_candidate_link" }); return;
+    }
+    const result = await db.execute(sql`SELECT r.*,c.email AS target_email FROM recruiting_resumes r
+      CROSS JOIN recruiting_contacts c WHERE r.id=${Number(match[1])} AND r.owner_key=${owner}
+      AND r.is_self_apply=FALSE AND r.contact_id IS NULL AND c.id=${contactId} AND c.owner_email=${owner}`);
+    const row: any = result.rows[0];
+    if (!row || (row.scout_id !== null && !await deps.loadScoutForOwner(row.scout_id, owner))) {
+      res.status(404).json({ error: "unassigned_resume_or_candidate_not_found" }); return;
+    }
+    if (row.target_email && row.parsed?.email && row.target_email.toLowerCase() !== String(row.parsed.email).toLowerCase()) {
+      res.status(409).json({ error: "resume_candidate_email_mismatch" }); return;
+    }
+    const saved = await db.execute(sql`UPDATE recruiting_resumes SET contact_id=${contactId}
+      WHERE id=${row.id} AND owner_key=${owner} AND contact_id IS NULL RETURNING id`);
+    if (!saved.rows.length) { res.status(409).json({ error: "resume_already_linked" }); return; }
+    res.json({ resumeKey: String(req.params.key), contactId });
   });
   router.get("/recruiting/career", async (req, res) => {
     const owner = deps.ownerOf(req);
@@ -125,20 +282,36 @@ export function createCareerRouter(deps: CareerDeps) {
       appliedAt: input.appliedAt ? new Date(input.appliedAt) : input.appliedAt }).success) {
       res.status(400).json({ error: "invalid_application_input" }); return;
     }
-    const jobId = positive(String(req.body.jobId));
-    if (!jobId) { res.status(400).json({ error: "bad_job_id" }); return; }
+    const jobId = req.body.jobId === undefined ? null : positive(String(req.body.jobId));
+    if (req.body.jobId !== undefined && !jobId) { res.status(400).json({ error: "bad_job_id" }); return; }
     // Visibility is checked independently of top-30 ranking; a saved tracker
     // remains readable when a posting closes, but no hidden posting is admitted.
-    const result = await db.execute(sql`SELECT id,title,company_name FROM recruiting_jobs WHERE id = ${jobId}
-      AND status IN ('open','published') AND (posted_by = ${owner} OR moderation_status = 'approved')`);
-    const job = result.rows[0];
-    if (!job) { res.status(404).json({ error: "job_not_found" }); return; }
-    const appliedAt = input.appliedAt ?? (input.status === "shortlisted" ? null : new Date().toISOString());
+    let job: any, jobKey: string;
+    if (jobId !== null) {
+      const result = await db.execute(sql`SELECT id,title,company_name FROM recruiting_jobs WHERE id = ${jobId}
+        AND status IN ('open','published') AND (posted_by = ${owner} OR moderation_status = 'approved')`);
+      job = result.rows[0];
+      if (!job) { res.status(404).json({ error: "job_not_found" }); return; }
+      jobKey = `internal:${jobId}`;
+    } else {
+      const title = typeof req.body.jobTitle === "string" ? req.body.jobTitle.trim() : "";
+      const company = typeof req.body.companyName === "string" ? req.body.companyName.trim() : "";
+      if (!title || !company) { res.status(400).json({ error: "job_title_and_company_required" }); return; }
+      job = { title, company_name: company };
+      const reference = (req.body.jobReference ?? "").trim();
+      jobKey = `external:${createHash("sha256").update(JSON.stringify([
+        company.toLowerCase(), title.toLowerCase(), reference,
+      ])).digest("hex")}`;
+    }
+    // Explicit unknown historical dates must remain unknown. A later stage
+    // must not invent a prior application timestamp.
+    const appliedAt = input.appliedAt === undefined
+      ? (input.status === "applied" ? new Date().toISOString() : null) : input.appliedAt;
     const saved = await db.execute(sql`INSERT INTO recruiting_candidate_applications
-      (owner_key,candidate_key,job_id,job_title,company_name,resume_key,resume_filename,status,notes,applied_at)
-      VALUES (${owner},${row.candidateKey},${jobId},${job.title},${job.company_name},${String(req.params.key)},
+      (owner_key,candidate_key,job_id,job_key,job_title,company_name,resume_key,resume_filename,status,notes,applied_at)
+      VALUES (${owner},${row.candidateKey},${jobId},${jobKey},${job.title},${job.company_name},${String(req.params.key)},
         ${row.filename},${input.status},${input.notes ?? ""},${appliedAt}::timestamptz)
-      ON CONFLICT (owner_key,candidate_key,job_id) DO NOTHING RETURNING *`);
+      ON CONFLICT DO NOTHING RETURNING *`);
     if (!saved.rows.length) { res.status(409).json({ error: "job_already_tracked_for_candidate" }); return; }
     res.status(201).json(RecordRecruitingCareerApplicationResponse.parse({ application: applicationView(saved.rows[0]) }));
   });
@@ -153,8 +326,7 @@ export function createCareerRouter(deps: CareerDeps) {
     }
     const result = await db.execute(sql`UPDATE recruiting_candidate_applications SET status = ${input.status},
       notes = CASE WHEN ${input.notes !== undefined} THEN ${input.notes ?? ""} ELSE notes END,
-      applied_at = CASE WHEN ${input.appliedAt !== undefined} THEN ${input.appliedAt ?? null}::timestamptz
-        WHEN ${input.status} <> 'shortlisted' THEN COALESCE(applied_at, NOW()) ELSE applied_at END,
+      applied_at = CASE WHEN ${input.appliedAt !== undefined} THEN ${input.appliedAt ?? null}::timestamptz ELSE applied_at END,
       updated_at = NOW() WHERE id = ${id} AND owner_key = ${owner} RETURNING *`);
     if (!result.rows.length) { res.status(404).json({ error: "application_not_found" }); return; }
     res.json(UpdateRecruitingCareerApplicationResponse.parse({ application: applicationView(result.rows[0]) }));

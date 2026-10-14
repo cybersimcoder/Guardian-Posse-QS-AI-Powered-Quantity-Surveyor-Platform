@@ -146,6 +146,16 @@ export function ensureLocalOperatorSession(apiUrl: string, opts: { renew?: boole
 }
 
 /** Re-verify periodically; calls onChange(user|null, error). Returns a stop fn. */
+/** Transport-only token after successful installation-operator readback. */
+export async function getVerifiedLocalOperatorToken(apiUrl: string): Promise<string> {
+  await ensureLocalOperatorSession(apiUrl);
+  const token = localStorage.getItem("platform_token");
+  if (!token) throw new Error("Installation operator session unavailable.");
+  const verified = await readback(apiUrl.replace(/\/+$/, ""), token);
+  if (!verified.ok || !verified.user) throw new Error("Installation operator session no longer verified.");
+  return token;
+}
+
 export function startLocalOperatorRefresh(
   apiUrl: string,
   onChange: (user: LocalOperatorUser | null, error: string | null) => void,

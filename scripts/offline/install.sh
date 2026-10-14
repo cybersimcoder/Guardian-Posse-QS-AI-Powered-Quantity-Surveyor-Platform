@@ -12,12 +12,16 @@
 # Usage:
 #   bash scripts/offline/install.sh [--db-url <postgresql://...>] [--port <number>]
 #                                   [--update-url | --repair]
+#   bash scripts/offline/install.sh --full-hub [Mac Hub installer options]
+#     Explicit full-Mac entry point; delegates to install-mac-hub.sh
+#     with --full-platforms. Requires a reviewed complete source checkout.
+#     Do not use this to reinstall or restart an occupied working Hub.
 #
 #   --db-url      Override the auto-derived DATABASE_URL (e.g. custom port,
 #                 Unix socket, or remote host).  If omitted and .env.offline
 #                 already contains a customised DATABASE_URL, the existing
 #                 value is preserved and a note is printed.
-#   --port        Set the HTTP port the app listens on (default: 8080).  If
+#   --port        Set the HTTP port the app listens on (default: 18800).  If
 #                 omitted and .env.offline already contains a PORT value that
 #                 differs from 8080, the existing value is preserved and a note
 #                 is printed.
@@ -30,6 +34,28 @@
 # before creating it.
 
 set -euo pipefail
+
+# FULL_HUB_DISPATCH_BEGIN
+# Explicit selection only: existing generic install/repair behavior is unchanged.
+_REQUEST_FULL_HUB=0
+_FULL_HUB_ARGS=(--full-platforms)
+for _install_arg in "$@"; do
+  case "$_install_arg" in
+    --full-hub|--full-platforms) _REQUEST_FULL_HUB=1 ;;
+    *) _FULL_HUB_ARGS+=("$_install_arg") ;;
+  esac
+done
+if [ "$_REQUEST_FULL_HUB" = 1 ]; then
+  _full_hub_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  _full_hub_installer="$_full_hub_dir/install-mac-hub.sh"
+  [ -f "$_full_hub_installer" ] || {
+    echo "ERROR: scripts/offline/install-mac-hub.sh is missing. Obtain the reviewed complete source checkout; do not use a standalone downloaded script." >&2
+    exit 1
+  }
+  echo "Full Mac Hub: delegating to scripts/offline/install-mac-hub.sh --full-platforms."
+  exec bash "$_full_hub_installer" "${_FULL_HUB_ARGS[@]}"
+fi
+# FULL_HUB_DISPATCH_END
 
 # ---------------------------------------------------------------------------
 # Argument parsing
@@ -70,6 +96,25 @@ done
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ENV_FILE="$REPO_ROOT/.env.offline"
+_INSTALL_API_PORT="$PORT_OVERRIDE"
+if [ "$UPDATE_URL_ONLY" != 1 ]; then
+  source "$REPO_ROOT/scripts/offline/lib/hub-port-config.sh"
+  if [ -z "$_INSTALL_API_PORT" ]; then
+    if _INSTALL_API_PORT="$(gp_hub_config_value "$ENV_FILE" PORT)"; then :; else
+      _port_rc=$?
+      [ "$_port_rc" = 1 ] || { echo "ERROR: unsupported literal PORT configuration" >&2; exit 1; }
+    fi
+  fi
+  if [ -z "$_INSTALL_API_PORT" ]; then
+    _INSTALL_API_PORT="$(bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
+      --env-file "$ENV_FILE" --local-config-only --select-api-port)" ||
+      { echo "ERROR: no verified available API port; install stopped" >&2; exit 1; }
+  fi
+  bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
+    --env-file "$ENV_FILE" --local-config-only --api-port "$_INSTALL_API_PORT" ||
+    { echo "ERROR: occupied Hub listeners remain untouched; install stopped" >&2; exit 1; }
+fi
+_INSTALL_API_PORT="${_INSTALL_API_PORT:-18800}"
 DB_NAME="${OFFLINE_DB_NAME:-guardian_posse_local}"
 OLLAMA_MODEL="${OFFLINE_MODEL:-llama3.1}"
 
@@ -579,7 +624,7 @@ AI_PROVIDER_DEFAULT=local
 AI_LOCAL_BASE_URL=http://localhost:11434/v1
 AI_LOCAL_API_KEY=ollama
 AI_LOCAL_MODEL=$OLLAMA_MODEL
-PORT=${PORT_OVERRIDE:-8080}
+PORT=${_INSTALL_API_PORT}
 #
 # ── Hub security keys (auto-generated — do NOT share these) ──────────────────
 GP_AUTH_MODE=local
@@ -669,8 +714,8 @@ else
   if [ -n "$PORT_OVERRIDE" ]; then
     set_env_var "PORT" "$PORT_OVERRIDE"
     info "PORT updated to '$PORT_OVERRIDE' (--port flag)"
-  elif [ -z "$_stored_port" ] || [ "$_stored_port" = "8080" ]; then
-    set_env_var "PORT" "8080"
+  elif [ -z "$_stored_port" ]; then
+    set_env_var "PORT" "$_INSTALL_API_PORT"
   else
     info "PORT already customised ('$_stored_port') — keeping your value"
     info "  (default would be '8080')"

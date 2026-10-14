@@ -16,6 +16,7 @@
 
 import { useState, useMemo } from "react";
 import { useLocation, Link } from "wouter";
+import { NetworkNucleusEvidencePanel } from "@/components/NetworkNucleusEvidencePanel";
 import SiteMeta from "@/components/SiteMeta";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -864,6 +865,8 @@ export default function EvidenceCollectionCenter() {
               Every claim is falsifiable. Every control maps to one exact evidence artifact. Every process has both a written procedure and an automated proof that we execute it. The CRTA chain seals every artifact with a tamper-evident receipt an auditor can independently verify.
             </p>
           </header>
+
+          <NetworkNucleusEvidencePanel mode="evidence" />
 
           <SummaryStats />
 

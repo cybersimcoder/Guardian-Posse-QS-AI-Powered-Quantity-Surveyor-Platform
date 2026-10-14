@@ -113,7 +113,6 @@ const TOPOLOGY_LAYERS = [
 
 const CROSS_LINKS = [
   { label: "VeriGate Sovereign Bridge", href: "/verigate-sovereign-bridge", badge: "VGSSD-CR", desc: "Codeword lattice providing Ω₁–Ω₄ for SPN routing", color: "#22c55e" },
-  { label: "Home Network Sovereignty", href: "/home-network-sovereignty", badge: "HNSSD-CR", desc: "FAM-HNS OSI mesh — SPN node archetype for home sites", color: "#14b8a6" },
   { label: "MINT Networking", href: "/mint-networking", badge: "MNTSD-CR", desc: "L3 switch governance feeding SPN peer routing tables", color: "#14b8a6" },
   { label: "Sovereign Site Composer", href: "/sovereign-site-composer", badge: "VSFSD-CR", desc: "Per-site receipt fusion — each VSF site is one SPN node", color: "#8b5cf6" },
 ];

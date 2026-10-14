@@ -16,9 +16,9 @@ export function GpRelayTelemetry() {
   const chainFresh = t.enabled && gpReadFresh(t.governance, t.governance.data?.generated_at, now);
   const data = pcmFresh ? t.telemetry.data : undefined;
   const chain = chainFresh ? t.governance.data : undefined;
-  const state = (query: { isError: boolean; isPending: boolean }, fresh: boolean) =>
+  const state = (query: { isError: boolean; isPending: boolean; error?: unknown }, fresh: boolean) =>
     !t.enabled ? "Sign in with an authorized session" : query.isError
-      ? "Read failed — authentication, admin access, connection or schema requires review"
+      ? query.error instanceof Error ? query.error.message : "Read failed — connection or schema requires review"
       : query.isPending ? "Loading" : fresh ? "Recent receiver snapshot" : "Stale or paused — not current";
   const metrics = [
     ["GP overall boot complete", flag(data?.boot_complete)],

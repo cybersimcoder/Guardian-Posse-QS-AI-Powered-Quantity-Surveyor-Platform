@@ -6,7 +6,7 @@
 // Auth-required:
 //   GET /kojie/pi/script/signed-url → 401
 
-import { describe, it, expect, afterAll } from "vitest";
+import { describe, it, expect, afterAll, vi } from "vitest";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
@@ -48,6 +48,31 @@ describe("kojie-hub routes — public and auth gates", () => {
 
   it("GET /kojie/status → 200", async () => {
     expect((await get("/kojie/status")).status).toBe(200);
+  });
+
+  it("uses actual relay check-in state, not an unauthenticated self-probe", async () => {
+    await serverReady;
+    const realFetch = globalThis.fetch;
+    const probes: string[] = [];
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.startsWith(baseUrl)) return realFetch(input, init);
+      probes.push(url);
+      throw new Error("fixture health endpoint unavailable");
+    });
+    try {
+      const response = await fetch(`${baseUrl}/kojie/status`);
+      const body = await response.json();
+      const relay = body.systems.find((s: { label: string }) => s.label === "GP Relay");
+      expect(probes.some(url => url.endsWith("/api/relay/status"))).toBe(false);
+      expect(relay.ok).toBe(false);
+      expect(relay.error).toContain("No recent authenticated GP check-in");
+      expect(relay.data.healthBasis).toBe("authenticated-json-checkin-within-90-seconds");
+      expect(relay.data).not.toHaveProperty("jwtSecret");
+      expect(relay.data).not.toHaveProperty("relayApiKey");
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("GET /kojie/pi/script/signed-url → 401 without auth", async () => {

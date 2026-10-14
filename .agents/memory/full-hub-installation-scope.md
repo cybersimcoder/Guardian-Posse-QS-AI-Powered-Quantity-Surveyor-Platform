@@ -26,6 +26,21 @@ signing process after checking its actual coverage and trust pins, qualify both
 authorized workflows and denial cases, and retain target-bound acceptance before
 calling the full Hub ready.
 
+The full Hub installation page must also explain post-installation operation:
+opening local SpiderClaw/governance, LSOA startup, actual Nucleus data admission,
+independently approved codebook use, retained VeriGate receipts and deterministic
+PCM/RTOS action recall.
+
+**Why:** The operator requested these operating and acceptance instructions in
+addition to the installation button; transport checks and download links alone
+do not explain whether the integrated workflow works.
+
+**How to apply:** Keep fresh-install commands separate from existing-runtime
+cutover. Require actual retained evidence and explicit adapter coverage rather
+than implying every action is governed or that computing a digest approves a
+codebook. Preserve the chosen relay and separate its authentication from local
+Nucleus/receipt acceptance.
+
 Use the private guardian-posse-hub-nucleus-production repository's main branch
 as the intended Hub/Nucleus production source after reviewed source admission.
 Retain guardian-posse-sovereign-production as the unchanged predecessor and

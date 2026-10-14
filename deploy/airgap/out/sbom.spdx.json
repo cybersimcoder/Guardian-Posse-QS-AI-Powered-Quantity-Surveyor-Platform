@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "verification-enclave-source-sbom",
-  "documentNamespace": "urn:kojie:sbom:source:1785862117893",
+  "documentNamespace": "urn:kojie:sbom:source:1791914205276",
   "creationInfo": {
-    "created": "2026-08-04T16:48:37.893Z",
+    "created": "2026-10-13T17:56:45.276Z",
     "creators": [
       "Tool: enclave-source-sbom"
     ],
@@ -21,9 +21,17 @@
       "comment": "declared range, installed:false"
     },
     {
-      "SPDXID": "SPDXRef-Package--clerk-express-2.1.17",
+      "SPDXID": "SPDXRef-Package--clerk-express-2.1.77",
       "name": "@clerk/express",
-      "versionInfo": "^2.1.17",
+      "versionInfo": "^2.1.77",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--clerk-react-6.17.7",
+      "name": "@clerk/react",
+      "versionInfo": "^6.17.7",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -37,9 +45,9 @@
       "comment": "declared range, installed:false"
     },
     {
-      "SPDXID": "SPDXRef-Package--clerk-shared-4.12.0",
+      "SPDXID": "SPDXRef-Package--clerk-shared-4.37.1",
       "name": "@clerk/shared",
-      "versionInfo": "^4.12.0",
+      "versionInfo": "^4.37.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -48,6 +56,14 @@
       "SPDXID": "SPDXRef-Package--clerk-themes-2.4.57",
       "name": "@clerk/themes",
       "versionInfo": "^2.4.57",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--e965-xlsx-0.20.3",
+      "name": "@e965/xlsx",
+      "versionInfo": "^0.20.3",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -69,8 +85,8 @@
       "comment": "declared range, installed:false"
     },
     {
-      "SPDXID": "SPDXRef-Package--guardian-posse-neurpac-sdk-1.0.0",
-      "name": "@guardian-posse/neurpac-sdk",
+      "SPDXID": "SPDXRef-Package--guardian-posse-nucleus-sdk-1.0.0",
+      "name": "@guardian-posse/nucleus-sdk",
       "versionInfo": "1.0.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
@@ -88,6 +104,14 @@
       "SPDXID": "SPDXRef-Package--noble-post-quantum-0.6.1",
       "name": "@noble/post-quantum",
       "versionInfo": "^0.6.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--paralleldrive-cuid2-3.3.0",
+      "name": "@paralleldrive/cuid2",
+      "versionInfo": "^3.3.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -375,10 +399,10 @@
     {
       "SPDXID": "SPDXRef-Package--types-pdfkit-0.17.6",
       "name": "@types/pdfkit",
-      "versionInfo": "^0.17.6",
+      "versionInfo": "0.17.6",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package--typescript-eslint-parser-8.62.1",
@@ -525,6 +549,14 @@
       "comment": "workspace package"
     },
     {
+      "SPDXID": "SPDXRef-Package--workspace-bfs-recruiter-guide-reference-0.0.0",
+      "name": "@workspace/bfs-recruiter-guide-reference",
+      "versionInfo": "0.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
       "SPDXID": "SPDXRef-Package--workspace-brand-tokens-1.0.0",
       "name": "@workspace/brand-tokens",
       "versionInfo": "1.0.0",
@@ -535,6 +567,14 @@
     {
       "SPDXID": "SPDXRef-Package--workspace-cmmc-l2-practices-1.0.0",
       "name": "@workspace/cmmc-l2-practices",
+      "versionInfo": "1.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-cyber-overwatch-1.0.0",
+      "name": "@workspace/cyber-overwatch",
       "versionInfo": "1.0.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
@@ -613,7 +653,15 @@
       "comment": "workspace package"
     },
     {
-      "SPDXID": "SPDXRef-Package--workspace-neurpac-pcm-0.1.0",
+      "SPDXID": "SPDXRef-Package--workspace-lsoa-desktop-agent-0.0.0",
+      "name": "@workspace/lsoa-desktop-agent",
+      "versionInfo": "0.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-nucleus-pcm-0.1.0",
       "name": "@workspace/nucleus-pcm",
       "versionInfo": "0.1.0",
       "downloadLocation": "NOASSERTION",
@@ -623,6 +671,14 @@
     {
       "SPDXID": "SPDXRef-Package--workspace-object-storage-web-0.0.0",
       "name": "@workspace/object-storage-web",
+      "versionInfo": "0.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-sovereign-wl-composer-0.0.0",
+      "name": "@workspace/sovereign-wl-composer",
       "versionInfo": "0.0.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
@@ -701,9 +757,9 @@
       "comment": "declared range, installed:false"
     },
     {
-      "SPDXID": "SPDXRef-Package-compression-1.8.1",
+      "SPDXID": "SPDXRef-Package-compression-1.8.2",
       "name": "compression",
-      "versionInfo": "^1.8.1",
+      "versionInfo": "^1.8.2",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -845,9 +901,9 @@
       "comment": "declared range, installed:false"
     },
     {
-      "SPDXID": "SPDXRef-Package-http-proxy-middleware-4.1.1",
-      "name": "http-proxy-middleware",
-      "versionInfo": "^4.1.1",
+      "SPDXID": "SPDXRef-Package-httpxy-0.5.4",
+      "name": "httpxy",
+      "versionInfo": "^0.5.4",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -933,17 +989,17 @@
       "comment": "declared range, installed:false"
     },
     {
-      "SPDXID": "SPDXRef-Package-multer-2.2.0",
+      "SPDXID": "SPDXRef-Package-multer-2.3.0",
       "name": "multer",
-      "versionInfo": "^2.2.0",
+      "versionInfo": "^2.3.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
     },
     {
-      "SPDXID": "SPDXRef-Package-mysql2-3.20.0",
+      "SPDXID": "SPDXRef-Package-mysql2-3.24.2",
       "name": "mysql2",
-      "versionInfo": "^3.20.0",
+      "versionInfo": "^3.24.2",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -965,9 +1021,9 @@
       "comment": "declared range, installed:false"
     },
     {
-      "SPDXID": "SPDXRef-Package-nodemailer-9.0.1",
+      "SPDXID": "SPDXRef-Package-nodemailer-10.0.14",
       "name": "nodemailer",
-      "versionInfo": "^9.0.1",
+      "versionInfo": "^10.0.14",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -1023,10 +1079,10 @@
     {
       "SPDXID": "SPDXRef-Package-pdfkit-0.18.0",
       "name": "pdfkit",
-      "versionInfo": "^0.18.0",
+      "versionInfo": "0.18.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
-      "comment": "declared range, installed:false"
+      "comment": "installed (node_modules)"
     },
     {
       "SPDXID": "SPDXRef-Package-pg-8.13.0",
@@ -1173,9 +1229,9 @@
       "comment": "declared range, installed:false"
     },
     {
-      "SPDXID": "SPDXRef-Package-sharp-0.34.5",
+      "SPDXID": "SPDXRef-Package-sharp-0.35.5",
       "name": "sharp",
-      "versionInfo": "^0.34.5",
+      "versionInfo": "^0.35.5",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"

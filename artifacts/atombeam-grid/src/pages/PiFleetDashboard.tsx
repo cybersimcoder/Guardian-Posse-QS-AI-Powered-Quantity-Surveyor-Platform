@@ -26,6 +26,7 @@ import { FleetCapabilityBoard } from "./FleetCapabilityBoard";
 import { Pi1GovernancePanel } from "./Pi1GovernancePanel";
 import { GovernanceBaselinePanel } from "./GovernanceBaselinePanel";
 import { NearbyPisPanel, type NearbyPi } from "./NearbyPisPanel";
+import VerigateOperationalEvidenceCard from "./VerigateOperationalEvidenceCard";
 import { HubEdgePresence } from "./HubEdgePresence";
 import { OfficeFleetTelemetry } from "./OfficeFleetTelemetry";
 
@@ -1226,6 +1227,7 @@ export function FleetDashboardContent({
 
         <GovernanceBaselinePanel getToken={getToken} ownerSubject={ownerSubject} enabled={isLoaded && !!isSignedIn} />
 
+        <VerigateOperationalEvidenceCard />
         <Pi1GovernancePanel
           fleet={signedFleet}
           identities={signedIdentities}
@@ -1292,7 +1294,6 @@ export function FleetDashboardContent({
         {/* ── Nav links ── */}
         <div className="flex flex-wrap gap-3">
           {[
-            { label: "Home Network Setup",         href: "/home-network",              icon: Home },
             { label: "ZeroClaw Compliance Hub",    href: "/zeroclaw-compliance",       icon: ShieldCheck },
             { label: "SovereignPi Hardware",       href: "/sovereignpi-series",        icon: Server },
             { label: "Personal Hub Networking →",  href: "/personal-hub-networking",   icon: Network },

@@ -9,5 +9,17 @@ import type { RecruitingCareerApplicationUpdate } from './recruitingCareerApplic
 
 export type RecruitingCareerApplicationInput = RecruitingCareerApplicationUpdate & {
   /** @minimum 1 */
-  jobId: number;
+  jobId?: number;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  jobTitle?: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  companyName?: string;
+  /** @maxLength 1000 */
+  jobReference?: string;
 };

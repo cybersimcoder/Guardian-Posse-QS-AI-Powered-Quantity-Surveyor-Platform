@@ -15,5 +15,7 @@ export default defineConfig({
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     restoreMocks: true,
     clearMocks: true,
+    // Bound jsdom/import work so shared-workspace load does not starve tests.
+    maxWorkers: 2,
   },
 });

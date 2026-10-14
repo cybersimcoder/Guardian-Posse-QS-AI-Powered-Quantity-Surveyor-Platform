@@ -277,7 +277,6 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
       label: "① Connect & Enroll",
       items: [
         { name: "Sovereign Platform Network", path: "/sovereign-platform-network",  icon: Network },
-        { name: "Home Network Deployment",    path: "/home-network-sovereignty",    icon: Home },
       ],
     },
     {
@@ -289,6 +288,7 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
     {
       label: "③ Route & Verify",
       items: [
+        { name: "Network → Nucleus Data Path", path: "/network-nucleus",           icon: Network },
         { name: "AI Intelligence Router",     path: "/sovereign-ai-router",         icon: Brain },
         { name: "MINT Receipt Verification",  path: "/mint-networking",             icon: Network },
       ],

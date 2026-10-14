@@ -29,3 +29,56 @@ making Mac qualification depend on immediate physical access to Pi 1.
 **How to apply:** Keep Mac-only checks and acceptance independent of Pi
 availability. Preserve the existing Pi installation and LAN configuration;
 passing Hub gates does not establish the combined Hub–Pi topology.
+
+For the next demonstration, the operator selected the previously Edge-designated
+Mac mini as the **full Hub**, paired with Sovereign Pi 1. It should mirror the
+working MacBook Pro's Nucleus, integrated SpiderClaw, PCM and VeriGate capabilities,
+not clone the MacBook's device identity or overwrite its installation.
+
+**Why:** The operator reported that the first demo went well and requested this
+second physical topology on 2026-10-12. Reported demo success is not independently
+inspected production acceptance. Operator-supplied read-only terminal output on
+2026-10-13 identified Apple M4 Pro, 24 GiB memory and native ARM64 Node on the mini.
+These are preparation observations, not independently authenticated hardware
+acceptance. The selected-port probe was inconclusive; do not infer free ports.
+
+**How to apply:** Keep this demo-role change separate from the standing MacBook
+Hub baseline. Establish existing mini services before any cutover, preserve
+independent keys and custody, and require fresh target-bound receipt evidence.
+
+The operator confirmed an **existing GP Edge installation** on the mini and
+identified the MacBook model only as “3.1,” not an exact size or quantization.
+
+**Why:** A clean-install assumption would risk occupied services and existing
+custody; a model-family label cannot establish memory requirements.
+
+**How to apply:** Require read-only discovery and reviewed cutover before host
+changes. Propose Llama 3.1 8B for the observed 24 GiB without silently switching
+models, pulling weights, copying identities or treating sparse use as lower
+loaded-model memory consumption.
+
+For the selected Mac mini Hub–Pi 1 test setup, the operator intends to connect
+the mini directly to a router LAN port and Pi1–SovereignPI through a small
+switch uplinked to that router. The operator requests full operational
+visibility, automatic restart recovery, and keep-running/get-running procedures.
+
+**Why:** On 2026-10-13 the operator specified this physical wiring and availability
+goal. It is a router-connected management LAN proposal, not permission to
+renumber the separate static demonstration or MINT security links.
+
+**How to apply:** Reuse the retained router/LAN information, verify actual wired
+DHCP leases rather than assigning historical Wi-Fi addresses, and keep Pi 2
+outside this scope. Clarify whether recovery must occur before user sign-in.
+Do not equate an unmanaged switch with full traffic visibility or source
+supervision settings with witnessed target restart acceptance.
+
+The operator selected automatic full-Hub startup **after unlock and sign-in**
+for this mini, not unattended pre-login recovery. Keep the desktop interface
+optional and preserve FileVault.
+
+**Why:** This was explicitly selected when distinguishing the installed
+LaunchAgent policy from a separate headless boot design.
+
+**How to apply:** Use the existing user-session supervisor; test reboot recovery
+after sign-in on the mini. Do not add system-wide Hub boot services or automatic
+login under this request.

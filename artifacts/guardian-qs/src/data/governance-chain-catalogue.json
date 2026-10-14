@@ -1552,19 +1552,6 @@
       "requiresContext": false
     },
     {
-      "id": "guardian-qs:GpHomeNetworkPage",
-      "name": "Gp Home Network Page",
-      "path": "/gp-home-network",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "GpHomeNetworkPage",
-      "source": "artifacts/guardian-qs/src/pages/GpHomeNetworkPage.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": false,
-      "requiresContext": false
-    },
-    {
       "id": "atombeam-grid:GpNuclearRtos",
       "name": "Gp Nuclear Rtos — Guardian Posse PCM^RTOS",
       "path": "/guardianposse-grid/gpnuclear-rtos",
@@ -1715,19 +1702,6 @@
       "routeTemplates": [],
       "component": "Home",
       "source": "artifacts/lsoa-desktop-agent/src/pages/home.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
-      "id": "atombeam-grid:HomeNetworkSovereignty",
-      "name": "Home Network Sovereignty — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/home-network",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "HomeNetworkSovereignty",
-      "source": "artifacts/atombeam-grid/src/pages/HomeNetworkSovereignty.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": true,

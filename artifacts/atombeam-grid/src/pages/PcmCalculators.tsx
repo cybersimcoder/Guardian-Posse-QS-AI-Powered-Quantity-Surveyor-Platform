@@ -7,6 +7,7 @@
 
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { NucleusBandwidthLive } from "@/components/NucleusBandwidthLive";
 import {
   Zap, Activity, ShieldCheck, Info,
   TrendingDown, Clock, Database, Scale, Gauge, Droplets,
@@ -115,6 +116,7 @@ const DATA_PROFILES: { id: DataProfile; label: string; payloadBytes: number; hz:
 ];
 
 function CompactionCalculator() {
+  const [basis, setBasis] = useState<"live" | "scenario">("live");
   const [devices, setDevices] = useState(500);
   const [profileId, setProfileId] = useState<DataProfile>('iot-sensor');
   const [codecId, setCodecId] = useState<CodecMode>('pcm-gcq');
@@ -154,10 +156,22 @@ function CompactionCalculator() {
     };
   }, [devices, profile, codec, net]);
 
+  if (basis === "live") return <div className="space-y-4">
+    <button className="rounded border border-border px-3 py-2 text-sm" onClick={() => setBasis("scenario")}>
+      Switch to modeled fleet scenario
+    </button>
+    <SelectButton<NetTier> options={NET_TIERS.map(n => ({ id:n.id as NetTier, label:n.label, sub:`Modeled $${n.costPerMB}/MiB` }))}
+      value={netId} onChange={setNetId} />
+    <NucleusBandwidthLive pricePerMiB={net.costPerMB} />
+  </div>;
+
   return (
     <div className="grid lg:grid-cols-2 gap-8">
       {/* Inputs */}
       <div className="space-y-7">
+        <button className="rounded border border-border px-3 py-2 text-sm" onClick={() => setBasis("live")}>
+          Return to live measurements
+        </button>
         <Slider value={devices} min={10} max={100000} step={10}
           onChange={setDevices} label="Number of Devices" unit="devices"/>
 

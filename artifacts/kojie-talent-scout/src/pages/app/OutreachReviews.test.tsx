@@ -45,6 +45,7 @@ const pendingReview = {
   requested_at: new Date().toISOString(),
   decided_at: null,
   decision_note: null,
+  is_current: true,
 };
 
 function renderPage() {

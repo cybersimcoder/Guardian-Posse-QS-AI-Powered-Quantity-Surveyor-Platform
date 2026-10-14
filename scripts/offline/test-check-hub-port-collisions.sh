@@ -13,6 +13,9 @@ case "${GP_TEST_SS_MODE:-clear}:$*" in
   conflict:*"sport = :8080"*)
     printf 'LISTEN 0 128 127.0.0.1:8080 0.0.0.0:* users:(("foreign service",pid=1234,fd=5))\n'
     ;;
+  occupied-first:*"sport = :18800"*|exhausted:*)
+    printf 'LISTEN 0 128 127.0.0.1:18800 0.0.0.0:* users:(("foreign",pid=1234,fd=5))\n'
+    ;;
   hang:*) exec sleep 30 ;;
   fail:*) exit 2 ;;
 esac
@@ -32,6 +35,24 @@ grep -q '"service":"guardian-qs","port":5173' <<<"$DEFAULT_OUT" ||
 grep -q '"service":"autospec","port":5184' <<<"$DEFAULT_OUT" ||
   fail "default full Hub must include sibling listeners"
 pass "happy default full-Hub preflight"
+
+SELECTED="$(env PATH="$TMP/bin:$PATH" GP_TEST_SS_MODE=conflict bash "$CHECK" \
+  --env-file "$TMP/no-env" --local-config-only --select-api-port)"
+[[ "$SELECTED" == 18800 ]] || fail "fresh selection must leave occupied nginx/8080 alone"
+SELECTED="$(env PATH="$TMP/bin:$PATH" GP_TEST_SS_MODE=occupied-first bash "$CHECK" \
+  --env-file "$TMP/no-env" --local-config-only --select-api-port)"
+[[ "$SELECTED" == 18801 ]] || fail "fresh selection must skip an occupied dedicated API port"
+printf 'NUCLEUS_ENCODER_PORT=18800\nCORE_ONLY=1\n' > "$TMP/reserved.env"
+SELECTED="$(env PATH="$TMP/bin:$PATH" GP_TEST_SS_MODE=clear bash "$CHECK" \
+  --env-file "$TMP/reserved.env" --local-config-only --select-api-port)"
+[[ "$SELECTED" == 18801 ]] || fail "fresh selection must skip another configured Hub service"
+for mode in fail exhausted; do
+  if env PATH="$TMP/bin:$PATH" GP_TEST_SS_MODE="$mode" bash "$CHECK" \
+    --env-file "$TMP/no-env" --local-config-only --select-api-port > "$TMP/select.out" 2>&1; then
+    fail "selection must reject $mode probe state"
+  fi
+done
+pass "fresh dedicated API selection skips nginx, occupied/reserved ports and fails closed"
 
 # Local config is read as port data only; caller-selected port variables retain
 # start.sh precedence, and no credential value is emitted.
@@ -258,7 +279,7 @@ INSTALL_MUTATION_LINE="$(grep -n 'step "1. Homebrew"' \
    "$INSTALL_GUARD_LINE" -lt "$INSTALL_MUTATION_LINE" ]] ||
   fail "install-mac-hub.sh must collision-check before installation work"
 pass "startup and installer preflights precede their mutation paths"
-grep -q 'HUB_PORT="${PORT_OVERRIDE:-${STORED_HUB_PORT:-8080}}"' \
+grep -qF 'HUB_PORT="${PORT_OVERRIDE:-${STORED_HUB_PORT:-${_SELECTED_API_PORT:-18800}}}"' \
   "$SCRIPT_DIR/install-mac-hub.sh" ||
   fail "installer health/config URLs must follow explicit --port then stored .env port"
 

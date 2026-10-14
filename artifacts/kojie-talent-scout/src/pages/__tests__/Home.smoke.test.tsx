@@ -21,4 +21,10 @@ describe("kojie-talent-scout Home — smoke", () => {
     const { default: C } = await import("../Home");
     expect(() => render(<C />)).not.toThrow();
   });
+  it("does not advertise the retired partner", async () => {
+    const { default: C } = await import("../Home");
+    const { container } = render(<C />);
+    expect(container.textContent).not.toMatch(/virtuocfo|trucking accounting experts|welcome aboard/i);
+    expect(container.querySelector('a[href*="virtuocfo"]')).toBeNull();
+  });
 });

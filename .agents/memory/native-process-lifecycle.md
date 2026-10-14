@@ -3,6 +3,12 @@ name: Native process lifecycle completion
 description: IPC-loss completion and evidence limits for native supervised effects.
 ---
 
+A managed development workflow can report a port conflict while a stale child still serves the same artifact.
+
+**Why:** Failed workflow restarts left Node listeners bound to the configured API and frontend ports.
+
+**How to apply:** Identify the socket owner and verify its executable and exact artifact working directory before stopping that listener. Preserve configured ports and unrelated services; do not kill all Node processes or change routing to hide the conflict.
+
 Do not depend solely on Node's aggregate ChildProcess close event to settle a
 native job after IPC loss. A real disconnect qualification in this workspace
 left that event pending even after the process group had exited.
@@ -14,6 +20,18 @@ omit terminal evidence despite the worker no longer running.
 and drained output with a bounded watchdog. Confirm the process group is gone
 before calling a result stopped; preserve UNKNOWN if termination is unverified.
 This runtime observation is not an independent OS access observer.
+
+Treat a live isolated-build worker adopted by PID 1, alongside a RUNNING
+receipt, as supervision-unverified rather than a supervised build still progressing.
+
+**Why:** Mac field observations showed continuing dependency activity from an
+adopted worker while a separate attempt had failed. Receipt state and log growth
+did not establish that the original builder could advance or record completion.
+
+**How to apply:** Verify current process identity and exclusive group membership
+before any authorized stop. Conditional approval to stop a newer duplicate does
+not authorize stopping the remaining older worker. Preserve stale receipts;
+use a separately eligible recorded failure for retained-store recovery.
 
 Separate test-runner startup/completion failures from assertion failures.
 

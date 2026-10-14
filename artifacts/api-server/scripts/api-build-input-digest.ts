@@ -6,6 +6,7 @@ const INPUTS = [
   "artifacts/api-server/src",
   "artifacts/api-server/build.ts",
   "artifacts/api-server/package.json",
+  "docs/defense/qualification-manifest.json",
   "lib",
   "package.json",
   "pnpm-lock.yaml",

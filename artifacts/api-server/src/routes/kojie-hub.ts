@@ -19,6 +19,7 @@ import { spawn } from "node:child_process";
 import { pool } from "@workspace/db";
 import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
 import { makePiInstallerToken, validatePiInstallerToken } from "../services/piInstallerToken.js";
+import { relayState, isRelayTransportConnected } from "../lib/guardianPosseRelay.js";
 
 const __dirnameHub = path.dirname(fileURLToPath(import.meta.url));
 
@@ -95,12 +96,22 @@ router.get("/kojie/status", async (req: Request, res: Response) => {
     }
   }
 
-  const [nucleus, relay, spiderclaw, authentiaad] = await Promise.all([
+  const [nucleus, spiderclaw, authentiaad] = await Promise.all([
     probe(`${base}/api/nucleus/status`, "Nucleus PCM^RTOS"),
-    probe(`${base}/api/relay/status`, "GP Relay"),
     probe(`${base}/api/spiderclaw/health`, "SpiderClaw"),
     probe(`${base}/api/authentia/status`, "AuthentiAAD Bridge"),
   ]);
+  // Never self-fetch a protected route without the caller's session, or equate
+  // HTTP 200/configured credentials with a real remote check-in.
+  const relayConnected = isRelayTransportConnected();
+  const relay = {
+    label: "GP Relay", ok: relayConnected, latencyMs: 0,
+    detail: relayConnected ? "Recent authenticated GP check-in" : undefined,
+    error: relayConnected ? undefined : "No recent authenticated GP check-in — verify receiver credentials",
+    data: { registered: relayState.registered, connected: relayConnected,
+      lastCheckin: relayState.lastCheckin?.toISOString() ?? null,
+      healthBasis: "authenticated-json-checkin-within-90-seconds" },
+  };
 
   const systems = [nucleus, relay, spiderclaw, authentiaad];
   const allOk = systems.every((s) => s.ok);

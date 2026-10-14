@@ -1,14 +1,16 @@
 import { useSyncExternalStore } from "react";
+import { CrmSessionExchangeTimeout, requestCrmSessionExchange, type ClerkSessionCredentialGetter } from "./crm-session-exchange";
 
 /**
  * CRM's API-session token lifecycle. Clerk's browser cookie is exchanged by the
- * API server; the Clerk SDK bearer token and client-supplied user ids are never
- * sent to the exchange endpoint.
+ * API server. A Clerk SDK session credential may authenticate that exchange;
+ * client-supplied user ids never establish identity.
  */
 export const GP_SESSION_TOKEN_KEY = "gp_session_token";
 const LEGACY_TOKEN_KEY = "gp_token";
 const MAX_EXCHANGE_ATTEMPTS = 3;
 const MAX_RETRY_DELAY_MS = 30_000;
+export const CRM_IDENTITY_BOOTSTRAP_TIMEOUT_MS = 15_000;
 
 export type GpAuthStatus = "loading" | "ready" | "signed-out" | "error";
 export interface GpAuthState {
@@ -33,11 +35,20 @@ let generation = 0;
 let activeController: AbortController | null = null;
 let expiryTimer: ReturnType<typeof setTimeout> | null = null;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let identityTimer: ReturnType<typeof setTimeout> | null = null;
 let platformSnapshot: GpAuthState | null = null;
 let cooldownUntil = 0;
+let clerkCredentialGetter: ClerkSessionCredentialGetter | null = null;
 
 export function isClerkAuthEnabled(): boolean {
   return clerkMode;
+}
+
+/** SDK loading is unknown identity, not a confirmed sign-out or actor switch. */
+export function isConfirmedClerkActorChange(
+  loaded: boolean, previous: string | null | undefined, current: string | null,
+): boolean {
+  return loaded && previous !== undefined && previous !== current;
 }
 
 function publish(next: GpAuthState) {
@@ -49,11 +60,29 @@ function publish(next: GpAuthState) {
   }
 }
 
-function clearTimers() {
+function clearIdentityTimer() {
+  if (identityTimer) clearTimeout(identityTimer);
+  identityTimer = null;
+}
+
+function watchIdentityBootstrap() {
+  if (!clerkMode || clerkIdentityLoaded || identityTimer || state.status === "error") return;
+  identityTimer = setTimeout(() => {
+    identityTimer = null;
+    if (!clerkMode || clerkIdentityLoaded) return;
+    publish({
+      ...state, status: "error", token: null, retryAt: null,
+      error: "The sign-in service did not finish loading. Retry verification or reload CRM sign-in.",
+    });
+  }, CRM_IDENTITY_BOOTSTRAP_TIMEOUT_MS);
+}
+
+function clearTimers(includeIdentity = true) {
   if (expiryTimer) clearTimeout(expiryTimer);
   if (retryTimer) clearTimeout(retryTimer);
   expiryTimer = null;
   retryTimer = null;
+  if (includeIdentity) clearIdentityTimer();
 }
 
 function clearStoredToken() {
@@ -149,12 +178,9 @@ async function exchangeClerkSession(subject: string, forced = false): Promise<vo
     const controller = new AbortController();
     activeController = controller;
     try {
-      const response = await fetch(`${getApiBase()}/api/auth/clerk-exchange`, {
-        method: "POST",
-        credentials: "same-origin",
-        signal: controller.signal,
-      });
-      const body = await response.json().catch(() => ({})) as { token?: unknown; error?: unknown; retryAfterMs?: unknown };
+      const { response, body } = await requestCrmSessionExchange(
+        `${getApiBase()}/api/auth/clerk-exchange`, controller, clerkCredentialGetter,
+      );
       if (requestGeneration !== generation || state.subject !== subject) return;
       if (!response.ok) throw Object.assign(new Error(typeof body.error === "string" ? body.error : `CRM session exchange failed (HTTP ${response.status}).`), {
         response, body,
@@ -162,7 +188,8 @@ async function exchangeClerkSession(subject: string, forced = false): Promise<vo
       if (typeof body.token !== "string") throw new Error("CRM session exchange returned no API session token.");
       markReady(body.token, subject);
     } catch (error) {
-      if (controller.signal.aborted || requestGeneration !== generation || state.subject !== subject) return;
+      if ((controller.signal.aborted && !(error instanceof CrmSessionExchangeTimeout))
+        || requestGeneration !== generation || state.subject !== subject) return;
       activeController = null;
       const response = (error as { response?: Response }).response;
       const body = (error as { body?: { retryAfterMs?: unknown } }).body ?? {};
@@ -190,13 +217,15 @@ async function exchangeClerkSession(subject: string, forced = false): Promise<vo
 
 /** Set up the auth mode synchronously, before any CRM consumer reads storage. */
 export function setClerkAuthMode(enabled: boolean) {
+  generation += 1;
+  clearTimers();
+  activeController?.abort();
+  activeController = null;
+  clerkCredentialGetter = null;
   clerkMode = enabled;
   clerkIdentityLoaded = false;
   cooldownUntil = 0;
   if (!enabled) {
-    clearTimers();
-    activeController?.abort();
-    activeController = null;
     const token = getPlatformToken();
     publish({
       status: token ? "ready" : "signed-out",
@@ -207,25 +236,33 @@ export function setClerkAuthMode(enabled: boolean) {
     });
   } else {
     publish({ status: "loading", subject: null, token: null, error: null, retryAt: null });
+    watchIdentityBootstrap();
   }
 }
 
 /** Keep loading non-authoritative: a prior browser JWT is never trusted for a new Clerk actor. */
-export function setClerkIdentityLoaded(isLoaded: boolean, subject: string | null) {
+export function setClerkIdentityLoaded(
+  isLoaded: boolean,
+  subject: string | null,
+  getCredential: ClerkSessionCredentialGetter | null = null,
+) {
   clerkIdentityLoaded = isLoaded;
+  if (isLoaded) clearIdentityTimer();
+  clerkCredentialGetter = isLoaded && subject ? getCredential : null;
   if (!clerkMode || !isLoaded) {
     if (clerkMode) {
       activeController?.abort();
       activeController = null;
-      clearTimers();
+      clearTimers(false);
       if (subject && state.subject && subject !== state.subject) {
         generation += 1;
         cooldownUntil = 0;
         clearStoredToken();
         publish({ status: "loading", subject, token: null, error: null, retryAt: null });
-      } else if (state.status !== "loading") {
+      } else if (state.status !== "loading" && state.status !== "error") {
         publish({ ...state, status: "loading", token: null, error: null });
       }
+      watchIdentityBootstrap();
     }
     return;
   }
@@ -264,6 +301,12 @@ export function setClerkIdentityLoaded(isLoaded: boolean, subject: string | null
 }
 
 export function retryClerkSession() {
+  if (clerkMode && !clerkIdentityLoaded) {
+    clearIdentityTimer();
+    publish({ ...state, status: "loading", token: null, error: null, retryAt: null });
+    watchIdentityBootstrap();
+    return;
+  }
   if (clerkMode && state.subject) {
     if (Date.now() < cooldownUntil) {
       publish({ ...state, retryAt: cooldownUntil });

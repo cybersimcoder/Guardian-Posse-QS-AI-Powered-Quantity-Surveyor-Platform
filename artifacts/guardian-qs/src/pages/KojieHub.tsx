@@ -29,6 +29,8 @@ import { NucleusOperatorTelemetry } from "@/components/NucleusOperatorTelemetry"
 import { isSuperAdminEmail } from "@workspace/admin-emails";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import FleetDeployTab from "@/components/FleetDeployTab";
+import { VerigateOperationalEvidencePanel } from "@/components/VerigateOperationalEvidencePanel";
+import { HubDemoProfileNote } from "@/components/HubDemoProfileNote";
 import { EdgePresencePanel } from "@/components/EdgePresencePanel";
 import { GovernanceFlowModal } from "@/components/GovernanceFlowModal";
 
@@ -271,7 +273,7 @@ function SectionHeader({ icon: Icon, label, color = "amber" }: { icon: React.Com
 // ── System status card ─────────────────────────────────────────────────────────
 
 type SystemStatus = {
-  label: string; ok: boolean; latencyMs: number; data?: unknown; error?: string;
+  label: string; ok: boolean; latencyMs: number; data?: unknown; error?: string; detail?: string;
 };
 
 type StatusResult = {
@@ -395,7 +397,7 @@ function SystemCard({ s }: { s: SystemStatus }) {
         <StatusDot ok={s.ok} />
       </div>
       <div className="text-xs text-slate-500">
-        {s.ok ? `${s.latencyMs} ms` : s.error ?? "offline"}
+        {s.ok ? s.detail ?? `${s.latencyMs} ms` : s.error ?? "offline"}
       </div>
     </div>
   );
@@ -1915,7 +1917,6 @@ export default function KojieHub() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <PiCard target="pi1" label="KOJIE Pi1 — Full Hub" />
               <PiCard target="pi2" label="KOJIE Pi2 — Field Agent" />
-              <HomeNetworkPiCard />
             </div>
           </div>
           )}
@@ -3671,6 +3672,8 @@ export default function KojieHub() {
         {/* ── VeriGate + AuthentiAAD ───────────────────────────────────────── */}
         <section id="hub-section-verigate">
           <SectionHeader icon={Key} label="VeriGate + AuthentiAAD" color="rose" />
+          <HubDemoProfileNote />
+          <VerigateOperationalEvidencePanel />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <button onClick={() => setLoc("/vcg-trade-governance")}
               className="rounded-xl border border-rose-800/50 bg-rose-950/10 hover:border-rose-600/60 p-5 flex flex-col gap-2 text-left transition-all">

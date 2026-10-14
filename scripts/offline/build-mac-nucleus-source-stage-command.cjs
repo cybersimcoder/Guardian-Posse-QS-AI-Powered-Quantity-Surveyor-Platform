@@ -18,10 +18,12 @@ function build(manifest) {
 }
 function render(manifest) {
   const { command, sha256 } = build(manifest);
+  const networkReview = manifest.reviewFolder === "GuardianPosseHub-network-nucleus-review";
+  const title = networkReview ? "Mac Network → Nucleus review" : "Mac codec review";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mac codec review — source staging only</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:36px auto;padding:0 24px;background:#f6f8fb;color:#172331}section{background:white;border:1px solid #d0d9e2;padding:22px;border-radius:10px;margin:20px 0}.warning{border-left:5px solid #aa6400;background:#fff3da;padding:16px}code{overflow-wrap:anywhere}button{font:inherit;background:#14548c;color:white;border:0;border-radius:6px;padding:12px 18px;cursor:pointer}textarea{width:100%;box-sizing:border-box;height:430px;margin-top:14px;font:12px/1.5 monospace;padding:14px}#status{margin-left:12px}</style>
-<h1>Mac codec review: stage source, do not activate</h1>
+<title>${title} — source staging only</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:36px auto;padding:0 24px;background:#f6f8fb;color:#172331}section{background:white;border:1px solid #d0d9e2;padding:22px;border-radius:10px;margin:20px 0}.warning{border-left:5px solid #aa6400;background:#fff3da;padding:16px}code{overflow-wrap:anywhere}button{font:inherit;background:#14548c;color:white;border:0;border-radius:6px;padding:12px 18px;cursor:pointer}textarea{width:100%;box-sizing:border-box;height:430px;margin-top:14px;font:12px/1.5 monospace;padding:14px}#status{margin-left:12px}</style>
+<h1>${title}: stage source, do not activate</h1>
 <p class="warning"><strong>Run on the physical Apple Silicon Mac, without sudo.</strong> This command creates a source checkout. It does not update the running encoder, decoder or Hub.</p>
 <section><h2>Approved scope</h2><ul>
 <li>Requires existing native ARM64 Node 22+, Git, private GitHub access and 10 GiB free. It installs no tools.</li>
@@ -31,6 +33,12 @@ function render(manifest) {
 <li>Checks the pinned Git tree, ${manifest.files.length} selected source SHA-256 values, file modes and clean checkout before executing the verified source-only plan.</li>
 <li>Leaves the working Hub, fresh checkout, nginx, models, Pi roles, keys, counters, journals, codebooks and database untouched. It installs no dependencies, runs no build or service, and sends no receipts or mirror events.</li>
 <li>Retains an unsigned staging record inside the new repository's <code>.git</code> directory. Its flags describe this script's actions, not a machine-wide observation. It is not a release signature or runtime acceptance.</li></ul></section>
+${networkReview ? `<section><h2>Missing feature and handoff boundary</h2>
+<p>The operator reported the witness, evidence service, custody-history service and route missing from the checked Mac source tree. This candidate carries all four, the root route integration, collector and witness guide. The entire Git tree is pinned, including shared schemas and dependencies; this is not a four-file hotfix.</p>
+<p>This stages a complete private source-review snapshot, including other existing workspace source. It is not approval to deploy that complete snapshot. The default GitHub branch and working Mac remain unchanged.</p>
+<p>The copyable command is self-contained and needs neither an installed staging helper nor pnpm. Node 22+ is its minimum; this does not qualify a different Node/pnpm pair for a native build.</p>
+<p><strong>Do not run the witness against the older running Hub yet.</strong> Staging source does not add routes to that running process. A reviewed isolated build, recovery acceptance, controlled activation and then the live witness remain separate steps. Do not rotate the old session key before legacy evidence is verified with its original key.</p>
+</section>` : ""}
 ${manifest.repairProvenance?.kind === "AUTH_AND_TIMESTAMP_FINALFIX" ? `<section><h2>Corrections and recurring-failure prevention</h2>
 <p>This candidate contains the optional API-token method correction, the exact-path timestamp-only integrity guard, retained before/after hashes, automated build regression gates and shared installation instructions.</p>
 <p>Workspace validation: 37 script checks and 9 Nucleus panel tests passed. Those checks do not establish native build or runtime acceptance for this candidate.</p>

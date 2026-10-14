@@ -68,3 +68,54 @@ retention from unknown retention, and current-failure measurements from
 historical successful measurements. Unknown rates, byte counts or acceptance
 must remain unmeasured/unverified. Metadata report custody and checksums never
 establish PCM approval, signatures or native hardware qualification.
+
+The data-center demo acceptance goal is a connected physical Hub, "all data
+routed through nucleus and codebooks," and compression telemetry on a live
+dashboard. Treat this as a requested end-to-end outcome, not an achieved claim.
+
+**Why:** The operator explicitly requested independent verification of this
+demo outcome on 2026-10-12.
+
+**How to apply:** The operator selected **All Hub application data**, not a
+single telemetry workload or all network traffic. Account for participating
+application ingress, service handoff, stored business payloads and import/export
+paths. Qualify the participating codec/book, measured delivered-byte costs and
+fresh retained dashboard readback; source tests or a manual payload demonstration
+cannot substitute for the live path. This scope choice does not authorize
+credential interception, network changes or disruption of the working Mac.
+
+The intended operator experience is a switch-to-Hub cable connection followed
+by automatic supported codebook, PCM and compression operations, with live
+dashboard measurements aligned to calculator inputs.
+
+**Why:** The operator reiterated this installation/data-flow goal and expects
+operations without a manual click for every application record.
+
+**How to apply:** Automate qualified runtime operations under bounded standing
+authority, not self-approval or production promotion of new books. Match
+calculator and measured workload identity, byte basis and interval; cable
+connectivity alone never establishes application routing or measured savings.
+
+The operator selected PCM Nucleus bandwidth/savings as the first live-calculator
+integration, ahead of energy/water modeling.
+
+**Why:** The operator explicitly chose the compression/bandwidth calculator.
+
+**How to apply:** Keep live observed samples distinct from fleet forecasts.
+Do not apply a native-host telemetry ratio to a different application's data
+profile or infer physical power/water savings without corresponding measurements.
+
+Keep the operator's Network → Nucleus setup visible and simple, and connect the
+read-only operational collector to retained evidence without changing the
+working network.
+
+**Why:** The operator explicitly accepted the collector-to-evidence connection
+and asked for a clearly navigable, simple data-path setup. Compression is a
+natural part of that path; this did not authorize router changes or retract the
+broader all-Hub-application-data goal.
+
+**How to apply:** A bounded operational-observation source is one participating
+source, not the complete network or application-routing outcome. Declare its
+codec placement/profile explicitly; never silently substitute it for native
+field-service qualification. Preserve the working Mac/Pi topology, and separate
+local keyed custody, source signatures and PCM acceptance.
