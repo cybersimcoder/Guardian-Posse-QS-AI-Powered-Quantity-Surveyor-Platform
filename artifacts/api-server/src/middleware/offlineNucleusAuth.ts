@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { isOfflineIdentityMode } from "../lib/offlineIdentityMode.js";
-import { requireAuth, requireSuperAdmin, requirePlatformAuth, requirePlatformSuperAdmin, verifyPlatformToken } from "./security.js";
+import { requireAuth, requireSuperAdmin, requirePlatformAuth, requirePlatformSuperAdmin, verifyPlatformToken, isVerifiedLocalOperatorRequest } from "./security.js";
 
 /** Exact codec POSTs only, never the Nucleus parent namespace. */
 export function isOfflineNucleusCodecPath(method: string, url: string): boolean {
@@ -65,6 +65,31 @@ export function requireNucleusCodecAccess(req: Request, res: Response, next: Nex
     return;
   }
   requireAuth(req, res, next);
+}
+
+/**
+ * Only the native encode route calls this gate. Installation-level capture is
+ * not human/admin authority, enrollment, Codebook approval or PCM acceptance.
+ */
+export function requireNativeNucleusCaptureAccess(req: Request, res: Response, next: NextFunction): void {
+  if (!isNativeGovernanceReadHost(process.platform, process.arch, req.socket.remoteAddress, req.ip)) {
+    res.status(409).json({ ok: false, error: "native_mac_loopback_required" });
+    return;
+  }
+  if (req.headers.cookie) {
+    res.status(401).json({ error: "platform_cookie_isolation_required" });
+    return;
+  }
+  requirePlatformAuth(req, res, () => {
+    const nativeCapture = req.method === "POST" &&
+      /^\/(?:api|api-server\/api)\/nucleus\/encode$/.test(req.originalUrl.split("?")[0]!) &&
+      req.body?.source === "native-host-telemetry";
+    if (nativeCapture && isVerifiedLocalOperatorRequest(req)) {
+      next();
+      return;
+    }
+    requirePlatformSuperAdmin(req, res, next);
+  });
 }
 
 /** Status read only: native local authority or the unchanged hosted authority. */

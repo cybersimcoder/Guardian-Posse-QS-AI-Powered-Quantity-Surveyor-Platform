@@ -421,7 +421,7 @@ export function NucleusCodecPanel() {
         }} className="rounded border border-cyan-700 px-3 py-1.5 text-cyan-300 disabled:opacity-50">
           {liveStream ? "Stop live Mac telemetry flow" : "Start live Mac telemetry flow"}
         </button>
-        <p>One fresh OS observation per click, or every 30 seconds while flow is enabled and this page stays open, with one browser operation at a time. Requires a verified local Mac super-admin and loopback field services; no Pi sensor claim. Stop cancels browser work and discards late results, but does not prove an already-dispatched server action stopped.</p>
+        <p>One fresh OS observation per click, or every 30 seconds while flow is enabled and this page stays open, with one browser operation at a time. Requires a verified Hub-computer operator or local Mac super-admin and loopback field services; no Pi sensor claim. Installation-operator captures are attributed to the Hub installation, not a named person or administrator. Stop cancels browser work and discards late results, but does not prove an already-dispatched server action stopped.</p>
         <p role="status">Live flow: {liveStream ? "sampling enabled" : "stopped"} · Verified live roundtrips this session: {verifiedRuns} · Last verified response: {lastVerifiedAt ?? "none"}. Timestamp is browser receipt time, not sensor freshness. PCM acceptance remains unverified.</p>
       </div>
       <div className="flex gap-2 flex-wrap">

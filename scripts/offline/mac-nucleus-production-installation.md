@@ -144,8 +144,15 @@ receipt or reuse its checksum as evidence for changed files.
    switched to NC2 only by the operator, without an automatic retry. Manual
    success is not native telemetry, a field-service readiness check or retained
    PCM acceptance; transfer seals are transient envelopes.
-   For the actual native-data qualification, retain the same authorized local
-   operator identity. Use the Nucleus panel's **Encode live Mac host telemetry**
+   For the actual native-data qualification, use a verified Hub-computer
+   installation-operator session or an authorized local Mac super-admin.
+   The installation operator is admitted only under explicitly selected native
+   local mode from the Hub computer itself, with no proxy/forwarding headers or
+   browser cookies. Its captures are attributed to the installation, not a human
+   or administrator. This grants no enrollment, Codebook lifecycle, cloud, PCM
+   approval or general super-admin authority. These source changes do not update
+   an older installed build; transfer and qualify a reviewed candidate separately.
+   Use the Nucleus panel's **Encode live Mac host telemetry**
    one-shot action first. Native capture requires server-collected input and
    explicit roundtrip verification; client-provided `data` is refused. Both
    configured field-service base URLs must be loopback with no embedded
