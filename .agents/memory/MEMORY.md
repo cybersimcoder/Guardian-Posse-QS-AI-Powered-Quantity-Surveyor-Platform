@@ -73,6 +73,7 @@
 - [BartrBarn governed receipt boundary](bartrbarn-governed-receipt-boundary.md) — signed marketplace events are tenant-scoped, replay-proof, hash-only, chain-ordered, and never automatic compliance.
 - [Reality-capture capacity boundary](reality-capture-capacity-boundary.md) — size validated standard exports; native Leica formats and regulatory claims remain evidence-dependent.
 - [Nucleus field evidence trust](nucleus-field-evidence-trust.md) — retain credential history and per-stream continuity; distinguish node signatures, Hub chains, and unverified imports.
+- [Network observation custody](network-observation-custody.md) — preserve private historical keys and immutable bytes; API-host NC2 source tests do not witness the installed Mac.
 - [Governance report approval boundary](governance-report-approval-boundary.md) — reports never infer evidence or authority; APPROVED requires explicit human attestation.
 - [Geospatial governance integration boundary](geospatial-governance-integration-boundary.md) — tenant-bound signed clients exchange metadata and hashes only; connected sources remain unscored without a real catalog.
 - [Secure API generator upgrades](secure-api-generator-upgrades.md) — prefer a mature patched Orval release; preserve Zod 3 output and generated-file normalization explicitly.

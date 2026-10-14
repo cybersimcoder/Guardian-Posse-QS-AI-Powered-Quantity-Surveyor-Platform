@@ -2314,3 +2314,17 @@ mtime_ms = 1791937623719
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d103abcb-88c2-40af-b9b9-8f2046f4e7d2/f3b26597-8221-4207-ab85-8b8c042004a0"
 storage_version_token = "1791937677639619"
 content_type = "text/html"
+
+[[outputs]]
+id = "Uq74oJe9yDFfHf81GThgb"
+uri = "file://scripts/offline/mac-network-nucleus-witness.md"
+type = "text"
+title = "Mac Network → Nucleus verification guide"
+description = "One-shot local Mac verification, hash-only result sharing, and protected custody-key rotation instructions. No installed-Mac acceptance is claimed yet."
+logical_id = "9d55981a-1780-4883-b0fc-30e04f8284ca"
+content_hash = "sha256:d2b22ab80af1342bbfde31711821b7bebd3659445be194d9d0458cdb37e9deb2"
+size = 4730
+mtime_ms = 1791943058771
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9d55981a-1780-4883-b0fc-30e04f8284ca/a9a20066-4a23-40ae-b43d-b1f2cc4f8603"
+storage_version_token = "1791943818746395"
+content_type = "text/markdown"

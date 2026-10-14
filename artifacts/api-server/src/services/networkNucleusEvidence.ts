@@ -1,12 +1,13 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { execFile } from "node:child_process";
-import { existsSync } from "node:fs";
+import { constants, existsSync } from "node:fs";
 import { chmod, lstat, mkdir, open, readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { pool } from "@workspace/db";
 import { nc2Encode, nc2DecodeStrict } from "../lib/embeddedCodec.js";
 import { canonical } from "../lib/guardian-governor.js";
+import { networkCustodyHistory } from "./networkNucleusCustody.js";
 
 const EVENT = "network_nucleus_observation";
 const LIMIT = 65536;
@@ -20,7 +21,7 @@ export type NetworkNucleusRecord = {
   exactBytesVerified: boolean; custody: string; sourceSignature: string;
   pcmAcceptance: string; measurementScope: string;
 };
-type Manifest = { ownerScope: string; record: NetworkNucleusRecord; mac: string };
+type Manifest = { ownerScope: string; record: NetworkNucleusRecord; mac: string; custodyKeyId?: string };
 type Dependencies = {
   root?: string;
   secret?: () => string | undefined;
@@ -92,6 +93,7 @@ export function createNetworkNucleusEvidence(deps: Dependencies = {}) {
   const find = deps.find ?? (deps.history
     ? async (owner: string, id: string) => (await history(owner)).find(item => item?.record?.id === id) ?? null
     : readManifest);
+  const custody = networkCustodyHistory(root);
   const key = (owner: string) => {
     const current = secret();
     if (!current) throw new Error("evidence_key_unavailable");
@@ -101,19 +103,21 @@ export function createNetworkNucleusEvidence(deps: Dependencies = {}) {
     if (!uuid.test(id)) throw new Error("invalid_evidence_id");
     return join(root, hash(owner), `${id}.nc2.enc`);
   };
-  const sign = (owner: string, record: NetworkNucleusRecord) =>
-    createHmac("sha256", key(owner)).update(canonical({ ownerScope: owner, record })).digest("hex");
-  const seal = (owner: string, id: string, payload: Buffer) => {
+  const sign = (owner: string, record: NetworkNucleusRecord, custodyKey: Buffer, custodyKeyId?: string) =>
+    createHmac("sha256", custodyKey).update(canonical({
+      ownerScope: owner, record, ...(custodyKeyId !== undefined ? { custodyKeyId } : {}),
+    })).digest("hex");
+  const seal = (owner: string, id: string, payload: Buffer, custodyKey: Buffer) => {
     const iv = randomBytes(12);
-    const cipher = createCipheriv("aes-256-gcm", key(owner), iv);
+    const cipher = createCipheriv("aes-256-gcm", custodyKey, iv);
     cipher.setAAD(Buffer.from(canonical({ owner, id })));
     const encrypted = Buffer.concat([cipher.update(payload), cipher.final()]);
     return Buffer.concat([Buffer.from("GPN1"), iv, cipher.getAuthTag(), encrypted]);
   };
-  const unseal = (owner: string, id: string, artifact: Buffer) => {
+  const unseal = (owner: string, id: string, artifact: Buffer, custodyKey: Buffer) => {
     if (artifact.length < 32 || artifact.subarray(0, 4).toString() !== "GPN1")
       throw new Error("invalid_artifact");
-    const decipher = createDecipheriv("aes-256-gcm", key(owner), artifact.subarray(4, 16));
+    const decipher = createDecipheriv("aes-256-gcm", custodyKey, artifact.subarray(4, 16));
     decipher.setAAD(Buffer.from(canonical({ owner, id })));
     decipher.setAuthTag(artifact.subarray(16, 32));
     return Buffer.concat([decipher.update(artifact.subarray(32)), decipher.final()]);
@@ -121,8 +125,20 @@ export function createNetworkNucleusEvidence(deps: Dependencies = {}) {
   const verify = async (owner: string, manifest: Manifest) => {
     if (!manifest || manifest.ownerScope !== owner || !manifest.record || typeof manifest.mac !== "string" ||
       !/^[a-f0-9]{64}$/.test(manifest.mac)) throw new Error("evidence_scope_or_integrity_failed");
-    const expected = Buffer.from(sign(owner, manifest.record), "hex");
-    if (!timingSafeEqual(expected, Buffer.from(manifest.mac, "hex")))
+    let candidates: Buffer[];
+    if (manifest.custodyKeyId !== undefined) {
+      candidates = [await custody.read(owner, manifest.custodyKeyId)];
+    } else {
+      // Legacy manifests stay byte-for-byte unchanged. Match a retained key,
+      // or the original still-active session key; do not try arbitrary keys.
+      candidates = await custody.candidates(owner);
+      if (secret()) candidates.push(key(owner));
+    }
+    const custodyKey = candidates.find(candidate => timingSafeEqual(
+      Buffer.from(sign(owner, manifest.record, candidate, manifest.custodyKeyId), "hex"),
+      Buffer.from(manifest.mac, "hex"),
+    ));
+    if (!custodyKey)
       throw new Error("evidence_manifest_integrity_failed");
     const record = manifest.record;
     const file = path(owner, record.id);
@@ -132,18 +148,21 @@ export function createNetworkNucleusEvidence(deps: Dependencies = {}) {
     const artifact = await readFile(file);
     if (artifact.length !== record.retainedBytes || hash(artifact) !== record.artifactSha256)
       throw new Error("evidence_artifact_integrity_failed");
-    const payload = unseal(owner, record.id, artifact);
+    const payload = unseal(owner, record.id, artifact, custodyKey);
     if (payload.length !== record.codecBytes || hash(payload) !== record.compressedSha256)
       throw new Error("evidence_payload_integrity_failed");
     const restored = nc2DecodeStrict(payload.toString("base64"), { maxOutputBytes: LIMIT });
     if (restored.outputBytes !== record.inputBytes || hash(restored.data) !== record.inputSha256)
       throw new Error("evidence_restoration_failed");
-    return { record, report: JSON.parse(restored.data) as Report, payload };
+    const report = JSON.parse(restored.data) as Report;
+    // Archive legacy material only AFTER full manifest/file/roundtrip proof.
+    if (manifest.custodyKeyId === undefined) await custody.retain(owner, custodyKey);
+    return { record, report, payload };
   };
   return {
     async capture(owner: string): Promise<NetworkNucleusRecord> {
       // Check custody key before collecting. No work is represented as retained without readback.
-      key(owner);
+      const custodyKey = key(owner);
       const report = await collect();
       if (report.schema !== "gp.hub-pi1.operations-observation.v1" ||
         report.role !== "hub" || report.status !== "OBSERVATION_ONLY" ||
@@ -155,8 +174,9 @@ export function createNetworkNucleusEvidence(deps: Dependencies = {}) {
       const payload = Buffer.from(encoded.compressed, "base64");
       const restored = nc2DecodeStrict(encoded.compressed, { maxOutputBytes: LIMIT });
       if (!Buffer.from(restored.data).equals(Buffer.from(original))) throw new Error("roundtrip_failed");
+      const custodyKeyId = await custody.retain(owner, custodyKey);
       const id = randomUUID();
-      const artifact = seal(owner, id, payload);
+      const artifact = seal(owner, id, payload, custodyKey);
       const record: NetworkNucleusRecord = {
         id, observedAt: report.capturedAt, source: "mac-hub-operations-observation",
         codecProfile: "API-host NC2-LZ77 v2", inputBytes: Buffer.byteLength(original),
@@ -178,7 +198,9 @@ export function createNetworkNucleusEvidence(deps: Dependencies = {}) {
       const handle = await open(path(owner, id), "wx", 0o600);
       try { await handle.writeFile(artifact); await handle.sync(); }
       finally { await handle.close(); }
-      const manifest: Manifest = { ownerScope: owner, record, mac: sign(owner, record) };
+      const directory = await open(folder, constants.O_RDONLY | constants.O_NOFOLLOW);
+      try { await directory.sync(); } finally { await directory.close(); }
+      const manifest: Manifest = { ownerScope: owner, record, custodyKeyId, mac: sign(owner, record, custodyKey, custodyKeyId) };
       await verify(owner, manifest);
       // Preserve the encrypted artifact if persistence has an uncertain outcome.
       // A failed request is not retention acceptance; owner-scoped readback can recover a committed record.

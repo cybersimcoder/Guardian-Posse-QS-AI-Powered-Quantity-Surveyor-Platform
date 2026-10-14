@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdtemp, readFile, readdir, rm, stat, writeFile, symlink } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, readdir, rm, stat, writeFile, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createHash } from "node:crypto";
+import { createHash, createHmac, hkdfSync } from "node:crypto";
 import { createNetworkNucleusEvidence } from "./networkNucleusEvidence.js";
 import { nc2DecodeStrict } from "../lib/embeddedCodec.js";
+import { canonical } from "../lib/guardian-governor.js";
 
 const dirs: string[] = [];
 afterEach(async () => { for (const dir of dirs.splice(0)) await rm(dir, { recursive: true, force: true }); });
@@ -114,5 +115,85 @@ describe("network observations → Nucleus → retained evidence", () => {
     await rm(file);
     await symlink(outside, file);
     await expect(f.service.get("one", r.id)).rejects.toThrow("unsafe_evidence_artifact");
+  });
+
+  it("retains both generations through session-key rotation and process reconstruction without rewriting evidence", async () => {
+    const f = await fixture();
+    let current = "fixture-old-session-key";
+    const deps = { ...f.deps, secret: () => current };
+    const first = await createNetworkNucleusEvidence(deps).capture("one");
+    const oldManifest = structuredClone(f.rows.get("one")![0]);
+    const oldBytes = await readFile(artifactPath(f.root, "one", first.id));
+    current = "fixture-new-session-key";
+    const second = await createNetworkNucleusEvidence(deps).capture("one");
+    expect(f.rows.get("one")![1].custodyKeyId).not.toBe(oldManifest.custodyKeyId);
+    const fresh = createNetworkNucleusEvidence(deps);
+    expect(await fresh.list("one")).toEqual([first, second]);
+    expect((await fresh.get("one", first.id))?.report).toEqual(report());
+    expect(f.rows.get("one")![0]).toEqual(oldManifest);
+    expect(await readFile(artifactPath(f.root, "one", first.id))).toEqual(oldBytes);
+    // Historical reads work without an active session key; new capture cannot.
+    const readOnly = createNetworkNucleusEvidence({ ...deps, secret: () => undefined });
+    expect(await readOnly.list("one")).toEqual([first, second]);
+    await expect(readOnly.capture("one")).rejects.toThrow("key_unavailable");
+  });
+
+  it("archives verified legacy keys before rotation, retaining old manifests and artifact hashes exactly", async () => {
+    const f = await fixture();
+    const record = await f.service.capture("one");
+    const row = f.rows.get("one")![0];
+    delete row.custodyKeyId;
+    const key = Buffer.from(hkdfSync("sha256", f.deps.secret(), "one", "gp.network-nucleus.custody.v1", 32));
+    row.mac = createHmac("sha256", key).update(canonical({ ownerScope: "one", record })).digest("hex");
+    const folder = join(f.root, createHash("sha256").update("one").digest("hex"), ".custody-keys");
+    await rm(folder, { recursive: true });
+    const originalManifest = structuredClone(row);
+    const originalBytes = await readFile(artifactPath(f.root, "one", record.id));
+    // Rotation before any verified archival cannot recover a lost legacy key.
+    await expect(createNetworkNucleusEvidence({
+      ...f.deps, secret: () => "fixture-original-key-unavailable",
+    }).list("one")).rejects.toThrow("manifest_integrity");
+    await expect(readdir(folder)).rejects.toThrow();
+    expect(await f.service.list("one")).toEqual([record]);
+    const rotated = createNetworkNucleusEvidence({ ...f.deps, secret: () => "fixture-rotated" });
+    expect(await rotated.list("one")).toEqual([record]);
+    expect(row).toEqual(originalManifest);
+    expect(await readFile(artifactPath(f.root, "one", record.id))).toEqual(originalBytes);
+  });
+
+  it("fails closed for missing, substituted, permissive or corrupt historical keys", async () => {
+    const f = await fixture();
+    const r = await f.service.capture("one");
+    const row = f.rows.get("one")![0];
+    const folder = join(f.root, createHash("sha256").update("one").digest("hex"), ".custody-keys");
+    const file = join(folder, `${row.custodyKeyId}.key`);
+    const original = await readFile(file);
+    await chmod(file, 0o644);
+    await expect(f.service.get("one", r.id)).rejects.toThrow("unsafe_custody_key");
+    await chmod(file, 0o600);
+    await writeFile(file, Buffer.alloc(32, 7), { mode: 0o600 });
+    await expect(f.service.get("one", r.id)).rejects.toThrow("custody_key_integrity");
+    await writeFile(file, original);
+    const outside = join(f.root, "fixture-key-copy");
+    await writeFile(outside, original, { mode: 0o600 });
+    await rm(file);
+    await symlink(outside, file);
+    await expect(f.service.get("one", r.id)).rejects.toThrow();
+    await rm(file);
+    await expect(f.service.get("one", r.id)).rejects.toThrow();
+  });
+
+  it("does not archive a legacy key for altered evidence, and binds the new key id to the manifest", async () => {
+    const f = await fixture();
+    const r = await f.service.capture("one");
+    const row = f.rows.get("one")![0];
+    await createNetworkNucleusEvidence({ ...f.deps, secret: () => "fixture-other-generation" }).capture("one");
+    row.custodyKeyId = f.rows.get("one")![1].custodyKeyId;
+    await expect(f.service.get("one", r.id)).rejects.toThrow("manifest_integrity");
+    delete row.custodyKeyId;
+    const folder = join(f.root, createHash("sha256").update("one").digest("hex"), ".custody-keys");
+    await rm(folder, { recursive: true });
+    await expect(f.service.get("one", r.id)).rejects.toThrow("manifest_integrity");
+    await expect(readdir(folder)).rejects.toThrow();
   });
 });
