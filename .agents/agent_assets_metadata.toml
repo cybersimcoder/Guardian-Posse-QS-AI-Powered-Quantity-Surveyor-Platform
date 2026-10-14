@@ -2342,3 +2342,17 @@ mtime_ms = 1791992187636
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9b3cfb83-f845-4c71-8bde-e8a2e5e5c8f7/f6cae4e2-e3a0-4712-8ebc-7fe7fc5429c2"
 storage_version_token = "1791992231286548"
 content_type = "text/html"
+
+[[outputs]]
+id = "IQcfPQ9PwjPhmsdlk3krJ"
+uri = "file://generated-artifacts/mac-network-nucleus-source-review-node22.html"
+type = "html"
+title = "Mac Source Staging Guide — Node 22 Selected"
+description = "Replacement guide with the complete command bound to your confirmed Node 22.23.3 executable. No manual editing, PATH changes, dependency installation, build, or restart."
+logical_id = "b35ce553-cbf5-47c9-98ad-28b0402957a1"
+content_hash = "sha256:cd3ecf820a842b041dfaacee1abd75c33fc161743a39d3afafdb67c03bf213ac"
+size = 21811
+mtime_ms = 1791992756187
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b35ce553-cbf5-47c9-98ad-28b0402957a1/c4375a93-6afc-4162-b14c-4bec85fb9d94"
+storage_version_token = "1791992770757222"
+content_type = "text/html"
