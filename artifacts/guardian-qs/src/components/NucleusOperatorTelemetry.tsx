@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/authContext";
 import { operatorAuthSource } from "@/lib/hub-operator-auth-source";
 import { useNucleusOperatorTelemetry } from "@/hooks/use-nucleus-operator-telemetry";
 import { compressionFreshness, receiptMetrics } from "@/lib/nucleus-operator-telemetry";
+import { HubOperatorReadError } from "@/lib/hub-operator-read";
 import { MacPublisherEnrollment } from "./MacPublisherEnrollment";
 import { NucleusBandwidthInputs } from "./NucleusBandwidthInputs";
 
@@ -12,7 +13,11 @@ const NA = "unavailable";
 
 type Q = { isError: boolean; error: unknown; isPending: boolean; isFetching: boolean; fetchStatus?: string; dataUpdatedAt: number; data?: unknown };
 
+const identityDenied = (q: { error: unknown }) =>
+  q.error instanceof HubOperatorReadError && q.error.origin === "identity";
+
 function readState(q: Q, now: number): { label: string; tone: "ok" | "warn" | "bad" | "idle" } {
+  if (identityDenied(q)) return { label: "not authorized, cached data hidden", tone: "bad" };
   if (q.isError) return { label: q.data ? "failed, retained data NOT live" : "failed", tone: "bad" };
   if (q.fetchStatus === "paused") return { label: "paused, NOT live", tone: "warn" };
   if (q.isPending) return { label: "loading", tone: "idle" };
@@ -55,10 +60,12 @@ function Cell({ k, v, id }: { k: string; v: React.ReactNode; id?: string }) {
 
 function Inner({ compact }: { compact: boolean }) {
   const t = useNucleusOperatorTelemetry();
-  const [now, setNow] = useState(Date.now);
+  const [, setTick] = useState(0);
+  // A poll may finish between timer ticks; assess it against this render's clock.
+  const now = Date.now();
   const [selectedNodeId, setSelectedNodeId] = useState("");
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 5000);
+    const id = setInterval(() => setTick(tick => tick + 1), 5000);
     return () => clearInterval(id);
   }, []);
 
@@ -73,11 +80,12 @@ function Inner({ compact }: { compact: boolean }) {
   }
 
   const { field, nucleus, local, health } = t;
-  const fd = field.data;
+  const fd = identityDenied(field) ? undefined : field.data;
   const cloudRuntime = t.runtimeScope === "api-host";
-  const nd = cloudRuntime ? undefined : nucleus.data;
-  const ld = cloudRuntime ? undefined : local.data;
-  const hd = health.data;
+  const nd = cloudRuntime || identityDenied(nucleus) ? undefined : nucleus.data;
+  const ld = cloudRuntime || identityDenied(local) ? undefined : local.data;
+  const hd = identityDenied(health) ? undefined : health.data;
+  const runtimeNA = cloudRuntime ? "Native Hub only" : NA;
   const nodes = fd?.nodes ?? [];
   const fieldState = readState(field as Q, now);
   const nucState = readState(nucleus as Q, now);
@@ -86,6 +94,9 @@ function Inner({ compact }: { compact: boolean }) {
   const capturedMs = fd?.capturedAt ? Date.parse(fd.capturedAt) : NaN;
   const capAge = Number.isNaN(capturedMs) ? null : now - capturedMs;
   const fieldOld = fieldState.tone !== "ok" || capAge === null || capAge < 0 || capAge > LIVE_MS;
+  const fieldOldReason = fieldState.tone !== "ok" ? fieldState.label
+    : capAge === null ? "capture time unavailable"
+      : capAge < 0 ? "capture time ahead of browser clock" : "snapshot aged out";
   const manifest = ld?.runtime?.manifest;
   const integ = ld?.runtime?.eventIntegrity;
   const selectedNode = nodes.find((n) => n.nodeId === selectedNodeId) ??
@@ -106,7 +117,9 @@ function Inner({ compact }: { compact: boolean }) {
       <Chip tone={!cloudRuntime && nucState.tone === "ok" && nd ? upTone(nd.encoder.up) : "warn"}>{cloudRuntime ? "encoder: native source required" : `encoder reported ${nd ? (nd.encoder.up ? "up" : "down") : NA}`}</Chip>
       <Chip tone={!cloudRuntime && nucState.tone === "ok" && nd ? upTone(nd.decoder.up) : "warn"}>{cloudRuntime ? "decoder: native source required" : `decoder reported ${nd ? (nd.decoder.up ? "up" : "down") : NA}`}</Chip>
       <Chip tone={locState.tone === "ok" && ld?.runtime.ready ? "ok" : "warn"}>LSOA runtime {ld ? (ld.runtime.ready ? "ready" : "not ready") : NA}</Chip>
-      <Chip tone={fieldOld || !nodes.length ? "warn" : "ok"}>{fd && !nodes.length ? "field: no owned node records" : `field ${nodes.length} node${nodes.length === 1 ? "" : "s"}`}</Chip>
+      <Chip tone={fieldOld || !nodes.length ? "warn" : "ok"}>{!fd ? "field unavailable"
+        : !nodes.length ? fieldOld ? "field: last-known empty result" : "field: no owned node records"
+          : `field ${nodes.length} node${nodes.length === 1 ? "" : "s"}`}</Chip>
       {states.map(([n, s]) => <Chip key={n} tone={s.tone} id={`status-nucleus-${n}`}>{n}: {s.label}</Chip>)}
       <button type="button" onClick={t.refresh} data-testid="button-nucleus-refresh"
         className="ml-auto rounded border border-cyan-800 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-cyan-300 transition-colors hover:bg-cyan-950/60">Refresh</button>
@@ -140,7 +153,10 @@ function Inner({ compact }: { compact: boolean }) {
         <Cell k="Derived payload savings" id="metric-compression-savings" v={fmtSave(selectedMetrics.payloadSavingsPercent)} />
         <Cell k="Delivered / wire bytes" id="metric-compression-delivered" v="unavailable" />
       </div>
-      {fd && !field.isError && nodes.length === 0 && (
+      {compact && fieldOld && fd && <p className="text-xs text-amber-300">
+        Field snapshot is not current ({fieldOldReason}). Last-known values only.
+      </p>}
+      {fd && !fieldOld && nodes.length === 0 && (
         <p data-testid="state-nucleus-no-publisher" className="rounded border border-amber-800/60 p-2 text-xs text-amber-200">
           No owner-bound Nucleus field nodes or compression receipts are available for this identity.
           The authenticated read succeeded; this is not an admin-permission error.
@@ -225,25 +241,33 @@ function Inner({ compact }: { compact: boolean }) {
       </div>
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-        <Cell k="Encoder" v={nd ? `${nd.encoder?.up ? "up" : "down"} / ${nd.encoder?.mode ?? NA}` : NA} />
-        <Cell k="Decoder" v={nd ? `${nd.decoder?.up ? "up" : "down"} / ${nd.decoder?.mode ?? NA}` : NA} />
-        <Cell k="Reported encoder blocks" v={typeof nd?.encoder?.blocksEncoded === "number" ? nd.encoder.blocksEncoded.toLocaleString() : NA} />
-        <Cell k="Reported chain depth" v={typeof nd?.chainDepth === "number" && nd.chainDepth >= 0 ? nd.chainDepth.toLocaleString() : NA} />
-        <Cell k="Codec" v={manifest ? `${manifest.codec.id} ${manifest.codec.version}` : NA} />
-        <Cell k="Codebook" v={manifest ? `${manifest.codebook.status}${manifest.codebook.governanceOnly ? " (governance only)" : ""}` : NA} />
-        <Cell k="RTOS validation" v={manifest ? `${manifest.rtosValidation.status} / ${manifest.rtosValidation.mode}${manifest.rtosValidation.onTarget ? "" : " / off-target"}` : NA} />
-        <Cell k="Local events" v={integ ? `${integ.count} ${integ.valid ? "chain valid" : "chain INVALID"}` : NA} />
+        <Cell k="Encoder" v={nd ? `${nd.encoder?.up ? "up" : "down"} / ${nd.encoder?.mode ?? NA}` : runtimeNA} />
+        <Cell k="Decoder" v={nd ? `${nd.decoder?.up ? "up" : "down"} / ${nd.decoder?.mode ?? NA}` : runtimeNA} />
+        <Cell k="Reported encoder blocks" v={typeof nd?.encoder?.blocksEncoded === "number" ? nd.encoder.blocksEncoded.toLocaleString() : runtimeNA} />
+        <Cell k="Reported chain depth" v={typeof nd?.chainDepth === "number" && nd.chainDepth >= 0 ? nd.chainDepth.toLocaleString() : runtimeNA} />
+        <Cell k="Codec" v={manifest ? `${manifest.codec.id} ${manifest.codec.version}` : runtimeNA} />
+        <Cell k="Codebook" v={manifest ? `${manifest.codebook.status}${manifest.codebook.governanceOnly ? " (governance only)" : ""}` : runtimeNA} />
+        <Cell k="RTOS validation" v={manifest ? `${manifest.rtosValidation.status} / ${manifest.rtosValidation.mode}${manifest.rtosValidation.onTarget ? "" : " / off-target"}` : runtimeNA} />
+        <Cell k="Local events" v={integ ? `${integ.count} ${integ.valid ? "chain valid" : "chain INVALID"}` : runtimeNA} />
       </div>
-      <p className="text-[10px] text-slate-400">Codec status source: {nd?.mode ?? NA}. Runtime counters are not an owner-workload savings total. Local LSOA runtime readiness does not prove the desktop GUI is open.</p>
+      <p className="text-[10px] text-slate-400">Codec status source: {cloudRuntime ? "not queried on this cloud API; native Hub required" : nd?.mode ?? NA}. Runtime counters are not an owner-workload savings total. Local LSOA runtime readiness does not prove the desktop GUI is open.</p>
       {ld?.runtime?.error && <p className="text-xs text-rose-300">Local runtime: {String(ld.runtime.error)}</p>}
       {manifest?.codec?.fingerprint && <p className="break-all font-mono text-[10px] text-slate-500">codec fingerprint {manifest.codec.fingerprint}{manifest.codebook.sha256 ? ` / codebook sha256 ${manifest.codebook.sha256}` : ""}</p>}
 
       <div>
         <h3 className="mb-1 font-mono text-[11px] uppercase tracking-widest text-slate-400">Field nodes (latest receipt each)</h3>
-        {fieldOld && fd && <p className="mb-1 text-xs text-amber-300" data-testid="text-field-stale">Field read is failed, paused or aged out. Rows are retained, not live.</p>}
+        {fieldOld && fd && <p className="mb-1 text-xs text-amber-300" data-testid="text-field-stale">
+          Field snapshot is not current ({fieldOldReason}). {nodes.length ? "Rows are retained, not live." : "Last-known empty result only."}
+        </p>}
         {fd?.truncated && <p className="mb-1 text-xs text-amber-300">Node list truncated by the server.</p>}
-        {!fd ? <p className="text-sm text-slate-400" data-testid="state-field-empty">{field.isPending ? "Loading field nodes" : "Field data unavailable."}</p>
-          : nodes.length === 0 ? <p className="text-sm text-slate-300" data-testid="state-field-none">Read succeeded. No field nodes are visible to this verified identity.</p> : (
+        {!fd ? <p className="text-sm text-slate-400" data-testid="state-field-empty">{identityDenied(field)
+          ? "Field read not authorized. Cached field data is hidden."
+          : field.fetchStatus === "paused" ? "Field read paused. No snapshot available."
+            : field.isError ? "Field data unavailable. Latest read failed."
+              : field.isPending ? "Loading field nodes" : "Field data unavailable."}</p>
+          : nodes.length === 0 ? <p className="text-sm text-slate-300" data-testid="state-field-none">{fieldOld
+            ? "The last-known snapshot contained no visible field nodes. A current read is required."
+            : "Read succeeded. No field nodes are visible to this verified identity."}</p> : (
             <div className={`overflow-x-auto rounded border border-slate-800 transition-opacity duration-300 ${fieldOld ? "opacity-60" : ""}`}>
               <table className="w-full min-w-[860px] text-left font-mono text-[11px]" data-testid="table-nucleus-nodes">
                 <thead className="bg-[#081426] text-[10px] uppercase tracking-wider text-slate-500">
