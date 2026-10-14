@@ -1,6 +1,6 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
-const { validate, NETWORK_REVIEW_FOLDERS } = require("./mac-nucleus-source-stage.cjs");
+const { validate, NETWORK_REVIEW_FOLDERS, OWNER_REVIEW_FOLDER } = require("./mac-nucleus-source-stage.cjs");
 function build(manifest, { nodeExecutable = "node" } = {}) {
   validate(manifest);
   if (nodeExecutable !== "node" &&
@@ -14,7 +14,7 @@ function build(manifest, { nodeExecutable = "node" } = {}) {
     reviewCommit: manifest.reviewCommit, reviewTree: manifest.reviewTree,
     files: manifest.files.map(({ path, sha256, mode }) => ({ path, sha256, mode })) };
   const helper = fs.readFileSync(path.join(__dirname, "mac-nucleus-source-stage.cjs"), "utf8");
-  const command = `${nodeExecutable} <<'GP_NUCLEUS_SOURCE_ONLY'\n${helper}\n` +
+  const command = `/usr/bin/env -u NODE_OPTIONS ${nodeExecutable} --input-type=commonjs <<'GP_NUCLEUS_SOURCE_ONLY'\n${helper}\n` +
     `try {\n  process.umask(0o077);\n  const result = stageSource({ manifest: ${JSON.stringify(minimal)} });\n` +
     `  console.log(JSON.stringify(result));\n} catch (e) {\n` +
     `  const safe = typeof e.code === "string" && /^[A-Z][A-Z0-9_]{0,99}$/.test(e.code) ? e.code : "STAGING_PREREQUISITE_OR_IO_FAILED";\n` +
@@ -25,7 +25,8 @@ function build(manifest, { nodeExecutable = "node" } = {}) {
 function render(manifest, options = {}) {
   const { command, sha256 } = build(manifest, options);
   const networkReview = NETWORK_REVIEW_FOLDERS.includes(manifest.reviewFolder);
-  const title = networkReview ? "Mac Network → Nucleus review" : "Mac codec review";
+  const ownerReview = manifest.reviewFolder === OWNER_REVIEW_FOLDER;
+  const title = ownerReview ? "MacBook owner-access review" : networkReview ? "Mac Network → Nucleus review" : "Mac codec review";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} — source staging only</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:36px auto;padding:0 24px;background:#f6f8fb;color:#172331}section{background:white;border:1px solid #d0d9e2;padding:22px;border-radius:10px;margin:20px 0}.warning{border-left:5px solid #aa6400;background:#fff3da;padding:16px}code{overflow-wrap:anywhere}button{font:inherit;background:#14548c;color:white;border:0;border-radius:6px;padding:12px 18px;cursor:pointer}textarea{width:100%;box-sizing:border-box;height:430px;margin-top:14px;font:12px/1.5 monospace;padding:14px}#status{margin-left:12px}</style>
@@ -40,6 +41,7 @@ ${manifest.reviewBranch ? `<li>Before creating the new folder, checks existing G
 <li>Checks the pinned Git tree, ${manifest.files.length} selected source SHA-256 values, file modes and clean checkout before executing the verified source-only plan.</li>
 <li>Leaves the working Hub, fresh checkout, nginx, models, Pi roles, keys, counters, journals, codebooks and database untouched. It installs no dependencies, runs no build or service, and sends no receipts or mirror events.</li>
 <li>Retains an unsigned staging record inside the new repository's <code>.git</code> directory. Its flags describe this script's actions, not a machine-wide observation. It is not a release signature or runtime acceptance.</li></ul></section>
+${ownerReview ? `<section><h2>MacBook-first owner access</h2><p>Run this on the MacBook Pro, not the working Mac mini. This fetches the private repository baseline plus the focused owner-access and source-staging changes; unrelated new workspace changes are excluded.</p><p>Source staging does not enroll an owner, open Keychain owner credentials, create accounts, initialize a database, start the candidate or grant approval to update the mini. The private pnpm manager is not executed by this command.</p><p>Build and native acceptance come later. Transfer verified release bytes, not the MacBook's owner pin, owner key, sessions or database. Preserve and independently qualify the mini's existing identity and recovery.</p></section>` : ""}
 ${networkReview ? `<section><h2>Missing feature and handoff boundary</h2>
 <p>The operator reported the witness, evidence service, custody-history service and route missing from the checked Mac source tree. This candidate carries all four, the root route integration, collector and witness guide. The entire Git tree is pinned, including shared schemas and dependencies; this is not a four-file hotfix.</p>
 <p>This stages a complete private source-review snapshot, including other existing workspace source. It is not approval to deploy that complete snapshot. The default GitHub branch and working Mac remain unchanged.</p>

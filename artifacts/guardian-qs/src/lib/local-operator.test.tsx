@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createElement } from "react";
 import { render, screen, waitFor, cleanup } from "@testing-library/react";
-import { ensureLocalOperatorSession, isLocalOperatorAccessEnabled } from "../../../../lib/api-client-react/src/local-operator";
+import { ensureLocalOperatorSession, installMacOwnerAppTransfers, isLocalOperatorAccessEnabled } from "../../../../lib/api-client-react/src/local-operator";
 import { LocalOperatorGate } from "../../../../lib/api-client-react/src/local-operator-gate";
 
 const user = { id: "local-operator:abc", email: "operator@hub.local", name: "Installation operator", role: "operator", identityKind: "installation-local-operator" };
@@ -31,6 +31,43 @@ describe("enable rules", () => {
 });
 
 describe("ensureLocalOperatorSession", () => {
+  it("refuses cloud transfer transports without attaching a credential-bearing handler", () => {
+    enable();
+    const f = vi.fn(); vi.stubGlobal("fetch", f);
+    expect(() => installMacOwnerAppTransfers("https://attacker.example/api")).toThrow(/loopback/);
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("claims a one-use native owner handoff and removes it before any request", async () => {
+    enable();
+    const owner = { id: "existing-owner", email: "owner@example.test", name: "Existing owner", role: "admin", identityKind: "authenticated-local-owner" };
+    const token = `header.${btoa(JSON.stringify({ exp: Date.now() / 1000 + 1800, macOwner: true }))}.sig`;
+    window.history.replaceState(null, "", "/#gp_mac_owner=" + "A".repeat(43));
+    const f = vi.fn(async (url: string) => {
+      expect(window.location.hash).not.toContain("gp_mac_owner");
+      return url.endsWith("/claim") ? json({ token }) : json({ user: owner });
+    });
+    vi.stubGlobal("fetch", f);
+    await expect(ensureLocalOperatorSession("/api")).resolves.toEqual(owner);
+    expect(localStorage.getItem("platform_token")).toBe(token);
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+  it("retains a readback-verified owner on reload without issuing a guest grant", async () => {
+    enable();
+    const token = `header.${btoa(JSON.stringify({ exp: Date.now() / 1000 + 1800, macOwner: true }))}.sig`;
+    localStorage.setItem("platform_token", token);
+    const owner = { ...user, role: "superAdmin", identityKind: "authenticated-local-owner" };
+    const f = vi.fn(async () => json({ user: owner }));
+    vi.stubGlobal("fetch", f);
+    await expect(ensureLocalOperatorSession("/api")).resolves.toEqual(owner);
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+  it("never silently downgrades a refused owner token to an installation operator", async () => {
+    enable();
+    localStorage.setItem("platform_token", `header.${btoa(JSON.stringify({ exp: Date.now() / 1000 + 1800, macOwner: true }))}.sig`);
+    const f = vi.fn(async () => json({}, 403)); vi.stubGlobal("fetch", f);
+    await expect(ensureLocalOperatorSession("/api")).rejects.toThrow(/revoked/);
+    expect(f).toHaveBeenCalledTimes(1);
+  });
   it("never forwards operator credentials to cloud or a different loopback hostname", async () => {
     vi.stubEnv("VITE_GP_AUTH_MODE", "local");
     vi.stubEnv("VITE_GP_LOCAL_OPERATOR_ACCESS", "loopback");
