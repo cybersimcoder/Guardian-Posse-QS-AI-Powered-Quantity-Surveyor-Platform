@@ -1,3 +1,11 @@
+export class HubOperatorReadError extends Error {
+  constructor(message: string, readonly status: number,
+    readonly origin: "identity" | "upstream" | "source") {
+    super(message);
+    this.name = "HubOperatorReadError";
+  }
+}
+
 /** Inspect only a bounded, structured error envelope; never display upstream text. */
 async function gpReceiverFailure(response: Response): Promise<boolean> {
   if (!(response.headers.get("content-type") ?? "").includes("application/json")) return false;
@@ -48,6 +56,8 @@ export async function readHubOperatorJSON(
         (value) => { controller.signal.removeEventListener("abort", stopped); resolve(value); },
         (error) => { controller.signal.removeEventListener("abort", stopped); reject(error); },
       );
+    }).catch(() => {
+      throw new HubOperatorReadError("Verified session could not be obtained", 0, "identity");
     });
     const response = await fetch(`${apiBase}/api${path}`, {
       method: "GET",
@@ -56,12 +66,13 @@ export async function readHubOperatorJSON(
     });
     if (!response.ok && !(allowHealth503 && response.status === 503)) {
       if ([401, 403].includes(response.status) && await gpReceiverFailure(response)) {
-        throw new Error(`GP receiver rejected server-to-server authentication (HTTP ${response.status}). This is not a browser-session or super-admin permission failure.`);
+        throw new HubOperatorReadError(`GP receiver rejected server-to-server authentication (HTTP ${response.status}). This is not a browser-session or super-admin permission failure.`, response.status, "upstream");
       }
-      throw new Error(response.status === 401 ? "Verified session required (HTTP 401)" :
+      throw new HubOperatorReadError(response.status === 401 ? "Verified session required (HTTP 401)" :
         response.status === 403 ? "Source unavailable: this identity is not authorized (HTTP 403)" :
         response.status === 404 ? "Source unavailable for this identity or API host (HTTP 404); check the published version and source configuration" :
-          `Operator source failed (HTTP ${response.status})`);
+          `Operator source failed (HTTP ${response.status})`, response.status,
+          [401, 403].includes(response.status) ? "identity" : "source");
     }
     if (!(response.headers.get("content-type") ?? "").includes("application/json")) {
       throw new Error("API returned a page instead of operator data");
