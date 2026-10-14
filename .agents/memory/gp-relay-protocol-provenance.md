@@ -9,6 +9,18 @@ Fleet provisioning authority and a complete, already provisioned relay credentia
 
 **How to apply:** Preserve offline policy, pin existing identity during recovery, distinguish registered from online, and require an exact retained receiver-bound acknowledgement before claiming custody. Refresh receiver-issued credentials through the secure flow rather than inventing or replacing identities.
 
+Receiver provisioning-instance labels are not relay display names. The GP Fleet
+sync contract filters `instance_id` against stored provisioning descriptions.
+
+**Why:** An authorized owner-scoped lookup found the existing pinned record and
+its current credential while a friendly-name-filtered lookup omitted that same
+record. Authentication recovery must not mistake a filtering failure for
+permission to provision a replacement.
+
+**How to apply:** Recover only one unambiguous usable record matching the pinned
+identity; preserve it on missing/revoked/ambiguous results. Keep read-signing,
+Fleet authority and relay check-in credentials separate.
+
 Preserve the receiver-observed legacy GP read protocol until its replacement is accepted on the deployed receiver. An expansion must coexist with original channels rather than silently move them to new endpoints without qualified producers.
 
 **Why:** Live gpcybersecurity.com required timestamp/signature headers even though the connected repository snapshot lacked that deployed contract. Correctly formatted requests were rejected for signature validation; that establishes a remote authentication failure, not proof of a particular credential mismatch.
