@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), crypto = require("node:crypto");
-const { stageSource, REPOSITORY, BUILDER, INSPECTOR, validate } = require("./mac-nucleus-source-stage.cjs");
+const { stageSource, REPOSITORY, BUILDER, INSPECTOR, validate, NETWORK_SOURCE_FILES } = require("./mac-nucleus-source-stage.cjs");
 const { build, render } = require("./build-mac-nucleus-source-stage-command.cjs");
 function fixture(t, modify = {}) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "gp-codec-stage-"));
@@ -11,7 +11,8 @@ function fixture(t, modify = {}) {
   const bytes = Buffer.from("// synthetic source fixture\n");
   const manifest = { schema: "gp.mac-nucleus.update-review.v1", cloneUrl: REPOSITORY,
     reviewFolder: modify.reviewFolder,
-    reviewCommit: "a".repeat(40), reviewTree: "b".repeat(40), files: [BUILDER, INSPECTOR].map(p => ({
+    reviewCommit: "a".repeat(40), reviewTree: "b".repeat(40), files: [BUILDER, INSPECTOR,
+      ...(modify.reviewFolder === "GuardianPosseHub-network-nucleus-review" ? NETWORK_SOURCE_FILES : [])].map(p => ({
       path: p, mode: "100644", sha256: crypto.createHash("sha256").update(bytes).digest("hex") })) };
   const calls = [], destination = path.join(home, manifest.reviewFolder ?? "GuardianPosseHub-codec-review");
   const host = { platform: "darwin", architecture: "arm64", nodeMajor: 22, uid };
@@ -139,4 +140,33 @@ test("approved final-fix review requires the hash-pinned timestamp helper", t =>
   const html = render(f.manifest);
   assert.ok(html.includes("Existing customer archives and installed agents have not been updated"));
   assert.ok(html.includes("Shared instructions are not model training"));
+});
+test("network source review pins the feature and preserves the checked older checkout", t => {
+  const f = fixture(t, { reviewFolder: "GuardianPosseHub-network-nucleus-review" });
+  const old = path.join(f.home, "GuardianPosseHub-fresh");
+  fs.mkdirSync(old); fs.writeFileSync(path.join(old, "keep"), "working-source");
+  const result = stageSource(f);
+  assert.equal(result.stagingFolder, "$HOME/GuardianPosseHub-network-nucleus-review");
+  assert.equal(result.workingHubChanged, false);
+  assert.equal(result.dependenciesInstalled, false);
+  assert.equal(result.productionReady, false);
+  assert.equal(fs.readFileSync(path.join(old, "keep"), "utf8"), "working-source");
+  const html = render(f.manifest);
+  assert.ok(html.includes("Mac Network → Nucleus review"));
+  assert.ok(html.includes("Do not run the witness against the older running Hub yet"));
+  assert.ok(html.includes("not a four-file hotfix"));
+  fs.rmSync(f.destination, { recursive: true });
+  fs.mkdirSync(f.destination);
+  fs.writeFileSync(path.join(f.destination, "keep"), "occupied");
+  assert.throws(() => stageSource(f), /REVIEW_FOLDER_OCCUPIED/);
+  assert.equal(fs.readFileSync(path.join(f.destination, "keep"), "utf8"), "occupied");
+});
+test("network source review refuses a helper-only manifest before writes or Git calls", t => {
+  for (const missing of NETWORK_SOURCE_FILES) {
+    const f = fixture(t, { reviewFolder: "GuardianPosseHub-network-nucleus-review" });
+    f.manifest.files = f.manifest.files.filter(file => file.path !== missing);
+    assert.throws(() => stageSource(f), /UNPINNED_NETWORK_SOURCE/);
+    assert.equal(f.calls.length, 0);
+    assert.equal(fs.existsSync(f.destination), false);
+  }
 });

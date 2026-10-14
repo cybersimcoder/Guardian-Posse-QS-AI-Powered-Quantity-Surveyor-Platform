@@ -5,12 +5,21 @@ const { spawnSync } = require("node:child_process");
 const REPOSITORY = "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git";
 const BUILDER = "scripts/offline/build-isolated-mac-hub.cjs";
 const INSPECTOR = "scripts/offline/mac-isolated-build-source.cjs";
+const NETWORK_SOURCE_FILES = [
+  "artifacts/api-server/src/services/networkNucleusWitness.ts",
+  "artifacts/api-server/src/services/networkNucleusEvidence.ts",
+  "artifacts/api-server/src/services/networkNucleusCustody.ts",
+  "artifacts/api-server/src/routes/network-nucleus.ts",
+  "artifacts/api-server/src/routes/index.ts",
+  "scripts/offline/collect-hub-pi1-operations.mjs",
+  "scripts/offline/mac-network-nucleus-witness.md",
+];
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const stop = code => { throw Object.assign(new Error(code), { code }); };
 function reviewFolder(manifest) {
   const name = manifest?.reviewFolder ?? "GuardianPosseHub-codec-review";
   if (!["GuardianPosseHub-codec-review", "GuardianPosseHub-codec-buildfix-review",
-    "GuardianPosseHub-codec-finalfix-review"].includes(name))
+    "GuardianPosseHub-codec-finalfix-review", "GuardianPosseHub-network-nucleus-review"].includes(name))
     stop("UNAPPROVED_REVIEW_FOLDER");
   return name;
 }
@@ -31,6 +40,8 @@ function validate(manifest) {
     names.add(f.path);
   }
   if (!names.has(BUILDER) || !names.has(INSPECTOR)) stop("UNPINNED_PLAN_CODE");
+  if (reviewFolder(manifest) === "GuardianPosseHub-network-nucleus-review" &&
+      NETWORK_SOURCE_FILES.some(file => !names.has(file))) stop("UNPINNED_NETWORK_SOURCE");
   if (reviewFolder(manifest) === "GuardianPosseHub-codec-finalfix-review" &&
       !names.has("scripts/offline/mac-generated-timestamp-guard.cjs")) stop("UNPINNED_TIMESTAMP_GUARD");
 }
@@ -132,4 +143,4 @@ function stageSource({ manifest, home = process.env.HOME, host = {
     JSON.stringify(receipt, null, 2) + "\n", { flag: "wx", mode: 0o600 });
   return receipt;
 }
-module.exports = { stageSource, validate, reviewFolder, REPOSITORY, BUILDER, INSPECTOR };
+module.exports = { stageSource, validate, reviewFolder, REPOSITORY, BUILDER, INSPECTOR, NETWORK_SOURCE_FILES };

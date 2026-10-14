@@ -3,6 +3,28 @@ name: GitHub baseline sync safety
 description: How to avoid misreading Git divergence and overwriting a private remote from stale local tracking data.
 ---
 
+Source-review assembly must not bypass workspace Git protection merely to fetch
+a parent or refresh an index.
+
+**Why:** A Mac source handoff hit protected workspace metadata writes during
+both a fetch and a whitespace check. An isolated Git object database and index
+completed the same source assembly without modifying the protected repository.
+
+**How to apply:** Assemble review commits in an ignored isolated directory,
+using existing objects read-only when needed. Verify the live remote parent
+independently and keep the default branch unchanged.
+
+A feature handoff does not automatically authorize transfer of a much broader
+workspace snapshot containing unrelated products or attached assets.
+
+**Why:** The installed Mac lacked the complete Network/Nucleus feature, while
+the available full source snapshot also contained unrelated changes. A helper-only
+copy was incomplete, but silently exporting the entire snapshot widened scope.
+
+**How to apply:** Compare the source delta before transfer. Use a focused,
+dependency-complete candidate or obtain explicit approval for a complete private
+review snapshot. Source-review approval is not installation or cutover approval.
+
 A working GitHub OAuth connection with `repo` scope can still lack permission
 to change Actions workflows. A tree write containing a changed workflow may
 return a misleading HTTP 404 while ordinary source writes succeed.
