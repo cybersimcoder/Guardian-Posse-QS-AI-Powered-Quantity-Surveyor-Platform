@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "c6b262fae42e357ddcbfacb43c96e9a50a7be0f8",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "3f40e62740e27e6014e343b1bd6fc17c5e2fff60515755aa40a8688a7de5b755",
+  "inventorySha256": "45f4dd798455f45843502bc255c6bb8eb4e685c0772ca39834c2d772d17d9b4c",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -23333,8 +23333,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/EvidenceCollectionCenter.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 1948,
-      "sha256": "fd9c6a254d4d1a816a3dea544abb03d8a2ddfa69afa40001d6df35e4460b6bbd"
+      "bytes": 3022,
+      "sha256": "ce79380d88e72ec424d1c52b0ea32d647eb930273bf0151489b572dd3ff3af55"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/EvidencePackages.smoke.test.tsx",
@@ -43943,8 +43943,8 @@
     {
       "path": "scripts/offline/production-repository/release-workflow.test.mjs",
       "mode": "100644",
-      "bytes": 1438,
-      "sha256": "22c7a187dcb7f9b79d3c2d7fdfcee100312f8bb4c284fac00794344168d0fe59"
+      "bytes": 2307,
+      "sha256": "439c8128215b16faac7cbac93402cf25131d6d2b365a122debfaa41697404223"
     },
     {
       "path": "scripts/offline/production-repository/source-gates.workflow.yml",
