@@ -2370,3 +2370,31 @@ mtime_ms = 1791993616636
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3e173965-ed9d-4e68-b0b9-7c1fbb26d080/0253eab5-2508-42b3-bc6c-548193687cc4"
 storage_version_token = "1791993650196633"
 content_type = "text/html"
+
+[[outputs]]
+id = "faLp5uTjLr7el7RC5TAFq"
+uri = "file://generated-artifacts/how-to-run-guardian-posse.pdf"
+type = "pdf"
+title = "How to Run Guardian Posse Software — PDF"
+description = "13-page full local Hub installation and operating SOP, with absolute clone paths, full-platform setup, component procedures, and acceptance gates."
+logical_id = "394db075-b950-48e5-b201-678424c0f947"
+content_hash = "sha256:6fcbcc0f474fe47443f40e3bbf8c8401760c088b1807aaa867ca0c69ad3ce6f7"
+size = 33123
+mtime_ms = 1792005938132
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/394db075-b950-48e5-b201-678424c0f947/bc2abed3-5921-4214-9c39-f72b9d655c3a"
+storage_version_token = "1792005968553494"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "jcBAxjUOtizmBYV405iV4"
+uri = "file://generated-artifacts/how-to-run-guardian-posse.docx"
+type = "word_document"
+title = "How to Run Guardian Posse Software — Editable Word"
+description = "Editable version of the installation and operating SOP."
+logical_id = "c7c1b1d5-1254-4d36-9cda-1140cc6260ba"
+content_hash = "sha256:a6a37207e5b5da4673c27cea4d998a577e99a67bda56f1d55cd9af5558baa6db"
+size = 48919
+mtime_ms = 1792005938776
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c7c1b1d5-1254-4d36-9cda-1140cc6260ba/d56e1f01-e751-4f91-8922-d66e92f8272e"
+storage_version_token = "1792005969228160"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
