@@ -9,6 +9,8 @@ import DefenseCase from "./DefenseCase";
 // local replay so its controls cannot accidentally start a network request.
 vi.mock("./DefenseLiveSignals", () => ({ default: () => <div data-testid="mock-fleet-telemetry">Signed receipt source</div> }));
 vi.mock("./DefenseTelemetry", () => ({ default: ({ view }: { view?: string }) => <div data-testid="mock-source-telemetry">{view}</div> }));
+vi.mock("./DefenseRecordedChecks", () => ({ default: () => <div>Recorded checks have separate tests.</div> }));
+vi.mock("./VerigateOperationalEvidenceCard", () => ({ default: () => <div>VeriGate retention evidence has separate tests.</div> }));
 
 afterEach(() => {
   cleanup();

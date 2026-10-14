@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Users, Inbox, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck, Package, Sunrise, ClipboardCheck } from "lucide-react";
+import { Users, Brain, LogOut, GitBranch, Briefcase, Phone, Sparkles, Archive, ShieldCheck, Package, Sunrise, ClipboardCheck, ListChecks } from "lucide-react";
 import { useClerk } from "@clerk/react";
 import { KojieLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
@@ -15,7 +15,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const { signOut } = useClerk();
   const currentChip: "scouts" | "inbox" | "board" | undefined =
     location.startsWith("/app/scouts")  ? "scouts"
-  : location.startsWith("/app/inbox")   ? "inbox"
+  : location.startsWith("/app/reviews")   ? "inbox"
   : location.startsWith("/jobs")        ? "board"
   : undefined;
   const session = useSession();
@@ -26,14 +26,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       section: "Today",
       items: [
         { href: "/app/morning-brief",    label: "Morning Brief", icon: Sunrise },
-        { href: "/app/scorecard",        label: "Scorecard",    icon: Gauge },
       ],
     },
     {
       section: "Find & Prepare",
       items: [
         { href: "/jobs",                 label: "Job Board",    icon: Briefcase },
-        { href: "/app/sources",          label: "Sources",      icon: Search },
         { href: "/app/scouts",           label: "Scouts",       icon: Users },
         { href: "/app/vault",            label: "Resume Vault", icon: Archive },
       ],
@@ -43,7 +41,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       items: [
         { href: "/app/mood-boards",       label: "Mood Boards",  icon: Sparkles },
         { href: "/app/candidate-packs",  label: "Pres. Packs",  icon: Package },
-        { href: "/app/inbox",            label: "Inbox",        icon: Inbox },
         { href: "/app/reviews",          label: "Draft Reviews",icon: ClipboardCheck },
         { href: "/app/calls",            label: "Calls",        icon: Phone },
         { href: "/app/pipeline",         label: "Pipeline",     icon: GitBranch },
@@ -51,6 +48,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       ],
     },
   ];
+
+  if (session?.isAdmin) {
+    navSections.push({
+      section: "Operations",
+      items: [{ href: "/app/readiness", label: "Readiness", icon: ListChecks }],
+    });
+  }
 
   function handleSignOut() {
     clearSession();
@@ -84,7 +88,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <nav className="relative z-10 flex-1 p-3 overflow-y-auto">
           {navSections.map((sec) => (
             <div key={sec.section} className="mb-4">
-              <div className="px-3 pb-1 pt-0.5 text-[9px] font-mono uppercase tracking-[0.18em] text-white/25 select-none">
+              <div className="px-3 pb-1 pt-0.5 text-[9px] font-mono uppercase tracking-[0.18em] text-white select-none">
                 {sec.section}
               </div>
               <div className="space-y-0.5">
@@ -94,7 +98,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   const className = `group relative flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-sm font-medium ${
                         isActive
                           ? "text-[#00E5FF]"
-                          : "text-white/50 hover:text-white/90 hover:bg-white/[0.04]"
+                          : "text-white hover:text-white hover:bg-white/[0.04]"
                       }`;
                   const content = (
                     <>
@@ -129,17 +133,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="relative z-10 p-4 space-y-2" style={{ borderTop: "1px solid rgba(0,229,255,0.10)" }}>
           {session && (
             <div className="px-3 mb-1">
-              <div className="text-[10px] font-mono uppercase tracking-widest text-white/35">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-white">
                 Signed in {session.isAdmin ? "· admin" : ""}
               </div>
-              <div className="text-xs font-mono text-white/70 truncate" title={session.email}>
+              <div className="text-xs font-mono text-white truncate" title={session.email}>
                 {session.email}
               </div>
             </div>
           )}
           <button
             onClick={handleSignOut}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-white/50 hover:text-white/90 hover:bg-white/[0.04] transition-all"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-white hover:text-white hover:bg-white/[0.04] transition-all"
           >
             <LogOut className="w-4 h-4" />
             Sign out
@@ -179,10 +183,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <ShieldCheck className="w-4 h-4 text-[#00E5FF] shrink-0" />
               <div className="leading-tight text-left">
                 <div className="text-[11px] font-bold tracking-wider text-white">SDVOSB</div>
-                <div className="text-[9px] font-mono uppercase tracking-wide text-white/55">Service-Disabled Veteran-Owned Small Business</div>
+                <div className="text-[9px] font-mono uppercase tracking-wide text-white">Service-Disabled Veteran-Owned Small Business</div>
               </div>
             </div>
-            <p className="text-[10px] font-mono uppercase tracking-widest text-white/40">Guardian Posse, LLC · Verified AI Systems</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-white">Guardian Posse, LLC · Verified AI Systems</p>
           </footer>
         </div>
       </main>

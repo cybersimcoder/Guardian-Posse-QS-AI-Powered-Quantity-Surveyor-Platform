@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "e11554f68e30e0e053835c857426db24bfb7b8e8",
+  "workspaceCommit": "c6b262fae42e357ddcbfacb43c96e9a50a7be0f8",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "dffac169b1f5316c16b73ee64cf369e9e750bd7ad8132a035848cd247594842e",
+  "inventorySha256": "45f4dd798455f45843502bc255c6bb8eb4e685c0772ca39834c2d772d17d9b4c",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -659,8 +659,8 @@
     {
       "path": "artifacts/ai-governance-evidence/src/pages/__tests__/CmmcEvidence.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 483,
-      "sha256": "16ee8829ba7b1987c871fe8714a32faebbe63dc9ebf593fe1240a182663afc5e"
+      "bytes": 557,
+      "sha256": "bebd78c5784f9cdecae7b798232b98f62ae434c8bc378a721d25301fe3dd89bc"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/__tests__/CmmcMonitor.smoke.test.tsx",
@@ -1199,8 +1199,8 @@
     {
       "path": "artifacts/api-server/build.ts",
       "mode": "100644",
-      "bytes": 6912,
-      "sha256": "7170100eb83e79d930a0bcbfdf37a9aeebd8ab3ba1e18fc7608e181a9739f6fe"
+      "bytes": 7164,
+      "sha256": "bd2ca148c7a84885266df51026707008e7001686837779fc77391cbc0c8e8a91"
     },
     {
       "path": "artifacts/api-server/data/legalVerifyCalibration.json",
@@ -1289,14 +1289,14 @@
     {
       "path": "artifacts/api-server/package.json",
       "mode": "100644",
-      "bytes": 3824,
-      "sha256": "635f155a4a60676a4f4ef77e26a44deaeed9271b92157ae71c6667b6c0ec0bc0"
+      "bytes": 3878,
+      "sha256": "f5fc5c0baa8b03541ea31d524a8cbdcac14d96c43d019fef755509f7903907cd"
     },
     {
       "path": "artifacts/api-server/scripts/api-build-input-digest.ts",
       "mode": "100644",
-      "bytes": 2803,
-      "sha256": "3a34275a749587d2cdeca2390a7eea1b044d78e93e95adfdde076fec61bff394"
+      "bytes": 2849,
+      "sha256": "b431a8d7a89f8d51110d53256d8b513d57bf04af5a538d89026466f12693b437"
     },
     {
       "path": "artifacts/api-server/scripts/bench-verigate-receipts.ts",
@@ -1317,6 +1317,12 @@
       "sha256": "b85b4197443f9c5b09114040d5da33ee3ccaf3976dc3e91fabdbabf5b6f9099f"
     },
     {
+      "path": "artifacts/api-server/scripts/CANDIDATE-MAILBOX.md",
+      "mode": "100644",
+      "bytes": 3776,
+      "sha256": "3bb207254de0068d01113d46d78a54cc0e30521a909b6af075b037e68c56c9c1"
+    },
+    {
       "path": "artifacts/api-server/scripts/check-gp-relay-read.ts",
       "mode": "100644",
       "bytes": 2731,
@@ -1327,6 +1333,12 @@
       "mode": "100644",
       "bytes": 733,
       "sha256": "39e3bdf0956100863e109c064504314feb22539cb0988a1dcc90c3e4f082d8ec"
+    },
+    {
+      "path": "artifacts/api-server/scripts/check-talent-ai.ts",
+      "mode": "100644",
+      "bytes": 3260,
+      "sha256": "0b0025dcd686211011536a2b9e51b6068313fb69bf09bd9a14b3e0315188307a"
     },
     {
       "path": "artifacts/api-server/scripts/export-offline-training-data.ts",
@@ -1407,6 +1419,12 @@
       "sha256": "e7373c38c4e3859c7b3694c5b2e86e646639ac056cc532633a926ff26e39cee3"
     },
     {
+      "path": "artifacts/api-server/scripts/import-pcm4-history.ts",
+      "mode": "100644",
+      "bytes": 667,
+      "sha256": "692008dcbcefbd7a6818585c85ea639fb41c00a57974a119416b7dc65e28aace"
+    },
+    {
       "path": "artifacts/api-server/scripts/ingest-rp-doc.ts",
       "mode": "100644",
       "bytes": 39403,
@@ -1437,6 +1455,12 @@
       "sha256": "b09963b0f540dc51eb7350c3f4632e77c4afe23a56668772f56250f0b41509b8"
     },
     {
+      "path": "artifacts/api-server/scripts/test-ephemeral-db-runner.mjs",
+      "mode": "100644",
+      "bytes": 5612,
+      "sha256": "cd6788009f532a0d441e86fcbd81c1b171302b3b88f96a216120fb746248f620"
+    },
+    {
       "path": "artifacts/api-server/scripts/test-guardian-governor-postgres.sh",
       "mode": "100644",
       "bytes": 2042,
@@ -1451,8 +1475,14 @@
     {
       "path": "artifacts/api-server/scripts/test-with-ephemeral-db.sh",
       "mode": "100755",
-      "bytes": 3722,
-      "sha256": "0e6a4226b00fce5efba939edbb779d5d040a71743fac3b2d4eab19a36bd067d1"
+      "bytes": 4698,
+      "sha256": "e0b0d23755ab99cb7434b5f176080a3a386874910cd42d505c3c3e39031f0cfa"
+    },
+    {
+      "path": "artifacts/api-server/scripts/verify-candidate-mailbox.ts",
+      "mode": "100644",
+      "bytes": 2051,
+      "sha256": "f161828f4a064a7e2a0f11f9465c36aedfe8bde9f579324296a67515d2455262"
     },
     {
       "path": "artifacts/api-server/scripts/verify-compliance-evidence-offline.mjs",
@@ -1499,8 +1529,8 @@
     {
       "path": "artifacts/api-server/src/app.ts",
       "mode": "100644",
-      "bytes": 51313,
-      "sha256": "8956d000b3ce8f1b3796d50a5957c0ce81c6d97c85180276aafb5ff92afbc154"
+      "bytes": 51503,
+      "sha256": "3500837f9c205c8a128f44615de2924b257ed5d2859c58b48e4a31e62df0ab44"
     },
     {
       "path": "artifacts/api-server/src/assets/edge-hosted-presence.cjs",
@@ -1554,13 +1584,13 @@
       "path": "artifacts/api-server/src/data/sovereign-package-manifest.json",
       "mode": "100644",
       "bytes": 58454,
-      "sha256": "ba5e51e1fec86df70b5e51f72054cc5a8010931349817ee9c1a5c217ce385b40"
+      "sha256": "2f5845ca625ea9b08a942c0dc6549007ebe764276b98b40fde4b31bc342fb63f"
     },
     {
       "path": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
       "mode": "100644",
       "bytes": 40282,
-      "sha256": "f7351e5791681d62d0caa5e988fd48d9819b6a5ae8969f38857d16d7fd121936"
+      "sha256": "c40609cd537aa7f08ada7bce9da7a862143ed88704edbb8c46a9702f5bc145c9"
     },
     {
       "path": "artifacts/api-server/src/emailService.ts",
@@ -1719,6 +1749,12 @@
       "sha256": "526ee6ea2708c3386421df3ef222c1049aebedf018f4ec87261d1516c74aa5f0"
     },
     {
+      "path": "artifacts/api-server/src/lib/aiClient.fallback.test.ts",
+      "mode": "100644",
+      "bytes": 1993,
+      "sha256": "3d503267286561a7b176148906a1e249c65a743b35d8783b7ba0d2218759e289"
+    },
+    {
       "path": "artifacts/api-server/src/lib/aiClient.smoke.test.ts",
       "mode": "100644",
       "bytes": 430,
@@ -1727,8 +1763,8 @@
     {
       "path": "artifacts/api-server/src/lib/aiClient.ts",
       "mode": "100644",
-      "bytes": 10009,
-      "sha256": "656ef40ce1d11b4967169c95b568f8f2b93d5c625a4b7a9b7ba960709da4a0df"
+      "bytes": 10585,
+      "sha256": "fc34214aa62c73880346caa4591589d212ca9570482c3f4aa72c052b1daea67d"
     },
     {
       "path": "artifacts/api-server/src/lib/aiUtils.smoke.test.ts",
@@ -1913,8 +1949,8 @@
     {
       "path": "artifacts/api-server/src/lib/createIndexes.ts",
       "mode": "100644",
-      "bytes": 86048,
-      "sha256": "92f2263fe4253c99c2e110e64f87990e0c5bd59d3a419f511ce50c3e9c51a02b"
+      "bytes": 86189,
+      "sha256": "af2b00af037f13e9fcfc8081aedbad45ad64e9ed0411a2cd594a2936a13a4df6"
     },
     {
       "path": "artifacts/api-server/src/lib/crmAuditIntegrity.test.ts",
@@ -2121,6 +2157,12 @@
       "sha256": "b41604cbaf2ad3495d2dece67a3c88491b6350636908b15407644c04623f35af"
     },
     {
+      "path": "artifacts/api-server/src/lib/guardianPosseRelay.bootstrap.test.ts",
+      "mode": "100644",
+      "bytes": 2478,
+      "sha256": "a2132a1f9289e282716c0932b70a0459b841a02fddfda344d40be8b9fbde409a"
+    },
+    {
       "path": "artifacts/api-server/src/lib/guardianPosseRelay.test.ts",
       "mode": "100644",
       "bytes": 17767,
@@ -2129,8 +2171,8 @@
     {
       "path": "artifacts/api-server/src/lib/guardianPosseRelay.ts",
       "mode": "100644",
-      "bytes": 54369,
-      "sha256": "98be4ed1492f40f323ec584d1a06f449841a4eef64311e481ce025826ef8015c"
+      "bytes": 54597,
+      "sha256": "08ecfb810c23c73771442ad3997d5fece90e370e9795b56a7be1c47956d43597"
     },
     {
       "path": "artifacts/api-server/src/lib/hunterQuota.smoke.test.ts",
@@ -2393,8 +2435,8 @@
     {
       "path": "artifacts/api-server/src/lib/objectStorage.ts",
       "mode": "100644",
-      "bytes": 16576,
-      "sha256": "a76511495e75619f88b710afef93620a64b1a2ad12751f25c8b97daf0c915b96"
+      "bytes": 16858,
+      "sha256": "d042f296c3a4cf0aad45226ee16de5bee01ee92ecbdec87bbb3315d74601a892"
     },
     {
       "path": "artifacts/api-server/src/lib/offlineFleetBrowserAccess.test.ts",
@@ -2523,6 +2565,48 @@
       "sha256": "0c6f39e3aed4316820afde25a275f5777b697f85f72e787ed968789c86b9df93"
     },
     {
+      "path": "artifacts/api-server/src/lib/recruiterDemoArchivePlan.json",
+      "mode": "100644",
+      "bytes": 6044,
+      "sha256": "cab54dd72ecce766dcb457978e33f11b098798497923ce11a6b63c289d42dfec"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/recruiterDemoCleanup.test.ts",
+      "mode": "100644",
+      "bytes": 9908,
+      "sha256": "a362df6ea456b23a68688bc7848daa621e5b85c44dda8fcdcf7b0f6fdda9f3e3"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/recruiterDemoCleanup.ts",
+      "mode": "100644",
+      "bytes": 3674,
+      "sha256": "6dfbc5923908a60ceb694893471c7a409bb87110c3eae5c76c4d74dfa05421a4"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/recruiterPartnerJobClosurePlan.json",
+      "mode": "100644",
+      "bytes": 503,
+      "sha256": "8940acc1e7c09d8c254d07f10cff5c2f9e25909cf750224f3c28be22bde0c826"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/recruiterPreviewArchivePlan.json",
+      "mode": "100644",
+      "bytes": 4536,
+      "sha256": "632506a0849ab4e06f295a09335fd176b1415998a0abd5950e505200ec58fc1f"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/recruitingAiConfiguration.test.ts",
+      "mode": "100644",
+      "bytes": 1133,
+      "sha256": "b49eda4cacd62d80d0d4b0a571f7bd5f47a39cee444807999b3a4dde18a6111f"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/recruitingAiConfiguration.ts",
+      "mode": "100644",
+      "bytes": 495,
+      "sha256": "1be8c3a451809a506982ba24987981040ce7e06df50cb7615aa3c6cb20edd403"
+    },
+    {
       "path": "artifacts/api-server/src/lib/recruitingScheduler.smoke.test.ts",
       "mode": "100644",
       "bytes": 1395,
@@ -2633,8 +2717,8 @@
     {
       "path": "artifacts/api-server/src/lib/seedRecruiterData.ts",
       "mode": "100644",
-      "bytes": 65039,
-      "sha256": "d08c67461967e3396c8c017c8922f3a32034c10cf41d1b01c072a309227a6dda"
+      "bytes": 66457,
+      "sha256": "c938908a446b95c8b2a0a963a933751d6ccf16e0250f8b8e2381e417db35be7b"
     },
     {
       "path": "artifacts/api-server/src/lib/seedSmithEastRateCard.smoke.test.ts",
@@ -2855,8 +2939,8 @@
     {
       "path": "artifacts/api-server/src/middleware/offlineNucleusAuth.ts",
       "mode": "100644",
-      "bytes": 5102,
-      "sha256": "78f1ef91b17ead5e7705a5b1dc88132b4dcd32d8aaec9438bf78b44f1a42b3ad"
+      "bytes": 5150,
+      "sha256": "e65ffe4e67abcdb02e484249611c0fd73b019f46f1481db1f42ddee2e8a35f4b"
     },
     {
       "path": "artifacts/api-server/src/middleware/piOperatorAdmin.ts",
@@ -3221,8 +3305,8 @@
     {
       "path": "artifacts/api-server/src/routes/ai-escape-pentest.ts",
       "mode": "100644",
-      "bytes": 11808,
-      "sha256": "f46c86991248b07ac62c2a2f8e34e93b03755d3e0f1c8d626e30ab1c71dbb95a"
+      "bytes": 11942,
+      "sha256": "e31c8f43cbbfeee75ca4644ee2347f897bafd01bcbbabec2ad609a4eb6320892"
     },
     {
       "path": "artifacts/api-server/src/routes/ai-governer-governance.smoke.test.ts",
@@ -3887,8 +3971,8 @@
     {
       "path": "artifacts/api-server/src/routes/cmmc-evidence.test.ts",
       "mode": "100644",
-      "bytes": 111111,
-      "sha256": "1b243a81a07d12fc3877af3746dd03c8af88e2fd7f6d31bc522ad09ad2d932df"
+      "bytes": 111337,
+      "sha256": "c0aeffaaaadd6d034b73ccf9fe4c636ef8568ff4e8b8378904bf3228ea75985a"
     },
     {
       "path": "artifacts/api-server/src/routes/cmmc-inventory.ts",
@@ -4103,8 +4187,8 @@
     {
       "path": "artifacts/api-server/src/routes/crm.ts",
       "mode": "100644",
-      "bytes": 91777,
-      "sha256": "8ede63976390ed3c0d476f8e23456754bc3750ff7e5601ffd1c9663b1e6f592c"
+      "bytes": 92102,
+      "sha256": "385c0d6d3db852d2bc8c914c96653f500e5273df6446ffe5d9adc3fe74ad9629"
     },
     {
       "path": "artifacts/api-server/src/routes/crmTranscriptDownload.smoke.test.ts",
@@ -5237,8 +5321,8 @@
     {
       "path": "artifacts/api-server/src/routes/index.ts",
       "mode": "100644",
-      "bytes": 94824,
-      "sha256": "99462b97ca8d2aea2398c7e6624e458221c4120e0e339f1dc437055524cbca3d"
+      "bytes": 95026,
+      "sha256": "80c24bcb0914f5cbb508e6f1892222bc92a67f4f0f5f39ef7707dfec18c62f58"
     },
     {
       "path": "artifacts/api-server/src/routes/inference-crta.smoke.test.ts",
@@ -5351,14 +5435,14 @@
     {
       "path": "artifacts/api-server/src/routes/kojie-hub.smoke.test.ts",
       "mode": "100644",
-      "bytes": 2085,
-      "sha256": "5bc4772e4431f6aed6e4e4cbdc0042e36531f77090b155089a281cd398352689"
+      "bytes": 3218,
+      "sha256": "990c9408574c0d04e05a4392a3701e05e8cf02b44d970c8d2fd60aedc150a217"
     },
     {
       "path": "artifacts/api-server/src/routes/kojie-hub.ts",
       "mode": "100644",
-      "bytes": 428545,
-      "sha256": "d12b102e5b959aef2997ee6738f39b951a2319ba30401e6350e76808c02f864c"
+      "bytes": 429250,
+      "sha256": "28164f1d492c1ac1cb76cb7e77e449e5014791b0bcc074965d8953a3e2cae425"
     },
     {
       "path": "artifacts/api-server/src/routes/kojieHubTargets.drift.test.ts",
@@ -5853,6 +5937,18 @@
       "sha256": "b8059b04c0bcc1cdaa22fb393aaf924ffad6c68279fe1d43369c034929f992b8"
     },
     {
+      "path": "artifacts/api-server/src/routes/network-nucleus.test.ts",
+      "mode": "100644",
+      "bytes": 5055,
+      "sha256": "d805eee09ad267588b911433ae196cce95832a473816d0d925a02f8159a4bc27"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/network-nucleus.ts",
+      "mode": "100644",
+      "bytes": 3984,
+      "sha256": "b1a18f3fb3f3c85a7373d52378b6aa9cc5e7ad3448e47771a8b52ae04b3dcc4c"
+    },
+    {
       "path": "artifacts/api-server/src/routes/nist-800-160.ts",
       "mode": "100644",
       "bytes": 830,
@@ -5937,6 +6033,12 @@
       "sha256": "78e434b6a00024af1ad955e2fb4827cf7a08e9a9364a392e6c5fb2e7b21f6cd3"
     },
     {
+      "path": "artifacts/api-server/src/routes/nucleus-bandwidth-measurement.test.ts",
+      "mode": "100644",
+      "bytes": 3879,
+      "sha256": "bd637479d385cd81cd5ea51e1d5ca633aff04ed42a5efa80001f60e268ec9f7b"
+    },
+    {
       "path": "artifacts/api-server/src/routes/nucleus-c2.smoke.test.ts",
       "mode": "100644",
       "bytes": 626,
@@ -5969,8 +6071,8 @@
     {
       "path": "artifacts/api-server/src/routes/nucleus-field.auth.test.ts",
       "mode": "100644",
-      "bytes": 12550,
-      "sha256": "8e090bef611ccea7737edfea7f4456a4d637960f15119e324b674fa023f83d08"
+      "bytes": 15147,
+      "sha256": "17620687d9a8fd7883c287ee2e1c13afd52ff5c0854cb1dee8bdd998a3439e27"
     },
     {
       "path": "artifacts/api-server/src/routes/nucleus-field.owner-telemetry.test.ts",
@@ -5981,8 +6083,8 @@
     {
       "path": "artifacts/api-server/src/routes/nucleus-field.smoke.test.ts",
       "mode": "100644",
-      "bytes": 1374,
-      "sha256": "4a86a15c7491790e33e76d9d5da96d7fdaa66ca07dd6afd4089e1a12a92429b7"
+      "bytes": 1433,
+      "sha256": "17e520182e42f52c77e50ab8f7822b57f633cdccecd042244a058f9415f348af"
     },
     {
       "path": "artifacts/api-server/src/routes/nucleus-field.telemetry-summary.test.ts",
@@ -5993,8 +6095,8 @@
     {
       "path": "artifacts/api-server/src/routes/nucleus-field.ts",
       "mode": "100644",
-      "bytes": 31353,
-      "sha256": "3c9a0d4a2fd89240590d8100631a1b12fef23b46cb239a143dd9b526a24ec984"
+      "bytes": 32787,
+      "sha256": "26e34f3092b1b8879e783109cbd31943a1994729d4ce803ac236d294fa97fc91"
     },
     {
       "path": "artifacts/api-server/src/routes/nucleus-keys.smoke.test.ts",
@@ -6011,8 +6113,8 @@
     {
       "path": "artifacts/api-server/src/routes/nucleus-proxy.auth.integration.test.ts",
       "mode": "100644",
-      "bytes": 6488,
-      "sha256": "6dd0924fa91cc8f8daa33c96ee11d7e2c39eff7eaa964dabfcc1c7d0d443e108"
+      "bytes": 8133,
+      "sha256": "c556c618a17f34625c0d107f4b2f350364daf61fb076dfaaf1b77d4c95f96586"
     },
     {
       "path": "artifacts/api-server/src/routes/nucleus-proxy.native-egress.test.ts",
@@ -6023,14 +6125,14 @@
     {
       "path": "artifacts/api-server/src/routes/nucleus-proxy.smoke.test.ts",
       "mode": "100644",
-      "bytes": 1907,
-      "sha256": "fa748bb173ca83fec6fc23a924bd190ef0828d205203fcecd09ad19fc922cb6a"
+      "bytes": 1900,
+      "sha256": "2d9b230aa2c2c5956c9e95ec932340634fd86618317f76c4d955bd652a10ac00"
     },
     {
       "path": "artifacts/api-server/src/routes/nucleus-proxy.ts",
       "mode": "100644",
-      "bytes": 25863,
-      "sha256": "32889fe3c9e55cf449a7c9d1698458d06e0f83cbcaf3a3cfde4c62274cb60904"
+      "bytes": 26558,
+      "sha256": "ec1b051db582836128eaeacc39271a7141e51dc5a0855233c21ac2c206482f7d"
     },
     {
       "path": "artifacts/api-server/src/routes/nudat.smoke.test.ts",
@@ -7061,8 +7163,8 @@
     {
       "path": "artifacts/api-server/src/routes/recruiter-agent.ts",
       "mode": "100644",
-      "bytes": 153545,
-      "sha256": "c2533787d6d67db4910c92e766d746ce1719830d5f314722be655637525ac293"
+      "bytes": 154534,
+      "sha256": "dbdf3cb6d6c0783cba1d80fac88547c9b292cd251ddcb79a838afd29ce9da103"
     },
     {
       "path": "artifacts/api-server/src/routes/recruiter-selection.smoke.test.ts",
@@ -7085,8 +7187,20 @@
     {
       "path": "artifacts/api-server/src/routes/recruiting-career.ts",
       "mode": "100644",
-      "bytes": 13896,
-      "sha256": "2d05d46ccb3d79f7736ccb70962c3b04157cf00c5105c7eec3f77f2066d8ceb2"
+      "bytes": 26461,
+      "sha256": "8b88aae3b531bcd0fdb9d1aaf84ba5b3c77f039b376be84c356699e831781f49"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/recruiting-crm-bridge.integration.test.ts",
+      "mode": "100644",
+      "bytes": 18218,
+      "sha256": "33c02cbff54c3d7ae320af9b8a6168cbb882fb31a1f2f7878ee1385f8ebeda64"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/recruiting-crm-bridge.ts",
+      "mode": "100644",
+      "bytes": 4860,
+      "sha256": "f242a332b46526c0b620af3d801b0b445d9653f422f2bb368a699156da3388f3"
     },
     {
       "path": "artifacts/api-server/src/routes/recruiting-daily-brief.ts",
@@ -7107,6 +7221,12 @@
       "sha256": "64e36635eba90320e06c2637c793192c890f46368f28cec780fe9f18b1d0238e"
     },
     {
+      "path": "artifacts/api-server/src/routes/recruiting-resume-first.integration.test.ts",
+      "mode": "100644",
+      "bytes": 15542,
+      "sha256": "23dd0cff5d5a2d7c55d526e11cd9fa23e6e6e690f689f096262b0dd61877bb0e"
+    },
+    {
       "path": "artifacts/api-server/src/routes/recruiting-saved.smoke.test.ts",
       "mode": "100644",
       "bytes": 644,
@@ -7125,16 +7245,28 @@
       "sha256": "937890d44c79b30be9fca26134f9773cb92183824904627e497fc8a3a1e8cd3c"
     },
     {
+      "path": "artifacts/api-server/src/routes/recruiting-vault-management.integration.test.ts",
+      "mode": "100644",
+      "bytes": 8955,
+      "sha256": "8ca64e1f9c570e763fb7e148dba3e8e2996756c5b99df76ae7898605b95b4969"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/recruiting-vault-management.ts",
+      "mode": "100644",
+      "bytes": 2596,
+      "sha256": "0fe820d3ec0fd45dfcf7ab86cf9af1604d09303f9d502bf39d813651b80adf04"
+    },
+    {
       "path": "artifacts/api-server/src/routes/recruiting.smoke.test.ts",
       "mode": "100644",
-      "bytes": 4354,
-      "sha256": "a176fa7465b420a01c5858c324276096b8e86d3df30a0d212bd09f412657cf9b"
+      "bytes": 4379,
+      "sha256": "058fcc1e23cf925bce381713a5a03ad7564dc1af74b1abfb04a2b44dfcc342d8"
     },
     {
       "path": "artifacts/api-server/src/routes/recruiting.ts",
       "mode": "100644",
-      "bytes": 273037,
-      "sha256": "a9028ab1155da8a20e8e43c591aafaa71bea48147068fe8cd68ce16c9ad60ec4"
+      "bytes": 275411,
+      "sha256": "e94a543660063f9471d56c4f03216fe5276e913ebf9596855fe73bdf0d1f7096"
     },
     {
       "path": "artifacts/api-server/src/routes/recruitingLocations.smoke.test.ts",
@@ -7151,8 +7283,8 @@
     {
       "path": "artifacts/api-server/src/routes/recruitingLocations.ts",
       "mode": "100644",
-      "bytes": 5849,
-      "sha256": "3375b358cc9ced1e9b43677ab5c70ec77e6956abbc51bdcda8aad0499b930181"
+      "bytes": 5773,
+      "sha256": "57cea85d207fa4fec4a238631e517d20cb60bc5645d81c46357064993d590b50"
     },
     {
       "path": "artifacts/api-server/src/routes/redteam.smoke.test.ts",
@@ -8351,8 +8483,8 @@
     {
       "path": "artifacts/api-server/src/routes/verigate.ts",
       "mode": "100644",
-      "bytes": 18022,
-      "sha256": "1b109eefabb29010ac47f52d358284f1e46faee6bc603847699708032c196e0b"
+      "bytes": 19343,
+      "sha256": "72d966a1719c7cf14f43f5070965f3c76291b2cbc1f5d268350aca96800c7b49"
     },
     {
       "path": "artifacts/api-server/src/routes/verigate2-subscriptions.auth.test.ts",
@@ -8371,6 +8503,12 @@
       "mode": "100644",
       "bytes": 12152,
       "sha256": "5ba4ff1133938c504a364b48d123da4a9ab51d975e248da9eaa528c1b0d0453b"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/verigateOperationalEvidence.auth.test.ts",
+      "mode": "100644",
+      "bytes": 3477,
+      "sha256": "aba303cc3a3f84c8bb76050a9919d79de9f7b366cd6d819f3febedd0693b4e0d"
     },
     {
       "path": "artifacts/api-server/src/routes/vgs.smoke.test.ts",
@@ -8501,8 +8639,8 @@
     {
       "path": "artifacts/api-server/src/routes/white-label-customers.integration.test.ts",
       "mode": "100644",
-      "bytes": 17802,
-      "sha256": "2a799da2fdcc308fb060e0929d2ecb74a51e6db4a110d1830e45dc4ffc8f6f16"
+      "bytes": 17963,
+      "sha256": "7a92b2b4893b24cf5cf5224eeb2a2a042bb8b7b17abe9af34728f4245b46930c"
     },
     {
       "path": "artifacts/api-server/src/routes/white-label-customers.ts",
@@ -8757,6 +8895,12 @@
       "sha256": "85faf434257b883c3c51aefd4bdb1cedcf1aaa0b79bd7a3037a14b968bb23249"
     },
     {
+      "path": "artifacts/api-server/src/scripts/run-ai-escape-replay.ts",
+      "mode": "100644",
+      "bytes": 2035,
+      "sha256": "86d40001a8b49eac7422bfbf8744a8771729e356bfbf9911485f7dcbdc260cd8"
+    },
+    {
       "path": "artifacts/api-server/src/scripts/statusMdDrift.drift.test.ts",
       "mode": "100644",
       "bytes": 2022,
@@ -8859,6 +9003,12 @@
       "sha256": "26c569319c9d75b2ee450a95c9bef82873c5afdb0bc0926bd0d08a80bd5e5af1"
     },
     {
+      "path": "artifacts/api-server/src/services/aiEscapeSimulation.policy-denial.test.ts",
+      "mode": "100644",
+      "bytes": 3193,
+      "sha256": "f7458853be4306a2569a8f8b1b491ddca7451aba8b91be335b69a5afe384efeb"
+    },
+    {
       "path": "artifacts/api-server/src/services/aiEscapeSimulation.smoke.test.ts",
       "mode": "100644",
       "bytes": 542,
@@ -8867,8 +9017,8 @@
     {
       "path": "artifacts/api-server/src/services/aiEscapeSimulation.ts",
       "mode": "100644",
-      "bytes": 36256,
-      "sha256": "aa74dab8241a057509db5d7cd434f2b312c53372d0d5d64d565f9d14e3adb2ee"
+      "bytes": 37638,
+      "sha256": "47beba73ce854d8a13a892dadd5d60517690bfc3ce7938e86a3748ba259a17d4"
     },
     {
       "path": "artifacts/api-server/src/services/aiEscapeSimulationWorker.ts",
@@ -9043,6 +9193,42 @@
       "mode": "100644",
       "bytes": 9814,
       "sha256": "d635384ec47c1c147cc3fd64c7d3b8a9d35faed3e4e2f56b7e24bafc8a432d5e"
+    },
+    {
+      "path": "artifacts/api-server/src/services/candidateMailbox.test.ts",
+      "mode": "100644",
+      "bytes": 2440,
+      "sha256": "84b4665e58dd3f91658f9ce3782a52aa9bb4e926694da02f003f4b40ae03ebdf"
+    },
+    {
+      "path": "artifacts/api-server/src/services/candidateMailbox.ts",
+      "mode": "100644",
+      "bytes": 1627,
+      "sha256": "6ffd2db568a48801375c002c8b43a0f0c9cce80c9a88f747f40ae2aedf9a0597"
+    },
+    {
+      "path": "artifacts/api-server/src/services/candidateMailboxVerification.test.ts",
+      "mode": "100644",
+      "bytes": 3224,
+      "sha256": "3a0da18c000734164e313fe2751316050c25907f19165fc7929ebf175b380a2b"
+    },
+    {
+      "path": "artifacts/api-server/src/services/candidateMailboxVerification.ts",
+      "mode": "100644",
+      "bytes": 1236,
+      "sha256": "df0c811045758f52ba44b21acf24f48c4e074b8a2860b2a1c4842dfed298b4ed"
+    },
+    {
+      "path": "artifacts/api-server/src/services/catalogRuntimeReadiness.test.ts",
+      "mode": "100644",
+      "bytes": 6559,
+      "sha256": "991ab33e8e292e37041f04ee6dda304ec493975a9cb77b80e0ee3077b9a66be1"
+    },
+    {
+      "path": "artifacts/api-server/src/services/catalogRuntimeReadiness.ts",
+      "mode": "100644",
+      "bytes": 5105,
+      "sha256": "5c978eee8f007680d06d3ef9bdb42d30bc8fc78d8b7b22ad2b731cd9f70f84a1"
     },
     {
       "path": "artifacts/api-server/src/services/cbrReceipt.smoke.test.ts",
@@ -9495,6 +9681,12 @@
       "sha256": "e47fa9c2ef6cb6c900cc17b321e7a5ff61ee28ddcfd70ae03339a6f9b0381286"
     },
     {
+      "path": "artifacts/api-server/src/services/gmailSend.isolation.test.ts",
+      "mode": "100644",
+      "bytes": 4038,
+      "sha256": "7ec980c385aabbdd0bc3552d4cb58d5ea386be14a28537a9188cddb1c9da1bea"
+    },
+    {
       "path": "artifacts/api-server/src/services/gmailSend.smoke.test.ts",
       "mode": "100644",
       "bytes": 515,
@@ -9503,8 +9695,8 @@
     {
       "path": "artifacts/api-server/src/services/gmailSend.ts",
       "mode": "100644",
-      "bytes": 4261,
-      "sha256": "fa624175f49af29835047aa2b1559d02aa7bdcce14920e31ac94e0c180479580"
+      "bytes": 5418,
+      "sha256": "b806710d95305ca3528526ff867cdde5ee00e9ee987c20e1ce8512aa3cf32cda"
     },
     {
       "path": "artifacts/api-server/src/services/governanceOfflineProof.test.ts",
@@ -10383,6 +10575,36 @@
       "sha256": "ea93198810b79f9fd54908f27e8a076e01a64d3c412dd552403032a395ab4339"
     },
     {
+      "path": "artifacts/api-server/src/services/networkNucleusCustody.ts",
+      "mode": "100644",
+      "bytes": 4104,
+      "sha256": "5ca9d6911b5bd02774a7b7946120fe5f71346f5dec302242134b3a2e8fd76dee"
+    },
+    {
+      "path": "artifacts/api-server/src/services/networkNucleusEvidence.test.ts",
+      "mode": "100644",
+      "bytes": 10811,
+      "sha256": "acdb35329b9a7b5bc70a2613842d79aa9b050adf043b366d79dc3cf8278197d7"
+    },
+    {
+      "path": "artifacts/api-server/src/services/networkNucleusEvidence.ts",
+      "mode": "100644",
+      "bytes": 12349,
+      "sha256": "d6b9f8787f063aded47cb275efe2896ee9571c91f4e4f1fe50fa5932e0cf611a"
+    },
+    {
+      "path": "artifacts/api-server/src/services/networkNucleusWitness.test.ts",
+      "mode": "100644",
+      "bytes": 6817,
+      "sha256": "50494063f5f27b319d5229573fdd55fac1e40563294490402ff09a3d9bf4955a"
+    },
+    {
+      "path": "artifacts/api-server/src/services/networkNucleusWitness.ts",
+      "mode": "100644",
+      "bytes": 9553,
+      "sha256": "aef16ceeaed51c3353155fa6af4d51a87bc331d548c932dd8b37cc2574f24ba2"
+    },
+    {
       "path": "artifacts/api-server/src/services/nist800160Catalog.test.ts",
       "mode": "100644",
       "bytes": 2324,
@@ -10405,6 +10627,18 @@
       "mode": "100644",
       "bytes": 27906,
       "sha256": "9e8b7cbf05f0c488257e10f1e18a16989b62b1e0c97c390bc61c6c3335d75e41"
+    },
+    {
+      "path": "artifacts/api-server/src/services/nucleusBandwidthMeasurements.test.ts",
+      "mode": "100644",
+      "bytes": 2972,
+      "sha256": "188a923cd09e2efdabba848c710fd1cfb1521c4ac9d6568b39ba4e822ff12a29"
+    },
+    {
+      "path": "artifacts/api-server/src/services/nucleusBandwidthMeasurements.ts",
+      "mode": "100644",
+      "bytes": 3958,
+      "sha256": "b856f06c1e0dbbabd5d651122d1a97de9d314caa45f4c8cd89705295aa33cdbc"
     },
     {
       "path": "artifacts/api-server/src/services/nucleusFailureReports.test.ts",
@@ -10505,26 +10739,50 @@
     {
       "path": "artifacts/api-server/src/services/pcm4CodebookAcceptance.test.ts",
       "mode": "100644",
-      "bytes": 7295,
-      "sha256": "4f1028d48f2522082e3a96d4fcc7d8d8936b19ab1e1531e9a73b0320fe8b96c0"
+      "bytes": 7903,
+      "sha256": "b83641e7eb4e95741da5ebcb63484394d99f21c0b81955324ebf743dec085c54"
     },
     {
       "path": "artifacts/api-server/src/services/pcm4CodebookAcceptance.ts",
       "mode": "100644",
-      "bytes": 10674,
-      "sha256": "bfdfb0374f548d31aa4359fc699c23ee29223b4150b10298e5dc151a06180e2e"
+      "bytes": 11338,
+      "sha256": "a77e2d42b99980a005565c5d47965711eba648bd5b5d18553fd3aefa308a507f"
+    },
+    {
+      "path": "artifacts/api-server/src/services/pcm4CodebookAuthority.integration.test.ts",
+      "mode": "100644",
+      "bytes": 10699,
+      "sha256": "e203f84e906920412825e7498cdbddb5a0d905f0ae1d245303e42777be4bbef3"
+    },
+    {
+      "path": "artifacts/api-server/src/services/pcm4CodebookAuthority.ts",
+      "mode": "100644",
+      "bytes": 6594,
+      "sha256": "97e73c3852fb1b3ce0f49551488c66967471ee67d6fb0ff67d3090417216d784"
+    },
+    {
+      "path": "artifacts/api-server/src/services/pcm4CodebookEligibility.ts",
+      "mode": "100644",
+      "bytes": 2938,
+      "sha256": "367ef6402ed67673e53c40bd362eb6f4b421aaba73e633bcf5b54dcf54bc85ad"
+    },
+    {
+      "path": "artifacts/api-server/src/services/pcm4CodebookImport.ts",
+      "mode": "100644",
+      "bytes": 7642,
+      "sha256": "29459ac01fcd2a8958436ac3828d86cec488ba36eaa0f04e8f7560c4a832a808"
     },
     {
       "path": "artifacts/api-server/src/services/pcm4CodebookRegistry.test.ts",
       "mode": "100644",
-      "bytes": 5414,
-      "sha256": "8192d9e495faeeb6baca9be53d62881e719592ebc62378f0e56d2240efd11832"
+      "bytes": 5637,
+      "sha256": "2dfc19d80c0b8993e69a084fc5403a65fc4e79019f26c35d859b19828d7c0091"
     },
     {
       "path": "artifacts/api-server/src/services/pcm4CodebookRegistry.ts",
       "mode": "100644",
-      "bytes": 14989,
-      "sha256": "b776383a8f22456d1eeb3c07027c767dd1e09d6534dc694a07fef1a09a81a841"
+      "bytes": 17193,
+      "sha256": "6c4c21b7d7b52f1f31e4dfee943f47efa56b4c3769960cbfd00021903ab220d0"
     },
     {
       "path": "artifacts/api-server/src/services/pcm4CodebookStorage.ts",
@@ -10887,6 +11145,12 @@
       "sha256": "b0090ba38940922a7b764418351d8811b27ea5237d9cc1395b86b790799d0245"
     },
     {
+      "path": "artifacts/api-server/src/services/recruiterMailScheduler.isolation.test.ts",
+      "mode": "100644",
+      "bytes": 9318,
+      "sha256": "27facbfedc766f7a477e5b9edfd52ea8dfd63b0b54ef1a71447e3f08f496e122"
+    },
+    {
       "path": "artifacts/api-server/src/services/recruiterMailScheduler.smoke.test.ts",
       "mode": "100644",
       "bytes": 936,
@@ -10895,8 +11159,20 @@
     {
       "path": "artifacts/api-server/src/services/recruiterMailScheduler.ts",
       "mode": "100644",
-      "bytes": 24705,
-      "sha256": "fb95a721b41b6536ab8ca8f45536aade7773911484a7ae93c56dbbcd353c5918"
+      "bytes": 25277,
+      "sha256": "8e8bb50e35270e7bbf7ebf82e318b1151e64698cf66dddc09c3e81cdad1ec71b"
+    },
+    {
+      "path": "artifacts/api-server/src/services/recruiterReadiness.test.ts",
+      "mode": "100644",
+      "bytes": 8215,
+      "sha256": "eb003e1b64a677f40e52a0325c675c483a8c052d7f6e4892be1ba58e3a553eaa"
+    },
+    {
+      "path": "artifacts/api-server/src/services/recruiterReadiness.ts",
+      "mode": "100644",
+      "bytes": 10569,
+      "sha256": "220af8daf738e2a290850ed952d5fe856c826c38046e0d1ccf69b9e4916edddf"
     },
     {
       "path": "artifacts/api-server/src/services/recruiterWebSignal.smoke.test.ts",
@@ -10913,8 +11189,20 @@
     {
       "path": "artifacts/api-server/src/services/recruitingCareer.ts",
       "mode": "100644",
-      "bytes": 6707,
-      "sha256": "6f4ba5874a6a4b1712773a911e18ae46aeaf17f4a022044df26250b835b89130"
+      "bytes": 8646,
+      "sha256": "a3ddb505d8ce6ac49b7c527b2c4c5c295ace588638ef72098b32f5d292bd2d17"
+    },
+    {
+      "path": "artifacts/api-server/src/services/recruitingCrmBridge.ts",
+      "mode": "100644",
+      "bytes": 13690,
+      "sha256": "c877833d8717fb597e8db150e6f991af4d2a51d6e357949a3d83be3ec40ef3c0"
+    },
+    {
+      "path": "artifacts/api-server/src/services/recruitingCrmCapture.ts",
+      "mode": "100644",
+      "bytes": 8071,
+      "sha256": "f94ea8ac02c5290a4b3a1fcf6ed90986c022fee88693a2b8ad9906a1e8a53f2f"
     },
     {
       "path": "artifacts/api-server/src/services/recruitingDailyBrief.test.ts",
@@ -10939,6 +11227,12 @@
       "mode": "100644",
       "bytes": 3692,
       "sha256": "9ae32cad840b8cac48b1ba9fcf401b5c2efb5e7a2f902122c13d494d36a7974a"
+    },
+    {
+      "path": "artifacts/api-server/src/services/recruitingVaultManagement.ts",
+      "mode": "100644",
+      "bytes": 7581,
+      "sha256": "ecbd18c5288c8b61642569fb71275125ef2ad72ec4e7653b5833175ccbe12fe7"
     },
     {
       "path": "artifacts/api-server/src/services/redTeamReceipt.smoke.test.ts",
@@ -11005,6 +11299,18 @@
       "mode": "100644",
       "bytes": 24088,
       "sha256": "f68556e35dd23eaaf1c1d81301adf2d975198453a73d3d84fc69cedc624a31d0"
+    },
+    {
+      "path": "artifacts/api-server/src/services/resumeTextExtraction.test.ts",
+      "mode": "100644",
+      "bytes": 2686,
+      "sha256": "2de4661e6e55bc8a6101a102eaf3ee8b3f03e9a8d39023ab125b32f02b681ab0"
+    },
+    {
+      "path": "artifacts/api-server/src/services/resumeTextExtraction.ts",
+      "mode": "100644",
+      "bytes": 3486,
+      "sha256": "73cf9de4f18f8992192c994bb2fc973687bf89f17d8bd75d362eccb841fddae2"
     },
     {
       "path": "artifacts/api-server/src/services/rfgReceipt.smoke.test.ts",
@@ -11397,6 +11703,18 @@
       "sha256": "f3b0472c824c6e28391c60db92a2c2ea5fcd6bf7d2fc3c7949691e72d6f530d7"
     },
     {
+      "path": "artifacts/api-server/src/services/verigateOperationalEvidence.test.ts",
+      "mode": "100644",
+      "bytes": 2834,
+      "sha256": "5e2237d5737995cfb692999ff2a162b8cc5adc37715766225ba6b74a3e623157"
+    },
+    {
+      "path": "artifacts/api-server/src/services/verigateOperationalEvidence.ts",
+      "mode": "100644",
+      "bytes": 3678,
+      "sha256": "86247764d09340a11f972db4d5f75e59d332ec782a789ef324ee8dfd7b903357"
+    },
+    {
       "path": "artifacts/api-server/src/services/verigateTelemetryFixture.drift.test.ts",
       "mode": "100644",
       "bytes": 2153,
@@ -11622,7 +11940,7 @@
       "path": "artifacts/atombeam-grid/public/oscal/atombeam-cmmc-oscal.json",
       "mode": "100644",
       "bytes": 56688,
-      "sha256": "2afb0af80409dbbb016fa259f92a345dc5ab5ddc4304d85c6f58a59b75261e75"
+      "sha256": "6b030e8943e820f435be2834d0d84f176c3a054da1d59b188bcc36c249e3e522"
     },
     {
       "path": "artifacts/atombeam-grid/public/robots.txt",
@@ -11711,8 +12029,8 @@
     {
       "path": "artifacts/atombeam-grid/src/App.tsx",
       "mode": "100644",
-      "bytes": 71382,
-      "sha256": "8650cb944da3d0e1fa03940f3497f1c35784cb0e1bfd5652f984a860e068cd7e"
+      "bytes": 71384,
+      "sha256": "1472288b4dac2f431f938fef806ea2833fefb9a6abd4ca0a0ece8a8f34140408"
     },
     {
       "path": "artifacts/atombeam-grid/src/components/__tests__/C2EdgeBridgePanel.test.tsx",
@@ -11909,8 +12227,8 @@
     {
       "path": "artifacts/atombeam-grid/src/components/Header.tsx",
       "mode": "100644",
-      "bytes": 38625,
-      "sha256": "b07d667e0e34d516b959026020b50da93c7dce37f96989860c1560b8fd76599c"
+      "bytes": 38436,
+      "sha256": "d4b8465e60c4271b4fb31ed228ab9fcabb9c434314651ab2c6e206ce5f3a82e9"
     },
     {
       "path": "artifacts/atombeam-grid/src/components/Hero.tsx",
@@ -11983,6 +12301,18 @@
       "mode": "100644",
       "bytes": 5407,
       "sha256": "f6fadd91a25d996fc98ccd3d2c508add26bbdccc5bb3070a7bad2d20dfaa0fd1"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/components/NucleusBandwidthLive.test.tsx",
+      "mode": "100644",
+      "bytes": 2454,
+      "sha256": "8d7bb39bd58d725da2adfc79423a0fc8a0279f6dabb1cff19d59fa45d8636896"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/components/NucleusBandwidthLive.tsx",
+      "mode": "100644",
+      "bytes": 5868,
+      "sha256": "30a4a79db8738e821c65abc83e63ee266ba0650e396f9a68d3a433a5166a4896"
     },
     {
       "path": "artifacts/atombeam-grid/src/components/PageMeta.tsx",
@@ -12468,7 +12798,7 @@
       "path": "artifacts/atombeam-grid/src/data/oscalExport.generated.json",
       "mode": "100644",
       "bytes": 266,
-      "sha256": "c3bb1f2a2ee80d797e099ffc7a5e9fd582f9785c4c06b73f155c725e41440cf9"
+      "sha256": "fbaceb035a9df57a698a0ddfb5d0570a8633c1c9943d9d9632a893809c633cd9"
     },
     {
       "path": "artifacts/atombeam-grid/src/data/pcmAdapter.ts",
@@ -12522,7 +12852,7 @@
       "path": "artifacts/atombeam-grid/src/data/whitepaperSource.generated.json",
       "mode": "100644",
       "bytes": 132,
-      "sha256": "a9b1873c2ba361ba9bafde96993b6ea1050a562a9339c819d32d245574e14310"
+      "sha256": "5cbb96201850f3661d67988c87bf904482851a422b46319be049c87e2945da0a"
     },
     {
       "path": "artifacts/atombeam-grid/src/hooks/use-active-vertical.ts",
@@ -12575,14 +12905,14 @@
     {
       "path": "artifacts/atombeam-grid/src/lib/api.test.ts",
       "mode": "100644",
-      "bytes": 781,
-      "sha256": "e4678f69a452bf78f46ca2ab99a175976f29058dcede5b8150270046e2149869"
+      "bytes": 784,
+      "sha256": "b97bb87bc51c418f437a29a2c8038699a55eb8a22074ca990f2f0dec6b2728f8"
     },
     {
       "path": "artifacts/atombeam-grid/src/lib/api.ts",
       "mode": "100644",
-      "bytes": 800,
-      "sha256": "9763269123fd904953f9d21f4082c14cafda3857cd787b1301fe9384f129a71c"
+      "bytes": 744,
+      "sha256": "aee3c754cc835254c141f9a3f1abcb9124fcad3744f0a486520b12487fe42c4c"
     },
     {
       "path": "artifacts/atombeam-grid/src/lib/complianceObservation.test.ts",
@@ -12619,6 +12949,18 @@
       "mode": "100644",
       "bytes": 15647,
       "sha256": "f913f08ffb1ea62e1c4131a510bf192c05ef067782bb0e77a056998dfdd3d307"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/lib/nucleusBandwidthMeasurement.test.ts",
+      "mode": "100644",
+      "bytes": 2104,
+      "sha256": "cace0d9cae14896b2a54ac5019671594644964e506f5f7a0e4b346a48aa9832c"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/lib/nucleusBandwidthMeasurement.ts",
+      "mode": "100644",
+      "bytes": 113,
+      "sha256": "dcc1a6f0b2a4960b04f3d7c4bddfdb3ae7e75f3851d9213699a40b05e9796bd2"
     },
     {
       "path": "artifacts/atombeam-grid/src/lib/nucleusC2LinkIntelligence.ts",
@@ -13235,8 +13577,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/__tests__/DataCenterChain.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 1411,
-      "sha256": "2be15143e0f6d8ed6cf038223c1ab25d4864a30b471447e8755cd7905491b1b0"
+      "bytes": 2991,
+      "sha256": "6ee2e8f94423bfc9cff6009110491e3b9f1921c4295086c1e6165f3019f4715e"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/__tests__/DataReleaseAuthorizationReceipt.smoke.test.tsx",
@@ -14207,8 +14549,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/__tests__/PcmCalculators.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 1409,
-      "sha256": "1e96fafcdb4f0f4add0432b971d31898eb641716e7ffbbc4718f4f7038e15d01"
+      "bytes": 1723,
+      "sha256": "95eca8364d3c922b920e415ef9c6087b63882ba698566443500ffa0c6ef387d1"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/__tests__/PcmCybersecurity.smoke.test.tsx",
@@ -14231,8 +14573,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/__tests__/phnNavLinks.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 9561,
-      "sha256": "786f4d0aba1811c552ea80921bcdbf0cad16de31d4c2387647da7c0e3eb4c863"
+      "bytes": 9862,
+      "sha256": "566ba9839a9b80107db1839180950965e5794b4d471ef85907971bcf0332016b"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/__tests__/Pi1GovernancePanel.test.tsx",
@@ -14249,8 +14591,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/__tests__/PiFleetDashboard.owner-switch.test.tsx",
       "mode": "100644",
-      "bytes": 5031,
-      "sha256": "f58472ab1deae58daa370e07af8037aea9fdf62084dda0be3725e5f3b16704d7"
+      "bytes": 5256,
+      "sha256": "fee190a85f6a1cfb411e16a29a898e62f663fbff58a3d22e73f4a7042976af42"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/__tests__/PiFleetDashboard.smoke.test.tsx",
@@ -15203,8 +15545,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/DataCenterChain.tsx",
       "mode": "100644",
-      "bytes": 47895,
-      "sha256": "8c8b4172751af809e65801d0652b18b0eb888ef452e07a584cad8e6fea0d9768"
+      "bytes": 48241,
+      "sha256": "edabca4e5cf5e7239d949d4d4f6371cd3ddf850862531487e74527b7f1ba6b29"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/DataReleaseAuthorizationReceipt.tsx",
@@ -15221,20 +15563,20 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/DefenseCase.css",
       "mode": "100644",
-      "bytes": 23519,
-      "sha256": "a2d68fe91cfdb29933eb33d368b2129d2c4802f1d0c81f2a69eb93ea30002660"
+      "bytes": 23884,
+      "sha256": "b212b885dbe6e386b3e813d4083722066ee21b648dc4aa5e5f5939a441420cdf"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/DefenseCase.test.tsx",
       "mode": "100644",
-      "bytes": 8675,
-      "sha256": "e6c348c3ead331aa97d99046c60bcf89a0d230cc931cd5a27f985baf56408392"
+      "bytes": 8920,
+      "sha256": "2146fa5274628f80345ab826dd9c72741665127c718f8a622b1a68e6f4ef1428"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/DefenseCase.tsx",
       "mode": "100644",
-      "bytes": 8996,
-      "sha256": "4d6c13122e3c3ea13c1ffec1bb64827d5e7378a68c30eb6218f893a6975786fc"
+      "bytes": 9302,
+      "sha256": "33e7e227302d352eaa7f18d6f0c9d1d48b7d42956c0f078ff30a6496a0a7dfbf"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/defenseCaseModel.ts",
@@ -15253,6 +15595,30 @@
       "mode": "100644",
       "bytes": 7060,
       "sha256": "49e0e58687037f46f5d16978c5c0b12e95006cc503e8bf2a3fe913078018c4be"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/defenseRecordedApi.test.ts",
+      "mode": "100644",
+      "bytes": 3899,
+      "sha256": "d956bc958e92fb3a07544f59fd0d8e45b8d34b73e24fae42524ac2263f8a775d"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/defenseRecordedApi.ts",
+      "mode": "100644",
+      "bytes": 3756,
+      "sha256": "b4c244c38ef448745e1067810d21f182cd69a52811823ec47d253dc16d695696"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/DefenseRecordedChecks.test.tsx",
+      "mode": "100644",
+      "bytes": 3652,
+      "sha256": "ff4fb29b9f6b8c374d70cf379a475f7be817a57a25fac702910bc8be632e9af4"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/DefenseRecordedChecks.tsx",
+      "mode": "100644",
+      "bytes": 5948,
+      "sha256": "aedc7f2b4b7de76b74c807382cdd9a4bc044e25b5037283449eacc16f9d5ea19"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/DefenseTelemetry.test.tsx",
@@ -15283,6 +15649,18 @@
       "mode": "100644",
       "bytes": 1815,
       "sha256": "3bd6e5bef21d847b1077cf78fba768b218411d8823910ebe6b6dbd6a1f755449"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/DefenseTestProcedure.test.tsx",
+      "mode": "100644",
+      "bytes": 2575,
+      "sha256": "08fb749a13672800f9784527d79f7a94c58125ea62021df46c5f32741ba4daab"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/DefenseTestProcedure.tsx",
+      "mode": "100644",
+      "bytes": 6124,
+      "sha256": "94211dc114f69e80894d7d257d6072824af6d6a9415896dc771fbbb936489fe4"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/DistributedArchEvidence.tsx",
@@ -16295,8 +16673,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/PcmCalculators.tsx",
       "mode": "100644",
-      "bytes": 52616,
-      "sha256": "1df767dabefe5d6da0bb757f6e9902a47b419f4acd37c94c3cde9c8ed3a78da5"
+      "bytes": 53386,
+      "sha256": "3a8d0fb189bc7c9338c97d577feb8d8d3568946e64268855ccef3abce19a007f"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/PcmCyberActionPanel.tsx",
@@ -16331,8 +16709,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/PersonalHubNetworking.tsx",
       "mode": "100644",
-      "bytes": 28655,
-      "sha256": "272666819a550def4d5c39682e768a7e237248b33e88e6b7b750bbd4109fac43"
+      "bytes": 28581,
+      "sha256": "b118fe92ff326e662a978479157fce44edeed3a0581327853c94f6b1eb24b8d4"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/Pi1GovernancePanel.tsx",
@@ -16343,8 +16721,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/PiFleetDashboard.tsx",
       "mode": "100644",
-      "bytes": 79017,
-      "sha256": "882c5a749c5bebab4de2cb4a9e1adef0064d3c5ede417597e9506235d94aa38c"
+      "bytes": 79041,
+      "sha256": "99bb33266bd5a58c9c1931e064a769b9286885a3e6dd618b3075845c1d0da63c"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/PipelineLeakChain.tsx",
@@ -16667,8 +17045,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/SovereignPlatformNetwork.tsx",
       "mode": "100644",
-      "bytes": 27659,
-      "sha256": "5e0b73d03d821eb8f4f939d66824e497e32f6cd82ff5cdf22d117d9887d49331"
+      "bytes": 27587,
+      "sha256": "b9145ad9ec787a285537770913ce346dfe4261805fe4c6094366478e17b320ea"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/SovereignRecoveryContinuity.tsx",
@@ -16767,6 +17145,12 @@
       "sha256": "708989233c74147f7e5c4310d8ef733361c964b6db0c7a216fcebf54d09dc1fc"
     },
     {
+      "path": "artifacts/atombeam-grid/src/pages/useVerigateOperationalEvidence.ts",
+      "mode": "100644",
+      "bytes": 5169,
+      "sha256": "3ec7a4ef3193e35e4c0149a827bbf5b06f4cddc8974379f1cb7557b676ba5720"
+    },
+    {
       "path": "artifacts/atombeam-grid/src/pages/VcgIntegration.tsx",
       "mode": "100644",
       "bytes": 44767,
@@ -16783,6 +17167,24 @@
       "mode": "100644",
       "bytes": 33326,
       "sha256": "d1d161e5dab7e80da085d12ff2fc812648792239954b9f237f2a9048e00cfadb"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/VerigateOperationalEvidence.test.tsx",
+      "mode": "100644",
+      "bytes": 5624,
+      "sha256": "a4abc30c4c06373afa5c17faa58889823b083f1bc23679ce6d0a8f59440d3691"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/VerigateOperationalEvidenceCard.tsx",
+      "mode": "100644",
+      "bytes": 3389,
+      "sha256": "a85e3965eccc54659e476b5b1df42c0ff272c80aafeb0befe7da91d298324f90"
+    },
+    {
+      "path": "artifacts/atombeam-grid/src/pages/verigateOperationalEvidenceModel.ts",
+      "mode": "100644",
+      "bytes": 3401,
+      "sha256": "d96f98fc979608f30edd267de4fdf01ec3bfbb8fbdb6f9eed1595757ab32125f"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/VerigatePiTestbed.tsx",
@@ -16857,6 +17259,12 @@
       "sha256": "d64d5d4803738ea233516ad39cf9c8a3e28d29c94aec5ff5bb9113bff62e72ab"
     },
     {
+      "path": "artifacts/atombeam-grid/src/pages/WithdrawnHomeNetworking.tsx",
+      "mode": "100644",
+      "bytes": 1424,
+      "sha256": "ed0a0932c35d7dd3d8c42614c34a030739bfdfcb8aaa09ad301ad61416768d93"
+    },
+    {
       "path": "artifacts/atombeam-grid/src/pages/WorkPermitReceiptChain.tsx",
       "mode": "100644",
       "bytes": 38455,
@@ -16877,8 +17285,8 @@
     {
       "path": "artifacts/atombeam-grid/src/pages/ZeroClawCompliance.tsx",
       "mode": "100644",
-      "bytes": 36259,
-      "sha256": "b5cf27b820a2a933525137140567cf98200f0eacf423c2c5088fa765007737a1"
+      "bytes": 36187,
+      "sha256": "dd4a65fd9e44c04b5e1f4f8745b441e35819ff5fea51d4cc84f5ec6c1014a5f1"
     },
     {
       "path": "artifacts/atombeam-grid/src/pages/ZeroTrustArchitecture.tsx",
@@ -16893,10 +17301,22 @@
       "sha256": "2525994cc21a557b57b22a4602d4deb3b6fa7fd641a973a50b5aa2b966a66700"
     },
     {
+      "path": "artifacts/atombeam-grid/tsconfig.defense-recorded-check.json",
+      "mode": "100644",
+      "bytes": 225,
+      "sha256": "ce3bc955995b690fb13025bd217ae223a6ed6485da1350be702e1455c1152722"
+    },
+    {
       "path": "artifacts/atombeam-grid/tsconfig.json",
       "mode": "100644",
       "bytes": 520,
       "sha256": "e0a2fd8a7f3bfc860ccab5623b1881e754eb02336612708ff8b59215e8c256c9"
+    },
+    {
+      "path": "artifacts/atombeam-grid/tsconfig.nucleus-bandwidth-check.json",
+      "mode": "100644",
+      "bytes": 239,
+      "sha256": "ef0699cddd0a866bdae404ff36ac87047ddec0aef8c73a5446a6483d03855289"
     },
     {
       "path": "artifacts/atombeam-grid/vite.config.ts",
@@ -18809,20 +19229,26 @@
     {
       "path": "artifacts/guardian-crm/src/App.tsx",
       "mode": "100644",
-      "bytes": 7678,
-      "sha256": "881b1c9cd1dc20322ed1408d0e34b38f6e0df932201dba4af0a73ba7abb21475"
+      "bytes": 8447,
+      "sha256": "95b50476dace25db6cd1c52b42f5a9630f30c4afd7188a6d1ab8b3ad98ded4b8"
     },
     {
       "path": "artifacts/guardian-crm/src/components/__tests__/CrmDataRoute.test.tsx",
       "mode": "100644",
-      "bytes": 4976,
-      "sha256": "0e872ee44174d972e3e00b43b2e39481b78d5fad678c342d26a2448b889ffcd4"
+      "bytes": 6437,
+      "sha256": "2834b81e726aaa89f5950c4c1c542d827d01946546e4da001382833e9aa75c8f"
+    },
+    {
+      "path": "artifacts/guardian-crm/src/components/candidates/EventList.tsx",
+      "mode": "100644",
+      "bytes": 2066,
+      "sha256": "369a3ceb880eff0ea62541bdc8b0d5e6667a767eedfc41a45315cd907191aa61"
     },
     {
       "path": "artifacts/guardian-crm/src/components/CrmDataRoute.tsx",
       "mode": "100644",
-      "bytes": 3481,
-      "sha256": "2c15c5295179dbffdae26f1cc2e7da95be201a681a5c8d9c4e18bc826e71a9d6"
+      "bytes": 4213,
+      "sha256": "28d77539e7e85c32d60e6701f36b46352e5e4d91c4c67b55ef260b19d7e78c34"
     },
     {
       "path": "artifacts/guardian-crm/src/components/cui/EnclaveOperations.tsx",
@@ -18833,14 +19259,14 @@
     {
       "path": "artifacts/guardian-crm/src/components/layout/Layout.test.tsx",
       "mode": "100644",
-      "bytes": 5107,
-      "sha256": "0c70df1a95263119120a293451798c09097af6efb63546992c8f89a35f82ecbf"
+      "bytes": 5145,
+      "sha256": "6e2b4426218dd4bda71a4e9d12ac3b62ba1744680b5e9eebc8f4a740e7277ead"
     },
     {
       "path": "artifacts/guardian-crm/src/components/layout/Layout.tsx",
       "mode": "100644",
-      "bytes": 8727,
-      "sha256": "ac0827beb65f1a3b5a15fef2bf30955f5dca977fabf1dfede9bde9b41602b298"
+      "bytes": 8853,
+      "sha256": "a0ff3cb7258ba2326fc0e04c3e96640f50a308898ae159dd76a947ed31aedf97"
     },
     {
       "path": "artifacts/guardian-crm/src/components/ui/accordion.tsx",
@@ -19233,6 +19659,12 @@
       "sha256": "e694389a6f2758eff3f10eaa98cde41ed502e4d1ad2b12b7fd2fcc88941b3ab6"
     },
     {
+      "path": "artifacts/guardian-crm/src/lib/__tests__/clerk-config.test.ts",
+      "mode": "100644",
+      "bytes": 1383,
+      "sha256": "525bbc577cbb2839eda6e633ebdb0e77b100b969f8f2ef3970542ee188631036"
+    },
+    {
       "path": "artifacts/guardian-crm/src/lib/__tests__/crm-api.transport.test.ts",
       "mode": "100644",
       "bytes": 2306,
@@ -19241,14 +19673,38 @@
     {
       "path": "artifacts/guardian-crm/src/lib/__tests__/gp-auth.test.ts",
       "mode": "100644",
-      "bytes": 3180,
-      "sha256": "8cd2f2c7c4456ab3d2d65ea063dfbd30cb9debfd20304ba7d61aa39663342857"
+      "bytes": 8930,
+      "sha256": "47495bf63e72220acefe4699bb2cc921cba67e73e3301fbebc50106e1382e246"
+    },
+    {
+      "path": "artifacts/guardian-crm/src/lib/candidate-api.ts",
+      "mode": "100644",
+      "bytes": 1329,
+      "sha256": "49e94ad0b1735af2ac9f4b663956cbc0d007ac9cee6713a5ded23962995a4187"
+    },
+    {
+      "path": "artifacts/guardian-crm/src/lib/candidate-labels.ts",
+      "mode": "100644",
+      "bytes": 392,
+      "sha256": "9787be7b164c6935d010a1a29bc0aa9a67b3463b1e1ba8cc52161da5aa1bc15f"
+    },
+    {
+      "path": "artifacts/guardian-crm/src/lib/clerk-config.ts",
+      "mode": "100644",
+      "bytes": 682,
+      "sha256": "697e8c6484cc5132f5407a6d98e9203ebe1b03281c3c5da75d8d658c60376e2e"
     },
     {
       "path": "artifacts/guardian-crm/src/lib/crm-api.ts",
       "mode": "100644",
       "bytes": 1153,
       "sha256": "109dec5ca28311f4ea5a5dcdf08db86ff4d8b71ac8112bd8c4c83f02189577db"
+    },
+    {
+      "path": "artifacts/guardian-crm/src/lib/crm-session-exchange.ts",
+      "mode": "100644",
+      "bytes": 2060,
+      "sha256": "ca1fdf4a52a7555558483021c6c36441d487537ef8916521b8e3b91b8400ec0a"
     },
     {
       "path": "artifacts/guardian-crm/src/lib/cui-enclave.ts",
@@ -19259,14 +19715,20 @@
     {
       "path": "artifacts/guardian-crm/src/lib/gp-auth.ts",
       "mode": "100644",
-      "bytes": 12360,
-      "sha256": "34df247e1ed3be0ee05e7709a7475068b7e5f281ffd6400389b085c0ba4995e3"
+      "bytes": 14067,
+      "sha256": "81ccbb708e6c8b5fa107a66942826f74ea4d4fbf59df10611fd04be42eb98199"
     },
     {
       "path": "artifacts/guardian-crm/src/lib/offline-recruiting.ts",
       "mode": "100644",
       "bytes": 1798,
       "sha256": "a8bf5aa5ea7522be0996327ed063c54d9a2adb2e34f809388875f58758cbc7a2"
+    },
+    {
+      "path": "artifacts/guardian-crm/src/lib/use-candidate-identity.ts",
+      "mode": "100644",
+      "bytes": 334,
+      "sha256": "f12615a5b4ccabb3e04f4d3b6122edcdab400cbc6b2cf8ba887451619073aa17"
     },
     {
       "path": "artifacts/guardian-crm/src/lib/utils.ts",
@@ -19531,6 +19993,24 @@
       "mode": "100644",
       "bytes": 12309,
       "sha256": "e280f4dd4fa000f2f793fdc3d4d56f1e5b444f1345bc2a17ee4dc440a10aebc5"
+    },
+    {
+      "path": "artifacts/guardian-crm/src/pages/CandidateDetail.tsx",
+      "mode": "100644",
+      "bytes": 7540,
+      "sha256": "5710c781f85cf31e215830ae18f4a31d250dbc043c775859201ec314a29501eb"
+    },
+    {
+      "path": "artifacts/guardian-crm/src/pages/CandidateList.tsx",
+      "mode": "100644",
+      "bytes": 3896,
+      "sha256": "49711f5236f80428e297738b28058c60f2b3fc44fb309513502f0d2d6d40b461"
+    },
+    {
+      "path": "artifacts/guardian-crm/src/pages/Candidates.test.tsx",
+      "mode": "100644",
+      "bytes": 5811,
+      "sha256": "d9ed0ef1cc71af30be2d5ec6bb188b14c7bf7494a38774d20c32e0ebfead2f28"
     },
     {
       "path": "artifacts/guardian-crm/src/pages/ClientList.tsx",
@@ -19853,8 +20333,8 @@
     {
       "path": "artifacts/guardian-qs/public/product-catalog.json",
       "mode": "100644",
-      "bytes": 13886,
-      "sha256": "7df199b1c7d6ba1c3bb0d15210a477f0725dabf4042dacb3dd9182d5c404e87d"
+      "bytes": 13983,
+      "sha256": "442de80c1e23e4bc7832cb4470992e665caef7e49efa861f22f616b78c1b26c6"
     },
     {
       "path": "artifacts/guardian-qs/public/robots.txt",
@@ -19889,8 +20369,8 @@
     {
       "path": "artifacts/guardian-qs/src/App.tsx",
       "mode": "100644",
-      "bytes": 66410,
-      "sha256": "8a914b3652fece0b5d5c6680a81825182790cca2097610fbe0a24a5da15bbbfd"
+      "bytes": 66486,
+      "sha256": "bf036e1ae32ee2464ef5e6c9c2780153c8ae30531e67aa454e6827e130d35f46"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/ActiveBridgesCard.smoke.test.tsx",
@@ -20045,8 +20525,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/FullHubInstallFlow.test.tsx",
       "mode": "100644",
-      "bytes": 3037,
-      "sha256": "aeb8a7c13ab5393ef85b9ecb041cd7f130a2c46ee20cf3509c5d3a1e310b245b"
+      "bytes": 5993,
+      "sha256": "5b649a96fa17358670e8f08695549371ac4aee04e842dd62167ffc70c269822a"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GenerateClaimModal.smoke.test.tsx",
@@ -20081,8 +20561,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.sovereigntyAccess.test.tsx",
       "mode": "100644",
-      "bytes": 3680,
-      "sha256": "8348655ece4b85adc5678d57370c1cba5ad4b16fa853fec51c6f0db9570d7486"
+      "bytes": 3710,
+      "sha256": "01e65cd944c64522570363754ce1faab730dd9d21e14ba36a0cefef0d623dda8"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GovernanceFlowModal.midclose.test.tsx",
@@ -20149,6 +20629,12 @@
       "mode": "100644",
       "bytes": 392,
       "sha256": "78171eced7a59a7d872eb1fbb91feb89da098226a17564d61fa34847527a6662"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/__tests__/LiveRuntimeEvidence.test.tsx",
+      "mode": "100644",
+      "bytes": 6022,
+      "sha256": "9079ac90eaf86c0a54da3058ae52c69876a8ddb580ed02e13a50411a936b9474"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/LocalHubAccountPanel.test.tsx",
@@ -20609,8 +21095,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/FullHubInstallFlow.tsx",
       "mode": "100644",
-      "bytes": 5961,
-      "sha256": "df15fec70f6510cad2dbf3144dec5a7fcab753d271046e72c49194de08150973"
+      "bytes": 7408,
+      "sha256": "e19d2fb43bee0b8e5e881765bb2d953f91cab5d60e218da173ed1f9c9387d137"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/FullHubOperationsGuide.tsx",
+      "mode": "100644",
+      "bytes": 12569,
+      "sha256": "3418e7422c2ae1ecc4dd696769f6dbb367a5474fa2c8a20d1043f156c2cd4cf9"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GenerateClaimModal.tsx",
@@ -20639,8 +21131,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/GpRelayTelemetry.tsx",
       "mode": "100644",
-      "bytes": 4303,
-      "sha256": "f039726b2099e86fe0e03077eb82ac3725dde8b4d6f05e4a9b4ae3eb94858377"
+      "bytes": 4343,
+      "sha256": "d866985a27d01527060384e9379e9f16bce4c845c964ccf641a3ca4b741e94be"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GpStackModal.tsx",
@@ -20665,6 +21157,12 @@
       "mode": "100644",
       "bytes": 3404,
       "sha256": "63590951b6b97bb413f8930ae5bafba9377b28feb6309915f58712adfca5cb70"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/HubDemoProfileNote.tsx",
+      "mode": "100644",
+      "bytes": 1113,
+      "sha256": "dce7b13b2638be4695f6d7528cd3546236994a0a2d28deab6d593204ec6322fe"
     },
     {
       "path": "artifacts/guardian-qs/src/components/HubEdgeActivity.tsx",
@@ -20717,8 +21215,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/layout/GlobalNav.tsx",
       "mode": "100644",
-      "bytes": 43948,
-      "sha256": "9a43eebc41062fe5101506cf003c69983dc8c33c7dc008f02a46f8cde7eb35f1"
+      "bytes": 43952,
+      "sha256": "82c215382a400e3b3d415c5bf0de079f9c6be4f6aea90121d034259edab976a7"
     },
     {
       "path": "artifacts/guardian-qs/src/components/layout/MobileCalcSheet.tsx",
@@ -20735,8 +21233,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/layout/Sidebar.tsx",
       "mode": "100644",
-      "bytes": 50161,
-      "sha256": "b5cf5c38b41a27837b6bb566b9c48b830e8b36e764e2984bc08039b57c7fde99"
+      "bytes": 50163,
+      "sha256": "ea5b7481d503694dc51d10f009eee96ca8c6e3838a6584c9991c4e3b182760a9"
     },
     {
       "path": "artifacts/guardian-qs/src/components/layout/TopNav.tsx",
@@ -20755,6 +21253,12 @@
       "mode": "100644",
       "bytes": 25563,
       "sha256": "6c3e08e52f3ce8ac6198163e95b598d8c8c3132f74bd49d434932a9a74ed0242"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/LiveRuntimeEvidence.tsx",
+      "mode": "100644",
+      "bytes": 4572,
+      "sha256": "0dd758ef465d0ca9d5f381ea91d45776fae3b77bcee57d8a71b17150b6b2ff17"
     },
     {
       "path": "artifacts/guardian-qs/src/components/LocalHubAccountPanel.tsx",
@@ -20823,6 +21327,18 @@
       "sha256": "eac302535445219f33d71ee4d215e90a3249d2a8b6e818543b5d0fb33736d85c"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/MacPublisherEnrollment.test.tsx",
+      "mode": "100644",
+      "bytes": 3984,
+      "sha256": "4319f6a3afe34e441c05cd2bada1fbb81ae42e0cc13dbf34407ed688de019307"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/MacPublisherEnrollment.tsx",
+      "mode": "100644",
+      "bytes": 5715,
+      "sha256": "ba5a9b707605ddf95352086d5a922c5e1ad8d85ff54bfdd9ad2d93cd6d687ebd"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/marsame/LandSoilSurveyPlanner.tsx",
       "mode": "100644",
       "bytes": 14965,
@@ -20853,10 +21369,28 @@
       "sha256": "008321dfa1f28b60fe7f5f5bf2623c2c2056d5bb2f202dab5b35cec5f14edf64"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/NetworkNucleusEvidencePanel.test.tsx",
+      "mode": "100644",
+      "bytes": 4410,
+      "sha256": "b914dd6d8dc0d4cb90ef728aacbf364bf04aacd400cbfa6bd8d9233f99e56ed0"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/NetworkNucleusEvidencePanel.tsx",
+      "mode": "100644",
+      "bytes": 8882,
+      "sha256": "59d1091866f198ab583ee41778642cea922442893a88c286a6622d0c6f412bd6"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/NewProjectModal.tsx",
       "mode": "100644",
       "bytes": 38914,
       "sha256": "3f85a1473b12185ccc1f8770d1f8b6515bff37bbcc3d99607c330860f04db19e"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/NucleusBandwidthInputs.tsx",
+      "mode": "100644",
+      "bytes": 2439,
+      "sha256": "44aeaeef0da7152ffbbc93e7dd251fac36ee510e08d8ead6f51351f80d9dfd69"
     },
     {
       "path": "artifacts/guardian-qs/src/components/NucleusCodecPanel.test.tsx",
@@ -20891,14 +21425,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/NucleusOperatorTelemetry.test.tsx",
       "mode": "100644",
-      "bytes": 7948,
-      "sha256": "c0a28000744a0c4d644a74fe4df6f691acd568277f97a023827767e7d56f0a74"
+      "bytes": 8822,
+      "sha256": "22b42b8c1ea115b0a215238dd783315caf8adf79aab948f7579d5c598ce3c4c0"
     },
     {
       "path": "artifacts/guardian-qs/src/components/NucleusOperatorTelemetry.tsx",
       "mode": "100644",
-      "bytes": 21407,
-      "sha256": "c2096969ba4f33332f36bd8b8cd97f99446f83174da3442b6542d31cf06a6a17"
+      "bytes": 22311,
+      "sha256": "408edcd57d7eee3f65a0ccd2c4dccb7f14f035a8539f11c3d9ff636ecbf90bf5"
     },
     {
       "path": "artifacts/guardian-qs/src/components/NucleusStatus.tsx",
@@ -21417,6 +21951,12 @@
       "sha256": "cffa227589004b34a50962f20912214e2105cd2b66d8668da16fa934408df8ca"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/VerigateOperationalEvidencePanel.tsx",
+      "mode": "100644",
+      "bytes": 4029,
+      "sha256": "44a091311eb0d19921e53500edd8f2212bc40509cfae23a85a343e539d75d0f0"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/VoiceChatWidget.tsx",
       "mode": "100644",
       "bytes": 20343,
@@ -21455,8 +21995,8 @@
     {
       "path": "artifacts/guardian-qs/src/data/governance-chain-catalogue.json",
       "mode": "100644",
-      "bytes": 157335,
-      "sha256": "4286079a617b654640f3362484b3df9b801e1bdc9ca514a7417ec6827d423d66"
+      "bytes": 156431,
+      "sha256": "275014852c5b3307f39de94fe9317f74273f40b702f82ff0f3c418bc0de1819e"
     },
     {
       "path": "artifacts/guardian-qs/src/data/reg-context-map.ts",
@@ -21475,6 +22015,12 @@
       "mode": "100644",
       "bytes": 3321,
       "sha256": "02f963d26f382f85b21aabe8572738ac73e5cdb5c702c0ce396a717e15110bc4"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/hooks/use-catalog-runtime-evidence.ts",
+      "mode": "100644",
+      "bytes": 7973,
+      "sha256": "0cfda36e2825f6ee55902a4eaeeeda8f535191b415665050ecc9404a87352782"
     },
     {
       "path": "artifacts/guardian-qs/src/hooks/use-governed-learning.ts",
@@ -21589,6 +22135,18 @@
       "mode": "100644",
       "bytes": 3895,
       "sha256": "5aab0623ee24bddf9420c259a23a06996292e38ea70eccbac2715516f6d01a0b"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/hooks/use-verigate-operational-evidence.test.tsx",
+      "mode": "100644",
+      "bytes": 5902,
+      "sha256": "6be85bd11e0ba9a3b919a27a2a0580a9c895fcf567d8740bf526bd5920792f19"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/hooks/use-verigate-operational-evidence.ts",
+      "mode": "100644",
+      "bytes": 4626,
+      "sha256": "233c1fa9df3c0c4fe1f6c255c5c24908ec02667d6cf5e3df62c82462f1ff0f8c"
     },
     {
       "path": "artifacts/guardian-qs/src/hooks/useNucleusFailureReports.test.ts",
@@ -22095,10 +22653,16 @@
       "sha256": "1113ab48f6f2a7b1b9db035a4749008264f223dea685cd5ac90f228b01bee598"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/hub-operator-read.test.ts",
+      "mode": "100644",
+      "bytes": 1802,
+      "sha256": "679a3c555e4a305cad3d4b984d682b52740cd40b2ad1c1e57472998fda33be06"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/hub-operator-read.ts",
       "mode": "100644",
-      "bytes": 2982,
-      "sha256": "9c4dcd1ee9ff5d000b24edc3be2dcfeb9561578244f0a56172257dd90da941a3"
+      "bytes": 4224,
+      "sha256": "67893a063a3beaa06dbddcf104dbc872186831b36da6373c294a23349c85760c"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/hubAgentEvidenceClient.ts",
@@ -22419,6 +22983,12 @@
       "sha256": "6b76c6cbf8f8f1c33f19ce0d74e2bd7ee1b172480637dc2d497b7bd5f6015050"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/verigate-operational-evidence.ts",
+      "mode": "100644",
+      "bytes": 3401,
+      "sha256": "d96f98fc979608f30edd267de4fdf01ec3bfbb8fbdb6f9eed1595757ab32125f"
+    },
+    {
       "path": "artifacts/guardian-qs/src/main.tsx",
       "mode": "100644",
       "bytes": 1673,
@@ -22727,8 +23297,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/documents.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 924,
-      "sha256": "f69da70e47d3a12c020bad43d0bdc0b8e557d2f6e477824c4417816787426fc6"
+      "bytes": 1066,
+      "sha256": "603bd92f5fbffff8db7924941efad4c87bedd220b3e551bc31fea88d17b917d7"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/Downloads.smoke.test.tsx",
@@ -22763,8 +23333,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/EvidenceCollectionCenter.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 1948,
-      "sha256": "fd9c6a254d4d1a816a3dea544abb03d8a2ddfa69afa40001d6df35e4460b6bbd"
+      "bytes": 3022,
+      "sha256": "ce79380d88e72ec424d1c52b0ea32d647eb930273bf0151489b572dd3ff3af55"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/EvidencePackages.smoke.test.tsx",
@@ -23151,10 +23721,16 @@
       "sha256": "da4197fa5f70d04560a1ba6c3cf7c1d8ae356e54e2e61478b7597c9146fbf524"
     },
     {
+      "path": "artifacts/guardian-qs/src/pages/__tests__/Products.readiness.test.tsx",
+      "mode": "100644",
+      "bytes": 2496,
+      "sha256": "e72e79d7d7436aa8489dcfd9b35c97ba2c4edeb6b4808a69da87bd6b61e53b1a"
+    },
+    {
       "path": "artifacts/guardian-qs/src/pages/__tests__/Products.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 4713,
-      "sha256": "ff0a8850210d56fda97497615b02aec2ac18b0466ba577aa19bbfcc26a117a8e"
+      "bytes": 4937,
+      "sha256": "57dc05f60154f31265ab8e1cf81b17112ea0fd09a27c69b691f633e1e81d063d"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/program-dashboard.smoke.test.tsx",
@@ -23907,6 +24483,12 @@
       "sha256": "90910cbbbddf904d577a1774f7ee03828c39add400c443fb730e8140a2536b42"
     },
     {
+      "path": "artifacts/guardian-qs/src/pages/__tests__/WithdrawnHomeNetworking.test.tsx",
+      "mode": "100644",
+      "bytes": 2440,
+      "sha256": "56dedb8cd9d86ca81c685dca2ff534e0ca8b6a7711fb0d2b4a9110d433bfa64e"
+    },
+    {
       "path": "artifacts/guardian-qs/src/pages/__tests__/WorkstationMesh.smoke.test.tsx",
       "mode": "100644",
       "bytes": 1165,
@@ -24395,8 +24977,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/EvidenceCollectionCenter.tsx",
       "mode": "100644",
-      "bytes": 74510,
-      "sha256": "e5f8a8c7b44813d0ec00b4538f2ffa61e411a92b2dc9ad25cd22a62705859077"
+      "bytes": 74657,
+      "sha256": "afdc448b2846260bf95da4f2cbe3fbae89bcfe2fdbfaf6093e9fe9a072ea2920"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/EvidencePackages.tsx",
@@ -24677,8 +25259,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/KojieHub.tsx",
       "mode": "100644",
-      "bytes": 230856,
-      "sha256": "e3aaab5b97d5721f44c665086e4bc47ada025e52d864b778ae60013b82694a02"
+      "bytes": 231097,
+      "sha256": "73cf4ad170ac2fcc1108525cc160101b61783a926556b7494dbada26accb92bf"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/LanNetworkAnalyst.tsx",
@@ -24787,6 +25369,12 @@
       "mode": "100644",
       "bytes": 34858,
       "sha256": "ec5031c566cdcad57afbbb3798aea0efd2faa683b32f2c53c2e5ba4a191b14e7"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/pages/NetworkNucleus.tsx",
+      "mode": "100644",
+      "bytes": 1812,
+      "sha256": "a4c3ee76c0c3002200af9e8734de262201e2e095eda0890b3541c49b1124656f"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/NetworkRiskMonitor.tsx",
@@ -24941,8 +25529,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/Products.tsx",
       "mode": "100644",
-      "bytes": 43056,
-      "sha256": "c690b96fa6e3630a321ebea11ceead47efbae63a7dfa376ccec9ab4579603291"
+      "bytes": 47570,
+      "sha256": "d679d4a9c4f22535af9a6f5fd381be7d34ec871fc71a1426533d27e44ab3a48f"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/program-dashboard.tsx",
@@ -25529,8 +26117,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/SovereignPlatformNetwork.tsx",
       "mode": "100644",
-      "bytes": 25411,
-      "sha256": "5a86fb8383307cee9c5ac9bd5f3d5e615f8bf70923707b2a8502b5bc41d067e8"
+      "bytes": 25234,
+      "sha256": "e348163e249e3acf5e65e17a095920828e44dff4f26e30e84d443240fb6b3c5e"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/SovereignSiteComposer.tsx",
@@ -25767,6 +26355,12 @@
       "sha256": "1ee4adb963d5f9ea193f7164850b963dc26cc64fad6547635cfee895e47373b4"
     },
     {
+      "path": "artifacts/guardian-qs/src/pages/WithdrawnHomeNetworking.tsx",
+      "mode": "100644",
+      "bytes": 1442,
+      "sha256": "334201a9bad6362d88832d8455ca3e4f8113d7d07d26f2962e0d5c4ee84cf938"
+    },
+    {
       "path": "artifacts/guardian-qs/src/pages/WorkstationMesh.tsx",
       "mode": "100644",
       "bytes": 34294,
@@ -25815,6 +26409,12 @@
       "sha256": "73ba6229c1e0079ada9eb5f00925035d2d02b71dd4e85603ed89345dfb53bc8e"
     },
     {
+      "path": "artifacts/guardian-qs/tsconfig.full-hub-guide-check.json",
+      "mode": "100644",
+      "bytes": 208,
+      "sha256": "b174743859eb7b67136e3e916acc9c0b0ebcacd958a112d3c556733b6846a341"
+    },
+    {
       "path": "artifacts/guardian-qs/tsconfig.governance-navigation.json",
       "mode": "100644",
       "bytes": 320,
@@ -25833,10 +26433,22 @@
       "sha256": "b78ba75cbb00f33208c9a5fc076581a0afa37866cadb5cf394430bb204a89f24"
     },
     {
+      "path": "artifacts/guardian-qs/tsconfig.mac-publisher-check.json",
+      "mode": "100644",
+      "bytes": 214,
+      "sha256": "b8601bee431a39e23d7fcb6653e13665db21e21c6ff27ed67a411ed70c740c08"
+    },
+    {
       "path": "artifacts/guardian-qs/tsconfig.network-control.json",
       "mode": "100644",
       "bytes": 245,
       "sha256": "bbcfd3c77a0a7a7b375cfd5c39ab54843f7fece7c723bc50c231d96f91c750f0"
+    },
+    {
+      "path": "artifacts/guardian-qs/tsconfig.nucleus-bandwidth-check.json",
+      "mode": "100644",
+      "bytes": 214,
+      "sha256": "90fd6396bb86eff68f60497899930be3709ee2ac8d1c4620df2400e8fd420588"
     },
     {
       "path": "artifacts/guardian-qs/tsconfig.telemetry.json",
@@ -25949,8 +26561,14 @@
     {
       "path": "artifacts/kojie-talent-scout/src/App.tsx",
       "mode": "100644",
-      "bytes": 19852,
-      "sha256": "5bc373f27d9652edf502bf8ebd0482c6daf109f0313e235f13abc3133790fa84"
+      "bytes": 20087,
+      "sha256": "9025ce4580e28ec41b5e94adee312a2218ee866237275fdda8406ba05426e7ce"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/components/ApplicationEditor.test.tsx",
+      "mode": "100644",
+      "bytes": 2523,
+      "sha256": "c3c6c184a854c170aab628c0df2e946bb8650ecabcf528a3314927c9c017ce33"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/components/ApplicationResumeLink.test.tsx",
@@ -25967,14 +26585,26 @@
     {
       "path": "artifacts/kojie-talent-scout/src/components/CandidateCareerWorkspace.test.tsx",
       "mode": "100644",
-      "bytes": 3227,
-      "sha256": "42608324fc43f6df2cb4f35baa9b331064ab378ca968149bbf0184aeb70ef261"
+      "bytes": 3337,
+      "sha256": "475940413ab7d9d103805119a6016980b764614b1de6a74560f70fe6fc7fadf5"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/components/CandidateCareerWorkspace.tsx",
       "mode": "100644",
-      "bytes": 19033,
-      "sha256": "71a21c89bbca040b99307938871c18d6cf50d595da062995f67557d2faeae3ad"
+      "bytes": 27085,
+      "sha256": "d08643d1683eb8e60b3175d8054412292e84752f0c85a58c3f6499a63aac917f"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/components/CandidateCrmBridge.test.tsx",
+      "mode": "100644",
+      "bytes": 4639,
+      "sha256": "80fceecc12576ee0fcc5e276da88ed642ba4a3ff17b6d5bc3abe7ea323f0a8fa"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/components/CandidateCrmBridge.tsx",
+      "mode": "100644",
+      "bytes": 8951,
+      "sha256": "89804277f286d2cb0a534fb9e60015757f8e823fc3a89e5803aefa8b52f7d1d2"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/components/CandidatePlanPanel.tsx",
@@ -26009,14 +26639,20 @@
     {
       "path": "artifacts/kojie-talent-scout/src/components/layout/AppLayout.test.tsx",
       "mode": "100644",
-      "bytes": 1990,
-      "sha256": "5a8f59524106e1581a942ae493f1651939d79a211cb980c4e0a77aa0f33e3248"
+      "bytes": 1957,
+      "sha256": "ee98156428df53b3d6249f6f3e47285a1c130e965271ff438018dc3ba0ac29d1"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/components/layout/AppLayout.tsx",
       "mode": "100644",
-      "bytes": 9339,
-      "sha256": "92d184ff7952cb7bf888e953a0357b72256329e2c5d9f8117acee7f521b1910e"
+      "bytes": 9238,
+      "sha256": "1c462f1ef87ce176236f2d75e3b31d70424d02e355b67f0577abcaded8378e0a"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/components/layout/readability.test.ts",
+      "mode": "100644",
+      "bytes": 1035,
+      "sha256": "108cd7f749a21bb8ccb91a73839effe44e5ea0e6459bfc2ca047bd0588f04d12"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/components/Logo.tsx",
@@ -26025,16 +26661,22 @@
       "sha256": "fa859623735669320618990838959b3463eb741e6a1e470dff2c6fa1f4fa89df"
     },
     {
+      "path": "artifacts/kojie-talent-scout/src/components/ManualJobForm.test.tsx",
+      "mode": "100644",
+      "bytes": 1488,
+      "sha256": "5bd3a8237f45b7d43b85a33de17ffd2375fbcafb815723239089fe1437b41153"
+    },
+    {
       "path": "artifacts/kojie-talent-scout/src/components/MoodBoardDialog.tsx",
       "mode": "100644",
-      "bytes": 11733,
-      "sha256": "45e72a49cbd4ce0d90f4b6e154de03c6a0dcea2c2d7e76dc4911b445645ea2f7"
+      "bytes": 11711,
+      "sha256": "dfd2016ca8ba6e21ce04d1560adfc9c15b1b2aaf6cecd1f7ea70d9c6d68a9151"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/components/PatentBadge.tsx",
       "mode": "100644",
       "bytes": 1693,
-      "sha256": "ddedae50bb09f4497e0271078e7c10ed57a1e729fb7044904f323f5678f35388"
+      "sha256": "f18b64af8b9a78301750faaba2af02b07093ed90f7ddc68eff16c816ecaccabb"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/components/PaywallGate.test.tsx",
@@ -26046,7 +26688,7 @@
       "path": "artifacts/kojie-talent-scout/src/components/PaywallGate.tsx",
       "mode": "100644",
       "bytes": 10183,
-      "sha256": "9013ce2274c9575f0701490f2c62afd9eed9a7241f8c8c1bbd09a4e20df52a08"
+      "sha256": "7e5342562cc6cec6a9833e0a54f389656bbbae3121a6bd69f7f1dc8d3e14e286"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/components/RccrChainTab.tsx",
@@ -26064,13 +26706,43 @@
       "path": "artifacts/kojie-talent-scout/src/components/RecruitingKpiPanel.tsx",
       "mode": "100644",
       "bytes": 6102,
-      "sha256": "c8d3ca855d640056fee4ac7dc3155c6db14bedf397240ffb1938daea13c52a49"
+      "sha256": "092672f94f15d1b4386db94370d67831636a3c55f54f7ff6f534574201bcef6e"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/components/RecruitingNav.tsx",
       "mode": "100644",
-      "bytes": 4415,
-      "sha256": "8bac7b57b6f74118d9cd73b9e0bf9117464754166cc9b2d57c0b42492f5bd867"
+      "bytes": 4445,
+      "sha256": "de07c49ce6ee21715469c854dea12363385917f4001870546a1bd502a940d682"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/components/ResumeBatchUpload.contact.test.tsx",
+      "mode": "100644",
+      "bytes": 2581,
+      "sha256": "ed9d955b02adef0e16b0f087f171d4162f8aff0e297e90ad4d063c9cfbeb22d8"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/components/ResumeBatchUpload.test.tsx",
+      "mode": "100644",
+      "bytes": 8630,
+      "sha256": "185b49100ae80bcfc6992fc845a9507af8b3518be1f2ffe27cd90f4261673d8e"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/components/ResumeBatchUpload.tsx",
+      "mode": "100644",
+      "bytes": 14604,
+      "sha256": "012d37016b2b5d84c3f2e8e63c6088c10b3380a86e5cbdaccb74130a6275d7fe"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/components/ResumeIntake.test.tsx",
+      "mode": "100644",
+      "bytes": 4638,
+      "sha256": "b94172ce437290a0a82c70ce51b32c9bf078b6c2516fe038c503cd66af6afd64"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/components/ResumeIntake.tsx",
+      "mode": "100644",
+      "bytes": 12917,
+      "sha256": "32c8b3f59102543b166500dbdf098cb390ab468063bd47a90914f9c5c99ddee6"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/components/ScoutBulkImport.tsx",
@@ -26409,6 +27081,18 @@
       "sha256": "ce6afa34fb9dae51053a863b4c3f7c6e55f3da23b00149f31a8e4402bc963be0"
     },
     {
+      "path": "artifacts/kojie-talent-scout/src/components/VaultResumeEditor.test.tsx",
+      "mode": "100644",
+      "bytes": 5439,
+      "sha256": "f2658ad45bcc3dc385f32184c25e3df560eac9eee04abd5da0fd7bb20cb6a1b0"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/components/VaultResumeEditor.tsx",
+      "mode": "100644",
+      "bytes": 5904,
+      "sha256": "e5a9d293a27d981fc48462a92c840086353db324cdb10816096cd237d5ebd028"
+    },
+    {
       "path": "artifacts/kojie-talent-scout/src/data/verticals.ts",
       "mode": "100644",
       "bytes": 20420,
@@ -26435,14 +27119,20 @@
     {
       "path": "artifacts/kojie-talent-scout/src/index.css",
       "mode": "100644",
-      "bytes": 4562,
-      "sha256": "85d18776fe9a3dcce96257e0f736182dabdd496bf8a94a57e1c6a1455cb87907"
+      "bytes": 9339,
+      "sha256": "9cc4d80528593b86f32ff667294a7b7b099910aed594f79bd601df0aff56f696"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/lib/analytics.ts",
       "mode": "100644",
       "bytes": 932,
       "sha256": "5de9c14ffaea44205d09d67ffdecd715c6fd4ddb689674300730f53590f8b311"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/lib/api.resume-upload.test.ts",
+      "mode": "100644",
+      "bytes": 4708,
+      "sha256": "0e9ea5d0204263098a81d6d5c020760cb32c6a6f0fd9cc36d4dc1367ceb164aa"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/lib/api.scoutCandidates.test.ts",
@@ -26453,8 +27143,8 @@
     {
       "path": "artifacts/kojie-talent-scout/src/lib/api.ts",
       "mode": "100644",
-      "bytes": 69126,
-      "sha256": "ab6d8f791d0dde5a7e66725e53d2200ce9d9329b959200c6e118769cd3f73ff3"
+      "bytes": 73224,
+      "sha256": "48595039dc93e9d43236c75e8eadd2048993f8cfcffe5dd0f2cd07e02d9fc4a8"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/lib/auth.ts",
@@ -26465,8 +27155,8 @@
     {
       "path": "artifacts/kojie-talent-scout/src/lib/careerApi.ts",
       "mode": "100644",
-      "bytes": 4394,
-      "sha256": "0db3c81e175d9bff50b93e2dbd60fa7a59746f82af67e4431ad799a3df62a222"
+      "bytes": 6567,
+      "sha256": "010cda6db0c87eebd0f0de9b3e925d498bb55325fda67334d583308b35ba7752"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/lib/dailyBriefSchedule.ts",
@@ -26483,8 +27173,8 @@
     {
       "path": "artifacts/kojie-talent-scout/src/lib/jobsShared.ts",
       "mode": "100644",
-      "bytes": 5041,
-      "sha256": "533259a56cb5e4c6f33da93183288e530d6fef0dd613b6b5e8b31bf158413bfb"
+      "bytes": 5038,
+      "sha256": "87ee1e50fa4fd67c6b8779d83d3e1770ae62a8014f970dc7411f5a2839e7bcaf"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/lib/moodboard-export.ts",
@@ -26521,6 +27211,12 @@
       "mode": "100644",
       "bytes": 1570,
       "sha256": "30f56c92d8e4b34f4b45da5f5ce84dc1d011c51dd8d08bf0fbd92bff17608577"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/lib/reviewRoutes.ts",
+      "mode": "100644",
+      "bytes": 891,
+      "sha256": "b2434fb7b242b6f1b78d3e1d25619294594b6a2186d9d801fe8e431a2852771e"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/lib/scout-workspace-api.ts",
@@ -26645,8 +27341,8 @@
     {
       "path": "artifacts/kojie-talent-scout/src/pages/__tests__/Home.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 871,
-      "sha256": "13fd1e3fd8a890473d4efba88e10d64894adfc1e116df558b6c8264f2fce7531"
+      "bytes": 1207,
+      "sha256": "e460b2a2b8ae4579648d6422f8ebdc1e00a4b4e9ef570226729babcd92fcb06f"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/__tests__/HowItWorks.smoke.test.tsx",
@@ -26693,8 +27389,8 @@
     {
       "path": "artifacts/kojie-talent-scout/src/pages/__tests__/ResumeVault.test.tsx",
       "mode": "100644",
-      "bytes": 6390,
-      "sha256": "2c58d83466ca216621703d16aeb63259477cc7f121ed36d6becf2ecea3405dcf"
+      "bytes": 6724,
+      "sha256": "26b264d2cd4457455c75a063d896fef5d4c54ff3e6a229fceab25faf1a4895db"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/__tests__/Vertical.smoke.test.tsx",
@@ -26724,7 +27420,7 @@
       "path": "artifacts/kojie-talent-scout/src/pages/app/CandidatePack.tsx",
       "mode": "100644",
       "bytes": 58831,
-      "sha256": "914817f60a9401098b6979eccf73cfaf221dac294e08641a0860530e1f3abb46"
+      "sha256": "0da66c590bb9df2b7f77008d3a88cb7051aeb90d0472b1f97f0cea0b5a5f5c4a"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/app/CandidatePacks.tsx",
@@ -26737,6 +27433,18 @@
       "mode": "100644",
       "bytes": 22758,
       "sha256": "df36c17416b1aa97e307cd778f4af19ddae4538645827fdb20796934a4ad3c88"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/pages/app/DraftReviews.test.tsx",
+      "mode": "100644",
+      "bytes": 3449,
+      "sha256": "e3bcfd5251f967e3d79b00f0d443d4dbd0056c8daf873e4351ed27b4e81aa796"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/pages/app/DraftReviews.tsx",
+      "mode": "100644",
+      "bytes": 1922,
+      "sha256": "ab466a3db803bfd0840fac4c60e9ba5a3058e2d3a4f60d24ee34838a0861cbf3"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/app/Feedback.tsx",
@@ -26753,8 +27461,8 @@
     {
       "path": "artifacts/kojie-talent-scout/src/pages/app/Inbox.tsx",
       "mode": "100644",
-      "bytes": 79485,
-      "sha256": "267910b720026fb4c2175edfa3a49e9e2b4aee935d53482a573d3b280a082697"
+      "bytes": 79515,
+      "sha256": "ba6b62af258c0cf41f7b83eb337972bb8590afcb89b8de6f475cc5d979a21680"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/app/MoodBoard.tsx",
@@ -26777,14 +27485,14 @@
     {
       "path": "artifacts/kojie-talent-scout/src/pages/app/OutreachReviews.test.tsx",
       "mode": "100644",
-      "bytes": 4401,
-      "sha256": "5d22999519ffdcc31e98725f8a01599b90aa407e0e3eb81988443bcbd3bcf905"
+      "bytes": 4421,
+      "sha256": "b56777a96dbc32b92a6a5ec555b99d2d02e427b1e4df9720e278b728a47d2872"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/app/OutreachReviews.tsx",
       "mode": "100644",
-      "bytes": 19176,
-      "sha256": "4d65f691066cc1adce8efd926733213263bbb5c7f7024d11ff34228cf3a910e5"
+      "bytes": 19133,
+      "sha256": "8564063a7bb1764e1a3e2250e09a566d247585da8511d718acd0ed3143072d8d"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/app/Pipeline.tsx",
@@ -26793,28 +27501,40 @@
       "sha256": "abbcfad384e1070cfa76cc87a177ee1609fc3670ea732d467019dc638c59968a"
     },
     {
+      "path": "artifacts/kojie-talent-scout/src/pages/app/Readiness.test.tsx",
+      "mode": "100644",
+      "bytes": 5024,
+      "sha256": "ba14c9e68079693028d1e87791d096b0ae74db13e78172a28f47cdde9fa3c657"
+    },
+    {
+      "path": "artifacts/kojie-talent-scout/src/pages/app/Readiness.tsx",
+      "mode": "100644",
+      "bytes": 9277,
+      "sha256": "cbc95eb90d4a059d50bacf7e2dbd8f4969e1a886dedc8f8acd425aaaeaecc11c"
+    },
+    {
       "path": "artifacts/kojie-talent-scout/src/pages/app/ResumeVault.tsx",
       "mode": "100644",
-      "bytes": 27812,
-      "sha256": "0947ee288c093d9a5a44362bf247ca015fa8052a71ede85f349fa1cc1028adfe"
+      "bytes": 30022,
+      "sha256": "1f4ae10791d5c2a4a7cb8801e79102f3d71d86af2191d4b84aeda70833bb3838"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/app/Scorecard.tsx",
       "mode": "100644",
-      "bytes": 66087,
-      "sha256": "e392326d9e62f9aabd06878f65c12e511c8171087ff32fe5f5e3c4e985727ac9"
+      "bytes": 66115,
+      "sha256": "901fcae2c3487d5ae933ec3b7f31baa0d1cf1bd707cecdb03a95de09a66036b5"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/app/ScoutDetail.tsx",
       "mode": "100644",
-      "bytes": 85352,
-      "sha256": "1a6523a4d1015f2defa1d4e096785638be5583942447d0862bb26fe39eb53fc4"
+      "bytes": 81788,
+      "sha256": "7b12e9713d5b0b16fa8c04fb0a7c0a0d54d0f6e0b8bf64bb65955b96d48f884b"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/app/Scouts.tsx",
       "mode": "100644",
-      "bytes": 89824,
-      "sha256": "64d400d414e97b3fc629fe4c3d8923fabb623e3978c1d5ed4ac044cf89ec3a55"
+      "bytes": 90084,
+      "sha256": "0d9e4387984d0dba6dd34377290414c6ff9237dd1b26f7d0baa5fa055af2112f"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/app/Sources.tsx",
@@ -26826,13 +27546,13 @@
       "path": "artifacts/kojie-talent-scout/src/pages/app/SpiderClaw.tsx",
       "mode": "100644",
       "bytes": 36855,
-      "sha256": "336ac7f4468c9c5c94ca34bd2eae896f607fded6f90a48c61ca683c822597198"
+      "sha256": "b5aebb3db4c58d95e0fb278f8cef6b0820efdcfc67ca969c12444dad0ec5e304"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/app/SpiderClawDeploy.tsx",
       "mode": "100644",
       "bytes": 15673,
-      "sha256": "65dbc95f6c78137e2813d453263c1be45d5eea23fad57183be7e497f316822cc"
+      "sha256": "1620cac8effb4a92ab332440e6e4401743773e78a78e9ef2aa7dcfdfc882e0a0"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/app/SpiderClawOps.tsx",
@@ -26862,7 +27582,7 @@
       "path": "artifacts/kojie-talent-scout/src/pages/BrownAi.tsx",
       "mode": "100644",
       "bytes": 31845,
-      "sha256": "95eebfe3a33fd77e9539d1c99aba5428b1a49748dd03ace39b5466769fb091d0"
+      "sha256": "e40706595730e5bcefe6ca5c01f2665b1e99f2a65939aba1d0ca33446f26711b"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/Bundle.tsx",
@@ -26879,14 +27599,14 @@
     {
       "path": "artifacts/kojie-talent-scout/src/pages/Home.tsx",
       "mode": "100644",
-      "bytes": 58261,
-      "sha256": "172e9204f46e18587894f0f756833747c8fcf82375260eb66d499d76b2cf96cb"
+      "bytes": 52181,
+      "sha256": "0c6337ae9653f85afd19175caf72b05214ec827d97b8ae3a1a7197aa98397d95"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/HowItWorks.tsx",
       "mode": "100644",
-      "bytes": 18398,
-      "sha256": "e506cde0af48b15e7c066179af846370d16cd7893a4d2416d543ac91841ab495"
+      "bytes": 18412,
+      "sha256": "599c699c19811f67e523b9e0792165fd1c51948f00982abb506b0b7248b0ef6e"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/Jobs.tsx",
@@ -26904,7 +27624,7 @@
       "path": "artifacts/kojie-talent-scout/src/pages/Match.tsx",
       "mode": "100644",
       "bytes": 31353,
-      "sha256": "5910ba4621efdad3c23dd9b734f20db65a1fbe588d2690863f234e1b3693f176"
+      "sha256": "ddcf05ebd28584bad1af3988fec24e99c195bdfd79529c4e2bf2d275635fe5bc"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/pages/not-found.tsx",
@@ -26945,8 +27665,8 @@
     {
       "path": "artifacts/kojie-talent-scout/vitest.config.ts",
       "mode": "100644",
-      "bytes": 424,
-      "sha256": "353da29f6a613acb744385e29b9bf164ec830497fcceee953a7ebfe4bcf28aca"
+      "bytes": 522,
+      "sha256": "c2b076311b44192c63cade7fbf1ccc6f6fc8e06bcdd270ebd65dab8b0f16fabd"
     },
     {
       "path": "artifacts/kojie-tools/.replit-artifact/artifact.toml",
@@ -34883,8 +35603,8 @@
     {
       "path": "deploy/airgap/out/sbom.spdx.json",
       "mode": "100644",
-      "bytes": 39907,
-      "sha256": "b664cfbd962c88741277e43cf4d7283b7856626e818a7c767d8e85258556ccd2"
+      "bytes": 41729,
+      "sha256": "ca734742e1b26a9e3125e0607a117a7a39962375af58fbc76a98c3ee68d9ba93"
     },
     {
       "path": "deploy/airgap/README.md",
@@ -35385,6 +36105,18 @@
       "sha256": "00667041bd252416777350eddca981e0f1baff59c45d75d12f7db78dd24c7457"
     },
     {
+      "path": "docs/defense/ai-escape-reconciliation.md",
+      "mode": "100644",
+      "bytes": 7669,
+      "sha256": "ae72b925397e522ab835e19872092323891b7c9af629c75a3da93e7458b35519"
+    },
+    {
+      "path": "docs/defense/qualification-manifest.json",
+      "mode": "100644",
+      "bytes": 3801,
+      "sha256": "628da0d44e7ad128c250e1ed226a8b94a737d1d17a7a3160b647829f6748dd7a"
+    },
+    {
       "path": "docs/offline-edition/BOOT_DISCOVERY_APPROVAL_CONTROLS.md",
       "mode": "100644",
       "bytes": 4940,
@@ -35399,8 +36131,8 @@
     {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 5152,
-      "sha256": "0648f61002ab5b4cd9445673b8c741c8c97589aea4545e3968c12a65df65ddb8"
+      "bytes": 17177,
+      "sha256": "0c51a373465c7cd2d081a62e22d714075d4dd7006af8fea648642ec531c934ce"
     },
     {
       "path": "docs/offline-edition/GP_RTOS_BRIDGE_HANDOFF_CHECKLIST.md",
@@ -35419,6 +36151,12 @@
       "mode": "100644",
       "bytes": 14574,
       "sha256": "e90171df6ab20ca58996b7ff54f67c0df5450b2e332ecaa927440e65293769f4"
+    },
+    {
+      "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
+      "mode": "100644",
+      "bytes": 7578,
+      "sha256": "2a4f708a991432c5a19f2213b25d44bb62826bd82e2fbd60c89cbf4e7db7a8c3"
     },
     {
       "path": "docs/offline-edition/HUB_BOUNDED_AGENT_EVIDENCE.md",
@@ -35521,6 +36259,18 @@
       "mode": "100644",
       "bytes": 8753,
       "sha256": "21560233d8de8e9eaca750c181a41f128cc174b7b963f4bef3e2acab9d8f6461"
+    },
+    {
+      "path": "docs/offline-edition/MAC_MINI_PI1_WIRED_OPERATIONS.md",
+      "mode": "100644",
+      "bytes": 14412,
+      "sha256": "d5db21f7c8f0891ef7672ee76d369ea1751697774095be5fe6bb71e51190c13b"
+    },
+    {
+      "path": "docs/offline-edition/mac-mini-demo-preparation-observation.json",
+      "mode": "100644",
+      "bytes": 7749,
+      "sha256": "1cc288e8ee3b6751568f121e9e6a2f58eabc49691423760b045156a851d0d6d9"
     },
     {
       "path": "docs/offline-edition/MACBOOK_BASELINE_PREPARATION.md",
@@ -35939,20 +36689,20 @@
     {
       "path": "lib/api-client-react/src/generated/api.schemas.ts",
       "mode": "100644",
-      "bytes": 129025,
-      "sha256": "5a9a48b69365c1a292e52336291a335437785d59613182151f7db81e38ee0a53"
+      "bytes": 140973,
+      "sha256": "28cf6f4e473a948e8bb00eeca7efe961a86d56bc80bbd1355280d16d254da86e"
     },
     {
       "path": "lib/api-client-react/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 447441,
-      "sha256": "6105a8e0dc2e7f5320e821c0b5a65a23a3aafad39d3402523d9295d71f6ca43c"
+      "bytes": 506864,
+      "sha256": "2b130f0c2f4176912159b89eb9e41fd9af61fe1d3980365471b4330440d348e0"
     },
     {
       "path": "lib/api-client-react/src/index.ts",
       "mode": "100644",
-      "bytes": 208,
-      "sha256": "6a90be88afd6abe4e86ee99a375abe40a12281824c41aaeb9355860d541b50fe"
+      "bytes": 291,
+      "sha256": "122d769dee4c917679140d5725e3a81a8ac3020c6499ad4e134f924cb6af7c4d"
     },
     {
       "path": "lib/api-client-react/src/local-operator-gate.ts",
@@ -35963,8 +36713,14 @@
     {
       "path": "lib/api-client-react/src/local-operator.ts",
       "mode": "100644",
-      "bytes": 7369,
-      "sha256": "937c0832405035be85d86da71e2ad1f4b921d8f87b4b4eba4a2895ec73f64ed3"
+      "bytes": 7907,
+      "sha256": "abcf9c9b2b8e4bf128f16e92cf30b086b4fab28d8bd5742103afcb83d57c4c4a"
+    },
+    {
+      "path": "lib/api-client-react/src/nucleus-bandwidth.ts",
+      "mode": "100644",
+      "bytes": 3305,
+      "sha256": "d8ff88abe5b4c92385f9c623f70ea29f9064d16592e309d23dbf9381966e2d33"
     },
     {
       "path": "lib/api-client-react/tsconfig.json",
@@ -35981,8 +36737,8 @@
     {
       "path": "lib/api-spec/openapi.yaml",
       "mode": "100644",
-      "bytes": 276722,
-      "sha256": "fee9481f64512b53065798b97137ffcb11d1519d9a983221aa384f314f09ba1c"
+      "bytes": 305829,
+      "sha256": "b2d3dbe80b884dcd5081ffdb38af64ca59cb09b48c576403c6a96b9f297bbca9"
     },
     {
       "path": "lib/api-spec/orval.config.ts",
@@ -36005,8 +36761,8 @@
     {
       "path": "lib/api-zod/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 217154,
-      "sha256": "ce313bf5867b1daf4b7aecdaca13b2713ca62bdcb6a011c7cb0d26cf4b868934"
+      "bytes": 238286,
+      "sha256": "b51dcc983a222c545d433a770c9f0653f71088fca9b4b5d0e15e53519bf2c8b9"
     },
     {
       "path": "lib/api-zod/src/generated/types/agentResult.ts",
@@ -36091,6 +36847,48 @@
       "mode": "100644",
       "bytes": 484,
       "sha256": "982e56457299ffce248439330f78734943e9b98b8eeda2a64c92db4e50ce3d75"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/candidateBridgeInput.ts",
+      "mode": "100644",
+      "bytes": 337,
+      "sha256": "eddade6876b467e885bbf414a11d01dfb0d4879e08909003f7b6bf2eaf2a27fd"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/catalogRuntimeReadiness.ts",
+      "mode": "100644",
+      "bytes": 1406,
+      "sha256": "5d3523558a16312ac5695854059c634ac0c3dd8a9e8a6acbf31f5b2d20a573d3"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/catalogRuntimeReadinessAcceptanceState.ts",
+      "mode": "100644",
+      "bytes": 485,
+      "sha256": "6a3ec794300dd84037f2ea0ba2953f9e139f047611f4283f320a0f80eeeaac01"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/catalogRuntimeReadinessInstalledRuntimeState.ts",
+      "mode": "100644",
+      "bytes": 535,
+      "sha256": "3a77a09541a9efe8dc68b6980dabe6b334f73d3ad4ce7f257a029236e168e462"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/catalogRuntimeReadinessOwnerSource.ts",
+      "mode": "100644",
+      "bytes": 413,
+      "sha256": "4f90b1fe0ce18ab378aaf573bf549dc2e1cc29607401125ace3d5aefda57848a"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/catalogRuntimeReadinessSchema.ts",
+      "mode": "100644",
+      "bytes": 421,
+      "sha256": "93646967931ec9d110dfa83d7da7c127d488eec92299d3a9547ce9accce15c58"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/catalogRuntimeReadinessVerigateEvidenceState.ts",
+      "mode": "100644",
+      "bytes": 525,
+      "sha256": "6c6b0aef205343ccc0ff7fa6fe00e6796671c0fea3b364b3b8a8ec2322f44fc4"
     },
     {
       "path": "lib/api-zod/src/generated/types/checkOTComplyReadObservationBody.ts",
@@ -36453,6 +37251,48 @@
       "sha256": "f1e8b6d3555e91d11c83a5719fc69dc90e3eb11d6d46188a71ef50912e1ebee5"
     },
     {
+      "path": "lib/api-zod/src/generated/types/crmCandidate.ts",
+      "mode": "100644",
+      "bytes": 582,
+      "sha256": "e57a487dd6c20bdfac9e6a581ca87723754eb83ec8a047cfcfe8bef259b97ba7"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/crmCandidateDetail.ts",
+      "mode": "100644",
+      "bytes": 421,
+      "sha256": "882c7d530ab0b0c8e63d2050fe2fab414f4c0bd03f9d8510f2992372ef0d7270"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/crmCandidateEvent.ts",
+      "mode": "100644",
+      "bytes": 512,
+      "sha256": "0887c30273588f3353894ff2a3aef3b92213d88b7baf3d0418259698cbdb982c"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/crmCandidateEventDetails.ts",
+      "mode": "100644",
+      "bytes": 231,
+      "sha256": "122e8d9c38f0b4bc505af558187d20c4a5ff286ed3e007f5380c80c126c7897d"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/crmCandidateList.ts",
+      "mode": "100644",
+      "bytes": 318,
+      "sha256": "9b6430775e419bb6a344c212ddfae7e2f2c4d523dd84abbf8f1f8827058526b7"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/crmCandidateStage.ts",
+      "mode": "100644",
+      "bytes": 447,
+      "sha256": "14556dd4688020453bded3f797fc3a9e991384f49e2519b81cc5e617541b88b8"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/crmCandidateUpdate.ts",
+      "mode": "100644",
+      "bytes": 410,
+      "sha256": "d5cdaf15f5f143448b00ed4d4ab45881207ce1b20e7b4b13783b99b0816b252e"
+    },
+    {
       "path": "lib/api-zod/src/generated/types/crmContact.ts",
       "mode": "100644",
       "bytes": 928,
@@ -36679,6 +37519,12 @@
       "mode": "100644",
       "bytes": 240,
       "sha256": "31c28b06bcea77302fed430bd01589929c9e0ac7e16ce62538ed438f76b56d14"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/findRecruitingCandidateCrmLink200.ts",
+      "mode": "100644",
+      "bytes": 303,
+      "sha256": "0d5b539bb131ed4c0908280b7dd1d6e0d49773707222b87f5ae6c1b563e5af43"
     },
     {
       "path": "lib/api-zod/src/generated/types/forbiddenResponse.ts",
@@ -37221,6 +38067,12 @@
       "sha256": "e2bd04d1b3f7a627be060e4cd94e518af35af368ff42031a9bba97e820121237"
     },
     {
+      "path": "lib/api-zod/src/generated/types/getCrmCandidateRelationshipParams.ts",
+      "mode": "100644",
+      "bytes": 263,
+      "sha256": "8fd13bfbe887389261867b6ae3501cedba58cf1337bfbd69a8bbb5acc20785e7"
+    },
+    {
       "path": "lib/api-zod/src/generated/types/getLocalGovernorEvidenceParams.ts",
       "mode": "100644",
       "bytes": 255,
@@ -37351,6 +38203,42 @@
       "mode": "100644",
       "bytes": 307,
       "sha256": "898d7674a6391dd1c2945fbd68d986e01f9a8fc5a8064ffb5d56c9b67c85c6af"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/getRecruitingResumeBaseline200.ts",
+      "mode": "100644",
+      "bytes": 1318,
+      "sha256": "411ac206b18d53395796fc14051cb3d5140b2ff8fc4666427822519a083b5c7d"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/getRecruitingResumeBaseline200ContactsWithoutResumeItem.ts",
+      "mode": "100644",
+      "bytes": 262,
+      "sha256": "afa3d1bb23208e303c15f0f407ead8e35d5d7bcf07f3ac69ed8ce29476011810"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/getRecruitingResumeBaseline200LegacyHistoryItem.ts",
+      "mode": "100644",
+      "bytes": 254,
+      "sha256": "e98d49b52bd07508ea9487a8248be46059eaee0b6460a2d1389d79c2f23b10d8"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/getRecruitingResumeBaseline200PortalApplicationsItem.ts",
+      "mode": "100644",
+      "bytes": 259,
+      "sha256": "998c3355c1e2af8c2262a89eaa4a3b40e86fdb690266346e25a3075f9333a4d2"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/getRecruitingResumeBaseline200ReceivedApplicationsItem.ts",
+      "mode": "100644",
+      "bytes": 261,
+      "sha256": "bb1a22120a6d19e3d55034e55c2809773a7a7b0ee1ca6097823963bc3e6b8828"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/getRecruitingResumeBaseline200UnlinkedResumesItem.ts",
+      "mode": "100644",
+      "bytes": 256,
+      "sha256": "2d3da3eca99a0483ab2fd2cfdfe35321e47aec0ce1990df31307b56a3a7c998a"
     },
     {
       "path": "lib/api-zod/src/generated/types/getScoutCandidateTracking200.ts",
@@ -37799,8 +38687,44 @@
     {
       "path": "lib/api-zod/src/generated/types/index.ts",
       "mode": "100644",
-      "bytes": 23935,
-      "sha256": "340e055c9669e0d8117c6b72ba96e410844f26f57bd9155f56adcb03f6533e20"
+      "bytes": 26626,
+      "sha256": "119bf40e1ee89f85a5d1a3869421a84944c4fdfd47af3a4f3338f197540ebf6a"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/intakeRecruitingReceivedApplication200.ts",
+      "mode": "100644",
+      "bytes": 315,
+      "sha256": "2163d646718a904215d76925dc7db9897015ac37b683a3466c93fd172394c38c"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/intakeRecruitingReceivedApplicationBody.ts",
+      "mode": "100644",
+      "bytes": 265,
+      "sha256": "351ca1a0b46703c75513d0383474b46843d19a7b0d1700479e4bf9ae932f6cb7"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/linkRecruitingHistoricalPipelineResume200.ts",
+      "mode": "100644",
+      "bytes": 265,
+      "sha256": "66b3ef6230b9c1e7b05749ff5b68ee9b5b7b1ba1560ec732c90248820578d0f8"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/linkRecruitingHistoricalPipelineResumeBody.ts",
+      "mode": "100644",
+      "bytes": 247,
+      "sha256": "f07de2de0f2f2080ba3791e3798458b2f8e9716c470417e93afdfe629fe48481"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/linkRecruitingResumeCandidate200.ts",
+      "mode": "100644",
+      "bytes": 258,
+      "sha256": "7304ed6c37d882ee82d9fd162fbb20ad260ffc4340e8e7977bfeeb8362431bf2"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/linkRecruitingResumeCandidateBody.ts",
+      "mode": "100644",
+      "bytes": 258,
+      "sha256": "5dc4866e748a2dae06ee4748ae912a69a0030019d081010cfb2f3966b96325c1"
     },
     {
       "path": "lib/api-zod/src/generated/types/listCnAuditParams.ts",
@@ -37813,6 +38737,12 @@
       "mode": "100644",
       "bytes": 260,
       "sha256": "a63bdca61a6892ff56d41ebe2e3f02beb71ec7d15ddccd2f10f189657971ccab"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/listCrmCandidatesParams.ts",
+      "mode": "100644",
+      "bytes": 302,
+      "sha256": "59bf4fce301493af42e6d5d092b130faebf07232203b2019ace8dfe130534843"
     },
     {
       "path": "lib/api-zod/src/generated/types/listCrmContactsParams.ts",
@@ -38181,6 +39111,36 @@
       "sha256": "04db928f738e4d0c04b016b9911b456a048b3fd9a36b010ef8b4b7b32c6d6548"
     },
     {
+      "path": "lib/api-zod/src/generated/types/networkNucleusCollectionInput.ts",
+      "mode": "100644",
+      "bytes": 240,
+      "sha256": "80766be022098c166388e5e3a2972ff52b6c90416de80d3c0d56878e0ded725f"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/networkNucleusEvidence.ts",
+      "mode": "100644",
+      "bytes": 432,
+      "sha256": "8f2f2a4187351341c247ee28337aab3681e9a34a31b59dcb0df0824389b93e1b"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/networkNucleusEvidenceReport.ts",
+      "mode": "100644",
+      "bytes": 235,
+      "sha256": "e6b11d79488e07133bff07aedbf42551ba3c3feccb05e16b771692fe3731c9e5"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/networkNucleusPath.ts",
+      "mode": "100644",
+      "bytes": 347,
+      "sha256": "b11f178c53c815f3eca1df6787056e5614cf54c4ca8aa81fede720883df19894"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/networkNucleusRecord.ts",
+      "mode": "100644",
+      "bytes": 608,
+      "sha256": "a5dd8621537fe5ae9509bb5cd73d69c02d708adcee5713953f69aa5cbb3d289a"
+    },
+    {
       "path": "lib/api-zod/src/generated/types/notFoundResponse.ts",
       "mode": "100644",
       "bytes": 304,
@@ -38481,10 +39441,58 @@
       "sha256": "6916058d0bfb88ec74f227974fa2e56f9bc242184461889d92d253714415bbe1"
     },
     {
+      "path": "lib/api-zod/src/generated/types/recruiterReadiness.ts",
+      "mode": "100644",
+      "bytes": 886,
+      "sha256": "dcbaab5eb3211621646df333622dcb9ea6f45a46343dc9cf0ba5a240c6e455aa"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/recruiterReadinessCheck.ts",
+      "mode": "100644",
+      "bytes": 478,
+      "sha256": "774fa19bbb783cfd31d5847b781735133f50d03dddaa418c3d380bf975ebf497"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/recruiterReadinessCheckStatus.ts",
+      "mode": "100644",
+      "bytes": 451,
+      "sha256": "571ced421e96236d3fff93460ed3dbdbbc307c80c98bc9155c6f20b147fb9bfd"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/recruiterReadinessCleanup.ts",
+      "mode": "100644",
+      "bytes": 621,
+      "sha256": "6ed686e457bf3df75397cefafb88f05aab6433220d4a27b4f52486dbf5620833"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/recruiterReadinessMailbox.ts",
+      "mode": "100644",
+      "bytes": 474,
+      "sha256": "ad927d019eb4a5c688597d911d031b465ccd2066bb5ef6fa0de4b206568c7645"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/recruiterReadinessMailboxAuthenticationStatus.ts",
+      "mode": "100644",
+      "bytes": 545,
+      "sha256": "d96862819f09e9a5eb439c4159731eccea59fdb092b36572124131a50228919d"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/recruiterReadinessScope.ts",
+      "mode": "100644",
+      "bytes": 395,
+      "sha256": "40c8c31b70ae8c2deeebcf4771dcc45017653c1a67c34eb36e449517e8a88e90"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/recruiterReadinessSummaryState.ts",
+      "mode": "100644",
+      "bytes": 447,
+      "sha256": "41cb81e96864f7c66f835012e6bab897e0290107462a06a5c0c79da60955ecd9"
+    },
+    {
       "path": "lib/api-zod/src/generated/types/recruitingCareerApplication.ts",
       "mode": "100644",
-      "bytes": 719,
-      "sha256": "22ebaf167932681c1f4e2000af91d5a40fe210b493e24695fe73260bb15f9bb7"
+      "bytes": 745,
+      "sha256": "25ad47dbf225fb14c919f1715992bc0ec5a21c3c4eaa89ec4af9f2a90f1595ab"
     },
     {
       "path": "lib/api-zod/src/generated/types/recruitingCareerApplicationEnvelope.ts",
@@ -38495,14 +39503,14 @@
     {
       "path": "lib/api-zod/src/generated/types/recruitingCareerApplicationInput.ts",
       "mode": "100644",
-      "bytes": 383,
-      "sha256": "0672f8e4bd4ca08d6c567ec377357891e9805eb3cb8d2f926ce69b297c1d5b02"
+      "bytes": 591,
+      "sha256": "d685bdebe2fc2682410b24942bf1a1f08e8a34c1501e4f9fbf0a2d8d4140aa71"
     },
     {
       "path": "lib/api-zod/src/generated/types/recruitingCareerApplicationSource.ts",
       "mode": "100644",
-      "bytes": 409,
-      "sha256": "3442cc34be8116c0482cad650e2c7b017f0ce970b6873457aa282ca536bb73db"
+      "bytes": 451,
+      "sha256": "cf77de7c6296a916c8b0f6b16788c84bf74f80fb2c0122854d80d41653d91e2b"
     },
     {
       "path": "lib/api-zod/src/generated/types/recruitingCareerApplicationStatus.ts",
@@ -38919,6 +39927,24 @@
       "sha256": "ff10c1c2acca0822faf9c62c71892c900789edce6a8d0ea68e9d0cec321b6844"
     },
     {
+      "path": "lib/api-zod/src/generated/types/uploadRecruitingCandidateResume200.ts",
+      "mode": "100644",
+      "bytes": 399,
+      "sha256": "cd849ea84205512cc85caa05676863acadde0e7bcd4cc45adaa8df70594ebae2"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/uploadRecruitingCandidateResume200Resume.ts",
+      "mode": "100644",
+      "bytes": 351,
+      "sha256": "73735c6aba50c02c0da7db951b27ae6656928ae1ead8c93a1ad2282ad13b50bd"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/uploadRecruitingCandidateResumeBody.ts",
+      "mode": "100644",
+      "bytes": 381,
+      "sha256": "7848c33bedfa6ca3ddfbe9189b17ed336f36d231e2eadba74df0c096c87c18ad"
+    },
+    {
       "path": "lib/api-zod/src/generated/types/uploadUrlRequest.ts",
       "mode": "100644",
       "bytes": 321,
@@ -38929,6 +39955,54 @@
       "mode": "100644",
       "bytes": 337,
       "sha256": "26adbdb7d935fe7627227f4f4a81f62c000caf1a8b1de700eb64a8ede37f5887"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/vaultResumeDeletion.ts",
+      "mode": "100644",
+      "bytes": 285,
+      "sha256": "880b8f4c91bb84ebcba58f43d89f2d18d9f208e64e6cee803f6fed7a52afc453"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/vaultResumeMetadata.ts",
+      "mode": "100644",
+      "bytes": 242,
+      "sha256": "e4577575da031c302f8a64ca1ae5feccea4c64d9ca482764257327f00427855b"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/vaultResumeMetadataEnvelope.ts",
+      "mode": "100644",
+      "bytes": 312,
+      "sha256": "64f271c2be0183acb9e4b9f2c1deeb30de7ed373c3106170008386f5b6357a5d"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/vaultResumeMetadataUpdate.ts",
+      "mode": "100644",
+      "bytes": 331,
+      "sha256": "eb866f79b9d539118419a4da441be69d3529268b43edfc288d760da79cbefdf0"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/verigateOperationalEvidence.ts",
+      "mode": "100644",
+      "bytes": 1209,
+      "sha256": "fb645429f201081457a689b1221f83b1172bd3b38d49280ac547cb79cf9abc2d"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/verigateOperationalEvidenceDigestIntegrity.ts",
+      "mode": "100644",
+      "bytes": 479,
+      "sha256": "278c30ff9ca3754774ffc92381e9965936a88def962a069658034e925ead3698"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/verigateOperationalEvidenceRetentionState.ts",
+      "mode": "100644",
+      "bytes": 477,
+      "sha256": "605c58730c3afe227eff45b596669e7ff944b792d822041d47fb316a6bb0107a"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/verigateOperationalEvidenceScope.ts",
+      "mode": "100644",
+      "bytes": 437,
+      "sha256": "5af52ee51e63fde78a54eb1696fd3d009dab61e4d677de01de1b48b5726d8a19"
     },
     {
       "path": "lib/api-zod/src/generated/types/whiteLabelWorkspaceBrand.ts",
@@ -39011,8 +40085,8 @@
     {
       "path": "lib/api-zod/src/index.ts",
       "mode": "100644",
-      "bytes": 915,
-      "sha256": "9488f33f90f7c84b20c8ad02ea7843e95c4fdc7e12fa36285a6ccf5c9090ed27"
+      "bytes": 1117,
+      "sha256": "9c19a55687ca384a290db6fea3b5ebbcb43a80bf3aca1aea7338625f718aa056"
     },
     {
       "path": "lib/api-zod/tsconfig.json",
@@ -39251,8 +40325,8 @@
     {
       "path": "lib/db/src/schema/index.ts",
       "mode": "100644",
-      "bytes": 1303,
-      "sha256": "559f38248134389a22e962726b9be5583eb328cb4aa19886911c718a6d4909ec"
+      "bytes": 1418,
+      "sha256": "97b9221f2124b213d8e955ea75b386a99286ebb9a110fa1b0b923228af3a5dc9"
     },
     {
       "path": "lib/db/src/schema/installer-pi.ts",
@@ -39321,6 +40395,12 @@
       "sha256": "dc7ca525954dc5042468fd976541f9ce115eb1d5cde6449fac41563000acc0c0"
     },
     {
+      "path": "lib/db/src/schema/pcm4-codebook-authorities.ts",
+      "mode": "100644",
+      "bytes": 1401,
+      "sha256": "14dcdc34c59587c16786d107644016e484010b38dc4bfbefc2de3eac3aa4a7f7"
+    },
+    {
       "path": "lib/db/src/schema/platform-users.ts",
       "mode": "100644",
       "bytes": 2197,
@@ -39335,8 +40415,14 @@
     {
       "path": "lib/db/src/schema/recruiting-career.ts",
       "mode": "100644",
-      "bytes": 2082,
-      "sha256": "c5710e7a88772bdf266c463dc3389f42f6d9a2d30027539d5e1987924c4a0bb5"
+      "bytes": 2958,
+      "sha256": "f2038f65711da13fc4d1829dbe28d98549de02792d768fdf2a166a173e712461"
+    },
+    {
+      "path": "lib/db/src/schema/recruiting-crm.ts",
+      "mode": "100644",
+      "bytes": 2226,
+      "sha256": "f5fe850933f19a9396d9237c29c0479c9407af1c96912238eb2597b6217d9922"
     },
     {
       "path": "lib/db/src/schema/recruiting-daily-brief.ts",
@@ -39357,10 +40443,16 @@
       "sha256": "c55360eea13cb4135541937b15d1a40b8f4573bbe9fd5e187d1b5125e6b72ddd"
     },
     {
+      "path": "lib/db/src/schema/recruiting-vault.ts",
+      "mode": "100644",
+      "bytes": 1240,
+      "sha256": "6024cb55206f005d965d541d8140bb631c06910fa8ca5cc23ccaaa34bec0a1d7"
+    },
+    {
       "path": "lib/db/src/schema/recruiting.ts",
       "mode": "100644",
-      "bytes": 50237,
-      "sha256": "0a32d5b44a2f1e7ed5ecfe055992f729aa5d960e07234ff1213ab144b905efa9"
+      "bytes": 50420,
+      "sha256": "c1a163f7eb4b728c115acba7344c0abeb09de9aec33cee45c855558fc9dcc1ab"
     },
     {
       "path": "lib/db/src/schema/regulatory-calculation-runs.ts",
@@ -41729,14 +42821,14 @@
     {
       "path": "scripts/offline/build-mac-nucleus-source-stage-command.cjs",
       "mode": "100644",
-      "bytes": 6945,
-      "sha256": "36c41915df0e9b67c641f0624e3b7ea58147a57bf8e177d2fa71bc8017618b6f"
+      "bytes": 10011,
+      "sha256": "3b60ab3061be37be5035e0052fa404247e3bf461e9a910382ba2e94972608d2c"
     },
     {
       "path": "scripts/offline/build-macos-app.sh",
       "mode": "100755",
-      "bytes": 15002,
-      "sha256": "767e55c5bf782c9b752ea49b39afcf7ad07b53dc666f6052ecf29e4692029911"
+      "bytes": 15053,
+      "sha256": "effc7e2a81ae2fab0b06f1364b448de7f192f32e2485cd801efb0ea20cd31815"
     },
     {
       "path": "scripts/offline/build-pi-image.sh",
@@ -41795,8 +42887,8 @@
     {
       "path": "scripts/offline/check-hub-port-collisions.sh",
       "mode": "100644",
-      "bytes": 7142,
-      "sha256": "df11f93e76c5cad4302dff25041227db19f0b6ebd3caea35656901be1cec39ee"
+      "bytes": 7922,
+      "sha256": "0fd071868239db904811e0652715c0e77e5d34edfe60ce406999a28ab705fb19"
     },
     {
       "path": "scripts/offline/check-mac-hub-wired.sh",
@@ -41821,6 +42913,12 @@
       "mode": "100644",
       "bytes": 1442,
       "sha256": "8b74df1f03ce4d6766746aa67e2cb57a2c0d324fdd320763ca1bd1f0cd642673"
+    },
+    {
+      "path": "scripts/offline/collect-hub-pi1-operations.mjs",
+      "mode": "100644",
+      "bytes": 14357,
+      "sha256": "105ebc792a488559e5effbae3afb11529e736fe8401734d109df27ad72f95cf1"
     },
     {
       "path": "scripts/offline/collect-mac-hub-live-preflight.mjs",
@@ -42135,6 +43233,12 @@
       "sha256": "4ac20b35f69ca09ab3c49f6e30ab293781d42e77dc2b63befaeaac607c11ca8c"
     },
     {
+      "path": "scripts/offline/inspect-mac-mini-demo-hub.mjs",
+      "mode": "100644",
+      "bytes": 3751,
+      "sha256": "331af5bee90fed14d8bc29118fd154e57b99282d428712f5ffabe2e3bebf8f1a"
+    },
+    {
       "path": "scripts/offline/install-autostart.sh",
       "mode": "100755",
       "bytes": 10198,
@@ -42191,8 +43295,8 @@
     {
       "path": "scripts/offline/install-mac-hub.sh",
       "mode": "100755",
-      "bytes": 79397,
-      "sha256": "e1030fba2b6cda63e23f3d57df15340f926a77d0e6cfea026aa3b136abefd87b"
+      "bytes": 80754,
+      "sha256": "3294764f6e3c627e27c409235108d051c0d93490d19bcc0e0cf7ff07e1993f07"
     },
     {
       "path": "scripts/offline/install-mint-pi-telemetry.sh",
@@ -42263,8 +43367,8 @@
     {
       "path": "scripts/offline/install.sh",
       "mode": "100755",
-      "bytes": 45671,
-      "sha256": "33325398724153f09c1a9b78ae0d1c1ae913bbc2e9ad38c8330db0c9e95f1193"
+      "bytes": 47782,
+      "sha256": "bd851d436bc75401abb4aead5ad6797b0f0b9aaa461c4d37bb4aa714d5f63703"
     },
     {
       "path": "scripts/offline/installation-receipt.mjs",
@@ -42495,6 +43599,12 @@
       "sha256": "ebd295601cc448f69e12ccbf74f155b306fcc73404b60e02af0f3cc2dbce3141"
     },
     {
+      "path": "scripts/offline/mac-network-nucleus-witness.md",
+      "mode": "100644",
+      "bytes": 6542,
+      "sha256": "25797bf3e3f5bea972e224eab7664e4383724e128bf5f836ccb22c9f8cd82c46"
+    },
+    {
       "path": "scripts/offline/mac-nucleus-auth-backport-plan.cjs",
       "mode": "100644",
       "bytes": 7633,
@@ -42517,6 +43627,18 @@
       "mode": "100644",
       "bytes": 9899,
       "sha256": "c84eff37a4ae759b58207a2618cadf79a932346cfcaf0b4eadc3484d6b1f2fcc"
+    },
+    {
+      "path": "scripts/offline/mac-nucleus-hosted-feed.md",
+      "mode": "100644",
+      "bytes": 5198,
+      "sha256": "72dbffa62f1119440c13c5de57ff8530d07c83969ae8c54abb2be4f05c057314"
+    },
+    {
+      "path": "scripts/offline/mac-nucleus-log-summary.py",
+      "mode": "100644",
+      "bytes": 6560,
+      "sha256": "022dad969d4b8374828c7c3d6be5c376da420aa629008d88d598d2428a6e35f9"
     },
     {
       "path": "scripts/offline/mac-nucleus-native-build.cjs",
@@ -42551,8 +43673,8 @@
     {
       "path": "scripts/offline/mac-nucleus-source-stage.cjs",
       "mode": "100644",
-      "bytes": 8561,
-      "sha256": "379dcf147020d0a8db62547765e880d17ea2d9fc438e500d84445b0fe773f974"
+      "bytes": 10096,
+      "sha256": "c8a26f28e2cf44b1b7d77669dc72f1f53136f87cc5942e311162fc1e0a83fe8b"
     },
     {
       "path": "scripts/offline/mac-offline-login-preflight-readonly.cjs",
@@ -42791,14 +43913,14 @@
     {
       "path": "scripts/offline/production-repository/export-source.mjs",
       "mode": "100644",
-      "bytes": 8084,
-      "sha256": "24a204787a0c0735bdb3d24158cab73fbf4731801b68098f5101b36ccef70811"
+      "bytes": 8217,
+      "sha256": "e848cf8a27e7609362fc1c4e7944ece6eac164a822d36ce70a56656ba1f2611f"
     },
     {
       "path": "scripts/offline/production-repository/export-source.test.mjs",
       "mode": "100644",
-      "bytes": 6549,
-      "sha256": "0ba045ff87481c1c4b239c901ab9f62bfc62f8d9a73fcf2fd88cc9b1476b554c"
+      "bytes": 6957,
+      "sha256": "3fe1396b29bc195cbd3e51e8c7d4cfe037b728a684ff60702c41ecedb197e296"
     },
     {
       "path": "scripts/offline/production-repository/README.md",
@@ -42821,8 +43943,8 @@
     {
       "path": "scripts/offline/production-repository/release-workflow.test.mjs",
       "mode": "100644",
-      "bytes": 1438,
-      "sha256": "22c7a187dcb7f9b79d3c2d7fdfcee100312f8bb4c284fac00794344168d0fe59"
+      "bytes": 2307,
+      "sha256": "439c8128215b16faac7cbac93402cf25131d6d2b365a122debfaa41697404223"
     },
     {
       "path": "scripts/offline/production-repository/source-gates.workflow.yml",
@@ -43085,8 +44207,8 @@
     {
       "path": "scripts/offline/start.sh",
       "mode": "100755",
-      "bytes": 43278,
-      "sha256": "8931047517b3895d1c6a8922b8530a5ec261254e5e9cc4dd09403f4cafadde5e"
+      "bytes": 43814,
+      "sha256": "0d4e98b049c7e8ef1e53fcd1c6dd9a8cee6eac242ca67e86e05dacce62972ebc"
     },
     {
       "path": "scripts/offline/test-arcs-offline-fallback.sh",
@@ -43121,8 +44243,8 @@
     {
       "path": "scripts/offline/test-check-hub-port-collisions.sh",
       "mode": "100644",
-      "bytes": 14596,
-      "sha256": "2bfd76128baeeb8060b1601015140e1c4699303382629375e4f1cdab3a6cdf40"
+      "bytes": 15916,
+      "sha256": "1f7f710030d6df5079290dbf72d6c8de97714dca3132a55a0db8404ae079fc29"
     },
     {
       "path": "scripts/offline/test-check-mac-hub-wired.sh",
@@ -43171,6 +44293,12 @@
       "mode": "100644",
       "bytes": 4490,
       "sha256": "bc9d82a63b2ca118709659703121cec6f4120f38d238aacdc4834720a3cc0eab"
+    },
+    {
+      "path": "scripts/offline/test-full-hub-install-entrypoints.mjs",
+      "mode": "100644",
+      "bytes": 4827,
+      "sha256": "4f898bb0e3b8c5763e307d4e5ff2ce68b0c9bf3d16885a92cc538208ed55c63b"
     },
     {
       "path": "scripts/offline/test-full-hub-links.mjs",
@@ -43233,6 +44361,12 @@
       "sha256": "5bca65d4092bdf2767bc74b73411732cfaecb43f99a4b9574ecc4ea77ed565e5"
     },
     {
+      "path": "scripts/offline/test-hub-pi1-operations.mjs",
+      "mode": "100644",
+      "bytes": 7927,
+      "sha256": "8b9a5013b3868e68481332daa558b76c64d35943cb12b7899b324ab600249842"
+    },
+    {
       "path": "scripts/offline/test-hub-start-contract.mjs",
       "mode": "100644",
       "bytes": 6050,
@@ -43251,10 +44385,16 @@
       "sha256": "e7889a7a4a055f302738496a81266d1975c61ebb9d9e1c0af97628ca58e2480b"
     },
     {
+      "path": "scripts/offline/test-inspect-mac-mini-demo-hub.mjs",
+      "mode": "100644",
+      "bytes": 2068,
+      "sha256": "7d65f58cc18f3b4be5ea793360427d9b85f078f2ca498e23e60092621da4a12d"
+    },
+    {
       "path": "scripts/offline/test-install-args.sh",
       "mode": "100755",
-      "bytes": 12594,
-      "sha256": "b2f66daa6fe349aebb3ac78514e6f5452f58235fd116b6b51e0d23d6e54e0a49"
+      "bytes": 12725,
+      "sha256": "034578f6d3874ae63431d42c56725d84e14bb7d85c91f6b81959ac753d427167"
     },
     {
       "path": "scripts/offline/test-install-calculator-runtime.sh",
@@ -43283,8 +44423,8 @@
     {
       "path": "scripts/offline/test-install-idempotent.sh",
       "mode": "100755",
-      "bytes": 15945,
-      "sha256": "b236b029561e600f1853f60d87def9918af3c711e48bae243833185f8b431400"
+      "bytes": 16090,
+      "sha256": "56c29408bf35d9a353ed960b2f5c35e99726192d722ac86748d4b9c2aed82c11"
     },
     {
       "path": "scripts/offline/test-install-kojie-tools-calculator-library.sh",
@@ -43301,8 +44441,8 @@
     {
       "path": "scripts/offline/test-install-mac-field-regressions.cjs",
       "mode": "100644",
-      "bytes": 3468,
-      "sha256": "6e135d6f1723bb61395ca617ac9093ac833125b273859778854b12a155ffe97d"
+      "bytes": 3828,
+      "sha256": "d7c037b75fb578d43ac0da404f21c66dbf9ef57be751cc9c20463c0957d180c5"
     },
     {
       "path": "scripts/offline/test-install-mac-hub-env.sh",
@@ -43575,6 +44715,12 @@
       "sha256": "83324d34954611ad7a38db449ba228417a2613e1d0a86f935fbf3e3d27f99029"
     },
     {
+      "path": "scripts/offline/test-mac-mini-preparation-record.mjs",
+      "mode": "100644",
+      "bytes": 2826,
+      "sha256": "e165451ab62c3e7a246788a80b6111271e79ec46d9fea2afccc3704957f88fb2"
+    },
+    {
       "path": "scripts/offline/test-mac-nucleus-auth-backport-plan.cjs",
       "mode": "100644",
       "bytes": 6178,
@@ -43591,6 +44737,12 @@
       "mode": "100644",
       "bytes": 5139,
       "sha256": "0dec6cd29b8e0dfb2df2865c9f8dd510c3714229b9575d36e6586b69f6e02977"
+    },
+    {
+      "path": "scripts/offline/test-mac-nucleus-log-summary.py",
+      "mode": "100644",
+      "bytes": 8956,
+      "sha256": "cbe4f4ec5519b6bf6f27fa7c0f44e3935c804a803b1557525fa27efe4396dc06"
     },
     {
       "path": "scripts/offline/test-mac-nucleus-native-build.cjs",
@@ -43643,8 +44795,8 @@
     {
       "path": "scripts/offline/test-mac-nucleus-source-stage.cjs",
       "mode": "100644",
-      "bytes": 9015,
-      "sha256": "5a5ad585b09e8119158efe3543bae98a858e17733b9659edef9d00ba433c30fb"
+      "bytes": 14658,
+      "sha256": "6684ff04e28c62b73eb9773ec6ccb6aee6d72ca7d0ee4fff02a13ced0a6c46d0"
     },
     {
       "path": "scripts/offline/test-mac-offline-login-preflight-readonly.cjs",
@@ -43683,6 +44835,12 @@
       "sha256": "80f0d2d66ad06a0d74496ef40bab41ed0ffb6a58054f8236b268544d100fe017"
     },
     {
+      "path": "scripts/offline/test-nucleus-api-base.mjs",
+      "mode": "100644",
+      "bytes": 1020,
+      "sha256": "b632b833244ff50c37360919ca740d0a1f65c7328e6a0c2d3f745dd587be0eed"
+    },
+    {
       "path": "scripts/offline/test-nucleus-bind-address.sh",
       "mode": "100755",
       "bytes": 10712,
@@ -43691,14 +44849,14 @@
     {
       "path": "scripts/offline/test-nucleus-optional-codebook.sh",
       "mode": "100644",
-      "bytes": 1537,
-      "sha256": "d18cf9d0ea88d41807fc230ec84c83b398eef2d2b53baf696dab33aa46b6c12d"
+      "bytes": 1541,
+      "sha256": "17f57285a43352382864436f45bea9b0cb27fc931aec1bb4120018c851faec13"
     },
     {
       "path": "scripts/offline/test-peer-auth-warning.sh",
       "mode": "100644",
-      "bytes": 9448,
-      "sha256": "2a6ef275669eb7a5346d8627135a50e4aa774454061c0db8227824c2c3d0cc7a"
+      "bytes": 9579,
+      "sha256": "7dd753856a337787abaa2b42861bc21a57e8892c7bcde0773036f7e342c73fd4"
     },
     {
       "path": "scripts/offline/test-pi-fleet-local-report.sh",
@@ -43735,6 +44893,12 @@
       "mode": "100755",
       "bytes": 2992,
       "sha256": "8703f41721e343f26b072d7d379328088475d7a76bc444fd547349ad75b5e38a"
+    },
+    {
+      "path": "scripts/offline/test-port-preflight-fixture.sh",
+      "mode": "100644",
+      "bytes": 521,
+      "sha256": "91dbf326f5945f0183884938e5b47e02055828782ae8d289ebbb0e187e59e35d"
     },
     {
       "path": "scripts/offline/test-postgres-version.sh",
@@ -44391,6 +45555,24 @@
       "sha256": "b1404414196db6697d1e54c2fd1b17d13f53300f534f19111ad183118c96b880"
     },
     {
+      "path": "scripts/qualification/catalog-runtime-checks.sh",
+      "mode": "100644",
+      "bytes": 1217,
+      "sha256": "d1c2c299b96ae9efcb964aa65c6b25cfcdb21189b1bb73e481aef2b2a0823bf7"
+    },
+    {
+      "path": "scripts/qualification/defense-case-checks.sh",
+      "mode": "100644",
+      "bytes": 794,
+      "sha256": "71f48b0f0b77fde1bb8a057ab7691019ba08d61f0a52e24b2c92b42d5cf482bc"
+    },
+    {
+      "path": "scripts/qualification/defense-case-manifest.mjs",
+      "mode": "100644",
+      "bytes": 2631,
+      "sha256": "5f4c3c0f52a887a96a2f3d2f8f0482a129a921b1a5bf24f2fe94c839fe984814"
+    },
+    {
       "path": "scripts/regen-calc-routes.mjs",
       "mode": "100755",
       "bytes": 2801,
@@ -44837,8 +46019,8 @@
     {
       "path": "scripts/stage-api-production-runtime.sh",
       "mode": "100644",
-      "bytes": 1119,
-      "sha256": "6f0a098b4d4613cf4a1152b1438de100b1b5bc5b31e7532bce01248da749b0be"
+      "bytes": 3049,
+      "sha256": "eb75cdff5c4ca8cb5b3fff43fed4591be0a95c66539a4340a26bbee8b9cda1bc"
     },
     {
       "path": "scripts/test-arcs-certifier-pi-fallback.sh",
@@ -44867,8 +46049,8 @@
     {
       "path": "scripts/test-cleanup-deployment-artifacts.mjs",
       "mode": "100644",
-      "bytes": 4352,
-      "sha256": "eecbeb550cc235481d46681b979f972645a10d01a491a67b3fbc31b6dcfbbfa4"
+      "bytes": 4606,
+      "sha256": "d5e1888069c2251f1a91aa32cd19102df605ddb6d287a97c05235a7a15f99a50"
     },
     {
       "path": "scripts/test-deploy-api-launcher.sh",
@@ -44911,6 +46093,12 @@
       "mode": "100644",
       "bytes": 4338,
       "sha256": "ecb34e5cbf55c182f28d4fb1ce21721f7ad614efffcef6eafb25a8374c09d3ae"
+    },
+    {
+      "path": "scripts/test-stage-api-production-runtime.mjs",
+      "mode": "100644",
+      "bytes": 3096,
+      "sha256": "2c74fd7fa7c68bae78a869893f1dca9dd5f2659f4e4262db337cd99627155b0c"
     },
     {
       "path": "scripts/test-status-md-drift.sh",

@@ -24,7 +24,7 @@ import Bundle from "@/pages/Bundle";
 import HowItWorks from "@/pages/HowItWorks";
 import Scouts from "@/pages/app/Scouts";
 import ScoutDetail from "@/pages/app/ScoutDetail";
-import Inbox from "@/pages/app/Inbox";
+import { LegacyInboxRedirect } from "@/pages/app/DraftReviews";
 import Sources from "@/pages/app/Sources";
 import Feedback from "@/pages/app/Feedback";
 import Finder from "@/pages/app/Finder";
@@ -45,7 +45,8 @@ import SpiderClawPipeline from "@/pages/app/SpiderClawPipeline";
 import BrownAi from "@/pages/BrownAi";
 import AiRiskRegister from "@/pages/app/AiRiskRegister";
 import MorningBrief from "@/pages/app/MorningBrief";
-import OutreachReviews from "@/pages/app/OutreachReviews";
+import DraftReviews from "@/pages/app/DraftReviews";
+import Readiness from "@/pages/app/Readiness";
 
 const queryClient = new QueryClient();
 
@@ -80,7 +81,7 @@ const clerkAppearance = {
   variables: {
     colorPrimary: "hsl(186 100% 50%)",
     colorForeground: "hsl(0 0% 100%)",
-    colorMutedForeground: "hsl(210 30% 88%)",
+    colorMutedForeground: "hsl(210 30% 97%)",
     colorDanger: "hsl(0 84% 60%)",
     colorBackground: "hsl(211 60% 14%)",
     colorInput: "hsl(205 45% 16%)",
@@ -95,12 +96,12 @@ const clerkAppearance = {
     card: "!shadow-none !border-0 !bg-transparent !rounded-none",
     footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
     headerTitle: "text-[hsl(0_0%_100%)] font-serif",
-    headerSubtitle: "text-[hsl(210_30%_88%)]",
+    headerSubtitle: "text-[hsl(210_30%_97%)]",
     socialButtonsBlockButtonText: "text-[hsl(0_0%_100%)]",
     formFieldLabel: "text-[hsl(0_0%_100%)]",
     footerActionLink: "text-[hsl(186_100%_50%)] font-medium",
-    footerActionText: "text-[hsl(210_30%_88%)]",
-    dividerText: "text-[hsl(210_30%_88%)]",
+    footerActionText: "text-[hsl(210_30%_97%)]",
+    dividerText: "text-[hsl(210_30%_97%)]",
     identityPreviewEditButton: "text-[hsl(186_100%_50%)]",
     formFieldSuccessText: "text-[hsl(0_0%_100%)]",
     alertText: "text-[hsl(0_0%_100%)]",
@@ -352,8 +353,9 @@ function Router() {
       <Route path="/app">{() => <Redirect to="/app/morning-brief" />}</Route>
       <Route path="/app/scouts">{() => <Protected><Scouts /></Protected>}</Route>
       <Route path="/app/scouts/:id">{(params) => <Protected><ScoutDetail id={Number(params.id)} /></Protected>}</Route>
-      <Route path="/app/inbox">{() => <Protected><Inbox /></Protected>}</Route>
-      <Route path="/app/reviews">{() => <Protected><OutreachReviews /></Protected>}</Route>
+      <Route path="/app/inbox">{() => <Protected><LegacyInboxRedirect /></Protected>}</Route>
+      <Route path="/app/reviews">{() => <Protected><DraftReviews /></Protected>}</Route>
+      <Route path="/app/readiness">{() => <Protected><Readiness /></Protected>}</Route>
       <Route path="/app/sources">{() => <Protected><Sources /></Protected>}</Route>
       <Route path="/app/feedback">{() => <Protected><Feedback /></Protected>}</Route>
       <Route path="/app/finder">{() => <Protected><Finder /></Protected>}</Route>
@@ -431,6 +433,7 @@ function DeviceRouter() {
       <Route path="/brown-ai" component={BrownAi} />
       <Route path="/sign-in/*?" component={DeviceAccountNotice} />
       <Route path="/sign-up/*?" component={DeviceAccountNotice} />
+      <Route path="/app/readiness" component={DeviceAccountNotice} />
       <Route path="/app/*?" component={DeviceAccountNotice} />
       <Route component={NotFound} />
     </Switch>

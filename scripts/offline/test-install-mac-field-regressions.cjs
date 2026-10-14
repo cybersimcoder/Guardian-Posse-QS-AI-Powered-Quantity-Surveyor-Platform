@@ -24,8 +24,10 @@ function fixture(t, guardExit = 0) {
   fs.symlinkSync(process.execPath, path.join(bin, "node"));
   fs.copyFileSync(path.join(root, "scripts/offline/install.sh"), path.join(offline, "install.sh"));
   fs.copyFileSync(path.join(root, "scripts/offline/install-usb-watcher.sh"), path.join(offline, "install-usb-watcher.sh"));
+  fs.mkdirSync(path.join(offline, "lib"));
+  fs.copyFileSync(path.join(root, "scripts/offline/lib/hub-port-config.sh"), path.join(offline, "lib/hub-port-config.sh"));
   fs.writeFileSync(path.join(offline, "check-hub-port-collisions.sh"),
-    `#!/bin/bash\nprintf '%s\\n' "$@" > "$HOME/preflight-args"\nexit ${guardExit}\n`);
+    `#!/bin/bash\nprintf '%s\\n' "$@" >> "$HOME/preflight-args"\nfor arg in "$@"; do\n  if [ "$arg" = --select-api-port ]; then printf '%s\\n' 18080; fi\ndone\nexit ${guardExit}\n`);
   const env = { HOME: dir, PATH: bin + ":/usr/bin:/bin", LANG: "C" };
   return { dir, offline, env };
 }
@@ -34,7 +36,7 @@ test("occupied Mac listeners stop installation before env/schema/dependency chan
   const f = fixture(t, 1);
   const run = spawnSync("/bin/bash", [path.join(f.offline, "install.sh"), "--port", "18080"], { env: f.env, encoding: "utf8" });
   assert.notEqual(run.status, 0);
-  assert.match(run.stderr, /block installation before database\/configuration changes/);
+  assert.match(run.stderr, /occupied Hub listeners remain untouched; install stopped/);
   assert.match(fs.readFileSync(path.join(f.dir, "preflight-args"), "utf8"), /--api-port\n18080/);
   assert.equal(fs.existsSync(path.join(f.dir, ".env.offline")), false);
   assert.equal(fs.existsSync(path.join(f.dir, "MUTATED")), false);
@@ -44,6 +46,7 @@ test("unqualified pnpm 11 stops the Mac installer before configuration changes",
   const run = spawnSync("/bin/bash", [path.join(f.offline, "install.sh")], { env: f.env, encoding: "utf8" });
   assert.notEqual(run.status, 0);
   assert.match(run.stderr, /requires pnpm 10\.26\.1; found 11\.17\.0/);
+  assert.match(fs.readFileSync(path.join(f.dir, "preflight-args"), "utf8"), /--api-port\n18080/);
   assert.equal(fs.existsSync(path.join(f.dir, ".env.offline")), false);
 });
 test("non-admin Mac USB watcher refuses before chmod or launchd writes", t => {

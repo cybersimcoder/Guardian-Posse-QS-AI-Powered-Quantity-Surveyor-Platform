@@ -455,7 +455,6 @@ export default function SovereignPlatformNetwork() {
         <div className="flex flex-wrap gap-3">
           {[
             { label: "← Pi Fleet Dashboard", href: "/pi-fleet" },
-            { label: "← Home Network Setup", href: "/home-network" },
             { label: "SpiderClaw Compliance →", href: "/spiderclaw-compliance" },
             { label: "SovereignPi Series →", href: "/sovereignpi-series" },
           ].map(({ label, href }) => (

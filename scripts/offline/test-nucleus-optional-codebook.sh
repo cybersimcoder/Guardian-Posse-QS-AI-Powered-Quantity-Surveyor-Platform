@@ -11,7 +11,7 @@ mkdir -p "$scratch/.nucleus"
 
 # Default missing artifact is optional only when there is no approval pin.
 result="$(REPO_ROOT="$scratch" NUCLEUS_CODEBOOK_PATH="" NUCLEUS_CODEBOOK_APPROVED_DIGEST="" \
-  bash -c "$snippet; printf 'codebook=%s' \"\$_NUCLEUS_CODEBOOK\"")"
+  bash -c "$snippet"$'\n''printf "codebook=%s" "$_NUCLEUS_CODEBOOK"')"
 [ "$result" = "codebook=" ]
 
 # Neither an approved artifact nor a custom configured path can disappear
@@ -30,6 +30,6 @@ fi
 printf '{}\n' > "$scratch/.nucleus/codebook.json"
 result="$(REPO_ROOT="$scratch" NUCLEUS_CODEBOOK_PATH="$scratch/.nucleus/codebook.json" \
   NUCLEUS_CODEBOOK_APPROVED_DIGEST="approved" \
-  bash -c "$snippet; printf 'codebook=%s' \"\$_NUCLEUS_CODEBOOK\"")"
+  bash -c "$snippet"$'\n''printf "codebook=%s" "$_NUCLEUS_CODEBOOK"')"
 [ "$result" = "codebook=$scratch/.nucleus/codebook.json" ]
 echo "Nucleus optional-codebook startup guard: PASS"

@@ -10,7 +10,8 @@
  *  1. Every expected link renders in the DOM with the correct href attribute.
  *  2. The Wouter fix (Link vs <a>) does not break the visible label text.
  *  3. ZeroClawCompliance renders its three nav links correctly.
- *  4. PersonalHubNetworking renders its four footer nav links correctly.
+ *  4. PersonalHubNetworking renders its supported footer nav links correctly.
+ *  5. Withdrawn Home Network Setup is not advertised by these pages.
  *
  * Dependencies mocked:
  *  • wouter            — Link renders a plain <a> in test env (jsdom)
@@ -96,12 +97,12 @@ vi.mock("@/lib/auth", () => ({
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("SovereignPlatformNetwork — bottom nav links", () => {
-  it("renders all four nav links with correct labels", async () => {
+  it("renders the supported nav links without advertising withdrawn setup", async () => {
     const { default: SPN } = await import("@/pages/SovereignPlatformNetwork");
     render(React.createElement(SPN));
 
     expect(screen.getByText("← Pi Fleet Dashboard")).toBeTruthy();
-    expect(screen.getByText("← Home Network Setup")).toBeTruthy();
+    expect(screen.queryByText("← Home Network Setup")).toBeNull();
     expect(screen.getByText("SpiderClaw Compliance →")).toBeTruthy();
     expect(screen.getByText("SovereignPi Series →")).toBeTruthy();
   });
@@ -114,7 +115,7 @@ describe("SovereignPlatformNetwork — bottom nav links", () => {
     const hrefs = links.map((l) => l.getAttribute("href")).filter(Boolean);
 
     expect(hrefs).toContain("/pi-fleet");
-    expect(hrefs).toContain("/home-network");
+    expect(hrefs).not.toContain("/home-network");
     expect(hrefs).toContain("/spiderclaw-compliance");
     expect(hrefs).toContain("/sovereignpi-series");
   });
@@ -125,16 +126,17 @@ describe("SovereignPlatformNetwork — bottom nav links", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("ZeroClawCompliance — bottom nav links", () => {
-  it("renders Pi Fleet Dashboard and Home Network Setup links", async () => {
+  it("renders Pi Fleet Dashboard and SpiderClaw links without withdrawn setup", async () => {
     const { default: ZCC } = await import("@/pages/ZeroClawCompliance");
     render(React.createElement(ZCC));
 
-    // These two links must be present
+    // Supported navigation remains visible; withdrawn setup stays absent.
     expect(screen.getByText("← Pi Fleet Dashboard")).toBeTruthy();
-    expect(screen.getByText("← Home Network Setup")).toBeTruthy();
+    expect(screen.getByText("SpiderClaw C2 →")).toBeTruthy();
+    expect(screen.queryByText("← Home Network Setup")).toBeNull();
   });
 
-  it("Pi Fleet and Home Network links point to the correct routes", async () => {
+  it("Pi Fleet and SpiderClaw links point to supported routes", async () => {
     const { default: ZCC } = await import("@/pages/ZeroClawCompliance");
     render(React.createElement(ZCC));
 
@@ -142,7 +144,8 @@ describe("ZeroClawCompliance — bottom nav links", () => {
     const hrefs = links.map((l) => l.getAttribute("href")).filter(Boolean);
 
     expect(hrefs).toContain("/pi-fleet");
-    expect(hrefs).toContain("/home-network");
+    expect(hrefs).toContain("/spiderclaw");
+    expect(hrefs).not.toContain("/home-network");
   });
 });
 
@@ -151,13 +154,13 @@ describe("ZeroClawCompliance — bottom nav links", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("PersonalHubNetworking — footer nav links", () => {
-  it("renders all four footer nav links", async () => {
+  it("renders the supported footer links without advertising withdrawn setup", async () => {
     const { default: PHN } = await import("@/pages/PersonalHubNetworking");
     render(React.createElement(PHN));
 
     expect(screen.getByText("← Pi Fleet Dashboard")).toBeTruthy();
     expect(screen.getByText("← SovereignPi Series")).toBeTruthy();
-    expect(screen.getByText("Home Network Setup →")).toBeTruthy();
+    expect(screen.queryByText("Home Network Setup →")).toBeNull();
     expect(screen.getByText("Zero Trust Architecture →")).toBeTruthy();
   });
 
@@ -170,7 +173,7 @@ describe("PersonalHubNetworking — footer nav links", () => {
 
     expect(hrefs).toContain("/pi-fleet");
     expect(hrefs).toContain("/sovereignpi-series");
-    expect(hrefs).toContain("/home-network");
+    expect(hrefs).not.toContain("/home-network");
     expect(hrefs).toContain("/zero-trust-architecture");
   });
 

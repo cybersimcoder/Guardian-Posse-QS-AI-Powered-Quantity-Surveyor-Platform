@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/pages/DefenseCase.tsx", "src/pages/DefenseRecordedChecks.tsx", "src/pages/defenseRecordedApi.ts"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.test.tsx"]
+}

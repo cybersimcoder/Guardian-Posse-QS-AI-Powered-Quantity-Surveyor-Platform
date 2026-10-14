@@ -43,8 +43,8 @@ resolve and the bundle boots with `/api/healthz`, `/api`, `/api/voice/stream` â†
 **Why:** `pnpm prune --prod` is unsafe for workspace-member prod deps here;
 `pnpm install --prod` is the supported way to get a prod-only tree.
 
-Note: isabelle is already gone from replit.nix, so the original 8 GiB bloat is
-handled; the prune was only for devDep slimming, which `install --prod` still does.
+Removing one large system dependency does not establish that the complete
+deployment image fits its limit; verify the subsequent image-packaging result.
 
 ## Generated workspace payloads also count toward the image limit
 
@@ -76,3 +76,19 @@ build, but ignoring all cleanup errors would hide permissions, I/O or image-size
 **How to apply:** Preserve required cleanup and staging failure boundaries. Check
 the subsequent image-size and promotion results; cleanup success or a warning
 does not establish publishing success.
+
+## Root build-tree removal requires independent production custody
+
+The root development dependency tree may be removed from the deployment copy
+only after production dependency staging succeeds and its links are verified
+independent of that root tree. Never apply this cleanup to the working workspace.
+
+**Why:** Retaining both development and staged production dependencies can exceed
+the image limit, but deleting shared workspace dependencies before isolating the
+production tree reproduces the original missing-module startup failure.
+
+**How to apply:** Preserve fail-closed staging before cleanup. Legacy pnpm deploy
+can leave a package self-reference pointing at its source; normalize that exact
+self-reference to the destination package rather than permitting arbitrary
+outgoing or absolute links. Verify runtime imports in an isolated package, and
+preserve OCR tools and final customer delivery media.

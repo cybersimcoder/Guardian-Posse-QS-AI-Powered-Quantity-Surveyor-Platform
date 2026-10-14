@@ -66,9 +66,10 @@ for (const stageStatus of [0, 47]) {
     const root = mkdtempSync(path.join(tmpdir(), "deploy-postbuild-test-"));
     const marker = path.join(root, "attached_assets", "fixture");
     const dependency = path.join(root, "artifacts/api-server/node_modules/fixture/index.js");
+    const buildDependency = path.join(root, "node_modules/build-only/index.js");
     const archive = path.join(root, "desktop/lsoa-agent/release/fixture.pkg");
     try {
-      for (const file of [marker, dependency, archive]) {
+      for (const file of [marker, dependency, buildDependency, archive]) {
         mkdirSync(path.dirname(file), { recursive: true });
         writeFileSync(file, "fixture");
       }
@@ -85,6 +86,8 @@ for (const stageStatus of [0, 47]) {
       assert.equal(existsSync(marker), stageStatus !== 0);
       assert.equal(existsSync(path.join(root, "store-prune-ran")), stageStatus === 0);
       assert.equal(existsSync(dependency), true, "Staged runtime dependencies must survive cleanup");
+      assert.equal(existsSync(buildDependency), stageStatus !== 0,
+        "Root build dependencies are removed only after successful production staging");
       assert.equal(existsSync(archive), true, "Final native media must survive cleanup");
     } finally { rmSync(root, { recursive: true, force: true }); }
   });

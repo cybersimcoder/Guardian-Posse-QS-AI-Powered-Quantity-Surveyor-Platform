@@ -46,7 +46,7 @@ describe("recruiting routes — guest-accessible endpoints", () => {
 describe("recruiter candidate resume upload isolation", () => {
   it("keeps per-scout candidate uploads out of the account holder's primary resume slot", () => {
     const source = readFileSync(new URL("./recruiting.ts", import.meta.url), "utf8");
-    const start = source.indexOf('router.post("/recruiting/scouts/:id/resume"');
+    const start = source.indexOf('router.post(["/recruiting/scouts/:id/resume", "/recruiting/resumes"]');
     const end = source.indexOf('router.get("/recruiting/scouts/:scoutId/resumes/:resumeId/job-matches"', start);
     expect(start).toBeGreaterThanOrEqual(0);
     expect(end).toBeGreaterThan(start);

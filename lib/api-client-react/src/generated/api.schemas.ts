@@ -5,6 +5,354 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface NetworkNucleusCollectionInput {
+  confirmReadOnly: true;
+}
+
+export interface NetworkNucleusRecord {
+  id: string;
+  observedAt: string;
+  source: string;
+  codecProfile: string;
+  inputBytes: number;
+  codecBytes: number;
+  retainedBytes: number;
+  savedBytes: number;
+  savingsPercent: number;
+  inputSha256: string;
+  compressedSha256: string;
+  artifactSha256: string;
+  exactBytesVerified: boolean;
+  custody: string;
+  sourceSignature: string;
+  pcmAcceptance: string;
+  measurementScope: string;
+}
+
+export interface NetworkNucleusPath {
+  available: boolean;
+  reason: string;
+  records: NetworkNucleusRecord[];
+}
+
+export type NetworkNucleusEvidenceReport = { [key: string]: unknown };
+
+export interface NetworkNucleusEvidence {
+  record: NetworkNucleusRecord;
+  report: NetworkNucleusEvidenceReport;
+}
+
+export interface CandidateBridgeInput {
+  /** @minimum 1 */
+  contactId: number;
+  /** @minimum 1 */
+  crmContactId?: number;
+  confirmedLive: true;
+  shareHistory: true;
+}
+
+export interface VaultResumeMetadata {
+  filename: string;
+  notes: string;
+}
+
+export interface VaultResumeMetadataEnvelope {
+  metadata: VaultResumeMetadata;
+}
+
+export interface VaultResumeMetadataUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  filename?: string;
+  /** @maxLength 8000 */
+  notes?: string;
+}
+
+export interface VaultResumeDeletion {
+  removed: boolean;
+  historyPreserved: boolean;
+  fileCleanupPending: boolean;
+}
+
+export type CrmCandidateStage = typeof CrmCandidateStage[keyof typeof CrmCandidateStage];
+
+
+export const CrmCandidateStage = {
+  active: 'active',
+  placed: 'placed',
+  on_assignment: 'on_assignment',
+  available: 'available',
+  alumni: 'alumni',
+  archived: 'archived',
+} as const;
+
+export interface CrmCandidateUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  notes: string;
+  lifecycleStage?: CrmCandidateStage;
+  nextFollowUpAt?: string | null;
+}
+
+export interface CrmCandidate {
+  id: number;
+  sourceContactId: number;
+  crmContactId: number;
+  candidateName: string;
+  email: string | null;
+  phone: string | null;
+  company: string | null;
+  title: string | null;
+  lifecycleStage: CrmCandidateStage;
+  nextFollowUpAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  sourceAvailable: boolean;
+}
+
+export type CrmCandidateEventDetails = { [key: string]: unknown };
+
+export interface CrmCandidateEvent {
+  id: number;
+  kind: string;
+  title: string;
+  notes: string | null;
+  occurredAt: string | null;
+  recordedAt: string;
+  sourceType: string;
+  sourceId: string | null;
+  actorEmail: string | null;
+  details: CrmCandidateEventDetails;
+}
+
+export interface CrmCandidateList {
+  candidates: CrmCandidate[];
+  hasMore: boolean;
+  asOf: string;
+}
+
+export interface CrmCandidateDetail {
+  candidate: CrmCandidate;
+  events: CrmCandidateEvent[];
+  hasMore: boolean;
+  limitations: string[];
+}
+
+export type RecruiterReadinessScope = typeof RecruiterReadinessScope[keyof typeof RecruiterReadinessScope];
+
+
+export const RecruiterReadinessScope = {
+  preview: 'preview',
+  published: 'published',
+  native: 'native',
+} as const;
+
+export type RecruiterReadinessSummaryState = typeof RecruiterReadinessSummaryState[keyof typeof RecruiterReadinessSummaryState];
+
+
+export const RecruiterReadinessSummaryState = {
+  blocked: 'blocked',
+  pending: 'pending',
+  observations_current: 'observations_current',
+} as const;
+
+export type RecruiterReadinessCheckStatus = typeof RecruiterReadinessCheckStatus[keyof typeof RecruiterReadinessCheckStatus];
+
+
+export const RecruiterReadinessCheckStatus = {
+  passed: 'passed',
+  blocked: 'blocked',
+  pending: 'pending',
+  not_applicable: 'not_applicable',
+} as const;
+
+export interface RecruiterReadinessCheck {
+  id: string;
+  title: string;
+  status: RecruiterReadinessCheckStatus;
+  detail: string;
+  nextStep: string;
+  evidenceSource: string;
+  /** @nullable */
+  checkedAt: string | null;
+}
+
+export interface RecruiterReadinessCleanup {
+  /** @minimum 0 */
+  approvedScouts: number;
+  /** @minimum 0 */
+  archivedScouts: number;
+  /** @minimum 0 */
+  missingScouts: number;
+  /** @minimum 0 */
+  remainingScouts: number;
+  /** @minimum 0 */
+  approvedJobs: number;
+  /** @minimum 0 */
+  closedJobs: number;
+  /** @minimum 0 */
+  missingJobs: number;
+  /** @minimum 0 */
+  remainingJobs: number;
+  /** @minimum 0 */
+  activeOperatorScouts: number;
+}
+
+export type RecruiterReadinessMailboxAuthenticationStatus = typeof RecruiterReadinessMailboxAuthenticationStatus[keyof typeof RecruiterReadinessMailboxAuthenticationStatus];
+
+
+export const RecruiterReadinessMailboxAuthenticationStatus = {
+  not_configured: 'not_configured',
+  not_verified: 'not_verified',
+  verified: 'verified',
+  failed: 'failed',
+  stale: 'stale',
+} as const;
+
+export interface RecruiterReadinessMailbox {
+  configured: boolean;
+  authenticationStatus: RecruiterReadinessMailboxAuthenticationStatus;
+  /** @nullable */
+  lastCheckedAt: string | null;
+}
+
+export interface RecruiterReadiness {
+  scope: RecruiterReadinessScope;
+  /** ISO 8601 time of the database readback */
+  observedAt: string;
+  summaryState: RecruiterReadinessSummaryState;
+  checks: RecruiterReadinessCheck[];
+  cleanup: RecruiterReadinessCleanup;
+  mailbox: RecruiterReadinessMailbox;
+  limitations: string[];
+}
+
+export type VerigateOperationalEvidenceScope = typeof VerigateOperationalEvidenceScope[keyof typeof VerigateOperationalEvidenceScope];
+
+
+export const VerigateOperationalEvidenceScope = {
+  installation_admin_legacy_unbound: 'installation_admin_legacy_unbound',
+} as const;
+
+export type VerigateOperationalEvidenceRetentionState = typeof VerigateOperationalEvidenceRetentionState[keyof typeof VerigateOperationalEvidenceRetentionState];
+
+
+export const VerigateOperationalEvidenceRetentionState = {
+  recent: 'recent',
+  stale: 'stale',
+  empty: 'empty',
+  invalid: 'invalid',
+} as const;
+
+export type VerigateOperationalEvidenceDigestIntegrity = typeof VerigateOperationalEvidenceDigestIntegrity[keyof typeof VerigateOperationalEvidenceDigestIntegrity];
+
+
+export const VerigateOperationalEvidenceDigestIntegrity = {
+  matches: 'matches',
+  mismatch: 'mismatch',
+  unavailable: 'unavailable',
+} as const;
+
+export interface VerigateOperationalEvidence {
+  capturedAt: string;
+  expiresAt: string;
+  scope: VerigateOperationalEvidenceScope;
+  retentionState: VerigateOperationalEvidenceRetentionState;
+  /**
+     * @minimum 0
+     * @maximum 25
+     */
+  sampledReceiptCount: number;
+  /**
+     * @minimum 0
+     * @maximum 25
+     */
+  recentRetainedCount: number;
+  latestReceiptId: string | null;
+  latestIssuedAt: string | null;
+  latestRetainedAt: string | null;
+  digestIntegrity: VerigateOperationalEvidenceDigestIntegrity;
+  transportConnected: boolean;
+  /**
+     * @minimum 0
+     * @maximum 25
+     */
+  sampledReceiptBoundAcknowledgements: number;
+  sourceHostVerified: false;
+  productionReady: false;
+  blockers: string[];
+}
+
+export type CatalogRuntimeReadinessSchema = typeof CatalogRuntimeReadinessSchema[keyof typeof CatalogRuntimeReadinessSchema];
+
+
+export const CatalogRuntimeReadinessSchema = {
+  'gpcatalog-runtime-readinessv1': 'gp.catalog-runtime-readiness.v1',
+} as const;
+
+export type CatalogRuntimeReadinessOwnerSource = typeof CatalogRuntimeReadinessOwnerSource[keyof typeof CatalogRuntimeReadinessOwnerSource];
+
+
+export const CatalogRuntimeReadinessOwnerSource = {
+  clerk: 'clerk',
+  platform: 'platform',
+} as const;
+
+export type CatalogRuntimeReadinessAcceptanceState = typeof CatalogRuntimeReadinessAcceptanceState[keyof typeof CatalogRuntimeReadinessAcceptanceState];
+
+
+export const CatalogRuntimeReadinessAcceptanceState = {
+  eligible: 'eligible',
+  missing: 'missing',
+  revoked: 'revoked',
+  unavailable: 'unavailable',
+} as const;
+
+export type CatalogRuntimeReadinessInstalledRuntimeState = typeof CatalogRuntimeReadinessInstalledRuntimeState[keyof typeof CatalogRuntimeReadinessInstalledRuntimeState];
+
+
+export const CatalogRuntimeReadinessInstalledRuntimeState = {
+  historical_receipt: 'historical_receipt',
+  stale: 'stale',
+  not_reported: 'not_reported',
+  unavailable: 'unavailable',
+} as const;
+
+export type CatalogRuntimeReadinessVerigateEvidenceState = typeof CatalogRuntimeReadinessVerigateEvidenceState[keyof typeof CatalogRuntimeReadinessVerigateEvidenceState];
+
+
+export const CatalogRuntimeReadinessVerigateEvidenceState = {
+  historical_acknowledgements: 'historical_acknowledgements',
+  missing: 'missing',
+  unavailable: 'unavailable',
+} as const;
+
+export interface CatalogRuntimeReadiness {
+  schema: CatalogRuntimeReadinessSchema;
+  ownerEmail: string;
+  ownerSource: CatalogRuntimeReadinessOwnerSource;
+  observedAt: string;
+  expiresAt: string;
+  authorityAvailable: boolean;
+  codebookMode: string;
+  acceptanceState: CatalogRuntimeReadinessAcceptanceState;
+  installedRuntimeState: CatalogRuntimeReadinessInstalledRuntimeState;
+  /** @nullable */
+  installedObservedAt: string | null;
+  transportConnected: boolean;
+  /** @nullable */
+  lastSuccessfulCheckin: string | null;
+  /** @nullable */
+  receiptBoundAcknowledgements: number | null;
+  verigateEvidenceState: CatalogRuntimeReadinessVerigateEvidenceState;
+  sourceGaps: string[];
+  productionAccepted: false;
+}
+
 export interface ScoutCsvBatch {
   /** @maxLength 1048576 */
   csv: string;
@@ -732,11 +1080,13 @@ export type RecruitingCareerApplicationSource = typeof RecruitingCareerApplicati
 
 export const RecruitingCareerApplicationSource = {
   operator_recorded: 'operator_recorded',
+  portal_submission: 'portal_submission',
 } as const;
 
 export interface RecruitingCareerApplication {
   id: number;
-  jobId: number;
+  /** @nullable */
+  jobId: number | null;
   jobTitle: string;
   /** @nullable */
   companyName: string | null;
@@ -809,7 +1159,19 @@ export interface RecruitingCareerApplicationUpdate {
 
 export type RecruitingCareerApplicationInput = RecruitingCareerApplicationUpdate & {
   /** @minimum 1 */
-  jobId: number;
+  jobId?: number;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  jobTitle?: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  companyName?: string;
+  /** @maxLength 1000 */
+  jobReference?: string;
 };
 
 export interface RecruitingCareerApplicationEnvelope {
@@ -4500,6 +4862,29 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  */
 export type GeospatialGovernanceSignatureParameter = string;
 
+export type ListCrmCandidatesParams = {
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+/**
+ * @minimum 1
+ */
+beforeId?: number;
+};
+
+export type GetCrmCandidateRelationshipParams = {
+/**
+ * @minimum 1
+ */
+beforeEventId?: number;
+};
+
+export type FindRecruitingCandidateCrmLink200 = {
+  candidate: CrmCandidate | null;
+};
+
 export type GetScoutCandidateTracking200TrackingItemStages = {[key: string]: number};
 
 export type GetScoutCandidateTracking200TrackingItem = {
@@ -4720,6 +5105,81 @@ export const GetRecruitingKpisDays = {
   NUMBER_30: 30,
   NUMBER_90: 90,
 } as const;
+
+export type UploadRecruitingCandidateResumeBody = {
+  filename: string;
+  mimeType?: string;
+  /** Base64 encoded resume; maximum decoded size 20 MB. */
+  content: string;
+  /** @minimum 1 */
+  contactId?: number;
+};
+
+export type UploadRecruitingCandidateResume200Resume = {
+  id: number;
+  /** @nullable */
+  scoutId: number | null;
+  contactId: number;
+  filename: string;
+  [key: string]: unknown;
+ };
+
+export type UploadRecruitingCandidateResume200 = {
+  contactId: number;
+  resume: UploadRecruitingCandidateResume200Resume;
+};
+
+export type IntakeRecruitingReceivedApplicationBody = {
+  /** @minimum 1 */
+  contactId?: number;
+};
+
+export type IntakeRecruitingReceivedApplication200 = {
+  resumeKey: string;
+  contactId: number;
+  /** @nullable */
+  applicationId: number | null;
+};
+
+export type GetRecruitingResumeBaseline200UnlinkedResumesItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200ContactsWithoutResumeItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200LegacyHistoryItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200PortalApplicationsItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200ReceivedApplicationsItem = { [key: string]: unknown };
+
+export type GetRecruitingResumeBaseline200 = {
+  resumeCount: number;
+  candidateCount: number;
+  unlinkedResumes: GetRecruitingResumeBaseline200UnlinkedResumesItem[];
+  contactsWithoutResume: GetRecruitingResumeBaseline200ContactsWithoutResumeItem[];
+  legacyHistory: GetRecruitingResumeBaseline200LegacyHistoryItem[];
+  portalApplications: GetRecruitingResumeBaseline200PortalApplicationsItem[];
+  receivedApplications?: GetRecruitingResumeBaseline200ReceivedApplicationsItem[];
+  note: string;
+};
+
+export type LinkRecruitingResumeCandidateBody = {
+  /** @minimum 1 */
+  contactId: number;
+};
+
+export type LinkRecruitingResumeCandidate200 = {
+  resumeKey: string;
+  contactId: number;
+};
+
+export type LinkRecruitingHistoricalPipelineResumeBody = {
+  resumeKey: string;
+};
+
+export type LinkRecruitingHistoricalPipelineResume200 = {
+  linked: boolean;
+  resumeKey: string;
+};
 
 export type GetRecruitingCareerOverviewParams = {
 /**

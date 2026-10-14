@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getApiBase } from "@/lib/api";
+import { FullHubOperationsGuide } from "./FullHubOperationsGuide";
 
 type Delivery = {
   schema: string;
@@ -46,6 +47,22 @@ export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
     <p>Use the maintained installer from a reviewed, complete source checkout. It selects local
       authentication and full-platform startup. No Clerk key or cloud sign-in is required for
       supported local workflows. This replaces the older Node 20/nginx bootstrap for this path.</p>
+    <div data-testid="full-hub-script-selection" className="rounded-lg border border-slate-700 p-3 space-y-2">
+      <h4 className="font-semibold text-emerald-300">Which script should I use?</h4>
+      <p>The maintained full Mac installer is <code>scripts/offline/install-mac-hub.sh</code>.
+        From an approved complete source root, <code>bash scripts/offline/install.sh --full-hub</code>
+        now delegates to that installer with <code>--full-platforms</code>.
+        Ordinary <code>install.sh</code> remains the generic offline setup;
+        <code> start.sh</code> starts an already configured runtime and is not an upgrade command.</p>
+      <p className="text-amber-200">If install-mac-hub.sh is absent on your Mac, its checkout is
+        missing the maintained source. Downloading one script does not update that checkout.
+        Do not run a full install or start a second stack over the working Hub.
+        Preserve the existing source, database, gateway and keys; use the approved migration/cutover process.</p>
+      <pre className="overflow-x-auto rounded bg-slate-950 p-2">{`# Read-only checks from your complete repository root:
+test -f scripts/offline/install-mac-hub.sh && echo "Mac Hub installer present"
+bash scripts/offline/install-mac-hub.sh --help
+bash scripts/offline/install.sh --full-hub --help`}</pre>
+    </div>
     <div className="rounded-lg border border-amber-800/50 bg-amber-950/20 p-3 text-amber-200">
       Source installer tools—not a signed, self-contained Mac release. Preserve the working Hub,
       database, keys and existing Pi identities. Target installation and workflow acceptance remain required.
@@ -84,6 +101,7 @@ export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
     <p>Integrated SpiderClaw and Nucleus require their own target evidence. Existing Sovereign Pi 1
       and pentesting/HAK5 Pi 2 retain separate credentials, roles and signed heartbeat checks.
       Cloud-owned records and unsupported offline integrations remain restricted.</p>
+    <FullHubOperationsGuide />
   </section>;
 }
 

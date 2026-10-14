@@ -6,6 +6,7 @@ import { generateVerifierAssets } from "./scripts/gen-verifier-assets.js";
 import { generateVerifierSignature } from "./scripts/gen-verifier-signature.js";
 import { computeApiBuildInputDigest } from "./scripts/api-build-input-digest.js";
 import { createEnrollmentKit } from "./src/routes/pi-enrollment-kit-assets.js";
+import { execFileSync } from "node:child_process";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -51,6 +52,10 @@ const alwaysExternal = [];
 async function buildAll() {
   const distDir = path.resolve(__dirname, "dist");
   const workspaceRoot = path.resolve(__dirname, "../..");
+  // Do not ship a stale declared-source fingerprint.
+  execFileSync(process.execPath, ["scripts/qualification/defense-case-manifest.mjs", "--check"], {
+    cwd: workspaceRoot, stdio: "inherit",
+  });
   await rm(distDir, { recursive: true, force: true });
 
   // Prestep: refresh the embedded offline-verifier copies from their source of

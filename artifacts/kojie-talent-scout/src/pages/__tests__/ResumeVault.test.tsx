@@ -13,6 +13,10 @@ vi.mock("@/components/layout/AppLayout", () => ({
   AppLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("@/lib/api", () => api);
+// Intake and career history have their own provider-backed behavioural suites.
+// This suite isolates the Vault's job suggestions and retained-copy removal.
+vi.mock("@/components/ResumeIntake", () => ({ ResumeIntake: () => null }));
+vi.mock("@/components/CandidateCareerWorkspace", () => ({ CandidateCareerWorkspace: () => null }));
 
 afterEach(() => {
   cleanup();

@@ -3,6 +3,28 @@ name: Mac Hub source and state migration
 description: Upgrade source identity separately from preserved local operational custody.
 ---
 
+Mac field command blocks must include fresh-source staging before verification,
+and resolve every Node entry script from the verified fresh checkout. A
+`--source` argument does not change how Node resolves a relative entry script.
+
+**Why:** Instructions that assumed staging had already occurred were run from
+the older working Hub; Node failed before it could parse the fresh-source
+argument. Repairing that by copying individual scripts would mix source versions.
+
+**How to apply:** Use exclusive destination creation, an immutable source pin,
+and a verified working directory or absolute entry-script paths. Stop on an
+occupied destination. Never patch the protected live Hub to satisfy these checks.
+
+Keep field command shell options inside a separate Bash process, with its
+nonzero result handled by an outer conditional rather than exiting interactive zsh.
+
+**Why:** A Mac terminal session-save hook reported an unset-variable failure
+after an occupied-destination stop. The separately handled Bash block completed
+source verification without repeating that shell-session failure.
+
+**How to apply:** Do not set `-e` or `-u` globally in the operator's interactive
+shell. Preserve shell configuration and handle expected safety stops explicitly.
+
 Mac Hub updates must preserve “all of our products working like they do now,”
 not just demonstrate the core command-center build.
 
@@ -336,6 +358,9 @@ do not establish signed-in native acceptance or production readiness.
 Missing diagnostics in an older working checkout must not trigger an in-place
 pull or installation. Diagnostic observations must bind the existing runtime
 checkout, not a newer tool checkout used to obtain the collector.
+Before issuing a command that requires a newly built witness helper, explicitly
+verify that the target checkout contains the helper and its backend prerequisites.
+Workspace changes are not automatically present on the installed Mac.
 
 **Why:** A working Mac lacked the newer preflight helper. Running that helper
 from a staged source tree would otherwise report the tool's commit as though
@@ -366,3 +391,18 @@ using the edge-whitespace-tolerant prompt. Preserve this consent behavior.
 **How to apply:** Separate the script's heredoc stdin from controlling-terminal
 input, test queued newlines and edge whitespace with a pseudo-terminal, and never turn blank input
 into consent or remove the local-storage exclusion gate.
+
+## Terminal command/output separation
+
+Keep runnable Mac commands separate from sample or returned terminal output.
+For small diagnostic steps, give one complete command line without a shell prompt
+and explicitly ask for only that command's output.
+
+**Why:** Returned service labels and status headings were pasted into zsh as
+commands, causing command-not-found errors unrelated to service health. Treating
+those errors as runtime failures would invite unnecessary service changes.
+
+**How to apply:** Do not combine expected output and executable commands in one
+copyable block. When returned output is accidentally executed, clarify the
+distinction and repeat only the intended read-only command; do not reinstall or
+restart services to repair a paste error.

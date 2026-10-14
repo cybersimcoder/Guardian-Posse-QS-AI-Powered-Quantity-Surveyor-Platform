@@ -16,7 +16,7 @@
 #    bash scripts/offline/install-mac-hub.sh [OPTIONS]
 #
 #  Options:
-#    --port <n>          HTTP port for the hub API (default: 8080)
+#    --port <n>          Explicit API port; fresh installs auto-select 18800–18831
 #    --full-platforms    Serve every Hub web platform; overrides CORE_ONLY=1
 #    --model <tag>       Exact Ollama model tag (default: llama3.2:3b)
 #    --model large       Shorthand → llama3.1:70b  (requires 48 GB+ VRAM)
@@ -158,6 +158,12 @@ fi
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 REPO_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+for _required_source_file in package.json scripts/offline/start.sh scripts/offline/check-full-hub-links.mjs lib/nucleus-sdk/package.json; do
+  [ -f "$REPO_ROOT/$_required_source_file" ] || {
+    echo "ERROR: incomplete Mac Hub source checkout; required file missing: $_required_source_file. A downloaded installer alone is not an installation package." >&2
+    exit 1
+  }
+done
 if [ -n "$EXPECTED_SOURCE_COMMIT" ]; then
   _source_pin_result="$(bash "$REPO_ROOT/scripts/offline/verify-mac-hub-source-pin.sh" "$REPO_ROOT" "$EXPECTED_SOURCE_COMMIT")" ||
     { echo "ERROR: source provenance failed before host changes." >&2; exit 1; }
@@ -407,7 +413,20 @@ if [ "$UPDATE_URL_ONLY" != 1 ]; then
   # or stops an existing listener.
   _PORT_GUARD_ARGS=(--env-file "$ENV_FILE" --local-config-only)
   if [ "$FULL_PLATFORMS" = 1 ]; then _PORT_GUARD_ARGS+=(--full-platforms); fi
-  if [ -n "$PORT_OVERRIDE" ]; then _PORT_GUARD_ARGS+=(--api-port "$PORT_OVERRIDE"); fi
+  _SELECTED_API_PORT="$PORT_OVERRIDE"
+  if [ -z "$_SELECTED_API_PORT" ]; then
+    if _SELECTED_API_PORT="$(gp_hub_config_value "$ENV_FILE" PORT)"; then :; else
+      _config_rc=$?
+      [ "$_config_rc" = 1 ] || die "Unsupported literal API port configuration."
+    fi
+  fi
+  if [ -z "$_SELECTED_API_PORT" ]; then
+    _SELECTED_API_PORT="$(bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
+      "${_PORT_GUARD_ARGS[@]}" --select-api-port)" ||
+      die "Cannot safely select a dedicated API port; no install changes were made."
+    info "Fresh Hub API port selected: $_SELECTED_API_PORT (nginx/8080 remains untouched)."
+  fi
+  _PORT_GUARD_ARGS+=(--api-port "$_SELECTED_API_PORT")
   if ! bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
     "${_PORT_GUARD_ARGS[@]}"; then
     die "Hub port preflight failed. Stop only the verified owning Hub unit, then retry."
@@ -724,7 +743,7 @@ else
   [ "$_port_config_status" = 1 ] ||
     die "The reserved Hub port configuration is not a supported literal; edit only numeric PORT settings and retry."
 fi
-HUB_PORT="${PORT_OVERRIDE:-${STORED_HUB_PORT:-8080}}"
+HUB_PORT="${PORT_OVERRIDE:-${STORED_HUB_PORT:-${_SELECTED_API_PORT:-18800}}}"
 
 if [ ! -f "$ENV_FILE" ]; then
   cat > "$ENV_FILE" <<ENVEOF
@@ -845,8 +864,14 @@ else
   if [ -n "$MODEL_OVERRIDE" ] || [ "$MODEL_ENV_BACKFILL" = 1 ]; then
     set_env_var "AI_LOCAL_MODEL" "$OLLAMA_MODEL"
   fi
-  set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:7340"
-  set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
+  # Existing field destinations are operator configuration, not defaults to
+  # overwrite during a full-Hub refresh. Backfill only an absent setting.
+  if ! grep -q '^NUCLEUS_ENCODER_URL=.' "$ENV_FILE"; then
+    set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:${NUCLEUS_ENCODER_PORT:-7340}"
+  fi
+  if ! grep -q '^NUCLEUS_DECODER_URL=.' "$ENV_FILE"; then
+    set_env_var "NUCLEUS_DECODER_URL" "http://localhost:${NUCLEUS_DECODER_PORT:-7341}"
+  fi
   set_env_var "NPM_CONFIG_IGNORE_PNPMFILE" "true"
   set_env_var "npm_config_ignore_pnpmfile" "true"
   set_env_var "COREPACK_ENABLE_NETWORK" "0"

@@ -4,7 +4,7 @@ import { render, screen, waitFor, fireEvent, cleanup } from "@testing-library/re
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CandidateCareerWorkspace } from "./CandidateCareerWorkspace";
 
-vi.mock("@/lib/api", () => ({ uploadMyResume: vi.fn(), uploadScoutResume: vi.fn(), API_BASE: "/api/" }));
+vi.mock("@/lib/api", () => ({ uploadMyResume: vi.fn(), uploadScoutResume: vi.fn(), API_BASE: "/api/", getCandidateCrmLink: vi.fn(async () => null), bridgeCandidateToCrm: vi.fn(), getCandidateCrmHistory: vi.fn() }));
 const kp = { trackedJobs: 0, applied: 1, interviews: 0, offers: 0, portalSubmissions: 4 };
 const res = (id: number) => ({ key: `scout:${id}`, source: "scout", id, scoutId: 1, contactId: 9, filename: `r${id}.pdf`, skills: [], fitScore: null, createdAt: "", originalAvailable: false });
 const mk = (id: number, score: number) => ({ resume: res(id), candidateKey: "c", candidateName: "Ada", versions: [res(1), res(2)], scannedJobs: 2, applications: [], kpis: kp,

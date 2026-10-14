@@ -199,15 +199,24 @@ export async function chatWithFallback<T = unknown>(
   const primaryRaw  = opts.primaryTimeoutMs ?? Math.floor(total / 2);
   const primaryMs   = Math.min(Math.max(primaryRaw, MIN_ATTEMPT_MS), total - MIN_ATTEMPT_MS);
   const secondaryMs = total - primaryMs; // always ≥ MIN_ATTEMPT_MS by construction
+  // HTTP 200 alone is not usable AI output. Reasoning models can exhaust
+  // their completion budget before emitting text; malformed JSON must also
+  // trigger fallback instead of forcing every caller into a template/error.
+  const requireUsableOutput = (result: ChatResult<T>): ChatResult<T> => {
+    if (!result.content.trim() || (opts.jsonMode && result.json === null)) {
+      throw new Error(`AI provider ${result.provider} returned ${result.content.trim() ? "invalid JSON" : "empty content"}`);
+    }
+    return result;
+  };
   try {
-    return await chat<T>(messages, {
+    return requireUsableOutput(await chat<T>(messages, {
       ...opts, provider: effectivePrimary, pinProvider: true, timeoutMs: primaryMs,
-    });
+    }));
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.warn(`[aiClient] primary=${effectivePrimary} failed in ${primaryMs}ms (${msg.slice(0, 120)}) — falling back to ${effectiveSecondary} (${secondaryMs}ms left)`);
-    return await chat<T>(messages, {
+    return requireUsableOutput(await chat<T>(messages, {
       ...opts, provider: effectiveSecondary, pinProvider: true, timeoutMs: secondaryMs,
-    });
+    }));
   }
 }

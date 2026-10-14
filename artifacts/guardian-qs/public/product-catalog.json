@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "catalogueType": "commercial-inventory",
   "notice": "Commercial inventory only. Source categories do not establish install readiness, product entitlements, license grants, or current availability.",
-  "sourceHash": "c690b96fa6e3630a321ebea11ceead47efbae63a7dfa376ccec9ab4579603291",
+  "sourceHash": "d679d4a9c4f22535af9a6f5fd381be7d34ec871fc71a1426533d27e44ab3a48f",
   "offerings": [
     {
       "id": "guardian-qs",
@@ -254,15 +254,13 @@
     {
       "id": "nucleus-codebook",
       "name": "Nucleus Codebook SDK",
-      "description": "Produces the compression dictionary shared between the Encoder and Decoder — sealed by NCLA-CR, and portable across any air-gapped deployment.",
+      "description": "Builds a deterministic v2 compression dictionary from a synthetic baseline or an explicitly approved local corpus, with verified provenance and exact-artifact-bound encode/decode.",
       "category": "SDK · CODEBOOK · GOVERNANCE",
       "href": "/guardianposse-grid/nucleus-pq-evidence",
-      "commercialStatus": "proposed",
+      "commercialStatus": "enterprise",
       "pricing": [],
       "licenseNotes": [],
-      "evidenceBoundary": [
-        "Portable JSON format: deploy into any air-gapped site without network"
-      ]
+      "evidenceBoundary": []
     },
     {
       "id": "pcm-chain",
@@ -289,14 +287,15 @@
     {
       "id": "mint-networking",
       "name": "MINT Networking",
-      "description": "MINT sits adjacent to your L3 distribution switch, issues a receipt for every sovereign network event, and reports through the relay with no VPN.",
+      "description": "Source-available Layer 3 policy, telemetry and receipt workflows. Packet enforcement requires an explicitly installed gateway or supported network-device integration and live qualification.",
       "category": "NETWORKING · OT · ICS",
       "href": "/mint-networking",
       "commercialStatus": "proposed",
       "pricing": [],
       "licenseNotes": [],
       "evidenceBoundary": [
-        "Machine-readable by auditors without system access"
+        "Standards: ISA/IEC 62443 · NIST SP 800-82 alignment targets, not certification",
+        "Delivery status: Proposed / pilot — not production-qualified"
       ]
     },
     {

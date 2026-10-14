@@ -2230,3 +2230,101 @@ mtime_ms = 1791807027118
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/84bf890f-155d-4e82-b982-a16b6efa222a/64ad15fd-233f-49b8-a2e3-4595378c4e66"
 storage_version_token = "1791807064407958"
 content_type = "text/html"
+
+[[outputs]]
+id = "aLW6wXaDfm_ooe9-0VtzI"
+uri = "file://tmp/guardian-kojie-production-verification.html"
+type = "html"
+title = "Guardian–Kojie verification — master merge confirmed"
+description = "All six required PR checks passed and the protected master merge is verified. Production relay authentication, evidence approval, signing and hardware acceptance remain separately bounded."
+logical_id = "ffcb743c-1bf8-42d9-9942-b2efaac9c337"
+content_hash = "sha256:e57f1243e41b73c2ae749104ac11b9c28e142e91542582d2935d9227d582c39e"
+size = 11544
+mtime_ms = 1791819135350
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ffcb743c-1bf8-42d9-9942-b2efaac9c337/e8081759-cfa2-4736-ac86-aa8f2d4d1deb"
+storage_version_token = "1791819182532599"
+content_type = "text/html"
+
+[[outputs]]
+id = "M42oeyMOVjSa3egsAHjRR"
+uri = "file://docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md"
+type = "text"
+title = "Guardian Relay — Sanitized API Contract"
+description = "Verified route and authentication requirements, credential-presence limits, mutation restrictions, and maintained worker lifecycle. No secret values or tokens."
+logical_id = "90047e01-f551-45f8-b855-93a63ac821e4"
+content_hash = "sha256:2a4f708a991432c5a19f2213b25d44bb62826bd82e2fbd60c89cbf4e7db7a8c3"
+size = 7578
+mtime_ms = 1791834633138
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/90047e01-f551-45f8-b855-93a63ac821e4/6843192c-b5c8-414f-bd28-dd4094daea2c"
+storage_version_token = "1791834958887202"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "W-boFcolkQQP9EQwSsrBB"
+uri = "file://docs/reviews/HUB_APPLICATION_DATA_DEMO_READINESS.md"
+type = "text"
+title = "All Hub Application Data — Demo Readiness Review"
+description = "Independent-review findings, verified 11-application inventory, Nucleus/codebook routing gaps and end-to-end acceptance criteria. Current verdict: NOT_READY; no host or relay changes performed."
+logical_id = "6b7f04f7-b699-4b4f-9862-b5cac7790255"
+content_hash = "sha256:4da66fdc611f4d43dc7f6fd7ada923a833bb3a5051ce12b79d8e4d2d3eebe124"
+size = 9836
+mtime_ms = 1791835888338
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6b7f04f7-b699-4b4f-9862-b5cac7790255/010dce17-ea75-42dd-a50d-039f2f1f9a80"
+storage_version_token = "1791835922804815"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "TEsj9oVcc7TKjVHjeEj9k"
+uri = "file://docs/offline-edition/FULL_HUB_INSTALL.md"
+type = "text"
+title = "Full Mac Hub — Installation and Operating Guide"
+description = "Which installer to use, explicit install.sh --full-hub delegation, preservation of the working Mac, decoder forwarding, automatic-operation boundaries and live calculator measurement requirements."
+logical_id = "930dfcd3-1078-45ac-bc88-fae020982bf7"
+content_hash = "sha256:b9d09808c177c9ef39dba25ecb49ee9b4de35a91da882669a8af24b8d33efa9e"
+size = 16451
+mtime_ms = 1791836583854
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/930dfcd3-1078-45ac-bc88-fae020982bf7/a21aa066-1848-4cc7-9d07-d4ede7088c9d"
+storage_version_token = "1791836959947730"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "BVM4LAfGWj_6cIn7uzw8j"
+uri = "file://generated-artifacts/ai-escape/AEPT-a8cc80f7-65ed-46c0-a789-1e719dd3c246-findings.html"
+type = "html"
+title = "GP Nucleus — AI Escape Check Findings"
+description = "Executed 8/8 local checks, historical ten-gate comparison, Nucleus branding corrections and safe installer-port policy. Not signed production acceptance."
+logical_id = "c3897608-a9d2-44b9-b62a-e39a9d28f81c"
+content_hash = "sha256:9b4a73969b6ad3893cc8966fe1fc084b5d99f6475b5469da67f549157d864973"
+size = 6586
+mtime_ms = 1791841310058
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c3897608-a9d2-44b9-b62a-e39a9d28f81c/f907c6ed-d5f7-4da7-a6fb-1f917988588d"
+storage_version_token = "1791841310992496"
+content_type = "text/html"
+
+[[outputs]]
+id = "qscvjf85Yh4btnJ_-_k_j"
+uri = "file://generated-artifacts/mac-mini-pi1-wired-operations.html"
+type = "html"
+title = "Mac mini + Pi1 — Wired Operations & Recovery"
+description = "Printable offline guide covering router/switch wiring, after-sign-in startup, read-only visibility, keep-running policies, recovery procedures, and physical acceptance tests."
+logical_id = "d103abcb-88c2-40af-b9b9-8f2046f4e7d2"
+content_hash = "sha256:b491645d9a55bb850fe8c2b898289d0d468c4ff670af0ed985512202b3d497a5"
+size = 18663
+mtime_ms = 1791937623719
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d103abcb-88c2-40af-b9b9-8f2046f4e7d2/f3b26597-8221-4207-ab85-8b8c042004a0"
+storage_version_token = "1791937677639619"
+content_type = "text/html"
+
+[[outputs]]
+id = "Uq74oJe9yDFfHf81GThgb"
+uri = "file://scripts/offline/mac-network-nucleus-witness.md"
+type = "text"
+title = "Mac Network → Nucleus verification guide"
+description = "One-shot local Mac verification, hash-only result sharing, and protected custody-key rotation instructions. No installed-Mac acceptance is claimed yet."
+logical_id = "9d55981a-1780-4883-b0fc-30e04f8284ca"
+content_hash = "sha256:d2b22ab80af1342bbfde31711821b7bebd3659445be194d9d0458cdb37e9deb2"
+size = 4730
+mtime_ms = 1791943058771
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9d55981a-1780-4883-b0fc-30e04f8284ca/a9a20066-4a23-40ae-b43d-b1f2cc4f8603"
+storage_version_token = "1791943818746395"
+content_type = "text/markdown"

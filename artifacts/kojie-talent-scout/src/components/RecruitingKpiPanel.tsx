@@ -40,7 +40,7 @@ export function RecruitingKpiPanel() {
       {query.isError && <p role="alert" className="text-sm text-destructive">
         {(query.error as Error).message}. {data ? "Retained snapshot is historical, not current." : "Counts are unavailable, not zero."}
       </p>}
-      {query.fetchStatus === "paused" && <p className="text-xs text-amber-500">Read paused; any retained snapshot is historical.</p>}
+      {query.fetchStatus === "paused" && <p className="text-xs text-amber-300">Read paused; any retained snapshot is historical.</p>}
       {data && <div className={`space-y-4 ${historical ? "opacity-60" : ""}`}>
         <p className="text-xs text-muted-foreground">Snapshot: {new Date(data.capturedAt).toLocaleString()}. Window applies to additions and saved positions only; other counts describe current stored state.</p>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -61,7 +61,7 @@ export function RecruitingKpiPanel() {
         </div>
         <h3 className="font-semibold text-sm">Prospect source score &amp; utilization</h3>
         <p className="text-xs text-muted-foreground">Score = hired ÷ closed pipeline cards attributed to a person’s recorded source × 100. Utilization = share of all personnel records. These are observational signals, not causal ROI; subscription spend, free/paid status, and attributable value are not recorded.</p>
-        {data.sourceState === "unavailable" ? <p className="text-sm text-amber-500">Source attribution unavailable; no rankings can be calculated.</p> :
+        {data.sourceState === "unavailable" ? <p className="text-sm text-amber-300">Source attribution unavailable; no rankings can be calculated.</p> :
           data.sources.length === 0 ? <p className="text-sm text-muted-foreground">No attributed personnel records yet.</p> :
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -73,7 +73,7 @@ export function RecruitingKpiPanel() {
                   <td className="p-2">Not measured — cost &amp; value needed</td>
                 </tr>)}</tbody>
               </table>
-              {data.sourcesTruncated && <p className="mt-2 text-xs text-amber-500">Top 50 sources by personnel count shown; counts and utilization denominators cover the full owner scope.</p>}
+              {data.sourcesTruncated && <p className="mt-2 text-xs text-amber-300">Top 50 sources by personnel count shown; counts and utilization denominators cover the full owner scope.</p>}
             </div>}
       </div>}
     </section>

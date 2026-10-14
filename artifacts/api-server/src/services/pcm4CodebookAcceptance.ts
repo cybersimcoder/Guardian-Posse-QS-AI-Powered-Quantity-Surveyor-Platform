@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
-import path from "node:path";
 import { decodeFull, encodeFull } from "@guardian-posse/nucleus-sdk";
-import { pcm4CodebookRegistry } from "./pcm4CodebookRegistry.js";
-import { readPcm4State, writePcm4State } from "./pcm4CodebookStorage.js";
+import { pcm4CodebookLogic } from "./pcm4CodebookRegistry.js";
+import { authorityDocument, setAuthorityDocument, withPcm4Authority } from "./pcm4CodebookAuthority.js";
+import { qualifyingAcceptances } from "./pcm4CodebookEligibility.js";
 
 export type Pcm4AcceptanceCase = {
   caseId: string;
@@ -40,26 +40,9 @@ type AcceptanceState = {
   records: Pcm4AcceptanceRecord[];
 };
 
-const EMPTY_STATE: AcceptanceState = {
-  schema: "pcm4-codebook-acceptance-registry-v1",
-  updatedAt: new Date(0).toISOString(),
-  records: [],
-};
-
-function workspaceRoot(): string {
-  return path.resolve(process.cwd(), "../..");
-}
-
-function statePath(): string {
-  return path.resolve(
-    process.env.PCM4_CODEBOOK_ACCEPTANCE_PATH
-      ?? path.join(workspaceRoot(), ".nucleus", "pcm4-codebook-acceptance.json"),
-  );
-}
-
 function trustedPublicKeyPath(): string | null {
   const configured = process.env.NUCLEUS_CODEBOOK_ACCEPTANCE_TRUSTED_PUBLIC_KEY_PATH?.trim();
-  return configured ? path.resolve(configured) : null;
+  return configured || null;
 }
 
 function sha256(value: string | Buffer | Uint8Array): string {
@@ -86,15 +69,12 @@ function publicKey(): { key: crypto.KeyObject; fingerprint: string } | null {
 }
 
 function readState(): AcceptanceState {
-  return readPcm4State(
-    statePath(),
-    EMPTY_STATE,
-    "pcm4-codebook-acceptance-registry-v1",
-  );
+  return authorityDocument<AcceptanceState>("acceptance");
 }
 
 function writeState(state: AcceptanceState): void {
-  writePcm4State(statePath(), state);
+  state.updatedAt = new Date().toISOString();
+  setAuthorityDocument("acceptance", state);
 }
 
 function signatureBytes(value: string): Buffer {
@@ -132,7 +112,7 @@ function findRecord(state: AcceptanceState, digest: string): Pcm4AcceptanceRecor
   return record;
 }
 
-export class Pcm4CodebookAcceptanceRegistry {
+class Pcm4CodebookAcceptanceLogic {
   run(input: {
     artifactDigest: string;
     workloadId: string;
@@ -158,7 +138,7 @@ export class Pcm4CodebookAcceptanceRegistry {
       ids.add(candidate.caseId);
     }
 
-    const { entries } = pcm4CodebookRegistry.verifiedEntries(input.artifactDigest);
+    const { entries } = pcm4CodebookLogic.verifiedEntries(input.artifactDigest);
     const cases = input.cases.map(candidate => {
       const encoded = encodeFull(entries, candidate.bytes);
       const decoded = decodeFull(entries, encoded.packed);
@@ -214,7 +194,7 @@ export class Pcm4CodebookAcceptanceRegistry {
     if (!record.passed) throw new Error("A failed byte-exact acceptance run cannot be attested for promotion");
     if (record.revokedAt) throw new Error("A revoked acceptance run cannot be attested");
     if (record.attestedAt) throw new Error("Acceptance run is already attested");
-    const codebook = pcm4CodebookRegistry.verifiedEntries(record.artifactDigest).record;
+    const codebook = pcm4CodebookLogic.verifiedEntries(record.artifactDigest).record;
     const disallowed = new Set([
       record.runBy,
       codebook.createdBy,
@@ -249,6 +229,7 @@ export class Pcm4CodebookAcceptanceRegistry {
     record.revokedBy = actor;
     record.revocationReason = reason;
     writeState(state);
+    pcm4CodebookLogic.suspendProduction(record.artifactDigest, actor);
     return record;
   }
 
@@ -279,12 +260,10 @@ export class Pcm4CodebookAcceptanceRegistry {
     const trust = publicKey();
     const records = readState().records
       .filter(record => !artifactDigest || record.artifactDigest === artifactDigest.toLowerCase());
-    const promotionEligible = records.some(record =>
-      record.passed
-      && Boolean(record.attestedAt)
-      && !record.revokedAt
-      && record.attestationSignerFingerprint === trust?.fingerprint,
-    );
+    const codebooks = authorityDocument<{ records: import("./pcm4CodebookRegistry.js").Pcm4CodebookRecord[] }>("registry").records;
+    const promotionEligible = codebooks.some(codebook =>
+      (!artifactDigest || codebook.artifactDigest === artifactDigest.toLowerCase()) &&
+      codebook.state !== "revoked" && qualifyingAcceptances(codebook).length > 0);
     return {
       trustedReviewerConfigured: Boolean(trust),
       trustedReviewerFingerprint: trust?.fingerprint ?? null,
@@ -295,4 +274,15 @@ export class Pcm4CodebookAcceptanceRegistry {
   }
 }
 
+export const pcm4AcceptanceLogic = new Pcm4CodebookAcceptanceLogic();
+export class Pcm4CodebookAcceptanceRegistry {
+  run = (input: Parameters<Pcm4CodebookAcceptanceLogic["run"]>[0]) =>
+    withPcm4Authority("acceptance-run", () => pcm4AcceptanceLogic.run(input));
+  attest = (digest: string, signature: string, actor: string) =>
+    withPcm4Authority("attest-acceptance", () => pcm4AcceptanceLogic.attest(digest, signature, actor));
+  revoke = (digest: string, actor: string, reason: string) =>
+    withPcm4Authority("revoke-acceptance", () => pcm4AcceptanceLogic.revoke(digest, actor, reason));
+  exportRecord = (digest: string) => withPcm4Authority("export-acceptance", () => pcm4AcceptanceLogic.exportRecord(digest));
+  status = (digest?: string) => withPcm4Authority("acceptance-status", () => pcm4AcceptanceLogic.status(digest));
+}
 export const pcm4CodebookAcceptanceRegistry = new Pcm4CodebookAcceptanceRegistry();

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import LiveRuntimeEvidence from "@/components/LiveRuntimeEvidence";
 import {
   Shield, Cpu, Lock, Radio, Zap, Package,
   ChevronRight, ExternalLink, CheckCircle2, ArrowRight,
@@ -47,6 +48,11 @@ export interface Product {
   ctaLabel: string;
   ctaHref: string;
   patents?: string;
+  readiness?: {
+    state: "Production baseline" | "Operational evaluation";
+    operational: string;
+    productionGate: string;
+  };
 }
 
 export const PRODUCTS: Product[] = [
@@ -90,6 +96,11 @@ export const PRODUCTS: Product[] = [
     accent: BLUE,
     icon: Lock,
     name: "VeriGate",
+    readiness: {
+      state: "Operational evaluation",
+      operational: "Core checksum and CRTA checks, device-authenticated receipt ingestion, PostgreSQL persistence, duplicate rejection, and acknowledgement binding are exercised by the runtime qualification suite. External relay acceptance is mocked in that suite, not a live delivery claim.",
+      productionGate: "The standalone Linux kit remains synthetic R&D and does not provide production API/auth. Customer operation separately requires enrolled devices, configured authority, and retained live receiver acceptance. A local PASS is not production acceptance.",
+    },
     version: "Edge Evaluation Runtime 0.1.0",
     tagline: "Deterministic Synthetic Payload Evaluation",
     oneLiner:
@@ -285,6 +296,11 @@ export const PRODUCTS: Product[] = [
     accent: VIOLET,
     icon: Cpu,
     name: "PCM4 Nucleus Edge",
+    readiness: {
+      state: "Production baseline",
+      operational: "NC2 is the production lossless baseline. Codebook v2 construction, exact-artifact encode/decode, signed admission, acceptance, and revocation paths are available for controlled evaluation.",
+      productionGate: "Codebook Full is not production-qualified by this catalogue. The lifecycle authority now uses serialized PostgreSQL transactions, but installed target acceptance and independent reviews remain separate gates. Independent workload attestation, explicit promotion, and target acceptance remain required.",
+    },
     version: "Enterprise Core v1",
     tagline: "Production Lossless Core with Controlled Codebook Promotion",
     oneLiner:
@@ -499,25 +515,33 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "nucleus-codebook",
-    group: "proposed",
+    group: "enterprise",
     category: "SDK · CODEBOOK · GOVERNANCE",
     accent: INDIGO,
     icon: BookOpen,
     name: "Nucleus Codebook SDK",
-    version: "Codebook Build v1",
-    tagline: "Governed Compression Dictionary — Sealed & Portable",
+    version: "Verified Codebook v2",
+    tagline: "Governed Compression Dictionary — Exact Artifact Binding",
     oneLiner:
-      "Produces the compression dictionary shared between the Encoder and Decoder — sealed by NCLA-CR, and portable across any air-gapped deployment.",
+      "Builds a deterministic v2 compression dictionary from a synthetic baseline or an explicitly approved local corpus, with verified provenance and exact-artifact-bound encode/decode.",
+    readiness: {
+      state: "Operational evaluation",
+      operational: "The implemented SDK builds and validates v2 artifacts and exercises byte-exact Full codec roundtrips. Artifact integrity digests are checksums, not publisher signatures or NCLA-CR receipts.",
+      productionGate: "Use NC2 for the production baseline. Codebook Full requires independently signed workload acceptance and explicit promotion; the serialized PostgreSQL lifecycle authority, installed-target acceptance and independent reviews remain separate gates. No automatic activation or promotion.",
+    },
     specs: [
-      { label: "Build script", value: "build-codebook.sh → .nucleus/codebook.json" },
-      { label: "Seal", value: "NCLA-CR receipt" },
+      { label: "Builder", value: "pnpm --filter @guardian-posse/nucleus-sdk run build:codebook" },
+      { label: "Artifact", value: "Strict v2 JSON · deterministic provenance · SHA-256 integrity digest" },
+      { label: "Admission", value: "Detached Ed25519 signature · pinned trust root · named operator" },
+      { label: "Acceptance", value: "Exact-byte workloads · independent reviewer attestation" },
     ],
     bullets: [
-      "Produces a domain-optimized codebook from your specific data corpus",
-      "NCLA-CR seals the codebook at build time",
-      "Portable JSON format: deploy into any air-gapped site without network",
+      "Uses a synthetic baseline or approved-local-corpus provenance; no unapproved customer training",
+      "Requires the exact Codebook artifact digest used by encode when decoding",
+      "Detects malformed or altered artifacts and rejects invalid Full codec packets",
+      "Keeps construction, signature, evaluation activation, acceptance, and production promotion separate",
     ],
-    badge: "Proposed",
+    badge: "OPERATIONAL · CONTROLLED EVALUATION",
     ctaLabel: "View Nucleus Platform",
     ctaHref: "/guardianposse-grid/nucleus-pq-evidence",
     patents: "FAM-NCCS · GP-#1135–#1140",
@@ -580,17 +604,18 @@ export const PRODUCTS: Product[] = [
     icon: Network,
     name: "MINT Networking",
     version: "FAM-MNT · GP-#1219–#1226",
-    tagline: "Layer 3 Governance for Manufacturing Networks",
+    tagline: "Layer 3 Governance — Source Capability and Pilot Evaluation",
     oneLiner:
-      "MINT sits adjacent to your L3 distribution switch, issues a receipt for every sovereign network event, and reports through the relay with no VPN.",
+      "Source-available Layer 3 policy, telemetry and receipt workflows. Packet enforcement requires an explicitly installed gateway or supported network-device integration and live qualification.",
     specs: [
-      { label: "Standards",    value: "ISA/IEC 62443 · NIST SP 800-82" },
-      { label: "Deployment",   value: "Raspberry Pi 4 or industrial PC" },
+      { label: "Standards",    value: "ISA/IEC 62443 · NIST SP 800-82 alignment targets, not certification" },
+      { label: "Deployment",   value: "Mac Hub review/control plane; separately reviewed Linux gateway or network-device integration" },
+      { label: "Delivery status", value: "Proposed / pilot — not production-qualified" },
     ],
     bullets: [
-      "Seals full L3 switch config state per epoch via SNMP v3/SSH/RESTCONF",
-      "OT/IT boundary governance — every IDMZ crossing receipted",
-      "Machine-readable by auditors without system access",
+      "Linux forwarding and firewall installer source; gateway placement and exact-target approval required",
+      "Mac mini Hub can support retained observations and review; local model operation requires separate verification",
+      "Router attachment alone proves neither VLAN isolation, IDMZ enforcement nor all-traffic visibility",
     ],
     badge: "Pilot",
     ctaLabel: "View MINT Networking",
@@ -662,6 +687,11 @@ export default function Products() {
           <h1 className="text-3xl font-display font-bold text-foreground mb-2 drop-shadow-sm">Products & Capabilities</h1>
           <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
             Select an offering to review its delivery posture, technical boundaries, and working product path. Commercial, enterprise, free, and proposed offers are separated explicitly.
+          </p>
+          <p className="text-muted-foreground text-xs max-w-2xl leading-relaxed mt-3">
+            Production readiness is profile- and deployment-specific, not a blanket portfolio badge.
+            Nucleus NC2 is the production baseline; Codebook Full and the standalone VeriGate kit retain
+            their explicit evaluation gates. Software qualification does not establish live customer acceptance.
           </p>
         </header>
 
@@ -800,6 +830,17 @@ export default function Products() {
                       <p className="text-[13px] leading-relaxed mb-6 text-muted-foreground">{selected.oneLiner}</p>
 
                       <div className="space-y-6">
+                        {selected.readiness && (
+                          <section aria-label="Deployment readiness" className="rounded-lg border border-border bg-background p-4 text-xs space-y-3">
+                            <h3 className="font-semibold text-foreground">Deployment readiness: {selected.readiness.state}</h3>
+                            <p className="text-muted-foreground leading-relaxed"><strong className="text-foreground">Operational scope: </strong>{selected.readiness.operational}</p>
+                            <p className="text-muted-foreground leading-relaxed"><strong className="text-foreground">Production gate: </strong>{selected.readiness.productionGate}</p>
+                            <p className="font-mono break-all text-muted-foreground">Reproduce software qualification: bash scripts/qualification/catalog-runtime-checks.sh</p>
+                          </section>
+                        )}
+                        {(selected.id === "pcm4-nucleus-edge" || selected.id === "nucleus-codebook" || selected.id === "verigate") && (
+                          <LiveRuntimeEvidence productId={selected.id} />
+                        )}
                         {/* Specs */}
                         <div>
                           <div className="text-[10px] font-mono font-bold uppercase tracking-widest mb-2" style={{ color: selected.accent }}>

@@ -11,4 +11,5 @@ export type RecruitingCareerApplicationSource = typeof RecruitingCareerApplicati
 
 export const RecruitingCareerApplicationSource = {
   operator_recorded: 'operator_recorded',
+  portal_submission: 'portal_submission',
 } as const;

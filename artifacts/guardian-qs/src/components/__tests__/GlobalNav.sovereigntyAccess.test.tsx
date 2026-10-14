@@ -64,8 +64,8 @@ describe("GlobalNav — paid operator sovereignty access", () => {
 
     const expectedLinks = [
       ["Sovereign Platform Network", "/sovereign-platform-network"],
-      ["Home Network Deployment", "/home-network-sovereignty"],
       ["Encrypt Codeword Session", "/codeword-encryption"],
+      ["Network → Nucleus Data Path", "/network-nucleus"],
       ["AI Intelligence Router", "/sovereign-ai-router"],
       ["MINT Receipt Verification", "/mint-networking"],
     ] as const;
@@ -78,6 +78,7 @@ describe("GlobalNav — paid operator sovereignty access", () => {
     expect(new Set(sovereignPaths).size).toBe(sovereignPaths.length);
 
     for (const forbidden of [
+      "Home Network Deployment",
       "Medical",
       "Medical Breakthroughs",
       "Sensor Fusion Chain",

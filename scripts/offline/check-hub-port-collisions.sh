@@ -10,6 +10,7 @@ ENV_FILE="${OFFLINE_ENV_FILE:-$REPO_ROOT/.env.offline}"
 API_OVERRIDE=""
 LOCAL_CONFIG_ONLY=0
 FULL_PLATFORMS=0
+SELECT_API_PORT=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -19,6 +20,7 @@ while [[ $# -gt 0 ]]; do
                 API_OVERRIDE="$2"; shift 2 ;;
     --local-config-only) LOCAL_CONFIG_ONLY=1; shift ;;
     --full-platforms) FULL_PLATFORMS=1; shift ;;
+    --select-api-port) SELECT_API_PORT=1; shift ;;
     *) echo '{"ok":false,"error":"unknown option"}' >&2; exit 2 ;;
   esac
 done
@@ -136,16 +138,15 @@ for index in "${!SERVICES[@]}"; do
   port="$((10#$port))"
   SERVICES[$index]="${service}:${port}"
   for seen_entry in "${SEEN_PORTS[@]:-}"; do
+    if [[ "$SELECT_API_PORT" == 1 && ( "$service" == api || "${seen_entry%%:*}" == api ) ]]; then continue; fi
     [[ "${seen_entry#*:}" != "$port" ]] ||
       _json_error "selected Hub services share port ${port}; resolve local port configuration"
   done
   SEEN_PORTS+=("${service}:${port}")
 done
 
-conflicts=0
-for entry in "${SERVICES[@]}"; do
-  service="${entry%%:*}"
-  port="${entry#*:}"
+_probe_listeners() {
+  local service="$1" port="$2"
   listeners=""
   if [[ "$PROBE" == lsof ]]; then
     if probe_output="$(perl -e 'alarm shift; exec @ARGV or exit 127' 3 \
@@ -202,6 +203,26 @@ for entry in "${SERVICES[@]}"; do
       ')"
     fi
   fi
+}
+
+if [[ "$SELECT_API_PORT" == 1 ]]; then
+  for (( candidate=18800; candidate<=18831; candidate++ )); do
+    reserved=0
+    for entry in "${SERVICES[@]}"; do
+      if [[ "${entry%%:*}" != api && "${entry#*:}" == "$candidate" ]]; then reserved=1; fi
+    done
+    [[ "$reserved" == 0 ]] || continue
+    _probe_listeners api "$candidate"
+    if [[ -z "$listeners" ]]; then printf '%s\n' "$candidate"; exit 0; fi
+  done
+  _json_error "no available dedicated API port in 18800-18831; no listeners were changed"
+fi
+
+conflicts=0
+for entry in "${SERVICES[@]}"; do
+  service="${entry%%:*}"
+  port="${entry#*:}"
+  _probe_listeners "$service" "$port"
   if [[ -n "$listeners" ]]; then
     conflicts=1
     if ! listeners_json="$(_listener_json "$listeners")"; then

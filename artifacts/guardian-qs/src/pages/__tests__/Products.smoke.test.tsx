@@ -2,7 +2,7 @@
  * Smoke test — Guardian QS Products page (static)
  */
 import React from "react";
-import { describe, it, expect, afterEach, vi } from "vitest";
+import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
 import { render, cleanup, screen } from "@testing-library/react";
 
 afterEach(cleanup);
@@ -18,6 +18,10 @@ async function load() {
   if (!Cmp) { const m = await import("../Products"); Cmp = m.default; }
   return Cmp;
 }
+
+// Cold source transformation is setup, not part of the render-time assertion.
+// Import errors and a hung import still fail the suite through this bounded hook.
+beforeAll(async () => { await load(); }, 30_000);
 
 describe("Products — static smoke", () => {
   it("renders without throwing", async () => {

@@ -9,13 +9,13 @@ export function isOfflineNucleusCodecPath(method: string, url: string): boolean 
 }
 
 export function isOfflineNucleusReportReadPath(method: string, url: string): boolean {
-  return method === "GET" && /^\/(?:api|api-server\/api)\/nucleus\/failure-reports$/.test(url.split("?")[0]!);
+  return method === "GET" && /^\/(?:api|api-server\/api)\/nucleus\/(?:failure-reports|bandwidth-measurement)$/.test(url.split("?")[0]!);
 }
 
 /** Exact read-only operator routes; no lifecycle, export or execution namespace. */
 export function isOfflineGovernanceReadPath(method: string, url: string): boolean {
   return method === "GET" &&
-    /^\/(?:api|api-server\/api)\/(?:nucleus\/codebooks\/status|spiderclaw\/health|spiderclaw\/governance\/journal\/verify)$/.test(url.split("?")[0]!);
+    /^\/(?:api|api-server\/api)\/(?:nucleus\/(?:codebooks\/status|catalog-readiness)|spiderclaw\/health|spiderclaw\/governance\/journal\/verify)$/.test(url.split("?")[0]!);
 }
 
 export function isNativeGovernanceReadHost(

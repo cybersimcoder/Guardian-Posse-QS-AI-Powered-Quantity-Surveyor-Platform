@@ -79,6 +79,8 @@ mkdir -p "$MOCK_BIN" "$STATE_DIR" "$FAKE_ROOT/scripts/offline"
 
 # Copy install.sh into the fake repo so REPO_ROOT resolves to $FAKE_ROOT
 cp "$(dirname "${BASH_SOURCE[0]}")/install.sh" "$FAKE_ROOT/scripts/offline/install.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/test-port-preflight-fixture.sh"
+gp_test_install_port_probe_fixture "$FAKE_ROOT" "$MOCK_BIN"
 cp "$(dirname "${BASH_SOURCE[0]}")/installation-receipt.mjs" \
    "$FAKE_ROOT/scripts/offline/installation-receipt.mjs"
 printf 'lockfileVersion: fixture\n' > "$FAKE_ROOT/pnpm-lock.yaml"
@@ -281,7 +283,7 @@ printf '\n--- Scenario A: default flags (no --db-url, no --port) ---\n'
 run_installer "A: first run"
 
 assert_contains "$ENV_FILE" "AI_PROVIDER_DEFAULT=local"   "A: first run — AI_PROVIDER_DEFAULT written"
-assert_contains "$ENV_FILE" "PORT=8080"                   "A: first run — PORT written"
+assert_contains "$ENV_FILE" "PORT=18800"                  "A: first run — dedicated API PORT written"
 
 # The auto-derived DATABASE_URL form depends on _pg_socket_host(): TCP on
 # macOS / default-socket Linux, socket-style on non-default-socket Linux.

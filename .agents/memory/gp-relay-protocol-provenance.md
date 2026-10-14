@@ -3,6 +3,12 @@ name: GP relay protocol provenance
 description: Distinguish deployed GP behavior, repository source, browser identity, and qualified read-only expansions.
 ---
 
+Fleet provisioning authority and a complete, already provisioned relay credential are separate capabilities. Missing fleet authority must not prevent use of the existing pinned relay; missing relay credentials must never authorize a replacement identity.
+
+**Why:** Bootstrap originally returned before admitting complete static credentials. Independently, live receivers rejected configured credentials even while local ingestion tests passed, so configuration and local tests cannot establish live acceptance.
+
+**How to apply:** Preserve offline policy, pin existing identity during recovery, distinguish registered from online, and require an exact retained receiver-bound acknowledgement before claiming custody. Refresh receiver-issued credentials through the secure flow rather than inventing or replacing identities.
+
 Preserve the receiver-observed legacy GP read protocol until its replacement is accepted on the deployed receiver. An expansion must coexist with original channels rather than silently move them to new endpoints without qualified producers.
 
 **Why:** Live gpcybersecurity.com required timestamp/signature headers even though the connected repository snapshot lacked that deployed contract. Correctly formatted requests were rejected for signature validation; that establishes a remote authentication failure, not proof of a particular credential mismatch.

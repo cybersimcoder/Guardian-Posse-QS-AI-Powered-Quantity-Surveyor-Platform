@@ -9,6 +9,514 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Read the local-account-owned network observation compression path
+ */
+export const GetNetworkNucleusPathResponse = zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string(),
+  "records": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "observedAt": zod.string(),
+  "source": zod.string(),
+  "codecProfile": zod.string(),
+  "inputBytes": zod.number().int(),
+  "codecBytes": zod.number().int(),
+  "retainedBytes": zod.number().int(),
+  "savedBytes": zod.number().int(),
+  "savingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "compressedSha256": zod.string(),
+  "artifactSha256": zod.string(),
+  "exactBytesVerified": zod.boolean(),
+  "custody": zod.string(),
+  "sourceSignature": zod.string(),
+  "pcmAcceptance": zod.string(),
+  "measurementScope": zod.string()
+}))
+})
+
+
+/**
+ * No router writes, scanning, Pi commands, codebook activation or packet interception. Native Hub only. Source reports remain unsigned; local keyed custody is not PCM acceptance.
+ * @summary Collect read-only Hub observations, compress with NC2, verify and retain
+ */
+export const CollectNetworkNucleusEvidenceBody = zod.object({
+  "confirmReadOnly": zod.literal(true)
+})
+
+export const CollectNetworkNucleusEvidenceResponse = zod.object({
+  "id": zod.string().uuid(),
+  "observedAt": zod.string(),
+  "source": zod.string(),
+  "codecProfile": zod.string(),
+  "inputBytes": zod.number().int(),
+  "codecBytes": zod.number().int(),
+  "retainedBytes": zod.number().int(),
+  "savedBytes": zod.number().int(),
+  "savingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "compressedSha256": zod.string(),
+  "artifactSha256": zod.string(),
+  "exactBytesVerified": zod.boolean(),
+  "custody": zod.string(),
+  "sourceSignature": zod.string(),
+  "pcmAcceptance": zod.string(),
+  "measurementScope": zod.string()
+})
+
+
+/**
+ * @summary Read and verify retained owner-scoped network evidence
+ */
+export const GetNetworkNucleusEvidenceParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const GetNetworkNucleusEvidenceResponse = zod.object({
+  "record": zod.object({
+  "id": zod.string().uuid(),
+  "observedAt": zod.string(),
+  "source": zod.string(),
+  "codecProfile": zod.string(),
+  "inputBytes": zod.number().int(),
+  "codecBytes": zod.number().int(),
+  "retainedBytes": zod.number().int(),
+  "savedBytes": zod.number().int(),
+  "savingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "compressedSha256": zod.string(),
+  "artifactSha256": zod.string(),
+  "exactBytesVerified": zod.boolean(),
+  "custody": zod.string(),
+  "sourceSignature": zod.string(),
+  "pcmAcceptance": zod.string(),
+  "measurementScope": zod.string()
+}),
+  "report": zod.record(zod.string(), zod.unknown())
+})
+
+
+/**
+ * @summary Download the verified NC2 payload for an owner-scoped observation
+ */
+export const DownloadNetworkNucleusPayloadParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const DownloadNetworkNucleusPayloadResponse = zod.unknown()
+
+
+/**
+ * @summary Read owner-private resume display name and notes
+ */
+export const GetVaultResumeMetadataParams = zod.object({
+  "source": zod.enum(['scout', 'primary', 'application']),
+  "id": zod.coerce.string()
+})
+
+export const GetVaultResumeMetadataResponse = zod.object({
+  "metadata": zod.object({
+  "filename": zod.string(),
+  "notes": zod.string()
+})
+})
+
+
+/**
+ * @summary Update owner-private Vault annotations without rewriting submissions
+ */
+export const UpdateVaultResumeMetadataParams = zod.object({
+  "source": zod.enum(['scout', 'primary', 'application']),
+  "id": zod.coerce.string()
+})
+
+export const updateVaultResumeMetadataBodyFilenameMax = 200;
+
+export const updateVaultResumeMetadataBodyNotesMax = 8000;
+
+
+
+export const UpdateVaultResumeMetadataBody = zod.object({
+  "filename": zod.string().min(1).max(updateVaultResumeMetadataBodyFilenameMax).optional(),
+  "notes": zod.string().max(updateVaultResumeMetadataBodyNotesMax).optional()
+})
+
+export const UpdateVaultResumeMetadataResponse = zod.object({
+  "metadata": zod.object({
+  "filename": zod.string(),
+  "notes": zod.string()
+})
+})
+
+
+/**
+ * @summary Remove an owned Vault document, preserving candidate and application history
+ */
+export const DeleteVaultResumeParams = zod.object({
+  "source": zod.enum(['scout', 'primary', 'application']),
+  "id": zod.coerce.string()
+})
+
+export const DeleteVaultResumeResponse = zod.object({
+  "removed": zod.boolean(),
+  "historyPreserved": zod.boolean(),
+  "fileCleanupPending": zod.boolean()
+})
+
+
+/**
+ * @summary Explicitly share an owned real candidate and bounded history with CRM
+ */
+
+
+
+
+export const BridgeRecruitingCandidateToCrmBody = zod.object({
+  "contactId": zod.number().int().min(1),
+  "crmContactId": zod.number().int().min(1).optional(),
+  "confirmedLive": zod.literal(true),
+  "shareHistory": zod.literal(true)
+})
+
+export const BridgeRecruitingCandidateToCrmResponse = zod.object({
+  "id": zod.number().int(),
+  "sourceContactId": zod.number().int(),
+  "crmContactId": zod.number().int(),
+  "candidateName": zod.string(),
+  "email": zod.string().nullable(),
+  "phone": zod.string().nullable(),
+  "company": zod.string().nullable(),
+  "title": zod.string().nullable(),
+  "lifecycleStage": zod.enum(['active', 'placed', 'on_assignment', 'available', 'alumni', 'archived']),
+  "nextFollowUpAt": zod.date().nullable(),
+  "createdAt": zod.date(),
+  "updatedAt": zod.date(),
+  "sourceAvailable": zod.boolean()
+})
+
+
+/**
+ * @summary Shared candidate relationships with live CRM details
+ */
+export const listCrmCandidatesQueryLimitDefault = 50;
+export const listCrmCandidatesQueryLimitMax = 100;
+
+
+
+
+export const ListCrmCandidatesQueryParams = zod.object({
+  "limit": zod.coerce.number().int().min(1).max(listCrmCandidatesQueryLimitMax).default(listCrmCandidatesQueryLimitDefault),
+  "beforeId": zod.coerce.number().int().min(1).optional()
+})
+
+export const ListCrmCandidatesResponse = zod.object({
+  "candidates": zod.array(zod.object({
+  "id": zod.number().int(),
+  "sourceContactId": zod.number().int(),
+  "crmContactId": zod.number().int(),
+  "candidateName": zod.string(),
+  "email": zod.string().nullable(),
+  "phone": zod.string().nullable(),
+  "company": zod.string().nullable(),
+  "title": zod.string().nullable(),
+  "lifecycleStage": zod.enum(['active', 'placed', 'on_assignment', 'available', 'alumni', 'archived']),
+  "nextFollowUpAt": zod.date().nullable(),
+  "createdAt": zod.date(),
+  "updatedAt": zod.date(),
+  "sourceAvailable": zod.boolean()
+})),
+  "hasMore": zod.boolean(),
+  "asOf": zod.date()
+})
+
+
+/**
+ * @summary Retained candidate history without resume bytes or private mail bodies
+ */
+
+
+
+export const GetCrmCandidateRelationshipParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+
+
+
+export const GetCrmCandidateRelationshipQueryParams = zod.object({
+  "beforeEventId": zod.coerce.number().int().min(1).optional()
+})
+
+export const GetCrmCandidateRelationshipResponse = zod.object({
+  "candidate": zod.object({
+  "id": zod.number().int(),
+  "sourceContactId": zod.number().int(),
+  "crmContactId": zod.number().int(),
+  "candidateName": zod.string(),
+  "email": zod.string().nullable(),
+  "phone": zod.string().nullable(),
+  "company": zod.string().nullable(),
+  "title": zod.string().nullable(),
+  "lifecycleStage": zod.enum(['active', 'placed', 'on_assignment', 'available', 'alumni', 'archived']),
+  "nextFollowUpAt": zod.date().nullable(),
+  "createdAt": zod.date(),
+  "updatedAt": zod.date(),
+  "sourceAvailable": zod.boolean()
+}),
+  "events": zod.array(zod.object({
+  "id": zod.number().int(),
+  "kind": zod.string(),
+  "title": zod.string(),
+  "notes": zod.string().nullable(),
+  "occurredAt": zod.date().nullable(),
+  "recordedAt": zod.date(),
+  "sourceType": zod.string(),
+  "sourceId": zod.string().nullable(),
+  "actorEmail": zod.string().nullable(),
+  "details": zod.record(zod.string(), zod.unknown())
+})),
+  "hasMore": zod.boolean(),
+  "limitations": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Record an explicit relationship update and follow-up without changing job stages
+ */
+
+
+
+export const UpdateCrmCandidateRelationshipParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateCrmCandidateRelationshipBodyNotesMax = 4000;
+
+
+
+export const UpdateCrmCandidateRelationshipBody = zod.object({
+  "notes": zod.string().min(1).max(updateCrmCandidateRelationshipBodyNotesMax),
+  "lifecycleStage": zod.enum(['active', 'placed', 'on_assignment', 'available', 'alumni', 'archived']).optional(),
+  "nextFollowUpAt": zod.date().nullish()
+})
+
+export const UpdateCrmCandidateRelationshipResponse = zod.object({
+  "id": zod.number().int(),
+  "sourceContactId": zod.number().int(),
+  "crmContactId": zod.number().int(),
+  "candidateName": zod.string(),
+  "email": zod.string().nullable(),
+  "phone": zod.string().nullable(),
+  "company": zod.string().nullable(),
+  "title": zod.string().nullable(),
+  "lifecycleStage": zod.enum(['active', 'placed', 'on_assignment', 'available', 'alumni', 'archived']),
+  "nextFollowUpAt": zod.date().nullable(),
+  "createdAt": zod.date(),
+  "updatedAt": zod.date(),
+  "sourceAvailable": zod.boolean()
+})
+
+
+/**
+ * @summary Find the current operator's stable candidate CRM link
+ */
+
+
+
+export const FindRecruitingCandidateCrmLinkParams = zod.object({
+  "contactId": zod.coerce.number().int().min(1)
+})
+
+export const FindRecruitingCandidateCrmLinkResponse = zod.object({
+  "candidate": zod.object({
+  "id": zod.number().int(),
+  "sourceContactId": zod.number().int(),
+  "crmContactId": zod.number().int(),
+  "candidateName": zod.string(),
+  "email": zod.string().nullable(),
+  "phone": zod.string().nullable(),
+  "company": zod.string().nullable(),
+  "title": zod.string().nullable(),
+  "lifecycleStage": zod.enum(['active', 'placed', 'on_assignment', 'available', 'alumni', 'archived']),
+  "nextFollowUpAt": zod.date().nullable(),
+  "createdAt": zod.date(),
+  "updatedAt": zod.date(),
+  "sourceAvailable": zod.boolean()
+}).nullable()
+})
+
+
+/**
+ * @summary Read scoped Talent Scout production-readiness observations
+ */
+export const getRecruiterReadinessResponseCleanupApprovedScoutsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupArchivedScoutsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupMissingScoutsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupRemainingScoutsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupApprovedJobsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupClosedJobsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupMissingJobsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupRemainingJobsMin = 0;
+
+export const getRecruiterReadinessResponseCleanupActiveOperatorScoutsMin = 0;
+
+
+
+export const GetRecruiterReadinessResponse = zod.object({
+  "scope": zod.enum(['preview', 'published', 'native']),
+  "observedAt": zod.string().describe('ISO 8601 time of the database readback'),
+  "summaryState": zod.enum(['blocked', 'pending', 'observations_current']),
+  "checks": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "status": zod.enum(['passed', 'blocked', 'pending', 'not_applicable']),
+  "detail": zod.string(),
+  "nextStep": zod.string(),
+  "evidenceSource": zod.string(),
+  "checkedAt": zod.string().nullable()
+})),
+  "cleanup": zod.object({
+  "approvedScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupApprovedScoutsMin),
+  "archivedScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupArchivedScoutsMin),
+  "missingScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupMissingScoutsMin),
+  "remainingScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupRemainingScoutsMin),
+  "approvedJobs": zod.number().int().min(getRecruiterReadinessResponseCleanupApprovedJobsMin),
+  "closedJobs": zod.number().int().min(getRecruiterReadinessResponseCleanupClosedJobsMin),
+  "missingJobs": zod.number().int().min(getRecruiterReadinessResponseCleanupMissingJobsMin),
+  "remainingJobs": zod.number().int().min(getRecruiterReadinessResponseCleanupRemainingJobsMin),
+  "activeOperatorScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupActiveOperatorScoutsMin)
+}),
+  "mailbox": zod.object({
+  "configured": zod.boolean(),
+  "authenticationStatus": zod.enum(['not_configured', 'not_verified', 'verified', 'failed', 'stale']),
+  "lastCheckedAt": zod.string().nullable()
+}),
+  "limitations": zod.array(zod.string())
+})
+
+
+/**
+ * Administrator-only. Sends no email, downloads no messages, changes no inbox flags. Writes an operational audit observation, not a signed receipt. Requires existing dedicated secrets; never accepts credentials in this request.
+ * @summary Authenticate dedicated SMTP and read-only IMAP and retain a masked observation
+ */
+export const checkRecruiterMailboxAccessResponseCleanupApprovedScoutsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupArchivedScoutsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupMissingScoutsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupRemainingScoutsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupApprovedJobsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupClosedJobsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupMissingJobsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupRemainingJobsMin = 0;
+
+export const checkRecruiterMailboxAccessResponseCleanupActiveOperatorScoutsMin = 0;
+
+
+
+export const CheckRecruiterMailboxAccessResponse = zod.object({
+  "scope": zod.enum(['preview', 'published', 'native']),
+  "observedAt": zod.string().describe('ISO 8601 time of the database readback'),
+  "summaryState": zod.enum(['blocked', 'pending', 'observations_current']),
+  "checks": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "status": zod.enum(['passed', 'blocked', 'pending', 'not_applicable']),
+  "detail": zod.string(),
+  "nextStep": zod.string(),
+  "evidenceSource": zod.string(),
+  "checkedAt": zod.string().nullable()
+})),
+  "cleanup": zod.object({
+  "approvedScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupApprovedScoutsMin),
+  "archivedScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupArchivedScoutsMin),
+  "missingScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupMissingScoutsMin),
+  "remainingScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupRemainingScoutsMin),
+  "approvedJobs": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupApprovedJobsMin),
+  "closedJobs": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupClosedJobsMin),
+  "missingJobs": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupMissingJobsMin),
+  "remainingJobs": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupRemainingJobsMin),
+  "activeOperatorScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupActiveOperatorScoutsMin)
+}),
+  "mailbox": zod.object({
+  "configured": zod.boolean(),
+  "authenticationStatus": zod.enum(['not_configured', 'not_verified', 'verified', 'failed', 'stale']),
+  "lastCheckedAt": zod.string().nullable()
+}),
+  "limitations": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Installation-admin VeriGate retention evidence; never physical issuer acceptance
+ */
+export const getVerigateOperationalEvidenceResponseSampledReceiptCountMin = 0;
+export const getVerigateOperationalEvidenceResponseSampledReceiptCountMax = 25;
+
+export const getVerigateOperationalEvidenceResponseRecentRetainedCountMin = 0;
+export const getVerigateOperationalEvidenceResponseRecentRetainedCountMax = 25;
+
+export const getVerigateOperationalEvidenceResponseSampledReceiptBoundAcknowledgementsMin = 0;
+export const getVerigateOperationalEvidenceResponseSampledReceiptBoundAcknowledgementsMax = 25;
+
+
+
+export const GetVerigateOperationalEvidenceResponse = zod.object({
+  "capturedAt": zod.string(),
+  "expiresAt": zod.string(),
+  "scope": zod.enum(['installation_admin_legacy_unbound']),
+  "retentionState": zod.enum(['recent', 'stale', 'empty', 'invalid']),
+  "sampledReceiptCount": zod.number().int().min(getVerigateOperationalEvidenceResponseSampledReceiptCountMin).max(getVerigateOperationalEvidenceResponseSampledReceiptCountMax),
+  "recentRetainedCount": zod.number().int().min(getVerigateOperationalEvidenceResponseRecentRetainedCountMin).max(getVerigateOperationalEvidenceResponseRecentRetainedCountMax),
+  "latestReceiptId": zod.string().nullable(),
+  "latestIssuedAt": zod.string().nullable(),
+  "latestRetainedAt": zod.string().nullable(),
+  "digestIntegrity": zod.enum(['matches', 'mismatch', 'unavailable']),
+  "transportConnected": zod.boolean(),
+  "sampledReceiptBoundAcknowledgements": zod.number().int().min(getVerigateOperationalEvidenceResponseSampledReceiptBoundAcknowledgementsMin).max(getVerigateOperationalEvidenceResponseSampledReceiptBoundAcknowledgementsMax),
+  "sourceHostVerified": zod.literal(false),
+  "productionReady": zod.literal(false),
+  "blockers": zod.array(zod.string())
+})
+
+
+/**
+ * Named installation administrators only. Historical installation records and relay acknowledgements never establish current hardware or production acceptance.
+ * @summary Read authorized installation evidence and separate runtime readiness signals
+ */
+export const GetCatalogRuntimeReadinessResponse = zod.object({
+  "schema": zod.enum(['gp.catalog-runtime-readiness.v1']),
+  "ownerEmail": zod.string(),
+  "ownerSource": zod.enum(['clerk', 'platform']),
+  "observedAt": zod.string(),
+  "expiresAt": zod.string(),
+  "authorityAvailable": zod.boolean(),
+  "codebookMode": zod.string(),
+  "acceptanceState": zod.enum(['eligible', 'missing', 'revoked', 'unavailable']),
+  "installedRuntimeState": zod.enum(['historical_receipt', 'stale', 'not_reported', 'unavailable']),
+  "installedObservedAt": zod.string().nullable(),
+  "transportConnected": zod.boolean(),
+  "lastSuccessfulCheckin": zod.string().nullable(),
+  "receiptBoundAcknowledgements": zod.number().int().nullable(),
+  "verigateEvidenceState": zod.enum(['historical_acknowledgements', 'missing', 'unavailable']),
+  "sourceGaps": zod.array(zod.string()),
+  "productionAccepted": zod.literal(false)
+})
+
+
+/**
  * Admin-only. Maximum 1 MiB and 200 rows. Invalid rows block the entire commit. Duplicate name/role pairs are skipped within this owner. New Scouts default to paused; never runs sourcing or outreach.
  * @summary Preview or atomically import owner-scoped Scout role briefs
  */
@@ -626,6 +1134,94 @@ export const GetRecruitingKpisResponse = zod.object({
 })
 
 
+
+
+
+export const UploadRecruitingCandidateResumeBody = zod.object({
+  "filename": zod.string(),
+  "mimeType": zod.string().optional(),
+  "content": zod.string().describe('Base64 encoded resume; maximum decoded size 20 MB.'),
+  "contactId": zod.number().int().min(1).optional()
+})
+
+export const UploadRecruitingCandidateResumeResponse = zod.object({
+  "contactId": zod.number().int(),
+  "resume": zod.object({
+  "id": zod.number().int(),
+  "scoutId": zod.number().int().nullable(),
+  "contactId": zod.number().int(),
+  "filename": zod.string()
+})
+})
+
+
+
+
+
+export const IntakeRecruitingReceivedApplicationParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+
+
+
+export const IntakeRecruitingReceivedApplicationBody = zod.object({
+  "contactId": zod.number().int().min(1).optional()
+})
+
+export const IntakeRecruitingReceivedApplicationResponse = zod.object({
+  "resumeKey": zod.string(),
+  "contactId": zod.number().int(),
+  "applicationId": zod.number().int().nullable()
+})
+
+
+export const GetRecruitingResumeBaselineResponse = zod.object({
+  "resumeCount": zod.number().int(),
+  "candidateCount": zod.number().int(),
+  "unlinkedResumes": zod.array(zod.record(zod.string(), zod.unknown())),
+  "contactsWithoutResume": zod.array(zod.record(zod.string(), zod.unknown())),
+  "legacyHistory": zod.array(zod.record(zod.string(), zod.unknown())),
+  "portalApplications": zod.array(zod.record(zod.string(), zod.unknown())),
+  "receivedApplications": zod.array(zod.record(zod.string(), zod.unknown())).optional(),
+  "note": zod.string()
+})
+
+
+export const LinkRecruitingResumeCandidateParams = zod.object({
+  "key": zod.coerce.string()
+})
+
+
+
+
+export const LinkRecruitingResumeCandidateBody = zod.object({
+  "contactId": zod.number().int().min(1)
+})
+
+export const LinkRecruitingResumeCandidateResponse = zod.object({
+  "resumeKey": zod.string(),
+  "contactId": zod.number().int()
+})
+
+
+
+
+
+export const LinkRecruitingHistoricalPipelineResumeParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const LinkRecruitingHistoricalPipelineResumeBody = zod.object({
+  "resumeKey": zod.string()
+})
+
+export const LinkRecruitingHistoricalPipelineResumeResponse = zod.object({
+  "linked": zod.boolean(),
+  "resumeKey": zod.string()
+})
+
+
 /**
  * @summary Candidate-linked resume versions and operator-recorded application KPIs
  */
@@ -728,7 +1324,7 @@ export const GetRecruitingCareerResumeResponse = zod.object({
   "missing": zod.array(zod.string()),
   "application": zod.union([zod.object({
   "id": zod.number().int(),
-  "jobId": zod.number().int(),
+  "jobId": zod.number().int().nullable(),
   "jobTitle": zod.string(),
   "companyName": zod.string().nullable(),
   "resumeKey": zod.string(),
@@ -737,13 +1333,13 @@ export const GetRecruitingCareerResumeResponse = zod.object({
   "notes": zod.string(),
   "appliedAt": zod.date().nullable(),
   "updatedAt": zod.date(),
-  "source": zod.enum(['operator_recorded'])
+  "source": zod.enum(['operator_recorded', 'portal_submission'])
 }),zod.null()])
 })),
   "scannedJobs": zod.number().int(),
   "applications": zod.array(zod.object({
   "id": zod.number().int(),
-  "jobId": zod.number().int(),
+  "jobId": zod.number().int().nullable(),
   "jobTitle": zod.string(),
   "companyName": zod.string().nullable(),
   "resumeKey": zod.string(),
@@ -752,7 +1348,7 @@ export const GetRecruitingCareerResumeResponse = zod.object({
   "notes": zod.string(),
   "appliedAt": zod.date().nullable(),
   "updatedAt": zod.date(),
-  "source": zod.enum(['operator_recorded'])
+  "source": zod.enum(['operator_recorded', 'portal_submission'])
 })),
   "kpis": zod.object({
   "trackedJobs": zod.number().int(),
@@ -774,6 +1370,12 @@ export const RecordRecruitingCareerApplicationParams = zod.object({
 export const recordRecruitingCareerApplicationBodyOneNotesMax = 4000;
 
 
+export const recordRecruitingCareerApplicationBodyTwoJobTitleMax = 300;
+
+export const recordRecruitingCareerApplicationBodyTwoCompanyNameMax = 300;
+
+export const recordRecruitingCareerApplicationBodyTwoJobReferenceMax = 1000;
+
 
 
 export const RecordRecruitingCareerApplicationBody = zod.object({
@@ -781,13 +1383,16 @@ export const RecordRecruitingCareerApplicationBody = zod.object({
   "notes": zod.string().max(recordRecruitingCareerApplicationBodyOneNotesMax).optional(),
   "appliedAt": zod.date().nullish()
 }).and(zod.object({
-  "jobId": zod.number().int().min(1)
+  "jobId": zod.number().int().min(1).optional(),
+  "jobTitle": zod.string().min(1).max(recordRecruitingCareerApplicationBodyTwoJobTitleMax).optional(),
+  "companyName": zod.string().min(1).max(recordRecruitingCareerApplicationBodyTwoCompanyNameMax).optional(),
+  "jobReference": zod.string().max(recordRecruitingCareerApplicationBodyTwoJobReferenceMax).optional()
 }))
 
 export const RecordRecruitingCareerApplicationResponse = zod.object({
   "application": zod.object({
   "id": zod.number().int(),
-  "jobId": zod.number().int(),
+  "jobId": zod.number().int().nullable(),
   "jobTitle": zod.string(),
   "companyName": zod.string().nullable(),
   "resumeKey": zod.string(),
@@ -796,7 +1401,7 @@ export const RecordRecruitingCareerApplicationResponse = zod.object({
   "notes": zod.string(),
   "appliedAt": zod.date().nullable(),
   "updatedAt": zod.date(),
-  "source": zod.enum(['operator_recorded'])
+  "source": zod.enum(['operator_recorded', 'portal_submission'])
 })
 })
 
@@ -821,7 +1426,7 @@ export const UpdateRecruitingCareerApplicationBody = zod.object({
 export const UpdateRecruitingCareerApplicationResponse = zod.object({
   "application": zod.object({
   "id": zod.number().int(),
-  "jobId": zod.number().int(),
+  "jobId": zod.number().int().nullable(),
   "jobTitle": zod.string(),
   "companyName": zod.string().nullable(),
   "resumeKey": zod.string(),
@@ -830,7 +1435,7 @@ export const UpdateRecruitingCareerApplicationResponse = zod.object({
   "notes": zod.string(),
   "appliedAt": zod.date().nullable(),
   "updatedAt": zod.date(),
-  "source": zod.enum(['operator_recorded'])
+  "source": zod.enum(['operator_recorded', 'portal_submission'])
 })
 })
 

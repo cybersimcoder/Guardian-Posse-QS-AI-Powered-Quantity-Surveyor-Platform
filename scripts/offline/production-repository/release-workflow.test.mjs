@@ -8,6 +8,20 @@ const workflow = fs.readFileSync(
   "utf8",
 );
 
+test("API CI provisions real PDF/OCR tools before the unchanged extraction tests", () => {
+  const regressions = fs.readFileSync(
+    fileURLToPath(new URL("../../../.github/workflows/qs-platform-regressions.yml", import.meta.url)), "utf8",
+  );
+  const api = regressions.slice(regressions.indexOf("  api-regressions:"), regressions.indexOf("  ui-regressions:"));
+  const prerequisite = api.indexOf("Real PDF extraction and OCR prerequisites");
+  assert.ok(prerequisite >= 0);
+  assert.ok(prerequisite < api.indexOf("API software suite"));
+  assert.match(api, /sudo apt-get install --yes --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng/);
+  assert.match(api, /for tool in pdftotext pdfinfo pdftoppm tesseract/);
+  assert.match(api, /tesseract --list-langs \| grep -Fx eng/);
+  assert.doesNotMatch(api, /--exclude[^\n]*resumeTextExtraction/);
+});
+
 test("installer signing conditions use supported env context and preserve Azure precedence", () => {
   assert.doesNotMatch(workflow, /^\s*if:.*\bsecrets\./m);
   const ats = workflow.match(/^\s*ATS_CONFIGURED: (.+)$/m)?.[1];

@@ -17,6 +17,7 @@ import { ingestJdKnowledge } from "../scripts/ingest-jd-knowledge.js";
 import { importSamplePCE4 } from "./importSamplePCE4.js";
 import { extractTags } from "../services/scoutScoring.js";
 import { classifyTags, DEFAULT_BEM_CELL_WEIGHTS } from "../services/bem.js";
+import { archiveApprovedProductionDemoScouts, approvedDemoArchiveDigest, automaticRecruiterDemosDisabled, closeApprovedPartnerJobs, isPublishedRecruiterRuntime } from "./recruiterDemoCleanup.js";
 
 /**
  * Heal historical seed-data prefixes that shipped to production before the
@@ -1190,6 +1191,30 @@ export async function seedRecruiterData(): Promise<void> {
       return;
     }
 
+    const publishedRuntime = isPublishedRecruiterRuntime();
+    const demosDisabled = automaticRecruiterDemosDisabled();
+    if (demosDisabled) {
+      try {
+        const cleanup = await archiveApprovedProductionDemoScouts(lockClient);
+        console.info(JSON.stringify({
+          type: "RECRUITER_DEMO_ARCHIVE", scope: publishedRuntime ? "approved-production-snapshot" : "approved-preview-snapshot",
+          planDigest: publishedRuntime ? approvedDemoArchiveDigest : undefined,
+          archivedCount: cleanup.archivedIds.length, remainingIds: cleanup.remainingIds,
+        }));
+        if (cleanup.remainingIds.length) {
+          console.warn("[seed-recruiter] approved demos changed since review; preserved those records for renewed review");
+        }
+        const jobs = await closeApprovedPartnerJobs(lockClient);
+        console.info(JSON.stringify({
+          type: "RECRUITER_PARTNER_JOBS_CLOSED", closedCount: jobs.closedIds.length,
+          remainingIds: jobs.remainingIds,
+        }));
+      } catch (err) {
+        console.error("[seed-recruiter] approved production archive failed; no cleanup success claimed:", err);
+      }
+      console.log("[seed-recruiter] automatic demo scouts and sample recruiting imports disabled in approved cloud runtime");
+    }
+
     // Run the historical-prefix heal FIRST so the per-name idempotency check
     // in seedSampleScout/seedStarterNuclearScouts sees the clean names. If
     // it ran after, an old prod row "Example · Senior Health Physicist (DOE EM)"
@@ -1200,7 +1225,7 @@ export async function seedRecruiterData(): Promise<void> {
     // The heal is now a GATE on downstream seeding: if it throws (e.g.
     // schema drift, DB connectivity), we abort instead of producing the
     // permanent-duplicate state described above. Architect-flagged.
-    try {
+    if (!demosDisabled) try {
       const heal = await healHistoricalScoutPrefixes();
       if (heal.renamed || heal.skippedConflict || heal.createdByNormalized) {
         console.log(
@@ -1217,54 +1242,49 @@ export async function seedRecruiterData(): Promise<void> {
     } catch (err) {
       console.error("[seed-recruiter] jd-knowledge ingest failed (non-fatal):", err);
     }
-    try {
+    if (!demosDisabled) try {
       const sc = await seedSampleScout();
       console.log(`[seed-recruiter] sample-scout: ${sc.created ? "created" : "skipped (scouts exist)"}`);
     } catch (err) {
       console.error("[seed-recruiter] sample-scout seed failed (non-fatal):", err);
     }
-    try {
+    if (!demosDisabled) try {
       const pce4 = await importSamplePCE4();
       console.log(`[seed-recruiter] pce4-import: ${pce4.status}${pce4.reason ? ` (${pce4.reason})` : ""} seqId=${pce4.seqId ?? "-"} contacts=${pce4.contacts ?? 0} messages=${pce4.messages ?? 0}`);
     } catch (err) {
       console.error("[seed-recruiter] pce4 import failed (non-fatal):", err);
     }
-    try {
+    if (!demosDisabled) try {
       const ex = await seedStarterNuclearScouts();
       console.log(`[seed-recruiter] starter-nuclear-scouts: created=${ex.created} skipped(existing)=${ex.skipped}`);
     } catch (err) {
       console.error("[seed-recruiter] starter-nuclear-scouts seed failed (non-fatal):", err);
     }
-    try {
+    if (!demosDisabled) try {
       const cs = await seedStarterNuclearCsuiteScouts();
       console.log(`[seed-recruiter] starter-nuclear-csuite-scouts: created=${cs.created} skipped(existing)=${cs.skipped}`);
     } catch (err) {
       console.error("[seed-recruiter] starter-nuclear-csuite-scouts seed failed (non-fatal):", err);
     }
-    try {
+    if (!demosDisabled) try {
       const mg = await seedStarterNuclearManagementScouts();
       console.log(`[seed-recruiter] starter-nuclear-management-scouts: created=${mg.created} skipped(existing)=${mg.skipped}`);
     } catch (err) {
       console.error("[seed-recruiter] starter-nuclear-management-scouts seed failed (non-fatal):", err);
     }
-    try {
+    if (!demosDisabled) try {
       const md = await seedStarterMedicalScouts();
       console.log(`[seed-recruiter] starter-medical-scouts: created=${md.created} skipped(existing)=${md.skipped}`);
     } catch (err) {
       console.error("[seed-recruiter] starter-medical-scouts seed failed (non-fatal):", err);
     }
-    try {
+    if (!demosDisabled) try {
       const dr = await seedStarterDriverScouts();
       console.log(`[seed-recruiter] starter-driver-scouts: created=${dr.created} skipped(existing)=${dr.skipped}`);
     } catch (err) {
       console.error("[seed-recruiter] starter-driver-scouts seed failed (non-fatal):", err);
     }
-    try {
-      const dj = await seedStarterDriverJobs();
-      console.log(`[seed-recruiter] starter-driver-jobs: created=${dj.created} skipped(existing)=${dj.skipped}`);
-    } catch (err) {
-      console.error("[seed-recruiter] starter-driver-jobs seed failed (non-fatal):", err);
-    }
+    // Retired partner postings must never be recreated on startup.
   } finally {
     // Always release the advisory lock + connection. Unlock on the SAME
     // connection that took the lock — pg_advisory_unlock is connection-

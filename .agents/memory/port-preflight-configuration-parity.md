@@ -3,6 +3,19 @@ name: Port preflight configuration parity
 description: Why host diagnostics require the same literal configuration contract as startup and must preserve unknown probe states.
 ---
 
+Allocate a new API listener only for an unconfigured installation. Preserve
+explicit and saved ports; changing a working port needs a reviewed migration
+that includes gateway upstreams, client builds and peer destinations.
+
+**Why:** The operator reported repeated installer conflicts while an existing
+Mac/nginx installation was working. Silently moving an existing API can hide
+the collision while breaking its callers.
+
+**How to apply:** Choose an available dedicated port before fresh-install
+mutations, save the choice, and use the same literal configuration for all
+consumers. Never stop/adopt an occupied listener. Repeat the startup preflight:
+installation-time availability is not a lifetime port reservation.
+
 Cloud dashboard health must distinguish API response availability from native
 Hub loopback probes and owner-bound field receipts. Preserve native preflight
 failure semantics rather than making absent services green for a cloud demo.

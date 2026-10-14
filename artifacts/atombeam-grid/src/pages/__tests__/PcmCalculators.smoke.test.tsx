@@ -1,6 +1,13 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen } from "@testing-library/react";
+
+vi.mock("@clerk/react", () => ({
+  useAuth: () => ({
+    isLoaded: true, isSignedIn: false, userId: null, sessionId: null,
+    getToken: vi.fn().mockResolvedValue(null),
+  }),
+}));
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
@@ -29,5 +36,7 @@ describe("atombeam-grid PcmCalculators — smoke", () => {
   it("renders without throwing", async () => {
     const { default: C } = await import("../PcmCalculators");
     expect(() => render(React.createElement(C))).not.toThrow();
+    expect(screen.getByRole("heading", { name: "PCM Calculators", level: 1 }).textContent)
+      .toContain("Calculators");
   });
 });

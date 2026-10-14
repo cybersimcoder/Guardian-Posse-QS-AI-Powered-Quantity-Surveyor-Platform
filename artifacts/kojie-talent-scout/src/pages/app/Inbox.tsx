@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearch, useLocation } from "wouter";
-import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
@@ -1088,7 +1087,7 @@ function EmptyState({ icon: Icon, title, body }: { icon: typeof InboxIcon; title
   );
 }
 
-export default function Inbox() {
+export function InboxView() {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [approvingId, setApprovingId] = useState<number | null>(null);
@@ -1300,12 +1299,12 @@ export default function Inbox() {
   });
 
   return (
-    <AppLayout>
+    <>
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-display font-bold">Inbox</h1>
+          <h2 className="text-xl font-display font-bold">Email workflow: found, send, sent, replies</h2>
           <p className="text-muted-foreground mt-1 max-w-2xl">
-            Drafts the agent wrote, outbound emails, and candidate replies. Sending an unreviewed draft requires Casey’s configured Gmail mailbox and advances the pipeline to <code className="text-xs font-mono">contacted</code>; tracked replies advance it to <code className="text-xs font-mono">replied</code>. A draft with review history cannot use this send action.
+            Drafts the agent wrote, outbound emails, and candidate replies. Sending an unreviewed draft requires Casey’s configured Gmail mailbox and advances the pipeline to <code className="text-xs font-mono">contacted</code>; tracked replies advance it to <code className="text-xs font-mono">replied</code>. A draft with review history cannot use this send action; approving a review never sends it.
           </p>
           {scoutIdFilter !== null && (
             <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-xs">
@@ -1313,7 +1312,7 @@ export default function Inbox() {
               <span className="font-mono">{scoutName}</span>
               <button
                 type="button"
-                onClick={() => navigate("/app/inbox")}
+                onClick={() => navigate("/app/reviews?section=email")}
                 className="text-muted-foreground hover:text-foreground"
                 aria-label="Clear scout filter"
               >
@@ -1399,7 +1398,7 @@ export default function Inbox() {
                     <div className="flex gap-2">
                       <Button size="sm" variant="outline" onClick={() => setSelectedMessageId(m.id)}>Open candidate</Button>
                       {m.status === "inbound" && (
-                        <Button size="sm" variant="outline" onClick={() => setActiveTab("replies")}>Reply in Inbox</Button>
+                        <Button size="sm" variant="outline" onClick={() => setActiveTab("replies")}>Open replies</Button>
                       )}
                       <Button size="sm" variant="outline" onClick={() => navigate(`/app/pipeline?contactId=${m.contactId}`)}>Pipeline</Button>
                     </div>
@@ -1551,6 +1550,7 @@ export default function Inbox() {
         }}
         isApproving={approve.isPending}
       />
-    </AppLayout>
+    </>
   );
 }
+export default InboxView;

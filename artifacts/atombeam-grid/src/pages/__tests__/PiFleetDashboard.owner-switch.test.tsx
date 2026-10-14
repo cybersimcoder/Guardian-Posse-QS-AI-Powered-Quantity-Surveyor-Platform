@@ -16,6 +16,9 @@ vi.mock("../FleetCapabilityBoard", () => ({ FleetCapabilityBoard: () => null }))
 vi.mock("../GovernanceBaselinePanel", () => ({ GovernanceBaselinePanel: () => null }));
 vi.mock("../HubEdgePresence", () => ({ HubEdgePresence: () => null }));
 vi.mock("../OfficeFleetTelemetry", () => ({ OfficeFleetTelemetry: () => null }));
+// This test targets owner-scoped fleet queries, not the independently tested
+// admin ledger's Clerk exchange, polling and freshness lifecycle.
+vi.mock("../VerigateOperationalEvidenceCard", () => ({ default: () => null }));
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 

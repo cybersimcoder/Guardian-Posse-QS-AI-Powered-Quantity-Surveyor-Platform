@@ -35,6 +35,14 @@ jobs:
         run: pnpm --filter @workspace/lsoa-agent run build:main
       - name: Disposable database prerequisites
         run: echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
+      - name: Real PDF extraction and OCR prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng
+          for tool in pdftotext pdfinfo pdftoppm tesseract; do
+            command -v "$tool"
+          done
+          tesseract --list-langs | grep -Fx eng
       - name: API software suite (native delivered-file checks remain separate)
         run: |
           bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \

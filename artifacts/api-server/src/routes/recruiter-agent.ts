@@ -28,7 +28,7 @@ import {
   chargeCredits as chargeRevealCredits,
   QuotaExceededError as RevealQuotaExceededError,
 } from "../lib/hunterQuota.js";
-import { sendGmail, isCandidateGmailConfigured, CANDIDATE_MAILBOX_EMAIL } from "../services/gmailSend.js";
+import { sendCandidateGmail, isCandidateGmailConfigured, CANDIDATE_MAILBOX_EMAIL } from "../services/gmailSend.js";
 import { triggerPollOnce } from "../services/recruiterMailScheduler.js";
 import { triggerFollowupRun } from "../services/followupSequencer.js";
 import { upsertPipelineStageWithEvent } from "../services/scoutPriorities.js";
@@ -58,12 +58,15 @@ import {
   type BemCell,
 } from "../services/bem.js";
 import { chatWithFallback } from "../lib/aiClient.js";
+import { isRecruitingDraftModelConfigured } from "../lib/recruitingAiConfiguration.js";
 import { composeDraftPrompt, parseDraftResponse, SYSTEM_PROMPT, RULES_SUMMARY } from "../services/scoutDraftPrompt.js";
 import { pickRelevantJdSnippets } from "../services/jdKnowledge.js";
 import { computeDepthBoost } from "../services/depthBoost.js";
 import scoutWorkspaceRouter from "./scout-workspace.js";
 import { candidateClosed, getCandidatePipeline, getStoredCandidateResumeFit } from "../services/scoutVaultIntelligence.js";
 import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
+import { getRecruiterReadiness, checkRecruiterMailboxAccess, ReadinessCheckError } from "../services/recruiterReadiness.js";
+import { GetRecruiterReadinessResponse as ReadinessResponse } from "@workspace/api-zod";
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Enrichment haystack builder
@@ -185,6 +188,23 @@ const router: IRouter = Router();
 // accidentally forget the gate on a single handler.
 router.use("/recruiter", requireAuth, requireAdmin);
 router.use(scoutWorkspaceRouter);
+
+router.get("/recruiter/readiness", async (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try { res.json(ReadinessResponse.parse(await getRecruiterReadiness())); }
+  catch { res.status(503).json({ error: "readiness_unavailable", message: "Readiness sources are unavailable. No passing snapshot was substituted." }); }
+});
+
+router.post("/recruiter/readiness/mailbox-check", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try { res.json(ReadinessResponse.parse(await checkRecruiterMailboxAccess(actor(req)))); }
+  catch (error) {
+    res.status(error instanceof ReadinessCheckError ? error.statusCode : 503).json({
+      error: "mailbox_check_unavailable",
+      message: error instanceof ReadinessCheckError ? error.message : "Mailbox observation could not be persisted or read back. Verification is not accepted.",
+    });
+  }
+});
 
 // Wrap every handler so an uncaught DB or runtime error becomes an explicit
 // 500 with a structured JSON body and an audit entry — never a silent stack
@@ -1641,9 +1661,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     .map(([t]) => t);
 
   const recruiterName = actor(req);
-  const localDefault = (process.env.AI_PROVIDER_DEFAULT ?? "").trim().toLowerCase() === "local";
-  const hasLlmKey = localDefault || !!(process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY ||
-                       process.env.AI_INTEGRATIONS_OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY);
+  const hasLlmKey = isRecruitingDraftModelConfigured();
 
   // RAG-lite: pull up to 3 DOE-decommissioning JD entries whose tokens
   // overlap this scout's brief tags. Shared across all candidates in the
@@ -2475,7 +2493,7 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
   if (!isCandidateGmailConfigured()) {
     res.status(503).json({
       error: "Candidate sender mailbox not configured",
-      detail: `Candidate email requires GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working GMAIL_APP_PASSWORD for that mailbox. No fallback sender is permitted.`,
+      detail: `Candidate email requires TALENT_SCOUT_GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working TALENT_SCOUT_GMAIL_APP_PASSWORD for that mailbox. Shared Gmail is not a fallback.`,
     });
     return;
   }
@@ -2556,7 +2574,7 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
   let providerMessageId: string | null = null;
   const provider = "gmail";
   try {
-    const r = await sendGmail({
+    const r = await sendCandidateGmail({
       to: contact.email,
       subject,
       html: wrappedHtml,
@@ -2649,7 +2667,7 @@ router.post("/recruiter/messages/:id/send-reply", handle(async (req: Request, re
   if (!isCandidateGmailConfigured()) {
     res.status(503).json({
       error: "Candidate sender mailbox not configured",
-      detail: `Replies require GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working GMAIL_APP_PASSWORD for that mailbox.`,
+      detail: `Replies require TALENT_SCOUT_GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working TALENT_SCOUT_GMAIL_APP_PASSWORD for that mailbox.`,
     });
     return;
   }
@@ -2737,7 +2755,7 @@ router.post("/recruiter/messages/:id/send-reply", handle(async (req: Request, re
 
   let providerMessageId: string | null = null;
   try {
-    const r = await sendGmail({
+    const r = await sendCandidateGmail({
       to: contact.email,
       subject,
       html: wrappedHtml,

@@ -392,7 +392,10 @@ vi.mock("@workspace/db", () => {
   };
 });
 
-vi.mock("drizzle-orm", () => ({
+vi.mock("drizzle-orm", async (importOriginal) => ({
+  // Keep schema primitives (including SQL defaults) real while stubbing only
+  // the predicates understood by this in-memory evidence fixture.
+  ...(await importOriginal<typeof import("drizzle-orm")>()),
   eq:      (column: any, value: any) => ({ _op: "eq", column, value }),
   and:     (...args: any[]) => ({ _op: "and", args }),
   isNull:  (column: any) => ({ _op: "isNull", column }),

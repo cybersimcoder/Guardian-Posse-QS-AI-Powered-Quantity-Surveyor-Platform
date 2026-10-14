@@ -590,7 +590,6 @@ export default function ZeroClawCompliance() {
         <div className="mt-10 flex flex-wrap gap-3">
           {[
             { label: "← Pi Fleet Dashboard", href: "/pi-fleet" },
-            { label: "← Home Network Setup", href: "/home-network" },
             { label: "SpiderClaw C2 →", href: "/spiderclaw" },
           ].map(({ label, href }) => (
             <Link key={href} href={href}

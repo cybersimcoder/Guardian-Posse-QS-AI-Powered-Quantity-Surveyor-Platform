@@ -85,6 +85,12 @@ channel. Keep any credential-helper selection process-scoped; do not expose
 credentials, change global Git configuration, or confuse API permission with
 permission to bypass protected-branch checks.
 
+The verified private repository requires pull-request merges into master with required status checks; auto-merge was disabled when inspected on 2026-10-12.
+
+**Why:** Repository push permission did not authorize a direct master update, and enabling automatic merge was rejected by repository policy.
+
+**How to apply:** Use a scoped review branch and the normal checked merge path. Do not bypass protection or enable repository features without authorization; verify current policy before promising automatic master synchronization.
+
 When the workspace has a large ahead-only gap but the physical Mac is known to have older source, publish to a private review branch instead of advancing the default branch or prescribing an immediate Mac pull. The branch is a transfer channel, not installation evidence. **Why:** An ahead-only Git history can still contain many unrelated product changes, and the Mac may have uncommitted work or a different local ancestor. **How to apply:** Verify the live remote tip, leave its default branch unchanged, then inspect the Mac's status and ancestry before selecting a merge or narrower integration.
 
 When normal Git transport authentication fails but a GitHub connection is authorized, the Git Data API can reconstruct missing objects and fast-forward a ref without handling a token. Confirm the uploaded blobs, tree, and commit match the local Git object IDs before updating the branch with `force: false`, then read the ref back. **Why:** A successfully authorized API connection need not grant the local shell Git transport access, and an API-created commit with different metadata would fork the local history. **How to apply:** Use this only when the missing history already exists on the remote except for a small, verifiable tail; never force-update or infer that a remote push makes a dirty physical checkout safe to pull.
