@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { db } from "@workspace/db";
 import { auditLogsTable } from "@workspace/db";
 import { isAdminEmail, isSuperAdminEmail } from "@workspace/admin-emails";
+import { validMacOwnerClaims } from "../lib/macOwnerAccess.js";
 import jwt from "jsonwebtoken";
 import { validLocalOperatorClaims, isLocalOperatorRequest } from "../lib/localOperatorAccess.js";
 
@@ -44,6 +45,10 @@ export function verifyToken(token: string): VerifiedSessionToken | null {
   if (!JWT_SECRET) return null;
   try {
     const payload = jwt.verify(token, JWT_SECRET) as Record<string, unknown>;
+    if (payload.macOwner !== undefined) {
+      if (!validMacOwnerClaims(payload)) return null;
+      return { email: payload.email as string, isAdmin: true };
+    }
     if (payload.localOperator !== undefined) {
       if (!validLocalOperatorClaims(payload)) return null;
       return { email: payload.email as string, isAdmin: false };
@@ -272,33 +277,62 @@ export function generateLocalOperatorToken(user: { id: string; email: string; na
   return jwt.sign(claims, JWT_SECRET, { expiresIn: "30m" });
 }
 
+export function generateMacOwnerToken(
+  user: { id: string; email: string; name: string; role: string },
+  pin: { installationId: string; keyId: string },
+): string {
+  if (!JWT_SECRET) throw new Error("SESSION_SECRET not configured");
+  const claims = { sub: user.id, email: user.email, name: user.name, role: user.role,
+    source: "platform", macOwner: true, isAdmin: true, installationId: pin.installationId, ownerKeyId: pin.keyId,
+    identityKind: "authenticated-local-owner", scope: "installation-owner" };
+  if (!validMacOwnerClaims(claims)) throw new Error("Native owner authority unavailable.");
+  return jwt.sign(claims, JWT_SECRET, { expiresIn: "30m" });
+}
+
 /** Decode only to impose a restriction; decoded claims never authorize. */
 export function localOperatorTokenRequestAllowed(req: Request, token: string): boolean {
   const claims = jwt.decode(token);
+  if (claims && typeof claims === "object" && claims.macOwner !== undefined)
+    return validMacOwnerClaims(claims as Record<string, unknown>) && isLocalOperatorRequest(req);
   return !(claims && typeof claims === "object" && claims.localOperator !== undefined) ||
     (validLocalOperatorClaims(claims as Record<string, unknown>) && isLocalOperatorRequest(req));
 }
 
 export function isVerifiedLocalOperatorRequest(req: Request): boolean {
   const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
-  return !!token && verifyPlatformToken(token)?.localOperator === true && isLocalOperatorRequest(req);
+  const p = token ? verifyPlatformToken(token) : null;
+  return !!p && (p.localOperator === true || p.macOwner === true) && isLocalOperatorRequest(req);
 }
 
-export function guardLocalOperatorToken(req: Request, res: Response, next: NextFunction): void {
+export async function guardLocalOperatorToken(req: Request, res: Response, next: NextFunction): Promise<void> {
   const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
   if (token && !localOperatorTokenRequestAllowed(req, token)) {
     res.status(403).json({ error: "local_operator_loopback_required" }); return;
+  }
+  const decoded = token && jwt.decode(token);
+  if (decoded && typeof decoded === "object" && decoded.macOwner !== undefined) {
+    const p = token ? verifyPlatformToken(token) : null;
+    if (!p?.macOwner) { res.status(401).json({ error: "mac_owner_session_invalid" }); return; }
+    try {
+      const { db, platformUsersTable } = await import("@workspace/db");
+      const { eq } = await import("drizzle-orm");
+      const u = (await db.select().from(platformUsersTable).where(eq(platformUsersTable.id, p.userId)))[0];
+      if (!u?.active || u.role !== p.role || u.email !== p.email || u.name !== p.name) {
+        res.status(403).json({ error: "mac_owner_account_changed" }); return;
+      }
+    } catch { res.status(503).json({ error: "mac_owner_account_unavailable" }); return; }
   }
   next();
 }
 
 export function verifyPlatformToken(
   token: string,
-): { userId: string; email: string; name: string; role: string; localOperator?: boolean } | null {
+): { userId: string; email: string; name: string; role: string; localOperator?: boolean; macOwner?: boolean } | null {
   if (!JWT_SECRET) return null;
   try {
     const p = jwt.verify(token, JWT_SECRET) as Record<string, unknown>;
     if (p.source !== "platform") return null;
+    if (p.macOwner !== undefined && !validMacOwnerClaims(p)) return null;
     if (p.localOperator !== undefined && !validLocalOperatorClaims(p)) return null;
     if (!p.sub || !p.email || !p.role) return null;
     return {
@@ -307,6 +341,7 @@ export function verifyPlatformToken(
       name: (p.name as string) ?? "",
       role: p.role as string,
       ...(p.localOperator === true ? { localOperator: true } : {}),
+      ...(p.macOwner === true ? { macOwner: true } : {}),
     };
   } catch {
     return null;
@@ -333,6 +368,7 @@ export function requirePlatformAuth(req: Request, res: Response, next: NextFunct
   (req as any).platformName   = payload.name;
   (req as any).platformRole   = payload.role;
   (req as any).localOperator = payload.localOperator === true;
+  (req as any).macOwner = payload.macOwner === true;
   next();
 }
 

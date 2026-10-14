@@ -30,8 +30,10 @@ solution after broken login blocked the Hub, and stated that offline installatio
 owners need administrator access.
 
 **How to apply:** Provide an authenticated local administrator path with recovery
-and consistent app integration, independent of cloud login. Choose password versus
-device-bound unlock explicitly. Do not promote arbitrary loopback clients, infer
+and consistent app integration, independent of cloud login. The operator explicitly
+selected automatic unlock for the trusted Mac owner, not a recurring local-password
+prompt. Require a device-bound owner proof and reviewed existing-account binding.
+Do not promote arbitrary loopback clients, infer
 historical ownership from email, or grant customer owners cloud-wide authority.
 
 Do not use the presence of a Clerk secret alone to select native local

@@ -8,8 +8,8 @@ export interface LocalOperatorUser {
   id: string;
   email: string;
   name: string;
-  role: "operator";
-  identityKind: "installation-local-operator";
+  role: "operator" | "admin" | "superAdmin";
+  identityKind: "installation-local-operator" | "authenticated-local-owner";
 }
 
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
@@ -58,8 +58,10 @@ async function timed(url: string, init: RequestInit) {
 
 function checked(value: unknown): LocalOperatorUser {
   const u = value as Partial<LocalOperatorUser> | null;
+  const operator = u?.role === "operator" && u.identityKind === "installation-local-operator";
+  const owner = (u?.role === "admin" || u?.role === "superAdmin") && u.identityKind === "authenticated-local-owner";
   if (!u || typeof u.id !== "string" || typeof u.email !== "string" || typeof u.name !== "string"
-    || u.role !== "operator" || u.identityKind !== "installation-local-operator") {
+    || (!operator && !owner)) {
     throw new Error("The Hub returned an invalid installation-operator response.");
   }
   return u as LocalOperatorUser;
@@ -85,6 +87,37 @@ async function readback(apiUrl: string, token: string): Promise<{ ok: boolean; s
 
 let inflight: Promise<LocalOperatorUser> | null = null;
 
+function checkedApiBase(apiUrl: string): string {
+  const base = apiUrl.replace(/\/+$/, "");
+  const endpoint = new URL(base, window.location.origin);
+  if (!LOOPBACK.has(endpoint.hostname) || endpoint.hostname !== window.location.hostname ||
+    !["http:", "https:"].includes(endpoint.protocol) || endpoint.username || endpoint.password ||
+    endpoint.search || endpoint.hash || !/\/api$/.test(endpoint.pathname)) {
+    throw new Error("Installation-operator credentials must stay on this Hub's loopback host.");
+  }
+  return base;
+}
+
+function storeVerifiedToken(token: string) {
+  const changed = localStorage.getItem("platform_token") !== token ||
+    localStorage.getItem("gp_token") !== token || localStorage.getItem("gp_session_token") !== token;
+  localStorage.setItem("platform_token", token);
+  localStorage.setItem("gp_token", token);
+  localStorage.setItem("gp_session_token", token);
+  if (changed) {
+    window.dispatchEvent(new Event(LOCAL_OPERATOR_CHANGED_EVENT));
+    window.dispatchEvent(new CustomEvent("gp-auth-changed"));
+  }
+}
+
+/** Decoded hint only PREVENTS falling back to a less-privileged guest session. */
+function ownerTokenHint(token: string): boolean {
+  try {
+    const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, "="))).macOwner === true;
+  } catch { return false; }
+}
+
 /**
  * Establish (or re-verify) the installation-operator session. `apiUrl` is the
  * API prefix (e.g. "/api" or "http://localhost:8080/api"). Throws on any failure;
@@ -94,20 +127,53 @@ export function ensureLocalOperatorSession(apiUrl: string, opts: { renew?: boole
   if (!isLocalOperatorAccessEnabled()) {
     return Promise.reject(new Error("Local operator access is not enabled for this build or host."));
   }
-  if (inflight) return inflight;
-  const base = apiUrl.replace(/\/+$/, "");
+  let base: string;
   try {
-    const endpoint = new URL(base, window.location.origin);
-    if (!LOOPBACK.has(endpoint.hostname) || endpoint.hostname !== window.location.hostname ||
-      !["http:", "https:"].includes(endpoint.protocol) || endpoint.username || endpoint.password ||
-      endpoint.search || endpoint.hash || !/\/api$/.test(endpoint.pathname)) {
-      throw new Error("Installation-operator credentials must stay on this Hub's loopback host.");
-    }
+    base = checkedApiBase(apiUrl);
   } catch (error) { return Promise.reject(error); }
+  if (inflight) return inflight;
   inflight = (async () => {
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    const code = fragment.get("gp_mac_owner");
+    if (code !== null) {
+      fragment.delete("gp_mac_owner");
+      const remaining = fragment.toString();
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${remaining ? "#" + remaining : ""}`);
+      if (!/^[A-Za-z0-9_-]{43}$/.test(code)) throw new Error("Invalid native owner handoff. Reopen the native launcher.");
+      const r = await timed(`${base}/platform/mac-owner/claim`, {
+        method: "POST", credentials: "omit", cache: "no-store",
+        headers: { "Content-Type": "application/json", "X-GP-Local-Operator": "1" },
+        body: JSON.stringify({ code }),
+      });
+      const g = await r.json() as { token?: string };
+      if (!r.ok || typeof g?.token !== "string") throw new Error("Native owner unlock was refused. Reopen the enrolled Mac owner launcher.");
+      const v = await readback(base, g.token);
+      if (!v.ok || v.user?.identityKind !== "authenticated-local-owner") throw new Error("Native owner identity could not be verified.");
+      storeVerifiedToken(g.token);
+      return v.user;
+    }
     // A stored token is only a hint; verify it, and replace it when stale.
     let stored: string | null = null;
     try { stored = localStorage.getItem("platform_token"); } catch { /* ignore */ }
+    if (stored && ownerTokenHint(stored)) {
+      const v = await readback(base, stored);
+      if (!v.ok || v.user?.identityKind !== "authenticated-local-owner")
+        throw new Error("Owner access expired or was revoked. Reopen the native owner launcher; guest access will not replace your account.");
+      const expiry = tokenExpiryMs(stored);
+      if (opts.renew || expiry === null || expiry - Date.now() <= RENEW_BEFORE_EXPIRY_MS) {
+        const r = await timed(`${base}/platform/mac-owner/renew`, { method: "POST", credentials: "omit",
+          cache: "no-store", headers: { Authorization: `Bearer ${stored}` } });
+        const g = await r.json() as { token?: string };
+        if (!r.ok || typeof g?.token !== "string") throw new Error("Native owner renewal refused; reopen the native launcher.");
+        const renewed = await readback(base, g.token);
+        if (!renewed.ok || renewed.user?.identityKind !== "authenticated-local-owner")
+          throw new Error("Renewed owner identity could not be verified.");
+        storeVerifiedToken(g.token);
+        return renewed.user;
+      }
+      storeVerifiedToken(stored);
+      return v.user;
+    }
     const expiry = stored ? tokenExpiryMs(stored) : null;
     const reusable = !!stored && !opts.renew && expiry !== null && expiry - Date.now() > RENEW_BEFORE_EXPIRY_MS;
     if (stored && reusable) {
@@ -166,4 +232,40 @@ export function startLocalOperatorRefresh(
     .catch((e) => onChange(null, e instanceof Error ? e.message : "Installation operator check failed."));
   const timer = setInterval(tick, intervalMs);
   return () => clearInterval(timer);
+}
+
+/** Carry owner access between enrolled local application origins, never cloud sites. */
+export function installMacOwnerAppTransfers(apiUrl: string): () => void {
+  if (!isLocalOperatorAccessEnabled()) return () => {};
+  const base = checkedApiBase(apiUrl);
+  const click = (event: MouseEvent) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const a = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!a || a.hasAttribute("download")) return;
+    const to = new URL(a.href, window.location.href);
+    if (!LOOPBACK.has(to.hostname) || to.hostname !== window.location.hostname ||
+        !["http:", "https:"].includes(to.protocol) || to.username || to.password ||
+        to.origin === window.location.origin || to.hash) return;
+    const token = localStorage.getItem("platform_token");
+    if (!token || !ownerTokenHint(token)) return;
+    event.preventDefault();
+    void (async () => {
+      const v = await readback(base, token);
+      if (!v.ok || v.user?.identityKind !== "authenticated-local-owner") throw new Error("Owner session is unavailable; reopen the native launcher.");
+      const r = await timed(`${base}/platform/mac-owner/transfer`, {
+        method: "POST", credentials: "omit", cache: "no-store",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ targetOrigin: to.origin }),
+      });
+      const g = await r.json() as { code?: string };
+      if (!r.ok || typeof g?.code !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(g.code))
+        throw new Error("This application origin is not enrolled for owner access.");
+      to.hash = new URLSearchParams({ gp_mac_owner: g.code }).toString();
+      window.location.assign(to.href);
+    })().catch(e => window.dispatchEvent(new CustomEvent("gp-native-owner-access-error", {
+      detail: e instanceof Error ? e.message : "Local owner application transfer failed.",
+    })));
+  };
+  document.addEventListener("click", click, true);
+  return () => document.removeEventListener("click", click, true);
 }
