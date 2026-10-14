@@ -104,3 +104,18 @@ integration, ahead of energy/water modeling.
 **How to apply:** Keep live observed samples distinct from fleet forecasts.
 Do not apply a native-host telemetry ratio to a different application's data
 profile or infer physical power/water savings without corresponding measurements.
+
+Keep the operator's Network → Nucleus setup visible and simple, and connect the
+read-only operational collector to retained evidence without changing the
+working network.
+
+**Why:** The operator explicitly accepted the collector-to-evidence connection
+and asked for a clearly navigable, simple data-path setup. Compression is a
+natural part of that path; this did not authorize router changes or retract the
+broader all-Hub-application-data goal.
+
+**How to apply:** A bounded operational-observation source is one participating
+source, not the complete network or application-routing outcome. Declare its
+codec placement/profile explicitly; never silently substitute it for native
+field-service qualification. Preserve the working Mac/Pi topology, and separate
+local keyed custody, source signatures and PCM acceptance.

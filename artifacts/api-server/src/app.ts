@@ -658,7 +658,7 @@ const LOOT_PUBLIC_RE = /^\/(api|api-server\/api)\/loot\/(list|pcap\/list)(\/|$)?
 const PLATFORM_PUBLIC_RE = /^\/(api|api-server\/api)\/platform\/(setup-status|setup|login|accept-invite|local-operator)(\/|$)?(\?.*)?$/;
 // Authenticated platform routes (me, users, invite, change-password) also bypass Clerk
 // because platform users are not Clerk users — they auth via requirePlatformAuth instead.
-const PLATFORM_AUTH_RE = /^\/(api|api-server\/api)\/platform\/(me|users|invite|invites|change-password|hub-evidence)(\/|$)?(\?.*)?$/;
+const PLATFORM_AUTH_RE = /^\/(api|api-server\/api)\/platform\/(me|users|invite|invites|change-password|hub-evidence|network-nucleus)(\/|$)?(\?.*)?$/;
 import { isLocalGovernorAuthPath } from "./lib/local-governor-path.js";
 // POST /loot/ingest uses KOJIE_API_KEY bearer — Pi2 loot-sync.sh carries no Clerk session.
 const LOOT_INGEST_RE = /^\/(api|api-server\/api)\/loot\/ingest(\/|$)?(\?.*)?$/;

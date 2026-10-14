@@ -48,6 +48,81 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /platform/network-nucleus:
+    get:
+      operationId: getNetworkNucleusPath
+      tags: [health]
+      summary: Read the local-account-owned network observation compression path
+      responses:
+        "200":
+          description: Native host availability and verified retained evidence
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NetworkNucleusPath" }
+        "401": { description: Local Hub bearer session required }
+        "409": { description: Native Apple Silicon Mac loopback request required }
+        "503": { description: Evidence storage or integrity unavailable }
+    post:
+      operationId: collectNetworkNucleusEvidence
+      tags: [health]
+      summary: Collect read-only Hub observations, compress with NC2, verify and retain
+      description: No router writes, scanning, Pi commands, codebook activation or packet interception. Native Hub only. Source reports remain unsigned; local keyed custody is not PCM acceptance.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NetworkNucleusCollectionInput" }
+      responses:
+        "200":
+          description: Exact restoration and encrypted local evidence readback verified
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NetworkNucleusRecord" }
+        "400": { description: Explicit read-only collection confirmation required }
+        "401": { description: Local Hub bearer session required }
+        "409": { description: Native host unavailable or collection already running }
+        "429": { description: Collection rate limit exceeded }
+        "503": { description: "Collection, compression, custody or storage failed" }
+  /platform/network-nucleus/{id}:
+    get:
+      operationId: getNetworkNucleusEvidence
+      tags: [health]
+      summary: Read and verify retained owner-scoped network evidence
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Restored evidence and verified custody metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NetworkNucleusEvidence" }
+        "401": { description: Local Hub bearer session required }
+        "404": { description: No retained record in this local account scope }
+        "409": { description: Native host required }
+        "503": { description: Integrity verification or storage failed }
+  /platform/network-nucleus/{id}/payload:
+    get:
+      operationId: downloadNetworkNucleusPayload
+      tags: [health]
+      summary: Download the verified NC2 payload for an owner-scoped observation
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: NC2-LZ77 v2 bytes; contains private local network observations
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "401": { description: Local Hub bearer session required }
+        "404": { description: No retained record in this local account scope }
+        "409": { description: Native host required }
+        "503": { description: Integrity verification or storage failed }
   /recruiting/vault/resume/{source}/{id}/metadata:
     parameters:
       - in: path
@@ -4399,6 +4474,48 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    NetworkNucleusCollectionInput:
+      type: object
+      additionalProperties: false
+      required: [confirmReadOnly]
+      properties:
+        confirmReadOnly: { type: boolean, enum: [true] }
+    NetworkNucleusRecord:
+      type: object
+      required: [id, observedAt, source, codecProfile, inputBytes, codecBytes, retainedBytes, savedBytes, savingsPercent, inputSha256, compressedSha256, artifactSha256, exactBytesVerified, custody, sourceSignature, pcmAcceptance, measurementScope]
+      properties:
+        id: { type: string, format: uuid }
+        observedAt: { type: string }
+        source: { type: string }
+        codecProfile: { type: string }
+        inputBytes: { type: integer }
+        codecBytes: { type: integer }
+        retainedBytes: { type: integer }
+        savedBytes: { type: integer }
+        savingsPercent: { type: number }
+        inputSha256: { type: string }
+        compressedSha256: { type: string }
+        artifactSha256: { type: string }
+        exactBytesVerified: { type: boolean }
+        custody: { type: string }
+        sourceSignature: { type: string }
+        pcmAcceptance: { type: string }
+        measurementScope: { type: string }
+    NetworkNucleusPath:
+      type: object
+      required: [available, reason, records]
+      properties:
+        available: { type: boolean }
+        reason: { type: string }
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/NetworkNucleusRecord" }
+    NetworkNucleusEvidence:
+      type: object
+      required: [record, report]
+      properties:
+        record: { $ref: "#/components/schemas/NetworkNucleusRecord" }
+        report: { type: object, additionalProperties: true }
     CandidateBridgeInput:
       type: object
       additionalProperties: false

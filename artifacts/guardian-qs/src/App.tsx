@@ -315,6 +315,7 @@ import WhiteLabelUpdates from "@/pages/WhiteLabelUpdates";
 import WhiteLabelRegistryPage from "@/pages/WhiteLabelRegistryPage";
 import SiteComposerPreview from "@/pages/SiteComposerPreview";
 import NuclearComplianceWorkspace from "@/pages/NuclearComplianceWorkspace";
+import NetworkNucleus from "@/pages/NetworkNucleus";
 import GuardianConnectionFabric from "@/pages/GuardianConnectionFabric";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
@@ -925,6 +926,7 @@ function GatedRouter() {
             <Route path="/verigate-admission" component={VeriGateAdmission} />
             <Route path="/vcg-bridge" component={VeriGateSovereignBridge} />
             <Route path="/vcg-supercharge" component={VcgSupercharge} />
+            <Route path="/network-nucleus" component={NetworkNucleus} />
             <Route path="/sovereign-platform-network" component={SovereignPlatformNetwork} />
             <Route path="/sovereign-ai-router" component={SovereignAiRouter} />
             <Route path="/codebook-sovereignty" component={SovereignCodebookSuite} />

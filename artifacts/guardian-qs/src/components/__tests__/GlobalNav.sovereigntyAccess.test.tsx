@@ -65,6 +65,7 @@ describe("GlobalNav — paid operator sovereignty access", () => {
     const expectedLinks = [
       ["Sovereign Platform Network", "/sovereign-platform-network"],
       ["Encrypt Codeword Session", "/codeword-encryption"],
+      ["Network → Nucleus Data Path", "/network-nucleus"],
       ["AI Intelligence Router", "/sovereign-ai-router"],
       ["MINT Receipt Verification", "/mint-networking"],
     ] as const;

@@ -198,6 +198,7 @@ for source in \
   scripts/offline/configure-mac-hub-power.cjs \
   scripts/offline/lib/mac-hub-power-profile.sh \
   scripts/offline/start.sh \
+  scripts/offline/collect-hub-pi1-operations.mjs \
   scripts/offline/provision-nucleus-credentials.mjs \
   scripts/offline/check-mac-nucleus-identities.mjs \
   lib/nucleus-sdk/src/privateKeyStorage.ts \

@@ -300,6 +300,8 @@ import localGovernorRouter from "./local-governor.js";
 router.use(localGovernorRouter);
 import macHubNetworkRouter from "./mac-hub-network.js";
 router.use(macHubNetworkRouter);
+import networkNucleusRouter from "./network-nucleus.js";
+router.use(networkNucleusRouter);
 router.use(platformHubEvidenceRouter);
 router.use(worldsocialRouter);
 router.use(intakeRouter);

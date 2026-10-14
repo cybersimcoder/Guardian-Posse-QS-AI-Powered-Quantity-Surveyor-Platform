@@ -9,6 +9,104 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Read the local-account-owned network observation compression path
+ */
+export const GetNetworkNucleusPathResponse = zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string(),
+  "records": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "observedAt": zod.string(),
+  "source": zod.string(),
+  "codecProfile": zod.string(),
+  "inputBytes": zod.number().int(),
+  "codecBytes": zod.number().int(),
+  "retainedBytes": zod.number().int(),
+  "savedBytes": zod.number().int(),
+  "savingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "compressedSha256": zod.string(),
+  "artifactSha256": zod.string(),
+  "exactBytesVerified": zod.boolean(),
+  "custody": zod.string(),
+  "sourceSignature": zod.string(),
+  "pcmAcceptance": zod.string(),
+  "measurementScope": zod.string()
+}))
+})
+
+
+/**
+ * No router writes, scanning, Pi commands, codebook activation or packet interception. Native Hub only. Source reports remain unsigned; local keyed custody is not PCM acceptance.
+ * @summary Collect read-only Hub observations, compress with NC2, verify and retain
+ */
+export const CollectNetworkNucleusEvidenceBody = zod.object({
+  "confirmReadOnly": zod.literal(true)
+})
+
+export const CollectNetworkNucleusEvidenceResponse = zod.object({
+  "id": zod.string().uuid(),
+  "observedAt": zod.string(),
+  "source": zod.string(),
+  "codecProfile": zod.string(),
+  "inputBytes": zod.number().int(),
+  "codecBytes": zod.number().int(),
+  "retainedBytes": zod.number().int(),
+  "savedBytes": zod.number().int(),
+  "savingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "compressedSha256": zod.string(),
+  "artifactSha256": zod.string(),
+  "exactBytesVerified": zod.boolean(),
+  "custody": zod.string(),
+  "sourceSignature": zod.string(),
+  "pcmAcceptance": zod.string(),
+  "measurementScope": zod.string()
+})
+
+
+/**
+ * @summary Read and verify retained owner-scoped network evidence
+ */
+export const GetNetworkNucleusEvidenceParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const GetNetworkNucleusEvidenceResponse = zod.object({
+  "record": zod.object({
+  "id": zod.string().uuid(),
+  "observedAt": zod.string(),
+  "source": zod.string(),
+  "codecProfile": zod.string(),
+  "inputBytes": zod.number().int(),
+  "codecBytes": zod.number().int(),
+  "retainedBytes": zod.number().int(),
+  "savedBytes": zod.number().int(),
+  "savingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "compressedSha256": zod.string(),
+  "artifactSha256": zod.string(),
+  "exactBytesVerified": zod.boolean(),
+  "custody": zod.string(),
+  "sourceSignature": zod.string(),
+  "pcmAcceptance": zod.string(),
+  "measurementScope": zod.string()
+}),
+  "report": zod.record(zod.string(), zod.unknown())
+})
+
+
+/**
+ * @summary Download the verified NC2 payload for an owner-scoped observation
+ */
+export const DownloadNetworkNucleusPayloadParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const DownloadNetworkNucleusPayloadResponse = zod.unknown()
+
+
+/**
  * @summary Read owner-private resume display name and notes
  */
 export const GetVaultResumeMetadataParams = zod.object({

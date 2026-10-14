@@ -417,6 +417,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Bash Bunny Wizard",         path: "/hak5-bunny",                   icon: Usb },
         { name: "VeriGate Sovereign Bridge", path: "/verigate-sovereign-bridge",  icon: GitMerge },
         { name: "Sovereign Platform Network", path: "/sovereign-platform-network", icon: Network },
+        { name: "Network → Nucleus Data Path", path: "/network-nucleus",          icon: Network },
         { name: "AI Intelligence Router",     path: "/sovereign-ai-router",       icon: Brain },
         { name: "Codebook Sovereignty Suite", path: "/codebook-sovereignty",      icon: BookOpen },
         { name: "Codeword Encryption Suite",  path: "/codeword-encryption",       icon: Key },

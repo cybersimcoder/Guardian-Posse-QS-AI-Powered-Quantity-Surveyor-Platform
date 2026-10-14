@@ -180,6 +180,10 @@ import type {
   MarssimSurvey,
   MarssimSurveyUnit,
   Measurement,
+  NetworkNucleusCollectionInput,
+  NetworkNucleusEvidence,
+  NetworkNucleusPath,
+  NetworkNucleusRecord,
   NotFoundResponse,
   NucleusFailureObservationInput,
   NucleusFailureReport,
@@ -259,6 +263,316 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetNetworkNucleusPathUrl = () => {
+
+
+
+
+  return `/api/platform/network-nucleus`
+}
+
+/**
+ * @summary Read the local-account-owned network observation compression path
+ */
+export const getNetworkNucleusPath = async ( options?: Parameters<typeof customFetch>[1]): Promise<NetworkNucleusPath> => {
+
+  return customFetch<NetworkNucleusPath>(getGetNetworkNucleusPathUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNetworkNucleusPathQueryKey = () => {
+    return [
+    `/api/platform/network-nucleus`
+    ] as const;
+    }
+
+
+export const getGetNetworkNucleusPathQueryOptions = <TData = Awaited<ReturnType<typeof getNetworkNucleusPath>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNetworkNucleusPath>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNetworkNucleusPathQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNetworkNucleusPath>>> = ({ signal }) => getNetworkNucleusPath({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNetworkNucleusPath>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNetworkNucleusPathQueryResult = NonNullable<Awaited<ReturnType<typeof getNetworkNucleusPath>>>
+export type GetNetworkNucleusPathQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the local-account-owned network observation compression path
+ */
+
+export function useGetNetworkNucleusPath<TData = Awaited<ReturnType<typeof getNetworkNucleusPath>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNetworkNucleusPath>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNetworkNucleusPathQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCollectNetworkNucleusEvidenceUrl = () => {
+
+
+
+
+  return `/api/platform/network-nucleus`
+}
+
+/**
+ * No router writes, scanning, Pi commands, codebook activation or packet interception. Native Hub only. Source reports remain unsigned; local keyed custody is not PCM acceptance.
+ * @summary Collect read-only Hub observations, compress with NC2, verify and retain
+ */
+export const collectNetworkNucleusEvidence = async (networkNucleusCollectionInput: NetworkNucleusCollectionInput, options?: Parameters<typeof customFetch>[1]): Promise<NetworkNucleusRecord> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<NetworkNucleusRecord>(getCollectNetworkNucleusEvidenceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(networkNucleusCollectionInput)
+  }
+);}
+
+
+
+
+
+export const getCollectNetworkNucleusEvidenceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectNetworkNucleusEvidence>>, TError,CollectNetworkNucleusEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof collectNetworkNucleusEvidence>>, TError,CollectNetworkNucleusEvidenceMutationVariables, TContext> => {
+
+const mutationKey = ['collectNetworkNucleusEvidence'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof collectNetworkNucleusEvidence>>, CollectNetworkNucleusEvidenceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  collectNetworkNucleusEvidence(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CollectNetworkNucleusEvidenceMutationResult = NonNullable<Awaited<ReturnType<typeof collectNetworkNucleusEvidence>>>
+    export type CollectNetworkNucleusEvidenceMutationBody = BodyType<NetworkNucleusCollectionInput>
+    export type CollectNetworkNucleusEvidenceMutationError = ErrorType<void>
+    export type CollectNetworkNucleusEvidenceMutationVariables = {data: BodyType<NetworkNucleusCollectionInput>}
+
+    /**
+ * @summary Collect read-only Hub observations, compress with NC2, verify and retain
+ */
+export const useCollectNetworkNucleusEvidence = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectNetworkNucleusEvidence>>, TError,CollectNetworkNucleusEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof collectNetworkNucleusEvidence>>,
+        TError,
+        CollectNetworkNucleusEvidenceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCollectNetworkNucleusEvidenceMutationOptions(options));
+    }
+
+export const getGetNetworkNucleusEvidenceUrl = (id: string,) => {
+
+
+
+
+  return `/api/platform/network-nucleus/${id}`
+}
+
+/**
+ * @summary Read and verify retained owner-scoped network evidence
+ */
+export const getNetworkNucleusEvidence = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<NetworkNucleusEvidence> => {
+
+  return customFetch<NetworkNucleusEvidence>(getGetNetworkNucleusEvidenceUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNetworkNucleusEvidenceQueryKey = (id: string,) => {
+    return [
+    `/api/platform/network-nucleus/${id}`
+    ] as const;
+    }
+
+
+export const getGetNetworkNucleusEvidenceQueryOptions = <TData = Awaited<ReturnType<typeof getNetworkNucleusEvidence>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNetworkNucleusEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNetworkNucleusEvidenceQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNetworkNucleusEvidence>>> = ({ signal }) => getNetworkNucleusEvidence(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNetworkNucleusEvidence>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNetworkNucleusEvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof getNetworkNucleusEvidence>>>
+export type GetNetworkNucleusEvidenceQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read and verify retained owner-scoped network evidence
+ */
+
+export function useGetNetworkNucleusEvidence<TData = Awaited<ReturnType<typeof getNetworkNucleusEvidence>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNetworkNucleusEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNetworkNucleusEvidenceQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDownloadNetworkNucleusPayloadUrl = (id: string,) => {
+
+
+
+
+  return `/api/platform/network-nucleus/${id}/payload`
+}
+
+/**
+ * @summary Download the verified NC2 payload for an owner-scoped observation
+ */
+export const downloadNetworkNucleusPayload = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadNetworkNucleusPayloadUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadNetworkNucleusPayloadQueryKey = (id: string,) => {
+    return [
+    `/api/platform/network-nucleus/${id}/payload`
+    ] as const;
+    }
+
+
+export const getDownloadNetworkNucleusPayloadQueryOptions = <TData = Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadNetworkNucleusPayloadQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>> = ({ signal }) => downloadNetworkNucleusPayload(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadNetworkNucleusPayloadQueryResult = NonNullable<Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>>
+export type DownloadNetworkNucleusPayloadQueryError = ErrorType<void>
+
+
+/**
+ * @summary Download the verified NC2 payload for an owner-scoped observation
+ */
+
+export function useDownloadNetworkNucleusPayload<TData = Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadNetworkNucleusPayload>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadNetworkNucleusPayloadQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetVaultResumeMetadataUrl = (source: 'scout' | 'primary' | 'application',
     id: string,) => {

@@ -5,6 +5,43 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface NetworkNucleusCollectionInput {
+  confirmReadOnly: true;
+}
+
+export interface NetworkNucleusRecord {
+  id: string;
+  observedAt: string;
+  source: string;
+  codecProfile: string;
+  inputBytes: number;
+  codecBytes: number;
+  retainedBytes: number;
+  savedBytes: number;
+  savingsPercent: number;
+  inputSha256: string;
+  compressedSha256: string;
+  artifactSha256: string;
+  exactBytesVerified: boolean;
+  custody: string;
+  sourceSignature: string;
+  pcmAcceptance: string;
+  measurementScope: string;
+}
+
+export interface NetworkNucleusPath {
+  available: boolean;
+  reason: string;
+  records: NetworkNucleusRecord[];
+}
+
+export type NetworkNucleusEvidenceReport = { [key: string]: unknown };
+
+export interface NetworkNucleusEvidence {
+  record: NetworkNucleusRecord;
+  report: NetworkNucleusEvidenceReport;
+}
+
 export interface CandidateBridgeInput {
   /** @minimum 1 */
   contactId: number;
