@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "catalogueType": "commercial-inventory",
   "notice": "Commercial inventory only. Source categories do not establish install readiness, product entitlements, license grants, or current availability.",
-  "sourceHash": "9698a26408b2840d37101692f8e51bbba8d15a4f0bfb822eb047c790811073ca",
+  "sourceHash": "d679d4a9c4f22535af9a6f5fd381be7d34ec871fc71a1426533d27e44ab3a48f",
   "offerings": [
     {
       "id": "guardian-qs",
@@ -287,14 +287,15 @@
     {
       "id": "mint-networking",
       "name": "MINT Networking",
-      "description": "MINT sits adjacent to your L3 distribution switch, issues a receipt for every sovereign network event, and reports through the relay with no VPN.",
+      "description": "Source-available Layer 3 policy, telemetry and receipt workflows. Packet enforcement requires an explicitly installed gateway or supported network-device integration and live qualification.",
       "category": "NETWORKING · OT · ICS",
       "href": "/mint-networking",
       "commercialStatus": "proposed",
       "pricing": [],
       "licenseNotes": [],
       "evidenceBoundary": [
-        "Machine-readable by auditors without system access"
+        "Standards: ISA/IEC 62443 · NIST SP 800-82 alignment targets, not certification",
+        "Delivery status: Proposed / pilot — not production-qualified"
       ]
     },
     {

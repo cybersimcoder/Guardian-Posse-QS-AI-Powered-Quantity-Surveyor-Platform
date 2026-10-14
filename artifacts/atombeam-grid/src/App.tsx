@@ -305,7 +305,7 @@ const GpRelayLive                        = lazy(() => import("@/pages/GpRelayLiv
 const VideoCodecAnnouncement             = lazy(() => import("@/pages/VideoCodecAnnouncement"));
 const SovereignVideoEngine               = lazy(() => import("@/pages/SovereignVideoEngine"));
 const PiUpgrades                         = lazy(() => import("@/pages/PiUpgrades"));
-const HomeNetworkSovereignty             = lazy(() => import("@/pages/HomeNetworkSovereignty"));
+const WithdrawnHomeNetworking            = lazy(() => import("@/pages/WithdrawnHomeNetworking"));
 const SpiderClawProduct                  = lazy(() => import("@/pages/SpiderClawProduct"));
 const PenTestingPiProduct            = lazy(() => import("@/pages/PenTestingPiProduct"));
 const PiFleetDashboard                   = lazy(() => import("@/pages/PiFleetDashboard"));
@@ -649,7 +649,7 @@ function Router() {
             <Route path="/video-codec-announcement" component={VideoCodecAnnouncement} />
             <Route path="/sovereign-video-engine" component={SovereignVideoEngine} />
             <Route path="/pi-upgrades" component={PiUpgrades} />
-            <Route path="/home-network" component={HomeNetworkSovereignty} />
+            <Route path="/home-network" component={WithdrawnHomeNetworking} />
             <Route path="/pen-testing-pi" component={PenTestingPiProduct} />
             <Route path="/pi-fleet" component={PiFleetDashboard} />
             <Route path="/pi-fleet/defense-case" component={DefenseCase} />

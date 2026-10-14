@@ -1917,7 +1917,6 @@ export default function KojieHub() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <PiCard target="pi1" label="KOJIE Pi1 — Full Hub" />
               <PiCard target="pi2" label="KOJIE Pi2 — Field Agent" />
-              <HomeNetworkPiCard />
             </div>
           </div>
           )}

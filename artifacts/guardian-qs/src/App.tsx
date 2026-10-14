@@ -260,8 +260,7 @@ import GovAgentChain from "@/pages/GovAgentChain";
 import CtfAlignment from "@/pages/CtfAlignment";
 import FamDac from "@/pages/FamDac";
 import MintNetworking from "@/pages/MintNetworking";
-import HomeNetworkSovereignty from "@/pages/HomeNetworkSovereignty";
-import GpHomeNetworkPage from "@/pages/GpHomeNetworkPage";
+import WithdrawnHomeNetworking from "@/pages/WithdrawnHomeNetworking";
 import HnLogs from "@/pages/HnLogs";
 import Hak5BunnyWizard from "@/pages/Hak5BunnyWizard";
 import GovernanceChains from "@/pages/GovernanceChains";
@@ -917,8 +916,8 @@ function GatedRouter() {
             <Route path="/demo-live/cmmc" component={DemoLiveCmmcPage} />
             <Route path="/demo-station" component={DemoStation} />
             <Route path="/mint-networking" component={MintNetworking} />
-            <Route path="/home-network-sovereignty" component={HomeNetworkSovereignty} />
-            <Route path="/gp-home-network" component={GpHomeNetworkPage} />
+            <Route path="/home-network-sovereignty" component={WithdrawnHomeNetworking} />
+            <Route path="/gp-home-network" component={WithdrawnHomeNetworking} />
             <Route path="/hn-logs" component={HnLogs} />
             <Route path="/hak5-bunny" component={Hak5BunnyWizard} />
             <Route path="/verigate-sovereign-bridge" component={VeriGateSovereignBridge} />

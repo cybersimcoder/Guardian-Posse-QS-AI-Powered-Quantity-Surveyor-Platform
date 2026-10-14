@@ -1,9 +1,25 @@
 ---
 name: MINT home-network product boundary
-description: Release and support claims for the first Guardian Posse Home Networking / MINT Layer 3 product candidate.
+description: Withdrawn Grandma home-network offer, separate MINT pilot boundaries, and evidence-first recovery requirements.
 ---
 
-Guardian Posse Home Networking / MINT Layer 3 remains a pilot candidate, not customer-ready, qualified, or sellable. The initial hardware candidate is Raspberry Pi 5 with at least 8 GB RAM, 64 GB A2 microSD, official 27 W power, Linux aarch64, and Ethernet-first networking.
+The operator withdrew the Grandma/home-network offering on 2026-10-13.
+Do not reintroduce that offer through another catalogue, setup wizard or Hub
+installation card. Preserve historical evidence, existing installations and
+source materials. This withdrawal does not abandon the separate MINT Layer 3
+effort or the Mac mini Hub with its small local model.
+
+**Why:** After reviewing the gap between home-network claims and actual
+enforcement, the operator explicitly chose to remove that offering and asked
+about the separate Layer 3 value of the existing mini/local-model configuration.
+
+**How to apply:** Keep withdrawal distinct from destructive device changes.
+Explain control-plane observation/review separately from packet forwarding
+and firewall enforcement; never infer the latter from router attachment.
+
+The retained appliance/support candidate remains unqualified and not sellable.
+Its initial hardware candidate is Raspberry Pi 5 with at least 8 GB RAM,
+64 GB A2 microSD, official 27 W power, Linux aarch64, and Ethernet-first networking.
 
 **Why:** Existing MINT components, telemetry, receipts, and package artifacts prove bounded code paths and operational observations, not clean-hardware qualification or a recoverable production release.
 
@@ -23,13 +39,14 @@ The passive Pi1 diagnostics add-on is local-only until its measurements have a r
 
 Qualification uses 17 independently evaluated gates. Evidence must be explicitly verified, SHA-256-bound, dated, issuer-identified, and reviewer-identified; independent gates reject same-party review, and pilots must prove 30/90-day duration.
 
-For the Mac mini Hub/Pi1 home-network setup, the operator requires SpiderClaw
-or LSOA to gather evidence into the evidence collection before actual iDMZ,
-firewall and three-VLAN enforcement. Monitoring or advertised capability is
-not an acceptable substitute for that requested outcome.
+For network changes involving the Mac mini Hub/Pi1 setup, preserve the
+operator's evidence-first requirement: SpiderClaw or LSOA observations retained
+in the evidence collection before approved enforcement. This requirement
+does not authorize revival of the withdrawn Grandma/home-network offer.
 
-**Why:** The operator explicitly asked for evidence retained as a backup first,
-then the actual controls claimed by the product.
+**Why:** The operator asked for retained baseline evidence before actual
+controls, then withdrew the home-network offer rather than accept monitoring
+or advertised capability as a substitute for enforcement.
 
 **How to apply:** Keep owner-scoped evidence snapshots separate from protected,
 restorable router/switch/firewall configuration backups. Establish hardware

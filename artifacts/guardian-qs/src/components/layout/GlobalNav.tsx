@@ -277,7 +277,6 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
       label: "① Connect & Enroll",
       items: [
         { name: "Sovereign Platform Network", path: "/sovereign-platform-network",  icon: Network },
-        { name: "Home Network Deployment",    path: "/home-network-sovereignty",    icon: Home },
       ],
     },
     {
