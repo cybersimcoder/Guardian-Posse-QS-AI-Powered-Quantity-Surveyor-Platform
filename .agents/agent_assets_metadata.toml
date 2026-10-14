@@ -2412,3 +2412,17 @@ mtime_ms = 1792012295839
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/32d6e78f-d828-4d1d-bf61-47f2c075d705/26783dd4-c097-4e09-93ab-a5392e4a7197"
 storage_version_token = "1792012406613943"
 content_type = "text/html"
+
+[[outputs]]
+id = "T79H3tzaTplF1A7mprDSn"
+uri = "file://generated-artifacts/macbook-owner-review/macbook-source-staging.html"
+type = "html"
+title = "MacBook Pro — Verified Source Staging"
+description = "Copyable source-only command pinned to the focused private owner-access review. Uses your existing Node 22; no pnpm execution, enrollment, database work or service changes."
+logical_id = "30fe1f3d-b61c-420f-a0ba-b1752094f4f8"
+content_hash = "sha256:2119acc46a7f55b9a309e571512328c146e34bb173627f4839bf71a514b255b8"
+size = 25987
+mtime_ms = 1792013849907
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/30fe1f3d-b61c-420f-a0ba-b1752094f4f8/8929cae0-55a2-4664-9bd0-1799494c312a"
+storage_version_token = "1792013912645717"
+content_type = "text/html"
