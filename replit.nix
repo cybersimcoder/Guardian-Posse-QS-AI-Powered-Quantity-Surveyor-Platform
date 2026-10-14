@@ -1,6 +1,6 @@
 {pkgs}: {
   deps = [
-    pkgs.tesseract
+    (pkgs.tesseract.override { enableLanguages = [ "eng" "osd" ]; })
     pkgs.libreoffice
     pkgs.chromium
   ];
