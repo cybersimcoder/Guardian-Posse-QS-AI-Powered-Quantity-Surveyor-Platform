@@ -2328,3 +2328,17 @@ mtime_ms = 1791943058771
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9d55981a-1780-4883-b0fc-30e04f8284ca/a9a20066-4a23-40ae-b43d-b1f2cc4f8603"
 storage_version_token = "1791943818746395"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "5OQiO1KoK3nLbVHLBB859"
+uri = "file://generated-artifacts/mac-network-nucleus-source-review.html"
+type = "html"
+title = "Mac Network → Nucleus — Source Staging Guide"
+description = "Standalone guide with the complete copyable Mac command, verified immutable source pin, prerequisites, and stop conditions. Source staging only; no installation or activation."
+logical_id = "9b3cfb83-f845-4c71-8bde-e8a2e5e5c8f7"
+content_hash = "sha256:650998f736bda80083f1fbc1fc57ff02144564c1088304e94932addf8c1b4ff9"
+size = 21304
+mtime_ms = 1791992187636
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9b3cfb83-f845-4c71-8bde-e8a2e5e5c8f7/f6cae4e2-e3a0-4712-8ebc-7fe7fc5429c2"
+storage_version_token = "1791992231286548"
+content_type = "text/html"
