@@ -43,7 +43,7 @@ import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
 import { retainApplicationResume, readApplicationResume } from "../services/applicationResumeSnapshot.js";
 import { computeScoutResumeFit } from "../services/scoutResumeMatching.js";
 import { ensureScoutPriorityTables } from "../services/scoutPriorities.js";
-import { ensureCareerTables, savePersonalResume, storeResumeOriginal, clearPersonalPrimary } from "../services/recruitingCareer.js";
+import { ensureCareerTables, savePersonalResume, storeResumeOriginal, clearPersonalPrimary, assertNoDuplicateResume } from "../services/recruitingCareer.js";
 import { createCareerRouter } from "./recruiting-career.js";
 import { createVaultManagementRouter } from "./recruiting-vault-management.js";
 import { applyVaultAnnotation, vaultAnnotations, vaultAnnotationMatch, vaultDocumentVisible, cleanVaultOriginals } from "../services/recruitingVaultManagement.js";
@@ -3816,6 +3816,8 @@ router.post(["/recruiting/scouts/:id/resume", "/recruiting/resumes"], async (req
 
     const scout = scoutId === null ? null : await loadScoutForOwner(scoutId, owner);
     if (scoutId !== null && !scout) return res.status(404).json({ error: "scout_not_found" });
+    const resumeDigest = crypto.createHash("sha256").update(buffer).digest("hex");
+    await assertNoDuplicateResume(db, owner, resumeDigest);
 
     // 1. Extract text
     let extracted = "";
@@ -3891,6 +3893,7 @@ router.post(["/recruiting/scouts/:id/resume", "/recruiting/resumes"], async (req
     // Serialize identity resolution per owner so simultaneous first uploads
     // cannot create two candidate records for the same parsed email.
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`recruiting-resume:${owner}`},0))`);
+    await assertNoDuplicateResume(tx, owner, resumeDigest);
     let contactId: number | null = null;
     if (selectedContact) {
       if (selectedContact.email && parsed.email && selectedContact.email.toLowerCase() !== parsed.email.toLowerCase())
@@ -4738,6 +4741,9 @@ router.post("/recruiting/me/resume", async (req, res) => {
     // straight to the parser — the LLM resume parse is the costly step,
     // so tightening here protects spend without breaking real visitors.
     if (buffer.length > 20 * 1024 * 1024) return res.status(400).json({ error: "file_too_large", detail: "Max 20 MB" });
+    await ensureCareerTables();
+    const resumeDigest = crypto.createHash("sha256").update(buffer).digest("hex");
+    await assertNoDuplicateResume(db, owner, resumeDigest);
 
     let extracted: string;
     let parsed: ParsedResume;
@@ -4750,10 +4756,9 @@ router.post("/recruiting/me/resume", async (req, res) => {
       return res.status(code).json({ error: "extraction_failed", detail: msg });
     }
 
-    const original = await storeResumeOriginal(buffer, mimeType);
     const versionId = await savePersonalResume(owner, {
       filename, mimeType, sizeBytes: buffer.length, extractedText: extracted, parsed,
-    }, original);
+    }, () => storeResumeOriginal(buffer, mimeType), resumeDigest);
 
     const [row] = await db.select().from(recruitingUserResumesTable)
       .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
@@ -4769,6 +4774,7 @@ router.post("/recruiting/me/resume", async (req, res) => {
       } : null,
     });
   } catch (err: any) {
+    if (err?.resumeConflict) return res.status(409).json({ error: err.resumeConflict, detail: err.message });
     console.error("[recruiting] /me/resume upload failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "resume_upload_failed") });
   }

@@ -29,6 +29,14 @@ beforeEach(() => { up.mockReset(); setSession({ token: tok("u1"), email: "a@x.co
 afterEach(() => { cleanup(); clearSession(); });
 
 describe("ResumeBatchUpload", () => {
+  it("marks duplicate resumes skipped instead of failed or saved", async () => {
+    up.mockRejectedValue(Object.assign(new Error("Already retained"), { code: "duplicate_resume" }));
+    mount();
+    pick([f("duplicate.pdf")]);
+    await waitFor(() => expect(status("duplicate.pdf")).toBe("skipped"));
+    expect(screen.getByTestId("batch-item-duplicate.pdf").textContent).toContain("No new copy");
+    expect(screen.getByTestId("batch-counts").textContent).toContain("0 saved");
+  });
   it("uploads multiple files sequentially and invalidates keys", async () => {
     up.mockImplementation(async (_s, file) => rec(file));
     const { spy } = mount();

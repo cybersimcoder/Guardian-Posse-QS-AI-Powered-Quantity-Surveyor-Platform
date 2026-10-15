@@ -9,6 +9,7 @@ out-tsc
 .expo-shared
 /deploy/runtime-node
 /deploy/node-runtime/
+/deploy/pdf-tools/
 
 # offline local-model export edition — generated training data, never committed
 artifacts/api-server/export/

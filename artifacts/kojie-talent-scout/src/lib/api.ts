@@ -54,7 +54,7 @@ async function jsonFetch(path: string, init: RequestInit = {}) {
     const msg = body?.message ?? (typeof body?.detail === "string"
       ? `${body?.error ?? "Request failed"}: ${body.detail}`
       : body?.error ?? `Request failed (${res.status})`);
-    throw new Error(msg);
+    throw Object.assign(new Error(msg), { code: body?.error, status: res.status });
   }
   return body;
 }

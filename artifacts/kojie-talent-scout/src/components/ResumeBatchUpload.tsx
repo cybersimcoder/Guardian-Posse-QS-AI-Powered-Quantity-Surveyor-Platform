@@ -115,6 +115,10 @@ export function ResumeBatchUpload({ scoutId = null, contactId, onSaved }: { scou
         if (live()) onSavedRef.current?.(res.resume);
         update(ep, id, { status: "saved", reason: res.resume.parsed?.fullName ? `Parsed ${res.resume.parsed.fullName}, fit ${res.resume.fitScore ?? 0}%` : `Fit ${res.resume.fitScore ?? 0}%` });
       } catch (e) {
+        if ((e as Error & { code?: string })?.code === "duplicate_resume") {
+          update(ep, id, { status: "skipped", reason: "Duplicate resume: this exact file is already saved. No new copy was uploaded." });
+          continue;
+        }
         // Uncertain outcome: refresh the saved list so a request that landed is visible.
         qc.invalidateQueries({ queryKey: ["scout-resumes"] });
         qc.invalidateQueries({ queryKey: ["recruiting-contacts"] });
