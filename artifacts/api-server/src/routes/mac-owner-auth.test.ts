@@ -23,10 +23,17 @@ beforeEach(async () => {
   user = { id: pin.ownerUserId, email: "local-owner@example.test", name: "Existing owner", active: true, role: "admin" };
   const app = express();
   app.use(express.json());
+  app.use((_req, res, next) => { res.setHeader("Cache-Control", "private, no-store"); next(); });
   app.use(createMacOwnerRouter({ enabled: () => enabled, pin: () => pin, now: () => clock, owner, issue, verifySession }));
+  app.get("/unrelated-private-read", (_req, res) => res.json({ ok: true }));
   server = await new Promise<Server>(resolve => { const s = app.listen(0, "127.0.0.1", () => resolve(s)); });
   const address = server.address() as { port: number };
   base = `http://127.0.0.1:${address.port}/platform/mac-owner`;
+});
+it("preserves unrelated private route caching headers outside the owner namespace", async () => {
+  const response = await fetch(new URL("/unrelated-private-read", base));
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("private, no-store");
 });
 afterEach(async () => { await new Promise<void>(resolve => server.close(() => resolve())); });
 const post = async (route: string, body: any, headers: Record<string, string> = {}) => {

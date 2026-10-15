@@ -3,6 +3,29 @@ name: GitHub baseline sync safety
 description: How to avoid misreading Git divergence and overwriting a private remote from stale local tracking data.
 ---
 
+A successful Git push can precede the pull-request API's new head readback.
+Confirm the expected ref and tree with bounded read-only retries before declaring
+publication failed. Never re-push or force an update merely because one API read
+still returns the previous head.
+
+**Why:** A normal review-branch update succeeded while its immediate pull-request
+readback still showed the old head; a subsequent read confirmed the published
+commit without another write.
+
+**How to apply:** Retain the expected publication ID, inspect the live branch and
+commit metadata, and stop for review if they do not converge within the bound.
+
+Resolve a source commit's canonical tree through commit metadata before binding
+operator build commands. Keep the commit ID and tree ID distinct and check both.
+
+**Why:** In this environment, a GitHub tree request addressed with a commit ID
+returned that input ID in its `sha` field despite returning the expected entries.
+Using it as the tree binding produced a syntactically valid but unusable handoff.
+
+**How to apply:** Obtain the commit's declared tree ID, request that tree directly,
+verify its returned ID, and compare the operator manifest with the publication
+receipt. Successful parsing and matching selected file hashes are insufficient.
+
 Source-review assembly must not bypass workspace Git protection merely to fetch
 a parent or refresh an index.
 

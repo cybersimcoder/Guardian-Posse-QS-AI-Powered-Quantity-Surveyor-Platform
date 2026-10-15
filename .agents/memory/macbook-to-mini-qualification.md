@@ -20,3 +20,15 @@ material, not the MacBook's owner Keychain credential, owner pin, sessions or li
 database. Preserve the mini's existing identities and state. Any needed enrollment,
 data migration or service cutover is separate and reviewed; repeat target-specific
 acceptance on the mini before declaring it ready.
+
+A parent-only production merge does not require a second native compilation when
+its canonical Git tree equals the retained build's original source tree and the
+retained-output check has passed. Preserve the original source commit in receipts.
+
+**Why:** The reviewed merge changed ancestry while retaining the exact source tree.
+Rebuilding solely to make the commit labels match wastes native build time and
+risks disturbing a byte-checked candidate without adding acceptance evidence.
+
+**How to apply:** Resolve both canonical trees through commit metadata and retain
+a separate source-equivalence observation. Never relabel build receipts or
+substitute tree equality for release signatures, live workflow tests or recovery.

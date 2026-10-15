@@ -2468,3 +2468,59 @@ mtime_ms = 1792022304463
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/efda9c7a-b6ad-45c7-8228-5cf8d9b3f232/fe9d0a15-9ebe-4770-a8cd-1e0b73a29a17"
 storage_version_token = "1792022422944944"
 content_type = "text/html"
+
+[[outputs]]
+id = "EHt_qZ8oSSmA_ZWvKSO_9"
+uri = "file://generated-artifacts/merge-continuation/macbook-latest-build.html"
+type = "html"
+title = "MacBook Pro Hub — Latest Isolated Build"
+description = "Two copyable commands: stage the exact combined source, then compile and audit the owner-enabled build using existing Node 22/private pnpm. Preserves the working Hub, keys, state and older successful build. No activation or enrollment."
+logical_id = "a3ffcc8b-7740-41a1-acc6-572e3d752282"
+content_hash = "sha256:a7e63fbb78822ada1a8c5dfcbf4544a314994f374ceb7e05ae157a4abf947002"
+size = 49426
+mtime_ms = 1792023772931
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a3ffcc8b-7740-41a1-acc6-572e3d752282/54a391ba-368b-45cb-85e9-ec0646f41556"
+storage_version_token = "1792024039802520"
+content_type = "text/html"
+
+[[outputs]]
+id = "vuQHcQtiprjhkPk_SP3Mb"
+uri = "file://generated-artifacts/merge-continuation/macbook-completed-build-check.html"
+type = "html"
+title = "MacBook Pro — Completed Build Read-Only Check"
+description = "Copyable verifier for GuardianPosseHub-isolated-build.FFwz1S, pinned source and the supplied owner inventory hash. Rechecks retained bytes and local receipts; no rebuild, enrollment, Keychain/database access or service activation. Returns sanitized verification and listener results."
+logical_id = "0a74e48a-449b-4640-893d-2f8098a06276"
+content_hash = "sha256:71dd198ababd32aa0215cbc1ee3a30e0cdf2b960729a5a3fb3d2c0d922be0842"
+size = 13446
+mtime_ms = 1792024742363
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0a74e48a-449b-4640-893d-2f8098a06276/c7467940-c0b9-49eb-9ffa-6b32d7600748"
+storage_version_token = "1792024759246221"
+content_type = "text/html"
+
+[[outputs]]
+id = "f_tt1PEQ-87tDgDL0gbpG"
+uri = "file://generated-artifacts/merge-continuation/macbook-production-update-next-check.html"
+type = "html"
+title = "MacBook Hub Update — Production Source and Next Native Check"
+description = "Current QS merge and dedicated production-review status, copyable non-mutating service-identity command, and acceptance ledger for all 12 frontends. Preserve the verified build; no database/Keychain access, service restart or cutover in this check."
+logical_id = "1c57cd42-8fe3-4b4b-b1c1-b81dad14ec68"
+content_hash = "sha256:3625fc03d14dd91ceb515adb56ff9aa6f2583784216ccf7cc0d57fbe2297a633"
+size = 13376
+mtime_ms = 1792026410459
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1c57cd42-8fe3-4b4b-b1c1-b81dad14ec68/2592fde1-f3fb-4a2a-841b-521658f289a8"
+storage_version_token = "1792026502749873"
+content_type = "text/html"
+
+[[outputs]]
+id = "IWiWAnx8JC7vC8DDnxgTd"
+uri = "file://generated-artifacts/merge-continuation/macbook-live-database-binding.html"
+type = "html"
+title = "MacBook Hub — Live Database Binding Before Recovery"
+description = "Copyable read-only check for the observed API on 18080 and PostgreSQL on 5432, plus the received frontend port map. Returns database/cluster fingerprints and aggregate account count; no credentials, account contents, configuration reads, backup/restore or service changes."
+logical_id = "8c90925e-0934-44cc-be59-d5d7f183e3b0"
+content_hash = "sha256:b0cb17b87008ab20685b82c214a6403d77cfb928a6d6a1fa3251e230a23cc8a2"
+size = 21626
+mtime_ms = 1792026862018
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8c90925e-0934-44cc-be59-d5d7f183e3b0/451c886f-39f6-4c1a-9054-5de1f3711830"
+storage_version_token = "1792026942482735"
+content_type = "text/html"

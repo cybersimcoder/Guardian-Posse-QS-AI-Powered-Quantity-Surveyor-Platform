@@ -1,6 +1,6 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
-const { validate, NETWORK_REVIEW_FOLDERS, OWNER_REVIEW_FOLDER } = require("./mac-nucleus-source-stage.cjs");
+const { validate, NETWORK_REVIEW_FOLDERS, OWNER_REVIEW_FOLDERS } = require("./mac-nucleus-source-stage.cjs");
 function build(manifest, { nodeExecutable = "node" } = {}) {
   validate(manifest);
   if (nodeExecutable !== "node" &&
@@ -25,7 +25,7 @@ function build(manifest, { nodeExecutable = "node" } = {}) {
 function render(manifest, options = {}) {
   const { command, sha256 } = build(manifest, options);
   const networkReview = NETWORK_REVIEW_FOLDERS.includes(manifest.reviewFolder);
-  const ownerReview = manifest.reviewFolder === OWNER_REVIEW_FOLDER;
+  const ownerReview = OWNER_REVIEW_FOLDERS.includes(manifest.reviewFolder);
   const title = ownerReview ? "MacBook owner-access review" : networkReview ? "Mac Network → Nucleus review" : "Mac codec review";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
