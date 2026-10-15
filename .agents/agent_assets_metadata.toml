@@ -2594,3 +2594,17 @@ mtime_ms = 1792029421738
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8e954bd0-21d7-4e63-93fd-ca1a62beab2f/1d598622-292e-454d-8de0-c284ccc0badf"
 storage_version_token = "1792029461903553"
 content_type = "text/html"
+
+[[outputs]]
+id = "VMeroUCH8l7KzhEyYz_h-"
+uri = "file://generated-artifacts/merge-continuation/macbook-existing-backup-receipts.html"
+type = "html"
+title = "MacBook Hub — Existing Backup Receipt Finder"
+description = "Read-only inventory of private receipt JSON files matching the last observed database fingerprints. No archive/schema content reads, database queries, exports, restores, account or service changes."
+logical_id = "70bf6f06-96eb-4d4a-adbf-4c3ffb6aa83d"
+content_hash = "sha256:ccc576c3e234831efb7d9cb7ec864874e4c41cace240ec1b149bd7516ca2c391"
+size = 12120
+mtime_ms = 1792030036259
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/70bf6f06-96eb-4d4a-adbf-4c3ffb6aa83d/5c5d8ae1-641a-44f4-bdfd-ca0f62d5a87d"
+storage_version_token = "1792030060757573"
+content_type = "text/html"

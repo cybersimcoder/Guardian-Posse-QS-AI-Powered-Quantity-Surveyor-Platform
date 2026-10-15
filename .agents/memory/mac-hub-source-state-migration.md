@@ -215,6 +215,18 @@ until an actual isolated restore is verified. Preserve partial files on failure.
 Do not upload schema contents or treat checksums, listings, filesystem encryption
 or operator-declared sync exclusions as signed recovery or enforcement evidence.
 
+A diagnostic's `backupCreated: false` describes that invocation, not the absence
+of earlier retained backups. Check existing source-bound receipts before
+proposing another database export.
+
+**Why:** Earlier successful native backup evidence can survive later source and
+runtime requalification. Repeating an export unnecessarily creates additional
+sensitive copies without establishing restore acceptance.
+
+**How to apply:** Inventory receipt metadata privately, then verify retained
+artifact bytes and freshness separately. A matching receipt alone does not prove
+integrity, current sync exclusions or recoverability.
+
 Private routine comparison must preserve internal SQL bytes, including line
 endings, and must not emit unknown native definition text or its digests.
 
