@@ -68,7 +68,7 @@
     "mailparser": "^3.9.8",
     "mammoth": "^1.11.0",
     "mssql": "^12.2.1",
-    "multer": "^2.3.0",
+    "multer": "^2.4.0",
     "mysql2": "^3.24.2",
     "nodemailer": "^10.0.14",
     "openai": "^6.32.0",
