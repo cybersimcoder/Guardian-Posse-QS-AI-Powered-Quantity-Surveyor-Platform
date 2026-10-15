@@ -43,11 +43,21 @@ function expectRegisteredRoute(href: string) {
     return;
   }
 
-  const artifactDir = artifactRoots.get(href);
-  if (artifactDir) {
+  const artifact = [...artifactRoots.entries()].find(([prefix]) => {
+    const base = prefix.replace(/\/$/, "");
+    return href === prefix || href.startsWith(`${base}/`);
+  });
+  if (artifact) {
+    const [prefix, artifactDir] = artifact;
     const manifest = readFileSync(join(root, artifactDir, ".replit-artifact/artifact.toml"), "utf8");
-    const registeredPath = href.endsWith("/") ? href : `${href}/`;
+    const base = prefix.replace(/\/$/, "");
+    const registeredPath = `${base}/`;
     expect(manifest, `artifact ${artifactDir} does not own ${href}`).toContain(`previewPath = "${registeredPath}"`);
+    const route = href.slice(base.length);
+    if (route && route !== "/") {
+      const app = readFileSync(join(root, artifactDir, "src/App.tsx"), "utf8");
+      expect(app, `missing sibling artifact route ${route}`).toContain(`path="${route}"`);
+    }
     return;
   }
 
@@ -55,6 +65,13 @@ function expectRegisteredRoute(href: string) {
 }
 
 describe("Products catalog links", () => {
+  it("checks a sibling deep link against its owning artifact rather than Guardian QS", () => {
+    expectRegisteredRoute("/sovereign-wl-composer/launch");
+  });
+  it("rejects nonexistent sibling routes and similarly named unregistered prefixes", () => {
+    expect(() => expectRegisteredRoute("/sovereign-wl-composer/missing-route")).toThrow(/missing sibling artifact route/);
+    expect(() => expectRegisteredRoute("/sovereign-wl-composer-unregistered/launch")).toThrow(/missing Guardian QS route/);
+  });
   it.each(PRODUCTS.map((product) => [product.name, product.ctaHref]))(
     "%s resolves to a registered product route",
     (_name, href) => {

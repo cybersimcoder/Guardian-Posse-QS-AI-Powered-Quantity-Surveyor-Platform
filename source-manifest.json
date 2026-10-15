@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c512399f5b3c5f5dfcd1623b29ec94e98344da27",
+  "workspaceCommit": "54cbc70ef4503ecc64dbc6cb13b0b11d922af5fa",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "3f90714992733c07f7830b633e9d1a2a7cabe23d6dfa2d3d8f7d2ad6152c0fad",
+  "inventorySha256": "7fcf3c8f29586b2439d19fa143a23997cc0db46cc7983293824a92af20cb0387",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -23837,8 +23837,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/Products.links.test.ts",
       "mode": "100644",
-      "bytes": 2607,
-      "sha256": "da4197fa5f70d04560a1ba6c3cf7c1d8ae356e54e2e61478b7597c9146fbf524"
+      "bytes": 3556,
+      "sha256": "5e3570d3df2217628993f817c7d72ba7e1f1668ad42ac57bb142efd1a65043d2"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/Products.readiness.test.tsx",
