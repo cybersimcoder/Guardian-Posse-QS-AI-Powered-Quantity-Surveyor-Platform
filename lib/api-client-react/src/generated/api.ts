@@ -45,6 +45,7 @@ import type {
   CnRefineInput,
   CnSummaryInput,
   CnUsage,
+  ConfirmCandidatePocketImport200,
   CreateBoqItemRequest,
   CreateClaimRequest,
   CreateMacHubNetworkDraftBody,
@@ -75,6 +76,7 @@ import type {
   DcglRegulatoryRunInput,
   DcglRegulatoryRunList,
   DcglRegulatoryRunResponse,
+  DeleteCandidatePocketImport200,
   EmptyObjectInput,
   ErrorEnvelope,
   FindRecruitingCandidateCrmLink200,
@@ -157,6 +159,7 @@ import type {
   LinkRecruitingHistoricalPipelineResumeBody,
   LinkRecruitingResumeCandidate200,
   LinkRecruitingResumeCandidateBody,
+  ListCandidatePocketImports200,
   ListCnAuditParams,
   ListCrmActivitiesParams,
   ListCrmCandidatesParams,
@@ -170,6 +173,7 @@ import type {
   ListPhotosParams,
   ListPi2CampaignOwnerBindings200,
   ListPi2EvidenceOwnerCandidates200,
+  ListStaffedEmployees200,
   LocalGovernorEvidence,
   LocalGovernorProjectInput,
   LocalGovernorProjectList,
@@ -197,11 +201,16 @@ import type {
   Pi2EvidenceAccepted,
   Pi2EvidenceList,
   Pi2EvidenceReceipt,
+  PocketConfirmation,
+  PocketLinkInput,
+  PocketPreviewResult,
   ProgressClaim,
   Project,
   ProjectStats,
   Question,
   RadiationMeasurement,
+  ReadCandidatePocketImport200,
+  ReadStaffedEmployee200,
   RecruiterReadiness,
   RecruitingCareerApplicationEnvelope,
   RecruitingCareerApplicationInput,
@@ -222,6 +231,10 @@ import type {
   SpiderClawOverwatchObservationEnvelope,
   SpiderClawOverwatchObserveInput,
   SpiderClawOverwatchPublicCatalog,
+  StaffedEmployeeArchive,
+  StaffedEmployeeInput,
+  StaffedEmployeeResult,
+  StaffedEmployeeUpdate,
   StatisticalTestResult,
   StitchJob,
   StitchRequest,
@@ -263,6 +276,727 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListStaffedEmployeesUrl = () => {
+
+
+
+
+  return `/api/recruiting/employees`
+}
+
+export const listStaffedEmployees = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListStaffedEmployees200> => {
+
+  return customFetch<ListStaffedEmployees200>(getListStaffedEmployeesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListStaffedEmployeesQueryKey = () => {
+    return [
+    `/api/recruiting/employees`
+    ] as const;
+    }
+
+
+export const getListStaffedEmployeesQueryOptions = <TData = Awaited<ReturnType<typeof listStaffedEmployees>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listStaffedEmployees>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListStaffedEmployeesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listStaffedEmployees>>> = ({ signal }) => listStaffedEmployees({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listStaffedEmployees>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListStaffedEmployeesQueryResult = NonNullable<Awaited<ReturnType<typeof listStaffedEmployees>>>
+export type ListStaffedEmployeesQueryError = ErrorType<void>
+
+
+
+export function useListStaffedEmployees<TData = Awaited<ReturnType<typeof listStaffedEmployees>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listStaffedEmployees>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListStaffedEmployeesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateStaffedEmployeeUrl = () => {
+
+
+
+
+  return `/api/recruiting/employees`
+}
+
+export const createStaffedEmployee = async (staffedEmployeeInput: StaffedEmployeeInput, options?: Parameters<typeof customFetch>[1]): Promise<StaffedEmployeeResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<StaffedEmployeeResult>(getCreateStaffedEmployeeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(staffedEmployeeInput)
+  }
+);}
+
+
+
+
+
+export const getCreateStaffedEmployeeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStaffedEmployee>>, TError,CreateStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createStaffedEmployee>>, TError,CreateStaffedEmployeeMutationVariables, TContext> => {
+
+const mutationKey = ['createStaffedEmployee'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createStaffedEmployee>>, CreateStaffedEmployeeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createStaffedEmployee(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateStaffedEmployeeMutationResult = NonNullable<Awaited<ReturnType<typeof createStaffedEmployee>>>
+    export type CreateStaffedEmployeeMutationBody = BodyType<StaffedEmployeeInput>
+    export type CreateStaffedEmployeeMutationError = ErrorType<void>
+    export type CreateStaffedEmployeeMutationVariables = {data: BodyType<StaffedEmployeeInput>}
+
+    export const useCreateStaffedEmployee = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStaffedEmployee>>, TError,CreateStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createStaffedEmployee>>,
+        TError,
+        CreateStaffedEmployeeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateStaffedEmployeeMutationOptions(options));
+    }
+
+export const getReadStaffedEmployeeUrl = (employeeId: number,) => {
+
+
+
+
+  return `/api/recruiting/employees/${employeeId}`
+}
+
+export const readStaffedEmployee = async (employeeId: number, options?: Parameters<typeof customFetch>[1]): Promise<ReadStaffedEmployee200> => {
+
+  return customFetch<ReadStaffedEmployee200>(getReadStaffedEmployeeUrl(employeeId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadStaffedEmployeeQueryKey = (employeeId: number,) => {
+    return [
+    `/api/recruiting/employees/${employeeId}`
+    ] as const;
+    }
+
+
+export const getReadStaffedEmployeeQueryOptions = <TData = Awaited<ReturnType<typeof readStaffedEmployee>>, TError = ErrorType<void>>(employeeId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readStaffedEmployee>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadStaffedEmployeeQueryKey(employeeId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readStaffedEmployee>>> = ({ signal }) => readStaffedEmployee(employeeId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: employeeId !== null && employeeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readStaffedEmployee>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadStaffedEmployeeQueryResult = NonNullable<Awaited<ReturnType<typeof readStaffedEmployee>>>
+export type ReadStaffedEmployeeQueryError = ErrorType<void>
+
+
+
+export function useReadStaffedEmployee<TData = Awaited<ReturnType<typeof readStaffedEmployee>>, TError = ErrorType<void>>(
+ employeeId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readStaffedEmployee>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadStaffedEmployeeQueryOptions(employeeId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateStaffedEmployeeUrl = (employeeId: number,) => {
+
+
+
+
+  return `/api/recruiting/employees/${employeeId}`
+}
+
+export const updateStaffedEmployee = async (employeeId: number,
+    staffedEmployeeUpdate: StaffedEmployeeUpdate, options?: Parameters<typeof customFetch>[1]): Promise<StaffedEmployeeResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<StaffedEmployeeResult>(getUpdateStaffedEmployeeUrl(employeeId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(staffedEmployeeUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateStaffedEmployeeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStaffedEmployee>>, TError,UpdateStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateStaffedEmployee>>, TError,UpdateStaffedEmployeeMutationVariables, TContext> => {
+
+const mutationKey = ['updateStaffedEmployee'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateStaffedEmployee>>, UpdateStaffedEmployeeMutationVariables> = (props) => {
+          const {employeeId,data} = props ?? {};
+
+          return  updateStaffedEmployee(employeeId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateStaffedEmployeeMutationResult = NonNullable<Awaited<ReturnType<typeof updateStaffedEmployee>>>
+    export type UpdateStaffedEmployeeMutationBody = BodyType<StaffedEmployeeUpdate>
+    export type UpdateStaffedEmployeeMutationError = ErrorType<void>
+    export type UpdateStaffedEmployeeMutationVariables = {employeeId: number;data: BodyType<StaffedEmployeeUpdate>}
+
+    export const useUpdateStaffedEmployee = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStaffedEmployee>>, TError,UpdateStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateStaffedEmployee>>,
+        TError,
+        UpdateStaffedEmployeeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateStaffedEmployeeMutationOptions(options));
+    }
+
+export const getArchiveStaffedEmployeeUrl = (employeeId: number,) => {
+
+
+
+
+  return `/api/recruiting/employees/${employeeId}/archive`
+}
+
+export const archiveStaffedEmployee = async (employeeId: number,
+    staffedEmployeeArchive: StaffedEmployeeArchive, options?: Parameters<typeof customFetch>[1]): Promise<StaffedEmployeeResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<StaffedEmployeeResult>(getArchiveStaffedEmployeeUrl(employeeId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(staffedEmployeeArchive)
+  }
+);}
+
+
+
+
+
+export const getArchiveStaffedEmployeeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveStaffedEmployee>>, TError,ArchiveStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof archiveStaffedEmployee>>, TError,ArchiveStaffedEmployeeMutationVariables, TContext> => {
+
+const mutationKey = ['archiveStaffedEmployee'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof archiveStaffedEmployee>>, ArchiveStaffedEmployeeMutationVariables> = (props) => {
+          const {employeeId,data} = props ?? {};
+
+          return  archiveStaffedEmployee(employeeId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ArchiveStaffedEmployeeMutationResult = NonNullable<Awaited<ReturnType<typeof archiveStaffedEmployee>>>
+    export type ArchiveStaffedEmployeeMutationBody = BodyType<StaffedEmployeeArchive>
+    export type ArchiveStaffedEmployeeMutationError = ErrorType<void>
+    export type ArchiveStaffedEmployeeMutationVariables = {employeeId: number;data: BodyType<StaffedEmployeeArchive>}
+
+    export const useArchiveStaffedEmployee = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveStaffedEmployee>>, TError,ArchiveStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof archiveStaffedEmployee>>,
+        TError,
+        ArchiveStaffedEmployeeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getArchiveStaffedEmployeeMutationOptions(options));
+    }
+
+export const getPreviewCandidatePocketImportUrl = (contactId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports/preview`
+}
+
+export const previewCandidatePocketImport = async (contactId: number,
+    pocketLinkInput: PocketLinkInput, options?: Parameters<typeof customFetch>[1]): Promise<PocketPreviewResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<PocketPreviewResult>(getPreviewCandidatePocketImportUrl(contactId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pocketLinkInput)
+  }
+);}
+
+
+
+
+
+export const getPreviewCandidatePocketImportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewCandidatePocketImport>>, TError,PreviewCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewCandidatePocketImport>>, TError,PreviewCandidatePocketImportMutationVariables, TContext> => {
+
+const mutationKey = ['previewCandidatePocketImport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewCandidatePocketImport>>, PreviewCandidatePocketImportMutationVariables> = (props) => {
+          const {contactId,data} = props ?? {};
+
+          return  previewCandidatePocketImport(contactId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewCandidatePocketImportMutationResult = NonNullable<Awaited<ReturnType<typeof previewCandidatePocketImport>>>
+    export type PreviewCandidatePocketImportMutationBody = BodyType<PocketLinkInput>
+    export type PreviewCandidatePocketImportMutationError = ErrorType<void>
+    export type PreviewCandidatePocketImportMutationVariables = {contactId: number;data: BodyType<PocketLinkInput>}
+
+    export const usePreviewCandidatePocketImport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewCandidatePocketImport>>, TError,PreviewCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof previewCandidatePocketImport>>,
+        TError,
+        PreviewCandidatePocketImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewCandidatePocketImportMutationOptions(options));
+    }
+
+export const getListCandidatePocketImportsUrl = (contactId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports`
+}
+
+export const listCandidatePocketImports = async (contactId: number, options?: Parameters<typeof customFetch>[1]): Promise<ListCandidatePocketImports200> => {
+
+  return customFetch<ListCandidatePocketImports200>(getListCandidatePocketImportsUrl(contactId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCandidatePocketImportsQueryKey = (contactId: number,) => {
+    return [
+    `/api/recruiting/contacts/${contactId}/pocket-imports`
+    ] as const;
+    }
+
+
+export const getListCandidatePocketImportsQueryOptions = <TData = Awaited<ReturnType<typeof listCandidatePocketImports>>, TError = ErrorType<void>>(contactId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCandidatePocketImports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCandidatePocketImportsQueryKey(contactId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCandidatePocketImports>>> = ({ signal }) => listCandidatePocketImports(contactId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: contactId !== null && contactId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCandidatePocketImports>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCandidatePocketImportsQueryResult = NonNullable<Awaited<ReturnType<typeof listCandidatePocketImports>>>
+export type ListCandidatePocketImportsQueryError = ErrorType<void>
+
+
+
+export function useListCandidatePocketImports<TData = Awaited<ReturnType<typeof listCandidatePocketImports>>, TError = ErrorType<void>>(
+ contactId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCandidatePocketImports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCandidatePocketImportsQueryOptions(contactId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getConfirmCandidatePocketImportUrl = (contactId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports`
+}
+
+export const confirmCandidatePocketImport = async (contactId: number,
+    pocketConfirmation: PocketConfirmation, options?: Parameters<typeof customFetch>[1]): Promise<ConfirmCandidatePocketImport200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ConfirmCandidatePocketImport200>(getConfirmCandidatePocketImportUrl(contactId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pocketConfirmation)
+  }
+);}
+
+
+
+
+
+export const getConfirmCandidatePocketImportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmCandidatePocketImport>>, TError,ConfirmCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmCandidatePocketImport>>, TError,ConfirmCandidatePocketImportMutationVariables, TContext> => {
+
+const mutationKey = ['confirmCandidatePocketImport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmCandidatePocketImport>>, ConfirmCandidatePocketImportMutationVariables> = (props) => {
+          const {contactId,data} = props ?? {};
+
+          return  confirmCandidatePocketImport(contactId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmCandidatePocketImportMutationResult = NonNullable<Awaited<ReturnType<typeof confirmCandidatePocketImport>>>
+    export type ConfirmCandidatePocketImportMutationBody = BodyType<PocketConfirmation>
+    export type ConfirmCandidatePocketImportMutationError = ErrorType<void>
+    export type ConfirmCandidatePocketImportMutationVariables = {contactId: number;data: BodyType<PocketConfirmation>}
+
+    export const useConfirmCandidatePocketImport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmCandidatePocketImport>>, TError,ConfirmCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmCandidatePocketImport>>,
+        TError,
+        ConfirmCandidatePocketImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmCandidatePocketImportMutationOptions(options));
+    }
+
+export const getReadCandidatePocketImportUrl = (contactId: number,
+    importId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports/${importId}`
+}
+
+export const readCandidatePocketImport = async (contactId: number,
+    importId: number, options?: Parameters<typeof customFetch>[1]): Promise<ReadCandidatePocketImport200> => {
+
+  return customFetch<ReadCandidatePocketImport200>(getReadCandidatePocketImportUrl(contactId,importId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadCandidatePocketImportQueryKey = (contactId: number,
+    importId: number,) => {
+    return [
+    `/api/recruiting/contacts/${contactId}/pocket-imports/${importId}`
+    ] as const;
+    }
+
+
+export const getReadCandidatePocketImportQueryOptions = <TData = Awaited<ReturnType<typeof readCandidatePocketImport>>, TError = ErrorType<void>>(contactId: number,
+    importId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readCandidatePocketImport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadCandidatePocketImportQueryKey(contactId,importId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readCandidatePocketImport>>> = ({ signal }) => readCandidatePocketImport(contactId,importId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: contactId !== null && contactId !== undefined && importId !== null && importId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readCandidatePocketImport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadCandidatePocketImportQueryResult = NonNullable<Awaited<ReturnType<typeof readCandidatePocketImport>>>
+export type ReadCandidatePocketImportQueryError = ErrorType<void>
+
+
+
+export function useReadCandidatePocketImport<TData = Awaited<ReturnType<typeof readCandidatePocketImport>>, TError = ErrorType<void>>(
+ contactId: number,
+    importId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readCandidatePocketImport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadCandidatePocketImportQueryOptions(contactId,importId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteCandidatePocketImportUrl = (contactId: number,
+    importId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports/${importId}`
+}
+
+export const deleteCandidatePocketImport = async (contactId: number,
+    importId: number, options?: Parameters<typeof customFetch>[1]): Promise<DeleteCandidatePocketImport200> => {
+
+  return customFetch<DeleteCandidatePocketImport200>(getDeleteCandidatePocketImportUrl(contactId,importId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteCandidatePocketImportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCandidatePocketImport>>, TError,DeleteCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCandidatePocketImport>>, TError,DeleteCandidatePocketImportMutationVariables, TContext> => {
+
+const mutationKey = ['deleteCandidatePocketImport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCandidatePocketImport>>, DeleteCandidatePocketImportMutationVariables> = (props) => {
+          const {contactId,importId} = props ?? {};
+
+          return  deleteCandidatePocketImport(contactId,importId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCandidatePocketImportMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCandidatePocketImport>>>
+
+    export type DeleteCandidatePocketImportMutationError = ErrorType<void>
+    export type DeleteCandidatePocketImportMutationVariables = {contactId: number;importId: number}
+
+    export const useDeleteCandidatePocketImport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCandidatePocketImport>>, TError,DeleteCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCandidatePocketImport>>,
+        TError,
+        DeleteCandidatePocketImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteCandidatePocketImportMutationOptions(options));
+    }
 
 export const getGetNetworkNucleusPathUrl = () => {
 

@@ -349,8 +349,8 @@ export const PRODUCTS: Product[] = [
       "Composer configuration does not itself grant product licenses or full access from possession of a key",
     ],
     badge: "White Label · Scoped Licensing",
-    ctaLabel: "View Composer",
-    ctaHref: "/sovereign-wl-composer",
+    ctaLabel: "Create & Launch White Label",
+    ctaHref: "/sovereign-wl-composer/launch",
   },
 
   /* ── FREE TOOLS & EVALUATIONS ─────────────────────────── */
@@ -706,8 +706,8 @@ export default function Products() {
               </p>
             </div>
             <div className="flex gap-2">
-              <a href="/sovereign-wl-composer" className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-emerald-300 transition-colors motion-reduce:transition-none hover:bg-emerald-500/20 hover:border-emerald-500/60">
-                Explore Sovereign WL Composer <ArrowRight className="h-3 w-3" />
+              <a href="/sovereign-wl-composer/launch" className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-emerald-300 transition-colors motion-reduce:transition-none hover:bg-emerald-500/20 hover:border-emerald-500/60">
+                Create & Launch White Label <ArrowRight className="h-3 w-3" />
               </a>
               <a href="/services" className="inline-flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-cyan-300 transition-colors motion-reduce:transition-none hover:bg-cyan-500/20 hover:border-cyan-500/60">
                 Services & Pricing <ExternalLink className="h-3 w-3" />

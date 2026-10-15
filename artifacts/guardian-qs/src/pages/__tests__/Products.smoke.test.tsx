@@ -49,8 +49,8 @@ describe("Products — static smoke", () => {
     expect(screen.getByText("Pen Testing Pi — Pi 2")).toBeTruthy();
     expect(screen.getByText("SpiderClaw Standalone")).toBeTruthy();
     expect(screen.getByText("PCM4 Nucleus Edge")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Explore Sovereign WL Composer/ }).getAttribute("href"))
-      .toBe("/sovereign-wl-composer");
+    expect(screen.getAllByRole("link", { name: /Create & Launch White Label/ }).every(link =>
+      link.getAttribute("href") === "/sovereign-wl-composer/launch")).toBe(true);
     const { PRODUCTS } = await import("../Products");
     const whiteLabel = PRODUCTS.find((product) => product.id === "sovereign-wl");
     const pi2 = PRODUCTS.find((product) => product.id === "pen-testing-pi");
@@ -58,7 +58,7 @@ describe("Products — static smoke", () => {
     const gpRtos = PRODUCTS.find((product) => product.id === "gp-rtos");
     const spiderClaw = PRODUCTS.find((product) => product.id === "spiderclaw");
     const pcm4 = PRODUCTS.find((product) => product.id === "pcm4-nucleus-edge");
-    expect(whiteLabel?.ctaHref).toBe("/sovereign-wl-composer");
+    expect(whiteLabel?.ctaHref).toBe("/sovereign-wl-composer/launch");
     expect(whiteLabel?.oneLiner).toMatch(/branded workspace.*reported Pi and security posture.*customer-owned user and key governance/i);
     expect(whiteLabel?.oneLiner).toMatch(/separately licensed capability/i);
     expect(whiteLabel?.oneLiner).not.toMatch(/automatically enabled/i);

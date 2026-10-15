@@ -5,6 +5,7 @@ import { hubFetch } from "@/lib/hubToken";
 import { LocalHubFleetView } from "@/components/LocalHubFleetView";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import { HubEdgeActivity } from "@/components/HubEdgeActivity";
+import { GlobalFleetPanel } from "@/components/GlobalFleetPanel";
 import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
 import {
   Cpu, Radio, Server, Wifi, WifiOff, Activity,
@@ -442,7 +443,7 @@ function CloudPiTelemetry() {
                 ? <><span className="text-white font-bold">{onlineCount}</span>/{nodes.length} nodes online</>
                 : <span className="text-amber-300">Node status unknown</span>}
             </div>
-            <button onClick={() => { fetchNodes(); fetchPackets(); }}
+            <button data-testid="button-refresh-owner-telemetry" onClick={() => { fetchNodes(); fetchPackets(); }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 hover:border-primary/40 text-xs text-slate-400 hover:text-white transition-all">
               <RefreshCw className="w-3 h-3" /> Refresh
             </button>
@@ -471,6 +472,7 @@ function CloudPiTelemetry() {
 
       <div className="max-w-7xl mx-auto px-6 py-6 space-y-6">
 
+        <GlobalFleetPanel />
         <HubEdgeActivity enabled={isLoaded && isSignedIn && apiSessionStatus === "ready"} />
 
         <section className="rounded-xl border border-white/10 bg-[#0D1627]/60 px-4 py-3 text-[11px] text-slate-400 space-y-1" data-testid="telemetry-freshness">

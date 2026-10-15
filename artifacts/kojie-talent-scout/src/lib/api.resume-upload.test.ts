@@ -4,6 +4,7 @@ const auth = vi.hoisted(() => ({ token: "owner-a-test", session: "session-a-test
 vi.mock("./auth", () => ({ authHeaders: () => auth.token ? { Authorization: `Bearer ${auth.token}` } : {} }));
 vi.mock("./recruitingApi", () => ({ getRecruitingSessionId: () => auth.session }));
 import { uploadScoutResume } from "./api";
+import { RESUME_UPLOAD_TIMEOUT_MS } from "./resumeUploadDeadline";
 
 const fetchMock = vi.fn();
 beforeEach(() => {
@@ -13,7 +14,7 @@ beforeEach(() => {
   });
   vi.stubGlobal("fetch", fetchMock);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 function deferredFile() {
   let resolve!: (buffer: ArrayBuffer) => void;
@@ -62,7 +63,57 @@ describe("resume upload transport scope", () => {
     const upload = uploadScoutResume(7, file, undefined, { signal: controller.signal });
     resolve(new Uint8Array([65]).buffer);
     await upload;
-    expect(fetchMock.mock.calls[0][1].signal).toBe(controller.signal);
+    const requestSignal = fetchMock.mock.calls[0][1].signal;
+    expect(requestSignal).toBeInstanceOf(AbortSignal);
+    controller.abort();
+    // Successful calls detach their parent listener, with no pending client work.
+    expect(requestSignal.aborted).toBe(false);
+  });
+  it("bounds a stalled POST even when fetch ignores cancellation", async () => {
+    vi.useFakeTimers();
+    fetchMock.mockImplementation(() => new Promise(() => {}));
+    const { file, resolve } = deferredFile();
+    const pending = uploadScoutResume(7, file);
+    const rejected = expect(pending).rejects.toMatchObject({ code: "resume_upload_timeout" });
+    resolve(new Uint8Array([65]).buffer);
+    await vi.advanceTimersByTimeAsync(0);
+    const requestSignal = fetchMock.mock.calls[0][1].signal;
+    await vi.advanceTimersByTimeAsync(RESUME_UPLOAD_TIMEOUT_MS);
+    await rejected;
+    expect(requestSignal.aborted).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+  it("bounds preparation and never sends late file bytes after timeout", async () => {
+    vi.useFakeTimers();
+    const { file, resolve } = deferredFile();
+    const pending = uploadScoutResume(7, file);
+    const rejected = expect(pending).rejects.toMatchObject({ code: "resume_upload_timeout" });
+    await vi.advanceTimersByTimeAsync(RESUME_UPLOAD_TIMEOUT_MS);
+    await rejected;
+    resolve(new Uint8Array([65]).buffer);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("bounds a stalled response body rather than only response headers", async () => {
+    vi.useFakeTimers();
+    fetchMock.mockResolvedValue({ ok: true, json: () => new Promise(() => {}) });
+    const { file, resolve } = deferredFile();
+    const pending = uploadScoutResume(7, file);
+    const rejected = expect(pending).rejects.toMatchObject({ code: "resume_upload_timeout" });
+    resolve(new Uint8Array([65]).buffer);
+    await vi.advanceTimersByTimeAsync(RESUME_UPLOAD_TIMEOUT_MS);
+    await rejected;
+  });
+  it("Stop rejects promptly even when fetch ignores abort", async () => {
+    const controller = new AbortController();
+    fetchMock.mockImplementation(() => new Promise(() => {}));
+    const { file, resolve } = deferredFile();
+    const pending = uploadScoutResume(7, file, undefined, { signal: controller.signal });
+    const rejected = expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    resolve(new Uint8Array([65]).buffer);
+    await Promise.resolve(); await Promise.resolve();
+    controller.abort();
+    await rejected;
   });
   it("reports the server error rather than marking an upload saved", async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 422, json: async () => ({ error: "no_text", detail: "No readable text was extracted" }) });

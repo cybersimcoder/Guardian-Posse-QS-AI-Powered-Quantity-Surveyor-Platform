@@ -82,3 +82,14 @@ LaunchAgent policy from a separate headless boot design.
 **How to apply:** Use the existing user-session supervisor; test reboot recovery
 after sign-in on the mini. Do not add system-wide Hub boot services or automatic
 login under this request.
+
+For combined installation and verification, the operator selected **both Mac
+Hubs first; qualify Pi 1 afterward**. Treat the MacBook and mini as the first
+acceptance group, with separate identities and independent target observations.
+
+**Why:** The operator explicitly chose this scope rather than requiring the two
+Macs and Pi 1 to pass together.
+
+**How to apply:** Keep Pi 1 outside the Mac-only acceptance gate without implying
+Pi readiness. This does not authorize a working-runtime cutover, identity copying,
+hardware installation or source publication; those remain separately reviewed.

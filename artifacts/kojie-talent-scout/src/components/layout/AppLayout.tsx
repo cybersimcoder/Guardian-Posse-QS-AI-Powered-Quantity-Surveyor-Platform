@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Users, Brain, LogOut, GitBranch, Briefcase, Phone, Sparkles, Archive, ShieldCheck, Package, Sunrise, ClipboardCheck, ListChecks } from "lucide-react";
+import { Users, Brain, LogOut, GitBranch, Briefcase, Phone, Sparkles, Archive, ShieldCheck, Package, Sunrise, ClipboardCheck, ListChecks, UsersRound } from "lucide-react";
 import { useClerk } from "@clerk/react";
 import { KojieLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
@@ -34,6 +34,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         { href: "/jobs",                 label: "Job Board",    icon: Briefcase },
         { href: "/app/scouts",           label: "Scouts",       icon: Users },
         { href: "/app/vault",            label: "Resume Vault", icon: Archive },
+        { href: "/app/employees",        label: "Staffed",      icon: UsersRound },
       ],
     },
     {

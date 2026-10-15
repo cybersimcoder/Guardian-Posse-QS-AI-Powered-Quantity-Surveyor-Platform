@@ -21,6 +21,21 @@ Native delivery needs real first-boot access under the selected authority, reloa
 expiry/revocation, internet-loss and verified recovery acceptance. Source
 checks and successful key provisioning do not establish those results.
 
+Offline and white-label installation owners need deployment-scoped administrator
+access, not only the non-human login-free operator session. Existing Hub users
+must retain their identities, privileges and historical record custody.
+
+**Why:** The operator explicitly requested an engineered local/white-label access
+solution after broken login blocked the Hub, and stated that offline installation
+owners need administrator access.
+
+**How to apply:** Provide an authenticated local administrator path with recovery
+and consistent app integration, independent of cloud login. The operator explicitly
+selected automatic unlock for the trusted Mac owner, not a recurring local-password
+prompt. Require a device-bound owner proof and reviewed existing-account binding.
+Do not promote arbitrary loopback clients, infer
+historical ownership from email, or grant customer owners cloud-wide authority.
+
 Do not use the presence of a Clerk secret alone to select native local
 authorization. Select only exact native loopback paths with no cookies and
 either no bearer (deny locally) or a signature-verified platform bearer.

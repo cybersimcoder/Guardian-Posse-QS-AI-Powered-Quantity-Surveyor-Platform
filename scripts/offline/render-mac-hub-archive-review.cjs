@@ -5,20 +5,50 @@ const references = require("./build-mac-hub-routine-references.cjs");
 const escape = s => String(s).replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const MARKER = "GP_MAC_EXACT_ARCHIVE_REVIEW";
-function build(binding, detailed = false) {
-  review.validateBinding(binding);
+function bundle(detailed) {
   const source = fs.readFileSync(path.join(__dirname, "mac-hub-archive-review.cjs"), "utf8");
-  const refs = references.buildReferences();
   const policy = detailed ? fs.readFileSync(path.join(__dirname, "mac-hub-archive-routine-policy.cjs"), "utf8") : null;
   const policyModule = detailed ? `const policy={exports:{}};(function(require,module,exports){\n${policy}\n})` +
     `(name=>name==="./mac-hub-archive-review.cjs"?review.exports:require(name),policy,policy.exports);\n` : "";
-  const command = `node --input-type=commonjs <<'${MARKER}'\n` +
-    `const review={exports:{}};(function(require,module,exports){\n${source}\n})(require,review,review.exports);\n` +
-    policyModule +
+  return `const review={exports:{}};(function(require,module,exports){\n${source}\n})(require,review,review.exports);\n` + policyModule;
+}
+function build(binding, detailed = false) {
+  review.validateBinding(binding);
+  const refs = references.buildReferences();
+  const command = `node --input-type=commonjs <<'${MARKER}'\n` + bundle(detailed) +
     `try{const result=review.exports.collect({binding:${JSON.stringify(binding)},references:${JSON.stringify(refs)}` +
     (detailed ? ",schemaPolicy:policy.exports.analyze" : "") + `});\n` +
     `console.log(JSON.stringify(result));}catch(e){console.log(JSON.stringify(review.exports.failure(e)));process.exitCode=1;}\n${MARKER}\n`;
   return { command, sha256: crypto.createHash("sha256").update(command).digest("hex") };
+}
+function buildBatch(bindings) {
+  if (!Array.isArray(bindings) || bindings.length !== 2) throw Error("TWO_ARCHIVE_BINDINGS_REQUIRED");
+  bindings.forEach(review.validateBinding);
+  if (bindings[0].directory === bindings[1].directory ||
+      bindings[0].clusterFingerprint !== bindings[1].clusterFingerprint ||
+      bindings[0].databaseFingerprint !== bindings[1].databaseFingerprint)
+    throw Error("DISTINCT_SAME_SOURCE_ARCHIVES_REQUIRED");
+  const script = bundle(true) + `
+const results=[];
+for(const binding of ${JSON.stringify(bindings)}){
+  try{
+    results.push({directory:binding.directory,inventory:review.exports.collect({
+      binding,references:${JSON.stringify(references.buildReferences())},schemaPolicy:policy.exports.analyze})});
+  }catch(error){
+    results.push({directory:binding.directory,inventory:review.exports.failure(error)});
+    process.exitCode=1;break;
+  }
+}
+console.log(JSON.stringify({schema:"gp.mac-hub.archive-review-pair.v1",
+  status:results.length===2&&results.every(r=>r.inventory.status==="EXACT_ARCHIVE_REVIEW_INVENTORY_OBSERVED")
+    ?"EXACT_ARCHIVE_PAIR_INVENTORIES_OBSERVED":"STOPPED",
+  results,remainingArchivesNotRead:2-results.length,chronologicalOrder:"NOT_ESTABLISHED",
+  archiveEquivalence:"NOT_ESTABLISHED",archiveReview:"INCOMPLETE_INVENTORY_ONLY",
+  databaseAccess:"NONE",localFilesWritten:false,sqlExecuted:false,
+  restoreExecuted:false,acceptedRecovery:"NOT_VERIFIED",productionReady:false}));
+`;
+  const command = `/usr/bin/env -i HOME="$HOME" PATH="/usr/bin:/bin:/usr/sbin:/sbin" /opt/homebrew/opt/node@22/bin/node --input-type=commonjs <<'${MARKER}'\n${script}${MARKER}\n`;
+  return { script, command, sha256: crypto.createHash("sha256").update(command).digest("hex") };
 }
 function render(binding, detailed = false) {
   const { command, sha256 } = build(binding, detailed);
@@ -43,7 +73,34 @@ ${detailed ? "<section><h2>Additional private routine/trigger classification</h2
 <p>The source fingerprints are those reported for this backup, not a new live-database attestation. Source activation, account creation, restarts and Encode remain separately gated.</p></section>
 <script>document.getElementById('copy').addEventListener('click',async()=>{const box=document.getElementById('command');try{await navigator.clipboard.writeText(box.value);document.getElementById('copy-status').textContent=' Copied. Paste into Mac Terminal.';}catch{box.focus();box.select();document.getElementById('copy-status').textContent=' Command selected. Press Command+C.';}});</script></html>`;
 }
-module.exports = { build, render, MARKER };
+function renderBatch(bindings) {
+  const { command, sha256 } = buildBatch(bindings);
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MacBook Hub — verify both retained backup sets</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:32px auto;padding:0 22px;color:#172331;background:#f6f8fb}section{background:white;padding:22px;border:1px solid #ced8e2;border-radius:9px;margin:20px 0}code{overflow-wrap:anywhere}.warning{background:#fff3da;padding:16px;border-left:5px solid #aa6400}button{font:inherit;background:#14548c;color:white;border:0;border-radius:6px;padding:12px 18px}textarea{width:100%;box-sizing:border-box;height:420px;font:12px/1.5 monospace;padding:12px}</style>
+<h1>Verify both retained MacBook backup sets</h1>
+<p>CPWEAEO — read-only exact-byte verification and private schema inventory.</p>
+<section><h2>What the returned receipt inventory established</h2>
+<p>Two completed-backup receipts match the last observed cluster and database fingerprints. Their three declared file sizes match, but their hashes differ. Neither equal sizes nor differing hashes establish equivalent data, corruption, chronological order or which backup is suitable for recovery.</p>
+<p>We are checking both existing sets rather than making another database export or selecting a supposed newest backup from random directory names. Nothing is deleted or overwritten.</p>
+<ol>${bindings.map(b => `<li><code>$HOME/GuardianPosseHub-recovery/${escape(b.directory)}</code></li>`).join("")}</ol></section>
+<section><h2>Scope and limits</h2>
+<p class="warning">Run only on the approved Apple Silicon MacBook Pro, as the existing service owner, without sudo. Uses the same explicit Node 22 path as the successful receipt finder. Do not run on the Mac mini or Pis.</p>
+<p>Verifies private directory/file ownership, modes, no granting ACLs, no symlinks, single-link files, stable file identities, and all six declared file hashes before and after each inventory. The only subprocess is bounded native <code>/bin/ls -lde</code> for access metadata.</p>
+<p>Reads <code>database.dump</code> only to hash its bytes, without parsing table records. Reads the retained <code>archive-list.txt</code> and <code>schema-review.sql</code> privately in local process memory. It reports public descriptor/statement counts and routine/trigger ordinal classifications. Unknown private object names, bodies, exception messages and individual body hashes are not returned.</p>
+<p>Finite routine classification covers supported exception-only guards, direct NEW/OLD returns and qualified timestamp assignments. Unknown syntax stays unclassified. Unqualified calls, dependencies, search paths, expressions and trigger behavior remain review requirements. Current repository reference matches are not installed-release attestation.</p>
+<p>No network requests, credential/config reads, database connections, PostgreSQL tools, SQL execution, new backup, restore, file writes, account changes, service restarts, source activation or Encode execution. Ordinary filesystem access times and OS logs may update.</p>
+<p>These receipt hashes are caller-reported unsigned bindings, not independent signatures. This does not freshly verify the live database, archive freshness, sync exclusion or encryption. It does not regenerate review SQL from the dump or prove that the retained SQL fully represents its executable contents.</p></section>
+<section><h2>Copy and paste once into Mac Terminal</h2>
+<button id="copy" type="button">Copy read-only check for both retained sets</button> <span id="copy-status" role="status"></span>
+<textarea id="command" readonly spellcheck="false" aria-label="Read-only two-backup verification command">${escape(command)}</textarea>
+<p>No confirmation or password prompt is expected. Transport SHA-256: <code>${sha256}</code> — not a release signature.</p></section>
+<section><h2>Return only the single sanitized JSON line</h2>
+<p>Expected <code>EXACT_ARCHIVE_PAIR_INVENTORIES_OBSERVED</code> with two directory-labeled results. A failure produces <code>STOPPED</code>, preserves completed observations, and does not inspect any remaining backup set. Do not change permissions, remove files, restore or export again to bypass a stop.</p>
+<p>Do not upload the archives, listings, SQL, private routine definitions or raw errors. Successful hash/inventory checks leave <code>archiveReview: INCOMPLETE_INVENTORY_ONLY</code> and <code>acceptedRecovery: NOT_VERIFIED</code>. Executable archive review and a separately bounded restore test remain necessary before recovery acceptance.</p></section>
+<script>document.getElementById('copy').onclick=async()=>{const el=document.getElementById('command');try{await navigator.clipboard.writeText(el.value);document.getElementById('copy-status').textContent='Copied.';}catch{el.focus();el.select();document.getElementById('copy-status').textContent='Selected; use Copy.';}};</script></html>`;
+}
+module.exports = { build, buildBatch, render, renderBatch, MARKER };
 if (require.main === module) {
   const binding = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
   const detailed = process.argv[3] === "--routine-policy";

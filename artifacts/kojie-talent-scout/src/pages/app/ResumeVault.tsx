@@ -13,7 +13,7 @@ import { VaultResumeEditor } from "@/components/VaultResumeEditor";
 import { ApplicationResumeLink } from "@/components/ApplicationResumeLink";
 import {
   searchVault, getVaultResume, matchVaultResumeJobs,
-  type VaultResult, type VaultResumeDeletion, type VaultRecord, type VaultSource, type CandidateJobMatch, type VaultJobMatchResponse,
+  type VaultResult, type VaultResumeMetadata, type VaultResumeDeletion, type VaultRecord, type VaultSource, type CandidateJobMatch, type VaultJobMatchResponse,
 } from "@/lib/api";
 
 type PipeFact = { id: number; stage: string; jobTitle: string | null; lastActivityAt: string };
@@ -159,6 +159,7 @@ function ResumeVault() {
         </div>
         <div>
           <h1 className="text-2xl font-semibold text-foreground">Resume Vault</h1>
+          <Link href="/app/employees" className="text-xs text-primary hover:underline" data-testid="link-staffed-employees">Staffed Employees: people already deployed to clients</Link>
           <p className="text-sm text-muted-foreground">
             Search every resume on file — candidate uploads, your primary resume, and
             job-board applications — by name, email, phone, skill, filename, or any text.
@@ -250,7 +251,14 @@ function ResumeVault() {
         <DetailDrawer
           result={selected}
           onClose={() => setSelected(null)}
-          onSaved={() => { setTick((t) => t + 1); }}
+          onSaved={(metadata) => {
+            if (ownerRef.current !== owner) return;
+            reqSeq.current++;
+            const key = selected.key;
+            setResults((rs) => rs.map((r) => r.key === key ? { ...r, filename: metadata.filename } : r));
+            setSelected((r) => r?.key === key ? { ...r, filename: metadata.filename } : r);
+            setTick((t) => t + 1);
+          }}
           onDeleted={(r) => {
             if (ownerRef.current !== owner) return;
             if (r.fileCleanupPending) setCleanupNotice("Some original-file cleanup remains pending in your Vault. Refresh the Vault to retry; candidate and application history is unaffected.");
@@ -277,7 +285,7 @@ function ResultRow({ r, skillsOnly, onOpen }: { r: VaultResult; skillsOnly: bool
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-medium text-foreground truncate">
-              {r.candidateName || r.filename || "Untitled resume"}
+              {r.filename || r.candidateName || "Untitled resume"}
             </span>
             <span className={`text-[10px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded border ${meta.cls}`}>
               {r.source === "scout" && r.scoutId === null ? "Recruiter upload" : meta.label}
@@ -294,6 +302,7 @@ function ResultRow({ r, skillsOnly, onOpen }: { r: VaultResult; skillsOnly: bool
             )}
           </div>
           <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+            {r.candidateName && <span className="inline-flex items-center gap-1"><User className="w-3 h-3" />Candidate: {r.candidateName}</span>}
             <span className="inline-flex items-center gap-1 truncate"><Briefcase className="w-3 h-3" />{r.context}</span>
             {r.email && <span className="inline-flex items-center gap-1 truncate"><Mail className="w-3 h-3" />{r.email}</span>}
             {r.phone && <span className="inline-flex items-center gap-1 truncate"><Phone className="w-3 h-3" />{r.phone}</span>}
@@ -319,7 +328,7 @@ function ResultRow({ r, skillsOnly, onOpen }: { r: VaultResult; skillsOnly: bool
   );
 }
 
-function DetailDrawer({ result, onClose, onSaved, onDeleted }: { result: VaultResult; onClose: () => void; onSaved: () => void; onDeleted: (r: VaultResumeDeletion) => void }) {
+function DetailDrawer({ result, onClose, onSaved, onDeleted }: { result: VaultResult; onClose: () => void; onSaved: (metadata: VaultResumeMetadata) => void; onDeleted: (r: VaultResumeDeletion) => void }) {
   const [revision, setRevision] = useState(0);
   const [record, setRecord] = useState<VaultRecord | null>(null);
   const [loading, setLoading] = useState(true);
@@ -363,7 +372,7 @@ function DetailDrawer({ result, onClose, onSaved, onDeleted }: { result: VaultRe
   const meta = SOURCE_META[result.source];
 
   const header = useMemo(
-    () => parsed?.fullName || record?.candidateName || result.candidateName || record?.filename || result.filename,
+    () => record?.filename || result.filename || parsed?.fullName || record?.candidateName || result.candidateName,
     [parsed, record, result],
   );
 
@@ -381,7 +390,7 @@ function DetailDrawer({ result, onClose, onSaved, onDeleted }: { result: VaultRe
               <User className="w-4 h-4 text-teal-400 shrink-0" />{header}
             </h2>
           </div>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground shrink-0" title="Close">
+          <button aria-label="Close resume details" onClick={onClose} className="text-muted-foreground hover:text-foreground shrink-0" title="Close">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -442,7 +451,7 @@ function DetailDrawer({ result, onClose, onSaved, onDeleted }: { result: VaultRe
                   id={result.id}
                   filename={record.filename}
                   notes={record.vaultNotes ?? ""}
-                  onSaved={(m) => { setRecord((r) => (r ? { ...r, filename: m.filename, vaultNotes: m.notes } : r)); onSaved(); }}
+                  onSaved={(m) => { setRecord((r) => (r ? { ...r, filename: m.filename, vaultNotes: m.notes } : r)); onSaved(m); }}
                   onDeleted={onDeleted}
                 />
               </Section>

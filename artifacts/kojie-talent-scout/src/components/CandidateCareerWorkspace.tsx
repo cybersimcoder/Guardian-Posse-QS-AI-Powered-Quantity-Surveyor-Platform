@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { PocketCandidateImports } from "@/components/PocketCandidateImports";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Download, Loader2, Star, Trash2, Upload, ExternalLink } from "lucide-react";
 import { uploadMyResume } from "@/lib/api";
@@ -375,6 +376,7 @@ export function CandidateCareerWorkspace({ scoutId, initialResumeKey, personal }
               </label>
             )}
             {mode === "candidates" && cand && <CandidateCrmBridge key={`${cand.contactId}`} contactId={cand.contactId} candidateName={cand.name} />}
+            {mode === "candidates" && cand && <PocketCandidateImports key={`pocket:${cand.contactId}`} contactId={cand.contactId} candidateName={cand.name} />}
             {mode === "candidates" && cand && (
               <div data-testid="career-add-version">
                 <p className="mb-1 text-xs text-muted-foreground">Add a new version for {cand.name}. The file is stored as a separate version.</p>

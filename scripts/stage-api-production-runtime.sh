@@ -12,6 +12,24 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 echo "[deploy] staging self-contained API production dependencies"
+# Fail at publication, not when a candidate uploads a PDF. Both text PDFs
+# and scans need Poppler; Tesseract also needs its English language data.
+for tool in pdftotext pdfinfo pdftoppm tesseract; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "[deploy] required resume PDF/OCR tool missing: $tool" >&2
+    exit 1
+  fi
+done
+if ! tesseract --list-langs 2>/dev/null | grep -qx 'eng'; then
+  echo "[deploy] required resume OCR English language data missing" >&2
+  exit 1
+fi
+# Exercise real text/scanned fixtures through the packaged tools, not the
+# build image's Nix PATH. Development test dependencies still exist here;
+# the production-only dependency tree is staged immediately afterward.
+PATH="$ROOT/deploy/pdf-tools/bin:/usr/bin:/bin" "$(command -v node)" \
+  "$SOURCE_PACKAGE/node_modules/vitest/vitest.mjs" run \
+  --root "$SOURCE_PACKAGE" src/services/resumeTextExtraction.test.ts
 pnpm --filter @workspace/api-server deploy --prod --legacy "$STAGE_DIR"
 
 for package_path in \

@@ -18,6 +18,18 @@ PATH would have selected the broken pair again after login.
 installing or declaring readiness. Prefer scoped version selection over
 changing the user's global Homebrew links.
 
+For source-only staging, select an already installed native Node 22+ by its
+verified absolute executable path. Do not relink Homebrew or change the Hub's
+service toolchain merely to satisfy the staging helper's minimum.
+
+**Why:** The operator's Terminal resolved Node 20 even though native Node 22 was
+already installed outside PATH. Repeated bare-Node staging attempts therefore
+stopped at the host gate before any source writes.
+
+**How to apply:** Check the executable's reported version and architecture,
+then use that path for the staging invocation only. Meeting the script minimum
+does not qualify a native build, pnpm pair, or running service.
+
 The user's interactive Mac shell has also lacked `/usr/bin` and `/bin` in its
 effective PATH, making even `grep`, `head`, `cut`, `tr`, and `curl` unavailable by
 bare name while the Hub LaunchAgent remained separately registered.

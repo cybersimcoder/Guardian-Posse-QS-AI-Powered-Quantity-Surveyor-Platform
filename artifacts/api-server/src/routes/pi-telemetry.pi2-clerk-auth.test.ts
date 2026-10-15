@@ -396,6 +396,52 @@ describe("Pi operator routes multi-session admin authorization", () => {
     expect(superAdminResponse.status).toBe(200);
   });
 
+  it("shows unassigned signed receipts only in the authorized global view without rebinding history", async () => {
+    const original = poolQuery.getMockImplementation();
+    const at = new Date();
+    poolQuery.mockClear();
+    poolQuery.mockImplementation(async (sql, params) => {
+      if (sql.includes("COALESCE(k.public_node_id, k.node_id) AS node_id")) {
+        return { rows: params?.[0] === null ? [{
+          node_id: "historical-pi", key_id: "historical-key", owner_id: null,
+          verified_at: at, received_at: at, issued_at: at,
+          receipt_hash: "a".repeat(64), epoch_seq: "42", payload: { role: "sovereign-pi" },
+        }] : [] } as unknown as Awaited<ReturnType<typeof poolQuery>>;
+      }
+      return original ? original(sql, params) : { rows: [] };
+    });
+    try {
+      const denied = await fetch(`${baseUrl}/api/telemetry/signed-fleet/global`, {
+        headers: { authorization: `Bearer ${platformAdminToken}` },
+      });
+      expect(denied.status).toBe(403);
+      const global = await fetch(`${baseUrl}/api/telemetry/signed-fleet/global`, {
+        headers: { authorization: `Bearer ${platformSuperAdminToken}` },
+      });
+      expect(global.status).toBe(200);
+      expect(global.headers.get("cache-control")).toBe("private, no-store");
+      expect((await global.json()).nodes).toEqual([expect.objectContaining({
+        nodeId: "historical-pi", ownerId: null, ownership: "legacy-unscoped",
+        status: "online", receiptHash: "a".repeat(64), epochSeq: 42,
+      })]);
+      const mine = await fetch(`${baseUrl}/api/telemetry/signed-fleet/mine`, {
+        headers: { authorization: `Bearer ${platformSuperAdminToken}` },
+      });
+      expect(mine.status).toBe(200);
+      expect((await mine.json()).nodes).toEqual([]);
+      const fleetQueries = poolQuery.mock.calls.filter(([sql]) =>
+        sql.includes("COALESCE(k.public_node_id, k.node_id) AS node_id"));
+      expect(fleetQueries.map(([, params]) => params?.[0])).toEqual([
+        null, "platform:offline-pi-super-admin",
+      ]);
+      expect(poolQuery.mock.calls.some(([sql]) =>
+        /UPDATE\s+pi_telemetry_(?:nodes|node_keys)\b/i.test(sql))).toBe(false);
+    } finally {
+      if (original) poolQuery.mockImplementation(original);
+      else poolQuery.mockReset();
+    }
+  });
+
   it("binds enrollment tickets and fleet queries to verified account IDs", async () => {
     poolQuery.mockClear();
     const issued = await fetch(`${baseUrl}/api/telemetry/pi2/bootstrap-tokens`, {

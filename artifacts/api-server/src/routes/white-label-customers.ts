@@ -7,6 +7,7 @@ import { isAdminEmail } from "@workspace/admin-emails";
 import { pool } from "@workspace/db";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage.js";
 import { whiteLabelRegistryReady } from "./white-label-registry.js";
+import { registerWhiteLabelLaunchRoutes } from "./white-label-launch.js";
 
 const router = Router();
 const storage = new ObjectStorageService();
@@ -17,8 +18,8 @@ const mutatingLimiter = rateLimit({ windowMs: 60_000, limit: 30, standardHeaders
 const keyLimiter = rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false });
 const logoUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_LOGO_BYTES, files: 1 } });
 
-type Identity = { email: string; provider: "clerk"; clerkUserId: string };
-type Member = { id: number; role: string; status: string; last_seen: Date | string | null; email: string };
+export type Identity = { email: string; provider: "clerk"; clerkUserId: string };
+export type Member = { id: number; role: string; status: string; last_seen: Date | string | null; email: string };
 
 const ready = whiteLabelRegistryReady.then(() => pool.query(`
   CREATE TABLE IF NOT EXISTS white_label_workspace_members (
@@ -598,5 +599,7 @@ router.get("/white-label-customers/:slug/logo", async (req: Request, res: Respon
     res.status(503).json({ error: "logo_unavailable" });
   }
 });
+
+registerWhiteLabelLaunchRoutes(router, { identityFor, authenticatedMember, requireSuperuser, ready });
 
 export default router;

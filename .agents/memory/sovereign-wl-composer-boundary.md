@@ -10,3 +10,9 @@ It is also the deployment front door for Raspberry Pi operations and SOC 2 readi
 **Why:** Duplicating CRM, calculator, evidence, or enclave logic would increase repository size, create inconsistent authorization paths, and risk presenting weaker look-alike workflows as equivalent to the governed source products.
 
 **How to apply:** Keep AI Governance Evidence as the evidence system of record; keep CUI operations inside the separately configured dedicated enclave; bind Pi inventory, alerts, command dispatch, command receipts, and enrollment to the configured partner workspace on the server; never rely on client-side filtering for fleet isolation; label unavailable, dry-run, planned, and self-assessed states honestly.
+
+Persisted customer launch and installed-system observation are separate authorities. Customer workspace creation binds the server-verified caller; explicit launch approves the saved configuration, not product licensing, device installation, or native hardware acceptance. Branding/entitlement drift requires renewed approval.
+
+**Why:** The product must offer real new-white-label launch and both cloud and installed-system visibility without converting a preview, local computer access, or an API-host proof into customer authority or release qualification.
+
+**How to apply:** Keep approval checksums restart-verifiable and label administrative audit separately from signatures. Local operations may expose bounded API-host observations and governance computation, but local identities must not inherit Clerk-owned customer membership through matching email or browser configuration. Pi reports received in the cloud remain Pi reports, not evidence that the observing API host is the Pi.

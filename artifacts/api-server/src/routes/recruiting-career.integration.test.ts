@@ -54,7 +54,7 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("career storage an
       primaryIds.push(await savePersonalResume(owner, {
         filename, mimeType: "text/plain", sizeBytes: 100, extractedText: "Synthetic personal text", parsed,
       }, { objectPath: `/objects/candidate-resumes/${randomUUID()}`,
-        objectSha256: createHash("sha256").update(originalBytes).digest("hex") }));
+        objectSha256: createHash("sha256").update(filename === "personal-first.txt" ? originalBytes : Buffer.concat([originalBytes, Buffer.from(" revised")])).digest("hex") }));
     }
     const app = express(); app.use(express.json());
     app.use((req, _res, next) => { (req as any).testActor = req.header("X-Test-Actor"); next(); });
