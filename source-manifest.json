@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "27abdba1b76459f8b8bc83f11801abd7341efb2e",
+  "workspaceCommit": "bf20859fdcfdf457c9e0f03a679b77458cfad50b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "3a7aad8c1ea6f2b59b579ef63a0e470dafd13e9019f7b34ea5f27b305b19a537",
+  "inventorySha256": "d2cd9f4c1a5aa943d2a47e2d006e6409cc6309f286176ce8286f25f184b6a026",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -5789,14 +5789,14 @@
     {
       "path": "artifacts/api-server/src/routes/mac-owner-auth.test.ts",
       "mode": "100644",
-      "bytes": 6981,
-      "sha256": "3775eaa3db740ec246f3d79aa91b15a6f69cfa52fb76cd936204e0f0192d5dd2"
+      "bytes": 7444,
+      "sha256": "cbd129361b7133a907c0a3b5a218df68827c47b120b7c08153503d28a4c47745"
     },
     {
       "path": "artifacts/api-server/src/routes/mac-owner-auth.ts",
       "mode": "100644",
-      "bytes": 7084,
-      "sha256": "2a9322ee19da2078261be4b0e000d530e45483617a6a302ebcb0f739c88ade73"
+      "bytes": 7107,
+      "sha256": "33e94620c37873726def42d21951055b3efad303de15caf85b7afe51e93321cc"
     },
     {
       "path": "artifacts/api-server/src/routes/macAgentC2.smoke.test.ts",
@@ -42857,8 +42857,8 @@
     {
       "path": "scripts/offline/build-mac-nucleus-source-stage-command.cjs",
       "mode": "100644",
-      "bytes": 10942,
-      "sha256": "578ac9f05780d6bb81ff649171c6dbf0b8a440798411736ef2f87ea844fc1611"
+      "bytes": 10950,
+      "sha256": "e335e986d0b5bc4ef600df3734d3dde4074710765b454b7f5af86a6f4f52dc8e"
     },
     {
       "path": "scripts/offline/build-macos-app.sh",
@@ -43721,8 +43721,8 @@
     {
       "path": "scripts/offline/mac-nucleus-source-stage.cjs",
       "mode": "100644",
-      "bytes": 11342,
-      "sha256": "d1922d1f73225b7822228b70a9a622a16173ab8dbb7695a2dbd58440d0c37160"
+      "bytes": 11467,
+      "sha256": "82497995c0e1efe2dc1349342d5ea6054fd74d761ed2ecefa19f70542a48cc48"
     },
     {
       "path": "scripts/offline/mac-offline-login-preflight-readonly.cjs",
@@ -44885,8 +44885,8 @@
     {
       "path": "scripts/offline/test-mac-nucleus-source-stage.cjs",
       "mode": "100644",
-      "bytes": 16941,
-      "sha256": "e6f6cba2637b20ee71dcc3ccc778f5000312daa144e3b72905eab44c40e040bf"
+      "bytes": 17895,
+      "sha256": "7549c278597886dcff37c53719193f02232bd254432b15f48553392c3ed93139"
     },
     {
       "path": "scripts/offline/test-mac-offline-login-preflight-readonly.cjs",

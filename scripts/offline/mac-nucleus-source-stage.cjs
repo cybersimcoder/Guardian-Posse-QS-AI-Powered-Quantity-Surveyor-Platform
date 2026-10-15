@@ -10,6 +10,7 @@ const NETWORK_REVIEW_FOLDERS = [
   "GuardianPosseHub-network-nucleus-retry-review",
 ];
 const OWNER_REVIEW_FOLDER = "GuardianPosseHub-owner-review";
+const OWNER_REVIEW_FOLDERS = [OWNER_REVIEW_FOLDER, "GuardianPosseHub-owner-master-review"];
 const OWNER_SOURCE_FILES = [
   "artifacts/api-server/src/app.ts",
   "artifacts/api-server/src/middleware/security.ts",
@@ -45,7 +46,7 @@ const stop = code => { throw Object.assign(new Error(code), { code }); };
 function reviewFolder(manifest) {
   const name = manifest?.reviewFolder ?? "GuardianPosseHub-codec-review";
   if (!["GuardianPosseHub-codec-review", "GuardianPosseHub-codec-buildfix-review",
-    "GuardianPosseHub-codec-finalfix-review", OWNER_REVIEW_FOLDER, ...NETWORK_REVIEW_FOLDERS].includes(name))
+    "GuardianPosseHub-codec-finalfix-review", ...OWNER_REVIEW_FOLDERS, ...NETWORK_REVIEW_FOLDERS].includes(name))
     stop("UNAPPROVED_REVIEW_FOLDER");
   return name;
 }
@@ -72,7 +73,7 @@ function validate(manifest) {
   if (!names.has(BUILDER) || !names.has(INSPECTOR)) stop("UNPINNED_PLAN_CODE");
   if (NETWORK_REVIEW_FOLDERS.includes(reviewFolder(manifest)) &&
       NETWORK_SOURCE_FILES.some(file => !names.has(file))) stop("UNPINNED_NETWORK_SOURCE");
-  if (reviewFolder(manifest) === OWNER_REVIEW_FOLDER &&
+  if (OWNER_REVIEW_FOLDERS.includes(reviewFolder(manifest)) &&
       (!manifest.reviewBranch || OWNER_SOURCE_FILES.some(file => !names.has(file))))
     stop("UNPINNED_OWNER_SOURCE");
   if (reviewFolder(manifest) === "GuardianPosseHub-codec-finalfix-review" &&
@@ -184,4 +185,4 @@ function stageSource({ manifest, home = process.env.HOME, host = {
   return receipt;
 }
 module.exports = { stageSource, validate, reviewFolder, REPOSITORY, BUILDER, INSPECTOR,
-  NETWORK_SOURCE_FILES, NETWORK_REVIEW_FOLDERS, OWNER_REVIEW_FOLDER, OWNER_SOURCE_FILES };
+  NETWORK_SOURCE_FILES, NETWORK_REVIEW_FOLDERS, OWNER_REVIEW_FOLDER, OWNER_REVIEW_FOLDERS, OWNER_SOURCE_FILES };

@@ -53,7 +53,7 @@ export function createMacOwnerRouter(deps: Dependencies = defaults) {
       keyId: p.keyId, targetOrigin: origin, expiresAt: deps.now() + 60_000 });
     return { code, expiresIn: 60 };
   };
-  router.use((_req, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); });
+  router.use("/platform/mac-owner", (_req, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); });
   router.post("/platform/mac-owner/challenge", async (req, res) => {
     try {
       const p = pin(req);
