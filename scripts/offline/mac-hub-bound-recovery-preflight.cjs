@@ -5,6 +5,30 @@ const shared = require("./mac-same-cluster-account-discovery-readonly.cjs");
 const core = require("./mac-hub-local-db-preflight.cjs");
 const recovery = require("./mac-hub-recovery-preflight.cjs");
 function stop(code) { throw Object.assign(new Error(code), { code }); }
+const STAGES = new Set(["API_BINDING", "APPROVAL_BINDING", "HUB_DIRECTORY_METADATA",
+  "SOCKET_METADATA", "CLIENT_PATH_METADATA", "CLIENT_VERSION",
+  "RECOVERY_CATALOG", "DATABASE_DIRECTORY_METADATA", "BACKUP_DIRECTORY_METADATA",
+  "FILEVAULT_STATUS", "STARTUP_VOLUME_METADATA", "BACKUP_VOLUME_METADATA",
+  "DATABASE_VOLUME_METADATA", "BACKUP_ACL_METADATA", "DATABASE_ACL_METADATA",
+  "BACKUP_FREE_SPACE", "DATABASE_FREE_SPACE", "FINAL_SOCKET_METADATA"]);
+function stageFailure(error, stage) {
+  // Do not trust exception messages, paths or arbitrary attached properties.
+  const wrapped = Object.assign(new Error("Bound preflight stopped"), {
+    code: typeof error?.code === "string" ? error.code : undefined,
+    failureStage: STAGES.has(stage) ? stage : "UNKNOWN",
+    nativeErrorCode: ["ENOENT", "EACCES", "EPERM", "ENOTDIR", "ELOOP", "EIO"].includes(error?.code)
+      ? error.code : undefined,
+    errorKind: ["TypeError", "RangeError", "SyntaxError"].includes(error?.name) ? error.name : undefined
+  });
+  return wrapped;
+}
+function clientDirectory(client) {
+  if (typeof client !== "string" ||
+      client.split("/").some(part => part === "." || part === "..") ||
+      !/^\/(?:opt\/homebrew|usr\/local)\/Cellar\/(?:postgresql(?:@\d+)?|libpq)\/[A-Za-z0-9_.-]+\/bin\/psql$/.test(client))
+    stop("BOUND_CLIENT_LOCATION_REQUIRES_REVIEW");
+  return path.dirname(client);
+}
 function assertBinding(context, approval) {
   if (custody.fingerprint("pg-system-identifier", context.cluster) !== approval.expectedClusterFingerprint)
     stop("APPROVED_CLUSTER_FINGERPRINT_MISMATCH");
@@ -37,20 +61,28 @@ function verifySocket(io, client, uid) {
     stop("POSTGRES_SOCKET_CHANGED");
 }
 async function inspect(context, approval, deps = {}) {
+  let stage = "APPROVAL_BINDING";
+  try {
   assertBinding(context, approval);
   const io = deps.fs || fs, uid = deps.uid ?? process.getuid();
+  stage = "HUB_DIRECTORY_METADATA";
   const home = io.realpathSync(deps.home || os.userInfo().homedir());
   recovery.requireDirectory(io, home, uid);
   recovery.requireDirectory(io, path.join(home, "GuardianPosseHub"), uid);
+  stage = "SOCKET_METADATA";
   verifySocket(io, context.localClient, uid);
   const base = { HOME: "/nonexistent", PATH: "/usr/bin:/bin:/usr/sbin:/sbin", LANG: "C", LC_ALL: "C" };
+  stage = "CLIENT_PATH_METADATA";
+  const clients = clientDirectory(context.localClient.path);
   for (const name of ["psql", "pg_dump", "pg_restore"]) {
-    const file = path.join(recovery.CLIENT_DIR, name), real = io.realpathSync(file);
+    stage = "CLIENT_PATH_METADATA";
+    const file = path.join(clients, name), real = io.realpathSync(file);
     if (real !== file) stop("PINNED_CLIENT_METADATA_REQUIRES_REVIEW");
     const st = io.lstatSync(real);
     if (!st.isFile() || st.isSymbolicLink() ||
         ![0, uid].includes(st.uid) || (st.mode & 0o022) || !(st.mode & 0o111))
       stop("PINNED_CLIENT_METADATA_REQUIRES_REVIEW");
+    stage = "CLIENT_VERSION";
     const text = core.execRead(real, ["--version"], base, undefined, deps.execute);
     if (!new RegExp(`^${name} \\(PostgreSQL\\) 16\\.14(?:\\s|$)`).test(text))
       stop("PINNED_CLIENT_VERSION_CHANGED");
@@ -59,6 +91,7 @@ async function inspect(context, approval, deps = {}) {
   }
   const stamp = (deps.now || new Date()).toISOString().replace(/[-:]/g, "").replace("T", "_").slice(0, 15);
   const restoreName = `gp_hub_recovery_${stamp}`;
+  stage = "RECOVERY_CATALOG";
   const v = verifyCatalog(context.read(context.database,
     shared.guardedSql(context.cluster, catalogSql(restoreName))), context);
   const checks = recovery.restoreChecks(v);
@@ -67,28 +100,39 @@ async function inspect(context, approval, deps = {}) {
   if (typeof v.dataDirectory !== "string" || !path.isAbsolute(v.dataDirectory) ||
       v.dataDirectory.length > 4096 || /[\0\r\n]/.test(v.dataDirectory))
     stop("DATA_DIRECTORY_UNRECOGNIZED");
+  stage = "DATABASE_DIRECTORY_METADATA";
   const dataDirectory = io.realpathSync(v.dataDirectory);
   recovery.requireDirectory(io, dataDirectory, uid, true);
   const backupBase = path.join(home, "GuardianPosseHub-recovery");
+  stage = "BACKUP_DIRECTORY_METADATA";
   const exists = io.existsSync(backupBase);
   if (exists) recovery.requireDirectory(io, backupBase, uid, true);
   const parent = exists ? backupBase : home;
   if (io.existsSync(path.join(backupBase, stamp))) stop("RECOVERY_DIRECTORY_COLLISION");
+  stage = "FILEVAULT_STATUS";
   if (core.execRead("/usr/bin/fdesetup", ["status"], base, undefined, deps.execute) !== "FileVault is On.")
     stop("STARTUP_FILEVAULT_NOT_CONFIRMED");
+  stage = "STARTUP_VOLUME_METADATA";
   const startup = recovery.volumeInfo("/System/Volumes/Data", base, deps.execute);
+  stage = "BACKUP_VOLUME_METADATA";
   const backupVolume = recovery.volumeInfo(parent, base, deps.execute);
+  stage = "DATABASE_VOLUME_METADATA";
   const databaseVolume = recovery.volumeInfo(dataDirectory, base, deps.execute);
   const required = v.databaseBytes * 3 + 2 * 1024 ** 3;
   if (!Number.isSafeInteger(required)) stop("SPACE_ESTIMATE_UNRECOGNIZED");
   const storageChecks = {
     backupVolumeProtected: recovery.encryptedVolume(backupVolume, startup),
-    databaseVolumeProtected: recovery.encryptedVolume(databaseVolume, startup),
-    backupParentACLAcceptable: recovery.noGrantingACL(parent, base, deps.execute, !exists),
-    databaseDirectoryACLAcceptable: recovery.noGrantingACL(dataDirectory, base, deps.execute),
-    backupSpaceAvailable: recovery.availableBytes(io, parent) >= required,
-    databaseSpaceAvailable: recovery.availableBytes(io, dataDirectory) >= required
+    databaseVolumeProtected: recovery.encryptedVolume(databaseVolume, startup)
   };
+  stage = "BACKUP_ACL_METADATA";
+  storageChecks.backupParentACLAcceptable = recovery.noGrantingACL(parent, base, deps.execute, !exists);
+  stage = "DATABASE_ACL_METADATA";
+  storageChecks.databaseDirectoryACLAcceptable = recovery.noGrantingACL(dataDirectory, base, deps.execute);
+  stage = "BACKUP_FREE_SPACE";
+  storageChecks.backupSpaceAvailable = recovery.availableBytes(io, parent) >= required;
+  stage = "DATABASE_FREE_SPACE";
+  storageChecks.databaseSpaceAvailable = recovery.availableBytes(io, dataDirectory) >= required;
+  stage = "FINAL_SOCKET_METADATA";
   verifySocket(io, context.localClient, uid);
   const allChecks = { ...checks, ...storageChecks };
   return {
@@ -96,6 +140,7 @@ async function inspect(context, approval, deps = {}) {
       ? "BOUND_RECOVERY_PREFLIGHT_METADATA_OBSERVED" : "BOUND_RECOVERY_PREFLIGHT_REQUIRES_REVIEW",
     checks: allChecks, failedChecks: Object.keys(allChecks).filter(k => !allChecks[k]),
     serverVersion: "16.14", clientVersion: "16.14",
+    clientSelection: "VERIFIED_BOUND_PSQL_AND_SAME_CELLAR_SIBLINGS",
     estimatedRequiredGiB: Math.ceil(required / 1024 ** 3),
     plannedRestoreDatabase: restoreName,
     plannedBackupLocation: "$HOME/GuardianPosseHub-recovery/" + stamp,
@@ -104,15 +149,23 @@ async function inspect(context, approval, deps = {}) {
     syncOrExternalBackupExclusion: "NOT_ESTABLISHED_REQUIRES_OPERATOR_CONFIRMATION",
     backupCreated: false, restoreExecuted: false, schemaChanged: false, filesWritten: false
   };
+  } catch (error) { throw stageFailure(error, stage); }
 }
 async function collect({ approvalBinding, ...deps } = {}) {
+  let stage = "APPROVAL_BINDING";
+  try {
   const approval = shared.validateApprovalBinding(approvalBinding);
+  stage = "API_BINDING";
   const base = await custody.collect({ ...deps,
     afterBoundObservation: context => inspect(context, approval, deps) });
   const { additionalDatabases: preflight, ...observation } = base;
   return { ...observation, ...preflight, schema: "gp.mac-hub.bound-recovery-preflight.v1",
     apiConnectionBinding: "OBSERVED_AND_RECHECKED_AT_PREFLIGHT_METADATA_ONLY",
     configuredCredentialsUsed: false, productionReady: false };
+  } catch (error) {
+    if (STAGES.has(error?.failureStage)) throw error;
+    throw stageFailure(error, stage);
+  }
 }
 function failure(error) {
   const reasons = new Set(["RECOVERY_QUERY_FORMAT_CHANGED", "RECOVERY_DATABASE_BINDING_CHANGED",
@@ -123,10 +176,16 @@ function failure(error) {
     "SPACE_ESTIMATE_UNRECOGNIZED", "DIRECTORY_ACCESS_METADATA_REQUIRES_REVIEW",
     "FREE_SPACE_UNRECOGNIZED", "VOLUME_MAPPING_UNRECOGNIZED", "VOLUME_METADATA_UNRECOGNIZED",
     "VOLUME_IDENTITY_UNRECOGNIZED", "ACL_METADATA_UNRECOGNIZED",
-    "NATIVE_CLIENT_QUERY_FAILED_NO_RAW_OUTPUT"]);
+    "NATIVE_CLIENT_QUERY_FAILED_NO_RAW_OUTPUT", "BOUND_CLIENT_LOCATION_REQUIRES_REVIEW"]);
   return { ...custody.failure(error), schema: "gp.mac-hub.bound-recovery-preflight.v1",
     reason: reasons.has(error?.code) ? error.code : custody.failure(error).reason,
+    failureStage: STAGES.has(error?.failureStage) ? error.failureStage : "UNKNOWN",
+    ...( ["ENOENT", "EACCES", "EPERM", "ENOTDIR", "ELOOP", "EIO"].includes(error?.nativeErrorCode)
+      ? { nativeErrorCode: error.nativeErrorCode } : {}),
+    ...( ["TypeError", "RangeError", "SyntaxError"].includes(error?.errorKind)
+      ? { errorKind: error.errorKind } : {}),
     configuredCredentialsUsed: false, backupCreated: false, restoreExecuted: false,
     schemaChanged: false, filesWritten: false, productionReady: false };
 }
-module.exports = { assertBinding, catalogSql, verifyCatalog, verifySocket, inspect, collect, failure };
+module.exports = { assertBinding, catalogSql, verifyCatalog, verifySocket, inspect, collect, failure,
+  stageFailure, clientDirectory };

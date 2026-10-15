@@ -177,6 +177,18 @@ Newer dump output is also not guaranteed to restore into an older-major server.
 discovery is read-only; installation, relinking, backup and restore need their
 own scoped approval and independent recovery evidence.
 
+Homebrew package-revision suffixes are not PostgreSQL server/client versions.
+Resolve the existing bound SQL client's real installation, then qualify its
+sibling dump/restore tools by executable metadata and their actual versions.
+
+**Why:** Knowing the server version does not establish which Cellar packaging
+revision is installed. Guessing a revision can stop a safe native check before
+it reaches meaningful database or storage validation.
+
+**How to apply:** Preserve strict version, ownership, path and database-binding
+checks without inventing an installation path or silently installing, relinking
+or substituting another toolchain.
+
 Startup FileVault status is not blanket custody approval for a database export.
 Verify the actual backup and PostgreSQL data volumes, private access and
 operator-declared exclusions from cloud sync or automatic external backups.

@@ -2552,3 +2552,17 @@ mtime_ms = 1792027837378
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ce17eae9-8a04-4d1d-a872-10d5338fbd53/d4d4646e-4038-46d8-8a03-cf8e636826b2"
 storage_version_token = "1792027956839341"
 content_type = "text/html"
+
+[[outputs]]
+id = "MIgipcyFhvsNydacnKOFq"
+uri = "file://generated-artifacts/merge-continuation/macbook-bound-recovery-diagnostic.html"
+type = "html"
+title = "MacBook Hub — Recovery Failure Diagnostic"
+description = "Updated read-only command with sanitized failure-stage reporting and validated sibling client discovery. No configuration/key reads, tool installation, backup, restore, migration or service changes."
+logical_id = "a1186d07-b481-423a-83ce-f8047c2c0dbf"
+content_hash = "sha256:e8c928e731bded80837d4d2f2bcf35ee48075cfe83cb3ee2c35d5ab38dfcd70a"
+size = 67166
+mtime_ms = 1792028234610
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a1186d07-b481-423a-83ce-f8047c2c0dbf/8448ad3c-449c-49cc-ac9d-ae82d6e87b60"
+storage_version_token = "1792028254067469"
+content_type = "text/html"

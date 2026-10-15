@@ -3,7 +3,6 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const path = require("node:path");
 const mod = require("./mac-hub-bound-recovery-preflight.cjs");
 const custody = require("./mac-api-account-custody-readonly.cjs");
-const recovery = require("./mac-hub-recovery-preflight.cjs");
 const context = { cluster: "123456", database: "fixture_db", databaseOid: "42" };
 const approval = {
   expectedClusterFingerprint: custody.fingerprint("pg-system-identifier", context.cluster),
@@ -14,7 +13,7 @@ test("both pins are enforced before filesystem or SQL inspection", async () => {
   for (const key of Object.keys(approval)) {
     await assert.rejects(mod.inspect(context, { ...approval, [key]: "0".repeat(64) },
       { fs: new Proxy({}, { get() { throw Error("must not access filesystem"); } }) }),
-    /APPROVED_.*_FINGERPRINT_MISMATCH/);
+    error => /^APPROVED_.*_FINGERPRINT_MISMATCH$/.test(error.code));
   }
 });
 test("maintained query is wrapped with OID metadata and no nested transaction or writes", () => {
@@ -46,7 +45,7 @@ test("changed socket identity or ownership is rejected", () => {
 test("full simulated preflight reads no config, writes nothing and retains separate review gaps", async () => {
   let sql = "", executions = [];
   const uid = 501, home = "/fixture/home", data = "/fixture/data";
-  const socket = "/fixture/socket", tools = recovery.CLIENT_DIR;
+  const socket = "/fixture/socket", tools = "/opt/homebrew/Cellar/postgresql@16/16.14_2/bin";
   const volume = { VolumeUUID: "AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE", FileVault: true };
   const dir = { uid, mode: 0o700, isDirectory: () => true, isSymbolicLink: () => false };
   const io = {
@@ -94,17 +93,65 @@ test("full simulated preflight reads no config, writes nothing and retains separ
   assert.equal((await mod.inspect(ctx, approval, deps)).status, "BOUND_RECOVERY_PREFLIGHT_METADATA_OBSERVED");
   assert.ok(executions.every(([tool, args]) =>
     !/pg_(?:dump|restore)$/.test(tool) || args.join(" ") === "--version"));
+  await assert.rejects(mod.inspect(ctx, approval, { ...deps,
+    execute: (tool, args, options) => args[0] === "--version"
+      ? { status: 0, stdout: path.basename(tool) + " (PostgreSQL) 14.19" }
+      : execute(tool, args, options) }),
+    error => error.code === "PINNED_CLIENT_VERSION_CHANGED" && error.failureStage === "CLIENT_VERSION");
+  await assert.rejects(mod.inspect(ctx, approval, { ...deps,
+    fs: { ...io, realpathSync(x) {
+      if (x.endsWith("/pg_restore"))
+        throw Object.assign(Error("missing private tool"), { code: "ENOENT" });
+      return x;
+    } } }),
+    error => error.failureStage === "CLIENT_PATH_METADATA" && error.nativeErrorCode === "ENOENT");
   io.realpathSync = x => x.endsWith("/pg_dump") ? "/unexpected/tool" : x;
-  await assert.rejects(mod.inspect(ctx, approval, deps), /PINNED_CLIENT_METADATA_REQUIRES_REVIEW/);
+  await assert.rejects(mod.inspect(ctx, approval, deps),
+    error => error.code === "PINNED_CLIENT_METADATA_REQUIRES_REVIEW" &&
+      error.failureStage === "CLIENT_PATH_METADATA");
 });
 test("non-Mac host and absent approval stop before native work; private errors remain sanitized", async () => {
-  await assert.rejects(mod.collect({ approvalBinding: approval, platform: "linux" }), /NATIVE_MAC_NONROOT_REQUIRED/);
-  await assert.rejects(mod.collect({}), /DISCOVERY_APPROVAL_BINDING_REQUIRED/);
+  await assert.rejects(mod.collect({ approvalBinding: approval, platform: "linux" }),
+    error => error.code === "NATIVE_MAC_NONROOT_REQUIRED" && error.failureStage === "API_BINDING");
+  await assert.rejects(mod.collect({}),
+    error => error.code === "DISCOVERY_APPROVAL_BINDING_REQUIRED" && error.failureStage === "APPROVAL_BINDING");
   const output = mod.failure(Object.assign(Error("private password and database"), { code: "unexpected" }));
   assert.equal(output.status, "STOPPED");
   assert.equal(output.credentialFilesRead, false);
   assert.equal(output.productionReady, false);
   assert.doesNotMatch(JSON.stringify(output), /password|unexpected|private/);
+});
+test("Cellar revision may vary, but sibling selection never widens outside an existing Homebrew client", () => {
+  for (const client of ["/opt/homebrew/Cellar/postgresql@16/16.14_2/bin/psql",
+    "/usr/local/Cellar/libpq/16.14/bin/psql"])
+    assert.equal(mod.clientDirectory(client), path.dirname(client));
+  for (const client of ["/tmp/psql", "/opt/homebrew/opt/postgresql@16/bin/psql",
+    "/opt/homebrew/Cellar/postgresql@16/../bin/psql"])
+    assert.throws(() => mod.clientDirectory(client));
+});
+test("sanitized stages and native errors expose no messages, paths or arbitrary properties", () => {
+  const error = Object.assign(Error("password /private/home/database"), { code: "ENOENT" });
+  const result = mod.failure(mod.stageFailure(error, "CLIENT_PATH_METADATA"));
+  assert.equal(result.failureStage, "CLIENT_PATH_METADATA");
+  assert.equal(result.nativeErrorCode, "ENOENT");
+  assert.doesNotMatch(JSON.stringify(result), /password|\/private\/home|private path/);
+  const untrusted = mod.failure({ failureStage: "private path", nativeErrorCode: "password", errorKind: "secret" });
+  assert.equal(untrusted.failureStage, "UNKNOWN");
+  assert.equal(untrusted.nativeErrorCode, undefined);
+  assert.equal(untrusted.errorKind, undefined);
+});
+test("actual filesystem failures acquire a sanitized phase without leaking the native message", async () => {
+  let caught;
+  try {
+    await mod.inspect(context, approval, { uid: 501, home: "/private/home",
+      fs: { realpathSync() {
+        throw Object.assign(Error("ENOENT private file and credential"), { code: "ENOENT" });
+      } } });
+  } catch (error) { caught = error; }
+  const output = mod.failure(caught);
+  assert.equal(output.failureStage, "HUB_DIRECTORY_METADATA");
+  assert.equal(output.nativeErrorCode, "ENOENT");
+  assert.doesNotMatch(JSON.stringify(output), /private|credential"/);
 });
 test("copyable bundle suppresses legacy auto-runs and produces exactly one sanitized unsupported-host result", () => {
   const { spawnSync } = require("node:child_process");
