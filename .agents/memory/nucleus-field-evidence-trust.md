@@ -19,6 +19,18 @@ For a Mac Hub, encoder and decoder identities must be distinct and non-rotating.
 
 A local Keychain-to-public-record correspondence match does not establish which signer a running server uses, receiver enrollment, or authenticated dashboard ownership. Keep these claims separate; do not promote a local match into receiver acceptance.
 
+Minimized read-only publisher checks must leave protected status unknown when
+they lack authorization. Never collect a field API token, weaken authentication
+or make mirror counters public merely to complete such a check.
+
+**Why:** The SDK intentionally separates public health from protected publisher
+status. Reachable health and unavailable mirror status can coexist; neither
+establishes a running signing key or hosted enrollment.
+
+**How to apply:** Inspect public records without copying live credential state,
+label node-ID matches as reported correspondence only, and obtain enrollment
+and retained-receipt evidence through separately authorized readback.
+
 Delivery counters must advance only after a bounded, stream-appropriate receiver
 acknowledgement, never on HTTP success alone. Redirects are not receiver admission.
 

@@ -2454,3 +2454,17 @@ mtime_ms = 1792018716915
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/dd010728-ebd2-491a-8d3d-f1d9218d0e6f/85a18f35-b645-466c-96af-66ac79820ab0"
 storage_version_token = "1792018730830603"
 content_type = "text/html"
+
+[[outputs]]
+id = "gK0euC2NWsYlwjhZLKm7a"
+uri = "file://generated-artifacts/mac-publisher-readonly/mac-publisher-readonly.html"
+type = "html"
+title = "Mac Nucleus Publisher — Read-Only Check"
+description = "Copyable Mac Terminal diagnostic for public signer fingerprints, loopback health and reported mirror status. No private-key lookup, enrollment, telemetry upload or service changes."
+logical_id = "efda9c7a-b6ad-45c7-8228-5cf8d9b3f232"
+content_hash = "sha256:bdc4f5d9c6b7380f0997f00c106847b933ff7507e69936395ce22b5f95f2e4d5"
+size = 15915
+mtime_ms = 1792022304463
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/efda9c7a-b6ad-45c7-8228-5cf8d9b3f232/fe9d0a15-9ebe-4770-a8cd-1e0b73a29a17"
+storage_version_token = "1792022422944944"
+content_type = "text/html"
