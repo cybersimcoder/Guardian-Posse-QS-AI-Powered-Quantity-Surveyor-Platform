@@ -66,3 +66,14 @@ discussion and statements by multiple speakers.
 potentially changed link when saving. Label keyword-selected excerpts as
 unverified source claims, keep missing facts blank, and distinguish accessible
 summary/transcript text from audio or attachments that were never retrieved.
+
+Talent Scout also needs a resume vault for current employees the staffing
+business has placed, not only candidates still being recruited.
+
+**Why:** The user requested “a resume vault for current employees which we have
+staffed,” specifically for candidates who have been hired.
+
+**How to apply:** Preserve the existing person and retained resume history when
+adding staffed-employee organization. Do not assume a historical hired stage
+establishes a current active assignment; roster provenance and current status
+need to remain explicit.
