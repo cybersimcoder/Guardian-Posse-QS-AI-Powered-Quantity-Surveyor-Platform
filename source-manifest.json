@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "a21aac8b50de358159e38c0f1e99630290ef8b90",
+  "workspaceCommit": "bf20859fdcfdf457c9e0f03a679b77458cfad50b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "7ae60564ddc5a66639732b714c3d6475ed819b8fc8d7763aa49c49901c708adb",
+  "inventorySha256": "d2cd9f4c1a5aa943d2a47e2d006e6409cc6309f286176ce8286f25f184b6a026",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1529,8 +1529,8 @@
     {
       "path": "artifacts/api-server/src/app.ts",
       "mode": "100644",
-      "bytes": 51503,
-      "sha256": "3500837f9c205c8a128f44615de2924b257ed5d2859c58b48e4a31e62df0ab44"
+      "bytes": 51555,
+      "sha256": "f5f39edc044cb31801a2e009c44ff73db778c895a0ebdafd86f7fa71315312ac"
     },
     {
       "path": "artifacts/api-server/src/assets/edge-hosted-presence.cjs",
@@ -2331,6 +2331,18 @@
       "sha256": "70821c2c0b7882c669746f634e79e7d8cee3f2dd89aff6e1e1ca8bbb76a73a7b"
     },
     {
+      "path": "artifacts/api-server/src/lib/macOwnerAccess.ts",
+      "mode": "100644",
+      "bytes": 854,
+      "sha256": "df8f2afe8eb589d04a098684aa1e2635d1a8971f3cea6a9e88491cea38ba72e4"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/macOwnerProtocol.cjs",
+      "mode": "100644",
+      "bytes": 2638,
+      "sha256": "eda5d6359e732c006b90d0ca40017d8e3523b94abf16440673be789868514829"
+    },
+    {
       "path": "artifacts/api-server/src/lib/mailer.smoke.test.ts",
       "mode": "100644",
       "bytes": 424,
@@ -2957,8 +2969,8 @@
     {
       "path": "artifacts/api-server/src/middleware/security.ts",
       "mode": "100644",
-      "bytes": 19912,
-      "sha256": "cd3a48b6d30b03cfd67d2975de6e0730cc5b8b799206b240f8ffadab6110c6b3"
+      "bytes": 22048,
+      "sha256": "f35e91010713840f370511cd2fad3112132261cb8fd9991e6d6f46cb564a6b21"
     },
     {
       "path": "artifacts/api-server/src/middlewares/clerkProxyMiddleware.test.ts",
@@ -5775,6 +5787,18 @@
       "sha256": "2963389038f44f53b4fd7ab81a7707d7272289c57d4813842fb3e699d2bfaa38"
     },
     {
+      "path": "artifacts/api-server/src/routes/mac-owner-auth.test.ts",
+      "mode": "100644",
+      "bytes": 7444,
+      "sha256": "cbd129361b7133a907c0a3b5a218df68827c47b120b7c08153503d28a4c47745"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/mac-owner-auth.ts",
+      "mode": "100644",
+      "bytes": 7107,
+      "sha256": "33e94620c37873726def42d21951055b3efad303de15caf85b7afe51e93321cc"
+    },
+    {
       "path": "artifacts/api-server/src/routes/macAgentC2.smoke.test.ts",
       "mode": "100644",
       "bytes": 40039,
@@ -6863,8 +6887,8 @@
     {
       "path": "artifacts/api-server/src/routes/platform-auth.ts",
       "mode": "100644",
-      "bytes": 18931,
-      "sha256": "e8bd6a9ae3b419541de1d73d91b5fb78e233873760da3013b57026d74230daaf"
+      "bytes": 19210,
+      "sha256": "3d1478072dd87b2017df1171af34ecb70387a27ad57533ed7f8291c3e45333cd"
     },
     {
       "path": "artifacts/api-server/src/routes/platform-hub-evidence.test.ts",
@@ -20273,8 +20297,8 @@
     {
       "path": "artifacts/guardian-qs/package.json",
       "mode": "100644",
-      "bytes": 4720,
-      "sha256": "5c64a60a42cbec9a0fcdc389d32909f08a20c7e9f20021642ac8889c5bacce76"
+      "bytes": 4719,
+      "sha256": "baf60733e251e3dd84afd76897bf9a83357f585aba1f4561e3f3026d2b676d04"
     },
     {
       "path": "artifacts/guardian-qs/public/brown-federal-mark.svg",
@@ -20353,6 +20377,12 @@
       "mode": "100644",
       "bytes": 853,
       "sha256": "290cd3527ff8c4bdb403422bf722fe1f3693cbb92d4d79ac890322d4c0e31771"
+    },
+    {
+      "path": "artifacts/guardian-qs/scripts/build-production.mjs",
+      "mode": "100644",
+      "bytes": 1506,
+      "sha256": "b3252515728f3a20a0ae83529946122b5b1948fd3b41c6b84b345c6121443719"
     },
     {
       "path": "artifacts/guardian-qs/scripts/generate-product-catalog.mjs",
@@ -22721,8 +22751,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/local-operator.test.tsx",
       "mode": "100644",
-      "bytes": 8621,
-      "sha256": "deb183582184d8ffaaa62179915f0f850f804d1d52235703443d49da4adba493"
+      "bytes": 10840,
+      "sha256": "fdfe99f1edfc6ea2e8c18a89d4424f661710ee50052b82a6da83c5938e262c44"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/localHubSession.ts",
@@ -36114,7 +36144,7 @@
       "path": "docs/defense/qualification-manifest.json",
       "mode": "100644",
       "bytes": 3801,
-      "sha256": "628da0d44e7ad128c250e1ed226a8b94a737d1d17a7a3160b647829f6748dd7a"
+      "sha256": "b81cdb42aba449995735b81cca7d1ca0667095a18c011e6d10711d0bde5483e9"
     },
     {
       "path": "docs/offline-edition/BOOT_DISCOVERY_APPROVAL_CONTROLS.md",
@@ -36349,6 +36379,12 @@
       "mode": "100644",
       "bytes": 8650,
       "sha256": "5ac26afe861a66f021cdffe2996ade0fa482727d9dc11291ac7c28e50acabe8d"
+    },
+    {
+      "path": "docs/offline-edition/TRUSTED-MAC-OWNER-ACCESS.md",
+      "mode": "100644",
+      "bytes": 6189,
+      "sha256": "018af150a86291e77954f679ebac46a82da798bbd93c0c27027b1a30977a4dd0"
     },
     {
       "path": "docs/offline-edition/VERIFIED_STACK.md",
@@ -36707,14 +36743,14 @@
     {
       "path": "lib/api-client-react/src/local-operator-gate.ts",
       "mode": "100644",
-      "bytes": 3676,
-      "sha256": "14cda7ca886e69556e5340af91f353446c9ae926682ae3b8b365119f05add798"
+      "bytes": 4681,
+      "sha256": "b1fd8d7ad8ad01bd3a659e659ae5d0127619a0c31492e0402740ac758c4c4fca"
     },
     {
       "path": "lib/api-client-react/src/local-operator.ts",
       "mode": "100644",
-      "bytes": 7907,
-      "sha256": "abcf9c9b2b8e4bf128f16e92cf30b086b4fab28d8bd5742103afcb83d57c4c4a"
+      "bytes": 13620,
+      "sha256": "ccb17d4730dd3c86b101003930e4ba25fc574ddcfc1d925b608074677157a2be"
     },
     {
       "path": "lib/api-client-react/src/nucleus-bandwidth.ts",
@@ -42821,14 +42857,14 @@
     {
       "path": "scripts/offline/build-mac-nucleus-source-stage-command.cjs",
       "mode": "100644",
-      "bytes": 10011,
-      "sha256": "3b60ab3061be37be5035e0052fa404247e3bf461e9a910382ba2e94972608d2c"
+      "bytes": 10950,
+      "sha256": "e335e986d0b5bc4ef600df3734d3dde4074710765b454b7f5af86a6f4f52dc8e"
     },
     {
       "path": "scripts/offline/build-macos-app.sh",
       "mode": "100755",
-      "bytes": 15053,
-      "sha256": "effc7e2a81ae2fab0b06f1364b448de7f192f32e2485cd801efb0ea20cd31815"
+      "bytes": 15407,
+      "sha256": "3898f7bba6dd70864cdf20bfde635a53251f4accc7081cb45d0b6e5c3023250b"
     },
     {
       "path": "scripts/offline/build-pi-image.sh",
@@ -42907,6 +42943,12 @@
       "mode": "100644",
       "bytes": 7191,
       "sha256": "9ced747b5ed1e9714f961495e3a72d15d28870aef240ced2412462b5d75f8176"
+    },
+    {
+      "path": "scripts/offline/check-mac-owner-candidate.mjs",
+      "mode": "100644",
+      "bytes": 5703,
+      "sha256": "a37a8817832130d6c4aa05a9137fb5377bd066e45aab523973404548b03b9777"
     },
     {
       "path": "scripts/offline/check-spiderclaw-field-status.mjs",
@@ -43679,14 +43721,26 @@
     {
       "path": "scripts/offline/mac-nucleus-source-stage.cjs",
       "mode": "100644",
-      "bytes": 10096,
-      "sha256": "c8a26f28e2cf44b1b7d77669dc72f1f53136f87cc5942e311162fc1e0a83fe8b"
+      "bytes": 11467,
+      "sha256": "82497995c0e1efe2dc1349342d5ea6054fd74d761ed2ecefa19f70542a48cc48"
     },
     {
       "path": "scripts/offline/mac-offline-login-preflight-readonly.cjs",
       "mode": "100644",
       "bytes": 6845,
       "sha256": "11618f9540638de0cf7732a8ede0d958c7d7a53326868bc2cc8d7f0c6c244fcb"
+    },
+    {
+      "path": "scripts/offline/mac-owner-access.mjs",
+      "mode": "100644",
+      "bytes": 8210,
+      "sha256": "ff94ba5bcbe982a8578df8061386a44d597ed01eddb26d894eda1dc5a0be9ff8"
+    },
+    {
+      "path": "scripts/offline/mac-owner-access.test.mjs",
+      "mode": "100644",
+      "bytes": 1512,
+      "sha256": "04979806c0441d348a7a15add03113d295bf9d8819e6faf90c3338816ad960d6"
     },
     {
       "path": "scripts/offline/mac-protected-hub-config-target-readonly.cjs",
@@ -43709,8 +43763,8 @@
     {
       "path": "scripts/offline/macos-app/electron-builder.json",
       "mode": "100644",
-      "bytes": 2342,
-      "sha256": "afcaaca2772a0f3cf53f32100bf377a57beb8dc2e94a57ac50100e010c9a4386"
+      "bytes": 2397,
+      "sha256": "6232cb107a00d4feade0bd3bb3831346b91489e94947cb4a53d364f64b3406bb"
     },
     {
       "path": "scripts/offline/macos-app/gen-iconset.sh",
@@ -43721,8 +43775,8 @@
     {
       "path": "scripts/offline/macos-app/main.js",
       "mode": "100644",
-      "bytes": 41177,
-      "sha256": "1a9e6002c372e7b7873e4e2b61d6adf6d377e939b91e1652a5b26dbe683e3db6"
+      "bytes": 41337,
+      "sha256": "be7c6d07b35753e714e2526268dc06ed666dcf87af3e0c28bfdefde926893015"
     },
     {
       "path": "scripts/offline/macos-app/managed-hub.cjs",
@@ -43741,6 +43795,24 @@
       "mode": "100644",
       "bytes": 13049,
       "sha256": "90fdffeb57ab3ac7cce14adf4e32fbabbb2c05d48472b52d6b6c3ae78385affe"
+    },
+    {
+      "path": "scripts/offline/macos-app/owner-access-error.html",
+      "mode": "100644",
+      "bytes": 888,
+      "sha256": "e6f152d5033a1d90b7c5707a3cb3e48e3aa88c97c0fec706526b493c8bda0e78"
+    },
+    {
+      "path": "scripts/offline/macos-app/owner-window.cjs",
+      "mode": "100644",
+      "bytes": 1354,
+      "sha256": "1b71eb30d4db6cf708cffa3441db5faf34d67e00101a077fcf4f471d06d04191"
+    },
+    {
+      "path": "scripts/offline/macos-app/owner-window.test.cjs",
+      "mode": "100644",
+      "bytes": 1653,
+      "sha256": "17c82b73b36d9da31b1bc9c0ec3dd1256ded3fdd2b76a660d890cb5d31cb0cf9"
     },
     {
       "path": "scripts/offline/macos-app/package.json",
@@ -44219,8 +44291,8 @@
     {
       "path": "scripts/offline/start.sh",
       "mode": "100755",
-      "bytes": 43814,
-      "sha256": "0d4e98b049c7e8ef1e53fcd1c6dd9a8cee6eac242ca67e86e05dacce62972ebc"
+      "bytes": 44193,
+      "sha256": "ddcfc71060a82bb35bd454558b0732a5ec1ea1744ac953a48c373236dd9e0831"
     },
     {
       "path": "scripts/offline/test-arcs-offline-fallback.sh",
@@ -44813,8 +44885,8 @@
     {
       "path": "scripts/offline/test-mac-nucleus-source-stage.cjs",
       "mode": "100644",
-      "bytes": 14658,
-      "sha256": "6684ff04e28c62b73eb9773ec6ccb6aee6d72ca7d0ee4fff02a13ced0a6c46d0"
+      "bytes": 17895,
+      "sha256": "7549c278597886dcff37c53719193f02232bd254432b15f48553392c3ed93139"
     },
     {
       "path": "scripts/offline/test-mac-offline-login-preflight-readonly.cjs",
@@ -46334,5 +46406,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Focused telemetry repairs and minimized read-only Mac publisher diagnostics"
+  "changeScope": "Focused Mac owner-access source candidate reconciled with current master; no installed activation"
 }

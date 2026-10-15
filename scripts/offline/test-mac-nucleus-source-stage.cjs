@@ -2,7 +2,7 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), crypto = require("node:crypto");
 const { stageSource, REPOSITORY, BUILDER, INSPECTOR, validate, NETWORK_SOURCE_FILES,
-  NETWORK_REVIEW_FOLDERS } = require("./mac-nucleus-source-stage.cjs");
+  NETWORK_REVIEW_FOLDERS, OWNER_REVIEW_FOLDER, OWNER_REVIEW_FOLDERS, OWNER_SOURCE_FILES } = require("./mac-nucleus-source-stage.cjs");
 const { build, render } = require("./build-mac-nucleus-source-stage-command.cjs");
 function fixture(t, modify = {}) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "gp-codec-stage-"));
@@ -14,7 +14,8 @@ function fixture(t, modify = {}) {
     reviewFolder: modify.reviewFolder,
     reviewBranch: modify.reviewBranch,
     reviewCommit: "a".repeat(40), reviewTree: "b".repeat(40), files: [BUILDER, INSPECTOR,
-      ...(NETWORK_REVIEW_FOLDERS.includes(modify.reviewFolder) ? NETWORK_SOURCE_FILES : [])].map(p => ({
+      ...(NETWORK_REVIEW_FOLDERS.includes(modify.reviewFolder) ? NETWORK_SOURCE_FILES : []),
+      ...(OWNER_REVIEW_FOLDERS.includes(modify.reviewFolder) ? OWNER_SOURCE_FILES : [])].map(p => ({
       path: p, mode: "100644", sha256: crypto.createHash("sha256").update(bytes).digest("hex") })) };
   const calls = [], destination = path.join(home, manifest.reviewFolder ?? "GuardianPosseHub-codec-review");
   const host = { platform: "darwin", architecture: "arm64", nodeMajor: 22, uid };
@@ -220,7 +221,8 @@ test("explicit Node delivery preserves the command body and rejects shell inject
     reviewBranch: "review/network-nucleus-retry" });
   const nodeExecutable = "/opt/homebrew/Cellar/node@22/22.23.3/bin/node";
   const plain = build(f.manifest), explicit = build(f.manifest, { nodeExecutable });
-  assert.equal(explicit.command, nodeExecutable + plain.command.slice(4));
+  assert.equal(explicit.command, plain.command.replace(" node --input-type", ` ${nodeExecutable} --input-type`));
+  assert.ok(explicit.command.startsWith("/usr/bin/env -u NODE_OPTIONS "));
   assert.notEqual(explicit.sha256, plain.sha256);
   const html = render(f.manifest, { nodeExecutable });
   assert.ok(html.includes(nodeExecutable));
@@ -230,4 +232,56 @@ test("explicit Node delivery preserves the command body and rejects shell inject
   for (const bad of ["node; rm -rf x", "/tmp/node\nbad", "/tmp/../node", "/tmp/my node", "./node", null]) {
     assert.throws(() => build(f.manifest, { nodeExecutable: bad }), /INVALID_NODE_EXECUTABLE/);
   }
+});
+test("owner review requires a branch and every critical owner source pin", t => {
+  const f = fixture(t, { reviewFolder: OWNER_REVIEW_FOLDER });
+  assert.throws(() => validate(f.manifest), /UNPINNED_OWNER_SOURCE/);
+  f.manifest.reviewBranch = "review/mac-owner-access";
+  assert.doesNotThrow(() => validate(f.manifest));
+  for (const missing of OWNER_SOURCE_FILES) {
+    assert.throws(() => validate({ ...f.manifest,
+      files: f.manifest.files.filter(file => file.path !== missing) }), /UNPINNED_OWNER_SOURCE/);
+  }
+  assert.equal(f.calls.length, 0);
+});
+test("owner review stages only source and renders MacBook-to-mini custody boundaries", t => {
+  const f = fixture(t, { reviewFolder: OWNER_REVIEW_FOLDER,
+    reviewBranch: "review/mac-owner-access" });
+  const result = stageSource(f);
+  assert.equal(result.status, "SOURCE_STAGED_PLAN_ONLY");
+  assert.equal(result.sourceAccessPreflight, "PASS");
+  assert.equal(result.stagingFolder, "$HOME/GuardianPosseHub-owner-review");
+  assert.equal(result.databaseAccessed, false);
+  assert.equal(result.buildPerformed, false);
+  assert.equal(result.servicesRestarted, false);
+  const html = render(f.manifest, { nodeExecutable: "/opt/homebrew/opt/node@22/bin/node" });
+  assert.ok(html.includes("MacBook owner-access review"));
+  assert.ok(html.includes("unrelated new workspace changes are excluded"));
+  assert.ok(html.includes("not the MacBook's owner pin"));
+  assert.ok(!html.includes("<h1>Mac codec review"));
+});
+test("latest owner review preserves the older folder and keeps every owner-source pin mandatory", t => {
+  const f = fixture(t, { reviewFolder: "GuardianPosseHub-owner-master-review",
+    reviewBranch: "review/mac-owner-access" });
+  const previous = path.join(f.home, OWNER_REVIEW_FOLDER);
+  fs.mkdirSync(previous); fs.writeFileSync(path.join(previous, "keep"), "retained-owner-source");
+  for (const missing of OWNER_SOURCE_FILES) {
+    assert.throws(() => validate({ ...f.manifest,
+      files: f.manifest.files.filter(file => file.path !== missing) }), /UNPINNED_OWNER_SOURCE/);
+  }
+  const result = stageSource(f);
+  assert.equal(result.stagingFolder, "$HOME/GuardianPosseHub-owner-master-review");
+  assert.equal(fs.readFileSync(path.join(previous, "keep"), "utf8"), "retained-owner-source");
+  assert.equal(result.servicesRestarted, false);
+  assert.ok(render(f.manifest).includes("MacBook owner-access review"));
+});
+test("owner access failure preserves existing Hub and creates no review", t => {
+  const f = fixture(t, { reviewFolder: OWNER_REVIEW_FOLDER,
+    reviewBranch: "review/mac-owner-access", preflightFailure: true });
+  const existing = path.join(f.home, "GuardianPosseHub");
+  fs.mkdirSync(existing);
+  fs.writeFileSync(path.join(existing, "keep"), "existing-working-hub");
+  assert.throws(() => stageSource(f), /private error/);
+  assert.equal(fs.existsSync(f.destination), false);
+  assert.equal(fs.readFileSync(path.join(existing, "keep"), "utf8"), "existing-working-hub");
 });

@@ -25,6 +25,7 @@ import { promisify } from "node:util";
 import { db } from "@workspace/db";
 import { platformUsersTable, platformInvitesTable } from "@workspace/db";
 import { eq, count, and, gt } from "drizzle-orm";
+import { createMacOwnerRouter } from "./mac-owner-auth.js";
 import {
   generatePlatformToken,
   requirePlatformAuth,
@@ -33,6 +34,7 @@ import {
 } from "../middleware/security.js";
 
 const router = Router();
+router.use(createMacOwnerRouter());
 const scryptAsync = promisify(scrypt);
 
 const ROLE_ORDER = ["viewer", "operator", "admin", "superAdmin"] as const;
@@ -272,6 +274,10 @@ router.get("/platform/me", requirePlatformAuth, async (req, res) => {
   }).from(platformUsersTable).where(eq(platformUsersTable.id, userId)).limit(1);
 
   if (!user || !user.active) return res.status(401).json({ error: "user_inactive" });
+  if ((req as any).macOwner === true) {
+    return res.json({ user: { ...user, identityKind: "authenticated-local-owner" },
+      scope: "installation-owner", loginFree: true });
+  }
   return res.json({ user });
 });
 

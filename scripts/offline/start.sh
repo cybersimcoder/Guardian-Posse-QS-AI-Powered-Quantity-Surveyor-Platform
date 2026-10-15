@@ -900,7 +900,14 @@ else
 fi
 if [ "$NO_OPEN" != "1" ]; then
   if command -v open >/dev/null 2>&1; then
-    open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
+    if [ -f "$HOME/.guardian-posse/hub-owner/owner-pin.json" ]; then
+      node "$REPO_ROOT/scripts/offline/mac-owner-access.mjs" open \
+        --api-url "http://localhost:${PORT}/api" \
+        --ui-url "http://localhost:${GUARDIAN_PORT}/" ||
+        echo "  -> Owner unlock NOT_READY. Reopen with the enrolled Mac user; no guest downgrade or account reset."
+    else
+      open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
+    fi
   elif command -v xdg-open >/dev/null 2>&1; then
     xdg-open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
   fi

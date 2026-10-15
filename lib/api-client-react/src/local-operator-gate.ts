@@ -1,6 +1,7 @@
 import { createElement, useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   ensureLocalOperatorSession,
+  installMacOwnerAppTransfers,
   isLocalOperatorAccessEnabled,
   type LocalOperatorUser,
 } from "./local-operator";
@@ -23,10 +24,21 @@ export function LocalOperatorGate({ apiUrl, appName, children }: {
 }) {
   const enabled = isLocalOperatorAccessEnabled();
   const [state, setState] = useState<State>({ status: "checking" });
+  const [transferError, setTransferError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    let stop: () => void;
+    try { stop = installMacOwnerAppTransfers(apiUrl); } catch { return; }
+    const error = (e: Event) => setTransferError(String((e as CustomEvent).detail));
+    window.addEventListener("gp-native-owner-access-error", error);
+    return () => { stop(); window.removeEventListener("gp-native-owner-access-error", error); };
+  }, [enabled, apiUrl]);
   const run = useCallback((initial: boolean, renew = false) => {
     if (initial) setState({ status: "checking" });
     return ensureLocalOperatorSession(apiUrl, { renew }).then(
-      (user) => setState((s: State) => (s.status === "ready" && s.user.id === user.id ? s : { status: "ready", user })),
+      (user) => setState((s: State) => (s.status === "ready" && s.user.id === user.id &&
+        s.user.role === user.role && s.user.identityKind === user.identityKind &&
+        s.user.email === user.email && s.user.name === user.name ? s : { status: "ready", user })),
       (e) => setState({ status: "failed", error: e instanceof Error ? e.message : "Installation operator check failed." }),
     );
   }, [apiUrl]);
@@ -71,6 +83,9 @@ export function LocalOperatorGate({ apiUrl, appName, children }: {
   return createElement("div", { style: { display: "contents" } },
     createElement("div", { role: "note", "data-testid": "local-operator-notice",
       style: { fontSize: 12, padding: "4px 12px", background: "#fff4d6", color: "#4a3500", textAlign: "center" } },
-      `Installation operator on the Hub computer (no personal account). ${appName} high-risk and administrator actions remain restricted.`),
+      state.status === "ready" && state.user.identityKind === "authenticated-local-owner"
+        ? `Local administrator: ${state.user.name}. Rights apply to this installation only; cloud identity and separately governed actions remain distinct.`
+        : `Installation operator on the Hub computer (no personal account). ${appName} high-risk and administrator actions remain restricted.`),
+    transferError && createElement("div", { role: "alert" }, transferError),
     children);
 }

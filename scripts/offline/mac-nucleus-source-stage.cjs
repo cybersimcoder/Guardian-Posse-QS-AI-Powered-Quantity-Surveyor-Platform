@@ -9,6 +9,29 @@ const NETWORK_REVIEW_FOLDERS = [
   "GuardianPosseHub-network-nucleus-review",
   "GuardianPosseHub-network-nucleus-retry-review",
 ];
+const OWNER_REVIEW_FOLDER = "GuardianPosseHub-owner-review";
+const OWNER_REVIEW_FOLDERS = [OWNER_REVIEW_FOLDER, "GuardianPosseHub-owner-master-review"];
+const OWNER_SOURCE_FILES = [
+  "artifacts/api-server/src/app.ts",
+  "artifacts/api-server/src/middleware/security.ts",
+  "artifacts/api-server/src/routes/platform-auth.ts",
+  "artifacts/api-server/src/lib/macOwnerAccess.ts",
+  "artifacts/api-server/src/lib/macOwnerProtocol.cjs",
+  "artifacts/api-server/src/routes/mac-owner-auth.ts",
+  "artifacts/guardian-qs/package.json",
+  "artifacts/guardian-qs/scripts/build-production.mjs",
+  "lib/api-client-react/src/local-operator.ts",
+  "lib/api-client-react/src/local-operator-gate.ts",
+  "scripts/offline/mac-owner-access.mjs",
+  "scripts/offline/check-mac-owner-candidate.mjs",
+  "scripts/offline/start.sh",
+  "scripts/offline/build-macos-app.sh",
+  "scripts/offline/macos-app/main.js",
+  "scripts/offline/macos-app/owner-window.cjs",
+  "scripts/offline/macos-app/owner-access-error.html",
+  "scripts/offline/macos-app/electron-builder.json",
+  "docs/offline-edition/TRUSTED-MAC-OWNER-ACCESS.md",
+];
 const NETWORK_SOURCE_FILES = [
   "artifacts/api-server/src/services/networkNucleusWitness.ts",
   "artifacts/api-server/src/services/networkNucleusEvidence.ts",
@@ -23,7 +46,7 @@ const stop = code => { throw Object.assign(new Error(code), { code }); };
 function reviewFolder(manifest) {
   const name = manifest?.reviewFolder ?? "GuardianPosseHub-codec-review";
   if (!["GuardianPosseHub-codec-review", "GuardianPosseHub-codec-buildfix-review",
-    "GuardianPosseHub-codec-finalfix-review", ...NETWORK_REVIEW_FOLDERS].includes(name))
+    "GuardianPosseHub-codec-finalfix-review", ...OWNER_REVIEW_FOLDERS, ...NETWORK_REVIEW_FOLDERS].includes(name))
     stop("UNAPPROVED_REVIEW_FOLDER");
   return name;
 }
@@ -50,6 +73,9 @@ function validate(manifest) {
   if (!names.has(BUILDER) || !names.has(INSPECTOR)) stop("UNPINNED_PLAN_CODE");
   if (NETWORK_REVIEW_FOLDERS.includes(reviewFolder(manifest)) &&
       NETWORK_SOURCE_FILES.some(file => !names.has(file))) stop("UNPINNED_NETWORK_SOURCE");
+  if (OWNER_REVIEW_FOLDERS.includes(reviewFolder(manifest)) &&
+      (!manifest.reviewBranch || OWNER_SOURCE_FILES.some(file => !names.has(file))))
+    stop("UNPINNED_OWNER_SOURCE");
   if (reviewFolder(manifest) === "GuardianPosseHub-codec-finalfix-review" &&
       !names.has("scripts/offline/mac-generated-timestamp-guard.cjs")) stop("UNPINNED_TIMESTAMP_GUARD");
 }
@@ -159,4 +185,4 @@ function stageSource({ manifest, home = process.env.HOME, host = {
   return receipt;
 }
 module.exports = { stageSource, validate, reviewFolder, REPOSITORY, BUILDER, INSPECTOR,
-  NETWORK_SOURCE_FILES, NETWORK_REVIEW_FOLDERS };
+  NETWORK_SOURCE_FILES, NETWORK_REVIEW_FOLDERS, OWNER_REVIEW_FOLDER, OWNER_REVIEW_FOLDERS, OWNER_SOURCE_FILES };
