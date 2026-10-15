@@ -13,7 +13,7 @@ const mk = (id: number, score: number) => ({ resume: res(id), candidateKey: "c",
 
 beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn(async (url: string) => {
-    const body = url.includes("resumes/") ? (url.includes("scout%3A2") ? mk(2, 90) : mk(1, 70))
+    const body = url.includes("/pocket-imports") ? { imports: [] } : url.includes("resumes/") ? (url.includes("scout%3A2") ? mk(2, 90) : mk(1, 70))
       : { candidates: [{ candidateKey: "c", contactId: 9, name: "Ada", email: null, resumes: [res(1), res(2)], kpis: kp }], personalResumes: [] };
     return new Response(JSON.stringify(body), { status: 200 });
   }));

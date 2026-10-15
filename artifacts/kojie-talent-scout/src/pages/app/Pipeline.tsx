@@ -5,6 +5,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { useSession } from "@/lib/auth";
 import { ownerKey } from "@/lib/recruiting-forward-plan";
 import { CandidatePlanPicker } from "@/components/CandidatePlanPanel";
+import { PocketCandidateImports } from "@/components/PocketCandidateImports";
 import { MoodBoardDialog } from "@/components/MoodBoardDialog";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import {
@@ -466,6 +467,9 @@ function Pipeline() {
                   </pre>
                 </details>
               )}
+            </div>
+            <div style={{ marginTop: 16 }}>
+              <PocketCandidateImports key={detailContact.id} contactId={detailContact.id} candidateName={detailContact.fullName || "this candidate"} />
             </div>
           </div>
         </div>

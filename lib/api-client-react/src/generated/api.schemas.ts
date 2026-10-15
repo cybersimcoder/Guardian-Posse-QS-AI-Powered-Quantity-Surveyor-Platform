@@ -5,6 +5,61 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface PocketLinkInput {
+  /** @maxLength 300 */
+  url: string;
+}
+
+export interface PocketConfirmation {
+  /** @maxLength 1800000 */
+  previewToken: string;
+  confirmCandidate: true;
+}
+
+export interface PocketSections {
+  interviewSummary: string;
+  experienceSkills: string[];
+  availabilityPreferences: string[];
+  followUpTasks: string[];
+}
+
+export interface PocketPreview {
+  sourceUrl: string;
+  sourceSha256: string;
+  title: string;
+  /** @nullable */
+  recordedDate: string | null;
+  /** @nullable */
+  duration: string | null;
+  summary: string;
+  actionItems: string[];
+  transcript: string;
+  sections: PocketSections;
+  warnings: string[];
+  fetchedAt: string;
+  expiresAt: string;
+}
+
+export interface PocketPreviewResult {
+  previewToken: string;
+  preview: PocketPreview;
+}
+
+export interface PocketImportRecord {
+  id: number;
+  contactId: number;
+  sourceUrl: string;
+  sourceSha256: string;
+  title: string;
+  /** @nullable */
+  recordedDate: string | null;
+  /** @nullable */
+  duration: string | null;
+  sections: PocketSections;
+  warnings: string[];
+  importedAt: string;
+}
+
 export interface NetworkNucleusCollectionInput {
   confirmReadOnly: true;
 }
@@ -4861,6 +4916,24 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ListCandidatePocketImports200 = {
+  imports: PocketImportRecord[];
+};
+
+export type ConfirmCandidatePocketImport200 = {
+  import: PocketImportRecord;
+  duplicate: boolean;
+};
+
+export type ReadCandidatePocketImport200 = {
+  import: PocketImportRecord;
+  content: PocketPreview;
+};
+
+export type DeleteCandidatePocketImport200 = {
+  deleted: boolean;
+};
 
 export type ListCrmCandidatesParams = {
 /**

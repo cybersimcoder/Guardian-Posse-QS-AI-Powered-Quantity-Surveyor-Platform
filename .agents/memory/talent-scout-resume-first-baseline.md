@@ -53,3 +53,16 @@ device-generated material instead of uploading each file separately.
 from resume facts and actual downloadable attachments. Retain source provenance
 and require the intended person to be identified; a general business meeting is
 not evidence about a candidate merely because it arrived through this intake.
+
+Pocket intake follows the user-approved preview-and-confirm sequence: a selected
+candidate receives separate source notes, not automatic profile-field changes,
+resume replacement, outreach or task execution.
+
+**Why:** The user approved reviewing organized conversation material and confirming
+the person before saving. Shared recordings can contain unrelated business
+discussion and statements by multiple speakers.
+
+**How to apply:** Preserve the exact reviewed source rather than fetching a
+potentially changed link when saving. Label keyword-selected excerpts as
+unverified source claims, keep missing facts blank, and distinguish accessible
+summary/transcript text from audio or attachments that were never retrieved.

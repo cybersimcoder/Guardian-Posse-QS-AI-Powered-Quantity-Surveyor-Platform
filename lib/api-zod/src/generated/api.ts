@@ -8,6 +8,174 @@
 import * as zod from 'zod';
 
 
+
+
+
+export const PreviewCandidatePocketImportParams = zod.object({
+  "contactId": zod.coerce.number().int().min(1)
+})
+
+export const previewCandidatePocketImportBodyUrlMax = 300;
+
+
+
+export const PreviewCandidatePocketImportBody = zod.object({
+  "url": zod.string().max(previewCandidatePocketImportBodyUrlMax)
+})
+
+export const PreviewCandidatePocketImportResponse = zod.object({
+  "previewToken": zod.string(),
+  "preview": zod.object({
+  "sourceUrl": zod.string(),
+  "sourceSha256": zod.string(),
+  "title": zod.string(),
+  "recordedDate": zod.string().nullable(),
+  "duration": zod.string().nullable(),
+  "summary": zod.string(),
+  "actionItems": zod.array(zod.string()),
+  "transcript": zod.string(),
+  "sections": zod.object({
+  "interviewSummary": zod.string(),
+  "experienceSkills": zod.array(zod.string()),
+  "availabilityPreferences": zod.array(zod.string()),
+  "followUpTasks": zod.array(zod.string())
+}),
+  "warnings": zod.array(zod.string()),
+  "fetchedAt": zod.date(),
+  "expiresAt": zod.date()
+})
+})
+
+
+
+
+
+export const ListCandidatePocketImportsParams = zod.object({
+  "contactId": zod.coerce.number().int().min(1)
+})
+
+export const ListCandidatePocketImportsResponse = zod.object({
+  "imports": zod.array(zod.object({
+  "id": zod.number().int(),
+  "contactId": zod.number().int(),
+  "sourceUrl": zod.string(),
+  "sourceSha256": zod.string(),
+  "title": zod.string(),
+  "recordedDate": zod.string().nullable(),
+  "duration": zod.string().nullable(),
+  "sections": zod.object({
+  "interviewSummary": zod.string(),
+  "experienceSkills": zod.array(zod.string()),
+  "availabilityPreferences": zod.array(zod.string()),
+  "followUpTasks": zod.array(zod.string())
+}),
+  "warnings": zod.array(zod.string()),
+  "importedAt": zod.date()
+}))
+})
+
+
+
+
+
+export const ConfirmCandidatePocketImportParams = zod.object({
+  "contactId": zod.coerce.number().int().min(1)
+})
+
+export const confirmCandidatePocketImportBodyPreviewTokenMax = 1800000;
+
+
+
+export const ConfirmCandidatePocketImportBody = zod.object({
+  "previewToken": zod.string().max(confirmCandidatePocketImportBodyPreviewTokenMax),
+  "confirmCandidate": zod.literal(true)
+})
+
+export const ConfirmCandidatePocketImportResponse = zod.object({
+  "import": zod.object({
+  "id": zod.number().int(),
+  "contactId": zod.number().int(),
+  "sourceUrl": zod.string(),
+  "sourceSha256": zod.string(),
+  "title": zod.string(),
+  "recordedDate": zod.string().nullable(),
+  "duration": zod.string().nullable(),
+  "sections": zod.object({
+  "interviewSummary": zod.string(),
+  "experienceSkills": zod.array(zod.string()),
+  "availabilityPreferences": zod.array(zod.string()),
+  "followUpTasks": zod.array(zod.string())
+}),
+  "warnings": zod.array(zod.string()),
+  "importedAt": zod.date()
+}),
+  "duplicate": zod.boolean()
+})
+
+
+
+
+
+
+export const ReadCandidatePocketImportParams = zod.object({
+  "contactId": zod.coerce.number().int().min(1),
+  "importId": zod.coerce.number().int().min(1)
+})
+
+export const ReadCandidatePocketImportResponse = zod.object({
+  "import": zod.object({
+  "id": zod.number().int(),
+  "contactId": zod.number().int(),
+  "sourceUrl": zod.string(),
+  "sourceSha256": zod.string(),
+  "title": zod.string(),
+  "recordedDate": zod.string().nullable(),
+  "duration": zod.string().nullable(),
+  "sections": zod.object({
+  "interviewSummary": zod.string(),
+  "experienceSkills": zod.array(zod.string()),
+  "availabilityPreferences": zod.array(zod.string()),
+  "followUpTasks": zod.array(zod.string())
+}),
+  "warnings": zod.array(zod.string()),
+  "importedAt": zod.date()
+}),
+  "content": zod.object({
+  "sourceUrl": zod.string(),
+  "sourceSha256": zod.string(),
+  "title": zod.string(),
+  "recordedDate": zod.string().nullable(),
+  "duration": zod.string().nullable(),
+  "summary": zod.string(),
+  "actionItems": zod.array(zod.string()),
+  "transcript": zod.string(),
+  "sections": zod.object({
+  "interviewSummary": zod.string(),
+  "experienceSkills": zod.array(zod.string()),
+  "availabilityPreferences": zod.array(zod.string()),
+  "followUpTasks": zod.array(zod.string())
+}),
+  "warnings": zod.array(zod.string()),
+  "fetchedAt": zod.date(),
+  "expiresAt": zod.date()
+})
+})
+
+
+
+
+
+
+export const DeleteCandidatePocketImportParams = zod.object({
+  "contactId": zod.coerce.number().int().min(1),
+  "importId": zod.coerce.number().int().min(1)
+})
+
+export const DeleteCandidatePocketImportResponse = zod.object({
+  "deleted": zod.boolean()
+})
+
+
 /**
  * @summary Read the local-account-owned network observation compression path
  */

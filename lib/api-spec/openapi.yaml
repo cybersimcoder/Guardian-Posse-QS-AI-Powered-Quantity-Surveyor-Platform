@@ -48,6 +48,111 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /recruiting/contacts/{contactId}/pocket-imports/preview:
+    parameters:
+      - { name: contactId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: previewCandidatePocketImport
+      tags: [recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PocketLinkInput' }
+      responses:
+        '200':
+          description: Candidate-bound signed preview; no durable import yet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PocketPreviewResult' }
+        '400': { description: Invalid link }
+        '401': { description: Authentication required }
+        '404': { description: Owned candidate not found }
+        '413': { description: Source too large }
+        '422': { description: Shared content unavailable }
+        '429': { description: Preview request limit reached }
+        '502': { description: Pocket request failed }
+        '503': { description: Import storage unavailable }
+  /recruiting/contacts/{contactId}/pocket-imports:
+    parameters:
+      - { name: contactId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: listCandidatePocketImports
+      tags: [recruiting]
+      responses:
+        '200':
+          description: Owner-scoped confirmed imports
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [imports]
+                properties:
+                  imports: { type: array, items: { $ref: '#/components/schemas/PocketImportRecord' } }
+        '401': { description: Authentication required }
+        '404': { description: Owned candidate not found }
+        '503': { description: Import storage unavailable }
+    post:
+      operationId: confirmCandidatePocketImport
+      tags: [recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PocketConfirmation' }
+      responses:
+        '200':
+          description: Confirmed or existing exact-content import
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [import, duplicate]
+                properties:
+                  import: { $ref: '#/components/schemas/PocketImportRecord' }
+                  duplicate: { type: boolean }
+        '400': { description: Invalid candidate confirmation or signed preview }
+        '401': { description: Authentication required }
+        '404': { description: Owned candidate not found }
+        '410': { description: Preview expired }
+        '503': { description: Import storage unavailable }
+  /recruiting/contacts/{contactId}/pocket-imports/{importId}:
+    parameters:
+      - { name: contactId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: importId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: readCandidatePocketImport
+      tags: [recruiting]
+      responses:
+        '200':
+          description: Retained, checksum-verified source and organized content
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [import, content]
+                properties:
+                  import: { $ref: '#/components/schemas/PocketImportRecord' }
+                  content: { $ref: '#/components/schemas/PocketPreview' }
+        '401': { description: Authentication required }
+        '404': { description: Owned candidate or import not found }
+        '503': { description: Source unavailable or checksum mismatch }
+    delete:
+      operationId: deleteCandidatePocketImport
+      tags: [recruiting]
+      responses:
+        '200':
+          description: Retained source and metadata removed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted]
+                properties:
+                  deleted: { type: boolean }
+        '401': { description: Authentication required }
+        '404': { description: Owned candidate or import not found }
+        '503': { description: Deletion incomplete; retry safely }
   /platform/network-nucleus:
     get:
       operationId: getNetworkNucleusPath
@@ -4474,6 +4579,61 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    PocketLinkInput:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string, maxLength: 300 }
+    PocketConfirmation:
+      type: object
+      required: [previewToken, confirmCandidate]
+      properties:
+        previewToken: { type: string, maxLength: 1800000 }
+        confirmCandidate: { type: boolean, const: true }
+    PocketSections:
+      type: object
+      required: [interviewSummary, experienceSkills, availabilityPreferences, followUpTasks]
+      properties:
+        interviewSummary: { type: string }
+        experienceSkills: { type: array, items: { type: string } }
+        availabilityPreferences: { type: array, items: { type: string } }
+        followUpTasks: { type: array, items: { type: string } }
+    PocketPreview:
+      type: object
+      required: [sourceUrl, sourceSha256, title, recordedDate, duration, summary, actionItems, transcript, sections, warnings, fetchedAt, expiresAt]
+      properties:
+        sourceUrl: { type: string }
+        sourceSha256: { type: string }
+        title: { type: string }
+        recordedDate: { type: [string, 'null'] }
+        duration: { type: [string, 'null'] }
+        summary: { type: string }
+        actionItems: { type: array, items: { type: string } }
+        transcript: { type: string }
+        sections: { $ref: '#/components/schemas/PocketSections' }
+        warnings: { type: array, items: { type: string } }
+        fetchedAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+    PocketPreviewResult:
+      type: object
+      required: [previewToken, preview]
+      properties:
+        previewToken: { type: string }
+        preview: { $ref: '#/components/schemas/PocketPreview' }
+    PocketImportRecord:
+      type: object
+      required: [id, contactId, sourceUrl, sourceSha256, title, recordedDate, duration, sections, warnings, importedAt]
+      properties:
+        id: { type: integer }
+        contactId: { type: integer }
+        sourceUrl: { type: string }
+        sourceSha256: { type: string }
+        title: { type: string }
+        recordedDate: { type: [string, 'null'] }
+        duration: { type: [string, 'null'] }
+        sections: { $ref: '#/components/schemas/PocketSections' }
+        warnings: { type: array, items: { type: string } }
+        importedAt: { type: string, format: date-time }
     NetworkNucleusCollectionInput:
       type: object
       additionalProperties: false

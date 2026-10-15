@@ -45,6 +45,7 @@ import type {
   CnRefineInput,
   CnSummaryInput,
   CnUsage,
+  ConfirmCandidatePocketImport200,
   CreateBoqItemRequest,
   CreateClaimRequest,
   CreateMacHubNetworkDraftBody,
@@ -75,6 +76,7 @@ import type {
   DcglRegulatoryRunInput,
   DcglRegulatoryRunList,
   DcglRegulatoryRunResponse,
+  DeleteCandidatePocketImport200,
   EmptyObjectInput,
   ErrorEnvelope,
   FindRecruitingCandidateCrmLink200,
@@ -157,6 +159,7 @@ import type {
   LinkRecruitingHistoricalPipelineResumeBody,
   LinkRecruitingResumeCandidate200,
   LinkRecruitingResumeCandidateBody,
+  ListCandidatePocketImports200,
   ListCnAuditParams,
   ListCrmActivitiesParams,
   ListCrmCandidatesParams,
@@ -197,11 +200,15 @@ import type {
   Pi2EvidenceAccepted,
   Pi2EvidenceList,
   Pi2EvidenceReceipt,
+  PocketConfirmation,
+  PocketLinkInput,
+  PocketPreviewResult,
   ProgressClaim,
   Project,
   ProjectStats,
   Question,
   RadiationMeasurement,
+  ReadCandidatePocketImport200,
   RecruiterReadiness,
   RecruitingCareerApplicationEnvelope,
   RecruitingCareerApplicationInput,
@@ -263,6 +270,367 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getPreviewCandidatePocketImportUrl = (contactId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports/preview`
+}
+
+export const previewCandidatePocketImport = async (contactId: number,
+    pocketLinkInput: PocketLinkInput, options?: Parameters<typeof customFetch>[1]): Promise<PocketPreviewResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<PocketPreviewResult>(getPreviewCandidatePocketImportUrl(contactId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pocketLinkInput)
+  }
+);}
+
+
+
+
+
+export const getPreviewCandidatePocketImportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewCandidatePocketImport>>, TError,PreviewCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewCandidatePocketImport>>, TError,PreviewCandidatePocketImportMutationVariables, TContext> => {
+
+const mutationKey = ['previewCandidatePocketImport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewCandidatePocketImport>>, PreviewCandidatePocketImportMutationVariables> = (props) => {
+          const {contactId,data} = props ?? {};
+
+          return  previewCandidatePocketImport(contactId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewCandidatePocketImportMutationResult = NonNullable<Awaited<ReturnType<typeof previewCandidatePocketImport>>>
+    export type PreviewCandidatePocketImportMutationBody = BodyType<PocketLinkInput>
+    export type PreviewCandidatePocketImportMutationError = ErrorType<void>
+    export type PreviewCandidatePocketImportMutationVariables = {contactId: number;data: BodyType<PocketLinkInput>}
+
+    export const usePreviewCandidatePocketImport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewCandidatePocketImport>>, TError,PreviewCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof previewCandidatePocketImport>>,
+        TError,
+        PreviewCandidatePocketImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewCandidatePocketImportMutationOptions(options));
+    }
+
+export const getListCandidatePocketImportsUrl = (contactId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports`
+}
+
+export const listCandidatePocketImports = async (contactId: number, options?: Parameters<typeof customFetch>[1]): Promise<ListCandidatePocketImports200> => {
+
+  return customFetch<ListCandidatePocketImports200>(getListCandidatePocketImportsUrl(contactId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCandidatePocketImportsQueryKey = (contactId: number,) => {
+    return [
+    `/api/recruiting/contacts/${contactId}/pocket-imports`
+    ] as const;
+    }
+
+
+export const getListCandidatePocketImportsQueryOptions = <TData = Awaited<ReturnType<typeof listCandidatePocketImports>>, TError = ErrorType<void>>(contactId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCandidatePocketImports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCandidatePocketImportsQueryKey(contactId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCandidatePocketImports>>> = ({ signal }) => listCandidatePocketImports(contactId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: contactId !== null && contactId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCandidatePocketImports>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCandidatePocketImportsQueryResult = NonNullable<Awaited<ReturnType<typeof listCandidatePocketImports>>>
+export type ListCandidatePocketImportsQueryError = ErrorType<void>
+
+
+
+export function useListCandidatePocketImports<TData = Awaited<ReturnType<typeof listCandidatePocketImports>>, TError = ErrorType<void>>(
+ contactId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCandidatePocketImports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCandidatePocketImportsQueryOptions(contactId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getConfirmCandidatePocketImportUrl = (contactId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports`
+}
+
+export const confirmCandidatePocketImport = async (contactId: number,
+    pocketConfirmation: PocketConfirmation, options?: Parameters<typeof customFetch>[1]): Promise<ConfirmCandidatePocketImport200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ConfirmCandidatePocketImport200>(getConfirmCandidatePocketImportUrl(contactId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pocketConfirmation)
+  }
+);}
+
+
+
+
+
+export const getConfirmCandidatePocketImportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmCandidatePocketImport>>, TError,ConfirmCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmCandidatePocketImport>>, TError,ConfirmCandidatePocketImportMutationVariables, TContext> => {
+
+const mutationKey = ['confirmCandidatePocketImport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmCandidatePocketImport>>, ConfirmCandidatePocketImportMutationVariables> = (props) => {
+          const {contactId,data} = props ?? {};
+
+          return  confirmCandidatePocketImport(contactId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmCandidatePocketImportMutationResult = NonNullable<Awaited<ReturnType<typeof confirmCandidatePocketImport>>>
+    export type ConfirmCandidatePocketImportMutationBody = BodyType<PocketConfirmation>
+    export type ConfirmCandidatePocketImportMutationError = ErrorType<void>
+    export type ConfirmCandidatePocketImportMutationVariables = {contactId: number;data: BodyType<PocketConfirmation>}
+
+    export const useConfirmCandidatePocketImport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmCandidatePocketImport>>, TError,ConfirmCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmCandidatePocketImport>>,
+        TError,
+        ConfirmCandidatePocketImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmCandidatePocketImportMutationOptions(options));
+    }
+
+export const getReadCandidatePocketImportUrl = (contactId: number,
+    importId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports/${importId}`
+}
+
+export const readCandidatePocketImport = async (contactId: number,
+    importId: number, options?: Parameters<typeof customFetch>[1]): Promise<ReadCandidatePocketImport200> => {
+
+  return customFetch<ReadCandidatePocketImport200>(getReadCandidatePocketImportUrl(contactId,importId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadCandidatePocketImportQueryKey = (contactId: number,
+    importId: number,) => {
+    return [
+    `/api/recruiting/contacts/${contactId}/pocket-imports/${importId}`
+    ] as const;
+    }
+
+
+export const getReadCandidatePocketImportQueryOptions = <TData = Awaited<ReturnType<typeof readCandidatePocketImport>>, TError = ErrorType<void>>(contactId: number,
+    importId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readCandidatePocketImport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadCandidatePocketImportQueryKey(contactId,importId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readCandidatePocketImport>>> = ({ signal }) => readCandidatePocketImport(contactId,importId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: contactId !== null && contactId !== undefined && importId !== null && importId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readCandidatePocketImport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadCandidatePocketImportQueryResult = NonNullable<Awaited<ReturnType<typeof readCandidatePocketImport>>>
+export type ReadCandidatePocketImportQueryError = ErrorType<void>
+
+
+
+export function useReadCandidatePocketImport<TData = Awaited<ReturnType<typeof readCandidatePocketImport>>, TError = ErrorType<void>>(
+ contactId: number,
+    importId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readCandidatePocketImport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadCandidatePocketImportQueryOptions(contactId,importId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteCandidatePocketImportUrl = (contactId: number,
+    importId: number,) => {
+
+
+
+
+  return `/api/recruiting/contacts/${contactId}/pocket-imports/${importId}`
+}
+
+export const deleteCandidatePocketImport = async (contactId: number,
+    importId: number, options?: Parameters<typeof customFetch>[1]): Promise<DeleteCandidatePocketImport200> => {
+
+  return customFetch<DeleteCandidatePocketImport200>(getDeleteCandidatePocketImportUrl(contactId,importId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteCandidatePocketImportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCandidatePocketImport>>, TError,DeleteCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCandidatePocketImport>>, TError,DeleteCandidatePocketImportMutationVariables, TContext> => {
+
+const mutationKey = ['deleteCandidatePocketImport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCandidatePocketImport>>, DeleteCandidatePocketImportMutationVariables> = (props) => {
+          const {contactId,importId} = props ?? {};
+
+          return  deleteCandidatePocketImport(contactId,importId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCandidatePocketImportMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCandidatePocketImport>>>
+
+    export type DeleteCandidatePocketImportMutationError = ErrorType<void>
+    export type DeleteCandidatePocketImportMutationVariables = {contactId: number;importId: number}
+
+    export const useDeleteCandidatePocketImport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCandidatePocketImport>>, TError,DeleteCandidatePocketImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCandidatePocketImport>>,
+        TError,
+        DeleteCandidatePocketImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteCandidatePocketImportMutationOptions(options));
+    }
 
 export const getGetNetworkNucleusPathUrl = () => {
 
