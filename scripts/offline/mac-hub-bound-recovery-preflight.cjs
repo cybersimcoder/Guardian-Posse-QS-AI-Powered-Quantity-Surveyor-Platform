@@ -66,7 +66,7 @@ async function inspect(context, approval, deps = {}) {
   assertBinding(context, approval);
   const io = deps.fs || fs, uid = deps.uid ?? process.getuid();
   stage = "HUB_DIRECTORY_METADATA";
-  const home = io.realpathSync(deps.home || os.userInfo().homedir());
+  const home = io.realpathSync(deps.home || os.userInfo().homedir);
   recovery.requireDirectory(io, home, uid);
   recovery.requireDirectory(io, path.join(home, "GuardianPosseHub"), uid);
   stage = "SOCKET_METADATA";

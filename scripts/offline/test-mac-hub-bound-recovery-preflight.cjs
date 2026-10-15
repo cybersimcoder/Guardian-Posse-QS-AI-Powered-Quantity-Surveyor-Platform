@@ -42,9 +42,10 @@ test("changed socket identity or ownership is rejected", () => {
   for (const change of [{ dev: 2 }, { ino: 3 }, { uid: 0 }, { isSocket: () => false }])
     assert.throws(() => mod.verifySocket({ lstatSync: () => ({ ...stat, ...change }) }, client, 501));
 });
-test("full simulated preflight reads no config, writes nothing and retains separate review gaps", async () => {
+test("full simulated preflight uses the normal OS home lookup without config reads or writes", async t => {
   let sql = "", executions = [];
   const uid = 501, home = "/fixture/home", data = "/fixture/data";
+  t.mock.method(require("node:os"), "userInfo", () => ({ homedir: home }));
   const socket = "/fixture/socket", tools = "/opt/homebrew/Cellar/postgresql@16/16.14_2/bin";
   const volume = { VolumeUUID: "AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE", FileVault: true };
   const dir = { uid, mode: 0o700, isDirectory: () => true, isSymbolicLink: () => false };
@@ -81,7 +82,7 @@ test("full simulated preflight reads no config, writes nothing and retains separ
     assert.equal(db, context.database); sql = query;
     return { databaseOid: "42", recovery: v };
   } };
-  const deps = { uid, home, fs: io, execute, now: new Date("2026-10-14T12:00:00Z") };
+  const deps = { uid, fs: io, execute, now: new Date("2026-10-14T12:00:00Z") };
   const result = await mod.inspect(ctx, approval, deps);
   assert.equal(result.status, "BOUND_RECOVERY_PREFLIGHT_REQUIRES_REVIEW");
   assert.deepEqual(result.failedChecks, ["noCustomFunctions"]);
@@ -91,6 +92,18 @@ test("full simulated preflight reads no config, writes nothing and retains separ
   assert.doesNotMatch(JSON.stringify(result), /fixture_db|fixture\/data|123456/);
   v.customFunctions = 0;
   assert.equal((await mod.inspect(ctx, approval, deps)).status, "BOUND_RECOVERY_PREFLIGHT_METADATA_OBSERVED");
+  // Exercise the delivered loader too, without the test-only home override.
+  const delivery = require("./build-mac-hub-bound-recovery-preflight-command.cjs").build(approval);
+  const invocation = delivery.script.indexOf("observer.collect(");
+  assert.ok(invocation > 0);
+  const bundled = await require("node:vm").runInNewContext(
+    delivery.script.slice(0, invocation) +
+      "\nobserver.inspect(fixtureContext, fixtureApproval, fixtureDeps);",
+    { require, process: { argv: ["node"] },
+      fixtureContext: ctx, fixtureApproval: approval, fixtureDeps: deps });
+  assert.equal(bundled.status, "BOUND_RECOVERY_PREFLIGHT_METADATA_OBSERVED");
+  assert.equal(bundled.backupCreated, false);
+  assert.equal(bundled.restoreExecuted, false);
   assert.ok(executions.every(([tool, args]) =>
     !/pg_(?:dump|restore)$/.test(tool) || args.join(" ") === "--version"));
   await assert.rejects(mod.inspect(ctx, approval, { ...deps,

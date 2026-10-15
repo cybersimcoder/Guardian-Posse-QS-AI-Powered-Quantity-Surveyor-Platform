@@ -2566,3 +2566,17 @@ mtime_ms = 1792028234610
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a1186d07-b481-423a-83ce-f8047c2c0dbf/8448ad3c-449c-49cc-ac9d-ae82d6e87b60"
 storage_version_token = "1792028254067469"
 content_type = "text/html"
+
+[[outputs]]
+id = "VDFKhrj4tB4ldwrkDEy6I"
+uri = "file://generated-artifacts/merge-continuation/macbook-bound-recovery-corrected.html"
+type = "html"
+title = "MacBook Hub — Corrected Recovery Preflight"
+description = "Corrected home-directory lookup, tested through the delivered loader. Read-only prerequisite check with the same database pins and safe failure reporting; no backup, restore, account, configuration, key or service changes."
+logical_id = "f9e6a7e0-b87e-4fa0-ae42-2f8f6f87bec1"
+content_hash = "sha256:20e7b822c175fa111bb1b0c497f04dfcc8a06a0ab6b30f5ae074bdff08850d78"
+size = 67491
+mtime_ms = 1792029109895
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f9e6a7e0-b87e-4fa0-ae42-2f8f6f87bec1/709526fa-e704-4210-8104-7b215bba2317"
+storage_version_token = "1792029128931981"
+content_type = "text/html"
