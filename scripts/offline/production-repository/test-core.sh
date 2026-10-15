@@ -6,6 +6,7 @@ pnpm --filter @guardian-posse/nucleus-sdk run build
 pnpm --filter @guardian-posse/nucleus-sdk run test
 pnpm run test:mac-nucleus-build
 node --test scripts/offline/test-full-hub-links.mjs
+node --test scripts/offline/test-mac-nucleus-publisher-readonly.cjs
 pnpm --filter @workspace/guardian-qs exec vitest run \
   src/lib/local-operator.test.tsx
 # A fresh disposable database is mandatory, and workers run sequentially:
