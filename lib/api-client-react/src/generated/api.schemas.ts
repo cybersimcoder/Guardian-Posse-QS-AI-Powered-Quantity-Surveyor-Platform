@@ -5,6 +5,145 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type StaffedAssignmentFieldsStatus = typeof StaffedAssignmentFieldsStatus[keyof typeof StaffedAssignmentFieldsStatus];
+
+
+export const StaffedAssignmentFieldsStatus = {
+  active: 'active',
+  available: 'available',
+  ended: 'ended',
+  needs_review: 'needs_review',
+} as const;
+
+export interface StaffedAssignmentFields {
+  /** @maxLength 300 */
+  clientName: string;
+  /** @maxLength 300 */
+  roleTitle: string;
+  /** @maxLength 300 */
+  location: string;
+  /** @nullable */
+  startDate: string | null;
+  /** @nullable */
+  endDate: string | null;
+  status: StaffedAssignmentFieldsStatus;
+  /** @maxLength 10000 */
+  notes: string;
+  confirmed: true;
+}
+
+export type StaffedEmployeeInput = StaffedAssignmentFields & ({
+  /** @minimum 1 */
+  contactId?: number;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  fullName?: string;
+  /**
+     * @maxLength 320
+     * @nullable
+     */
+  email?: string | null;
+});
+
+export type StaffedEmployeeUpdate = StaffedAssignmentFields & ({
+  /** @minimum 1 */
+  version: number;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  preferredResumeId: number | null;
+});
+
+export interface StaffedEmployeeArchive {
+  /** @minimum 1 */
+  version: number;
+  archived: boolean;
+}
+
+export type StaffedEmployeeStatus = typeof StaffedEmployeeStatus[keyof typeof StaffedEmployeeStatus];
+
+
+export const StaffedEmployeeStatus = {
+  active: 'active',
+  available: 'available',
+  ended: 'ended',
+  needs_review: 'needs_review',
+} as const;
+
+export interface StaffedEmployee {
+  id: number;
+  contactId: number;
+  fullName: string;
+  /** @nullable */
+  email: string | null;
+  clientName: string;
+  roleTitle: string;
+  location: string;
+  /** @nullable */
+  startDate: string | null;
+  /** @nullable */
+  endDate: string | null;
+  status: StaffedEmployeeStatus;
+  notes: string;
+  /** @nullable */
+  preferredResumeId: number | null;
+  version: number;
+  /** @nullable */
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StaffedEmployeeResult {
+  employee: StaffedEmployee;
+}
+
+/**
+ * @nullable
+ */
+export type StaffedResumeParsed = {
+  /** @nullable */
+  fullName?: string | null;
+} | null;
+
+export interface StaffedResume {
+  id: number;
+  filename: string;
+  createdAt: string;
+  originalAvailable: boolean;
+  /** @nullable */
+  parsed: StaffedResumeParsed;
+}
+
+export type StaffedHistoryEventKind = typeof StaffedHistoryEventKind[keyof typeof StaffedHistoryEventKind];
+
+
+export const StaffedHistoryEventKind = {
+  created: 'created',
+  updated: 'updated',
+  archived: 'archived',
+  restored: 'restored',
+} as const;
+
+/**
+ * @nullable
+ */
+export type StaffedHistoryEventBefore = { [key: string]: unknown } | null;
+
+export type StaffedHistoryEventAfter = { [key: string]: unknown };
+
+export interface StaffedHistoryEvent {
+  id: number;
+  kind: StaffedHistoryEventKind;
+  recordedAt: string;
+  /** @nullable */
+  before: StaffedHistoryEventBefore;
+  after: StaffedHistoryEventAfter;
+}
+
 export interface PocketLinkInput {
   /** @maxLength 300 */
   url: string;
@@ -4916,6 +5055,16 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ListStaffedEmployees200 = {
+  employees: StaffedEmployee[];
+};
+
+export type ReadStaffedEmployee200 = {
+  employee: StaffedEmployee;
+  resumes: StaffedResume[];
+  history: StaffedHistoryEvent[];
+};
 
 export type ListCandidatePocketImports200 = {
   imports: PocketImportRecord[];

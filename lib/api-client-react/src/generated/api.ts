@@ -173,6 +173,7 @@ import type {
   ListPhotosParams,
   ListPi2CampaignOwnerBindings200,
   ListPi2EvidenceOwnerCandidates200,
+  ListStaffedEmployees200,
   LocalGovernorEvidence,
   LocalGovernorProjectInput,
   LocalGovernorProjectList,
@@ -209,6 +210,7 @@ import type {
   Question,
   RadiationMeasurement,
   ReadCandidatePocketImport200,
+  ReadStaffedEmployee200,
   RecruiterReadiness,
   RecruitingCareerApplicationEnvelope,
   RecruitingCareerApplicationInput,
@@ -229,6 +231,10 @@ import type {
   SpiderClawOverwatchObservationEnvelope,
   SpiderClawOverwatchObserveInput,
   SpiderClawOverwatchPublicCatalog,
+  StaffedEmployeeArchive,
+  StaffedEmployeeInput,
+  StaffedEmployeeResult,
+  StaffedEmployeeUpdate,
   StatisticalTestResult,
   StitchJob,
   StitchRequest,
@@ -270,6 +276,366 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListStaffedEmployeesUrl = () => {
+
+
+
+
+  return `/api/recruiting/employees`
+}
+
+export const listStaffedEmployees = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListStaffedEmployees200> => {
+
+  return customFetch<ListStaffedEmployees200>(getListStaffedEmployeesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListStaffedEmployeesQueryKey = () => {
+    return [
+    `/api/recruiting/employees`
+    ] as const;
+    }
+
+
+export const getListStaffedEmployeesQueryOptions = <TData = Awaited<ReturnType<typeof listStaffedEmployees>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listStaffedEmployees>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListStaffedEmployeesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listStaffedEmployees>>> = ({ signal }) => listStaffedEmployees({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listStaffedEmployees>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListStaffedEmployeesQueryResult = NonNullable<Awaited<ReturnType<typeof listStaffedEmployees>>>
+export type ListStaffedEmployeesQueryError = ErrorType<void>
+
+
+
+export function useListStaffedEmployees<TData = Awaited<ReturnType<typeof listStaffedEmployees>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listStaffedEmployees>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListStaffedEmployeesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateStaffedEmployeeUrl = () => {
+
+
+
+
+  return `/api/recruiting/employees`
+}
+
+export const createStaffedEmployee = async (staffedEmployeeInput: StaffedEmployeeInput, options?: Parameters<typeof customFetch>[1]): Promise<StaffedEmployeeResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<StaffedEmployeeResult>(getCreateStaffedEmployeeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(staffedEmployeeInput)
+  }
+);}
+
+
+
+
+
+export const getCreateStaffedEmployeeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStaffedEmployee>>, TError,CreateStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createStaffedEmployee>>, TError,CreateStaffedEmployeeMutationVariables, TContext> => {
+
+const mutationKey = ['createStaffedEmployee'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createStaffedEmployee>>, CreateStaffedEmployeeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createStaffedEmployee(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateStaffedEmployeeMutationResult = NonNullable<Awaited<ReturnType<typeof createStaffedEmployee>>>
+    export type CreateStaffedEmployeeMutationBody = BodyType<StaffedEmployeeInput>
+    export type CreateStaffedEmployeeMutationError = ErrorType<void>
+    export type CreateStaffedEmployeeMutationVariables = {data: BodyType<StaffedEmployeeInput>}
+
+    export const useCreateStaffedEmployee = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStaffedEmployee>>, TError,CreateStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createStaffedEmployee>>,
+        TError,
+        CreateStaffedEmployeeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateStaffedEmployeeMutationOptions(options));
+    }
+
+export const getReadStaffedEmployeeUrl = (employeeId: number,) => {
+
+
+
+
+  return `/api/recruiting/employees/${employeeId}`
+}
+
+export const readStaffedEmployee = async (employeeId: number, options?: Parameters<typeof customFetch>[1]): Promise<ReadStaffedEmployee200> => {
+
+  return customFetch<ReadStaffedEmployee200>(getReadStaffedEmployeeUrl(employeeId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadStaffedEmployeeQueryKey = (employeeId: number,) => {
+    return [
+    `/api/recruiting/employees/${employeeId}`
+    ] as const;
+    }
+
+
+export const getReadStaffedEmployeeQueryOptions = <TData = Awaited<ReturnType<typeof readStaffedEmployee>>, TError = ErrorType<void>>(employeeId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readStaffedEmployee>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadStaffedEmployeeQueryKey(employeeId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readStaffedEmployee>>> = ({ signal }) => readStaffedEmployee(employeeId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: employeeId !== null && employeeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readStaffedEmployee>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadStaffedEmployeeQueryResult = NonNullable<Awaited<ReturnType<typeof readStaffedEmployee>>>
+export type ReadStaffedEmployeeQueryError = ErrorType<void>
+
+
+
+export function useReadStaffedEmployee<TData = Awaited<ReturnType<typeof readStaffedEmployee>>, TError = ErrorType<void>>(
+ employeeId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readStaffedEmployee>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadStaffedEmployeeQueryOptions(employeeId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateStaffedEmployeeUrl = (employeeId: number,) => {
+
+
+
+
+  return `/api/recruiting/employees/${employeeId}`
+}
+
+export const updateStaffedEmployee = async (employeeId: number,
+    staffedEmployeeUpdate: StaffedEmployeeUpdate, options?: Parameters<typeof customFetch>[1]): Promise<StaffedEmployeeResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<StaffedEmployeeResult>(getUpdateStaffedEmployeeUrl(employeeId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(staffedEmployeeUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateStaffedEmployeeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStaffedEmployee>>, TError,UpdateStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateStaffedEmployee>>, TError,UpdateStaffedEmployeeMutationVariables, TContext> => {
+
+const mutationKey = ['updateStaffedEmployee'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateStaffedEmployee>>, UpdateStaffedEmployeeMutationVariables> = (props) => {
+          const {employeeId,data} = props ?? {};
+
+          return  updateStaffedEmployee(employeeId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateStaffedEmployeeMutationResult = NonNullable<Awaited<ReturnType<typeof updateStaffedEmployee>>>
+    export type UpdateStaffedEmployeeMutationBody = BodyType<StaffedEmployeeUpdate>
+    export type UpdateStaffedEmployeeMutationError = ErrorType<void>
+    export type UpdateStaffedEmployeeMutationVariables = {employeeId: number;data: BodyType<StaffedEmployeeUpdate>}
+
+    export const useUpdateStaffedEmployee = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStaffedEmployee>>, TError,UpdateStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateStaffedEmployee>>,
+        TError,
+        UpdateStaffedEmployeeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateStaffedEmployeeMutationOptions(options));
+    }
+
+export const getArchiveStaffedEmployeeUrl = (employeeId: number,) => {
+
+
+
+
+  return `/api/recruiting/employees/${employeeId}/archive`
+}
+
+export const archiveStaffedEmployee = async (employeeId: number,
+    staffedEmployeeArchive: StaffedEmployeeArchive, options?: Parameters<typeof customFetch>[1]): Promise<StaffedEmployeeResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<StaffedEmployeeResult>(getArchiveStaffedEmployeeUrl(employeeId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(staffedEmployeeArchive)
+  }
+);}
+
+
+
+
+
+export const getArchiveStaffedEmployeeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveStaffedEmployee>>, TError,ArchiveStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof archiveStaffedEmployee>>, TError,ArchiveStaffedEmployeeMutationVariables, TContext> => {
+
+const mutationKey = ['archiveStaffedEmployee'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof archiveStaffedEmployee>>, ArchiveStaffedEmployeeMutationVariables> = (props) => {
+          const {employeeId,data} = props ?? {};
+
+          return  archiveStaffedEmployee(employeeId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ArchiveStaffedEmployeeMutationResult = NonNullable<Awaited<ReturnType<typeof archiveStaffedEmployee>>>
+    export type ArchiveStaffedEmployeeMutationBody = BodyType<StaffedEmployeeArchive>
+    export type ArchiveStaffedEmployeeMutationError = ErrorType<void>
+    export type ArchiveStaffedEmployeeMutationVariables = {employeeId: number;data: BodyType<StaffedEmployeeArchive>}
+
+    export const useArchiveStaffedEmployee = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveStaffedEmployee>>, TError,ArchiveStaffedEmployeeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof archiveStaffedEmployee>>,
+        TError,
+        ArchiveStaffedEmployeeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getArchiveStaffedEmployeeMutationOptions(options));
+    }
 
 export const getPreviewCandidatePocketImportUrl = (contactId: number,) => {
 

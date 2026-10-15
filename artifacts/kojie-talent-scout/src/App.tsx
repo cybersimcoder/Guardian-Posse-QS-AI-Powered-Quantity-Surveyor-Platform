@@ -30,6 +30,7 @@ import Feedback from "@/pages/app/Feedback";
 import Finder from "@/pages/app/Finder";
 import Pipeline from "@/pages/app/Pipeline";
 import ResumeVault from "@/pages/app/ResumeVault";
+import StaffedEmployees from "@/pages/app/StaffedEmployees";
 import Scorecard from "@/pages/app/Scorecard";
 import Calls from "@/pages/app/Calls";
 import MoodBoards from "@/pages/app/MoodBoards";
@@ -360,6 +361,7 @@ function Router() {
       <Route path="/app/feedback">{() => <Protected><Feedback /></Protected>}</Route>
       <Route path="/app/finder">{() => <Protected><Finder /></Protected>}</Route>
       <Route path="/app/pipeline">{() => <Protected><Pipeline /></Protected>}</Route>
+      <Route path="/app/employees">{() => <Protected><StaffedEmployees /></Protected>}</Route>
       <Route path="/app/vault">{() => <Protected><ResumeVault /></Protected>}</Route>
       <Route path="/app/scorecard">{() => <Protected><Scorecard /></Protected>}</Route>
       <Route path="/app/morning-brief">{() => <Protected><MorningBrief /></Protected>}</Route>

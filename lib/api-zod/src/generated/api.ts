@@ -8,6 +8,217 @@
 import * as zod from 'zod';
 
 
+export const ListStaffedEmployeesResponse = zod.object({
+  "employees": zod.array(zod.object({
+  "id": zod.number().int(),
+  "contactId": zod.number().int(),
+  "fullName": zod.string(),
+  "email": zod.string().nullable(),
+  "clientName": zod.string(),
+  "roleTitle": zod.string(),
+  "location": zod.string(),
+  "startDate": zod.string().nullable(),
+  "endDate": zod.string().nullable(),
+  "status": zod.enum(['active', 'available', 'ended', 'needs_review']),
+  "notes": zod.string(),
+  "preferredResumeId": zod.number().int().nullable(),
+  "version": zod.number().int(),
+  "archivedAt": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+})
+
+
+export const createStaffedEmployeeBodyOneClientNameMax = 300;
+
+export const createStaffedEmployeeBodyOneRoleTitleMax = 300;
+
+export const createStaffedEmployeeBodyOneLocationMax = 300;
+
+export const createStaffedEmployeeBodyOneNotesMax = 10000;
+
+
+export const createStaffedEmployeeBodyTwoFullNameMax = 300;
+
+export const createStaffedEmployeeBodyTwoEmailMax = 320;
+
+
+
+export const CreateStaffedEmployeeBody = zod.object({
+  "clientName": zod.string().max(createStaffedEmployeeBodyOneClientNameMax),
+  "roleTitle": zod.string().max(createStaffedEmployeeBodyOneRoleTitleMax),
+  "location": zod.string().max(createStaffedEmployeeBodyOneLocationMax),
+  "startDate": zod.string().nullable(),
+  "endDate": zod.string().nullable(),
+  "status": zod.enum(['active', 'available', 'ended', 'needs_review']),
+  "notes": zod.string().max(createStaffedEmployeeBodyOneNotesMax),
+  "confirmed": zod.literal(true)
+}).and(zod.object({
+  "contactId": zod.number().int().min(1).optional(),
+  "fullName": zod.string().min(1).max(createStaffedEmployeeBodyTwoFullNameMax).optional(),
+  "email": zod.string().max(createStaffedEmployeeBodyTwoEmailMax).nullish()
+}))
+
+export const CreateStaffedEmployeeResponse = zod.object({
+  "employee": zod.object({
+  "id": zod.number().int(),
+  "contactId": zod.number().int(),
+  "fullName": zod.string(),
+  "email": zod.string().nullable(),
+  "clientName": zod.string(),
+  "roleTitle": zod.string(),
+  "location": zod.string(),
+  "startDate": zod.string().nullable(),
+  "endDate": zod.string().nullable(),
+  "status": zod.enum(['active', 'available', 'ended', 'needs_review']),
+  "notes": zod.string(),
+  "preferredResumeId": zod.number().int().nullable(),
+  "version": zod.number().int(),
+  "archivedAt": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+})
+
+
+
+
+
+export const ReadStaffedEmployeeParams = zod.object({
+  "employeeId": zod.coerce.number().int().min(1)
+})
+
+export const ReadStaffedEmployeeResponse = zod.object({
+  "employee": zod.object({
+  "id": zod.number().int(),
+  "contactId": zod.number().int(),
+  "fullName": zod.string(),
+  "email": zod.string().nullable(),
+  "clientName": zod.string(),
+  "roleTitle": zod.string(),
+  "location": zod.string(),
+  "startDate": zod.string().nullable(),
+  "endDate": zod.string().nullable(),
+  "status": zod.enum(['active', 'available', 'ended', 'needs_review']),
+  "notes": zod.string(),
+  "preferredResumeId": zod.number().int().nullable(),
+  "version": zod.number().int(),
+  "archivedAt": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}),
+  "resumes": zod.array(zod.object({
+  "id": zod.number().int(),
+  "filename": zod.string(),
+  "createdAt": zod.string(),
+  "originalAvailable": zod.boolean(),
+  "parsed": zod.object({
+  "fullName": zod.string().nullish()
+}).nullable()
+})),
+  "history": zod.array(zod.object({
+  "id": zod.number().int(),
+  "kind": zod.enum(['created', 'updated', 'archived', 'restored']),
+  "recordedAt": zod.string(),
+  "before": zod.record(zod.string(), zod.unknown()).nullable(),
+  "after": zod.record(zod.string(), zod.unknown())
+}))
+})
+
+
+
+
+
+export const UpdateStaffedEmployeeParams = zod.object({
+  "employeeId": zod.coerce.number().int().min(1)
+})
+
+export const updateStaffedEmployeeBodyOneClientNameMax = 300;
+
+export const updateStaffedEmployeeBodyOneRoleTitleMax = 300;
+
+export const updateStaffedEmployeeBodyOneLocationMax = 300;
+
+export const updateStaffedEmployeeBodyOneNotesMax = 10000;
+
+
+
+
+
+export const UpdateStaffedEmployeeBody = zod.object({
+  "clientName": zod.string().max(updateStaffedEmployeeBodyOneClientNameMax),
+  "roleTitle": zod.string().max(updateStaffedEmployeeBodyOneRoleTitleMax),
+  "location": zod.string().max(updateStaffedEmployeeBodyOneLocationMax),
+  "startDate": zod.string().nullable(),
+  "endDate": zod.string().nullable(),
+  "status": zod.enum(['active', 'available', 'ended', 'needs_review']),
+  "notes": zod.string().max(updateStaffedEmployeeBodyOneNotesMax),
+  "confirmed": zod.literal(true)
+}).and(zod.object({
+  "version": zod.number().int().min(1),
+  "preferredResumeId": zod.number().int().min(1).nullable()
+}))
+
+export const UpdateStaffedEmployeeResponse = zod.object({
+  "employee": zod.object({
+  "id": zod.number().int(),
+  "contactId": zod.number().int(),
+  "fullName": zod.string(),
+  "email": zod.string().nullable(),
+  "clientName": zod.string(),
+  "roleTitle": zod.string(),
+  "location": zod.string(),
+  "startDate": zod.string().nullable(),
+  "endDate": zod.string().nullable(),
+  "status": zod.enum(['active', 'available', 'ended', 'needs_review']),
+  "notes": zod.string(),
+  "preferredResumeId": zod.number().int().nullable(),
+  "version": zod.number().int(),
+  "archivedAt": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+})
+
+
+
+
+
+export const ArchiveStaffedEmployeeParams = zod.object({
+  "employeeId": zod.coerce.number().int().min(1)
+})
+
+
+
+
+export const ArchiveStaffedEmployeeBody = zod.object({
+  "version": zod.number().int().min(1),
+  "archived": zod.boolean()
+})
+
+export const ArchiveStaffedEmployeeResponse = zod.object({
+  "employee": zod.object({
+  "id": zod.number().int(),
+  "contactId": zod.number().int(),
+  "fullName": zod.string(),
+  "email": zod.string().nullable(),
+  "clientName": zod.string(),
+  "roleTitle": zod.string(),
+  "location": zod.string(),
+  "startDate": zod.string().nullable(),
+  "endDate": zod.string().nullable(),
+  "status": zod.enum(['active', 'available', 'ended', 'needs_review']),
+  "notes": zod.string(),
+  "preferredResumeId": zod.number().int().nullable(),
+  "version": zod.number().int(),
+  "archivedAt": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+})
+
+
 
 
 

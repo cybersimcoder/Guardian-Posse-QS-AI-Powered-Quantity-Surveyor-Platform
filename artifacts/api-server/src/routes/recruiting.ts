@@ -46,6 +46,7 @@ import { ensureScoutPriorityTables } from "../services/scoutPriorities.js";
 import { ensureCareerTables, savePersonalResume, storeResumeOriginal, clearPersonalPrimary, assertNoDuplicateResume } from "../services/recruitingCareer.js";
 import { resumeStorageReady } from "../services/resumeStorageReadiness.js";
 import { createPocketImportRouter } from "./recruitingPocket.js";
+import { createStaffedEmployeesRouter } from "./recruitingStaffedEmployees.js";
 import { createCareerRouter } from "./recruiting-career.js";
 import { createVaultManagementRouter } from "./recruiting-vault-management.js";
 import { applyVaultAnnotation, vaultAnnotations, vaultAnnotationMatch, vaultDocumentVisible, cleanVaultOriginals } from "../services/recruitingVaultManagement.js";
@@ -5754,6 +5755,7 @@ router.get("/recruiting/scouts/:id/match-resumes", async (req, res) => {
 
 router.use(createVaultManagementRouter(ownerOf));
 router.use(createPocketImportRouter(ownerOf));
+router.use(createStaffedEmployeesRouter(ownerOf));
 router.use(createCareerRouter({
   ownerOf,
   loadScoutForOwner,

@@ -48,6 +48,103 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /recruiting/employees:
+    get:
+      operationId: listStaffedEmployees
+      tags: [recruiting]
+      responses:
+        '200':
+          description: Owned staffing assignments, including archived and past records
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [employees]
+                properties:
+                  employees: { type: array, items: { $ref: '#/components/schemas/StaffedEmployee' } }
+        '401': { description: Authentication required }
+        '503': { description: Staffing storage unavailable }
+    post:
+      operationId: createStaffedEmployee
+      tags: [recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StaffedEmployeeInput' }
+      responses:
+        '200':
+          description: Staffing assignment retained for the confirmed person
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffedEmployeeResult' }
+        '400': { description: Invalid assignment or confirmation }
+        '401': { description: Authentication required }
+        '404': { description: Owned person not found }
+        '409': { description: Existing person requires confirmation or duplicate assignment }
+        '503': { description: Staffing or candidate-history storage unavailable }
+  /recruiting/employees/{employeeId}:
+    parameters:
+      - { name: employeeId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: readStaffedEmployee
+      tags: [recruiting]
+      responses:
+        '200':
+          description: Assignment, retained resume versions and staffing history
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [employee, resumes, history]
+                properties:
+                  employee: { $ref: '#/components/schemas/StaffedEmployee' }
+                  resumes: { type: array, items: { $ref: '#/components/schemas/StaffedResume' } }
+                  history: { type: array, items: { $ref: '#/components/schemas/StaffedHistoryEvent' } }
+        '401': { description: Authentication required }
+        '404': { description: Owned assignment not found }
+        '503': { description: Staffing storage unavailable }
+    patch:
+      operationId: updateStaffedEmployee
+      tags: [recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StaffedEmployeeUpdate' }
+      responses:
+        '200':
+          description: Updated assignment with retained prior state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffedEmployeeResult' }
+        '400': { description: Invalid assignment or confirmation or resume binding }
+        '401': { description: Authentication required }
+        '404': { description: Owned assignment not found }
+        '409': { description: Version conflict or duplicate assignment }
+        '503': { description: Staffing storage unavailable }
+  /recruiting/employees/{employeeId}/archive:
+    parameters:
+      - { name: employeeId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: archiveStaffedEmployee
+      tags: [recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StaffedEmployeeArchive' }
+      responses:
+        '200':
+          description: Assignment archived or restored; person and resume history unchanged
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffedEmployeeResult' }
+        '400': { description: Invalid request }
+        '401': { description: Authentication required }
+        '404': { description: Owned assignment not found }
+        '409': { description: Version conflict or duplicate active assignment }
+        '503': { description: Staffing storage unavailable }
   /recruiting/contacts/{contactId}/pocket-imports/preview:
     parameters:
       - { name: contactId, in: path, required: true, schema: { type: integer, minimum: 1 } }
@@ -4579,6 +4676,86 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    StaffedAssignmentFields:
+      type: object
+      required: [clientName, roleTitle, location, startDate, endDate, status, notes, confirmed]
+      properties:
+        clientName: { type: string, maxLength: 300 }
+        roleTitle: { type: string, maxLength: 300 }
+        location: { type: string, maxLength: 300 }
+        startDate: { type: [string, 'null'] }
+        endDate: { type: [string, 'null'] }
+        status: { type: string, enum: [active, available, ended, needs_review] }
+        notes: { type: string, maxLength: 10000 }
+        confirmed: { type: boolean, const: true }
+    StaffedEmployeeInput:
+      allOf:
+        - { $ref: '#/components/schemas/StaffedAssignmentFields' }
+        - type: object
+          properties:
+            contactId: { type: integer, minimum: 1 }
+            fullName: { type: string, minLength: 1, maxLength: 300 }
+            email: { type: [string, 'null'], maxLength: 320 }
+    StaffedEmployeeUpdate:
+      allOf:
+        - { $ref: '#/components/schemas/StaffedAssignmentFields' }
+        - type: object
+          required: [version, preferredResumeId]
+          properties:
+            version: { type: integer, minimum: 1 }
+            preferredResumeId: { type: [integer, 'null'], minimum: 1 }
+    StaffedEmployeeArchive:
+      type: object
+      required: [version, archived]
+      properties:
+        version: { type: integer, minimum: 1 }
+        archived: { type: boolean }
+    StaffedEmployee:
+      type: object
+      required: [id, contactId, fullName, email, clientName, roleTitle, location, startDate, endDate, status, notes, preferredResumeId, version, archivedAt, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        contactId: { type: integer }
+        fullName: { type: string }
+        email: { type: [string, 'null'] }
+        clientName: { type: string }
+        roleTitle: { type: string }
+        location: { type: string }
+        startDate: { type: [string, 'null'] }
+        endDate: { type: [string, 'null'] }
+        status: { type: string, enum: [active, available, ended, needs_review] }
+        notes: { type: string }
+        preferredResumeId: { type: [integer, 'null'] }
+        version: { type: integer }
+        archivedAt: { type: [string, 'null'] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+    StaffedEmployeeResult:
+      type: object
+      required: [employee]
+      properties:
+        employee: { $ref: '#/components/schemas/StaffedEmployee' }
+    StaffedResume:
+      type: object
+      required: [id, filename, createdAt, originalAvailable, parsed]
+      properties:
+        id: { type: integer }
+        filename: { type: string }
+        createdAt: { type: string }
+        originalAvailable: { type: boolean }
+        parsed:
+          type: [object, 'null']
+          properties:
+            fullName: { type: [string, 'null'] }
+    StaffedHistoryEvent:
+      type: object
+      required: [id, kind, recordedAt, before, after]
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [created, updated, archived, restored] }
+        recordedAt: { type: string }
+        before: { type: [object, 'null'], additionalProperties: true }
+        after: { type: object, additionalProperties: true }
     PocketLinkInput:
       type: object
       required: [url]

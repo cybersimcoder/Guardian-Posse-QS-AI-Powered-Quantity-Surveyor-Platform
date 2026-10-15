@@ -77,3 +77,13 @@ staffed,” specifically for candidates who have been hired.
 adding staffed-employee organization. Do not assume a historical hired stage
 establishes a current active assignment; roster provenance and current status
 need to remain explicit.
+
+The user confirmed that the current staffed-employee roster is outside Talent
+Scout; the external system or file format has not been identified.
+
+**Why:** The user selected “Outside Talent Scout” when asked where the current
+roster is kept.
+
+**How to apply:** Keep intake grounded in supplied records and explicit person
+matching. Do not backfill an employee roster from historical hired stages,
+invent sample employees, or assume an external payroll/HR integration exists.

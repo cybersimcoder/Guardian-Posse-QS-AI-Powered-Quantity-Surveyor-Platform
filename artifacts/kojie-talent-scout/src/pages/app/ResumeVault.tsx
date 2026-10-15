@@ -159,6 +159,7 @@ function ResumeVault() {
         </div>
         <div>
           <h1 className="text-2xl font-semibold text-foreground">Resume Vault</h1>
+          <Link href="/app/employees" className="text-xs text-primary hover:underline" data-testid="link-staffed-employees">Staffed Employees: people already deployed to clients</Link>
           <p className="text-sm text-muted-foreground">
             Search every resume on file — candidate uploads, your primary resume, and
             job-board applications — by name, email, phone, skill, filename, or any text.
