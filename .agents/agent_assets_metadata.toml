@@ -2524,3 +2524,17 @@ mtime_ms = 1792026862018
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8c90925e-0934-44cc-be59-d5d7f183e3b0/451c886f-39f6-4c1a-9054-5de1f3711830"
 storage_version_token = "1792026942482735"
 content_type = "text/html"
+
+[[outputs]]
+id = "U8L0zTi3QEIGtvYiOIhhK"
+uri = "file://generated-artifacts/merge-continuation/macbook-protected-target-comparison.html"
+type = "html"
+title = "MacBook Hub — Protected Database-Target Comparison"
+description = "Copyable comparison pinned to the observed cluster/API database. Reads protected .env.offline locally to compare only its database target; emits no credentials or database names, and performs no service/data/configuration changes."
+logical_id = "1df9d4dd-d84e-456b-bf39-19d12c36cff4"
+content_hash = "sha256:59fc0c062eb85581827339700bf6f18e539640d60b65fa5ff48ed8c9079c8691"
+size = 38805
+mtime_ms = 1792027416594
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1df9d4dd-d84e-456b-bf39-19d12c36cff4/0cfa9965-40c4-4d35-aa25-0377331e8c14"
+storage_version_token = "1792027440888030"
+content_type = "text/html"
