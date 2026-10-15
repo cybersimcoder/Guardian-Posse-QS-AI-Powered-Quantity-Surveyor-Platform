@@ -2608,3 +2608,17 @@ mtime_ms = 1792030036259
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/70bf6f06-96eb-4d4a-adbf-4c3ffb6aa83d/5c5d8ae1-641a-44f4-bdfd-ca0f62d5a87d"
 storage_version_token = "1792030060757573"
 content_type = "text/html"
+
+[[outputs]]
+id = "zcz1jW5rx-Ct2W_WFH7DG"
+uri = "file://generated-artifacts/merge-continuation/macbook-retained-backup-pair-review.html"
+type = "html"
+title = "MacBook Hub — Verify Both Retained Backup Sets"
+description = "One read-only command bound to both returned backup sets. Checks all six retained-file hashes and privately inventories schema/routine metadata. No export, SQL execution, restore, account changes or service restart."
+logical_id = "925818a3-0f95-40eb-9d8f-3b1c0ca61cf9"
+content_hash = "sha256:263d4045daca3539b3c4b9b10616156be9040f0ba3391e917c637617a84cdd14"
+size = 38655
+mtime_ms = 1792077953726
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/925818a3-0f95-40eb-9d8f-3b1c0ca61cf9/fe7bdcda-ed86-4428-9996-37931ce263bb"
+storage_version_token = "1792077971079048"
+content_type = "text/html"

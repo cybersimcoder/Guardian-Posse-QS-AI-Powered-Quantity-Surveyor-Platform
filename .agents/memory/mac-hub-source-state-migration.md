@@ -226,6 +226,10 @@ sensitive copies without establishing restore acceptance.
 **How to apply:** Inventory receipt metadata privately, then verify retained
 artifact bytes and freshness separately. A matching receipt alone does not prove
 integrity, current sync exclusions or recoverability.
+Equal file sizes or shared source fingerprints do not establish backup
+equivalence, and random backup directory names do not establish chronological
+order. Preserve distinct sets until integrity and suitability are independently
+assessed instead of arbitrarily selecting one as the newest.
 
 Private routine comparison must preserve internal SQL bytes, including line
 endings, and must not emit unknown native definition text or its digests.
