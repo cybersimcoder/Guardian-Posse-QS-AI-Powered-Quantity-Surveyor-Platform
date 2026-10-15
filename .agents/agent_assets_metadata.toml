@@ -2636,3 +2636,17 @@ mtime_ms = 1792079679697
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ddaa107e-a984-4786-b8c9-e1171932dfd2/48d51dab-5b47-48a8-b0c7-0139f5379083"
 storage_version_token = "1792079687940300"
 content_type = "text/html"
+
+[[outputs]]
+id = "gvikzu_DBUuU2IuTXEmLC"
+uri = "file://generated-artifacts/macbook-pro-hub-reinstall-readiness.md"
+type = "text"
+title = "MacBook Pro Hub — verified master source and safe staging guide"
+description = "PR #29 is merged; all six required GitHub checks passed, and master’s source tree matches the reviewed revision. Includes pinned source staging, state-preservation and backup/restore gates. No physical installation or native-release acceptance is claimed."
+logical_id = "cc62bbe2-dc8a-49ba-89fd-6f9518249849"
+content_hash = "sha256:a7fa2e8f9448d3487639f85e0d8937718ea9bcfcb61481bfd825ae53b7c3938c"
+size = 8413
+mtime_ms = 1792107463212
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/cc62bbe2-dc8a-49ba-89fd-6f9518249849/eb1d88b2-da71-4d8b-b9c0-184c9310ce0a"
+storage_version_token = "1792107468087029"
+content_type = "text/markdown"
