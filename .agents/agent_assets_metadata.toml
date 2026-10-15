@@ -2622,3 +2622,17 @@ mtime_ms = 1792077953726
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/925818a3-0f95-40eb-9d8f-3b1c0ca61cf9/fe7bdcda-ed86-4428-9996-37931ce263bb"
 storage_version_token = "1792077971079048"
 content_type = "text/html"
+
+[[outputs]]
+id = "FeVAugQk42R1kaVHsn5Qq"
+uri = "file://generated-artifacts/two-mac-hub-combined-checks.html"
+type = "html"
+title = "Both Mac Hubs — Installation and Combined Checks"
+description = "Operator guide for running the combined checks on the MacBook and Mac mini, comparing private reports, and completing separate release and hardware acceptance. Pi 1 is deferred; no Hub was modified."
+logical_id = "ddaa107e-a984-4786-b8c9-e1171932dfd2"
+content_hash = "sha256:7825e113b32c46f9c782a686649bfb6c2e102eace0794de95f83d89d9ee2050c"
+size = 13116
+mtime_ms = 1792079679697
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ddaa107e-a984-4786-b8c9-e1171932dfd2/48d51dab-5b47-48a8-b0c7-0139f5379083"
+storage_version_token = "1792079687940300"
+content_type = "text/html"
