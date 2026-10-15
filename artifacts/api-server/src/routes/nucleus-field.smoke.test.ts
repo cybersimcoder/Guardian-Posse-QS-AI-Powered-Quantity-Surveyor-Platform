@@ -24,6 +24,8 @@ describe("nucleus-field route — module integrity", () => {
     expect(paths).toContain("/nucleus/field/telemetry-mine");
     expect(paths).toContain("/nucleus/field/topology");
     expect(paths).toContain("/nucleus/field/owner-candidates");
-    expect(paths).toHaveLength(13);
+    expect(paths).toContain("/nucleus/field/enroll-mine");
+    expect(paths).toContain("/nucleus/field/enroll-local");
+    expect(paths).toHaveLength(15);
   });
 });

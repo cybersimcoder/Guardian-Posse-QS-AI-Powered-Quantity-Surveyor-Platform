@@ -18,7 +18,7 @@
     "bundle:census:test": "node scripts/test-bundle-census.mjs",
     "sovereign:integrity": "node scripts/generate-sovereign-package-integrity.mjs",
     "sovereign:integrity:check": "node scripts/generate-sovereign-package-integrity.mjs --check",
-    "build:sovereign-source": "pnpm run test:mac-nucleus-build && pnpm --filter @guardian-posse/nucleus-sdk run build && pnpm --filter @workspace/ai-governance-evidence run build && pnpm --filter @workspace/guardian-qs run build && pnpm --filter @workspace/api-server run build",
+    "build:sovereign-source": "pnpm run test:mac-nucleus-build && pnpm --filter @guardian-posse/nucleus-sdk run build && pnpm run test:mac-nucleus-enrollment && pnpm --filter @workspace/ai-governance-evidence run build && pnpm --filter @workspace/guardian-qs run build && pnpm --filter @workspace/api-server run build",
     "build:sovereign-release": "pnpm run test:mac-nucleus-build && pnpm --filter @guardian-posse/nucleus-sdk run build && pnpm --filter @workspace/ai-governance-evidence run build && pnpm --filter @workspace/guardian-qs run build && pnpm --filter @workspace/api-server run build && pnpm run sovereign:integrity && pnpm run sovereign:integrity:check",
     "build:verigate-edge-kit": "bash scripts/build-verigate-edge-kit.sh",
     "sign:verigate-edge-kit": "bash scripts/sign-verigate-edge-release.sh",
@@ -36,7 +36,8 @@
     "bundle:gp-meza:01-40": "python3 scripts/build-gp-meza-counsel-bundle.py 01-40 --output tmp/GP-MEZA-01-40-COUNSEL-BUNDLE.zip",
     "sovereign:integrity:shared": "node scripts/generate-sovereign-package-integrity.mjs --shared-runtime-only",
     "sovereign:integrity:shared:check": "node scripts/generate-sovereign-package-integrity.mjs --shared-runtime-only --check",
-    "build:mac-hub-source": "pnpm run build:sovereign-source && pnpm run sovereign:integrity:shared && pnpm run sovereign:integrity:shared:check"
+    "build:mac-hub-source": "pnpm run build:sovereign-source && pnpm run sovereign:integrity:shared && pnpm run sovereign:integrity:shared:check",
+    "test:mac-nucleus-enrollment": "pnpm --filter @workspace/api-server exec vitest run src/middleware/offlineNucleusEnrollmentAuth.test.ts src/routes/nucleus-field.auth.test.ts src/routes/nucleus-field.smoke.test.ts && pnpm --filter @workspace/guardian-qs exec vitest run src/components/MacPublisherEnrollment.test.tsx"
   },
   "private": true,
   "devDependencies": {
@@ -101,5 +102,6 @@
       "fflate@>=0.7.0 <0.7.5": "0.7.5",
       "fflate@>=0.8.0 <0.8.3": "0.8.3"
     }
-  }
+  },
+  "gpMacHubBuildProfile": "native-local"
 }

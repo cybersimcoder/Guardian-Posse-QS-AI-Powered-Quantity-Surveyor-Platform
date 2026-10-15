@@ -34,6 +34,16 @@ function fixture(t, modify = {}) {
   return { home, manifest, host, execute, calls, destination, parentEnvironment: {
     PATH: process.env.PATH, DATABASE_URL: "never-forward-this", NODE_OPTIONS: "never-forward-this" } };
 }
+test("native enrollment source staging has one explicit review destination", () => {
+  const manifest = {
+    schema: "gp.mac-nucleus.update-review.v1", cloneUrl: REPOSITORY,
+    reviewCommit: "a".repeat(40), reviewTree: "b".repeat(40),
+    reviewFolder: "GuardianPosseHub-local-enrollment-review",
+    files: [BUILDER, INSPECTOR].map(p => ({ path: p, mode: "100644", sha256: "c".repeat(64) })),
+  };
+  assert.doesNotThrow(() => validate(manifest));
+  assert.throws(() => validate({ ...manifest, reviewFolder: "unreviewed-enrollment" }), /UNAPPROVED_REVIEW_FOLDER/);
+});
 test("stages exact source and pinned plan without invoking a package manager, service or working checkout", t => {
   const f = fixture(t), result = stageSource(f);
   assert.equal(result.status, "SOURCE_STAGED_PLAN_ONLY");

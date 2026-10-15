@@ -2,7 +2,7 @@ import * as crypto from "node:crypto";
 import http, { type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import express, { type NextFunction, type Request, type Response } from "express";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { canonicalFieldEvent } from "@guardian-posse/nucleus-sdk";
 
 type Row = Record<string, any>;
@@ -14,9 +14,9 @@ async function query(sql: string, values: any[] = []) {
   if (sql.startsWith("CREATE TABLE") || ["BEGIN", "COMMIT", "ROLLBACK"].includes(sql)) return result();
   if (sql.includes("pg_advisory_xact_lock")) return result();
   if (sql.startsWith("INSERT INTO nucleus_field_nodes")) {
-    const [nodeId, nodeLabel, mode, platform, credentialId] = values;
+    const [nodeId, nodeLabel, mode, platform, credentialId, ownerId] = values;
     if (state.nodes.has(nodeId) || [...state.nodes.values()].some(n => n.current_credential_id === credentialId)) throw Object.assign(new Error("duplicate"), { code: "23505" });
-    state.nodes.set(nodeId, { node_id: nodeId, node_label: nodeLabel, mode, platform, current_credential_id: credentialId, active: true, last_heartbeat_sequence: 0, last_receipt_sequence: 0 });
+    state.nodes.set(nodeId, { node_id: nodeId, node_label: nodeLabel, mode, platform, current_credential_id: credentialId, owner_id: ownerId, active: true, last_heartbeat_sequence: 0, last_receipt_sequence: 0 });
     return result();
   }
   if (sql.startsWith("INSERT INTO nucleus_field_credentials")) {
@@ -79,13 +79,37 @@ async function query(sql: string, values: any[] = []) {
 vi.mock("@workspace/db", () => ({
   pool: { query, connect: async () => ({ query, release: vi.fn() }) },
 }));
+vi.mock("./pi-telemetry.js", () => ({
+  requirePiTelemetryOwner: (req: Request, _res: Response, next: NextFunction) => {
+    (req as any).piTelemetryOwnerId = (req as any).platformUserId
+      ? `platform:${(req as any).platformUserId}` : "clerk:verified-test-owner";
+    next();
+  },
+}));
 vi.mock("../middleware/security.js", () => ({
   requireAuth: (req: Request, res: Response, next: NextFunction) => (req as any).actor ? next() : res.status(401).json({ error: "Unauthorized" }),
   requireAdmin: (req: Request, res: Response, next: NextFunction) => (req as any).actor === "admin" ? next() : res.status(403).json({ error: "Forbidden" }),
   requireSuperAdmin: (req: Request, res: Response, next: NextFunction) => (req as any).actor === "super-admin" ? next() : res.status(403).json({ error: "Super-admin access required." }),
+  requirePlatformAuth: (req: Request, res: Response, next: NextFunction) => {
+    const actor = (req as any).actor;
+    if (!["local-admin", "local-operator", "local-viewer"].includes(actor)) return res.status(401).json({ error: "platform_auth_required" });
+    (req as any).platformUserId = "verified-local-account";
+    (req as any).platformRole = actor === "local-admin" ? "admin" : actor === "local-operator" ? "operator" : "viewer";
+    next();
+  },
+  requirePlatformAdmin: (req: Request, res: Response, next: NextFunction) =>
+    (req as any).platformRole === "admin" ? next() : res.status(403).json({ error: "platform_admin_required" }),
+  isVerifiedLocalOperatorRequest: (req: Request) => (req as any).actor === "local-operator",
 }));
 
 const { default: router } = await import("./nucleus-field.js");
+const platformDescriptor = Object.getOwnPropertyDescriptor(process, "platform")!;
+const archDescriptor = Object.getOwnPropertyDescriptor(process, "arch")!;
+afterEach(() => {
+  Object.defineProperty(process, "platform", platformDescriptor);
+  Object.defineProperty(process, "arch", archDescriptor);
+  vi.unstubAllEnvs();
+});
 let server: Server;
 let baseUrl = "";
 beforeEach(() => {
@@ -113,6 +137,54 @@ async function call(path: string, body?: unknown, actor?: string) {
 function enrollment(pair: crypto.KeyPairSyncResult<string, string>, credentialId = "cred-1") {
   return { nodeId: "node-1", nodeLabel: "Field Node", mode: "encoder", credentialId, publicKey: pair.publicKey };
 }
+
+describe("native local existing-Mac enrollment", () => {
+  function native() {
+    vi.stubEnv("GP_AUTH_MODE", "local");
+    Object.defineProperty(process, "platform", { ...platformDescriptor, value: "darwin" });
+    Object.defineProperty(process, "arch", { ...archDescriptor, value: "arm64" });
+  }
+  function request(mode = "encoder") {
+    const pair = crypto.generateKeyPairSync("ed25519", {
+      publicKeyEncoding: { type: "spki", format: "pem" }, privateKeyEncoding: { type: "pkcs8", format: "pem" },
+    });
+    const fingerprint = crypto.createHash("sha256")
+      .update(crypto.createPublicKey(pair.publicKey).export({ type: "spki", format: "der" })).digest("hex");
+    return { version: 1, nodeId: `hub-${mode}`, nodeLabel: `Guardian Hub ${mode}`, mode,
+      credentialId: `local-${mode}-credential`, publicKeyPem: pair.publicKey, fingerprint };
+  }
+  it("admits explicit local admin approval, binds verified owner, and never rotates duplicates", async () => {
+    native();
+    for (const mode of ["encoder", "decoder"]) {
+      const body = request(mode);
+      expect((await call("/nucleus/field/enroll-local", body, "local-admin")).status).toBe(200);
+      expect(state.nodes.get(body.nodeId)?.owner_id).toBe("platform:verified-local-account");
+      expect((await call("/nucleus/field/enroll-local", body, "local-admin")).status).toBe(409);
+      expect(state.nodes.get(body.nodeId)?.current_credential_id).toBe(body.credentialId);
+    }
+  });
+  it("denies anonymous, viewer and installation-operator requests before any inserts", async () => {
+    native();
+    for (const [actor, status] of [[undefined, 401], ["local-operator", 403], ["local-viewer", 403]] as const)
+      expect((await call("/nucleus/field/enroll-local", request(), actor)).status).toBe(status);
+    expect(state.nodes.size).toBe(0); expect(state.credentials.size).toBe(0);
+  });
+  it("cannot select offline authority on cloud, non-native hosts or through missing keys", async () => {
+    expect((await call("/nucleus/field/enroll-local", request(), "local-admin")).status).toBe(404);
+    native(); vi.stubEnv("GP_AUTH_MODE", "clerk");
+    expect((await call("/nucleus/field/enroll-local", request(), "local-admin")).status).toBe(404);
+    native(); Object.defineProperty(process, "platform", { ...platformDescriptor, value: "linux" });
+    expect((await call("/nucleus/field/enroll-local", request(), "local-admin")).status).toBe(404);
+    expect(state.nodes.size).toBe(0);
+  });
+  it("rejects arbitrary Pi IDs, owner overrides, mismatched fingerprints and private key material", async () => {
+    native(); const body = request();
+    for (const changed of [{ ...body, nodeId: "pi1-sovereign" }, { ...body, ownerId: "other" },
+      { ...body, fingerprint: "0".repeat(64) }, { ...body, publicKeyPem: ["-----BEGIN ", "PRIVATE KEY-----"].join("") }])
+      expect((await call("/nucleus/field/enroll-local", changed, "local-admin")).status).toBe(400);
+    expect(state.nodes.size).toBe(0);
+  });
+});
 function signed(event: "heartbeat" | "receipt", privateKey: string, values: Row): Row {
   const body = { ...values, signature: "" };
   body.signature = crypto.sign(null, Buffer.from(canonicalFieldEvent(event, body)), privateKey).toString("base64");
@@ -122,6 +194,39 @@ const heartbeat = (privateKey: string, credentialId = "cred-1", sequence = 1) =>
 const receipt = (privateKey: string, credentialId = "cred-1", sequence = 1) => signed("receipt", privateKey, { nodeId: "node-1", credentialId, sequence, ts: new Date().toISOString(), type: "ENCODER-CRTA", sourceReceiptId: `source-${sequence}`, sessionId: "session-1", chainHead: "b".repeat(64), blockCount: 1, originalBytes: 4 });
 
 describe("Nucleus Field request authentication", () => {
+  function macEnrollment(pair: { publicKey: crypto.KeyObject; privateKey: crypto.KeyObject }) {
+    const publicKeyPem = pair.publicKey.export({ type: "spki", format: "pem" }).toString();
+    return { version: 1, nodeId: "node-1", nodeLabel: "Mac Encoder", mode: "encoder",
+      credentialId: "cred-1", publicKeyPem,
+      fingerprint: crypto.createHash("sha256").update(pair.publicKey.export({ type: "spki", format: "der" })).digest("hex") };
+  }
+  it("requires administrator approval and rejects client-supplied ownership", async () => {
+    const pair = crypto.generateKeyPairSync("ed25519");
+    const request = macEnrollment(pair);
+    expect((await call("/nucleus/field/enroll-mine", request)).status).toBe(401);
+    expect((await call("/nucleus/field/enroll-mine", request, "member")).status).toBe(403);
+    expect((await call("/nucleus/field/enroll-mine", { ...request, ownerId: "other-owner" }, "admin")).status).toBe(400);
+    expect(state.nodes.size).toBe(0);
+  });
+  it("binds the existing public key to the verified owner and accepts signed publisher events", async () => {
+    const pair = crypto.generateKeyPairSync("ed25519");
+    const request = macEnrollment(pair);
+    expect((await call("/nucleus/field/enroll-mine", request, "admin")).status).toBe(200);
+    expect(state.nodes.get("node-1")?.owner_id).toBe("clerk:verified-test-owner");
+    const privateKey = pair.privateKey.export({ type: "pkcs8", format: "pem" }).toString();
+    expect((await call("/nucleus/field/heartbeat", heartbeat(privateKey))).status).toBe(200);
+    expect((await call("/nucleus/field/receipt", receipt(privateKey))).status).toBe(200);
+    expect((await call("/nucleus/field/enroll-mine", request, "admin")).status).toBe(409);
+    expect(state.nodes.get("node-1")?.owner_id).toBe("clerk:verified-test-owner");
+  });
+  it("rejects mismatched fingerprints and private PEM without enrollment", async () => {
+    const pair = crypto.generateKeyPairSync("ed25519");
+    const request = macEnrollment(pair);
+    expect((await call("/nucleus/field/enroll-mine", { ...request, fingerprint: "0".repeat(64) }, "admin")).status).toBe(400);
+    expect((await call("/nucleus/field/enroll-mine", { ...request,
+      publicKeyPem: pair.privateKey.export({ type: "pkcs8", format: "pem" }).toString() }, "admin")).status).toBe(400);
+    expect(state.nodes.size).toBe(0);
+  });
   it("denies anonymous/non-admin enrollment and all reads", async () => {
     const pair = crypto.generateKeyPairSync("ed25519", { publicKeyEncoding: { format: "pem", type: "spki" }, privateKeyEncoding: { format: "pem", type: "pkcs8" } });
     expect((await call("/nucleus/field/enroll", enrollment(pair))).status).toBe(401);

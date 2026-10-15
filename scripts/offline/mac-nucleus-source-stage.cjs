@@ -10,7 +10,7 @@ const stop = code => { throw Object.assign(new Error(code), { code }); };
 function reviewFolder(manifest) {
   const name = manifest?.reviewFolder ?? "GuardianPosseHub-codec-review";
   if (!["GuardianPosseHub-codec-review", "GuardianPosseHub-codec-buildfix-review",
-    "GuardianPosseHub-codec-finalfix-review"].includes(name))
+    "GuardianPosseHub-codec-finalfix-review", "GuardianPosseHub-local-enrollment-review"].includes(name))
     stop("UNAPPROVED_REVIEW_FOLDER");
   return name;
 }

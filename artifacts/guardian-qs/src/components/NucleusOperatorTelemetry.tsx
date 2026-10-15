@@ -1,3 +1,4 @@
+import { MacPublisherEnrollment } from "./MacPublisherEnrollment";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { useAuth } from "@/lib/authContext";
@@ -174,6 +175,7 @@ function Inner({ compact }: { compact: boolean }) {
         <div className="mx-auto max-w-6xl space-y-2">
           {head}
           {strip}
+          <MacPublisherEnrollment onEnrolled={t.refresh} />
           {compressionReadout}
            {mirrorReadout}
           <p className="text-[10px] text-slate-400">API host: {hd?.runtime ? `${hd.runtime.platform}/${hd.runtime.arch}` : NA}. API scope only, not independent Mac identity.</p>
@@ -189,6 +191,7 @@ function Inner({ compact }: { compact: boolean }) {
     <section data-testid="nucleus-operator-telemetry" className="space-y-4 rounded-xl border border-cyan-900/60 bg-[#06101c] p-4 text-slate-200">
       {head}
       {strip}
+          <MacPublisherEnrollment onEnrolled={t.refresh} />
       {mirrorReadout}
       <p className="rounded border border-slate-700 bg-slate-900/40 p-3 text-xs text-slate-300" data-testid="native-source-scope">
         Local LSOA compression status is restricted to a loopback Hub. Cloud/path-routed requests

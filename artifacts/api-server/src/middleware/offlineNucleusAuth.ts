@@ -1,6 +1,29 @@
 import type { NextFunction, Request, Response } from "express";
 import { isOfflineIdentityMode } from "../lib/offlineIdentityMode.js";
-import { requireAuth, requireSuperAdmin, requirePlatformAuth, requirePlatformSuperAdmin, verifyPlatformToken, isVerifiedLocalOperatorRequest } from "./security.js";
+import { requireAuth, requireSuperAdmin, requirePlatformAuth, requirePlatformAdmin, requirePlatformSuperAdmin, verifyPlatformToken, isVerifiedLocalOperatorRequest } from "./security.js";
+
+export function isOfflineNucleusEnrollmentPath(method: string, url: string): boolean {
+  return method === "POST" &&
+    /^\/(?:api|api-server\/api)\/nucleus\/field\/enroll-local$/.test(url.split("?")[0]!);
+}
+
+/** Explicit human local administrator, never the login-free installation session. */
+export function requireLocalNucleusEnrollmentAccess(req: Request, res: Response, next: NextFunction): void {
+  if (!isOfflineIdentityMode() ||
+      !isNativeGovernanceReadHost(process.platform, process.arch, req.socket.remoteAddress, req.ip)) {
+    res.status(404).json({ error: "not_found" }); return;
+  }
+  res.setHeader("Cache-Control", "private, no-store");
+  if (req.headers.cookie) {
+    res.status(401).json({ error: "platform_cookie_isolation_required" }); return;
+  }
+  requirePlatformAuth(req, res, () => {
+    if (isVerifiedLocalOperatorRequest(req)) {
+      res.status(403).json({ error: "local_administrator_enrollment_approval_required" }); return;
+    }
+    requirePlatformAdmin(req, res, next);
+  });
+}
 
 /** Exact codec POSTs only, never the Nucleus parent namespace. */
 export function isOfflineNucleusCodecPath(method: string, url: string): boolean {
@@ -9,13 +32,13 @@ export function isOfflineNucleusCodecPath(method: string, url: string): boolean 
 }
 
 export function isOfflineNucleusReportReadPath(method: string, url: string): boolean {
-  return method === "GET" && /^\/(?:api|api-server\/api)\/nucleus\/failure-reports$/.test(url.split("?")[0]!);
+  return method === "GET" && /^\/(?:api|api-server\/api)\/nucleus\/(?:failure-reports|bandwidth-measurement)$/.test(url.split("?")[0]!);
 }
 
 /** Exact read-only operator routes; no lifecycle, export or execution namespace. */
 export function isOfflineGovernanceReadPath(method: string, url: string): boolean {
   return method === "GET" &&
-    /^\/(?:api|api-server\/api)\/(?:nucleus\/codebooks\/status|spiderclaw\/health|spiderclaw\/governance\/journal\/verify)$/.test(url.split("?")[0]!);
+    /^\/(?:api|api-server\/api)\/(?:nucleus\/(?:codebooks\/status|catalog-readiness)|spiderclaw\/health|spiderclaw\/governance\/journal\/verify)$/.test(url.split("?")[0]!);
 }
 
 export function isNativeGovernanceReadHost(
@@ -111,6 +134,10 @@ export function requireCodebookStatusAccess(req: Request, res: Response, next: N
 export function handleOfflineNucleusAuth(
   req: Request, res: Response, next: NextFunction,
 ): boolean {
+  if (isOfflineIdentityMode() && isOfflineNucleusEnrollmentPath(req.method, req.originalUrl)) {
+    requireLocalNucleusEnrollmentAccess(req, res, next);
+    return true;
+  }
   const read = isOfflineGovernanceReadPath(req.method, req.originalUrl);
   const codec = isOfflineNucleusCodecPath(req.method, req.originalUrl) ||
     isOfflineNucleusReportReadPath(req.method, req.originalUrl);

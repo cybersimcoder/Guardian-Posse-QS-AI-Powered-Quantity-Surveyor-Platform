@@ -5,6 +5,7 @@ import { pool } from "@workspace/db";
 import { requireAdmin, requireAuth, requireSuperAdmin } from "../middleware/security.js";
 import { verifyNucleusFieldReceipt } from "../lib/nucleusFieldReceiptVerification.js";
 import { requirePiTelemetryOwner } from "./pi-telemetry.js";
+import { requireLocalNucleusEnrollmentAccess } from "../middleware/offlineNucleusAuth.js";
 
 const router = Router();
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
@@ -186,7 +187,7 @@ function duplicateError(error: unknown): boolean {
   return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "23505";
 }
 
-async function enroll(req: Request, res: Response): Promise<Response> {
+async function enroll(req: Request, res: Response, ownerId: string | null = null): Promise<Response> {
   const body = req.body as Row;
   if (!validEnrollment(body)) return res.status(400).json({ ok: false, error: "invalid enrollment schema" });
   const key = parseEd25519PublicKey(body.publicKey)!;
@@ -195,8 +196,8 @@ async function enroll(req: Request, res: Response): Promise<Response> {
     await bootstrap();
     client = await pool.connect() as DbClient;
     await client.query("BEGIN");
-    await client.query("INSERT INTO nucleus_field_nodes(node_id,node_label,mode,platform,current_credential_id) VALUES($1,$2,$3,$4,$5)",
-      [body.nodeId, body.nodeLabel, body.mode, body.platform ?? null, body.credentialId]);
+    await client.query("INSERT INTO nucleus_field_nodes(node_id,node_label,mode,platform,current_credential_id,owner_id) VALUES($1,$2,$3,$4,$5,$6)",
+      [body.nodeId, body.nodeLabel, body.mode, body.platform ?? null, body.credentialId, ownerId]);
     await client.query("INSERT INTO nucleus_field_credentials(credential_id,node_id,public_key,public_key_fingerprint) VALUES($1,$2,$3,$4)",
       [body.credentialId, body.nodeId, key.pem, key.fingerprint]);
     await client.query("COMMIT");
@@ -357,7 +358,37 @@ async function receipt(req: Request, res: Response): Promise<Response | void> {
   }
 }
 
-router.post("/nucleus/field/enroll", requireAuth, requireAdmin, enroll);
+router.post("/nucleus/field/enroll", requireAuth, requireAdmin, (req, res) => enroll(req, res));
+// Explicit operator enrollment of an existing Mac key. No client-supplied owner,
+// key generation, rotation, Pi authority, or hardware-attestation claim.
+async function enrollExistingMacPublisher(req: Request, res: Response): Promise<Response> {
+  const raw = req.body as Row;
+  if (!hasOnlyFields(raw, ["version", "nodeId", "nodeLabel", "mode", "credentialId", "publicKeyPem", "fingerprint"])
+    || raw.version !== 1 || !SHA256_HEX.test(text(raw.fingerprint))
+    || !text(raw.publicKeyPem).startsWith("-----BEGIN PUBLIC KEY-----")
+    || text(raw.publicKeyPem).includes("PRIVATE KEY") || text(raw.publicKeyPem).length > 4096) {
+    return res.status(400).json({ ok: false, error: "public SDK enrollment request required" });
+  }
+  const key = parseEd25519PublicKey(raw.publicKeyPem);
+  if (!key || key.fingerprint !== raw.fingerprint) {
+    return res.status(400).json({ ok: false, error: "public key fingerprint mismatch" });
+  }
+  const ownerId = text((req as Request & { piTelemetryOwnerId: string }).piTelemetryOwnerId);
+  if (!ownerId) return res.status(403).json({ ok: false, error: "verified owner required" });
+  req.body = { nodeId: raw.nodeId, nodeLabel: raw.nodeLabel, mode: raw.mode,
+    credentialId: raw.credentialId, publicKey: key.pem, platform: "operator-enrolled-mac" };
+  return enroll(req, res, ownerId);
+}
+router.post("/nucleus/field/enroll-mine", requireAuth, requireAdmin, requirePiTelemetryOwner, enrollExistingMacPublisher);
+// Native local administrator approval remains separate from installation capture.
+// Only the two Mac roles are admitted here; Pi enrollment and rotation are unchanged.
+router.post("/nucleus/field/enroll-local", requireLocalNucleusEnrollmentAccess, requirePiTelemetryOwner, (req, res) => {
+  const body = req.body as Row;
+  if (!body || !["encoder", "decoder"].includes(text(body.mode)) || body.nodeId !== `hub-${text(body.mode)}`) {
+    return res.status(400).json({ ok: false, error: "existing local Hub encoder or decoder request required" });
+  }
+  return enrollExistingMacPublisher(req, res);
+});
 router.post("/nucleus/field/rotate", requireAuth, requireAdmin, rotate);
 router.post("/nucleus/field/revoke", requireAuth, requireAdmin, revoke);
 router.post("/nucleus/field/heartbeat", heartbeat);

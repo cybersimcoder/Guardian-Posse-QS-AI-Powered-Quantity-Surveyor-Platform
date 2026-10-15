@@ -184,6 +184,26 @@ test("child environment has private HOME/cache, no credentials, and no inherited
   assert.equal(e.LC_ALL, "C"); assert.equal(e.LANG, "C");
   assert.equal(e.COREPACK_HOME, "/explicit/tool/cache"); assert.equal(e.COREPACK_ENABLE_NETWORK, "0");
 });
+test("pinned native-local profile cannot inherit cloud identity or credentials", () => {
+  const e = childEnvironment("/synthetic/stage", {
+    VITE_GP_AUTH_MODE: "clerk", VITE_GP_LOCAL_OPERATOR_ACCESS: "network",
+    VITE_CLERK_PUBLISHABLE_KEY: "synthetic", DATABASE_URL: "synthetic",
+  }, "native-local");
+  assert.equal(e.VITE_GP_AUTH_MODE, "local");
+  assert.equal(e.VITE_GP_LOCAL_OPERATOR_ACCESS, "loopback");
+  assert.equal(e.VITE_CLERK_PUBLISHABLE_KEY, "");
+  assert.equal(e.API_PORT, "18800");
+  assert.equal(e.NODE_ENV, "production");
+  assert.equal("DATABASE_URL" in e, false);
+  assert.throws(() => childEnvironment("/synthetic/stage", {}, "unknown"), /unsupported native build profile/);
+});
+test("clean source builds compile the SDK before package-entry enrollment tests", () => {
+  const scripts = JSON.parse(fs.readFileSync(path.join(__dirname, "../../package.json"), "utf8")).scripts;
+  const command = scripts["build:sovereign-source"];
+  const sdk = command.indexOf("pnpm --filter @guardian-posse/nucleus-sdk run build");
+  const enrollment = command.indexOf("pnpm run test:mac-nucleus-enrollment");
+  assert.ok(sdk >= 0 && enrollment > sdk);
+});
 test("full synthetic run compiles every discovered product with canonical base paths; never READY", t => {
   const f = fixture(t), calls = [], r = build({ snapshot: f.snapshot(), home: f.home,
     pnpm: process.execPath, run: syntheticRunner(calls) });

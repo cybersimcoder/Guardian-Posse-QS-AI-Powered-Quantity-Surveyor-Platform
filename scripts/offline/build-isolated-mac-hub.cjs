@@ -7,7 +7,9 @@ const { digest, directory, readInput, inspectSource, stageSource, products } =
 const { isGeneratedTimestampPath, isTimestampOnlyGeneratedChange } = require("./mac-generated-timestamp-guard.cjs");
 const { ensureStagedNucleusLauncher } = require("./ensure-staged-nucleus-launcher.cjs");
 const REQUIRED_PNPM = "10.26.1";
-function childEnvironment(stage, parent = process.env) {
+function childEnvironment(stage, parent = process.env, profile) {
+  if (profile !== undefined && profile !== "native-local")
+    throw Error("STOP: unsupported native build profile");
   const config = path.join(stage, "build-config");
   const env = {
     PATH: path.join(stage, "build-tools") + path.delimiter + path.dirname(process.execPath) +
@@ -22,6 +24,10 @@ function childEnvironment(stage, parent = process.env) {
     COREPACK_ENABLE_PROJECT_SPEC: "0", CI: "true", NODE_ENV: "production",
     TZ: "UTC", LC_ALL: "C", LANG: "C", PORT: "5173", BASE_PATH: "/",
   };
+  if (profile === "native-local") Object.assign(env, {
+    VITE_GP_AUTH_MODE: "local", VITE_GP_LOCAL_OPERATOR_ACCESS: "loopback",
+    VITE_CLERK_PUBLISHABLE_KEY: "", API_PORT: "18800",
+  });
   // An explicitly selected existing cache may locate pnpm; it grants no application secrets.
   if (parent.COREPACK_HOME) env.COREPACK_HOME = parent.COREPACK_HOME;
   return env;
@@ -73,6 +79,9 @@ function outputInventory(source, root, out = []) {
   return out;
 }
 function build({ snapshot, home, pnpm, run = runner, retained }) {
+  const profile = JSON.parse(fs.readFileSync(path.join(snapshot.source, "package.json"), "utf8")).gpMacHubBuildProfile;
+  if (profile !== undefined && profile !== "native-local")
+    throw Error("STOP: unsupported native build profile");
   const selected = tool(pnpm), staged = retained || stageSource(snapshot, home);
   const { stage, source } = staged;
   const records = retained?.records || stage;
@@ -87,10 +96,11 @@ function build({ snapshot, home, pnpm, run = runner, retained }) {
   for (const name of ["empty-user.npmrc", "empty-global.npmrc"])
     fs.writeFileSync(path.join(stage, "build-config", name), "", { flag: "wx", mode: 0o600 });
   }
-  const env = childEnvironment(stage), steps = [], targets = [], artifacts = [];
+  const env = childEnvironment(stage, process.env, profile), steps = [], targets = [], artifacts = [];
   let frontends;
   const report = { schema: "gp.mac-hub.isolated-build.v1", status: "BUILD_STARTED",
     stage, sourceCommit: snapshot.pin, sourceInventorySha256: staged.inventorySha256,
+    buildProfile: profile || "generic",
     node: process.versions.node, platform: process.platform, architecture: process.arch,
     pnpmEntrySha256: digest(fs.readFileSync(selected.prefix[0] || selected.command)),
     requiredPnpm: REQUIRED_PNPM, sourceCheckoutWrites: "NOT_PERFORMED",
