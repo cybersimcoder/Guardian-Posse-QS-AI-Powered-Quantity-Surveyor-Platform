@@ -2538,3 +2538,17 @@ mtime_ms = 1792027416594
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1df9d4dd-d84e-456b-bf39-19d12c36cff4/0cfa9965-40c4-4d35-aa25-0377331e8c14"
 storage_version_token = "1792027440888030"
 content_type = "text/html"
+
+[[outputs]]
+id = "lV_QwsNhrXiPZsgKGxU2S"
+uri = "file://generated-artifacts/merge-continuation/macbook-bound-recovery-prerequisites.html"
+type = "html"
+title = "MacBook Hub — Bound Recovery Prerequisites"
+description = "Copyable read-only check pinned to the observed API database. Checks PostgreSQL 16.14 tools, catalog risks, encrypted storage, access and free space. No configuration/key reads, backup, restore, migration or service changes."
+logical_id = "ce17eae9-8a04-4d1d-a872-10d5338fbd53"
+content_hash = "sha256:068d9f13f2905b8e0ce1c269a3112b993dc80211a1ab2d51555af0856470f668"
+size = 62624
+mtime_ms = 1792027837378
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ce17eae9-8a04-4d1d-a872-10d5338fbd53/d4d4646e-4038-46d8-8a03-cf8e636826b2"
+storage_version_token = "1792027956839341"
+content_type = "text/html"
