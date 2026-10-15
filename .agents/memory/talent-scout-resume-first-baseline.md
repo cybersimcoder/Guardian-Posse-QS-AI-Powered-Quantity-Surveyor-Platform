@@ -41,3 +41,15 @@ owner's private recruiting endpoints or documents. Keep future source
 projections bound to that owner and candidate identity. Preserve historical
 facts and their uncertainty; shared CRM edits must not silently rewrite
 job-specific stages or resume-version associations.
+
+The user's Pocket device is HeyPocket; its shared links are intended as an
+additional Talent Scout intake source for organizing material on a person's
+profile, not a replacement for retained resume versions.
+
+**Why:** The user identified HeyPocket when requesting link-based import of
+device-generated material instead of uploading each file separately.
+
+**How to apply:** Distinguish conversation summaries, action items and transcripts
+from resume facts and actual downloadable attachments. Retain source provenance
+and require the intended person to be identified; a general business meeting is
+not evidence about a candidate merely because it arrived through this intake.
