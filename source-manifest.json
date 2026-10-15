@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c6b262fae42e357ddcbfacb43c96e9a50a7be0f8",
+  "workspaceCommit": "a21aac8b50de358159e38c0f1e99630290ef8b90",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "45f4dd798455f45843502bc255c6bb8eb4e685c0772ca39834c2d772d17d9b4c",
+  "inventorySha256": "7ae60564ddc5a66639732b714c3d6475ed819b8fc8d7763aa49c49901c708adb",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -21125,14 +21125,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/GpRelayTelemetry.test.tsx",
       "mode": "100644",
-      "bytes": 3467,
-      "sha256": "b3426c4aec7567bbcfcec961cd4c6c74e94dad4be33e77900e676216ef8b1b6f"
+      "bytes": 7586,
+      "sha256": "e39944a1364a26713c6fe438b56f833a09f8266767fdca1446d7e5b13c13b85b"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GpRelayTelemetry.tsx",
       "mode": "100644",
-      "bytes": 4343,
-      "sha256": "d866985a27d01527060384e9379e9f16bce4c845c964ccf641a3ca4b741e94be"
+      "bytes": 5647,
+      "sha256": "1570bc107a9f661d85be68f4a3dd6293bc2d2371cb7f300868a01b6dab46c62b"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GpStackModal.tsx",
@@ -21425,14 +21425,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/NucleusOperatorTelemetry.test.tsx",
       "mode": "100644",
-      "bytes": 8822,
-      "sha256": "22b42b8c1ea115b0a215238dd783315caf8adf79aab948f7579d5c598ce3c4c0"
+      "bytes": 12532,
+      "sha256": "3d205bca573875b2ee3885ef4aaf14d545508f6b5be61b51fafddc582e5ab993"
     },
     {
       "path": "artifacts/guardian-qs/src/components/NucleusOperatorTelemetry.tsx",
       "mode": "100644",
-      "bytes": 22311,
-      "sha256": "408edcd57d7eee3f65a0ccd2c4dccb7f14f035a8539f11c3d9ff636ecbf90bf5"
+      "bytes": 23948,
+      "sha256": "59f2ade06a0e75ad8a5393fbc8a03b703ba34cf53dc99a0f5b9e70f62829ade5"
     },
     {
       "path": "artifacts/guardian-qs/src/components/NucleusStatus.tsx",
@@ -22031,8 +22031,8 @@
     {
       "path": "artifacts/guardian-qs/src/hooks/use-gp-relay-telemetry.test.tsx",
       "mode": "100644",
-      "bytes": 2685,
-      "sha256": "71e8b301f2ca18823e51e5f46e383949a20b0e176c6c8c620741540c6efb1acd"
+      "bytes": 4352,
+      "sha256": "6d21498cd8b706bd19a03e1815d79cf41ba0ad45fca97ac2729162caddde48ae"
     },
     {
       "path": "artifacts/guardian-qs/src/hooks/use-gp-relay-telemetry.ts",
@@ -22589,8 +22589,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/gp-relay-telemetry.ts",
       "mode": "100644",
-      "bytes": 1514,
-      "sha256": "db54db74bdb765f6e8e410f3f7f58d7e645d8f6c06ae52ac1067972d7d6f06e8"
+      "bytes": 3193,
+      "sha256": "da4c06c494b6356244898fa22f4478c59252bee73f28ed3bfafc01e217fb4605"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/guardianBridge.ts",
@@ -22661,8 +22661,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/hub-operator-read.ts",
       "mode": "100644",
-      "bytes": 4224,
-      "sha256": "67893a063a3beaa06dbddcf104dbc872186831b36da6373c294a23349c85760c"
+      "bytes": 4857,
+      "sha256": "a4a90a9d3e0987c6dd7d94581f0be6c3dfb25eda6620c90ef46788c9f9934b52"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/hubAgentEvidenceClient.ts",
@@ -26453,8 +26453,8 @@
     {
       "path": "artifacts/guardian-qs/tsconfig.telemetry.json",
       "mode": "100644",
-      "bytes": 346,
-      "sha256": "c648904fa7257f2469bbca9bd59dd6e360252b5a1bf4ec0b547400d10d3cb039"
+      "bytes": 469,
+      "sha256": "922c13e4a35a1176e2928a64ac079ce5191a4b2735dbd7cf15466eb9d0e7ecee"
     },
     {
       "path": "artifacts/guardian-qs/vite.config.ts",
@@ -43659,6 +43659,12 @@
       "sha256": "4f08521431805c4aeed2ebb1fa50b2f64762a25ab7d3bb8794b78d7b25ff790b"
     },
     {
+      "path": "scripts/offline/mac-nucleus-publisher-readonly.cjs",
+      "mode": "100644",
+      "bytes": 9951,
+      "sha256": "a8f7aae71526caf39e90c9e364c1d4b3fd1d673f0cbc9dd5bc28670a58f5d6d2"
+    },
+    {
       "path": "scripts/offline/mac-nucleus-runtime-observer.cjs",
       "mode": "100644",
       "bytes": 3128,
@@ -43955,8 +43961,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 1389,
-      "sha256": "a8e04d6168b5ebc66eedf74a2824a69a7ac3959c0459b2918b45aac6d52fb20f"
+      "bytes": 1457,
+      "sha256": "1562da9eb75d865662e05c6489bbef5993c179c97035537603df40237c17b7e0"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",
@@ -44083,6 +44089,12 @@
       "mode": "100644",
       "bytes": 5350,
       "sha256": "880b20a6d3141c999a277b62ae1477059099e36c4bdccbad0d71bfa1b9e8b4d6"
+    },
+    {
+      "path": "scripts/offline/render-mac-nucleus-publisher-readonly.cjs",
+      "mode": "100644",
+      "bytes": 5312,
+      "sha256": "937e35dddfedd459664bd128804e04832019737403f03c2cbfc41275a672f302"
     },
     {
       "path": "scripts/offline/render-mac-nucleus-runtime-observer.cjs",
@@ -44761,6 +44773,12 @@
       "mode": "100644",
       "bytes": 3389,
       "sha256": "229ad0c390a4c6dbef9401cc6062fe107a5b22d85d2ec5f3201b43f0527bc0fd"
+    },
+    {
+      "path": "scripts/offline/test-mac-nucleus-publisher-readonly.cjs",
+      "mode": "100644",
+      "bytes": 8314,
+      "sha256": "856313cbee3fbe4bbdd2b3016722b1bfbf7dfeaa3c2b13024eb15fafdd68bc1a"
     },
     {
       "path": "scripts/offline/test-mac-nucleus-release-gate.cjs",
@@ -46316,5 +46334,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
+  "changeScope": "Focused telemetry repairs and minimized read-only Mac publisher diagnostics"
 }
