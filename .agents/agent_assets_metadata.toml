@@ -2580,3 +2580,17 @@ mtime_ms = 1792029109895
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f9e6a7e0-b87e-4fa0-ae42-2f8f6f87bec1/709526fa-e704-4210-8104-7b215bba2317"
 storage_version_token = "1792029128931981"
 content_type = "text/html"
+
+[[outputs]]
+id = "edLXG9nX4pGh8NUEfMqgN"
+uri = "file://generated-artifacts/merge-continuation/macbook-bound-catalog-review.html"
+type = "html"
+title = "MacBook Hub — Bound Catalog Review"
+description = "Copyable read-only inventory for the two review flags: extensions and custom routines. Same cluster/database pins; no routine definitions, configuration/key reads, backups, restores, migrations or service changes."
+logical_id = "8e954bd0-21d7-4e63-93fd-ca1a62beab2f"
+content_hash = "sha256:87392b55da94fffadb03cde718ff694e2e6d0fa668dd0a23ee79a7a53da58ef9"
+size = 84311
+mtime_ms = 1792029421738
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8e954bd0-21d7-4e63-93fd-ca1a62beab2f/1d598622-292e-454d-8de0-c284ccc0badf"
+storage_version_token = "1792029461903553"
+content_type = "text/html"

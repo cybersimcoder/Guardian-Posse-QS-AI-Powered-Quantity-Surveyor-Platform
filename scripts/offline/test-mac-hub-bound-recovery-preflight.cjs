@@ -187,3 +187,60 @@ test("copyable bundle suppresses legacy auto-runs and produces exactly one sanit
   assert.equal(value.credentialFilesRead, false);
   assert.equal(value.backupCreated, false);
 });
+test("catalog inventory uses only pinned metadata; unknown identifiers and routine definitions stay private", async () => {
+  const values = [
+    { version: "160014", database: context.database, readOnly: "on",
+      extensions: ["plpgsql", "vector", "private_extension"],
+      customRoutineCount: 1, customRoutineLanguages: [{ language: "plpgsql", count: 1 }] },
+    { version: "160014", database: context.database, readOnly: "on", routines: [{
+      name: "private_routine", language: "plpgsql", kind: "f", argumentCount: 0, returnType: 2279,
+      securityDefiner: true, hasConfig: false, hasArgumentDefaults: false, hasArgumentModes: false,
+      returnsSet: false, hasSupport: false, hasTransforms: false, hasSqlBody: false,
+      ownerMatchesSession: true
+    }] }
+  ];
+  let calls = 0;
+  const ctx = { ...context, read(database, sql) {
+    assert.equal(database, context.database);
+    assert.match(sql, /\\if :same_cluster/);
+    assert.match(sql, /'databaseOid'/);
+    assert.doesNotMatch(sql, /pg_get_functiondef|prosrc|\b(?:CREATE|DROP|INSERT|UPDATE|DELETE)\b/);
+    return { databaseOid: context.databaseOid, systemIdentifier: context.cluster,
+      metadata: values[calls++ % 2] };
+  } };
+  const result = await mod.inspectCatalog(ctx, approval, ["known_reference"]);
+  assert.equal(calls, 2);
+  assert.equal(result.status, "BOUND_RESTORE_CATALOG_METADATA_OBSERVED");
+  assert.deepEqual(result.publicExtensionIdentifiers, ["plpgsql", "vector"]);
+  assert.equal(result.otherExtensionCountRequiringPrivateReview, 1);
+  assert.equal(result.routineMetadata.results[0].repositoryReferenceRecognized, false);
+  assert.equal(result.routineMetadata.results[0].metadataFlags.securityDefiner, true);
+  assert.equal(result.restoreApproval, "NOT_GRANTED_BY_INVENTORY");
+  assert.doesNotMatch(JSON.stringify(result), /private_extension|private_routine|fixture_db|123456/);
+  const before = calls;
+  await assert.rejects(mod.inspectCatalog(ctx, { ...approval, expectedClusterFingerprint: "0".repeat(64) },
+    ["known_reference"]), error => error.code === "APPROVED_CLUSTER_FINGERPRINT_MISMATCH");
+  assert.equal(calls, before);
+  values[1].routines = [];
+  await assert.rejects(mod.inspectCatalog(ctx, approval, ["known_reference"]),
+    error => error.code === "CATALOG_CHANGED_DURING_OBSERVATION");
+  assert.throws(() => mod.verifyMetadata({ databaseOid: "99", systemIdentifier: context.cluster,
+    metadata: values[0] }, context), /RECOVERY_DATABASE_BINDING_CHANGED/);
+});
+test("catalog delivery bundles exact metadata sources, not runtime definition readers", () => {
+  const { build } = require("./build-mac-hub-bound-recovery-preflight-command.cjs");
+  const vm = require("node:vm"), { spawnSync } = require("node:child_process");
+  const delivery = build(approval, { mode: "catalog" });
+  new vm.Script(delivery.script);
+  assert.match(delivery.command, /GP_BOUND_RESTORE_CATALOG_READONLY\n$/);
+  assert.doesNotMatch(delivery.script, /pg_get_functiondef/);
+  const result = spawnSync(process.execPath, ["--input-type=commonjs"], { encoding: "utf8",
+    input: 'Object.defineProperty(process, "platform", { value: "linux" });\n' + delivery.script,
+    env: { PATH: "/usr/bin:/bin" }, timeout: 5000 });
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr, "");
+  assert.equal(result.stdout.trim().split("\n").length, 1);
+  const output = JSON.parse(result.stdout);
+  assert.equal(output.credentialFilesRead, false);
+  assert.equal(output.backupCreated, false);
+});

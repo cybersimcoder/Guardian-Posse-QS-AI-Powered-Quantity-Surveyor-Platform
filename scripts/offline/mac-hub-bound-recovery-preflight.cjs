@@ -4,13 +4,16 @@ const custody = require("./mac-api-account-custody-readonly.cjs");
 const shared = require("./mac-same-cluster-account-discovery-readonly.cjs");
 const core = require("./mac-hub-local-db-preflight.cjs");
 const recovery = require("./mac-hub-recovery-preflight.cjs");
+const catalog = require("./mac-hub-recovery-catalog.cjs");
+const routineMetadata = require("./mac-hub-routine-review-metadata.cjs");
 function stop(code) { throw Object.assign(new Error(code), { code }); }
 const STAGES = new Set(["API_BINDING", "APPROVAL_BINDING", "HUB_DIRECTORY_METADATA",
   "SOCKET_METADATA", "CLIENT_PATH_METADATA", "CLIENT_VERSION",
   "RECOVERY_CATALOG", "DATABASE_DIRECTORY_METADATA", "BACKUP_DIRECTORY_METADATA",
   "FILEVAULT_STATUS", "STARTUP_VOLUME_METADATA", "BACKUP_VOLUME_METADATA",
   "DATABASE_VOLUME_METADATA", "BACKUP_ACL_METADATA", "DATABASE_ACL_METADATA",
-  "BACKUP_FREE_SPACE", "DATABASE_FREE_SPACE", "FINAL_SOCKET_METADATA"]);
+  "BACKUP_FREE_SPACE", "DATABASE_FREE_SPACE", "FINAL_SOCKET_METADATA",
+  "EXTENSION_CATALOG", "ROUTINE_METADATA"]);
 function stageFailure(error, stage) {
   // Do not trust exception messages, paths or arbitrary attached properties.
   const wrapped = Object.assign(new Error("Bound preflight stopped"), {
@@ -59,6 +62,53 @@ function verifySocket(io, client, uid) {
   const st = io.lstatSync(client.socket), before = client.socketIdentity;
   if (!st.isSocket() || st.uid !== uid || st.dev !== before.dev || st.ino !== before.ino)
     stop("POSTGRES_SOCKET_CHANGED");
+}
+function pinnedMetadataSql(sql) {
+  const match = /^BEGIN READ ONLY;\n([\s\S]+);\nROLLBACK;$/.exec(sql);
+  if (!match) stop("RECOVERY_QUERY_FORMAT_CHANGED");
+  return `WITH bound_observation(value) AS (${match[1]})
+SELECT pg_catalog.json_build_object(
+  'databaseOid', (SELECT oid::text FROM pg_catalog.pg_database
+    WHERE datname = pg_catalog.current_database()),
+  'systemIdentifier', (SELECT system_identifier::text FROM pg_catalog.pg_control_system()),
+  'metadata', (SELECT value FROM bound_observation));`;
+}
+function verifyMetadata(value, context) {
+  if (value.guard) stop("DISCOVERY_CLUSTER_SESSION_MISMATCH");
+  const v = value.metadata;
+  if (value.databaseOid !== context.databaseOid || value.systemIdentifier !== context.cluster ||
+      !v || v.database !== context.database || v.readOnly !== "on")
+    stop("RECOVERY_DATABASE_BINDING_CHANGED");
+  if (v.version !== "160014") stop("SERVER_VERSION_CHANGED");
+  return v;
+}
+async function inspectCatalog(context, approval, referenceLabels) {
+  let stage = "APPROVAL_BINDING";
+  try {
+    assertBinding(context, approval);
+    if (!Array.isArray(referenceLabels) || !referenceLabels.length || referenceLabels.length > 1000 ||
+        !referenceLabels.every(label => typeof label === "string" && /^[a-z_]{1,63}$/.test(label)) ||
+        new Set(referenceLabels).size !== referenceLabels.length)
+      stop("REFERENCE_LABELS_REQUIRED");
+    const read = sql => verifyMetadata(context.read(context.database,
+      shared.guardedSql(context.cluster, pinnedMetadataSql(sql))), context);
+    stage = "EXTENSION_CATALOG";
+    const extensionInventory = catalog.summarize(read(catalog.SQL));
+    stage = "ROUTINE_METADATA";
+    const routines = routineMetadata.summarize(read(routineMetadata.SQL),
+      referenceLabels.map(label => ({ label })));
+    if (extensionInventory.customRoutineCount !== routines.customRoutineCount)
+      stop("CATALOG_CHANGED_DURING_OBSERVATION");
+    return { status: "BOUND_RESTORE_CATALOG_METADATA_OBSERVED",
+      ...extensionInventory, routineMetadata: routines,
+      observations: "SEPARATE_PINNED_READ_ONLY_SESSIONS_NOT_AN_ATOMIC_SNAPSHOT",
+      routineNamesBodiesDefaultsOwnersAndConfigValues: "NOT_RETURNED",
+      routineDefinitionsRead: false, applicationTableContentsRead: false,
+      restoreApproval: "NOT_GRANTED_BY_INVENTORY",
+      sourceBinding: "PINNED_CLUSTER_AND_DATABASE_OID_IN_EACH_CATALOG_SESSION",
+      configuredCredentialsUsed: false, filesWritten: false, backupCreated: false,
+      restoreExecuted: false, schemaChanged: false, productionReady: false };
+  } catch (error) { throw stageFailure(error, stage); }
 }
 async function inspect(context, approval, deps = {}) {
   let stage = "APPROVAL_BINDING";
@@ -151,13 +201,15 @@ async function inspect(context, approval, deps = {}) {
   };
   } catch (error) { throw stageFailure(error, stage); }
 }
-async function collect({ approvalBinding, ...deps } = {}) {
+async function collect({ approvalBinding, mode = "preflight", referenceLabels, ...deps } = {}) {
   let stage = "APPROVAL_BINDING";
   try {
   const approval = shared.validateApprovalBinding(approvalBinding);
+  if (!["preflight", "catalog"].includes(mode)) stop("UNSUPPORTED_BOUND_RECOVERY_MODE");
   stage = "API_BINDING";
   const base = await custody.collect({ ...deps,
-    afterBoundObservation: context => inspect(context, approval, deps) });
+    afterBoundObservation: context => mode === "catalog"
+      ? inspectCatalog(context, approval, referenceLabels) : inspect(context, approval, deps) });
   const { additionalDatabases: preflight, ...observation } = base;
   return { ...observation, ...preflight, schema: "gp.mac-hub.bound-recovery-preflight.v1",
     apiConnectionBinding: "OBSERVED_AND_RECHECKED_AT_PREFLIGHT_METADATA_ONLY",
@@ -176,7 +228,10 @@ function failure(error) {
     "SPACE_ESTIMATE_UNRECOGNIZED", "DIRECTORY_ACCESS_METADATA_REQUIRES_REVIEW",
     "FREE_SPACE_UNRECOGNIZED", "VOLUME_MAPPING_UNRECOGNIZED", "VOLUME_METADATA_UNRECOGNIZED",
     "VOLUME_IDENTITY_UNRECOGNIZED", "ACL_METADATA_UNRECOGNIZED",
-    "NATIVE_CLIENT_QUERY_FAILED_NO_RAW_OUTPUT", "BOUND_CLIENT_LOCATION_REQUIRES_REVIEW"]);
+    "NATIVE_CLIENT_QUERY_FAILED_NO_RAW_OUTPUT", "BOUND_CLIENT_LOCATION_REQUIRES_REVIEW",
+    "REFERENCE_LABELS_REQUIRED", "UNSUPPORTED_BOUND_RECOVERY_MODE",
+    "CATALOG_CHANGED_DURING_OBSERVATION", "CATALOG_METADATA_UNRECOGNIZED",
+    "ROUTINE_REVIEW_METADATA_UNRECOGNIZED"]);
   return { ...custody.failure(error), schema: "gp.mac-hub.bound-recovery-preflight.v1",
     reason: reasons.has(error?.code) ? error.code : custody.failure(error).reason,
     failureStage: STAGES.has(error?.failureStage) ? error.failureStage : "UNKNOWN",
@@ -188,4 +243,4 @@ function failure(error) {
     schemaChanged: false, filesWritten: false, productionReady: false };
 }
 module.exports = { assertBinding, catalogSql, verifyCatalog, verifySocket, inspect, collect, failure,
-  stageFailure, clientDirectory };
+  stageFailure, clientDirectory, pinnedMetadataSql, verifyMetadata, inspectCatalog };
