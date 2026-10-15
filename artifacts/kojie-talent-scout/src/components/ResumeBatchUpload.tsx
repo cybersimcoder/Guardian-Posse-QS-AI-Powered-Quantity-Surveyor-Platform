@@ -58,6 +58,7 @@ export function ResumeBatchUpload({ scoutId = null, contactId, onSaved }: { scou
   const items = batchScope === scope ? allItems : [];
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const epoch = useRef(0);
   const busyRef = useRef(false); // synchronous guard: state updates are async
   const nextId = useRef(1);
@@ -74,8 +75,17 @@ export function ResumeBatchUpload({ scoutId = null, contactId, onSaved }: { scou
     setItems(next);
   }, []);
 
-  // Scope change or unmount: stop the queue. In-flight request cannot be aborted
-  // (uploadScoutResume has no abort signal); it may still complete server-side.
+  const uploadingId = items.find(i => i.status === "uploading")?.id;
+  useEffect(() => {
+    setElapsedSeconds(0);
+    if (uploadingId === undefined) return;
+    const started = Date.now();
+    const timer = setInterval(() => setElapsedSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [uploadingId]);
+
+  // Cancel client work on scope change/unmount. Already dispatched server work
+  // may still complete; cancellation is never presented as rollback.
   useEffect(() => {
     return () => {
       epoch.current++;
@@ -118,6 +128,12 @@ export function ResumeBatchUpload({ scoutId = null, contactId, onSaved }: { scou
         if ((e as Error & { code?: string })?.code === "duplicate_resume") {
           update(ep, id, { status: "skipped", reason: "Duplicate resume: this exact file is already saved. No new copy was uploaded." });
           continue;
+        }
+        if ((e as Error & { code?: string })?.code === "candidate_history_unavailable") {
+          update(ep, id, { status: "failed", reason: (e as Error).message });
+          if (live()) setNotice("Queue stopped: candidate history storage needs an administrator's update. Remaining files were not sent.");
+          ctl.abort();
+          break;
         }
         // Uncertain outcome: refresh the saved list so a request that landed is visible.
         qc.invalidateQueries({ queryKey: ["scout-resumes"] });
@@ -234,6 +250,14 @@ export function ResumeBatchUpload({ scoutId = null, contactId, onSaved }: { scou
             </span>
             {busy && <Button size="sm" variant="outline" data-testid="button-stop-batch" onClick={stop}>Stop queue</Button>}
           </div>
+          {uploadingId !== undefined && (
+            <p data-testid="batch-progress" role="status" aria-live="polite" className="mb-1 text-muted-foreground">
+              Processing file {items.findIndex(i => i.id === uploadingId) + 1} of {items.length}:{" "}
+              {items.find(i => i.id === uploadingId)?.file.name} ({elapsedSeconds}s).
+              {" "}Files run one at a time. Each may take 30–60 seconds; the per-file limit is 2 minutes.
+            </p>
+          )}
+          {!busy && <p data-testid="batch-finished" role="status" className="mb-1 text-muted-foreground">Batch finished. Review saved, failed and skipped results below before retrying.</p>}
           {busy && <p className="mb-1 text-muted-foreground">Stopping cancels files not yet started. A file already uploading cannot be recalled and may still be saved.</p>}
           {notice && <p data-testid="batch-notice" className="mb-1 text-amber-300">{notice}</p>}
           <ul className="space-y-1">

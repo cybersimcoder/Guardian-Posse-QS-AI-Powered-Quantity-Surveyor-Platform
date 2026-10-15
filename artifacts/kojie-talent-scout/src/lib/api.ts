@@ -1,5 +1,6 @@
 import { getRecruitingSessionId } from "./recruitingApi";
 import { authHeaders } from "./auth";
+import { withResumeUploadDeadline } from "./resumeUploadDeadline";
 import type { CandidateBridgeInput, CrmCandidate, CrmCandidateDetail, VaultResumeMetadata, VaultResumeMetadataUpdate, VaultResumeDeletion } from "@workspace/api-client-react";
 
 export function bridgeCandidateToCrm(input: CandidateBridgeInput): Promise<CrmCandidate> {
@@ -152,8 +153,9 @@ export async function uploadScoutResume(
     Authorization: "",
     ...authHeaders(),
   };
+  return withResumeUploadDeadline(async signal => {
   const checkCancelled = () => {
-    if (options.signal?.aborted) throw new DOMException("Upload canceled", "AbortError");
+    if (signal.aborted) throw new DOMException("Upload canceled", "AbortError");
   };
   checkCancelled();
   const buf = await file.arrayBuffer();
@@ -171,13 +173,14 @@ export async function uploadScoutResume(
     method: "POST",
     headers,
     credentials: "omit",
-    signal: options.signal,
+    signal,
     body: JSON.stringify({ filename: file.name, mimeType: file.type, content, contactId }),
   });
   if (!Number.isSafeInteger(result?.resume?.id) || result.resume.id < 1 || result.resume.scoutId !== scoutId) {
     throw new Error("Server did not confirm a saved resume for this scout. Check the saved list before retrying.");
   }
   return result;
+  }, options.signal);
 }
 
 export async function listScoutResumes(scoutId: number): Promise<{ resumes: ResumeRecord[] }> {

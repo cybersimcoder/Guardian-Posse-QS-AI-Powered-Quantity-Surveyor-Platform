@@ -9,6 +9,7 @@ import { sql } from "drizzle-orm";
 import { ObjectStorageService } from "../lib/objectStorage.js";
 import recruitingRouter from "./recruiting.js";
 import { retainApplicationResume } from "../services/applicationResumeSnapshot.js";
+import * as resumeReadiness from "../services/resumeStorageReadiness.js";
 
 vi.mock("../lib/webSearch.js", async () => ({
   ...await vi.importActual("../lib/webSearch.js"),
@@ -98,6 +99,18 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("resume-first inta
     expect(download.status).toBe(200);
     expect(await download.text()).toBe(text());
     expect((await call(`/career/resumes/scout:${firstId}`, "GET", undefined, foreignSession)).status).toBe(404);
+  });
+  it("rejects broken history storage before parsing or retaining any file", async () => {
+    const guard = vi.spyOn(resumeReadiness, "resumeStorageReady").mockResolvedValueOnce(false);
+    const priorObjects = stored.size;
+    try {
+      // Invalid PDF would fail extraction if processing were attempted.
+      const r = await upload("blocked.pdf", Buffer.from("Not a PDF; readiness must stop before extraction."));
+      expect(r.status).toBe(503);
+      expect(r.body.error).toBe("candidate_history_unavailable");
+      expect(r.body.detail).toContain("No file was parsed or saved");
+      expect(stored.size).toBe(priorObjects);
+    } finally { guard.mockRestore(); }
   });
   it("records previously applied external jobs against exact versions without double-counting candidates", async () => {
     const body = { jobTitle: "Safety Engineer", companyName: "Historical Company", jobReference: "requisition-1",

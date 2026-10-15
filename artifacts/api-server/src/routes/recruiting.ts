@@ -44,6 +44,7 @@ import { retainApplicationResume, readApplicationResume } from "../services/appl
 import { computeScoutResumeFit } from "../services/scoutResumeMatching.js";
 import { ensureScoutPriorityTables } from "../services/scoutPriorities.js";
 import { ensureCareerTables, savePersonalResume, storeResumeOriginal, clearPersonalPrimary, assertNoDuplicateResume } from "../services/recruitingCareer.js";
+import { resumeStorageReady } from "../services/resumeStorageReadiness.js";
 import { createCareerRouter } from "./recruiting-career.js";
 import { createVaultManagementRouter } from "./recruiting-vault-management.js";
 import { applyVaultAnnotation, vaultAnnotations, vaultAnnotationMatch, vaultDocumentVisible, cleanVaultOriginals } from "../services/recruitingVaultManagement.js";
@@ -3818,6 +3819,13 @@ router.post(["/recruiting/scouts/:id/resume", "/recruiting/resumes"], async (req
     if (scoutId !== null && !scout) return res.status(404).json({ error: "scout_not_found" });
     const resumeDigest = crypto.createHash("sha256").update(buffer).digest("hex");
     await assertNoDuplicateResume(db, owner, resumeDigest);
+
+    if (!await resumeStorageReady()) {
+      return res.status(503).json({
+        error: "candidate_history_unavailable",
+        detail: "Candidate history storage is unavailable. No file was parsed or saved. An administrator must publish the pending database schema before uploads can continue.",
+      });
+    }
 
     // 1. Extract text
     let extracted = "";
