@@ -39,6 +39,13 @@ receipt or reuse its checksum as evidence for changed files.
 
 ## Release and target sequence
 
+For the MacBook and Mac mini's combined observation gate, use
+[`TWO_MAC_HUB_COMBINED_CHECKS.md`](../../docs/offline-edition/TWO_MAC_HUB_COMBINED_CHECKS.md).
+It coordinates the existing collectors and compares both private reports without
+installing or changing either runtime. Pi 1 is deferred. Even fully passing
+observations remain NOT_READY until the release, workflow and physical recovery
+gates below are independently accepted.
+
 1. Preserve the working Hub, both identities, state custody, old reviews and
    failed/completed stages. Identify the current source/runtime and recoverable
    backup without changing services. Verify launchd's actual Node/pnpm pair.

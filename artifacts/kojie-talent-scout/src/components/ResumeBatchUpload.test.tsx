@@ -29,6 +29,49 @@ beforeEach(() => { up.mockReset(); setSession({ token: tok("u1"), email: "a@x.co
 afterEach(() => { cleanup(); clearSession(); });
 
 describe("ResumeBatchUpload", () => {
+  it("completes a 12-resume batch sequentially and leaves processing state", async () => {
+    up.mockImplementation(async (_s, file) => rec(file));
+    mount();
+    pick(Array.from({ length: 12 }, (_, i) => f(`resume-${i}.pdf`)));
+    await waitFor(() => expect(screen.getByTestId("batch-finished")).toBeTruthy());
+    expect(up).toHaveBeenCalledTimes(12);
+    expect(screen.getByTestId("batch-counts").textContent).toContain("12 saved");
+    expect(screen.queryByText("Processing batch")).toBeNull();
+  });
+  it("shows the current file and advances after a timed-out file without automatically retrying it", async () => {
+    let reject!: (e: Error) => void;
+    up.mockImplementationOnce(() => new Promise((_resolve, no) => { reject = no; }))
+      .mockImplementation(async (_s, file) => rec(file));
+    mount();
+    pick([f("stalled.pdf"), f("next.pdf")]);
+    await waitFor(() => expect(screen.getByTestId("batch-progress").textContent).toContain("file 1 of 2"));
+    expect(screen.getByTestId("batch-progress").textContent).toContain("stalled.pdf");
+    reject(Object.assign(new Error("Processing timed out; check saved resumes before retrying."), { code: "resume_upload_timeout" }));
+    await waitFor(() => expect(screen.getByTestId("batch-finished")).toBeTruthy());
+    expect(status("stalled.pdf")).toBe("failed");
+    expect(status("next.pdf")).toBe("saved");
+    expect(up).toHaveBeenCalledTimes(2);
+  });
+  it("stops after storage-readiness failure and never sends the rest of the batch", async () => {
+    up.mockRejectedValue(Object.assign(new Error("Candidate history unavailable. No file was parsed or saved."), {
+      code: "candidate_history_unavailable", status: 503,
+    }));
+    mount();
+    pick(Array.from({ length: 12 }, (_, i) => f(`resume-${i}.pdf`)));
+    await waitFor(() => expect(screen.getByTestId("batch-finished")).toBeTruthy());
+    expect(up).toHaveBeenCalledTimes(1);
+    expect(status("resume-0.pdf")).toBe("failed");
+    expect(screen.getByTestId("batch-counts").textContent).toContain("11 skipped");
+    expect(screen.getByTestId("batch-notice").textContent).toContain("Remaining files were not sent");
+  });
+  it("marks duplicate resumes skipped instead of failed or saved", async () => {
+    up.mockRejectedValue(Object.assign(new Error("Already retained"), { code: "duplicate_resume" }));
+    mount();
+    pick([f("duplicate.pdf")]);
+    await waitFor(() => expect(status("duplicate.pdf")).toBe("skipped"));
+    expect(screen.getByTestId("batch-item-duplicate.pdf").textContent).toContain("No new copy");
+    expect(screen.getByTestId("batch-counts").textContent).toContain("0 saved");
+  });
   it("uploads multiple files sequentially and invalidates keys", async () => {
     up.mockImplementation(async (_s, file) => rec(file));
     const { spy } = mount();

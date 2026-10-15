@@ -5,6 +5,12 @@ description: Which Pi telemetry path can support customer-facing signed presence
 
 The signed Ed25519 enrollment and receipt path is the only basis for production **verified** Pi fleet claims. Shared-bearer compatibility heartbeats may establish reported operational presence, but remain legacy, unsigned evidence; they are not a fallback for owner-bound signed receipts.
 
+Restore visibility of historical unassigned signed devices through an explicitly super-admin global inventory, not by assigning their history to the currently signed-in account.
+
+**Why:** An administrator's login establishes read authority, not historical device ownership. The user approved restoring operator visibility without changing enrollment, keys, or custody.
+
+**How to apply:** Keep global operator observations separate from owner-scoped customer evidence. Any custody change needs separately approved owner-bound enrollment and must preserve prior receipts.
+
 **Why:** Neither an unauthenticated payload nor possession of a shared transport credential establishes cryptographic device provenance. Confusing compatibility presence with verified fleet evidence undercuts owner-scoped signed receipt claims.
 
 **How to apply:** New customer onboarding must use an operator-reviewed, owner-bound enrollment and actual signed receipt. Treat a kit download or API uptime as preparation, not device connectivity. Before declaring end-to-end production readiness, validate physical Pi delivery, offline spool/retry and reboot, Hub/Edge receipts, stale detection, and owner-isolated reads on the target deployment. Migrating an existing unsigned agent is an explicit operational change, not a silent upgrade.

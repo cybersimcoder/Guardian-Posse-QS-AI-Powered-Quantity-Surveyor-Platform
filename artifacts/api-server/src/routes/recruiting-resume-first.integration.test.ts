@@ -9,6 +9,7 @@ import { sql } from "drizzle-orm";
 import { ObjectStorageService } from "../lib/objectStorage.js";
 import recruitingRouter from "./recruiting.js";
 import { retainApplicationResume } from "../services/applicationResumeSnapshot.js";
+import * as resumeReadiness from "../services/resumeStorageReadiness.js";
 
 vi.mock("../lib/webSearch.js", async () => ({
   ...await vi.importActual("../lib/webSearch.js"),
@@ -70,8 +71,9 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("resume-first inta
     expect((await db.execute(sql`SELECT COUNT(*)::integer AS n FROM recruiter_sequences WHERE created_by=${owner}`)).rows[0].n).toBe(before.rows[0].n);
   });
   it("requires candidate confirmation for an existing email, then retains separate versions", async () => {
-    expect((await upload("second.txt", Buffer.from(text()))).body.error).toBe("candidate_confirmation_required");
-    expect((await upload("second.txt", Buffer.from(text()), contactId)).status).toBe(200);
+    const revised = Buffer.from(text() + "\nUpdated resume version with additional safety review experience.");
+    expect((await upload("second.txt", revised)).body.error).toBe("candidate_confirmation_required");
+    expect((await upload("second.txt", revised, contactId)).status).toBe(200);
     const overview = await call("/career");
     expect(overview.body.candidates).toHaveLength(1);
     expect(overview.body.candidates[0].resumes).toHaveLength(2);
@@ -97,6 +99,18 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("resume-first inta
     expect(download.status).toBe(200);
     expect(await download.text()).toBe(text());
     expect((await call(`/career/resumes/scout:${firstId}`, "GET", undefined, foreignSession)).status).toBe(404);
+  });
+  it("rejects broken history storage before parsing or retaining any file", async () => {
+    const guard = vi.spyOn(resumeReadiness, "resumeStorageReady").mockResolvedValueOnce(false);
+    const priorObjects = stored.size;
+    try {
+      // Invalid PDF would fail extraction if processing were attempted.
+      const r = await upload("blocked.pdf", Buffer.from("Not a PDF; readiness must stop before extraction."));
+      expect(r.status).toBe(503);
+      expect(r.body.error).toBe("candidate_history_unavailable");
+      expect(r.body.detail).toContain("No file was parsed or saved");
+      expect(stored.size).toBe(priorObjects);
+    } finally { guard.mockRestore(); }
   });
   it("records previously applied external jobs against exact versions without double-counting candidates", async () => {
     const body = { jobTitle: "Safety Engineer", companyName: "Historical Company", jobReference: "requisition-1",
@@ -197,5 +211,27 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("resume-first inta
     expect((await call(`/career/received-applications/${id}/intake`, "POST", {})).body.error).toBe("submitted_resume_evidence_unavailable");
     await db.execute(sql`UPDATE recruiting_job_applications SET resume_snapshot='{"sha256":"invalid"}'::jsonb WHERE id=${id}`);
     expect((await call(`/career/received-applications/${id}/intake`, "POST", {})).status).toBe(409);
+  });
+  it("rejects identical renamed bytes before extraction, without changing the candidate", async () => {
+    const before = stored.size;
+    const duplicate = await upload("renamed.pdf", Buffer.from(text()), contactId);
+    expect(duplicate.status).toBe(409);
+    expect(duplicate.body.error).toBe("duplicate_resume");
+    expect(stored.size).toBe(before);
+  });
+  it("serializes simultaneous duplicate uploads and keeps owners isolated", async () => {
+    const bytes = Buffer.from(text("concurrent-fixture@example.test"));
+    const results = await Promise.all([upload("parallel-a.txt", bytes), upload("parallel-b.txt", bytes)]);
+    expect(results.map(r => r.status).sort()).toEqual([200, 409]);
+    expect((await upload("foreign.txt", bytes, undefined, foreignSession)).status).toBe(200);
+  });
+  it("personal uploads refuse duplicates before storing another original or version", async () => {
+    const body = { filename: "personal.txt", content: Buffer.from(text("personal-fixture@example.test")).toString("base64") };
+    expect((await call("/me/resume", "POST", body)).status).toBe(200);
+    const count = stored.size;
+    const duplicate = await call("/me/resume", "POST", { ...body, filename: "renamed.txt" });
+    expect(duplicate.status).toBe(409);
+    expect(duplicate.body.error).toBe("duplicate_resume");
+    expect(stored.size).toBe(count);
   });
 });

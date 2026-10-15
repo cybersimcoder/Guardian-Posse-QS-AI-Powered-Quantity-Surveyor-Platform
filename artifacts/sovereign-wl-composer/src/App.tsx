@@ -24,6 +24,7 @@ import BrandPage from '@/pages/brand';
 import CustomerAccessPage from '@/pages/customer-access';
 import SecurityPage from '@/pages/security';
 import PiFleetPage from '@/pages/pi-fleet';
+import LaunchPage from '@/pages/launch';
 import CompliancePage from '@/pages/compliance';
 
 const queryClient = new QueryClient();
@@ -34,6 +35,7 @@ function Router() {
       <RoutedErrorBoundary>
         <Switch>
           <Route path="/" component={OverviewPage} />
+          <Route path="/launch" component={LaunchPage} />
           <Route path="/modules" component={ModulesPage} />
           <Route path="/setup" component={SetupPage} />
           <Route path="/automations" component={AutomationsPage} />
@@ -69,7 +71,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <LocalOperatorGate apiUrl={import.meta.env.DEV ? '/api-server/api' : '/api'} appName="White-label Composer">{content}</LocalOperatorGate>
+        <LocalOperatorGate apiUrl="/api" appName="White-label Composer">{content}</LocalOperatorGate>
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>

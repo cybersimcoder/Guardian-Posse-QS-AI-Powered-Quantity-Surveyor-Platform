@@ -59,3 +59,16 @@ Require clean-download builds, exact-byte inventory, software
 workflow qualification, and the existing signed/native/hardware acceptance.
 Repository selection does not authorize a merge, release publication, physical
 installation or changes to existing Pi roles.
+
+Installation instructions must name the absolute repository URL and absolute
+local clone destination. The operator requires all Hub-linked platforms locally,
+without cloud membership or cloud login blocking ordinary local availability.
+This does not authorize weakening privileged-action, custody or device gates.
+
+**Why:** The operator explicitly repeated full-platform installation and local
+access requirements when requesting the software operating SOP.
+
+**How to apply:** Document and verify every local application and its access
+adapter, rather than substituting hosted links or assuming a clone provides
+working local access. Preserve the working Mac; mark unavailable local adapters
+as incomplete instead of adding unrestricted authentication bypasses.

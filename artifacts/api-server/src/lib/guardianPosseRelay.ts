@@ -216,10 +216,10 @@ export function selectFleetSyncRelay(
     relay.jwt_secret.length > 0 &&
     relay.status !== "revoked",
   );
-  const preferred = usable.find(relay => relay.relay_id === preferredRelayId);
+  const preferred = usable.filter(relay => relay.relay_id === preferredRelayId);
   // Refresh credentials for the selected identity; never adopt a different
   // relay just because its record is newer or the selected relay was revoked.
-  if (preferredRelayId) return preferred ?? null;
+  if (preferredRelayId) return preferred.length === 1 ? preferred[0] : null;
   return usable.sort((a, b) =>
     Date.parse(b.created_at ?? "") - Date.parse(a.created_at ?? ""),
   )[0] ?? null;
@@ -228,6 +228,7 @@ export function selectFleetSyncRelay(
 async function fleetSync(): Promise<boolean> {
   const ssoSecret = fleetApiKey();
   if (!ssoSecret) return false;
+  const preferredRelayId = relayState.relayId;
   const path = "/local-agent/api/relay/fleet-sync";
   try {
     const res = await relayFetch(`${GP_BASE}${path}`, {
@@ -239,7 +240,11 @@ async function fleetSync(): Promise<boolean> {
         Authorization: hmacAuth("POST", path, ssoSecret),
       },
       body: JSON.stringify({
-        instance_id: RELAY_NAME,
+        // The receiver filters instance_id against provisioning metadata, not
+        // the display name. A pre-existing pinned relay may belong to an older
+        // instance label. Fleet authority permits this owner-scoped lookup;
+        // admit exactly the pinned ID below, never another returned credential.
+        ...(preferredRelayId ? {} : { instance_id: RELAY_NAME }),
         platform: "quantity_surveyor",
         home_domain: "kojie.works",
       }),
@@ -250,7 +255,8 @@ async function fleetSync(): Promise<boolean> {
       return false;
     }
     const data = await res.json() as { relays?: FleetSyncRelay[] };
-    const selected = selectFleetSyncRelay(data.relays ?? [], relayState.relayId);
+    if (!Array.isArray(data.relays) || relayState.relayId !== preferredRelayId) return false;
+    const selected = selectFleetSyncRelay(data.relays, preferredRelayId);
     if (!selected?.relay_id || !selected.jwt_secret) {
       console.warn("[Relay] Fleet sync returned no usable relay credential.");
       return false;
@@ -275,7 +281,7 @@ async function fleetSync(): Promise<boolean> {
 // ZeroClaw brief: "Store returned relay_id + jwt_secret → set as GP_RELAY_ID +
 // GP_RELAY_JWT_SECRET, Retry checkin — should now succeed."
 async function fleetProvision(): Promise<void> {
-  if (STATIC_RELAY_ID) {
+  if (STATIC_RELAY_ID || relayState.relayId) {
     console.warn("[Relay] Configured relay identity is pinned; recovery may refresh it but cannot provision a replacement.");
     await fleetSync();
     return;
@@ -438,6 +444,7 @@ export function shouldRecoverRelayCredential(
 
 export async function checkin(allowCredentialRecovery = true): Promise<void> {
   if (!relayPermitted()) { stopRelay(); return; }
+  const previouslyConnected = isRelayTransportConnected();
   relayState.lastCheckinAttempt = new Date();
   relayState.online = false;
 
@@ -509,8 +516,9 @@ export async function checkin(allowCredentialRecovery = true): Promise<void> {
           : "HTTP 401 without a recognized diagnostic";
         console.warn(`[Relay] Checkin ${diagnostic} — synchronizing a fresh fleet credential…`);
         const synchronized = await fleetSync();
-        if (!synchronized) await fleetProvision();
-        if (relayState.registered) {
+        // A rejected existing identity is never permission to provision another.
+        // Do not immediately repeat the same failed synchronization either.
+        if (synchronized && relayState.registered) {
           console.log("[Relay] Fleet credential rotated — retrying checkin.");
           await checkin(false);
         }
@@ -561,6 +569,9 @@ export async function checkin(allowCredentialRecovery = true): Promise<void> {
     consecutiveHtmlResponses = 0;
     relayState.lastCheckin = new Date();
     relayState.online = true;
+    if (!previouslyConnected) {
+      console.info("[Relay] Authenticated transport check-in accepted. Read feeds and governance acknowledgements remain separate.");
+    }
 
     if (data.commands?.length && hubIntelligenceMode() !== "existing-policy") {
       // Receiving a remote command is not an exact-target human approval.

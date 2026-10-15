@@ -7,14 +7,12 @@
 - [Patent preparation and evidence](patent-preparation-index.md) — filing-status claims, numbering, DOCX title boundaries, drawing legibility and scoped PDF regeneration.
 - [FPE-HARVEST-Pi governed demo boundary](fpe-harvest-pi-governed-demo.md) — demo controls are human-approved simulated state only; only fresh enrolled Ed25519 nodes qualify; evidence stays sanitized and advisory.
 - [Production readiness validation](production-readiness-validation.md) — Pi guards must distinguish bootstrap from Express readiness; mailparser requires linkify-it 5.0.2, not v6’s changed CommonJS shape.
-- [Vitest mock and hook scoping](vitest-mock-hoisting-scoping.md) — hoisted mock factories cannot rely on test-file variables; returned reset functions may become cleanup callbacks.
-- [GHN embedded-script escaping](ghn-script-embedding-pitfall.md) — nested TS/bash/JS templates need distinct escaping; runtime bash variables require unquoted heredocs.
+- [Engineering hazards](engineering-hazards-index.md) — runtime/dependency quirks, PDF layout, source validation, Git filters, database serialization and structured AI output.
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
 - [Historical GP family notes](family-notes-index.md) — topic pointers for Hub, Pi, RTOS, governance, codec, evidence, and security family decisions.
 - [MCP + ZEB public webhook routing](mcp-zeb-public-routing.md) — protectedRouter mounts (no path prefix) and acts as a wall: ANY route mounted after router.use(protectedRouter) is unreachable without auth, even if the route file itself has no requireAuth. Public routes (HNS deploy, MCP, Zapier webhooks) MUST be mounted BEFORE router.use(protectedRouter).
 - [ClaraNotes broad middleware ordering](claranotes-route-ordering.md) — ClaraNotes router.use() has no path guard; must mount protectedRouter BEFORE ClaraNotes in routes/index.ts or it intercepts all requests.
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
-- [pdf-parse version + import pattern](pdf-parse-import.md) — pin to v1.1.1; use lazy `{ default: pdfParse } = await import("pdf-parse")`; v2 exports a class (PDFParse), not a callable.
 - [SpiderClaw first-boot governance gate](spiderclaw-firstboot-governance-gate.md) — extract verified bundle before schema; poll readiness boundedly; allow tar `./` root but reject traversal.
 - [Admin action OTP gate](admin-action-otp-gate.md) — per-action email OTP on destructive ops; `_adm_:email` key namespace; `requireActionToken(action)` middleware.
 - [Formal proofs honesty gate](formal-proofs-honesty-gate.md) — Isabelle removed from nix; proofs:check PROOFS_ALLOW_MISSING_ISABELLE=1 → source-audit-only PASS.
@@ -44,7 +42,6 @@
 - [Approved corpus custody boundary](approved-corpus-custody.md) — retained corpus bytes require owner-scoped approval, encryption, verifiable provenance, deletion tombstones, and no generic-download path.
 - [Relay callback trust boundary](relay-callback-trust-boundary.md) — external project-data relay traffic is signed over raw bytes and constrained by durable replay claims plus explicit service scope.
 - [GP relay protocol provenance](gp-relay-protocol-provenance.md) — preserve the live legacy protocol; expansions are additive, and repository samples do not prove the deployed contract.
-- [Python dependency validation](python-dependency-validation.md) — resolved wheels can still fail installation into the immutable Nix runtime; missing dependencies must not count as passing tests.
 - [Installation readiness receipts](installation-readiness-receipts.md) — setup completion is never READY; simulators stay NOT_READY until live target evidence exists, and checksum hashes are not signatures.
 - [Offline Hub health-route boundary](offline-hub-health-route-boundary.md) — a public handler can still fail before execution when browser-auth middleware lacks offline configuration.
 - [Package delivery proof scope](package-delivery-proof-scope.md) — package receipts must hash delivered artifacts and prove each selected component activation; generic health/source hashes are insufficient.
@@ -52,7 +49,6 @@
 - [Fail-closed Bash exit handling](fail-closed-bash-exit-handling.md) — security gates must not rely on `set -e`; conditional callers and cleanup traps can erase failures.
 - [Model preparation evidence boundary](model-preparation-evidence-boundary.md) — trust pre-enrolled target keys and exact staged bytes; self-enrolled keys or mutable inputs cannot support activation evidence.
 - [Operational convergence evidence boundary](operational-convergence-evidence-boundary.md) — receipts are historical; denial, stop, quarantine, and sandbox are distinct states.
-- [PDFKit explicit layout](pdfkit-explicit-layout.md) — fixed-coordinate handouts need page-safe margins or PDFKit may create unexpected overflow pages.
 - [CyberDoc posture mapping boundary](cyberdoc-posture-mapping-boundary.md) — uploaded-document mappings are fingerprint-bound evidence signals, never automatic compliance determinations.
 - [CMMC evidence boundaries](cmmc-evidence-boundaries-index.md) — Level 2 baseline, authoritative sources, policy configuration control, evidence ownership and OTComply custody.
 - [CUI enclave custody boundary](cui-enclave-custody-boundary.md) — bind mutable custody state to signed receipts; require installed zero-egress and directly verified mTLS, never labels or headers.
@@ -112,8 +108,8 @@
 - [AI Governor execution boundary](ai-governor-execution-boundary.md) — exact actions use project locks, revocable authority, one-time leases, and transaction-bound receipts; v1 adapters have no external side effects.
 - [Math and intelligence decision layers](math-intelligence-product-requirement.md) — preserve actual decision-path use; menu presence is not integration evidence.
 - [Native process lifecycle](native-process-lifecycle.md) — IPC loss can strand Node's aggregate close event; bounded completion and verified process-group exit are separate requirements.
+- [Native field bundle execution](native-node-stdin-entrypoints.md) — suppress CLI autoruns and test normal OS lookup defaults through the delivered loader, not only injected fixtures.
 - [GP_RTOS Mac SDK observation](gp-rtos-mac-sdk-observation.md) — explicit macOS SDK selection made the on-Mac hosted harness run; five roundtrips are not production acceptance.
-- [Drizzle raw disjunctions](drizzle-raw-disjunction-boundary.md) — raw OR fragments need explicit grouping; real PostgreSQL tests must preserve tenant and terminal-state boundaries.
 - [Governed Pi 2 pentest campaigns](governed-pi2-pentest-campaigns.md) — passive telemetry may continue; active commands require a durable scoped, timed, technique-specific authorization.
 - [AI escape testbed evidence boundary](ai-escape-testbed-boundary.md) — synthetic checks run in isolation; recorded results cannot prove a vendor breach was prevented.
 - [Pi 2 remote enclave installation](pi2-remote-enclave-installation.md) — mount once under `/api`; bypass Clerk narrowly; stream only session-declared exact bundles; credentials stay Pi-side.
@@ -133,11 +129,9 @@
 - [Checkpoint lock diagnosis](checkpoint-lock-diagnosis.md) — INDEX_LOCKED can indicate an abandoned branch-reference lock, not a corrupt Git index.
 - [CRM operational record custody](crm-operational-record-custody.md) — preserve entered records and hidden-tab history; verify save/reload and rollback without touching real CRM data.
 - [Mac Hub operator compression](mac-hub-operator-compression.md) — preserve the user-reported working installation; keep Nucleus compression visible and evaluate existing tools with measured evidence.
-- [Scoped source validation](scoped-source-validation.md) — preserve package-local type resolution in off-artifact configs; slice success never implies a full application build.
 - [Bounded integration read results](bounded-integration-read-results.md) — compact external-read results before durable return; preserve tree scope and completeness.
 - [Mac Hub identity availability](mac-hub-identity-availability.md) — local identity is explicit; optional Clerk keys never grant local/cloud ownership joins or prove all-app access.
 - [Follow-up category contract](follow-up-category-contract.md) — runtime categories can differ from older examples; use the validator's contract.
-- [API date validation boundary](api-date-validation-boundary.md) — adapt PostgreSQL timestamp text and ISO requests to generated Date validators before HTTP serialization.
 - [Talent Scout business KPIs](talent-scout-business-kpis.md) — operator-supplied staffing measures; define wins explicitly and require actual contact, submission, and cost evidence.
 - [Hub and Pi 1 hardware acceptance](hub-pi1-hardware-acceptance-scope.md) — qualify the selected Hub/Nucleus/integrated SpiderClaw/Pi 1 topology on equipment, not by removing warnings.
 - [X-326 public sample boundary](x326-public-sample-boundary.md) — owner-approved historical downloads and sample view; raw backup stays private and live projects remain separate.
@@ -149,9 +143,9 @@
 - [Full Hub installation scope](full-hub-installation-scope.md) — cover KojieHub-linked apps and existing Pis; preserve the working Mac and distinguish links from workflow acceptance.
 - [LSOA spreadsheet custody](lsoa-spreadsheet-custody.md) — approved local questions and read-only watch stay separate from training, raw retention, and corrective authority.
 - [Retained build recovery](retained-build-recovery-boundary.md) — automatic cache-preserving retries stop before compiler-phase recovery; later phases need separate evidence.
-- [Read-only Git execution](read-only-git-execution-boundary.md) — no-mutation Git checks can still execute worktree filters; identity-only preflights leave source changes unverified.
-- [Drizzle BigInt defaults](drizzle-bigint-defaults.md) — use SQL defaults; raw BigInt can break schema diffing despite passing TypeScript and a nonfailing CLI exit.
 - [Talent Scout demo policy](talent-scout-demo-policy.md) — live recruiting starts without auto-created demos; resets preserve history and are environment-scoped.
 - [Resume Vault custody](resume-vault-custody.md) — display aliases and private notes stay separate from submissions; deletions preserve history and disclose pending file cleanup.
 - [Talent Scout resume-first baseline](talent-scout-resume-first-baseline.md) — bulk resume intake must connect to job-specific candidate history and preserve historical evidence.
-- [Structured AI output acceptance](structured-ai-output-boundary.md) — HTTP success is not usable model output; empty and malformed structured replies must activate fallback.
+- [Release build profile evidence](release-build-profile-evidence.md) — record changed profiles; successful builds do not prove a unique timeout cause or native acceptance.
+- [MacBook to mini qualification](macbook-to-mini-qualification.md) — prepare on the MacBook; transfer verified release bytes, not owner credentials; qualify the mini independently.
+- [Trigger dependency publication](trigger-dependency-publication.md) — installed triggers need their history tables in the actual dev schema before Publish; disposable-schema tests are insufficient.

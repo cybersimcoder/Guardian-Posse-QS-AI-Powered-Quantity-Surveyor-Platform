@@ -3,6 +3,66 @@ name: GitHub baseline sync safety
 description: How to avoid misreading Git divergence and overwriting a private remote from stale local tracking data.
 ---
 
+A successful Git push can precede the pull-request API's new head readback.
+Confirm the expected ref and tree with bounded read-only retries before declaring
+publication failed. Never re-push or force an update merely because one API read
+still returns the previous head.
+
+**Why:** A normal review-branch update succeeded while its immediate pull-request
+readback still showed the old head; a subsequent read confirmed the published
+commit without another write.
+
+**How to apply:** Retain the expected publication ID, inspect the live branch and
+commit metadata, and stop for review if they do not converge within the bound.
+
+Resolve a source commit's canonical tree through commit metadata before binding
+operator build commands. Keep the commit ID and tree ID distinct and check both.
+
+**Why:** In this environment, a GitHub tree request addressed with a commit ID
+returned that input ID in its `sha` field despite returning the expected entries.
+Using it as the tree binding produced a syntactically valid but unusable handoff.
+
+**How to apply:** Obtain the commit's declared tree ID, request that tree directly,
+verify its returned ID, and compare the operator manifest with the publication
+receipt. Successful parsing and matching selected file hashes are insufficient.
+
+Source-review assembly must not bypass workspace Git protection merely to fetch
+a parent or refresh an index.
+
+**Why:** A Mac source handoff hit protected workspace metadata writes during
+both a fetch and a whitespace check. An isolated Git object database and index
+completed the same source assembly without modifying the protected repository.
+
+**How to apply:** Assemble review commits in an ignored isolated directory,
+using existing objects read-only when needed. Verify the live remote parent
+independently and keep the default branch unchanged.
+
+An isolated object store can contain a complete pinned source tree while lacking
+some ancestral commit objects. Tree completeness does not prove cloneable history.
+
+**Why:** Snapshot checkout and byte verification succeeded, but ordinary clone/fetch
+traversal failed on an unavailable older ancestor.
+
+**How to apply:** Preserve the protected workspace metadata, use read-only object
+references and explicitly bounded scratch history for snapshot validation, and
+independently verify live remote ancestry before promotion. Never claim that a
+verified source snapshot also proves complete historical object availability.
+
+A feature handoff does not automatically authorize transfer of a much broader
+workspace snapshot containing unrelated products or attached assets.
+
+**Why:** The installed Mac lacked the complete Network/Nucleus feature, while
+the available full source snapshot also contained unrelated changes. A helper-only
+copy was incomplete, but silently exporting the entire snapshot widened scope.
+
+**How to apply:** Compare the source delta before transfer. Use a focused,
+dependency-complete candidate or obtain explicit approval for a complete private
+review snapshot. Source-review approval is not installation or cutover approval.
+Before promoting a broad review snapshot to the default branch, clarify whether
+the requested "changes" mean the focused feature or the complete snapshot.
+Private source-transfer consent alone does not establish default-branch scope
+or whole-workspace validation.
+
 A working GitHub OAuth connection with `repo` scope can still lack permission
 to change Actions workflows. A tree write containing a changed workflow may
 return a misleading HTTP 404 while ordinary source writes succeed.
@@ -58,6 +118,16 @@ When synchronizing this large workspace to GitHub, parse the two numbers from `g
 **How to apply:** Compare a verified live remote SHA against the local commit ancestry, then push only if it is a fast-forward. Use an authorized connection, not a raw credential pasted into commands or a guessed URL. Preserve the remote if authentication or live verification is unavailable.
 
 The user confirmed the fast-forward GitHub sync followed by a normal Mac fetch/pull worked. Continue to prefer this non-destructive route for baseline updates.
+
+Repair branches must have an explicit promotion path to the repository's live
+default branch; branch creation alone is not delivery for production.
+
+**Why:** The user explicitly asked to ensure repair branches reach main or master
+for production rather than remain isolated review snapshots.
+
+**How to apply:** Verify each repository's actual default branch, open a focused
+pull request, and report branch, review, merge and published-source acceptance as
+separate states. Do not bulk-merge older experiments or bypass review/validation.
 
 Treat Git transport and GitHub API authentication as separate capabilities.
 An active provider connection does not prove that the shell's existing Git
@@ -268,6 +338,25 @@ local compilation. A larger local machine silently hid that limit.
 step-local build heap within runner capacity, and rerun the full pipeline.
 Do not waive tests, source inventory, release-media checks or hardware gates to
 address a resource failure.
+
+Local source qualification must execute the exact maintained CI command list,
+not only broad suites with similar names.
+
+**Why:** A large installer source regression run passed while the required CI
+job invoked an additional fixture that omitted a newly required shared helper.
+Byte-complete source and successful compilation did not establish command parity.
+
+**How to apply:** Include every source-CI step in isolated validation, preserve
+the fixture's transitive helpers and all preflight observations, and keep blocked
+native delivery stages separate. Fix stale fixtures rather than weakening the
+real installer's refusal or branch protection.
+
+Provision and check real PDF/OCR executables and language data in clean CI before
+running extraction tests. **Why:** The long-lived workspace had Poppler/OCR tools,
+but the cold GitHub runner lacked them and failed real extraction while thousands
+of other API assertions passed. **How to apply:** Keep real OCR tests enabled;
+check command availability and the required language instead of mocking success
+or turning missing tools into skips. CI provisioning is not native deployment.
 
 Sparse or filtered review clones require byte verification, not just file-existence
 checks. Stage only the explicitly approved source paths and compare the entire

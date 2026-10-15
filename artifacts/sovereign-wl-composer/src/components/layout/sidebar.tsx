@@ -1,10 +1,11 @@
-import { LayoutDashboard, Blocks, Zap, Palette, ShieldCheck, Server, FileCheck, Package, Radio, Users, ListChecks } from 'lucide-react';
+import { LayoutDashboard, Blocks, Zap, Palette, ShieldCheck, Server, FileCheck, Package, Radio, Users, ListChecks, Rocket } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { cn } from '@/lib/utils';
 import { useWorkspaceStore } from '@/lib/use-workspace';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Overview', icon: LayoutDashboard },
+  { href: '/launch', label: 'Create & Launch', icon: Rocket },
   { href: '/pi-fleet', label: 'Pi Fleet', icon: Server },
   { href: '/compliance', label: 'SOC 2 Posture', icon: FileCheck },
   { href: '/modules', label: 'Modules', icon: Blocks },

@@ -12,6 +12,8 @@ export const CAREER_DDL = [
     object_path TEXT PRIMARY KEY,owner_key TEXT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`,
   `ALTER TABLE recruiting_resumes ADD COLUMN IF NOT EXISTS object_path TEXT`,
   `ALTER TABLE recruiting_resumes ADD COLUMN IF NOT EXISTS object_sha256 TEXT`,
+  `CREATE INDEX IF NOT EXISTS recruiting_resumes_owner_hash_idx
+    ON recruiting_resumes(owner_key,object_sha256) WHERE object_sha256 IS NOT NULL`,
   // Native/offline upgrades use the same additive compatibility schema as
   // published installs. No existing document, contact, or application is reset.
   `ALTER TABLE recruiting_resumes ALTER COLUMN scout_id DROP NOT NULL`,
@@ -27,6 +29,8 @@ export const CAREER_DDL = [
     ON recruiting_personal_resume_versions(owner_key, origin)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS recruiting_personal_resume_primary_unique
     ON recruiting_personal_resume_versions(owner_key) WHERE is_primary`,
+  `CREATE INDEX IF NOT EXISTS recruiting_personal_resume_owner_hash_idx
+    ON recruiting_personal_resume_versions(owner_key,object_sha256) WHERE object_sha256 IS NOT NULL`,
   `CREATE TABLE IF NOT EXISTS recruiting_candidate_applications (
     id SERIAL PRIMARY KEY, owner_key TEXT NOT NULL, candidate_key TEXT NOT NULL,
     job_id INTEGER NOT NULL, job_title TEXT NOT NULL, company_name TEXT,
@@ -61,6 +65,19 @@ export async function storeResumeOriginal(bytes: Buffer, mimeType: string) {
   return { objectPath, objectSha256: createHash("sha256").update(bytes).digest("hex") };
 }
 
+// Exact bytes only: names and parsed emails are not document identity. Never
+// disclose another owner's resume, nor merge changed versions automatically.
+export async function assertNoDuplicateResume(connection: Pick<typeof db, "execute">, owner: string, digest: string) {
+  const found = await connection.execute(sql`
+    SELECT id FROM recruiting_resumes WHERE owner_key=${owner} AND object_sha256=${digest}
+    UNION ALL
+    SELECT id FROM recruiting_personal_resume_versions WHERE owner_key=${owner} AND object_sha256=${digest}
+    LIMIT 1`);
+  if (found.rows.length) throw Object.assign(new Error(
+    "This exact resume is already retained in your resume history. No duplicate was uploaded."),
+    { resumeConflict: "duplicate_resume" });
+}
+
 // Preserve the older primary before any overwrite, including an older install's
 // existing primary. Serializing per owner also protects simultaneous uploads.
 async function archiveExistingPrimary(tx: any, owner: string) {
@@ -88,10 +105,16 @@ export async function clearPersonalPrimary(owner: string) {
 export async function savePersonalResume(
   owner: string,
   input: { filename: string; mimeType: string; sizeBytes: number; extractedText: string; parsed: unknown },
-  original: { objectPath: string; objectSha256: string },
+  original: { objectPath: string; objectSha256: string } | (() => Promise<{ objectPath: string; objectSha256: string }>),
+  digest?: string,
 ) {
   await ensureCareerTables();
   return db.transaction(async tx => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`recruiting-resume:${owner}`},0))`);
+    if (!digest && typeof original === "function") throw new Error("resume_digest_required");
+    if (digest) await assertNoDuplicateResume(tx, owner, digest);
+    else if (typeof original !== "function") await assertNoDuplicateResume(tx, owner, original.objectSha256);
+    const retained = typeof original === "function" ? await original() : original;
     await archiveExistingPrimary(tx, owner);
     await tx.execute(sql`DELETE FROM recruiting_vault_metadata WHERE owner_key=${owner} AND source='primary' AND source_id='me'`);
     await tx.execute(sql`UPDATE recruiting_personal_resume_versions SET is_primary = FALSE WHERE owner_key = ${owner}`);
@@ -99,7 +122,7 @@ export async function savePersonalResume(
       (owner_key, origin, filename, mime_type, size_bytes, extracted_text, parsed, object_path, object_sha256, is_primary)
       VALUES (${owner}, ${randomUUID()}, ${input.filename}, ${input.mimeType || null},
         ${input.sizeBytes}, ${input.extractedText}, ${JSON.stringify(input.parsed)}::jsonb,
-        ${original.objectPath}, ${original.objectSha256}, TRUE) RETURNING id`);
+        ${retained.objectPath}, ${retained.objectSha256}, TRUE) RETURNING id`);
     await tx.execute(sql`INSERT INTO recruiting_user_resumes
       (owner_key,filename,mime_type,size_bytes,extracted_text,parsed)
       VALUES (${owner},${input.filename},${input.mimeType || null},${input.sizeBytes},
