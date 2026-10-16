@@ -11,6 +11,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { setSession, clearSession } from "@/lib/auth";
+import { exchangeWorkspaceSession } from "@/lib/session-exchange";
 import { API_BASE } from "@/lib/api";
 import NotFound from "@/pages/not-found";
 
@@ -56,10 +57,8 @@ const clerkPubKey = publishableKeyFromHost(
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
 );
 
-// The managed proxy is a production path. In path-routed workspace preview it
-// resolves through the shared API and returns a protected JSON response instead
-// of Clerk JS, so development must load Clerk directly.
-const clerkProxyUrl = import.meta.env.PROD ? import.meta.env.VITE_CLERK_PROXY_URL : undefined;
+// Managed configuration supplies the proxy only where it is supported.
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL || undefined;
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -229,7 +228,7 @@ function SignUpPage() {
   );
 }
 
-type ApiSessionState = { userId: string | null; status: "idle" | "pending" | "ready" | "error" };
+type ApiSessionState = { userId: string | null; status: "idle" | "pending" | "ready" | "error"; error?: string };
 const ApiSessionContext = createContext<{
   state: ApiSessionState;
   retry: () => void;
@@ -248,19 +247,10 @@ function ClerkSessionBridge({ children }: { children: React.ReactNode }) {
       return;
     }
     let active = true;
+    const controller = new AbortController();
     const userId = user.id;
     setState({ userId, status: "pending" });
-    const apiBase = API_BASE.replace(/\/api\/?$/, "");
-    fetch(`${apiBase}/api/auth/clerk-exchange`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: "{}",
-    })
-      .then((r) => {
-        if (!r.ok) throw new Error(`Session exchange failed (${r.status})`);
-        return r.json();
-      })
+    exchangeWorkspaceSession(API_BASE.replace(/\/$/, ""), controller.signal)
       .then((data) => {
         if (!active) return;
         if (typeof data?.token !== "string" || typeof data?.email !== "string" || typeof data?.isAdmin !== "boolean") {
@@ -269,10 +259,11 @@ function ClerkSessionBridge({ children }: { children: React.ReactNode }) {
         setSession({ token: data.token, email: data.email, isAdmin: data.isAdmin });
         setState({ userId, status: "ready" });
       })
-      .catch(() => {
-        if (active) setState({ userId, status: "error" });
+      .catch((error: unknown) => {
+        if (active) setState({ userId, status: "error",
+          error: error instanceof Error ? error.message : "Workspace session unavailable." });
       });
-    return () => { active = false; };
+    return () => { active = false; controller.abort(); };
   }, [isLoaded, user?.id, attempt]);
 
   return (
@@ -282,11 +273,20 @@ function ClerkSessionBridge({ children }: { children: React.ReactNode }) {
   );
 }
 
+function WaitingForClerk() {
+  const [delayed, setDelayed] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDelayed(true), 8_000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return <AuthShell><ClerkLoadingCard delayed={delayed} /></AuthShell>;
+}
+
 function Protected({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
   const { state, retry } = useContext(ApiSessionContext);
 
-  if (!isLoaded) return null;
+  if (!isLoaded) return <WaitingForClerk />;
 
   if (!user) {
     const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
@@ -302,7 +302,7 @@ function Protected({ children }: { children: React.ReactNode }) {
     return (
       <div role="alert" className="mx-auto max-w-lg p-8 text-center">
         <h1 className="text-xl font-semibold">Your sign-in could not be verified by the workspace</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Your account is signed in, but the API session is unavailable. Please retry.</p>
+        <p className="mt-2 text-sm text-muted-foreground">{state.error || "Your account is signed in, but the API session is unavailable. Please retry."}</p>
         <button type="button" className="mt-5 rounded-md bg-primary px-4 py-2 text-primary-foreground" onClick={retry}>
           Retry verification
         </button>

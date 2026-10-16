@@ -7,6 +7,7 @@ import { generateVerifierSignature } from "./scripts/gen-verifier-signature.js";
 import { computeApiBuildInputDigest } from "./scripts/api-build-input-digest.js";
 import { createEnrollmentKit } from "./src/routes/pi-enrollment-kit-assets.js";
 import { execFileSync } from "node:child_process";
+import { assertRuntimeImportContract } from "./scripts/runtime-import-contract.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -123,7 +124,8 @@ async function buildAll() {
   // at top level (node:http), and pushes the app graph + its external imports into
   // lazy chunks that load only when the dynamic `import()` runs — i.e. AFTER the
   // port is already open. The run command (`node dist/index.mjs`) is unchanged.
-  await esbuild({
+  const result = await esbuild({
+    metafile: true,
     entryPoints: {
       index: path.resolve(__dirname, "src/index.ts"),
       aiEscapeSimulationWorker: path.resolve(__dirname, "src/services/aiEscapeSimulationWorker.ts"),
@@ -153,6 +155,7 @@ async function buildAll() {
     external: [...externals, ...alwaysExternal],
     logLevel: "info",
   });
+  assertRuntimeImportContract(result.metafile!, pkg);
   const piAssetDir = path.join(distDir, "pi-telemetry-kit");
   await mkdir(piAssetDir, { recursive: true });
   await writeFile(path.join(piAssetDir, "pi-fleet-agent.mjs"), piAgent);

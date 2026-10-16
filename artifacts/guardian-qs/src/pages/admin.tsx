@@ -17,10 +17,9 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
 import { isAdminEmail } from "@workspace/admin-emails";
+import { LocalHubAdministration } from "@/components/LocalHubAdministration";
 
 const API_BASE = getApiBase();
-const ADMIN_KEY = "collinsfederalservices";
-const HEADERS = { "x-admin-key": ADMIN_KEY };
 
 const PIE_COLORS = ["#00ffc8", "#d4a843", "#FF6B00", "#a78bfa", "#ff4757", "#22d3ee"];
 
@@ -50,30 +49,48 @@ function exportCsv(data: any[], filename: string) {
 }
 
 export default function AdminPanel() {
-  const { userEmail } = useAuth();
+  const auth = useAuth();
+  if (auth.authSource === "platform") return <LocalHubAdministration />;
+  return <HostedAdminPanel />;
+}
+
+function HostedAdminPanel() {
+  const auth = useAuth();
+  const { userEmail } = auth;
   const [tab, setTab] = useState<"sessions" | "leads" | "stats">("stats");
   const [sessionFilter, setSessionFilter] = useState("");
   const [leadFilter, setLeadFilter] = useState("");
 
-  const isAllowed = isAdminEmail(userEmail);
+  const isAllowed = auth.isLoaded && auth.isSignedIn &&
+    auth.apiSessionStatus === "ready" && isAdminEmail(userEmail);
+  async function readAdmin<T>(path: string): Promise<T> {
+    const token = await auth.getApiToken?.();
+    if (!token) throw new Error("Administrator session could not be verified. Sign in again.");
+    const response = await fetch(`${API_BASE}/api/admin/${path}`, {
+      credentials: "include", headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(12_000),
+    });
+    if (!response.ok) throw new Error(`Administrator request was refused (${response.status}).`);
+    return response.json();
+  }
 
   const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery<any>({
-    queryKey: [`${API_BASE}/api/admin/stats`],
-    queryFn: () => fetch(`${API_BASE}/api/admin/stats`, { headers: HEADERS }).then(r => r.json()),
+    queryKey: [`${API_BASE}/api/admin/stats`, auth.userId],
+    queryFn: () => readAdmin("stats"),
     enabled: isAllowed,
     staleTime: 60000,
   });
 
   const { data: sessions = [], isLoading: sessionsLoading, refetch: refetchSessions } = useQuery<any[]>({
-    queryKey: [`${API_BASE}/api/admin/sessions`],
-    queryFn: () => fetch(`${API_BASE}/api/admin/sessions`, { headers: HEADERS }).then(r => r.json()),
+    queryKey: [`${API_BASE}/api/admin/sessions`, auth.userId],
+    queryFn: () => readAdmin("sessions"),
     enabled: isAllowed && tab === "sessions",
     staleTime: 30000,
   });
 
   const { data: leads = [], isLoading: leadsLoading, refetch: refetchLeads } = useQuery<any[]>({
-    queryKey: [`${API_BASE}/api/admin/leads`],
-    queryFn: () => fetch(`${API_BASE}/api/admin/leads`, { headers: HEADERS }).then(r => r.json()),
+    queryKey: [`${API_BASE}/api/admin/leads`, auth.userId],
+    queryFn: () => readAdmin("leads"),
     enabled: isAllowed && tab === "leads",
     staleTime: 30000,
   });
