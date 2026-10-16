@@ -36,6 +36,15 @@ prompt. Require a device-bound owner proof and reviewed existing-account binding
 Do not promote arbitrary loopback clients, infer
 historical ownership from email, or grant customer owners cloud-wide authority.
 
+Keep an administration-recovery destination discoverable even when owner
+verification fails; navigation must not grant administrator authority.
+
+**Why:** The operator reported missing administrative tabs after prior local
+owner-access work. Hiding every entry also hides the authorized recovery path.
+
+**How to apply:** Use verified installation roles for controls, provide a locked
+recovery view for ordinary operators, and preserve existing accounts and keys.
+
 Do not use the presence of a Clerk secret alone to select native local
 authorization. Select only exact native loopback paths with no cookies and
 either no bearer (deny locally) or a signature-verified platform bearer.

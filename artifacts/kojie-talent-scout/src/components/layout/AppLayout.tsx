@@ -53,7 +53,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   if (session?.isAdmin) {
     navSections.push({
       section: "Operations",
-      items: [{ href: "/app/readiness", label: "Readiness", icon: ListChecks }],
+      items: [
+        { href: "/app/readiness", label: "Readiness", icon: ListChecks },
+        { href: "/app/compliance-brief", label: "Compliance", icon: ShieldCheck },
+        { href: "/app/spiderclaw", label: "SpiderClaw AI", icon: Brain },
+        { href: "/app/spiderclaw-ops", label: "SpiderClaw Operations", icon: ShieldCheck },
+        { href: "/app/spiderclaw-posture", label: "SpiderClaw Posture", icon: ShieldCheck },
+        { href: "/app/spiderclaw-pipeline", label: "SpiderClaw Pipeline", icon: GitBranch },
+        { href: "/app/spiderclaw-deploy", label: "SpiderClaw Deployment", icon: Package },
+        { href: "/app/risk-register", label: "AI Risk Register", icon: ListChecks },
+      ],
     });
   }
 

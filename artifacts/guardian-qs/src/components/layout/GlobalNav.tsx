@@ -404,7 +404,19 @@ export function GlobalNav() {
     SECURE_COMMS_MENU,
     appsMenu,
     ...(canOperateSovereignty ? [SOVEREIGNTY_MENU] : []),
-    ...(isAdmin ? [COMMAND_MENU] : []),
+    ...(isAdmin ? [{
+      ...COMMAND_MENU,
+      groups: isOfflineMode ? [...COMMAND_MENU.groups, {
+        label: "Local administration",
+        items: [{ name: "Local Admin Panel", path: "/admin", icon: ShieldCheck }],
+      }] : COMMAND_MENU.groups,
+    }] : isOfflineMode ? [{
+      key: "local-admin-recovery", label: "Administration", icon: ShieldCheck,
+      groups: [{
+        label: "Owner access",
+        items: [{ name: "Unlock local administration", path: "/admin", icon: ShieldCheck }],
+      }],
+    }] : []),
   ];
 
   // ── ResizeObserver: recalculate overflow whenever container width changes ──
