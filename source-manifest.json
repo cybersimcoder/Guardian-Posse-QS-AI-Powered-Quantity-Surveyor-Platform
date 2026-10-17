@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c43e1f0df492cfdc31f6da443b42aca85ced47d6",
+  "workspaceCommit": "1074c1f811dc23bd53fb56cdbceb53a04f820d5c",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "fd849ef957cb90292b21b354ec67e13d45c2ed178693a9c97373db303cc4584f",
+  "inventorySha256": "da7d118f2d762a37fe8ff373d8ad4002cc1ce55e17dcdd7352278f6b82c856ec",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1596,13 +1596,13 @@
       "path": "artifacts/api-server/src/data/sovereign-package-manifest.json",
       "mode": "100644",
       "bytes": 58454,
-      "sha256": "594777cdebc2e78ef9d0baf39d6f053759bf611f4d070e4cfd8487ef359d49d8"
+      "sha256": "86eb8a69bf23db9dd17d06f817f2ff797bacf0dad1002c436ae87bf35535a510"
     },
     {
       "path": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
       "mode": "100644",
       "bytes": 40282,
-      "sha256": "be946e04a3cf5b0311fea858dce01c4663a412dab744cb93674933ca89039041"
+      "sha256": "365360a5914ec2b78de1a98d04a03c81f07cb360a7bdc8f3dba7dcaac939bfcf"
     },
     {
       "path": "artifacts/api-server/src/emailService.ts",
@@ -6923,14 +6923,14 @@
     {
       "path": "artifacts/api-server/src/routes/platform-hub-evidence.test.ts",
       "mode": "100644",
-      "bytes": 10677,
-      "sha256": "68432d03340617499e4d60f431746c1583daea9445055efb4a19c05d1f3b388b"
+      "bytes": 10859,
+      "sha256": "4b59962da821c8cde3e396d0d7b973b6f4e2c286b6434aad75fd150336baa5f0"
     },
     {
       "path": "artifacts/api-server/src/routes/platform-hub-evidence.ts",
       "mode": "100644",
-      "bytes": 10326,
-      "sha256": "f301cd20ffef8d523c67f808d83fe3807d9bcdf05f4d31d134f3a0d193337356"
+      "bytes": 10316,
+      "sha256": "db20f588e042543ba854537f054af9f7f6149107316018381f50d97f6eb20c3c"
     },
     {
       "path": "artifacts/api-server/src/routes/pm-schedules.smoke.test.ts",
@@ -20675,8 +20675,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.adminScroll.test.tsx",
       "mode": "100644",
-      "bytes": 8887,
-      "sha256": "d6941e6ae24e8c92faad92bc87c5f6c674c308bec396f502850d49e7989aa472"
+      "bytes": 8918,
+      "sha256": "bb0ba25f0c157fc45df49c60ab44821dc501289014ac4696260f6608cfe84b8a"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.localCommand.test.tsx",
@@ -20775,10 +20775,16 @@
       "sha256": "9079ac90eaf86c0a54da3058ae52c69876a8ddb580ed02e13a50411a936b9474"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/__tests__/LocalAccountRecovery.test.tsx",
+      "mode": "100644",
+      "bytes": 4689,
+      "sha256": "d63553c307a277b43b261eed7b52e474bedc185489cdff32a8ddf10cf1d66947"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/__tests__/LocalHubAccountPanel.test.tsx",
       "mode": "100644",
-      "bytes": 3146,
-      "sha256": "a7262fec56d1673fa6854d14f6930c29a44ecd3bc7c6f422af3902eb47fa6cf5"
+      "bytes": 3283,
+      "sha256": "0dff515c43ae1f983e1e5896484012698a2c3b7a0c600cb7c38788ffd30e4271"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/LocalHubFleetView.test.tsx",
@@ -21353,8 +21359,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/layout/GlobalNav.test.tsx",
       "mode": "100644",
-      "bytes": 1915,
-      "sha256": "79f4c926839adb6f0d6f04e0d18b015e4399f7060e6624edbd33a5a6796d9383"
+      "bytes": 2799,
+      "sha256": "8c09c74f24d048ddb0dc93a47e761ce3404c441443f91e02ebf16e785ba9a841"
     },
     {
       "path": "artifacts/guardian-qs/src/components/layout/GlobalNav.tsx",
@@ -21413,8 +21419,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/LocalHubAccountPanel.tsx",
       "mode": "100644",
-      "bytes": 4034,
-      "sha256": "97cced57aab1816d777223953b2f80c517cd42ac04a8ed442cb420f119221752"
+      "bytes": 4397,
+      "sha256": "1935f20a7070904b86c48ff5b1be52a729d57303d0052f8e008df193038228de"
     },
     {
       "path": "artifacts/guardian-qs/src/components/LocalHubAdministration.test.tsx",
@@ -22883,14 +22889,14 @@
     {
       "path": "artifacts/guardian-qs/src/lib/local-operator.test.tsx",
       "mode": "100644",
-      "bytes": 10840,
-      "sha256": "fdfe99f1edfc6ea2e8c18a89d4424f661710ee50052b82a6da83c5938e262c44"
+      "bytes": 14059,
+      "sha256": "906bc7e8cc56dde7cfedf1e23419f7e9d43464c0a0d0e571f977f18542ce82bd"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/localHubSession.ts",
       "mode": "100644",
-      "bytes": 7006,
-      "sha256": "1c0ab8205435966df3de8a5279782ebed4019423e06d970de86a552f15157fc3"
+      "bytes": 7289,
+      "sha256": "feeeb530c019307bbc17b623c3268564cf94bce3678170b27a157dd2c467a093"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/localSignedFleet.ts",
@@ -25343,8 +25349,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/HubGovernanceCompatibility.tsx",
       "mode": "100644",
-      "bytes": 2172,
-      "sha256": "5ba2e5eeade880996d5a1218ff5fe45459e4ba1b2ff0102950a76df340be84ef"
+      "bytes": 2244,
+      "sha256": "710d0d58bfde8924bea02ac9a1975120b7ec75fc786322e9b6d7ef7c68ae088b"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/HubNetworkControlPanel.tsx",
@@ -36414,7 +36420,7 @@
       "path": "docs/defense/qualification-manifest.json",
       "mode": "100644",
       "bytes": 3801,
-      "sha256": "b81cdb42aba449995735b81cca7d1ca0667095a18c011e6d10711d0bde5483e9"
+      "sha256": "8abad968bfa5899e78e1c5c96a48e7e034885c66638e031e6d24114e947bb5a2"
     },
     {
       "path": "docs/offline-edition/BOOT_DISCOVERY_APPROVAL_CONTROLS.md",
@@ -37013,20 +37019,26 @@
     {
       "path": "lib/api-client-react/src/index.ts",
       "mode": "100644",
-      "bytes": 291,
-      "sha256": "122d769dee4c917679140d5725e3a81a8ac3020c6499ad4e134f924cb6af7c4d"
+      "bytes": 333,
+      "sha256": "c4bea5234ae7876e284d4d6f27970856fc24b9cc91cf194ab07673eb9ea5c174"
+    },
+    {
+      "path": "lib/api-client-react/src/local-account-recovery.ts",
+      "mode": "100644",
+      "bytes": 3507,
+      "sha256": "502e6d2643ee513a0612cadab3e3c47347e42db4d8b833124dd9b5fe18a3280b"
     },
     {
       "path": "lib/api-client-react/src/local-operator-gate.ts",
       "mode": "100644",
-      "bytes": 4681,
-      "sha256": "b1fd8d7ad8ad01bd3a659e659ae5d0127619a0c31492e0402740ac758c4c4fca"
+      "bytes": 5862,
+      "sha256": "0b3e3643e5fc0a094b92efc96b06128ffbd482bcabbff037495bd30e9c4fd3e6"
     },
     {
       "path": "lib/api-client-react/src/local-operator.ts",
       "mode": "100644",
-      "bytes": 13620,
-      "sha256": "ccb17d4730dd3c86b101003930e4ba25fc574ddcfc1d925b608074677157a2be"
+      "bytes": 17082,
+      "sha256": "8bb2721760f9792bf5210431252a5ffe0540e7838244ef4ced895ed672947d71"
     },
     {
       "path": "lib/api-client-react/src/nucleus-bandwidth.ts",
@@ -43235,8 +43247,8 @@
     {
       "path": "scripts/offline/apply-mac-hub-ui-repair.cjs",
       "mode": "100644",
-      "bytes": 10801,
-      "sha256": "45b76185c51ae3271c782d1bd43bcbb8466a37d11b1c69ad4c344967e73723d3"
+      "bytes": 10996,
+      "sha256": "2f95806a225ec94732fc826c02dda304c04d4356f40f0638d5c9049fed1b9d9d"
     },
     {
       "path": "scripts/offline/apply-update.sh",
@@ -43313,8 +43325,8 @@
     {
       "path": "scripts/offline/build-mac-hub-ui-repair-command.cjs",
       "mode": "100644",
-      "bytes": 6946,
-      "sha256": "45dea8896632294a66f5838d7f5cdc0d608b64685bec63971fe5e9f5a49b6fa3"
+      "bytes": 6983,
+      "sha256": "0e3d6185f52878a13af4cf96fa4784979b637947bd40177d92decf9d0fb85a57"
     },
     {
       "path": "scripts/offline/build-mac-nucleus-native-build-command.cjs",
@@ -44489,8 +44501,8 @@
     {
       "path": "scripts/offline/prepare-mac-hub-ui-repair.mjs",
       "mode": "100644",
-      "bytes": 5264,
-      "sha256": "8683fc9f56ce83e4cc63058c1297b17be56ca5153dbc2941a2875a270234a5d3"
+      "bytes": 5883,
+      "sha256": "a586c02457cc8bd1bcaa7b5acdba32f0b62a380752a846bfe472399fad9d2452"
     },
     {
       "path": "scripts/offline/production-repository/build-inventory.mjs",
@@ -44549,8 +44561,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 2057,
-      "sha256": "d62c37f1d8ac5201b1d9406f31916d6ce41eeece88ff979a1555988f00b6d07f"
+      "bytes": 2495,
+      "sha256": "511af46180ea5ab2ebe75405d3a83f5e19ccb258fb91ee7c46b17493c0cda949"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",
@@ -45569,8 +45581,8 @@
     {
       "path": "scripts/offline/test-prepare-mac-hub-ui-repair.mjs",
       "mode": "100644",
-      "bytes": 1794,
-      "sha256": "946a54fe002d8acb486fbd8c20c0d45266d8645c759d3f1aa152103e61bf0998"
+      "bytes": 2148,
+      "sha256": "14aa5f9a420b8588bc0bacc7c93c865363a5c6f0390fed702abb0ba64e0cddb7"
     },
     {
       "path": "scripts/offline/test-provision-governed-nucleus-runtime.sh",

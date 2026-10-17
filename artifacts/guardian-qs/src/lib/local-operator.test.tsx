@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createElement } from "react";
 import { render, screen, waitFor, cleanup } from "@testing-library/react";
-import { ensureLocalOperatorSession, installMacOwnerAppTransfers, isLocalOperatorAccessEnabled } from "../../../../lib/api-client-react/src/local-operator";
+import { authenticateLocalAccount, ensureLocalOperatorSession, installMacOwnerAppTransfers, isLocalOperatorAccessEnabled } from "../../../../lib/api-client-react/src/local-operator";
 import { LocalOperatorGate } from "../../../../lib/api-client-react/src/local-operator-gate";
 
 const user = { id: "local-operator:abc", email: "operator@hub.local", name: "Installation operator", role: "operator", identityKind: "installation-local-operator" };
@@ -31,6 +31,58 @@ describe("enable rules", () => {
 });
 
 describe("ensureLocalOperatorSession", () => {
+  it("does not overwrite an account recovered in another tab while a guest grant was pending", async () => {
+    enable();
+    let release!: (r: Response) => void;
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => url.endsWith("/local-operator")
+      ? new Promise<Response>(r => { release = r; }) : json({ user })));
+    const pending = ensureLocalOperatorSession("/api");
+    const rejected = expect(pending).rejects.toThrow(/account changed/);
+    localStorage.setItem("platform_token", "verified-in-another-tab");
+    release(json(grant));
+    await rejected;
+    expect(localStorage.getItem("platform_token")).toBe("verified-in-another-tab");
+  });
+  it.each(["admin", "superAdmin", "viewer"])("retains an existing password-authenticated %s on renewal and reload", async role => {
+    enable();
+    const token = `h.${btoa(JSON.stringify({ source: "platform", exp: Date.now() / 1000 + 30 }))}.s`;
+    const account = { id: "existing-account", email: "existing@example.test", name: "Existing account", role };
+    localStorage.setItem("platform_token", token);
+    const f = vi.fn(async () => json({ user: account })); vi.stubGlobal("fetch", f);
+    await expect(ensureLocalOperatorSession("/api", { renew: true })).resolves.toEqual({
+      ...account, identityKind: "authenticated-local-account",
+    });
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem("gp_token")).toBe(token);
+    expect(localStorage.getItem("gp_session_token")).toBe(token);
+  });
+  it("does not erase an expired personal account or fall back to a guest", async () => {
+    enable();
+    const token = `h.${btoa(JSON.stringify({ source: "platform", exp: 1 }))}.s`;
+    localStorage.setItem("platform_token", token);
+    const f = vi.fn(async () => json({}, 401)); vi.stubGlobal("fetch", f);
+    await expect(ensureLocalOperatorSession("/api")).rejects.toThrow(/Sign in locally/);
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem("platform_token")).toBe(token);
+  });
+  it("an old automatic guest grant cannot overwrite a newly authenticated super-admin", async () => {
+    enable();
+    let release!: (r: Response) => void;
+    const token = `h.${btoa(JSON.stringify({ source: "platform", exp: Date.now() / 1000 + 3600 }))}.s`;
+    const account = { id: "original-owner", email: "owner@example.test", name: "Owner", role: "superAdmin" };
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/local-operator")) return new Promise<Response>(r => { release = r; });
+      if (url.endsWith("/login")) return json({ token });
+      return json({ user: new Headers(init?.headers).get("Authorization") === `Bearer ${token}` ? account : user });
+    }));
+    const automatic = ensureLocalOperatorSession("/api");
+    const rejected = expect(automatic).rejects.toThrow(/account changed/);
+    await authenticateLocalAccount("/api", { email: account.email, password: "synthetic-password" });
+    release(json(grant));
+    await rejected;
+    expect(localStorage.getItem("platform_token")).toBe(token);
+    await expect(ensureLocalOperatorSession("/api")).resolves.toMatchObject({ role: "superAdmin", id: account.id });
+  });
   it("refuses cloud transfer transports without attaching a credential-bearing handler", () => {
     enable();
     const f = vi.fn(); vi.stubGlobal("fetch", f);

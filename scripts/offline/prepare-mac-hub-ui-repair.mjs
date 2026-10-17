@@ -62,6 +62,15 @@ export function prepare(source = process.cwd()) {
       'resolveHubAuth("local", import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)'));
     replacements.set(front + p, bytes);
   }
+  // The account panel imports shared recovery code. Carry its complete runtime
+  // closure instead of producing an overlay with missing named exports.
+  const shared = "lib/api-client-react/src/";
+  let index = blob(shared + "index.ts").toString();
+  for (const module of ["local-operator", "local-operator-gate", "local-account-recovery"]) {
+    if (!index.includes(`export * from "./${module}"`)) index += `\nexport * from "./${module}";\n`;
+    replacements.set(shared + module + ".ts", fs.readFileSync(path.join(source, shared + module + ".ts")));
+  }
+  replacements.set(shared + "index.ts", Buffer.from(index));
   const files = [...replacements].map(([file, bytes]) => {
     let before = null;
     try { before = hash(blob(file)); } catch { /* New path, checked on target. */ }

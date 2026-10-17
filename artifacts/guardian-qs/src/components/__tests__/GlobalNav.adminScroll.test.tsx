@@ -37,6 +37,7 @@ vi.mock("@/lib/authContext", () => ({
     openBillingPortal: undefined,
     isLoaded: true,
     isSignedIn: true,
+    apiSessionStatus: "ready",
   }),
   isOfflineMode: false,
   AuthContext: { Provider: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children) },
