@@ -5,3 +5,4 @@ export { customFetch } from "./custom-fetch";
 export * from "./nucleus-bandwidth";
 export * from "./local-operator";
 export * from "./local-operator-gate";
+export * from "./local-account-recovery";

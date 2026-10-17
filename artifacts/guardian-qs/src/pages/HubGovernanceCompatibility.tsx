@@ -24,7 +24,7 @@ export default function HubGovernanceCompatibility() {
           <p><Link href="/local-account" className="underline">Sign in with your existing local Hub account</Link>. No cloud identity is adopted.</p>
         ) : (
           <>
-            <p>Local account verified by the Hub API. The evidence endpoint separately requires local super-admin authority.</p>
+            <p>Local account verified by the Hub API. Read-only installation telemetry requires local admin or superAdmin authority. Privileged actions retain their separate approval requirements.</p>
             <MacHubEvidencePanel />
           </>
         )}

@@ -3,10 +3,15 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import { GlobalNav } from "./GlobalNav";
+const session = vi.hoisted(() => ({ role: "viewer" }));
 
 vi.mock("@/lib/authContext", () => ({
   isOfflineMode: true,
-  useAuth: () => ({ userEmail: "verified@bfs.example", signOut: vi.fn(), openBillingPortal: vi.fn(), isSignedIn: true }),
+  useAuth: () => ({
+    authSource: "platform", userId: "retained-account", userEmail: "verified@bfs.example",
+    signOut: vi.fn(), openBillingPortal: vi.fn(), isLoaded: true, isSignedIn: true, apiSessionStatus: "ready",
+    localHub: { loaded: true, error: null, user: { id: "retained-account", role: session.role } },
+  }),
 }));
 vi.mock("@workspace/admin-emails", () => ({ isAdminEmail: () => false }));
 vi.mock("@/lib/hubToken", () => ({ hubConnected: () => true, exchangeHubToken: vi.fn() }));
@@ -15,9 +20,18 @@ vi.mock("@/components/branding/PcmCellGrid", () => ({ PcmCellGrid: () => null })
 vi.mock("@/lib/hubUrl", () => ({ resolveHubUrl: (p: string) => p, isOfflineHub: () => false }));
 vi.mock("@/lib/api", () => ({ getApiBase: () => "" }));
 
-afterEach(() => cleanup());
+afterEach(() => { cleanup(); session.role = "viewer"; });
 
 describe("GlobalNav header", () => {
+  it.each(["admin", "superAdmin", "operator", "viewer"])("keeps Command scoped to the verified installation role: %s", role => {
+    session.role = role;
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false }) as never;
+    globalThis.ResizeObserver = class { observe() {} disconnect() {} unobserve() {} } as never;
+    const { hook } = memoryLocation({ path: "/" });
+    render(<Router hook={hook}><GlobalNav /></Router>);
+    const command = screen.queryAllByRole("button", { name: /Command/i });
+    expect(command.length > 0).toBe(role === "admin" || role === "superAdmin");
+  });
   it("shows GP and supplied BFS logo, email on desktop and mobile, billing and sign-out", () => {
     globalThis.fetch = vi.fn().mockResolvedValue({ ok: false }) as never;
     globalThis.ResizeObserver = class { observe() {} disconnect() {} unobserve() {} } as never;

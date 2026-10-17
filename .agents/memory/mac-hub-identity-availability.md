@@ -45,6 +45,20 @@ owner-access work. Hiding every entry also hides the authorized recovery path.
 **How to apply:** Use verified installation roles for controls, provide a locked
 recovery view for ordinary operators, and preserve existing accounts and keys.
 
+Existing password-authenticated installation accounts must remain usable in
+login-free builds, including admin and superAdmin accounts. An installation
+operator notice must not hide credential inputs. Failed or expired personal
+sessions must require recovery, not silently replace the person with a guest.
+
+**Why:** The operator repeatedly reported being locked out by an admin-only
+banner while the verification page offered no inputs, and explicitly requires
+retaining admin/super-admin roles and Command tabs throughout the full offline Hub.
+
+**How to apply:** Verify identity and role against the local server before
+committing all local transport aliases. Preserve native Keychain/pin proof as
+a separate authority and transfer owner sessions only to enrolled local origins.
+Never package private keys or use cloud email matching to invent local privileges.
+
 Do not use the presence of a Clerk secret alone to select native local
 authorization. Select only exact native loopback paths with no cookies and
 either no bearer (deny locally) or a signature-verified platform bearer.

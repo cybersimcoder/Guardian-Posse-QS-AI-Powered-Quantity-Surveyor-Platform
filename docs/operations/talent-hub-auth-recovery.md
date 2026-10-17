@@ -45,6 +45,30 @@ Local administration does not query the hosted leads/session dashboard and
 does not confer ownership of cloud recruiting records. Every privileged backend
 operation retains its own authorization.
 
+### Existing account verification, including login-free builds
+
+The Hub's access-failure screen now contains local email/password inputs and an
+optional one-use native owner handoff input. These remain reachable even when the
+outer access gate cannot verify an old token. An installation-operator session no
+longer hides the account-verification form at `/local-account`.
+
+Use **Verify or switch local account** in the local access banner, or open
+**Local account**. Enter the existing installation account, not cloud credentials.
+The server's `/platform/me` response determines the identity and exact role.
+Successful verification synchronizes local transport aliases and refreshes
+navigation; it does not update database roles or create an account.
+
+Existing admin and superAdmin sessions survive normal reloads and periodic
+checks. Expired or refused personal sessions retain their recovery path rather
+than being silently downgraded to the non-human installation operator.
+Read-only native Hub evidence accepts installation admin and superAdmin roles;
+the native-host boundary and separately approved operations remain enforced.
+
+Automatic owner handoff between enrolled local application origins continues to
+require the independent native Keychain proof. Do not copy signing keys, tokens,
+passwords or cloud credentials into distribution media. A password-authenticated
+local account is not itself native owner proof.
+
 ## Qualification boundary
 
 Run the offline source's `test:core` qualification before preparing a release.

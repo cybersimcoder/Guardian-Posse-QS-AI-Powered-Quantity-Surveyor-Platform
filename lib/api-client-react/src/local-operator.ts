@@ -8,8 +8,8 @@ export interface LocalOperatorUser {
   id: string;
   email: string;
   name: string;
-  role: "operator" | "admin" | "superAdmin";
-  identityKind: "installation-local-operator" | "authenticated-local-owner";
+  role: "viewer" | "operator" | "admin" | "superAdmin";
+  identityKind: "installation-local-operator" | "authenticated-local-owner" | "authenticated-local-account";
 }
 
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
@@ -60,11 +60,13 @@ function checked(value: unknown): LocalOperatorUser {
   const u = value as Partial<LocalOperatorUser> | null;
   const operator = u?.role === "operator" && u.identityKind === "installation-local-operator";
   const owner = (u?.role === "admin" || u?.role === "superAdmin") && u.identityKind === "authenticated-local-owner";
+  const account = !!u && ["viewer", "operator", "admin", "superAdmin"].includes(u.role ?? "") &&
+    (u.identityKind === undefined || u.identityKind === "authenticated-local-account");
   if (!u || typeof u.id !== "string" || typeof u.email !== "string" || typeof u.name !== "string"
-    || (!operator && !owner)) {
+    || (!operator && !owner && !account)) {
     throw new Error("The Hub returned an invalid installation-operator response.");
   }
-  return u as LocalOperatorUser;
+  return { ...u, identityKind: u.identityKind ?? "authenticated-local-account" } as LocalOperatorUser;
 }
 
 function clearTokens() {
@@ -86,6 +88,7 @@ async function readback(apiUrl: string, token: string): Promise<{ ok: boolean; s
 }
 
 let inflight: Promise<LocalOperatorUser> | null = null;
+let sessionEpoch = 0;
 
 function checkedApiBase(apiUrl: string): string {
   const base = apiUrl.replace(/\/+$/, "");
@@ -118,6 +121,44 @@ function ownerTokenHint(token: string): boolean {
   } catch { return false; }
 }
 
+/** An unverified hint can only prevent guest replacement, never grant rights. */
+function accountTokenHint(token: string): boolean {
+  try {
+    const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const p = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, "=")));
+    return p.source === "platform" && p.localOperator !== true && p.macOwner !== true;
+  } catch { return false; }
+}
+
+/** Existing local credentials only; no account creation, role changes or key import. */
+export async function authenticateLocalAccount(
+  apiUrl: string, fields: { email: string; password: string } | { code: string },
+): Promise<LocalOperatorUser> {
+  if (!isLocalOperatorAccessEnabled()) throw new Error("Recovery is restricted to the local Hub computer.");
+  const base = checkedApiBase(apiUrl);
+  const revision = ++sessionEpoch;
+  const handoff = "code" in fields;
+  if (handoff && !/^[A-Za-z0-9_-]{43}$/.test(fields.code))
+    throw new Error("Enter a valid one-use owner handoff, not a private key.");
+  const response = await timed(`${base}/platform/${handoff ? "mac-owner/claim" : "login"}`, {
+    method: "POST", credentials: "omit", cache: "no-store",
+    headers: { "Content-Type": "application/json", ...(handoff ? { "X-GP-Local-Operator": "1" } : {}) },
+    body: JSON.stringify(fields),
+  });
+  if (!response.ok) throw new Error(`Local verification was refused (${response.status}). Existing accounts and keys are unchanged.`);
+  const data = await response.json();
+  if (typeof data?.token !== "string" || !data.token) throw new Error("No verified local session was issued.");
+  const verified = await readback(base, data.token);
+  if (!verified.ok || !verified.user ||
+      (handoff && verified.user.identityKind !== "authenticated-local-owner") ||
+      (!handoff && verified.user.identityKind === "installation-local-operator"))
+    throw new Error("The local account could not be verified. No privileges have been granted.");
+  if (revision !== sessionEpoch) throw new Error("Another account verification replaced this attempt.");
+  ++sessionEpoch; // Invalidate older automatic grants before committing this identity.
+  storeVerifiedToken(data.token);
+  return verified.user;
+}
+
 /**
  * Establish (or re-verify) the installation-operator session. `apiUrl` is the
  * API prefix (e.g. "/api" or "http://localhost:8080/api"). Throws on any failure;
@@ -132,6 +173,13 @@ export function ensureLocalOperatorSession(apiUrl: string, opts: { renew?: boole
     base = checkedApiBase(apiUrl);
   } catch (error) { return Promise.reject(error); }
   if (inflight) return inflight;
+  const revision = sessionEpoch;
+  let expectedToken: string | null = null;
+  try { expectedToken = localStorage.getItem("platform_token"); } catch { /* handled by storage checks below */ }
+  const current = () => {
+    if (revision !== sessionEpoch || localStorage.getItem("platform_token") !== expectedToken)
+      throw new Error("Local account changed; recheck the current session.");
+  };
   inflight = (async () => {
     const fragment = new URLSearchParams(window.location.hash.slice(1));
     const code = fragment.get("gp_mac_owner");
@@ -149,12 +197,19 @@ export function ensureLocalOperatorSession(apiUrl: string, opts: { renew?: boole
       if (!r.ok || typeof g?.token !== "string") throw new Error("Native owner unlock was refused. Reopen the enrolled Mac owner launcher.");
       const v = await readback(base, g.token);
       if (!v.ok || v.user?.identityKind !== "authenticated-local-owner") throw new Error("Native owner identity could not be verified.");
-      storeVerifiedToken(g.token);
+      current(); storeVerifiedToken(g.token);
       return v.user;
     }
     // A stored token is only a hint; verify it, and replace it when stale.
     let stored: string | null = null;
     try { stored = localStorage.getItem("platform_token"); } catch { /* ignore */ }
+    if (stored && accountTokenHint(stored)) {
+      const verified = await readback(base, stored);
+      if (!verified.ok || verified.user?.identityKind !== "authenticated-local-account")
+        throw new Error("Your existing local account needs verification. Sign in locally; operator access will not replace your account.");
+      current(); storeVerifiedToken(stored);
+      return verified.user;
+    }
     if (stored && ownerTokenHint(stored)) {
       const v = await readback(base, stored);
       if (!v.ok || v.user?.identityKind !== "authenticated-local-owner")
@@ -168,10 +223,10 @@ export function ensureLocalOperatorSession(apiUrl: string, opts: { renew?: boole
         const renewed = await readback(base, g.token);
         if (!renewed.ok || renewed.user?.identityKind !== "authenticated-local-owner")
           throw new Error("Renewed owner identity could not be verified.");
-        storeVerifiedToken(g.token);
+        current(); storeVerifiedToken(g.token);
         return renewed.user;
       }
-      storeVerifiedToken(stored);
+      current(); storeVerifiedToken(stored);
       return v.user;
     }
     const expiry = stored ? tokenExpiryMs(stored) : null;
@@ -180,6 +235,7 @@ export function ensureLocalOperatorSession(apiUrl: string, opts: { renew?: boole
       try {
         const v = await readback(base, stored);
         if (v.ok && v.user) {
+          current();
           try { localStorage.setItem("gp_token", stored); localStorage.setItem("gp_session_token", stored); }
           catch { clearTokens(); throw new Error("Unable to store the installation-operator session in this browser."); }
           return v.user;
@@ -187,7 +243,8 @@ export function ensureLocalOperatorSession(apiUrl: string, opts: { renew?: boole
       } catch { /* fall through to a fresh grant */ }
     }
     // Stale, near-expiry, unreadable or renewal requested: drop it and obtain a new grant.
-    if (stored) clearTokens();
+    current();
+    if (stored) { clearTokens(); expectedToken = null; }
     const r = await timed(`${base}/platform/local-operator`, {
       method: "POST", credentials: "omit", cache: "no-store",
       headers: { "X-GP-Local-Operator": "1" },
@@ -200,6 +257,7 @@ export function ensureLocalOperatorSession(apiUrl: string, opts: { renew?: boole
     }
     const v = await readback(base, grant.token);
     if (!v.ok || !v.user) throw new Error(`The installation-operator session could not be verified (HTTP ${v.status}).`);
+    current();
     try {
       localStorage.setItem("gp_session_token", grant.token);
       localStorage.setItem("platform_token", grant.token);

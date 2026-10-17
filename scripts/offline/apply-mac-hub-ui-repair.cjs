@@ -6,6 +6,8 @@ const os = require("node:os");
 const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 const FRONT = "artifacts/guardian-qs/";
+const SHARED_AUTH = new Set(["index.ts", "local-operator.ts", "local-operator-gate.ts", "local-account-recovery.ts"]
+  .map(p => "lib/api-client-react/src/" + p));
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 
 function owned(root, relative, uid, missing = false) {
@@ -45,7 +47,7 @@ function validate(payload, root, uid) {
     throw Error("Invalid repair scope");
   const seen = new Set();
   const rows = payload.files.map(row => {
-    if (!row.file.startsWith(FRONT + "src/") || seen.has(row.file) ||
+    if (!(row.file.startsWith(FRONT + "src/") || SHARED_AUTH.has(row.file)) || seen.has(row.file) ||
         !/^[a-f0-9]{64}$/.test(row.after) ||
         (row.before !== null && !/^[a-f0-9]{64}$/.test(row.before)))
       throw Error("Invalid source manifest");
