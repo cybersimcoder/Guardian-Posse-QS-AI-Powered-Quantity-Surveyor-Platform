@@ -55,6 +55,19 @@ with the proof would make attacker-controlled evidence self-authenticating.
 only after an explicit custody decision and pin trust independently of the proof.
 Report local cryptographic success separately from operational qualification.
 
+The user selected **local verifier; cloud metadata only** on 2026-10-18.
+Local verification means a separately approved operator-controlled host, not the
+cloud-hosted workspace terminal. This direction is not source-specific
+acquisition, host modification, capture enablement or trust approval.
+
+**Why:** Running a CLI in this workspace would still disclose its real input to
+cloud infrastructure, contrary to the selected local-only custody direction.
+
+**How to apply:** Use synthetic vectors here. Do not request uploads of real
+payloads/preimages or full trust files, or store them in the repository, chat,
+logs or ignored outputs. Select the actual owner, signed node ID, local host,
+independent trust and retention before any real qualification.
+
 In the initial offline trust policy, revoked keys reject even historical
 receipts; expired but non-revoked keys may verify issuance within their preserved
 validity window.

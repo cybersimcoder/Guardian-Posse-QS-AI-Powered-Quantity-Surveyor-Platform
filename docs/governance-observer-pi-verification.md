@@ -9,8 +9,19 @@ authorized by this implementation.
 
 The metadata-only delegation API remains unchanged. Its capability cannot fetch
 the material described below. The fixture-only observer continues to reject
-production-format inputs. Actual source material and trust manifests require a
-separate operator-reviewed acquisition and custody decision.
+production-format inputs.
+
+**Selected custody direction (2026-10-18): local verifier; cloud metadata only.**
+This approves the design direction, not access to any particular real receipt,
+owner, Pi or local host. Source-specific acquisition, trust and retention still
+require operator review. No collector, capture or real-data transfer is enabled
+by this choice.
+
+Here, **local** means the separately selected operator-controlled verification
+host, not a terminal in this cloud-hosted workspace. Synthetic qualification
+may run in the workspace. Real payloads, signing preimages and trust inputs
+must not be uploaded here, attached to chat, included in logs or copied into
+repository files, including ignored generated-output directories.
 
 ## Required material and minimization
 
@@ -112,11 +123,51 @@ This stage writes no checkpoint automatically. Future supervised collection
 must atomically retain approved evidence, policy/trust identity and checkpoint;
 it cannot adopt an unsigned report as authenticated prior state.
 
+## Local pilot preflight — not yet approved for a real source
+
+Before using real evidence, record these decisions in the approved local custody
+record, not as populated examples in this repository:
+
+| Gate | Required decision or evidence |
+| --- | --- |
+| Cloud owner | Select the authoritative cloud owner subject and verify ownership through the existing authenticated owner path. A typed account name, email or administrator's visibility is not ownership proof. |
+| Pi source | Select the exact signed public node ID within that owner's enrolled namespace. A friendly device name is not sufficient. |
+| Verification host/operator | Name the local machine and accountable operator. Choosing a Mac or Pi does not authorize installation, repair, a service, or a remote session. |
+| Independent trust | Approve the owner/node/key bindings, preserved rotation/revocation history, exact trust-file digest and policy window through an independent channel. Do not pin a key merely because it accompanies a proof. |
+| Starting checkpoint | Approve the exact prior sequence/hash or the actual receipt's genesis boundary. Do not reset a missing predecessor to genesis or infer complete history from a genesis receipt. |
+| Acquisition | Approve the exact receipt set and existing owner-authorized means of placing it on the local host. This stage supplies no downloader; the cloud metadata token cannot fetch signing preimages. |
+| Storage/retention | Approve local input location, access permissions, encryption, retention/deletion period and any backup scope. The verifier does not enforce filesystem encryption or a retention lifecycle. |
+| Evaluation | Confirm the local clock and freshness/skew policy, then run a single bounded batch with the existing offline CLI. No scheduler or automatic checkpoint advancement is authorized. |
+
+Use public identifiers only when selecting the pilot in chat. Do not provide
+private keys, access tokens, receipt payloads or full trust files.
+
+The command below consumes already approved local material; it is not an
+acquisition or approval procedure. Review stdout locally before any separately
+approved retention. Do not upload the input, trust file or report automatically.
+The report is unsigned and cannot become an authenticated cloud status or
+trusted next checkpoint merely by being copied.
+
+Interpret results as follows:
+
+- Exit 0: this batch passed cryptographic/producer-chain checks and its latest
+  signed evidence is fresh under the selected policy. It is **not** operational
+  qualification or independently verified receiver acceptance.
+- Exit 2: stale, absent or rejected evidence. Stale batches may contain a proposed
+  head, but no proposal is automatically adopted; a rejected batch has none.
+- Exit 1: invalid input, trust or configuration. Stop without treating a partial
+  result as usable evidence.
+
+Live enrollment freshness, source/receiver custody, revision-capture enablement
+and its write-availability tradeoff, source coverage, alerting and the seven-day
+observation gate remain separate. Local verification does not satisfy them.
+
 ## Run and qualify
 
 ```sh
 node --test scripts/governance-observer/pi-verifier.test.mjs
 
+# Run real inputs only on the separately approved local host, not this workspace.
 # OWNER and APPROVED_DIGEST are operator-reviewed identifiers, not credentials.
 # The input file must already be approved for local use; this performs no fetch.
 node scripts/governance-observer/pi-verify.mjs \

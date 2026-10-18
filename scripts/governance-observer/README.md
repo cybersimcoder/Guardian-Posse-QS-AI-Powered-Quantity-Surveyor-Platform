@@ -138,6 +138,12 @@ production-format Pi verification against an independently pinned local trust
 manifest. Contract, CLI instructions and custody restrictions:
 `docs/governance-observer-pi-verification.md`.
 
+The selected direction is **local verifier; cloud metadata only**. See that
+document's local-pilot preflight before selecting real evidence. This cloud
+workspace may run synthetic tests, but must not receive real receipt payloads,
+signing preimages or full trust files. Host/source selection is not completed,
+and no live acquisition, capture or host change is authorized by this direction.
+
 ```sh
 node --test scripts/governance-observer/pi-verifier.test.mjs
 ```
