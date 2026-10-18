@@ -1,0 +1,135 @@
+# GP governance observer — isolated first stage
+
+**Status:** implemented and tested against synthetic evidence only. This is not
+an installed LSOA service, production collector, Zo connection, remediation
+engine, compliance determination, or 24/7 deployment.
+
+Design baseline: `docs/governance-observer-pilot.html`.
+
+## Run
+
+Requires Python 3.9+ with standard-library SQLite and Node.js 20+ with its built-in
+Ed25519 support. No package installation or production credentials are required.
+Run from the repository root:
+
+```sh
+python3 -m unittest discover -s scripts/governance-observer -p 'test_*.py' -v
+python3 scripts/governance-observer/cli.py --fixture-only demo \
+  --output "generated-artifacts/governance-observer-demo-$(date +%Y%m%d-%H%M%S)"
+```
+
+The demo refuses to overwrite an existing output directory and permits output
+only under the already ignored `generated-artifacts` directory. It prints the
+exact report path. It creates an ephemeral fixture key in memory; only its public
+key is saved. Generated evidence, SQLite state and reports are not release inputs.
+
+The demonstration:
+
+1. Accepts a synthetic policy acknowledgement and action start.
+2. Receives sequence 4 before sequence 3 and records a chain gap.
+3. Advances the simulated observation time to expose stale evidence and an
+   overdue action. No real waiting, interruption or host operation occurs.
+4. Closes and reopens the observer's private SQLite database.
+5. Receives the missing sequence, reconciles retained pending evidence, and
+   resolves the gap and the first action's missing-terminal incident.
+6. Retains a tampered receipt without admitting it to the accepted chain.
+7. Reports the remaining stale source, incomplete second action and invalid
+   evidence honestly. The expected final status is `ACTION_NEEDED`, not green.
+
+For an existing fixture database:
+
+```sh
+python3 scripts/governance-observer/cli.py --fixture-only report \
+  --registry /path/to/fixture/registry.json \
+  --state /path/to/fixture/state.sqlite3 --owner fixture-owner
+```
+
+The `/path/to/fixture` examples refer to the actual demo directory printed above;
+they are not production addresses or installation commands.
+
+Commands also include `ingest --registry FILE --state FILE --batch FILE` and
+`acknowledge --registry FILE --state FILE --owner OWNER --source SOURCE
+--kind KIND --subject SUBJECT`. Both require `--fixture-only` before the command.
+Acknowledgement is labeled as a local fixture operator decision, not authenticated
+human approval. There is deliberately no command to dispatch, approve a corrective
+operation, resolve an incident manually, install a service, or contact a target.
+Cursor conflicts are retained and return CLI exit code 2; rejected input returns
+nonzero without echoing its contents.
+
+## Contracts
+
+- Registry schema: `gp-observer-fixture-registry-v1`. Sources explicitly pin an
+  owner, source ID, key ID, Ed25519 public key, policy version and evidence deadlines.
+- Batch schema: `gp-observer-fixture-batch-v1`, with `owner`, `source`, `after`,
+  `cursor`, and `receipts`. `cursor = after + receipt count`; each batch has 1–100
+  receipts. The cursor describes retained transport positions, **not** a verified
+  chain head or satisfied workflow.
+- Receipt format: `gp-observer-fixture-v1`, with exactly the body fields in
+  `crypto.mjs` and a canonical-base64 Ed25519 signature. The signed preimage is
+  recursively sorted-key JSON of the body. The receipt digest hashes recursively
+  sorted-key JSON of the whole envelope. Chain genesis is 64 zeroes.
+- This format is intentionally different from all production receipt contracts.
+  No real VeriGate, Pi, native HMAC or CRTA adapter has been implemented here.
+- Identity strings are bounded ASCII identifiers; numeric fields use safe
+  integers. Floating-point and oversized JSON are rejected rather than allowing
+  Python/JavaScript canonicalization differences. File whitespace is not part
+  of this synthetic signed preimage.
+
+## State, recovery and incident behavior
+
+Python's standard-library SQLite supplies local transactional persistence;
+Node's built-in crypto performs signature verification without a new native
+dependency or a change to the workspace Node runtime.
+
+Evidence retention, transport checkpoint, accepted chain head, workflow state and
+incident changes commit in one `BEGIN IMMEDIATE` transaction with WAL and FULL
+synchronous mode. Concurrent writers serialize and compare the stored cursor.
+An exact replay is idempotent. A conflicting replay is quarantined and does not
+advance the cursor. Missing sequences remain pending and can reconcile after
+restart; forks do not replace an accepted head.
+
+The database uses an application marker and pinned registry digest. An unrelated
+or uninitialized existing SQLite file is refused before journal/schema changes.
+Registry changes, including trust or policy changes, require an explicit future
+migration; replacing a registry file cannot silently rebind old state.
+New state files are mode 0600, and state-file symlinks are refused. Use a private
+local directory. This is not encryption at rest or protection from a privileged
+local attacker.
+
+Incidents deduplicate by owner/source/condition/subject. Acknowledgement never
+means resolution. Missing-evidence conditions resolve only when their relevant
+evidence condition changes, retaining history. Bad signatures, forks, failed
+outcomes and contradictory action evidence remain review items. Terminal receipts
+are source assertions, not independently verified effects.
+
+Audit events form a local SHA-256 checksum chain, verified when reopening state
+and reporting. It has no external anchor or signature and cannot prove resistance
+to a privileged rewrite or coordinated truncation of state and history.
+
+## Qualification coverage and omissions
+
+The automated tests cover selected fixture-level aspects of pilot A01–A06,
+A08, A10 and A11: owner filtering, pinned-key verification, tampering, gaps/forks,
+replay, real subprocess death before commit, concurrent writers, restart recovery,
+policy mismatch, future timestamps, stale evidence, action outcomes and the
+absence of an instruction-to-tool path. These are **partial** acceptance checks,
+not completion of those production gates.
+
+There is no network authentication, production read delegation, full-history
+source export, native collector, receiver-acknowledgement verifier, network
+timeout/backoff handling, scheduler, independent heartbeat/alert delivery, external
+audit anchor, encrypted retention/backup lifecycle, storage quota enforcement,
+monotonic clock-recovery policy, live rotation/revocation, or deployed failover.
+Reports evaluate deadlines when invoked; nothing runs between invocations.
+Report/history queries currently load local fixture history in memory and are
+not qualified for sustained production volume. Deadline or key changes require
+a separately designed migration. The seven-day live qualification has not run.
+
+## Next gate
+
+Build source-specific read delegation and stable cursor exports, then qualify
+each adapter against retained production-format test vectors. Select and approve
+the host, operator, privacy/retention rules and external alert channel before
+deploying supervised read-only operation. Resolve and witness the Mac
+runtime/authentication repair separately. Optional Zo analysis comes later;
+corrective operations still require exact per-change approval and target evidence.
