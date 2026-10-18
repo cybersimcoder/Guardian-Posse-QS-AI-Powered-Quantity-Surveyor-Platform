@@ -26,6 +26,23 @@ do not substitute telemetry-only bridges. Establish the automatic-change policy
 and recovery boundary before changing running systems. Preserve existing node
 identities, independent roles, management access and network configuration.
 
+## Continuous cloud governance objective
+
+The user requires an always-on cloud agent to understand the GP software,
+watch governance propagation and evidence collection across platforms, identify
+receipt/chain gaps and actions needed, and support receipt-driven cybersecurity
+responses. Zo Computer and the GP LSOA agent are candidate runtimes, not a
+confirmed hosting selection.
+
+**Why:** The user explicitly described continuous 24/7 governance and evidence
+assurance as a high-level product need, beyond uptime monitoring.
+
+**How to apply:** Preserve the existing per-change approval requirement.
+Separate knowledge acquisition, observation, verification, proposed action,
+authorized execution and independently observed effect. Do not infer that a
+hosted Linux filesystem or agent instructions establish qualified isolation,
+continuous availability, production authority or native receipt acceptance.
+
 The approved production policy is **approval for every corrective change**,
 not automatic reversible corrections. Automatic installed startup, existing
 supervision, discovery and telemetry do not authorize a new governor-issued
