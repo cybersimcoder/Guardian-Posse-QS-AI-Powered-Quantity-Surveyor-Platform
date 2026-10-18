@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from "express";
-import { clerkClient, getAuth } from "@clerk/express";
+import { clerkClient } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { pool } from "@workspace/db";
 import { ensureDesktopTelemetryTables } from "./desktop-agent.js";

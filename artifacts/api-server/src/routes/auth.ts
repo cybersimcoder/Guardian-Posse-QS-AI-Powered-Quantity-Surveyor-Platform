@@ -4,7 +4,8 @@ import { eq, desc, sql } from 'drizzle-orm';
 import { stripeStorage } from '../stripeStorage';
 import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
 import { generateClerkExchangeToken, generateToken } from '../middleware/security.js';
-import { clerkClient, getAuth } from '@clerk/express';
+import { clerkClient } from '@clerk/express';
+import { getCloudSession as getAuth } from '../lib/cloudSession.js';
 import { resolveClerkEmailIdentity } from '../services/clerkEmailIdentity.js';
 import { adminDashboardAccess } from '../middleware/adminDashboardAccess.js';
 

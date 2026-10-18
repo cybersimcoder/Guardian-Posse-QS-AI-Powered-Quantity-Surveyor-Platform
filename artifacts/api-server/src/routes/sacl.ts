@@ -28,7 +28,7 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
 import { createHash, createHmac } from "crypto";
 import { verifyToken } from "../middleware/security.js";
-import { getAuth } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 
 // ── SACL admin credential check ───────────────────────────────────────────────

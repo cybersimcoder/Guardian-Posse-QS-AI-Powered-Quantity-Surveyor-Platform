@@ -27,7 +27,8 @@
 
 import { Router } from "express";
 import crypto from "node:crypto";
-import { getAuth, clerkClient } from "@clerk/express";
+import { clerkClient } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { pool } from "@workspace/db";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { isGeminiConfigured } from "../lib/geminiClient.js";

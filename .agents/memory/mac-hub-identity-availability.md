@@ -77,7 +77,7 @@ installation authority, distinguish project-selected tabs from administrative
 permissions, and keep recovery discoverable without granting privileges.
 
 Do not use the presence of a Clerk secret alone to select native local
-authorization. Select only exact native loopback paths with no cookies and
+authorization. When explicit local mode is absent, select only exact native loopback paths with no cookies and
 either no bearer (deny locally) or a signature-verified platform bearer.
 Unknown/SSO bearers retain hosted authorization; never select local authority
 from an unverified JWT claim.
@@ -102,3 +102,18 @@ access merely because that identity exists, nor imply trusted issuance.
 **How to apply:** Preserve privileged local read authority and separate native
 deployment acceptance from source tests. Do not copy cloud keys or create
 replacement accounts to bypass a summary-read configuration error.
+
+The operator requires fixing recurring Clerk-key failures across offline
+installations as one authentication boundary, not continuing per-endpoint fixes.
+Explicit native local mode must avoid cloud middleware and cloud session reads,
+while retaining local roles, receipt checks, enrollment and CRTA authority.
+
+**Why:** Multiple offline governance reads repeatedly failed on cloud key
+configuration even when the local account interfaces worked. The operator
+identified VeriGate as the heart of the product and required a comprehensive
+repair without weakening governance.
+
+**How to apply:** Audit direct SDK calls as well as outer middleware and every
+native launcher. Cloud-only ownership stays explicitly unavailable without a
+separate local adapter; never join owners by email. Source tests do not prove
+that a physical Mac's compiled API loaded the repaired bytes.

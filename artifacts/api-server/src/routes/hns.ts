@@ -13,7 +13,8 @@ import { Router, type NextFunction, type Request, type Response } from "express"
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { createHash } from "crypto";
-import { clerkClient, getAuth } from "@clerk/express";
+import { clerkClient } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
 import { sendMail } from "../lib/mailer.js";
 import { isSuperAdminEmail } from "@workspace/admin-emails";
