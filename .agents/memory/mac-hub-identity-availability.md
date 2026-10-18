@@ -59,6 +59,17 @@ committing all local transport aliases. Preserve native Keychain/pin proof as
 a separate authority and transfer owner sessions only to enrolled local origins.
 Never package private keys or use cloud email matching to invent local privileges.
 
+Keep administrator navigation consistent on the Guardian QS MARSSIM landing
+path as well as the outer Hub and Command menus.
+
+**Why:** After the blocking banner disappeared, the operator again reported
+missing tabs and administrative pages when entering through the MARSSIM button.
+Fixing only an outer navigation surface does not satisfy that access requirement.
+
+**How to apply:** Audit landing-page shortcuts against the same verified
+installation authority, distinguish project-selected tabs from administrative
+permissions, and keep recovery discoverable without granting privileges.
+
 Do not use the presence of a Clerk secret alone to select native local
 authorization. Select only exact native loopback paths with no cookies and
 either no bearer (deny locally) or a signature-verified platform bearer.

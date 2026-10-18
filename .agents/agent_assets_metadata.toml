@@ -2650,3 +2650,17 @@ mtime_ms = 1792107463212
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/cc62bbe2-dc8a-49ba-89fd-6f9518249849/eb1d88b2-da71-4d8b-b9c0-184c9310ce0a"
 storage_version_token = "1792107468087029"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "r5xCX_dCoeWM12smufN75"
+uri = "file://generated-artifacts/mac-hub-administrator-navigation-repair.html"
+type = "html"
+title = "Mac Hub admin navigation repair — preflight first"
+description = "Self-contained Mac instructions with separate read-only preflight and guarded repair commands. Stops on a source mismatch; preserves accounts, roles, Keychain keys, database and Pi enrollments. Not a signed production release or proof of installed-Mac acceptance."
+logical_id = "d376df55-58c0-4114-9be5-65008465f79e"
+content_hash = "sha256:8bccba1599cf5432a281a9da8122c33ea1f8c3355d92eedaaedff768e9348ef3"
+size = 258105
+mtime_ms = 1792289855332
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d376df55-58c0-4114-9be5-65008465f79e/bbdcb9ad-263e-47cb-bbfe-19149e6a98e9"
+storage_version_token = "1792289916730556"
+content_type = "text/html"

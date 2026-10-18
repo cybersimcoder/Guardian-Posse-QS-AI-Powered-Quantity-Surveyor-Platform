@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { prepare, repairApp, repairNav, BASE } from "./prepare-mac-hub-ui-repair.mjs";
+import { prepare, repairApp, repairNav, repairDashboard, BASE } from "./prepare-mac-hub-ui-repair.mjs";
 
 test("repair preserves the old baseline and changes only the frontend", () => {
   const p = prepare();
-  assert.equal(p.files.length, 17);
+  assert.equal(p.files.length, 18);
   assert.equal(p.productionReady, false);
   assert.equal(p.backendUpdate, false);
   assert.equal(p.serviceRestart, false);
@@ -13,6 +13,10 @@ test("repair preserves the old baseline and changes only the frontend", () => {
   const sharedIndex = p.files.find(r => r.file === "lib/api-client-react/src/index.ts");
   assert.match(Buffer.from(sharedIndex.content, "base64").toString(), /export \* from "\.\/local-account-recovery"/);
   assert.ok(p.files.some(r => r.file === "lib/api-client-react/src/local-account-recovery.ts"));
+  const dashboard = Buffer.from(p.files.find(r => r.file.endsWith("/pages/dashboard.tsx")).content, "base64").toString();
+  assert.match(dashboard, /canSeeCommandMenu\(auth, auth\.authSource === "platform"\)/);
+  assert.doesNotMatch(dashboard, /isAdminEmail/);
+  assert.throws(() => repairDashboard(dashboard));
   assert.ok(p.preserved.some(r => r.file === "scripts/offline/start.sh"));
   const app = Buffer.from(p.files.find(r => r.file.endsWith("/App.tsx")).content, "base64").toString();
   assert.match(app, /hub-governance.*HubGovernanceCompatibility/);

@@ -6,6 +6,7 @@ node --test artifacts/api-server/scripts/runtime-import-contract.test.mjs script
 pnpm --filter @workspace/guardian-qs exec vitest run \
   src/lib/command-menu-access.test.ts \
   src/components/layout/Sidebar.local-admin.test.tsx \
+  src/pages/__tests__/dashboard.local-admin.test.tsx \
   src/components/LocalHubAdministration.test.tsx
 pnpm --filter @workspace/guardian-qs exec vitest run \
   src/lib/local-operator.test.tsx \
