@@ -68,6 +68,17 @@ payloads/preimages or full trust files, or store them in the repository, chat,
 logs or ignored outputs. Select the actual owner, signed node ID, local host,
 independent trust and retention before any real qualification.
 
+The initial observer pilot topology selected by the user is Sovereign Pi 1 as
+the source and a MacBook Pro as the local verification host. Keep Pi 2 separate.
+
+**Why:** The user explicitly selected the existing defensive Pi and MacBook,
+not the assessment Pi or a Mac mini. This choice identifies intended equipment,
+not an authenticated cloud subject, signed node identity or installation approval.
+
+**How to apply:** Resolve the existing public node identity and independent key
+fingerprint before proposing owner-bound admission. Never reassign legacy
+ownerless keys or receipts based on an account email, hostname or device label.
+
 In the initial offline trust policy, revoked keys reject even historical
 receipts; expired but non-revoked keys may verify issuance within their preserved
 validity window.
