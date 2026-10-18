@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "1074c1f811dc23bd53fb56cdbceb53a04f820d5c",
+  "workspaceCommit": "a7e3891b599ea74e6f2575c0e5b3bc97cc838e61",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "da7d118f2d762a37fe8ff373d8ad4002cc1ce55e17dcdd7352278f6b82c856ec",
+  "inventorySha256": "45b7c3ce6d9fdfd133e22fdc2176818b2353b1a460214e9a59888ab608958bab",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -23427,6 +23427,12 @@
       "sha256": "4acc84d0b66b7d64cc901ca21551c7e2b952d674f5bdb3a5a29f013879e547a6"
     },
     {
+      "path": "artifacts/guardian-qs/src/pages/__tests__/dashboard.local-admin.test.tsx",
+      "mode": "100644",
+      "bytes": 3445,
+      "sha256": "6538a8abeaad8510124c5b00f746cca62439f96b5902cafa9ac8cdbdba47f8ea"
+    },
+    {
       "path": "artifacts/guardian-qs/src/pages/__tests__/dashboard.smoke.test.tsx",
       "mode": "100644",
       "bytes": 1997,
@@ -25025,8 +25031,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/dashboard.tsx",
       "mode": "100644",
-      "bytes": 27178,
-      "sha256": "6518182cb578dbca5aed9ee0b4dccf45f13f6bcd045778258da7d35353e2c50c"
+      "bytes": 28213,
+      "sha256": "aba8da68b16e1d3697f4c9e3ffeb1a171d360cf8c1c193963460277c461e7264"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/DatabaseIntelligence.tsx",
@@ -44501,8 +44507,8 @@
     {
       "path": "scripts/offline/prepare-mac-hub-ui-repair.mjs",
       "mode": "100644",
-      "bytes": 5883,
-      "sha256": "a586c02457cc8bd1bcaa7b5acdba32f0b62a380752a846bfe472399fad9d2452"
+      "bytes": 6478,
+      "sha256": "e39b20cd5624e581a570ba5b65ed459c2cb7f4883aecb102c7ccb2c1a34d2561"
     },
     {
       "path": "scripts/offline/production-repository/build-inventory.mjs",
@@ -44561,8 +44567,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 2495,
-      "sha256": "511af46180ea5ab2ebe75405d3a83f5e19ccb258fb91ee7c46b17493c0cda949"
+      "bytes": 2550,
+      "sha256": "89a51dd8dd5319e08919c7291651c3f3543adf0e73aa549c3149eb510ed8ccd4"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",
@@ -45581,8 +45587,8 @@
     {
       "path": "scripts/offline/test-prepare-mac-hub-ui-repair.mjs",
       "mode": "100644",
-      "bytes": 2148,
-      "sha256": "14aa5f9a420b8588bc0bacc7c93c865363a5c6f0390fed702abb0ba64e0cddb7"
+      "bytes": 2477,
+      "sha256": "b5484804fa4415ffd7cc88eb8ba233f3aef9018844a6cae68f60d3d6fc23c3e5"
     },
     {
       "path": "scripts/offline/test-provision-governed-nucleus-runtime.sh",

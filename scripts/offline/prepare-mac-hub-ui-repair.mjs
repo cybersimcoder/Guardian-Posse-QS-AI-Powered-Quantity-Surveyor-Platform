@@ -42,10 +42,18 @@ export function repairNav(text) {
         </Link>}
 ${anchor}`);
 }
+export function repairDashboard(text) {
+  text = once(text, 'import { isAdminEmail } from "@workspace/admin-emails";',
+    'import { canSeeCommandMenu } from "@/lib/command-menu-access";');
+  text = once(text, "  const { userEmail } = useAuth();",
+    '  const auth = useAuth();\n  const { userEmail } = auth;\n  const canAdminister = canSeeCommandMenu(auth, auth.authSource === "platform");');
+  return once(text, '{isAdminEmail(userEmail ?? "") && (', "{canAdminister && (");
+}
 export function prepare(source = process.cwd()) {
   const replacements = new Map([
     [front + "App.tsx", Buffer.from(repairApp(blob(front + "App.tsx").toString()))],
     [front + "components/layout/GlobalNav.tsx", Buffer.from(repairNav(blob(front + "components/layout/GlobalNav.tsx").toString()))],
+    [front + "pages/dashboard.tsx", Buffer.from(repairDashboard(blob(front + "pages/dashboard.tsx").toString()))],
   ]);
   const selected = [
     "lib/authContext.tsx", "lib/api.ts", "lib/hub-auth-mode.ts",
