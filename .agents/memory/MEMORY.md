@@ -1,3 +1,4 @@
+- [Governance observer custody](governance-observer-custody-boundary.md) — owner/source delegation is not legacy ownership; metadata checksums are not receipt verification; custody order differs from source IDs.
 - [GP-MEZA immutable evidence boundary](gp-meza-immutable-evidence-boundary.md) — portfolio verification tooling inventories and tests existing patent materials; it does not rewrite them.
 - [Portable governance digest contract](portable-governance-digest-contract.md) — restart-verifiable JSONB evidence uses sorted-key canonical JSON and retains exact hash preimages.
 - [Evidence-bound compliance predicates](evidence-bound-compliance-predicates.md) — SAT requires artifact-backed observations, distinct review, and exact governance bindings; labels never count as evidence.

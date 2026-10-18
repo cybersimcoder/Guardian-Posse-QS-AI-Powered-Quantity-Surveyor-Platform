@@ -8,6 +8,94 @@
 import * as zod from 'zod';
 
 
+/**
+ * Requires the existing verified cloud Pi owner session. Never assigns legacy VeriGate ownership. Token is returned once; no target actions are permitted.
+ * @summary Delegate one cloud owner's Pi metadata stream to a read-only observer
+ */
+export const createObserverDelegationBodySourceNodeIdMax = 128;
+
+export const createObserverDelegationBodyExpiresInSecondsMin = 60;
+export const createObserverDelegationBodyExpiresInSecondsMax = 86400;
+
+
+
+export const CreateObserverDelegationBody = zod.object({
+  "sourceNodeId": zod.string().min(1).max(createObserverDelegationBodySourceNodeIdMax),
+  "expiresInSeconds": zod.number().int().min(createObserverDelegationBodyExpiresInSecondsMin).max(createObserverDelegationBodyExpiresInSecondsMax)
+})
+
+export const CreateObserverDelegationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "sourceNodeId": zod.string(),
+  "scope": zod.enum(['pi:receipt-metadata:read']),
+  "expiresAt": zod.date(),
+  "revokedAt": zod.date().nullable(),
+  "createdAt": zod.date()
+}).and(zod.object({
+  "token": zod.string().describe('Secret returned once; stored only as a SHA-256 hash.')
+}))
+
+
+/**
+ * @summary List the signed-in owner's observer delegations without secrets
+ */
+export const ListObserverDelegationsResponse = zod.object({
+  "delegations": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "sourceNodeId": zod.string(),
+  "scope": zod.enum(['pi:receipt-metadata:read']),
+  "expiresAt": zod.date(),
+  "revokedAt": zod.date().nullable(),
+  "createdAt": zod.date()
+})),
+  "hasMore": zod.boolean()
+})
+
+
+/**
+ * @summary Revoke only the signed-in owner's delegation
+ */
+export const RevokeObserverDelegationParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const RevokeObserverDelegationResponse = zod.void()
+
+
+/**
+ * Accepts only the dedicated opaque observer Bearer token, without browser cookies. New export sequence numbers are committed under a stream lock; raw source IDs are not used as checkpoints. Export checksums are unsigned and do not independently verify the source receipt. No raw payloads or keys are exported.
+ * @summary Read a resumable, source-bound Pi receipt metadata export
+ */
+export const getObserverReceiptFeedQueryAfterDefault = `0`;
+export const getObserverReceiptFeedQueryAfterRegExp = new RegExp('^(0|[1-9][0-9]{0,18})$');
+export const getObserverReceiptFeedQueryThroughRegExp = new RegExp('^(0|[1-9][0-9]{0,18})$');
+export const getObserverReceiptFeedQueryLimitDefault = 50;
+export const getObserverReceiptFeedQueryLimitMax = 100;
+
+
+
+export const GetObserverReceiptFeedQueryParams = zod.object({
+  "after": zod.coerce.string().regex(getObserverReceiptFeedQueryAfterRegExp).default(getObserverReceiptFeedQueryAfterDefault),
+  "through": zod.coerce.string().regex(getObserverReceiptFeedQueryThroughRegExp).optional(),
+  "limit": zod.coerce.number().int().min(1).max(getObserverReceiptFeedQueryLimitMax).default(getObserverReceiptFeedQueryLimitDefault)
+})
+
+export const GetObserverReceiptFeedResponse = zod.object({
+  "schema": zod.enum(['gp-observer-pi-metadata-feed-v1']),
+  "streamId": zod.string(),
+  "after": zod.string(),
+  "nextCursor": zod.string(),
+  "through": zod.string(),
+  "hasMore": zod.boolean(),
+  "captureBacklog": zod.boolean(),
+  "entries": zod.array(zod.object({
+  "canonicalEntry": zod.string().describe('Exact sorted-key JSON preimage of this metadata export entry, not the source receipt signing preimage.'),
+  "hash": zod.string()
+})),
+  "limitations": zod.array(zod.string())
+})
+
+
 export const ListStaffedEmployeesResponse = zod.object({
   "employees": zod.array(zod.object({
   "id": zod.number().int(),

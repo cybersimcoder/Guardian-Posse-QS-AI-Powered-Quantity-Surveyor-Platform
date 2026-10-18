@@ -119,6 +119,7 @@ import type {
   GetLocalHubLearningTrials200,
   GetNativeBridgeResults200,
   GetOTComplyReadObservationParams,
+  GetObserverReceiptFeedParams,
   GetRecruitingCareerOverviewParams,
   GetRecruitingKpisParams,
   GetRecruitingResumeBaseline200,
@@ -170,6 +171,7 @@ import type {
   ListGuardianGovernorProposalsParams,
   ListMeasurementsParams,
   ListMyDcglRegulatoryCalculationRunsParams,
+  ListObserverDelegations200,
   ListPhotosParams,
   ListPi2CampaignOwnerBindings200,
   ListPi2EvidenceOwnerCandidates200,
@@ -194,6 +196,9 @@ import type {
   NucleusFailureReportList,
   OTComplyReadObservationEnvelope,
   ObserveMacHubNetworkBody,
+  ObserverDelegationInput,
+  ObserverDelegationIssued,
+  ObserverFeedPage,
   PentestPiAiReviewInput,
   Photo,
   PhotoSet,
@@ -276,6 +281,319 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getCreateObserverDelegationUrl = () => {
+
+
+
+
+  return `/api/governance-observer/delegations`
+}
+
+/**
+ * Requires the existing verified cloud Pi owner session. Never assigns legacy VeriGate ownership. Token is returned once; no target actions are permitted.
+ * @summary Delegate one cloud owner's Pi metadata stream to a read-only observer
+ */
+export const createObserverDelegation = async (observerDelegationInput: ObserverDelegationInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverDelegationIssued> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverDelegationIssued>(getCreateObserverDelegationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerDelegationInput)
+  }
+);}
+
+
+
+
+
+export const getCreateObserverDelegationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createObserverDelegation>>, TError,CreateObserverDelegationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createObserverDelegation>>, TError,CreateObserverDelegationMutationVariables, TContext> => {
+
+const mutationKey = ['createObserverDelegation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createObserverDelegation>>, CreateObserverDelegationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createObserverDelegation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateObserverDelegationMutationResult = NonNullable<Awaited<ReturnType<typeof createObserverDelegation>>>
+    export type CreateObserverDelegationMutationBody = BodyType<ObserverDelegationInput>
+    export type CreateObserverDelegationMutationError = ErrorType<void>
+    export type CreateObserverDelegationMutationVariables = {data: BodyType<ObserverDelegationInput>}
+
+    /**
+ * @summary Delegate one cloud owner's Pi metadata stream to a read-only observer
+ */
+export const useCreateObserverDelegation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createObserverDelegation>>, TError,CreateObserverDelegationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createObserverDelegation>>,
+        TError,
+        CreateObserverDelegationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateObserverDelegationMutationOptions(options));
+    }
+
+export const getListObserverDelegationsUrl = () => {
+
+
+
+
+  return `/api/governance-observer/delegations`
+}
+
+/**
+ * @summary List the signed-in owner's observer delegations without secrets
+ */
+export const listObserverDelegations = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListObserverDelegations200> => {
+
+  return customFetch<ListObserverDelegations200>(getListObserverDelegationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListObserverDelegationsQueryKey = () => {
+    return [
+    `/api/governance-observer/delegations`
+    ] as const;
+    }
+
+
+export const getListObserverDelegationsQueryOptions = <TData = Awaited<ReturnType<typeof listObserverDelegations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listObserverDelegations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListObserverDelegationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listObserverDelegations>>> = ({ signal }) => listObserverDelegations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listObserverDelegations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListObserverDelegationsQueryResult = NonNullable<Awaited<ReturnType<typeof listObserverDelegations>>>
+export type ListObserverDelegationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List the signed-in owner's observer delegations without secrets
+ */
+
+export function useListObserverDelegations<TData = Awaited<ReturnType<typeof listObserverDelegations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listObserverDelegations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListObserverDelegationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRevokeObserverDelegationUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/delegations/${id}`
+}
+
+/**
+ * @summary Revoke only the signed-in owner's delegation
+ */
+export const revokeObserverDelegation = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeObserverDelegationUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeObserverDelegationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeObserverDelegation>>, TError,RevokeObserverDelegationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeObserverDelegation>>, TError,RevokeObserverDelegationMutationVariables, TContext> => {
+
+const mutationKey = ['revokeObserverDelegation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeObserverDelegation>>, RevokeObserverDelegationMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  revokeObserverDelegation(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeObserverDelegationMutationResult = NonNullable<Awaited<ReturnType<typeof revokeObserverDelegation>>>
+
+    export type RevokeObserverDelegationMutationError = ErrorType<void>
+    export type RevokeObserverDelegationMutationVariables = {id: string}
+
+    /**
+ * @summary Revoke only the signed-in owner's delegation
+ */
+export const useRevokeObserverDelegation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeObserverDelegation>>, TError,RevokeObserverDelegationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeObserverDelegation>>,
+        TError,
+        RevokeObserverDelegationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeObserverDelegationMutationOptions(options));
+    }
+
+export const getGetObserverReceiptFeedUrl = (params?: GetObserverReceiptFeedParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/governance-observer/receipts?${stringifiedParams}` : `/api/governance-observer/receipts`
+}
+
+/**
+ * Accepts only the dedicated opaque observer Bearer token, without browser cookies. New export sequence numbers are committed under a stream lock; raw source IDs are not used as checkpoints. Export checksums are unsigned and do not independently verify the source receipt. No raw payloads or keys are exported.
+ * @summary Read a resumable, source-bound Pi receipt metadata export
+ */
+export const getObserverReceiptFeed = async (params?: GetObserverReceiptFeedParams, options?: Parameters<typeof customFetch>[1]): Promise<ObserverFeedPage> => {
+
+  return customFetch<ObserverFeedPage>(getGetObserverReceiptFeedUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetObserverReceiptFeedQueryKey = (params?: GetObserverReceiptFeedParams,) => {
+    return [
+    `/api/governance-observer/receipts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetObserverReceiptFeedQueryOptions = <TData = Awaited<ReturnType<typeof getObserverReceiptFeed>>, TError = ErrorType<void>>(params?: GetObserverReceiptFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getObserverReceiptFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetObserverReceiptFeedQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getObserverReceiptFeed>>> = ({ signal }) => getObserverReceiptFeed(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getObserverReceiptFeed>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetObserverReceiptFeedQueryResult = NonNullable<Awaited<ReturnType<typeof getObserverReceiptFeed>>>
+export type GetObserverReceiptFeedQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read a resumable, source-bound Pi receipt metadata export
+ */
+
+export function useGetObserverReceiptFeed<TData = Awaited<ReturnType<typeof getObserverReceiptFeed>>, TError = ErrorType<void>>(
+ params?: GetObserverReceiptFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getObserverReceiptFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetObserverReceiptFeedQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListStaffedEmployeesUrl = () => {
 

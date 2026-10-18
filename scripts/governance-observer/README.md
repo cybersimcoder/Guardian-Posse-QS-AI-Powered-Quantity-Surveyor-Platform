@@ -127,8 +127,13 @@ a separately designed migration. The seven-day live qualification has not run.
 
 ## Next gate
 
-Build source-specific read delegation and stable cursor exports, then qualify
-each adapter against retained production-format test vectors. Select and approve
+The API now has a separate owner/source-bound Pi **metadata-only** delegation
+and durable export contract; see `docs/governance-observer-read-delegation.md`.
+It does not expose source signing preimages or independently verify receipts,
+and this fixture-only CLI deliberately does not consume it.
+
+Qualify each real-format adapter against retained production-format test vectors
+after approving its custody and independent trust path. Select and approve
 the host, operator, privacy/retention rules and external alert channel before
 deploying supervised read-only operation. Resolve and witness the Mac
 runtime/authentication repair separately. Optional Zo analysis comes later;

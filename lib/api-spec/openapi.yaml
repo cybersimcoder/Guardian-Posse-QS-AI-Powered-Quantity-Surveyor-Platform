@@ -48,6 +48,111 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /governance-observer/delegations:
+    post:
+      operationId: createObserverDelegation
+      tags: [GovernanceObserver]
+      summary: Delegate one cloud owner's Pi metadata stream to a read-only observer
+      description: Requires the existing verified cloud Pi owner session. Never assigns legacy VeriGate ownership. Token is returned once; no target actions are permitted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObserverDelegationInput'
+      responses:
+        '201':
+          description: Read-only delegation issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObserverDelegationIssued'
+        '401':
+          description: Verified owner sign-in required
+        '403':
+          description: Cloud owner identity required
+        '404':
+          description: Source not owned or unavailable
+        '429':
+          description: Delegation limit exceeded
+        '503':
+          description: Evidence source unavailable
+    get:
+      operationId: listObserverDelegations
+      tags: [GovernanceObserver]
+      summary: List the signed-in owner's observer delegations without secrets
+      responses:
+        '200':
+          description: At most 100 delegations, with explicit truncation status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [delegations, hasMore]
+                properties:
+                  delegations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ObserverDelegation'
+                  hasMore:
+                    type: boolean
+  /governance-observer/delegations/{id}:
+    delete:
+      operationId: revokeObserverDelegation
+      tags: [GovernanceObserver]
+      summary: Revoke only the signed-in owner's delegation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Delegation revoked
+        '404':
+          description: Delegation not found in this owner scope
+  /governance-observer/receipts:
+    get:
+      operationId: getObserverReceiptFeed
+      tags: [GovernanceObserver]
+      summary: Read a resumable, source-bound Pi receipt metadata export
+      description: Accepts only the dedicated opaque observer Bearer token, without browser cookies. New export sequence numbers are committed under a stream lock; raw source IDs are not used as checkpoints. Export checksums are unsigned and do not independently verify the source receipt. No raw payloads or keys are exported.
+      parameters:
+        - name: after
+          in: query
+          schema:
+            type: string
+            pattern: '^(0|[1-9][0-9]{0,18})$'
+            default: '0'
+        - name: through
+          in: query
+          schema:
+            type: string
+            pattern: '^(0|[1-9][0-9]{0,18})$'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Stable snapshot page, including capture backlog and limitations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObserverFeedPage'
+        '401':
+          description: Invalid, expired, revoked or wrong-scope observer token
+        '400':
+          description: Invalid query or mixed cookie identity
+        '409':
+          description: Cursor outside retained stream or export integrity mismatch
+        '503':
+          description: Source or observer store unavailable
   /recruiting/employees:
     get:
       operationId: listStaffedEmployees
@@ -4676,6 +4781,84 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    ObserverDelegationInput:
+      type: object
+      additionalProperties: false
+      required: [sourceNodeId, expiresInSeconds]
+      properties:
+        sourceNodeId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        expiresInSeconds:
+          type: integer
+          minimum: 60
+          maximum: 86400
+    ObserverDelegation:
+      type: object
+      required: [id, sourceNodeId, scope, expiresAt, revokedAt, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        sourceNodeId:
+          type: string
+        scope:
+          type: string
+          enum: ['pi:receipt-metadata:read']
+        expiresAt:
+          type: string
+          format: date-time
+        revokedAt:
+          type: string
+          nullable: true
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    ObserverDelegationIssued:
+      allOf:
+        - $ref: '#/components/schemas/ObserverDelegation'
+        - type: object
+          required: [token]
+          properties:
+            token:
+              type: string
+              description: Secret returned once; stored only as a SHA-256 hash.
+    ObserverFeedPage:
+      type: object
+      required: [schema, streamId, after, nextCursor, through, hasMore, captureBacklog, entries, limitations]
+      properties:
+        schema:
+          type: string
+          enum: [gp-observer-pi-metadata-feed-v1]
+        streamId:
+          type: string
+        after:
+          type: string
+        nextCursor:
+          type: string
+        through:
+          type: string
+        hasMore:
+          type: boolean
+        captureBacklog:
+          type: boolean
+        entries:
+          type: array
+          items:
+            type: object
+            required: [canonicalEntry, hash]
+            properties:
+              canonicalEntry:
+                type: string
+                description: Exact sorted-key JSON preimage of this metadata export entry, not the source receipt signing preimage.
+              hash:
+                type: string
+        limitations:
+          type: array
+          items:
+            type: string
     StaffedAssignmentFields:
       type: object
       required: [clientName, roleTitle, location, startDate, endDate, status, notes, confirmed]

@@ -1,3 +1,4 @@
+export * from "./governance-observer";
 export * from "./recruiting-pocket";
 export * from "./recruiting-staffed";
 export * from "./recruiting-vault";

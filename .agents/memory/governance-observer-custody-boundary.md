@@ -1,0 +1,43 @@
+---
+name: Governance observer custody boundary
+description: Ownership, privacy and committed-export ordering limits for continuous governance observation.
+---
+
+Read delegation never establishes ownership of previously unowned evidence.
+Keep the initial cloud observer capability limited to an already verified owner
+and source; do not derive legacy VeriGate ownership from source names, device
+labels, email addresses or global administrator visibility.
+
+**Why:** The original VeriGate ledger lacks authoritative tenant provenance.
+Using its public-facing registration metadata to assign receipt ownership would
+create a cross-tenant disclosure path. The first admissible source is therefore
+the owner-bound Pi evidence path, despite VeriGate being the ultimate core goal.
+
+**How to apply:** Preserve existing global admin history separately. Admit
+future VeriGate sources only through an explicit authoritative ownership path.
+Do not manufacture a tenant migration or join native platform accounts to cloud
+subjects.
+
+The first delegated feed is metadata-only. Its unsigned export checksums and
+source-recorded status are not independent receipt verification.
+
+**Why:** Permission to inspect receipt metadata does not approve disclosure of
+payloads or signing preimages to an external cloud worker. Independent trust and
+approved evidence custody must precede real-format verification.
+
+**How to apply:** Keep absent verification material visible and do not promote
+the fixture verifier into a production verifier by accepting a different label.
+Approve the required data and independently pinned source trust separately.
+
+Export custody order is distinct from source receipt sequence and source database
+serial IDs.
+
+**Why:** PostgreSQL can allocate a lower serial ID in a transaction that commits
+after a higher ID. A maximum-ID watermark would silently lose that later commit.
+Casting a numeric sequence to text can also change SQL ordering through alias
+resolution, putting sequence 10 before sequence 2.
+
+**How to apply:** Serialize capture per owner/source, deduplicate retained source
+bindings, and assign export sequence numbers within that committed capture.
+Order by the qualified numeric column before string serialization. Never call
+export ordering proof of producer chain continuity or uninstrumented activity.

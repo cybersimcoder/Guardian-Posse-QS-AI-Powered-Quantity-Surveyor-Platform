@@ -5,6 +5,65 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface ObserverDelegationInput {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  sourceNodeId: string;
+  /**
+     * @minimum 60
+     * @maximum 86400
+     */
+  expiresInSeconds: number;
+}
+
+export type ObserverDelegationScope = typeof ObserverDelegationScope[keyof typeof ObserverDelegationScope];
+
+
+export const ObserverDelegationScope = {
+  'pi:receipt-metadata:read': 'pi:receipt-metadata:read',
+} as const;
+
+export interface ObserverDelegation {
+  id: string;
+  sourceNodeId: string;
+  scope: ObserverDelegationScope;
+  expiresAt: string;
+  revokedAt: string | null;
+  createdAt: string;
+}
+
+export type ObserverDelegationIssued = ObserverDelegation & {
+  /** Secret returned once; stored only as a SHA-256 hash. */
+  token: string;
+};
+
+export type ObserverFeedPageSchema = typeof ObserverFeedPageSchema[keyof typeof ObserverFeedPageSchema];
+
+
+export const ObserverFeedPageSchema = {
+  'gp-observer-pi-metadata-feed-v1': 'gp-observer-pi-metadata-feed-v1',
+} as const;
+
+export type ObserverFeedPageEntriesItem = {
+  /** Exact sorted-key JSON preimage of this metadata export entry, not the source receipt signing preimage. */
+  canonicalEntry: string;
+  hash: string;
+};
+
+export interface ObserverFeedPage {
+  schema: ObserverFeedPageSchema;
+  streamId: string;
+  after: string;
+  nextCursor: string;
+  through: string;
+  hasMore: boolean;
+  captureBacklog: boolean;
+  entries: ObserverFeedPageEntriesItem[];
+  limitations: string[];
+}
+
 export type StaffedAssignmentFieldsStatus = typeof StaffedAssignmentFieldsStatus[keyof typeof StaffedAssignmentFieldsStatus];
 
 
@@ -5055,6 +5114,27 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ListObserverDelegations200 = {
+  delegations: ObserverDelegation[];
+  hasMore: boolean;
+};
+
+export type GetObserverReceiptFeedParams = {
+/**
+ * @pattern ^(0|[1-9][0-9]{0,18})$
+ */
+after?: string;
+/**
+ * @pattern ^(0|[1-9][0-9]{0,18})$
+ */
+through?: string;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+};
 
 export type ListStaffedEmployees200 = {
   employees: StaffedEmployee[];

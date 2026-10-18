@@ -11,10 +11,12 @@
 import { pool } from "@workspace/db";
 import { PCM4_AUTHORITY_DDL } from "../services/pcm4CodebookAuthority.js";
 import { setOTComplyProjectBindingSchemaReady } from "./otcomplyProjectBindingSchema.js";
+import { GOVERNANCE_OBSERVER_TABLES } from "../services/governanceObserverSchema.js";
 
 // Idempotent table DDL for new features that ship without a formal migration.
 // CREATE TABLE IF NOT EXISTS is safe on every boot — additive only.
 const TABLES: { name: string; ddl: string }[] = [
+  ...GOVERNANCE_OBSERVER_TABLES,
   { name: "pcm4_codebook_authorities", ddl: PCM4_AUTHORITY_DDL },
   {
     name: "regulatory_calculation_runs",
