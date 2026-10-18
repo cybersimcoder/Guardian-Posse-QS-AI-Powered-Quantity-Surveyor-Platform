@@ -3,6 +3,12 @@ name: Mac Hub identity availability
 description: Native identity provisioning, cloud permission separation and customer access acceptance
 ---
 
+The operator confirmed that their earlier working Command and Pi-installation access used Google/cloud sign-in, not a pre-existing Mac-local password account.
+
+**Why:** This distinction matters when a native local-account endpoint reports first setup incomplete: that observation alone is not evidence that the earlier cloud account was deleted.
+
+**How to apply:** Explain the separate local administrator provisioning step and its database write before proceeding. Do not copy Google passwords, join authority by matching email, or describe local setup as restoring cloud-owned records. Check actual native workflow authorization after setup.
+
 The user requires automated customer identity setup and dependable authorized
 application access, rather than manual Clerk configuration blocking installations.
 Native local identity must be chosen explicitly, independent of optional hosted
