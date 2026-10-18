@@ -82,11 +82,23 @@ either no bearer (deny locally) or a signature-verified platform bearer.
 Unknown/SSO bearers retain hosted authorization; never select local authority
 from an unverified JWT claim.
 
-**Why:** The operator reported a Nucleus read failure matching a Clerk
-key-configuration error while pursuing local compression/governance. Partial
+**Why:** The operator reported Nucleus and VeriGate summary reads matching Clerk
+key-configuration errors while local account endpoints responded normally. Partial
 hosted configuration must not obstruct an independently authorized native
 operator or promote that operator into cloud identity.
 
 **How to apply:** Keep both middleware passes and route-level authorization
 consistent. Simulated host eligibility tests must explicitly prevent field
 endpoint execution; passing those tests is not native activation or flow proof.
+
+Keep native VeriGate legacy-ledger summaries under the existing local
+super-administrator evidence boundary, not an anonymous or namespace-wide
+Clerk exemption.
+
+**Why:** Legacy ledger summaries span records without verified owner/issuer
+binding. Restoring availability must not grant a local installation identity
+access merely because that identity exists, nor imply trusted issuance.
+
+**How to apply:** Preserve privileged local read authority and separate native
+deployment acceptance from source tests. Do not copy cloud keys or create
+replacement accounts to bypass a summary-read configuration error.
