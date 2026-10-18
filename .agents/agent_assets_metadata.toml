@@ -2664,3 +2664,17 @@ mtime_ms = 1792289855332
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d376df55-58c0-4114-9be5-65008465f79e/bbdcb9ad-263e-47cb-bbfe-19149e6a98e9"
 storage_version_token = "1792289916730556"
 content_type = "text/html"
+
+[[outputs]]
+id = "8TWq0wovGOw6C4jtRPaOA"
+uri = "file://generated-artifacts/mac-hub-administrator-navigation-repair-fresh-connection.html"
+type = "html"
+title = "Mac admin navigation repair — revised web check"
+description = "Replaces the earlier repair guide. Fresh loopback connections, stage-specific network errors, exact page-hash checks and automatic rollback. Run preflight first. Tested in the workspace; not yet verified on the Mac or a signed production release."
+logical_id = "a7d04e53-fa54-4638-90ff-dba23267613e"
+content_hash = "sha256:104ed75d9925b2cdded765287100ee4a8be0aa79c7666dedf37fd4411b006977"
+size = 260241
+mtime_ms = 1792330796155
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a7d04e53-fa54-4638-90ff-dba23267613e/98e7decd-88f9-44f0-b775-64b7fc4ed313"
+storage_version_token = "1792330823055297"
+content_type = "text/html"

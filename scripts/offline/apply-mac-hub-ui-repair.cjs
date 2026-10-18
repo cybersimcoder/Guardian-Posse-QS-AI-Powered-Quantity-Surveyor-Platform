@@ -75,14 +75,48 @@ function validate(payload, root, uid) {
   }
   return rows;
 }
-async function webIndex() {
-  const r = await fetch("http://127.0.0.1:5173/", {
-    redirect: "manual", signal: AbortSignal.timeout(5000),
+function webIndex({ port = 5173, timeoutMs = 5000 } = {}) {
+  // Never reuse a pooled socket across the synchronous native compilation.
+  // A fresh, direct loopback request also avoids proxy and global-fetch state.
+  return new Promise((resolve, reject) => {
+    let settled = false, timer;
+    const fail = code => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      request.destroy();
+      reject(Object.assign(Error("Local web probe failed"), { code }));
+    };
+    const request = require("node:http").get({
+      hostname: "127.0.0.1", port, path: "/", agent: false,
+      headers: { Connection: "close", "Accept-Encoding": "identity" },
+    }, response => {
+      const chunks = [];
+      let size = 0;
+      response.on("error", error => fail(error.code || "WEB_RESPONSE_ERROR"));
+      response.on("aborted", () => fail("WEB_RESPONSE_ABORTED"));
+      if (response.statusCode !== 200) {
+        fail("WEB_HTTP_" + response.statusCode);
+        response.destroy();
+        return;
+      }
+      response.on("data", chunk => {
+        size += chunk.length;
+        if (size > 1024 * 1024) {
+          fail("WEB_RESPONSE_TOO_LARGE");
+          response.destroy();
+        } else chunks.push(chunk);
+      });
+      response.on("end", () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(Buffer.concat(chunks));
+      });
+    });
+    request.on("error", error => fail(error.code || "WEB_CONNECTION_ERROR"));
+    timer = setTimeout(() => fail("WEB_TIMEOUT"), timeoutMs);
   });
-  if (r.status !== 200) throw Error("Expected native web listener is unavailable");
-  const bytes = Buffer.from(await r.arrayBuffer());
-  if (bytes.length > 1024 * 1024) throw Error("Unexpected web response size");
-  return bytes;
 }
 function buildUI(root, out) {
   const cwd = path.join(root, FRONT);
@@ -128,7 +162,16 @@ async function repair({ payload, root, apply = false, platform = process.platfor
     throw Error("Hub root ownership mismatch");
   const rows = validate(payload, root, uid);
   const index = owned(root, FRONT + "dist/public/index.html", uid);
-  const originalIndex = fs.readFileSync(index), served = await observe();
+  const observeAt = async stage => {
+    try { return await observe(); }
+    catch (error) {
+      const candidate = error.cause?.code || error.code;
+      const code = typeof candidate === "string" && /^[A-Z0-9_]+$/.test(candidate)
+        ? candidate : "WEB_PROBE_FAILED";
+      throw Error(`Local web verification failed at ${stage} [${code}]`);
+    }
+  };
+  const originalIndex = fs.readFileSync(index), served = await observeAt("preflight");
   if (sha(served) !== sha(originalIndex))
     throw Error("STOP: port 5173 is not serving the selected on-disk index");
   const summary = { status: "PREFLIGHT_PASSED", files: rows.length,
@@ -167,7 +210,7 @@ async function repair({ payload, root, apply = false, platform = process.platfor
     const out = path.join(recovery, "browser-build");
     compile(root, out);
     validate(payload, root, uid);
-    if (sha(await observe()) !== sha(originalIndex) ||
+    if (sha(await observeAt("after-build-before-publish")) !== sha(originalIndex) ||
         sha(fs.readFileSync(index)) !== sha(originalIndex))
       throw Error("Live index changed during compilation");
     const fresh = fs.readFileSync(path.join(out, "index.html"));
@@ -187,7 +230,7 @@ async function repair({ payload, root, apply = false, platform = process.platfor
     }
     const mode = fs.statSync(index).mode & 0o777;
     atomic(index, fresh, mode); publishedIndex = sha(fresh);
-    if (sha(await observe()) !== publishedIndex)
+    if (sha(await observeAt("after-publish")) !== publishedIndex)
       throw Error("Preview did not serve the new index; recovery required");
     validate(payload, root, uid);
     fs.rmdirSync(lock);
@@ -212,4 +255,4 @@ async function repair({ payload, root, apply = false, platform = process.platfor
     throw error;
   }
 }
-module.exports = { repair, validate, sha };
+module.exports = { repair, validate, sha, webIndex };
