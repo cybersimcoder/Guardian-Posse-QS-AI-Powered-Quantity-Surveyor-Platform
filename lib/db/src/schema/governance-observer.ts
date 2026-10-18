@@ -40,3 +40,28 @@ export const observerReceiptExportsTable = pgTable("observer_receipt_exports", {
 ]);
 export const insertObserverReceiptExportSchema = createInsertSchema(observerReceiptExportsTable).omit({ createdAt: true });
 export type InsertObserverReceiptExport = z.infer<typeof insertObserverReceiptExportSchema>;
+
+export const observerRevisionSourcesTable = pgTable("observer_revision_sources", {
+  id: text("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  nodeId: text("node_id").notNull(),
+  publicNodeId: text("public_node_id").notNull(),
+  streamId: text("stream_id").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+  closeReason: text("close_reason"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  sequence: bigint("sequence", { mode: "bigint" }).notNull().default(sql`0`),
+  hash: text("hash").notNull(),
+}, t => [uniqueIndex("observer_revision_sources_active_unique").on(t.ownerId, t.nodeId).where(sql`${t.closedAt} IS NULL`)]);
+export const insertObserverRevisionSourceSchema = createInsertSchema(observerRevisionSourcesTable);
+export type InsertObserverRevisionSource = z.infer<typeof insertObserverRevisionSourceSchema>;
+
+export const observerRevisionEventsTable = pgTable("observer_revision_events", {
+  captureId: text("capture_id").notNull(),
+  sequence: bigint("sequence", { mode: "bigint" }).notNull(),
+  canonicalEntry: text("canonical_entry").notNull(),
+  hash: text("hash").notNull(),
+}, t => [primaryKey({ columns: [t.captureId, t.sequence] })]);
+export const insertObserverRevisionEventSchema = createInsertSchema(observerRevisionEventsTable);
+export type InsertObserverRevisionEvent = z.infer<typeof insertObserverRevisionEventSchema>;

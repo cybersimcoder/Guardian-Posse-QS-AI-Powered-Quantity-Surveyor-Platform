@@ -1,11 +1,11 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 // Keep the adapter structurally typed: this API workspace intentionally has a
 // permissive pg module shim, while @workspace/db carries the real driver types.
-interface ObserverClient {
+export interface ObserverClient {
   query<T = Record<string, unknown>>(sql: string, values?: unknown[]): Promise<{ rows: T[]; rowCount: number | null }>;
   release(): void;
 }
-interface ObserverPool {
+export interface ObserverPool {
   query<T = Record<string, unknown>>(sql: string, values?: unknown[]): Promise<{ rows: T[]; rowCount: number | null }>;
   connect(): Promise<ObserverClient>;
 }
@@ -29,34 +29,46 @@ export function observerCursor(value: string): bigint {
   }
   return BigInt(value);
 }
-type Grant = {
+export type ObserverGrant = {
   id: string; owner_id: string; node_id: string; public_node_id: string;
   scope: string; expires_at: Date; revoked_at: Date | null; created_at: Date;
 };
-const publicGrant = (g: Grant) => ({
+const publicGrant = (g: ObserverGrant) => ({
   id: g.id, sourceNodeId: g.public_node_id, scope: OBSERVER_SCOPE,
   expiresAt: g.expires_at.toISOString(), revokedAt: g.revoked_at?.toISOString() ?? null,
   createdAt: g.created_at.toISOString(),
 });
 const grantColumns = "id,owner_id,node_id,public_node_id,scope,expires_at,revoked_at,created_at";
+export async function observerTransaction<T>(pool: ObserverPool, work: (client: ObserverClient) => Promise<T>): Promise<T> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SET LOCAL statement_timeout='5s'");
+    await client.query("SET LOCAL lock_timeout='2s'");
+    await client.query("SET LOCAL idle_in_transaction_session_timeout='10s'");
+    const result = await work(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally { client.release(); }
+}
+export async function observerGrant(client: ObserverClient, token: string): Promise<ObserverGrant> {
+  if (!/^gpo_[a-f0-9-]{36}\.[A-Za-z0-9_-]{43}$/.test(token)) throw new ObserverError(401, "observer_delegation_required");
+  const grants = await client.query<ObserverGrant>(
+    `SELECT ${grantColumns} FROM observer_delegations
+     WHERE token_hash=$1 AND scope=$2 AND revoked_at IS NULL AND expires_at>NOW() FOR SHARE`,
+    [observerHash(token), OBSERVER_SCOPE]);
+  if (!grants.rows[0]) throw new ObserverError(401, "observer_delegation_required");
+  return grants.rows[0];
+}
 
 export class GovernanceObserverService {
   constructor(private pool: ObserverPool) {}
 
   private async transaction<T>(work: (client: ObserverClient) => Promise<T>): Promise<T> {
-    const client = await this.pool.connect();
-    try {
-      await client.query("BEGIN");
-      await client.query("SET LOCAL statement_timeout='5s'");
-      await client.query("SET LOCAL lock_timeout='2s'");
-      await client.query("SET LOCAL idle_in_transaction_session_timeout='10s'");
-      const result = await work(client);
-      await client.query("COMMIT");
-      return result;
-    } catch (error) {
-      await client.query("ROLLBACK").catch(() => {});
-      throw error;
-    } finally { client.release(); }
+    return observerTransaction(this.pool, work);
   }
 
   async issue(owner: string, sourceNodeId: string, expiresInSeconds: number) {
@@ -71,7 +83,7 @@ export class GovernanceObserverService {
       if (Number(count.rows[0].count) >= 20) throw new ObserverError(429, "observer_delegation_limit");
       const id = randomUUID();
       const token = `gpo_${id}.${randomBytes(32).toString("base64url")}`;
-      const grant = await client.query<Grant>(
+      const grant = await client.query<ObserverGrant>(
         `INSERT INTO observer_delegations(id,owner_id,node_id,public_node_id,token_hash,scope,expires_at)
          VALUES($1,$2,$3,$4,$5,$6,NOW()+($7::int*INTERVAL '1 second')) RETURNING ${grantColumns}`,
         [id, owner, node.rows[0].node_id, sourceNodeId, observerHash(token), OBSERVER_SCOPE, expiresInSeconds]);
@@ -80,7 +92,7 @@ export class GovernanceObserverService {
   }
 
   async list(owner: string) {
-    const result = await this.pool.query<Grant>(
+    const result = await this.pool.query<ObserverGrant>(
       `SELECT ${grantColumns} FROM observer_delegations WHERE owner_id=$1 ORDER BY created_at DESC,id DESC LIMIT 101`, [owner]);
     return { delegations: result.rows.slice(0, 100).map(publicGrant), hasMore: result.rows.length > 100 };
   }
@@ -100,12 +112,7 @@ export class GovernanceObserverService {
     }
     return this.transaction(async client => {
       // Revocation serializes against this admitted read, not just a process cache.
-      const grants = await client.query<Grant>(
-        `SELECT ${grantColumns} FROM observer_delegations
-         WHERE token_hash=$1 AND scope=$2 AND revoked_at IS NULL AND expires_at>NOW() FOR SHARE`,
-        [observerHash(token), OBSERVER_SCOPE]);
-      const grant = grants.rows[0];
-      if (!grant) throw new ObserverError(401, "observer_delegation_required");
+      const grant = await observerGrant(client, token);
       const binding = [grant.owner_id, grant.node_id];
       const streamId = observerHash(observerCanonical(binding));
       await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [`observer-stream:${streamId}`]);

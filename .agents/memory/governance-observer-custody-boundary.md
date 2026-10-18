@@ -65,3 +65,27 @@ historical-compromise assumption. Ordinary expiry is a different condition.
 
 **How to apply:** Preserve rotation history. Any policy that admits evidence
 under revoked keys requires a separately approved historical trust model.
+
+Transactional revision capture is a separate, explicit owner subscription,
+not an automatic effect of metadata-read delegation. Its failure may abort the
+subscribed source write; expiry/capacity closure ends coverage without deleting
+prior evidence.
+
+**Why:** Polling cannot recover A-to-B-to-A changes between observations.
+Recording the transition in the source transaction prevents silent gaps, but
+adds a write-availability dependency that must never be enabled implicitly.
+
+**How to apply:** Keep capture inactive until an owner deliberately enables a
+bounded epoch. Preserve old epochs on re-enable. Treat capture status as
+authorization/coverage state, not device health or operational qualification.
+
+Revision checksums retain the database's exact serialized preimages rather than
+reconstructing them through the snapshot feed's sorted-key serializer.
+
+**Why:** Source-transaction capture must produce bytes before commit, and
+PostgreSQL JSONB text and JavaScript canonical JSON are different contracts.
+Reserialization changes the hashed bytes even when the parsed content is equal.
+
+**How to apply:** Keep serialization authorities explicit per protocol. Hash
+retained preimages verbatim; never normalize historical evidence to make two
+protocols appear identical.

@@ -153,6 +153,121 @@ paths:
           description: Cursor outside retained stream or export integrity mismatch
         '503':
           description: Source or observer store unavailable
+  /governance-observer/revision-sources:
+    post:
+      operationId: createObserverRevisionSource
+      tags: [GovernanceObserver]
+      summary: Explicitly enable bounded transactional Pi metadata change capture
+      description: Verified cloud owner only. Maximum 24 hours and 10000 journal entries plus a terminal marker. Capture failure can abort a subscribed source write. Does not grant receipt commands or disclose payloads.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObserverDelegationInput'
+      responses:
+        '201':
+          description: Explicit capture epoch created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObserverRevisionSource'
+        '401':
+          description: Owner sign-in required
+        '403':
+          description: Verified cloud owner required
+        '404':
+          description: Owned enrolled source not found
+        '409':
+          description: Capture already active
+        '429':
+          description: Active capture limit
+        '503':
+          description: Capture infrastructure unavailable
+    get:
+      operationId: listObserverRevisionSources
+      tags: [GovernanceObserver]
+      summary: List the signed-in owner's revision capture epochs
+      responses:
+        '200':
+          description: Bounded history including inactive capture epochs
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sources, hasMore]
+                properties:
+                  sources:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ObserverRevisionSource'
+                  hasMore:
+                    type: boolean
+  /governance-observer/revision-sources/{id}:
+    delete:
+      operationId: closeObserverRevisionSource
+      tags: [GovernanceObserver]
+      summary: Stop owned metadata capture without deleting its history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Capture closed, historical journal retained
+        '404':
+          description: Owned capture not found
+  /governance-observer/revisions:
+    get:
+      operationId: getObserverRevisionFeed
+      tags: [GovernanceObserver]
+      summary: Read immutable metadata revisions for an explicitly enabled capture epoch
+      description: Dedicated owner/node read token only, without cookies. Exact PostgreSQL JSONB text preimages and unsigned SHA-256 links are retained. No receipt signature verification or receiver acknowledgement is inferred.
+      parameters:
+        - name: captureId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: after
+          in: query
+          schema:
+            type: string
+            pattern: '^(0|[1-9][0-9]{0,18})$'
+            default: '0'
+        - name: through
+          in: query
+          schema:
+            type: string
+            pattern: '^(0|[1-9][0-9]{0,18})$'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Frozen journal page and explicit current capture status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObserverRevisionPage'
+        '400':
+          description: Invalid query or cookie identity mixing
+        '401':
+          description: Delegated read token invalid
+        '404':
+          description: Capture absent or outside token owner/node scope
+        '409':
+          description: Cursor or journal integrity mismatch
+        '503':
+          description: Journal unavailable
   /recruiting/employees:
     get:
       operationId: listStaffedEmployees
@@ -4781,6 +4896,68 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    ObserverRevisionSource:
+      type: object
+      required: [id, sourceNodeId, streamId, createdAt, expiresAt, closedAt, closeReason, sequence, captureStatus]
+      properties:
+        id:
+          type: string
+        sourceNodeId:
+          type: string
+        streamId:
+          type: string
+        createdAt:
+          type: string
+        expiresAt:
+          type: string
+        closedAt:
+          type: [string, 'null']
+        closeReason:
+          type: [string, 'null']
+        sequence:
+          type: string
+        captureStatus:
+          type: string
+          enum: [ACTIVE, EXPIRED, CLOSED, CAPACITY_LIMIT]
+    ObserverRevisionPage:
+      type: object
+      required: [schema, streamId, after, nextCursor, through, availableThrough, hasMore, pendingBeyondCut, source, entries, limitations]
+      properties:
+        schema:
+          type: string
+          enum: [gp-observer-pi-revision-feed-v1]
+        streamId:
+          type: string
+        after:
+          type: string
+        nextCursor:
+          type: string
+        through:
+          type: string
+        availableThrough:
+          type: string
+        hasMore:
+          type: boolean
+        pendingBeyondCut:
+          type: boolean
+        source:
+          $ref: '#/components/schemas/ObserverRevisionSource'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/ObserverRevisionEntry'
+        limitations:
+          type: array
+          items:
+            type: string
+    ObserverRevisionEntry:
+      type: object
+      required: [canonicalEntry, hash]
+      properties:
+        canonicalEntry:
+          type: string
+        hash:
+          type: string
     ObserverDelegationInput:
       type: object
       additionalProperties: false

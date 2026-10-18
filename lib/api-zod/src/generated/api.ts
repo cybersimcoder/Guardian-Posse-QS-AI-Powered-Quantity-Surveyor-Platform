@@ -96,6 +96,111 @@ export const GetObserverReceiptFeedResponse = zod.object({
 })
 
 
+/**
+ * Verified cloud owner only. Maximum 24 hours and 10000 journal entries plus a terminal marker. Capture failure can abort a subscribed source write. Does not grant receipt commands or disclose payloads.
+ * @summary Explicitly enable bounded transactional Pi metadata change capture
+ */
+export const createObserverRevisionSourceBodySourceNodeIdMax = 128;
+
+export const createObserverRevisionSourceBodyExpiresInSecondsMin = 60;
+export const createObserverRevisionSourceBodyExpiresInSecondsMax = 86400;
+
+
+
+export const CreateObserverRevisionSourceBody = zod.object({
+  "sourceNodeId": zod.string().min(1).max(createObserverRevisionSourceBodySourceNodeIdMax),
+  "expiresInSeconds": zod.number().int().min(createObserverRevisionSourceBodyExpiresInSecondsMin).max(createObserverRevisionSourceBodyExpiresInSecondsMax)
+})
+
+export const CreateObserverRevisionSourceResponse = zod.object({
+  "id": zod.string(),
+  "sourceNodeId": zod.string(),
+  "streamId": zod.string(),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "closedAt": zod.string().nullable(),
+  "closeReason": zod.string().nullable(),
+  "sequence": zod.string(),
+  "captureStatus": zod.enum(['ACTIVE', 'EXPIRED', 'CLOSED', 'CAPACITY_LIMIT'])
+})
+
+
+/**
+ * @summary List the signed-in owner's revision capture epochs
+ */
+export const ListObserverRevisionSourcesResponse = zod.object({
+  "sources": zod.array(zod.object({
+  "id": zod.string(),
+  "sourceNodeId": zod.string(),
+  "streamId": zod.string(),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "closedAt": zod.string().nullable(),
+  "closeReason": zod.string().nullable(),
+  "sequence": zod.string(),
+  "captureStatus": zod.enum(['ACTIVE', 'EXPIRED', 'CLOSED', 'CAPACITY_LIMIT'])
+})),
+  "hasMore": zod.boolean()
+})
+
+
+/**
+ * @summary Stop owned metadata capture without deleting its history
+ */
+export const CloseObserverRevisionSourceParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const CloseObserverRevisionSourceResponse = zod.void()
+
+
+/**
+ * Dedicated owner/node read token only, without cookies. Exact PostgreSQL JSONB text preimages and unsigned SHA-256 links are retained. No receipt signature verification or receiver acknowledgement is inferred.
+ * @summary Read immutable metadata revisions for an explicitly enabled capture epoch
+ */
+export const getObserverRevisionFeedQueryAfterDefault = `0`;
+export const getObserverRevisionFeedQueryAfterRegExp = new RegExp('^(0|[1-9][0-9]{0,18})$');
+export const getObserverRevisionFeedQueryThroughRegExp = new RegExp('^(0|[1-9][0-9]{0,18})$');
+export const getObserverRevisionFeedQueryLimitDefault = 50;
+export const getObserverRevisionFeedQueryLimitMax = 100;
+
+
+
+export const GetObserverRevisionFeedQueryParams = zod.object({
+  "captureId": zod.coerce.string().uuid(),
+  "after": zod.coerce.string().regex(getObserverRevisionFeedQueryAfterRegExp).default(getObserverRevisionFeedQueryAfterDefault),
+  "through": zod.coerce.string().regex(getObserverRevisionFeedQueryThroughRegExp).optional(),
+  "limit": zod.coerce.number().int().min(1).max(getObserverRevisionFeedQueryLimitMax).default(getObserverRevisionFeedQueryLimitDefault)
+})
+
+export const GetObserverRevisionFeedResponse = zod.object({
+  "schema": zod.enum(['gp-observer-pi-revision-feed-v1']),
+  "streamId": zod.string(),
+  "after": zod.string(),
+  "nextCursor": zod.string(),
+  "through": zod.string(),
+  "availableThrough": zod.string(),
+  "hasMore": zod.boolean(),
+  "pendingBeyondCut": zod.boolean(),
+  "source": zod.object({
+  "id": zod.string(),
+  "sourceNodeId": zod.string(),
+  "streamId": zod.string(),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "closedAt": zod.string().nullable(),
+  "closeReason": zod.string().nullable(),
+  "sequence": zod.string(),
+  "captureStatus": zod.enum(['ACTIVE', 'EXPIRED', 'CLOSED', 'CAPACITY_LIMIT'])
+}),
+  "entries": zod.array(zod.object({
+  "canonicalEntry": zod.string(),
+  "hash": zod.string()
+})),
+  "limitations": zod.array(zod.string())
+})
+
+
 export const ListStaffedEmployeesResponse = zod.object({
   "employees": zod.array(zod.object({
   "id": zod.number().int(),

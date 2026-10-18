@@ -120,6 +120,7 @@ import type {
   GetNativeBridgeResults200,
   GetOTComplyReadObservationParams,
   GetObserverReceiptFeedParams,
+  GetObserverRevisionFeedParams,
   GetRecruitingCareerOverviewParams,
   GetRecruitingKpisParams,
   GetRecruitingResumeBaseline200,
@@ -172,6 +173,7 @@ import type {
   ListMeasurementsParams,
   ListMyDcglRegulatoryCalculationRunsParams,
   ListObserverDelegations200,
+  ListObserverRevisionSources200,
   ListPhotosParams,
   ListPi2CampaignOwnerBindings200,
   ListPi2EvidenceOwnerCandidates200,
@@ -199,6 +201,8 @@ import type {
   ObserverDelegationInput,
   ObserverDelegationIssued,
   ObserverFeedPage,
+  ObserverRevisionPage,
+  ObserverRevisionSource,
   PentestPiAiReviewInput,
   Photo,
   PhotoSet,
@@ -583,6 +587,319 @@ export function useGetObserverReceiptFeed<TData = Awaited<ReturnType<typeof getO
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetObserverReceiptFeedQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateObserverRevisionSourceUrl = () => {
+
+
+
+
+  return `/api/governance-observer/revision-sources`
+}
+
+/**
+ * Verified cloud owner only. Maximum 24 hours and 10000 journal entries plus a terminal marker. Capture failure can abort a subscribed source write. Does not grant receipt commands or disclose payloads.
+ * @summary Explicitly enable bounded transactional Pi metadata change capture
+ */
+export const createObserverRevisionSource = async (observerDelegationInput: ObserverDelegationInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverRevisionSource> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverRevisionSource>(getCreateObserverRevisionSourceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerDelegationInput)
+  }
+);}
+
+
+
+
+
+export const getCreateObserverRevisionSourceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createObserverRevisionSource>>, TError,CreateObserverRevisionSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createObserverRevisionSource>>, TError,CreateObserverRevisionSourceMutationVariables, TContext> => {
+
+const mutationKey = ['createObserverRevisionSource'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createObserverRevisionSource>>, CreateObserverRevisionSourceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createObserverRevisionSource(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateObserverRevisionSourceMutationResult = NonNullable<Awaited<ReturnType<typeof createObserverRevisionSource>>>
+    export type CreateObserverRevisionSourceMutationBody = BodyType<ObserverDelegationInput>
+    export type CreateObserverRevisionSourceMutationError = ErrorType<void>
+    export type CreateObserverRevisionSourceMutationVariables = {data: BodyType<ObserverDelegationInput>}
+
+    /**
+ * @summary Explicitly enable bounded transactional Pi metadata change capture
+ */
+export const useCreateObserverRevisionSource = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createObserverRevisionSource>>, TError,CreateObserverRevisionSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createObserverRevisionSource>>,
+        TError,
+        CreateObserverRevisionSourceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateObserverRevisionSourceMutationOptions(options));
+    }
+
+export const getListObserverRevisionSourcesUrl = () => {
+
+
+
+
+  return `/api/governance-observer/revision-sources`
+}
+
+/**
+ * @summary List the signed-in owner's revision capture epochs
+ */
+export const listObserverRevisionSources = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListObserverRevisionSources200> => {
+
+  return customFetch<ListObserverRevisionSources200>(getListObserverRevisionSourcesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListObserverRevisionSourcesQueryKey = () => {
+    return [
+    `/api/governance-observer/revision-sources`
+    ] as const;
+    }
+
+
+export const getListObserverRevisionSourcesQueryOptions = <TData = Awaited<ReturnType<typeof listObserverRevisionSources>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listObserverRevisionSources>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListObserverRevisionSourcesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listObserverRevisionSources>>> = ({ signal }) => listObserverRevisionSources({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listObserverRevisionSources>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListObserverRevisionSourcesQueryResult = NonNullable<Awaited<ReturnType<typeof listObserverRevisionSources>>>
+export type ListObserverRevisionSourcesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List the signed-in owner's revision capture epochs
+ */
+
+export function useListObserverRevisionSources<TData = Awaited<ReturnType<typeof listObserverRevisionSources>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listObserverRevisionSources>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListObserverRevisionSourcesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCloseObserverRevisionSourceUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/revision-sources/${id}`
+}
+
+/**
+ * @summary Stop owned metadata capture without deleting its history
+ */
+export const closeObserverRevisionSource = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getCloseObserverRevisionSourceUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getCloseObserverRevisionSourceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof closeObserverRevisionSource>>, TError,CloseObserverRevisionSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof closeObserverRevisionSource>>, TError,CloseObserverRevisionSourceMutationVariables, TContext> => {
+
+const mutationKey = ['closeObserverRevisionSource'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof closeObserverRevisionSource>>, CloseObserverRevisionSourceMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  closeObserverRevisionSource(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CloseObserverRevisionSourceMutationResult = NonNullable<Awaited<ReturnType<typeof closeObserverRevisionSource>>>
+
+    export type CloseObserverRevisionSourceMutationError = ErrorType<void>
+    export type CloseObserverRevisionSourceMutationVariables = {id: string}
+
+    /**
+ * @summary Stop owned metadata capture without deleting its history
+ */
+export const useCloseObserverRevisionSource = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof closeObserverRevisionSource>>, TError,CloseObserverRevisionSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof closeObserverRevisionSource>>,
+        TError,
+        CloseObserverRevisionSourceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCloseObserverRevisionSourceMutationOptions(options));
+    }
+
+export const getGetObserverRevisionFeedUrl = (params: GetObserverRevisionFeedParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/governance-observer/revisions?${stringifiedParams}` : `/api/governance-observer/revisions`
+}
+
+/**
+ * Dedicated owner/node read token only, without cookies. Exact PostgreSQL JSONB text preimages and unsigned SHA-256 links are retained. No receipt signature verification or receiver acknowledgement is inferred.
+ * @summary Read immutable metadata revisions for an explicitly enabled capture epoch
+ */
+export const getObserverRevisionFeed = async (params: GetObserverRevisionFeedParams, options?: Parameters<typeof customFetch>[1]): Promise<ObserverRevisionPage> => {
+
+  return customFetch<ObserverRevisionPage>(getGetObserverRevisionFeedUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetObserverRevisionFeedQueryKey = (params?: GetObserverRevisionFeedParams,) => {
+    return [
+    `/api/governance-observer/revisions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetObserverRevisionFeedQueryOptions = <TData = Awaited<ReturnType<typeof getObserverRevisionFeed>>, TError = ErrorType<void>>(params: GetObserverRevisionFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getObserverRevisionFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetObserverRevisionFeedQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getObserverRevisionFeed>>> = ({ signal }) => getObserverRevisionFeed(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getObserverRevisionFeed>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetObserverRevisionFeedQueryResult = NonNullable<Awaited<ReturnType<typeof getObserverRevisionFeed>>>
+export type GetObserverRevisionFeedQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read immutable metadata revisions for an explicitly enabled capture epoch
+ */
+
+export function useGetObserverRevisionFeed<TData = Awaited<ReturnType<typeof getObserverRevisionFeed>>, TError = ErrorType<void>>(
+ params: GetObserverRevisionFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getObserverRevisionFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetObserverRevisionFeedQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

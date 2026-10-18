@@ -150,8 +150,13 @@ manifest, receipt acquisition, network adapter or scheduled collector is install
 The production signature needs the full original payload: metadata and redaction
 cannot satisfy it. Do not widen the existing metadata capability to obtain it.
 
-Next implement append-only source-status revisions separately from the immutable
-metadata snapshots. Before real-format acquisition, approve the exact custody
+The API also implements separate, explicitly enabled transactional metadata
+revision epochs; see `docs/governance-observer-revisions.md`. Existing snapshot
+bytes are preserved, and no live subscription is created by this repository work.
+Those unsigned source-status events do not replace receipt verification or
+receiver acknowledgements.
+
+Before real-format acquisition, approve the exact custody
 and independent source trust path. Select and approve
 the host, operator, privacy/retention rules and external alert channel before
 deploying supervised read-only operation. Resolve and witness the Mac

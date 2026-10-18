@@ -5,6 +5,56 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type ObserverRevisionSourceCaptureStatus = typeof ObserverRevisionSourceCaptureStatus[keyof typeof ObserverRevisionSourceCaptureStatus];
+
+
+export const ObserverRevisionSourceCaptureStatus = {
+  ACTIVE: 'ACTIVE',
+  EXPIRED: 'EXPIRED',
+  CLOSED: 'CLOSED',
+  CAPACITY_LIMIT: 'CAPACITY_LIMIT',
+} as const;
+
+export interface ObserverRevisionSource {
+  id: string;
+  sourceNodeId: string;
+  streamId: string;
+  createdAt: string;
+  expiresAt: string;
+  /** @nullable */
+  closedAt: string | null;
+  /** @nullable */
+  closeReason: string | null;
+  sequence: string;
+  captureStatus: ObserverRevisionSourceCaptureStatus;
+}
+
+export type ObserverRevisionPageSchema = typeof ObserverRevisionPageSchema[keyof typeof ObserverRevisionPageSchema];
+
+
+export const ObserverRevisionPageSchema = {
+  'gp-observer-pi-revision-feed-v1': 'gp-observer-pi-revision-feed-v1',
+} as const;
+
+export interface ObserverRevisionEntry {
+  canonicalEntry: string;
+  hash: string;
+}
+
+export interface ObserverRevisionPage {
+  schema: ObserverRevisionPageSchema;
+  streamId: string;
+  after: string;
+  nextCursor: string;
+  through: string;
+  availableThrough: string;
+  hasMore: boolean;
+  pendingBeyondCut: boolean;
+  source: ObserverRevisionSource;
+  entries: ObserverRevisionEntry[];
+  limitations: string[];
+}
+
 export interface ObserverDelegationInput {
   /**
      * @minLength 1
@@ -5121,6 +5171,28 @@ export type ListObserverDelegations200 = {
 };
 
 export type GetObserverReceiptFeedParams = {
+/**
+ * @pattern ^(0|[1-9][0-9]{0,18})$
+ */
+after?: string;
+/**
+ * @pattern ^(0|[1-9][0-9]{0,18})$
+ */
+through?: string;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+};
+
+export type ListObserverRevisionSources200 = {
+  sources: ObserverRevisionSource[];
+  hasMore: boolean;
+};
+
+export type GetObserverRevisionFeedParams = {
+captureId: string;
 /**
  * @pattern ^(0|[1-9][0-9]{0,18})$
  */

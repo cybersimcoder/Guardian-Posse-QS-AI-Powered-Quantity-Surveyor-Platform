@@ -1,5 +1,19 @@
 // Additive observer-only schema; no changes to source receipts or identities.
 export const GOVERNANCE_OBSERVER_TABLES = [
+  { name: "observer_revision_sources", ddl: `CREATE TABLE IF NOT EXISTS observer_revision_sources (
+    id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, node_id TEXT NOT NULL,
+    public_node_id TEXT NOT NULL, stream_id TEXT NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL, closed_at TIMESTAMPTZ, close_reason TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), sequence BIGINT NOT NULL DEFAULT 0,
+    hash TEXT NOT NULL
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS observer_revision_sources_active_unique
+    ON observer_revision_sources(owner_id,node_id) WHERE closed_at IS NULL` },
+  { name: "observer_revision_events", ddl: `CREATE TABLE IF NOT EXISTS observer_revision_events (
+    capture_id TEXT NOT NULL, sequence BIGINT NOT NULL,
+    canonical_entry TEXT NOT NULL, hash TEXT NOT NULL,
+    PRIMARY KEY(capture_id,sequence)
+  )` },
   { name: "observer_delegations", ddl: `CREATE TABLE IF NOT EXISTS observer_delegations (
     id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, node_id TEXT NOT NULL,
     public_node_id TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,

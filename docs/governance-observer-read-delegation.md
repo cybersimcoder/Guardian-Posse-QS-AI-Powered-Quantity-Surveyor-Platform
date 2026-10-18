@@ -99,10 +99,10 @@ verification of the Pi receipt. Entries explicitly say
 `independentVerification: NOT_POSSIBLE_METADATA_ONLY`. The source-recorded
 verification status must not be promoted to the observer's own verdict.
 
-Snapshots remain byte-stable after capture. Later mutations to the source row
-are not currently emitted as revisions. A metadata-revision/acknowledgement feed
-must be qualified separately before claiming continuous verification-state
-propagation. Export tables have no API update/delete operation; they are not
+Snapshots remain byte-stable after capture. Later mutations are not emitted
+through this snapshot protocol. The separate explicitly enabled revision API
+is documented in `governance-observer-revisions.md`; it does not certify receiver
+acknowledgements or uninterrupted operational coverage. Export tables have no API update/delete operation; they are not
 WORM storage and a privileged database rewrite is outside their checksum trust.
 
 ## Revocation, failure and compatibility
@@ -150,8 +150,9 @@ cannot treat this metadata feed as a signed production receipt stream.
    production-format vectors; see `governance-observer-pi-verification.md`.
    Approve actual verification material, local custody and independently pinned
    source trust before acquiring real receipts or implementing a live adapter.
-2. Add append-only metadata revisions/receiver acknowledgements where required,
-   preserving earlier captured snapshots.
+2. Explicit transactional metadata revisions are now implemented separately;
+   qualify their real-source capture interval and failure behavior before
+   enablement. Independent receiver acknowledgements remain unimplemented.
 3. Establish an authoritative ownership path for future VeriGate receipts;
    retain legacy global history separately.
 4. Select host/operator/retention/alert channel and qualify supervised read-only
