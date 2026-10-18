@@ -34,6 +34,10 @@ receipt/chain gaps and actions needed, and support receipt-driven cybersecurity
 responses. Zo Computer and the GP LSOA agent are candidate runtimes, not a
 confirmed hosting selection.
 
+The user accepted a read-only-first pilot, defining evidence feeds, verification
+and required-action rules, then acceptance tests before rollout. Corrective
+adapters follow qualification rather than being enabled with observation.
+
 **Why:** The user explicitly described continuous 24/7 governance and evidence
 assurance as a high-level product need, beyond uptime monitoring.
 

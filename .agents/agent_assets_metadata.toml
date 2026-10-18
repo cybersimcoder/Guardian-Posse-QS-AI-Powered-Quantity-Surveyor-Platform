@@ -2678,3 +2678,17 @@ mtime_ms = 1792330796155
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a7d04e53-fa54-4638-90ff-dba23267613e/98e7decd-88f9-44f0-b775-64b7fc4ed313"
 storage_version_token = "1792330823055297"
 content_type = "text/html"
+
+[[outputs]]
+id = "NOVgt32txT3-tiSN26xWl"
+uri = "file://docs/governance-observer-pilot.html"
+type = "html"
+title = "GP Continuous Governance Observer — Pilot Specification"
+description = "Cloud–Mac–Pi evidence feeds, authority boundaries, verification rules, required-action handling, 14 proposed acceptance tests and gated rollout. Specification only; no services activated."
+logical_id = "3fde38f2-d59b-4d85-b707-98ea75a36239"
+content_hash = "sha256:aee9f219afb4f8b226fa3093b0043e23818942ff54c88f9de102a6391fabf821"
+size = 23838
+mtime_ms = 1792345648096
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3fde38f2-d59b-4d85-b707-98ea75a36239/32d48fbd-92a7-4741-97a9-a7009f0e3551"
+storage_version_token = "1792345678030693"
+content_type = "text/html"
