@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "a7e3891b599ea74e6f2575c0e5b3bc97cc838e61",
+  "workspaceCommit": "b069776c4e4a27961853700ca7309e181097fd06",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "45b7c3ce6d9fdfd133e22fdc2176818b2353b1a460214e9a59888ab608958bab",
+  "inventorySha256": "0cd2b648dd8c0c2424463d928b4d6db7db39e31495a530ee5975f88f15bd58bb",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -20777,8 +20777,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/LocalAccountRecovery.test.tsx",
       "mode": "100644",
-      "bytes": 4689,
-      "sha256": "d63553c307a277b43b261eed7b52e474bedc185489cdff32a8ddf10cf1d66947"
+      "bytes": 4831,
+      "sha256": "c9b16955e3e4e5b5164709454e8fcb2ec439e8942c84db72f1157c9578f1676c"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/LocalHubAccountPanel.test.tsx",

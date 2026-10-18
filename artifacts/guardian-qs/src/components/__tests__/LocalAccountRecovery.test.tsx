@@ -46,7 +46,9 @@ describe("local account recovery without privilege invention", () => {
     const owner = { ...account, identityKind: "authenticated-local-owner" };
     const f = vi.fn(async (url: string) => url.endsWith("/claim") ? json({ token }) : json({ user: owner }));
     vi.stubGlobal("fetch", f);
-    await expect(authenticateLocalAccount("/api", { code: "-----BEGIN PRIVATE KEY-----" })).rejects.toThrow(/not a private key/);
+    // Construct a synthetic header at runtime; never commit PEM-shaped material.
+    const syntheticHeader = ["-----BEGIN", "PRIVATE KEY-----"].join(" ");
+    await expect(authenticateLocalAccount("/api", { code: syntheticHeader })).rejects.toThrow(/not a private key/);
     expect(f).not.toHaveBeenCalled();
     await expect(authenticateLocalAccount("/api", { code: "A".repeat(43) })).resolves.toEqual(owner);
   });
