@@ -41,3 +41,27 @@ resolution, putting sequence 10 before sequence 2.
 bindings, and assign export sequence numbers within that committed capture.
 Order by the qualified numeric column before string serialization. Never call
 export ordering proof of producer chain continuity or uninstrumented activity.
+
+Offline format-verifier qualification is not approval to broaden cloud payload
+disclosure or activate a collector. A separately reviewed local trust manifest
+may pin owner/node/key associations, but it is not a signed owner enrollment.
+
+**Why:** The existing Pi signature needs the complete original payload and does
+not bind the cloud owner or receiver acceptance. Replacing that payload with a
+hash/redaction breaks the original signature contract; relying on a key returned
+with the proof would make attacker-controlled evidence self-authenticating.
+
+**How to apply:** Keep the metadata capability unchanged. Acquire real preimages
+only after an explicit custody decision and pin trust independently of the proof.
+Report local cryptographic success separately from operational qualification.
+
+In the initial offline trust policy, revoked keys reject even historical
+receipts; expired but non-revoked keys may verify issuance within their preserved
+validity window.
+
+**Why:** A revocation timestamp alone does not establish when compromise began.
+Automatically accepting pre-revocation evidence would make an unapproved
+historical-compromise assumption. Ordinary expiry is a different condition.
+
+**How to apply:** Preserve rotation history. Any policy that admits evidence
+under revoked keys requires a separately approved historical trust model.

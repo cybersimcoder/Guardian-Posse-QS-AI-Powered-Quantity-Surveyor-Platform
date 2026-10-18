@@ -146,8 +146,10 @@ cannot treat this metadata feed as a signed production receipt stream.
 
 ## Next acceptance gates
 
-1. Define and approve data-minimized verification preimages and an independently
-   pinned trust path before implementing a real-format verifier adapter.
+1. The separate offline Pi verifier is now qualified against synthetic
+   production-format vectors; see `governance-observer-pi-verification.md`.
+   Approve actual verification material, local custody and independently pinned
+   source trust before acquiring real receipts or implementing a live adapter.
 2. Add append-only metadata revisions/receiver acknowledgements where required,
    preserving earlier captured snapshots.
 3. Establish an authoritative ownership path for future VeriGate receipts;

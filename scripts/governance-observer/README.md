@@ -1,4 +1,4 @@
-# GP governance observer — isolated first stage
+# GP governance observer — isolated core and offline Pi verification
 
 **Status:** implemented and tested against synthetic evidence only. This is not
 an installed LSOA service, production collector, Zo connection, remediation
@@ -69,7 +69,8 @@ nonzero without echoing its contents.
   recursively sorted-key JSON of the body. The receipt digest hashes recursively
   sorted-key JSON of the whole envelope. Chain genesis is 64 zeroes.
 - This format is intentionally different from all production receipt contracts.
-  No real VeriGate, Pi, native HMAC or CRTA adapter has been implemented here.
+  The fixture CLI has no real VeriGate, Pi, native HMAC or CRTA adapter.
+  The separate offline Pi verifier described below does not ingest into it.
 - Identity strings are bounded ASCII identifiers; numeric fields use safe
   integers. Floating-point and oversized JSON are rejected rather than allowing
   Python/JavaScript canonicalization differences. File whitespace is not part
@@ -115,7 +116,7 @@ policy mismatch, future timestamps, stale evidence, action outcomes and the
 absence of an instruction-to-tool path. These are **partial** acceptance checks,
 not completion of those production gates.
 
-There is no network authentication, production read delegation, full-history
+The fixture CLI itself has no network authentication, production read delegation, full-history
 source export, native collector, receiver-acknowledgement verifier, network
 timeout/backoff handling, scheduler, independent heartbeat/alert delivery, external
 audit anchor, encrypted retention/backup lifecycle, storage quota enforcement,
@@ -132,8 +133,26 @@ and durable export contract; see `docs/governance-observer-read-delegation.md`.
 It does not expose source signing preimages or independently verify receipts,
 and this fixture-only CLI deliberately does not consume it.
 
-Qualify each real-format adapter against retained production-format test vectors
-after approving its custody and independent trust path. Select and approve
+The separate `pi-verifier.mjs` / `pi-verify.mjs` now implement **offline**
+production-format Pi verification against an independently pinned local trust
+manifest. Contract, CLI instructions and custody restrictions:
+`docs/governance-observer-pi-verification.md`.
+
+```sh
+node --test scripts/governance-observer/pi-verifier.test.mjs
+```
+
+Its 23 checks include parity with the real producer implementation, key
+substitution, rotation/revocation, future/stale evidence, chain gaps/forks/replay,
+atomic checkpoint proposals, payload-free output and bounded CLI input.
+All signing keys and vectors used by these tests are synthetic. No real trust
+manifest, receipt acquisition, network adapter or scheduled collector is installed.
+The production signature needs the full original payload: metadata and redaction
+cannot satisfy it. Do not widen the existing metadata capability to obtain it.
+
+Next implement append-only source-status revisions separately from the immutable
+metadata snapshots. Before real-format acquisition, approve the exact custody
+and independent source trust path. Select and approve
 the host, operator, privacy/retention rules and external alert channel before
 deploying supervised read-only operation. Resolve and witness the Mac
 runtime/authentication repair separately. Optional Zo analysis comes later;
