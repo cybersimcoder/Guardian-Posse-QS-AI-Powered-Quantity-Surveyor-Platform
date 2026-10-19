@@ -79,6 +79,57 @@ that all collectors are inactive.
 
 ## Review and next gates
 
+### Durable human-review step (implemented, not activation)
+
+Pi Fleet now includes a separate prospective binding review panel. It records
+actual authenticated cloud-subject actions in PostgreSQL; it is not the fixture
+model and does not mutate the source registry.
+
+1. Reviewer signs into the same GP environment and obtains their server-reported
+   `clerk:…` subject from the review panel. Share that non-secret identifier with
+   the owner through an approved channel, not a session or password.
+2. Owner creates a request with that distinct reviewer subject, proposed source
+   ID, independently obtained expected public-key fingerprint, public local-host
+   reference, the hash of the actual approved local custody policy and a bounded
+   validity period (15 minutes to 24 hours). Do not invent a policy hash.
+3. Both parties can inspect the stored canonical scope, full attestation texts,
+   digest, expiry and remaining qualification gates. Creation initially records
+   request intent only: `PENDING_OWNER_ATTESTATION`.
+4. Owner explicitly attests the exact displayed digest. Only then does the
+   request become `PENDING_REVIEW`.
+5. Designated reviewer signs in separately, examines the exact same scope and
+   explicitly attests independence when approving or rejecting it. Distinct
+   authenticated subjects and that declaration are recorded; separate accounts
+   alone do not objectively prove different humans or legal authority.
+6. Owner may withdraw a pending or approved request. The earlier review remains
+   retained. Expiry cannot be extended by retrying an approval. Scope changes
+   require a new request, never an edit to the earlier scope.
+
+API operations are under `/api/governance-observer/binding-requests`: list and
+create, plus `/{id}/attest`, `/{id}/review` and `/{id}/withdraw`. Owner/reviewer
+authorization is enforced server-side. Foreign and missing IDs are
+indistinguishable. Conflicting decisions serialize on the request row;
+decision and history event commit or roll back together. Requests are limited
+to 20 pending and 1,000 lifetime records per owner; the latest 100 authorized
+records are returned with an explicit truncation flag. No history deletion or
+automatic archival is implemented.
+
+These are **unsigned, authenticated database attestations**, not independently
+anchored cryptographic receipts. Stored scope hashes detect inconsistency, not
+malicious database-administrator rewriting. No independently trusted clock,
+source possession, installed runtime, custody-policy bytes or retention
+implementation is verified by this phase. Designating a subject does not
+confirm that account exists; only its successful authenticated action establishes
+that it participated.
+
+Even after approval the status is `APPROVED_PENDING_QUALIFICATION`,
+admission remains `BLOCKED`, and underlying receipt verification is
+`NOT_PERFORMED`. There is no binding-consumption endpoint, signing key, key
+rotation, device command, receipt acquisition, capture activation, metadata-read
+delegation or Zo connection in this phase. Historical NULL-owner data is
+unchanged. Aborting a browser request does not roll back an already committed
+server mutation; reloading the authorized list recovers its actual result.
+
 The focused STRIDE review is appended to [the root threat model](../threat_model.md).
 It blocks promotion of the fixture model unchanged: real owner/reviewer
 authentication, trusted clock/recovery, server activation/revocation authority,

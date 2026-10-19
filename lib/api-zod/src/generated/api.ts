@@ -9,6 +9,196 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary List only the authenticated owner's or designated reviewer's human-review requests
+ */
+export const ListObserverBindingRequestsResponse = zod.object({
+  "viewerSubject": zod.string(),
+  "requests": zod.array(zod.object({
+  "id": zod.string(),
+  "ownerSubject": zod.string(),
+  "reviewerSubject": zod.string(),
+  "sourceNodeId": zod.string(),
+  "expectedSpkiSha256": zod.string(),
+  "localHostRef": zod.string(),
+  "custodyPolicySha256": zod.string(),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1']),
+  "canonicalScope": zod.string(),
+  "scopeDigest": zod.string(),
+  "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "ownerAttestedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "withdrawnAt": zod.string().nullable(),
+  "admission": zod.enum(['BLOCKED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "qualificationGates": zod.array(zod.string())
+})),
+  "hasMore": zod.boolean()
+})
+
+
+/**
+ * @summary Attest an immutable prospective scope and designate a distinct authenticated reviewer
+ */
+export const createObserverBindingRequestBodySourceNodeIdRegExp = new RegExp('^[A-Za-z0-9._:-]{2,128}$');
+export const createObserverBindingRequestBodyExpectedSpkiSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const createObserverBindingRequestBodyReviewerSubjectRegExp = new RegExp('^clerk:[A-Za-z0-9_-]{1,128}$');
+export const createObserverBindingRequestBodyLocalHostRefRegExp = new RegExp('^[A-Za-z0-9._:-]{2,80}$');
+export const createObserverBindingRequestBodyCustodyPolicySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const createObserverBindingRequestBodyExpiresInSecondsMin = 900;
+export const createObserverBindingRequestBodyExpiresInSecondsMax = 86400;
+
+
+
+export const CreateObserverBindingRequestBody = zod.object({
+  "sourceNodeId": zod.string().regex(createObserverBindingRequestBodySourceNodeIdRegExp),
+  "expectedSpkiSha256": zod.string().regex(createObserverBindingRequestBodyExpectedSpkiSha256RegExp),
+  "reviewerSubject": zod.string().regex(createObserverBindingRequestBodyReviewerSubjectRegExp),
+  "localHostRef": zod.string().regex(createObserverBindingRequestBodyLocalHostRefRegExp),
+  "custodyPolicySha256": zod.string().regex(createObserverBindingRequestBodyCustodyPolicySha256RegExp),
+  "expiresInSeconds": zod.number().int().min(createObserverBindingRequestBodyExpiresInSecondsMin).max(createObserverBindingRequestBodyExpiresInSecondsMax),
+  "ownerAttestation": zod.literal(true)
+})
+
+export const CreateObserverBindingRequestResponse = zod.object({
+  "id": zod.string(),
+  "ownerSubject": zod.string(),
+  "reviewerSubject": zod.string(),
+  "sourceNodeId": zod.string(),
+  "expectedSpkiSha256": zod.string(),
+  "localHostRef": zod.string(),
+  "custodyPolicySha256": zod.string(),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1']),
+  "canonicalScope": zod.string(),
+  "scopeDigest": zod.string(),
+  "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "ownerAttestedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "withdrawnAt": zod.string().nullable(),
+  "admission": zod.enum(['BLOCKED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "qualificationGates": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Owner explicitly approves the exact server-created scope digest before independent review
+ */
+export const AttestObserverBindingRequestParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const attestObserverBindingRequestBodyExpectedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const AttestObserverBindingRequestBody = zod.object({
+  "expectedDigest": zod.string().regex(attestObserverBindingRequestBodyExpectedDigestRegExp),
+  "ownerAttestation": zod.literal(true)
+})
+
+export const AttestObserverBindingRequestResponse = zod.object({
+  "id": zod.string(),
+  "ownerSubject": zod.string(),
+  "reviewerSubject": zod.string(),
+  "sourceNodeId": zod.string(),
+  "expectedSpkiSha256": zod.string(),
+  "localHostRef": zod.string(),
+  "custodyPolicySha256": zod.string(),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1']),
+  "canonicalScope": zod.string(),
+  "scopeDigest": zod.string(),
+  "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "ownerAttestedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "withdrawnAt": zod.string().nullable(),
+  "admission": zod.enum(['BLOCKED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "qualificationGates": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Designated reviewer attests independence and approves or rejects the exact scope digest
+ */
+export const ReviewObserverBindingRequestParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const reviewObserverBindingRequestBodyExpectedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const ReviewObserverBindingRequestBody = zod.object({
+  "expectedDigest": zod.string().regex(reviewObserverBindingRequestBodyExpectedDigestRegExp),
+  "decision": zod.enum(['APPROVE', 'REJECT']),
+  "independenceAttestation": zod.literal(true)
+})
+
+export const ReviewObserverBindingRequestResponse = zod.object({
+  "id": zod.string(),
+  "ownerSubject": zod.string(),
+  "reviewerSubject": zod.string(),
+  "sourceNodeId": zod.string(),
+  "expectedSpkiSha256": zod.string(),
+  "localHostRef": zod.string(),
+  "custodyPolicySha256": zod.string(),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1']),
+  "canonicalScope": zod.string(),
+  "scopeDigest": zod.string(),
+  "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "ownerAttestedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "withdrawnAt": zod.string().nullable(),
+  "admission": zod.enum(['BLOCKED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "qualificationGates": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Owner withdraws an exact review scope without deleting its history
+ */
+export const WithdrawObserverBindingRequestParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const withdrawObserverBindingRequestBodyExpectedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const WithdrawObserverBindingRequestBody = zod.object({
+  "expectedDigest": zod.string().regex(withdrawObserverBindingRequestBodyExpectedDigestRegExp)
+})
+
+export const WithdrawObserverBindingRequestResponse = zod.object({
+  "id": zod.string(),
+  "ownerSubject": zod.string(),
+  "reviewerSubject": zod.string(),
+  "sourceNodeId": zod.string(),
+  "expectedSpkiSha256": zod.string(),
+  "localHostRef": zod.string(),
+  "custodyPolicySha256": zod.string(),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1']),
+  "canonicalScope": zod.string(),
+  "scopeDigest": zod.string(),
+  "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "ownerAttestedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "withdrawnAt": zod.string().nullable(),
+  "admission": zod.enum(['BLOCKED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "qualificationGates": zod.array(zod.string())
+})
+
+
+/**
  * Requires a verified cloud owner session. Queries only that owner's active source keys in a read-only transaction. Ownerless, foreign and missing sources are indistinguishable. Does not enroll, acquire receipts, activate capture or grant authority.
  * @summary Read-only live metadata preflight, never binding admission
  */

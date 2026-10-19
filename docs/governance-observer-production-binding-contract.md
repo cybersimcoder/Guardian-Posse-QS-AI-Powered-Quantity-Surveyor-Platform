@@ -5,6 +5,12 @@
 enrollment credential, ownership finding, approved production protocol or
 permission to process real receipts.
 
+Implementation note: a separately versioned, durable authenticated **human-review
+request phase** is now implemented. It includes explicit owner approval of the
+server-created scope digest, designated reviewer approval/rejection, expiry and
+withdrawal. That phase does not implement or approve this production activation
+contract. See [the current workflow and limits](governance-observer-live-integration.md).
+
 ## Completed prerequisites versus unfinished work
 
 The fixture model, focused threat review and live authenticated metadata

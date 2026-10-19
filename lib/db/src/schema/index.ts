@@ -41,3 +41,4 @@ export * from "./regulatory-calculation-runs";
 export * from "./recruiting-scout-plans";
 export * from "./recruiting-crm";
 export * from "./pcm4-codebook-authorities";
+export * from "./observer-binding-requests";

@@ -198,8 +198,14 @@ import type {
   NucleusFailureReportList,
   OTComplyReadObservationEnvelope,
   ObserveMacHubNetworkBody,
+  ObserverBindingOwnerApprovalInput,
   ObserverBindingPreflight,
   ObserverBindingPreflightInput,
+  ObserverBindingRequest,
+  ObserverBindingRequestInput,
+  ObserverBindingRequestList,
+  ObserverBindingReviewInput,
+  ObserverBindingWithdrawalInput,
   ObserverDelegationInput,
   ObserverDelegationIssued,
   ObserverFeedPage,
@@ -287,6 +293,398 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListObserverBindingRequestsUrl = () => {
+
+
+
+
+  return `/api/governance-observer/binding-requests`
+}
+
+/**
+ * @summary List only the authenticated owner's or designated reviewer's human-review requests
+ */
+export const listObserverBindingRequests = async ( options?: Parameters<typeof customFetch>[1]): Promise<ObserverBindingRequestList> => {
+
+  return customFetch<ObserverBindingRequestList>(getListObserverBindingRequestsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListObserverBindingRequestsQueryKey = () => {
+    return [
+    `/api/governance-observer/binding-requests`
+    ] as const;
+    }
+
+
+export const getListObserverBindingRequestsQueryOptions = <TData = Awaited<ReturnType<typeof listObserverBindingRequests>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listObserverBindingRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListObserverBindingRequestsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listObserverBindingRequests>>> = ({ signal }) => listObserverBindingRequests({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listObserverBindingRequests>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListObserverBindingRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof listObserverBindingRequests>>>
+export type ListObserverBindingRequestsQueryError = ErrorType<void>
+
+
+/**
+ * @summary List only the authenticated owner's or designated reviewer's human-review requests
+ */
+
+export function useListObserverBindingRequests<TData = Awaited<ReturnType<typeof listObserverBindingRequests>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listObserverBindingRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListObserverBindingRequestsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateObserverBindingRequestUrl = () => {
+
+
+
+
+  return `/api/governance-observer/binding-requests`
+}
+
+/**
+ * @summary Attest an immutable prospective scope and designate a distinct authenticated reviewer
+ */
+export const createObserverBindingRequest = async (observerBindingRequestInput: ObserverBindingRequestInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverBindingRequest> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverBindingRequest>(getCreateObserverBindingRequestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerBindingRequestInput)
+  }
+);}
+
+
+
+
+
+export const getCreateObserverBindingRequestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createObserverBindingRequest>>, TError,CreateObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createObserverBindingRequest>>, TError,CreateObserverBindingRequestMutationVariables, TContext> => {
+
+const mutationKey = ['createObserverBindingRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createObserverBindingRequest>>, CreateObserverBindingRequestMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createObserverBindingRequest(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateObserverBindingRequestMutationResult = NonNullable<Awaited<ReturnType<typeof createObserverBindingRequest>>>
+    export type CreateObserverBindingRequestMutationBody = BodyType<ObserverBindingRequestInput>
+    export type CreateObserverBindingRequestMutationError = ErrorType<void>
+    export type CreateObserverBindingRequestMutationVariables = {data: BodyType<ObserverBindingRequestInput>}
+
+    /**
+ * @summary Attest an immutable prospective scope and designate a distinct authenticated reviewer
+ */
+export const useCreateObserverBindingRequest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createObserverBindingRequest>>, TError,CreateObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createObserverBindingRequest>>,
+        TError,
+        CreateObserverBindingRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateObserverBindingRequestMutationOptions(options));
+    }
+
+export const getAttestObserverBindingRequestUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/binding-requests/${id}/attest`
+}
+
+/**
+ * @summary Owner explicitly approves the exact server-created scope digest before independent review
+ */
+export const attestObserverBindingRequest = async (id: string,
+    observerBindingOwnerApprovalInput: ObserverBindingOwnerApprovalInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverBindingRequest> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverBindingRequest>(getAttestObserverBindingRequestUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerBindingOwnerApprovalInput)
+  }
+);}
+
+
+
+
+
+export const getAttestObserverBindingRequestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof attestObserverBindingRequest>>, TError,AttestObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof attestObserverBindingRequest>>, TError,AttestObserverBindingRequestMutationVariables, TContext> => {
+
+const mutationKey = ['attestObserverBindingRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof attestObserverBindingRequest>>, AttestObserverBindingRequestMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  attestObserverBindingRequest(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AttestObserverBindingRequestMutationResult = NonNullable<Awaited<ReturnType<typeof attestObserverBindingRequest>>>
+    export type AttestObserverBindingRequestMutationBody = BodyType<ObserverBindingOwnerApprovalInput>
+    export type AttestObserverBindingRequestMutationError = ErrorType<void>
+    export type AttestObserverBindingRequestMutationVariables = {id: string;data: BodyType<ObserverBindingOwnerApprovalInput>}
+
+    /**
+ * @summary Owner explicitly approves the exact server-created scope digest before independent review
+ */
+export const useAttestObserverBindingRequest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof attestObserverBindingRequest>>, TError,AttestObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof attestObserverBindingRequest>>,
+        TError,
+        AttestObserverBindingRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAttestObserverBindingRequestMutationOptions(options));
+    }
+
+export const getReviewObserverBindingRequestUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/binding-requests/${id}/review`
+}
+
+/**
+ * @summary Designated reviewer attests independence and approves or rejects the exact scope digest
+ */
+export const reviewObserverBindingRequest = async (id: string,
+    observerBindingReviewInput: ObserverBindingReviewInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverBindingRequest> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverBindingRequest>(getReviewObserverBindingRequestUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerBindingReviewInput)
+  }
+);}
+
+
+
+
+
+export const getReviewObserverBindingRequestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewObserverBindingRequest>>, TError,ReviewObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewObserverBindingRequest>>, TError,ReviewObserverBindingRequestMutationVariables, TContext> => {
+
+const mutationKey = ['reviewObserverBindingRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewObserverBindingRequest>>, ReviewObserverBindingRequestMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviewObserverBindingRequest(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewObserverBindingRequestMutationResult = NonNullable<Awaited<ReturnType<typeof reviewObserverBindingRequest>>>
+    export type ReviewObserverBindingRequestMutationBody = BodyType<ObserverBindingReviewInput>
+    export type ReviewObserverBindingRequestMutationError = ErrorType<void>
+    export type ReviewObserverBindingRequestMutationVariables = {id: string;data: BodyType<ObserverBindingReviewInput>}
+
+    /**
+ * @summary Designated reviewer attests independence and approves or rejects the exact scope digest
+ */
+export const useReviewObserverBindingRequest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewObserverBindingRequest>>, TError,ReviewObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewObserverBindingRequest>>,
+        TError,
+        ReviewObserverBindingRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewObserverBindingRequestMutationOptions(options));
+    }
+
+export const getWithdrawObserverBindingRequestUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/binding-requests/${id}/withdraw`
+}
+
+/**
+ * @summary Owner withdraws an exact review scope without deleting its history
+ */
+export const withdrawObserverBindingRequest = async (id: string,
+    observerBindingWithdrawalInput: ObserverBindingWithdrawalInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverBindingRequest> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverBindingRequest>(getWithdrawObserverBindingRequestUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerBindingWithdrawalInput)
+  }
+);}
+
+
+
+
+
+export const getWithdrawObserverBindingRequestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawObserverBindingRequest>>, TError,WithdrawObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof withdrawObserverBindingRequest>>, TError,WithdrawObserverBindingRequestMutationVariables, TContext> => {
+
+const mutationKey = ['withdrawObserverBindingRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof withdrawObserverBindingRequest>>, WithdrawObserverBindingRequestMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  withdrawObserverBindingRequest(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WithdrawObserverBindingRequestMutationResult = NonNullable<Awaited<ReturnType<typeof withdrawObserverBindingRequest>>>
+    export type WithdrawObserverBindingRequestMutationBody = BodyType<ObserverBindingWithdrawalInput>
+    export type WithdrawObserverBindingRequestMutationError = ErrorType<void>
+    export type WithdrawObserverBindingRequestMutationVariables = {id: string;data: BodyType<ObserverBindingWithdrawalInput>}
+
+    /**
+ * @summary Owner withdraws an exact review scope without deleting its history
+ */
+export const useWithdrawObserverBindingRequest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawObserverBindingRequest>>, TError,WithdrawObserverBindingRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof withdrawObserverBindingRequest>>,
+        TError,
+        WithdrawObserverBindingRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWithdrawObserverBindingRequestMutationOptions(options));
+    }
 
 export const getCheckObserverBindingPreflightUrl = () => {
 

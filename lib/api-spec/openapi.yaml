@@ -48,6 +48,116 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /governance-observer/binding-requests:
+    get:
+      operationId: listObserverBindingRequests
+      tags: [GovernanceObserver]
+      summary: List only the authenticated owner's or designated reviewer's human-review requests
+      responses:
+        '200':
+          description: Durable review records, never device admission
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverBindingRequestList' }
+        '401': { description: Verified cloud session required }
+        '503': { description: Review store unavailable }
+    post:
+      operationId: createObserverBindingRequest
+      tags: [GovernanceObserver]
+      summary: Attest an immutable prospective scope and designate a distinct authenticated reviewer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ObserverBindingRequestInput' }
+      responses:
+        '201':
+          description: Human-review request persisted; no device binding or authority granted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverBindingRequest' }
+        '400': { description: Invalid scope or self review }
+        '401': { description: Verified cloud session required }
+        '429': { description: Pending request quota exceeded }
+        '503': { description: Review store unavailable }
+  /governance-observer/binding-requests/{id}/attest:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: attestObserverBindingRequest
+      tags: [GovernanceObserver]
+      summary: Owner explicitly approves the exact server-created scope digest before independent review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ObserverBindingOwnerApprovalInput' }
+      responses:
+        '200':
+          description: Owner attestation retained; no admission
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverBindingRequest' }
+        '400': { description: Invalid attestation }
+        '401': { description: Verified cloud session required }
+        '404': { description: Request unavailable to this owner }
+        '409': { description: Scope mismatch or request no longer pending }
+        '503': { description: Review store unavailable }
+  /governance-observer/binding-requests/{id}/review:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: reviewObserverBindingRequest
+      tags: [GovernanceObserver]
+      summary: Designated reviewer attests independence and approves or rejects the exact scope digest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ObserverBindingReviewInput' }
+      responses:
+        '200':
+          description: Review retained; device admission stays blocked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverBindingRequest' }
+        '400': { description: Invalid review }
+        '401': { description: Verified cloud session required }
+        '404': { description: Request unavailable to this reviewer }
+        '409': { description: 'Digest mismatch, expired scope or incompatible terminal decision' }
+        '503': { description: Review store unavailable }
+  /governance-observer/binding-requests/{id}/withdraw:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: withdrawObserverBindingRequest
+      tags: [GovernanceObserver]
+      summary: Owner withdraws an exact review scope without deleting its history
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ObserverBindingWithdrawalInput' }
+      responses:
+        '200':
+          description: Withdrawal retained; no device or capture effects
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverBindingRequest' }
+        '400': { description: Invalid withdrawal }
+        '401': { description: Verified cloud session required }
+        '404': { description: Request unavailable to this owner }
+        '409': { description: Digest mismatch or expired/terminal request }
+        '503': { description: Review store unavailable }
   /governance-observer/binding-preflight:
     post:
       operationId: checkObserverBindingPreflight
@@ -4925,6 +5035,73 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    ObserverBindingRequestInput:
+      type: object
+      additionalProperties: false
+      required: [sourceNodeId, expectedSpkiSha256, reviewerSubject, localHostRef, custodyPolicySha256, expiresInSeconds, ownerAttestation]
+      properties:
+        sourceNodeId: { type: string, pattern: '^[A-Za-z0-9._:-]{2,128}$' }
+        expectedSpkiSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        reviewerSubject: { type: string, pattern: '^clerk:[A-Za-z0-9_-]{1,128}$' }
+        localHostRef: { type: string, pattern: '^[A-Za-z0-9._:-]{2,80}$' }
+        custodyPolicySha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        expiresInSeconds: { type: integer, minimum: 900, maximum: 86400 }
+        ownerAttestation: { type: boolean, enum: [true] }
+    ObserverBindingReviewInput:
+      type: object
+      additionalProperties: false
+      required: [expectedDigest, decision, independenceAttestation]
+      properties:
+        expectedDigest: { type: string, pattern: '^[a-f0-9]{64}$' }
+        decision: { type: string, enum: [APPROVE, REJECT] }
+        independenceAttestation: { type: boolean, enum: [true] }
+    ObserverBindingOwnerApprovalInput:
+      type: object
+      additionalProperties: false
+      required: [expectedDigest, ownerAttestation]
+      properties:
+        expectedDigest: { type: string, pattern: '^[a-f0-9]{64}$' }
+        ownerAttestation: { type: boolean, enum: [true] }
+    ObserverBindingWithdrawalInput:
+      type: object
+      additionalProperties: false
+      required: [expectedDigest]
+      properties:
+        expectedDigest: { type: string, pattern: '^[a-f0-9]{64}$' }
+    ObserverBindingRequest:
+      type: object
+      required: [id, ownerSubject, reviewerSubject, sourceNodeId, expectedSpkiSha256, localHostRef, custodyPolicySha256, policyVersion, canonicalScope, scopeDigest, status, createdAt, expiresAt, ownerAttestedAt, reviewedAt, withdrawnAt, admission, underlyingReceiptVerification, qualificationGates]
+      properties:
+        id: { type: string }
+        ownerSubject: { type: string }
+        reviewerSubject: { type: string }
+        sourceNodeId: { type: string }
+        expectedSpkiSha256: { type: string }
+        localHostRef: { type: string }
+        custodyPolicySha256: { type: string }
+        policyVersion: { type: string, enum: [gp-observer-human-review-v1] }
+        canonicalScope: { type: string }
+        scopeDigest: { type: string }
+        status: { type: string, enum: [PENDING_OWNER_ATTESTATION, PENDING_REVIEW, APPROVED_PENDING_QUALIFICATION, REJECTED, WITHDRAWN, EXPIRED] }
+        createdAt: { type: string }
+        expiresAt: { type: string }
+        ownerAttestedAt: { type: [string, 'null'] }
+        reviewedAt: { type: [string, 'null'] }
+        withdrawnAt: { type: [string, 'null'] }
+        admission: { type: string, enum: [BLOCKED] }
+        underlyingReceiptVerification: { type: string, enum: [NOT_PERFORMED] }
+        qualificationGates:
+          type: array
+          items: { type: string }
+    ObserverBindingRequestList:
+      type: object
+      required: [viewerSubject, requests, hasMore]
+      properties:
+        viewerSubject: { type: string }
+        requests:
+          type: array
+          items: { $ref: '#/components/schemas/ObserverBindingRequest' }
+        hasMore: { type: boolean }
     ObserverBindingPreflightInput:
       type: object
       additionalProperties: false

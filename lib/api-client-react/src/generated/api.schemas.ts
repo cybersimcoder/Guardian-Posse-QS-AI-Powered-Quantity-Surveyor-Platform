@@ -5,6 +5,115 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface ObserverBindingRequestInput {
+  /** @pattern ^[A-Za-z0-9._:-]{2,128}$ */
+  sourceNodeId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedSpkiSha256: string;
+  /** @pattern ^clerk:[A-Za-z0-9_-]{1,128}$ */
+  reviewerSubject: string;
+  /** @pattern ^[A-Za-z0-9._:-]{2,80}$ */
+  localHostRef: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  custodyPolicySha256: string;
+  /**
+     * @minimum 900
+     * @maximum 86400
+     */
+  expiresInSeconds: number;
+  ownerAttestation: true;
+}
+
+export type ObserverBindingReviewInputDecision = typeof ObserverBindingReviewInputDecision[keyof typeof ObserverBindingReviewInputDecision];
+
+
+export const ObserverBindingReviewInputDecision = {
+  APPROVE: 'APPROVE',
+  REJECT: 'REJECT',
+} as const;
+
+export interface ObserverBindingReviewInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedDigest: string;
+  decision: ObserverBindingReviewInputDecision;
+  independenceAttestation: true;
+}
+
+export interface ObserverBindingOwnerApprovalInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedDigest: string;
+  ownerAttestation: true;
+}
+
+export interface ObserverBindingWithdrawalInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedDigest: string;
+}
+
+export type ObserverBindingRequestPolicyVersion = typeof ObserverBindingRequestPolicyVersion[keyof typeof ObserverBindingRequestPolicyVersion];
+
+
+export const ObserverBindingRequestPolicyVersion = {
+  'gp-observer-human-review-v1': 'gp-observer-human-review-v1',
+} as const;
+
+export type ObserverBindingRequestStatus = typeof ObserverBindingRequestStatus[keyof typeof ObserverBindingRequestStatus];
+
+
+export const ObserverBindingRequestStatus = {
+  PENDING_OWNER_ATTESTATION: 'PENDING_OWNER_ATTESTATION',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  APPROVED_PENDING_QUALIFICATION: 'APPROVED_PENDING_QUALIFICATION',
+  REJECTED: 'REJECTED',
+  WITHDRAWN: 'WITHDRAWN',
+  EXPIRED: 'EXPIRED',
+} as const;
+
+export type ObserverBindingRequestAdmission = typeof ObserverBindingRequestAdmission[keyof typeof ObserverBindingRequestAdmission];
+
+
+export const ObserverBindingRequestAdmission = {
+  BLOCKED: 'BLOCKED',
+} as const;
+
+export type ObserverBindingRequestUnderlyingReceiptVerification = typeof ObserverBindingRequestUnderlyingReceiptVerification[keyof typeof ObserverBindingRequestUnderlyingReceiptVerification];
+
+
+export const ObserverBindingRequestUnderlyingReceiptVerification = {
+  NOT_PERFORMED: 'NOT_PERFORMED',
+} as const;
+
+export interface ObserverBindingRequest {
+  id: string;
+  ownerSubject: string;
+  reviewerSubject: string;
+  sourceNodeId: string;
+  expectedSpkiSha256: string;
+  localHostRef: string;
+  custodyPolicySha256: string;
+  policyVersion: ObserverBindingRequestPolicyVersion;
+  canonicalScope: string;
+  scopeDigest: string;
+  status: ObserverBindingRequestStatus;
+  createdAt: string;
+  expiresAt: string;
+  /** @nullable */
+  ownerAttestedAt: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  withdrawnAt: string | null;
+  admission: ObserverBindingRequestAdmission;
+  underlyingReceiptVerification: ObserverBindingRequestUnderlyingReceiptVerification;
+  qualificationGates: string[];
+}
+
+export interface ObserverBindingRequestList {
+  viewerSubject: string;
+  requests: ObserverBindingRequest[];
+  hasMore: boolean;
+}
+
 export interface ObserverBindingPreflightInput {
   /**
      * @minLength 2

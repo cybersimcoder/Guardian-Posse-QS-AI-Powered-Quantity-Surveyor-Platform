@@ -52,6 +52,10 @@ implemented or physically qualified.
 Completed: synthetic binding model, focused threat review and live authenticated
 metadata preflight. The preflight is read-only and always blocks admission.
 
+The durable owner/exact-digest/reviewer request phase is also implemented in Pi
+Fleet, but no actual human review or device activation is implied by its
+availability. Successful reviews still leave admission blocked.
+
 Unfinished:
 
 - Real owner authority and a distinct authenticated reviewer.

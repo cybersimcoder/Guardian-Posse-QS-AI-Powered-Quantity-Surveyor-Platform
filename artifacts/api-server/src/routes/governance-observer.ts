@@ -3,15 +3,19 @@ import rateLimit from "express-rate-limit";
 import { pool } from "@workspace/db";
 import { CreateObserverDelegationBody, GetObserverReceiptFeedQueryParams,
   CreateObserverRevisionSourceBody, GetObserverRevisionFeedQueryParams,
-  CheckObserverBindingPreflightBody, CheckObserverBindingPreflightResponse } from "@workspace/api-zod";
+  CheckObserverBindingPreflightBody, CheckObserverBindingPreflightResponse,
+  CreateObserverBindingRequestBody, ReviewObserverBindingRequestBody,
+  WithdrawObserverBindingRequestBody, AttestObserverBindingRequestBody } from "@workspace/api-zod";
 import { requirePiTelemetryOwner, ensurePiTelemetryTables } from "./pi-telemetry.js";
 import { GovernanceObserverService, ObserverError } from "../services/governanceObserver.js";
 import { GovernanceRevisionService } from "../services/governanceRevisions.js";
 import { governanceBindingPreflight } from "../services/governanceBindingPreflight.js";
+import { GovernanceBindingRequests } from "../services/governanceBindingRequests.js";
 
 const router = Router();
 const service = new GovernanceObserverService(pool);
 const revisions = new GovernanceRevisionService(pool);
+const bindingRequests = new GovernanceBindingRequests(pool);
 router.use("/governance-observer", (_req, res, next) => {
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("Vary", "Authorization, Cookie");
@@ -29,6 +33,15 @@ function owner(req: Request, res: Response, next: NextFunction) {
   });
 }
 const ownerId = (req: Request) => (req as Request & { piTelemetryOwnerId: string }).piTelemetryOwnerId;
+// GP browser writes are same-origin through the artifact API proxy. A third-party
+// page must not turn an ambient cloud session into a human scope attestation.
+router.use("/governance-observer/binding-requests", (req, res, next) => {
+  if (req.method !== "GET" && req.get("Sec-Fetch-Site") === "cross-site") {
+    res.status(403).json({ error: "observer_binding_cross_site_write_refused" });
+    return;
+  }
+  next();
+});
 function failed(req: Request, res: Response, error: unknown) {
   if (error instanceof ObserverError) {
     res.status(error.status).json({ error: error.code });
@@ -36,6 +49,40 @@ function failed(req: Request, res: Response, error: unknown) {
     req.log?.warn("Observer evidence store unavailable");
     res.status(503).json({ error: "observer_evidence_store_unavailable" });
   }
+}
+router.get("/governance-observer/binding-requests", owner, async (req, res) => {
+  try { res.json(await bindingRequests.list(ownerId(req))); }
+  catch (error) { failed(req, res, error); }
+});
+router.post("/governance-observer/binding-requests", owner, async (req, res) => {
+  const parsed = CreateObserverBindingRequestBody.strict().safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: "invalid_observer_binding_request" }); return; }
+  try { res.status(201).json(await bindingRequests.create(ownerId(req), parsed.data)); }
+  catch (error) { failed(req, res, error); }
+});
+for (const action of ["review", "withdraw", "attest"] as const) {
+  router.post(`/governance-observer/binding-requests/:id/${action}`, owner, async (req, res) => {
+    const id = req.params.id;
+    if (typeof id !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id)) {
+      res.status(400).json({ error: "invalid_observer_binding_request_id" }); return;
+    }
+    if (action === "review") {
+      const parsed = ReviewObserverBindingRequestBody.strict().safeParse(req.body);
+      if (!parsed.success) { res.status(400).json({ error: "invalid_observer_binding_review" }); return; }
+      try { res.json(await bindingRequests.review(ownerId(req), id, parsed.data)); }
+      catch (error) { failed(req, res, error); }
+    } else if (action === "attest") {
+      const parsed = AttestObserverBindingRequestBody.strict().safeParse(req.body);
+      if (!parsed.success) { res.status(400).json({ error: "invalid_observer_binding_attestation" }); return; }
+      try { res.json(await bindingRequests.attest(ownerId(req), id, parsed.data.expectedDigest)); }
+      catch (error) { failed(req, res, error); }
+    } else {
+      const parsed = WithdrawObserverBindingRequestBody.strict().safeParse(req.body);
+      if (!parsed.success) { res.status(400).json({ error: "invalid_observer_binding_withdrawal" }); return; }
+      try { res.json(await bindingRequests.withdraw(ownerId(req), id, parsed.data.expectedDigest)); }
+      catch (error) { failed(req, res, error); }
+    }
+  });
 }
 router.post("/governance-observer/binding-preflight", owner, async (req, res) => {
   const parsed = CheckObserverBindingPreflightBody.strict().safeParse(req.body);

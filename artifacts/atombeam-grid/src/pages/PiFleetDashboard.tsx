@@ -26,6 +26,7 @@ import { FleetCapabilityBoard } from "./FleetCapabilityBoard";
 import { Pi1GovernancePanel } from "./Pi1GovernancePanel";
 import { GovernanceBaselinePanel } from "./GovernanceBaselinePanel";
 import { ObserverBindingPreflightPanel } from "./ObserverBindingPreflightPanel";
+import { ObserverBindingRequestsPanel } from "./ObserverBindingRequestsPanel";
 import { NearbyPisPanel, type NearbyPi } from "./NearbyPisPanel";
 import VerigateOperationalEvidenceCard from "./VerigateOperationalEvidenceCard";
 import { HubEdgePresence } from "./HubEdgePresence";
@@ -1229,6 +1230,7 @@ export function FleetDashboardContent({
         <GovernanceBaselinePanel getToken={getToken} ownerSubject={ownerSubject} enabled={isLoaded && !!isSignedIn} />
 
         <ObserverBindingPreflightPanel getToken={getToken} ownerSubject={ownerSubject} enabled={isLoaded && !!isSignedIn} />
+        <ObserverBindingRequestsPanel getToken={getToken} ownerSubject={ownerSubject} enabled={isLoaded && !!isSignedIn} />
 
         <VerigateOperationalEvidenceCard />
         <Pi1GovernancePanel

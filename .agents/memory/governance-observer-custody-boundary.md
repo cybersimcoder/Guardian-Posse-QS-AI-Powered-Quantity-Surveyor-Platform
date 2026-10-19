@@ -152,3 +152,15 @@ Reserialization changes the hashed bytes even when the parsed content is equal.
 **How to apply:** Keep serialization authorities explicit per protocol. Hash
 retained preimages verbatim; never normalize historical evidence to make two
 protocols appear identical.
+
+Treat initial request submission as intent, not final approval of the server's
+eventual exact scope. Require owner inspection and explicit digest attestation
+after server finalization, before the separate reviewer's decision.
+
+**Why:** A form cannot approve nonce, expiry and other server-finalized bytes
+that the owner has not yet seen. Collapsing creation and approval silently
+broadens what the authenticated owner attested.
+
+**How to apply:** Preserve this distinction when extending the real binding
+ceremony. Human-review records remain unsigned attestations, not activation
+authority or objectively proven human independence.
