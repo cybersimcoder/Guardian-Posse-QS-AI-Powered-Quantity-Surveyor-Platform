@@ -18,6 +18,18 @@ future VeriGate sources only through an explicit authoritative ownership path.
 Do not manufacture a tenant migration or join native platform accounts to cloud
 subjects.
 
+The same custody rule applies to ownerless legacy Pi keys and receipts. Matching
+an operator-supplied public-key fingerprint identifies a key record; it does
+not supply the missing cloud-owner authority.
+
+**Why:** A legacy key can be valid cryptographically without an authoritative
+tenant binding. Reassigning it would also change the interpretation of retained
+history, while replacing the working device key would alter native state.
+
+**How to apply:** Preserve legacy records and hardware identity. Review any
+owner-binding migration or separate enrollment explicitly; do not bypass scope
+guards or automatically rotate a key to unblock observer qualification.
+
 The first delegated feed is metadata-only. Its unsigned export checksums and
 source-recorded status are not independent receipt verification.
 
