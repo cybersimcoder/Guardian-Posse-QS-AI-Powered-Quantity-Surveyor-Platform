@@ -177,3 +177,17 @@ not establish physical-device identity or legal authority over legacy evidence.
 future production observation key use, physical witness, activation/revocation
 authority and capture as distinct approvals/evidence. Never upgrade a successful
 key-signature verdict into automatic source admission.
+
+Preserve the native key's existing owner and restrictive permissions during a
+manual possession ceremony. Never make a root-owned key user-readable for CLI
+convenience, and never elevate a signer directly from user-writable Downloads.
+
+**Why:** Consent to one purpose-limited signature does not authorize moving or
+weakening key custody. Previously checked user-writable tool files can change
+before elevated execution.
+
+**How to apply:** When root is the existing key owner, use narrowly scoped local
+privilege with a protected system runtime and freshly staged, root-owned copies
+of the independently reviewed, exact-hash tool bytes. Staging must not open the
+key or alter installed services. This preparation is not signed-release,
+physical-device or production-activation qualification.
