@@ -87,7 +87,7 @@ unresolved.
 
 Ordered next increments:
 
-1. Review/approve an explicit production prospective-binding contract and
+1. Review/approve the [draft production prospective-binding contract](governance-observer-production-binding-contract.md) and
    independent human authority/retention evidence. Keep legacy rows immutable.
 2. Implement and adversarially test the real owner/reviewer/device ceremony and
    signed activation/revocation records. Keep admission disabled until accepted.
@@ -98,6 +98,10 @@ Ordered next increments:
 
 General permission to begin integration is not evidence that these gates passed.
 No host effects, binding grant, key rotation or enrollment is included here.
+
+The [combined SpiderClaw, Nucleus, VeriGate and Zo setup sequence](zo-spiderclaw-nucleus-verigate-integration.md)
+keeps these prerequisites first and distinguishes draft Zo preparation from an
+actual external connection or authorization to execute operations.
 
 ## Verification
 

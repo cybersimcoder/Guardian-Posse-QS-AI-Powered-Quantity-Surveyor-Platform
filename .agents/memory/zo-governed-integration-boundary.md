@@ -1,0 +1,23 @@
+---
+name: Zo and governed GP integration
+description: Product goal, implementation order and authority/custody boundaries for Zo with SpiderClaw, Nucleus and VeriGate.
+---
+
+The user requested bringing SpiderClaw, Nucleus and VeriGate together with Zo
+Computer, finishing the current observer prerequisites first where needed.
+The goal includes eventual real governed operations, not permanently replacing
+execution with a metadata-only demonstration.
+
+**Why:** The user explicitly broadened the integration goal on 2026-10-19 while
+asking to preserve the ordering of unfinished work.
+
+**How to apply:** Keep owner authority, independent review, local custody and
+qualified native adapters ahead of live source admission or automated actions.
+Recommend a metadata-only external Zo role as the first increment, not as the
+completed end goal. Zo account setup or a provider token never grants GP device
+authority. Preserve the approved local-verification/cloud-metadata boundary
+unless the user explicitly approves a different custody arrangement.
+
+Do not mistake a Zo persona, folder or behavioral rule for isolation. Recheck
+the provider's actual token scope before selecting connection direction; a
+wrapper does not reduce a broad credential's underlying authority.
