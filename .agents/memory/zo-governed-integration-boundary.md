@@ -13,11 +13,20 @@ asking to preserve the ordering of unfinished work.
 
 **How to apply:** Keep owner authority, independent review, local custody and
 qualified native adapters ahead of live source admission or automated actions.
-Recommend a metadata-only external Zo role as the first increment, not as the
-completed end goal. Zo account setup or a provider token never grants GP device
+Use the selected metadata-only external Zo role as the first increment, not as
+the completed end goal. Zo account setup or a provider token never grants GP device
 authority. Preserve the approved local-verification/cloud-metadata boundary
 unless the user explicitly approves a different custody arrangement.
 
 Do not mistake a Zo persona, folder or behavioral rule for isolation. Recheck
 the provider's actual token scope before selecting connection direction; a
 wrapper does not reduce a broad credential's underlying authority.
+
+The selected connection direction is **Zo initiates reads of approved GP metadata**,
+not GP invoking Zo with a full-access Zo API token.
+
+**Why:** The user explicitly selected this direction on 2026-10-19.
+
+**How to apply:** Do not request a Zo API token for GP/Replit or build the reverse
+connection by default. Any future GP read capability issued to Zo must remain
+owner/source-bound, short-lived, revocable and separately disclosure-approved.

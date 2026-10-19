@@ -10,7 +10,7 @@ The goal is one governed workflow, not four disconnected demonstrations.
 Finish the observer's ownership/custody prerequisites before attaching live
 source data or granting action authority to an external assistant.
 
-Recommended first Zo role: **external metadata-only review assistant**.
+Selected first Zo role: **external metadata-only review assistant**.
 This is an initial safe increment, not a replacement for later real,
 specifically authorized operational actions.
 
@@ -67,7 +67,9 @@ A request to bring the systems together does not establish these facts.
 ### B. Prepare Zo without live GP data
 
 1. Use an existing Zo account or create one through
-   [Zo Computer](https://www.zo.computer/). Complete sign-in and review the
+   [Zo's official signup page](https://www.zo.computer/signup). The public page
+   currently offers Google sign-up or an emailed sign-up link. Complete sign-in
+   directly with Zo; never share the link, password or session in chat. Review the
    available account-security controls directly with the provider.
 2. Review existing files, connected accounts and automations before adding GP.
    Do not overwrite them or disable unrelated existing workflows.
@@ -82,7 +84,7 @@ server-side capability restrictions or enforced isolation.
 
 ### C. Choose a connection direction
 
-**Recommended: Zo initiates a narrowly scoped GP metadata read.** After the
+**Selected: Zo initiates a narrowly scoped GP metadata read.** After the
 source is eligible and disclosure is approved, use a short-lived owner/source
 read capability, stored privately in Zo. Do not provide cloud owner/admin
 sessions, raw receipts, private signing keys or full local trust files.
