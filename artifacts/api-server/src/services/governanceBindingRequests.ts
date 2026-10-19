@@ -5,10 +5,12 @@ import type {
 } from "@workspace/api-zod";
 import {
   ObserverError, observerCanonical, observerHash, observerTransaction,
-  type ObserverPool,
+  type ObserverPool, type ObserverClient,
 } from "./governanceObserver.js";
 
 export const HUMAN_REVIEW_POLICY = "gp-observer-human-review-v1" as const;
+export const LOCAL_POSSESSION_POLICY = "gp-observer-local-possession-v1" as const;
+export const LOCAL_POSSESSION_TERMS = "Authorize up to three manually requested Ed25519 challenges, each at most 15 minutes within this scope, using the existing Pi1 key ONLY over GP-OBSERVER-KEY-POSSESSION-V1 domain-separated metadata. Public key/signature metadata may return to this GP review; no private keys, raw receipts or trust bundles leave local custody. No key rotation, historical ownership, production observation authority, capture, remote execution or Zo access is granted.";
 const SUBJECT = /^clerk:[A-Za-z0-9_-]{1,128}$/;
 const QUALIFICATION_GATES = [
   "source-key-use-protocol-not-approved",
@@ -17,6 +19,7 @@ const QUALIFICATION_GATES = [
   "trusted-time-and-signed-activation-authority-not-established",
   "capture-and-external-disclosure-not-authorized",
 ];
+/** Isolated/offline schema fixtures only; managed schema lives in lib/db. */
 export const bindingRequestDdl = [
   `CREATE TABLE IF NOT EXISTS observer_binding_requests (
     id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, reviewer_id TEXT NOT NULL,
@@ -41,8 +44,9 @@ export const bindingRequestDdl = [
 ];
 const initialized = new WeakMap<ObserverPool, Promise<void>>();
 type Scope = ObserverBindingRequestInput & {
-  id: string; ownerSubject: string; policyVersion: typeof HUMAN_REVIEW_POLICY;
-  purpose: "human-review-only"; createdAt: string; expiresAt: string;
+  id: string; ownerSubject: string; policyVersion: typeof HUMAN_REVIEW_POLICY | typeof LOCAL_POSSESSION_POLICY;
+  purpose: "human-review-only" | "local-key-possession-only"; createdAt: string; expiresAt: string;
+  localKeyUseTerms?: string;
   ownerAttestationText: string; reviewerAttestationText: string;
 };
 type Row = {
@@ -60,14 +64,15 @@ export class GovernanceBindingRequests {
   async ensure() {
     let ready = initialized.get(this.pool);
     if (!ready) {
-      ready = observerTransaction(this.pool, async client => {
-        await client.query("SELECT pg_advisory_xact_lock(hashtextextended('observer-binding-review-schema',0))");
-        for (const ddl of bindingRequestDdl) await client.query(ddl);
-      });
+      ready = (async () => {
+        await this.pool.query(`SELECT ${columns} FROM observer_binding_requests LIMIT 0`);
+        await this.pool.query("SELECT id,request_id,actor_id,action,scope_digest,created_at FROM observer_binding_review_events LIMIT 0");
+      })();
       initialized.set(this.pool, ready);
       ready.catch(() => initialized.delete(this.pool));
     }
-    await ready;
+    try { await ready; }
+    catch { throw new ObserverError(503, "observer_binding_schema_unavailable"); }
   }
   private actor(subject: string) {
     if (!SUBJECT.test(subject)) throw new ObserverError(403, "cloud_observer_owner_required");
@@ -81,7 +86,10 @@ export class GovernanceBindingRequests {
       scope.reviewerSubject !== row.reviewer_id ||
       scope.createdAt !== row.created_at.toISOString() ||
       scope.expiresAt !== row.expires_at.toISOString() ||
-      scope.policyVersion !== HUMAN_REVIEW_POLICY || scope.purpose !== "human-review-only") {
+      !((scope.policyVersion === HUMAN_REVIEW_POLICY && scope.purpose === "human-review-only" &&
+          scope.localPossessionConsent === undefined && scope.localKeyUseTerms === undefined) ||
+        (scope.policyVersion === LOCAL_POSSESSION_POLICY && scope.purpose === "local-key-possession-only" &&
+          scope.localPossessionConsent === true && scope.localKeyUseTerms === LOCAL_POSSESSION_TERMS))) {
       throw new ObserverError(503, "observer_binding_scope_integrity_unavailable");
     }
     const status = row.withdrawn_at ? "WITHDRAWN"
@@ -93,7 +101,7 @@ export class GovernanceBindingRequests {
       id: row.id, ownerSubject: row.owner_id, reviewerSubject: row.reviewer_id,
       sourceNodeId: scope.sourceNodeId, expectedSpkiSha256: scope.expectedSpkiSha256,
       localHostRef: scope.localHostRef, custodyPolicySha256: scope.custodyPolicySha256,
-      policyVersion: HUMAN_REVIEW_POLICY, canonicalScope: row.canonical_scope,
+      policyVersion: scope.policyVersion, canonicalScope: row.canonical_scope,
       scopeDigest: row.scope_digest, status, createdAt: scope.createdAt,
       expiresAt: scope.expiresAt, reviewedAt: row.reviewed_at?.toISOString() ?? null,
       ownerAttestedAt: row.owner_attested_at?.toISOString() ?? null,
@@ -108,6 +116,16 @@ export class GovernanceBindingRequests {
       `SELECT ${columns} FROM observer_binding_requests
        WHERE owner_id=$1 OR reviewer_id=$1 ORDER BY created_at DESC,id DESC LIMIT 101`, [actor]);
     return { viewerSubject: actor, requests: result.rows.slice(0, 100).map(r => this.view(r)), hasMore: result.rows.length > 100 };
+  }
+  /** Parent-first locking keeps withdrawal, expiry and witness operations ordered. */
+  async authorizedLocked(client: ObserverClient, actor: string, id: string, ownerOnly = false): Promise<ObserverBindingRequest> {
+    this.actor(actor);
+    const where = ownerOnly ? "owner_id=$2" : "(owner_id=$2 OR reviewer_id=$2)";
+    const rows = await client.query<Row>(
+      `SELECT ${columns} FROM observer_binding_requests WHERE id=$1 AND ${where} FOR UPDATE`, [id, actor]);
+    if (!rows.rows[0]) throw new ObserverError(404, "observer_binding_request_unavailable");
+    rows.rows[0].clock = (await client.query<{ clock: Date }>("SELECT clock_timestamp() AS clock")).rows[0].clock;
+    return this.view(rows.rows[0]);
   }
   async create(owner: string, input: ObserverBindingRequestInput): Promise<ObserverBindingRequest> {
     this.actor(owner);
@@ -126,9 +144,12 @@ export class GovernanceBindingRequests {
         "SELECT date_trunc('milliseconds',NOW()) AS created_at, date_trunc('milliseconds',NOW())+($1::int*INTERVAL '1 second') AS expires_at",
         [input.expiresInSeconds]);
       const id = randomUUID(), t = time.rows[0];
+      const consent = input.localPossessionConsent === true;
       const scope: Scope = {
-        ...input, id, ownerSubject: owner, policyVersion: HUMAN_REVIEW_POLICY,
-        purpose: "human-review-only", createdAt: t.created_at.toISOString(), expiresAt: t.expires_at.toISOString(),
+        ...input, id, ownerSubject: owner, policyVersion: consent ? LOCAL_POSSESSION_POLICY : HUMAN_REVIEW_POLICY,
+        purpose: consent ? "local-key-possession-only" : "human-review-only",
+        ...(consent ? { localKeyUseTerms: LOCAL_POSSESSION_TERMS } : {}),
+        createdAt: t.created_at.toISOString(), expiresAt: t.expires_at.toISOString(),
         ownerAttestationText: "I assert authority to request prospective review of this exact scope. Historical ownership, device possession and activation are not established.",
         reviewerAttestationText: "I am the designated independent human reviewer, not acting as the owner. My decision covers this exact digest only and grants no device or capture authority.",
       };

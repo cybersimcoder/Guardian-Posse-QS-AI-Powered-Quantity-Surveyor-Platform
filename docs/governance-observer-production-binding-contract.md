@@ -1,5 +1,11 @@
 # Prospective owner binding: implementation contract for review
 
+The [local key-possession step](governance-observer-local-possession.md) now
+implements a separately consented, manual, domain-separated challenge path.
+It proves only the expected software key signed that challenge. It does not
+complete this production contract or provide physical-device attestation,
+trusted activation/revocation authority, capture consent or receiver admission.
+
 **Date:** 2026-10-19  
 **Status:** DRAFT / NOT APPROVED / NOT IMPLEMENTED. This document is not an
 enrollment credential, ownership finding, approved production protocol or

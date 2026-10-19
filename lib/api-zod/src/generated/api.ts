@@ -9,6 +9,160 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Owner or designated reviewer reads bounded key-possession history, never admission
+ */
+export const GetObserverPossessionParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const getObserverPossessionResponseAttemptsItemChallengeBindingScopeDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getObserverPossessionResponseAttemptsItemChallengeSourceNodeIdRegExp = new RegExp('^[A-Za-z0-9._:-]{2,128}$');
+export const getObserverPossessionResponseAttemptsItemChallengeExpectedSpkiSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const getObserverPossessionResponseAttemptsItemChallengeLocalHostRefRegExp = new RegExp('^[A-Za-z0-9._:-]{2,80}$');
+export const getObserverPossessionResponseAttemptsItemChallengeCustodyPolicySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const getObserverPossessionResponseAttemptsItemChallengeNonceRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+
+
+export const GetObserverPossessionResponse = zod.object({
+  "requestId": zod.string(),
+  "state": zod.enum(['NO_CHALLENGE', 'AWAITING_PROOF', 'KEY_POSSESSION_VERIFIED', 'EXPIRED', 'BLOCKED_BY_REVIEW']),
+  "attempts": zod.array(zod.object({
+  "challenge": zod.object({
+  "schema": zod.enum(['gp-observer-possession-challenge-v1']),
+  "purpose": zod.enum(['local-key-possession-only']),
+  "id": zod.string().uuid(),
+  "bindingRequestId": zod.string().uuid(),
+  "bindingScopeDigest": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeBindingScopeDigestRegExp),
+  "sourceNodeId": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeSourceNodeIdRegExp),
+  "expectedSpkiSha256": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeExpectedSpkiSha256RegExp),
+  "localHostRef": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeLocalHostRefRegExp),
+  "custodyPolicySha256": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeCustodyPolicySha256RegExp),
+  "nonce": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeNonceRegExp),
+  "issuedAt": zod.string(),
+  "expiresAt": zod.string()
+}),
+  "challengeSha256": zod.string(),
+  "keyPossessionVerifiedAt": zod.string().nullable(),
+  "proofDigest": zod.string().nullable()
+})),
+  "admission": zod.enum(['BLOCKED']),
+  "physicalHostWitness": zod.enum(['NOT_PERFORMED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "clockBasis": zod.enum(['DATABASE_WALL_CLOCK_NOT_QUALIFIED'])
+})
+
+
+/**
+ * @summary Owner requests a purpose-separated nonce only after both humans approve a possession-consented scope
+ */
+export const IssueObserverPossessionChallengeParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const issueObserverPossessionChallengeBodyExpectedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const IssueObserverPossessionChallengeBody = zod.object({
+  "expectedDigest": zod.string().regex(issueObserverPossessionChallengeBodyExpectedDigestRegExp),
+  "localKeyUseAttestation": zod.literal(true)
+})
+
+export const issueObserverPossessionChallengeResponseAttemptsItemChallengeBindingScopeDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+export const issueObserverPossessionChallengeResponseAttemptsItemChallengeSourceNodeIdRegExp = new RegExp('^[A-Za-z0-9._:-]{2,128}$');
+export const issueObserverPossessionChallengeResponseAttemptsItemChallengeExpectedSpkiSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const issueObserverPossessionChallengeResponseAttemptsItemChallengeLocalHostRefRegExp = new RegExp('^[A-Za-z0-9._:-]{2,80}$');
+export const issueObserverPossessionChallengeResponseAttemptsItemChallengeCustodyPolicySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const issueObserverPossessionChallengeResponseAttemptsItemChallengeNonceRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+
+
+export const IssueObserverPossessionChallengeResponse = zod.object({
+  "requestId": zod.string(),
+  "state": zod.enum(['NO_CHALLENGE', 'AWAITING_PROOF', 'KEY_POSSESSION_VERIFIED', 'EXPIRED', 'BLOCKED_BY_REVIEW']),
+  "attempts": zod.array(zod.object({
+  "challenge": zod.object({
+  "schema": zod.enum(['gp-observer-possession-challenge-v1']),
+  "purpose": zod.enum(['local-key-possession-only']),
+  "id": zod.string().uuid(),
+  "bindingRequestId": zod.string().uuid(),
+  "bindingScopeDigest": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeBindingScopeDigestRegExp),
+  "sourceNodeId": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeSourceNodeIdRegExp),
+  "expectedSpkiSha256": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeExpectedSpkiSha256RegExp),
+  "localHostRef": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeLocalHostRefRegExp),
+  "custodyPolicySha256": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeCustodyPolicySha256RegExp),
+  "nonce": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeNonceRegExp),
+  "issuedAt": zod.string(),
+  "expiresAt": zod.string()
+}),
+  "challengeSha256": zod.string(),
+  "keyPossessionVerifiedAt": zod.string().nullable(),
+  "proofDigest": zod.string().nullable()
+})),
+  "admission": zod.enum(['BLOCKED']),
+  "physicalHostWitness": zod.enum(['NOT_PERFORMED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "clockBasis": zod.enum(['DATABASE_WALL_CLOCK_NOT_QUALIFIED'])
+})
+
+
+/**
+ * @summary Owner submits only a public Ed25519 key and domain-separated challenge signature
+ */
+export const SubmitObserverPossessionProofParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const submitObserverPossessionProofBodyExpectedChallengeSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitObserverPossessionProofBodyPublicKeySpkiDerBase64Min = 60;
+export const submitObserverPossessionProofBodyPublicKeySpkiDerBase64Max = 60;
+
+export const submitObserverPossessionProofBodySignatureBase64urlRegExp = new RegExp('^[A-Za-z0-9_-]{86}$');
+
+
+export const SubmitObserverPossessionProofBody = zod.object({
+  "challengeId": zod.string().uuid(),
+  "expectedChallengeSha256": zod.string().regex(submitObserverPossessionProofBodyExpectedChallengeSha256RegExp),
+  "publicKeySpkiDerBase64": zod.string().min(submitObserverPossessionProofBodyPublicKeySpkiDerBase64Min).max(submitObserverPossessionProofBodyPublicKeySpkiDerBase64Max),
+  "signatureBase64url": zod.string().regex(submitObserverPossessionProofBodySignatureBase64urlRegExp)
+})
+
+export const submitObserverPossessionProofResponseAttemptsItemChallengeBindingScopeDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitObserverPossessionProofResponseAttemptsItemChallengeSourceNodeIdRegExp = new RegExp('^[A-Za-z0-9._:-]{2,128}$');
+export const submitObserverPossessionProofResponseAttemptsItemChallengeExpectedSpkiSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitObserverPossessionProofResponseAttemptsItemChallengeLocalHostRefRegExp = new RegExp('^[A-Za-z0-9._:-]{2,80}$');
+export const submitObserverPossessionProofResponseAttemptsItemChallengeCustodyPolicySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitObserverPossessionProofResponseAttemptsItemChallengeNonceRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+
+
+export const SubmitObserverPossessionProofResponse = zod.object({
+  "requestId": zod.string(),
+  "state": zod.enum(['NO_CHALLENGE', 'AWAITING_PROOF', 'KEY_POSSESSION_VERIFIED', 'EXPIRED', 'BLOCKED_BY_REVIEW']),
+  "attempts": zod.array(zod.object({
+  "challenge": zod.object({
+  "schema": zod.enum(['gp-observer-possession-challenge-v1']),
+  "purpose": zod.enum(['local-key-possession-only']),
+  "id": zod.string().uuid(),
+  "bindingRequestId": zod.string().uuid(),
+  "bindingScopeDigest": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeBindingScopeDigestRegExp),
+  "sourceNodeId": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeSourceNodeIdRegExp),
+  "expectedSpkiSha256": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeExpectedSpkiSha256RegExp),
+  "localHostRef": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeLocalHostRefRegExp),
+  "custodyPolicySha256": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeCustodyPolicySha256RegExp),
+  "nonce": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeNonceRegExp),
+  "issuedAt": zod.string(),
+  "expiresAt": zod.string()
+}),
+  "challengeSha256": zod.string(),
+  "keyPossessionVerifiedAt": zod.string().nullable(),
+  "proofDigest": zod.string().nullable()
+})),
+  "admission": zod.enum(['BLOCKED']),
+  "physicalHostWitness": zod.enum(['NOT_PERFORMED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "clockBasis": zod.enum(['DATABASE_WALL_CLOCK_NOT_QUALIFIED'])
+})
+
+
+/**
  * @summary List only the authenticated owner's or designated reviewer's human-review requests
  */
 export const ListObserverBindingRequestsResponse = zod.object({
@@ -21,7 +175,7 @@ export const ListObserverBindingRequestsResponse = zod.object({
   "expectedSpkiSha256": zod.string(),
   "localHostRef": zod.string(),
   "custodyPolicySha256": zod.string(),
-  "policyVersion": zod.enum(['gp-observer-human-review-v1']),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1', 'gp-observer-local-possession-v1']),
   "canonicalScope": zod.string(),
   "scopeDigest": zod.string(),
   "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
@@ -58,7 +212,8 @@ export const CreateObserverBindingRequestBody = zod.object({
   "localHostRef": zod.string().regex(createObserverBindingRequestBodyLocalHostRefRegExp),
   "custodyPolicySha256": zod.string().regex(createObserverBindingRequestBodyCustodyPolicySha256RegExp),
   "expiresInSeconds": zod.number().int().min(createObserverBindingRequestBodyExpiresInSecondsMin).max(createObserverBindingRequestBodyExpiresInSecondsMax),
-  "ownerAttestation": zod.literal(true)
+  "ownerAttestation": zod.literal(true),
+  "localPossessionConsent": zod.literal(true).optional().describe('Explicitly request review of purpose-separated existing-key possession testing only; old review-only scopes never acquire this consent')
 })
 
 export const CreateObserverBindingRequestResponse = zod.object({
@@ -69,7 +224,7 @@ export const CreateObserverBindingRequestResponse = zod.object({
   "expectedSpkiSha256": zod.string(),
   "localHostRef": zod.string(),
   "custodyPolicySha256": zod.string(),
-  "policyVersion": zod.enum(['gp-observer-human-review-v1']),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1', 'gp-observer-local-possession-v1']),
   "canonicalScope": zod.string(),
   "scopeDigest": zod.string(),
   "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
@@ -107,7 +262,7 @@ export const AttestObserverBindingRequestResponse = zod.object({
   "expectedSpkiSha256": zod.string(),
   "localHostRef": zod.string(),
   "custodyPolicySha256": zod.string(),
-  "policyVersion": zod.enum(['gp-observer-human-review-v1']),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1', 'gp-observer-local-possession-v1']),
   "canonicalScope": zod.string(),
   "scopeDigest": zod.string(),
   "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
@@ -146,7 +301,7 @@ export const ReviewObserverBindingRequestResponse = zod.object({
   "expectedSpkiSha256": zod.string(),
   "localHostRef": zod.string(),
   "custodyPolicySha256": zod.string(),
-  "policyVersion": zod.enum(['gp-observer-human-review-v1']),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1', 'gp-observer-local-possession-v1']),
   "canonicalScope": zod.string(),
   "scopeDigest": zod.string(),
   "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
@@ -183,7 +338,7 @@ export const WithdrawObserverBindingRequestResponse = zod.object({
   "expectedSpkiSha256": zod.string(),
   "localHostRef": zod.string(),
   "custodyPolicySha256": zod.string(),
-  "policyVersion": zod.enum(['gp-observer-human-review-v1']),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1', 'gp-observer-local-possession-v1']),
   "canonicalScope": zod.string(),
   "scopeDigest": zod.string(),
   "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),

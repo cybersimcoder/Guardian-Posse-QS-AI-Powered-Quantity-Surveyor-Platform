@@ -11,4 +11,5 @@ export type ObserverBindingRequestPolicyVersion = typeof ObserverBindingRequestP
 
 export const ObserverBindingRequestPolicyVersion = {
   'gp-observer-human-review-v1': 'gp-observer-human-review-v1',
+  'gp-observer-local-possession-v1': 'gp-observer-local-possession-v1',
 } as const;

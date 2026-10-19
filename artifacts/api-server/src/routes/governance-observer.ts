@@ -5,17 +5,20 @@ import { CreateObserverDelegationBody, GetObserverReceiptFeedQueryParams,
   CreateObserverRevisionSourceBody, GetObserverRevisionFeedQueryParams,
   CheckObserverBindingPreflightBody, CheckObserverBindingPreflightResponse,
   CreateObserverBindingRequestBody, ReviewObserverBindingRequestBody,
-  WithdrawObserverBindingRequestBody, AttestObserverBindingRequestBody } from "@workspace/api-zod";
+  WithdrawObserverBindingRequestBody, AttestObserverBindingRequestBody,
+  IssueObserverPossessionChallengeBody, SubmitObserverPossessionProofBody } from "@workspace/api-zod";
 import { requirePiTelemetryOwner, ensurePiTelemetryTables } from "./pi-telemetry.js";
 import { GovernanceObserverService, ObserverError } from "../services/governanceObserver.js";
 import { GovernanceRevisionService } from "../services/governanceRevisions.js";
 import { governanceBindingPreflight } from "../services/governanceBindingPreflight.js";
 import { GovernanceBindingRequests } from "../services/governanceBindingRequests.js";
+import { GovernanceObserverPossession } from "../services/governanceObserverPossession.js";
 
 const router = Router();
 const service = new GovernanceObserverService(pool);
 const revisions = new GovernanceRevisionService(pool);
 const bindingRequests = new GovernanceBindingRequests(pool);
+const possession = new GovernanceObserverPossession(pool);
 router.use("/governance-observer", (_req, res, next) => {
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("Vary", "Authorization, Cookie");
@@ -58,6 +61,28 @@ router.post("/governance-observer/binding-requests", owner, async (req, res) => 
   const parsed = CreateObserverBindingRequestBody.strict().safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "invalid_observer_binding_request" }); return; }
   try { res.status(201).json(await bindingRequests.create(ownerId(req), parsed.data)); }
+  catch (error) { failed(req, res, error); }
+});
+router.param("possessionRequestId", (req, res, next, id: string) => {
+  if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id)) {
+    res.status(400).json({ error: "invalid_observer_binding_request_id" }); return;
+  }
+  next();
+});
+router.get("/governance-observer/binding-requests/:possessionRequestId/possession", owner, async (req, res) => {
+  try { res.json(await possession.get(ownerId(req), req.params.possessionRequestId as string)); }
+  catch (error) { failed(req, res, error); }
+});
+router.post("/governance-observer/binding-requests/:possessionRequestId/possession/challenge", owner, async (req, res) => {
+  const parsed = IssueObserverPossessionChallengeBody.strict().safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: "invalid_observer_possession_challenge" }); return; }
+  try { res.json(await possession.issue(ownerId(req), req.params.possessionRequestId as string, parsed.data.expectedDigest)); }
+  catch (error) { failed(req, res, error); }
+});
+router.post("/governance-observer/binding-requests/:possessionRequestId/possession/proof", owner, async (req, res) => {
+  const parsed = SubmitObserverPossessionProofBody.strict().safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: "invalid_observer_possession_proof" }); return; }
+  try { res.json(await possession.submit(ownerId(req), req.params.possessionRequestId as string, parsed.data)); }
   catch (error) { failed(req, res, error); }
 });
 for (const action of ["review", "withdraw", "attest"] as const) {

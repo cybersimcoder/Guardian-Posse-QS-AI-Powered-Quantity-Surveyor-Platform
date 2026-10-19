@@ -5,6 +5,118 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface ObserverPossessionChallengeInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedDigest: string;
+  localKeyUseAttestation: true;
+}
+
+export interface ObserverPossessionProofInput {
+  challengeId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedChallengeSha256: string;
+  /**
+     * @minLength 60
+     * @maxLength 60
+     */
+  publicKeySpkiDerBase64: string;
+  /** @pattern ^[A-Za-z0-9_-]{86}$ */
+  signatureBase64url: string;
+}
+
+export type ObserverPossessionChallengeSchema = typeof ObserverPossessionChallengeSchema[keyof typeof ObserverPossessionChallengeSchema];
+
+
+export const ObserverPossessionChallengeSchema = {
+  'gp-observer-possession-challenge-v1': 'gp-observer-possession-challenge-v1',
+} as const;
+
+export type ObserverPossessionChallengePurpose = typeof ObserverPossessionChallengePurpose[keyof typeof ObserverPossessionChallengePurpose];
+
+
+export const ObserverPossessionChallengePurpose = {
+  'local-key-possession-only': 'local-key-possession-only',
+} as const;
+
+export interface ObserverPossessionChallenge {
+  schema: ObserverPossessionChallengeSchema;
+  purpose: ObserverPossessionChallengePurpose;
+  id: string;
+  bindingRequestId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  bindingScopeDigest: string;
+  /** @pattern ^[A-Za-z0-9._:-]{2,128}$ */
+  sourceNodeId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedSpkiSha256: string;
+  /** @pattern ^[A-Za-z0-9._:-]{2,80}$ */
+  localHostRef: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  custodyPolicySha256: string;
+  /** @pattern ^[A-Za-z0-9_-]{43}$ */
+  nonce: string;
+  issuedAt: string;
+  expiresAt: string;
+}
+
+export interface ObserverPossessionAttempt {
+  challenge: ObserverPossessionChallenge;
+  challengeSha256: string;
+  /** @nullable */
+  keyPossessionVerifiedAt: string | null;
+  /** @nullable */
+  proofDigest: string | null;
+}
+
+export type ObserverPossessionStateState = typeof ObserverPossessionStateState[keyof typeof ObserverPossessionStateState];
+
+
+export const ObserverPossessionStateState = {
+  NO_CHALLENGE: 'NO_CHALLENGE',
+  AWAITING_PROOF: 'AWAITING_PROOF',
+  KEY_POSSESSION_VERIFIED: 'KEY_POSSESSION_VERIFIED',
+  EXPIRED: 'EXPIRED',
+  BLOCKED_BY_REVIEW: 'BLOCKED_BY_REVIEW',
+} as const;
+
+export type ObserverPossessionStateAdmission = typeof ObserverPossessionStateAdmission[keyof typeof ObserverPossessionStateAdmission];
+
+
+export const ObserverPossessionStateAdmission = {
+  BLOCKED: 'BLOCKED',
+} as const;
+
+export type ObserverPossessionStatePhysicalHostWitness = typeof ObserverPossessionStatePhysicalHostWitness[keyof typeof ObserverPossessionStatePhysicalHostWitness];
+
+
+export const ObserverPossessionStatePhysicalHostWitness = {
+  NOT_PERFORMED: 'NOT_PERFORMED',
+} as const;
+
+export type ObserverPossessionStateUnderlyingReceiptVerification = typeof ObserverPossessionStateUnderlyingReceiptVerification[keyof typeof ObserverPossessionStateUnderlyingReceiptVerification];
+
+
+export const ObserverPossessionStateUnderlyingReceiptVerification = {
+  NOT_PERFORMED: 'NOT_PERFORMED',
+} as const;
+
+export type ObserverPossessionStateClockBasis = typeof ObserverPossessionStateClockBasis[keyof typeof ObserverPossessionStateClockBasis];
+
+
+export const ObserverPossessionStateClockBasis = {
+  DATABASE_WALL_CLOCK_NOT_QUALIFIED: 'DATABASE_WALL_CLOCK_NOT_QUALIFIED',
+} as const;
+
+export interface ObserverPossessionState {
+  requestId: string;
+  state: ObserverPossessionStateState;
+  attempts: ObserverPossessionAttempt[];
+  admission: ObserverPossessionStateAdmission;
+  physicalHostWitness: ObserverPossessionStatePhysicalHostWitness;
+  underlyingReceiptVerification: ObserverPossessionStateUnderlyingReceiptVerification;
+  clockBasis: ObserverPossessionStateClockBasis;
+}
+
 export interface ObserverBindingRequestInput {
   /** @pattern ^[A-Za-z0-9._:-]{2,128}$ */
   sourceNodeId: string;
@@ -22,6 +134,8 @@ export interface ObserverBindingRequestInput {
      */
   expiresInSeconds: number;
   ownerAttestation: true;
+  /** Explicitly request review of purpose-separated existing-key possession testing only; old review-only scopes never acquire this consent */
+  localPossessionConsent?: true;
 }
 
 export type ObserverBindingReviewInputDecision = typeof ObserverBindingReviewInputDecision[keyof typeof ObserverBindingReviewInputDecision];
@@ -55,6 +169,7 @@ export type ObserverBindingRequestPolicyVersion = typeof ObserverBindingRequestP
 
 export const ObserverBindingRequestPolicyVersion = {
   'gp-observer-human-review-v1': 'gp-observer-human-review-v1',
+  'gp-observer-local-possession-v1': 'gp-observer-local-possession-v1',
 } as const;
 
 export type ObserverBindingRequestStatus = typeof ObserverBindingRequestStatus[keyof typeof ObserverBindingRequestStatus];

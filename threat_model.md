@@ -365,3 +365,32 @@ activation, live cryptographic qualification or historical owner migration.
 
 Detailed scope and test commands:
 [live integration](docs/governance-observer-live-integration.md).
+
+## Observer human review and local key-possession increment (2026-10-19)
+
+**Built, not production admission:** authenticated owner intent, explicit owner
+approval of the server-finalized exact scope, distinct designated reviewer
+decision, withdrawal, and a new optionally consented local key-possession scope.
+The new protocol is available for real two-person approval; creating its code
+does not itself approve native key use or witness a device.
+
+| Threat | Implemented boundary | Residual limit |
+| --- | --- | --- |
+| Spoofed owner, email authority or local/legacy session | Existing verified Clerk subject; owner/reviewer role-scoped queries; source registry never reassigned | Distinct subjects do not objectively prove distinct humans or legal authority |
+| Review approval silently expanded into key use | Older scopes remain review-only; a new exact scope includes bounded existing-key testing terms and needs both explicit approvals | Production observation key use and activation require separate authority |
+| Ambient browser session induced to write | Cross-site browser-write rejection under binding-request routes, strict generated request schemas | Not an alternative to normal verified authentication and same-origin controls |
+| Precomputed or cross-protocol signature | Fresh random nonce issued only after both approvals; fixed signing domain, exact canonical bytes, parent/scope/source/pin/custody context | Signing demonstrates software-key possession, not physical identity or hardware confinement |
+| Wrong public key, payload substitution or replay | Bounded canonical Ed25519 DER/signature encoding, independent expected pin, complete challenge hash, scoped nonce, expiry and atomic exact-retry handling | Existing independently trusted pin and approved local custody must be supplied; they are not inferred |
+| Withdrawal/proof race or lost HTTP reply | Shared parent row lock, atomic proof storage, retained historical verification, authorized reload | Browser abort is not transaction rollback; a prior proof stays historical rather than being erased |
+| Excess requests/nonces or invalid crypto work | Existing HTTP limiter, bounded request quotas, three attempts per scope, fixed-size public proof, one open finitely polling UI | Operational capacity and actual hostile-load resistance are not measured |
+| Private-key or receipt export | Offline standard-library tool; strict public challenge/proof formats; no network, key generation, service control or raw receipt input | Local operator must review transferred source bytes, filesystem permissions, actual target and local evidence retention |
+| Database/time administrator rewriting | Canonical consistency checks and retained signature re-verification | Unsigned human approvals, database time and approval-to-key attribution are not independently anchored |
+| Native target falsely labeled qualified | Signer/verifier CLI target guards and explicit NOT_PERFORMED / NOT_VERIFIED / BLOCKED verdicts | Runtime labels and operator observation are not remote hardware attestation; no actual target run is claimed |
+| Missing managed schema interpreted as absence or self-healed in production | New proof table is in shared schema; read-only readiness probe returns 503; explicit additive dev preparation | Production schema must be delivered through Publish; no new deploy/startup migration was added |
+
+All proof results retain `admission: BLOCKED`, physical-host witness and
+underlying-receipt verification `NOT_PERFORMED`, and unqualified database clock
+basis. No capture, source enrollment, remote command, key rotation, external
+read delegation or Zo connection is introduced. Real hardware acceptance,
+independent retention and pinned activation/revocation authority remain gates.
+See [the local runbook](docs/governance-observer-local-possession.md).

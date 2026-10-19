@@ -23,4 +23,6 @@ export interface ObserverBindingRequestInput {
      */
   expiresInSeconds: number;
   ownerAttestation: true;
+  /** Explicitly request review of purpose-separated existing-key possession testing only; old review-only scopes never acquire this consent */
+  localPossessionConsent?: true;
 }

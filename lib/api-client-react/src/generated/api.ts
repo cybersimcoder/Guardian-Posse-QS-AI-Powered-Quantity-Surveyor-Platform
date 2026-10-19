@@ -209,6 +209,9 @@ import type {
   ObserverDelegationInput,
   ObserverDelegationIssued,
   ObserverFeedPage,
+  ObserverPossessionChallengeInput,
+  ObserverPossessionProofInput,
+  ObserverPossessionState,
   ObserverRevisionPage,
   ObserverRevisionSource,
   PentestPiAiReviewInput,
@@ -293,6 +296,241 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetObserverPossessionUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/binding-requests/${id}/possession`
+}
+
+/**
+ * @summary Owner or designated reviewer reads bounded key-possession history, never admission
+ */
+export const getObserverPossession = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ObserverPossessionState> => {
+
+  return customFetch<ObserverPossessionState>(getGetObserverPossessionUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetObserverPossessionQueryKey = (id: string,) => {
+    return [
+    `/api/governance-observer/binding-requests/${id}/possession`
+    ] as const;
+    }
+
+
+export const getGetObserverPossessionQueryOptions = <TData = Awaited<ReturnType<typeof getObserverPossession>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getObserverPossession>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetObserverPossessionQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getObserverPossession>>> = ({ signal }) => getObserverPossession(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getObserverPossession>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetObserverPossessionQueryResult = NonNullable<Awaited<ReturnType<typeof getObserverPossession>>>
+export type GetObserverPossessionQueryError = ErrorType<void>
+
+
+/**
+ * @summary Owner or designated reviewer reads bounded key-possession history, never admission
+ */
+
+export function useGetObserverPossession<TData = Awaited<ReturnType<typeof getObserverPossession>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getObserverPossession>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetObserverPossessionQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getIssueObserverPossessionChallengeUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/binding-requests/${id}/possession/challenge`
+}
+
+/**
+ * @summary Owner requests a purpose-separated nonce only after both humans approve a possession-consented scope
+ */
+export const issueObserverPossessionChallenge = async (id: string,
+    observerPossessionChallengeInput: ObserverPossessionChallengeInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverPossessionState> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverPossessionState>(getIssueObserverPossessionChallengeUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerPossessionChallengeInput)
+  }
+);}
+
+
+
+
+
+export const getIssueObserverPossessionChallengeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof issueObserverPossessionChallenge>>, TError,IssueObserverPossessionChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof issueObserverPossessionChallenge>>, TError,IssueObserverPossessionChallengeMutationVariables, TContext> => {
+
+const mutationKey = ['issueObserverPossessionChallenge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof issueObserverPossessionChallenge>>, IssueObserverPossessionChallengeMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  issueObserverPossessionChallenge(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IssueObserverPossessionChallengeMutationResult = NonNullable<Awaited<ReturnType<typeof issueObserverPossessionChallenge>>>
+    export type IssueObserverPossessionChallengeMutationBody = BodyType<ObserverPossessionChallengeInput>
+    export type IssueObserverPossessionChallengeMutationError = ErrorType<void>
+    export type IssueObserverPossessionChallengeMutationVariables = {id: string;data: BodyType<ObserverPossessionChallengeInput>}
+
+    /**
+ * @summary Owner requests a purpose-separated nonce only after both humans approve a possession-consented scope
+ */
+export const useIssueObserverPossessionChallenge = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof issueObserverPossessionChallenge>>, TError,IssueObserverPossessionChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof issueObserverPossessionChallenge>>,
+        TError,
+        IssueObserverPossessionChallengeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getIssueObserverPossessionChallengeMutationOptions(options));
+    }
+
+export const getSubmitObserverPossessionProofUrl = (id: string,) => {
+
+
+
+
+  return `/api/governance-observer/binding-requests/${id}/possession/proof`
+}
+
+/**
+ * @summary Owner submits only a public Ed25519 key and domain-separated challenge signature
+ */
+export const submitObserverPossessionProof = async (id: string,
+    observerPossessionProofInput: ObserverPossessionProofInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverPossessionState> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverPossessionState>(getSubmitObserverPossessionProofUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerPossessionProofInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitObserverPossessionProofMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitObserverPossessionProof>>, TError,SubmitObserverPossessionProofMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitObserverPossessionProof>>, TError,SubmitObserverPossessionProofMutationVariables, TContext> => {
+
+const mutationKey = ['submitObserverPossessionProof'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitObserverPossessionProof>>, SubmitObserverPossessionProofMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  submitObserverPossessionProof(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitObserverPossessionProofMutationResult = NonNullable<Awaited<ReturnType<typeof submitObserverPossessionProof>>>
+    export type SubmitObserverPossessionProofMutationBody = BodyType<ObserverPossessionProofInput>
+    export type SubmitObserverPossessionProofMutationError = ErrorType<void>
+    export type SubmitObserverPossessionProofMutationVariables = {id: string;data: BodyType<ObserverPossessionProofInput>}
+
+    /**
+ * @summary Owner submits only a public Ed25519 key and domain-separated challenge signature
+ */
+export const useSubmitObserverPossessionProof = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitObserverPossessionProof>>, TError,SubmitObserverPossessionProofMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitObserverPossessionProof>>,
+        TError,
+        SubmitObserverPossessionProofMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitObserverPossessionProofMutationOptions(options));
+    }
 
 export const getListObserverBindingRequestsUrl = () => {
 

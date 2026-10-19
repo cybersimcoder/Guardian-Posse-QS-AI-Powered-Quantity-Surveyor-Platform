@@ -79,6 +79,27 @@ that all collectors are inactive.
 
 ## Review and next gates
 
+### Explicit local key-possession step (implemented, target run still required)
+
+The [local possession runbook](governance-observer-local-possession.md) covers
+the next bounded stage. A **new**, purpose-specific request with
+`localPossessionConsent: true` must receive owner digest attestation and separate
+reviewer approval. Old human-review-only scopes never gain key-use consent.
+Only then may the owner issue a fresh, domain-separated challenge, run the
+approved tools manually on Pi 1 and the MacBook, and submit public proof metadata.
+
+The new endpoints are `/{id}/possession` (scoped history),
+`/{id}/possession/challenge` and `/{id}/possession/proof`, beneath
+`/api/governance-observer/binding-requests`. Issuance and proof submission are
+owner-only; the designated reviewer has read access. Private keys, actual
+receipt preimages and trust bundles remain local. No remote commands are sent.
+
+`KEY_POSSESSION_VERIFIED` is a signature verdict, not physical identity,
+qualified custody, legal authority, verified receipts or activation. All
+admission stays blocked, and no real target execution is claimed. The local
+consent does not approve the separate production observation key-use protocol.
+The metadata-only preflight and human-review phase below retain their own limits.
+
 ### Durable human-review step (implemented, not activation)
 
 Pi Fleet now includes a separate prospective binding review panel. It records

@@ -2,10 +2,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, cleanup, act } from "@testing-library/react";
 
-const api = vi.hoisted(() => ({ list: vi.fn(), create: vi.fn(), attest: vi.fn(), review: vi.fn(), withdraw: vi.fn(), local: { v: false } }));
+const api = vi.hoisted(() => ({ list: vi.fn(), create: vi.fn(), attest: vi.fn(), review: vi.fn(), withdraw: vi.fn(), pget: vi.fn(), local: { v: false } }));
 vi.mock("@workspace/api-client-react", () => ({
   listObserverBindingRequests: api.list, createObserverBindingRequest: api.create, attestObserverBindingRequest: api.attest,
-  reviewObserverBindingRequest: api.review, withdrawObserverBindingRequest: api.withdraw,
+  reviewObserverBindingRequest: api.review, withdrawObserverBindingRequest: api.withdraw, getObserverPossession: api.pget,
+  issueObserverPossessionChallenge: vi.fn(), submitObserverPossessionProof: vi.fn(),
 }));
 vi.mock("../lib/api", () => ({ get LOCAL_HUB_MODE() { return api.local.v; } }));
 import { ObserverBindingRequestsPanel } from "./ObserverBindingRequestsPanel";
@@ -188,5 +189,30 @@ describe("ObserverBindingRequestsPanel", () => {
     fireEvent.click(screen.getByLabelText("Exact digest attestation r1"));
     fireEvent.click(screen.getByText("Attest exact digest"));
     await waitFor(() => expect(api.attest).toHaveBeenCalledWith("r1", { expectedDigest: H, ownerAttestation: true }, expect.objectContaining({ credentials: "include" })));
+  });
+  it("sends localPossessionConsent only when checked and offers one possession child", async () => {
+    api.list.mockResolvedValue(list("clerk:own", [req({ policyVersion: "gp-observer-local-possession-v1" }), req({ id: "r2", policyVersion: "gp-observer-local-possession-v1" })]));
+    api.create.mockResolvedValue(req());
+    mount(); await screen.findByTestId("obr-viewer");
+    expect((screen.getByLabelText("Local key possession consent") as HTMLInputElement).checked).toBe(false);
+    const s = (l: string, v: string) => fireEvent.change(screen.getByLabelText(l), { target: { value: v } });
+    const fill = () => { s("Source node ID", "pi1"); s("Expected SPKI SHA-256", H); s("Reviewer subject", "clerk:rev"); s("Local host public label", "host"); s("Custody policy SHA-256", H); };
+    fill(); fireEvent.click(screen.getByLabelText("Owner attestation")); fireEvent.click(screen.getByText("Submit review request"));
+    await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
+    expect("localPossessionConsent" in api.create.mock.calls[0][0]).toBe(false);
+    await waitFor(() => expect(api.list).toHaveBeenCalledTimes(2));
+    fill(); fireEvent.click(screen.getByLabelText("Owner attestation")); fireEvent.click(screen.getByLabelText("Local key possession consent"));
+    fireEvent.click(screen.getByText("Submit review request"));
+    await waitFor(() => expect(api.create).toHaveBeenCalledTimes(2));
+    expect(api.create.mock.calls[1][0].localPossessionConsent).toBe(true);
+    fireEvent.click(screen.getByTestId("obr-pos-toggle-r1"));
+    fireEvent.click(screen.getByTestId("obr-pos-toggle-r2"));
+    expect(screen.queryByTestId("pos-panel-r1")).toBeNull();
+    expect(screen.getByTestId("pos-panel-r2")).toBeTruthy();
+  });
+  it("offers no possession stage on human-only rows", async () => {
+    api.list.mockResolvedValue(list("clerk:own", [req()]));
+    mount(); await screen.findByTestId("obr-request-r1");
+    expect(screen.queryByTestId("obr-pos-toggle-r1")).toBeNull();
   });
 });

@@ -164,3 +164,16 @@ broadens what the authenticated owner attested.
 **How to apply:** Preserve this distinction when extending the real binding
 ceremony. Human-review records remain unsigned attestations, not activation
 authority or objectively proven human independence.
+
+Never expand a human-review-only scope into permission to use a source's private
+key. Local possession testing needs a new explicitly purpose-limited scope,
+with both humans approving its exact terms before challenge issuance.
+
+**Why:** Consent to review proposed ownership is not consent to perform signing
+operations with a working native key. A valid possession signature also does
+not establish physical-device identity or legal authority over legacy evidence.
+
+**How to apply:** Preserve old scopes verbatim. Keep manual possession testing,
+future production observation key use, physical witness, activation/revocation
+authority and capture as distinct approvals/evidence. Never upgrade a successful
+key-signature verdict into automatic source admission.

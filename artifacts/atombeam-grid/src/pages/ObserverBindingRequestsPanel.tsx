@@ -3,6 +3,7 @@ import {
   listObserverBindingRequests, createObserverBindingRequest, attestObserverBindingRequest, reviewObserverBindingRequest, withdrawObserverBindingRequest,
   type ObserverBindingRequest,
 } from "@workspace/api-client-react";
+import { ObserverPossessionPanel } from "./ObserverPossessionPanel";
 import { LOCAL_HUB_MODE } from "../lib/api";
 
 interface Props {
@@ -19,7 +20,7 @@ const POLL_MS = 30_000;
 const MAX_POLLS = 20;
 
 type Phase = "idle" | "loading" | "ready" | "denied" | "unavailable" | "error" | "mismatch";
-const EMPTY = { nodeId: "", spki: "", reviewer: "", hostRef: "", policy: "", seconds: "3600", attest: false };
+const EMPTY = { nodeId: "", spki: "", reviewer: "", hostRef: "", policy: "", seconds: "3600", attest: false, possession: false };
 
 const statusOf = (e: unknown) => (e as { status?: number } | null)?.status;
 
@@ -37,6 +38,7 @@ export function ObserverBindingRequestsPanel({ getToken, enabled, ownerSubject }
   const [actionError, setActionError] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
   const [pollingPaused, setPollingPaused] = useState(false);
+  const [openPos, setOpenPos] = useState<string | null>(null);
 
   const loadGen = useRef(0);
   const ctxGen = useRef(0);
@@ -97,7 +99,7 @@ export function ObserverBindingRequestsPanel({ getToken, enabled, ownerSubject }
     loadAbort.current = null; mutAbort.current = null;
     loadingRef.current = false; busyRef.current = false;
     setPhase("idle"); setViewer(null); setRequests([]); setHasMore(false); setForm(EMPTY); setTouched(false);
-    setIndep({}); setOwnerAtt({}); setBusy(false); setNotice(null); setActionError(null); setStale(false); setPollingPaused(false);
+    setIndep({}); setOwnerAtt({}); setBusy(false); setNotice(null); setActionError(null); setStale(false); setPollingPaused(false); setOpenPos(null);
     if (enabled && ownerSubject && !LOCAL_HUB_MODE) void load(false);
   }, [ownerSubject, enabled, load]);
 
@@ -170,6 +172,7 @@ export function ObserverBindingRequestsPanel({ getToken, enabled, ownerSubject }
     const input = {
       sourceNodeId: form.nodeId, expectedSpkiSha256: form.spki, reviewerSubject: form.reviewer,
       localHostRef: form.hostRef, custodyPolicySha256: form.policy, expiresInSeconds: secs, ownerAttestation: true as const,
+      ...(form.possession ? { localPossessionConsent: true as const } : {}),
     };
     void mutate((t, signal) => createObserverBindingRequest(input, { headers: { Authorization: `Bearer ${t}` }, credentials: "include", signal }),
       () => { setForm(EMPTY); setTouched(false); }, "Review request recorded as a durable authenticated attestation. It is not a device binding.");
@@ -247,6 +250,10 @@ export function ObserverBindingRequestsPanel({ getToken, enabled, ownerSubject }
                   <input type="checkbox" aria-label="Owner attestation" checked={form.attest} onChange={(e) => set("attest", e.target.checked)} className="mt-0.5" />
                   <span>I attest that I have authority to request review of exactly this prospective scope. This is not a claim of historical ownership, device proof or activation.</span>
                 </label>
+                <label className="flex items-start gap-2 text-xs">
+                  <input type="checkbox" aria-label="Local key possession consent" checked={form.possession} onChange={(e) => set("possession", e.target.checked)} className="mt-0.5" />
+                  <span>Optional: also request review of a manual, purpose-separated possession test of an existing key. It grants no ownership, rotation, telemetry signing, capture or Zo access.</span>
+                </label>
                 {touched && errs.attest && <span role="alert" className="text-xs text-red-400">The owner attestation is required.</span>}
                 <button type="submit" disabled={busy} className="self-start rounded-lg border border-border/40 px-3 py-2 text-xs font-bold disabled:opacity-50">
                   {busy ? "Working" : "Submit review request"}
@@ -304,6 +311,16 @@ export function ObserverBindingRequestsPanel({ getToken, enabled, ownerSubject }
                              <button type="button" disabled={busy || indep[r.id] !== r.scopeDigest} onClick={() => review(r, "APPROVE")} className="rounded-lg border border-border/40 px-3 py-1 font-bold disabled:opacity-50">Approve scope</button>
                              <button type="button" disabled={busy || indep[r.id] !== r.scopeDigest} onClick={() => review(r, "REJECT")} className="rounded-lg border border-border/40 px-3 py-1 font-bold disabled:opacity-50">Reject scope</button>
                           </div>
+                        </div>
+                      )}
+                      {r.policyVersion === "gp-observer-local-possession-v1" && (
+                        <div className="mt-3">
+                          <button type="button" data-testid={`obr-pos-toggle-${r.id}`} aria-expanded={openPos === r.id} onClick={() => setOpenPos((o) => (o === r.id ? null : r.id))} className="rounded-lg border border-border/40 px-3 py-1 font-bold">
+                            {openPos === r.id ? "Close possession stage" : "Open possession stage"}
+                          </button>
+                          {openPos === r.id && viewer && ownerSubject && (
+                            <ObserverPossessionPanel request={r} viewerSubject={viewer} ownerSubject={ownerSubject} enabled={active} getToken={getToken} />
+                          )}
                         </div>
                       )}
                       {isOwner && (pending || awaitingOwner || r.status === "APPROVED_PENDING_QUALIFICATION") && (

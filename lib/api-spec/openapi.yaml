@@ -48,6 +48,80 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /governance-observer/binding-requests/{id}/possession:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getObserverPossession
+      tags: [GovernanceObserver]
+      summary: Owner or designated reviewer reads bounded key-possession history, never admission
+      responses:
+        '200':
+          description: Possession metadata and explicit remaining qualification limits
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverPossessionState' }
+        '401': { description: Verified cloud session required }
+        '404': { description: Request unavailable }
+        '503': { description: Store unavailable }
+  /governance-observer/binding-requests/{id}/possession/challenge:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: issueObserverPossessionChallenge
+      tags: [GovernanceObserver]
+      summary: Owner requests a purpose-separated nonce only after both humans approve a possession-consented scope
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ObserverPossessionChallengeInput' }
+      responses:
+        '200':
+          description: Existing or new bounded challenge; no remote command or activation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverPossessionState' }
+        '400': { description: Invalid input }
+        '401': { description: Verified cloud session required }
+        '403': { description: Cross-site write refused }
+        '404': { description: Request unavailable to owner }
+        '409': { description: Consent or current approvals unavailable }
+        '429': { description: Three challenge attempts exhausted }
+        '503': { description: Store unavailable }
+  /governance-observer/binding-requests/{id}/possession/proof:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: submitObserverPossessionProof
+      tags: [GovernanceObserver]
+      summary: Owner submits only a public Ed25519 key and domain-separated challenge signature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ObserverPossessionProofInput' }
+      responses:
+        '200':
+          description: Key signature verified; physical source identity and activation still unqualified
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverPossessionState' }
+        '400': { description: Invalid public proof or signature }
+        '401': { description: Verified cloud session required }
+        '403': { description: Cross-site write refused }
+        '404': { description: Request or challenge unavailable }
+        '409': { description: Expired or withdrawn approval or altered replay }
+        '503': { description: Store unavailable }
   /governance-observer/binding-requests:
     get:
       operationId: listObserverBindingRequests
@@ -5035,6 +5109,62 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    ObserverPossessionChallengeInput:
+      type: object
+      additionalProperties: false
+      required: [expectedDigest, localKeyUseAttestation]
+      properties:
+        expectedDigest: { type: string, pattern: '^[a-f0-9]{64}$' }
+        localKeyUseAttestation: { type: boolean, enum: [true] }
+    ObserverPossessionProofInput:
+      type: object
+      additionalProperties: false
+      required: [challengeId, expectedChallengeSha256, publicKeySpkiDerBase64, signatureBase64url]
+      properties:
+        challengeId: { type: string, format: uuid }
+        expectedChallengeSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        publicKeySpkiDerBase64: { type: string, minLength: 60, maxLength: 60 }
+        signatureBase64url: { type: string, pattern: '^[A-Za-z0-9_-]{86}$' }
+    ObserverPossessionChallenge:
+      type: object
+      additionalProperties: false
+      required: [schema, purpose, id, bindingRequestId, bindingScopeDigest, sourceNodeId, expectedSpkiSha256, localHostRef, custodyPolicySha256, nonce, issuedAt, expiresAt]
+      properties:
+        schema: { type: string, enum: [gp-observer-possession-challenge-v1] }
+        purpose: { type: string, enum: [local-key-possession-only] }
+        id: { type: string, format: uuid }
+        bindingRequestId: { type: string, format: uuid }
+        bindingScopeDigest: { type: string, pattern: '^[a-f0-9]{64}$' }
+        sourceNodeId: { type: string, pattern: '^[A-Za-z0-9._:-]{2,128}$' }
+        expectedSpkiSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        localHostRef: { type: string, pattern: '^[A-Za-z0-9._:-]{2,80}$' }
+        custodyPolicySha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        nonce: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        issuedAt: { type: string }
+        expiresAt: { type: string }
+    ObserverPossessionAttempt:
+      type: object
+      required: [challenge, challengeSha256, keyPossessionVerifiedAt, proofDigest]
+      properties:
+        challenge: { $ref: '#/components/schemas/ObserverPossessionChallenge' }
+        challengeSha256: { type: string }
+        keyPossessionVerifiedAt: { type: [string, 'null'] }
+        proofDigest: { type: [string, 'null'] }
+    ObserverPossessionState:
+      type: object
+      required: [requestId, state, attempts, admission, physicalHostWitness, underlyingReceiptVerification, clockBasis]
+      properties:
+        requestId: { type: string }
+        state:
+          type: string
+          enum: [NO_CHALLENGE, AWAITING_PROOF, KEY_POSSESSION_VERIFIED, EXPIRED, BLOCKED_BY_REVIEW]
+        attempts:
+          type: array
+          items: { $ref: '#/components/schemas/ObserverPossessionAttempt' }
+        admission: { type: string, enum: [BLOCKED] }
+        physicalHostWitness: { type: string, enum: [NOT_PERFORMED] }
+        underlyingReceiptVerification: { type: string, enum: [NOT_PERFORMED] }
+        clockBasis: { type: string, enum: [DATABASE_WALL_CLOCK_NOT_QUALIFIED] }
     ObserverBindingRequestInput:
       type: object
       additionalProperties: false
@@ -5047,6 +5177,10 @@ components:
         custodyPolicySha256: { type: string, pattern: '^[a-f0-9]{64}$' }
         expiresInSeconds: { type: integer, minimum: 900, maximum: 86400 }
         ownerAttestation: { type: boolean, enum: [true] }
+        localPossessionConsent:
+          type: boolean
+          enum: [true]
+          description: Explicitly request review of purpose-separated existing-key possession testing only; old review-only scopes never acquire this consent
     ObserverBindingReviewInput:
       type: object
       additionalProperties: false
@@ -5079,7 +5213,7 @@ components:
         expectedSpkiSha256: { type: string }
         localHostRef: { type: string }
         custodyPolicySha256: { type: string }
-        policyVersion: { type: string, enum: [gp-observer-human-review-v1] }
+        policyVersion: { type: string, enum: [gp-observer-human-review-v1, gp-observer-local-possession-v1] }
         canonicalScope: { type: string }
         scopeDigest: { type: string }
         status: { type: string, enum: [PENDING_OWNER_ATTESTATION, PENDING_REVIEW, APPROVED_PENDING_QUALIFICATION, REJECTED, WITHDRAWN, EXPIRED] }
