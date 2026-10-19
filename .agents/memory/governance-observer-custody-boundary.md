@@ -30,6 +30,20 @@ history, while replacing the working device key would alter native state.
 owner-binding migration or separate enrollment explicitly; do not bypass scope
 guards or automatically rotate a key to unblock observer qualification.
 
+Prospective-binding prototypes must distinguish evidence signed after admission
+from evidence pre-staged while approval was pending. Timestamps and later arrival
+alone do not establish that distinction.
+
+**Why:** A device can know the challenge and proposed epoch before owner/reviewer
+approval. A future-dated signature can therefore predate actual admission.
+Likewise, a newly signed hash observation does not date or establish ownership of
+the underlying historical receipt.
+
+**How to apply:** Require post-consumption context in the new signed observation
+contract, keep legacy receipt formats separate, and explicitly retain absent
+underlying-receipt verification. Fixture approval keys remain simulated authority,
+never a substitute for real cloud authentication or an accepted production design.
+
 The first delegated feed is metadata-only. Its unsigned export checksums and
 source-recorded status are not independent receipt verification.
 

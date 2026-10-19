@@ -4,6 +4,10 @@
 
 **Reviewed 2026-10-19. Read-only review; no migration or activation performed.**
 
+A subsequent [synthetic-only binding prototype](governance-observer-binding-prototype.md)
+exercises selected prospective requirements. It is separate from real enrollment
+and does not satisfy this review's production authority or physical-host gates.
+
 The selected topology is Sovereign Pi 1 as the source, the operator's MacBook Pro
 as the local verifier, and a metadata-only cloud observer. The physical hosts
 were not accessed. This document does not authorize enrollment, key rotation,

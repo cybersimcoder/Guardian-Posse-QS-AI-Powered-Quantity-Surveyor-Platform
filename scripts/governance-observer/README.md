@@ -148,6 +148,25 @@ The selected legacy Pi's owner-admission gap and ordered review gates are record
 in `docs/governance-observer-pi1-ownership-review.md`. This is a read-only review,
 not an enrollment procedure or permission to relabel historical receipts.
 
+## Synthetic prospective binding model
+
+The separate `binding_model.py` prototype models role-separated approval,
+device possession, one-time challenge consumption, future fixture observations,
+revocation and retained epochs in its own SQLite state. It does not modify the
+fixture observer or the offline production-format Pi verifier.
+
+```sh
+python3 scripts/governance-observer/binding_demo.py --fixture-only
+python3 -m unittest discover -s scripts/governance-observer -p 'test_binding.py' -v
+```
+
+The demo generates ephemeral synthetic keys only, uses a temporary database and
+prints sanitized results; it accepts no real inputs and installs nothing.
+Reports always remain `NOT_QUALIFIED`. Signed hash observations do not verify
+underlying receipt signatures, action time, ownership or receiver acceptance.
+See `docs/governance-observer-binding-prototype.md` for the exact boundaries,
+clock/expiry rules, retention limitations and disposable-DB legacy-key regression.
+
 ```sh
 node --test scripts/governance-observer/pi-verifier.test.mjs
 ```
