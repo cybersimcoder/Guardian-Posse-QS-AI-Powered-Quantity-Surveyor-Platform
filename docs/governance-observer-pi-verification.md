@@ -125,6 +125,10 @@ it cannot adopt an unsigned report as authenticated prior state.
 
 ## Local pilot preflight — not yet approved for a real source
 
+The selected Pi's legacy-key admission gap is reviewed in
+[Sovereign Pi 1 ownership and enrollment review](governance-observer-pi1-ownership-review.md).
+A matching fingerprint does not establish the missing cloud-owner binding.
+
 Before using real evidence, record these decisions in the approved local custody
 record, not as populated examples in this repository:
 

@@ -144,6 +144,10 @@ workspace may run synthetic tests, but must not receive real receipt payloads,
 signing preimages or full trust files. Host/source selection is not completed,
 and no live acquisition, capture or host change is authorized by this direction.
 
+The selected legacy Pi's owner-admission gap and ordered review gates are recorded
+in `docs/governance-observer-pi1-ownership-review.md`. This is a read-only review,
+not an enrollment procedure or permission to relabel historical receipts.
+
 ```sh
 node --test scripts/governance-observer/pi-verifier.test.mjs
 ```
