@@ -2,10 +2,12 @@ import { Router, type NextFunction, type Request, type Response } from "express"
 import rateLimit from "express-rate-limit";
 import { pool } from "@workspace/db";
 import { CreateObserverDelegationBody, GetObserverReceiptFeedQueryParams,
-  CreateObserverRevisionSourceBody, GetObserverRevisionFeedQueryParams } from "@workspace/api-zod";
+  CreateObserverRevisionSourceBody, GetObserverRevisionFeedQueryParams,
+  CheckObserverBindingPreflightBody, CheckObserverBindingPreflightResponse } from "@workspace/api-zod";
 import { requirePiTelemetryOwner, ensurePiTelemetryTables } from "./pi-telemetry.js";
 import { GovernanceObserverService, ObserverError } from "../services/governanceObserver.js";
 import { GovernanceRevisionService } from "../services/governanceRevisions.js";
+import { governanceBindingPreflight } from "../services/governanceBindingPreflight.js";
 
 const router = Router();
 const service = new GovernanceObserverService(pool);
@@ -35,6 +37,14 @@ function failed(req: Request, res: Response, error: unknown) {
     res.status(503).json({ error: "observer_evidence_store_unavailable" });
   }
 }
+router.post("/governance-observer/binding-preflight", owner, async (req, res) => {
+  const parsed = CheckObserverBindingPreflightBody.strict().safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: "invalid_observer_binding_preflight" }); return; }
+  try {
+    res.json(CheckObserverBindingPreflightResponse.parse(
+      await governanceBindingPreflight(pool, ownerId(req), parsed.data)));
+  } catch (error) { failed(req, res, error); }
+});
 router.post("/governance-observer/delegations", owner, async (req, res) => {
   const parsed = CreateObserverDelegationBody.strict().safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "invalid_observer_delegation" }); return; }

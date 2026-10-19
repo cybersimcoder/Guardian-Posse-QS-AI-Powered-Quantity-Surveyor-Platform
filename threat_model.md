@@ -255,3 +255,113 @@ Archive extraction, untrusted spreadsheet imports, public callback endpoints, an
 4. **Next readiness increment:** add an Ohio incident runbook/report pack and tabletop evidence flow. This is conditional on serving covered Ohio political subdivisions, but it is prudent operational readiness for all public-sector deployments.
 5. **Before real corpus retention:** implement the approved-corpus vault/manifest workflow with explicit retention, access, and deletion policy.
 6. **Before compliance claims:** repair the SAST execution path, resolve or isolate `xlsx` import handling, and rerun the full security scan.
+
+## Governance observer: prospective binding and live preflight
+
+**Review date:** 2026-10-19. This is a focused source/threat review, not a new
+whole-project vulnerability scan, production-data inspection, penetration test
+or approval to activate capture.
+
+### Project overview and assets
+
+The staged observer separates cloud metadata from local Pi receipt verification.
+Its synthetic prospective-binding model uses fixture Ed25519 approval roles and
+private SQLite state. Its first live adapter is an authenticated, read-only
+registry lookup in PostgreSQL, surfaced on the Pi Fleet dashboard. Neither is a
+production ownership-admission service.
+
+Protect immutable legacy receipt ownership, real approval/session identities,
+device signing keys, independent public-key pins, exact receipt preimages,
+binding epochs, revocation history and truthful readiness displays. Local
+preimages and full trust files must not be requested by this cloud preflight.
+
+### Trust boundaries
+
+- Browser inputs are untrusted. Cloud ownership comes only from the existing
+  verified Clerk-subject/API-session middleware, never an email, body field,
+  label, local account or observer delegation.
+- The cloud database's owner-scoped key metadata is not physical possession,
+  independent legal authority or a verified binding ceremony.
+- The synthetic model is dev-only and has no production import path. Its
+  fixture keys, simulated clock and mutable local state confer no live authority.
+- The Pi1 and MacBook remain outside this cloud workspace. This change does not
+  enroll them, connect to them or acquire receipt bytes.
+- Legacy unowned evidence cannot cross into a newly inferred owner namespace.
+
+### Scan anchors
+
+- API: `artifacts/api-server/src/routes/governance-observer.ts`, mounted by
+  `artifacts/api-server/src/routes/index.ts`.
+- Highest-risk existing boundary: `requirePiTelemetryOwner` and key enrollment's
+  fingerprint scope guard in `artifacts/api-server/src/routes/pi-telemetry.ts`.
+- New read-only adapter:
+  `artifacts/api-server/src/services/governanceBindingPreflight.ts`.
+- Browser: `artifacts/atombeam-grid/src/pages/ObserverBindingPreflightPanel.tsx`.
+- Dev-only protocol: `scripts/governance-observer/binding_model.py` and its
+  fixture signer. Do not expose these as a production binding service.
+
+### Threat categories and required guarantees
+
+**Spoofing / elevation of privilege.** An attacker may present a matching public
+fingerprint, a device signature, a global admin view or fixture approvals as
+ownership. The server MUST derive the immutable cloud subject from verified
+authentication, restrict key lookup to that subject, and reject unsupported
+credentials and extra authority fields. Ownerless/foreign/missing source records
+MUST remain indistinguishable to this owner-only endpoint. All preflight results
+MUST remain `BLOCKED` and `NOT_QUALIFIED`, even on an owner-scoped metadata match.
+Real ownership and independent reviewer approval remain separate future gates.
+
+**Tampering.** An attacker may pre-stage observations before admission, reuse
+an epoch, normalize historical bytes to produce a different receipt hash or
+rewrite mutable state. A production binding contract MUST bind exact policy,
+source, owner, server authority, nonce, epoch, expiry and post-consumption
+context, with atomic consumption/revocation and independently retained evidence.
+New observations MUST NOT retroactively assign or verify old receipts.
+The live preflight MUST perform no DDL/DML, enrollment, capture, key rotation,
+network-source fetching or trust enrollment. PostgreSQL read-only transactions
+enforce this in addition to parameterized, bounded owner/source queries.
+
+**Repudiation.** Fixture signatures and unsigned historical reports cannot prove
+real human approval, current authority, trusted activation time or externally
+anchored revocation. Production admission MUST retain separately authenticated
+owner/reviewer decisions and a verifiable server activation/revocation record.
+The UI MUST describe preflight output as unsigned point-in-time metadata, not
+an authority credential or receipt-verification report.
+
+**Information disclosure.** Probing another source must not disclose its public
+key, owner, receipt payloads, trust file or existence. Queries MUST remain
+owner-scoped without a global/legacy fallback. Responses MUST expose no stored
+PEM, credentials, signatures, payloads or raw errors and MUST use private/no-store
+headers. Browser results MUST be discarded on owner change, sign-out, input
+change or unmount, including late token resolutions and late HTTP responses.
+No result persistence/export is introduced.
+
+**Denial of service.** Authenticated callers may send invalid pins, broad source
+lookups or repeated requests. The existing observer rate limiter applies;
+IDs/pins MUST be strictly bounded, queries return at most two active keys,
+and statement/lock timeouts bound database work. Errors/timeouts MUST return
+unavailability, not a successful absence result. Production ceremonies would
+add durable per-source quotas, concurrency limits, expiry recovery and
+retention/archival policy; the fixture's finite caps are not that implementation.
+
+### Review findings and release disposition
+
+These are **promotion blockers if the fixture model were deployed unchanged**,
+not claims that the dev-only prototype is a currently exposed live service.
+
+| Finding | Risk before production promotion | Disposition |
+| --- | --- | --- |
+| Fixture approval keys are not real owner/reviewer authentication | High: simulated authority could become a tenant/ownership bypass | Do not promote the fixture model; reuse verified cloud subject only for metadata lookup |
+| Caller-controlled simulated time | High: expiry/freshness could be manipulated | Production needs trusted server time, skew/restart recovery and a reviewed historical-time policy |
+| Activation/revocation and report lack independently anchored server authority | High: privileged rewrite or repudiation could defeat historical claims | Require a separately reviewed activation/revocation signature and external-retention design |
+| A signed observation hashes an unverified underlying receipt | High: old/foreign actions could be mislabeled as newly owned | Preserve `underlyingReceiptVerification: NOT_PERFORMED`; no retroactive receipt reassignment |
+| Local fixture filesystem/state protections are not production custody | High under a hostile local/privileged attacker: path races, permissive existing files, rollback and database rewrite are not qualified | Keep dev-only; design hardened local storage, recovery and independent anchors separately |
+| Fixture caps, synchronous crypto and key-revocation semantics are not production lifecycle policy | Medium/high availability and compromise-recovery risk | Require reviewed quotas, key compromise/rotation handling and measured load/recovery tests |
+
+**Allowed increment:** a live owner-authenticated metadata preflight only, with
+no authority-granting action. **Not approved/delivered:** production binding,
+source enrollment, local receipt acquisition, native integration, capture
+activation, live cryptographic qualification or historical owner migration.
+
+Detailed scope and test commands:
+[live integration](docs/governance-observer-live-integration.md).

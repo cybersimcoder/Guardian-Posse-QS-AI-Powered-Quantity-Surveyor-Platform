@@ -198,6 +198,8 @@ import type {
   NucleusFailureReportList,
   OTComplyReadObservationEnvelope,
   ObserveMacHubNetworkBody,
+  ObserverBindingPreflight,
+  ObserverBindingPreflightInput,
   ObserverDelegationInput,
   ObserverDelegationIssued,
   ObserverFeedPage,
@@ -285,6 +287,85 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getCheckObserverBindingPreflightUrl = () => {
+
+
+
+
+  return `/api/governance-observer/binding-preflight`
+}
+
+/**
+ * Requires a verified cloud owner session. Queries only that owner's active source keys in a read-only transaction. Ownerless, foreign and missing sources are indistinguishable. Does not enroll, acquire receipts, activate capture or grant authority.
+ * @summary Read-only live metadata preflight, never binding admission
+ */
+export const checkObserverBindingPreflight = async (observerBindingPreflightInput: ObserverBindingPreflightInput, options?: Parameters<typeof customFetch>[1]): Promise<ObserverBindingPreflight> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ObserverBindingPreflight>(getCheckObserverBindingPreflightUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(observerBindingPreflightInput)
+  }
+);}
+
+
+
+
+
+export const getCheckObserverBindingPreflightMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkObserverBindingPreflight>>, TError,CheckObserverBindingPreflightMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkObserverBindingPreflight>>, TError,CheckObserverBindingPreflightMutationVariables, TContext> => {
+
+const mutationKey = ['checkObserverBindingPreflight'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkObserverBindingPreflight>>, CheckObserverBindingPreflightMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  checkObserverBindingPreflight(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckObserverBindingPreflightMutationResult = NonNullable<Awaited<ReturnType<typeof checkObserverBindingPreflight>>>
+    export type CheckObserverBindingPreflightMutationBody = BodyType<ObserverBindingPreflightInput>
+    export type CheckObserverBindingPreflightMutationError = ErrorType<void>
+    export type CheckObserverBindingPreflightMutationVariables = {data: BodyType<ObserverBindingPreflightInput>}
+
+    /**
+ * @summary Read-only live metadata preflight, never binding admission
+ */
+export const useCheckObserverBindingPreflight = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkObserverBindingPreflight>>, TError,CheckObserverBindingPreflightMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof checkObserverBindingPreflight>>,
+        TError,
+        CheckObserverBindingPreflightMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCheckObserverBindingPreflightMutationOptions(options));
+    }
 
 export const getCreateObserverDelegationUrl = () => {
 

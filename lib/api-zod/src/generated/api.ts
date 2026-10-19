@@ -9,6 +9,41 @@ import * as zod from 'zod';
 
 
 /**
+ * Requires a verified cloud owner session. Queries only that owner's active source keys in a read-only transaction. Ownerless, foreign and missing sources are indistinguishable. Does not enroll, acquire receipts, activate capture or grant authority.
+ * @summary Read-only live metadata preflight, never binding admission
+ */
+export const checkObserverBindingPreflightBodySourceNodeIdMin = 2;
+export const checkObserverBindingPreflightBodySourceNodeIdMax = 128;
+
+
+export const checkObserverBindingPreflightBodySourceNodeIdRegExp = new RegExp('^[A-Za-z0-9._:-]{2,128}$');
+export const checkObserverBindingPreflightBodyExpectedSpkiSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const CheckObserverBindingPreflightBody = zod.object({
+  "sourceNodeId": zod.string().min(checkObserverBindingPreflightBodySourceNodeIdMin).max(checkObserverBindingPreflightBodySourceNodeIdMax).regex(checkObserverBindingPreflightBodySourceNodeIdRegExp),
+  "expectedSpkiSha256": zod.string().regex(checkObserverBindingPreflightBodyExpectedSpkiSha256RegExp)
+})
+
+export const CheckObserverBindingPreflightResponse = zod.object({
+  "schema": zod.enum(['gp-observer-live-preflight-v1']),
+  "stage": zod.enum(['LIVE_METADATA_PREFLIGHT']),
+  "checkedAt": zod.date(),
+  "sourceNodeId": zod.string(),
+  "sourceState": zod.enum(['OWNER_SCOPED_METADATA_MATCH', 'NOT_OWNED_OR_UNAVAILABLE', 'AMBIGUOUS_ACTIVE_KEYS', 'PIN_MISMATCH', 'INVALID_KEY_METADATA']),
+  "operationalStatus": zod.enum(['NOT_QUALIFIED']),
+  "admission": zod.enum(['BLOCKED']),
+  "mutationsPerformed": zod.literal(false),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "checks": zod.array(zod.object({
+  "id": zod.string(),
+  "status": zod.enum(['CONFIRMED', 'NOT_CONFIRMED', 'NOT_IMPLEMENTED', 'NOT_EVALUATED']),
+  "detail": zod.string()
+}))
+})
+
+
+/**
  * Requires the existing verified cloud Pi owner session. Never assigns legacy VeriGate ownership. Token is returned once; no target actions are permitted.
  * @summary Delegate one cloud owner's Pi metadata stream to a read-only observer
  */

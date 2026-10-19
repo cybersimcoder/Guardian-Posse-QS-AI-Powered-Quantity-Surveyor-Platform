@@ -15,6 +15,19 @@ the owner-bound Pi evidence path, despite VeriGate being the ultimate core goal.
 
 **How to apply:** Preserve existing global admin history separately. Admit
 future VeriGate sources only through an explicit authoritative ownership path.
+Beginning live integration is not authorization to promote the fixture binding
+model or grant production admission. Owner-scoped registry matches remain metadata
+only; do not reveal legacy/foreign source existence through owner-only preflight.
+
+**Why:** A supplied public fingerprint and authenticated cloud account do not
+prove source custody, independent approval or authority over NULL-owner history.
+The fixture model's approvals, simulated clock and mutable state cannot fill
+those gaps merely by being connected to an API.
+
+**How to apply:** Keep initial live adapters read-only and admission blocked.
+Any production ceremony, local acquisition, host adapter or capture needs its own
+reviewed evidence and scope. Metadata lookup must not create those effects.
+
 Do not manufacture a tenant migration or join native platform accounts to cloud
 subjects.
 

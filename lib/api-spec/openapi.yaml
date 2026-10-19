@@ -48,6 +48,35 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /governance-observer/binding-preflight:
+    post:
+      operationId: checkObserverBindingPreflight
+      tags: [GovernanceObserver]
+      summary: Read-only live metadata preflight, never binding admission
+      description: Requires a verified cloud owner session. Queries only that owner's active source keys in a read-only transaction. Ownerless, foreign and missing sources are indistinguishable. Does not enroll, acquire receipts, activate capture or grant authority.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObserverBindingPreflightInput'
+      responses:
+        '200':
+          description: Unsigned metadata assessment; admission always remains blocked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObserverBindingPreflight'
+        '400':
+          description: Invalid input; only source ID and expected public fingerprint accepted
+        '401':
+          description: Verified sign-in required
+        '403':
+          description: Cloud owner identity required
+        '429':
+          description: Rate limited
+        '503':
+          description: Metadata unavailable; never treated as absence or success
   /governance-observer/delegations:
     post:
       operationId: createObserverDelegation
@@ -4896,6 +4925,59 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    ObserverBindingPreflightInput:
+      type: object
+      additionalProperties: false
+      required: [sourceNodeId, expectedSpkiSha256]
+      properties:
+        sourceNodeId:
+          type: string
+          minLength: 2
+          maxLength: 128
+          pattern: '^[A-Za-z0-9._:-]{2,128}$'
+        expectedSpkiSha256:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+    ObserverBindingGate:
+      type: object
+      required: [id, status, detail]
+      properties:
+        id: { type: string }
+        status:
+          type: string
+          enum: [CONFIRMED, NOT_CONFIRMED, NOT_IMPLEMENTED, NOT_EVALUATED]
+        detail: { type: string }
+    ObserverBindingPreflight:
+      type: object
+      required: [schema, stage, checkedAt, sourceNodeId, sourceState, operationalStatus, admission, mutationsPerformed, underlyingReceiptVerification, checks]
+      properties:
+        schema:
+          type: string
+          enum: [gp-observer-live-preflight-v1]
+        stage:
+          type: string
+          enum: [LIVE_METADATA_PREFLIGHT]
+        checkedAt: { type: string, format: date-time }
+        sourceNodeId: { type: string }
+        sourceState:
+          type: string
+          enum: [OWNER_SCOPED_METADATA_MATCH, NOT_OWNED_OR_UNAVAILABLE, AMBIGUOUS_ACTIVE_KEYS, PIN_MISMATCH, INVALID_KEY_METADATA]
+        operationalStatus:
+          type: string
+          enum: [NOT_QUALIFIED]
+        admission:
+          type: string
+          enum: [BLOCKED]
+        mutationsPerformed:
+          type: boolean
+          enum: [false]
+        underlyingReceiptVerification:
+          type: string
+          enum: [NOT_PERFORMED]
+        checks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ObserverBindingGate'
     ObserverRevisionSource:
       type: object
       required: [id, sourceNodeId, streamId, createdAt, expiresAt, closedAt, closeReason, sequence, captureStatus]

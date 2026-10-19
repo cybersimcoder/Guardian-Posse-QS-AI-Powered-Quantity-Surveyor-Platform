@@ -5,6 +5,92 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface ObserverBindingPreflightInput {
+  /**
+     * @minLength 2
+     * @maxLength 128
+     * @pattern ^[A-Za-z0-9._:-]{2,128}$
+     */
+  sourceNodeId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  expectedSpkiSha256: string;
+}
+
+export type ObserverBindingGateStatus = typeof ObserverBindingGateStatus[keyof typeof ObserverBindingGateStatus];
+
+
+export const ObserverBindingGateStatus = {
+  CONFIRMED: 'CONFIRMED',
+  NOT_CONFIRMED: 'NOT_CONFIRMED',
+  NOT_IMPLEMENTED: 'NOT_IMPLEMENTED',
+  NOT_EVALUATED: 'NOT_EVALUATED',
+} as const;
+
+export interface ObserverBindingGate {
+  id: string;
+  status: ObserverBindingGateStatus;
+  detail: string;
+}
+
+export type ObserverBindingPreflightSchema = typeof ObserverBindingPreflightSchema[keyof typeof ObserverBindingPreflightSchema];
+
+
+export const ObserverBindingPreflightSchema = {
+  'gp-observer-live-preflight-v1': 'gp-observer-live-preflight-v1',
+} as const;
+
+export type ObserverBindingPreflightStage = typeof ObserverBindingPreflightStage[keyof typeof ObserverBindingPreflightStage];
+
+
+export const ObserverBindingPreflightStage = {
+  LIVE_METADATA_PREFLIGHT: 'LIVE_METADATA_PREFLIGHT',
+} as const;
+
+export type ObserverBindingPreflightSourceState = typeof ObserverBindingPreflightSourceState[keyof typeof ObserverBindingPreflightSourceState];
+
+
+export const ObserverBindingPreflightSourceState = {
+  OWNER_SCOPED_METADATA_MATCH: 'OWNER_SCOPED_METADATA_MATCH',
+  NOT_OWNED_OR_UNAVAILABLE: 'NOT_OWNED_OR_UNAVAILABLE',
+  AMBIGUOUS_ACTIVE_KEYS: 'AMBIGUOUS_ACTIVE_KEYS',
+  PIN_MISMATCH: 'PIN_MISMATCH',
+  INVALID_KEY_METADATA: 'INVALID_KEY_METADATA',
+} as const;
+
+export type ObserverBindingPreflightOperationalStatus = typeof ObserverBindingPreflightOperationalStatus[keyof typeof ObserverBindingPreflightOperationalStatus];
+
+
+export const ObserverBindingPreflightOperationalStatus = {
+  NOT_QUALIFIED: 'NOT_QUALIFIED',
+} as const;
+
+export type ObserverBindingPreflightAdmission = typeof ObserverBindingPreflightAdmission[keyof typeof ObserverBindingPreflightAdmission];
+
+
+export const ObserverBindingPreflightAdmission = {
+  BLOCKED: 'BLOCKED',
+} as const;
+
+export type ObserverBindingPreflightUnderlyingReceiptVerification = typeof ObserverBindingPreflightUnderlyingReceiptVerification[keyof typeof ObserverBindingPreflightUnderlyingReceiptVerification];
+
+
+export const ObserverBindingPreflightUnderlyingReceiptVerification = {
+  NOT_PERFORMED: 'NOT_PERFORMED',
+} as const;
+
+export interface ObserverBindingPreflight {
+  schema: ObserverBindingPreflightSchema;
+  stage: ObserverBindingPreflightStage;
+  checkedAt: string;
+  sourceNodeId: string;
+  sourceState: ObserverBindingPreflightSourceState;
+  operationalStatus: ObserverBindingPreflightOperationalStatus;
+  admission: ObserverBindingPreflightAdmission;
+  mutationsPerformed: false;
+  underlyingReceiptVerification: ObserverBindingPreflightUnderlyingReceiptVerification;
+  checks: ObserverBindingGate[];
+}
+
 export type ObserverRevisionSourceCaptureStatus = typeof ObserverRevisionSourceCaptureStatus[keyof typeof ObserverRevisionSourceCaptureStatus];
 
 

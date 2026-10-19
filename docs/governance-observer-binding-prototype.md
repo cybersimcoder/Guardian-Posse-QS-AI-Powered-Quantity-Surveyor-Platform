@@ -145,6 +145,10 @@ production records. The production guard is not weakened.
 
 ## Remaining gates
 
+The [focused threat review and first live metadata preflight](governance-observer-live-integration.md)
+are now separate from this fixture model. Starting that read-only integration
+does not promote fixture keys, clocks, reports or approvals into production authority.
+
 Before production implementation, review the proposed protocol and threat model:
 authenticate real approvals, establish production authority, independently
 witness local identity, approve custody/retention, pin the server's authority,
