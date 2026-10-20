@@ -2637,6 +2637,27 @@ import crypto from "node:crypto";
 import fs     from "node:fs";
 import { execSync } from "node:child_process";
 
+// Temporary containment profile. No environment variable unlocks active tools.
+// Signed dispatch and running-job revocation need separate qualification.
+function readinessCommandAllowed(command) {
+  return command === "status_check";
+}
+if (process.argv.includes("--readiness-self-test")) {
+  const denied = ["pcap_start","pcap_stop","nmap_scan","arp_harvest","l2_harvest",
+    "ping_host","port_check","wifi_scan","pineapple_scan","sharkjack_capture",
+    "bunny_run","create_engagement","ls_engagement","hak5_status","unknown"];
+  if (!readinessCommandAllowed("status_check") ||
+      denied.some(readinessCommandAllowed)) throw new Error("readiness guard failed");
+  let captureDenied = false;
+  try { await pcapSnapshot(); } catch (error) {
+    captureDenied = error?.message === "packet_capture_blocked_readiness_only";
+  }
+  if (!captureDenied) throw new Error("capture guard failed");
+  console.log(JSON.stringify({profile:"readiness-only",selfTest:"PASS",
+    activeExecution:false,automaticCapture:false,networkRequests:0}));
+  process.exit(0);
+}
+
 const GP_BASE  = process.env.GP_BASE         || "http://localhost:8080";
 const API_KEY  = process.env.PENTEST_API_KEY || "";
 const PI2_ENROLLMENT_FILE = process.env.PI2_ENROLLMENT_FILE || "/var/lib/sovereignpi-pi2/enrollment.json";
@@ -2706,12 +2727,14 @@ async function apiPost(path, body) {
     const r = await fetch(\`\${GP_BASE}/api-server\${path}\`, {
       method:"POST", headers:AUTH, body:JSON.stringify(body), signal:AbortSignal.timeout(12_000),
     });
+    if (!r.ok) return null;
     return r.json().catch(() => ({}));
   } catch { return null; }
 }
 async function apiGet(path) {
   try {
     const r = await fetch(\`\${GP_BASE}/api-server\${path}\`, { headers:AUTH, signal:AbortSignal.timeout(12_000) });
+    if (!r.ok) return null;
     return r.json().catch(() => ({}));
   } catch { return null; }
 }
@@ -2788,20 +2811,16 @@ async function l2Harvest() {
   } catch(e) { await emit("l2_harvest",{error:String(e),iface:IFACE}); return {ok:false,error:String(e)}; }
 }
 async function pcapSnapshot() {
-  fs.mkdirSync(PCAP_DIR,{recursive:true});
-  const ts=new Date().toISOString().replace(/[:.]/g,"-"), file=\`\${PCAP_DIR}/ptp-\${ts}.pcap\`;
-  try {
-    execSync(\`timeout 15 tcpdump -i \${IFACE} -w \${file} 2>/dev/null; true\`,{timeout:20_000});
-    const size=fs.existsSync(file)?fs.statSync(file).size:0;
-    const hash=size>0?crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"):"empty";
-    await emit("pcap_snapshot",{file,sizeBytes:size,sha256:hash,iface:IFACE,durationSecs:15});
-    return {ok:true,file,sizeBytes:size,sha256:hash};
-  } catch(e){ await emit("pcap_snapshot",{error:String(e),iface:IFACE}); return {ok:false,error:String(e)}; }
+  throw new Error("packet_capture_blocked_readiness_only");
 }
 
 async function executeCmd(cmd) {
   const { cmdId, command, params = {} } = cmd;
   console.log(\`[C2] \${command} (\${cmdId})\`);
+  if (!readinessCommandAllowed(command)) {
+    await postCommandResult(cmd, "error", "active_execution_blocked_readiness_only");
+    return;
+  }
   if (localStopRequested()) {
     await postCommandResult(cmd, "error", "executor_stop_latch_present");
     console.warn("[C2] local stop latch present; command not started");
@@ -2888,7 +2907,7 @@ async function executeCmd(cmd) {
         break;
       }
       case "status_check":
-        result = JSON.stringify({nodeId:NODE_ID,platform:PLATFORM,iface:IFACE,uptime:process.uptime(),hak5Devices:getHak5Devices(),currentEid,agentVersion:"1.1"},null,2);
+        result = JSON.stringify({nodeId:NODE_ID,platform:PLATFORM,iface:IFACE,uptime:process.uptime(),hak5Devices:getHak5Devices(),currentEid,agentVersion:"1.2-readiness-only",executionProfile:"readiness-only",activeExecution:false},null,2);
         break;
       default:
         result = \`Ack: '\${command}' received, no local executor — PTSC2-CR issued.\`;
@@ -2916,16 +2935,15 @@ async function checkin() {
   const data = await apiPost("/api/pentest-pi/node/checkin",{
     nodeId:NODE_ID, platform:PLATFORM,
     hostname:execSync("hostname -s 2>/dev/null||hostname",{encoding:"utf8",timeout:2000}).trim(),
-    iface:IFACE, hak5Devices:getHak5Devices(), engagementId:currentEid||undefined, agentVersion:"1.1",
+    iface:IFACE, hak5Devices:getHak5Devices(), engagementId:currentEid||undefined, agentVersion:"1.2-readiness-only",
   });
   if (data?.pendingCommands > 0) { console.log(\`[PTP] \${data.pendingCommands} pending C2 cmd(s)\`); await pollC2(); }
 }
 
-console.log(\`[PTP] Guardian Posse™ Pen Testing Pi Agent v1.1 · \${NODE_ID} · Hub: \${GP_BASE}\`);
+console.log(\`[PTP] Guardian Posse™ Pen Testing Pi Agent · READINESS ONLY · \${NODE_ID} · Hub: \${GP_BASE}\`);
 console.log(\`[PTP] C2 poll: \${C2_MS}ms · Telemetry: \${POLL_MS}ms\`);
-void checkin(); void l2Harvest();
-setInterval(()=>{ void checkHak5(); void l2Harvest(); }, POLL_MS);
-setInterval(()=>void pcapSnapshot(), 5*60_000);
+void checkin();
+setInterval(()=>{ void checkHak5(); }, POLL_MS);
 setInterval(()=>void pollC2(), C2_MS);
 setInterval(()=>void checkin(), 30_000);
 AGENT
@@ -2976,7 +2994,8 @@ fi
 rm -f "$GP_ARC_TMP"
 
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "  ✓ Pen Testing Pi ready — Node: \${NODE_ID}"
+echo "  Readiness-only Pi source installed — Node: \${NODE_ID}"
+echo "  ACTIVE PENTESTING BLOCKED — no scheduled capture or neighbor harvesting"
 echo "  1. Edit /etc/gp/pentest.env — confirm GP_BASE + PENTEST_API_KEY"
 echo "  2. sudo systemctl start gp-pentest-pi"
 echo "  3. Logs: journalctl -u gp-pentest-pi -f"
