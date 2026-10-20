@@ -7,8 +7,8 @@ from pathlib import Path
 import shlex
 
 
-def build(target):
-    target = str(ipaddress.IPv4Address(target))
+def build(target, services_only=False):
+    target = str(ipaddress.IPv4Address(target)) if not services_only else None
     here = Path(__file__).parent
     support = (here / "pi2-target-connect-check.py").read_bytes()
     main = (here / "pi2-macbook-pcap.py").read_bytes()
@@ -28,16 +28,22 @@ def build(target):
     ast.parse(body)
     ast.parse(main)
     ast.parse(support)
-    args = shlex.join(["--run", "--target", target, "--install-missing", "--activate-gp-services"])
+    arguments = (["--services-only"] if services_only else
+                 ["--run", "--target", target, "--install-missing", "--activate-gp-services"])
+    args = shlex.join(arguments)
     return f"sudo /usr/bin/python3 -I - {args} <<'GP_MACBOOK_CAPTURE'\n{body}\nGP_MACBOOK_CAPTURE\n"
 
 
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", required=True)
+    parser.add_argument("--target")
+    parser.add_argument("--services-only", action="store_true")
     args = parser.parse_args()
-    output = Path("generated-artifacts/pi2-macbook-capture-console.sh")
+    if not args.services_only and not args.target:
+        parser.error("--target is required for capture")
+    name = "pi2-services-on-console.sh" if args.services_only else "pi2-macbook-capture-console.sh"
+    output = Path("generated-artifacts") / name
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(build(args.target))
+    output.write_text(build(args.target, args.services_only))
     print(output)

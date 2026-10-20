@@ -68,3 +68,13 @@ authorized router/mirror/TAP/endpoint vantage.
 Tests use isolated packet fixtures and mocked apt/systemd; they never scan or
 capture from the workspace. Native lifecycle, dependency and PCAP acceptance
 remain pending the operator's actual run.
+
+If capture succeeds but service activation is incomplete, do not rerun or replace
+the capture. Build a services-only console with
+`build-pi2-macbook-capture.py --services-only`, producing
+`generated-artifacts/pi2-services-on-console.sh`. It retries only the already
+authorized GP service activation. It never starts a capture, installs packages,
+changes enrollment or modifies retained packet evidence. Failures include a fixed
+`failedCheck` stage plus safe source-file metadata, hash and entrypoint-match
+booleans; raw arguments, environment files and arbitrary exception text stay
+private. Do not bypass a failed source or entrypoint check.

@@ -120,7 +120,47 @@ class CaptureTests(unittest.TestCase):
                 patch.object(pcap, "protected_bytes", return_value=b"not-the-pinned-source"):
             result = pcap.activate_services()
         self.assertEqual(result["gp-pentest-pi.service"]["status"], "NOT_ACTIVATED")
+        self.assertEqual(result["gp-pentest-pi.service"]["failedCheck"], "pentest_source_hash")
         self.assertFalse(any("gp-pentest-pi.service" in call.args[0] for call in command.call_args_list))
+
+    def test_source_permission_failure_is_named_and_does_not_start_agent(self):
+        state = {"LoadState": "loaded", "ActiveState": "inactive", "UnitFileState": "enabled"}
+        with patch.object(pcap, "snapshot", return_value=state), \
+                patch.object(pcap, "command") as command, \
+                patch.object(pcap, "protected_bytes", side_effect=ValueError("private-error-fixture")):
+            report = pcap.activate_services()["gp-pentest-pi.service"]
+        self.assertEqual(report["failedCheck"], "pentest_source_read")
+        self.assertNotIn("private-error-fixture", json.dumps(report))
+        self.assertFalse(any("gp-pentest-pi.service" in call.args[0] for call in command.call_args_list))
+
+    def test_unexpected_entrypoint_reports_booleans_not_private_argv(self):
+        state = {"LoadState": "loaded", "ActiveState": "inactive", "UnitFileState": "enabled",
+                 "ExecStart": "{ path=/usr/bin/node ; argv[]=/usr/bin/node private-argument-fixture ; }"}
+        with patch.object(pcap, "snapshot", return_value=state), \
+                patch.object(pcap, "command"), \
+                patch.object(pcap, "protected_bytes", return_value=b"fixture"), \
+                patch.object(pcap.hashlib, "sha256") as digest:
+            digest.return_value.hexdigest.return_value = pcap.AGENT_PIN
+            report = pcap.activate_services()["gp-pentest-pi.service"]
+        self.assertEqual(report["failedCheck"], "pentest_entrypoint")
+        self.assertTrue(report["entrypointChecks"]["executableMatches"])
+        self.assertFalse(report["entrypointChecks"]["argvMatches"])
+        self.assertNotIn("private-argument-fixture", json.dumps(report))
+
+    def test_services_only_never_captures_installs_or_changes_evidence(self):
+        with patch.object(pcap.os, "geteuid", return_value=0), \
+                patch.object(pcap.platform, "machine", return_value="aarch64"), \
+                patch.object(pcap, "activate_services", return_value={u: {"status": "ON"} for u in pcap.UNITS}), \
+                patch.object(pcap, "run") as capture, \
+                patch.object(pcap, "tools") as tools, \
+                patch.object(pcap, "install_native_sources") as install:
+            result = pcap.services_only()
+        self.assertEqual(result["status"], "ALL_THREE_SERVICES_ON")
+        self.assertFalse(result["captureStarted"])
+        self.assertFalse(result["existingPacketEvidenceModified"])
+        capture.assert_not_called()
+        tools.assert_not_called()
+        install.assert_not_called()
 
     def test_dependency_install_is_only_missing_capture_packages(self):
         def which(name):

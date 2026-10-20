@@ -132,31 +132,66 @@ def public_state(value):
 def activate_services():
     results = {}
     for unit in UNITS:
+        step, diagnostics = "unit_availability", {}
         try:
             before = snapshot(unit)
             if before.get("LoadState") != "loaded" or before.get("UnitFileState") == "masked":
                 raise ValueError("Existing unit unavailable; no replacement or unmasking permitted")
             if unit == "gp-pentest-pi.service":
-                if hashlib.sha256(protected_bytes(AGENT, 2 * 1024 * 1024)).hexdigest() != AGENT_PIN:
+                step = "pentest_source_read"
+                try:
+                    info = AGENT.lstat()
+                    diagnostics["agentFile"] = {
+                        "regular": stat.S_ISREG(info.st_mode), "ownerUid": info.st_uid,
+                        "mode": oct(info.st_mode & 0o777), "bytes": info.st_size}
+                except OSError:
+                    diagnostics["agentFile"] = {"metadataAvailable": False}
+                actual_hash = hashlib.sha256(protected_bytes(AGENT, 2 * 1024 * 1024)).hexdigest()
+                diagnostics["agentSha256"] = actual_hash
+                diagnostics["agentHashMatches"] = actual_hash == AGENT_PIN
+                step = "pentest_source_hash"
+                if actual_hash != AGENT_PIN:
                     raise ValueError("Pentest source pin mismatch")
+                step = "pentest_entrypoint"
                 entry = before.get("ExecStart", "")
                 executable = re.search(r"\bpath=([^ ;]+)", entry)
                 argv = re.search(r"argv\[\]=(.*?) ;", entry)
+                parsed_argv = shlex.split(argv[1]) if argv else []
+                diagnostics["entrypointChecks"] = {
+                    "executableMatches": bool(executable and executable[1] == "/usr/bin/node"),
+                    "argvMatches": parsed_argv == ["/usr/bin/node", str(AGENT)],
+                    "argvCount": len(parsed_argv)}
                 if (not executable or executable[1] != "/usr/bin/node" or not argv or
-                        shlex.split(argv[1]) != ["/usr/bin/node", str(AGENT)]):
+                        parsed_argv != ["/usr/bin/node", str(AGENT)]):
                     raise ValueError("Unexpected pentest entrypoint")
+            step = "enable_boot_startup"
             command(["/usr/bin/systemctl", "enable", unit])
             # Do not restart an active sender or interrupt its signed chain.
             if before.get("ActiveState") != "active":
+                step = "start_stopped_service"
                 command(["/usr/bin/systemctl", "start", unit], timeout=35)
+            step = "service_readback"
             after = snapshot(unit)
             ready = (after.get("ActiveState") == "active" and
                      after.get("UnitFileState") in ("enabled", "enabled-runtime") and
                      after.get("MainPID", "0") != "0")
-            results[unit] = {"status": "ON" if ready else "NOT_READY", **public_state(after)}
+            results[unit] = {"status": "ON" if ready else "NOT_READY", **public_state(after), **diagnostics}
         except Exception as error:
-            results[unit] = {"status": "NOT_ACTIVATED", "reason": type(error).__name__}
+            results[unit] = {"status": "NOT_ACTIVATED", "failedCheck": step,
+                             "reason": type(error).__name__, **diagnostics}
+            if isinstance(error, CommandError):
+                results[unit].update(failedProgram=error.program, exitCode=error.code)
     return results
+
+
+def services_only():
+    if os.geteuid() != 0 or sys.platform != "linux" or platform.machine() not in ("arm64", "aarch64"):
+        raise ValueError("Run only with approved administrator access on ARM64 Pi2")
+    services = activate_services()
+    return {"status": "ALL_THREE_SERVICES_ON" if all(
+        value["status"] == "ON" for value in services.values()) else "SERVICE_ACTIVATION_INCOMPLETE",
+        "services": services, "captureStarted": False, "scanStarted": False,
+        "existingPacketEvidenceModified": False}
 
 
 def tools(install_missing):
@@ -371,13 +406,17 @@ def run(target, install_missing=False, services=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run", action="store_true")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--run", action="store_true")
+    action.add_argument("--services-only", action="store_true")
     parser.add_argument("--target")
     parser.add_argument("--install-missing", action="store_true")
     parser.add_argument("--activate-gp-services", action="store_true")
     args = parser.parse_args()
     try:
-        report = run(args.target, args.install_missing, args.activate_gp_services) if args.run else {"status": "NO_ACTION"}
+        report = (services_only() if args.services_only else
+                  run(args.target, args.install_missing, args.activate_gp_services) if args.run else
+                  {"status": "NO_ACTION"})
     except Exception as error:
         report = {"status": "CAPTURE_NOT_STARTED", "reason": type(error).__name__}
         if isinstance(error, CommandError):
