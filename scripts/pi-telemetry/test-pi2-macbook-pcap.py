@@ -35,6 +35,74 @@ def fixture(frames, link=1, endian="<", original=None):
 
 
 class CaptureTests(unittest.TestCase):
+    def test_permission_repair_only_changes_metadata_of_exact_reviewed_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "agent.js"
+            data = b"reviewed-readiness-fixture"
+            target.write_bytes(data)
+            target.chmod(0o664)
+            changed = [False]
+            original_fstat = pcap.os.fstat
+            def info(fd):
+                value = original_fstat(fd)
+                fields = {key: getattr(value, key) for key in (
+                    "st_mode", "st_size", "st_dev", "st_ino", "st_nlink")}
+                return SimpleNamespace(**fields, st_uid=0 if changed[0] else 1000,
+                                       st_gid=0 if changed[0] else 1000)
+            def chown(fd, uid, gid):
+                self.assertEqual((uid, gid), (0, 0))
+                changed[0] = True
+            with patch.object(pcap.os, "fstat", side_effect=info), \
+                    patch.object(pcap.os, "fchown", side_effect=chown) as owner:
+                result = pcap.repair_agent_permissions(target, pcap.hashlib.sha256(data).hexdigest())
+            owner.assert_called_once()
+            self.assertEqual(result["before"]["ownerUid"], 1000)
+            self.assertEqual(result["after"]["mode"], "0o644")
+            self.assertTrue(result["sourceBytesUnchanged"])
+            self.assertEqual(target.read_bytes(), data)
+
+    def test_permission_repair_refuses_changed_source_without_any_metadata_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "agent.js"
+            target.write_bytes(b"unreviewed-code")
+            with patch.object(pcap.os, "fchown") as owner, patch.object(pcap.os, "fchmod") as mode:
+                with self.assertRaises(ValueError):
+                    pcap.repair_agent_permissions(target)
+            owner.assert_not_called()
+            mode.assert_not_called()
+
+    def test_permission_repair_rejects_symlinks_and_hardlinks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "agent.js"
+            target.write_bytes(b"fixture")
+            link = Path(directory) / "link.js"
+            link.symlink_to(target)
+            with self.assertRaises(OSError):
+                pcap.repair_agent_permissions(link)
+            link.unlink()
+            pcap.os.link(target, link)
+            with self.assertRaises(ValueError):
+                pcap.repair_agent_permissions(target, pcap.hashlib.sha256(b"fixture").hexdigest())
+
+    def test_permission_repair_never_touches_a_running_pentest_agent(self):
+        state = {"LoadState": "loaded", "ActiveState": "active", "UnitFileState": "enabled", "MainPID": "123"}
+        with patch.object(pcap, "snapshot", return_value=state), \
+                patch.object(pcap, "command"), \
+                patch.object(pcap, "repair_agent_permissions") as repair:
+            report = pcap.activate_services(True)["gp-pentest-pi.service"]
+        self.assertEqual(report["failedCheck"], "pentest_permission_repair")
+        repair.assert_not_called()
+
+    def test_failed_permission_repair_does_not_start_pentest_agent(self):
+        state = {"LoadState": "loaded", "ActiveState": "inactive", "UnitFileState": "enabled", "MainPID": "0"}
+        with patch.object(pcap, "snapshot", return_value=state), \
+                patch.object(pcap, "command") as command, \
+                patch.object(pcap, "repair_agent_permissions", side_effect=ValueError("do-not-print-this")):
+            report = pcap.activate_services(True)["gp-pentest-pi.service"]
+        self.assertEqual(report["failedCheck"], "pentest_permission_repair")
+        self.assertNotIn("do-not-print-this", json.dumps(report))
+        self.assertFalse(any("gp-pentest-pi.service" in call.args[0] for call in command.call_args_list))
+
     def test_handshake_map_does_not_expose_payload(self):
         data = fixture([packet(payload=b"sensitive-fixture"),
                         packet(TARGET, SOURCE, 8080, 42000, 0x12)])

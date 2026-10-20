@@ -78,3 +78,14 @@ changes enrollment or modifies retained packet evidence. Failures include a fixe
 `failedCheck` stage plus safe source-file metadata, hash and entrypoint-match
 booleans; raw arguments, environment files and arbitrary exception text stay
 private. Do not bypass a failed source or entrypoint check.
+
+For the specifically observed UID-1000, mode-0664 source ownership mismatch,
+`--services-only --repair-pentest-permissions` builds
+`generated-artifacts/pi2-services-repair-console.sh`. This explicitly requests a
+metadata-only repair of the stopped pentest agent: bounded no-follow regular-file
+read, exact reviewed hash, single hardlink, stable inode, then root:root ownership
+and 0644 mode through the held file descriptor. Bytes and metadata are rechecked
+before the ordinary activation gates. It does not replace source, recursively
+change directories, read configuration/keys or modify packet evidence. A different
+hash or failed readback leaves the service unstarted. This is a field repair,
+not signed release qualification or proof of all surrounding filesystem security.

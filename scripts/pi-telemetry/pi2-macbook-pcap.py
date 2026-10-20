@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Explicitly approved, bounded native Pi2 capture; raw bytes stay on the Pi."""
 import argparse
+import fcntl
 from datetime import datetime, timezone
 import hashlib
 import importlib.util
@@ -60,7 +61,8 @@ def protected_bytes(path, limit):
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, "rb") as stream:
         info = os.fstat(stream.fileno())
-        if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_size > limit:
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or
+                info.st_mode & 0o022 or info.st_size > limit):
             raise ValueError("Unsafe or oversized local evidence")
         value = stream.read(limit + 1)
     if len(value) > limit:
@@ -129,7 +131,39 @@ def public_state(value):
     return result
 
 
-def activate_services():
+def repair_agent_permissions(path=AGENT, expected=AGENT_PIN):
+    """Metadata-only repair of exact reviewed bytes; never replace the source."""
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        before = os.fstat(stream.fileno())
+        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size > 2 * 1024 * 1024:
+            raise ValueError("Expected a bounded, unaliased regular agent source")
+        data = stream.read(2 * 1024 * 1024 + 1)
+        if len(data) > 2 * 1024 * 1024 or hashlib.sha256(data).hexdigest() != expected:
+            raise ValueError("Source differs; no permission change permitted")
+        current = path.lstat()
+        if (current.st_dev, current.st_ino) != (before.st_dev, before.st_ino):
+            raise ValueError("Agent path changed; no permission change permitted")
+        os.fchown(stream.fileno(), 0, 0)
+        os.fchmod(stream.fileno(), 0o644)
+        os.fsync(stream.fileno())
+        after = os.fstat(stream.fileno())
+        current = path.lstat()
+        stream.seek(0)
+        unchanged = hashlib.sha256(stream.read(2 * 1024 * 1024 + 1)).hexdigest() == expected
+        if (not unchanged or after.st_uid != 0 or after.st_gid != 0 or
+                stat.S_IMODE(after.st_mode) != 0o644 or
+                (current.st_dev, current.st_ino) != (after.st_dev, after.st_ino)):
+            raise ValueError("Permission repair readback failed; do not start agent")
+        return {"status": "REPAIRED", "sourceBytesUnchanged": True,
+                "before": {"ownerUid": before.st_uid, "groupGid": before.st_gid,
+                           "mode": oct(stat.S_IMODE(before.st_mode))},
+                "after": {"ownerUid": after.st_uid, "groupGid": after.st_gid,
+                          "mode": oct(stat.S_IMODE(after.st_mode))}}
+
+
+def activate_services(repair_permissions=False):
     results = {}
     for unit in UNITS:
         step, diagnostics = "unit_availability", {}
@@ -138,6 +172,11 @@ def activate_services():
             if before.get("LoadState") != "loaded" or before.get("UnitFileState") == "masked":
                 raise ValueError("Existing unit unavailable; no replacement or unmasking permitted")
             if unit == "gp-pentest-pi.service":
+                if repair_permissions:
+                    step = "pentest_permission_repair"
+                    if before.get("ActiveState") != "inactive" or before.get("MainPID") != "0":
+                        raise ValueError("Permission repair requires the pentest agent stopped")
+                    diagnostics["permissionRepair"] = repair_agent_permissions()
                 step = "pentest_source_read"
                 try:
                     info = AGENT.lstat()
@@ -184,10 +223,10 @@ def activate_services():
     return results
 
 
-def services_only():
+def services_only(repair_permissions=False):
     if os.geteuid() != 0 or sys.platform != "linux" or platform.machine() not in ("arm64", "aarch64"):
         raise ValueError("Run only with approved administrator access on ARM64 Pi2")
-    services = activate_services()
+    services = activate_services(True) if repair_permissions else activate_services()
     return {"status": "ALL_THREE_SERVICES_ON" if all(
         value["status"] == "ON" for value in services.values()) else "SERVICE_ACTIVATION_INCOMPLETE",
         "services": services, "captureStarted": False, "scanStarted": False,
@@ -412,9 +451,12 @@ if __name__ == "__main__":
     parser.add_argument("--target")
     parser.add_argument("--install-missing", action="store_true")
     parser.add_argument("--activate-gp-services", action="store_true")
+    parser.add_argument("--repair-pentest-permissions", action="store_true")
     args = parser.parse_args()
+    if args.repair_pentest_permissions and not args.services_only:
+        parser.error("--repair-pentest-permissions requires --services-only")
     try:
-        report = (services_only() if args.services_only else
+        report = (services_only(args.repair_pentest_permissions) if args.services_only else
                   run(args.target, args.install_missing, args.activate_gp_services) if args.run else
                   {"status": "NO_ACTION"})
     except Exception as error:
