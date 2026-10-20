@@ -30,3 +30,14 @@ not GP invoking Zo with a full-access Zo API token.
 **How to apply:** Do not request a Zo API token for GP/Replit or build the reverse
 connection by default. Any future GP read capability issued to Zo must remain
 owner/source-bound, short-lived, revocable and separately disclosure-approved.
+
+The Zo/SpiderClaw integration must augment the Pis' cybersecurity work, not
+repurpose the working fleet as general-purpose Zo workers.
+
+**Why:** On 2026-10-20 the operator reaffirmed that the Pis should continue to
+serve cybersecurity roles while improving their Zo and SpiderClaw evidence flow.
+
+**How to apply:** Preserve the existing role and identity boundaries in
+`kojiehub-two-pi-identity.md`. Enhance the existing collectors and evidence
+adapters rather than replacing the installation or inferring permission for
+new network services from a broad integration request.
