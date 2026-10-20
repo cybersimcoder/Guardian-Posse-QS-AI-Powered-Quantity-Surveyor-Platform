@@ -161,6 +161,15 @@ matching current network/policy, actual packets in a verified closed segment,
 and observed drop counters. It reports bounded native-path acceptance separately
 from remaining physical qualification, never an unconditional “fully qualified”.
 
+For the already authorized, directly connected MacBook validation, build
+`python3 scripts/pi-telemetry/build-pi2-continuous-capture.py --qualify-current-macbook`.
+The generated `pi2-continuous-capture-accept-console.sh` approves only the current
+Pi source address and the known MacBook address as /32 scopes. It refuses to
+replace an existing capture, makes exactly one TCP connection to Mac port 8080,
+then waits 70 seconds and requests native acceptance. It leaves continuous capture
+approved on that exact scope; it does not grant the whole LAN or auto-delete data.
+Run only while the Pi and owned Mac remain on that authorized direct network.
+
 ## Recovery
 
 The installer restores its previous managed configuration if activation fails;

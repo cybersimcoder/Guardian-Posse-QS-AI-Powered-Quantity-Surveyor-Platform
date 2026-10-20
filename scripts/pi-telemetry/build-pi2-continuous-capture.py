@@ -34,9 +34,21 @@ def build():
 
 
 if __name__ == "__main__":
-    output = Path("generated-artifacts/pi2-continuous-capture-install-console.sh")
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--qualify-current-macbook", action="store_true")
+    args = parser.parse_args()
+    name = ("pi2-continuous-capture-accept-console.sh" if args.qualify_current_macbook else
+            "pi2-continuous-capture-install-console.sh")
+    output = Path("generated-artifacts") / name
     output.parent.mkdir(parents=True, exist_ok=True)
-    value = build()
+    if args.qualify_current_macbook:
+        source = Path(__file__).with_name("qualify-pi2-continuous-capture.py").read_text()
+        ast.parse(source)
+        value = ("sudo /usr/bin/python3 -I - --run <<'GP_CAPTURE_ACCEPTANCE'\n" +
+                 source + "\nGP_CAPTURE_ACCEPTANCE\n")
+    else:
+        value = build()
     output.write_text(value)
     print(str(output))
     print("SHA256 " + hashlib.sha256(value.encode()).hexdigest())
