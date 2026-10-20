@@ -66,3 +66,46 @@ missing key. A confirmed stage is read back without another prompt or POST.
 Keep the current agent, key, spool and historical unscoped receipts until a
 separately approved cutover. Owner-bound receipt verification, ongoing sender
 operation and pentest command authority remain separate gates.
+
+## Separately approved one-shot signature check
+
+`check-pi2-owner-receipt.py` does not install or launch the fleet agent. With
+explicit public node/fingerprint pins and `--send`, it uses only the retained
+staged private key to sign sequence 1 referencing `GENESIS`. The fixed payload
+contains a staging-check purpose and explicit no-scan/no-capture/no-sender limits.
+It collects no host diagnostics, device inventory, network targets or packet data.
+No enrollment ticket, bearer credential or private key is transmitted.
+
+The check requires the pentest service still stopped and the two existing
+companion agents active. It serializes against enrollment staging using the same
+root-only lock and never changes the existing stage config or enrollment record.
+Only its own `one-shot-receipt.json` journal is written.
+
+Before the single HTTPS request to `/api/telemetry/ingest`, the journal durably
+retains the exact signed wire bytes and ambiguous-outcome intent. The key is never
+generated or copied. The helper requires an exact receiver acknowledgement of the
+node, key, sequence, hash, verification method and timestamp. Repeating a confirmed
+run makes no POST; repeating an uncertain run also makes no POST without explicit
+`--retry`. Retry verifies and replays the original receipt without re-signing,
+advancing the sequence, changing payload, or adopting a remote chain head.
+Never delete the journal to work around an error.
+
+The receiver will create an **additional logical staging entry on the same
+physical Pi** and may show it online while this one receipt is fresh. That is not
+a running sender, sustained health check, independent hardware attestation,
+deployment authorization or active-test permission. The receiver also observes
+normal HTTP connection metadata.
+
+Build the self-contained console block with
+`build-pi2-receipt-console.py --expected-node-id <public-staged-id>
+--expected-fingerprint <independently-read-back-public-sha256>`. The output is
+`generated-artifacts/pi2-owner-receipt-console.sh`, containing the exact maintained
+support and one-shot source. No private key or ticket is embedded. Copy **that
+entire file** into the existing Pi2 console; do not run an installer or use the
+Add-a-Pi wizard again. This step has no ticket prompt.
+
+Return only the final public JSON for independent owner-scoped receiver readback.
+`ACKNOWLEDGED_AWAITING_READBACK` is TLS-confirmed acceptance, not that independent
+readback. Checks: `python3 scripts/pi-telemetry/test-pi2-owner-receipt.py`; its
+real-crypto fixture is also verified by the actual TypeScript receiver verifier.
+Workspace fixture tests do not qualify native hardware or power-loss behavior.
