@@ -1,0 +1,68 @@
+# Pi2 owner-bound enrollment staging
+
+This is a separately approved native staging operation, not an installer, service
+cutover, signed customer release, hardware attestation or active-test authorization.
+It does not repair or start the readiness-only pentest agent.
+
+## Why a separate identity
+
+An existing signed fleet stream can have no receiver-side owner binding. Do not
+backfill historical ownership or enroll the same active legacy public key again:
+multiple matching registrations can make otherwise valid receipts ambiguous.
+The stage creates a distinct logical identity on the **same physical Pi**, with a
+fresh Ed25519 key and unique public node/key IDs. It is not another physical device.
+
+## Reviewed operation
+
+Source: `scripts/pi-telemetry/stage-pi2-owner.py`.
+Checks: `python3 scripts/pi-telemetry/test-pi2-owner-stage.py`.
+
+Default invocation is read-only. Explicit `--stage` requires administrator access
+on Linux ARM64, the existing pentest service stopped, both existing companion
+agents active, and a real private console. No prerequisite is installed.
+
+The operation creates a root-only candidate beneath
+`/var/lib/gp-pi2-owner-staging`, using a serialized marker to prevent duplicate
+key generation on accidental reruns. It never opens an existing agent's key,
+config or spool, edits a unit, changes networking, or starts/stops/enables services.
+The fresh staged private key stays on the Pi and is never printed or uploaded.
+
+## Native console and authenticated ticket
+
+The generated console block is
+`generated-artifacts/pi2-owner-stage-console.sh`. Copy its complete contents into
+the existing Pi2 console. It is self-contained; no SSH transfer or installer is
+needed. It prints a new public node ID, then waits at a hidden ticket prompt.
+
+In the **production** GP Grid Pi Fleet **Add a Pi** dialog, choose **Pentesting Pi**,
+enter that exact new ID in **Actual Pi node ID**, and select **Issue one-time
+ticket**. If several identities match, choose the different/configured-ID option.
+Use the intended authenticated admin/owner account. Do not accept an auto-filled
+legacy ID and do not run the generated installation command.
+
+Paste the ticket only at the helper's hidden local prompt. It must not enter chat,
+shell arguments, environment variables, files or logs. Echo fallback is forbidden.
+The helper saves only the public UUID ticket ID, never its secret component.
+
+The fixed verified receiver is `https://kojie.works`; the enrollment route is
+`/api/telemetry/pi2/enroll`. The unsupported `/api-server/api` alias must not be
+used. Requests require system-CA-validated HTTPS, disallow redirects and proxies,
+and send only the new public key and public identity plus the one-time ticket.
+
+## Outcomes and custody
+
+`ENROLLED_AWAITING_READBACK` means the HTTPS response matched the staged public
+identity. It is **not** independent owner-binding or signed-receipt verification.
+No sender is installed or started, and no heartbeat or active command is sent.
+Return only the final public JSON report for exact production receiver readback.
+
+Any error retains the candidate and original agents unchanged. An uncertain
+request may already have committed remotely; do not generate another key or issue
+a replacement ticket blindly. A normal rerun returns the retained stage without
+another enrollment request. Explicit `--resume` reuses that staged key and, if an
+enrollment was attempted, requires the original ticket ID. It never regenerates a
+missing key. A confirmed stage is read back without another prompt or POST.
+
+Keep the current agent, key, spool and historical unscoped receipts until a
+separately approved cutover. Owner-bound receipt verification, ongoing sender
+operation and pentest command authority remain separate gates.
