@@ -56,6 +56,7 @@ class ReceiptTests(unittest.TestCase):
             return SimpleNamespace(st_uid=0, st_mode=value.st_mode, st_size=value.st_size)
         self.stack.enter_context(patch.object(check.os, "fstat", side_effect=owned))
         self.stack.enter_context(patch.object(stage, "private_dir"))
+        self.stack.enter_context(patch.object(check, "protected_existing_directory"))
         self.stack.enter_context(patch.object(stage, "read_json",
                                             side_effect=lambda path: json.loads(path.read_text())))
         self.services = self.stack.enter_context(
@@ -89,6 +90,60 @@ class ReceiptTests(unittest.TestCase):
             services.assert_not_called()
             crypto.assert_not_called()
             sender.assert_not_called()
+
+    def test_inspection_never_reads_key_signs_posts_or_writes(self):
+        self.environment()
+        before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        with patch.object(stage, "write_json") as writes, \
+                patch.object(stage, "public_identity") as identity, \
+                patch.object(stage, "resolve_stage") as resolving:
+            result = check.execute(inspect=True, node=NODE, fingerprint=FINGERPRINT)
+        self.assertEqual(result["status"], "INSPECTION_PASSED")
+        self.assertEqual(result["failedChecks"], [])
+        self.assertFalse(result["receiptJournalPresent"])
+        self.assertFalse(result["signingAttempted"])
+        writes.assert_not_called()
+        identity.assert_not_called()
+        resolving.assert_not_called()
+        stage.private_dir.assert_not_called()
+        self.crypto.assert_not_called()
+        self.send.assert_not_called()
+        self.assertEqual({p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}, before)
+
+    def test_inspection_names_config_mismatch_without_echoing_values(self):
+        self.environment()
+        path = self.directory / "agent.json"
+        config = json.loads(path.read_text())
+        config["apiBaseUrl"] = "sensitive-untrusted-value"
+        config["role"] = "not-pentest"
+        path.write_text(json.dumps(config))
+        result = check.execute(inspect=True, node=NODE, fingerprint=FINGERPRINT)
+        self.assertEqual(result["status"], "INSPECTION_FAILED")
+        self.assertEqual(result["failedChecks"], ["configApiMatches", "configRolePentest"])
+        self.assertNotIn("sensitive-untrusted-value", json.dumps(result))
+        self.crypto.assert_not_called()
+        self.send.assert_not_called()
+
+    def test_inspection_reports_exact_metadata_failure_step_safely(self):
+        self.environment()
+        stage.read_json.side_effect = ValueError("sensitive-decoder-diagnostic")
+        result = check.execute(inspect=True, node=NODE, fingerprint=FINGERPRINT)
+        self.assertEqual(result["status"], "INSPECTION_BLOCKED")
+        self.assertEqual(result["failedStep"], "stage_marker_and_directories")
+        self.assertNotIn("sensitive-decoder", json.dumps(result))
+        self.crypto.assert_not_called()
+        self.send.assert_not_called()
+
+    def test_inspection_does_not_create_a_missing_staging_root(self):
+        self.environment()
+        absent = self.root / "not-present"
+        with patch.object(stage, "ROOT", absent):
+            result = check.execute(inspect=True, node=NODE, fingerprint=FINGERPRINT)
+        self.assertEqual(result["status"], "INSPECTION_BLOCKED")
+        self.assertEqual(result["failedStep"], "staging_root")
+        self.assertFalse(absent.exists())
+        self.crypto.assert_not_called()
+        self.send.assert_not_called()
 
     def test_one_metadata_receipt_and_no_existing_stage_file_changes(self):
         self.environment()
@@ -309,6 +364,9 @@ class ReceiptTests(unittest.TestCase):
             exec(compile(source, "packaged-fixture", "exec"), namespace)
             self.assertEqual(namespace["execute"](), {"status": "READ_ONLY_NO_ACTION"})
         self.assertIn("--expected-fingerprint " + FINGERPRINT, block.splitlines()[0])
+        inspection = builder.build(NODE, FINGERPRINT, inspect=True)
+        self.assertIn(" --inspect ", inspection.splitlines()[0])
+        self.assertNotIn(" --send ", inspection.splitlines()[0])
         with self.assertRaises(ValueError):
             builder.build("pi2-pentesting", FINGERPRINT)
 

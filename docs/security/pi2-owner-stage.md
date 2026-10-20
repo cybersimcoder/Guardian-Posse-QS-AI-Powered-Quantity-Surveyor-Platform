@@ -109,3 +109,15 @@ Return only the final public JSON for independent owner-scoped receiver readback
 readback. Checks: `python3 scripts/pi-telemetry/test-pi2-owner-receipt.py`; its
 real-crypto fixture is also verified by the actual TypeScript receiver verifier.
 Workspace fixture tests do not qualify native hardware or power-loss behavior.
+
+### A blocked check
+
+Do not rerun a generic `BLOCKED` result blindly or change permissions/configuration
+to bypass it. Package a separate read-only diagnostic with the same public pins
+and the builder's `--inspect` option. The resulting
+`generated-artifacts/pi2-owner-receipt-inspect-console.sh` uses `--inspect`, not
+`--send`: it reads protected stage metadata and service states, takes only a
+shared read lock, and prints named prerequisite booleans or a fixed failure step.
+It never reads the private key, signs, sends HTTP, creates files or changes units.
+Configuration values and arbitrary error messages are not printed. Retain all
+stage and receipt files and review the diagnostic before any further send.

@@ -220,7 +220,103 @@ def perform(directory, node, fingerprint, retry):
                 "reason": type(error).__name__}
 
 
-def execute(send=False, retry=False, node=None, fingerprint=None):
+def protected_existing_directory(path):
+    info = path.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o077:
+        raise ValueError("Unsafe existing directory")
+
+
+def inspect_stage(node, fingerprint):
+    """Read only public metadata and service state; no key reads or mutations."""
+    result = {"status": "INSPECTION_INCOMPLETE", "readOnly": True,
+              "signingAttempted": False, "networkAttemptedThisRun": False,
+              "filesWritten": False, "senderServiceStarted": False,
+              "activePentestReady": False, "checks": {}}
+    checks = result["checks"]
+    step = "public_pins"
+    try:
+        checks["publicPinsWellFormed"] = (
+            isinstance(node, str) and re.fullmatch(r"pi2-pentesting-owner-[a-f0-9]{12}", node) is not None and
+            isinstance(fingerprint, str) and re.fullmatch(r"[a-f0-9]{64}", fingerprint) is not None)
+        step = "host"
+        checks["approvedLinuxArm64Root"] = (
+            os.geteuid() == 0 and platform.system() == "Linux" and
+            platform.machine() in ("aarch64", "arm64"))
+        if not checks["approvedLinuxArm64Root"]:
+            result.update(status="INSPECTION_BLOCKED", failedStep=step)
+            return result
+        step = "staging_root"
+        checks["stagingRootExists"] = stage.ROOT.exists()
+        checks["stagingParentsNotSymlinks"] = not any(
+            p.is_symlink() for p in (Path("/var"), Path("/var/lib"), stage.ROOT))
+        if not checks["stagingRootExists"] or not checks["stagingParentsNotSymlinks"]:
+            result.update(status="INSPECTION_BLOCKED", failedStep=step)
+            return result
+        result["stagingRootMode"] = oct(stage.ROOT.lstat().st_mode & 0o777)
+        protected_existing_directory(stage.ROOT)
+        checks["stagingRootProtected"] = True
+        step = "service_snapshot"
+        services = stage.service_snapshot()
+        # Only fixed unit IDs, booleans and numeric PIDs are returned.
+        result["services"] = {}
+        for unit in stage.UNITS:
+            fields = services.get(unit, {})
+            pid = fields.get("MainPID", "")
+            result["services"][unit] = {
+                "active": fields.get("ActiveState") == "active",
+                "inactiveDead": (fields.get("ActiveState"), fields.get("SubState")) == ("inactive", "dead"),
+                "mainPid": int(pid) if re.fullmatch(r"[0-9]{1,12}", pid) else None}
+        try:
+            stage.assert_services(services)
+            checks["requiredServiceStates"] = True
+        except ValueError:
+            checks["requiredServiceStates"] = False
+        step = "staging_lock"
+        fd = os.open(stage.ROOT / "lock", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as lock:
+            info = os.fstat(lock.fileno())
+            checks["lockProtectedRegularFile"] = (
+                stat.S_ISREG(info.st_mode) and info.st_uid == 0 and not info.st_mode & 0o077)
+            if not checks["lockProtectedRegularFile"]:
+                result.update(status="INSPECTION_BLOCKED", failedStep=step)
+                return result
+            fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            step = "stage_marker_and_directories"
+            value = stage.read_json(stage.ROOT / "current.json").get("directory", "")
+            directory = Path(value)
+            if directory.parent != stage.ROOT or not re.fullmatch(r"candidate-[A-Za-z0-9_-]+", directory.name):
+                raise ValueError("Unexpected stage reference")
+            protected_existing_directory(directory)
+            protected_existing_directory(directory / "data")
+            checks["retainedStageProtected"] = True
+            step = "stage_metadata"
+            record = stage.read_json(directory / "stage.json")
+            checks["enrollmentPhaseMatches"] = record.get("phase") == "ENROLLED_AWAITING_READBACK"
+            checks["recordNodeMatchesPin"] = record.get("nodeId") == node
+            checks["recordKeyMatchesPin"] = record.get("keyId") == node + "-ed25519"
+            checks["recordFingerprintMatchesPin"] = record.get("publicKeyFingerprintSha256") == fingerprint
+            step = "staged_config"
+            config = stage.read_json(directory / "agent.json")
+            checks["configApiMatches"] = config.get("apiBaseUrl") == stage.API
+            checks["configNodeMatchesPin"] = config.get("nodeId") == node
+            checks["configKeyMatchesPin"] = config.get("keyId") == node + "-ed25519"
+            checks["configEnrolledTrue"] = config.get("enrolled") is True
+            checks["configRolePentest"] = config.get("role") == "pentest"
+            journal = directory / "one-shot-receipt.json"
+            result["receiptJournalPresent"] = journal.exists() or journal.is_symlink()
+            result["receiptJournalSymlink"] = journal.is_symlink()
+            checks["receiptJournalNotSymlink"] = not journal.is_symlink()
+        result["failedChecks"] = [key for key, value in checks.items() if not value]
+        result["status"] = "INSPECTION_PASSED" if not result["failedChecks"] else "INSPECTION_FAILED"
+    except Exception as error:
+        # Do not echo metadata values, decoder messages, raw peer text or secrets.
+        result.update(status="INSPECTION_BLOCKED", failedStep=step, reason=type(error).__name__)
+    return result
+
+
+def execute(send=False, retry=False, node=None, fingerprint=None, inspect=False):
+    if inspect:
+        return inspect_stage(node, fingerprint)
     if not send and not retry:
         return {"status": "READ_ONLY_NO_ACTION"}
     if (not isinstance(node, str) or not re.fullmatch(r"pi2-pentesting-owner-[a-f0-9]{12}", node) or
@@ -269,13 +365,15 @@ if __name__ == "__main__":
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--send", action="store_true")
     action.add_argument("--retry", action="store_true")
+    action.add_argument("--inspect", action="store_true")
     parser.add_argument("--expected-node-id")
     parser.add_argument("--expected-fingerprint")
     args = parser.parse_args()
     try:
-        result = execute(args.send, args.retry, args.expected_node_id, args.expected_fingerprint)
+        result = execute(args.send, args.retry, args.expected_node_id, args.expected_fingerprint, args.inspect)
     except Exception as error:
         result = {"status": "BLOCKED", "reason": type(error).__name__}
     print(json.dumps(result, indent=2), flush=True)
     raise SystemExit(0 if result["status"] in (
-        "READ_ONLY_NO_ACTION", "ACKNOWLEDGED_AWAITING_READBACK", "ALREADY_ACKNOWLEDGED_NO_POST") else 1)
+        "READ_ONLY_NO_ACTION", "ACKNOWLEDGED_AWAITING_READBACK",
+        "ALREADY_ACKNOWLEDGED_NO_POST", "INSPECTION_PASSED") else 1)
