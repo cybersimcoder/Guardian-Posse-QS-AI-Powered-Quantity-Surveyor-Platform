@@ -86,7 +86,7 @@
 - [Protected subrouter mounting](protected-subrouter-mounting.md) — unscoped guards in root-mounted child routers can block unrelated later API routes.
 - [Bounded log forwarding](bounded-log-forwarding.md) — cap retries without discarding unsent positions; tie cursors to file identity and stream large batches instead of argv.
 - [Signed Pi fleet enrollment](signed-pi-fleet-enrollment.md) — ticket-bound key and post-redemption receipt prove enrollment; exact-key retries recover lost replies; LAN presence is not identity.
-- [Office Wi-Fi passive monitoring](office-wifi-passive-monitoring.md) — Sovereign Pi monitors the existing router/APs out of band; 50 users is a planning target, not measured capacity.
+- [Office monitoring and Pi1 DHCP](office-wifi-passive-monitoring.md) — retain existing Pi1 DHCP for infrastructure review; initial passive-office scope is not a blanket migration instruction.
 - [LAP production session boundary](lap-production-session-boundary.md) — agents use active opaque session tokens, not agent IDs alone; child routes must respect the parent `/api` mount.
 - [Offline proof versus relay completion](offline-proof-relay-completion.md) — a sealed, verified local CRTA chain remains proven when replayable relay work is honestly queued.
 - [VeriGate historical relay markers](verigate-historical-relay-markers.md) — older sender-marked relayed receipts cannot be promoted to GP acceptance without a receiver-bound acknowledgement and retained record.
