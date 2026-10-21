@@ -107,6 +107,7 @@
 - [VeriGate immutable release publication](verigate-immutable-release-publication.md) — build off-public; verify every companion signature; atomically publish an immutable version directory.
 - [Canonical product catalogue](canonical-product-catalogue.md) — `/products` is authoritative; all artifacts link there, and secondary catalogues must preserve licenses, evidence bounds, and current metrics.
 - [Public domain identity](public-domain-identity.md) — guardianposse.com stays visible; preserve auth, APIs and other domains without an unrelated canonical migration.
+- [Drizzle table-filter enum safety](drizzle-table-filter-enums.md) — reduced-schema pushes can target unrelated global enums and exit zero after a database error.
 - [AI Governor execution boundary](ai-governor-execution-boundary.md) — exact actions use project locks, revocable authority, one-time leases, and transaction-bound receipts; v1 adapters have no external side effects.
 - [Math and intelligence decision layers](math-intelligence-product-requirement.md) — preserve actual decision-path use; menu presence is not integration evidence.
 - [Native process lifecycle](native-process-lifecycle.md) — IPC loss can strand Node's aggregate close event; bounded completion and verified process-group exit are separate requirements.

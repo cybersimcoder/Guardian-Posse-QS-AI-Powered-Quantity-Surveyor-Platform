@@ -217,6 +217,54 @@ function CuiCustodyView() {
   );
 }
 
+// ── Saved CMMC documents (local report workspaces with collaborationVersion 1) ──
+type SavedCmmcDoc = { id: string; title: string; reportType: string; approvalState?: string; updatedAt?: string; documentInput?: Record<string, unknown> };
+export function SavedCmmcDocuments() {
+  const [docs, setDocs] = useState<SavedCmmcDoc[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  const [msg, setMsg] = useState("");
+  const load = async () => {
+    setState("loading");
+    try {
+      const r = await fetch(`${getApiBase()}/api/governance-report-workspaces`, { headers: apiHeaders(), credentials: "include" });
+      if (!r.ok) throw new Error(`Unable to list saved documents (${r.status}).`);
+      const list = await r.json() as SavedCmmcDoc[];
+      if (!Array.isArray(list)) throw new Error("Unexpected list response.");
+      setDocs(list.filter(d => (d.documentInput as { collaborationVersion?: number } | undefined)?.collaborationVersion === 1));
+      setState("ready");
+    } catch (e) { setMsg(e instanceof Error ? e.message : "List failed."); setState("failed"); }
+  };
+  useEffect(() => { void load(); }, []);
+  const get = async (path: string, name: string, type: string) => {
+    setMsg("");
+    try {
+      const r = await fetch(`${getApiBase()}${path}`, { headers: apiHeaders(), credentials: "include" });
+      if (!r.ok) throw new Error(`Download refused (${r.status}); the Hub could not verify the retained hash.`);
+      const url = URL.createObjectURL(new Blob([await r.text()], { type }));
+      const a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
+    } catch (e) { setMsg(e instanceof Error ? e.message : "Download failed."); }
+  };
+  return (
+    <div className="space-y-3" data-testid="saved-cmmc-documents">
+      <div className="rounded-xl border border-white/10 bg-black/10 p-4 text-xs text-white/55 leading-relaxed">
+        Saved CMMC Level 2 SSP and POA&amp;M drafts compiled from retained Hub evidence. Drafts need human review; they are not an assessment result or certification. Generate new ones in the local Hub in the <a className="underline text-emerald-300" href="/report-studio">Report Studio</a>.
+      </div>
+      {state === "loading" && <div className="text-xs text-white/40">Loading saved documents...</div>}
+      {state === "failed" && <div className="rounded border border-red-400/20 bg-red-400/5 px-3 py-2 text-xs text-red-200">{msg} <button className="underline" onClick={() => void load()}>Retry</button></div>}
+      {state === "ready" && docs.length === 0 && <div className="rounded-xl border border-white/10 p-5 text-xs text-white/40">No saved CMMC evidence-to-document packages are visible to this account.</div>}
+      {docs.map(d => (
+        <div key={d.id} className="rounded-xl border border-white/10 bg-black/10 p-3 flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1"><div className="text-sm text-white/85 truncate">{d.title}</div><div className="text-[10px] font-mono text-white/35">{d.reportType} · {d.approvalState ?? "DRAFT"} · {d.id}</div></div>
+          <a className="text-xs underline text-emerald-300" href={`/report-studio?workspace=${encodeURIComponent(d.id)}`}>Open</a>
+          <button className="text-xs underline text-white/70" onClick={() => void get(`/api/governance-report-workspaces/${encodeURIComponent(d.id)}/export`, `${d.reportType.replace(/\W+/g, "_")}_${d.id}.html`, "text/html")}>Verified HTML</button>
+          <button className="text-xs underline text-white/70" onClick={() => void get(`/api/governance-report-workspaces/${encodeURIComponent(d.id)}/cmmc-evidence-index`, `cmmc-evidence-index-${d.id}.json`, "application/json")}>Evidence index</button>
+        </div>
+      ))}
+      {state === "ready" && docs.length > 0 && msg && <div className="text-xs text-amber-200">{msg}</div>}
+    </div>
+  );
+}
+
 // ── Cross-framework control registry (non-CMMC) ───────────────────────────────
 type CrossFramework = "FedRAMP" | "NERC CIP" | "NRC" | "SOC 2" | "NIST AI RMF";
 type EvidenceStatus = "Automated" | "Semi-Auto" | "Manual" | "Gap";
@@ -1188,6 +1236,7 @@ export default function EvidenceCollectionCenter() {
           <TabsList className="bg-black/30 border border-white/8 flex flex-wrap h-auto gap-1 p-1">
             <TabsTrigger value="registry"   className="text-[11px] data-[state=active]:bg-white/10"><Database className="w-3 h-3 mr-1.5" />Control Registry</TabsTrigger>
             <TabsTrigger value="cui"        className="text-[11px] data-[state=active]:bg-white/10"><Lock className="w-3 h-3 mr-1.5" />CUI Enclave</TabsTrigger>
+            <TabsTrigger value="cmmcdocs"   className="text-[11px] data-[state=active]:bg-white/10"><FileText className="w-3 h-3 mr-1.5" />CMMC Documents</TabsTrigger>
             <TabsTrigger value="automation" className="text-[11px] data-[state=active]:bg-white/10"><Zap className="w-3 h-3 mr-1.5" />Automation Paths</TabsTrigger>
             <TabsTrigger value="process"    className="text-[11px] data-[state=active]:bg-white/10"><ClipboardList className="w-3 h-3 mr-1.5" />Process Map</TabsTrigger>
             <TabsTrigger value="cm"         className="text-[11px] data-[state=active]:bg-white/10"><Settings className="w-3 h-3 mr-1.5" />Config Mgmt</TabsTrigger>
@@ -1197,6 +1246,7 @@ export default function EvidenceCollectionCenter() {
           <div className="mt-4">
             <TabsContent value="registry">   <RegistryTab />   </TabsContent>
             <TabsContent value="cui">        <CuiCustodyView /> </TabsContent>
+            <TabsContent value="cmmcdocs">   <SavedCmmcDocuments /> </TabsContent>
             <TabsContent value="automation"> <AutomationTab /> </TabsContent>
             <TabsContent value="process">    <ProcessMapTab /></TabsContent>
             <TabsContent value="cm">         <ConfigMgmtTab /></TabsContent>

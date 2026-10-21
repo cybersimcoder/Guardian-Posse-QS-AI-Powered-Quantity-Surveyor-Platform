@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import crypto from "node:crypto";
 import { z } from "zod";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   db,
   pool,
@@ -9,6 +9,8 @@ import {
   governanceReportRevisionsTable,
   governanceReportReviewsTable,
   governanceReportWorkspacesTable,
+  cmmcEvidenceArtifactsTable,
+  cmmcEvidenceLinksTable,
 } from "@workspace/db";
 import {
   CreateGovernanceReportPostureImportBody,
@@ -17,6 +19,8 @@ import {
   CreateGovernanceReportWorkspaceBody,
   GetGovernanceReportWorkspaceParams,
   UpdateGovernanceReportWorkspaceBody,
+  CreateCmmcDocumentationBody,
+  type CmmcDocumentationInput,
 } from "@workspace/api-zod";
 import {
   GrokDraftError,
@@ -28,6 +32,10 @@ import {
 import { isVerifiedLocalOperatorRequest } from "../middleware/security.js";
 import { localOperatorRuntimeEnabled } from "../lib/localOperatorAccess.js";
 import { CMMC_L2_CONTROLS } from "./sc-cmmc-l2.js";
+import {
+  compileCmmcDocuments, documentationSources, DocumentationError,
+  renderCmmcDocument,
+} from "../services/cmmcCollaborativeDocuments.js";
 
 const REPORT_TYPES = new Set(["SSP", "SAP", "SAR", "POA&M", "cATO Package", "Insurance Package"]);
 const SUPPORTED_POSTURE_FRAMEWORKS = new Set(["NIST CSF 2.0", "NIST SP 800-53", "ISO 27001:2022", "SOC 2 Type II", "CMMC L2", "FedRAMP", "PCI DSS v4", "HIPAA", "GDPR", "NERC CIP", "IEC 62443", "DISA STIG", "CMMC Level 1", "NIST AI RMF", "NIST SP 800-171 Rev 3", "IEC 62443-3-3"]);
@@ -44,6 +52,7 @@ function sha256(value: string): string {
   return crypto.createHash("sha256").update(value, "utf8").digest("hex");
 }
 function renderHtml(snapshot: Record<string, unknown>): string {
+  if (snapshot.documentLayout === "cmmc-collaboration-v1") return renderCmmcDocument(snapshot);
   // Canonical JSON makes this deliberately self-contained and byte-stable.
   const body = canonicalJson(snapshot)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -231,6 +240,105 @@ governanceReportWorkspacesRouter.post("/governance-report-workspaces/spiderclaw-
     req.log?.error?.({ error }, "SpiderClaw draft could not be saved");
     res.status(503).json({ error: "SpiderClaw document store unavailable; no draft was saved." });
   }
+});
+
+function localDocumentationAccess(req: Request, res: Response): boolean {
+  if (!localOperatorRuntimeEnabled() || !isVerifiedLocalOperatorRequest(req)) {
+    res.status(403).json({ error: "Documentation compilation and Zo packet preparation require the local Hub installation-operator session." });
+    return false;
+  }
+  if (!owner(req)?.trim()) {
+    res.status(401).json({ error: "A verified document owner is required." });
+    return false;
+  }
+  return true;
+}
+
+async function cmmcSources(
+  tx: Pick<typeof db, "select">, input: CmmcDocumentationInput, documentOwner: string,
+) {
+  const artifacts = await tx.select().from(cmmcEvidenceArtifactsTable).where(and(
+    eq(cmmcEvidenceArtifactsTable.ownerEmail, documentOwner),
+    inArray(cmmcEvidenceArtifactsTable.id, input.evidenceArtifactIds),
+  )).orderBy(asc(cmmcEvidenceArtifactsTable.id)).for("share");
+  const links = artifacts.length
+    ? await tx.select().from(cmmcEvidenceLinksTable)
+      .where(inArray(cmmcEvidenceLinksTable.artifactId, artifacts.map(a => a.id)))
+      .orderBy(asc(cmmcEvidenceLinksTable.id)).for("share")
+    : [];
+  return documentationSources(input, artifacts, links, documentOwner);
+}
+
+function documentationFailure(req: Request, res: Response, error: unknown) {
+  if (error instanceof DocumentationError) return res.status(error.status).json({ error: error.message });
+  req.log?.error?.({ errorClass: error instanceof Error ? error.name : "UnknownError" }, "CMMC documentation operation failed");
+  return res.status(503).json({ error: "Local documentation store unavailable; no document save was confirmed." });
+}
+
+governanceReportWorkspacesRouter.post("/governance-report-workspaces/cmmc-collaboration/packet", async (req, res) => {
+  if (!localDocumentationAccess(req, res)) return;
+  const parsed = CreateCmmcDocumentationBody.strict().safeParse(req.body);
+  if (!parsed.success) return invalid(res, parsed.error);
+  try {
+    const source = await db.transaction(tx => cmmcSources(tx, parsed.data, owner(req)), { isolationLevel: "repeatable read" });
+    res.json({ status: "PREPARED_NOT_SENT", packet: source.packet, packetSha256: source.packetSha256,
+      rawEvidenceTransferred: false, providerInvoked: false });
+  } catch (error) { documentationFailure(req, res, error); }
+});
+
+governanceReportWorkspacesRouter.post("/governance-report-workspaces/cmmc-collaboration", async (req, res) => {
+  if (!localDocumentationAccess(req, res)) return;
+  const parsed = CreateCmmcDocumentationBody.strict().safeParse(req.body);
+  if (!parsed.success) return invalid(res, parsed.error);
+  try {
+    const result = await db.transaction(async tx => {
+      const source = await cmmcSources(tx, parsed.data, owner(req));
+      const drafts = compileCmmcDocuments(parsed.data, source, new Date().toISOString());
+      const documents: { id: string; title: string; reportType: string; htmlSha256: string }[] = [];
+      for (const draft of drafts) {
+        const id = crypto.randomUUID();
+        await tx.insert(governanceReportWorkspacesTable).values({
+          id, ownerEmail: owner(req), title: draft.title, reportType: draft.reportType,
+          documentInput: draft.documentInput, findings: draft.findings, evidenceReferences: draft.evidenceReferences,
+          approvalState: "DRAFT", latestRevision: 1,
+        });
+        const htmlSha256 = sha256(renderHtml(draft.snapshot));
+        await tx.insert(governanceReportRevisionsTable).values({
+          id: crypto.randomUUID(), workspaceId: id, revisionNumber: 1,
+          inputSnapshot: draft.snapshot, htmlSha256, createdBy: owner(req),
+        });
+        documents.push({ id, title: draft.title, reportType: draft.reportType, htmlSha256 });
+      }
+      return { id: documents[0].id, documents, status: "DRAFT",
+        evidenceCount: source.ordered.length, findingsCount: parsed.data.findings?.length ?? 0,
+        packetSha256: source.packetSha256, evidenceIndexSha256: drafts[0].snapshot.evidenceIndexSha256,
+        zoStatus: drafts[0].snapshot.zo.status };
+    }, { isolationLevel: "repeatable read" });
+    res.status(201).json(result);
+  } catch (error) { documentationFailure(req, res, error); }
+});
+
+governanceReportWorkspacesRouter.get("/governance-report-workspaces/:workspaceId/cmmc-evidence-index", async (req, res) => {
+  try {
+    const params = GetGovernanceReportWorkspaceParams.safeParse(req.params);
+    if (!params.success) return invalid(res, params.error);
+    const workspace = await workspaceForRead(req, params.data.workspaceId);
+    if (!workspace) return res.status(404).json({ error: "not_found" });
+    const revision = (await db.select().from(governanceReportRevisionsTable).where(and(
+      eq(governanceReportRevisionsTable.workspaceId, workspace.id),
+      eq(governanceReportRevisionsTable.revisionNumber, workspace.latestRevision),
+    )).limit(1))[0];
+    if (!revision) return res.status(409).json({ error: "Retained revision required" });
+    const snapshot = revision.inputSnapshot as Record<string, unknown>;
+    if (sha256(renderHtml(snapshot)) !== revision.htmlSha256 ||
+        snapshot.documentLayout !== "cmmc-collaboration-v1" ||
+        typeof snapshot.evidenceIndexJson !== "string" ||
+        sha256(snapshot.evidenceIndexJson) !== snapshot.evidenceIndexSha256)
+      return res.status(409).json({ error: "Evidence index revision integrity mismatch" });
+    res.setHeader("Content-Disposition", `attachment; filename="cmmc-evidence-index-${workspace.id}.json"`);
+    res.setHeader("X-Content-SHA256", snapshot.evidenceIndexSha256 as string);
+    res.type("application/json").send(snapshot.evidenceIndexJson);
+  } catch (error) { documentationFailure(req, res, error); }
 });
 
 governanceReportWorkspacesRouter.get("/governance-report-workspaces", async (req, res) => {

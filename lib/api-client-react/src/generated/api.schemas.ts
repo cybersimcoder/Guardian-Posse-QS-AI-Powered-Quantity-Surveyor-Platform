@@ -3037,6 +3037,91 @@ export interface GrokDraftResult {
   computerPacket: GrokDraftResultComputerPacket;
 }
 
+export type CmmcDocumentationInputImplementationsItem = {
+  controlId: string;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  narrative: string;
+};
+
+export type CmmcDocumentationInputFindingsItem = {
+  controlId: string;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  weakness: string;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  correctiveAction: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  responsibleOwner: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  targetDate: string;
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  evidenceArtifactIds: string[];
+};
+
+export type CmmcDocumentationInputZoContributionRecommendationsItem = {
+  controlId: string;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  text: string;
+};
+
+export type CmmcDocumentationInputZoContribution = {
+  /** @pattern ^[a-f0-9]{64}$ */
+  packetSha256: string;
+  /** @maxItems 110 */
+  recommendations: CmmcDocumentationInputZoContributionRecommendationsItem[];
+};
+
+export interface CmmcDocumentationInput {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  organization: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  system: string;
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  boundary: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  classification: string;
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  evidenceArtifactIds: string[];
+  /** @maxItems 110 */
+  implementations?: CmmcDocumentationInputImplementationsItem[];
+  /** @maxItems 110 */
+  findings?: CmmcDocumentationInputFindingsItem[];
+  attestFindingsReviewed?: boolean;
+  zoContribution?: CmmcDocumentationInputZoContribution;
+}
+
 export interface GovernanceReportDocumentInput { [key: string]: unknown }
 
 export interface GovernanceReportFinding { [key: string]: unknown }

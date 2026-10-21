@@ -5261,6 +5261,145 @@ export const ExportFpeProjectResponse = zod.unknown()
 
 
 /**
+ * @summary Prepare a local, metadata-only Zo review packet without sending it
+ */
+export const prepareCmmcDocumentationPacketBodyOrganizationMax = 160;
+
+export const prepareCmmcDocumentationPacketBodySystemMax = 160;
+
+export const prepareCmmcDocumentationPacketBodyBoundaryMax = 500;
+
+export const prepareCmmcDocumentationPacketBodyClassificationMax = 120;
+
+export const prepareCmmcDocumentationPacketBodyEvidenceArtifactIdsMax = 100;
+
+export const prepareCmmcDocumentationPacketBodyImplementationsItemNarrativeMax = 4000;
+
+export const prepareCmmcDocumentationPacketBodyImplementationsMax = 110;
+
+export const prepareCmmcDocumentationPacketBodyFindingsItemWeaknessMax = 2000;
+
+export const prepareCmmcDocumentationPacketBodyFindingsItemCorrectiveActionMax = 2000;
+
+export const prepareCmmcDocumentationPacketBodyFindingsItemResponsibleOwnerMax = 160;
+
+export const prepareCmmcDocumentationPacketBodyFindingsItemTargetDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const prepareCmmcDocumentationPacketBodyFindingsItemEvidenceArtifactIdsMax = 100;
+
+export const prepareCmmcDocumentationPacketBodyFindingsMax = 110;
+
+export const prepareCmmcDocumentationPacketBodyZoContributionPacketSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const prepareCmmcDocumentationPacketBodyZoContributionRecommendationsItemTextMax = 4000;
+
+export const prepareCmmcDocumentationPacketBodyZoContributionRecommendationsMax = 110;
+
+
+
+export const PrepareCmmcDocumentationPacketBody = zod.object({
+  "organization": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyOrganizationMax),
+  "system": zod.string().min(1).max(prepareCmmcDocumentationPacketBodySystemMax),
+  "boundary": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyBoundaryMax),
+  "classification": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyClassificationMax),
+  "evidenceArtifactIds": zod.array(zod.string().uuid()).min(1).max(prepareCmmcDocumentationPacketBodyEvidenceArtifactIdsMax),
+  "implementations": zod.array(zod.object({
+  "controlId": zod.string(),
+  "narrative": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyImplementationsItemNarrativeMax)
+})).max(prepareCmmcDocumentationPacketBodyImplementationsMax).optional(),
+  "findings": zod.array(zod.object({
+  "controlId": zod.string(),
+  "weakness": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyFindingsItemWeaknessMax),
+  "correctiveAction": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyFindingsItemCorrectiveActionMax),
+  "responsibleOwner": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyFindingsItemResponsibleOwnerMax),
+  "targetDate": zod.string().regex(prepareCmmcDocumentationPacketBodyFindingsItemTargetDateRegExp),
+  "evidenceArtifactIds": zod.array(zod.string().uuid()).min(1).max(prepareCmmcDocumentationPacketBodyFindingsItemEvidenceArtifactIdsMax)
+})).max(prepareCmmcDocumentationPacketBodyFindingsMax).optional(),
+  "attestFindingsReviewed": zod.boolean().optional(),
+  "zoContribution": zod.object({
+  "packetSha256": zod.string().regex(prepareCmmcDocumentationPacketBodyZoContributionPacketSha256RegExp),
+  "recommendations": zod.array(zod.object({
+  "controlId": zod.string(),
+  "text": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyZoContributionRecommendationsItemTextMax)
+})).max(prepareCmmcDocumentationPacketBodyZoContributionRecommendationsMax)
+}).optional()
+})
+
+export const PrepareCmmcDocumentationPacketResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * @summary Compile and retain local CMMC SSP and POAM drafts with an immutable evidence index
+ */
+export const createCmmcDocumentationBodyOrganizationMax = 160;
+
+export const createCmmcDocumentationBodySystemMax = 160;
+
+export const createCmmcDocumentationBodyBoundaryMax = 500;
+
+export const createCmmcDocumentationBodyClassificationMax = 120;
+
+export const createCmmcDocumentationBodyEvidenceArtifactIdsMax = 100;
+
+export const createCmmcDocumentationBodyImplementationsItemNarrativeMax = 4000;
+
+export const createCmmcDocumentationBodyImplementationsMax = 110;
+
+export const createCmmcDocumentationBodyFindingsItemWeaknessMax = 2000;
+
+export const createCmmcDocumentationBodyFindingsItemCorrectiveActionMax = 2000;
+
+export const createCmmcDocumentationBodyFindingsItemResponsibleOwnerMax = 160;
+
+export const createCmmcDocumentationBodyFindingsItemTargetDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createCmmcDocumentationBodyFindingsItemEvidenceArtifactIdsMax = 100;
+
+export const createCmmcDocumentationBodyFindingsMax = 110;
+
+export const createCmmcDocumentationBodyZoContributionPacketSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const createCmmcDocumentationBodyZoContributionRecommendationsItemTextMax = 4000;
+
+export const createCmmcDocumentationBodyZoContributionRecommendationsMax = 110;
+
+
+
+export const CreateCmmcDocumentationBody = zod.object({
+  "organization": zod.string().min(1).max(createCmmcDocumentationBodyOrganizationMax),
+  "system": zod.string().min(1).max(createCmmcDocumentationBodySystemMax),
+  "boundary": zod.string().min(1).max(createCmmcDocumentationBodyBoundaryMax),
+  "classification": zod.string().min(1).max(createCmmcDocumentationBodyClassificationMax),
+  "evidenceArtifactIds": zod.array(zod.string().uuid()).min(1).max(createCmmcDocumentationBodyEvidenceArtifactIdsMax),
+  "implementations": zod.array(zod.object({
+  "controlId": zod.string(),
+  "narrative": zod.string().min(1).max(createCmmcDocumentationBodyImplementationsItemNarrativeMax)
+})).max(createCmmcDocumentationBodyImplementationsMax).optional(),
+  "findings": zod.array(zod.object({
+  "controlId": zod.string(),
+  "weakness": zod.string().min(1).max(createCmmcDocumentationBodyFindingsItemWeaknessMax),
+  "correctiveAction": zod.string().min(1).max(createCmmcDocumentationBodyFindingsItemCorrectiveActionMax),
+  "responsibleOwner": zod.string().min(1).max(createCmmcDocumentationBodyFindingsItemResponsibleOwnerMax),
+  "targetDate": zod.string().regex(createCmmcDocumentationBodyFindingsItemTargetDateRegExp),
+  "evidenceArtifactIds": zod.array(zod.string().uuid()).min(1).max(createCmmcDocumentationBodyFindingsItemEvidenceArtifactIdsMax)
+})).max(createCmmcDocumentationBodyFindingsMax).optional(),
+  "attestFindingsReviewed": zod.boolean().optional(),
+  "zoContribution": zod.object({
+  "packetSha256": zod.string().regex(createCmmcDocumentationBodyZoContributionPacketSha256RegExp),
+  "recommendations": zod.array(zod.object({
+  "controlId": zod.string(),
+  "text": zod.string().min(1).max(createCmmcDocumentationBodyZoContributionRecommendationsItemTextMax)
+})).max(createCmmcDocumentationBodyZoContributionRecommendationsMax)
+}).optional()
+})
+
+export const CreateCmmcDocumentationResponse = zod.record(zod.string(), zod.unknown())
+
+
+export const ExportCmmcEvidenceIndexParams = zod.object({
+  "workspaceId": zod.coerce.string()
+})
+
+export const ExportCmmcEvidenceIndexResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
  * @summary List the authenticated owner's governance report workspaces
  */
 

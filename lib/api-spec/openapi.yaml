@@ -3929,6 +3929,53 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /governance-report-workspaces/cmmc-collaboration/packet:
+    post:
+      operationId: prepareCmmcDocumentationPacket
+      tags: [governance-reports]
+      summary: Prepare a local, metadata-only Zo review packet without sending it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CmmcDocumentationInput" }
+      responses:
+        "200":
+          description: Owner-bound metadata packet; no external request performed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GovernanceReportDocumentInput" }
+  /governance-report-workspaces/cmmc-collaboration:
+    post:
+      operationId: createCmmcDocumentation
+      tags: [governance-reports]
+      summary: Compile and retain local CMMC SSP and POAM drafts with an immutable evidence index
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CmmcDocumentationInput" }
+      responses:
+        "201":
+          description: Atomically saved documents and revision hashes; review still required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GovernanceReportDocumentInput" }
+  /governance-report-workspaces/{workspaceId}/cmmc-evidence-index:
+    get:
+      operationId: exportCmmcEvidenceIndex
+      tags: [governance-reports]
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Exact retained evidence index, hash-reverified against its immutable revision
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GovernanceReportDocumentInput" }
   /governance-report-workspaces:
     get:
       operationId: listGovernanceReportWorkspaces
@@ -7306,6 +7353,66 @@ components:
                 prohibitComplianceClaims: { type: boolean, const: true }
                 prohibitApprovalsAndActions: { type: boolean, const: true }
 
+    CmmcDocumentationInput:
+      type: object
+      additionalProperties: false
+      required: [organization, system, boundary, classification, evidenceArtifactIds]
+      properties:
+        organization: { type: string, minLength: 1, maxLength: 160 }
+        system: { type: string, minLength: 1, maxLength: 160 }
+        boundary: { type: string, minLength: 1, maxLength: 500 }
+        classification: { type: string, minLength: 1, maxLength: 120 }
+        evidenceArtifactIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items: { type: string, format: uuid }
+        implementations:
+          type: array
+          maxItems: 110
+          items:
+            type: object
+            additionalProperties: false
+            required: [controlId, narrative]
+            properties:
+              controlId: { type: string }
+              narrative: { type: string, minLength: 1, maxLength: 4000 }
+        findings:
+          type: array
+          maxItems: 110
+          items:
+            type: object
+            additionalProperties: false
+            required: [controlId, weakness, correctiveAction, responsibleOwner, targetDate, evidenceArtifactIds]
+            properties:
+              controlId: { type: string }
+              weakness: { type: string, minLength: 1, maxLength: 2000 }
+              correctiveAction: { type: string, minLength: 1, maxLength: 2000 }
+              responsibleOwner: { type: string, minLength: 1, maxLength: 160 }
+              targetDate: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+              evidenceArtifactIds:
+                type: array
+                minItems: 1
+                maxItems: 100
+                items: { type: string, format: uuid }
+        attestFindingsReviewed: { type: boolean }
+        zoContribution:
+          type: object
+          additionalProperties: false
+          required: [packetSha256, recommendations]
+          properties:
+            packetSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+            recommendations:
+              type: array
+              maxItems: 110
+              items:
+                type: object
+                additionalProperties: false
+                required: [controlId, text]
+                properties:
+                  controlId: { type: string }
+                  text: { type: string, minLength: 1, maxLength: 4000 }
     GovernanceReportDocumentInput:
       type: object
       additionalProperties: true

@@ -237,6 +237,11 @@ export default function ReportStudio() {
 
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string | null>(null);
 
+  useEffect(() => {
+    const w = new URLSearchParams(window.location.search).get('workspace');
+    if (w) setActiveWorkspaceId(w);
+  }, []);
+
   const { data: workspaces = [], refetch: refetchWorkspaces } = useListGovernanceReportWorkspaces({
     query: { enabled: isSignedIn, queryKey: getListGovernanceReportWorkspacesQueryKey() },
     request: { headers: apiHeaders() }
@@ -315,6 +320,11 @@ export default function ReportStudio() {
     }
   }, [activeWorkspaceDetail]);
 
+  const compiledCmmc = (() => {
+    const d = activeWorkspaceDetail?.documentInput as Record<string, unknown> | undefined;
+    return !!d && (d.documentLayout === 'cmmc-collaboration-v1' || d.collaborationVersion === 1);
+  })();
+  const LOCKED_MSG = "This is a compiled CMMC evidence package. Its practices and evidence-index bindings are server-rendered and read-only here; the generic editor cannot update, freeze or re-import it. Create a new package from SpiderClaw drafts to regenerate. Reviews and verified downloads remain available.";
   const [error, setError] = useState<string | null>(null);
   const [isImporting, setIsImporting] = useState(false);
 
@@ -452,6 +462,7 @@ export default function ReportStudio() {
   };
 
   const handlePreview = () => {
+    if (compiledCmmc) { void handleServerPreview(); return; }
     const html = generateHtml();
     if (!html) return;
     const blob = new Blob([html], { type: 'text/html' });
@@ -460,6 +471,7 @@ export default function ReportStudio() {
   };
 
   const handleDownload = () => {
+    if (compiledCmmc) { void handleDownloadExport(); return; }
     const html = generateHtml();
     if (!html) return;
     const blob = new Blob([html], { type: 'text/html' });
@@ -506,6 +518,7 @@ export default function ReportStudio() {
   };
 
   const handleSaveUpdates = async () => {
+    if (compiledCmmc) { setError(LOCKED_MSG); return; }
     if (!activeWorkspaceId || !validate()) return;
     try {
       await updateWorkspace.mutateAsync({ workspaceId: activeWorkspaceId, data: getWorkspaceInput() });
@@ -517,6 +530,7 @@ export default function ReportStudio() {
   };
 
   const handleCreateRevision = async () => {
+    if (compiledCmmc) { setError(LOCKED_MSG); return; }
     if (!activeWorkspaceId || !validate()) return;
     try {
       await createRevision.mutateAsync({ workspaceId: activeWorkspaceId, data: { inputSnapshot: { ...formData } } });
@@ -554,6 +568,7 @@ export default function ReportStudio() {
   };
 
   const handleImportPosture = async () => {
+    if (compiledCmmc) { setError(LOCKED_MSG); return; }
     if (!activeWorkspaceId) return;
     try {
       setIsImporting(true);
@@ -588,6 +603,25 @@ export default function ReportStudio() {
     } finally {
       setIsImporting(false);
     }
+  };
+
+  const handleServerPreview = async () => {
+    try {
+      const { data: html, error: exportError } = await exportQuery.refetch();
+      if (exportError) throw exportError;
+      if (!html) throw new Error("No HTML returned from export");
+      window.open(URL.createObjectURL(new Blob([html], { type: 'text/html' })), '_blank');
+    } catch (e: any) { setError(e.message || "Failed to open verified preview"); }
+  };
+
+  const handleDownloadEvidenceIndex = async () => {
+    if (!activeWorkspaceId) return;
+    try {
+      const r = await fetch(`${getApiBase()}/api/governance-report-workspaces/${encodeURIComponent(activeWorkspaceId)}/cmmc-evidence-index`, { headers: apiHeaders(), credentials: 'include' });
+      if (!r.ok) throw new Error(`Evidence index download refused (${r.status}); hash verification failed or index unavailable.`);
+      const url = URL.createObjectURL(new Blob([await r.text()], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = `cmmc-evidence-index-${activeWorkspaceId}.json`; a.click(); URL.revokeObjectURL(url);
+    } catch (e: any) { setError(e.message || "Failed to download evidence index"); }
   };
 
     const handleDownloadExport = async () => {
@@ -809,13 +843,13 @@ export default function ReportStudio() {
                 onClick={handlePreview}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border/80 bg-card hover:bg-muted/50 text-sm font-semibold transition-colors text-foreground"
               >
-                <Eye className="w-4 h-4" /> Local Preview
+                <Eye className="w-4 h-4" /> {compiledCmmc ? "Verified Preview" : "Local Preview"}
               </button>
               <button
                 onClick={handleDownload}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-card border border-border hover:bg-muted/50 text-foreground text-sm font-semibold transition-colors"
               >
-                <Download className="w-4 h-4" /> Local HTML
+                <Download className="w-4 h-4" /> {compiledCmmc ? "Verified HTML" : "Local HTML"}
               </button>
             </div>
           </div>
@@ -831,8 +865,15 @@ export default function ReportStudio() {
           await refetchWorkspaces();
           setActiveWorkspaceId(id);
         }} />
+        {compiledCmmc && (
+          <div role="status" data-testid="cmmc-compiled-lock" className="mb-6 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-foreground space-y-2">
+            <p className="font-semibold">Compiled CMMC package: read-only</p>
+            <p>{LOCKED_MSG} The fields below are not the source of this document and are inert.</p>
+            <button type="button" onClick={handleDownloadEvidenceIndex} className="underline text-xs font-semibold">Download hash-verified evidence index (JSON)</button>
+          </div>
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          <div className="lg:col-span-3 space-y-6">
+          <div className={`lg:col-span-3 space-y-6${compiledCmmc ? ' opacity-50 pointer-events-none select-none' : ''}`} aria-hidden={compiledCmmc || undefined} {...(compiledCmmc ? ({ inert: true } as object) : {})}>
 
             <div className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-sm">
               <h2 className="text-lg font-bold text-foreground border-b border-border/50 pb-2 mb-4">Document Context</h2>
@@ -1119,13 +1160,13 @@ export default function ReportStudio() {
 
                     <div className="grid grid-cols-2 gap-2">
                       <button
-                        onClick={handleSaveUpdates}
+                        onClick={handleSaveUpdates} disabled={compiledCmmc} title={compiledCmmc ? "Compiled CMMC packages are read-only" : undefined}
                         className="flex items-center justify-center gap-1.5 px-2 py-1.5 rounded border border-border bg-muted/10 hover:bg-muted/30 text-xs font-semibold transition-colors"
                       >
                         <Save className="w-3.5 h-3.5" /> Update
                       </button>
                       <button
-                        onClick={handleCreateRevision}
+                        onClick={handleCreateRevision} disabled={compiledCmmc} title={compiledCmmc ? "Compiled CMMC packages are read-only" : undefined}
                         className="flex items-center justify-center gap-1.5 px-2 py-1.5 rounded border border-border bg-muted/10 hover:bg-muted/30 text-xs font-semibold transition-colors"
                       >
                         <History className="w-3.5 h-3.5" /> Freeze
@@ -1133,7 +1174,7 @@ export default function ReportStudio() {
                     </div>
 
                     <button
-                      onClick={handleImportPosture} disabled={isImporting}
+                      onClick={handleImportPosture} disabled={isImporting || compiledCmmc}
                       className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-semibold transition-colors disabled:opacity-50"
                     >
                       <UploadCloud className="w-3.5 h-3.5" /> {isImporting ? 'Importing...' : 'Import Posture Data'}

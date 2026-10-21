@@ -30,6 +30,7 @@ import type {
   CandidateBridgeInput,
   CatalogRuntimeReadiness,
   CheckOTComplyReadObservationBody,
+  CmmcDocumentationInput,
   CnAppealInput,
   CnAuditEntry,
   CnCase,
@@ -128,6 +129,7 @@ import type {
   GetScoutVaultCandidates200,
   GetScoutVaultCandidatesParams,
   GetWhiteLabelWorkspaceTelemetryParams,
+  GovernanceReportDocumentInput,
   GovernanceReportPostureImport,
   GovernanceReportPostureImportInput,
   GovernanceReportReview,
@@ -14035,6 +14037,233 @@ export const useExportFpeProject = <TError = ErrorType<ErrorEnvelope>,
       > => {
       return useMutation(getExportFpeProjectMutationOptions(options));
     }
+
+export const getPrepareCmmcDocumentationPacketUrl = () => {
+
+
+
+
+  return `/api/governance-report-workspaces/cmmc-collaboration/packet`
+}
+
+/**
+ * @summary Prepare a local, metadata-only Zo review packet without sending it
+ */
+export const prepareCmmcDocumentationPacket = async (cmmcDocumentationInput: CmmcDocumentationInput, options?: Parameters<typeof customFetch>[1]): Promise<GovernanceReportDocumentInput> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GovernanceReportDocumentInput>(getPrepareCmmcDocumentationPacketUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(cmmcDocumentationInput)
+  }
+);}
+
+
+
+
+
+export const getPrepareCmmcDocumentationPacketMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof prepareCmmcDocumentationPacket>>, TError,PrepareCmmcDocumentationPacketMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof prepareCmmcDocumentationPacket>>, TError,PrepareCmmcDocumentationPacketMutationVariables, TContext> => {
+
+const mutationKey = ['prepareCmmcDocumentationPacket'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof prepareCmmcDocumentationPacket>>, PrepareCmmcDocumentationPacketMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  prepareCmmcDocumentationPacket(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PrepareCmmcDocumentationPacketMutationResult = NonNullable<Awaited<ReturnType<typeof prepareCmmcDocumentationPacket>>>
+    export type PrepareCmmcDocumentationPacketMutationBody = BodyType<CmmcDocumentationInput>
+    export type PrepareCmmcDocumentationPacketMutationError = ErrorType<unknown>
+    export type PrepareCmmcDocumentationPacketMutationVariables = {data: BodyType<CmmcDocumentationInput>}
+
+    /**
+ * @summary Prepare a local, metadata-only Zo review packet without sending it
+ */
+export const usePrepareCmmcDocumentationPacket = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof prepareCmmcDocumentationPacket>>, TError,PrepareCmmcDocumentationPacketMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof prepareCmmcDocumentationPacket>>,
+        TError,
+        PrepareCmmcDocumentationPacketMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPrepareCmmcDocumentationPacketMutationOptions(options));
+    }
+
+export const getCreateCmmcDocumentationUrl = () => {
+
+
+
+
+  return `/api/governance-report-workspaces/cmmc-collaboration`
+}
+
+/**
+ * @summary Compile and retain local CMMC SSP and POAM drafts with an immutable evidence index
+ */
+export const createCmmcDocumentation = async (cmmcDocumentationInput: CmmcDocumentationInput, options?: Parameters<typeof customFetch>[1]): Promise<GovernanceReportDocumentInput> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GovernanceReportDocumentInput>(getCreateCmmcDocumentationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(cmmcDocumentationInput)
+  }
+);}
+
+
+
+
+
+export const getCreateCmmcDocumentationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCmmcDocumentation>>, TError,CreateCmmcDocumentationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCmmcDocumentation>>, TError,CreateCmmcDocumentationMutationVariables, TContext> => {
+
+const mutationKey = ['createCmmcDocumentation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCmmcDocumentation>>, CreateCmmcDocumentationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCmmcDocumentation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCmmcDocumentationMutationResult = NonNullable<Awaited<ReturnType<typeof createCmmcDocumentation>>>
+    export type CreateCmmcDocumentationMutationBody = BodyType<CmmcDocumentationInput>
+    export type CreateCmmcDocumentationMutationError = ErrorType<unknown>
+    export type CreateCmmcDocumentationMutationVariables = {data: BodyType<CmmcDocumentationInput>}
+
+    /**
+ * @summary Compile and retain local CMMC SSP and POAM drafts with an immutable evidence index
+ */
+export const useCreateCmmcDocumentation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCmmcDocumentation>>, TError,CreateCmmcDocumentationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCmmcDocumentation>>,
+        TError,
+        CreateCmmcDocumentationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCmmcDocumentationMutationOptions(options));
+    }
+
+export const getExportCmmcEvidenceIndexUrl = (workspaceId: string,) => {
+
+
+
+
+  return `/api/governance-report-workspaces/${workspaceId}/cmmc-evidence-index`
+}
+
+export const exportCmmcEvidenceIndex = async (workspaceId: string, options?: Parameters<typeof customFetch>[1]): Promise<GovernanceReportDocumentInput> => {
+
+  return customFetch<GovernanceReportDocumentInput>(getExportCmmcEvidenceIndexUrl(workspaceId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportCmmcEvidenceIndexQueryKey = (workspaceId: string,) => {
+    return [
+    `/api/governance-report-workspaces/${workspaceId}/cmmc-evidence-index`
+    ] as const;
+    }
+
+
+export const getExportCmmcEvidenceIndexQueryOptions = <TData = Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>, TError = ErrorType<unknown>>(workspaceId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportCmmcEvidenceIndexQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>> = ({ signal }) => exportCmmcEvidenceIndex(workspaceId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ExportCmmcEvidenceIndexQueryResult = NonNullable<Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>>
+export type ExportCmmcEvidenceIndexQueryError = ErrorType<unknown>
+
+
+
+export function useExportCmmcEvidenceIndex<TData = Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>, TError = ErrorType<unknown>>(
+ workspaceId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportCmmcEvidenceIndex>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getExportCmmcEvidenceIndexQueryOptions(workspaceId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListGovernanceReportWorkspacesUrl = () => {
 

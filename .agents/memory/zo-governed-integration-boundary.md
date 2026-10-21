@@ -44,6 +44,14 @@ new network services from a broad integration request.
 
 ## Compliance document production
 
+The operator selected CMMC Level 2 as the first document-production package.
+
+**Why:** This establishes the initial compliance scope; it is not permission to
+substitute another framework or broaden the Pi roles.
+
+**How to apply:** Start with source-linked SSP, evidence index and operator-
+confirmed POA&M drafts; preserve the Level 2 baseline and human review boundary.
+
 Zo and SpiderClaw must work together toward actual compliance documentation
 retained in Evidence Collection, not merely describe capabilities or exchange
 advisory messages.
