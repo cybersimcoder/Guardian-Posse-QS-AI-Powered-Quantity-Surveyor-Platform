@@ -41,3 +41,18 @@ serve cybersecurity roles while improving their Zo and SpiderClaw evidence flow.
 `kojiehub-two-pi-identity.md`. Enhance the existing collectors and evidence
 adapters rather than replacing the installation or inferring permission for
 new network services from a broad integration request.
+
+## Compliance document production
+
+Zo and SpiderClaw must work together toward actual compliance documentation
+retained in Evidence Collection, not merely describe capabilities or exchange
+advisory messages.
+
+**Why:** The operator explicitly requested this workflow after developing the
+offline air-gapped solution and the Pi cybersecurity agents.
+
+**How to apply:** Extend the existing evidence and report custody workflows.
+Bind documents to authorized sources, disclose gaps, retain review state and
+revisions, and verify save/reload before claiming delivery. Preserve local Hub
+custody and the already selected Zo-initiated approved-metadata boundary;
+this objective does not authorize live cloud access to air-gapped evidence.
