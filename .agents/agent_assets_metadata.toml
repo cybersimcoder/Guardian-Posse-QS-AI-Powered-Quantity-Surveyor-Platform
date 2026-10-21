@@ -2692,3 +2692,17 @@ mtime_ms = 1792352692489
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3fde38f2-d59b-4d85-b707-98ea75a36239/ebc00d90-bd27-41d5-95d0-004f7f7aed11"
 storage_version_token = "1792353084394317"
 content_type = "text/html"
+
+[[outputs]]
+id = "vnJqR99vqLQXIS6oIP1Li"
+uri = "file://generated-artifacts/cmmc-hub-acceptance-20261021/mac-hub-cmmc-preparation-and-acceptance.html"
+type = "html"
+title = "Mac Hub CMMC — preparation and acceptance kit"
+description = "Offline guide with an embedded downloadable ZIP, exact-byte export checker, and checksum pins. Preparation tools only—not an installer or a qualified release."
+logical_id = "2c324b11-95d1-4bf7-a82e-7c71eb97a987"
+content_hash = "sha256:39a62ac201ab15e7130beff0cdf5b7a64cf6fa1df7398c8ca10be1b31b5f9efa"
+size = 18838
+mtime_ms = 1792597177583
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2c324b11-95d1-4bf7-a82e-7c71eb97a987/8b693fc1-9095-4f8d-ae5b-2ee951feb453"
+storage_version_token = "1792597274164601"
+content_type = "text/html"
