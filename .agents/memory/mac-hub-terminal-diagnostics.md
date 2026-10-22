@@ -15,3 +15,15 @@ The same shell rejected pasted `#` comments as commands.
 zsh rather than assuming Bash. After accidental search-path mutation, use
 `/usr/bin/curl` directly and recommend a fresh terminal tab for the normal
 login environment, rather than overwriting a customized PATH.
+
+Do not identify a tsx-hosted API by the first JavaScript argument in `ps`.
+Distinguish preload/loader modules from the application source, and inspect a
+bounded parent chain when the listening PID has no matching launchd label.
+
+**Why:** The first script argument can be tsx's preflight module in
+`node_modules`, not the API entrypoint. A launchd-managed wrapper can also
+supervise the listener indirectly.
+
+**How to apply:** Report only candidate application script paths and supervisor
+metadata, never full arguments or environment values. Do not restart a guessed
+label or replace a bundle merely because a loader path was observed.
