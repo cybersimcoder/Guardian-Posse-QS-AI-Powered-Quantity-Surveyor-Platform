@@ -1,0 +1,73 @@
+# Pi 2 → Hub API security check
+
+## Operator scope
+
+The operator identified Hub `192.168.1.102` as the test target and Pi 2
+`192.168.1.224` as the intended test source. The request is to test API security
+and repair confirmed issues. This is not authorization to test other LAN hosts,
+change network infrastructure, deploy arbitrary HaK5 payloads, or disrupt service.
+
+## Current evidence boundary
+
+Workspace connection attempts to Hub ports 8080 and 3000 and Pi port 22 timed
+out. This does not prove that those services are down or that either device is
+offline. No remote command was issued, and no live API security verdict exists.
+Source tests and dependency patches do not update the installed Hub.
+
+## Local connectivity diagnostic
+
+Run this on Pi 2, not in the hosted workspace. Port 8080 is a candidate, not a
+verified API port. This sends one unauthenticated health request, binds its
+source address to the specified Pi, ignores proxy configuration, does not follow
+redirects, and prints only status, not response data or credentials:
+
+```sh
+curl --noproxy '*' --interface 192.168.1.224 \
+  --connect-timeout 3 --max-time 5 --max-redirs 0 \
+  --silent --show-error --output /dev/null \
+  --write-out 'Hub health HTTP status: %{http_code}\n' \
+  http://192.168.1.102:8080/api/health
+```
+
+`000` means no HTTP response; an HTML page or a status alone does not identify
+the API. Verify the native gateway configuration and health response locally.
+Do not expose the Hub publicly or send credentials over this HTTP diagnostic.
+
+## Live assessment prerequisites
+
+Before a scan, register an active campaign using the existing governance path.
+Bind the exact Pi identity and target, individually approved techniques, actual
+API port, a current operator-approved window, exclusions and stop conditions.
+Do not revive readiness-only agents or treat a task receipt as execution.
+
+First test only authentication and input handling without writing records:
+
+| Surface | Expected unauthenticated behavior |
+| --- | --- |
+| `/api/platform/me` | 401 or 403; never user details |
+| `/api/platform/users` | 401 or 403; never account inventory |
+| `/api/pentest-pi/campaigns` | 401 or 403; never campaign inventory |
+| `/api/pentest-pi/nodes` | 401 or 403; never node inventory |
+| `/api/pentest-pi/c2/queue` | 401 or 403; never queued commands |
+
+Repeat with a deliberately invalid bearer and untrusted identity headers.
+Record method, path, status, response content type, timing and a body checksum;
+do not export raw private API responses. A 404, redirect, HTML fallback or 5xx
+is inconclusive, not a passing authorization test. Stop on unexpected access,
+service degradation, campaign expiry or operator stop.
+
+Never use `/c2/poll` as a read-only diagnostic: it claims pending work.
+Do not call check-in, local-operator login, dispatch, remediation or payload
+routes during the initial no-write assessment.
+
+Object-ownership checks need two dedicated test principals and disposable
+records; do not use actual recruiting, CRM or evidence records. Rate-limit and
+resource-exhaustion tests require a separate bounded approval, not a traffic
+flood. Confirm rollback/recovery before any state-changing validation.
+
+## Repair and retest
+
+For each confirmed defect: preserve a sanitized reproduction, patch the source,
+add a regression test, qualify the release, transfer verified bytes through the
+existing native installation process, and repeat the same test from Pi 2.
+Only the final native readback establishes that a source repair reached the Hub.
