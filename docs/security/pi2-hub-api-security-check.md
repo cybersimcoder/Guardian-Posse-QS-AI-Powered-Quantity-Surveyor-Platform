@@ -2,27 +2,32 @@
 
 ## Operator scope
 
-The operator identified Hub `192.168.1.102` as the test target and Pi 2
-`192.168.1.224` as the intended test source. The request is to test API security
+The operator identified Hub `192.168.1.102` as the test target. Subsequent
+operator-run diagnostics reported the intended Pi's current DHCP address as
+`192.168.1.228`; the initially supplied `.224` was not its current address.
+The request is to test API security
 and repair confirmed issues. This is not authorization to test other LAN hosts,
 change network infrastructure, deploy arbitrary HaK5 payloads, or disrupt service.
 
 ## Current evidence boundary
 
-Workspace connection attempts to Hub ports 8080 and 3000 and Pi port 22 timed
-out. This does not prove that those services are down or that either device is
-offline. No remote command was issued, and no live API security verdict exists.
-Source tests and dependency patches do not update the installed Hub.
+Workspace connection attempts timed out, but operator-run native checks
+subsequently reported HTTP 200 from Hub loopback gateway 8080, loopback API
+18080, and LAN gateway 8080. A Pi-side health request also returned HTTP 200
+using the default route over wlan0 with source `192.168.1.228`, with a reachable
+Hub neighbor. These are operator-reported connectivity observations, not
+authenticated device identity, response-body verification, or an API security
+verdict. Source tests and dependency patches do not update the installed Hub.
 
 ## Local connectivity diagnostic
 
-Run this on Pi 2, not in the hosted workspace. Port 8080 is a candidate, not a
-verified API port. This sends one unauthenticated health request, binds its
-source address to the specified Pi, ignores proxy configuration, does not follow
+Run this on Pi 2, not in the hosted workspace. Port 8080 responded in the native
+checks. This sends one unauthenticated health request, uses the current route
+instead of binding a stale DHCP source address, ignores proxy configuration, does not follow
 redirects, and prints only status, not response data or credentials:
 
 ```sh
-curl --noproxy '*' --interface 192.168.1.224 \
+/usr/bin/curl --noproxy '*' \
   --connect-timeout 3 --max-time 5 --max-redirs 0 \
   --silent --show-error --output /dev/null \
   --write-out 'Hub health HTTP status: %{http_code}\n' \
