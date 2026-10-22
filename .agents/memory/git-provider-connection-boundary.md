@@ -11,10 +11,20 @@ Git operation.
 repository read was rejected. The generic reauthorization card did not recognize
 the source-control connection; passing that connection handle to the initial
 connection form also failed because that form requires a connector/provider ID.
+The same form failures also occurred after resolving and attaching the current
+catalog handle; the authorization context normalized it to the source-control
+connection. Attachment did not make credentials available to the connector.
 
-**How to apply:** Use the supported Git provider path and a bounded, live
-read-only repository check. Do not invent connector IDs, repeat incompatible
-forms, log credentials, or infer that the token expired. Consult current Replit
-documentation for account Settings → Git Providers reconnection and organization
-OAuth access. Once the operator reconnects, retry the failed read once. Do not
-claim source synchronization or advance a native handoff from metadata alone.
+**How to apply:** Resolve the current GitHub catalog handle with integration
+search before using a connection card; an internal source-control connection ID
+is not that handle. Read its generated skill and use the documented connector
+route. An attachment acknowledgement alone is insufficient: follow the current
+status and actual credential availability, never print credentials or infer that
+the token expired. Use a bounded live read-only repository check. Consult current
+Replit documentation if the account Git Providers route also needs recovery.
+Once the operator reconnects, retry the failed read once rather than repeating
+incompatible forms. Do not claim source synchronization or advance a native
+handoff from metadata alone. If the catalog-resolved card still reports a missing
+connector/provider ID, treat that as an unavailable connection flow, not another
+request for the user to reconnect. Do not assume that repeating attachment or
+switching between initial-connect and reauthorize forms will repair it.
