@@ -31,6 +31,16 @@ not GP invoking Zo with a full-access Zo API token.
 connection by default. Any future GP read capability issued to Zo must remain
 owner/source-bound, short-lived, revocable and separately disclosure-approved.
 
+Reuse the existing Zo environment for integration setup; do not provision a
+replacement account or overwrite unrelated Zo files and automations.
+
+**Why:** The operator selected the existing-account setup path on 2026-10-21.
+
+**How to apply:** Begin with an explicitly bounded, unauthenticated production
+reachability check from Zo. Such a check is not authenticated metadata access,
+source qualification, or a connection to the air-gapped Hub. Do not request a
+full-access Zo token as a shortcut.
+
 The Zo/SpiderClaw integration must augment the Pis' cybersecurity work, not
 repurpose the working fleet as general-purpose Zo workers.
 
