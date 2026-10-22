@@ -6,6 +6,49 @@ engine, compliance determination, or 24/7 deployment.
 
 Design baseline: `docs/governance-observer-pilot.html`.
 
+## Zo worksheet and cloud preflight (separate from the fixture engine)
+
+The worksheet separates CMMC manual packet exchange from Pi-source cloud
+admission. It saves/reopens **non-secret references only**, never approvals or
+credentials. An incomplete worksheet can be saved; reference completeness is
+not an authorization verdict.
+
+Build a self-contained downloadable document and allowlisted client ZIP into a
+new output directory:
+
+```sh
+python3 scripts/governance-observer/package-zo-connection-kit.py \
+  --output-dir generated-artifacts/zo-cloud-connection-kit
+node --test scripts/governance-observer/zo-connection.test.mjs
+```
+
+The document source is `docs/zo-cloud-connection-worksheet.html`. Open the
+**generated** HTML locally, collect only known public references, and download
+its worksheet JSON before closing. It has no autosave or network calls.
+Package tests use the workspace's existing jsdom test dependency.
+
+The separate standard-library client requires existing Node.js 22+:
+
+```sh
+node scripts/governance-observer/zo-cloud-preflight.mjs --help
+node scripts/governance-observer/zo-cloud-preflight.mjs --plan \
+  generated-artifacts/zo-cloud-connection-kit/zo-connection-worksheet.json
+node scripts/governance-observer/zo-cloud-preflight.mjs --preflight
+```
+
+`--plan` is offline. `--preflight` makes exactly one real, credential-free HTTPS
+request to the fixed production endpoint; never run it on an air-gapped Hub.
+The expected 401 establishes only that this process observed the authentication
+gate. It does not establish Zo identity or an authenticated data connection.
+Redirects, cookies, tokens, authenticated reads, scheduling and source admission
+are not supported. Timeout, response-size and TLS checks fail closed.
+
+The cloud source-qualification and disclosure gates remain unfinished. Do not
+extend this client with an authenticated mode by treating worksheet entries as
+authority. The existing authenticated metadata feed may append retained export
+snapshots: a future "read-only" integration must disclose that server-side
+persistence, distinct from device actions and separate capture authorization.
+
 ## Run
 
 Requires Python 3.9+ with standard-library SQLite and Node.js 20+ with its built-in

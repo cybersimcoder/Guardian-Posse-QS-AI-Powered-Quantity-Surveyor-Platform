@@ -2706,3 +2706,17 @@ mtime_ms = 1792597177583
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2c324b11-95d1-4bf7-a82e-7c71eb97a987/8b693fc1-9095-4f8d-ae5b-2ee951feb453"
 storage_version_token = "1792597274164601"
 content_type = "text/html"
+
+[[outputs]]
+id = "2-oD4ijnyP6u1is0r9ziA"
+uri = "file://generated-artifacts/zo-cloud-connection-kit/gp-zo-connection-worksheet.html"
+type = "html"
+title = "GP–Zo connection worksheet and preparation kit"
+description = "Download and open locally. Save/reopen non-secret references, check missing fields, and download the bounded cloud preflight client. No credentials or authenticated access enabled."
+logical_id = "a08d6b3d-6a9e-4192-b65b-14aa6d617d71"
+content_hash = "sha256:f07694dfd2d938d51920d42ee77c1fef34ab64b30d30bb5e89ba2860e487e9cc"
+size = 20589
+mtime_ms = 1792631735611
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a08d6b3d-6a9e-4192-b65b-14aa6d617d71/91966aff-d731-46c2-8574-8a3a50f00a68"
+storage_version_token = "1792631819258725"
+content_type = "text/html"
