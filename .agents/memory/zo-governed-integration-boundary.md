@@ -71,6 +71,21 @@ synthetic read proves bearer possession only, not authenticated provider identit
 live evidence access, continuous online presence, or access to the air-gapped Hub.
 Do not present this first connection milestone as the completed integration.
 
+## Recruiting automation goal
+
+The operator wants a resume update in Talent Scout to propagate through CRM,
+be noticed by the existing Zo Computer, and update a spreadsheet automatically.
+This is a separate business workflow from the compliance/Pi observer pilot.
+
+**Why:** On 2026-10-22 the operator explicitly requested a full automation run
+check across those four stages, not another synthetic connectivity check.
+
+**How to apply:** Validate the actual candidate and resume-version linkage,
+the Zo change-consumption step, and readback of the intended spreadsheet row.
+Identify the authorized spreadsheet and use isolated test data before changing
+real records. A connected Google Sheets integration in Replit does not prove Zo
+has spreadsheet authorization, and synthetic pairing grants no recruiting access.
+
 The Zo/SpiderClaw integration must augment the Pis' cybersecurity work, not
 repurpose the working fleet as general-purpose Zo workers.
 
