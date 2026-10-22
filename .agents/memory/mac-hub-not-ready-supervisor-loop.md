@@ -58,3 +58,14 @@ would incorrectly turn diagnostic clues into a fatal-startup root cause.
 system-catalog constraints from application-record conflicts, and keep readiness
 symptoms separate. Never delete records, reset credentials, or disable guards
 based on a tail-wide category match.
+
+Restart diagnostics must distinguish baseline health from post-restart samples
+and report PID changes separately from process-group observations.
+
+**Why:** A recovery guard stopped before collecting post-restart health, leaving
+baseline failures in its result. Its combined PID/group error could not
+distinguish a process exit race from a different process group or a recycled job.
+
+**How to apply:** Label observation stages explicitly. Read current PID, actual
+PGID, listener ancestry and fresh health without another restart. Do not infer
+either recovery or repeated failure from a guard exit or stale baseline values.
