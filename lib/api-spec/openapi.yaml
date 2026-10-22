@@ -48,6 +48,82 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /governance-observer/zo-connections/start:
+    post:
+      operationId: startZoConnection
+      tags: [telemetry]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ZoConnectionStartInput" }
+      responses:
+        "201":
+          description: Pending synthetic-only pairing; no access granted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZoConnectionStart" }
+  /governance-observer/zo-connections:
+    get:
+      operationId: listZoConnections
+      tags: [telemetry]
+      responses:
+        "200":
+          description: Signed-in cloud owner's connection checks
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZoConnectionList" }
+  /governance-observer/zo-connections/{connectionId}:
+    get:
+      operationId: getZoConnection
+      tags: [telemetry]
+      parameters:
+        - { in: path, name: connectionId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Exact pending request or own approved connection, never credentials
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZoConnection" }
+    delete:
+      operationId: revokeZoConnection
+      tags: [telemetry]
+      parameters:
+        - { in: path, name: connectionId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Revoked by its cloud owner }
+  /governance-observer/zo-connections/{connectionId}/approve:
+    post:
+      operationId: approveZoConnection
+      tags: [telemetry]
+      parameters:
+        - { in: path, name: connectionId, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ZoConnectionApprovalInput" }
+      responses:
+        "200":
+          description: Synthetic check scope approved; no evidence access
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZoConnection" }
+  /governance-observer/zo-connection-check:
+    get:
+      operationId: checkZoConnection
+      tags: [telemetry]
+      responses:
+        "200":
+          description: Valid private pairing credential read the fixed synthetic response
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZoConnectionCheck" }
+        "202":
+          description: Credential valid but awaiting explicit owner approval
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZoConnectionCheck" }
   /governance-observer/binding-requests/{id}/possession:
     parameters:
       - in: path
@@ -5156,6 +5232,64 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    ZoConnectionStartInput:
+      type: object
+      additionalProperties: false
+      required: [secretSha256]
+      properties:
+        secretSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+    ZoConnectionApprovalInput:
+      type: object
+      additionalProperties: false
+      required: [syntheticOnlyAcknowledged]
+      properties:
+        syntheticOnlyAcknowledged: { type: boolean, enum: [true] }
+    ZoConnectionStart:
+      type: object
+      required: [id, expiresAt, verificationPath]
+      properties:
+        id: { type: string, format: uuid }
+        expiresAt: { type: string, format: date-time }
+        verificationPath: { type: string }
+    ZoConnection:
+      type: object
+      required: [id, scope, status, createdAt, expiresAt, approvedAt, revokedAt, lastCheckedAt, checkCount, liveEvidenceAccess, providerIdentityVerified, productionReady]
+      properties:
+        id: { type: string, format: uuid }
+        scope: { type: string, enum: ["zo:synthetic-connection-check:read"] }
+        status: { type: string, enum: [PENDING_APPROVAL, APPROVED_AWAITING_CHECK, AUTHENTICATED_SYNTHETIC_READ, EXPIRED, REVOKED] }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        approvedAt: { type: [string, "null"], format: date-time }
+        revokedAt: { type: [string, "null"], format: date-time }
+        lastCheckedAt: { type: [string, "null"], format: date-time }
+        checkCount: { type: integer }
+        liveEvidenceAccess: { type: boolean, enum: [false] }
+        providerIdentityVerified: { type: boolean, enum: [false] }
+        productionReady: { type: boolean, enum: [false] }
+    ZoConnectionList:
+      type: object
+      required: [viewerSubject, connections, hasMore]
+      properties:
+        viewerSubject: { type: string }
+        connections:
+          type: array
+          items: { $ref: "#/components/schemas/ZoConnection" }
+        hasMore: { type: boolean }
+    ZoConnectionCheck:
+      type: object
+      required: [schema, connectionId, status, scope, checkedAt, sample, liveEvidenceAccess, providerIdentityVerified, airGapConnected, productionReady]
+      properties:
+        schema: { type: string, enum: ["gp.zo.synthetic-connection-check.v1"] }
+        connectionId: { type: string, format: uuid }
+        status: { type: string, enum: [PENDING_APPROVAL, AUTHENTICATED_SYNTHETIC_READ] }
+        scope: { type: string, enum: ["zo:synthetic-connection-check:read"] }
+        checkedAt: { type: [string, "null"], format: date-time }
+        sample: { type: string, enum: ["SYNTHETIC ONLY — no evidence or device access."] }
+        liveEvidenceAccess: { type: boolean, enum: [false] }
+        providerIdentityVerified: { type: boolean, enum: [false] }
+        airGapConnected: { type: boolean, enum: [false] }
+        productionReady: { type: boolean, enum: [false] }
     ObserverPossessionChallengeInput:
       type: object
       additionalProperties: false

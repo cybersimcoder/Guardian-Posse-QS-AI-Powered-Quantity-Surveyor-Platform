@@ -6,6 +6,50 @@ engine, compliance determination, or 24/7 deployment.
 
 Design baseline: `docs/governance-observer-pilot.html`.
 
+## Zo authenticated synthetic pairing (separate from source admission)
+
+The cloud UI in **GP Grid → Pi Fleet → Zo synthetic connection check** now
+supports an explicit cloud-owner approval, an authenticated synthetic read,
+status reload, expiry, and revocation. This is not the legacy worksheet client,
+not verified Zo provider identity, and not approval to read real evidence.
+Publish the API and UI changes before using the production runner.
+
+1. Download the Python runner from that panel and place it in the existing Zo
+   environment. Run `python3 zo-cloud-connect.py --start`.
+2. The runner creates its own random secret on Zo, saves it in an owner-only
+   private file, and sends **only a hash** to GP. Do not print, upload, paste into
+   prompts, or attach that private file. The public request ID and verification
+   URL are safe to use for this approval.
+3. Open the verification URL yourself, sign into GP, look up the request, compare
+   the public request ID with the Zo output, and acknowledge synthetic-only
+   scope. No Pi ID, binding ceremony, or independent live-evidence review is
+   needed for this synthetic response.
+4. On Zo run `python3 zo-cloud-connect.py --check PRIVATE_STATE_FILE`, substituting
+   the exact `privateStateFile` path returned by start. Never display its contents.
+5. Refresh the GP panel to see the observed read count and time. Revoke there
+   when finished. Pending requests expire after 10 minutes; approval grants
+   15 minutes and retrying approval does not extend that time.
+
+The production runner is fixed to `https://kojieai.com`, uses verified TLS, does
+not follow redirects or load ambient proxies/cookies, bounds response bodies,
+and never prints bearer credentials or raw remote responses. Requires Python 3
+on Zo; it installs nothing. GP retains only the capability hash and bounded
+connection metadata. Neither side receives Hub/Pi keys or raw evidence.
+`AUTHENTICATED_SYNTHETIC_READ` means a bearer holder read a fixed synthetic
+response, not that GP independently authenticated the Zo provider or that a
+continuous connection is online. Local Hub mode refuses this cloud workflow.
+
+Validation:
+
+```sh
+pnpm --filter @workspace/api-server exec vitest run src/routes/zo-connections.integration.test.ts
+pnpm --filter @workspace/atombeam-grid exec vitest run src/pages/ZoConnectionPanel.test.tsx
+python3 scripts/governance-observer/test_zo_cloud_connect.py
+```
+
+API integration tests use a freshly created, randomly named disposable schema
+and remove only that schema. They never create or delete real source receipts.
+
 ## Zo worksheet and cloud preflight (separate from the fixture engine)
 
 The worksheet separates CMMC manual packet exchange from Pi-source cloud

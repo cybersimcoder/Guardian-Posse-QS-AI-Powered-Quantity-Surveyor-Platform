@@ -5,6 +5,106 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface ZoConnectionStartInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  secretSha256: string;
+}
+
+export interface ZoConnectionApprovalInput {
+  syntheticOnlyAcknowledged: true;
+}
+
+export interface ZoConnectionStart {
+  id: string;
+  expiresAt: string;
+  verificationPath: string;
+}
+
+export type ZoConnectionScope = typeof ZoConnectionScope[keyof typeof ZoConnectionScope];
+
+
+export const ZoConnectionScope = {
+  'zo:synthetic-connection-check:read': 'zo:synthetic-connection-check:read',
+} as const;
+
+export type ZoConnectionStatus = typeof ZoConnectionStatus[keyof typeof ZoConnectionStatus];
+
+
+export const ZoConnectionStatus = {
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  APPROVED_AWAITING_CHECK: 'APPROVED_AWAITING_CHECK',
+  AUTHENTICATED_SYNTHETIC_READ: 'AUTHENTICATED_SYNTHETIC_READ',
+  EXPIRED: 'EXPIRED',
+  REVOKED: 'REVOKED',
+} as const;
+
+export interface ZoConnection {
+  id: string;
+  scope: ZoConnectionScope;
+  status: ZoConnectionStatus;
+  createdAt: string;
+  expiresAt: string;
+  /** @nullable */
+  approvedAt: string | null;
+  /** @nullable */
+  revokedAt: string | null;
+  /** @nullable */
+  lastCheckedAt: string | null;
+  checkCount: number;
+  liveEvidenceAccess: false;
+  providerIdentityVerified: false;
+  productionReady: false;
+}
+
+export interface ZoConnectionList {
+  viewerSubject: string;
+  connections: ZoConnection[];
+  hasMore: boolean;
+}
+
+export type ZoConnectionCheckSchema = typeof ZoConnectionCheckSchema[keyof typeof ZoConnectionCheckSchema];
+
+
+export const ZoConnectionCheckSchema = {
+  'gpzosynthetic-connection-checkv1': 'gp.zo.synthetic-connection-check.v1',
+} as const;
+
+export type ZoConnectionCheckStatus = typeof ZoConnectionCheckStatus[keyof typeof ZoConnectionCheckStatus];
+
+
+export const ZoConnectionCheckStatus = {
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  AUTHENTICATED_SYNTHETIC_READ: 'AUTHENTICATED_SYNTHETIC_READ',
+} as const;
+
+export type ZoConnectionCheckScope = typeof ZoConnectionCheckScope[keyof typeof ZoConnectionCheckScope];
+
+
+export const ZoConnectionCheckScope = {
+  'zo:synthetic-connection-check:read': 'zo:synthetic-connection-check:read',
+} as const;
+
+export type ZoConnectionCheckSample = typeof ZoConnectionCheckSample[keyof typeof ZoConnectionCheckSample];
+
+
+export const ZoConnectionCheckSample = {
+  'SYNTHETIC_ONLY_—_no_evidence_or_device_access': 'SYNTHETIC ONLY — no evidence or device access.',
+} as const;
+
+export interface ZoConnectionCheck {
+  schema: ZoConnectionCheckSchema;
+  connectionId: string;
+  status: ZoConnectionCheckStatus;
+  scope: ZoConnectionCheckScope;
+  /** @nullable */
+  checkedAt: string | null;
+  sample: ZoConnectionCheckSample;
+  liveEvidenceAccess: false;
+  providerIdentityVerified: false;
+  airGapConnected: false;
+  productionReady: false;
+}
+
 export interface ObserverPossessionChallengeInput {
   /** @pattern ^[a-f0-9]{64}$ */
   expectedDigest: string;

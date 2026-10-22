@@ -8,6 +8,105 @@
 import * as zod from 'zod';
 
 
+export const startZoConnectionBodySecretSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const StartZoConnectionBody = zod.object({
+  "secretSha256": zod.string().regex(startZoConnectionBodySecretSha256RegExp)
+})
+
+export const StartZoConnectionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "expiresAt": zod.date(),
+  "verificationPath": zod.string()
+})
+
+
+export const ListZoConnectionsResponse = zod.object({
+  "viewerSubject": zod.string(),
+  "connections": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "scope": zod.enum(['zo:synthetic-connection-check:read']),
+  "status": zod.enum(['PENDING_APPROVAL', 'APPROVED_AWAITING_CHECK', 'AUTHENTICATED_SYNTHETIC_READ', 'EXPIRED', 'REVOKED']),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "approvedAt": zod.date().nullable(),
+  "revokedAt": zod.date().nullable(),
+  "lastCheckedAt": zod.date().nullable(),
+  "checkCount": zod.number().int(),
+  "liveEvidenceAccess": zod.literal(false),
+  "providerIdentityVerified": zod.literal(false),
+  "productionReady": zod.literal(false)
+})),
+  "hasMore": zod.boolean()
+})
+
+
+export const GetZoConnectionParams = zod.object({
+  "connectionId": zod.coerce.string().uuid()
+})
+
+export const GetZoConnectionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scope": zod.enum(['zo:synthetic-connection-check:read']),
+  "status": zod.enum(['PENDING_APPROVAL', 'APPROVED_AWAITING_CHECK', 'AUTHENTICATED_SYNTHETIC_READ', 'EXPIRED', 'REVOKED']),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "approvedAt": zod.date().nullable(),
+  "revokedAt": zod.date().nullable(),
+  "lastCheckedAt": zod.date().nullable(),
+  "checkCount": zod.number().int(),
+  "liveEvidenceAccess": zod.literal(false),
+  "providerIdentityVerified": zod.literal(false),
+  "productionReady": zod.literal(false)
+})
+
+
+export const RevokeZoConnectionParams = zod.object({
+  "connectionId": zod.coerce.string().uuid()
+})
+
+export const RevokeZoConnectionResponse = zod.void()
+
+
+export const ApproveZoConnectionParams = zod.object({
+  "connectionId": zod.coerce.string().uuid()
+})
+
+export const ApproveZoConnectionBody = zod.object({
+  "syntheticOnlyAcknowledged": zod.literal(true)
+})
+
+export const ApproveZoConnectionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scope": zod.enum(['zo:synthetic-connection-check:read']),
+  "status": zod.enum(['PENDING_APPROVAL', 'APPROVED_AWAITING_CHECK', 'AUTHENTICATED_SYNTHETIC_READ', 'EXPIRED', 'REVOKED']),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "approvedAt": zod.date().nullable(),
+  "revokedAt": zod.date().nullable(),
+  "lastCheckedAt": zod.date().nullable(),
+  "checkCount": zod.number().int(),
+  "liveEvidenceAccess": zod.literal(false),
+  "providerIdentityVerified": zod.literal(false),
+  "productionReady": zod.literal(false)
+})
+
+
+export const CheckZoConnectionResponse = zod.object({
+  "schema": zod.enum(['gp.zo.synthetic-connection-check.v1']),
+  "connectionId": zod.string().uuid(),
+  "status": zod.enum(['PENDING_APPROVAL', 'AUTHENTICATED_SYNTHETIC_READ']),
+  "scope": zod.enum(['zo:synthetic-connection-check:read']),
+  "checkedAt": zod.date().nullable(),
+  "sample": zod.enum(['SYNTHETIC ONLY — no evidence or device access.']),
+  "liveEvidenceAccess": zod.literal(false),
+  "providerIdentityVerified": zod.literal(false),
+  "airGapConnected": zod.literal(false),
+  "productionReady": zod.literal(false)
+})
+
+
 /**
  * @summary Owner or designated reviewer reads bounded key-possession history, never admission
  */

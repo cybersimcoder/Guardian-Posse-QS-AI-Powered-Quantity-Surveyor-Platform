@@ -43,3 +43,4 @@ export * from "./recruiting-crm";
 export * from "./pcm4-codebook-authorities";
 export * from "./observer-binding-requests";
 export * from "./observer-possession";
+export * from "./zo-connections";

@@ -57,6 +57,20 @@ custody-policy hash, or infer approval from the worksheet. GP generates the
 review request ID only after submission. Manual CMMC packet review does not
 require a Pi ID unless it actually admits that Pi's source evidence.
 
+Synthetic connection approval and live evidence/source admission are separate
+milestones. A bounded synthetic handshake can proceed without inventing a Pi
+source, while real metadata integration remains subject to its source gates.
+
+**Why:** The operator asked to move from preparation to an authenticated
+connection after premature Pi instructions had confused account setup with
+source admission.
+
+**How to apply:** Let the existing Zo runtime retain its own narrow credential;
+do not require a full-access Zo token in GP or credentials in chat. An observed
+synthetic read proves bearer possession only, not authenticated provider identity,
+live evidence access, continuous online presence, or access to the air-gapped Hub.
+Do not present this first connection milestone as the completed integration.
+
 The Zo/SpiderClaw integration must augment the Pis' cybersecurity work, not
 repurpose the working fleet as general-purpose Zo workers.
 

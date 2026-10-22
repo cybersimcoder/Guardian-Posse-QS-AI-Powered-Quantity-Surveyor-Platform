@@ -1,5 +1,7 @@
 // Additive observer-only schema; no changes to source receipts or identities.
+import { ZO_CONNECTION_DDL } from "./zoConnections.js";
 export const GOVERNANCE_OBSERVER_TABLES = [
+  { name: "zo_connections", ddl: ZO_CONNECTION_DDL },
   { name: "observer_revision_sources", ddl: `CREATE TABLE IF NOT EXISTS observer_revision_sources (
     id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, node_id TEXT NOT NULL,
     public_node_id TEXT NOT NULL, stream_id TEXT NOT NULL UNIQUE,

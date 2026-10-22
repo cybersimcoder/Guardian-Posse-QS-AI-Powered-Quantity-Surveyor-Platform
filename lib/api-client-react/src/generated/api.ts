@@ -269,7 +269,13 @@ import type {
   VaultResumeMetadataEnvelope,
   VaultResumeMetadataUpdate,
   VerigateOperationalEvidence,
-  WhiteLabelWorkspaceTelemetry
+  WhiteLabelWorkspaceTelemetry,
+  ZoConnection,
+  ZoConnectionApprovalInput,
+  ZoConnectionCheck,
+  ZoConnectionList,
+  ZoConnectionStart,
+  ZoConnectionStartInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -298,6 +304,430 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getStartZoConnectionUrl = () => {
+
+
+
+
+  return `/api/governance-observer/zo-connections/start`
+}
+
+export const startZoConnection = async (zoConnectionStartInput: ZoConnectionStartInput, options?: Parameters<typeof customFetch>[1]): Promise<ZoConnectionStart> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ZoConnectionStart>(getStartZoConnectionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(zoConnectionStartInput)
+  }
+);}
+
+
+
+
+
+export const getStartZoConnectionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startZoConnection>>, TError,StartZoConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startZoConnection>>, TError,StartZoConnectionMutationVariables, TContext> => {
+
+const mutationKey = ['startZoConnection'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startZoConnection>>, StartZoConnectionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  startZoConnection(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartZoConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof startZoConnection>>>
+    export type StartZoConnectionMutationBody = BodyType<ZoConnectionStartInput>
+    export type StartZoConnectionMutationError = ErrorType<unknown>
+    export type StartZoConnectionMutationVariables = {data: BodyType<ZoConnectionStartInput>}
+
+    export const useStartZoConnection = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startZoConnection>>, TError,StartZoConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startZoConnection>>,
+        TError,
+        StartZoConnectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartZoConnectionMutationOptions(options));
+    }
+
+export const getListZoConnectionsUrl = () => {
+
+
+
+
+  return `/api/governance-observer/zo-connections`
+}
+
+export const listZoConnections = async ( options?: Parameters<typeof customFetch>[1]): Promise<ZoConnectionList> => {
+
+  return customFetch<ZoConnectionList>(getListZoConnectionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListZoConnectionsQueryKey = () => {
+    return [
+    `/api/governance-observer/zo-connections`
+    ] as const;
+    }
+
+
+export const getListZoConnectionsQueryOptions = <TData = Awaited<ReturnType<typeof listZoConnections>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listZoConnections>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListZoConnectionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listZoConnections>>> = ({ signal }) => listZoConnections({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listZoConnections>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListZoConnectionsQueryResult = NonNullable<Awaited<ReturnType<typeof listZoConnections>>>
+export type ListZoConnectionsQueryError = ErrorType<unknown>
+
+
+
+export function useListZoConnections<TData = Awaited<ReturnType<typeof listZoConnections>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listZoConnections>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListZoConnectionsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetZoConnectionUrl = (connectionId: string,) => {
+
+
+
+
+  return `/api/governance-observer/zo-connections/${connectionId}`
+}
+
+export const getZoConnection = async (connectionId: string, options?: Parameters<typeof customFetch>[1]): Promise<ZoConnection> => {
+
+  return customFetch<ZoConnection>(getGetZoConnectionUrl(connectionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetZoConnectionQueryKey = (connectionId: string,) => {
+    return [
+    `/api/governance-observer/zo-connections/${connectionId}`
+    ] as const;
+    }
+
+
+export const getGetZoConnectionQueryOptions = <TData = Awaited<ReturnType<typeof getZoConnection>>, TError = ErrorType<unknown>>(connectionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getZoConnection>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetZoConnectionQueryKey(connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getZoConnection>>> = ({ signal }) => getZoConnection(connectionId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: connectionId !== null && connectionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getZoConnection>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetZoConnectionQueryResult = NonNullable<Awaited<ReturnType<typeof getZoConnection>>>
+export type GetZoConnectionQueryError = ErrorType<unknown>
+
+
+
+export function useGetZoConnection<TData = Awaited<ReturnType<typeof getZoConnection>>, TError = ErrorType<unknown>>(
+ connectionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getZoConnection>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetZoConnectionQueryOptions(connectionId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRevokeZoConnectionUrl = (connectionId: string,) => {
+
+
+
+
+  return `/api/governance-observer/zo-connections/${connectionId}`
+}
+
+export const revokeZoConnection = async (connectionId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeZoConnectionUrl(connectionId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeZoConnectionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeZoConnection>>, TError,RevokeZoConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeZoConnection>>, TError,RevokeZoConnectionMutationVariables, TContext> => {
+
+const mutationKey = ['revokeZoConnection'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeZoConnection>>, RevokeZoConnectionMutationVariables> = (props) => {
+          const {connectionId} = props ?? {};
+
+          return  revokeZoConnection(connectionId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeZoConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof revokeZoConnection>>>
+
+    export type RevokeZoConnectionMutationError = ErrorType<unknown>
+    export type RevokeZoConnectionMutationVariables = {connectionId: string}
+
+    export const useRevokeZoConnection = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeZoConnection>>, TError,RevokeZoConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeZoConnection>>,
+        TError,
+        RevokeZoConnectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeZoConnectionMutationOptions(options));
+    }
+
+export const getApproveZoConnectionUrl = (connectionId: string,) => {
+
+
+
+
+  return `/api/governance-observer/zo-connections/${connectionId}/approve`
+}
+
+export const approveZoConnection = async (connectionId: string,
+    zoConnectionApprovalInput: ZoConnectionApprovalInput, options?: Parameters<typeof customFetch>[1]): Promise<ZoConnection> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ZoConnection>(getApproveZoConnectionUrl(connectionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(zoConnectionApprovalInput)
+  }
+);}
+
+
+
+
+
+export const getApproveZoConnectionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveZoConnection>>, TError,ApproveZoConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof approveZoConnection>>, TError,ApproveZoConnectionMutationVariables, TContext> => {
+
+const mutationKey = ['approveZoConnection'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveZoConnection>>, ApproveZoConnectionMutationVariables> = (props) => {
+          const {connectionId,data} = props ?? {};
+
+          return  approveZoConnection(connectionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveZoConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof approveZoConnection>>>
+    export type ApproveZoConnectionMutationBody = BodyType<ZoConnectionApprovalInput>
+    export type ApproveZoConnectionMutationError = ErrorType<unknown>
+    export type ApproveZoConnectionMutationVariables = {connectionId: string;data: BodyType<ZoConnectionApprovalInput>}
+
+    export const useApproveZoConnection = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveZoConnection>>, TError,ApproveZoConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof approveZoConnection>>,
+        TError,
+        ApproveZoConnectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApproveZoConnectionMutationOptions(options));
+    }
+
+export const getCheckZoConnectionUrl = () => {
+
+
+
+
+  return `/api/governance-observer/zo-connection-check`
+}
+
+export const checkZoConnection = async ( options?: Parameters<typeof customFetch>[1]): Promise<ZoConnectionCheck> => {
+
+  return customFetch<ZoConnectionCheck>(getCheckZoConnectionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckZoConnectionQueryKey = () => {
+    return [
+    `/api/governance-observer/zo-connection-check`
+    ] as const;
+    }
+
+
+export const getCheckZoConnectionQueryOptions = <TData = Awaited<ReturnType<typeof checkZoConnection>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkZoConnection>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCheckZoConnectionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof checkZoConnection>>> = ({ signal }) => checkZoConnection({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof checkZoConnection>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type CheckZoConnectionQueryResult = NonNullable<Awaited<ReturnType<typeof checkZoConnection>>>
+export type CheckZoConnectionQueryError = ErrorType<unknown>
+
+
+
+export function useCheckZoConnection<TData = Awaited<ReturnType<typeof checkZoConnection>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkZoConnection>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getCheckZoConnectionQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetObserverPossessionUrl = (id: string,) => {
 
