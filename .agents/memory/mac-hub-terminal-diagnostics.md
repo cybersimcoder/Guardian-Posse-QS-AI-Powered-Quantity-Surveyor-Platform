@@ -27,3 +27,18 @@ supervise the listener indirectly.
 **How to apply:** Report only candidate application script paths and supervisor
 metadata, never full arguments or environment values. Do not restart a guessed
 label or replace a bundle merely because a loader path was observed.
+
+## Source-directory permission blockers
+
+Do not weaken source-path ownership, link, or write-permission checks to make a
+native repair proceed. Inspect every parent component before proposing changes.
+
+**Why:** Native inspection found a private source file beneath group/world-writable
+directories. Restrictive file permissions alone do not prevent replacement through
+a writable parent; the source-path guard was correctly blocking the repair.
+
+**How to apply:** Return metadata only, then obtain approval for the exact affected
+directories. Remove only the approved group/world write bits, without recursive
+chmod, ownership changes, file-mode normalization, source edits or service restarts.
+Repeat the read-only compatibility check afterward; permission repair is not
+source-patch or activation approval.
