@@ -45,11 +45,14 @@ export {
   decodeFull,
   ENTROPY_THRESHOLD,
   ENTROPY_SAMPLE_SIZE,
+  FULL_DEFAULT_MAX_OUTPUT_BYTES,
   type HuffmanTree,
   type FastEncodeResult,
   type FullEncodeResult,
   type FullStats,
 } from "./fastCodec.js";
+
+export { verifyFullCodecPrecision, type FullCodecPrecisionEvidence } from "./precisionEvidence.js";
 
 export {
   NucleusClient,

@@ -79,3 +79,18 @@ peer keys and the mathematical baseline. Report verified / failed / not tested.
 Require positive and negative issuer tests for altered inputs/constants, missing
 provenance, stale evidence, wrong signatures, replay and revoked approvals.
 Certificates never substitute for separate execution or containment authority.
+
+The operator requires precise, reproducible mathematics for every RTOS, PCM and
+VeriGate evidence path and Codebook/codeword encoder/decoder conversion,
+including offline operation with offline models.
+
+**Why:** The operator explicitly requires these operations to work the same
+every time and to retain intelligence when disconnected, rather than treating a
+signature or online availability as mathematical correctness.
+
+**How to apply:** Qualify deterministic numerical/byte protocols independently
+from model inference. Preserve model-backed intelligence, but never let it alter
+codec rules, trusted constants or its own approval. Bind exact versions,
+artifacts, real inputs, results and uncertainty; verify offline/restart and
+cross-target behavior separately. Do not promise bit-identical LLM inference
+across hardware merely because temperature is zero or a receipt is signed.
