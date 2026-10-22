@@ -36,6 +36,8 @@ native repair proceed. Inspect every parent component before proposing changes.
 **Why:** Native inspection found a private source file beneath group/world-writable
 directories. Restrictive file permissions alone do not prevent replacement through
 a writable parent; the source-path guard was correctly blocking the repair.
+The operator confirmed that directory-only hardening let the strict read-only
+compatibility check proceed without changing the private source-file mode.
 
 **How to apply:** Return metadata only, then obtain approval for the exact affected
 directories. Remove only the approved group/world write bits, without recursive
