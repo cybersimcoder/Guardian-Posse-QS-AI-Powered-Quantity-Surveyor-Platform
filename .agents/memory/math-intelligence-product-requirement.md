@@ -94,3 +94,15 @@ codec rules, trusted constants or its own approval. Bind exact versions,
 artifacts, real inputs, results and uncertainty; verify offline/restart and
 cross-target behavior separately. Do not promise bit-identical LLM inference
 across hardware merely because temperature is zero or a receipt is signed.
+
+For advisory drafting, missing audit acknowledgement must be visible but need
+not destroy a usable draft. It must never authorize verified issuance or
+autonomous action. A timed-out write has an unknown outcome, not a proven failure.
+
+**Why:** The operator's bounded fail-closed requirement preserves useful,
+independent work while mathematical and evidence authority remain unverified.
+
+**How to apply:** Separate server-observed execution metadata from model-written
+confidence and from independently authenticated runtime/model identity.
+Never infer measured weights, server defaults or network isolation from a model
+name, a configured local provider, an HTTP response or an observation checksum.
