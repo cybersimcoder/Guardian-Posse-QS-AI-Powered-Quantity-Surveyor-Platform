@@ -57,7 +57,9 @@ would incorrectly turn diagnostic clues into a fatal-startup root cause.
 **How to apply:** Locate the fatal marker and its first error code, distinguish
 system-catalog constraints from application-record conflicts, and keep readiness
 symptoms separate. Never delete records, reset credentials, or disable guards
-based on a tail-wide category match.
+based on a tail-wide category match. A catalog conflict followed by recovered
+health after one approved restart does not prove a permanent startup-DDL repair
+or implicate an unrelated authentication patch.
 
 Restart diagnostics must distinguish baseline health from post-restart samples
 and report PID changes separately from process-group observations.

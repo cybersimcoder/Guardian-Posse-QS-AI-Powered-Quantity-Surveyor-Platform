@@ -19,6 +19,25 @@ Hub neighbor. These are operator-reported connectivity observations, not
 authenticated device identity, response-body verification, or an API security
 verdict. Source tests and dependency patches do not update the installed Hub.
 
+### Native recovery readback
+
+After the approved source overlay and restart, API startup failed with a fatal
+PostgreSQL `23505` on `pg_class_relname_nsp_index`. This identifies a catalog-name
+conflict, not a duplicate customer record. Concurrent startup DDL is a hypothesis;
+the exact conflicting object and permanent repair remain unverified.
+
+Following one separately approved guarded recovery restart, two operator-run
+read-only samples reported HTTP 200 with healthy JSON from both direct API
+18080 and gateway 8080. The API listener was an operator-owned descendant of the
+stable Hub job, no processes were visible in the previous Hub group, and nginx's
+listener PIDs were unchanged and outside the Hub tree.
+
+The recovery guard had stopped before its post-restart health checks; its stored
+HTTP failures were baseline observations, not evidence of a failed recovery.
+The subsequent fresh samples establish availability recovery only. Anonymous,
+invalid-credential and authenticated Pi-side retests remain pending; full
+installation readiness and a permanent catalog-initialization fix are not proven.
+
 ## Local connectivity diagnostic
 
 Run this on Pi 2, not in the hosted workspace. Port 8080 responded in the native
