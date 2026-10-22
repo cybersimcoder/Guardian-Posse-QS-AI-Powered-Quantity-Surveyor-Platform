@@ -45,3 +45,16 @@ Return bounded, sanitized metadata only. Treat source text as a launch hint and
 shared-log errors as unattributed history until execution evidence links them.
 Never revive a stale dedicated job or restart the whole Hub to resolve this
 diagnostic uncertainty.
+
+Keep exception boundaries when classifying startup logs. A tail-wide list of
+frames or error codes is not one causal stack, and `ECONNREFUSED` does not
+identify the database without endpoint correlation.
+
+**Why:** Bounded native log summaries contained caught background-service frames,
+a unique-constraint code, and a refused connection together. Combining them
+would incorrectly turn diagnostic clues into a fatal-startup root cause.
+
+**How to apply:** Locate the fatal marker and its first error code, distinguish
+system-catalog constraints from application-record conflicts, and keep readiness
+symptoms separate. Never delete records, reset credentials, or disable guards
+based on a tail-wide category match.
