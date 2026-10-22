@@ -41,6 +41,22 @@ reachability check from Zo. Such a check is not authenticated metadata access,
 source qualification, or a connection to the air-gapped Hub. Do not request a
 full-access Zo token as a shortcut.
 
+Distinguish Zo account/reachability setup, approved CMMC packet exchange, and
+live Pi-source admission. Do not present the Pi binding form as generic Zo
+connection setup or ask for a review request ID before the request exists.
+
+**Why:** The operator was asked for a request ID before source identifiers and
+the review purpose had been explained, which conflated separate workflows.
+
+**How to apply:** Explain the selected source and actual disclosure first. For a
+Pi source, collect a local non-secret reference sheet from its existing signed
+identity and independently verified public records before requesting review.
+Check the public node ID against the installed agent; a manual registry label
+alone is insufficient. Do not re-enroll the Pi, inspect private keys, invent a
+custody-policy hash, or infer approval from the worksheet. GP generates the
+review request ID only after submission. Manual CMMC packet review does not
+require a Pi ID unless it actually admits that Pi's source evidence.
+
 The Zo/SpiderClaw integration must augment the Pis' cybersecurity work, not
 repurpose the working fleet as general-purpose Zo workers.
 
