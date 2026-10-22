@@ -9,6 +9,7 @@ import { createInteractiveAuthLimiter, isInteractiveAuthPath } from "./middlewar
 import { calcGuardMiddleware } from "./services/calcPromptGuard.js";
 import { clerkMiddleware } from "@clerk/express";
 import { isOfflineReadinessProbe } from "./lib/offlineReadinessProbe.js";
+import { isPentestPiKeyReadPath } from "./lib/pentestPiKeyReadPath.js";
 import { isOfflineFleetBrowserReadPath } from "./lib/offlineFleetBrowserAccess.js";
 import { skipOfflineClerkDecoration } from "./lib/offlineIdentityMode.js";
 import { handleOfflineNucleusAuth } from "./middleware/offlineNucleusAuth.js";
@@ -694,6 +695,7 @@ function isVerifiedExchangePiOwnerRequest(req: Request): boolean {
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (handleOfflineNucleusAuth(req, res, next)) return;
   if (skipOfflineClerkDecoration(req, res, next)) return;
+  if (isPentestPiKeyReadPath(req.method, req.originalUrl)) return next();
   if (isVerifiedLocalOperatorRequest(req)) return next();
   if (isPlatformPiOperatorRequest(req) || isVerifiedExchangePiOwnerRequest(req)) return next();
   if (!process.env.CLERK_SECRET_KEY && PI_EXCHANGE_OWNER_BROWSER_RE.test(req.originalUrl.split("?")[0])) {
@@ -837,6 +839,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (handleOfflineNucleusAuth(req, res, next)) return;
   if (skipOfflineClerkDecoration(req, res, next)) return;
+  if (isPentestPiKeyReadPath(req.method, req.originalUrl)) return next();
   if (isVerifiedLocalOperatorRequest(req)) return next();
   if (isPlatformPiOperatorRequest(req) || isVerifiedExchangePiOwnerRequest(req)) return next();
   if (!process.env.CLERK_SECRET_KEY && PI_EXCHANGE_OWNER_BROWSER_RE.test(req.originalUrl.split("?")[0])) {

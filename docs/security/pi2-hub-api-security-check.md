@@ -40,6 +40,18 @@ Do not expose the Hub publicly or send credentials over this HTTP diagnostic.
 
 ## Live assessment prerequisites
 
+The operator-run initial anonymous check reported `401` for `/api/platform/me`
+and `/api/platform/users`, then `500` for `/api/pentest-pi/campaigns`; the loop
+stopped without checking nodes or the queue. A subsequent local fixed-category
+diagnostic reported `CLOUD_AUTH_ERROR`. This is a middleware diagnostic signal,
+not a raw exception review, unauthorized-data-access finding, or proof that
+the installed Hub has received the source repair.
+
+The source repair exempts only the enabled GET campaign-list, node-list and
+queue-list routes from browser decoration in both passes. Their pentest-key
+guards remain mandatory. Native installation and the same Pi-side retest are
+still required; do not mark the unresolved native result passed.
+
 Before a scan, register an active campaign using the existing governance path.
 Bind the exact Pi identity and target, individually approved techniques, actual
 API port, a current operator-approved window, exclusions and stop conditions.
