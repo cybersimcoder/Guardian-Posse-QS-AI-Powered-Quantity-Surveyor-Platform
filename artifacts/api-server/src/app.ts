@@ -1,5 +1,6 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import { PromptInjectionError } from "./lib/promptSanitizer.js";
+import { apiErrorResponse } from "./lib/apiErrorResponse.js";
 import cors from "cors";
 import compression from "compression";
 import helmet from "helmet";
@@ -965,9 +966,9 @@ app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
       message: "Your input contains content that cannot be processed. Please rephrase your question.",
     });
   }
-  const status = err.status ?? err.statusCode ?? 500;
+  const { status, body } = apiErrorResponse(err);
   console.error(`[API Error] ${status}`, err?.message ?? err);
-  res.status(status).json({ error: err?.message ?? "internal_server_error" });
+  res.status(status).json(body);
 });
 
 export default app;
