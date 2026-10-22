@@ -155,3 +155,4 @@
 - [MacBook to mini qualification](macbook-to-mini-qualification.md) — prepare on the MacBook; transfer verified release bytes, not owner credentials; qualify the mini independently.
 - [Trigger dependency publication](trigger-dependency-publication.md) — installed triggers need their history tables in the actual dev schema before Publish; disposable-schema tests are insufficient.
 - [Native handoff container identity](native-handoff-container-identity.md) — a downloaded folder ZIP is not the pinned tar; verify member bytes and actual native delivery separately.
+- [Bounded fail-closed and severity](bounded-fail-closed-and-severity.md) — isolate failed actions; preserve other tools and visibility; distinguish impact, threat seriousness and evidence uncertainty.
