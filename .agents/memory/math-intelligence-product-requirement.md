@@ -123,3 +123,15 @@ review, calculation or current authority must remain unqualified; models must
 not invent applicability, thresholds or their own approval. Do not assume this
 entire architecture is covered by the first patent application without checking
 the actual filing and obtaining claim-scope review.
+
+The operator selected NRC nuclear decommissioning as the first regulatory pilot
+and explicitly included CMMC Level 2, with Zo Computer intended to work with
+SpiderClaw on evidence collection.
+
+**Why:** The pilot selection is not an instruction to exclude cybersecurity or
+to grant either evidence producer authority over its own acceptance.
+
+**How to apply:** Keep both regulatory contexts in the shared prerequisite
+design. Preserve the existing Zo connection direction and distinguish planned
+contribution, admitted source collection, independent acceptance, engineering
+mathematical qualification and final decision authority.

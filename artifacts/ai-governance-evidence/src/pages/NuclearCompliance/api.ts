@@ -50,9 +50,10 @@ export const useCreatePilot = () => {
   });
 };
 
-export const usePilotStatus = (pilotId: number | null) => useQuery({
-  queryKey: ['nuclear', 'pilot-status', pilotId],
-  queryFn: () => apiFetch(`/compliance-foundation/pilots/${pilotId}/status`),
+export const usePilotStatus = (pilotId: number | null, frameworkVersionIds: number[] = []) => useQuery({
+  queryKey: ['nuclear', 'pilot-status', pilotId, [...frameworkVersionIds].sort((a, b) => a - b).join(',')],
+  queryFn: () => apiFetch(`/compliance-foundation/pilots/${pilotId}/status${frameworkVersionIds.length
+    ? `?frameworkVersionIds=${[...frameworkVersionIds].sort((a, b) => a - b).join(',')}` : ''}`),
   enabled: !!pilotId
 });
 

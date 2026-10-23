@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { usePilotStatus, useExportPilot, useMakeApplicability, useImplementationStatement, useVerifyEvidence, useAddPoam, useRefreshPilotStatus } from './api';
+import { usePilotStatus, useFrameworks, useExportPilot, useMakeApplicability, useImplementationStatement, useVerifyEvidence, useAddPoam, useRefreshPilotStatus } from './api';
+import { PreDecisionReadiness } from './PreDecisionReadiness';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -9,7 +10,9 @@ import { ArrowLeft, Download, ShieldCheck, AlertTriangle, CheckCircle2, XCircle,
 import { useToast } from '@/hooks/use-toast';
 
 export function PilotDetailView({ pilotId, onBack }: { pilotId: number, onBack: () => void }) {
-  const { data, isLoading } = usePilotStatus(pilotId);
+  const [selectedFrameworkIds, setSelectedFrameworkIds] = useState<number[]>([]);
+  const { data, isLoading, error } = usePilotStatus(pilotId, selectedFrameworkIds);
+  const frameworkQuery = useFrameworks();
   const exportPilot = useExportPilot();
   const refreshPilot = useRefreshPilotStatus();
   const { toast } = useToast();
@@ -65,6 +68,9 @@ export function PilotDetailView({ pilotId, onBack }: { pilotId: number, onBack: 
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        <PreDecisionReadiness frameworks={frameworkQuery?.data?.frameworks ?? []}
+          selected={selectedFrameworkIds} onSelect={setSelectedFrameworkIds} report={data.preDecision}
+          error={error instanceof Error ? error.message : frameworkQuery?.error instanceof Error ? frameworkQuery.error.message : undefined} />
         {data.requirements.length === 0 ? (
           <div className="text-center p-12 text-muted-foreground border border-dashed border-border/50 rounded-xl max-w-lg mx-auto mt-12">
             <ShieldCheck className="w-12 h-12 mx-auto mb-4 opacity-20" />
