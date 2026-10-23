@@ -108,7 +108,7 @@ export default function PipelinePressureDrop() {
     <>
       <SiteMeta
         title="Pipeline Pressure Drop Calculator — Darcy-Weisbach | Kojie.works"
-        description="Calculate pipeline pressure drop using Darcy-Weisbach with Churchill friction factor. Supports liquids, gases, crude oil, natural gas, steam. Free O&G engineering tool."
+        description="Calculate pipeline pressure drop using Darcy-Weisbach with Churchill friction factor. Supports liquids, gases, crude oil, natural gas, steam. Licensed O&G engineering tool."
         canonical={`${BASE_URL}/pipeline-pressure-drop`}
       />
       <div className="min-h-screen bg-background text-foreground">

@@ -98,7 +98,7 @@ export default function MarsSimLanding() {
                 onClick={() => setLoc("/dcgl-calculator")}
                 className="px-6 py-3 rounded-xl border border-border text-foreground hover:border-primary/50 transition-colors flex items-center gap-2"
               >
-                <Calculator className="w-4 h-4" /> Free DCGL Calculator
+                <Calculator className="w-4 h-4" /> DCGL Calculator Bundle
               </button>
             </div>
           </div>
@@ -570,13 +570,13 @@ export default function MarsSimLanding() {
               href={PLATFORM_URL}
               className="px-8 py-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-lg hover:opacity-90 transition-opacity"
             >
-              Access Kojie Free →
+              Explore the Licensed Calculator Bundle →
             </a>
             <button
               onClick={() => setLoc("/wrs-calculator")}
               className="px-8 py-3.5 rounded-xl border border-border text-foreground hover:border-primary/50 transition-colors"
             >
-              Try the Free WRS Calculator
+              Open the WRS Calculator
             </button>
           </div>
         </section>

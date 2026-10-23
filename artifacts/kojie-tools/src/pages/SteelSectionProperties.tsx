@@ -123,7 +123,7 @@ export default function SteelSectionProperties() {
     <>
       <SiteMeta
         title="Steel Section Properties Calculator | Kojie.works"
-        description="Calculate moment of inertia (Ix, Iy), section modulus (Sx, Sy), and radius of gyration for W-shapes, rectangles, circles, and HSS sections. Free structural engineering tool."
+        description="Calculate moment of inertia (Ix, Iy), section modulus (Sx, Sy), and radius of gyration for W-shapes, rectangles, circles, and HSS sections. Licensed structural engineering tool."
         canonical={`${BASE_URL}/steel-section-properties`}
       />
       <div className="min-h-screen bg-background text-foreground">

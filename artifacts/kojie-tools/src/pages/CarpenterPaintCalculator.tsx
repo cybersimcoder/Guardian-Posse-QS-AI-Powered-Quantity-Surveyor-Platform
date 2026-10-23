@@ -124,7 +124,7 @@ export default function CarpenterPaintCalculator() {
     <>
       <SiteMeta
         title="Paint Calculator — Gallons of Paint or Kilz Needed | Kojie Tools"
-        description="Paint and primer calculator. Gallons of construction-grade latex paint or Kilz primer needed from room measurements. Wall area, openings, number of coats, waste factor. Free contractor paint estimator."
+        description="Paint and primer calculator. Gallons of construction-grade latex paint or Kilz primer needed from room measurements. Wall area, openings, number of coats, waste factor. Licensed contractor paint estimator."
         slug="carpenter-paint-calculator"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

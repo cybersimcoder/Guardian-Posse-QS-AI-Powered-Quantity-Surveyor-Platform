@@ -99,7 +99,7 @@
 - [SovereignPi fleet presence boundary](sovereignpi-fleet-presence-boundary.md) — shared-bearer heartbeats prove recent operational presence, not node identity; command authority stays workspace-bound.
 - [Fleet product attribution boundary](fleet-product-attribution-boundary.md) — configured products, signed Pi presence, and separate product receipts are distinct; never infer a complete action chain.
 - [Pi1 standalone evidence handoff](pi1-standalone-evidence-handoff.md) — extracted installers require explicit byte-verified handoff; a signed sovereign role alone is not an operator-bound Pi1 assignment.
-- [Nuclear calculator commercial boundary](nuclear-calculator-commercial-boundary.md) — basic calculations stay public; verified subscriptions gate reports, while offline delivery stays local and explicitly bounded.
+- [Nuclear calculator commercial boundary](nuclear-calculator-commercial-boundary.md) — all products and calculator bundles have a cost; pricing, payment enforcement and offline evidence remain separate.
 - [KojieHub Pi role identity](kojiehub-two-pi-identity.md) — preserve Sovereign Pi 1 and HaK5 Pi 2; intended SpiderClaw Pi 3 needs separate identity and enforcement acceptance.
 - [GP_RTOS commercial boundary](gp-rtos-commercial-product-boundary.md) — approved product ladder and pricing; current release is POSIX proof, while native appliance evidence remains proposed.
 - [Static archive delivery encoding](static-archive-delivery-encoding.md) — serve checksum-bound gzip archives under a neutral transport extension to preserve exact bytes through preview routing.

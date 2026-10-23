@@ -334,7 +334,7 @@ export default function ScanPlanner() {
     <>
       <SiteMeta
         title="MARSSIM Scan Survey Grid Planner — Scan Spacing, Distance, Time | Kojie"
-        description="Free MARSSIM scan survey grid planner for nuclear decommissioning. Calculate scan grid spacing, total scan distance, and estimated survey time for Class 1/2/3 survey units per NUREG-1575 Rev.1. Includes SVG floor plan visualisation."
+        description="Licensed MARSSIM scan survey grid planner for nuclear decommissioning. Calculate scan grid spacing, total scan distance, and estimated survey time for Class 1/2/3 survey units per NUREG-1575 Rev.1. Includes SVG floor plan visualisation."
         keywords="MARSSIM scan planner, radiation scan grid spacing, FSS scan survey calculator, NUREG-1575 scan spacing, Class 1 scan coverage, nuclear decommissioning scan time, MARSSIM scan pattern, 100 percent scan coverage Class 1"
         canonical="https://kojie.works/kojie-tools/scan-planner"
         jsonLd={[

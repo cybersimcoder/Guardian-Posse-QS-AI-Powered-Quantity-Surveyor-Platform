@@ -72,7 +72,7 @@ export default function FloatBurnRateCalculator() {
     <>
       <SiteMeta
         title="Schedule Float Burn Rate Calculator | Kojie.works"
-        description="Track how quickly your project is consuming schedule float. Calculate float burn rate per percent complete, project remaining float at completion, and days to zero float. Free project controls tool."
+        description="Track how quickly your project is consuming schedule float. Calculate float burn rate per percent complete, project remaining float at completion, and days to zero float. Licensed project controls tool."
         canonical={`${BASE_URL}/float-burn-rate`}
       />
 

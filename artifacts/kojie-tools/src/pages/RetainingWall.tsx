@@ -124,7 +124,7 @@ export default function RetainingWall() {
     <>
       <SiteMeta
         title="Retaining Wall Stability Calculator | Kojie.works"
-        description="Check overturning, sliding, and bearing capacity stability for gravity and cantilever retaining walls using Rankine active earth pressure. Free civil engineering tool."
+        description="Check overturning, sliding, and bearing capacity stability for gravity and cantilever retaining walls using Rankine active earth pressure. Licensed civil engineering tool."
         canonical={`${BASE_URL}/retaining-wall`}
       />
       <div className="min-h-screen bg-background text-foreground">

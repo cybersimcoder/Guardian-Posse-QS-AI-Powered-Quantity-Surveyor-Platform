@@ -146,7 +146,7 @@ export default function TechStackAdvisor() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteMeta
         title="Tech Stack Advisor — What Tech Stack Should I Use? | Kojie Tools"
-        description="Answer 8 questions about your project and get a ranked tech stack recommendation with trade-off analysis, deployment targets, and reasoning. Free, no login. React, Next.js, FastAPI, Go, Flutter, and more."
+        description="Answer 8 questions about your project and get a ranked tech stack recommendation with trade-off analysis, deployment targets, and reasoning. Part of the commercially licensed calculator bundle. React, Next.js, FastAPI, Go, Flutter, and more."
         keywords="tech stack recommender, what tech stack should I use, best tech stack for my project, tech stack advisor, choose tech stack, react vs nextjs vs fastapi, tech stack comparison, stack selector"
       />
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-8">

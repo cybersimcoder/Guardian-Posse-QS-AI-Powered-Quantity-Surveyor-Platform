@@ -126,7 +126,7 @@ export default function SignTestCalculator() {
     <div className="min-h-screen marssim-grid pb-20">
       <SiteMeta
         title="MARSSIM Sign Test Calculator — NUREG-1575 §8.4 | Kojie"
-        description="Free MARSSIM Sign Test calculator per NUREG-1575 §8.4 and Table A-4. Enter survey unit measurements and DCGL_W to get observed exceedances, critical value k_c, p-value, and PASS/FAIL for NRC license termination surveys."
+        description="Licensed MARSSIM Sign Test calculator per NUREG-1575 §8.4 and Table A-4. Enter survey unit measurements and DCGL_W to get observed exceedances, critical value k_c, p-value, and PASS/FAIL for NRC license termination surveys."
         keywords="MARSSIM sign test calculator, MARSSIM sign test, NUREG-1575 sign test, nuclear decommissioning sign test, FSS sign test, k_c Table A-4, DCGL sign test"
         canonical="https://kojie.works/kojie-tools/sign-test-calculator"
         jsonLd={[

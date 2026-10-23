@@ -85,7 +85,7 @@ export default function SprintPlanner() {
     <>
       <SiteMeta
         title="Sprint Velocity & Capacity Planner — Agile Story Points Calculator | Kojie.works"
-        description="Calculate sprint velocity from historical data, team capacity from focus factor and time-off, sprint commitment, and backlog delivery forecast. Free, no login."
+        description="Calculate sprint velocity from historical data, team capacity from focus factor and time-off, sprint commitment, and backlog delivery forecast. Part of the commercially licensed calculator bundle."
         canonical="/sprint-planner"
       />
       <div className="max-w-5xl mx-auto px-4 py-10 space-y-8">

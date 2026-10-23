@@ -93,7 +93,7 @@ export default function EarthworkVolume() {
     <>
       <SiteMeta
         title="Earthwork Cut & Fill Volume Calculator | Kojie.works"
-        description="Calculate cut and fill volumes using the average-end-area method. Accounts for swell and shrinkage factors. Free civil earthwork estimation tool."
+        description="Calculate cut and fill volumes using the average-end-area method. Accounts for swell and shrinkage factors. Licensed civil earthwork estimation tool."
         canonical={`${BASE_URL}/earthwork-volume`}
       />
       <div className="min-h-screen bg-background text-foreground">

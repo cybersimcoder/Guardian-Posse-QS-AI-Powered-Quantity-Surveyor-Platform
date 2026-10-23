@@ -94,7 +94,7 @@ export default function PUECalculator() {
       <div className="max-w-2xl mx-auto px-4 py-10">
         <div className="mb-6">
           <p className="text-xs font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
-            <span className="inline-block w-3 h-3 rounded-full border-2 border-primary" /> FREE TOOL · NO LOGIN REQUIRED
+            <span className="inline-block w-3 h-3 rounded-full border-2 border-primary" /> LICENSED CALCULATOR BUNDLE
           </p>
           <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground leading-tight">
             Data Center<br />

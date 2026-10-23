@@ -15,6 +15,12 @@ Commercial inventory and installation eligibility are separate authorities. A pu
 
 **How to apply:** Reconcile delivery evidence against the exact catalogue revision; show delivery as unavailable or unverified when that binding is missing. Keep local selections, licensing, accepted media, and live readiness distinct.
 
+Keep actionable platform navigation visible on the Guardian QS landing page, including MARSSIM, Talent Scout, CRM and calculators. Simplification must not hide working destinations behind a collapsed library.
+
+**Why:** The operator corrected the earlier cleanup: remove theoretical clutter, not the navigation used to operate the platforms. All products have a cost, including the calculator bundle; never restore free-product positioning.
+
+**How to apply:** Preserve direct buttons and live modals. Keep PCM Chain, Trust, Nucleus and About in the compact menu, without the Verified AI / Math promotional strip.
+
 The visible ecosystem brand is now **AI Governance and AI Cybersecurity**.
 Operational entry pages should lead to working workflows in those pillars;
 theoretical breadth, invention counts and local-only previews do not belong

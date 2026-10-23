@@ -174,11 +174,17 @@ describe("Hub homepage — smoke", () => {
     expect(screen.getByTestId("hero-ai-governance-evidence").getAttribute("href")).toBe("/ai-governance-evidence/");
     expect(screen.getByTestId("link-customer-workspaces").getAttribute("href")).toBe("/sovereign-wl-composer/launch");
     expect(screen.getByTestId("link-cyber-doc-upload").getAttribute("href")).toBe("/cyber-doc-upload");
-    expect(screen.queryByTestId("home-full-library")).toBeNull();
+    expect(screen.getByTestId("home-full-library")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "MARSSIM" }).getAttribute("href")).toBe("/kojie-tools/marssim-software");
+    expect(screen.getByRole("link", { name: "Talent Scout" }).getAttribute("href")).toBe("/kojie-talent-scout/");
+    expect(screen.getByRole("link", { name: "Guardian CRM" }).getAttribute("href")).toBe("/guardian-crm/");
+    expect(screen.getByRole("link", { name: "Calculator bundle" }).getAttribute("href")).toBe("/kojie-tools/");
   });
 
-  it("reveals the full platform library only on request", () => {
+  it("lets the operator collapse and reopen visible platform navigation", () => {
     render(<Hub />);
+    fireEvent.click(screen.getByTestId("button-toggle-library"));
+    expect(screen.queryByTestId("home-full-library")).toBeNull();
     fireEvent.click(screen.getByTestId("button-toggle-library"));
     expect(screen.getByTestId("home-full-library")).toBeTruthy();
   });
@@ -197,7 +203,6 @@ describe("Hub homepage — smoke", () => {
 
   it("links the VeriGate product to its registered artifact route when the library is open", () => {
     render(<Hub />);
-    fireEvent.click(screen.getByTestId("button-toggle-library"));
     expect(screen.getByTestId("hub-product-guardian-posse-verigate").getAttribute("href"))
       .toBe("/guardianposse-grid/verigate");
   });

@@ -15,8 +15,11 @@ describe("simplified public home", () => {
     expect(hub).toContain("setDemoOpen(true)");
     expect(hub).toContain("<GpStackModal");
   });
-  it("only features the two pillars by default and keeps library secondary", () => {
+  it("keeps both pillars and exposes operational navigation by default", () => {
     expect(hub).toContain("{showLibrary && (");
+    expect(hub).toContain("useState(true)");
+    expect(hub).toContain('label: "MARSSIM", href: "/kojie-tools/marssim-software"');
+    expect(hub).toContain('label: "Talent Scout", href: "/kojie-talent-scout/"');
     expect(hub).toContain("AI Governance");
     expect(hub).toContain("AI Cybersecurity");
   });
@@ -24,5 +27,7 @@ describe("simplified public home", () => {
     const ids = new Set(PRODUCTS.map(p => p.id));
     for (const id of FOCUS_PRODUCT_IDS) expect(ids.has(id)).toBe(true);
     expect(PRODUCTS.length).toBeGreaterThan(FOCUS_PRODUCT_IDS.length);
+    expect(PRODUCTS.every(product => product.group !== ("free" as string))).toBe(true);
+    expect(PRODUCTS.find(product => product.id === "kojie-free")?.badge).toBe("Paid License");
   });
 });

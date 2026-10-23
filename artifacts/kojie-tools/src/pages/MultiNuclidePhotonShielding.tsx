@@ -544,7 +544,7 @@ export default function MultiNuclidePhotonShielding() {
     <>
       <SiteMeta
         title="Multi-Nuclide Photon Shielding (GP Buildup) | Kojie"
-        description="Free rigorous gamma shielding calculator: enter per-nuclide activity, distance, shield material and thickness — get the shielded dose rate using point-kernel attenuation × ANSI/ANS-6.4.3 geometric-progression buildup. Per-γ-line treatment from ICRP-107 decay data, NIST (μ/ρ) mass attenuation, Pb/Fe/concrete/water shield materials. Solves the inverse problem (required thickness for target μSv/h) and posts the resulting area per 10 CFR 20.1601/1602."
+        description="Licensed rigorous gamma shielding calculator: enter per-nuclide activity, distance, shield material and thickness — get the shielded dose rate using point-kernel attenuation × ANSI/ANS-6.4.3 geometric-progression buildup. Per-γ-line treatment from ICRP-107 decay data, NIST (μ/ρ) mass attenuation, Pb/Fe/concrete/water shield materials. Solves the inverse problem (required thickness for target μSv/h) and posts the resulting area per 10 CFR 20.1601/1602."
         keywords="gamma shielding calculator, ANSI ANS 6.4.3 buildup factor, GP buildup geometric progression, point kernel shielding, multi-nuclide source term, ICRP 107 decay data, NIST XCOM mass attenuation, NCRP 151, 10 CFR 20.1601 high radiation area"
         canonical="https://kojie.works/kojie-tools/multi-nuclide-shielding"
         jsonLd={[
@@ -567,7 +567,7 @@ export default function MultiNuclidePhotonShielding() {
 
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
-            <CheckCircle className="w-3.5 h-3.5" /> Free Tool · No Login Required
+            <CheckCircle className="w-3.5 h-3.5" /> Licensed Calculator Bundle
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
             Multi-Nuclide Photon Shielding<br />

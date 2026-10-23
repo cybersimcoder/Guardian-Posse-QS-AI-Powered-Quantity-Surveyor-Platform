@@ -131,7 +131,7 @@ export default function PipefitterPipeSizing() {
     <>
       <SiteMeta
         title="Pipe Sizing Calculator — Hunter's Method Water Supply | Kojie Tools"
-        description="Water supply pipe sizing using Hunter's method. Fixture unit count to design GPM, Hazen-Williams velocity and head loss, recommended pipe size. Free plumbing tool."
+        description="Water supply pipe sizing using Hunter's method. Fixture unit count to design GPM, Hazen-Williams velocity and head loss, recommended pipe size. Licensed plumbing tool."
         slug="pipefitter-pipe-sizing"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

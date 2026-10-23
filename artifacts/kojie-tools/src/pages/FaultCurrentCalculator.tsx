@@ -95,7 +95,7 @@ export default function FaultCurrentCalculator() {
     <>
       <SiteMeta
         title="Available Fault Current Calculator — NEC 110.9 | Short Circuit kA"
-        description="Free available fault current calculator for 3-phase and single-phase systems. Enter transformer kVA and %Z to find available short circuit current (kA) at the transformer secondary and at downstream panels. NEC 110.9 compliance."
+        description="Licensed available fault current calculator for 3-phase and single-phase systems. Enter transformer kVA and %Z to find available short circuit current (kA) at the transformer secondary and at downstream panels. NEC 110.9 compliance."
         url={`https://kojie.works${BASE_URL}/fault-current-calculator`}
         jsonLd={{
           "@context": "https://schema.org",

@@ -28,7 +28,7 @@ const FUCHSIA = "#d946ef";
    • Nucleus is the Guardian Posse compression engine
    • Nucleus Codec = Guardian Posse Nucleus Encoder / Decoder
 ──────────────────────────────────────────────────────────── */
-type CategoryGroup = "commercial" | "enterprise" | "free" | "proposed";
+type CategoryGroup = "commercial" | "enterprise" | "proposed";
 
 interface Spec { label: string; value: string }
 
@@ -353,30 +353,30 @@ export const PRODUCTS: Product[] = [
     ctaHref: "/sovereign-wl-composer/launch",
   },
 
-  /* ── FREE TOOLS & EVALUATIONS ─────────────────────────── */
+  /* ── LICENSED CALCULATOR BUNDLE ──────────────────────── */
   {
     id: "kojie-free",
-    group: "free",
+    group: "commercial",
     category: "ENGINEERING · TOOLS",
     accent: GOLD,
     icon: BookOpen,
-    name: "Kojie Calculator Library",
-    version: "Free Tier",
-    tagline: "Current Public Engineering Calculator Library",
-    oneLiner: "Open access to fundamental nuclear, electrical, and structural calculators for everyday engineering tasks.",
+    name: "Kojie Calculator Bundle",
+    version: "Commercial License",
+    tagline: "Licensed Engineering Calculator Bundle",
+    oneLiner: "A paid bundle of nuclear, electrical, structural and other engineering calculators. Contact us for current licensing and pricing.",
     specs: [
-      { label: "Access", value: "No account required" },
+      { label: "Access", value: "Paid commercial license" },
       { label: "Scope", value: "Live inventory and totals maintained by Kojie Tools" },
       { label: "Standards", value: "178 indexed standards" },
     ],
     bullets: [
       "Nuclear D&D (DCGL, MARSSIM WRS, ALARA)",
       "Electrical (arc flash IEEE 1584, NEC), piping (ASME B31.3)",
-      "No sign-up required for basic calculations",
+      "Commercial licensing for calculator access",
       "Instant results with clear formula transparency",
     ],
-    badge: "Free",
-    ctaLabel: "Use Library",
+    badge: "Paid License",
+    ctaLabel: "Explore Calculator Bundle",
     ctaHref: "/kojie-tools/",
   },
 
@@ -653,14 +653,13 @@ export const PRODUCTS: Product[] = [
 const CATEGORIES = [
   { key: "commercial", label: "Commercial Products" },
   { key: "enterprise", label: "Enterprise Platforms" },
-  { key: "free",       label: "Free Tools & Evaluations" },
   { key: "proposed",   label: "Proposed or Pilot Offers" },
 ];
 
 /* Default discoverable focus: AI Governance and AI Cybersecurity workflows with working paths.
    The full licensed inventory remains available in the explicit "Full inventory" view. */
 export const FOCUS_PRODUCT_IDS = [
-  "ai-governance", "guardian-qs", "spiderclaw", "verigate", "pen-testing-pi", "sovereign-wl",
+  "ai-governance", "guardian-qs", "spiderclaw", "verigate", "pen-testing-pi", "sovereign-wl", "kojie-free",
 ];
 
 /* ── ProductCard ─────────────────────────────────────────── */
@@ -693,7 +692,7 @@ export default function Products() {
           </div>
           <h1 className="text-3xl font-display font-bold text-foreground mb-2 drop-shadow-sm">Products & Capabilities</h1>
           <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
-            Select an offering to review its delivery posture, technical boundaries, and working product path. Commercial, enterprise, free, and proposed offers are separated explicitly.
+            All products are commercially licensed, including the calculator bundle. Select an offering to review its delivery posture, technical boundaries and working product path. Contact us for current pricing; proposed offers remain separately identified.
           </p>
           <p className="text-muted-foreground text-xs max-w-2xl leading-relaxed mt-3">
             Production readiness is profile- and deployment-specific, not a blanket portfolio badge.

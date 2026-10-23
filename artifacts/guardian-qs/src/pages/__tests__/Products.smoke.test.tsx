@@ -44,7 +44,8 @@ describe("Products — static smoke", () => {
     fireEvent.click(screen.getByTestId("button-view-all"));
     expect(screen.getByText("Commercial Products")).toBeTruthy();
     expect(screen.getByText("Enterprise Platforms")).toBeTruthy();
-    expect(screen.getByText("Free Tools & Evaluations")).toBeTruthy();
+    expect(screen.queryByText("Free Tools & Evaluations")).toBeNull();
+    expect(screen.getByText("Kojie Calculator Bundle")).toBeTruthy();
     expect(screen.getByText("Proposed or Pilot Offers")).toBeTruthy();
     expect(screen.getByText("Kojie Nuclear Calculator Suite")).toBeTruthy();
     expect(screen.getByText("Pen Testing Pi — Pi 2")).toBeTruthy();

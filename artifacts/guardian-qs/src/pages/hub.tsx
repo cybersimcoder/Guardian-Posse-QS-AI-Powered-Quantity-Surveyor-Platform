@@ -1195,7 +1195,7 @@ export default function Hub() {
   const [linacPsaOpen, setLinacPsaOpen] = useState(false);
   const [stackOpen, setStackOpen] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
-  const [showLibrary, setShowLibrary] = useState(false);
+  const [showLibrary, setShowLibrary] = useState(true);
   const [platformScores, setPlatformScores] = useState<PlatformScore[]>([]);
 
   // Auto-open the Governance Flow simulator when ?sim=1 is in the URL
@@ -1365,7 +1365,7 @@ export default function Hub() {
           <button type="button" onClick={() => setDemoOpen(true)} data-testid="button-request-demo" className="text-xs font-mono px-3 py-1.5 rounded border border-border/40 text-muted-foreground hover:text-cyan-300">Request a demo</button>
           <button type="button" onClick={() => setStackOpen(true)} data-testid="button-view-platform-map" className="text-xs font-mono px-3 py-1.5 rounded border border-border/40 text-muted-foreground hover:text-cyan-300">View Platform Map</button>
           <button type="button" onClick={() => setShowLibrary(v => !v)} aria-expanded={showLibrary} data-testid="button-toggle-library" className="text-xs font-mono px-3 py-1.5 rounded border border-border/40 text-muted-foreground hover:text-cyan-300">
-            {showLibrary ? "Hide full platform library" : "Show full platform library"}
+            {showLibrary ? "Hide platform navigation" : "Show platform navigation"}
           </button>
         </div>
       </section>
@@ -1374,11 +1374,12 @@ export default function Hub() {
         <section data-testid="home-full-library" className="relative z-[1] border-b border-border/40">
           <div className="mx-auto max-w-5xl px-5 sm:px-8 py-10 space-y-8">
             <div>
-              <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Operational tools</h2>
+              <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Platform navigation</h2>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {[
                   { label: "Guardian QS platform", href: "/dashboard" },
-                  { label: "Kojie calculators", href: "/kojie-tools/" },
+                  { label: "MARSSIM", href: "/kojie-tools/marssim-software" },
+                  { label: "Calculator bundle", href: "/kojie-tools/" },
                   { label: "Cybersecurity Document Audit", href: "/cyber-doc-upload" },
                   { label: "VeriGate", href: "/guardianposse-grid/verigate", id: "hub-product-guardian-posse-verigate" },
                   { label: "SpiderClaw Standalone", href: "/guardianposse-grid/spiderclaw-standalone" },
@@ -1388,7 +1389,7 @@ export default function Hub() {
                   { label: "Verified Legal AI", href: "/verified-legal-ai/" },
                   { label: "Guardian CRM", href: "/guardian-crm/" },
                   { label: "Forward Plan Engine", href: "/forward-plan-engine/" },
-                  { label: "Talent Scout", href: "/talent-scout/" },
+                  { label: "Talent Scout", href: "/kojie-talent-scout/" },
                   { label: "Desktop Agent", href: "/lsoa-desktop-agent/" },
                 ].map((l) => (
                   <a key={l.href} href={resolveHubUrl(l.href)} data-testid={l.id ?? `link-tool-${l.href.replace(/\W+/g, "-")}`} className="rounded-lg border border-border/40 px-3 py-2 text-sm text-foreground/80 hover:border-cyan-500/50 hover:text-cyan-300">

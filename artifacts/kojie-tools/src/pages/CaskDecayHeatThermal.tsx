@@ -444,7 +444,7 @@ export default function CaskDecayHeatThermal() {
     <>
       <SiteMeta
         title="Cask Decay Heat & Thermal Envelope | Kojie"
-        description="Free decay-heat and surface-temperature calculator for radioactive waste casks and shipping packages. Per-nuclide thermal power (ICRP-107 / ORIGEN-S q[W/Bq]), Pu-241 → Am-241 Bateman ingrowth, cylindrical-cask passive heat balance with Stefan–Boltzmann radiation + McAdams natural convection. Maps surface temperature against 10 CFR 71.43(g) Type B (50 °C), 10 CFR 72.128 / ACI 349 concrete (65 °C), and 10 CFR 72.122(h) ISFSI metal-cask limits."
+        description="Licensed decay-heat and surface-temperature calculator for radioactive waste casks and shipping packages. Per-nuclide thermal power (ICRP-107 / ORIGEN-S q[W/Bq]), Pu-241 → Am-241 Bateman ingrowth, cylindrical-cask passive heat balance with Stefan–Boltzmann radiation + McAdams natural convection. Maps surface temperature against 10 CFR 71.43(g) Type B (50 °C), 10 CFR 72.128 / ACI 349 concrete (65 °C), and 10 CFR 72.122(h) ISFSI metal-cask limits."
         keywords="cask decay heat calculator, dry cask surface temperature, 10 CFR 71.43 shipping cask 50C, 10 CFR 72.128 ISFSI concrete temperature, ORIGEN decay heat, ICRP 107 decay energy, Pu-241 Am-241 ingrowth thermal, NUREG-1536, RG 7.10 thermal evaluation"
         canonical="https://kojie.works/kojie-tools/cask-decay-heat-thermal"
         jsonLd={[
@@ -467,7 +467,7 @@ export default function CaskDecayHeatThermal() {
 
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
-            <CheckCircle className="w-3.5 h-3.5" /> Free Tool · No Login Required
+            <CheckCircle className="w-3.5 h-3.5" /> Licensed Calculator Bundle
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
             Cask Decay Heat &<br />
