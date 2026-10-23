@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import SiteMeta from "@/components/SiteMeta";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
+import { SoftwareFlowGraphic } from "@/components/branding/SoftwareFlowGraphic";
 import DonateButton from "@/components/DonateButton";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -1335,12 +1336,20 @@ export default function Hub() {
               <Network className="w-4 h-4" />
               Product catalogue
             </a>
+            <a href="/kojie" data-testid="hero-open-hub" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/20">
+              <Server className="w-4 h-4" /> Open Hub
+            </a>
+            <a href="/pi-crossover-provision" data-testid="hero-add-a-pi" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/20">
+              <Cpu className="w-4 h-4" /> Add a Pi
+            </a>
           </motion.div>
 
         </div>
       </section>
 
       {/* Pillars: only AI Governance and AI Cybersecurity stay on the default home. */}
+      <SoftwareFlowGraphic />
+
       <section className="relative z-[1] border-b border-border/40" data-testid="home-pillars">
         <div className="mx-auto max-w-5xl px-5 sm:px-8 py-12 grid md:grid-cols-2 gap-6">
           <div className="rounded-xl border border-indigo-400/30 bg-card/40 p-7">

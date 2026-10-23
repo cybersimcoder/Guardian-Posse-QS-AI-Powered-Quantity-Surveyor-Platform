@@ -16,6 +16,7 @@ Commercial inventory and installation eligibility are separate authorities. A pu
 **How to apply:** Reconcile delivery evidence against the exact catalogue revision; show delivery as unavailable or unverified when that binding is missing. Keep local selections, licensing, accepted media, and live readiness distinct.
 
 Keep actionable platform navigation visible on the Guardian QS landing page, including MARSSIM, Talent Scout, CRM and calculators. Simplification must not hide working destinations behind a collapsed library.
+The operator explicitly reaffirmed that **Add a Pi** and other actionable setup/operation pages must remain available during Hub branding cleanup. Check page-internal tabs and action logic, not just link presence.
 
 **Why:** The operator corrected the earlier cleanup: remove theoretical clutter, not the navigation used to operate the platforms. All products have a cost, including the calculator bundle; never restore free-product positioning.
 

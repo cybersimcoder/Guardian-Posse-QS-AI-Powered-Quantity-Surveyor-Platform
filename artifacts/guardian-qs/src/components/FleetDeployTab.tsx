@@ -12,6 +12,7 @@ import {
   Copy, Check, Zap, Settings, BookOpen, Network as NetworkIcon,
 } from "lucide-react";
 import { openPrintReport } from "@/lib/print-report";
+import { useAuth } from "@/lib/authContext";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -335,6 +336,10 @@ interface FleetDeployTabProps {
 }
 
 export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) {
+  const { getApiToken } = useAuth();
+  const [signedInstaller, setSignedInstaller] = useState<{ target: string; url: string } | null>(null);
+  const [installerBusy, setInstallerBusy] = useState(false);
+  const [installerError, setInstallerError] = useState<string | null>(null);
   const [peers,       setPeers]       = useState<MeshPeer[]>([]);
   const [wupNodes,    setWupNodes]    = useState<WupNode[]>([]);
   const [assignments, setAssignments] = useState<Record<string, DeployAssignment>>({});
@@ -613,9 +618,27 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
   const toggleSelectAll = () => setSelectedNodes(allSelected ? new Set() : new Set(allNodes.map(n => n.node_id)));
 
   // Quick Install derived
-  const installCmd = installVertical
-    ? `curl -fsSL "${API}/api/kojie/pi/script?target=${installVertical}" | bash`
+  const installCmd = signedInstaller?.target === installVertical
+    ? `curl -fsSL '${signedInstaller.url.replaceAll("'", "'\"'\"'")}' | bash`
     : "";
+  const generateInstaller = async () => {
+    setInstallerBusy(true);
+    setSignedInstaller(null);
+    setInstallerError(null);
+    try {
+      const token = await getApiToken?.();
+      if (!token) throw new Error("Sign in again before generating an install command.");
+      const result = await fetch(`${API}/api/kojie/pi/script/signed-url?target=${encodeURIComponent(installVertical)}`,
+        { headers: { Authorization: `Bearer ${token}` } });
+      const body = await result.json();
+      if (!result.ok) throw new Error(body?.error ?? `Installer request failed (HTTP ${result.status}).`);
+      if (typeof body?.scriptUrl !== "string" || !/^https?:\/\//.test(body.scriptUrl))
+        throw new Error("Installer response did not contain an absolute download URL.");
+      setSignedInstaller({ target: installVertical, url: body.scriptUrl });
+    } catch (error) {
+      setInstallerError(error instanceof Error ? error.message : "Installer command unavailable.");
+    } finally { setInstallerBusy(false); }
+  };
   const installApps = TIER_APPS[installTier] ?? installTier;
   const installRegZone = PLACEMENT_DEFAULTS[installVertical]?.regulatoryZone ?? "—";
   const installNetIface = PLACEMENT_DEFAULTS[installVertical]?.networkInterface ?? "eth0";
@@ -630,7 +653,7 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
   // ── Tab bar ───────────────────────────────────────────────────────────────
 
   const TAB_DEFS: { id: SubTab; icon: React.ComponentType<{ className?: string }>; label: string; badge?: string }[] = [
-    { id: "install",   icon: Zap,         label: "Quick Install",  badge: installVertical ? "ready" : undefined },
+    { id: "install",   icon: Zap,         label: "Quick Install" },
     { id: "nodes",     icon: NetworkIcon, label: "Nodes",          badge: allNodes.length > 0 ? String(allNodes.length) : undefined },
     { id: "configure", icon: Settings,    label: "Configure",      badge: assignedCount > 0 ? String(assignedCount) : undefined },
     { id: "reference", icon: BookOpen,    label: "Reference" },
@@ -647,9 +670,10 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
           <button
             key={t.id}
             onClick={() => setSubTab(t.id)}
+            aria-pressed={subTab === t.id}
             className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-t-lg border-b-2 transition-all ${
               subTab === t.id
-                ? "border-amber-500 text-amber-300 bg-amber-950/20"
+                ? "border-cyan-500 text-cyan-300 bg-cyan-950/20"
                 : "border-transparent text-slate-500 hover:text-slate-300 hover:bg-slate-800/40"
             }`}
           >
@@ -706,7 +730,12 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
                 <label className="block text-xs text-slate-400 font-semibold mb-1.5">Vertical / Domain</label>
                 <select
                   value={installVertical}
-                  onChange={e => setInstallVertical(e.target.value)}
+                  disabled={installerBusy}
+                  onChange={e => {
+                    setInstallVertical(e.target.value);
+                    setSignedInstaller(null);
+                    setInstallerError(null);
+                  }}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-amber-500"
                 >
                   {DOMAIN_OPTIONS.filter(d => d.value).map(d => (
@@ -740,6 +769,13 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
             )}
 
             {/* Command box */}
+            <button type="button" disabled={installerBusy || !installVertical}
+              onClick={() => void generateInstaller()}
+              className="mb-3 rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+              {installerBusy ? "Generating…" : "Generate Signed Install Command"}
+            </button>
+            <p className="mb-4 text-xs text-slate-400">Generates an authenticated, short-lived download link. Nothing runs until you review and execute it on the selected Pi. Tier labels describe configuration intent, not qualification.</p>
+            {installerError && <p role="alert" className="mb-3 text-xs text-rose-300">{installerError}</p>}
             {installCmd && (
               <div className="rounded-xl border border-slate-700 bg-slate-950 p-4 mb-4">
                 <div className="text-[10px] text-slate-600 font-mono uppercase tracking-widest mb-2">Install command — run this on your Pi</div>
@@ -752,7 +788,7 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
               <div className="flex flex-wrap items-center gap-3">
                 <CopyButton text={installCmd} label="Copy Command" />
                 <a
-                  href={`${API}/api/kojie/pi/script?target=${installVertical}`}
+                  href={signedInstaller?.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm border border-sky-700/60 bg-sky-950/20 text-sky-300 hover:bg-sky-900/30 transition-all"
