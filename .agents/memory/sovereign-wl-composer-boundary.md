@@ -5,6 +5,22 @@ description: Defines how the standalone white-label Composer integrates existing
 
 The GP Sovereign WL Composer is a thin customer control plane for branding, module selection, readiness, and governed automation visibility. It should integrate existing products through stable links and adapters rather than copying their application, evidence, or transport implementations.
 
+The operator now wants a production-focused customer-workspace console, not a
+local-preview product composer. Preserve real customer creation/launch,
+membership, saved logos, governed Pi operations and installation evidence;
+retire descriptive and browser-only configuration pages with compatible
+operational redirects. Do not remove the whole app merely because its legacy
+name says Composer.
+
+**Why:** The user explicitly requested a tighter AI Governance / AI
+Cybersecurity ecosystem, removing theory-only pages while preserving data,
+live links, modals and critical paths.
+
+**How to apply:** New public pages must lead to actual operations in those two
+pillars. Do not restore local switches or static readiness descriptions as
+production capability. Customer launch is still administrative approval, not
+automatic product installation or hardware acceptance.
+
 It is also the deployment front door for Raspberry Pi operations and SOC 2 readiness. The Composer may provide live Pi operations only through the existing governed Hub contracts: admin-authenticated reads and mutations, per-node credentials, durable command lifecycle receipts, and server-enforced white-label workspace membership. It must not infer live node state from local configuration or represent SOC 2 self-assessment as an issued report.
 
 **Why:** Duplicating CRM, calculator, evidence, or enclave logic would increase repository size, create inconsistent authorization paths, and risk presenting weaker look-alike workflows as equivalent to the governed source products.

@@ -3,7 +3,7 @@
  */
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
-import { render, cleanup, screen } from "@testing-library/react";
+import { render, cleanup, screen, fireEvent } from "@testing-library/react";
 
 afterEach(cleanup);
 vi.mock("wouter", () => ({
@@ -41,6 +41,7 @@ describe("Products — static smoke", () => {
   it("shows the current commercial groups and named offers", async () => {
     const C = await load();
     render(<C />);
+    fireEvent.click(screen.getByTestId("button-view-all"));
     expect(screen.getByText("Commercial Products")).toBeTruthy();
     expect(screen.getByText("Enterprise Platforms")).toBeTruthy();
     expect(screen.getByText("Free Tools & Evaluations")).toBeTruthy();
@@ -49,7 +50,7 @@ describe("Products — static smoke", () => {
     expect(screen.getByText("Pen Testing Pi — Pi 2")).toBeTruthy();
     expect(screen.getByText("SpiderClaw Standalone")).toBeTruthy();
     expect(screen.getByText("PCM4 Nucleus Edge")).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: /Create & Launch White Label/ }).every(link =>
+    expect(screen.getAllByRole("link", { name: /Customer workspaces/ }).every(link =>
       link.getAttribute("href") === "/sovereign-wl-composer/launch")).toBe(true);
     const { PRODUCTS } = await import("../Products");
     const whiteLabel = PRODUCTS.find((product) => product.id === "sovereign-wl");

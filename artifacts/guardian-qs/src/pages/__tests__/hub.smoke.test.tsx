@@ -23,7 +23,7 @@
 
 import React from "react";
 import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
-import { render, screen, cleanup, within } from "@testing-library/react";
+import { render, screen, cleanup, within, fireEvent } from "@testing-library/react";
 
 // ── jsdom stubs ────────────────────────────────────────────────────────────────
 
@@ -169,27 +169,18 @@ describe("Hub homepage — smoke", () => {
     25_000,
   );
 
-  it("takes the Nuclear Calculators CTA to the full Kojie Tools calculator library", () => {
+  it("keeps the default landing on the two pillars with working links", () => {
     render(<Hub />);
-
-    expect(screen.getByRole("link", { name: "Nuclear Calculators" }).getAttribute("href"))
-      .toBe("/kojie-tools/");
+    expect(screen.getByTestId("hero-ai-governance-evidence").getAttribute("href")).toBe("/ai-governance-evidence/");
+    expect(screen.getByTestId("link-customer-workspaces").getAttribute("href")).toBe("/sovereign-wl-composer/launch");
+    expect(screen.getByTestId("link-cyber-doc-upload").getAttribute("href")).toBe("/cyber-doc-upload");
+    expect(screen.queryByTestId("home-full-library")).toBeNull();
   });
 
-  it("links the renamed platform buttons and the five additional destinations", () => {
+  it("reveals the full platform library only on request", () => {
     render(<Hub />);
-    const destinations = {
-      "GP Governance": "/guardianposse-grid/",
-      "Edge Control Center": "/sovereign-hub",
-      "AI Governance Evidence": "/ai-governance-evidence/",
-      "GP CRM": "/guardian-crm/",
-      "GP White Label": "/sovereign-wl-composer/",
-      "Desktop Agent": "/lsoa-desktop-agent/",
-      "Forward Plans": "/forward-plan-engine/",
-    };
-    for (const [label, href] of Object.entries(destinations)) {
-      expect(screen.getByRole("link", { name: label }).getAttribute("href")).toBe(href);
-    }
+    fireEvent.click(screen.getByTestId("button-toggle-library"));
+    expect(screen.getByTestId("home-full-library")).toBeTruthy();
   });
 
   it("shows both partnership marks flanking the AI Governer shield", () => {
@@ -200,12 +191,13 @@ describe("Hub homepage — smoke", () => {
     expect(alliance.getAttribute("aria-label")).toContain("Brown Federal Services");
     expect(allianceQueries.getByAltText("Guardian Posse").getAttribute("src")).toMatch(/guardian-posse-logo\.png$/);
     expect(allianceQueries.getByAltText("Brown Federal Services").getAttribute("src")).toMatch(/brown-federal-services-logo\.png$/);
-    expect(allianceQueries.getByText("AI Governer™ Certified")).toBeTruthy();
+    expect(allianceQueries.getByText("AI Governer™")).toBeTruthy();
+    expect(allianceQueries.queryByText("AI Governer™ Certified")).toBeNull();
   });
 
-  it("links the VeriGate product to its registered artifact route", () => {
+  it("links the VeriGate product to its registered artifact route when the library is open", () => {
     render(<Hub />);
-
+    fireEvent.click(screen.getByTestId("button-toggle-library"));
     expect(screen.getByTestId("hub-product-guardian-posse-verigate").getAttribute("href"))
       .toBe("/guardianposse-grid/verigate");
   });

@@ -1,0 +1,28 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { PRODUCTS, FOCUS_PRODUCT_IDS } from "../Products";
+
+const hub = readFileSync(join(process.cwd(), "src/pages/hub.tsx"), "utf8");
+
+describe("simplified public home", () => {
+  it("keeps live evidence link, composer launch link and modal wiring", () => {
+    expect(hub).toContain('data-testid="link-ai-governance-evidence"');
+    expect(hub).toContain("/ai-governance-evidence/");
+    expect(hub).toContain('href="/sovereign-wl-composer/launch"');
+    expect(hub).toContain("Customer workspaces");
+    expect(hub).toContain("setGovModalOpen(true)");
+    expect(hub).toContain("setDemoOpen(true)");
+    expect(hub).toContain("<GpStackModal");
+  });
+  it("only features the two pillars by default and keeps library secondary", () => {
+    expect(hub).toContain("{showLibrary && (");
+    expect(hub).toContain("AI Governance");
+    expect(hub).toContain("AI Cybersecurity");
+  });
+  it("catalogue focus ids exist and full inventory is retained", () => {
+    const ids = new Set(PRODUCTS.map(p => p.id));
+    for (const id of FOCUS_PRODUCT_IDS) expect(ids.has(id)).toBe(true);
+    expect(PRODUCTS.length).toBeGreaterThan(FOCUS_PRODUCT_IDS.length);
+  });
+});

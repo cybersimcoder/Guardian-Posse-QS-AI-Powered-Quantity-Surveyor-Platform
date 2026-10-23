@@ -15,6 +15,20 @@ Commercial inventory and installation eligibility are separate authorities. A pu
 
 **How to apply:** Reconcile delivery evidence against the exact catalogue revision; show delivery as unavailable or unverified when that binding is missing. Keep local selections, licensing, accepted media, and live readiness distinct.
 
+The visible ecosystem brand is now **AI Governance and AI Cybersecurity**.
+Operational entry pages should lead to working workflows in those pillars;
+theoretical breadth, invention counts and local-only previews do not belong
+in the primary production experience. Preserve commercial inventory and
+critical links, modals, data and routes while retiring isolated informational
+page implementations and keeping old bookmarks usable where practical.
+
+**Why:** The operator explicitly wants a smaller, distinct ecosystem rather
+than a growing collection of theory pages, without losing operational history.
+
+**How to apply:** Default landing and catalogue views to the focused
+governance/security workflows. Do not delete stored product or customer data
+as a substitute for reducing public-facing scope.
+
 On 2026-10-04, the operator stated that the portfolio has **over 3,000
 governance inventions**. This is an operator-reported portfolio fact, not an
 independently reconciled count of implemented controls, filed patents or
