@@ -2720,3 +2720,17 @@ mtime_ms = 1792631735611
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a08d6b3d-6a9e-4192-b65b-14aa6d617d71/91966aff-d731-46c2-8574-8a3a50f00a68"
 storage_version_token = "1792631819258725"
 content_type = "text/html"
+
+[[outputs]]
+id = "uINsYtATO7_R6DoU29XTb"
+uri = "file://docs/security/gp-engineering-math-connection-boundary.md"
+type = "text"
+title = "GP Engineering-Math Connection Handoff"
+description = "Current enforcement scope and receiver-side requirements for protected, hash-only engineering-evidence exchange. No new channel is activated by this document."
+logical_id = "5969e080-d0a5-4f12-ab8e-2a2d898988db"
+content_hash = "sha256:124225d6ac1528c0f5bd42e198d22bdb030c958b2c491dec32095eb9cc1b50f2"
+size = 2730
+mtime_ms = 1792719167804
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5969e080-d0a5-4f12-ab8e-2a2d898988db/2a23b440-310e-4b5e-87ac-b9b72fb9ed8f"
+storage_version_token = "1792719731470291"
+content_type = "text/markdown"

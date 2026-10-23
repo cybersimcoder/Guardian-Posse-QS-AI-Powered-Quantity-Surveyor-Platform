@@ -44,6 +44,32 @@ input/output contract, resource limits, tests, and a receipt-backed rollback
 or failure model; arbitrary shell, network, email, payment, and delete
 adapters are out of scope.
 
+## Engineering-math enforcement
+
+Policy Management can snapshot optional `engineeringMathRules`. Activation
+remains an explicit separate operation; existing policies are not changed.
+When present, these rules require exact matching tool/action scope and every
+matching linear constraint. Empty rules deny all actions. Currently only
+`echo.record/record` is supported; a hash action cannot bypass required math.
+
+Each constraint has an ID, an exact unit token, up to 32 metric/coefficient
+terms, and inclusive decimal-string `min`/`max`. Payload measurements are
+`{"measurements":{"load":{"value":"80","unit":"kN"}}}`.
+All values use bounded signed decimal strings (up to twelve integer digits
+and six fractional digits). Products and sums use BigInt at twelve decimal
+places, with no floating-point rounding or expression evaluation. Incorrect
+units, missing metrics, malformed rules and out-of-bound results fail closed.
+Up to 32 rule groups, each with 32 constraints, are permitted.
+
+The existing project transaction lock and current-authority evaluation apply
+these predicates at proposal, approval and execution. Math-denied proposals
+retain their exact input hash, active policy digest/version and a primary
+denial receipt; no lease is issued. The existing deterministic adapter remains
+the only action performed. Results do not attest sensor authenticity,
+calibration, source acceptance, engineering-basis approval, certification or
+native enforcement. A policy author supplies its limits; they are not inferred
+from advisory AI. Independently reviewed evidence admission remains separate.
+
 ## T01 request-scope qualification milestone
 
 Policies may opt into `taskResourceRules`: an array of exact

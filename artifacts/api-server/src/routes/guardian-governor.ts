@@ -9,8 +9,9 @@ import {
   projectsTable,
 } from "@workspace/db";
 import { requireAuth, getUserEmail, isAdmin } from "../middleware/security.js";
-import { appendTransition, appendGovernorReceipt, canonical, evaluateWithTx, safeAdapter, sha256, GovernorPolicyDeniedError, GovernorTaskScopeDeniedError, validateAdapterInput } from "../lib/guardian-governor.js";
+import { appendTransition, appendGovernorReceipt, canonical, evaluateWithTx, safeAdapter, sha256, GovernorPolicyDeniedError, GovernorTaskScopeDeniedError, GovernorEngineeringMathDeniedError, validateAdapterInput } from "../lib/guardian-governor.js";
 import { taskResourceRulesSchema } from "../lib/guardian-task-scope.js";
+import { engineeringMathRulesSchema } from "../lib/guardian-engineering-math.js";
 
 const router = Router();
 /**
@@ -50,6 +51,7 @@ const policyDocument = z.object({
   approvalRequired: z.record(id, z.boolean()),
   maxPayloadBytes: z.number().int().positive().max(10_000_000),
   taskResourceRules: taskResourceRulesSchema.optional(),
+  engineeringMathRules: engineeringMathRulesSchema.optional(),
 }).strict();
 const payload = z.unknown().refine((value) => value !== undefined, "payload is required");
 const proposalInput = z.object({
@@ -221,11 +223,12 @@ router.post("/proposals", async (req, res): Promise<void> => {
         evaluation = await evaluateWithTx(tx, parsed.data.projectId, parsed.data.agentId, parsed.data.toolId, parsed.data.action, parsed.data.payload);
       } catch (error) {
         if (!(error instanceof GovernorPolicyDeniedError)) throw error;
-        const reasonCode = error instanceof GovernorTaskScopeDeniedError ? "task_resource_scope_denied" : "policy_or_adapter_denied";
+        const reasonCode = error instanceof GovernorEngineeringMathDeniedError ? "engineering_math_denied" : error instanceof GovernorTaskScopeDeniedError ? "task_resource_scope_denied" : "policy_or_adapter_denied";
         const receipt = await appendGovernorReceipt(tx, { projectId: parsed.data.projectId, eventType: "proposal.create", outcome: "denied", proposalId: parsed.data.proposalId, agentId: parsed.data.agentId, toolId: parsed.data.toolId, action: parsed.data.action, payloadHash: sha256(canonical(parsed.data.payload)), actor: actor(req),
-          policyVersion: error instanceof GovernorTaskScopeDeniedError ? error.policyVersion : undefined,
-          policyDigest: error instanceof GovernorTaskScopeDeniedError ? error.policyDigest : undefined,
-          detail: { reasonCode } });
+          policyVersion: error instanceof GovernorTaskScopeDeniedError || error instanceof GovernorEngineeringMathDeniedError ? error.policyVersion : undefined,
+          policyDigest: error instanceof GovernorTaskScopeDeniedError || error instanceof GovernorEngineeringMathDeniedError ? error.policyDigest : undefined,
+          detail: { reasonCode, ...(error instanceof GovernorEngineeringMathDeniedError
+            ? { diagnostic: error.diagnostic, constraintId: error.constraintId ?? null } : {}) } });
         return { denied: true as const, status: 403, reasonCode, receiptId: receipt.id, receiptHash: receipt.receiptHash };
       }
       const leaseExpiresAt = new Date(Date.now() + 600_000);

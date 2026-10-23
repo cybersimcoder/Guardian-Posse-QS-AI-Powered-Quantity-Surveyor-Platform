@@ -42,6 +42,7 @@ pnpm exec vitest run \
   src/routes/guardian-governor.postgres.integration.test.ts \
   src/routes/guardian-governor.smoke.test.ts \
   src/lib/guardian-governor.test.ts \
+  src/lib/guardian-engineering-math.test.ts \
   src/lib/guardian-task-scope.test.ts \
   src/services/guardianNativeBridge/bridge.test.ts \
   src/lib/guardian-governor-offline.test.ts \

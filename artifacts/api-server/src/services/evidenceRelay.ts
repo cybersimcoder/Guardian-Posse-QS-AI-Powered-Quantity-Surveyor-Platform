@@ -2,9 +2,8 @@
  * FAM-ERB — Evidence Relay Bridge Service
  * GP-#1463–#1472
  *
- * Seals evidence bundles and pushes them through the gpcybersecurity.com relay.
- * The relay operator co-signs each bundle so auditors verify provenance via relay,
- * never directly against this server.
+ * Retains local bundle references. Legacy bundle transport is NOT qualified.
+ * Local tags are not receiver signatures, custody, certification or admission.
  */
 
 import { createHash, createHmac, randomUUID } from "node:crypto";
@@ -14,7 +13,6 @@ import * as os   from "node:os";
 import { relayState } from "../lib/guardianPosseRelay.js";
 
 const GP_CYBER_BASE = "https://gpcybersecurity.com";
-const KOJIE_KEY     = process.env.KOJIE_API_KEY ?? "";
 
 const STATE_DIR   = path.join(os.homedir(), ".local", "state", "otcomply-intelligence");
 const PUSHES_PATH = path.join(STATE_DIR, "relay-pushes.json");
@@ -32,6 +30,7 @@ export interface RelayPush {
   ts:           string;
   relayId:      string | null;
   ok:           boolean;
+  deliveryState?: "LOCAL_ONLY";
   error?:       string;
   erbpTag:      string;       // ERBP-CR receipt tag
   ttlExpiry:    string;       // ERBT-CR: 30-day TTL
@@ -76,13 +75,6 @@ export function hmacHexER(keyHex: string, msg: string): string {
   return createHmac("sha256", Buffer.from(keyHex, "hex")).update(msg).digest("hex");
 }
 
-function relayHmac(method: string, p: string): string {
-  const ts  = Math.floor(Date.now() / 1000).toString();
-  const sig = createHmac("sha256", KOJIE_KEY)
-    .update(`${method}\n${p}\n${ts}`)
-    .digest("hex");
-  return `HMAC-SHA256 ts=${ts},sig=${sig}`;
-}
 
 function readJson<T>(p: string): T | null {
   try { return JSON.parse(fs.readFileSync(p, "utf8")) as T; } catch { return null; }
@@ -106,7 +98,7 @@ export async function pushEvidenceBundle(opts: {
   postureScore: number;
   snapshot?:    unknown;
 }): Promise<RelayPush> {
-  const { bundleId, bundleHash, captureCount, postureScore, snapshot } = opts;
+  const { bundleId, bundleHash, captureCount, postureScore } = opts;
   const ts      = new Date().toISOString();
   const pushId  = randomUUID();
   const relayId = relayState.relayId ?? null;
@@ -125,35 +117,12 @@ export async function pushEvidenceBundle(opts: {
     ts, relayId, ok: false, erbpTag, ttlExpiry, deliveries: [],
   };
 
-  // Attempt live push to relay
-  const endpointPath = "/api/relay/evidence-bundle";
-  try {
-    const r = await fetch(`${GP_CYBER_BASE}${endpointPath}`, {
-      method:  "POST",
-      headers: {
-        "Content-Type":  "application/json",
-        Authorization:   relayHmac("POST", endpointPath),
-        "X-Relay-ID":    relayId ?? "",
-      },
-      body: JSON.stringify({
-        bundleId, bundleHash, captureCount, postureScore, ttlExpiry, erbpTag, snapshot,
-      }),
-      signal: AbortSignal.timeout(8_000),
-    });
-    push.ok = r.ok;
-    if (!r.ok) push.error = `relay_http_${r.status}`;
-  } catch (err: unknown) {
-    push.ok    = false;
-    push.error = (err as Error).message ?? "relay_unreachable";
-  }
-
-  // Update relayState counters
-  if (push.ok) {
-    relayState.evidencePushed = (relayState.evidencePushed ?? 0) + 1;
-    relayState.lastEvidenceAt = new Date();
-  } else {
-    relayState.evidenceFailed = (relayState.evidenceFailed ?? 0) + 1;
-  }
+  // No qualified receiver contract, per-binding authority, body-bound signature
+  // or retained acknowledgement exists for the legacy bundle endpoint.
+  // Do not borrow a generic API key, transmit snapshots, or infer custody from
+  // HTTP 2xx. The separate submitEvidence() channel is deliberately unchanged.
+  push.deliveryState = "LOCAL_ONLY";
+  push.error = "bundle_receiver_contract_not_qualified";
 
   const pushes = readPushes();
   pushes.push(push);

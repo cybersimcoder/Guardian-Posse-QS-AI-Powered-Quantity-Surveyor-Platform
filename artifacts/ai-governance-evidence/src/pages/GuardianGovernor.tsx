@@ -50,6 +50,12 @@ export default function GuardianGovernor() {
 
   const [newAgentId, setNewAgentId] = useState('');
   const [taskScopeEnabled, setTaskScopeEnabled] = useState(false);
+  const [mathEnabled, setMathEnabled] = useState(false);
+  const [mathRulesJson, setMathRulesJson] = useState('[]');
+  const mathRules = useMemo(() => {
+    try { const value = JSON.parse(mathRulesJson); return Array.isArray(value) ? value : null; }
+    catch { return null; }
+  }, [mathRulesJson]);
   const [scopeAgentId, setScopeAgentId] = useState('');
   const [scopeTaskId, setScopeTaskId] = useState('');
   const [scopeResources, setScopeResources] = useState('');
@@ -92,6 +98,7 @@ export default function GuardianGovernor() {
   const handleCreatePolicy = async () => {
     if (!projectId) return;
     if (taskScopeEnabled && !taskScopeReady) return;
+    if (mathEnabled && !mathRules) return;
     const agents = agentsData?.agents.filter(a => a.status === 'active').map(a => a.agentId) || [];
     const tools = toolsData?.tools.filter(t => t.status === 'active').map(t => t.toolId) || [];
     
@@ -105,7 +112,7 @@ export default function GuardianGovernor() {
         riskByAction['record'] = 'medium';
         approvalRequired['record'] = true;
       }
-      if (t === 'hash.sha256' && !taskScopeEnabled) {
+      if (t === 'hash.sha256' && !taskScopeEnabled && !mathEnabled) {
         allowedToolActions[t] = ['hash'];
         riskByAction['hash'] = 'low';
         approvalRequired['hash'] = false;
@@ -118,6 +125,7 @@ export default function GuardianGovernor() {
       riskByAction,
       approvalRequired,
       maxPayloadBytes: 1048576,
+      ...(mathEnabled ? { engineeringMathRules: mathRules! } : {}),
       ...(taskScopeEnabled ? { taskResourceRules: [{
         agentId: scopeAgentId, toolId: 'echo.record' as const, action: 'record' as const,
         taskId: scopeTaskId, resourceIds,
@@ -176,6 +184,8 @@ export default function GuardianGovernor() {
     setNewAgentId('');
     setNewToolId('');
     setTaskScopeEnabled(false);
+    setMathEnabled(false);
+    setMathRulesJson('[]');
     setScopeAgentId('');
     setScopeTaskId('');
     setScopeResources('');
@@ -719,6 +729,32 @@ export default function GuardianGovernor() {
           </TabsContent>
 
           <TabsContent value="policy" className="m-0 space-y-6">
+             <section className="rounded-xl border border-border bg-card p-5 space-y-3">
+               <label className="flex items-center gap-2 font-medium">
+                 <input type="checkbox" checked={mathEnabled} onChange={event => setMathEnabled(event.target.checked)} />
+                 Require engineering-math constraints
+               </label>
+               <p className="text-sm text-muted-foreground">
+                 Policy-bound, exact fixed-point linear bounds are rechecked before proposal, approval and deterministic execution.
+                 These checks validate supplied numbers, not their source authenticity or engineering approval. No host actions are enabled.
+               </p>
+               {mathEnabled && <>
+                 <label htmlFor="engineering-math-rules" className="block text-sm">Engineering-math rules (JSON array)</label>
+                 <textarea id="engineering-math-rules" value={mathRulesJson}
+                   onChange={event => setMathRulesJson(event.target.value)}
+                   className="w-full min-h-36 rounded border border-border bg-background p-3 font-mono text-xs" />
+                 {!mathRules && <p role="alert">Enter a valid JSON array. The server validates every constraint before saving.</p>}
+                 <p className="text-xs text-muted-foreground">An empty array denies every action. Values and coefficients must be decimal strings with at most six decimal places; units must match exactly. Saving creates a draft; activation is separate.</p>
+                 <details className="text-xs"><summary>Illustrative rule and payload — not an approved engineering basis</summary>
+                   <pre className="whitespace-pre-wrap mt-2">{JSON.stringify([{
+                     toolId: 'echo.record', action: 'record', constraints: [{
+                       id: 'load-bound', unit: 'kN', terms: [{ metric: 'load', coefficient: '1' }], min: '0', max: '100',
+                     }],
+                   }], null, 2)}</pre>
+                   <pre className="whitespace-pre-wrap mt-2">{'{"measurements":{"load":{"value":"80","unit":"kN"}}}'}</pre>
+                 </details>
+               </>}
+             </section>
              <TaskScopePolicyFields enabled={taskScopeEnabled} agentId={scopeAgentId} taskId={scopeTaskId}
                resources={scopeResources} agents={agentsData?.agents.filter(agent => agent.status === 'active').map(agent => agent.agentId) ?? []}
                onEnabled={setTaskScopeEnabled} onAgent={setScopeAgentId} onTask={setScopeTaskId} onResources={setScopeResources} />
@@ -731,7 +767,7 @@ export default function GuardianGovernor() {
                </div>
                <button 
                  onClick={handleCreatePolicy}
-                 disabled={createPolicy.isPending || (taskScopeEnabled && !taskScopeReady)}
+                 disabled={createPolicy.isPending || (taskScopeEnabled && !taskScopeReady) || (mathEnabled && !mathRules)}
                  className="px-4 py-2 bg-primary text-primary-foreground text-sm font-semibold rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2"
                >
                  <Plus className="w-4 h-4"/> Snapshot New Policy
@@ -744,6 +780,13 @@ export default function GuardianGovernor() {
                  policiesData?.policies.map(p => (
                    <div key={p.id} className="rounded-xl border border-border/60 bg-card/10 overflow-hidden">
                      <TaskResourcePolicySummary rules={p.document.taskResourceRules} />
+                     <p className="text-xs text-muted-foreground">{p.document.engineeringMathRules === undefined
+                       ? 'Engineering math: not required by this legacy policy.'
+                       : `Engineering math: ${p.document.engineeringMathRules.length} rule group(s); empty denies all. Checks supplied values only.`}</p>
+                     {p.document.engineeringMathRules !== undefined && <details className="text-xs mt-2">
+                       <summary>Exact engineering constraints in this policy snapshot</summary>
+                       <pre className="whitespace-pre-wrap">{JSON.stringify(p.document.engineeringMathRules, null, 2)}</pre>
+                     </details>}
                      <div className="p-4 border-b border-border/40 bg-card/30 flex items-center justify-between">
                        <div className="flex items-center gap-3">
                          <Badge variant="outline" className="font-mono text-[10px] bg-background">v{p.version}</Badge>

@@ -864,6 +864,52 @@ integrationSuite("Guardian Governor real PostgreSQL HTTP integration", () => {
     verifyReceiptChain(await receipts());
   });
 
+  it("enforces exact engineering bounds before issuing a lease and retains a scoped denial", async () => {
+    const document = { ...ACTIONS, engineeringMathRules: [{
+      toolId: "echo.record", action: "record", constraints: [{
+        id: "load-limit", unit: "kN", terms: [{ metric: "load", coefficient: "1" }], min: "0", max: "100",
+      }],
+    }] };
+    const policy = await postJson("/policies", { projectId, document });
+    expect(policy.response.status).toBe(201);
+    expect((await postJson(`/policies/${policy.body.policy.version}/activate`, { projectId })).response.status).toBe(200);
+    const invalid = { measurements: { load: { value: "100.000001", unit: "kN" } } };
+    const denied = await postJson("/proposals", proposalBody("math-denial", invalid));
+    expect(denied.response.status).toBe(403);
+    expect(denied.body.reasonCode).toBe("engineering_math_denied");
+    expect(await storedProposal("math-denial")).toBeUndefined();
+    expect(safeAdapter).not.toHaveBeenCalled();
+    const denial = (await receipts()).find(row => row.proposalId === "math-denial");
+    expect(denial).toMatchObject({ outcome: "denied", policyDigest: policy.body.policy.digest,
+      payloadHash: sha256(canonical(invalid)), detail: { reasonCode: "engineering_math_denied" } });
+    const valid = { measurements: { load: { value: "100", unit: "kN" } } };
+    const proposal = await createProposal("math-allowed", valid);
+    await approve(proposal.proposalId);
+    expect((await execute(proposal)).status).toBe(200);
+    expect(safeAdapter).toHaveBeenCalledTimes(1);
+    expect((await storedProposal(proposal.proposalId))?.state).toBe("executed");
+    verifyReceiptChain(await receipts());
+  });
+
+  it("does not let a different tool bypass an explicitly required math policy", async () => {
+    const policy = await postJson("/policies", { projectId, document: { ...ACTIONS, engineeringMathRules: [] } });
+    expect(policy.response.status).toBe(201);
+    await postJson(`/policies/${policy.body.policy.version}/activate`, { projectId });
+    const denied = await postJson("/proposals", proposalBody("math-hash-bypass", "not a measurement", "hash.sha256", "hash"));
+    expect(denied.response.status).toBe(403);
+    expect(denied.body.reasonCode).toBe("engineering_math_denied");
+    expect(safeAdapter).not.toHaveBeenCalled();
+  });
+
+  it("rejects malformed engineering-policy numbers without creating a new policy", async () => {
+    const result = await postJson("/policies", { projectId, document: { ...ACTIONS, engineeringMathRules: [{
+      toolId: "echo.record", action: "record", constraints: [{
+        id: "invalid", unit: "kN", terms: [{ metric: "load", coefficient: "1" }], min: "NaN", max: "100",
+      }],
+    }] } });
+    expect(result.response.status).toBe(400);
+  });
+
   it("projects primary execution despite legacy feed outage and records denied terminal replay", async () => {
     const proposal = await createProposal("legacy-feed-failure", "hello", "hash.sha256", "hash");
     vi.mocked(appendGovernanceAction).mockRejectedValueOnce(new Error("legacy feed unavailable"));
