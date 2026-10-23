@@ -1370,7 +1370,7 @@ export default function Hub() {
           </div>
         </div>
         <div className="mx-auto max-w-5xl px-5 sm:px-8 pb-8 flex flex-wrap gap-3 justify-center">
-          <a href="/sovereign-wl-composer/launch" data-testid="link-customer-workspaces" className="text-xs font-mono px-3 py-1.5 rounded border border-border/40 text-muted-foreground hover:text-cyan-300">Customer workspaces</a>
+          <a href={resolveHubUrl("/sovereign-wl-composer/launch")} data-testid="link-customer-workspaces" className="text-xs font-mono px-3 py-1.5 rounded border border-border/40 text-muted-foreground hover:text-cyan-300">Customer workspaces</a>
           <button type="button" onClick={() => setDemoOpen(true)} data-testid="button-request-demo" className="text-xs font-mono px-3 py-1.5 rounded border border-border/40 text-muted-foreground hover:text-cyan-300">Request a demo</button>
           <button type="button" onClick={() => setStackOpen(true)} data-testid="button-view-platform-map" className="text-xs font-mono px-3 py-1.5 rounded border border-border/40 text-muted-foreground hover:text-cyan-300">View Platform Map</button>
           <button type="button" onClick={() => setShowLibrary(v => !v)} aria-expanded={showLibrary} data-testid="button-toggle-library" className="text-xs font-mono px-3 py-1.5 rounded border border-border/40 text-muted-foreground hover:text-cyan-300">
@@ -1398,7 +1398,7 @@ export default function Hub() {
                   { label: "Verified Legal AI", href: "/verified-legal-ai/" },
                   { label: "Guardian CRM", href: "/guardian-crm/" },
                   { label: "Forward Plan Engine", href: "/forward-plan-engine/" },
-                  { label: "Talent Scout", href: "/kojie-talent-scout/" },
+                  { label: "Talent Scout", href: "/talent-scout/" },
                   { label: "Desktop Agent", href: "/lsoa-desktop-agent/" },
                 ].map((l) => (
                   <a key={l.href} href={resolveHubUrl(l.href)} data-testid={l.id ?? `link-tool-${l.href.replace(/\W+/g, "-")}`} className="rounded-lg border border-border/40 px-3 py-2 text-sm text-foreground/80 hover:border-cyan-500/50 hover:text-cyan-300">

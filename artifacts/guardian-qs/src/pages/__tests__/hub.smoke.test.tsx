@@ -176,7 +176,7 @@ describe("Hub homepage — smoke", () => {
     expect(screen.getByTestId("link-cyber-doc-upload").getAttribute("href")).toBe("/cyber-doc-upload");
     expect(screen.getByTestId("home-full-library")).toBeTruthy();
     expect(screen.getByRole("link", { name: "MARSSIM" }).getAttribute("href")).toBe("/kojie-tools/marssim-software");
-    expect(screen.getByRole("link", { name: "Talent Scout" }).getAttribute("href")).toBe("/kojie-talent-scout/");
+    expect(screen.getByRole("link", { name: "Talent Scout" }).getAttribute("href")).toBe("/talent-scout/");
     expect(screen.getByRole("link", { name: "Guardian CRM" }).getAttribute("href")).toBe("/guardian-crm/");
     expect(screen.getByRole("link", { name: "Calculator bundle" }).getAttribute("href")).toBe("/kojie-tools/");
   });

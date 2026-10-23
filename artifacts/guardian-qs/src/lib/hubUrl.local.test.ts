@@ -21,4 +21,16 @@ describe("Mac Hub sibling navigation", () => {
     expect(source).not.toContain('href="/talent-scout/');
     expect(source).not.toMatch(/href="\/(?:kojie-tools|guardianposse-grid|forward-plan-engine|sovereign-wl-composer)(?:\/|")/);
   });
+  it("links the landing page to the registered Talent Scout codebase, not its directory name", () => {
+    const source = readFileSync("src/pages/hub.tsx", "utf8");
+    const registration = readFileSync("../kojie-talent-scout/.replit-artifact/artifact.toml", "utf8");
+    const registeredPath = registration.match(/^previewPath\s*=\s*"([^"]+)"/m)?.[1];
+    const landingPath = source.match(/label: "Talent Scout", href: "([^"]+)"/)?.[1];
+    expect(registeredPath).toBe("/talent-scout/");
+    expect(landingPath).toBe(registeredPath);
+    vi.stubGlobal("window", { location: { hostname: "preview.replit.dev" } });
+    expect(resolveHubUrl(landingPath!)).toBe("/talent-scout/");
+    vi.stubGlobal("window", { location: { hostname: "10.0.0.2" } });
+    expect(resolveHubUrl(landingPath!)).toBe("http://10.0.0.2:5181/talent-scout/");
+  });
 });
