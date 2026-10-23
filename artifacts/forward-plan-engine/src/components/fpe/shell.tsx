@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'wouter';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import {
   LayoutDashboard,
   FolderKanban,
@@ -10,8 +10,6 @@ import {
   CalendarClock,
   FileOutput,
   ChevronRight,
-  Radar,
-  Clock,
   Cpu,
   ShieldCheck,
   DollarSign,
@@ -27,15 +25,6 @@ import { cn } from '@/lib/utils';
 import { useGetFpeProject } from '@/lib/api';
 import { getGetFpeProjectQueryKey } from '@/lib/api';
 
-function useClock() {
-  const [now, setNow] = useState(new Date());
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  return now;
-}
-
 const PROJECT_NAV = [
   { key: 'overview', label: 'Overview', icon: FolderKanban, suffix: '' },
   { key: 'activities', label: 'Activity Register', icon: ListChecks, suffix: '/activities' },
@@ -43,12 +32,18 @@ const PROJECT_NAV = [
   { key: 'interrelations', label: 'Interrelations', icon: Network, suffix: '/interrelations' },
   { key: 'simulation', label: 'Simulation', icon: Dices, suffix: '/simulation' },
   { key: 'forward-plan', label: 'Forward Plan', icon: CalendarClock, suffix: '/forward-plan' },
-  { key: 'actions', label: 'Action Queue', icon: Zap, suffix: '/actions', badge: 'LIVE' },
+  { key: 'actions', label: 'Action Queue', icon: Zap, suffix: '/actions' },
   { key: 'spend-forensics', label: 'Spend Forensics', icon: DollarSign, suffix: '/spend-forensics' },
   { key: 'ai-governer', label: 'AI Governer', icon: ShieldCheck, suffix: '/ai-governer', badge: 'AI' },
   { key: 'harvest-demo', label: 'Governed Pi Demo', icon: Cpu, suffix: '/harvest-demo', badge: 'HUMAN' },
   { key: 'export', label: 'Export Center', icon: FileOutput, suffix: '/export' },
 ];
+
+const MOBILE_NAV = [
+  ['Dashboard', '/'], ['Projects', '/projects'], ['Project Intel', '/intelligence'],
+  ['Agentic Intel', '/agentic'], ['Revenue Intel', '/revenue'], ['Clients', '/clients'],
+  ['SovereignPi', '/upgrades'], ['Baseline Studio', '/baseline-studio'],
+] as const;
 
 export function FpeShell({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -56,7 +51,6 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
     const match = location.match(/^\/projects\/(\d+)/);
     return match ? Number(match[1]) : null;
   }, [location]);
-  const now = useClock();
 
   const { data: project } = useGetFpeProject(projectId ?? 0, {
     query: {
@@ -73,15 +67,15 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
       {/* Sidebar */}
       <aside className="relative z-10 hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
         <div className="flex items-center gap-2 border-b border-sidebar-border px-4 py-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md border border-primary/30 bg-primary/10">
-            <Radar className="h-4 w-4 text-primary" />
-          </div>
+          <a href="/" aria-label="Guardian Posse home" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-primary/30 bg-primary/10 p-1">
+            <img src="/guardian-posse-logo.png" alt="Guardian Posse" className="h-full w-full object-contain" />
+          </a>
           <div className="leading-none">
             <div className="font-mono text-[13px] font-bold tracking-tight text-sidebar-foreground">
-              FORWARD PLAN
+              GUARDIAN POSSE
             </div>
             <div className="font-mono text-[10px] tracking-widest text-muted-foreground">
-              ENGINE // FPE-CTRL
+              FORWARD PLAN ENGINE
             </div>
           </div>
         </div>
@@ -132,9 +126,6 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
           >
             <BrainCircuit className="h-4 w-4" />
             <span>Project Intel</span>
-            <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-violet-500/15 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-violet-400">
-              AI
-            </span>
           </Link>
           <Link
             href="/agentic"
@@ -146,9 +137,6 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
           >
             <Bot className="h-4 w-4" />
             <span>Agentic Intel</span>
-            <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-primary/15 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-primary">
-              OFFENSE
-            </span>
           </Link>
           <Link
             href="/revenue"
@@ -160,9 +148,6 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
           >
             <BarChart2 className="h-4 w-4" />
             <span>Revenue Intel</span>
-            <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-amber-500/15 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-amber-400">
-              GP
-            </span>
           </Link>
           <Link
             href="/clients"
@@ -174,9 +159,6 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
           >
             <Users className="h-4 w-4" />
             <span>Clients</span>
-            <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-emerald-500/15 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-emerald-400">
-              8
-            </span>
           </Link>
           <Link
             href="/upgrades"
@@ -240,19 +222,34 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="border-t border-sidebar-border px-4 py-3">
-          <div className="flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
-            <Clock className="h-3 w-3" />
-            {now.toLocaleTimeString('en-US', { hour12: false })} UTC-LOCAL
-          </div>
-          <div className="mt-1 flex items-center gap-1.5 text-[10px] text-muted-foreground">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[hsl(150_52%_45%)]" />
-            Controls link nominal
-          </div>
+          <p className="text-[10px] font-mono text-primary">AI Governance · AI Cybersecurity</p>
+          <p className="mt-1 text-[10px] text-muted-foreground">Commercially licensed product</p>
         </div>
       </aside>
 
       {/* Main */}
       <div className="relative z-10 flex min-h-[100dvh] w-full flex-col">
+        <div className="border-b border-border bg-sidebar px-4 py-3">
+          <div className="mb-2 md:hidden">
+            <a href="/" className="text-xs font-bold text-primary">Guardian Posse</a>
+            <p className="mt-1 text-[10px] text-muted-foreground">AI Governance · AI Cybersecurity · Forward Plan Engine</p>
+          </div>
+          <nav aria-label="Guardian Posse ecosystem" className="flex gap-4 overflow-x-auto whitespace-nowrap text-xs font-medium text-primary">
+            <a href="/kojie-tools/audit-trail">PCM Chain</a>
+            <a href="/trust">Trust</a>
+            <a href="/nucleus-codec-attestation">Nucleus</a>
+            <a href="/about">About</a>
+            <a href="/ai-governance-evidence/">AI Governance Evidence</a>
+            <a href="/products">Products</a>
+          </nav>
+          <details className="mt-3 md:hidden">
+            <summary className="cursor-pointer text-xs font-medium">Forward Plan navigation</summary>
+            <nav aria-label="Mobile Forward Plan Engine" className="mt-3 grid grid-cols-2 gap-3 text-sm">
+              {MOBILE_NAV.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
+              {inProject && PROJECT_NAV.map(item => <Link key={item.key} href={`/projects/${projectId}${item.suffix}`}>{item.label}</Link>)}
+            </nav>
+          </details>
+        </div>
         {children}
       </div>
     </div>
