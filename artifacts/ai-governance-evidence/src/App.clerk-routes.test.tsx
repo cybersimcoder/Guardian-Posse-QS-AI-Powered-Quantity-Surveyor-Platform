@@ -561,7 +561,7 @@ describe('configured Clerk routes', () => {
 
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'AI Governance / Evidence' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Evidence collection, with its provenance intact.' })).toBeTruthy();
     expect(window.location.pathname).toBe('/ai-governance-evidence/');
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
   });
@@ -627,7 +627,7 @@ describe('configured Clerk routes', () => {
 
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'AI Governance / Evidence' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Evidence collection, with its provenance intact.' })).toBeTruthy();
     expect(window.location.pathname).toBe('/ai-governance-evidence/');
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
   });
@@ -721,7 +721,7 @@ describe('configured Clerk routes', () => {
     render(<App />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Public home' }));
-    expect(await screen.findByRole('heading', { name: 'AI Governance / Evidence' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Evidence collection, with its provenance intact.' })).toBeTruthy();
     expect(window.location.pathname).toBe('/ai-governance-evidence/');
   });
 });

@@ -27,6 +27,7 @@ import {
   UploadCloud, Trash2,
 } from "lucide-react";
 import { apiHeaders, getApiBase } from "@/lib/api";
+import EvidenceCollectionWorkspace from "@/components/EvidenceCollectionWorkspace";
 import {
   CMMC_L2_PRACTICES,
   DOMAIN_ORDER,
@@ -1211,50 +1212,6 @@ function SummaryStats() {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function EvidenceCollectionCenter() {
-  return (
-    <div className="min-h-screen bg-[#07111f] text-white pt-20">
-      <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-
-        {/* Header */}
-        <header className="space-y-2">
-          <div className="flex items-center gap-3">
-            <FileCheck2 className="w-5 h-5 text-emerald-400" />
-            <h1 className="text-2xl font-semibold tracking-wide">Evidence Collection Center</h1>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-emerald-500/30 text-emerald-400 bg-emerald-500/5">Second to None</span>
-          </div>
-          <p className="text-[10px] font-mono text-emerald-400/60 uppercase tracking-widest">
-            Guardian Posse™ · Every control → one exact artifact · 14 automated pipelines · Say/Do verified
-          </p>
-          <p className="text-sm text-white/45 max-w-3xl leading-relaxed">
-            Every claim is falsifiable. Every control maps to one exact evidence artifact. Every process has both a written procedure and an automated proof that we execute it. The CRTA chain seals every artifact with a tamper-evident receipt an auditor can independently verify.
-          </p>
-        </header>
-
-        <SummaryStats />
-
-        <Tabs defaultValue="registry">
-          <TabsList className="bg-black/30 border border-white/8 flex flex-wrap h-auto gap-1 p-1">
-            <TabsTrigger value="registry"   className="text-[11px] data-[state=active]:bg-white/10"><Database className="w-3 h-3 mr-1.5" />Control Registry</TabsTrigger>
-            <TabsTrigger value="cui"        className="text-[11px] data-[state=active]:bg-white/10"><Lock className="w-3 h-3 mr-1.5" />CUI Enclave</TabsTrigger>
-            <TabsTrigger value="cmmcdocs"   className="text-[11px] data-[state=active]:bg-white/10"><FileText className="w-3 h-3 mr-1.5" />CMMC Documents</TabsTrigger>
-            <TabsTrigger value="automation" className="text-[11px] data-[state=active]:bg-white/10"><Zap className="w-3 h-3 mr-1.5" />Automation Paths</TabsTrigger>
-            <TabsTrigger value="process"    className="text-[11px] data-[state=active]:bg-white/10"><ClipboardList className="w-3 h-3 mr-1.5" />Process Map</TabsTrigger>
-            <TabsTrigger value="cm"         className="text-[11px] data-[state=active]:bg-white/10"><Settings className="w-3 h-3 mr-1.5" />Config Mgmt</TabsTrigger>
-            <TabsTrigger value="cato"       className="text-[11px] data-[state=active]:bg-white/10"><FileCheck2 className="w-3 h-3 mr-1.5" />cATO &amp; Certs</TabsTrigger>
-          </TabsList>
-
-          <div className="mt-4">
-            <TabsContent value="registry">   <RegistryTab />   </TabsContent>
-            <TabsContent value="cui">        <CuiCustodyView /> </TabsContent>
-            <TabsContent value="cmmcdocs">   <SavedCmmcDocuments /> </TabsContent>
-            <TabsContent value="automation"> <AutomationTab /> </TabsContent>
-            <TabsContent value="process">    <ProcessMapTab /></TabsContent>
-            <TabsContent value="cm">         <ConfigMgmtTab /></TabsContent>
-            <TabsContent value="cato">       <CatoTab />       </TabsContent>
-          </div>
-        </Tabs>
-
-      </div>
-    </div>
-  );
+  return <EvidenceCollectionWorkspace intake={<NucleusReceiptCollector />}
+    documents={<SavedCmmcDocuments />} custody={<CuiCustodyView />} registry={<RegistryTab />} />;
 }

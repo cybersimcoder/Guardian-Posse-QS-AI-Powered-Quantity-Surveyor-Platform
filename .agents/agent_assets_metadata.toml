@@ -2734,3 +2734,17 @@ mtime_ms = 1792719167804
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5969e080-d0a5-4f12-ab8e-2a2d898988db/2a23b440-310e-4b5e-87ac-b9b72fb9ed8f"
 storage_version_token = "1792719731470291"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "gL65rDP6xxmqaMYGDrVAj"
+uri = "file://docs/security/gp-engineering-evidence-receiver-handoff.md"
+type = "text"
+title = "GP Receiver Implementation & Qualification Handoff"
+description = "Receiver-side steps to resolve the observed HTTP 404, preserve existing identities and prove retained receipt custody before enabling engineering-evidence exchange."
+logical_id = "a28b4019-aa7e-489d-b65d-7dfe43b730bc"
+content_hash = "sha256:f7e2e6bee4b9a17e8e934ba349a8dd8ee573d101c7603920fd010c9feec87823"
+size = 5384
+mtime_ms = 1792721165259
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a28b4019-aa7e-489d-b65d-7dfe43b730bc/3e33050f-124c-48b8-9450-bef5dcdb911a"
+storage_version_token = "1792721336501054"
+content_type = "text/markdown"

@@ -5,6 +5,7 @@ import { db } from "@workspace/db";
 import { complianceBrokerProposalsTable, nuclearPilotSystemsTable, projectsTable } from "@workspace/db/schema";
 import { requireAuth } from "../middleware/security.js";
 import { BROKER_SOURCE_CLASSES, DIRECT_SOURCES, ownsProject, propose, qualifyEvidenceCollection, refreshAcceptedProposalStatuses, reviewByProposalId } from "../services/nuclearEvidenceBroker.js";
+import { latestReceiverQualification, retainReceiverQualification } from "../services/gpEngineeringReceiverQualification.js";
 
 const router = Router();
 const body = (req: any) => (req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {});
@@ -98,4 +99,22 @@ router.post("/nuclear-evidence-broker/projects/:projectId/pilots/:pilotId/refres
     res.json(await refreshAcceptedProposalStatuses({ projectId, pilotSystemId: pilotId, actor: actor(req) }));
   } catch (error) { res.status(403).json({ error: error instanceof Error ? error.message : "status_refresh_failed" }); }
 });
+router.route("/nuclear-evidence-broker/projects/:projectId/receiver/qualification")
+  .all(requireAuth)
+  .get(async (req: any, res) => {
+    const projectId = z.coerce.number().int().positive().max(2147483647).safeParse(req.params.projectId);
+    if (!projectId.success) return res.status(400).json({ error: "invalid_project_id" });
+    try {
+      if (!(await ownsProject(projectId.data, actor(req), req.verifiedIsAdmin === true))) return res.status(403).json({ error: "project_access_denied" });
+      res.json(await latestReceiverQualification(projectId.data));
+    } catch { res.status(503).json({ error: "receiver_qualification_history_unavailable" }); }
+  })
+  .post(async (req: any, res) => {
+    const projectId = z.coerce.number().int().positive().max(2147483647).safeParse(req.params.projectId);
+    if (!projectId.success || !z.object({}).strict().safeParse(req.body).success) return res.status(400).json({ error: "invalid_receiver_qualification_request" });
+    try {
+      if (!(await ownsProject(projectId.data, actor(req), req.verifiedIsAdmin === true))) return res.status(403).json({ error: "project_access_denied" });
+      res.json(await retainReceiverQualification(projectId.data, actor(req)));
+    } catch { res.status(503).json({ error: "receiver_qualification_unavailable" }); }
+  });
 export default router;

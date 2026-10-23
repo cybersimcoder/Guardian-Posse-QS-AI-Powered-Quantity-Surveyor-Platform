@@ -5142,6 +5142,45 @@ paths:
         "400": { description: "Invalid, unavailable or ambiguous canonical collection scope" }
         "401": { description: Verified API session required }
         "403": { description: Project access denied }
+  /nuclear-evidence-broker/projects/{projectId}/receiver/qualification:
+    parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    get:
+      operationId: getEngineeringReceiverQualification
+      summary: Read the latest retained project-scoped receiver check
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Latest historical check or null; never an execution authorization
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EngineeringReceiverQualificationEnvelope" }
+        "401": { description: Authentication required }
+        "403": { description: Project access denied }
+        "503": { description: Qualification history unavailable }
+    post:
+      operationId: qualifyEngineeringEvidenceReceiver
+      summary: Check signed GP receiver capabilities without sending evidence
+      description: Does not activate a channel or qualify custody. Requires current project ownership or verified administrator access.
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EngineeringReceiverQualificationInput" }
+      responses:
+        "200":
+          description: Retained read-only qualification report; custody remains unqualified
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EngineeringReceiverQualificationEnvelope" }
+        "400": { description: Invalid request }
+        "401": { description: Authentication required }
+        "403": { description: Project access denied }
+        "503": { description: Qualification or receipt retention unavailable }
 components:
   securitySchemes:
     BearerAuth:
@@ -5251,6 +5290,43 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    EngineeringReceiverQualificationInput:
+      type: object
+      additionalProperties: false
+    EngineeringReceiverQualificationCheck:
+      type: object
+      required: [id, label, status, detail]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        status: { type: string, enum: [PASS, FAIL, NOT_RUN] }
+        detail: { type: string }
+    EngineeringReceiverQualification:
+      type: object
+      required: [schema, projectId, checkedAt, contractVersion, state, qualified, checks, probe, evidenceShared, decisionAdmission, nextStep]
+      properties:
+        schema: { type: string, enum: [gp-engineering-receiver-qualification/v1] }
+        projectId: { type: integer }
+        checkedAt: { type: string, format: date-time }
+        contractVersion: { type: string, enum: [gp-engineering-evidence/v1] }
+        state: { type: string, enum: [BLOCKED, CONTRACT_CONFIRMED_AWAITING_CUSTODY] }
+        qualified: { type: boolean, enum: [false] }
+        checks:
+          type: array
+          items: { $ref: "#/components/schemas/EngineeringReceiverQualificationCheck" }
+        probe: { type: string, enum: [SIGNED_READ_ONLY_CAPABILITIES] }
+        evidenceShared: { type: boolean, enum: [false] }
+        decisionAdmission: { type: string, enum: [NOT_AUTHORIZED] }
+        nextStep: { type: string }
+    EngineeringReceiverQualificationEnvelope:
+      type: object
+      required: [qualification, receiptId]
+      properties:
+        qualification:
+          anyOf:
+            - $ref: "#/components/schemas/EngineeringReceiverQualification"
+            - type: "null"
+        receiptId: { type: ["integer", "null"] }
     NuclearCollectionInput:
       type: object
       additionalProperties: false

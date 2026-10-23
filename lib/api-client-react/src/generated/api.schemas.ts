@@ -5,6 +5,80 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface EngineeringReceiverQualificationInput { [key: string]: unknown }
+
+export type EngineeringReceiverQualificationCheckStatus = typeof EngineeringReceiverQualificationCheckStatus[keyof typeof EngineeringReceiverQualificationCheckStatus];
+
+
+export const EngineeringReceiverQualificationCheckStatus = {
+  PASS: 'PASS',
+  FAIL: 'FAIL',
+  NOT_RUN: 'NOT_RUN',
+} as const;
+
+export interface EngineeringReceiverQualificationCheck {
+  id: string;
+  label: string;
+  status: EngineeringReceiverQualificationCheckStatus;
+  detail: string;
+}
+
+export type EngineeringReceiverQualificationSchema = typeof EngineeringReceiverQualificationSchema[keyof typeof EngineeringReceiverQualificationSchema];
+
+
+export const EngineeringReceiverQualificationSchema = {
+  'gp-engineering-receiver-qualification/v1': 'gp-engineering-receiver-qualification/v1',
+} as const;
+
+export type EngineeringReceiverQualificationContractVersion = typeof EngineeringReceiverQualificationContractVersion[keyof typeof EngineeringReceiverQualificationContractVersion];
+
+
+export const EngineeringReceiverQualificationContractVersion = {
+  'gp-engineering-evidence/v1': 'gp-engineering-evidence/v1',
+} as const;
+
+export type EngineeringReceiverQualificationState = typeof EngineeringReceiverQualificationState[keyof typeof EngineeringReceiverQualificationState];
+
+
+export const EngineeringReceiverQualificationState = {
+  BLOCKED: 'BLOCKED',
+  CONTRACT_CONFIRMED_AWAITING_CUSTODY: 'CONTRACT_CONFIRMED_AWAITING_CUSTODY',
+} as const;
+
+export type EngineeringReceiverQualificationProbe = typeof EngineeringReceiverQualificationProbe[keyof typeof EngineeringReceiverQualificationProbe];
+
+
+export const EngineeringReceiverQualificationProbe = {
+  SIGNED_READ_ONLY_CAPABILITIES: 'SIGNED_READ_ONLY_CAPABILITIES',
+} as const;
+
+export type EngineeringReceiverQualificationDecisionAdmission = typeof EngineeringReceiverQualificationDecisionAdmission[keyof typeof EngineeringReceiverQualificationDecisionAdmission];
+
+
+export const EngineeringReceiverQualificationDecisionAdmission = {
+  NOT_AUTHORIZED: 'NOT_AUTHORIZED',
+} as const;
+
+export interface EngineeringReceiverQualification {
+  schema: EngineeringReceiverQualificationSchema;
+  projectId: number;
+  checkedAt: string;
+  contractVersion: EngineeringReceiverQualificationContractVersion;
+  state: EngineeringReceiverQualificationState;
+  qualified: false;
+  checks: EngineeringReceiverQualificationCheck[];
+  probe: EngineeringReceiverQualificationProbe;
+  evidenceShared: false;
+  decisionAdmission: EngineeringReceiverQualificationDecisionAdmission;
+  nextStep: string;
+}
+
+export interface EngineeringReceiverQualificationEnvelope {
+  qualification: EngineeringReceiverQualification | null;
+  /** @nullable */
+  receiptId: number | null;
+}
+
 export type NuclearCollectionInputSourceClass = typeof NuclearCollectionInputSourceClass[keyof typeof NuclearCollectionInputSourceClass];
 
 

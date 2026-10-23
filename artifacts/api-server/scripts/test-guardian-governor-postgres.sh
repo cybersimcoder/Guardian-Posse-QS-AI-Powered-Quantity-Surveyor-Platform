@@ -47,4 +47,4 @@ pnpm exec vitest run \
   src/services/guardianNativeBridge/bridge.test.ts \
   src/lib/guardian-governor-offline.test.ts \
   src/services/guardianGovernorOfflineVerifierCli.smoke.test.ts \
-  src/lib/guardian-governor-test-isolation.test.ts
+  src/lib/guardian-governor-test-isolation.test.ts "$@"

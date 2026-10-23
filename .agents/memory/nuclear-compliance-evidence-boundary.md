@@ -22,3 +22,14 @@ Silently reusing one proposal for those scopes would merge their authority.
 **How to apply:** Bind new reviews to exact canonical pilot and requirement
 identities. Keep historical verification paths available for already issued
 records; do not migrate their hashes or reinterpret their scope by label.
+
+The user wants Evidence Collection branded and organized around governance and
+cybersecurity, with synthetic/demo-only menu items removed and critical work
+isolated from reference material.
+
+**Why:** A menu of simulations, catalogue counts and speculative capability
+labels makes operational evidence harder to distinguish from supporting text.
+
+**How to apply:** Keep collection, independent review, restricted custody and
+protected connections prominent. Preserve records and useful routes; remove
+synthetic entrypoints from operational navigation rather than deleting history.

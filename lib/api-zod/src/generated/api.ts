@@ -7248,3 +7248,76 @@ export const QualifyNuclearEvidenceCollectionResponse = zod.object({
   "decisionAdmission": zod.literal("NOT_AUTHORIZED"),
   "certification": zod.literal(false)
 })
+
+
+/**
+ * @summary Read the latest retained project-scoped receiver check
+ */
+export const getEngineeringReceiverQualificationPathProjectIdMax = 2147483647;
+
+
+
+export const GetEngineeringReceiverQualificationParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1).max(getEngineeringReceiverQualificationPathProjectIdMax)
+})
+
+export const GetEngineeringReceiverQualificationResponse = zod.object({
+  "qualification": zod.union([zod.object({
+  "schema": zod.enum(['gp-engineering-receiver-qualification/v1']),
+  "projectId": zod.number().int(),
+  "checkedAt": zod.date(),
+  "contractVersion": zod.enum(['gp-engineering-evidence/v1']),
+  "state": zod.enum(['BLOCKED', 'CONTRACT_CONFIRMED_AWAITING_CUSTODY']),
+  "qualified": zod.literal(false),
+  "checks": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['PASS', 'FAIL', 'NOT_RUN']),
+  "detail": zod.string()
+})),
+  "probe": zod.enum(['SIGNED_READ_ONLY_CAPABILITIES']),
+  "evidenceShared": zod.literal(false),
+  "decisionAdmission": zod.enum(['NOT_AUTHORIZED']),
+  "nextStep": zod.string()
+}),zod.null()]),
+  "receiptId": zod.number().int().nullable()
+})
+
+
+/**
+ * Does not activate a channel or qualify custody. Requires current project ownership or verified administrator access.
+ * @summary Check signed GP receiver capabilities without sending evidence
+ */
+export const qualifyEngineeringEvidenceReceiverPathProjectIdMax = 2147483647;
+
+
+
+export const QualifyEngineeringEvidenceReceiverParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1).max(qualifyEngineeringEvidenceReceiverPathProjectIdMax)
+})
+
+export const QualifyEngineeringEvidenceReceiverBody = zod.object({
+
+})
+
+export const QualifyEngineeringEvidenceReceiverResponse = zod.object({
+  "qualification": zod.union([zod.object({
+  "schema": zod.enum(['gp-engineering-receiver-qualification/v1']),
+  "projectId": zod.number().int(),
+  "checkedAt": zod.date(),
+  "contractVersion": zod.enum(['gp-engineering-evidence/v1']),
+  "state": zod.enum(['BLOCKED', 'CONTRACT_CONFIRMED_AWAITING_CUSTODY']),
+  "qualified": zod.literal(false),
+  "checks": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['PASS', 'FAIL', 'NOT_RUN']),
+  "detail": zod.string()
+})),
+  "probe": zod.enum(['SIGNED_READ_ONLY_CAPABILITIES']),
+  "evidenceShared": zod.literal(false),
+  "decisionAdmission": zod.enum(['NOT_AUTHORIZED']),
+  "nextStep": zod.string()
+}),zod.null()]),
+  "receiptId": zod.number().int().nullable()
+})

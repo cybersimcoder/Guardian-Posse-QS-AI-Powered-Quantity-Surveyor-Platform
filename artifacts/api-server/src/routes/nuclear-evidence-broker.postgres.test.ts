@@ -8,6 +8,13 @@ import { db, projectsTable, cmConfigItemsTable, nuclearPilotSystemsTable, compli
   complianceBrokerProposalsTable } from "@workspace/db";
 
 const OWNER = "collector-owner@example.test", REVIEWER = "collector-reviewer@example.test";
+vi.mock("../services/gpRelayReadClient.js", async original => ({
+  ...await original<Record<string, unknown>>(),
+  readGpService: vi.fn(async () => ({ ok: false, status: 503, body: {
+    error: "gp_relay_receiver_upgrade_required", origin: "configuration",
+    endpoint: "security-capabilities", readOnly: true,
+  } })),
+}));
 vi.mock("../middleware/security.js", async original => ({
   ...await original<Record<string, unknown>>(),
   requireAuth: (req: any, res: any, next: any) => {
@@ -65,6 +72,26 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("collection qualif
 
   it("requires authentication", async () => {
     expect((await fetch(`${base}/qualify`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) })).status).toBe(401);
+  });
+  it("requires project authorization before receiver qualification or history access", async () => {
+    const path = `/projects/${projectId}/receiver/qualification`;
+    expect((await fetch(`${base}${path}`)).status).toBe(401);
+    expect((await post(path, {}, "outsider@example.test")).status).toBe(403);
+    expect((await fetch(`${base}${path}`, { headers: { "x-fixture-actor": "outsider@example.test" } })).status).toBe(403);
+    expect((await post(path, { receiverUrl: "https://attacker.example" })).status).toBe(400);
+    expect((await post("/projects/2147483648/receiver/qualification", {})).status).toBe(400);
+  });
+  it("retains and reloads an honest blocked receiver qualification without admitting evidence", async () => {
+    const path = `/projects/${projectId}/receiver/qualification`;
+    const get = () => fetch(`${base}${path}`, { headers: { "x-fixture-actor": OWNER } });
+    expect(await (await get()).json()).toEqual({ qualification: null, receiptId: null });
+    const response = await post(path, {});
+    expect(response.status).toBe(200);
+    const retained = await response.json() as any;
+    expect(retained.receiptId).toBeGreaterThan(0);
+    expect(retained.qualification).toMatchObject({ projectId, state: "BLOCKED", qualified: false,
+      evidenceShared: false, decisionAdmission: "NOT_AUTHORIZED" });
+    expect(await (await get()).json()).toEqual(retained);
   });
   it("checks canonical references without claiming byte or host verification or persisting a proposal", async () => {
     const response = await post("/qualify", input); expect(response.status).toBe(200);

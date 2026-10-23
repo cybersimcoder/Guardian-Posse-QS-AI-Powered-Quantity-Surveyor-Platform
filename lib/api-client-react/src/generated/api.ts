@@ -79,6 +79,8 @@ import type {
   DcglRegulatoryRunResponse,
   DeleteCandidatePocketImport200,
   EmptyObjectInput,
+  EngineeringReceiverQualificationEnvelope,
+  EngineeringReceiverQualificationInput,
   ErrorEnvelope,
   FindRecruitingCandidateCrmLink200,
   ForbiddenResponse,
@@ -17603,4 +17605,161 @@ export const useQualifyNuclearEvidenceCollection = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getQualifyNuclearEvidenceCollectionMutationOptions(options));
+    }
+
+export const getGetEngineeringReceiverQualificationUrl = (projectId: number,) => {
+
+
+
+
+  return `/api/nuclear-evidence-broker/projects/${projectId}/receiver/qualification`
+}
+
+/**
+ * @summary Read the latest retained project-scoped receiver check
+ */
+export const getEngineeringReceiverQualification = async (projectId: number, options?: Parameters<typeof customFetch>[1]): Promise<EngineeringReceiverQualificationEnvelope> => {
+
+  return customFetch<EngineeringReceiverQualificationEnvelope>(getGetEngineeringReceiverQualificationUrl(projectId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetEngineeringReceiverQualificationQueryKey = (projectId: number,) => {
+    return [
+    `/api/nuclear-evidence-broker/projects/${projectId}/receiver/qualification`
+    ] as const;
+    }
+
+
+export const getGetEngineeringReceiverQualificationQueryOptions = <TData = Awaited<ReturnType<typeof getEngineeringReceiverQualification>>, TError = ErrorType<void>>(projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEngineeringReceiverQualification>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEngineeringReceiverQualificationQueryKey(projectId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEngineeringReceiverQualification>>> = ({ signal }) => getEngineeringReceiverQualification(projectId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: projectId !== null && projectId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEngineeringReceiverQualification>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetEngineeringReceiverQualificationQueryResult = NonNullable<Awaited<ReturnType<typeof getEngineeringReceiverQualification>>>
+export type GetEngineeringReceiverQualificationQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the latest retained project-scoped receiver check
+ */
+
+export function useGetEngineeringReceiverQualification<TData = Awaited<ReturnType<typeof getEngineeringReceiverQualification>>, TError = ErrorType<void>>(
+ projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEngineeringReceiverQualification>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetEngineeringReceiverQualificationQueryOptions(projectId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getQualifyEngineeringEvidenceReceiverUrl = (projectId: number,) => {
+
+
+
+
+  return `/api/nuclear-evidence-broker/projects/${projectId}/receiver/qualification`
+}
+
+/**
+ * Does not activate a channel or qualify custody. Requires current project ownership or verified administrator access.
+ * @summary Check signed GP receiver capabilities without sending evidence
+ */
+export const qualifyEngineeringEvidenceReceiver = async (projectId: number,
+    engineeringReceiverQualificationInput: EngineeringReceiverQualificationInput, options?: Parameters<typeof customFetch>[1]): Promise<EngineeringReceiverQualificationEnvelope> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<EngineeringReceiverQualificationEnvelope>(getQualifyEngineeringEvidenceReceiverUrl(projectId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(engineeringReceiverQualificationInput)
+  }
+);}
+
+
+
+
+
+export const getQualifyEngineeringEvidenceReceiverMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qualifyEngineeringEvidenceReceiver>>, TError,QualifyEngineeringEvidenceReceiverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof qualifyEngineeringEvidenceReceiver>>, TError,QualifyEngineeringEvidenceReceiverMutationVariables, TContext> => {
+
+const mutationKey = ['qualifyEngineeringEvidenceReceiver'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof qualifyEngineeringEvidenceReceiver>>, QualifyEngineeringEvidenceReceiverMutationVariables> = (props) => {
+          const {projectId,data} = props ?? {};
+
+          return  qualifyEngineeringEvidenceReceiver(projectId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QualifyEngineeringEvidenceReceiverMutationResult = NonNullable<Awaited<ReturnType<typeof qualifyEngineeringEvidenceReceiver>>>
+    export type QualifyEngineeringEvidenceReceiverMutationBody = BodyType<EngineeringReceiverQualificationInput>
+    export type QualifyEngineeringEvidenceReceiverMutationError = ErrorType<void>
+    export type QualifyEngineeringEvidenceReceiverMutationVariables = {projectId: number;data: BodyType<EngineeringReceiverQualificationInput>}
+
+    /**
+ * @summary Check signed GP receiver capabilities without sending evidence
+ */
+export const useQualifyEngineeringEvidenceReceiver = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qualifyEngineeringEvidenceReceiver>>, TError,QualifyEngineeringEvidenceReceiverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof qualifyEngineeringEvidenceReceiver>>,
+        TError,
+        QualifyEngineeringEvidenceReceiverMutationVariables,
+        TContext
+      > => {
+      return useMutation(getQualifyEngineeringEvidenceReceiverMutationOptions(options));
     }
