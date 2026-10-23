@@ -7197,3 +7197,54 @@ export const ExecuteGuardianGovernorValidationResponse = zod.object({
   "executionReceiptId": zod.number().int(),
   "executionReceiptHash": zod.string()
 })
+
+
+/**
+ * @summary Check a retained source reference without accepting evidence
+ */
+export const qualifyNuclearEvidenceCollectionBodyProjectIdMax = 9007199254740991;
+
+export const qualifyNuclearEvidenceCollectionBodySystemMax = 160;
+
+export const qualifyNuclearEvidenceCollectionBodyAssetMax = 128;
+
+export const qualifyNuclearEvidenceCollectionBodyControlCandidateMax = 128;
+
+export const qualifyNuclearEvidenceCollectionBodySourceRecordMax = 160;
+
+export const qualifyNuclearEvidenceCollectionBodyPilotSystemIdMax = 9007199254740991;
+
+export const qualifyNuclearEvidenceCollectionBodyRequirementIdMax = 9007199254740991;
+
+
+
+export const QualifyNuclearEvidenceCollectionBody = zod.object({
+  "projectId": zod.number().int().min(1).max(qualifyNuclearEvidenceCollectionBodyProjectIdMax),
+  "system": zod.string().min(1).max(qualifyNuclearEvidenceCollectionBodySystemMax),
+  "asset": zod.string().min(1).max(qualifyNuclearEvidenceCollectionBodyAssetMax),
+  "controlCandidate": zod.string().min(1).max(qualifyNuclearEvidenceCollectionBodyControlCandidateMax),
+  "sourceClass": zod.enum(['cmmc-collector', 'site-command-center-cm', 'nucleus-field', 'pi-telemetry-v1', 'governance-approval', 'verified-legal-audit-pack', 'calculator', 'fpe', 'advisory-ai']),
+  "sourceRecord": zod.string().min(1).max(qualifyNuclearEvidenceCollectionBodySourceRecordMax),
+  "pilotSystemId": zod.number().int().min(1).max(qualifyNuclearEvidenceCollectionBodyPilotSystemIdMax).optional(),
+  "requirementId": zod.number().int().min(1).max(qualifyNuclearEvidenceCollectionBodyRequirementIdMax).optional()
+})
+
+export const QualifyNuclearEvidenceCollectionResponse = zod.object({
+  "schema": zod.literal("nuclear-evidence-collection-qualification/v1"),
+  "projectId": zod.number().int(),
+  "pilotSystemId": zod.number().int(),
+  "requirementId": zod.number().int(),
+  "checkedAt": zod.date(),
+  "state": zod.enum(['READY_TO_SUBMIT', 'BLOCKED']),
+  "sourceClass": zod.string(),
+  "sourceRecord": zod.string(),
+  "sourceSha256": zod.string().nullable(),
+  "diagnostic": zod.string().nullable(),
+  "qualificationScope": zod.literal("BROKER_SOURCE_REFERENCE_CHECKS"),
+  "byteLevelVerification": zod.literal("NOT_ESTABLISHED_BY_THIS_CHECK"),
+  "nativeExecutionAttestation": zod.literal("NOT_ESTABLISHED_BY_THIS_CHECK"),
+  "independentAcceptance": zod.literal("NOT_ACCEPTED"),
+  "mathematicalQualification": zod.literal("NOT_EVALUATED"),
+  "decisionAdmission": zod.literal("NOT_AUTHORIZED"),
+  "certification": zod.literal(false)
+})

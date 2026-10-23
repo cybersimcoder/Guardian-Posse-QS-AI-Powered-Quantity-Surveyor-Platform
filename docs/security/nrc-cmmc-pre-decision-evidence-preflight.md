@@ -72,3 +72,38 @@ Zo-initiates-approved-metadata boundary. No reverse Zo credential, live host
 authority, new direct-source label or self-review permission is introduced.
 Real engineering mathematics, authenticated collection admission, byte-level
 source qualification and Governor enforcement remain separate required work.
+
+## Collection-reference qualification and recovery
+
+The Evidence Broker now exposes a read-only collection-reference check before
+submission. Select an authorized project, an existing active pilot, a CM asset,
+the exact canonical control and a retained collection artifact. SpiderClaw
+collector observations use the existing `cmmc-collector` adapter; a name such as
+`spiderclaw-verified` cannot create a new trusted adapter. Other adapters retain
+their existing source-specific checks. Raw evidence remains at its source.
+
+Where catalog versions repeat a control identifier, supply its exact requirement
+ID. New proposal identities bind the canonical pilot and requirement as well as
+the source identity and hash. Existing issued proposal identities and receipts
+are not rewritten. Source qualification is performed again at submission, and
+review rejects source drift against the original submitted identity as well as
+changes between its two source observations.
+
+`READY_TO_SUBMIT` means only broker source-reference checks passed. It is not
+byte-level verification, authenticated native execution, independent acceptance,
+engineering-math qualification or action authority. No result establishes a live
+Zo connection or certification. Merely listing an adapter or collector artifact
+does not admit that collector.
+
+Submitters can read their own persisted submissions separately from the
+administrator-only independent-review queue. This includes pending, accepted,
+rejected and invalidated states and survives a new HTTP read. A distinct
+authorized reviewer is still required; administrator status cannot override the
+producer/independent-review boundary.
+
+Nuclear evidence requests have a 45-second browser deadline and explicit error
+states. Expired API sessions prompt reauthentication. Framework, pilot, source,
+artifact, saved-submission and review failures are not displayed as successful
+empty collections; operators have retry controls. Automatic query retries are
+disabled on the affected reads so a failed request does not look like an endless
+loading state. A timeout never supplies a readiness result.

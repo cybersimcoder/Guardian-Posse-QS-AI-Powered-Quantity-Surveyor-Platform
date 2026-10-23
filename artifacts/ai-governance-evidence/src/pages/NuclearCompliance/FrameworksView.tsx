@@ -5,7 +5,7 @@ import { RefreshCw, Database } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export function FrameworksView() {
-  const { data, isLoading } = useFrameworks();
+  const { data, isLoading, error, refetch } = useFrameworks();
   const importFw = useImportFrameworks();
   const { toast } = useToast();
 
@@ -17,6 +17,7 @@ export function FrameworksView() {
   };
 
   if (isLoading) return <div className="p-8 animate-pulse text-muted-foreground font-mono text-sm">Loading frameworks...</div>;
+  if (error) return <div role="alert" className="p-8 space-y-3 text-destructive"><p>{error.message}</p><Button variant="outline" onClick={() => refetch()}>Retry frameworks</Button></div>;
 
   const frameworks = data?.frameworks || [];
 

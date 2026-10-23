@@ -195,6 +195,8 @@ import type {
   NetworkNucleusPath,
   NetworkNucleusRecord,
   NotFoundResponse,
+  NuclearCollectionInput,
+  NuclearCollectionQualification,
   NucleusFailureObservationInput,
   NucleusFailureReport,
   NucleusFailureReportList,
@@ -17523,4 +17525,82 @@ export const useExecuteGuardianGovernorValidation = <TError = ErrorType<void | G
         TContext
       > => {
       return useMutation(getExecuteGuardianGovernorValidationMutationOptions(options));
+    }
+
+export const getQualifyNuclearEvidenceCollectionUrl = () => {
+
+
+
+
+  return `/api/nuclear-evidence-broker/qualify`
+}
+
+/**
+ * @summary Check a retained source reference without accepting evidence
+ */
+export const qualifyNuclearEvidenceCollection = async (nuclearCollectionInput: NuclearCollectionInput, options?: Parameters<typeof customFetch>[1]): Promise<NuclearCollectionQualification> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<NuclearCollectionQualification>(getQualifyNuclearEvidenceCollectionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(nuclearCollectionInput)
+  }
+);}
+
+
+
+
+
+export const getQualifyNuclearEvidenceCollectionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qualifyNuclearEvidenceCollection>>, TError,QualifyNuclearEvidenceCollectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof qualifyNuclearEvidenceCollection>>, TError,QualifyNuclearEvidenceCollectionMutationVariables, TContext> => {
+
+const mutationKey = ['qualifyNuclearEvidenceCollection'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof qualifyNuclearEvidenceCollection>>, QualifyNuclearEvidenceCollectionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  qualifyNuclearEvidenceCollection(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QualifyNuclearEvidenceCollectionMutationResult = NonNullable<Awaited<ReturnType<typeof qualifyNuclearEvidenceCollection>>>
+    export type QualifyNuclearEvidenceCollectionMutationBody = BodyType<NuclearCollectionInput>
+    export type QualifyNuclearEvidenceCollectionMutationError = ErrorType<void>
+    export type QualifyNuclearEvidenceCollectionMutationVariables = {data: BodyType<NuclearCollectionInput>}
+
+    /**
+ * @summary Check a retained source reference without accepting evidence
+ */
+export const useQualifyNuclearEvidenceCollection = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qualifyNuclearEvidenceCollection>>, TError,QualifyNuclearEvidenceCollectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof qualifyNuclearEvidenceCollection>>,
+        TError,
+        QualifyNuclearEvidenceCollectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getQualifyNuclearEvidenceCollectionMutationOptions(options));
     }

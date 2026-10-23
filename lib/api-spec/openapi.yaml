@@ -5123,6 +5123,25 @@ paths:
               schema: { $ref: "#/components/schemas/GuardianGovernorDenial" }
         "422": { description: Adapter failure retained with a failed receipt }
         "503": { description: Execution transaction rolled back or unavailable }
+  /nuclear-evidence-broker/qualify:
+    post:
+      operationId: qualifyNuclearEvidenceCollection
+      summary: Check a retained source reference without accepting evidence
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NuclearCollectionInput" }
+      responses:
+        "200":
+          description: Read-only source-reference checks; never an acceptance or action permit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NuclearCollectionQualification" }
+        "400": { description: "Invalid, unavailable or ambiguous canonical collection scope" }
+        "401": { description: Verified API session required }
+        "403": { description: Project access denied }
 components:
   securitySchemes:
     BearerAuth:
@@ -5232,6 +5251,42 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    NuclearCollectionInput:
+      type: object
+      additionalProperties: false
+      required: [projectId, system, asset, controlCandidate, sourceClass, sourceRecord]
+      properties:
+        projectId: { type: integer, minimum: 1, maximum: 9007199254740991 }
+        system: { type: string, minLength: 1, maxLength: 160 }
+        asset: { type: string, minLength: 1, maxLength: 128 }
+        controlCandidate: { type: string, minLength: 1, maxLength: 128 }
+        sourceClass:
+          type: string
+          enum: [cmmc-collector, site-command-center-cm, nucleus-field, pi-telemetry-v1, governance-approval, verified-legal-audit-pack, calculator, fpe, advisory-ai]
+        sourceRecord: { type: string, minLength: 1, maxLength: 160 }
+        pilotSystemId: { type: integer, minimum: 1, maximum: 9007199254740991 }
+        requirementId: { type: integer, minimum: 1, maximum: 9007199254740991 }
+    NuclearCollectionQualification:
+      type: object
+      required: [schema, projectId, pilotSystemId, requirementId, checkedAt, state, sourceClass, sourceRecord, sourceSha256, diagnostic, qualificationScope, byteLevelVerification, nativeExecutionAttestation, independentAcceptance, mathematicalQualification, decisionAdmission, certification]
+      properties:
+        schema: { type: string, const: nuclear-evidence-collection-qualification/v1 }
+        projectId: { type: integer }
+        pilotSystemId: { type: integer }
+        requirementId: { type: integer }
+        checkedAt: { type: string, format: date-time }
+        state: { type: string, enum: [READY_TO_SUBMIT, BLOCKED] }
+        sourceClass: { type: string }
+        sourceRecord: { type: string }
+        sourceSha256: { type: [string, "null"] }
+        diagnostic: { type: [string, "null"] }
+        qualificationScope: { type: string, const: BROKER_SOURCE_REFERENCE_CHECKS }
+        byteLevelVerification: { type: string, const: NOT_ESTABLISHED_BY_THIS_CHECK }
+        nativeExecutionAttestation: { type: string, const: NOT_ESTABLISHED_BY_THIS_CHECK }
+        independentAcceptance: { type: string, const: NOT_ACCEPTED }
+        mathematicalQualification: { type: string, const: NOT_EVALUATED }
+        decisionAdmission: { type: string, const: NOT_AUTHORIZED }
+        certification: { type: boolean, const: false }
     ZoConnectionStartInput:
       type: object
       additionalProperties: false

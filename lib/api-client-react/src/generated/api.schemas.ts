@@ -5,6 +5,90 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type NuclearCollectionInputSourceClass = typeof NuclearCollectionInputSourceClass[keyof typeof NuclearCollectionInputSourceClass];
+
+
+export const NuclearCollectionInputSourceClass = {
+  'cmmc-collector': 'cmmc-collector',
+  'site-command-center-cm': 'site-command-center-cm',
+  'nucleus-field': 'nucleus-field',
+  'pi-telemetry-v1': 'pi-telemetry-v1',
+  'governance-approval': 'governance-approval',
+  'verified-legal-audit-pack': 'verified-legal-audit-pack',
+  calculator: 'calculator',
+  fpe: 'fpe',
+  'advisory-ai': 'advisory-ai',
+} as const;
+
+export interface NuclearCollectionInput {
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  projectId: number;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  system: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  asset: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  controlCandidate: string;
+  sourceClass: NuclearCollectionInputSourceClass;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  sourceRecord: string;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  pilotSystemId?: number;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  requirementId?: number;
+}
+
+export type NuclearCollectionQualificationState = typeof NuclearCollectionQualificationState[keyof typeof NuclearCollectionQualificationState];
+
+
+export const NuclearCollectionQualificationState = {
+  READY_TO_SUBMIT: 'READY_TO_SUBMIT',
+  BLOCKED: 'BLOCKED',
+} as const;
+
+export interface NuclearCollectionQualification {
+  schema: 'nuclear-evidence-collection-qualification/v1';
+  projectId: number;
+  pilotSystemId: number;
+  requirementId: number;
+  checkedAt: string;
+  state: NuclearCollectionQualificationState;
+  sourceClass: string;
+  sourceRecord: string;
+  /** @nullable */
+  sourceSha256: string | null;
+  /** @nullable */
+  diagnostic: string | null;
+  qualificationScope: 'BROKER_SOURCE_REFERENCE_CHECKS';
+  byteLevelVerification: 'NOT_ESTABLISHED_BY_THIS_CHECK';
+  nativeExecutionAttestation: 'NOT_ESTABLISHED_BY_THIS_CHECK';
+  independentAcceptance: 'NOT_ACCEPTED';
+  mathematicalQualification: 'NOT_EVALUATED';
+  decisionAdmission: 'NOT_AUTHORIZED';
+  certification: false;
+}
+
 export interface ZoConnectionStartInput {
   /** @pattern ^[a-f0-9]{64}$ */
   secretSha256: string;
