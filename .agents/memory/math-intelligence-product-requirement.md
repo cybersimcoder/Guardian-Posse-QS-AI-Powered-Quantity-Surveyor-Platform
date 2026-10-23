@@ -106,3 +106,20 @@ independent work while mathematical and evidence authority remain unverified.
 confidence and from independently authenticated runtime/model identity.
 Never infer measured weights, server defaults or network isolation from a model
 name, a configured local provider, an HTTP response or an observation checksum.
+
+The operator's stated product goal is the full cloud suite plus an offline
+edition whose mathematics and applicable regulations govern the governance
+chain before a decision is admitted, not merely appear in a later audit report.
+
+**Why:** The operator explicitly identified pre-decision mathematical and
+regulatory governance as the mission. Existing authority checks or explanatory
+citations alone cannot satisfy it.
+
+**How to apply:** Bind an independently approved applicability determination,
+exact regulatory-source version, approved mathematical method and real input
+evidence to the same proposed action before admission. Preserve cloud/offline
+rule parity as a qualification target, not a completed claim. A missing source,
+review, calculation or current authority must remain unqualified; models must
+not invent applicability, thresholds or their own approval. Do not assume this
+entire architecture is covered by the first patent application without checking
+the actual filing and obtaining claim-scope review.
