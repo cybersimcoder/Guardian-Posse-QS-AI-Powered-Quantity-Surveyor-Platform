@@ -253,6 +253,7 @@ import type {
   RunLocalHubLearningTrial201,
   ScoutCsvBatch,
   ScoutCsvBatchResult,
+  SecureCommsEnrollmentList,
   SpiderClawOverwatchCatalog,
   SpiderClawOverwatchObservationEnvelope,
   SpiderClawOverwatchObserveInput,
@@ -308,6 +309,280 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetPlatformSecureCommsEnrollmentsUrl = () => {
+
+
+
+
+  return `/api/secure-comms/platform/enrollments`
+}
+
+export const getPlatformSecureCommsEnrollments = async ( options?: Parameters<typeof customFetch>[1]): Promise<SecureCommsEnrollmentList> => {
+
+  return customFetch<SecureCommsEnrollmentList>(getGetPlatformSecureCommsEnrollmentsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPlatformSecureCommsEnrollmentsQueryKey = () => {
+    return [
+    `/api/secure-comms/platform/enrollments`
+    ] as const;
+    }
+
+
+export const getGetPlatformSecureCommsEnrollmentsQueryOptions = <TData = Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPlatformSecureCommsEnrollmentsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>> = ({ signal }) => getPlatformSecureCommsEnrollments({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPlatformSecureCommsEnrollmentsQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>>
+export type GetPlatformSecureCommsEnrollmentsQueryError = ErrorType<void>
+
+
+
+export function useGetPlatformSecureCommsEnrollments<TData = Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformSecureCommsEnrollments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPlatformSecureCommsEnrollmentsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPreparePlatformSecureCommsAdminsUrl = () => {
+
+
+
+
+  return `/api/secure-comms/platform/enrollments`
+}
+
+export const preparePlatformSecureCommsAdmins = async ( options?: Parameters<typeof customFetch>[1]): Promise<SecureCommsEnrollmentList> => {
+
+  return customFetch<SecureCommsEnrollmentList>(getPreparePlatformSecureCommsAdminsUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPreparePlatformSecureCommsAdminsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof preparePlatformSecureCommsAdmins>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof preparePlatformSecureCommsAdmins>>, TError,void, TContext> => {
+
+const mutationKey = ['preparePlatformSecureCommsAdmins'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof preparePlatformSecureCommsAdmins>>, void> = () => {
+
+
+          return  preparePlatformSecureCommsAdmins(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreparePlatformSecureCommsAdminsMutationResult = NonNullable<Awaited<ReturnType<typeof preparePlatformSecureCommsAdmins>>>
+
+    export type PreparePlatformSecureCommsAdminsMutationError = ErrorType<void>
+
+
+    export const usePreparePlatformSecureCommsAdmins = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof preparePlatformSecureCommsAdmins>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof preparePlatformSecureCommsAdmins>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getPreparePlatformSecureCommsAdminsMutationOptions(options));
+    }
+
+export const getGetWorkspaceSecureCommsEnrollmentsUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/secure-comms/enrollments`
+}
+
+export const getWorkspaceSecureCommsEnrollments = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<SecureCommsEnrollmentList> => {
+
+  return customFetch<SecureCommsEnrollmentList>(getGetWorkspaceSecureCommsEnrollmentsUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWorkspaceSecureCommsEnrollmentsQueryKey = (slug: string,) => {
+    return [
+    `/api/white-label-customers/${slug}/secure-comms/enrollments`
+    ] as const;
+    }
+
+
+export const getGetWorkspaceSecureCommsEnrollmentsQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>, TError = ErrorType<void>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkspaceSecureCommsEnrollmentsQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>> = ({ signal }) => getWorkspaceSecureCommsEnrollments(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWorkspaceSecureCommsEnrollmentsQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>>
+export type GetWorkspaceSecureCommsEnrollmentsQueryError = ErrorType<void>
+
+
+
+export function useGetWorkspaceSecureCommsEnrollments<TData = Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSecureCommsEnrollments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWorkspaceSecureCommsEnrollmentsQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPrepareWorkspaceSecureCommsAdminsUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/secure-comms/enrollments`
+}
+
+export const prepareWorkspaceSecureCommsAdmins = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<SecureCommsEnrollmentList> => {
+
+  return customFetch<SecureCommsEnrollmentList>(getPrepareWorkspaceSecureCommsAdminsUrl(slug),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPrepareWorkspaceSecureCommsAdminsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof prepareWorkspaceSecureCommsAdmins>>, TError,PrepareWorkspaceSecureCommsAdminsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof prepareWorkspaceSecureCommsAdmins>>, TError,PrepareWorkspaceSecureCommsAdminsMutationVariables, TContext> => {
+
+const mutationKey = ['prepareWorkspaceSecureCommsAdmins'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof prepareWorkspaceSecureCommsAdmins>>, PrepareWorkspaceSecureCommsAdminsMutationVariables> = (props) => {
+          const {slug} = props ?? {};
+
+          return  prepareWorkspaceSecureCommsAdmins(slug,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PrepareWorkspaceSecureCommsAdminsMutationResult = NonNullable<Awaited<ReturnType<typeof prepareWorkspaceSecureCommsAdmins>>>
+
+    export type PrepareWorkspaceSecureCommsAdminsMutationError = ErrorType<void>
+    export type PrepareWorkspaceSecureCommsAdminsMutationVariables = {slug: string}
+
+    export const usePrepareWorkspaceSecureCommsAdmins = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof prepareWorkspaceSecureCommsAdmins>>, TError,PrepareWorkspaceSecureCommsAdminsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof prepareWorkspaceSecureCommsAdmins>>,
+        TError,
+        PrepareWorkspaceSecureCommsAdminsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPrepareWorkspaceSecureCommsAdminsMutationOptions(options));
+    }
 
 export const getStartZoConnectionUrl = () => {
 

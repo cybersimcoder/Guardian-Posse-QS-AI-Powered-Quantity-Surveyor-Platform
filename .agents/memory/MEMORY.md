@@ -1,4 +1,5 @@
 - [Zo and governed GP integration](zo-governed-integration-boundary.md) — Zo initiates; synthetic pairing is separate from source admission and never grants device authority or raw-data custody.
+- [Secure-comms enrollment authority](secure-comms-enrollment-authority.md) — both admin groups stay workspace-separated; pending registration never supplies enclave membership or tenant admission.
 - [Governance observer custody](governance-observer-custody-boundary.md) — owner/source delegation is not legacy ownership; metadata checksums are not receipt verification; custody order differs from source IDs.
 - [GP-MEZA immutable evidence boundary](gp-meza-immutable-evidence-boundary.md) — portfolio verification tooling inventories and tests existing patent materials; it does not rewrite them.
 - [Portable governance digest contract](portable-governance-digest-contract.md) — restart-verifiable JSONB evidence uses sorted-key canonical JSON and retains exact hash preimages.

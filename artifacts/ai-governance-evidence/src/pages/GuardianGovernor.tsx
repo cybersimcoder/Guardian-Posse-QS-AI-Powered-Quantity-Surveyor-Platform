@@ -79,10 +79,10 @@ export default function GuardianGovernor() {
     }
   };
 
-  const [newToolId, setNewToolId] = useState<'echo.record' | 'hash.sha256' | ''>('');
+  const [newToolId, setNewToolId] = useState<'echo.record' | 'hash.sha256' | 'nucleus.nc2.roundtrip' | ''>('');
   const handleCreateTool = async () => {
     if (!newToolId || !projectId) return;
-    const actionScopes = newToolId === 'echo.record' ? ['record'] : ['hash'];
+    const actionScopes = newToolId === 'echo.record' ? ['record'] : newToolId === 'nucleus.nc2.roundtrip' ? ['verify'] : ['hash'];
     try {
       await createTool.mutateAsync({ projectId, toolId: newToolId, actionScopes });
       setNewToolId('');
@@ -116,6 +116,11 @@ export default function GuardianGovernor() {
         allowedToolActions[t] = ['hash'];
         riskByAction['hash'] = 'low';
         approvalRequired['hash'] = false;
+      }
+      if (t === 'nucleus.nc2.roundtrip' && !taskScopeEnabled && !mathEnabled) {
+        allowedToolActions[t] = ['verify'];
+        riskByAction['verify'] = 'low';
+        approvalRequired['verify'] = true;
       }
     });
 
@@ -201,7 +206,7 @@ export default function GuardianGovernor() {
 
   const handlePropose = async () => {
     if (!projectId || !selectedAgent || !selectedTool) return;
-    const action = selectedTool === 'echo.record' ? 'record' : 'hash';
+    const action = selectedTool === 'echo.record' ? 'record' : selectedTool === 'nucleus.nc2.roundtrip' ? 'verify' : 'hash';
     const proposalId = `req-${Date.now()}`;
     try {
       const res = await proposeAction.mutateAsync({ projectId, proposalId, agentId: selectedAgent, toolId: selectedTool, action, payload: parsedPayload });
@@ -430,7 +435,7 @@ export default function GuardianGovernor() {
                       <label className="text-xs font-semibold mb-1 block">Select Tool Scope</label>
                       <select 
                         value={selectedTool} 
-                        onChange={e => setSelectedTool(e.target.value)}
+                        onChange={e => { setSelectedTool(e.target.value); if (e.target.value === 'nucleus.nc2.roundtrip') setProposalPayloadStr('{"sampleId":"gp-nc2-public-probe-v1"}'); }}
                         disabled={!!activeProposal}
                         className="w-full px-3 py-2 rounded-lg bg-background border border-border outline-none text-sm disabled:opacity-50"
                       >
@@ -583,6 +588,12 @@ export default function GuardianGovernor() {
 
                      {executionResult && (
                        <div className="p-4 border border-blue-500/30 bg-blue-500/5 rounded-lg space-y-3">
+                         {executionResult.operationBindingDigest && <div className="space-y-1 text-xs text-muted-foreground">
+                           <p className="break-all">Operation binding: {executionResult.operationBindingDigest}</p>
+                           <p>{executionResult.veriGateProjection === 'recorded_not_independently_verified'
+                             ? 'VeriGate projection recorded; independent receipt verification remains pending.'
+                             : 'VeriGate projection not recorded. The Governor execution receipt remains the primary record; no complete cross-system chain is claimed.'}</p>
+                         </div>}
                          <div className="flex items-center gap-2 text-blue-400 text-sm font-semibold">
                             <CheckCircle2 className="w-4 h-4" /> Execution Endpoint Response
                          </div>
@@ -640,6 +651,7 @@ export default function GuardianGovernor() {
                    <Badge variant="outline" className="text-[10px] bg-background">{agentsData?.agents.length ?? 0} total</Badge>
                  </div>
                  
+                 <p className="px-5 pt-4 text-xs text-muted-foreground">NC2 roundtrip uses a fixed public sample on this API host. Register the tool, include it in a basic policy snapshot, then propose, authorize and execute it. Exact encoder, decoder and profile hashes are bound to the Governor execution and VeriGate projection. This is not native hardware or Full-mode codebook acceptance.</p>
                  <div className="p-5 border-b border-border/40 bg-card/10 flex gap-2">
                    <input 
                      value={newAgentId}
@@ -692,6 +704,7 @@ export default function GuardianGovernor() {
                      <option value="">-- Select v1 Tool --</option>
                      <option value="echo.record">echo.record (Action: record)</option>
                      <option value="hash.sha256">hash.sha256 (Action: hash)</option>
+                     <option value="nucleus.nc2.roundtrip">nucleus.nc2.roundtrip (Action: verify; public sample only)</option>
                    </select>
                    <button 
                      onClick={handleCreateTool}

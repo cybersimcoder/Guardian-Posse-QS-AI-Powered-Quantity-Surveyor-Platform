@@ -9,6 +9,7 @@ import { pool } from "@workspace/db";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage.js";
 import { whiteLabelRegistryReady } from "./white-label-registry.js";
 import { registerWhiteLabelLaunchRoutes } from "./white-label-launch.js";
+import { registerSecureCommsEnrollmentRoutes } from "./secure-comms-enrollment.js";
 
 const router = Router();
 const storage = new ObjectStorageService();
@@ -602,5 +603,6 @@ router.get("/white-label-customers/:slug/logo", async (req: Request, res: Respon
 });
 
 registerWhiteLabelLaunchRoutes(router, { identityFor, authenticatedMember, requireSuperuser, ready });
+registerSecureCommsEnrollmentRoutes(router, { identityFor, authenticatedMember, requireSuperuser, ready });
 
 export default router;

@@ -4,6 +4,7 @@ import { db, guardianAgentsTable, guardianToolsTable, guardianPoliciesTable, gua
 import { appendGovernanceAction } from "./governance-action.js";
 import { matchesTaskResourceScope, type TaskResourceRule } from "./guardian-task-scope.js";
 import { checkEngineeringMath, type EngineeringMathRule } from "./guardian-engineering-math.js";
+import { isNucleusProbePayload, runNucleusGovernedProbe, NUCLEUS_PROBE_TOOL, NUCLEUS_PROBE_ACTION } from "./nucleus-governed-probe.js";
 
 export const policySchema: {
   allowedAgentIds: string[]; allowedToolActions: Record<string, string[]>;
@@ -179,12 +180,14 @@ export async function recoverStaleExecuting(maxAgeMs = 15 * 60_000): Promise<num
   } catch { return 0; }
 }
 export function validateAdapterInput(toolId: string, action: string, payload: unknown): void {
+  if (toolId === NUCLEUS_PROBE_TOOL && action === NUCLEUS_PROBE_ACTION && isNucleusProbePayload(payload)) return;
   if (toolId === "echo.record" && action === "record") return;
   if (toolId === "hash.sha256" && action === "hash" && typeof payload === "string") return;
   throw new GovernorPolicyDeniedError("adapter or payload is not approved for deterministic validation");
 }
 export async function safeAdapter(toolId: string, action: string, payload: unknown) {
   validateAdapterInput(toolId, action, payload);
+  if (toolId === NUCLEUS_PROBE_TOOL && action === NUCLEUS_PROBE_ACTION) return runNucleusGovernedProbe(payload);
   if (toolId === "echo.record" && action === "record") return { adapter: "echo.record", deterministicValidation: true, recorded: payload };
   if (toolId === "hash.sha256" && action === "hash") {
     if (typeof payload !== "string") throw new Error("hash.sha256 requires a supplied text string");

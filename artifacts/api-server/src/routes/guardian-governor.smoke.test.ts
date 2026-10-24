@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { canonical as canonicalBinding } from "../lib/guardian-governor.js";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
@@ -436,6 +437,15 @@ describe("guardian governor HTTP lifecycle", () => {
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body.result).toEqual({ adapter: "hash.sha256", deterministicValidation: true, sha256: sha256("hello") });
+    expect(body.operationBinding).toMatchObject({ governorReceiptId: body.executionReceiptId,
+      governorReceiptHash: body.executionReceiptHash, resultSha256: sha256(canonicalBinding(body.result)) });
+    expect(body.operationBindingDigest).toBe(sha256(canonicalBinding(body.operationBinding)));
+    expect(body.veriGateProjection).toBe("recorded_not_independently_verified");
+    expect(body.veriGateReceiptRowId).toBe(1);
+    const { appendGovernanceAction } = await import("../lib/governance-action.js");
+    expect(appendGovernanceAction).toHaveBeenLastCalledWith(expect.objectContaining({
+      context: expect.objectContaining({ ...body.operationBinding, operationBindingDigest: body.operationBindingDigest }),
+    }));
     expect(memory.database.guardian_proposals[0]).toMatchObject({ state: "executed", resultJson: body.result });
     const receiptId = memory.database.guardian_proposals[0].executionReceiptId;
     const replay = await execute(proposal);
@@ -468,10 +478,11 @@ describe("guardian governor HTTP lifecycle", () => {
 
   it("does not undo the committed primary execution if the legacy evidence projection fails", async () => {
     const { appendGovernanceAction } = await import("../lib/governance-action.js");
-    vi.mocked(appendGovernanceAction).mockRejectedValueOnce(new Error("legacy projection unavailable"));
     const proposal = await createProposal("legacy-failure", "hello", "hash.sha256", "hash");
+    vi.mocked(appendGovernanceAction).mockRejectedValueOnce(new Error("legacy projection unavailable"));
     const response = await execute(proposal);
     expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ veriGateProjection: "not_recorded", veriGateReceiptRowId: null });
     expect(memory.database.guardian_proposals[0].state).toBe("executed");
     expect(memory.database.guardian_governor_receipts.at(-1).outcome).toBe("executed");
   });

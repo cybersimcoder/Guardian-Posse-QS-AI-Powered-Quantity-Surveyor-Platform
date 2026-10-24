@@ -5,6 +5,47 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type SecureCommsEnrollmentStatus = typeof SecureCommsEnrollmentStatus[keyof typeof SecureCommsEnrollmentStatus];
+
+
+export const SecureCommsEnrollmentStatus = {
+  pending_identity_and_credentials: 'pending_identity_and_credentials',
+} as const;
+
+export interface SecureCommsEnrollment {
+  id: string;
+  email: string;
+  sourceRole: string;
+  status: SecureCommsEnrollmentStatus;
+  sourceEligible: boolean;
+  createdAt: string;
+}
+
+export type SecureCommsEnrollmentListScope = typeof SecureCommsEnrollmentListScope[keyof typeof SecureCommsEnrollmentListScope];
+
+
+export const SecureCommsEnrollmentListScope = {
+  platform: 'platform',
+  workspace: 'workspace',
+} as const;
+
+export type SecureCommsEnrollmentListActivation = typeof SecureCommsEnrollmentListActivation[keyof typeof SecureCommsEnrollmentListActivation];
+
+
+export const SecureCommsEnrollmentListActivation = {
+  requires_verified_enclave_enrollment: 'requires_verified_enclave_enrollment',
+} as const;
+
+export interface SecureCommsEnrollmentList {
+  scope: SecureCommsEnrollmentListScope;
+  /** @nullable */
+  workspaceSlug: string | null;
+  enrollments: SecureCommsEnrollment[];
+  activation: SecureCommsEnrollmentListActivation;
+  /** @minimum 0 */
+  preparedCount: number;
+}
+
 export interface EngineeringReceiverQualificationInput { [key: string]: unknown }
 
 export type EngineeringReceiverQualificationCheckStatus = typeof EngineeringReceiverQualificationCheckStatus[keyof typeof EngineeringReceiverQualificationCheckStatus];

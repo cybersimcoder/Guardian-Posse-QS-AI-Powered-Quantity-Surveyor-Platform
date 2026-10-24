@@ -85,8 +85,8 @@ async function rejectLifecycle(tx: any, req: any, eventType: string, proposal: P
 }
 /** Legacy feed projection cannot undo a committed primary Governor receipt. */
 async function projectTransition(req: any, args: Parameters<typeof appendTransition>[0]) {
-  try { await appendTransition(args); }
-  catch (error) { req.log.error(error, "guardian legacy projection unavailable; primary receipt committed"); }
+  try { return await appendTransition(args); }
+  catch (error) { req.log.error(error, "guardian legacy projection unavailable; primary receipt committed"); return null; }
 }
 
 router.post("/agents", async (req, res): Promise<void> => {
@@ -326,8 +326,17 @@ router.post("/execute", async (req, res): Promise<void> => {
     if ("denied" in execution) { res.status(execution.status).json({ ok: false, error: "proposal is not executable", ...execution }); return; }
     if ("failed" in execution) { res.status(422).json({ ok: false, error: "adapter failed", receiptId: execution.receipt.id }); return; }
     const { proposal, result, receipt } = execution;
-    await projectTransition(req, { projectId: proposal.projectId, proposalId: proposal.proposalId, agentId: proposal.agentId, toolId: proposal.toolId, action: proposal.action, phase: "execution", outcome: "executed", actor: actor(req), payloadHash: proposal.payloadHash, policyDigest: proposal.policyDigest, policyVersion: proposal.policyVersion, context: { leaseId: proposal.leaseId, governorReceiptId: receipt.id } });
-    res.json({ ok: true, result, leaseId: proposal.leaseId, executionReceiptId: receipt.id, executionReceiptHash: receipt.receiptHash });
+    const operationBinding = {
+      projectId: proposal.projectId, proposalId: proposal.proposalId, leaseId: proposal.leaseId,
+      toolId: proposal.toolId, action: proposal.action, payloadHash: proposal.payloadHash,
+      policyDigest: proposal.policyDigest, policyVersion: proposal.policyVersion,
+      resultSha256: sha256(canonical(result)), governorReceiptId: receipt.id, governorReceiptHash: receipt.receiptHash,
+    };
+    const operationBindingDigest = sha256(canonical(operationBinding));
+    const projected = await projectTransition(req, { projectId: proposal.projectId, proposalId: proposal.proposalId, agentId: proposal.agentId, toolId: proposal.toolId, action: proposal.action, phase: "execution", outcome: "executed", actor: actor(req), payloadHash: proposal.payloadHash, policyDigest: proposal.policyDigest, policyVersion: proposal.policyVersion, context: { ...operationBinding, operationBindingDigest } });
+    res.json({ ok: true, result, leaseId: proposal.leaseId, executionReceiptId: receipt.id, executionReceiptHash: receipt.receiptHash,
+      operationBinding, operationBindingDigest, veriGateReceiptRowId: projected?.rowId ?? null,
+      veriGateProjection: projected ? "recorded_not_independently_verified" : "not_recorded" });
   } catch (error) {
     req.log.error(error, "guardian execution transaction unavailable");
     res.status(503).json({ ok: false, error: "execution unavailable" });

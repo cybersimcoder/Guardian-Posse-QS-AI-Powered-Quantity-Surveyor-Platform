@@ -8,6 +8,100 @@
 import * as zod from 'zod';
 
 
+export const getPlatformSecureCommsEnrollmentsResponsePreparedCountMin = 0;
+
+
+
+export const GetPlatformSecureCommsEnrollmentsResponse = zod.object({
+  "scope": zod.enum(['platform', 'workspace']),
+  "workspaceSlug": zod.string().nullable(),
+  "enrollments": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string().email(),
+  "sourceRole": zod.string(),
+  "status": zod.enum(['pending_identity_and_credentials']),
+  "sourceEligible": zod.boolean(),
+  "createdAt": zod.date()
+})),
+  "activation": zod.enum(['requires_verified_enclave_enrollment']),
+  "preparedCount": zod.number().int().min(getPlatformSecureCommsEnrollmentsResponsePreparedCountMin)
+})
+
+
+export const preparePlatformSecureCommsAdminsResponsePreparedCountMin = 0;
+
+
+
+export const PreparePlatformSecureCommsAdminsResponse = zod.object({
+  "scope": zod.enum(['platform', 'workspace']),
+  "workspaceSlug": zod.string().nullable(),
+  "enrollments": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string().email(),
+  "sourceRole": zod.string(),
+  "status": zod.enum(['pending_identity_and_credentials']),
+  "sourceEligible": zod.boolean(),
+  "createdAt": zod.date()
+})),
+  "activation": zod.enum(['requires_verified_enclave_enrollment']),
+  "preparedCount": zod.number().int().min(preparePlatformSecureCommsAdminsResponsePreparedCountMin)
+})
+
+
+export const getWorkspaceSecureCommsEnrollmentsPathSlugRegExp = new RegExp('^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$');
+
+
+export const GetWorkspaceSecureCommsEnrollmentsParams = zod.object({
+  "slug": zod.coerce.string().regex(getWorkspaceSecureCommsEnrollmentsPathSlugRegExp)
+})
+
+export const getWorkspaceSecureCommsEnrollmentsResponsePreparedCountMin = 0;
+
+
+
+export const GetWorkspaceSecureCommsEnrollmentsResponse = zod.object({
+  "scope": zod.enum(['platform', 'workspace']),
+  "workspaceSlug": zod.string().nullable(),
+  "enrollments": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string().email(),
+  "sourceRole": zod.string(),
+  "status": zod.enum(['pending_identity_and_credentials']),
+  "sourceEligible": zod.boolean(),
+  "createdAt": zod.date()
+})),
+  "activation": zod.enum(['requires_verified_enclave_enrollment']),
+  "preparedCount": zod.number().int().min(getWorkspaceSecureCommsEnrollmentsResponsePreparedCountMin)
+})
+
+
+export const prepareWorkspaceSecureCommsAdminsPathSlugRegExp = new RegExp('^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$');
+
+
+export const PrepareWorkspaceSecureCommsAdminsParams = zod.object({
+  "slug": zod.coerce.string().regex(prepareWorkspaceSecureCommsAdminsPathSlugRegExp)
+})
+
+export const prepareWorkspaceSecureCommsAdminsResponsePreparedCountMin = 0;
+
+
+
+export const PrepareWorkspaceSecureCommsAdminsResponse = zod.object({
+  "scope": zod.enum(['platform', 'workspace']),
+  "workspaceSlug": zod.string().nullable(),
+  "enrollments": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string().email(),
+  "sourceRole": zod.string(),
+  "status": zod.enum(['pending_identity_and_credentials']),
+  "sourceEligible": zod.boolean(),
+  "createdAt": zod.date()
+})),
+  "activation": zod.enum(['requires_verified_enclave_enrollment']),
+  "preparedCount": zod.number().int().min(prepareWorkspaceSecureCommsAdminsResponsePreparedCountMin)
+})
+
+
 export const startZoConnectionBodySecretSha256RegExp = new RegExp('^[a-f0-9]{64}$');
 
 

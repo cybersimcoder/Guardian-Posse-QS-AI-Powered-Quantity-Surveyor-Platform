@@ -48,6 +48,70 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /secure-comms/platform/enrollments:
+    get:
+      operationId: getPlatformSecureCommsEnrollments
+      tags: [white-label]
+      responses:
+        "401": &secureCommsUnauthorized { description: Server-verified cloud identity required }
+        "403": &secureCommsForbidden { description: Current admin authority in this exact scope required }
+        "429": &secureCommsRateLimited { description: Enrollment request rate exceeded }
+        "503": &secureCommsUnavailable { description: Durable enrollment or identity source unavailable }
+        "200":
+          description: Platform-admin pending enrollment metadata; never CUI admission.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SecureCommsEnrollmentList" }
+    post:
+      operationId: preparePlatformSecureCommsAdmins
+      tags: [white-label]
+      responses:
+        "400": &secureCommsBadRequest { description: Only server-directory preparation is allowed; no supplied identities or privileges }
+        "401": *secureCommsUnauthorized
+        "403": *secureCommsForbidden
+        "429": *secureCommsRateLimited
+        "503": *secureCommsUnavailable
+        "200":
+          description: Idempotently prepares current configured admins; does not create accounts or activate recipients.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SecureCommsEnrollmentList" }
+  /white-label-customers/{slug}/secure-comms/enrollments:
+    parameters:
+      - in: path
+        name: slug
+        required: true
+        schema: { type: string, pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$" }
+    get:
+      operationId: getWorkspaceSecureCommsEnrollments
+      tags: [white-label]
+      responses:
+        "400": *secureCommsBadRequest
+        "401": *secureCommsUnauthorized
+        "403": *secureCommsForbidden
+        "404": &secureCommsNotFound { description: Workspace unavailable }
+        "429": *secureCommsRateLimited
+        "503": *secureCommsUnavailable
+        "200":
+          description: Current workspace superuser-only pending enrollment metadata.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SecureCommsEnrollmentList" }
+    post:
+      operationId: prepareWorkspaceSecureCommsAdmins
+      tags: [white-label]
+      responses:
+        "400": *secureCommsBadRequest
+        "401": *secureCommsUnauthorized
+        "403": *secureCommsForbidden
+        "404": *secureCommsNotFound
+        "429": *secureCommsRateLimited
+        "503": *secureCommsUnavailable
+        "200":
+          description: Prepares active workspace superusers without granting platform or enclave authority.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SecureCommsEnrollmentList" }
   /governance-observer/zo-connections/start:
     post:
       operationId: startZoConnection
@@ -5290,6 +5354,29 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    SecureCommsEnrollment:
+      type: object
+      additionalProperties: false
+      required: [id, email, sourceRole, status, sourceEligible, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        sourceRole: { type: string }
+        status: { type: string, enum: [pending_identity_and_credentials] }
+        sourceEligible: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    SecureCommsEnrollmentList:
+      type: object
+      additionalProperties: false
+      required: [scope, workspaceSlug, enrollments, activation, preparedCount]
+      properties:
+        scope: { type: string, enum: [platform, workspace] }
+        workspaceSlug: { type: [string, "null"] }
+        enrollments:
+          type: array
+          items: { $ref: "#/components/schemas/SecureCommsEnrollment" }
+        activation: { type: string, enum: [requires_verified_enclave_enrollment] }
+        preparedCount: { type: integer, minimum: 0 }
     EngineeringReceiverQualificationInput:
       type: object
       additionalProperties: false
