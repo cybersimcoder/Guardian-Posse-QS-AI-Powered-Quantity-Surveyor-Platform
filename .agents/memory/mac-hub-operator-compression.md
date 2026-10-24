@@ -3,6 +3,22 @@ name: Mac Hub operator compression
 description: Working-installation baseline and operator-oriented Nucleus/LSOA/PCM visibility requirements
 ---
 
+## Edge Control Center scope
+
+Keep Edge Control Center focused on actionable parts of the current operating process.
+Do not reintroduce generic robot SDK sequences, legacy provisioning ceremonies or
+customer-specific automations as routine Hub readiness actions.
+
+**Why:** The operator explicitly requested removing entries outside the current
+process and replacing the obstructive cloud “unavailable” panel with actual telemetry.
+Input-based receipts and hardcoded hardware descriptions cannot qualify the installed Mac.
+
+**How to apply:** Keep observation panels in normal document flow and make detailed
+compression readouts collapsible. Cloud fleet heartbeats, owner-bound signed compression
+receipts and native target acceptance remain distinct. Missing publisher evidence must
+be explained, never filled from another identity or an API-host health result.
+Exclude the reporting API service itself from field-device counts.
+
 The user reported on 2026-10-04 that the installed full Mac Hub, LSOA agent and
 Nucleus work. Preserve that operating baseline; this report does not itself
 constitute independently inspected release or physical-host acceptance.

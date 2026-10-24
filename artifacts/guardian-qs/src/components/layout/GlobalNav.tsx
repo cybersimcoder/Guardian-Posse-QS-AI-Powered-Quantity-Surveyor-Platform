@@ -135,67 +135,23 @@ const DEPLOY_MENU: DropdownMenuDef = {
   twoCol: true,
   groups: [
     {
-      label: "Hub Management",
+      label: "Observe current systems",
       items: [
-        { name: "Hub Overview",               path: "/sovereign-hub",             icon: Layers },
-        { name: "Configuration Baseline",     path: "/sovereign-config",          icon: FileCheck2 },
-        { name: "Package Installer",          path: "/sovereign-package-install", icon: Package },
-        { name: "Scripts Directory",          path: "/scripts-directory",         icon: Terminal },
-        { name: "Initial Hub Setup",          path: "/hub-provision-panel",       icon: Cpu },
-        { name: "Hub Readiness Checklist",    path: "/mac-hub-readiness",         icon: Cpu },
-        { name: "Mission Ops Center",         path: "/mac-hub-moc",               icon: Signal },
-        { name: "Edge Node Setup",            path: "/c2edge-hub",                icon: Signal },
+        { name: "Hub & Edge Overview",         path: "/sovereign-hub",             icon: Layers },
+        { name: "Mac Hub Readiness & Telemetry", path: "/mac-hub-readiness",        icon: Cpu },
+        { name: "Pi Fleet Telemetry",          path: "/pi-telemetry",              icon: Signal },
+        { name: "Governance & Compression",    path: "/hub-governance",            icon: Activity },
       ],
     },
     {
-      label: "Pi Device Management",
+      label: "Governed installation",
       items: [
-        { name: "BFS Automations",         path: "/hub-automations",           icon: Zap },
-        { name: "Add a New Pi",           path: "/pi-crossover-provision",    icon: Network },
-        { name: "Offline / Air-Gap Ops",  path: "/spiderclaw-offline-ops",    icon: EyeOff },
+        { name: "Package Installer",           path: "/sovereign-package-install", icon: Package },
+        { name: "Customer Installation & Receipts", path: "/sovereign-wl-composer/setup", icon: FileCheck2, external: true },
       ],
     },
   ],
 };
-
-// Robot deployment steps are grouped inside Cluster Control Center.
-const ROBOT_GOVERNANCE_GROUPS: NavGroup[] = [
-    {
-      label: "① Prepare & Install — complete in order",
-      items: [
-        { name: "1 · Download Governance SDK", path: "/sdk-console",                           icon: Download },
-        { name: "2 · Install Encoder / Decoder", path: "/guardianposse-grid/nucleus-native-codec", icon: Cpu,          external: true },
-        { name: "3 · Configure Codebook",      path: "/codebook-sovereignty",                   icon: BookOpen },
-        { name: "4 · Validate RTOS Target",    path: "/guardianposse-grid/rtos-sdk",            icon: ClipboardCheck, external: true },
-      ],
-    },
-    {
-      label: "② Verify Installation",
-      items: [
-        { name: "VeriGate Receipt Bridge", path: "/verigate-sovereign-bridge",             icon: GitMerge },
-        { name: "VeriGate Admission Prep", path: "/verigate-admission",                    icon: ShieldCheck },
-        { name: "Governance Chains",       path: "/governance-chains",                     icon: GitMerge },
-        { name: "Installation Testbed",   path: "/guardianposse-grid/pcm-testbed",         icon: ClipboardCheck, external: true },
-      ],
-    },
-    {
-      label: "③ Evidence & Logs",
-      items: [
-        { name: "Gather Installation Logs", path: "/log-agg",             icon: FileText },
-         { name: "Open VeriGate Receipt Ledger", path: "/guardianposse-grid/receipts", icon: FileCheck2, external: true },
-        { name: "Evidence Packages",       path: "/evidence-packages",    icon: Package },
-        { name: "SIEM Receipt Bridge",     path: "/siem-bridge",          icon: Zap },
-      ],
-    },
-    {
-      label: "④ Post-Install Monitoring",
-      items: [
-        { name: "Fleet Live",              path: "/fleet-live",          icon: Activity },
-        { name: "Live Pi Health",          path: "/pi-telemetry",        icon: Signal },
-        { name: "Fleet Command Center",    path: "/fleet-ops-panel",     icon: Signal },
-      ],
-    },
-];
 
 // ── Secure Comms — configure crypto posture, then call, message, and verify ────
 const SECURE_COMMS_MENU: DropdownMenuDef = {
@@ -400,7 +356,7 @@ export function GlobalNav() {
   const menus: DropdownMenuDef[] = [
     PRODUCTS_MENU,
     NUCLEAR_MENU,
-    { ...DEPLOY_MENU, groups: [...DEPLOY_MENU.groups, ...ROBOT_GOVERNANCE_GROUPS] },
+    DEPLOY_MENU,
     SECURE_COMMS_MENU,
     appsMenu,
     ...(canOperateSovereignty ? [SOVEREIGNTY_MENU] : []),

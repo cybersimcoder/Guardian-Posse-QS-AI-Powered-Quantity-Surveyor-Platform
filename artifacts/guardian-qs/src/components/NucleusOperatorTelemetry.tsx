@@ -197,17 +197,28 @@ function Inner({ compact }: { compact: boolean }) {
 
   if (compact) {
     return (
-      <section data-testid="nucleus-operator-telemetry-compact" className="sticky top-0 z-20 space-y-2 border-b border-cyan-900/50 bg-[#06101c] px-4 py-3 md:px-6">
-        <div className="mx-auto max-w-6xl space-y-2">
+      <section data-testid="nucleus-operator-telemetry-compact" className="space-y-2 rounded-xl border border-cyan-900/50 bg-[#06101c] px-4 py-3 md:px-6">
+        <details className="mx-auto max-w-6xl space-y-2" data-testid="nucleus-compact-details">
+          <summary className="cursor-pointer py-2 text-sm font-semibold text-cyan-300">
+            Nucleus compression receipts · {fieldOld ? "read not current" : nodes.length ? `${nodes.length} owned node records` : "no owner-bound publisher"}
+          </summary>
           {head}
-          {strip}
-          {compressionReadout}
-           {mirrorReadout}
+          {cloudRuntime ? <div className="space-y-2 text-xs text-slate-300" data-testid="cloud-nucleus-scope">
+            <p>Cloud view: receipt delivery only. Native encoder, decoder and LSOA process checks run on the installed Hub, not this cloud API host.</p>
+            <button type="button" onClick={t.refresh} className="min-h-10 rounded border border-cyan-800 px-3 text-cyan-300">Refresh receipt view</button>
+          </div> : strip}
+          {cloudRuntime && !nodes.length ? <p className="rounded border border-slate-700 p-3 text-xs text-slate-300">
+            {field.isError ? "The owner-bound receipt read failed. No cached compression values are displayed."
+              : field.isPending ? "Loading owner-bound Nucleus receipts."
+              : fieldOld ? "The receipt view is stale or paused. Refresh before using it."
+              : "The read succeeded, but this account has no owner-bound Nucleus publishers or signed compression receipts. Fleet heartbeats above do not supply compression measurements."}
+          </p> : compressionReadout}
+          {!cloudRuntime && mirrorReadout}
           <p className="text-[10px] text-slate-400">API host: {hd?.runtime ? `${hd.runtime.platform}/${hd.runtime.arch}` : NA}. API scope only, not independent Mac identity.</p>
           <div className="flex flex-wrap gap-3 text-[11px]">
             <Link href="/hub-governance" data-testid="link-operator-view" className="text-cyan-300 underline">Mac Hub Operator View</Link>
           </div>
-        </div>
+        </details>
       </section>
     );
   }
