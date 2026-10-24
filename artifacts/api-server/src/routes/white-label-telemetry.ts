@@ -6,6 +6,7 @@ import { pool } from "@workspace/db";
 import { ensureDesktopTelemetryTables } from "./desktop-agent.js";
 import { ensurePiTelemetryTables } from "./pi-telemetry.js";
 import { whiteLabelRegistryReady } from "./white-label-registry.js";
+import { recoverableReadiness } from "../lib/recoverableReadiness.js";
 import { receiptSigningPayload } from "../services/pi-telemetry-evidence.js";
 
 const router = Router();
@@ -130,7 +131,9 @@ interface WorkspaceEvent {
   payload: Record<string, unknown>;
 }
 
-const membershipReady = whiteLabelRegistryReady.then(() => pool.query(`
+const membershipReady = recoverableReadiness(async () => {
+  await whiteLabelRegistryReady;
+  await pool.query(`
   CREATE TABLE IF NOT EXISTS white_label_workspace_members (
     id              SERIAL PRIMARY KEY,
     partner_slug    TEXT NOT NULL,
@@ -148,7 +151,8 @@ const membershipReady = whiteLabelRegistryReady.then(() => pool.query(`
   CREATE UNIQUE INDEX IF NOT EXISTS uq_wl_workspace_member_email
     ON white_label_workspace_members (partner_slug, LOWER(email))
     WHERE email IS NOT NULL;
-`));
+`);
+});
 
 function logRouteError(req: Request, error: unknown, message: string): void {
   const logger = (req as Request & {

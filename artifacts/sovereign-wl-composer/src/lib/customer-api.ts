@@ -545,6 +545,10 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
     if (owner !== session.currentUserId()) throw new CustomerApiError(401, 'Clerk account changed. Refresh this workspace.');
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
+      if (response.status >= 500) {
+        throw new CustomerApiError(response.status,
+          'The customer service is temporarily unavailable. Your account has not been rejected. Wait a few seconds, then retry; do not reset your password.');
+      }
       throw new CustomerApiError(response.status, body.error || `HTTP ${response.status}`);
     }
     const value = blob ? await response.blob() : await response.json();

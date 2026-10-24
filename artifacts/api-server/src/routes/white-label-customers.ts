@@ -10,6 +10,7 @@ import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage.
 import { whiteLabelRegistryReady } from "./white-label-registry.js";
 import { registerWhiteLabelLaunchRoutes } from "./white-label-launch.js";
 import { registerSecureCommsEnrollmentRoutes } from "./secure-comms-enrollment.js";
+import { BackendUnavailableError, recoverableReadiness } from "../lib/recoverableReadiness.js";
 
 const router = Router();
 const storage = new ObjectStorageService();
@@ -23,7 +24,9 @@ const logoUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize:
 export type Identity = { email: string; provider: "clerk"; clerkUserId: string };
 export type Member = { id: number; role: string; status: string; last_seen: Date | string | null; email: string };
 
-const ready = whiteLabelRegistryReady.then(() => pool.query(`
+const ready = recoverableReadiness(async () => {
+  await whiteLabelRegistryReady;
+  await pool.query(`
   CREATE TABLE IF NOT EXISTS white_label_workspace_members (
     id SERIAL PRIMARY KEY,
     partner_slug TEXT NOT NULL,
@@ -61,31 +64,31 @@ const ready = whiteLabelRegistryReady.then(() => pool.query(`
     details JSONB NOT NULL DEFAULT '{}'::jsonb,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
-`));
+`);
+});
 export const whiteLabelCustomersReady = ready;
 
 async function identityFor(req: Request): Promise<Identity | null> {
+  let userId: string | null;
   try {
     const auth = getAuth(req);
-    const claimId = auth.sessionClaims?.userId;
-    const userId = auth.userId || (typeof claimId === "string" ? claimId : null);
-    if (userId) {
-      try {
-        const user = await clerkClient.users.getUser(userId);
-        const primary = user.emailAddresses.find(item => item.id === user.primaryEmailAddressId)
-          ?? user.emailAddresses[0];
-        if (primary?.verification?.status === "verified" && primary.emailAddress) {
-          return { email: primary.emailAddress.trim().toLowerCase(), provider: "clerk", clerkUserId: userId };
-        }
-        return null;
-      } catch {
-        return null;
-      }
-    }
+    userId = auth.userId;
   } catch {
     return null;
   }
-  return null;
+  if (!userId) return null;
+  let user;
+  try {
+    user = await clerkClient.users.getUser(userId);
+  } catch (error) {
+    if ((error as { status?: number })?.status === 404) return null;
+    // A provider timeout/rate limit is not evidence of invalid credentials.
+    throw new BackendUnavailableError();
+  }
+  const primary = user.emailAddresses.find(item => item.id === user.primaryEmailAddressId)
+    ?? user.emailAddresses[0];
+  if (primary?.verification?.status !== "verified" || !primary.emailAddress) return null;
+  return { email: primary.emailAddress.trim().toLowerCase(), provider: "clerk", clerkUserId: userId };
 }
 
 async function audit(slug: string, actor: string, action: string, target: string | null = null, details: object = {}): Promise<void> {

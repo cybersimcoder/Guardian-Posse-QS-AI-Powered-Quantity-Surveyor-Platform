@@ -1,8 +1,13 @@
+import { BackendUnavailableError } from "./recoverableReadiness.js";
+
 /** Keep internal exception messages out of public 5xx responses. */
 export function apiErrorResponse(error: unknown): {
   status: number;
   body: { error: string };
 } {
+  if (error instanceof BackendUnavailableError) {
+    return { status: 503, body: { error: "backend_temporarily_unavailable" } };
+  }
   const details = error && typeof error === "object"
     ? error as { status?: unknown; statusCode?: unknown; message?: unknown }
     : {};
