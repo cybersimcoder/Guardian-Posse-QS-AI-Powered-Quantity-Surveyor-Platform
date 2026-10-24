@@ -41,9 +41,9 @@ server {
         try_files $uri /verified-legal-ai/index.html;
     }
 
-    location /atombeam-grid/ {
+    location /guardianposse-grid/ {
         root /usr/share/nginx/html;
-        try_files $uri /atombeam-grid/index.html;
+        try_files $uri /guardianposse-grid/index.html;
     }
 
     location /talent-scout/ {

@@ -154,7 +154,7 @@ Run these in order. Each step is idempotent — safe to re-run.
 - [ ] **5.4** Rebuild: `pnpm --filter @workspace/brand-tokens run build`
 
 ### Logos & Wordmarks
-- [ ] **5.5** Replace `artifacts/atombeam-grid/public/guardian-posse-logo.png` with customer logo
+- [ ] **5.5** Replace `artifacts/guardianposse-grid/public/guardian-posse-logo.png` with customer logo
 - [ ] **5.6** Replace the wordmark in every artifact's `App.tsx` or `Layout.tsx` — search codebase for `KOJIE.WORKS`, `GUARDIAN POSSE`, `Kojie AI`, `Guardian Posse` and update each
 - [ ] **5.7** Replace favicon: `artifacts/*/public/favicon.ico`
 - [ ] **5.8** Update `<meta name="description">` and `<title>` tags in each artifact's `index.html`

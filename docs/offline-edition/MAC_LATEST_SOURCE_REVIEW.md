@@ -119,7 +119,7 @@ Clerk-owned records by an email match or given subscription access implicitly.
 | Guardian CRM | Existing contacts, projects, history, save/reload and permissions |
 | Forward Plan Engine | Existing project access, controls, calculations and retained data |
 | Verified Legal AI | Existing access, document/verifier flows and evidence limits |
-| GP PCM^RTOS (`atombeam-grid`, legacy directory name) | Existing product routes, access and proof/testbed behavior; no implied appliance qualification |
+| GP PCM^RTOS (`guardianposse-grid`, legacy directory name) | Existing product routes, access and proof/testbed behavior; no implied appliance qualification |
 | Kojie Talent Scout | Recruiting-only routes, authorized records and integrations; no duplicate dispatch |
 | Kojie Tools | Calculator routes, library availability, report access and commercial gates |
 | Sovereign WL Composer | Existing customer identity, configuration, integrations and evidence boundaries |

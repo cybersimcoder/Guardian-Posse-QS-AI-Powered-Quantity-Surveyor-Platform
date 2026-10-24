@@ -465,7 +465,7 @@ python3 tools/assemble_report.py \
 
 # 6) Publish the report to the web app as committed data (eliminates copy-drift).
 #    Skip silently if the web data dir is absent (e.g. harness used standalone).
-WEB_DATA="${WEB_DATA:-../../artifacts/atombeam-grid/src/data}"
+WEB_DATA="${WEB_DATA:-../../artifacts/guardianposse-grid/src/data}"
 if [ -d "$WEB_DATA" ]; then
   cp build/gate-report.json "$WEB_DATA/gate-report.generated.json"
 fi

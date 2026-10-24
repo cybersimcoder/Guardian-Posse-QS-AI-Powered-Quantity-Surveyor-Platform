@@ -198,7 +198,7 @@ function build({ snapshot, home, pnpm, run = runner, retained }) {
           isTimestampOnlyGeneratedChange(row.path, readInput(snapshot.source, row), bytes);
         const allowed = row.path === "artifacts/api-server/src/services/legalVerifyVerifierAssets.generated.ts" ||
           row.path === "artifacts/guardian-qs/public/product-catalog.json" ||
-          row.path.startsWith("artifacts/atombeam-grid/public/");
+          row.path.startsWith("artifacts/guardianposse-grid/public/");
         if (!allowed && !timestampOnly) throw Error("STOP: unexpected staged source mutation");
         generatedChanges.push({ path: row.path, beforeSha256: row.sha256, afterSha256: hash,
           ...(timestampOnly ? { validation: "TIMESTAMP_ONLY_EXACT_PINNED_PREIMAGE" } : {}) });

@@ -188,7 +188,7 @@ EPHEMERAL_PG_PORT=55463 bash artifacts/api-server/scripts/test-with-ephemeral-db
   src/routes/governance-observer.preflight.integration.test.ts \
   src/routes/governance-observer.integration.test.ts \
   src/routes/pi-telemetry.legacy-key-guard.integration.test.ts
-pnpm --filter @workspace/atombeam-grid exec vitest run \
+pnpm --filter @workspace/guardianposse-grid exec vitest run \
   src/pages/ObserverPossessionPanel.test.tsx \
   src/pages/ObserverBindingRequestsPanel.test.tsx
 ```

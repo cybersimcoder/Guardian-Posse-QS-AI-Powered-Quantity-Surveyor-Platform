@@ -50,7 +50,7 @@ function location(text, pid, home, folder) {
     return { location: relative === "" ? "HOME" : "OUTSIDE_HOME", application: "UNKNOWN" };
   const parts = relative.split(path.sep);
   const at = parts.lastIndexOf("artifacts");
-  const apps = ["api-server", "ai-governance-evidence", "atombeam-grid", "autospec",
+  const apps = ["api-server", "ai-governance-evidence", "guardianposse-grid", "autospec",
     "bfs-recruiter-guide-reference", "forward-plan-engine", "guardian-crm", "guardian-qs",
     "kojie-talent-scout", "kojie-tools", "lsoa-desktop-agent", "sovereign-wl-composer",
     "verified-legal-ai"];

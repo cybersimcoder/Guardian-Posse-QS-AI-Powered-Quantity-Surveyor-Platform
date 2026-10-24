@@ -43,7 +43,7 @@ Validation:
 
 ```sh
 pnpm --filter @workspace/api-server exec vitest run src/routes/zo-connections.integration.test.ts
-pnpm --filter @workspace/atombeam-grid exec vitest run src/pages/ZoConnectionPanel.test.tsx
+pnpm --filter @workspace/guardianposse-grid exec vitest run src/pages/ZoConnectionPanel.test.tsx
 python3 scripts/governance-observer/test_zo_cloud_connect.py
 ```
 

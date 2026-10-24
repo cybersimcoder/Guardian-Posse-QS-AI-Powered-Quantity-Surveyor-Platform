@@ -8,8 +8,8 @@ bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
   src/services/aiEscapeSimulation.isolation.test.ts \
   src/routes/ai-escape-pentest.auth.integration.test.ts \
   src/routes/ai-escape-pentest.persistence.test.ts
-pnpm --filter @workspace/atombeam-grid exec vitest run \
+pnpm --filter @workspace/guardianposse-grid exec vitest run \
   src/pages/DefenseCase.test.tsx src/pages/DefenseRecordedChecks.test.tsx \
   src/pages/DefenseTestProcedure.test.tsx src/pages/defenseRecordedApi.test.ts \
   src/lib/api.test.ts
-pnpm --filter @workspace/atombeam-grid exec tsc --noEmit
+pnpm --filter @workspace/guardianposse-grid exec tsc --noEmit

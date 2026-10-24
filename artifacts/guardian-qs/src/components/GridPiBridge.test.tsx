@@ -19,7 +19,7 @@ describe("GridPiBridge", () => {
     expect(tel).toContain("authSource");
   });
   it("routes are registered in Grid", () => {
-    const app = readFileSync("../atombeam-grid/src/App.tsx", "utf8");
+    const app = readFileSync("../guardianposse-grid/src/App.tsx", "utf8");
     expect(app).toContain('path="/pi-fleet"');
     expect(app).toContain('path="/installer-pi"');
   });

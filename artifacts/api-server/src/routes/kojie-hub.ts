@@ -3755,7 +3755,7 @@ if [ "\$BUNDLE_OK" -eq 1 ]; then
   tar -xzf "\${INSTALL_DIR}/bundles/gp-latest.tar.gz" -C "\${INSTALL_DIR}"
   ok "Bundle extracted"
   [ -d "\${INSTALL_DIR}/web/guardian-qs" ]   && ok "Guardian QS web bundle ready"
-  [ -d "\${INSTALL_DIR}/web/atombeam-grid" ] && ok "PCM^RTOS Grid web bundle ready"
+  [ -d "\${INSTALL_DIR}/web/guardianposse-grid" ] && ok "PCM^RTOS Grid web bundle ready"
   [ -d "\${INSTALL_DIR}/api-server/dist" ]   && ok "API server dist ready"
 else
   warn "Bundle unavailable — web UI will be blank until bundle is pushed from portal"
@@ -3782,11 +3782,11 @@ ok ".env.offline written (chmod 600)"
 # ── Phase 7: nginx (port 8080, Homebrew) ──────────────────────────────────────
 step "Phase 7 — nginx (port 8080 · Homebrew servers dir)"
 WEB_ROOT="\${INSTALL_DIR}/web"
-mkdir -p "\${WEB_ROOT}/guardian-qs" "\${WEB_ROOT}/atombeam-grid"
+mkdir -p "\${WEB_ROOT}/guardian-qs" "\${WEB_ROOT}/guardianposse-grid"
 
 # ── Fallback HTML — same fix as Pi1: write a working status page so nginx
 #    never 403s even when the bundle web/ dirs are absent (they're optional).
-for WEB_DIR in "\${WEB_ROOT}/guardian-qs" "\${WEB_ROOT}/atombeam-grid"; do
+for WEB_DIR in "\${WEB_ROOT}/guardian-qs" "\${WEB_ROOT}/guardianposse-grid"; do
 cat > "\$WEB_DIR/index.html" <<'HTMLEOF'
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -3849,9 +3849,9 @@ server {
     index index.html;
     try_files \\$uri \\$uri/ /guardian-qs/index.html;
   }
-  location /atombeam-grid/ {
+  location /guardianposse-grid/ {
     index index.html;
-    try_files \\$uri \\$uri/ /atombeam-grid/index.html;
+    try_files \\$uri \\$uri/ /guardianposse-grid/index.html;
   }
   location /api/ {
     proxy_pass http://127.0.0.1:\${GP_PORT}/api/;
@@ -6700,14 +6700,14 @@ fi
 # ---- phase 8: nginx ---------------------------------------------------------
 step "Phase 8 -- nginx (port 80)"
 WEB_ROOT="/var/www/guardian-posse"
-mkdir -p "\$WEB_ROOT/guardian-qs" "\$WEB_ROOT/atombeam-grid"
+mkdir -p "\$WEB_ROOT/guardian-qs" "\$WEB_ROOT/guardianposse-grid"
 
 # ── Fallback HTML — written FIRST so nginx always has something to serve.
 #    Root cause of 403: bundle web/ dirs are OPTIONAL (only in bundle when Vite
 #    builds exist on the build host). If absent, WEB_ROOT is empty; nginx sees a
 #    directory with no index.html → 403. Fix: write a status page now; the bundle
 #    copy below overwrites it with the real React app when available.
-for WEB_DIR in "\$WEB_ROOT/guardian-qs" "\$WEB_ROOT/atombeam-grid"; do
+for WEB_DIR in "\$WEB_ROOT/guardian-qs" "\$WEB_ROOT/guardianposse-grid"; do
 cat > "\$WEB_DIR/index.html" <<'HTMLEOF'
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -6754,7 +6754,7 @@ ok "Fallback index.html written (nginx will show this until bundle is live)"
 
 # ── Copy real app from bundle (overwrites fallback when bundle was extracted) ──
 [ -d "\$INSTALL_DIR/web/guardian-qs" ]   && cp -r "\$INSTALL_DIR/web/guardian-qs"   "\$WEB_ROOT/" && ok "Guardian QS copied"
-[ -d "\$INSTALL_DIR/web/atombeam-grid" ] && cp -r "\$INSTALL_DIR/web/atombeam-grid" "\$WEB_ROOT/" && ok "PCM^RTOS Grid copied"
+[ -d "\$INSTALL_DIR/web/guardianposse-grid" ] && cp -r "\$INSTALL_DIR/web/guardianposse-grid" "\$WEB_ROOT/" && ok "PCM^RTOS Grid copied"
 chown -R www-data:www-data "\$WEB_ROOT" 2>/dev/null || true
 chmod -R 755 "\$WEB_ROOT"
 PI1_IP="\$(hostname -I | awk '{print \$1}')"
@@ -6774,9 +6774,9 @@ server {
     index index.html;
     try_files \\$uri \\$uri/ /guardian-qs/index.html;
   }
-  location /atombeam-grid/ {
+  location /guardianposse-grid/ {
     index index.html;
-    try_files \\$uri \\$uri/ /atombeam-grid/index.html;
+    try_files \\$uri \\$uri/ /guardianposse-grid/index.html;
   }
   location /api-server/ {
     proxy_pass http://127.0.0.1:\$GP_PORT/;
@@ -7431,7 +7431,7 @@ echo ""
 //   api-server/package.json           ← for `npm install --omit=dev` on Pi
 //   api-server/src/data/training-packs/  ← runtime JSONL files
 //   web/guardian-qs/                  ← Vite static build (included if built)
-//   web/atombeam-grid/                ← Vite static build (included if built)
+//   web/guardianposse-grid/                ← Vite static build (included if built)
 
 // NOTE: CWD differs between dev and prod:
 //   dev  — pnpm --filter sets CWD to the package dir (artifacts/api-server/);
@@ -7569,7 +7569,7 @@ function _buildPiBundle(): Promise<string> {
       // The Pi1 governance view must not silently disappear when a frontend
       // was not built. Stage the actual static root, not the dist wrapper.
       { src: "artifacts/guardian-qs/dist/public",            dest: "web/guardian-qs" },
-      { src: "artifacts/atombeam-grid/dist/public",           dest: "web/atombeam-grid" },
+      { src: "artifacts/guardianposse-grid/dist/public",           dest: "web/guardianposse-grid" },
     ];
     const optional = [
       // GPOSI-CR · GP-#1965 — GP OS full installer bundled so Pi can bootstrap without internet
@@ -7691,12 +7691,12 @@ function _buildPiBundle(): Promise<string> {
 
 function _piWebBuildFresh(): boolean {
   try {
-    for (const app of ["guardian-qs", "atombeam-grid"]) {
+    for (const app of ["guardian-qs", "guardianposse-grid"]) {
       const root = path.join(_WORKSPACE_ROOT, "artifacts", app);
       const built = fs.statSync(path.join(root, "dist/public/index.html")).mtimeMs;
-      if (built < fs.statSync(path.join(root, "src/pages", app === "atombeam-grid" ? "Pi1GovernancePanel.tsx" : "hub.tsx")).mtimeMs) return false;
+      if (built < fs.statSync(path.join(root, "src/pages", app === "guardianposse-grid" ? "Pi1GovernancePanel.tsx" : "hub.tsx")).mtimeMs) return false;
     }
-    const gridAssets = path.join(_WORKSPACE_ROOT, "artifacts/atombeam-grid/dist/public/assets");
+    const gridAssets = path.join(_WORKSPACE_ROOT, "artifacts/guardianposse-grid/dist/public/assets");
     return fs.readdirSync(gridAssets).some(file =>
       file.endsWith(".js") && fs.readFileSync(path.join(gridAssets, file), "utf8").includes("Sovereign Pi telemetry evidence trail"));
   } catch {
@@ -7718,7 +7718,7 @@ function _getPiBundle(): Promise<string> {
       const distIdx = path.join(_WORKSPACE_ROOT, "artifacts/api-server/dist/index.mjs");
       try {
         const { mtimeMs: distMtime } = fs.statSync(distIdx);
-        const gridMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/atombeam-grid/dist/public/index.html")).mtimeMs;
+        const gridMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/guardianposse-grid/dist/public/index.html")).mtimeMs;
         const qsMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/guardian-qs/dist/public/index.html")).mtimeMs;
         if (_piWebBuildFresh() && cacheMtime >= Math.max(distMtime, gridMtime, qsMtime)) {
           return Promise.resolve(_PI_BUNDLE_CACHE); // fresh — serve immediately

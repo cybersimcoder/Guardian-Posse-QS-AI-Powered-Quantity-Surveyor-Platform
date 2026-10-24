@@ -108,7 +108,7 @@ test("packaged worksheet saves, reopens and checks locally with exact archive pi
     execFileSync("python3", args);
     assert.throws(() => execFileSync("python3", args, {stdio:"pipe"}));
     // Use the existing workspace test dependency; do not add a browser package.
-    const require = createRequire(new URL("../../artifacts/atombeam-grid/package.json", import.meta.url));
+    const require = createRequire(new URL("../../artifacts/guardianposse-grid/package.json", import.meta.url));
     const { JSDOM } = require("jsdom");
     const html = fs.readFileSync(path.join(out, "gp-zo-connection-worksheet.html"), "utf8");
     assert.ok(!html.includes("__ZIP_")); assert.ok(!html.includes("__CONTRACT_SOURCE__"));

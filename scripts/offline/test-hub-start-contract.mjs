@@ -23,7 +23,7 @@ assert.ok(sovereignInstall.includes('GP_STRICT_OFFLINE=1 bash "$SCRIPT_DIR/insta
   "sovereign full-Hub installation must use the shared core installer");
 const apps = [
   ["forward-plan-engine", 5174, "/forward-plan-engine/"],
-  ["atombeam-grid", 5176, "/guardianposse-grid/"],
+  ["guardianposse-grid", 5176, "/guardianposse-grid/"],
   ["guardian-crm", 5177, "/guardian-crm/"],
   ["verified-legal-ai", 5178, "/verified-legal-ai/"],
   ["ai-governance-evidence", 5179, "/ai-governance-evidence/"],

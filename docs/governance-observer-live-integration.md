@@ -181,14 +181,14 @@ actual external connection or authorization to execute operations.
 pnpm --filter @workspace/api-spec run codegen
 pnpm run typecheck:libs
 pnpm --filter @workspace/api-server exec tsc -p tsconfig.json --noEmit
-pnpm --filter @workspace/atombeam-grid exec tsc -p tsconfig.json --noEmit
+pnpm --filter @workspace/guardianposse-grid exec tsc -p tsconfig.json --noEmit
 
 bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
   src/routes/governance-observer.preflight.integration.test.ts \
   src/routes/governance-observer.integration.test.ts \
   src/routes/pi-telemetry.legacy-key-guard.integration.test.ts
 
-pnpm --filter @workspace/atombeam-grid exec vitest run \
+pnpm --filter @workspace/guardianposse-grid exec vitest run \
   src/pages/ObserverBindingPreflightPanel.test.tsx
 ```
 

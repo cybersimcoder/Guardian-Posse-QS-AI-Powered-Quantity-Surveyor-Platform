@@ -121,3 +121,17 @@ repair without weakening governance.
 native launcher. Cloud-only ownership stays explicitly unavailable without a
 separate local adapter; never join owners by email. Source tests do not prove
 that a physical Mac's compiled API loaded the repaired bytes.
+
+## Human-account UI recovery is a bounded acceptance
+
+The operator confirmed that isolating provider-bound UI hooks and explicitly
+selecting local human-account mode restored the native sign-in/account-setup
+screen without adding Clerk keys.
+
+**Why:** A blank frontend did not justify restarting the working API, copying
+cloud credentials, recreating accounts, or enabling automatic operator access.
+
+**How to apply:** Preserve this bounded repair posture. Rendering the local
+account screen does not prove successful authentication, all-app navigation,
+cloud ownership, command authority, or full native workflow acceptance. It does
+not replace the separate default Hub-computer access policy.

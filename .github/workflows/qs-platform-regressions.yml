@@ -74,4 +74,4 @@ jobs:
       - name: Full QS and PCM interface regressions
         run: |
           pnpm --filter @workspace/guardian-qs exec vitest run
-          pnpm --filter @workspace/atombeam-grid exec vitest run
+          pnpm --filter @workspace/guardianposse-grid exec vitest run

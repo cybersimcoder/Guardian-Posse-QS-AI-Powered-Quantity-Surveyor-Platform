@@ -1,7 +1,7 @@
 /**
  * One-off runner: executes the REAL Verified Legal AI engine (runGemini) on the
  * AtomBeam × Energration legal-posture questions and writes a snapshot of the
- * actual engine output + audit trail to the atombeam-grid data file.
+ * actual engine output + audit trail to the guardianposse-grid data file.
  *
  * This is the live engine (source "ai"), NOT the curated fallback. If Gemini is
  * unavailable runGemini throws and we abort — we never write a curated result

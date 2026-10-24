@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("zo_client", ROOT / "artifacts/atombeam-grid/src/lib/zo-cloud-connect.py")
+spec = importlib.util.spec_from_file_location("zo_client", ROOT / "artifacts/guardianposse-grid/src/lib/zo-cloud-connect.py")
 client = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(client)
 ID = "109b1b7c-dab9-40e1-abed-000000000001"

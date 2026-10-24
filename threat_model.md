@@ -296,7 +296,7 @@ preimages and full trust files must not be requested by this cloud preflight.
   fingerprint scope guard in `artifacts/api-server/src/routes/pi-telemetry.ts`.
 - New read-only adapter:
   `artifacts/api-server/src/services/governanceBindingPreflight.ts`.
-- Browser: `artifacts/atombeam-grid/src/pages/ObserverBindingPreflightPanel.tsx`.
+- Browser: `artifacts/guardianposse-grid/src/pages/ObserverBindingPreflightPanel.tsx`.
 - Dev-only protocol: `scripts/governance-observer/binding_model.py` and its
   fixture signer. Do not expose these as a production binding service.
 

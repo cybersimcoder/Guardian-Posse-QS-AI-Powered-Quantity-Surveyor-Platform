@@ -153,7 +153,7 @@ async function getClerkIdentity(userId: string): Promise<ClerkIdentity | null> {
 // signed-in user's email must be on the shared allowlist (@workspace/admin-emails)
 // AND the account must have MFA (TOTP or backup codes) enrolled in Clerk. This is
 // the real, evidenced enforcement behind the "mfa-evidence" readiness artifact —
-// see artifacts/atombeam-grid/src/data/readiness.ts. It checks Clerk's own
+// see artifacts/guardianposse-grid/src/data/readiness.ts. It checks Clerk's own
 // `twoFactorEnabled` flag on every request (source of truth is Clerk, not a
 // cached claim), so disabling MFA in a user's account immediately locks out
 // admin access on the next request.

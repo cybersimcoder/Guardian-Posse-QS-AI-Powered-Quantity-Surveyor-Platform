@@ -6,7 +6,7 @@ file. Three equally-supported ways to use it, all calling the same pipeline:
 
 - **SDK** — one function call, embeddable in any Node/browser build.
 - **CLI** — `pnpm --filter @workspace/scripts run lwqp:verify`.
-- **Browser page** — `/lwqp-checkpoint` in `artifacts/atombeam-grid`.
+- **Browser page** — `/lwqp-checkpoint` in `artifacts/guardianposse-grid`.
 
 ## Quick start (SDK)
 

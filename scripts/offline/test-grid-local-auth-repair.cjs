@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { createRequire } = require("node:module");
-const { patchSources, installedSettings, localAccountSettings, verifyLocalApi } = require("../../artifacts/atombeam-grid/public/field-toolkit/grid-local-auth-repair.cjs");
+const { patchSources, installedSettings, localAccountSettings, verifyLocalApi } = require("../../artifacts/guardianposse-grid/public/field-toolkit/grid-local-auth-repair.cjs");
 
 test("bounded legacy source repair separates Clerk hooks and preserves local access checks", () => {
   const header = `export function Header() {
@@ -29,7 +29,7 @@ function AppWithClerk() {
   assert.match(result.app, /LOCAL_HUB_MODE \|\| import.meta.env.VITE_GP_AUTH_MODE === "local"/);
   assert.match(result.app, /<LocalHubAuthGate \/>/);
   const viteRequire = createRequire(require.resolve("vite", {
-    paths: [path.resolve("artifacts/atombeam-grid")],
+    paths: [path.resolve("artifacts/guardianposse-grid")],
   }));
   const esbuild = viteRequire("esbuild");
   for (const text of Object.values(result)) esbuild.transformSync(text, { loader: "tsx" });

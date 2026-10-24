@@ -148,7 +148,7 @@
     },
     {
       "id": "pi1-governance-grid-dashboard",
-      "bundlePath": "web/atombeam-grid/index.html",
+      "bundlePath": "web/guardianposse-grid/index.html",
       "kind": "file",
       "minimumBytes": 100,
       "scope": "GP Grid static entry; a page response does not prove a governance decision"

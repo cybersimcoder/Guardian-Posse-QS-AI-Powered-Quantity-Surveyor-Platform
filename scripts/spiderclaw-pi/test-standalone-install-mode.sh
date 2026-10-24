@@ -219,22 +219,22 @@ fi
 
 WEB_SOURCE="$TMP/web-source"
 WEB_ROOT="$TMP/web-root"
-mkdir -p "$WEB_SOURCE/guardian-qs" "$WEB_SOURCE/atombeam-grid" \
-  "$WEB_ROOT/guardianposse-grid/atombeam-grid"
+mkdir -p "$WEB_SOURCE/guardian-qs" "$WEB_SOURCE/guardianposse-grid" \
+  "$WEB_ROOT/guardianposse-grid/guardianposse-grid"
 printf '<html>qs</html>\n' > "$WEB_SOURCE/guardian-qs/index.html"
-printf '<html>grid</html>\n' > "$WEB_SOURCE/atombeam-grid/index.html"
-printf 'stale nested fixture\n' > "$WEB_ROOT/guardianposse-grid/atombeam-grid/stale.txt"
+printf '<html>grid</html>\n' > "$WEB_SOURCE/guardianposse-grid/index.html"
+printf 'stale nested fixture\n' > "$WEB_ROOT/guardianposse-grid/guardianposse-grid/stale.txt"
 if endpoints="$(bash "$MAPPER" "$WEB_SOURCE" "$WEB_ROOT")" &&
    endpoints_again="$(bash "$MAPPER" "$WEB_SOURCE" "$WEB_ROOT")" &&
    [ "$endpoints" = $'/\n/guardianposse-grid/' ] &&
    [ "$endpoints_again" = "$endpoints" ] &&
    grep -q 'grid' "$WEB_ROOT/guardianposse-grid/index.html" &&
-   [ ! -e "$WEB_ROOT/guardianposse-grid/atombeam-grid" ] &&
+   [ ! -e "$WEB_ROOT/guardianposse-grid/guardianposse-grid" ] &&
    grep -Fq 'location /guardianposse-grid/' "$SCRIPT_DIR/spiderclaw-nginx.conf" &&
    grep -Fq 'WEB_GATE_SURFACES' "$INSTALLER"; then
-  ok "atombeam-grid maps idempotently to nginx guardianposse-grid and its readiness probe"
+  ok "guardianposse-grid maps idempotently to nginx guardianposse-grid and its readiness probe"
 else
-  bad "atombeam-grid maps idempotently to nginx guardianposse-grid and its readiness probe"
+  bad "guardianposse-grid maps idempotently to nginx guardianposse-grid and its readiness probe"
 fi
 
 if grep -Fq -- '--standalone-extracted="$BUNDLE_ROOT"' "$SCRIPT_DIR/sovereignpi-standalone.sh" &&
