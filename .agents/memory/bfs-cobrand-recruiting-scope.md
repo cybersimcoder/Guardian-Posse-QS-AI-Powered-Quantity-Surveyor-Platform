@@ -5,6 +5,12 @@ description: Customer-approved branding placements and limits on the Talent Scou
 
 Use the supplied Brown Federal Services logo as the authoritative BFS artwork, preserving its full wordmark and proportions. The agreed co-brand placements are the Guardian QS header and Talent Scout landing hero; BFS white-label branding is an explicit choice for the selected authorized workspace, never a global override.
 
+Guardian Posse is the primary platform identity; retain Brown Federal Services as the visible approved co-brand. Guardian QS remains a product/workspace name, not a replacement parent brand.
+
+**Why:** The user explicitly asked to continue branding under Guardian Posse while still including Brown Federal Services.
+
+**How to apply:** Preserve the approved BFS placements and customer-specific branding rather than treating primary-brand consistency as a reason to remove BFS or rebrand every workspace.
+
 **Why:** On 2026-10-01 the user chose both placements and supplied the actual logo after an older mark had been used. Other white-label customers must retain their own chosen identities.
 
 **How to apply:** Do not substitute a generic BFS mark, redraw the logo, infer a corporate endorsement claim, or silently replace other customer logos when updating shared branding.

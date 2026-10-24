@@ -1083,7 +1083,7 @@ function RequestDemoModal({ onClose }: { onClose: () => void }) {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
           <div>
-            <p className="text-xs font-mono text-primary uppercase tracking-widest mb-0.5">Guardian Posse™ · Guardian QS</p>
+            <p className="text-xs font-mono text-primary uppercase tracking-widest mb-0.5">Guardian Posse™ · Guardian QS workspace</p>
             <h2 className="text-base font-black text-foreground">Request a Demo</h2>
           </div>
           <button

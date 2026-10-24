@@ -518,11 +518,11 @@ function AuthShell({
       <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full" style={{ background: "rgba(226,179,60,0.10)", filter: "blur(140px)" }} />
 
       <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-3 text-center">
-        <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-20 h-20 object-contain drop-shadow-lg" />
-        <span className="font-serif font-semibold text-xl tracking-tight text-white">Guardian QS</span>
+        <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-24 h-24 object-contain drop-shadow-lg" />
+        <span data-testid="text-auth-brand" className="font-serif font-semibold text-2xl tracking-tight text-white">Guardian Posse™</span>
         <span className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/50">
           <span className="h-1.5 w-1.5 rounded-full animate-pulse motion-reduce:animate-none" style={{ background: "#00C8A0" }} />
-          Guardian Posse™ · Nucleus PCM Verified
+          Secure sign-in · Guardian QS workspace
         </span>
       </a>
 

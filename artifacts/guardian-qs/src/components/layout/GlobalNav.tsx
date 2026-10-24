@@ -641,12 +641,12 @@ export function GlobalNav() {
               alt="Guardian Posse"
               className="w-7 h-7 object-contain"
             />
-            <div className="flex-col hidden sm:flex leading-tight">
-              <span className="font-display font-black text-sm tracking-wider leading-none">
+            <div className="flex flex-col leading-tight" data-testid="text-gp-wordmark">
+              <span className="font-display font-black text-xs sm:text-sm tracking-wider leading-none whitespace-nowrap">
                 <span className="text-primary">GUARDIAN</span>
                 <span className="text-white"> POSSE™</span>
               </span>
-              <span className="text-[8px] font-mono tracking-widest uppercase" style={{ color: "#F2A900" }}>
+              <span className="hidden sm:block text-[8px] font-mono tracking-widest uppercase" style={{ color: "#F2A900" }}>
                 gpcybersecurity.com
               </span>
             </div>
@@ -658,7 +658,7 @@ export function GlobalNav() {
               src={`${import.meta.env.BASE_URL}brown-federal-services-logo.png`}
               alt="Brown Federal Services"
               data-testid="img-bfs-logo"
-              className="h-9 w-auto max-w-[96px] sm:max-w-[120px] object-contain bg-black rounded"
+              className="h-9 w-auto max-w-[104px] sm:h-10 sm:max-w-[150px] object-contain bg-black rounded px-1"
             />
           </div>
 
