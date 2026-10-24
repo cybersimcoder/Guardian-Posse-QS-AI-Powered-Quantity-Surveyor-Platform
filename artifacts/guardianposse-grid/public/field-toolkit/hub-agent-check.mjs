@@ -83,19 +83,33 @@ export async function probeJson(api, suffix, predicate, fetcher = fetch) {
   }
 }
 
-function recentStorageDiagnostic(root) {
-  const file = path.join(root, "logs", "api-offline.log");
-  if (!fs.existsSync(file)) return { observed: false };
+function recentServerDiagnostic(root) {
+  const configured = literal(path.join(root, ".env.offline"), "GP_LOG_DIR");
+  // The native launcher defaults to .nucleus/logs, not root/logs. Never evaluate
+  // shell expressions in an override or expand an arbitrary configuration value.
+  if (configured && (!path.isAbsolute(configured) || /[$`\r\n]/.test(configured))) {
+    return { observed: false, note: "Configured log directory needs explicit operator review; no shell expression was evaluated." };
+  }
+  const file = path.join(configured || path.join(root, ".nucleus", "logs"), "api-server.log");
+  if (!fs.existsSync(file)) return { observed: false, note: "Selected native API log not found; absence is not a diagnosis." };
   const stat = fs.statSync(file);
   if (!stat.isFile()) return { observed: false };
   const size = Math.min(stat.size, 65536), buffer = Buffer.alloc(size);
   const fd = fs.openSync(file, "r");
   try { fs.readSync(fd, buffer, 0, size, stat.size - size); } finally { fs.closeSync(fd); }
   // Only a classification leaves the machine; never emit raw logs or session data.
-  const match = buffer.toString("utf8").match(/column\s+"?(os|agent_ip|qualification_hash)"?[^\r\n]*does not exist/i);
+  const errorLine = buffer.toString("utf8").split(/\r?\n/).reverse()
+    .find(line => /\[API Error\]|\[LSOA\] session error/.test(line));
+  const match = errorLine?.match(/column\s+"?(os|agent_ip|qualification_hash)"?[^\r\n]*does not exist/i);
+  const authPattern = errorLine && /clerk/i.test(errorLine) &&
+    /missing\s+(?:publishable|secret)\s*key|(?:publishable|secret)\s*key.{0,80}(?:missing|required|not found)/i.test(errorLine);
+  if (authPattern) return {
+    observed: true, classification: "BROWSER_AUTH_CONFIGURATION_TEXT_PATTERN",
+    historical: true, note: "Latest recognized error line in the bounded log tail only. Pattern is not proof of the current request's cause; no key values or raw logs were emitted.",
+  };
   return match
     ? { observed: true, classification: "LEGACY_SESSION_COLUMN_MISSING", column: match[1].toLowerCase(), historical: true, note: "Recent log tail only; this is not proof the error is still current." }
-    : { observed: false, note: "No recognized missing-column message in the bounded log tail; cause remains unknown." };
+    : { observed: Boolean(errorLine), classification: errorLine ? "UNCLASSIFIED_SERVER_ERROR" : "NO_MATCHING_ERROR_LINE", historical: true, note: "Cause remains unknown. No raw logs were emitted." };
 }
 
 export async function checkHub({ root, apiUrl, agentConfig }, fetcher = fetch) {
@@ -113,7 +127,14 @@ export async function checkHub({ root, apiUrl, agentConfig }, fetcher = fetch) {
     return report;
   }
   report.agentConfiguration = inspectAgentConfig(agentConfig, api);
-  report.recentStorageDiagnostic = recentStorageDiagnostic(root);
+  const mode = literal(path.join(root, ".env.offline"), "GP_AUTH_MODE");
+  report.configuredIdentityMode = mode === "local" ? "local" : mode ? "other" : "not_declared";
+  report.identityModeScope = "Selected configuration file only; not proof of the running process environment.";
+  report.recentServerDiagnostic = recentServerDiagnostic(root);
+  // Keep the earlier v1 storage-only field without promoting other patterns to
+  // a database diagnosis.
+  report.recentStorageDiagnostic = report.recentServerDiagnostic.classification === "LEGACY_SESSION_COLUMN_MISSING"
+    ? report.recentServerDiagnostic : { observed: false, note: "No classified missing-column signal; storage cause remains unverified." };
   report.checks = await Promise.all([
     probeJson(api, "/health", data => data?.status === "ok", fetcher),
     probeJson(api, "/platform/setup-status", data => data?.setupComplete === true, fetcher),

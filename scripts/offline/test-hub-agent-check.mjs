@@ -56,6 +56,45 @@ test("a legacy missing endpoint, server failure and fallback HTML fail explicitl
   assert.equal((await probeJson(api, "/health", () => true, async () => new Response("<html>UI</html>"))).ok, false);
 });
 
+test("native log classification uses the launcher's real default and never emits log contents", async () => {
+  const f = fixture();
+  try {
+    const directory = path.join(f.root, ".nucleus", "logs");
+    fs.mkdirSync(directory, { recursive: true });
+    const file = path.join(directory, "api-server.log");
+    const fetcher = async () => new Response("", { status: 404 });
+    fs.writeFileSync(file, "[API Error] @clerk/express: Missing publishableKey. never-print-this\n");
+    const auth = await checkHub({ root: f.root, agentConfig: f.config }, fetcher);
+    assert.equal(auth.recentServerDiagnostic.classification, "BROWSER_AUTH_CONFIGURATION_TEXT_PATTERN");
+    assert.equal(auth.recentServerDiagnostic.historical, true);
+    assert.equal(auth.configuredIdentityMode, "not_declared");
+    assert.ok(!JSON.stringify(auth).includes("never-print-this"));
+    fs.writeFileSync(file, "[API Error] @clerk/express: Missing publishableKey.\n[LSOA] session error: column \"os\" does not exist\n");
+    const storage = await checkHub({ root: f.root, agentConfig: f.config }, fetcher);
+    assert.equal(storage.recentServerDiagnostic.classification, "LEGACY_SESSION_COLUMN_MISSING");
+    assert.equal(storage.recentServerDiagnostic.column, "os");
+  } finally { f.cleanup(); }
+});
+
+test("explicit log directory is honored without evaluating shell configuration", async () => {
+  const f = fixture();
+  try {
+    const directory = path.join(f.root, "selected-logs");
+    fs.mkdirSync(directory);
+    fs.writeFileSync(path.join(directory, "api-server.log"), "[API Error] unidentified never-print-this\n");
+    fs.appendFileSync(path.join(f.root, ".env.offline"), `GP_LOG_DIR="${directory}"\nGP_AUTH_MODE=local\n`);
+    const fetcher = async () => new Response("", { status: 404 });
+    const result = await checkHub({ root: f.root, agentConfig: f.config }, fetcher);
+    assert.equal(result.configuredIdentityMode, "local");
+    assert.equal(result.recentServerDiagnostic.classification, "UNCLASSIFIED_SERVER_ERROR");
+    assert.ok(!JSON.stringify(result).includes("never-print-this"));
+    fs.writeFileSync(path.join(f.root, ".env.offline"), "PORT=18080\nGP_LOG_DIR=$(forbidden-command)\n");
+    const invalid = await checkHub({ root: f.root, agentConfig: f.config }, fetcher);
+    assert.equal(invalid.recentServerDiagnostic.observed, false);
+    assert.match(invalid.recentServerDiagnostic.note, /no shell expression was evaluated/);
+  } finally { f.cleanup(); }
+});
+
 test("downloadable checker is byte-identical to its maintained source", () => {
   assert.deepEqual(fs.readFileSync(new URL("./hub-agent-check.mjs", import.meta.url)),
     fs.readFileSync(new URL("../../artifacts/guardianposse-grid/public/field-toolkit/hub-agent-check.mjs", import.meta.url)));
