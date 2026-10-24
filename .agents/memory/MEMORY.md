@@ -29,7 +29,7 @@
 - [Cross-artifact linking + edge verification gate](cross-artifact-linking.md) — root-mounted Guardian QS links omit `/guardian-qs`; outer path normalization does not fix gated routes.
 - [OTP durable store atomicity + Sprint DB migration](otp-durable-store-atomicity.md) — SELECT…FOR UPDATE; drizzle-kit push is interactive; use raw SQL via tsx temp file.
 - [KAIROS authorship + brand boundary + AtomBeam rebrand](kairos-attribution.md) — KAIROS=Chris Grauel/Ark-Tos; gpcyber=Kojie Collins; GP™ lead brand; Energration removed front-facing; abcodec identifiers kept.
-- [AtomBeam vs GP ownership + brand guard rules](atombeam-gp-ownership-split.md) — guardianposse-grid IS GP's own product (dir name "atombeam-grid" is legacy); NeurPac=AtomBeam codec (3rd-party, IP never delivered); 4-check brand guard script.
+- [GP Grid ownership and namespace](atombeam-gp-ownership-split.md) — GP owns Grid; require guardianposse-grid internally and publicly, with coordinated migration and truthful vendor attribution.
 - [Nucleus vs NeurPac IP boundary](nucleus-neurpac-boundary.md) — Nucleus is GP's own compression engine; NeurPac is AtomBeam's (never delivered); AtomBeam holds the codec patents, NOT GP; Nucleus uses "compression" not "compaction"; codewords are 4–12 bit not 3–10 bit.
 - [Clerk trust and runtime boundaries](clerk-boundaries-index.md) — live MFA, verified browser telemetry, preview proxy isolation, API-session identity and React coupling.
 - [Partner showcase confidentiality + team capability matrix](partner-showcase-confidentiality.md) — never publish confidential investor PDF; /team data-driven via team.ts TEAM; required `basis` field.

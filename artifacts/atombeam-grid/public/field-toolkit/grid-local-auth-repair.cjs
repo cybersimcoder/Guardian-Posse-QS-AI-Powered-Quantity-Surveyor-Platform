@@ -104,7 +104,13 @@ function run(root) {
   ordinary(publicDir, true);
   const header = fs.readFileSync(headerFile, "utf8"), app = fs.readFileSync(appFile, "utf8");
   if (sha(header) !== EXPECTED.header || sha(app) !== EXPECTED.app) {
-    throw Error("Source hashes differ from the reported Mac. Nothing changed; do not force this repair.");
+    const snapshot = { headerHash: sha(header), appHash: sha(app) };
+    try { patchSources(header, app); snapshot.patchShape = "recognized"; }
+    catch (error) { snapshot.patchShape = error.message; }
+    try { snapshot.installedSettings = installedSettings(publicDir); }
+    catch (error) { snapshot.installedSettings = error.message; }
+    console.log("ACTIVE GRID SNAPSHOT: " + JSON.stringify(snapshot));
+    throw Error("Active source hashes differ from the previously reported checkout. No source or UI files changed. Return the ACTIVE GRID SNAPSHOT line; do not force this repair.");
   }
   const settings = installedSettings(publicDir);
   const patched = patchSources(header, app); // All source assertions precede writes.

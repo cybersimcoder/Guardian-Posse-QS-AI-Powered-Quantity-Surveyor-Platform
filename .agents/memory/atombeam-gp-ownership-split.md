@@ -5,6 +5,22 @@ description: Corrected ownership: guardianposse-grid is GP's own PCM^RTOS produc
 
 ## Core ownership facts (corrected 2026-08-08)
 
+## Required Guardian Posse Grid namespace
+
+The user explicitly requires `guardianposse-grid` as the product's internal as
+well as public namespace. Retaining the former vendor-derived directory and
+package name is not an acceptable permanent branding exception.
+
+**Why:** Guardian Posse Grid is GP's own product, not AtomBeam's. The user
+rejected the legacy namespace continuing to appear in installation and repair
+work.
+
+**How to apply:** Coordinate directory, package, artifact registration, build,
+installer and diagnostic references together. Never rename a live Mac runtime
+folder as a cosmetic edit, invalidate historical signed evidence, or change
+truthful third-party license attribution. Any legacy installed-path adapter is
+a bounded migration mechanism, not the canonical product identity.
+
 - **`artifacts/atombeam-grid`** is **GP's own** PCM^RTOS grid product.
   - The directory name `atombeam-grid` is a legacy artefact from the original AtomBeam codec demo.
   - The live artifact now serves at `/guardianposse-grid/` (confirmed in artifact.toml).
