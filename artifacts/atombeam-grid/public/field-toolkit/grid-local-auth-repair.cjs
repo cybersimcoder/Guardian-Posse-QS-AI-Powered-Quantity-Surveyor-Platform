@@ -9,7 +9,7 @@ const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 const EXPECTED = {
   header: "b07d667e0e34d516b959026020b50da93c7dce37f96989860c1560b8fd76599c",
-  app: "8650cb944da3d0e1fa03940f3497f1c35784cb0e1bfd5652f984a860e068cd7e",
+  app: "554725125cdbc862acd6cebb53d805a80d82b82f2cf6a6ac30ce0d4638dd701e",
 };
 const sha = text => crypto.createHash("sha256").update(text).digest("hex");
 function once(text, pattern, replacement, label) {
@@ -85,6 +85,43 @@ function installedSettings(publicDir) {
   }
   return { apiPort, operator };
 }
+function localAccountSettings(args) {
+  if (!args.length) return null;
+  const match = args[1]?.match(/^--api-port=([1-9]\d{0,4})$/);
+  if (args.length !== 2 || args[0] !== "--local-account" || !match || +match[1] > 65535) {
+    throw Error("Expected --local-account --api-port=<configured API port>; nothing changed.");
+  }
+  // Explicit human-account UI mode, not a guessed machine-operator policy.
+  return { apiPort: match[1], operator: "disabled" };
+}
+async function verifyLocalApi(apiPort, fetcher = fetch) {
+  if (!/^[1-9]\d{0,4}$/.test(apiPort) || +apiPort > 65535) throw Error("Invalid local API port.");
+  const response = await fetcher(`http://127.0.0.1:${apiPort}/api/platform/setup-status`, {
+    method: "GET", redirect: "error", signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok || !response.headers.get("content-type")?.includes("application/json") || !response.body) {
+    throw Error("The configured local account API did not return JSON successfully; no source or UI files changed.");
+  }
+  const reader = response.body.getReader(), chunks = [];
+  let length = 0;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    length += value.length;
+    if (length > 65536) {
+      await reader.cancel();
+      throw Error("Unexpected local API response size; no source or UI files changed.");
+    }
+    chunks.push(value);
+  }
+  let body;
+  try { body = JSON.parse(Buffer.concat(chunks).toString("utf8")); }
+  catch { throw Error("Invalid local account API response; no source or UI files changed."); }
+  if (typeof body?.setupComplete !== "boolean") {
+    throw Error("The configured port did not return the local account setup contract; no source or UI files changed.");
+  }
+  return { setupComplete: body.setupComplete };
+}
 function ordinary(file, directory = false) {
   const stat = fs.lstatSync(file);
   if (stat.isSymbolicLink() || fs.realpathSync(file) !== path.resolve(file) ||
@@ -92,7 +129,7 @@ function ordinary(file, directory = false) {
     throw Error("Unexpected file or directory type; nothing changed.");
   }
 }
-function run(root) {
+async function run(root, args = []) {
   if (process.platform !== "darwin") throw Error("This field repair is for the reported Mac only.");
   const realRoot = fs.realpathSync(root);
   if (path.resolve(root) !== realRoot) throw Error("Use the physical repository path, not a symlink.");
@@ -112,8 +149,12 @@ function run(root) {
     console.log("ACTIVE GRID SNAPSHOT: " + JSON.stringify(snapshot));
     throw Error("Active source hashes differ from the previously reported checkout. No source or UI files changed. Return the ACTIVE GRID SNAPSHOT line; do not force this repair.");
   }
-  const settings = installedSettings(publicDir);
+  const selected = localAccountSettings(args);
+  const settings = selected ?? installedSettings(publicDir);
   const patched = patchSources(header, app); // All source assertions precede writes.
+  const accountState = await verifyLocalApi(settings.apiPort);
+  console.log("Local account API responded. No accounts or authentication settings were changed.");
+  if (!accountState.setupComplete) console.log("Local account setup is incomplete; the UI may open account setup rather than sign-in.");
   const tools = spawnSync("pnpm", ["--version"], { cwd: realRoot, encoding: "utf8", timeout: 10000 });
   if (tools.error || tools.status !== 0) throw Error("pnpm is unavailable; nothing changed.");
   const backup = fs.mkdtempSync(path.join(grid, "dist/grid-auth-backup-"));
@@ -124,7 +165,9 @@ function run(root) {
   try {
     fs.writeFileSync(headerFile, patched.header);
     fs.writeFileSync(appFile, patched.app);
-    console.log(`Building only Grid; preserving API port ${settings.apiPort} and operator mode ${settings.operator}.`);
+    console.log(selected
+      ? `Building only Grid for API port ${settings.apiPort}, local-account sign-in, and no automatic operator access.`
+      : `Building only Grid; preserving API port ${settings.apiPort} and operator mode ${settings.operator}.`);
     const result = spawnSync("pnpm", ["--filter", "@workspace/atombeam-grid", "exec",
       "vite", "build", "--config", "vite.config.ts", "--outDir", stage, "--emptyOutDir"], {
       cwd: realRoot, stdio: "inherit", timeout: 300000, detached: true,
@@ -167,8 +210,8 @@ function run(root) {
     if (!newUiInstalled && fs.existsSync(stage)) fs.rmSync(stage, { recursive: true });
   }
 }
-module.exports = { patchSources, installedSettings };
+module.exports = { patchSources, installedSettings, localAccountSettings, verifyLocalApi };
 if (require.main === module) {
-  try { run(process.cwd()); }
-  catch (error) { console.error(`STOP: ${error.message}`); process.exitCode = 1; }
+  run(process.cwd(), process.argv.slice(2))
+    .catch(error => { console.error(`STOP: ${error.message}`); process.exitCode = 1; });
 }
