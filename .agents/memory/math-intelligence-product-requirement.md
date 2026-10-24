@@ -7,6 +7,19 @@ The product's governance and cybersecurity decisions must continue using its
 mathematical and intelligence layers. Verify actual decision-path connections,
 not merely the presence of those layers in menus or capability copy.
 
+The operator explicitly includes Nucleus encoder, codebooks, decoder, VeriGate,
+AI Governor and AI Gov^rnd in the connected-tool requirement. Bridges must stay
+within the applicable regulatory and project requirement scope.
+
+**Why:** The operator asked to continue on working logic and connections,
+with all tools checking in and working together, rather than adding navigation.
+
+**How to apply:** Independent tool check-ins are observability, not proof of one
+governed operation. Require shared operation/payload bindings, the approved
+project baseline, current authority, verification and retained readback before
+claiming end-to-end completion. Candidate engineering crosswalks never establish
+requirement applicability or compliance.
+
 The operator reports a prior sovereign144.com math-engine connection and wants
 the platforms reconnected with gpcybersecurity.com and their relays for
 real-time PCM governance. Treat the historical connection as operator-reported,

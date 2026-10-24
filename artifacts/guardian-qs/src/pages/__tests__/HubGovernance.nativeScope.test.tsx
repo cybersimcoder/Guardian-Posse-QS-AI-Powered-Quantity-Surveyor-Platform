@@ -19,6 +19,9 @@ vi.mock("@/components/HubGovernanceTelemetry", () => ({
 vi.mock("@/components/NativeBridgeResults", () => ({
   NativeBridgeResults: () => <div data-testid="native-bridge-view" />,
 }));
+vi.mock("@/components/GovernedConnections", () => ({
+  GovernedConnections: () => <div data-testid="governed-connections-view" />,
+}));
 vi.mock("@/components/GpRelayTelemetry", () => ({
   GpRelayTelemetry: () => <div data-testid="gp-read-only-view" />,
 }));
@@ -81,6 +84,9 @@ describe("native operator source separation", () => {
     render(<HubGovernance />);
     const select = (name: string) => fireEvent.mouseDown(screen.getByRole("tab", { name }), { button: 0, ctrlKey: false });
     expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
+    select("Connections");
+    expect(within(screen.getByRole("tabpanel")).getByTestId("governed-connections-view")).toBeTruthy();
+    select("Telemetry");
     expect(within(screen.getByRole("tabpanel")).getByTestId("gp-read-only-view")).toBeTruthy();
     select("Pi & Network");
     expect(screen.getByRole("tab", { name: "Pi & Network" }).getAttribute("aria-selected")).toBe("true");

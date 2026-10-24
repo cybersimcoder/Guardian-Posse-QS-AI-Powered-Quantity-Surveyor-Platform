@@ -12,6 +12,7 @@ import { LocalPiGovernanceTelemetry } from "@/components/LocalPiGovernanceTeleme
 import { isOfflineMode } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
 import { GpRelayTelemetry } from "@/components/GpRelayTelemetry";
+import { GovernedConnections } from "@/components/GovernedConnections";
 
 function OperatorView({ localAccount = false }: { localAccount?: boolean }) {
   const [workspace, setWorkspace] = useState("telemetry");
@@ -69,11 +70,15 @@ function OperatorView({ localAccount = false }: { localAccount?: boolean }) {
             : "Hosted/Clerk build: these reads describe the configured API server, not your physical Mac. To view Mac-local activity, open the installed Guardian QS on the Mac and sign in with its local account."}
         </p>
         <Tabs value={workspace} onValueChange={setWorkspace}>
-          <TabsList aria-label="Mac Hub operator workspaces" className="grid h-auto w-full grid-cols-3 bg-slate-900">
+          <TabsList aria-label="Mac Hub operator workspaces" className="grid h-auto w-full grid-cols-2 gap-1 bg-slate-900 sm:grid-cols-4">
+            <TabsTrigger value="connections" className="whitespace-normal data-[state=active]:bg-cyan-800 data-[state=active]:text-white">Connections</TabsTrigger>
             <TabsTrigger value="telemetry" className="whitespace-normal data-[state=active]:bg-cyan-800 data-[state=active]:text-white">Telemetry</TabsTrigger>
             <TabsTrigger value="network" className="whitespace-normal data-[state=active]:bg-cyan-800 data-[state=active]:text-white">Pi &amp; Network</TabsTrigger>
             <TabsTrigger value="governance" className="whitespace-normal data-[state=active]:bg-cyan-800 data-[state=active]:text-white">Governance</TabsTrigger>
           </TabsList>
+          <TabsContent value="connections" forceMount hidden={workspace !== "connections"} className="space-y-4">
+            <GovernedConnections />
+          </TabsContent>
           <TabsContent value="telemetry" forceMount hidden={workspace !== "telemetry"} className="space-y-4">
             <h2 className="text-lg font-semibold text-cyan-200">Telemetry &amp; retained observations</h2>
             <p className="text-sm text-slate-400">Nucleus compression, local LSOA runtime and relay readbacks. Connection state alone does not verify a complete governance chain.</p>
