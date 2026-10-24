@@ -198,7 +198,7 @@ describe("Hub homepage — smoke", () => {
     expect(screen.getByTestId("home-full-library")).toBeTruthy();
   });
 
-  it("shows both partnership marks flanking the AI Governer shield", () => {
+  it("keeps Guardian Posse primary with the approved BFS secondary mark", () => {
     render(<Hub />);
 
     const alliance = screen.getByTestId("landing-brand-alliance");
@@ -206,7 +206,9 @@ describe("Hub homepage — smoke", () => {
     expect(alliance.getAttribute("aria-label")).toContain("Brown Federal Services");
     expect(allianceQueries.getByAltText("Guardian Posse").getAttribute("src")).toMatch(/guardian-posse-logo\.png$/);
     expect(allianceQueries.getByAltText("Brown Federal Services").getAttribute("src")).toMatch(/brown-federal-services-logo\.png$/);
-    expect(allianceQueries.getByText("AI Governer™")).toBeTruthy();
+    expect(allianceQueries.getByTestId("landing-bfs-secondary").contains(
+      allianceQueries.getByAltText("Brown Federal Services"),
+    )).toBe(true);
     expect(allianceQueries.queryByText("AI Governer™ Certified")).toBeNull();
   });
 

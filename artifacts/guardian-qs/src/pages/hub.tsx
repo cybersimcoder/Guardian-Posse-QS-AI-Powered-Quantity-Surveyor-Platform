@@ -1233,12 +1233,13 @@ export default function Hub() {
           GUARDIAN POSSE™ × BROWN FEDERAL SERVICES AI — Hero Banner
           "From FDE graduation to governed nuclear deployment — in one install."
       ════════════════════════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden border-b border-cyan-500/25 bg-[#010c10] cursor-default">
+      <section data-testid="landing-hero" className="evidence-brand relative overflow-hidden border-b border-border/50 bg-[#0f172a] cursor-default">
         {/* Grid backdrop — fills the full card */}
-        <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute inset-0 pointer-events-none opacity-35" data-testid="landing-pcm-layer">
           <PcmCellGrid maxHeight={900} />
           <PcmGovernanceSchematic />
         </div>
+        <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#0f172a] via-[#0f172a]/80 to-transparent" />
         {/* Ambient glow */}
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[320px] rounded-full bg-cyan-500/8 blur-3xl" />
@@ -1251,74 +1252,44 @@ export default function Hub() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08 }}
-            className="text-center mb-6"
+            className="mb-6"
           >
-            <h1 className="text-4xl sm:text-6xl font-display font-extrabold tracking-tight text-foreground leading-none">
-              Guardian Posse™
-            </h1>
-
-            {/* The partnership marks flank the AI Governer shield on the landing page. */}
             <div
-              className="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-8 my-5"
+              className="flex flex-wrap items-center gap-x-5 gap-y-3 mb-8"
               data-testid="landing-brand-alliance"
-              aria-label="Guardian Posse and Brown Federal Services around the AI Governer shield"
+              aria-label="Guardian Posse with Brown Federal Services"
             >
-              <div className="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-2xl border border-cyan-500/25 bg-[#061923]/90 p-2 shadow-[0_0_28px_rgba(0,229,255,0.12)]">
+              <div className="flex items-center gap-3">
                 <img
                   src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
                   alt="Guardian Posse"
-                  className="h-full w-full object-contain"
+                  className="h-14 w-14 sm:h-16 sm:w-16 object-contain"
                 />
+                <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary">
+                  <Shield className="w-4 h-4" /> Guardian Posse™ · Guardian QS workspace
+                </p>
               </div>
-
-              {/* AI Governer product mark — not a certification claim */}
-              <div className="relative flex flex-col items-center">
-                <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
-                  <div className="absolute inset-0 rounded-full bg-cyan-500/10 blur-xl" />
-                  <svg viewBox="0 0 64 72" className="w-full h-full drop-shadow-[0_0_18px_rgba(0,229,255,0.55)]" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M32 2 L60 14 L60 38 C60 54 46 66 32 70 C18 66 4 54 4 38 L4 14 Z" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.7)" strokeWidth="1.5"/>
-                    <path d="M32 10 L52 19 L52 38 C52 50 42 59 32 63 C22 59 12 50 12 38 L12 19 Z" fill="rgba(0,229,255,0.05)" stroke="rgba(0,229,255,0.3)" strokeWidth="1"/>
-                    <path d="M22 36 L28 42 L42 28" stroke="rgba(0,229,255,1)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    <circle cx="32" cy="22" r="3" fill="rgba(0,229,255,0.6)"/>
-                    <circle cx="32" cy="22" r="5" fill="none" stroke="rgba(0,229,255,0.3)" strokeWidth="1"/>
-                  </svg>
-                </div>
-                <div className="mt-1 flex flex-col items-center gap-0.5">
-                  <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-cyan-300 font-bold">AI Governer™</span>
-                  <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-cyan-400/60">Gov<sup>rnd</sup> · PCM^RTOS Cyberstack</span>
-                </div>
-              </div>
-
-              <div className="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-2xl border border-blue-400/25 bg-[#061923]/90 p-2 shadow-[0_0_28px_rgba(38,128,232,0.14)]">
+              <span aria-hidden="true" className="hidden sm:block h-8 w-px bg-border" />
+              <div className="flex items-center gap-3" data-testid="landing-bfs-secondary">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">With</span>
                 <img
                   src={`${import.meta.env.BASE_URL}brown-federal-services-logo.png`}
                   alt="Brown Federal Services"
-                  className="h-full w-full object-contain"
+                  className="h-10 sm:h-11 w-auto max-w-[170px] object-contain rounded bg-black px-1.5"
                 />
               </div>
             </div>
-
-            {/* Bottom brand: × Brown Federal Services AI */}
-            <h2 className="text-2xl sm:text-4xl font-display font-bold tracking-tight leading-none">
-              <span className="text-cyan-400">AI Governance · AI Cybersecurity</span>
-            </h2>
+            <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-foreground leading-[1.04] max-w-3xl">
+              AI governance and AI cybersecurity, with the{" "}
+              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>evidence</span> kept.
+            </h1>
           </motion.div>
 
-          {/* ── Subtitle ── */}
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.22 }}
-            className="text-center text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-7 leading-relaxed"
-          >
-            Two focus areas: AI Governance and AI Cybersecurity
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.28 }}
-            className="text-center text-sm text-muted-foreground/80 max-w-2xl mx-auto -mt-4 mb-7 leading-relaxed italic"
+            className="text-lg text-muted-foreground max-w-2xl mb-8 leading-relaxed"
           >
             Govern AI actions, retain their evidence and review cybersecurity signals in one connected workspace.
           </motion.p>
@@ -1328,9 +1299,9 @@ export default function Hub() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.38 }}
-            className="flex flex-wrap items-center justify-center gap-3"
+            className="flex flex-col sm:flex-row sm:flex-wrap gap-3"
           >
-            <a href={resolveHubUrl("/ai-governance-evidence/")} data-testid="hero-ai-governance-evidence" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cyan-500 text-background font-bold text-sm hover:bg-cyan-400 transition-colors">
+            <a href={resolveHubUrl("/ai-governance-evidence/")} data-testid="hero-ai-governance-evidence" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors">
               <ShieldCheck className="w-4 h-4" />
               AI Governance Evidence
             </a>
@@ -1354,15 +1325,15 @@ export default function Hub() {
 
       <section className="relative z-[1] border-b border-border/40" data-testid="home-pillars">
         <div className="mx-auto max-w-5xl px-5 sm:px-8 py-12 grid md:grid-cols-2 gap-6">
-          <div className="rounded-xl border border-indigo-400/30 bg-card/40 p-7">
+          <div className="rounded-xl border border-cyan-400/30 bg-[#111c33] shadow-lg shadow-black/30 p-7">
             <h2 className="text-2xl font-display font-bold mb-2">AI Governance</h2>
             <p className="text-sm text-foreground/75 leading-relaxed mb-5">Policy checks, explicit approval and retained receipts for governed actions. Open the evidence workspace to collect and review their provenance.</p>
             <div className="flex flex-wrap gap-3">
-              <a href={resolveHubUrl("/ai-governance-evidence/")} data-testid="link-ai-governance-evidence" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-500 text-background font-bold text-sm hover:bg-cyan-400">AI Governance Evidence <ArrowRight className="w-4 h-4" /></a>
+              <a href={resolveHubUrl("/ai-governance-evidence/")} data-testid="link-ai-governance-evidence" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90">AI Governance Evidence <ArrowRight className="w-4 h-4" /></a>
               <button type="button" onClick={() => setGovModalOpen(true)} data-testid="button-open-ai-governer" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-cyan-500/40 text-cyan-300 text-sm font-semibold hover:bg-cyan-500/10">Launch AI Governer</button>
             </div>
           </div>
-          <div className="rounded-xl border border-emerald-400/30 bg-card/40 p-7">
+          <div className="rounded-xl border border-cyan-400/30 bg-[#111c33] shadow-lg shadow-black/30 p-7">
             <h2 className="text-2xl font-display font-bold mb-2">AI Cybersecurity</h2>
             <p className="text-sm text-foreground/75 leading-relaxed mb-5">Document audit, scope-bound testing, and evidence collection on customer-owned infrastructure. Readiness is stated per product.</p>
             <div className="flex flex-wrap gap-3">
@@ -1371,19 +1342,19 @@ export default function Hub() {
             </div>
           </div>
         </div>
-        <div className="mx-auto max-w-5xl px-5 sm:px-8 pb-8 flex flex-wrap gap-3 justify-center">
-          <a href={resolveHubUrl("/sovereign-wl-composer/launch")} data-testid="link-customer-workspaces" className="text-xs font-mono px-3 py-1.5 rounded border border-border/40 text-muted-foreground hover:text-cyan-300">Customer workspaces</a>
-          <button type="button" onClick={() => setDemoOpen(true)} data-testid="button-request-demo" className="text-xs font-mono px-3 py-1.5 rounded border border-border/40 text-muted-foreground hover:text-cyan-300">Request a demo</button>
-          <button type="button" onClick={() => setStackOpen(true)} data-testid="button-view-platform-map" className="text-xs font-mono px-3 py-1.5 rounded border border-border/40 text-muted-foreground hover:text-cyan-300">View Platform Map</button>
-          <button type="button" onClick={() => setShowLibrary(v => !v)} aria-expanded={showLibrary} data-testid="button-toggle-library" className="text-xs font-mono px-3 py-1.5 rounded border border-border/40 text-muted-foreground hover:text-cyan-300">
+        <div data-testid="home-action-row" className="mx-auto max-w-5xl px-5 sm:px-8 pb-8"><div className="flex flex-wrap gap-3 justify-center rounded-xl border border-border bg-[#0f172a] p-4">
+          <a href={resolveHubUrl("/sovereign-wl-composer/launch")} data-testid="link-customer-workspaces" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">Customer workspaces</a>
+          <button type="button" onClick={() => setDemoOpen(true)} data-testid="button-request-demo" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">Request a demo</button>
+          <button type="button" onClick={() => setStackOpen(true)} data-testid="button-view-platform-map" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">View Platform Map</button>
+          <button type="button" onClick={() => setShowLibrary(v => !v)} aria-expanded={showLibrary} data-testid="button-toggle-library" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">
             {showLibrary ? "Hide platform navigation" : "Show platform navigation"}
           </button>
-        </div>
+        </div></div>
       </section>
 
       {showLibrary && (
         <section data-testid="home-full-library" className="relative z-[1] border-b border-border/40">
-          <div className="mx-auto max-w-5xl px-5 sm:px-8 py-10 space-y-8">
+          <div className="mx-auto max-w-5xl px-5 sm:px-8 py-10"><div data-testid="home-library-surface" className="space-y-8 rounded-xl border border-border bg-[#0f172a] p-5 sm:p-7 shadow-lg shadow-black/30 [&_a]:text-slate-100 [&_h2]:text-slate-300">
             <div>
               <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Platform navigation</h2>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -1403,7 +1374,7 @@ export default function Hub() {
                   { label: "Talent Scout", href: "/talent-scout/" },
                   { label: "Desktop Agent", href: "/lsoa-desktop-agent/" },
                 ].map((l) => (
-                  <a key={l.href} href={resolveHubUrl(l.href)} data-testid={l.id ?? `link-tool-${l.href.replace(/\W+/g, "-")}`} className="rounded-lg border border-border/40 px-3 py-2 text-sm text-foreground/80 hover:border-cyan-500/50 hover:text-cyan-300">
+                  <a key={l.href} href={resolveHubUrl(l.href)} data-testid={l.id ?? `link-tool-${l.href.replace(/\W+/g, "-")}`} className="rounded-lg border border-border bg-[#162036] px-3 py-2 text-sm text-foreground hover:border-cyan-500/50 hover:text-cyan-300">
                     {l.label}
                   </a>
                 ))}
@@ -1424,7 +1395,7 @@ export default function Hub() {
                   { label: "Brown Federal Services", fn: () => setBfsModalOpen(true) },
                   ...(isAdmin ? [{ label: "Installer", fn: () => setInstallerModalOpen(true) }] : []),
                 ].map((b) => (
-                  <button key={b.label} type="button" onClick={b.fn} className="rounded-lg border border-border/40 px-3 py-2 text-sm text-foreground/80 hover:border-cyan-500/50 hover:text-cyan-300">
+                  <button key={b.label} type="button" onClick={b.fn} className="rounded-lg border border-border bg-[#162036] px-3 py-2 text-sm text-foreground hover:border-cyan-500/50 hover:text-cyan-300">
                     {b.label}
                   </button>
                 ))}
@@ -1433,7 +1404,7 @@ export default function Hub() {
             <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-cyan-300 hover:underline">
               <CalendarDays className="h-4 w-4" /> Book a 30-minute call
             </a>
-          </div>
+          </div></div>
         </section>
       )}
 

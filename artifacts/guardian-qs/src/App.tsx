@@ -368,15 +368,15 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
   },
   variables: {
-    colorPrimary: "hsl(43 74% 56%)",
+    colorPrimary: "hsl(189 100% 50%)",
     colorForeground: "hsl(0 0% 100%)",
     colorMutedForeground: "hsl(215 25% 75%)",
     colorDanger: "hsl(0 84% 60%)",
-    colorBackground: "#0A1E35",
+    colorBackground: "#162036",
     colorInput: "#0D2440",
     colorInputForeground: "hsl(0 0% 100%)",
     colorNeutral: "#1E3A55",
-    fontFamily: "'Cinzel', 'Inter', sans-serif",
+    fontFamily: "'Space Grotesk', 'Inter', sans-serif",
     borderRadius: "0.375rem",
   },
   elements: {
@@ -388,14 +388,14 @@ const clerkAppearance = {
     headerSubtitle: "text-[hsl(215_25%_75%)]",
     socialButtonsBlockButtonText: "text-[hsl(0_0%_100%)]",
     formFieldLabel: "text-[hsl(0_0%_100%)]",
-    footerActionLink: "text-[hsl(43_74%_56%)] font-medium",
+    footerActionLink: "text-[hsl(189_100%_50%)] font-medium",
     footerActionText: "text-[hsl(215_25%_75%)]",
     dividerText: "text-[hsl(215_25%_75%)]",
-    identityPreviewEditButton: "text-[hsl(43_74%_56%)]",
+    identityPreviewEditButton: "text-[hsl(189_100%_50%)]",
     formFieldSuccessText: "text-[hsl(0_0%_100%)]",
     alertText: "text-[hsl(0_0%_100%)]",
     logoImage: "h-10 w-auto",
-    formButtonPrimary: "bg-[hsl(43_74%_56%)] hover:bg-[hsl(43_74%_56%)]/90 text-[hsl(220_30%_10%)]",
+    formButtonPrimary: "bg-[hsl(189_100%_50%)] hover:bg-[hsl(189_100%_50%)]/90 text-[hsl(222_47%_11%)]",
     formFieldInput: "bg-[hsl(215_25%_16%)] border-[hsl(215_25%_25%)] text-[hsl(0_0%_100%)]",
   },
 };
@@ -510,18 +510,16 @@ function AuthShell({
   }
 
   return (
-    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 px-4 py-12 overflow-hidden" style={{ background: "#06192D" }}>
-      <div className="pointer-events-none absolute inset-0 opacity-[0.04]" style={{
-        backgroundImage: "linear-gradient(to right, rgba(0,200,160,.4) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,200,160,.4) 1px, transparent 1px)",
-        backgroundSize: "40px 40px",
+    <div data-testid="auth-shell-default" className="evidence-brand relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 px-4 py-12 overflow-hidden bg-[#0f172a]">
+      <div className="pointer-events-none absolute inset-0 opacity-30" style={{
+        backgroundImage: "linear-gradient(rgba(0,212,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,.05) 1px, transparent 1px)",
+        backgroundSize: "32px 32px",
       }} />
-      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full" style={{ background: "rgba(226,179,60,0.10)", filter: "blur(140px)" }} />
 
       <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-3 text-center">
-        <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-24 h-24 object-contain drop-shadow-lg" />
-        <span data-testid="text-auth-brand" className="font-serif font-semibold text-2xl tracking-tight text-white">Guardian Posse™</span>
-        <span className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/50">
-          <span className="h-1.5 w-1.5 rounded-full animate-pulse motion-reduce:animate-none" style={{ background: "#00C8A0" }} />
+        <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-16 h-16 object-contain" />
+        <span data-testid="text-auth-brand" className="font-bold text-2xl tracking-tight text-white">Guardian Posse™</span>
+        <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-[#00d4ff]">
           Secure sign-in · Guardian QS workspace
         </span>
       </a>

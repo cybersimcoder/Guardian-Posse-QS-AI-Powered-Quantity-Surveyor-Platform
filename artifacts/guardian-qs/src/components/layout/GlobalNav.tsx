@@ -621,10 +621,10 @@ export function GlobalNav() {
       {/* ── Nav bar — 2-row desktop layout ──────────────────────────────────── */}
       <nav
         ref={navRef}
-        className="sticky top-0 z-40 flex flex-col bg-[#050c10] border-b border-cyan-500/20 shrink-0"
+        data-testid="global-nav" className="evidence-brand sticky top-0 z-40 flex flex-col bg-[#0f172a] border-b border-border/60 shrink-0"
       >
         {/* Subtle PCM background */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.07]">
+        <div className="absolute inset-0 pointer-events-none opacity-[0.05]" data-testid="nav-pcm-layer">
           <PcmCellGrid />
         </div>
 
@@ -639,14 +639,14 @@ export function GlobalNav() {
             <img
               src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
               alt="Guardian Posse"
-              className="w-7 h-7 object-contain"
+              className="w-8 h-8 object-contain"
             />
             <div className="flex flex-col leading-tight" data-testid="text-gp-wordmark">
-              <span className="font-display font-black text-xs sm:text-sm tracking-wider leading-none whitespace-nowrap">
-                <span className="text-primary">GUARDIAN</span>
-                <span className="text-white"> POSSE™</span>
+              <span className="font-bold text-sm sm:text-base tracking-tight leading-none whitespace-nowrap">
+                <span className="text-white">Guardian</span>
+                <span className="text-primary"> Posse™</span>
               </span>
-              <span className="hidden sm:block text-[8px] font-mono tracking-widest uppercase" style={{ color: "#F2A900" }}>
+              <span className="hidden sm:block text-[8px] font-mono tracking-widest uppercase text-muted-foreground">
                 gpcybersecurity.com
               </span>
             </div>

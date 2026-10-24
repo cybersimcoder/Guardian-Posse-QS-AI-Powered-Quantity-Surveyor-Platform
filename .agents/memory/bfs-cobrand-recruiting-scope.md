@@ -11,6 +11,12 @@ Guardian Posse is the primary platform identity; retain Brown Federal Services a
 
 **How to apply:** Preserve the approved BFS placements and customer-specific branding rather than treating primary-brand consistency as a reason to remove BFS or rebrand every workspace.
 
+The visual reference for Guardian QS is AI Governance Evidence, not the reverse.
+
+**Why:** The user explicitly reversed the proposed rollout direction in favor of bringing Evidence's branding into Guardian QS.
+
+**How to apply:** Carry across its visual treatment while retaining Guardian Posse/BFS identity, the PCM squares and existing workflows. Do not copy Evidence-specific content or compliance claims, or expand the change to other customer identities.
+
 **Why:** On 2026-10-01 the user chose both placements and supplied the actual logo after an older mark had been used. Other white-label customers must retain their own chosen identities.
 
 **How to apply:** Do not substitute a generic BFS mark, redraw the logo, infer a corporate endorsement claim, or silently replace other customer logos when updating shared branding.
