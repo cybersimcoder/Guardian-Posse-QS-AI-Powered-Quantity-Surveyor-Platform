@@ -2202,19 +2202,6 @@
       "requiresContext": false
     },
     {
-      "id": "guardian-qs:MacHubReadinessPanel",
-      "name": "Mac Hub Readiness Panel",
-      "path": "/mac-hub-readiness",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "MacHubReadinessPanel",
-      "source": "artifacts/guardian-qs/src/pages/MacHubReadinessPanel.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": false,
-      "requiresContext": false
-    },
-    {
       "id": "atombeam-grid:Maritime",
       "name": "Maritime — Guardian Posse PCM^RTOS",
       "path": "/guardianposse-grid/maritime",

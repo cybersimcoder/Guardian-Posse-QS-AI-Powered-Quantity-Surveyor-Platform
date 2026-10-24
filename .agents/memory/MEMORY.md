@@ -13,7 +13,7 @@
 - [Engineering hazards](engineering-hazards-index.md) — runtime/dependency quirks, PDF layout, source validation, Git filters, database serialization and structured AI output.
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
 - [Historical GP family notes](family-notes-index.md) — topic pointers for Hub, Pi, RTOS, governance, codec, evidence, and security family decisions.
-- [MCP + ZEB public webhook routing](mcp-zeb-public-routing.md) — protectedRouter mounts (no path prefix) and acts as a wall: ANY route mounted after router.use(protectedRouter) is unreachable without auth, even if the route file itself has no requireAuth. Public routes (HNS deploy, MCP, Zapier webhooks) MUST be mounted BEFORE router.use(protectedRouter).
+- [MCP + ZEB public webhook routing](mcp-zeb-public-routing.md) — mount public HNS, MCP and Zapier routes before the unscoped protected router.
 - [ClaraNotes broad middleware ordering](claranotes-route-ordering.md) — ClaraNotes router.use() has no path guard; must mount protectedRouter BEFORE ClaraNotes in routes/index.ts or it intercepts all requests.
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
 - [SpiderClaw first-boot governance gate](spiderclaw-firstboot-governance-gate.md) — extract verified bundle before schema; poll readiness boundedly; allow tar `./` root but reject traversal.
@@ -79,7 +79,6 @@
 - [Cross-platform release signing](cross-platform-release-signing.md) — Windows, macOS, payload, and customer-evidence signatures are separate trust authorities and cannot substitute for one another.
 - [First core offline release scope](first-core-offline-release-scope.md) — Apple Silicon Mac Hub plus two ARM64 Pi roles stay native; optional containers come later, not as a Hub substitute.
 - [Large-savings pricing posture](large-savings-pricing-posture.md) — default to 5% verified net savings, declining marginal rates, license credit, and procurement-specific acceptance controls.
-- [Excel leading-equals text](excel-leading-equals-text.md) — OpenPyXL treats explanatory text beginning with `=` as a formula; force string type or Excel may repair the workbook.
 - [Governed training promotion boundary](governed-training-promotion-boundary.md) — platform usage becomes hash-only review candidates; only a separate executed run plus TCR may be called training.
 - [Nuclear compliance evidence boundary](nuclear-compliance-evidence-boundary.md) — evidence stays pilot-bound, independently reviewed, freshness-reverified, and separate from certification claims.
 - [Enterprise AI activity observability](enterprise-ai-activity-observability.md) — govern vendor AI through controlled or reported events; never infer closed-vendor internal actions.
