@@ -430,7 +430,7 @@ function LaunchAiGovernerModal({ open, onClose, platformScores }: { open: boolea
           {/* Launch CTA */}
           <section className="pt-2">
             <a
-              href="/zeroclaw-compliance"
+              href={resolveHubUrl("/ai-governance-evidence/ai-governor")}
               className="flex w-full items-center justify-center gap-3 rounded-xl px-6 py-4 text-base font-bold text-[#07192c] transition-all hover:opacity-90 hover:-translate-y-0.5 active:translate-y-0"
               style={{ background: "linear-gradient(135deg, #00C8A0 0%, #00E5FF 100%)" }}
             >
@@ -439,7 +439,7 @@ function LaunchAiGovernerModal({ open, onClose, platformScores }: { open: boolea
               <ArrowRight className="h-5 w-5" />
             </a>
             <p className="mt-3 text-center text-[11px] text-foreground/40 font-mono">
-              Clerk-authenticated · SpiderClaw receipt issued on login · PQC-bound session
+              Sign-in required · Existing governance permissions remain in effect
             </p>
           </section>
 

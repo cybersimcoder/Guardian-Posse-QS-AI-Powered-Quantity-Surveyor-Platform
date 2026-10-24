@@ -13,6 +13,7 @@ import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscript
 import { AuthProvider } from "@/lib/authContext";
 import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
+import GovernanceLegacyRedirect, { legacyGovernanceDestination } from "@/components/GovernanceLegacyRedirect";
 import LocalHubAccess from "@/pages/LocalHubAccess";
 import { logNav, getApiBase, apiHeaders } from "@/lib/api";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -1086,6 +1087,8 @@ function Router() {
   const normalized = _raw.startsWith("/guardian-qs/") || _raw === "/guardian-qs"
     ? _raw.slice("/guardian-qs".length) || "/"
     : _raw;
+  const governanceDestination = legacyGovernanceDestination(normalized);
+  if (governanceDestination) return <GovernanceLegacyRedirect destination={governanceDestination} />;
 
   // The QS artifact is mounted at /. Old cross-artifact links included a
   // /guardian-qs prefix; the outer router can read them, but GatedRouter's

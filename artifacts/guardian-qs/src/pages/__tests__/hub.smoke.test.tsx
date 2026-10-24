@@ -181,6 +181,15 @@ describe("Hub homepage — smoke", () => {
     expect(screen.getByRole("link", { name: "Calculator bundle" }).getAttribute("href")).toBe("/kojie-tools/");
   });
 
+  it("launches the real AI Governor rather than the retired compliance URL", () => {
+    render(<Hub />);
+    fireEvent.click(screen.getByTestId("button-open-ai-governer"));
+    const dialog = screen.getByRole("dialog", { name: "Launch AI Governer" });
+    const link = within(dialog).getByRole("link", { name: /Sign In to Launch AI Governer/i });
+    expect(link.getAttribute("href")).toContain("/ai-governance-evidence/ai-governor");
+    expect(link.getAttribute("href")).not.toBe("/zeroclaw-compliance");
+  });
+
   it("lets the operator collapse and reopen visible platform navigation", () => {
     render(<Hub />);
     fireEvent.click(screen.getByTestId("button-toggle-library"));
