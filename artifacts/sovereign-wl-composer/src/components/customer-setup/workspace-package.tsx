@@ -93,7 +93,7 @@ function PackageProfile({ model, data }: { model: Model; data: WorkspacePackageM
         <li>Export this workspace manifest and preserve the current Mac Hub, Sovereign Pi 1 and pentesting Pi 2. A standalone collector needs its own ARM64 Pi and identity.</li>
         <li>Verify the selected release signature against the operator-pinned key and confirm architecture and dependencies. A checksum alone does not authorize installation.</li>
         <li>On the installed Hub, open SpiderClaw Agent Hub to check local-model availability and host status; ingest only approved skill packs, then create and explicitly enable each job.</li>
-        <li>Use the delivered native service controller for installation/start/restart. Read its help on that host and retain supervisor status plus a fresh owner-bound device receipt; do not run cloud-host commands as Mac/Pi evidence.</li>
+        <li>For an existing Mac Hub, use its integrated SpiderClaw API and existing Hub supervisor; do not install a competing standalone daemon. A separately qualified standalone target uses its delivered native controller. Retain supervisor status and a fresh owner-bound device receipt; cloud-host commands are not Mac/Pi evidence.</li>
         <li>Review Installation &amp; receipts below. Missing release qualification, enrollment or target-local health remains a blocker, even with enabled workspace settings.</li>
       </ol>
       <nav className="flex flex-wrap gap-3 pt-2" aria-label="SpiderClaw operational pages">

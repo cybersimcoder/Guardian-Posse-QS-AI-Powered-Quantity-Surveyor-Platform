@@ -7,6 +7,16 @@ The user reported on 2026-10-04 that the installed full Mac Hub, LSOA agent and
 Nucleus work. Preserve that operating baseline; this report does not itself
 constitute independently inspected release or physical-host acceptance.
 
+For SpiderClaw activation, the operator selected the existing Mac Hub on
+2026-10-24, not a new dedicated Pi or a replacement installation.
+
+**Why:** Activation preparation must preserve the working integrated Hub and
+its supervisor rather than introduce a competing standalone service.
+
+**How to apply:** Check the installed Mac first and keep source delivery,
+local runtime availability and target-bound acceptance separate. The target
+selection does not grant remote access or authorize a service restart.
+
 On 2026-10-07 the operator reported SpiderClaw, LSOA Desktop Agent, the full
 Guardian QS Hub, Nucleus, PCM and VeriGate installed on the MacBook Pro Hub,
 and the Clerk-key blank-page sign-in problem fixed. The requested next outcome

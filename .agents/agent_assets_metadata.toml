@@ -2748,3 +2748,17 @@ mtime_ms = 1792721165259
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a28b4019-aa7e-489d-b65d-7dfe43b730bc/3e33050f-124c-48b8-9450-bef5dcdb911a"
 storage_version_token = "1792721336501054"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "3jYBjvpJSsWhfTl1tj1sU"
+uri = "file://generated-artifacts/mac-hub-spiderclaw-handoff.html"
+type = "html"
+title = "SpiderClaw — Existing Mac Hub Handoff"
+description = "Mac-only read-only checks, integrated-supervisor instructions, role and skill review, and explicit activation blockers. No installation or restart performed."
+logical_id = "d821e05f-c7eb-44e8-a474-072cccea3cbc"
+content_hash = "sha256:ffc4227a668a2624ac1a23494166ba10e198bf08825276c01f1559fac182cecb"
+size = 5324
+mtime_ms = 1792866603784
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d821e05f-c7eb-44e8-a474-072cccea3cbc/28bf5144-0afc-4aeb-b7aa-30b4366326d8"
+storage_version_token = "1792866675738687"
+content_type = "text/html"
