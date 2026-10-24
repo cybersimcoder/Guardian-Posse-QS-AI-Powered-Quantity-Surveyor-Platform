@@ -22,62 +22,23 @@ type NavMenu = {
 };
 
 // ─── Menu data ────────────────────────────────────────────────────────────────
-// Philosophy: Products → Tools → Deployment.
+// Philosophy: Tools → Pi Fleet → Nucleus.
 // Nav is clean. Every page is reachable but only actionable items surface here.
 // ──────────────────────────────────────────────────────────────────────────────
 const NAV_MENUS: NavMenu[] = [
 
-  // ── 0. PRODUCTS ────────────────────────────────────────────────────────────
-  // Keep the utility bar focused on one catalogue entry while the primary
-  // menu makes current commercial products discoverable.
-  {
-    id: 'products',
-    label: 'Products',
-    hint: 'Current Guardian Posse products — catalogue, platforms, and installable field equipment',
-    featured: {
-      label: 'Products Catalogue',
-      sub: 'Guardian QS, VeriGate, Kojie Nuclear Suite, GP-RTOS, Pen Testing Pi 2, and SpiderClaw Standalone',
-      href: '/products',
-      external: true,
-      color: '#00E5FF',
-    },
-    width: 780,
-    align: 'left',
-    columns: [
-      [
-        {
-          heading: 'Current Commercial Products',
-          items: [
-            { label: 'Guardian QS',                    href: '/',                                        desc: 'AI-governed project controls and nuclear compliance workspace', external: true },
-            { label: 'VeriGate Edge Evaluation',       href: '/verigate',                                desc: 'Signed synthetic payload-check runtime — production integration remains separately scoped' },
-            { label: 'Kojie Nuclear Calculator Suite', href: '/kojie-tools/nuclear-suite',              desc: 'Verified nuclear calculations, reports, and offline delivery options', external: true },
-          ],
-        },
-      ],
-      [
-        {
-          heading: 'Platforms & Field Equipment',
-          items: [
-            { label: 'GP_RTOS POSIX Proof Runtime',   href: '/gp-rtos',                                  desc: 'Installable Linux POSIX host proof; native RTOS execution remains outside the current release' },
-            { label: 'Pen Testing Pi — Pi 2',         href: '/pen-testing-pi',                           desc: 'Scope-bound penetration-testing appliance for regulated OT and ICS environments' },
-            { label: 'SpiderClaw Standalone',         href: '/guardianposse-grid/spiderclaw-standalone', desc: 'Installable Linux evidence collector for customer-owned infrastructure', external: true },
-          ],
-        },
-      ],
-    ],
-  },
-
   // ── 2. TOOLS ────────────────────────────────────────────────────────────────
-  // Calculators, ROI models, and live testbeds. Every calculator has a blog
-  // post explaining which regulation drives it and how the math works.
+  // Install/verify entry points, live testbeds, and PQC comms pages.
+  // Calculator and ROI routes remain reachable by URL; they are not in this menu.
   {
     id: 'tools',
     label: 'Tools',
-    hint: 'Model your ROI, run readiness assessments, and test live — before you commit',
+    hint: 'Install, verify, and test within explicit execution boundaries',
     featured: {
-      label: 'ATO ROI Calculator',
-      sub: 'Model manual ATO cost vs chain-native — live sliders, instant payback period',
-      href: '/ato-roi-calculator',
+      label: 'Full Hub Install & Verify',
+      sub: 'Read-only check first, approved install or update, then verification and recovery evidence',
+      href: '/kojie-hub',
+      external: true,
       color: '#00FFC8',
     },
     width: 980,
@@ -85,13 +46,10 @@ const NAV_MENUS: NavMenu[] = [
     columns: [
       [
         {
-          heading: 'ROI Calculators',
+          heading: 'Install & Setup',
           items: [
-            { label: 'ATO ROI Calculator',      href: '/ato-roi-calculator',        desc: 'Model manual ATO cost — SSP assembly, 3PAO assessments, POAM management — against chain-native platform cost' },
-            { label: 'Pi vs Edge Server ROI',   href: '/guardian-qs/pi-roi-calculator', desc: 'Pi cluster vs Silicon edge server vs Hybrid — power, bandwidth, 3-year TCO with measured Nucleus numbers' },
-            { label: 'Grid ROI Calculator',     href: '/grid-roi-calculator',       desc: 'Model avoided incident cost vs governance deployment cost for electric grid operators' },
-            { label: 'Nuclear Ops ROI',         href: '/roi-nuclear',               desc: 'Regulatory cost avoidance and audit liability reduction for nuclear facility operators' },
-            { label: 'PCM^bot ROI',             href: '/pcm-bot-roi',               desc: 'Governance return for robotics programs — model evidence value across your fleet' },
+            { label: 'Full Hub Install & Verify', href: '/kojie-hub', desc: 'Existing install vs fresh install, read-only check, approved install or update, verification, recovery', external: true },
+            { label: 'Desktop Agent Setup',       href: '/lsoa',      desc: 'Desktop agent setup — Hub URL is the API listener (/api), never the UI port', external: true },
           ],
         },
       ],
@@ -101,14 +59,6 @@ const NAV_MENUS: NavMenu[] = [
           items: [
             { label: 'PCM Integration Testbed', href: '/pcm-testbed',               desc: '110 formal-property proofs — runnable in browser, auditor-ready, live right now' },
             { label: 'Visualizer',              href: '/visualizer',                desc: 'Live graph of governance chains across your infrastructure — see the whole picture at once' },
-          ],
-        },
-        {
-          heading: 'Vertical ROI',
-          items: [
-            { label: 'Automotive / ADAS',       href: '/roi-automotive',            desc: 'Recall avoidance and liability reduction for AV and ADAS programs' },
-            { label: 'Space / SpaceRTOS',       href: '/roi-space',                 desc: 'Mission governance ROI — satellite, launch, and orbital operations' },
-            { label: 'Subsea / ROV',            href: '/roi-subsea',                desc: 'Incident evidence value and insurance cost modeling for subsea and ROV operators' },
           ],
         },
       ],
@@ -335,7 +285,6 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
             <div className="flex items-center gap-1.5">
               <a href="/"    className="px-2.5 py-0.5 rounded border border-primary/30  text-[13px] font-mono font-bold text-primary  hover:bg-primary/10  transition-colors whitespace-nowrap">GUARDIAN QS ↗</a>
               <a href="/kojie-tools/vfd-sizer" className="px-2.5 py-0.5 rounded border border-sky-400/30   text-[13px] font-mono font-bold text-sky-400   hover:bg-sky-400/10   transition-colors whitespace-nowrap">AUTOSPEC ↗</a>
-              <a href="/products"  className="px-2.5 py-0.5 rounded border border-primary/30    text-[13px] font-mono font-bold text-primary   hover:bg-primary/10   transition-colors whitespace-nowrap">PRODUCTS ↗</a>
               <a href="/talent-scout/"   className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[13px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-colors whitespace-nowrap">TALENT SCOUT ↗</a>
               <a href="/guardianposse-grid/pcm-testbed" onClick={handleProofsClick} className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[13px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-colors whitespace-nowrap">PROOFS ↗</a>
               <a href="/guardianposse-grid/spiderclaw-standalone"  className="px-2.5 py-0.5 rounded border border-green-400/40  text-[13px] font-mono font-bold text-green-400  hover:bg-green-400/10  transition-colors whitespace-nowrap">DOWNLOAD ↗</a>
@@ -578,7 +527,6 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
             <div className="border-b border-border/30 px-6 py-2 flex flex-wrap gap-2">
               <a href="/"    className="text-[13px] font-mono font-bold text-primary border border-primary/30 px-2.5 py-1 rounded hover:bg-primary/10 transition-colors">GUARDIAN QS ↗</a>
               <a href="/kojie-tools/vfd-sizer" className="text-[13px] font-mono font-bold text-sky-400 border border-sky-400/30 px-2.5 py-1 rounded hover:bg-sky-400/10 transition-colors">AUTOSPEC ↗</a>
-              <a href="/products"  className="text-[13px] font-mono font-bold text-primary  border border-primary/30  px-2.5 py-1 rounded hover:bg-primary/10  transition-colors">PRODUCTS ↗</a>
               <a href="/talent-scout/"   className="text-[13px] font-mono font-bold text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded hover:bg-amber-400/10 transition-colors">TALENT SCOUT ↗</a>
               <a href="/guardianposse-grid/pcm-testbed" onClick={handleProofsClick} className="text-[13px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-colors">PROOFS ↗</a>
               <a href="/guardianposse-grid/spiderclaw-standalone"  className="text-[13px] font-mono font-bold text-green-400  border border-green-400/40  px-2.5 py-1 rounded hover:bg-green-400/10  transition-colors">DOWNLOAD ↗</a>

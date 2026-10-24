@@ -1,4 +1,6 @@
 const commands = {
+  agentCheck: `node scripts/offline/hub-agent-check.mjs --root /absolute/checkout --api-url http://127.0.0.1:18080/api --json`,
+  agentCheckNoUrl: `node scripts/offline/hub-agent-check.mjs --root /absolute/checkout --json`,
   open: `/usr/bin/open "http://localhost:5173/spiderclaw-agent-hub?tab=status"
 /usr/bin/open "http://localhost:5173/hub-governance"
 /usr/bin/open "http://localhost:5173/pcm4-stack"
@@ -37,6 +39,34 @@ export function FullHubOperationsGuide() {
       may use API port 18080 behind nginx on 8080. Do not replace that gateway, launch duplicate
       services, rerun the installer, or restart the shared Hub to diagnose a missing codec.
     </div>
+
+    <section className="space-y-3" data-testid="full-hub-agent-sequence" aria-labelledby="agent-sequence-heading">
+      <h3 id="agent-sequence-heading" className="font-semibold text-emerald-300">Agent-readable sequence: prerequisites, check, approved change, verify, recover</h3>
+      <p>Follow in order. Stop at the first missing prerequisite. Never rerun the installer blindly and never move to a different port because one is occupied.</p>
+      <ol className="list-decimal space-y-3 pl-5">
+        <li><strong>Prerequisites.</strong> A reviewed complete checkout at an absolute path, Node.js 22+, pnpm 10.26.1, and a recorded owner/profile approval. Decide which case applies:
+          <ul className="list-disc pl-5 mt-1">
+            <li><strong>Existing working installation:</strong> preserve it. Use the read-only check, then only an approved update or recovery procedure.</li>
+            <li><strong>Fresh installation:</strong> only when no working Hub exists on this machine. Use the existing installer entry points shown above in this flow.</li>
+          </ul>
+        </li>
+        <li><strong>Read-only check.</strong> Installs nothing and changes nothing:
+          <Command text={commands.agentCheck} />
+          <p><a className="text-emerald-300 underline" href="/guardianposse-grid/field-toolkit/hub-agent-check.mjs" download="hub-agent-check.mjs">Download hub-agent-check.mjs</a> — byte-identical to scripts/offline/hub-agent-check.mjs. It is read-only, inspectable JavaScript: review it before running. It is not a signed release or an installer.</p>
+          <p>18080 is a local Mac example, not a universal default. Without <code>--api-url</code> the tool reads the literal PORT from <code>--root/.env.offline</code>; if absent it reports unconfigured and never guesses:</p>
+          <Command text={commands.agentCheckNoUrl} />
+          <p>It checks API health, local-account setup status and the read-only LSOA connection check. Output always carries <code>governanceAcceptance: NOT_VERIFIED</code> and <code>ready:false</code>. Exit codes: 0 operational checks passed, 2 missing or unavailable checks, 1 invalid invocation. Passing does not prove full governance: this tool never establishes acceptance, so overall acceptance stays NOT_READY even on exit 0 (exit 0 means only the scoped operational checks passed).</p>
+          <p>It also checks the selected Desktop agent config. Default is ~/.lsoa/config.env (or under LSOA_HOME); use <code>--agent-config /actual/path/config.env</code> to target the running app's config explicitly. It never writes that file, registers sessions or issues credentials. On older Hub builds the read-only LSOA connection-check GET may be unavailable: report that result; do not reinstall or change ports to work around it.</p>
+        </li>
+        <li><strong>Approved install or update.</strong> Only after the check and explicit approval. Existing install: follow the approved update/cutover, not a fresh install. Fresh install: the installer commands in the flow above. An occupied port means stop and diagnose.</li>
+        <li><strong>Verification.</strong> Re-run the read-only check, then gather: signed release verification, explicit profile/owner approval, existing current install instructions, retained receipt/chain verification, supported action execution, and recovery/reboot evidence. Any missing item stays NOT_READY.</li>
+        <li><strong>Recovery.</strong> If a check fails, keep state, database, keys and gateway unchanged; collect the exit code and JSON; use the approved recovery procedure. Do not reinstall, change ports, or disable authentication.</li>
+      </ol>
+      <div className="rounded-lg border border-slate-700 p-3" data-testid="full-hub-desktop-url-note">
+        <h4 className="font-semibold">Desktop Hub URL</h4>
+        <p>The Desktop Agent Hub URL must be the API listener ending in <code>/api</code>, for example <code>http://127.0.0.1:18080/api</code> — not the 5173 or 5176 UI. Plain HTTP is for localhost only; a remote Hub requires HTTPS. The model loopback on 11434 is separate. Configuration never proves authority.</p>
+      </div>
+    </section>
 
     <section className="space-y-2">
       <h3 className="font-semibold text-emerald-300">1. Open Local SpiderClaw full Hub and governance</h3>

@@ -34,4 +34,15 @@ describe("Header navigation contract", () => {
     expect(defenseCase).toContain("no live enforcement claim");
     expect(defenseCase).not.toMatch(/handout|authenticated|user-authored|uploaded.document/i);
   });
+
+  it("removes Products and ROI nav, features the Full Hub install", () => {
+    expect(source).not.toContain("id: 'products'");
+    expect(source).not.toContain('PRODUCTS ↗');
+    expect(source).not.toContain("heading: 'ROI Calculators'");
+    expect(source).not.toContain("heading: 'Vertical ROI'");
+    expect(source).not.toContain("href: '/ato-roi-calculator'");
+    expect(source).toContain("label: 'Full Hub Install & Verify'");
+    expect(source).toMatch(/href: '\/kojie-hub',\s*external: true/);
+    expect(source).toMatch(/href: '\/lsoa'.*external: true/);
+  });
 });
