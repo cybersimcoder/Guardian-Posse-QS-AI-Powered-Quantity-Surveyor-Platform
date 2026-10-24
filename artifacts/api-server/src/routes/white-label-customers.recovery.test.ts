@@ -20,6 +20,7 @@ vi.mock("../lib/objectStorage.js", () => ({
 vi.mock("./white-label-registry.js", () => ({ whiteLabelRegistryReady: Promise.resolve() }));
 vi.mock("./white-label-launch.js", () => ({ registerWhiteLabelLaunchRoutes: vi.fn() }));
 vi.mock("./secure-comms-enrollment.js", () => ({ registerSecureCommsEnrollmentRoutes: vi.fn() }));
+vi.mock("./white-label-package.js", () => ({ registerWhiteLabelPackageRoutes: vi.fn() }));
 vi.mock("../middleware/security.js", () => ({}));
 
 const { default: router, whiteLabelCustomersReady } = await import("./white-label-customers.js");

@@ -3083,6 +3083,97 @@ export const ListPi2EvidenceOwnerCandidatesResponse = zod.object({
 
 
 /**
+ * @summary Read the full source manifest with a verified workspace binding and SpiderClaw settings
+ */
+export const GetWorkspacePackageManifestParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetWorkspacePackageManifestResponse = zod.object({
+  "workspace": zod.object({
+  "slug": zod.string(),
+  "name": zod.string(),
+  "role": zod.string()
+}),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "manifestDigest": zod.string(),
+  "generatedAt": zod.date(),
+  "spiderclaw": zod.object({
+  "required": zod.boolean(),
+  "desiredState": zod.enum(['enabled', 'not_configured']),
+  "roleIds": zod.array(zod.string()),
+  "skillPackIds": zod.array(zod.string()),
+  "configuredAt": zod.string().nullable(),
+  "runtimeState": zod.enum(['not_observed'])
+}),
+  "roleCatalog": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string()
+})),
+  "skillCatalog": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string()
+})),
+  "limitations": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Save SpiderClaw desired state and roles with a workspace audit record, without remote execution
+ */
+export const ConfigureWorkspaceSpiderclawParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const configureWorkspaceSpiderclawBodyRoleIdsMax = 3;
+
+export const configureWorkspaceSpiderclawBodySkillPackIdsMax = 30;
+
+export const configureWorkspaceSpiderclawBodyManifestDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const ConfigureWorkspaceSpiderclawBody = zod.object({
+  "enabled": zod.literal(true),
+  "roleIds": zod.array(zod.string()).max(configureWorkspaceSpiderclawBodyRoleIdsMax),
+  "skillPackIds": zod.array(zod.string()).max(configureWorkspaceSpiderclawBodySkillPackIdsMax),
+  "manifestDigest": zod.string().regex(configureWorkspaceSpiderclawBodyManifestDigestRegExp),
+  "confirm": zod.literal(true)
+})
+
+export const ConfigureWorkspaceSpiderclawResponse = zod.object({
+  "workspace": zod.object({
+  "slug": zod.string(),
+  "name": zod.string(),
+  "role": zod.string()
+}),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "manifestDigest": zod.string(),
+  "generatedAt": zod.date(),
+  "spiderclaw": zod.object({
+  "required": zod.boolean(),
+  "desiredState": zod.enum(['enabled', 'not_configured']),
+  "roleIds": zod.array(zod.string()),
+  "skillPackIds": zod.array(zod.string()),
+  "configuredAt": zod.string().nullable(),
+  "runtimeState": zod.enum(['not_observed'])
+}),
+  "roleCatalog": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string()
+})),
+  "skillCatalog": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string()
+})),
+  "limitations": zod.array(zod.string())
+})
+
+
+/**
  * Resolves the caller from a verified Clerk session, verifies active workspace membership, and returns only node IDs assigned to the partner in the white-label registry. Receipt freshness is historical runtime evidence and does not assert that a local desktop GUI is currently running.
  * @summary Get the authenticated member's assigned Pi and desktop telemetry
  */

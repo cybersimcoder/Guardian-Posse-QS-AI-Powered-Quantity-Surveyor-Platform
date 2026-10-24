@@ -1,6 +1,7 @@
 import { createContext, createElement, useContext, useRef, useCallback, type ReactNode } from 'react';
 import type { WorkspaceTelemetry } from './white-label-telemetry';
 import { useAuth, useClerk, useUser } from '@clerk/react';
+import type { WorkspacePackageManifest, SpiderclawWorkspaceSettings } from '@workspace/api-client-react';
 
 export type Membership = { slug: string; name?: string; role: string; status: string };
 export type CustomerMe = { memberships: Membership[]; canProvision: boolean };
@@ -560,6 +561,9 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
     provision: (data: { slug: string; name: string; superUserEmail: string }): Promise<{ customer: { slug: string; name: string; status: string }; initialSuperuser: { email: string; role: string; status: string } }> =>
       request('/white-label-customers', { method: 'POST', body: JSON.stringify(data) }),
     profile: (slug: string): Promise<Profile> => request(endpoint(slug, '/me')),
+    packageManifest: (slug: string): Promise<WorkspacePackageManifest> => request(endpoint(slug, '/package-manifest')),
+    configureSpiderclaw: (slug: string, settings: SpiderclawWorkspaceSettings): Promise<WorkspacePackageManifest> =>
+      request(endpoint(slug, '/spiderclaw-settings'), { method: 'POST', body: JSON.stringify(settings) }),
     users: (slug: string): Promise<{ users: Member[] }> => request(endpoint(slug, '/users')),
     invite: (slug: string, email: string, role: string): Promise<{ user: Member; passwordGuidance: string }> =>
       request(endpoint(slug, '/users'), { method: 'POST', body: JSON.stringify({ email, role }) }),

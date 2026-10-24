@@ -2195,6 +2195,50 @@ paths:
                         activeNodes: { type: integer }
         "403":
           description: Global superadmin access required.
+  /white-label-customers/{slug}/package-manifest:
+    get:
+      operationId: getWorkspacePackageManifest
+      tags: [white-label]
+      summary: Read the full source manifest with a verified workspace binding and SpiderClaw settings
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Source manifest, not installation evidence or a license grant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkspacePackageManifest" }
+        "401": { description: Verified Clerk identity required }
+        "403": { description: Active workspace membership required }
+  /white-label-customers/{slug}/spiderclaw-settings:
+    post:
+      operationId: configureWorkspaceSpiderclaw
+      tags: [white-label]
+      summary: Save SpiderClaw desired state and roles with a workspace audit record, without remote execution
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SpiderclawWorkspaceSettings" }
+      responses:
+        "200":
+          description: Saved configuration; no remote installation or execution has occurred
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkspacePackageManifest" }
+        "400": { description: Invalid role or skill selection }
+        "403": { description: Current workspace superuser required }
+        "409": { description: Source manifest changed; refresh before saving }
   /white-label-workspaces/{slug}/telemetry:
     get:
       operationId: getWhiteLabelWorkspaceTelemetry
@@ -5354,6 +5398,50 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    SpiderclawWorkspaceSettings:
+      type: object
+      additionalProperties: false
+      required: [enabled, roleIds, skillPackIds, manifestDigest, confirm]
+      properties:
+        enabled: { type: boolean, enum: [true] }
+        roleIds: { type: array, uniqueItems: true, maxItems: 3, items: { type: string } }
+        skillPackIds: { type: array, uniqueItems: true, maxItems: 30, items: { type: string } }
+        manifestDigest: { type: string, pattern: "^[a-f0-9]{64}$" }
+        confirm: { type: boolean, enum: [true] }
+    SpiderclawCatalogEntry:
+      type: object
+      required: [id, name, description]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+    WorkspacePackageManifest:
+      type: object
+      required: [workspace, manifest, manifestDigest, generatedAt, spiderclaw, roleCatalog, skillCatalog, limitations]
+      properties:
+        workspace:
+          type: object
+          required: [slug, name, role]
+          properties:
+            slug: { type: string }
+            name: { type: string }
+            role: { type: string }
+        manifest: { type: object, additionalProperties: true }
+        manifestDigest: { type: string }
+        generatedAt: { type: string, format: date-time }
+        spiderclaw:
+          type: object
+          required: [required, desiredState, roleIds, skillPackIds, configuredAt, runtimeState]
+          properties:
+            required: { type: boolean }
+            desiredState: { type: string, enum: [enabled, not_configured] }
+            roleIds: { type: array, items: { type: string } }
+            skillPackIds: { type: array, items: { type: string } }
+            configuredAt: { type: [string, "null"] }
+            runtimeState: { type: string, enum: [not_observed] }
+        roleCatalog: { type: array, items: { $ref: "#/components/schemas/SpiderclawCatalogEntry" } }
+        skillCatalog: { type: array, items: { $ref: "#/components/schemas/SpiderclawCatalogEntry" } }
+        limitations: { type: array, items: { type: string } }
     SecureCommsEnrollment:
       type: object
       additionalProperties: false

@@ -258,6 +258,7 @@ import type {
   SpiderClawOverwatchObservationEnvelope,
   SpiderClawOverwatchObserveInput,
   SpiderClawOverwatchPublicCatalog,
+  SpiderclawWorkspaceSettings,
   StaffedEmployeeArchive,
   StaffedEmployeeInput,
   StaffedEmployeeResult,
@@ -275,6 +276,7 @@ import type {
   VaultResumeMetadataUpdate,
   VerigateOperationalEvidence,
   WhiteLabelWorkspaceTelemetry,
+  WorkspacePackageManifest,
   ZoConnection,
   ZoConnectionApprovalInput,
   ZoConnectionCheck,
@@ -7938,6 +7940,162 @@ export function useListPi2EvidenceOwnerCandidates<TData = Awaited<ReturnType<typ
 
 
 
+
+export const getGetWorkspacePackageManifestUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/package-manifest`
+}
+
+/**
+ * @summary Read the full source manifest with a verified workspace binding and SpiderClaw settings
+ */
+export const getWorkspacePackageManifest = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<WorkspacePackageManifest> => {
+
+  return customFetch<WorkspacePackageManifest>(getGetWorkspacePackageManifestUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWorkspacePackageManifestQueryKey = (slug: string,) => {
+    return [
+    `/api/white-label-customers/${slug}/package-manifest`
+    ] as const;
+    }
+
+
+export const getGetWorkspacePackageManifestQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspacePackageManifest>>, TError = ErrorType<void>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspacePackageManifest>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkspacePackageManifestQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspacePackageManifest>>> = ({ signal }) => getWorkspacePackageManifest(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkspacePackageManifest>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWorkspacePackageManifestQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkspacePackageManifest>>>
+export type GetWorkspacePackageManifestQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the full source manifest with a verified workspace binding and SpiderClaw settings
+ */
+
+export function useGetWorkspacePackageManifest<TData = Awaited<ReturnType<typeof getWorkspacePackageManifest>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkspacePackageManifest>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWorkspacePackageManifestQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getConfigureWorkspaceSpiderclawUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/spiderclaw-settings`
+}
+
+/**
+ * @summary Save SpiderClaw desired state and roles with a workspace audit record, without remote execution
+ */
+export const configureWorkspaceSpiderclaw = async (slug: string,
+    spiderclawWorkspaceSettings: SpiderclawWorkspaceSettings, options?: Parameters<typeof customFetch>[1]): Promise<WorkspacePackageManifest> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<WorkspacePackageManifest>(getConfigureWorkspaceSpiderclawUrl(slug),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(spiderclawWorkspaceSettings)
+  }
+);}
+
+
+
+
+
+export const getConfigureWorkspaceSpiderclawMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof configureWorkspaceSpiderclaw>>, TError,ConfigureWorkspaceSpiderclawMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof configureWorkspaceSpiderclaw>>, TError,ConfigureWorkspaceSpiderclawMutationVariables, TContext> => {
+
+const mutationKey = ['configureWorkspaceSpiderclaw'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof configureWorkspaceSpiderclaw>>, ConfigureWorkspaceSpiderclawMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  configureWorkspaceSpiderclaw(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfigureWorkspaceSpiderclawMutationResult = NonNullable<Awaited<ReturnType<typeof configureWorkspaceSpiderclaw>>>
+    export type ConfigureWorkspaceSpiderclawMutationBody = BodyType<SpiderclawWorkspaceSettings>
+    export type ConfigureWorkspaceSpiderclawMutationError = ErrorType<void>
+    export type ConfigureWorkspaceSpiderclawMutationVariables = {slug: string;data: BodyType<SpiderclawWorkspaceSettings>}
+
+    /**
+ * @summary Save SpiderClaw desired state and roles with a workspace audit record, without remote execution
+ */
+export const useConfigureWorkspaceSpiderclaw = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof configureWorkspaceSpiderclaw>>, TError,ConfigureWorkspaceSpiderclawMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof configureWorkspaceSpiderclaw>>,
+        TError,
+        ConfigureWorkspaceSpiderclawMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfigureWorkspaceSpiderclawMutationOptions(options));
+    }
 
 export const getGetWhiteLabelWorkspaceTelemetryUrl = (slug: string,
     params?: GetWhiteLabelWorkspaceTelemetryParams,) => {

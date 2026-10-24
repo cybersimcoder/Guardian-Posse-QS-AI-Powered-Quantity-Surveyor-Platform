@@ -32,3 +32,9 @@ Persisted customer launch and installed-system observation are separate authorit
 **Why:** The product must offer real new-white-label launch and both cloud and installed-system visibility without converting a preview, local computer access, or an API-host proof into customer authority or release qualification.
 
 **How to apply:** Keep approval checksums restart-verifiable and label administrative audit separately from signatures. Local operations may expose bounded API-host observations and governance computation, but local identities must not inherit Clerk-owned customer membership through matching email or browser configuration. Pi reports received in the cloud remain Pi reports, not evidence that the observing API host is the Pi.
+
+SpiderClaw workspace role settings are required-baseline desired state, not native activation or a switch that removes the required component. Shared skill definitions may be referenced, but existing global jobs and corpus records must not become customer-owned merely because a workspace selects a role.
+
+**Why:** The full package integration must preserve both the user's required SpiderClaw installation baseline and the custody of existing operator data. A cloud configuration record cannot start, stop or prove a service on a Mac/Pi.
+
+**How to apply:** Bind manifest access to verified membership, recheck superuser authority when saving, and require a separate target-bound installation/enrollment/runtime handoff. Do not expose legacy shared execution data as tenant data without explicit isolation.

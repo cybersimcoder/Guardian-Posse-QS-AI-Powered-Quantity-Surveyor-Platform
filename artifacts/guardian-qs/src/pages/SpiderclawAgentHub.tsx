@@ -2,6 +2,7 @@ import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { useState, useEffect, useCallback } from "react";
 import { apiHeaders, getApiBase } from "@/lib/api";
 import { isOfflineHub } from "@/lib/hubUrl";
+import { SpiderclawOperatorGuide } from "@/components/SpiderclawOperatorGuide";
 import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
 
 const API = getApiBase();
@@ -735,10 +736,11 @@ export default function SpiderclawAgentHub() {
           </a>
         </div>
         <p className="text-sm text-muted-foreground mt-1">
-          FAM-GOA · FAM-CTF · Pre-equip, align, command, brief, and audit your local AI agent. Character certified before air-gap. Everything stays on-device and on-chain.
+          Inspect, align, command, brief and audit the installed local agent. Readiness, model output, local receipts and receiver acceptance are separate evidence states.
         </p>
       </div>
 
+      <div className="mb-6"><SpiderclawOperatorGuide area="agent" /></div>
       {!runningOnHub && (
         <div className="mb-6 flex items-center justify-between gap-4 rounded border border-cyan-500/35 bg-cyan-500/8 px-4 py-3">
           <div>

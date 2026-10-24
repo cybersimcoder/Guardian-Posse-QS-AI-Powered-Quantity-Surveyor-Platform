@@ -5,6 +5,67 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface SpiderclawWorkspaceSettings {
+  enabled: true;
+  /** @maxItems 3 */
+  roleIds: string[];
+  /** @maxItems 30 */
+  skillPackIds: string[];
+  /** @pattern ^[a-f0-9]{64}$ */
+  manifestDigest: string;
+  confirm: true;
+}
+
+export interface SpiderclawCatalogEntry {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export type WorkspacePackageManifestWorkspace = {
+  slug: string;
+  name: string;
+  role: string;
+};
+
+export type WorkspacePackageManifestManifest = { [key: string]: unknown };
+
+export type WorkspacePackageManifestSpiderclawDesiredState = typeof WorkspacePackageManifestSpiderclawDesiredState[keyof typeof WorkspacePackageManifestSpiderclawDesiredState];
+
+
+export const WorkspacePackageManifestSpiderclawDesiredState = {
+  enabled: 'enabled',
+  not_configured: 'not_configured',
+} as const;
+
+export type WorkspacePackageManifestSpiderclawRuntimeState = typeof WorkspacePackageManifestSpiderclawRuntimeState[keyof typeof WorkspacePackageManifestSpiderclawRuntimeState];
+
+
+export const WorkspacePackageManifestSpiderclawRuntimeState = {
+  not_observed: 'not_observed',
+} as const;
+
+export type WorkspacePackageManifestSpiderclaw = {
+  required: boolean;
+  desiredState: WorkspacePackageManifestSpiderclawDesiredState;
+  roleIds: string[];
+  skillPackIds: string[];
+  /** @nullable */
+  configuredAt: string | null;
+  runtimeState: WorkspacePackageManifestSpiderclawRuntimeState;
+};
+
+export interface WorkspacePackageManifest {
+  workspace: WorkspacePackageManifestWorkspace;
+  manifest: WorkspacePackageManifestManifest;
+  manifestDigest: string;
+  generatedAt: string;
+  spiderclaw: WorkspacePackageManifestSpiderclaw;
+  roleCatalog: SpiderclawCatalogEntry[];
+  skillCatalog: SpiderclawCatalogEntry[];
+  limitations: string[];
+}
+
 export type SecureCommsEnrollmentStatus = typeof SecureCommsEnrollmentStatus[keyof typeof SecureCommsEnrollmentStatus];
 
 

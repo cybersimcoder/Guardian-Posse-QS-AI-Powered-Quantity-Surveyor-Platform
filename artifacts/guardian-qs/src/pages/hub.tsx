@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import SiteMeta from "@/components/SiteMeta";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
+import { PcmGovernanceSchematic } from "@/components/branding/PcmGovernanceSchematic";
 import { SoftwareFlowGraphic } from "@/components/branding/SoftwareFlowGraphic";
 import DonateButton from "@/components/DonateButton";
 import { useAuth } from "@/lib/authContext";
@@ -1236,6 +1237,7 @@ export default function Hub() {
         {/* Grid backdrop — fills the full card */}
         <div className="absolute inset-0 pointer-events-none">
           <PcmCellGrid maxHeight={900} />
+          <PcmGovernanceSchematic />
         </div>
         {/* Ambient glow */}
         <div className="pointer-events-none absolute inset-0">
@@ -1243,7 +1245,7 @@ export default function Hub() {
           <div className="absolute bottom-0 right-0 w-[400px] h-[220px] rounded-full bg-primary/6 blur-3xl" />
         </div>
 
-        <div className="relative mx-auto max-w-5xl px-5 sm:px-8 pt-8 sm:pt-12 pb-9 sm:pb-13">
+        <div className="relative mx-auto max-w-5xl px-5 sm:px-8 pt-8 sm:pt-12 pb-9 sm:pb-32">
           {/* ── Main stack: GP on top / BFS AI on bottom ── */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
