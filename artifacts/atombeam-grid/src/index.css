@@ -1,6 +1,6 @@
 @layer theme, base, components, utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Raleway:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Raleway:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@workspace/brand-tokens/a11y.css";
@@ -311,3 +311,16 @@
     page-break-inside: avoid;
   }
 }
+
+
+/* Guardian QS-approved brand scope (mirrors QS .evidence-brand): applied only to
+   the header, home hero/page and Pi operations bridge, never to diagrams. */
+.gp-qs-brand, .gp-qs-brand :where(h1,h2,h3,h4) {
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  letter-spacing: -0.01em;
+}
+.gp-qs-brand :where(h1,h2,h3,h4) { letter-spacing: -0.02em; font-weight: 700; }
+.gp-qs-brand :where(.font-mono, code) { font-family: var(--app-font-mono); }
+.gp-qs-surface { background-color: #0f172a; }
+.gp-qs-card { background-color: #0b1324; border: 1px solid rgba(34, 211, 238, 0.22); }
+.gp-qs-card:hover { border-color: rgba(34, 211, 238, 0.55); }

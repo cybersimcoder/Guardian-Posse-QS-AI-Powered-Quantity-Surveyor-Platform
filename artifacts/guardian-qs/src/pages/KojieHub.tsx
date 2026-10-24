@@ -6,6 +6,7 @@
 
 import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { FullHubInstallFlow } from "@/components/FullHubInstallFlow";
+import { GridPiBridge } from "@/components/GridPiBridge";
 import { resolveHubUrl } from "@/lib/hubUrl";
 import { useState, useEffect, useCallback } from "react";
 import { useLocation, Link } from "wouter";
@@ -1616,6 +1617,8 @@ export default function KojieHub() {
       </div>
 
       <div className="max-w-6xl mx-auto px-6 py-8 space-y-10">
+
+        <GridPiBridge />
 
         {/* ── Family Status ───────────────────────────────────────────────── */}
         <section>

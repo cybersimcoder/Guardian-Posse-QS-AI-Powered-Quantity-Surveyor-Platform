@@ -107,6 +107,10 @@ The operator requires fixing recurring Clerk-key failures across offline
 installations as one authentication boundary, not continuing per-endpoint fixes.
 Explicit native local mode must avoid cloud middleware and cloud session reads,
 while retaining local roles, receipt checks, enrollment and CRTA authority.
+This includes browser bootstrap and shared navigation: local account pages must
+render without a cloud provider, and optional Clerk keys must not change native
+identity selection. Do not repair offline availability by making it depend on
+internet access to Clerk.
 
 **Why:** Multiple offline governance reads repeatedly failed on cloud key
 configuration even when the local account interfaces worked. The operator

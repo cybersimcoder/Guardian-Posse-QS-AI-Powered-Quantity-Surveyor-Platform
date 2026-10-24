@@ -707,6 +707,8 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
         BASE_PATH="${_base}" \
         PORT="${_port}" \
         VITE_LOCAL_HUB_API_PORT="${PORT:-8080}" \
+        VITE_GP_AUTH_MODE="$GP_AUTH_MODE" \
+        VITE_GP_LOCAL_OPERATOR_ACCESS="$GP_LOCAL_OPERATOR_ACCESS" \
         VITE_CLERK_PUBLISHABLE_KEY="" \
           pnpm --filter "${_pkg}" run build
       else

@@ -200,11 +200,11 @@ export function Hero() {
   const reduce = useReducedMotion();
 
   return (
-    <section className="relative min-h-[82vh] flex items-center bg-background overflow-hidden border-b border-border">
+    <section data-testid="grid-hero" className="gp-qs-brand gp-qs-surface relative min-h-[82vh] flex items-center overflow-hidden border-b border-border/50">
       {/* PCM cell grid — full hero height so it flows through H1 and subtitles */}
       <div className="absolute inset-0 pointer-events-none"><PcmCellGrid maxHeight={900} /></div>
       {/* Gradient veil */}
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-transparent via-background/30 to-background/85" />
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#0f172a] via-[#0f172a]/70 to-transparent" />
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/6 blur-[140px] rounded-full pointer-events-none" />
 
       {/* GP logo badge — decorative bottom-right */}
@@ -235,7 +235,7 @@ export function Hero() {
 
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold tracking-tight leading-tight mb-5">
               {vertical.heroLine.split(' ').slice(0, -1).join(' ')}{' '}
-              <span className="text-gradient-volt italic">
+              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>
                 {vertical.heroLine.split(' ').slice(-1).join(' ')}
               </span>
               <br />

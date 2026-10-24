@@ -216,16 +216,34 @@ const NAV_MENUS: NavMenu[] = [
 ];
 
 // ─── Header component ─────────────────────────────────────────────────────────
-export function Header() {
+function ClerkHeader() {
   const { isSignedIn } = useUser();
   const { openSignIn, openSignUp } = useClerk();
+  return <HeaderView isSignedIn={!!isSignedIn} openSignIn={() => openSignIn()}
+    openSignUp={() => openSignUp()} localIdentity={false} />;
+}
+
+/** Local navigation does not require a Clerk provider or assert an authenticated identity. */
+export function Header({ clerkEnabled = false }: { clerkEnabled?: boolean }) {
+  if (clerkEnabled) return <ClerkHeader />;
+  const account = () => window.location.assign(`${import.meta.env.BASE_URL}platform-login`);
+  const setup = () => window.location.assign(`${import.meta.env.BASE_URL}platform-setup`);
+  return <HeaderView isSignedIn={false} openSignIn={account} openSignUp={setup} localIdentity />;
+}
+
+function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
+  isSignedIn: boolean;
+  openSignIn: (options?: object) => void;
+  openSignUp: (options?: object) => void;
+  localIdentity: boolean;
+}) {
   const { scrollY } = useScroll();
   const [openMenu, setOpenMenu]     = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExp, setMobileExp]   = useState<string | null>(null);
 
   function handleProofsClick(e: React.MouseEvent<HTMLAnchorElement>) {
-    if (!isSignedIn) {
+    if (!isSignedIn && !localIdentity) {
       e.preventDefault();
       openSignIn();
     }
@@ -260,7 +278,7 @@ export function Header() {
   }, []);
   useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
 
-  const backgroundColor = useTransform(scrollY, [0, 100], ['rgba(10,10,10,0)', 'rgba(10,10,10,1)']);
+  const backgroundColor = useTransform(scrollY, [0, 100], ['rgba(15,23,42,0)', 'rgba(15,23,42,1)']);
   const borderBottom    = useTransform(scrollY, [0, 100], ['1px solid rgba(255,255,255,0)', '1px solid rgba(255,255,255,0.1)']);
   const backdropFilter  = useTransform(scrollY, [0, 100], ['blur(0px)', 'blur(12px)']);
 
@@ -282,7 +300,7 @@ export function Header() {
   return (
     <>
       <motion.header
-        className="fixed top-0 left-0 right-0 z-50"
+        className="gp-qs-brand fixed top-0 left-0 right-0 z-50"
         style={{ borderBottom }}
       >
         {/* Background layer — absolute, behind content via z-[-1] so it never
@@ -332,10 +350,10 @@ export function Header() {
             <a href="https://guardianposse.com" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity shrink-0" title="Guardian Posse Hub">
               <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="Guardian Posse" className="w-8 h-8 object-contain shrink-0" />
               <div className="text-left leading-none">
-                <div className="flex items-baseline gap-px leading-none">
-                  <span className="text-[13px] font-mono font-bold tracking-tight text-white">Nucleus</span>
-                  <sup className="text-[8px] font-bold font-mono" style={{ color: '#00FFC8', lineHeight: 1 }}>RTOS</sup>
-                </div>
+                <span className="font-bold text-sm sm:text-base tracking-tight leading-none whitespace-nowrap" data-testid="text-gp-wordmark">
+                  <span className="text-white">Guardian</span>
+                  <span className="text-primary"> Posse™</span>
+                </span>
                 <div className="flex items-center gap-1 mt-[3px]">
                   <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#00E5FF' }}>VeriGate</span>
                   <span className="text-[8px] font-mono text-muted-foreground/50">×</span>
@@ -382,13 +400,13 @@ export function Header() {
                     onClick={() => openSignIn({})}
                     className="text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
                   >
-                    Sign in
+                    {localIdentity ? "Local account" : "Sign in"}
                   </button>
                   <button
                     onClick={() => openSignUp({})}
                     className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors px-4 py-1.5 rounded font-semibold whitespace-nowrap"
                   >
-                    Sign up
+                    {localIdentity ? "Account setup" : "Sign up"}
                   </button>
                 </>
               )}
@@ -635,13 +653,13 @@ export function Header() {
                     onClick={() => { openSignUp({}); setMobileOpen(false); }}
                     className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground font-mono text-sm uppercase tracking-wider hover:bg-primary/90 transition-colors"
                   >
-                    Sign up
+                    {localIdentity ? "Account setup" : "Sign up"}
                   </button>
                   <button
                     onClick={() => { openSignIn({}); setMobileOpen(false); }}
                     className="flex-1 py-3 rounded-xl border border-border font-mono text-sm uppercase tracking-wider hover:text-primary hover:border-primary/50 transition-colors"
                   >
-                    Sign in
+                    {localIdentity ? "Local account" : "Sign in"}
                   </button>
                 </div>
               )}

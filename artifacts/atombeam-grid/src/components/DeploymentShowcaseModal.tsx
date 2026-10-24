@@ -3,10 +3,11 @@
 // Used by every showcase card on the landing page
 
 import { useState, useEffect } from "react";
+import { LOCAL_HUB_MODE } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X, Cpu, Shield, Eye, Radio, Film, Zap,
-  ShieldCheck, Terminal, ArrowRight, Copy, Check,
+  ShieldCheck, Terminal, ArrowRight,
   Download, ExternalLink,
 } from "lucide-react";
 
@@ -22,7 +23,7 @@ export interface ShowcaseCard {
   metrics: [string, string, string];
   points: [string, string, string];
   piSteps: [string, string, string];
-  piCommand: string;
+  piCommand?: string;
   links: { label: string; href: string; external?: boolean }[];
 }
 
@@ -211,20 +212,6 @@ function PiBoardSvg({ color, steps, activeStep }: { color: string; steps: [strin
 }
 
 // ── Copy button ───────────────────────────────────────────────────────────────
-function CopyButton({ text, color }: { text: string; color: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      onClick={() => { navigator.clipboard.writeText(text).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
-      className="flex items-center gap-1.5 px-2.5 py-1 rounded border text-[11px] font-mono transition-all"
-      style={{ borderColor: `${color}40`, color: copied ? color : "#6b7280",
-        background: copied ? `${color}12` : "transparent" }}
-    >
-      {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-      {copied ? "copied" : "copy"}
-    </button>
-  );
-}
 
 // ── Modal ─────────────────────────────────────────────────────────────────────
 interface Props { card: ShowcaseCard; onClose: () => void; }
@@ -396,21 +383,25 @@ export default function DeploymentShowcaseModal({ card, onClose }: Props) {
                     <div className="flex items-center gap-2">
                       <Terminal className="w-3.5 h-3.5" style={{ color: card.color }} />
                       <span className="text-[11px] font-mono font-bold uppercase tracking-widest"
-                        style={{ color: card.color }}>One-line install</span>
+                        style={{ color: card.color }}>Reviewed installation guide</span>
                     </div>
-                    <CopyButton text={card.piCommand} color={card.color} />
+                    <a href={LOCAL_HUB_MODE ? `${BASE}installer-pi#pi-operations` : "/full-hub-install"}
+                      className="text-xs text-cyan-300 underline">
+                      {LOCAL_HUB_MODE ? "Open Hub workflow links" : "Open Hub guide"}
+                    </a>
                   </div>
                   <div className="px-4 py-3">
-                    <code className="text-sm font-mono break-all" style={{ color: card.color }}>
-                      {card.piCommand}
-                    </code>
+                    <p className="text-sm leading-relaxed text-slate-300">
+                      No verified unattended installer is offered by this showcase. Follow the reviewed Hub guide.
+                      These steps are illustrative: they do not install software, enroll a Pi or prove compatibility.
+                    </p>
                   </div>
                 </div>
 
                 {/* Hardware note */}
                 <div className="rounded-lg border border-border/20 bg-muted/10 px-4 py-3 text-xs text-muted-foreground leading-relaxed">
-                  <span className="font-mono font-bold" style={{ color: card.color }}>Works on: </span>
-                  Raspberry Pi 4B · Pi 5 · Pi Zero 2W · any ARM64 Linux · x86_64 edge node. Minimum 2 GB RAM. No cloud required. Air-gap ready.
+                  <span className="font-mono font-bold" style={{ color: card.color }}>Target qualification: </span>
+                  Verify the selected release's architecture, hardware requirements, signatures and offline behavior on the intended host. A walkthrough is not installation acceptance.
                 </div>
 
                 {/* Links */}

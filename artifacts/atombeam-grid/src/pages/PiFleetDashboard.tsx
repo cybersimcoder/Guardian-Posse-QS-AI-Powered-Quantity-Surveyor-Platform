@@ -31,6 +31,7 @@ import { ZoConnectionPanel } from "./ZoConnectionPanel";
 import { NearbyPisPanel, type NearbyPi } from "./NearbyPisPanel";
 import VerigateOperationalEvidenceCard from "./VerigateOperationalEvidenceCard";
 import { HubEdgePresence } from "./HubEdgePresence";
+import { PiOperationsBridge } from "@/components/PiOperationsBridge";
 import { OfficeFleetTelemetry } from "./OfficeFleetTelemetry";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -1386,5 +1387,10 @@ function LocalPiFleetDashboard() {
 }
 
 export default function PiFleetDashboard() {
-  return LOCAL_HUB_MODE ? <LocalPiFleetDashboard /> : <ClerkPiFleetDashboard />;
+  return (
+    <>
+      {LOCAL_HUB_MODE ? <LocalPiFleetDashboard /> : <ClerkPiFleetDashboard />}
+      <PiOperationsBridge current="pi-fleet" />
+    </>
+  );
 }

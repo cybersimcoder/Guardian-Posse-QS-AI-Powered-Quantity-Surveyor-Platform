@@ -349,7 +349,7 @@ function Router() {
   return (
     <>
       <ScrollToTop />
-      <Header />
+      <Header clerkEnabled={!usesLocalGridIdentity() && !!clerkPubKey} />
       <div className="pt-20 md:pt-32">
         <Suspense fallback={<PageLoader />}>
           <Switch>
@@ -677,7 +677,13 @@ function Router() {
   );
 }
 
-const configuredClerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+function usesLocalGridIdentity() {
+  return LOCAL_HUB_MODE || import.meta.env.VITE_GP_AUTH_MODE === "local" || isLocalOperatorAccessEnabled();
+}
+
+const configuredClerkPubKey = usesLocalGridIdentity()
+  ? undefined
+  : import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 const clerkPubKey = configuredClerkPubKey
   ? publishableKeyFromHost(window.location.hostname, configuredClerkPubKey)
   : undefined;
@@ -953,7 +959,7 @@ function AppInner() {
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <GlobalAmbientBg />
           <div className="pcm-grid-bg" aria-hidden="true" />
-          {LOCAL_HUB_MODE
+          {usesLocalGridIdentity()
             ? <LocalHubAuthGate><Router /></LocalHubAuthGate>
             : <Router />}
           <footer className="border-t border-border bg-background pt-8 pb-6 px-6">
@@ -999,7 +1005,16 @@ function AppWithClerk() {
   if (isLocalOperatorAccessEnabled()) {
     return <LocalOperatorGate apiUrl={API_BASE} appName="Guardian Posse Grid"><AppInner /></LocalOperatorGate>;
   }
-  if (!clerkPubKey) return <AppInner />;
+  if (usesLocalGridIdentity()) return <AppInner />;
+  if (!clerkPubKey) {
+    if (isPublicPath()) return <AppInner />;
+    return <main className="min-h-screen bg-[#0f172a] p-8 text-slate-100">
+      <h1 className="text-2xl font-bold">Hosted sign-in is not configured</h1>
+      <p className="mt-3">This hosted build cannot open protected workspaces without its Clerk configuration.
+        Native Hub builds use local identity instead and do not require Clerk.</p>
+      <a className="mt-4 inline-block text-cyan-300 underline" href={`${import.meta.env.BASE_URL}platform-login`}>Open local account sign-in</a>
+    </main>;
+  }
   return (
     <ClerkProvider
       publishableKey={clerkPubKey}

@@ -10,9 +10,11 @@ import {
   Mail, CheckCircle2, Loader2, X,
 } from "lucide-react";
 import { Hero } from "@/components/Hero";
+import { LOCAL_HUB_MODE } from "@/lib/api";
 import { Ecosystem } from "@/components/Ecosystem";
 import { PageMeta } from "@/components/PageMeta";
 import DeploymentShowcaseModal, { type ShowcaseCard } from "@/components/DeploymentShowcaseModal";
+import { PiOperationsBridge } from "@/components/PiOperationsBridge";
 import GpStackModal from "@/components/GpStackModal";
 
 const BASE = import.meta.env.BASE_URL ?? "/";
@@ -175,7 +177,6 @@ const CARDS: ShowcaseCard[] = [
       "Run installer — codebook builds in under 2 minutes",
       "Encode stream — receipts publish to your hub automatically",
     ],
-    piCommand: "curl -fsSL install.gpcybersecurity.com/nucleus | bash",
     links: [
       { label: "Nucleus Testbed", href: "pcm-testbed" },
       { label: "SDK Validator", href: "rtos-sdk" },
@@ -199,7 +200,6 @@ const CARDS: ShowcaseCard[] = [
       "Point at your events API or OT data source",
       "Receipts flow to hub — audit packages export on demand",
     ],
-    piCommand: "curl -fsSL install.gpcybersecurity.com/verigate | bash",
     links: [
       { label: "VeriGate Pi Testbed", href: "verigate-pi-testbed" },
       { label: "First Use Case", href: "verigate-first-use-case" },
@@ -223,7 +223,6 @@ const CARDS: ShowcaseCard[] = [
       "Connect to your OT, enterprise, or command data source",
       "Every inference outputs a CRTA receipt automatically",
     ],
-    piCommand: "curl -fsSL install.gpcybersecurity.com/ai-governer | bash",
     links: [
       { label: "AI Governer Platform", href: "aigoverner-rtos" },
       { label: "C2 Deploy", href: "nucleus-c2-deploy" },
@@ -247,7 +246,6 @@ const CARDS: ShowcaseCard[] = [
       "Configure OT/IT segment scan scope and schedule",
       "Findings stream to SpiderClaw hub with receipts attached",
     ],
-    piCommand: "curl -fsSL install.gpcybersecurity.com/spiderclaw | bash",
     links: [
       { label: "SpiderClaw C2", href: "spiderclaw" },
       { label: "Compliance Hub", href: "spiderclaw-compliance" },
@@ -271,7 +269,6 @@ const CARDS: ShowcaseCard[] = [
       "Connect camera or video source to Pi",
       "Compressed, attested stream serves locally — 80%+ BW reduction verified on-device",
     ],
-    piCommand: "curl -fsSL install.gpcybersecurity.com/video-codec | bash",
     links: [
       { label: "Video Codec Showcase", href: "video-codec-announcement" },
       { label: "PCM Testbed", href: "pcm-testbed" },
@@ -295,7 +292,6 @@ const CARDS: ShowcaseCard[] = [
       "Configure mesh topology — hub-spoke or full mesh",
       "Messages route automatically — receipts available at hub",
     ],
-    piCommand: "curl -fsSL install.gpcybersecurity.com/relay | bash",
     links: [
       { label: "GP Relay Live", href: "gp-relay-live" },
       { label: "Secure Messenger", href: "pq-messenger" },
@@ -305,14 +301,12 @@ const CARDS: ShowcaseCard[] = [
 
 // ── Live tools strip data ─────────────────────────────────────────────────────
 const LIVE_TOOLS = [
-  { label: "Nuclear Telemetry", href: "nuclear-telemetry", badge: "LIVE" },
-  { label: "VeriGate Demo", href: "verigate-first-use-case", badge: "LIVE" },
-  { label: "PCM Testbed", href: "pcm-testbed", badge: "LIVE" },
-  { label: "MARSSIM Survey AI", href: "nuclear-telemetry", badge: "LIVE" },
-  { label: "Talent Scout", href: `${window?.location?.origin ?? ""}/talent-scout/`, badge: "LIVE", external: true },
-  { label: "Legal AI", href: `${window?.location?.origin ?? ""}/verified-legal-ai/`, badge: "LIVE", external: true },
-  { label: "Guardian QS", href: "/", badge: "LIVE", external: true },
-  { label: "AutoSpec", href: `${window?.location?.origin ?? ""}/autospec/`, badge: "LIVE", external: true },
+  { label: "Nuclear telemetry view", href: "nuclear-telemetry" },
+  { label: "VeriGate demo", href: "verigate-first-use-case" },
+  { label: "PCM testbed", href: "pcm-testbed" },
+  { label: "Talent Scout workspace", href: `${window?.location?.origin ?? ""}/talent-scout/`, external: true },
+  { label: "Legal AI workspace", href: `${window?.location?.origin ?? ""}/verified-legal-ai/`, external: true },
+  { label: "Guardian QS workspace", href: "/", external: true },
 ];
 
 // ── Showcase card — full-width horizontal ─────────────────────────────────────
@@ -386,7 +380,7 @@ export default function Home() {
         description="Deploy chain-provable AI governance, video encoding, threat detection, and secure relay on any hardware. White label ready. Pi-native."
       />
 
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="gp-qs-brand gp-qs-surface min-h-screen text-foreground">
         <Hero />
 
         {/* ── GP Stack trigger banner ──────────────────────────── */}
@@ -406,6 +400,8 @@ export default function Home() {
             </button>
           </div>
         </div>
+
+        <PiOperationsBridge />
 
         {/* ── Showcase ─────────────────────────────────────────── */}
         <section id="markets" className="max-w-6xl mx-auto px-4 py-14">
@@ -433,10 +429,10 @@ export default function Home() {
         <section className="border-t border-b border-border/30 bg-muted/5 py-6">
           <div className="max-w-6xl mx-auto px-4">
             <div className="text-[11px] font-mono font-bold uppercase tracking-widest text-muted-foreground/60 mb-3">
-              Live Tools — Try Now
+              Workspace tools and reference views
             </div>
             <div className="flex flex-wrap gap-2">
-              {LIVE_TOOLS.map(t => (
+              {LIVE_TOOLS.filter(t => !LOCAL_HUB_MODE || !t.external).map(t => (
                 t.external
                   ? <a key={t.label} href={t.href}
                       className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/40 bg-background/60 text-xs font-mono hover:border-primary/40 hover:text-primary transition-all">
@@ -450,6 +446,10 @@ export default function Home() {
                       {t.label}
                     </a>
               ))}
+              {LOCAL_HUB_MODE && <a href={`${BASE}installer-pi#pi-operations`}
+                className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/40 bg-[#111c33] px-3 py-1.5 text-xs text-cyan-200">
+                Open sibling workspaces through QS Hub
+              </a>}
             </div>
           </div>
         </section>

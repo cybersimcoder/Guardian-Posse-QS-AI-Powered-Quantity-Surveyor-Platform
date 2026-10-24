@@ -16,6 +16,7 @@ import {
   Building2, Mail, Briefcase, FileText,
 } from "lucide-react";
 import { useUser, useAuth } from "@clerk/react";
+import { PiOperationsBridge } from "@/components/PiOperationsBridge";
 import { API_BASE } from "@/lib/api";
 
 // ── Types mirroring the backend ───────────────────────────────────────────────
@@ -1127,6 +1128,7 @@ export default function InstallerPiPage() {
           <GovTrainingControlCenter />
         </div>
       </div>
+      <PiOperationsBridge current="installer-pi" />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { hubFetch } from "@/lib/hubToken";
+import { GridPiBridge } from "@/components/GridPiBridge";
 import { LocalHubFleetView } from "@/components/LocalHubFleetView";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import { HubEdgeActivity } from "@/components/HubEdgeActivity";
@@ -152,7 +153,10 @@ function requestError(resource: string, error: unknown) {
 // ── Main component ────────────────────────────────────────────────────────────
 export default function PiTelemetry() {
   const { authSource } = useAuth();
-  return authSource === "platform" ? <LocalHubFleetView title="Live Pi Health" /> : <CloudPiTelemetry />;
+  return <>
+    {authSource === "platform" ? <LocalHubFleetView title="Live Pi Health" /> : <CloudPiTelemetry />}
+    <GridPiBridge />
+  </>;
 }
 
 function CloudPiTelemetry() {
