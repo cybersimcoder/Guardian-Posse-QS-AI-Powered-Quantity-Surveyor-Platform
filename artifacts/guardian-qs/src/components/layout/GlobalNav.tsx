@@ -655,10 +655,10 @@ export function GlobalNav() {
           <span aria-hidden="true" className="mx-3 h-6 w-px bg-white/20 shrink-0" />
           <div className="flex items-center gap-2 shrink-0" role="group" aria-label="Brown Federal Services">
             <img
-              src={`${import.meta.env.BASE_URL}brown-federal-services-logo.png`}
+              src={`${import.meta.env.BASE_URL}brown-federal-services-logo-transparent.png`}
               alt="Brown Federal Services"
               data-testid="img-bfs-logo"
-              className="h-9 w-auto max-w-[104px] sm:h-10 sm:max-w-[150px] object-contain bg-black rounded px-1"
+              className="w-7 h-7 object-contain"
             />
           </div>
 

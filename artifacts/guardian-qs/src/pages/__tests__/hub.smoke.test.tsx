@@ -205,7 +205,11 @@ describe("Hub homepage — smoke", () => {
     const allianceQueries = within(alliance);
     expect(alliance.getAttribute("aria-label")).toContain("Brown Federal Services");
     expect(allianceQueries.getByAltText("Guardian Posse").getAttribute("src")).toMatch(/guardian-posse-logo\.png$/);
-    expect(allianceQueries.getByAltText("Brown Federal Services").getAttribute("src")).toMatch(/brown-federal-services-logo\.png$/);
+    const bfsLogo = allianceQueries.getByAltText("Brown Federal Services");
+    const gpLogo = allianceQueries.getByAltText("Guardian Posse");
+    expect(bfsLogo.getAttribute("src")).toMatch(/brown-federal-services-logo-transparent\.png$/);
+    expect(bfsLogo.className).toBe(gpLogo.className);
+    expect(bfsLogo.className).not.toContain("bg-black");
     expect(allianceQueries.getByTestId("landing-bfs-secondary").contains(
       allianceQueries.getByAltText("Brown Federal Services"),
     )).toBe(true);

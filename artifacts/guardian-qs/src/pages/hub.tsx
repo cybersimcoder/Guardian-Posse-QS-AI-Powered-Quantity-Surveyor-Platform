@@ -1273,9 +1273,9 @@ export default function Hub() {
               <div className="flex items-center gap-3" data-testid="landing-bfs-secondary">
                 <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">With</span>
                 <img
-                  src={`${import.meta.env.BASE_URL}brown-federal-services-logo.png`}
+                  src={`${import.meta.env.BASE_URL}brown-federal-services-logo-transparent.png`}
                   alt="Brown Federal Services"
-                  className="h-10 sm:h-11 w-auto max-w-[170px] object-contain rounded bg-black px-1.5"
+                  className="h-14 w-14 sm:h-16 sm:w-16 object-contain"
                 />
               </div>
             </div>

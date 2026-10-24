@@ -21,6 +21,12 @@ The visual reference for Guardian QS is AI Governance Evidence, not the reverse.
 
 **How to apply:** Do not substitute a generic BFS mark, redraw the logo, infer a corporate endorsement claim, or silently replace other customer logos when updating shared branding.
 
+The approved BFS artwork may use a background-removed transparent derivative and should match Guardian Posse's displayed logo size at their shared placements.
+
+**Why:** The user explicitly requested removing the background behind BFS and making it the same size as Guardian Posse.
+
+**How to apply:** Preserve all logo lettering, colors and proportions; remove only the background and surplus transparent margins. Keep the original artwork available rather than replacing it with a newly drawn mark.
+
 Keep Talent Scout navigation focused on recruiting tools, human outreach reviews, and signed-in identity. Do not restore unrelated Governance, SpiderClaw Operations, admin job-moderation navigation, or extra footer links.
 
 **Why:** The user explicitly selected removal of all extra groups and footer links while retaining the recruiting workflow and account controls.
