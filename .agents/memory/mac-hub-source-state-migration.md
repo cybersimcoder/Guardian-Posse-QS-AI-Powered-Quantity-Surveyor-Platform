@@ -84,6 +84,18 @@ files or history are authoritative without exact-source comparison.
 A workspace asset link is not evidence that an evaluation bundle was
 downloaded onto the physical Mac, even when the asset is present in Replit.
 
+Grid-only availability repairs must preserve the installed API connection and
+identity policy, not infer them from default ports or the current cloud build.
+An absent native build marker is a reason to inspect retained configuration or
+stop, not to reinstall or restart the shared Hub.
+
+**Why:** The operator's working Hub can coexist with an older, blank Grid UI
+whose build marker does not record its connection settings.
+
+**How to apply:** Bind source edits to observed file hashes, keep source/UI
+backups, stage a replacement before switching it in, and keep physical-host
+acceptance separate from a successful workspace build or checksum check.
+
 **Why:** Repeated Mac checks can silently execute an older local source copy
 when a newer workspace bundle has not actually reached the host. Assuming a
 Downloads path can send the operator through the same failing test again.
