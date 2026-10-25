@@ -49,7 +49,7 @@ const NODES: Node[] = [
     icon: <Radio className={ic} strokeWidth={1.4} />,
   },
   {
-    id: "pi", title: "Pi infrastructure", sub: "Deployment-specific label, per deployment", href: "/pi-crossover-provision", cta: "Add a Pi",
+    id: "pi", title: "Pi infrastructure", sub: "Deployment-specific label, per deployment", href: "/guardianposse-grid/pi-fleet", cta: "Add a Pi",
     pos: "md:right-[2%] md:bottom-[6%]",
     icon: <Building2 className={ic} strokeWidth={1.4} />,
   },
@@ -153,7 +153,7 @@ export function SoftwareFlowGraphic() {
           <a href="/kojie" data-testid="link-guardian-posse-hub" className="rounded-lg bg-cyan-300 px-4 py-2 text-sm font-bold text-[#07182b] hover:opacity-90">
             Guardian Posse Hub
           </a>
-          <a href="/pi-crossover-provision" data-testid="link-add-a-pi" className="rounded-lg border border-cyan-300/60 px-4 py-2 text-sm font-bold text-cyan-200 hover:bg-cyan-300/10">
+          <a href="/guardianposse-grid/pi-fleet" data-testid="link-add-a-pi" className="rounded-lg border border-cyan-300/60 px-4 py-2 text-sm font-bold text-cyan-200 hover:bg-cyan-300/10">
             Add a Pi
           </a>
         </nav>

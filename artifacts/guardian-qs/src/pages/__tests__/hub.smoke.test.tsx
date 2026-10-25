@@ -216,6 +216,16 @@ describe("Hub homepage — smoke", () => {
     expect(allianceQueries.queryByText("AI Governer™ Certified")).toBeNull();
   });
 
+  it("links the landing page Add a Pi actions directly to the Grid fleet", () => {
+    render(<Hub />);
+    const links = screen.getAllByRole("link", { name: "Add a Pi" });
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      expect(link.getAttribute("href")).toBe("/guardianposse-grid/pi-fleet");
+      expect(link.tagName).toBe("A");
+    }
+  });
+
   it("links the VeriGate product to its registered artifact route when the library is open", () => {
     render(<Hub />);
     expect(screen.getByTestId("hub-product-guardian-posse-verigate").getAttribute("href"))

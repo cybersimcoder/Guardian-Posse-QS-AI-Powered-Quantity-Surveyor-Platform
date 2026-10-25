@@ -1312,7 +1312,7 @@ export default function Hub() {
             <a href="/kojie" data-testid="hero-open-hub" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/20">
               <Server className="w-4 h-4" /> Open Hub
             </a>
-            <a href="/pi-crossover-provision" data-testid="hero-add-a-pi" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/20">
+            <a href="/guardianposse-grid/pi-fleet" data-testid="hero-add-a-pi" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/20">
               <Cpu className="w-4 h-4" /> Add a Pi
             </a>
           </motion.div>
