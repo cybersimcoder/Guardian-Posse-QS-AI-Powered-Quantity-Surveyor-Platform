@@ -8,17 +8,19 @@ The machine-readable authority for profile names, stages and acceptance gates is
 ## Selected operating model — not activation evidence
 
 **Current scope clarification:** qualify an offline data-center setup consisting
-of the Mac Hub and Pi 1, with optional Pi 2. Switch port mirroring supplies an
-observation copy to a dedicated Pi 1 interface; Hub/Pi 1 inline processing refers
-to the isolated approved test stream, not production forwarding.
-The production-gateway/bridge interpretation below is superseded for this test.
+of the Mac Hub and Pi 1, with optional Pi 2. **Path C is selected:** bounded Pi 1
+intake, owner-scoped approval, Hub encoding, measured test transport, matching
+decoder and exact restoration with retained terminal evidence. Start from an
+approved known corpus or approved capture; a corpus run needs no switch mirror.
+Hub/Pi 1 inline processing refers to this isolated approved stream, not
+production forwarding. The production-gateway/bridge interpretation is superseded.
 See [Data-center PCM paths](DATA-CENTER-PCM-PATHS.md) for the current wiring,
 measurement boundaries and acceptance sequence.
 
 Use `--profile data-center-testbed` on the Mac Hub with the approved Pi 1 public
 node binding and authorized session handoff. Pi 2 is not required by that profile.
 Supplying its public node ID adds its read-only presence check; it never starts
-a scan. Missing mirror/codec/transport evidence remains NOT_RUN.
+a scan. Missing applicable source/codec/transport evidence remains NOT_RUN.
 
 - **Pi 2:** prepare and verify assessment capability at boot; begin a baseline
   scan only after the consultation's engagement is approved. Do not automatically
@@ -30,8 +32,9 @@ a scan. Missing mirror/codec/transport evidence remains NOT_RUN.
   identities, endpoint authentication, exact-byte roundtrip and retained results.
   Matching labels, health or cable connectivity do not establish attachment.
   Existing codebook approval authority and credentials remain unchanged.
-- **Network:** use a selected switch mirror for observation and an isolated
-  Hub/Pi 1 path for admitted tests. Production forwarding stays on its current
+- **Network:** use an isolated Hub/Pi 1 path for admitted tests. A switch mirror
+  is an optional captured-input source, not a prerequisite for a known corpus.
+  Production forwarding stays on its current
   route. The dedicated receive and management/test interfaces have not been
   assigned. No router, DHCP, VLAN, firewall, bridge, Wi-Fi default route or
   existing fleet/enclave link is changed here.
@@ -74,61 +77,18 @@ This is inventory code, not an enabled gateway or installation of scanning
 services. Physical Pi 1 observations and the reviewed topology/recovery
 procedure are still required before any live network changes.
 
-### Previous two-port bridge proposal — REVISION REQUESTED
+### Selected Path C and reported hardware
 
-The operator requested a different topology. The bridge sketch below is retained
-as the superseded proposal, not the current design or a qualification/cabling
-instruction. No replacement topology has been chosen. Do not infer approval for
-a routed gateway, changed addressing, NAT or any other network mutation.
-The confirmed Pi 1 gateway choice, Hub codec placement and approved-consultation
-scan behavior remain unchanged.
+Pi 1 has built-in Ethernet plus another Ethernet adapter according to the
+operator. This is not a verified interface assignment. Preserve management,
+fleet and enclave connectivity. The rejected transparent production bridge is
+not the selected design; do not add bridging, forwarding, NAT or addressing
+changes to enable a Path C corpus test.
 
-The operator reports that Pi 1 has built-in Ethernet plus another Ethernet
-adapter. Treat this as supplied hardware information, not a verified interface
-inventory. Neither adapter has been assigned an upstream/downstream role.
-
-The proposed least-addressing-change design is a transparent Layer-2 bridge:
-
-```text
-Internet / upstream network
-          |
-Existing router (retains DHCP and default-gateway duties)
-          |
-Pi 1 upstream Ethernet [interface identity to verify]
-          |
-Pi 1 bridge + explicitly reviewed bridge-filtering policy
-          |
-Pi 1 downstream Ethernet [interface identity to verify]
-          |
-Protected switch / downstream access point / participating clients
-          |
-Existing Hub codec services and Pi 2 assessment services
-```
-
-This diagram is a proposal, not a wiring instruction or claim of enforcement.
-A Linux bridge alone forwards traffic; it does not automatically apply
-governance policy. Existing router-side Wi-Fi and any other bypassing paths
-remain outside this inline boundary. Do not claim all-network coverage.
-
-Keep codecs on the Hub; use separately admitted application streams for
-compression/decoding. Do not redirect arbitrary bridged packets through the
-encoder or claim that the bridge compresses encrypted Internet traffic.
-
-Before approval, identify real interfaces and cable endpoints, the active
-network manager and firewall owner, bridge management addressing, an independent
-console/recovery path, IPv4/IPv6 and essential Layer-2 protocol handling, USB
-adapter reliability/power, measured throughput and a maintenance window.
-Do not start a competing network manager or silently alter existing policy.
-
-**Availability consequence:** a normal software bridge is not a hardware bypass.
-Pi 1 power loss, reboot, USB failure or bridge failure may disconnect downstream
-clients. Approve the acceptable outage and rehearse direct router-to-switch
-cable restoration plus configuration recovery before cutover. Do not assume an
-automatic fail-open path or automatically restart repeated consultation scans.
-
-No bridge, forwarding, filtering, NAT, DHCP or addressing commands are generated
-or executed by this proposal. The live network remains unchanged until topology,
-failure behavior and recovery have been explicitly accepted.
+The source choice, approved byte/time limits, source binding, current policy
+authority and supported execution adapters must be established before a job.
+An NC2 codec-only test is not a retained owner-bound Path C terminal receipt.
+Selection of the workflow cannot manufacture those missing proofs.
 
 ## Rules before starting
 

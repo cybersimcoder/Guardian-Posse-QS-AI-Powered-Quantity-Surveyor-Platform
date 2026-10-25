@@ -38,6 +38,9 @@ it("offers the offline data-center profile without requiring Pi 2 or an unsuppor
   render(<FullHubOperationsGuide />);
   fireEvent.click(screen.getByRole("button",{name:contract.profiles["data-center-testbed"].label}));
   expect(screen.getByTestId("hub-profile-detail").textContent).toContain("Pi 2 is optional");
+  expect(screen.getByTestId("hub-profile-detail").textContent).toContain("Path C selected");
+  expect(screen.getByTestId("hub-profile-detail").textContent).toContain("data-center-controlled-stream");
+  expect(screen.getByTestId("hub-profile-detail").textContent).not.toContain("data-center-mirror-and-test-path");
   expect(section().textContent).toContain("--profile data-center-testbed --json");
   expect(section().textContent).toContain("does not offer an installation action");
   expect(section().textContent).not.toContain("plan --action install");

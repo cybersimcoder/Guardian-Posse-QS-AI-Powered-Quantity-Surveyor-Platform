@@ -192,3 +192,16 @@ Keeping both codecs on Hub can test exactness/ratio, but link-savings claims nee
 a qualified receiving-side decoder or complete accounting of every transport
 leg. Preserve the working network and existing identities; do not reinterpret
 “inline” here as authorization for a production gateway cutover.
+
+The operator explicitly selected **Path C: inline processing of the controlled
+test stream**, from approved corpus or capture through Pi 1 intake, owner-scoped
+admission, Hub encoding, measured test transport, matching decoding, exact
+restoration and retained hashes/terminal receipt.
+
+**Why:** The operator quoted that complete path and said this is the one to take.
+
+**How to apply:** Keep Path C as the selected workflow rather than asking again
+which topology/path to use. An approved known-corpus run need not wait for SPAN;
+captured input still requires its own approved window and custody. Select and
+bind the actual workload before execution. Do not substitute the Hub-only NC2
+test for Pi 1 source provenance or owner-bound governance acceptance.

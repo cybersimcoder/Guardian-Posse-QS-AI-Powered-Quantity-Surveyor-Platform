@@ -32,11 +32,11 @@ test("selected operating model preserves Hub codecs and gates inline deployment 
   assert.equal(intent.pi2.scanRequiresApprovedEngagement,true);
   assert.equal(intent.nucleus.placement,"existing-hub");
   assert.equal(intent.nucleus.attachmentVerified,false);
-  assert.equal(intent.network.mode,"switch-mirror-and-isolated-inline-test");
+  assert.equal(intent.network.mode,"controlled-stream-path-c");
   assert.equal(intent.network.gatewayDevice,"sovereign-pi1");
   assert.deepEqual(intent.network.reportedHardware,{ethernetInterfaces:2,basis:"operator-report",independentlyVerified:false});
-  assert.equal(intent.network.status,"AWAITING_SITE_AND_TEST_PATH_QUALIFICATION");
-  assert.equal(intent.network.proposedTopology.mode,"span-ingest-plus-isolated-hub-pi1-test");
+  assert.equal(intent.network.status,"PATH_C_SELECTED_AWAITING_APPROVED_SOURCE");
+  assert.equal(intent.network.proposedTopology.mode,"pi1-to-hub-controlled-stream");
   assert.equal(intent.network.proposedTopology.approval,"SITE_VALIDATION_REQUIRED");
   assert.equal(intent.network.proposedTopology.previousProposal,"transparent-l2-bridge");
   assert.equal(intent.network.proposedTopology.routerKeepsDhcpAndDefaultGateway,true);
@@ -44,6 +44,9 @@ test("selected operating model preserves Hub codecs and gates inline deployment 
   assert.equal(intent.network.paths.observation.governsOriginalTraffic,false);
   assert.equal(intent.network.paths.observation.captureStarted,false);
   assert.equal(intent.network.paths.qualification.remoteDecoderQualified,false);
+  assert.equal(intent.network.paths.qualification.selectedPath,"C");
+  assert.equal(intent.network.paths.qualification.sourceSelected,false);
+  assert.equal(intent.network.paths.qualification.mirrorRequiredForKnownCorpus,false);
   assert.equal(intent.network.paths.qualification.linkSavingsVerified,false);
   assert.equal(intent.network.paths.assessment.required,false);
   assert.equal(intent.network.proposedTopology.upstreamInterface,null);
@@ -51,7 +54,8 @@ test("selected operating model preserves Hub codecs and gates inline deployment 
   assert.equal(intent.network.routingChangesAuthorized,false);
   assert.equal(intent.network.allTrafficCompressionClaim,false);
   for(const profile of ["pi1","hub-and-pis"]) {
-    assert.ok(contract.profiles[profile].requiredEvidence.includes("data-center-mirror-and-test-path"));
+    assert.ok(contract.profiles[profile].requiredEvidence.includes("data-center-controlled-stream"));
+    assert.ok(!contract.profiles[profile].requiredEvidence.includes("data-center-mirror-and-test-path"));
   }
 });
 
@@ -95,7 +99,7 @@ test("Pi 1 verification includes gateway inventory but leaves topology and recov
     });
     assert.equal(report.gatewayObservation.status,"OBSERVED");
     assert.equal(report.gatewayObservation.routingChangesAuthorized,false);
-    assert.equal(report.acceptance.find(g=>g.id==="data-center-mirror-and-test-path").status,"NOT_RUN");
+    assert.equal(report.acceptance.find(g=>g.id==="data-center-controlled-stream").status,"NOT_RUN");
     assert.equal(report.productionReady,false);
     assert.equal(commands.filter(c=>c.program==="ip").length,3);
     assert.deepEqual(report.mutations,[]);
@@ -230,7 +234,9 @@ test("data-center testbed requires Pi 1, permits absent Pi 2 and checks it only 
       assert.equal(report.checks.find(c=>c.id==="pi1-signed-presence").status,"PASSED");
       assert.equal(report.checks.some(c=>c.id==="pi2-signed-presence"),includePi2);
       if(includePi2) assert.equal(report.checks.find(c=>c.id==="pi2-signed-presence").status,"PASSED");
-      assert.equal(report.acceptance.find(g=>g.id==="data-center-mirror-and-test-path").status,"NOT_RUN");
+      assert.equal(report.acceptance.find(g=>g.id==="data-center-controlled-stream").status,"NOT_RUN");
+      assert.ok(!report.acceptance.some(g=>g.id==="data-center-mirror-and-test-path"));
+      assert.equal(report.operatingIntent.network.paths.qualification.selectedPath,"C");
       assert.equal(report.productionReady,false);
       assert.ok(requests.every(r=>r.method==="GET"));
       assert.ok(requests.every(r=>!r.url.includes("/lsoa/") && !r.url.includes(":11434")));

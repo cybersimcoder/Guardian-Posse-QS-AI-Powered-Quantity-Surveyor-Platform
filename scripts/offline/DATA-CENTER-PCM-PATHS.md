@@ -2,6 +2,13 @@
 
 ## Purpose and current status
 
+**Selected workflow: Path C — inline processing of the controlled test stream.**
+The operator selected this path, not an automatic workload execution, capture
+window or production network change. The source must still be selected and
+approved. A known-corpus run does not require SPAN or a production traffic
+capture; a captured workload additionally requires the observation/custody
+qualification below.
+
 The required setup is the existing offline Mac Hub plus Sovereign Pi 1, with
 pentesting Pi 2 optional. The switch mirror supplies observations; the Hub and
 Pi 1 participate in an isolated, admitted compression/governance test stream.
@@ -52,7 +59,7 @@ are separate from mere service connectivity. Never expose loopback-only codec
 or model listeners by binding them to every interface to make this path work;
 use an explicitly qualified authenticated transport adapter.
 
-## Path C — inline processing of the controlled test stream
+## Path C — selected: inline processing of the controlled test stream
 
 ```text
 Approved capture window OR approved known test corpus
@@ -71,6 +78,11 @@ Approved capture window OR approved known test corpus
 ```
 
 These are required boundaries, not a claim that every adapter is delivered.
+The simple Mac NC2 roundtrip checker explicitly lacks owner-bound receipt
+acceptance and Pi 1 intake provenance. It is a separate codec test, never a
+substitute for this chain. Profile `data-center-testbed` now names
+`data-center-controlled-stream` as its acceptance gate; it remains NOT_RUN until
+the real supported adapters and retained evidence establish the full chain.
 Keep raw payload retention disabled until its owner, storage location, limit,
 expiry and deletion policy are approved. Retain sanitized manifests, hashes,
 counts and outcomes where sufficient. Do not start an unbounded packet capture
@@ -130,9 +142,12 @@ The checker does not configure SPAN or capture packets.
 
 ## Acceptance sequence
 
-1. Read-only inventory; verify management/recovery access and actual interfaces.
-2. Approve mirror scope, site maintenance procedure, data custody and rollback.
-3. Qualify bounded copy intake, including drop/duplicate accounting and isolation.
+1. Select an approved known corpus or a specific approved capture window; bind
+   the input bytes/workload to Pi 1 intake identity and explicit limits.
+2. Verify management/recovery access. For capture only, also approve the mirror
+   scope, receive interface, maintenance procedure, data custody and rollback.
+3. Qualify bounded intake and isolation; for capture, also account for drops and
+   duplication. A corpus run does not depend on switch reconfiguration.
 4. Verify the actual codec/book endpoints with an approved known corpus.
 5. Exercise the approved governed workload; record real tool results and an
    explicit completed/denied/failed/expired/interrupted terminal outcome.

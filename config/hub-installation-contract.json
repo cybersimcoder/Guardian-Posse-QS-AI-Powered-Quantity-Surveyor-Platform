@@ -5,16 +5,16 @@
     "pi2":{"startup":"prepare-for-approved-consultation","automaticScanOnBoot":false,"scanRequiresApprovedEngagement":true},
     "nucleus":{"placement":"existing-hub","pi1Connection":"requires-qualified-attachment","codebookApprovalAuthority":"unchanged","attachmentVerified":false},
     "network":{
-      "mode":"switch-mirror-and-isolated-inline-test",
-      "status":"AWAITING_SITE_AND_TEST_PATH_QUALIFICATION",
+      "mode":"controlled-stream-path-c",
+      "status":"PATH_C_SELECTED_AWAITING_APPROVED_SOURCE",
       "gatewayDevice":"sovereign-pi1",
       "gatewayScope":"isolated-test-path-only-not-production-default-gateway",
       "reportedHardware":{"ethernetInterfaces":2,"basis":"operator-report","independentlyVerified":false},
-      "proposedTopology":{"mode":"span-ingest-plus-isolated-hub-pi1-test","approval":"SITE_VALIDATION_REQUIRED","previousProposal":"transparent-l2-bridge","upstreamInterface":null,"downstreamInterface":null,"routerKeepsDhcpAndDefaultGateway":true},
+      "proposedTopology":{"mode":"pi1-to-hub-controlled-stream","approval":"SITE_VALIDATION_REQUIRED","previousProposal":"transparent-l2-bridge","upstreamInterface":null,"downstreamInterface":null,"routerKeepsDhcpAndDefaultGateway":true},
       "paths":{
         "production":{"behavior":"unchanged","testRigInProductionForwardingPath":false},
         "observation":{"source":"approved-switch-mirror","receiver":"pi1-dedicated-mirror-interface","interfaceAssigned":false,"captureStarted":false,"rawRetentionApproved":false,"governsOriginalTraffic":false},
-        "qualification":{"source":"approved-workload-or-known-test-corpus","admission":"owner-scoped-approval-required","encoder":"existing-hub","decoder":"existing-hub","remoteDecoderQualified":false,"codebookUsageMustBeMeasured":true,"countAllTransferLegs":true,"linkSavingsVerified":false},
+        "qualification":{"selectedPath":"C","selectionBasis":"operator-selected-workflow-not-workload-execution-approval","source":"approved-workload-or-known-test-corpus","sourceSelected":false,"mirrorRequiredForKnownCorpus":false,"admission":"owner-scoped-approval-required","encoder":"existing-hub","decoder":"existing-hub","remoteDecoderQualified":false,"codebookUsageMustBeMeasured":true,"countAllTransferLegs":true,"linkSavingsVerified":false},
         "assessment":{"node":"pi2","required":false,"start":"approved-consultation-only"}
       },
       "routingChangesAuthorized":false,
@@ -45,7 +45,7 @@
       "installer":"scripts/spiderclaw-pi/sovereignpi-standalone.sh",
       "starter":null,
       "requiredComponents":["pi1-identity","local-governance-adapter","native-supervision"],
-      "requiredEvidence":["release-authenticity","governed-execution","native-hardware","recovery-reboot","data-center-mirror-and-test-path"]
+      "requiredEvidence":["release-authenticity","governed-execution","native-hardware","recovery-reboot","data-center-controlled-stream"]
     },
     "pi2": {
       "label":"Existing pentesting Pi 2",
@@ -62,16 +62,16 @@
       "platform":"darwin","arch":"arm64","minimumNodeMajor":22,
       "installer":null,"starter":"scripts/offline/start.sh",
       "requiredComponents":["postgresql","api","local-identity","lsoa","ollama","nucleus-encoder","nucleus-decoder","integrated-spiderclaw","pi1-identity","pi2-identity"],
-      "requiredEvidence":["release-authenticity","governed-execution","native-hardware","recovery-reboot","pi-role-acceptance","data-center-mirror-and-test-path"]
+      "requiredEvidence":["release-authenticity","governed-execution","native-hardware","recovery-reboot","pi-role-acceptance","data-center-controlled-stream"]
     },
     "data-center-testbed": {
       "label":"Offline data-center testbed — Hub + Pi 1",
-      "description":"Offline Mac Hub plus Pi 1; Pi 2 is optional. Selected switch copies feed an isolated governed compression test path, not the production forwarding path. Mirror/capture and codec attachment remain unqualified.",
+      "description":"Path C selected: offline Mac Hub plus Pi 1; Pi 2 is optional. An approved known corpus or approved capture feeds an isolated governed compression test stream. A corpus run does not require a switch mirror. Source admission, codec attachment and terminal evidence remain unqualified.",
       "platform":"darwin","arch":"arm64","minimumNodeMajor":22,
       "installer":null,"starter":null,
       "requiredComponents":["api","local-identity","nucleus-encoder","nucleus-decoder","pi1-identity"],
       "optionalComponents":["pi2-assessment"],
-      "requiredEvidence":["release-authenticity","governed-execution","native-hardware","recovery-reboot","data-center-mirror-and-test-path"]
+      "requiredEvidence":["release-authenticity","governed-execution","native-hardware","recovery-reboot","data-center-controlled-stream"]
     }
   },
   "gates": [
@@ -82,7 +82,8 @@
     {"id":"active-campaign-authorization","description":"Active Pi 2 operations remain disabled by this workflow; a separate scoped, technique-specific, expiring authorization is mandatory."},
     {"id":"pi-role-acceptance","description":"Bind two distinct public node IDs to the existing Pi roles using authenticated local Hub records; presence is not action coverage or physical-location proof."},
     {"id":"inline-gateway-topology-and-recovery","description":"Before routing changes, approve the physical gateway, interfaces/VLANs, managed traffic boundary, out-of-band access, configuration backup, failure behavior and verified bypass/restore procedure. Declared intent is not approval or live enforcement."},
-    {"id":"data-center-mirror-and-test-path","description":"Qualify approved switch mirror sources, direction, dedicated receive interface, loss/duplication limits and data custody; prove isolated owner-admitted test flow, actual codec/book use, exact restoration and complete transfer-byte accounting. Mirror observation is not production enforcement or proof of wire savings; Pi 2 is optional."}
+    {"id":"data-center-mirror-and-test-path","description":"For a captured workload, qualify approved switch mirror sources, direction, dedicated receive interface, loss/duplication limits and data custody. A known-corpus Path C run does not require this observation path. Mirror observation is not production enforcement or proof of wire savings."},
+    {"id":"data-center-controlled-stream","description":"Path C requires bounded Pi 1 intake bound to the approved workload bytes and source identity, current owner-scoped policy/admission and test approval, actual Hub codec/profile and applicable exact codebook identity, qualified matching decoder context, complete test-leg accounting, exact restored bytes and retained freshly reverified hashes plus terminal receipt. Known corpus needs no SPAN; captured inputs additionally require approved scope, window, loss/duplication and custody evidence. Selection, simple NC2 roundtrip, health and JSON labels cannot satisfy this gate. Pi 2 is optional."}
   ],
   "exitCodes":{"0":"Read-only operational checks passed or a plan was produced; not production acceptance.","1":"Invalid invocation or refused execution.","2":"Required checks are blocked, failed or not run."},
   "safety":{"noImplicitSudo":true,"noPortScanning":true,"noRemoteExecution":true,"noAutomaticEnrollment":true,"noAutomaticRepair":true,"noProductionClaimFromJson":true}
