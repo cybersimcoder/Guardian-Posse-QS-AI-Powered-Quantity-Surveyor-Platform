@@ -33,7 +33,7 @@ test("selected operating model preserves Hub codecs and gates inline deployment 
   assert.equal(intent.nucleus.placement,"existing-hub");
   assert.equal(intent.nucleus.attachmentVerified,false);
   assert.equal(intent.network.mode,"inline-gateway");
-  assert.equal(intent.network.gatewayDevice,null);
+  assert.equal(intent.network.gatewayDevice,"sovereign-pi1");
   assert.equal(intent.network.routingChangesAuthorized,false);
   assert.equal(intent.network.allTrafficCompressionClaim,false);
   for(const profile of ["pi1","hub-and-pis"]) {
@@ -65,6 +65,26 @@ test("Pi 2 preflight does not invent a local Hub server or execute an active cam
     assert.ok(!report.checks.some(c=>c.id==="api-configuration"));
     assert.ok(report.checks.some(c=>c.id==="role-local-governance" && c.status==="NOT_RUN"));
     assert.equal(report.productionReady,false);
+  } finally {f.cleanup();}
+});
+
+test("Pi 1 verification includes gateway inventory but leaves topology and recovery unapproved", async () => {
+  const f=fixture(), commands=[];
+  try {
+    const report=await verifyWorkflow(contract,{root:f.root,profile:"pi1"},{
+      platform:"linux",arch:"arm64",nodeVersion:"20.20.0",
+      run:(program,args)=>{
+        commands.push({program,args});
+        return {ok:true,stdout:program==="ip"?JSON.stringify(args.includes("link")?[{ifname:"lo",link_type:"loopback"}]:[]):""};
+      },
+      send:async ()=>{throw Error("No network requests expected");}
+    });
+    assert.equal(report.gatewayObservation.status,"OBSERVED");
+    assert.equal(report.gatewayObservation.routingChangesAuthorized,false);
+    assert.equal(report.acceptance.find(g=>g.id==="inline-gateway-topology-and-recovery").status,"NOT_RUN");
+    assert.equal(report.productionReady,false);
+    assert.equal(commands.filter(c=>c.program==="ip").length,3);
+    assert.deepEqual(report.mutations,[]);
   } finally {f.cleanup();}
 });
 

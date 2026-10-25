@@ -145,3 +145,15 @@ authority. Confirm the gateway device, interfaces, traffic boundary, failure
 behavior and recovery before any network mutation. A receiver-side decoding
 peer is still required for compressed transport across a link; Hub-local
 encode/decode alone cannot establish external-link bandwidth savings.
+
+The operator selected **Sovereign Pi 1 as the inline gateway, after interface
+and recovery qualification**.
+
+**Why:** This was the explicit gateway-device choice; no interface details or
+network-change approval accompanied it.
+
+**How to apply:** Qualify Pi 1's two-sided traffic path, management access,
+capacity and recovery while preserving its governance identity. Keep codecs on
+the Hub and Pi 2 on assessment duties. Do not silently add another gateway
+device, assign ports, repurpose the fleet/enclave link or enable forwarding
+before the physical topology and recovery procedure are approved.

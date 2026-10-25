@@ -8,7 +8,7 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
     evidenceScope: "DECLARED_INTENT_NOT_RUNTIME_EVIDENCE",
     pi2: { startup: "prepare-for-approved-consultation", automaticScanOnBoot: false, scanRequiresApprovedEngagement: true },
     nucleus: { placement: "existing-hub", pi1Connection: "requires-qualified-attachment", codebookApprovalAuthority: "unchanged", attachmentVerified: false },
-    network: { mode: "inline-gateway", status: "AWAITING_TOPOLOGY_AND_RECOVERY_APPROVAL", gatewayDevice: null, routingChangesAuthorized: false, allTrafficCompressionClaim: false }
+    network: { mode: "inline-gateway", status: "AWAITING_INTERFACE_AND_RECOVERY_QUALIFICATION", gatewayDevice: "sovereign-pi1", routingChangesAuthorized: false, allTrafficCompressionClaim: false }
   },
   phases: [
     { id: "preflight", title: "Preflight", description: "Bind the selected root, native host, saved ports, local identity and existing listeners before changes." },
@@ -77,12 +77,12 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
 };
 
 // scripts/offline/hub-workflow.mjs
-import fs5 from "node:fs";
+import fs6 from "node:fs";
 import path5 from "node:path";
 import { fileURLToPath } from "node:url";
 
 // scripts/offline/workflow/verify.mjs
-import fs3 from "node:fs";
+import fs4 from "node:fs";
 import path3 from "node:path";
 
 // scripts/offline/workflow/config.mjs
@@ -253,6 +253,111 @@ function fleetChecks(data, bindings, now = Date.now()) {
   return results;
 }
 
+// scripts/offline/workflow/gateway.mjs
+import fs3 from "node:fs";
+import { isIP } from "node:net";
+var interfaceName = (value) => typeof value === "string" && value !== "." && value !== ".." && /^[A-Za-z0-9_.:@-]{1,32}$/.test(value);
+var ipv4Cidr = (value) => {
+  if (typeof value !== "string") return false;
+  const [ip, prefix, extra] = value.split("/");
+  return isIP(ip) === 4 && extra === void 0 && (prefix === void 0 || /^\d{1,2}$/.test(prefix) && +prefix <= 32);
+};
+var read = (file) => {
+  try {
+    const fd = fs3.openSync(file, "r");
+    try {
+      const bytes = Buffer.alloc(64);
+      return bytes.subarray(0, fs3.readSync(fd, bytes, 0, 64, 0)).toString("utf8").trim();
+    } finally {
+      fs3.closeSync(fd);
+    }
+  } catch {
+    return null;
+  }
+};
+function gatewayInventory({
+  platform = process.platform,
+  arch = process.arch,
+  run = command,
+  exists = fs3.existsSync,
+  readSysfs = read,
+  now = Date.now()
+} = {}) {
+  const base = {
+    schema: "gp.pi1.gateway-inventory.v1",
+    capturedAt: new Date(now).toISOString(),
+    evidenceScope: "LOCAL_OS_NAMESPACE_OBSERVATION_NOT_NODE_ATTESTATION",
+    ready: false,
+    routingChangesAuthorized: false,
+    mutations: [],
+    limitations: [
+      "Sequential non-atomic observations.",
+      "No cable, VLAN trunk, bypass, recovery or enforcement verification.",
+      "Two adapter candidates do not establish an approved inline topology.",
+      "IPv6 routes and enforcement are not observed by this inventory.",
+      "No MAC addresses, SSIDs, credentials, neighbors or packet payloads collected."
+    ]
+  };
+  if (platform !== "linux" || arch !== "arm64") return { ...base, status: "NOT_RUN", code: "COLLECT_ON_NATIVE_ARM64_PI1" };
+  try {
+    const arrays = [
+      ["-j", "-d", "link", "show"],
+      ["-j", "-4", "address", "show"],
+      ["-j", "-4", "route", "show", "table", "main"]
+    ].map((args) => {
+      const result = run("ip", args, void 0);
+      if (!result.ok || Buffer.byteLength(result.stdout) > 131072) throw Error();
+      const value = JSON.parse(result.stdout);
+      if (!Array.isArray(value) || value.length > 256) throw Error();
+      return value;
+    });
+    const [links, addresses, routes] = arrays;
+    if (!links.length || links.some((link) => !interfaceName(link.ifname))) throw Error();
+    const interfaces = links.filter((link) => link.ifname !== "lo").map((link) => {
+      const name = link.ifname, sys = `/sys/class/net/${name}`;
+      const wireless = exists(`${sys}/wireless`);
+      const kind = link.linkinfo?.info_kind;
+      const wiredCandidate = link.link_type === "ether" && !wireless && !kind && exists(`${sys}/device`) && readSysfs(`${sys}/type`) === "1";
+      const carrier = readSysfs(`${sys}/carrier`);
+      const ipv4 = [];
+      for (const record of addresses.filter((row) => row.ifname === name)) {
+        if (!Array.isArray(record.addr_info)) throw Error();
+        for (const address of record.addr_info) {
+          if (address.family !== "inet") continue;
+          if (isIP(address.local) !== 4 || !Number.isInteger(address.prefixlen) || address.prefixlen < 0 || address.prefixlen > 32) throw Error();
+          ipv4.push(`${address.local}/${address.prefixlen}`);
+        }
+      }
+      return {
+        name,
+        wiredCandidate,
+        wireless,
+        carrier: carrier === "1" ? "present" : carrier === "0" ? "absent" : "unknown",
+        operstate: ["UP", "DOWN", "UNKNOWN", "DORMANT", "LOWERLAYERDOWN", "NOTPRESENT", "TESTING"].includes(link.operstate) ? link.operstate : "unspecified",
+        ipv4
+      };
+    });
+    const mainRoutes = routes.map((route) => {
+      if (!interfaceName(route.dev) || !(route.dst === "default" || ipv4Cidr(route.dst)) || route.gateway !== void 0 && isIP(route.gateway) !== 4) throw Error();
+      return { destination: route.dst, interface: route.dev, ...route.gateway ? { gateway: route.gateway } : {} };
+    });
+    const wiredCandidateCount = interfaces.filter((link) => link.wiredCandidate).length;
+    return {
+      ...base,
+      status: "OBSERVED",
+      code: wiredCandidateCount >= 2 ? "TWO_WIRED_CANDIDATES_OBSERVED" : "TWO_SIDED_WIRED_PATH_NOT_ESTABLISHED",
+      interfaces,
+      mainRoutes,
+      wiredCandidateCount,
+      topologyApproved: false,
+      recoveryVerified: false,
+      forwardingEnabledByCollector: false
+    };
+  } catch {
+    return { ...base, status: "BLOCKED", code: "LOCAL_IPROUTE2_INVENTORY_UNAVAILABLE_OR_UNSUPPORTED" };
+  }
+}
+
 // scripts/offline/workflow/verify.mjs
 async function verifyWorkflow(contract2, options, dependencies = {}) {
   const profile = contract2.profiles[options.profile];
@@ -262,7 +367,7 @@ async function verifyWorkflow(contract2, options, dependencies = {}) {
   const checks = [], add = (id, ok, code, detail) => checks.push({ id, status: ok ? "PASSED" : "BLOCKED", code, detail });
   add("native-platform", platform === profile.platform && arch === profile.arch, "NATIVE_HOST_REQUIRED", `Required ${profile.platform}/${profile.arch}; observed ${platform}/${arch}.`);
   add("node-runtime", +nodeVersion.split(".")[0] >= profile.minimumNodeMajor, `NODE_${profile.minimumNodeMajor}_REQUIRED`, `This native role requires Node.js ${profile.minimumNodeMajor}+; no compiler/model qualification is inferred.`);
-  for (const file of [profile.installer, profile.starter].filter(Boolean)) add(`source:${file}`, fs3.existsSync(path3.join(state.root, file)), "MAINTAINED_ENTRYPOINT_REQUIRED", "Source presence is not proof of running code or signed delivery.");
+  for (const file of [profile.installer, profile.starter].filter(Boolean)) add(`source:${file}`, fs4.existsSync(path3.join(state.root, file)), "MAINTAINED_ENTRYPOINT_REQUIRED", "Source presence is not proof of running code or signed delivery.");
   const hubProfile = ["mac-hub", "hub-and-pis"].includes(options.profile);
   if (options.profile !== "pi2") add("api-configuration", Boolean(state.api), "EXPLICIT_API_CONFIGURATION_REQUIRED", "Saved PORT or explicit loopback API required; no API port is guessed.");
   let listener = null;
@@ -318,6 +423,16 @@ async function verifyWorkflow(contract2, options, dependencies = {}) {
       });
     }
   }
+  let gatewayObservation;
+  if (options.profile === "pi1") {
+    gatewayObservation = gatewayInventory({ platform, arch, run, now });
+    add(
+      "gateway-local-inventory",
+      gatewayObservation.status === "OBSERVED",
+      gatewayObservation.code,
+      "Read-only OS inventory, not an approved topology, trusted node attestation or verified recovery path."
+    );
+  }
   if (["pi1", "pi2"].includes(options.profile)) {
     const systemd = platform === "linux" ? run("systemctl", ["--version"], state.root) : { ok: false };
     add("systemd-available", systemd.ok, "NATIVE_SUPERVISION_REQUIRED", "Tool availability only; existing role-local supervisor and enrollment must be independently verified.");
@@ -344,6 +459,7 @@ async function verifyWorkflow(contract2, options, dependencies = {}) {
     productionReady: false,
     readiness: "NOT_READY",
     operatingIntent: contract2.operatingIntent,
+    gatewayObservation,
     checks,
     acceptance,
     blockers: [...checks, ...acceptance].filter((c) => c.status !== "PASSED").map((c) => ({ id: c.id, code: c.code, status: c.status })),
@@ -354,7 +470,7 @@ async function verifyWorkflow(contract2, options, dependencies = {}) {
 }
 
 // scripts/offline/workflow/plan.mjs
-import fs4 from "node:fs";
+import fs5 from "node:fs";
 import path4 from "node:path";
 import os from "node:os";
 import { spawnSync as spawnSync2 } from "node:child_process";
@@ -378,10 +494,10 @@ function buildPlan(contract2, options, dependencies = {}) {
   require2(Boolean(script), "NO_ROLE_ENTRYPOINT_FOR_ACTION");
   const args = [];
   if (action === "install") {
-    require2(!state.existing && !fs4.existsSync(path4.join(state.root, ".nucleus")), "EXISTING_STATE_USE_APPROVED_UPDATE");
+    require2(!state.existing && !fs5.existsSync(path4.join(state.root, ".nucleus")), "EXISTING_STATE_USE_APPROVED_UPDATE");
     require2(options.confirmFreshHost === true, "EXPLICIT_FRESH_HOST_CONFIRMATION_REQUIRED");
     if (["pi1", "pi2"].includes(options.profile)) {
-      require2(!(dependencies.exists || fs4.existsSync)("/opt/spiderclaw"), "EXISTING_PI_RUNTIME_REQUIRES_ROLE_NATIVE_MAINTENANCE");
+      require2(!(dependencies.exists || fs5.existsSync)("/opt/spiderclaw"), "EXISTING_PI_RUNTIME_REQUIRES_ROLE_NATIVE_MAINTENANCE");
       require2(!process.env.PENTEST_PI_INSTALL_DIR || process.env.PENTEST_PI_INSTALL_DIR === "/opt/spiderclaw", "CUSTOM_PI_TARGET_REQUIRES_ROLE_NATIVE_MAINTENANCE");
     }
     if (options.profile === "mac-hub" && state.api) args.push("--port", new URL(state.api).port || "80");
@@ -394,15 +510,15 @@ function buildPlan(contract2, options, dependencies = {}) {
   }
   if (action === "update") {
     require2(options.profile === "mac-hub", "ROLE_UPDATE_REQUIRES_EXISTING_NATIVE_PROCEDURE");
-    require2(!state.existing && !fs4.existsSync(path4.join(state.root, ".nucleus")), "UPDATE_DESTINATION_MUST_BE_FRESH");
+    require2(!state.existing && !fs5.existsSync(path4.join(state.root, ".nucleus")), "UPDATE_DESTINATION_MUST_BE_FRESH");
     require2(Boolean(options.migrateFrom), "EXPLICIT_EXISTING_ROOT_REQUIRED");
     require2(options.recoveryApproved === true, "ISOLATED_BACKUP_RESTORE_ACCEPTANCE_REQUIRED");
     require2(/^[a-f0-9]{40}$/i.test(options.expectedCommit || ""), "INDEPENDENT_EXACT_SOURCE_PIN_REQUIRED");
     if (options.migrateFrom) {
-      const old = fs4.realpathSync(options.migrateFrom);
+      const old = fs5.realpathSync(options.migrateFrom);
       require2(old !== state.root && path4.relative(old, state.root).startsWith(`..${path4.sep}`), "DISTINCT_NON_NESTED_ROOTS_REQUIRED");
       require2(path4.relative(state.root, old).startsWith(`..${path4.sep}`), "DISTINCT_NON_NESTED_ROOTS_REQUIRED");
-      require2(fs4.existsSync(path4.join(old, ".env.offline")), "OLD_RUNTIME_CONFIGURATION_REQUIRED");
+      require2(fs5.existsSync(path4.join(old, ".env.offline")), "OLD_RUNTIME_CONFIGURATION_REQUIRED");
       args.push("--migrate-from", old, "--backup-restore-confirmed");
     }
     if (options.expectedCommit) args.push("--expected-source-commit", options.expectedCommit, "--production-baseline");
@@ -423,7 +539,7 @@ function buildPlan(contract2, options, dependencies = {}) {
     }
   }
   const env = path4.join(state.root, ".env.offline");
-  const stat = fs4.existsSync(env) ? fs4.lstatSync(env) : null;
+  const stat = fs5.existsSync(env) ? fs5.lstatSync(env) : null;
   const nativeEnvironment = ["mac-hub", "hub-and-pis"].includes(options.profile) ? {
     PORT: state.api ? new URL(state.api).port || "80" : "",
     NUCLEUS_ENCODER_PORT: String(state.encoderPort),
@@ -433,7 +549,7 @@ function buildPlan(contract2, options, dependencies = {}) {
   } : {};
   const snapshot = {
     root: state.root,
-    rootInode: fs4.statSync(state.root).ino,
+    rootInode: fs5.statSync(state.root).ino,
     profile: options.profile,
     action,
     script,
@@ -464,15 +580,15 @@ function executePlan(contract2, options, dependencies = {}) {
   const plan = buildPlan(contract2, options, dependencies);
   if (!plan.eligible || options.approvePlan !== plan.approvalHash) throw Error("PLAN_BLOCKED_OR_APPROVAL_MISMATCH");
   if (process.platform !== contract2.profiles[options.profile].platform || process.arch !== contract2.profiles[options.profile].arch) throw Error("NATIVE_EXECUTION_REQUIRED");
-  const rootOwner = fs4.statSync(plan.root).uid;
+  const rootOwner = fs5.statSync(plan.root).uid;
   if (rootOwner !== process.getuid?.()) throw Error("OWNED_ROOT_REQUIRED");
   if (["pi1", "pi2"].includes(options.profile) && process.getuid?.() !== 0) throw Error("ROLE_INSTALL_REQUIRES_EXPLICIT_PRIVILEGED_OPERATOR");
   const home = dependencies.lockHome || os.homedir(), directory = path4.join(home, ".guardianposse-workflow");
-  if (!fs4.existsSync(directory)) fs4.mkdirSync(directory, { mode: 448 });
-  const stat = fs4.lstatSync(directory);
+  if (!fs5.existsSync(directory)) fs5.mkdirSync(directory, { mode: 448 });
+  const stat = fs5.lstatSync(directory);
   if (!stat.isDirectory() || stat.isSymbolicLink() || stat.uid !== process.getuid?.() || stat.mode & 63) throw Error("PRIVATE_OPERATOR_LOCK_REQUIRED");
   const lock = path4.join(directory, "host-action.lock");
-  fs4.mkdirSync(lock, { mode: 448 });
+  fs5.mkdirSync(lock, { mode: 448 });
   try {
     const rechecked = buildPlan(contract2, options, dependencies);
     if (rechecked.approvalHash !== plan.approvalHash) throw Error("PLAN_DRIFTED");
@@ -494,12 +610,12 @@ function executePlan(contract2, options, dependencies = {}) {
       note: "Native script result only; run verify after activation. Interrupted/failed execution is not rolled back by deleting the controller lock."
     };
   } finally {
-    fs4.rmdirSync(lock);
+    fs5.rmdirSync(lock);
   }
 }
 
 // scripts/offline/hub-workflow.mjs
-var contract = typeof define_HUB_INSTALLATION_CONTRACT_default !== "undefined" ? define_HUB_INSTALLATION_CONTRACT_default : JSON.parse(fs5.readFileSync(new URL("../../config/hub-installation-contract.json", import.meta.url), "utf8"));
+var contract = typeof define_HUB_INSTALLATION_CONTRACT_default !== "undefined" ? define_HUB_INSTALLATION_CONTRACT_default : JSON.parse(fs6.readFileSync(new URL("../../config/hub-installation-contract.json", import.meta.url), "utf8"));
 function parse(args) {
   const mode = args.shift();
   if (!["check", "verify", "status", "plan", "run"].includes(mode)) throw Error("CHOOSE_CHECK_VERIFY_STATUS_PLAN_OR_RUN");
@@ -534,9 +650,9 @@ function parse(args) {
   return options;
 }
 function writeReport(file, result) {
-  const parent = fs5.realpathSync(path5.dirname(path5.resolve(file))), stat = fs5.statSync(parent);
+  const parent = fs6.realpathSync(path5.dirname(path5.resolve(file))), stat = fs6.statSync(parent);
   if (stat.uid !== process.getuid?.() || stat.mode & 63) throw Error("REPORT_DIRECTORY_MUST_BE_OWNER_PRIVATE");
-  fs5.writeFileSync(path5.join(parent, path5.basename(file)), JSON.stringify(result, null, 2) + "\n", { flag: "wx", mode: 384 });
+  fs6.writeFileSync(path5.join(parent, path5.basename(file)), JSON.stringify(result, null, 2) + "\n", { flag: "wx", mode: 384 });
 }
 async function main(args) {
   if (!args.length || args.includes("--help")) {
@@ -569,7 +685,7 @@ Plan hash approval is NOT release authentication or production acceptance.`);
   console.log(JSON.stringify(result, null, 2));
   return code;
 }
-if (process.argv[1] && fs5.existsSync(process.argv[1]) && fs5.realpathSync(process.argv[1]) === fs5.realpathSync(fileURLToPath(import.meta.url))) {
+if (process.argv[1] && fs6.existsSync(process.argv[1]) && fs6.realpathSync(process.argv[1]) === fs6.realpathSync(fileURLToPath(import.meta.url))) {
   main(process.argv.slice(2)).then((code) => {
     process.exitCode = code;
   }).catch((error) => {

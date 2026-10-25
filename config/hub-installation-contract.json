@@ -4,7 +4,7 @@
     "evidenceScope":"DECLARED_INTENT_NOT_RUNTIME_EVIDENCE",
     "pi2":{"startup":"prepare-for-approved-consultation","automaticScanOnBoot":false,"scanRequiresApprovedEngagement":true},
     "nucleus":{"placement":"existing-hub","pi1Connection":"requires-qualified-attachment","codebookApprovalAuthority":"unchanged","attachmentVerified":false},
-    "network":{"mode":"inline-gateway","status":"AWAITING_TOPOLOGY_AND_RECOVERY_APPROVAL","gatewayDevice":null,"routingChangesAuthorized":false,"allTrafficCompressionClaim":false}
+    "network":{"mode":"inline-gateway","status":"AWAITING_INTERFACE_AND_RECOVERY_QUALIFICATION","gatewayDevice":"sovereign-pi1","routingChangesAuthorized":false,"allTrafficCompressionClaim":false}
   },
   "phases": [
     {"id":"preflight","title":"Preflight","description":"Bind the selected root, native host, saved ports, local identity and existing listeners before changes."},

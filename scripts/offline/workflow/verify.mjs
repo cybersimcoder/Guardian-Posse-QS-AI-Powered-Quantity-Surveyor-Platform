@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { runtime, sessionHeaders } from "./config.mjs";
 import { jsonRead, command, macListener, fleetChecks } from "./probes.mjs";
+import { gatewayInventory } from "./gateway.mjs";
 
 export async function verifyWorkflow(contract, options, dependencies = {}) {
   const profile = contract.profiles[options.profile];
@@ -55,6 +56,12 @@ export async function verifyWorkflow(contract, options, dependencies = {}) {
         ...(result.httpStatus ? {httpStatus:result.httpStatus} : {}),detail:"Requires the issuing local Hub's authenticated owner-scoped signed registry. No fallback to cloud or shared-bearer presence."});
     }
   }
+  let gatewayObservation;
+  if (options.profile === "pi1") {
+    gatewayObservation=gatewayInventory({platform,arch,run,now});
+    add("gateway-local-inventory",gatewayObservation.status==="OBSERVED",gatewayObservation.code,
+      "Read-only OS inventory, not an approved topology, trusted node attestation or verified recovery path.");
+  }
   if (["pi1","pi2"].includes(options.profile)) {
     const systemd = platform === "linux" ? run("systemctl",["--version"],state.root) : {ok:false};
     add("systemd-available",systemd.ok,"NATIVE_SUPERVISION_REQUIRED","Tool availability only; existing role-local supervisor and enrollment must be independently verified.");
@@ -67,7 +74,7 @@ export async function verifyWorkflow(contract, options, dependencies = {}) {
   return {schema:contract.schema,mode:"READ_ONLY",profile:options.profile,capturedAt:new Date(now).toISOString(),
     selectedRoot:state.root,api:state.api,configurationScope:"Selected root only; never infer the active process's environment.",
     operationalChecksPassed,ready:false,productionReady:false,readiness:"NOT_READY",
-    operatingIntent:contract.operatingIntent,
+    operatingIntent:contract.operatingIntent,gatewayObservation,
     checks,acceptance,blockers:[...checks,...acceptance].filter(c => c.status !== "PASSED").map(c => ({id:c.id,code:c.code,status:c.status})),
     mutations:[],listener,
     nextAction:"Preserve the working installation. Resolve the named blocker in the bound runtime; use the runbook's native qualification steps. Do not reinstall, switch ports or paste shared keys."};

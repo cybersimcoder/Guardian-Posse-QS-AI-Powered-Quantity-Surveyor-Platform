@@ -19,7 +19,8 @@ The machine-readable authority for profile names, stages and acceptance gates is
   Existing codebook approval authority and credentials remain unchanged.
 - **Network:** pursue an inline gateway first, but do not change routes until
   its topology and recovery procedure have been explicitly approved. The gateway
-  device and interfaces are not yet selected. No router, DHCP, VLAN, firewall,
+  device is Sovereign Pi 1, subject to interface and recovery qualification.
+  Its upstream/downstream interfaces have not been assigned. No router, DHCP, VLAN, firewall,
   bridge, Wi-Fi default route or existing fleet/enclave link is changed here.
 
 Before routing changes, the reviewed design must identify the upstream router,
@@ -40,6 +41,25 @@ paths and measured wire costs separately; never claim all traffic is compressed.
 
 The declared operating model is carried in reports for agent coordination.
 It is not a command, approval record or trusted assertion of live readiness.
+
+### Pi 1 gateway inventory
+
+On the native ARM64 Pi 1, the existing `verify --profile pi1` command now also
+collects bounded `ip` JSON observations of links, IPv4 addresses and main-table
+routes, plus limited sysfs Ethernet/carrier classification. It emits no MAC
+addresses, SSIDs, credentials, neighbor tables or captured traffic.
+No sudo, network probes, forwarding, bridges or firewall changes are requested.
+Missing tooling, unsupported output and non-native hosts remain explicit.
+
+Two observed wired adapter candidates are not proof of cabling, stable power,
+driver reliability, VLAN behavior, bypass or recovery. A normal two-port design
+needs two qualified Ethernet interfaces; an intentional single-port VLAN-trunk
+design requires a compatible managed switch and separate approval.
+Existing fleet, management and enclave links must not be repurposed implicitly.
+
+This is inventory code, not an enabled gateway or installation of scanning
+services. Physical Pi 1 observations and the reviewed topology/recovery
+procedure are still required before any live network changes.
 
 ## Rules before starting
 
