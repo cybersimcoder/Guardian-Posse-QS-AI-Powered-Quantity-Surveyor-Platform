@@ -34,6 +34,11 @@ test("selected operating model preserves Hub codecs and gates inline deployment 
   assert.equal(intent.nucleus.attachmentVerified,false);
   assert.equal(intent.network.mode,"inline-gateway");
   assert.equal(intent.network.gatewayDevice,"sovereign-pi1");
+  assert.deepEqual(intent.network.reportedHardware,{ethernetInterfaces:2,basis:"operator-report",independentlyVerified:false});
+  assert.equal(intent.network.proposedTopology.mode,"transparent-l2-bridge");
+  assert.equal(intent.network.proposedTopology.approval,"NOT_APPROVED");
+  assert.equal(intent.network.proposedTopology.upstreamInterface,null);
+  assert.equal(intent.network.proposedTopology.downstreamInterface,null);
   assert.equal(intent.network.routingChangesAuthorized,false);
   assert.equal(intent.network.allTrafficCompressionClaim,false);
   for(const profile of ["pi1","hub-and-pis"]) {

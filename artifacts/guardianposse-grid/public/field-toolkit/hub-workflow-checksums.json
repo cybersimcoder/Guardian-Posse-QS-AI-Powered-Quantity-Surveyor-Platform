@@ -1,8 +1,8 @@
 {
   "kind": "checksums-not-signatures",
   "files": {
-    "hub-workflow.mjs": "651d80cc271923b6c6cd3ffdba5bbc2f3cd658e93d19b03fb5d720c9ec3650de",
-    "hub-installation-contract.json": "f1c1149bfd6e33b49640e29c885748a4e1479beeb83f128491290cf1732d1dd8",
-    "HUB-INSTALLATION-RUNBOOK.md": "5ac989fad6c24619a82db0606688c1ed21c9ade71e238546dbad6590d5226fb0"
+    "hub-workflow.mjs": "1658ceba47cf57b9a45f5ba55e672af83766a1578a873346adcd03842b6e9baa",
+    "hub-installation-contract.json": "78f0ce6d8fc66d9e098044613f5d62d6c7cd7e8d67da0fcda9fdc56cac6237a7",
+    "HUB-INSTALLATION-RUNBOOK.md": "70cb5ea55128fded3162f2c05a8ece91474ffdc2a2e8820e58c3fcccc2986660"
   }
 }

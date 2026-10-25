@@ -61,6 +61,55 @@ This is inventory code, not an enabled gateway or installation of scanning
 services. Physical Pi 1 observations and the reviewed topology/recovery
 procedure are still required before any live network changes.
 
+### Proposed two-port topology — NOT APPROVED
+
+The operator reports that Pi 1 has built-in Ethernet plus another Ethernet
+adapter. Treat this as supplied hardware information, not a verified interface
+inventory. Neither adapter has been assigned an upstream/downstream role.
+
+The proposed least-addressing-change design is a transparent Layer-2 bridge:
+
+```text
+Internet / upstream network
+          |
+Existing router (retains DHCP and default-gateway duties)
+          |
+Pi 1 upstream Ethernet [interface identity to verify]
+          |
+Pi 1 bridge + explicitly reviewed bridge-filtering policy
+          |
+Pi 1 downstream Ethernet [interface identity to verify]
+          |
+Protected switch / downstream access point / participating clients
+          |
+Existing Hub codec services and Pi 2 assessment services
+```
+
+This diagram is a proposal, not a wiring instruction or claim of enforcement.
+A Linux bridge alone forwards traffic; it does not automatically apply
+governance policy. Existing router-side Wi-Fi and any other bypassing paths
+remain outside this inline boundary. Do not claim all-network coverage.
+
+Keep codecs on the Hub; use separately admitted application streams for
+compression/decoding. Do not redirect arbitrary bridged packets through the
+encoder or claim that the bridge compresses encrypted Internet traffic.
+
+Before approval, identify real interfaces and cable endpoints, the active
+network manager and firewall owner, bridge management addressing, an independent
+console/recovery path, IPv4/IPv6 and essential Layer-2 protocol handling, USB
+adapter reliability/power, measured throughput and a maintenance window.
+Do not start a competing network manager or silently alter existing policy.
+
+**Availability consequence:** a normal software bridge is not a hardware bypass.
+Pi 1 power loss, reboot, USB failure or bridge failure may disconnect downstream
+clients. Approve the acceptable outage and rehearse direct router-to-switch
+cable restoration plus configuration recovery before cutover. Do not assume an
+automatic fail-open path or automatically restart repeated consultation scans.
+
+No bridge, forwarding, filtering, NAT, DHCP or addressing commands are generated
+or executed by this proposal. The live network remains unchanged until topology,
+failure behavior and recovery have been explicitly accepted.
+
 ## Rules before starting
 
 - Keep one established runtime directory. New downloads are candidates, not

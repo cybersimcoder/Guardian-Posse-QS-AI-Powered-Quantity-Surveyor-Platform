@@ -157,3 +157,13 @@ capacity and recovery while preserving its governance identity. Keep codecs on
 the Hub and Pi 2 on assessment duties. Do not silently add another gateway
 device, assign ports, repurpose the fleet/enclave link or enable forwarding
 before the physical topology and recovery procedure are approved.
+
+The operator reports that Sovereign Pi 1 has built-in Ethernet plus another
+Ethernet adapter.
+
+**Why:** This was explicitly confirmed when selecting Pi 1 for inline gateway
+qualification.
+
+**How to apply:** Do not ask whether a second adapter exists again. Collect its
+actual interface identity, driver/link behavior and cabling before assignment;
+the report does not prove hardware qualification or authorize a live cutover.

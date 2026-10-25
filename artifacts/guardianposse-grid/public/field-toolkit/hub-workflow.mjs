@@ -8,7 +8,15 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
     evidenceScope: "DECLARED_INTENT_NOT_RUNTIME_EVIDENCE",
     pi2: { startup: "prepare-for-approved-consultation", automaticScanOnBoot: false, scanRequiresApprovedEngagement: true },
     nucleus: { placement: "existing-hub", pi1Connection: "requires-qualified-attachment", codebookApprovalAuthority: "unchanged", attachmentVerified: false },
-    network: { mode: "inline-gateway", status: "AWAITING_INTERFACE_AND_RECOVERY_QUALIFICATION", gatewayDevice: "sovereign-pi1", routingChangesAuthorized: false, allTrafficCompressionClaim: false }
+    network: {
+      mode: "inline-gateway",
+      status: "AWAITING_INTERFACE_AND_RECOVERY_QUALIFICATION",
+      gatewayDevice: "sovereign-pi1",
+      reportedHardware: { ethernetInterfaces: 2, basis: "operator-report", independentlyVerified: false },
+      proposedTopology: { mode: "transparent-l2-bridge", approval: "NOT_APPROVED", upstreamInterface: null, downstreamInterface: null, routerKeepsDhcpAndDefaultGateway: true },
+      routingChangesAuthorized: false,
+      allTrafficCompressionClaim: false
+    }
   },
   phases: [
     { id: "preflight", title: "Preflight", description: "Bind the selected root, native host, saved ports, local identity and existing listeners before changes." },
