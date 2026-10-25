@@ -225,6 +225,15 @@ describe("Hub homepage — smoke", () => {
     expect(screen.getByTestId("link-product-catalogue").getAttribute("href")).toBe("/products");
   });
 
+  it("links the landing hero Contact us action to the existing Calendly booking page", () => {
+    render(<Hub />);
+    const link = screen.getByTestId("hero-contact-us");
+    expect(link.textContent).toBe("Contact us ");
+    expect(link.getAttribute("href")).toBe("https://calendly.com/guardianposse/30min");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
   it("links the VeriGate product to its registered artifact route when the library is open", () => {
     render(<Hub />);
     expect(screen.getByTestId("hub-product-guardian-posse-verigate").getAttribute("href"))
