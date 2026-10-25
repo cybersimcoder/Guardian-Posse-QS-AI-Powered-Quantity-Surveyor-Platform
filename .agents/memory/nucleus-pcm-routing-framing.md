@@ -119,3 +119,16 @@ source, not the complete network or application-routing outcome. Declare its
 codec placement/profile explicitly; never silently substitute it for native
 field-service qualification. Preserve the working Mac/Pi topology, and separate
 local keyed custody, source signatures and PCM acceptance.
+
+The user also wants Sovereign Pi 1's governance workflow to script the matching
+and attachment of Nucleus encoder, decoder and codebooks, with a clear data path
+and network-level compression/governance coverage where technically possible.
+
+**Why:** The user explicitly described this desired operating model when
+clarifying the two Pi roles.
+
+**How to apply:** Treat network-level coverage as a requested outcome, not
+existing enforcement or approval to reconfigure routing. Confirm codec
+placement and whether the path is a managed application stream, mirrored
+observation or an inline gateway. A mirrored copy cannot govern original
+delivery, and ciphertext is not a generally compressible application payload.
