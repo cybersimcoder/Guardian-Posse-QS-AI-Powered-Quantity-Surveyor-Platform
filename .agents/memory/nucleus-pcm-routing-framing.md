@@ -132,3 +132,16 @@ existing enforcement or approval to reconfigure routing. Confirm codec
 placement and whether the path is a managed application stream, mirrored
 observation or an inline gateway. A mirrored copy cannot govern original
 delivery, and ciphertext is not a generally compressible application payload.
+
+The operator selected **keep the working codecs on the existing Hub and connect
+Pi 1**, and **an inline gateway first, with topology and recovery approved before
+changes**.
+
+**Why:** These were explicit architecture choices, not permission to move codecs
+onto Pi 1 or immediately change network routing.
+
+**How to apply:** Preserve the Hub codec services and existing key/codebook
+authority. Confirm the gateway device, interfaces, traffic boundary, failure
+behavior and recovery before any network mutation. A receiver-side decoding
+peer is still required for compressed transport across a link; Hub-local
+encode/decode alone cannot establish external-link bandwidth savings.

@@ -5,6 +5,42 @@ existing pentesting Pi 2, and their combined observation profile.
 The machine-readable authority for profile names, stages and acceptance gates is
 `config/hub-installation-contract.json`. It is configuration, not a signed release.
 
+## Selected operating model — not activation evidence
+
+- **Pi 2:** prepare and verify assessment capability at boot; begin a baseline
+  scan only after the consultation's engagement is approved. Do not automatically
+  scan on boot or replay a completed scan after restart. Targets, techniques,
+  exclusions, time window, rate limits and stop conditions remain campaign-bound.
+  The installation checker itself remains read-only.
+- **Nucleus:** retain the working encoder/decoder on the existing Hub. Pi 1's
+  connection must be qualified against pinned runtime and approved codebook
+  identities, endpoint authentication, exact-byte roundtrip and retained results.
+  Matching labels, health or cable connectivity do not establish attachment.
+  Existing codebook approval authority and credentials remain unchanged.
+- **Network:** pursue an inline gateway first, but do not change routes until
+  its topology and recovery procedure have been explicitly approved. The gateway
+  device and interfaces are not yet selected. No router, DHCP, VLAN, firewall,
+  bridge, Wi-Fi default route or existing fleet/enclave link is changed here.
+
+Before routing changes, the reviewed design must identify the upstream router,
+gateway hardware and two-sided interface/VLAN arrangement, downstream networks,
+management/out-of-band access, configuration backup, physical bypass/restore
+procedure, failure behavior and acceptance tests. Do not introduce an automatic
+fail-open bypass or an availability-breaking fail-closed policy without approval.
+
+Inline policy enforcement and compression are separate capabilities. Traffic
+that does not traverse the gateway is outside its enforcement boundary.
+Mirrored copies provide observation only. Ordinary encrypted sessions cannot
+be assumed compressible or payload-inspectable; no TLS interception is authorized.
+Compression needs a compatible receiver and exact matching decoding context.
+Keeping both existing codecs on the Hub does not itself reduce bytes across an
+external link: that requires a qualified decoding peer on the far side.
+Report participating streams, uncompressed policy-admitted traffic, unsupported
+paths and measured wire costs separately; never claim all traffic is compressed.
+
+The declared operating model is carried in reports for agent coordination.
+It is not a command, approval record or trusted assertion of live readiness.
+
 ## Rules before starting
 
 - Keep one established runtime directory. New downloads are candidates, not

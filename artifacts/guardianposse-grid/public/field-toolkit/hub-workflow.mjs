@@ -4,6 +4,12 @@
 // <define:HUB_INSTALLATION_CONTRACT>
 var define_HUB_INSTALLATION_CONTRACT_default = {
   schema: "guardian-posse.hub-installation-workflow.v1",
+  operatingIntent: {
+    evidenceScope: "DECLARED_INTENT_NOT_RUNTIME_EVIDENCE",
+    pi2: { startup: "prepare-for-approved-consultation", automaticScanOnBoot: false, scanRequiresApprovedEngagement: true },
+    nucleus: { placement: "existing-hub", pi1Connection: "requires-qualified-attachment", codebookApprovalAuthority: "unchanged", attachmentVerified: false },
+    network: { mode: "inline-gateway", status: "AWAITING_TOPOLOGY_AND_RECOVERY_APPROVAL", gatewayDevice: null, routingChangesAuthorized: false, allTrafficCompressionClaim: false }
+  },
   phases: [
     { id: "preflight", title: "Preflight", description: "Bind the selected root, native host, saved ports, local identity and existing listeners before changes." },
     { id: "stage", title: "Stage an approved change", description: "Distinguish fresh installation from migration; preserve state and require an accepted recovery path." },
@@ -32,11 +38,11 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
       installer: "scripts/spiderclaw-pi/sovereignpi-standalone.sh",
       starter: null,
       requiredComponents: ["pi1-identity", "local-governance-adapter", "native-supervision"],
-      requiredEvidence: ["release-authenticity", "governed-execution", "native-hardware", "recovery-reboot"]
+      requiredEvidence: ["release-authenticity", "governed-execution", "native-hardware", "recovery-reboot", "inline-gateway-topology-and-recovery"]
     },
     pi2: {
       label: "Existing pentesting Pi 2",
-      description: "Passive installation checks only. Active campaigns require separate scoped, timed authorization.",
+      description: "Scan-ready startup is the selected operating goal; scans begin only after consultation approval. This installer checker never launches a scan.",
       platform: "linux",
       arch: "arm64",
       minimumNodeMajor: 20,
@@ -54,7 +60,7 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
       installer: null,
       starter: "scripts/offline/start.sh",
       requiredComponents: ["postgresql", "api", "local-identity", "lsoa", "ollama", "nucleus-encoder", "nucleus-decoder", "integrated-spiderclaw", "pi1-identity", "pi2-identity"],
-      requiredEvidence: ["release-authenticity", "governed-execution", "native-hardware", "recovery-reboot", "pi-role-acceptance"]
+      requiredEvidence: ["release-authenticity", "governed-execution", "native-hardware", "recovery-reboot", "pi-role-acceptance", "inline-gateway-topology-and-recovery"]
     }
   },
   gates: [
@@ -63,7 +69,8 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
     { id: "native-hardware", description: "Qualify the selected physical equipment and each required adapter. Simulator or source tests cannot substitute." },
     { id: "recovery-reboot", description: "Witness controlled restart, reboot, unhealthy behavior and recovery without replacing retained identities or state." },
     { id: "active-campaign-authorization", description: "Active Pi 2 operations remain disabled by this workflow; a separate scoped, technique-specific, expiring authorization is mandatory." },
-    { id: "pi-role-acceptance", description: "Bind two distinct public node IDs to the existing Pi roles using authenticated local Hub records; presence is not action coverage or physical-location proof." }
+    { id: "pi-role-acceptance", description: "Bind two distinct public node IDs to the existing Pi roles using authenticated local Hub records; presence is not action coverage or physical-location proof." },
+    { id: "inline-gateway-topology-and-recovery", description: "Before routing changes, approve the physical gateway, interfaces/VLANs, managed traffic boundary, out-of-band access, configuration backup, failure behavior and verified bypass/restore procedure. Declared intent is not approval or live enforcement." }
   ],
   exitCodes: { "0": "Read-only operational checks passed or a plan was produced; not production acceptance.", "1": "Invalid invocation or refused execution.", "2": "Required checks are blocked, failed or not run." },
   safety: { noImplicitSudo: true, noPortScanning: true, noRemoteExecution: true, noAutomaticEnrollment: true, noAutomaticRepair: true, noProductionClaimFromJson: true }
@@ -336,6 +343,7 @@ async function verifyWorkflow(contract2, options, dependencies = {}) {
     ready: false,
     productionReady: false,
     readiness: "NOT_READY",
+    operatingIntent: contract2.operatingIntent,
     checks,
     acceptance,
     blockers: [...checks, ...acceptance].filter((c) => c.status !== "PASSED").map((c) => ({ id: c.id, code: c.code, status: c.status })),

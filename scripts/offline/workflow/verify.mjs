@@ -67,6 +67,7 @@ export async function verifyWorkflow(contract, options, dependencies = {}) {
   return {schema:contract.schema,mode:"READ_ONLY",profile:options.profile,capturedAt:new Date(now).toISOString(),
     selectedRoot:state.root,api:state.api,configurationScope:"Selected root only; never infer the active process's environment.",
     operationalChecksPassed,ready:false,productionReady:false,readiness:"NOT_READY",
+    operatingIntent:contract.operatingIntent,
     checks,acceptance,blockers:[...checks,...acceptance].filter(c => c.status !== "PASSED").map(c => ({id:c.id,code:c.code,status:c.status})),
     mutations:[],listener,
     nextAction:"Preserve the working installation. Resolve the named blocker in the bound runtime; use the runbook's native qualification steps. Do not reinstall, switch ports or paste shared keys."};

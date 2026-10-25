@@ -25,6 +25,22 @@ function fixture() {
 const vacant = () => ({ok:false,noMatch:true,stdout:""});
 const native = {platform:"darwin",arch:"arm64",nodeVersion:"22.0.0",run:vacant};
 
+test("selected operating model preserves Hub codecs and gates inline deployment without authorizing scans", () => {
+  const intent=contract.operatingIntent;
+  assert.equal(intent.evidenceScope,"DECLARED_INTENT_NOT_RUNTIME_EVIDENCE");
+  assert.equal(intent.pi2.automaticScanOnBoot,false);
+  assert.equal(intent.pi2.scanRequiresApprovedEngagement,true);
+  assert.equal(intent.nucleus.placement,"existing-hub");
+  assert.equal(intent.nucleus.attachmentVerified,false);
+  assert.equal(intent.network.mode,"inline-gateway");
+  assert.equal(intent.network.gatewayDevice,null);
+  assert.equal(intent.network.routingChangesAuthorized,false);
+  assert.equal(intent.network.allTrafficCompressionClaim,false);
+  for(const profile of ["pi1","hub-and-pis"]) {
+    assert.ok(contract.profiles[profile].requiredEvidence.includes("inline-gateway-topology-and-recovery"));
+  }
+});
+
 test("literal settings preserve saved ports and reject ambiguity instead of evaluating shell", () => {
   const f=fixture();
   try {
