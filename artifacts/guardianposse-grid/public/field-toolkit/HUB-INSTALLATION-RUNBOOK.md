@@ -61,7 +61,14 @@ This is inventory code, not an enabled gateway or installation of scanning
 services. Physical Pi 1 observations and the reviewed topology/recovery
 procedure are still required before any live network changes.
 
-### Proposed two-port topology — NOT APPROVED
+### Previous two-port bridge proposal — REVISION REQUESTED
+
+The operator requested a different topology. The bridge sketch below is retained
+as the superseded proposal, not the current design or a qualification/cabling
+instruction. No replacement topology has been chosen. Do not infer approval for
+a routed gateway, changed addressing, NAT or any other network mutation.
+The confirmed Pi 1 gateway choice, Hub codec placement and approved-consultation
+scan behavior remain unchanged.
 
 The operator reports that Pi 1 has built-in Ethernet plus another Ethernet
 adapter. Treat this as supplied hardware information, not a verified interface

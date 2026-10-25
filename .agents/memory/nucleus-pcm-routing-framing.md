@@ -167,3 +167,14 @@ qualification.
 **How to apply:** Do not ask whether a second adapter exists again. Collect its
 actual interface identity, driver/link behavior and cabling before assignment;
 the report does not prove hardware qualification or authorize a live cutover.
+
+The proposed transparent two-port Layer-2 bridge topology was not accepted;
+the operator requested revision without selecting a replacement.
+
+**Why:** The operator explicitly chose to revise that topology rather than
+qualify it.
+
+**How to apply:** Do not repeat the unchanged bridge proposal as the approved
+design or assume a routed/NAT replacement. Keep the confirmed Pi 1 gateway,
+Hub codec placement and consultation-approved scanning choices; establish the
+required topology differences before implementation or network changes.

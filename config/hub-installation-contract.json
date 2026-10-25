@@ -6,10 +6,10 @@
     "nucleus":{"placement":"existing-hub","pi1Connection":"requires-qualified-attachment","codebookApprovalAuthority":"unchanged","attachmentVerified":false},
     "network":{
       "mode":"inline-gateway",
-      "status":"AWAITING_INTERFACE_AND_RECOVERY_QUALIFICATION",
+      "status":"TOPOLOGY_REVISION_REQUIRED",
       "gatewayDevice":"sovereign-pi1",
       "reportedHardware":{"ethernetInterfaces":2,"basis":"operator-report","independentlyVerified":false},
-      "proposedTopology":{"mode":"transparent-l2-bridge","approval":"NOT_APPROVED","upstreamInterface":null,"downstreamInterface":null,"routerKeepsDhcpAndDefaultGateway":true},
+      "proposedTopology":{"mode":null,"approval":"REVISION_REQUIRED","previousProposal":"transparent-l2-bridge","upstreamInterface":null,"downstreamInterface":null,"routerKeepsDhcpAndDefaultGateway":null},
       "routingChangesAuthorized":false,
       "allTrafficCompressionClaim":false
     }
