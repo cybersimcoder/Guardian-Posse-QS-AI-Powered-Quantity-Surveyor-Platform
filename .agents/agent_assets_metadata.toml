@@ -2776,3 +2776,17 @@ mtime_ms = 1792889107127
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/eb5fec5c-473f-4d2a-a35e-eb1ff4862197/2b2a5e4d-3204-4a46-b242-6e6abf148872"
 storage_version_token = "1792889731245004"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "5qdNPSd41BO_g8D-NvT16"
+uri = "file://scripts/offline/DATA-CENTER-PCM-PATHS.md"
+type = "text"
+title = "Offline data-center PCM data paths"
+description = "Production, switch-mirror observation, isolated Hub/Pi 1 test flow and optional Pi 2 assessment; includes measurement and qualification limits."
+logical_id = "b4efbc9a-bdc9-4d6d-9f7a-cd83c217a790"
+content_hash = "sha256:a54c595e72d9c657188e620be79f17811bb6fe21cbfc4d51e6401f51ebc0299a"
+size = 7516
+mtime_ms = 1792890983413
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b4efbc9a-bdc9-4d6d-9f7a-cd83c217a790/b905d570-124f-4d9e-95ce-05f98a6dc5fe"
+storage_version_token = "1792891177575609"
+content_type = "text/markdown"

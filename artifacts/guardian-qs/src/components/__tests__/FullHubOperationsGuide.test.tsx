@@ -20,7 +20,7 @@ it("renders contract phases and profiles", () => {
 it("links downloads and states read-only boundaries", () => {
   render(<FullHubOperationsGuide />);
   const hrefs = screen.getAllByRole("link").map(a => a.getAttribute("href"));
-  for (const f of ["hub-workflow.mjs", "hub-installation-contract.json", "HUB-INSTALLATION-RUNBOOK.md"])
+  for (const f of ["hub-workflow.mjs", "hub-installation-contract.json", "HUB-INSTALLATION-RUNBOOK.md", "DATA-CENTER-PCM-PATHS.md"])
     expect(hrefs).toContain("/guardianposse-grid/field-toolkit/" + f);
   expect(section().textContent).toContain("does not install, restart, enroll, scan or certify");
   expect(section().textContent).toContain("--profile hub-and-pis");
@@ -33,4 +33,12 @@ it("is plan-first with no execute, hash or curl-pipe-shell", () => {
   expect(t).not.toMatch(/--execute|--approve|sha256[= ]/i);
   expect(t).not.toMatch(/(curl|wget)[^\n]*\|\s*(ba|z)?sh/);
   expect(t).toContain("exact hash approval");
+});
+it("offers the offline data-center profile without requiring Pi 2 or an unsupported install action", () => {
+  render(<FullHubOperationsGuide />);
+  fireEvent.click(screen.getByRole("button",{name:contract.profiles["data-center-testbed"].label}));
+  expect(screen.getByTestId("hub-profile-detail").textContent).toContain("Pi 2 is optional");
+  expect(section().textContent).toContain("--profile data-center-testbed --json");
+  expect(section().textContent).toContain("does not offer an installation action");
+  expect(section().textContent).not.toContain("plan --action install");
 });

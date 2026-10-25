@@ -49,7 +49,7 @@ export function macListener(root, port, run = command) {
     loadedEntrypointVerified:false, note:"Working-directory observation is not loaded-code, release, process-environment or authority verification." };
 }
 
-export function fleetChecks(data, bindings, now = Date.now()) {
+export function fleetChecks(data, bindings, now = Date.now(), roles = ["pi1","pi2"]) {
   const results = [];
   const base = data?.evidenceClass === "hub_accepted_signed_telemetry" &&
     data?.hub?.source === "local_hub_verified_receipt_database" &&
@@ -57,8 +57,10 @@ export function fleetChecks(data, bindings, now = Date.now()) {
   const freshness = data?.freshnessSeconds;
   const captured = Date.parse(data?.capturedAt);
   const envelopeFresh = Number.isFinite(captured) && captured <= now + 30000 && now - captured <= 60000;
-  const distinct = bindings.pi1 && bindings.pi2 && bindings.pi1 !== bindings.pi2;
-  for (const role of ["pi1","pi2"]) {
+  if (!roles.length || roles.some(role => !["pi1","pi2"].includes(role))) throw Error("INVALID_REQUIRED_FLEET_ROLES");
+  const distinct = roles.every(role => typeof bindings[role] === "string" && bindings[role].length > 0) &&
+    new Set(roles.map(role => bindings[role])).size === roles.length;
+  for (const role of roles) {
     const node = Array.isArray(data?.nodes) ? data.nodes.find(n => n.nodeId === bindings[role]) : undefined;
     const issued = Date.parse(node?.lastIssuedAt), received = Date.parse(node?.lastReceivedAt), verified = Date.parse(node?.lastVerifiedAt);
     const live = base && envelopeFresh && distinct && Number.isFinite(freshness) && freshness > 0 && freshness <= 3600 &&

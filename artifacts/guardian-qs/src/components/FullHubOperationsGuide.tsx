@@ -1,13 +1,14 @@
 import { useState } from "react";
 import contract from "../../../../config/hub-installation-contract.json";
 
-type Profile = { label: string; description: string; platform?: string; arch?: string; requiredComponents?: string[]; requiredEvidence?: string[] };
+type Profile = { label: string; description: string; platform?: string; arch?: string; requiredComponents?: string[]; requiredEvidence?: string[]; installer?: string | null };
 const phases = contract.phases as { id: string; title: string; description: string }[];
 const profiles = contract.profiles as Record<string, Profile>;
 const downloads = [
   ["/guardianposse-grid/field-toolkit/hub-workflow.mjs", "hub-workflow.mjs", true],
   ["/guardianposse-grid/field-toolkit/hub-installation-contract.json", "hub-installation-contract.json", true],
   ["/guardianposse-grid/field-toolkit/HUB-INSTALLATION-RUNBOOK.md", "HUB-INSTALLATION-RUNBOOK.md", true],
+  ["/guardianposse-grid/field-toolkit/DATA-CENTER-PCM-PATHS.md", "DATA-CENTER-PCM-PATHS.md", true],
 ] as const;
 const wf = {
   verify: (p: string) => `node scripts/offline/hub-workflow.mjs verify --root /absolute/checkout --profile ${p} --json`,
@@ -70,7 +71,7 @@ function ConsolidatedWorkflow() {
     <Command text={wf.verify("hub-and-pis")} />
     <p>verify is READ-ONLY: it does not install, restart, enroll, scan or certify. Missing release, native or governance evidence blocks production acceptance; required native evidence that was not witnessed is reported NOT_RUN. Verification is not production certification, and it does not mean every acceptance adapter is automated. No active pentesting runs from verification.</p>
     <h4 className="font-semibold">Mutations are plan-first</h4>
-    <Command text={wf.plan(sel)} />
+    {prof.installer ? <Command text={wf.plan(sel)} /> : <p>This is a read-only qualification profile; it does not offer an installation action.</p>}
     <p>18080 is an example, not a default. Planning writes nothing. A change needs a reviewed plan plus exact hash approval by the owner; no execute command is offered here.</p>
     <ul className="list-disc space-y-1 pl-5">
       <li>Existing installations are not fresh installs: use start.sh for normal startup from the stable established root.</li>

@@ -169,12 +169,26 @@ actual interface identity, driver/link behavior and cabling before assignment;
 the report does not prove hardware qualification or authorize a live cutover.
 
 The proposed transparent two-port Layer-2 bridge topology was not accepted;
-the operator requested revision without selecting a replacement.
+the operator subsequently clarified the intended replacement scope.
 
 **Why:** The operator explicitly chose to revise that topology rather than
 qualify it.
 
-**How to apply:** Do not repeat the unchanged bridge proposal as the approved
-design or assume a routed/NAT replacement. Keep the confirmed Pi 1 gateway,
-Hub codec placement and consultation-approved scanning choices; establish the
-required topology differences before implementation or network changes.
+**How to apply:** Do not repeat the bridge proposal or assume a routed/NAT
+replacement. Apply the offline data-center test-path clarification below;
+keep Hub codecs and consultation-approved scanning.
+
+The current goal is an offline data-center operation with the Mac Hub and Pi 1,
+with Pi 2 optional. The user wants a switch port mirror and understood paths to
+test PCM compression with the Hub inline with Pi 1.
+
+**Why:** The operator explicitly explained this scope after rejecting the
+production-bridge proposal.
+
+**How to apply:** Separate unchanged production forwarding, mirrored observation,
+management/governance and the isolated inline test stream. Do not require Pi 2
+for the Hub/Pi 1 test. A mirror observes copies, not production enforcement.
+Keeping both codecs on Hub can test exactness/ratio, but link-savings claims need
+a qualified receiving-side decoder or complete accounting of every transport
+leg. Preserve the working network and existing identities; do not reinterpret
+“inline” here as authorization for a production gateway cutover.

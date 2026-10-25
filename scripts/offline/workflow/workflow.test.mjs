@@ -32,20 +32,26 @@ test("selected operating model preserves Hub codecs and gates inline deployment 
   assert.equal(intent.pi2.scanRequiresApprovedEngagement,true);
   assert.equal(intent.nucleus.placement,"existing-hub");
   assert.equal(intent.nucleus.attachmentVerified,false);
-  assert.equal(intent.network.mode,"inline-gateway");
+  assert.equal(intent.network.mode,"switch-mirror-and-isolated-inline-test");
   assert.equal(intent.network.gatewayDevice,"sovereign-pi1");
   assert.deepEqual(intent.network.reportedHardware,{ethernetInterfaces:2,basis:"operator-report",independentlyVerified:false});
-  assert.equal(intent.network.status,"TOPOLOGY_REVISION_REQUIRED");
-  assert.equal(intent.network.proposedTopology.mode,null);
-  assert.equal(intent.network.proposedTopology.approval,"REVISION_REQUIRED");
+  assert.equal(intent.network.status,"AWAITING_SITE_AND_TEST_PATH_QUALIFICATION");
+  assert.equal(intent.network.proposedTopology.mode,"span-ingest-plus-isolated-hub-pi1-test");
+  assert.equal(intent.network.proposedTopology.approval,"SITE_VALIDATION_REQUIRED");
   assert.equal(intent.network.proposedTopology.previousProposal,"transparent-l2-bridge");
-  assert.equal(intent.network.proposedTopology.routerKeepsDhcpAndDefaultGateway,null);
+  assert.equal(intent.network.proposedTopology.routerKeepsDhcpAndDefaultGateway,true);
+  assert.equal(intent.network.paths.production.testRigInProductionForwardingPath,false);
+  assert.equal(intent.network.paths.observation.governsOriginalTraffic,false);
+  assert.equal(intent.network.paths.observation.captureStarted,false);
+  assert.equal(intent.network.paths.qualification.remoteDecoderQualified,false);
+  assert.equal(intent.network.paths.qualification.linkSavingsVerified,false);
+  assert.equal(intent.network.paths.assessment.required,false);
   assert.equal(intent.network.proposedTopology.upstreamInterface,null);
   assert.equal(intent.network.proposedTopology.downstreamInterface,null);
   assert.equal(intent.network.routingChangesAuthorized,false);
   assert.equal(intent.network.allTrafficCompressionClaim,false);
   for(const profile of ["pi1","hub-and-pis"]) {
-    assert.ok(contract.profiles[profile].requiredEvidence.includes("inline-gateway-topology-and-recovery"));
+    assert.ok(contract.profiles[profile].requiredEvidence.includes("data-center-mirror-and-test-path"));
   }
 });
 
@@ -89,7 +95,7 @@ test("Pi 1 verification includes gateway inventory but leaves topology and recov
     });
     assert.equal(report.gatewayObservation.status,"OBSERVED");
     assert.equal(report.gatewayObservation.routingChangesAuthorized,false);
-    assert.equal(report.acceptance.find(g=>g.id==="inline-gateway-topology-and-recovery").status,"NOT_RUN");
+    assert.equal(report.acceptance.find(g=>g.id==="data-center-mirror-and-test-path").status,"NOT_RUN");
     assert.equal(report.productionReady,false);
     assert.equal(commands.filter(c=>c.program==="ip").length,3);
     assert.deepEqual(report.mutations,[]);
@@ -173,6 +179,9 @@ test("combined role requires distinct fresh owner-scoped Hub receipts, not cloud
   const data={evidenceClass:"hub_accepted_signed_telemetry",hub:{source:"local_hub_verified_receipt_database",hubId:"hub"},
     capturedAt:new Date(now).toISOString(),freshnessSeconds:120,nodes:[row("one"),row("two")]};
   assert.ok(fleetChecks(data,{pi1:"one",pi2:"two"},now).every(c=>c.status==="PASSED"));
+  assert.deepEqual(fleetChecks({...data,nodes:[row("one")]},{pi1:"one"},now,["pi1"]).map(c=>[c.id,c.status]),
+    [["pi1-signed-presence","PASSED"]]);
+  assert.ok(fleetChecks({...data,nodes:[row("one")]},{pi1:"one"},now).every(c=>c.status==="BLOCKED"));
   assert.ok(fleetChecks(data,{pi1:"one",pi2:"one"},now).every(c=>c.status==="BLOCKED"));
   assert.ok(fleetChecks({...data,hub:null},{pi1:"one",pi2:"two"},now).every(c=>c.status==="BLOCKED"));
   data.nodes[1].lastIssuedAt=new Date(now-3600000).toISOString();
@@ -198,6 +207,36 @@ test("verification reports missing activation/acceptance instead of fabricating 
     assert.ok(requests.every(r=>r.method==="GET"));
     assert.ok(!JSON.stringify(report).includes("never-print"));
     assert.deepEqual(report.mutations,[]);
+  } finally {f.cleanup();}
+});
+
+test("data-center testbed requires Pi 1, permits absent Pi 2 and checks it only when requested", async () => {
+  const f=fixture(), now=Date.now(), timestamp=new Date(now-1000).toISOString();
+  try {
+    fs.writeFileSync(f.env,"PORT=18080\nGP_AUTH_MODE=local\n");
+    const row=nodeId=>({nodeId,keyId:"key",ownership:"scoped",lastIssuedAt:timestamp,lastReceivedAt:timestamp,lastVerifiedAt:timestamp,receiptHash:"a".repeat(64),epochSeq:1});
+    for(const includePi2 of [false,true]) {
+      const requests=[];
+      const send=async (url,init)=>{
+        requests.push({url,method:init.method});
+        if(url.endsWith("/signed-fleet/mine")) return Response.json({
+          evidenceClass:"hub_accepted_signed_telemetry",hub:{source:"local_hub_verified_receipt_database",hubId:"hub"},
+          capturedAt:new Date(now).toISOString(),freshnessSeconds:120,nodes:includePi2?[row("one"),row("two")]:[row("one")]});
+        if(url.endsWith("/setup-status")) return Response.json({setupComplete:true});
+        return Response.json({status:"ok"});
+      };
+      const options={root:f.root,profile:"data-center-testbed",pi1NodeId:"one",...(includePi2?{pi2NodeId:"two"}:{})};
+      const report=await verifyWorkflow(contract,options,{...native,send,now});
+      assert.equal(report.checks.find(c=>c.id==="pi1-signed-presence").status,"PASSED");
+      assert.equal(report.checks.some(c=>c.id==="pi2-signed-presence"),includePi2);
+      if(includePi2) assert.equal(report.checks.find(c=>c.id==="pi2-signed-presence").status,"PASSED");
+      assert.equal(report.acceptance.find(g=>g.id==="data-center-mirror-and-test-path").status,"NOT_RUN");
+      assert.equal(report.productionReady,false);
+      assert.ok(requests.every(r=>r.method==="GET"));
+      assert.ok(requests.every(r=>!r.url.includes("/lsoa/") && !r.url.includes(":11434")));
+      assert.deepEqual(report.mutations,[]);
+    }
+    assert.equal(buildPlan(contract,{root:f.root,profile:"data-center-testbed",action:"install"},native).eligible,false);
   } finally {f.cleanup();}
 });
 

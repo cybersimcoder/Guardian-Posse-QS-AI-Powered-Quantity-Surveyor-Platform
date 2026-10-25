@@ -40,7 +40,7 @@ function writeReport(file, result) {
 export async function main(args) {
   if (!args.length || args.includes("--help")) {
     console.log(`Guardian Posse consolidated native workflow (${contract.schema})
-Read-only: check | verify | status --root /absolute/checkout --profile mac-hub|pi1|pi2|hub-and-pis [--api-url http://127.0.0.1:<saved-port>/api] [--json]
+Read-only: check | verify | status --root /absolute/checkout --profile ${Object.keys(contract.profiles).join("|")} [--api-url http://127.0.0.1:<saved-port>/api] [--json]
 Plan only: plan --action install|start|update|repair --root /absolute/checkout --profile ROLE
 Native delegation: run with the IDENTICAL plan arguments and --approve-plan EXACT_HASH.
 Fresh installation requires --confirm-fresh-host. Update requires a separate fresh candidate,

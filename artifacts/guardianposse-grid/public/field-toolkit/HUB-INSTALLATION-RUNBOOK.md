@@ -7,6 +7,19 @@ The machine-readable authority for profile names, stages and acceptance gates is
 
 ## Selected operating model — not activation evidence
 
+**Current scope clarification:** qualify an offline data-center setup consisting
+of the Mac Hub and Pi 1, with optional Pi 2. Switch port mirroring supplies an
+observation copy to a dedicated Pi 1 interface; Hub/Pi 1 inline processing refers
+to the isolated approved test stream, not production forwarding.
+The production-gateway/bridge interpretation below is superseded for this test.
+See [Data-center PCM paths](DATA-CENTER-PCM-PATHS.md) for the current wiring,
+measurement boundaries and acceptance sequence.
+
+Use `--profile data-center-testbed` on the Mac Hub with the approved Pi 1 public
+node binding and authorized session handoff. Pi 2 is not required by that profile.
+Supplying its public node ID adds its read-only presence check; it never starts
+a scan. Missing mirror/codec/transport evidence remains NOT_RUN.
+
 - **Pi 2:** prepare and verify assessment capability at boot; begin a baseline
   scan only after the consultation's engagement is approved. Do not automatically
   scan on boot or replay a completed scan after restart. Targets, techniques,
@@ -17,11 +30,11 @@ The machine-readable authority for profile names, stages and acceptance gates is
   identities, endpoint authentication, exact-byte roundtrip and retained results.
   Matching labels, health or cable connectivity do not establish attachment.
   Existing codebook approval authority and credentials remain unchanged.
-- **Network:** pursue an inline gateway first, but do not change routes until
-  its topology and recovery procedure have been explicitly approved. The gateway
-  device is Sovereign Pi 1, subject to interface and recovery qualification.
-  Its upstream/downstream interfaces have not been assigned. No router, DHCP, VLAN, firewall,
-  bridge, Wi-Fi default route or existing fleet/enclave link is changed here.
+- **Network:** use a selected switch mirror for observation and an isolated
+  Hub/Pi 1 path for admitted tests. Production forwarding stays on its current
+  route. The dedicated receive and management/test interfaces have not been
+  assigned. No router, DHCP, VLAN, firewall, bridge, Wi-Fi default route or
+  existing fleet/enclave link is changed here.
 
 Before routing changes, the reviewed design must identify the upstream router,
 gateway hardware and two-sided interface/VLAN arrangement, downstream networks,

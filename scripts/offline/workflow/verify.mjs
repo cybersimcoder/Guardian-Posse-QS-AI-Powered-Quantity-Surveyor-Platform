@@ -13,7 +13,7 @@ export async function verifyWorkflow(contract, options, dependencies = {}) {
   add("native-platform", platform === profile.platform && arch === profile.arch, "NATIVE_HOST_REQUIRED", `Required ${profile.platform}/${profile.arch}; observed ${platform}/${arch}.`);
   add("node-runtime", +nodeVersion.split(".")[0] >= profile.minimumNodeMajor, `NODE_${profile.minimumNodeMajor}_REQUIRED`, `This native role requires Node.js ${profile.minimumNodeMajor}+; no compiler/model qualification is inferred.`);
   for (const file of [profile.installer,profile.starter].filter(Boolean)) add(`source:${file}`, fs.existsSync(path.join(state.root,file)), "MAINTAINED_ENTRYPOINT_REQUIRED", "Source presence is not proof of running code or signed delivery.");
-  const hubProfile = ["mac-hub","hub-and-pis"].includes(options.profile);
+  const hubProfile = ["mac-hub","hub-and-pis","data-center-testbed"].includes(options.profile);
   if (options.profile !== "pi2") add("api-configuration", Boolean(state.api), "EXPLICIT_API_CONFIGURATION_REQUIRED", "Saved PORT or explicit loopback API required; no API port is guessed.");
   let listener = null;
   if (hubProfile) {
@@ -37,22 +37,25 @@ export async function verifyWorkflow(contract, options, dependencies = {}) {
       observe("local-account-setup",`${state.api}/platform/setup-status`,d => d?.setupComplete === true,"Existing local setup; never creates or resets an account."),
     ]);
     if (hubProfile) {
-      await Promise.all([
-        observe("lsoa-storage",`${state.api}/lsoa/connection-check`,d => d?.service === "guardian-posse-lsoa" && d?.sessionStorageAvailable === true,"HTTP 500 is a Hub/gateway failure; a missing old-build route is not a successful storage check."),
-        observe("ollama",`http://127.0.0.1:11434/api/tags`,d => Array.isArray(d?.models) && d.models.length > 0,"Loopback inventory only. No model prompt, download, training or cloud fallback."),
+      const serviceChecks=[
         observe("nucleus-encoder",`http://127.0.0.1:${state.encoderPort}/health`,d => d?.status === "ok","Health only. An approved exact-byte roundtrip and codebook acceptance are still required."),
         observe("nucleus-decoder",`http://127.0.0.1:${state.decoderPort}/health`,d => d?.status === "ok","Health only; not compression or enforcement acceptance."),
-      ]);
+      ];
+      if(options.profile!=="data-center-testbed") serviceChecks.push(
+        observe("lsoa-storage",`${state.api}/lsoa/connection-check`,d => d?.service === "guardian-posse-lsoa" && d?.sessionStorageAvailable === true,"HTTP 500 is a Hub/gateway failure; a missing old-build route is not a successful storage check."),
+        observe("ollama",`http://127.0.0.1:11434/api/tags`,d => Array.isArray(d?.models) && d.models.length > 0,"Loopback inventory only. No model prompt, download, training or cloud fallback."));
+      await Promise.all(serviceChecks);
       // Existing native collector understands the aggregate's detailed component predicates.
       // Do not accept a generic health boolean as proof of integrated SpiderClaw activation.
-      checks.push({id:"integrated-spiderclaw",status:"NOT_RUN",code:"GOVERNED_ACTIVATION_WITNESS_REQUIRED",
+      if(options.profile!=="data-center-testbed") checks.push({id:"integrated-spiderclaw",status:"NOT_RUN",code:"GOVERNED_ACTIVATION_WITNESS_REQUIRED",
         detail:"Use the maintained native SpiderClaw/Hub qualification procedure; service health alone cannot prove activation or enforcement."});
     }
-    if (options.profile === "hub-and-pis") {
+    if (["hub-and-pis","data-center-testbed"].includes(options.profile)) {
       if (options.pi1NodeId && options.pi1NodeId === options.pi2NodeId) throw Error("PI_ROLE_IDENTITIES_MUST_BE_DISTINCT");
+      const roles=options.profile==="data-center-testbed" && !options.pi2NodeId ? ["pi1"] : ["pi1","pi2"];
       const result = await jsonRead(`${state.api}/telemetry/hub-local/signed-fleet/mine`, { send, headers });
-      if (result.ok) checks.push(...fleetChecks(result.data, {pi1:options.pi1NodeId,pi2:options.pi2NodeId}, now));
-      else for (const role of ["pi1","pi2"]) checks.push({id:`${role}-signed-presence`,status:"BLOCKED",code:result.code,
+      if (result.ok) checks.push(...fleetChecks(result.data, {pi1:options.pi1NodeId,pi2:options.pi2NodeId}, now,roles));
+      else for (const role of roles) checks.push({id:`${role}-signed-presence`,status:"BLOCKED",code:result.code,
         ...(result.httpStatus ? {httpStatus:result.httpStatus} : {}),detail:"Requires the issuing local Hub's authenticated owner-scoped signed registry. No fallback to cloud or shared-bearer presence."});
     }
   }

@@ -9,11 +9,18 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
     pi2: { startup: "prepare-for-approved-consultation", automaticScanOnBoot: false, scanRequiresApprovedEngagement: true },
     nucleus: { placement: "existing-hub", pi1Connection: "requires-qualified-attachment", codebookApprovalAuthority: "unchanged", attachmentVerified: false },
     network: {
-      mode: "inline-gateway",
-      status: "TOPOLOGY_REVISION_REQUIRED",
+      mode: "switch-mirror-and-isolated-inline-test",
+      status: "AWAITING_SITE_AND_TEST_PATH_QUALIFICATION",
       gatewayDevice: "sovereign-pi1",
+      gatewayScope: "isolated-test-path-only-not-production-default-gateway",
       reportedHardware: { ethernetInterfaces: 2, basis: "operator-report", independentlyVerified: false },
-      proposedTopology: { mode: null, approval: "REVISION_REQUIRED", previousProposal: "transparent-l2-bridge", upstreamInterface: null, downstreamInterface: null, routerKeepsDhcpAndDefaultGateway: null },
+      proposedTopology: { mode: "span-ingest-plus-isolated-hub-pi1-test", approval: "SITE_VALIDATION_REQUIRED", previousProposal: "transparent-l2-bridge", upstreamInterface: null, downstreamInterface: null, routerKeepsDhcpAndDefaultGateway: true },
+      paths: {
+        production: { behavior: "unchanged", testRigInProductionForwardingPath: false },
+        observation: { source: "approved-switch-mirror", receiver: "pi1-dedicated-mirror-interface", interfaceAssigned: false, captureStarted: false, rawRetentionApproved: false, governsOriginalTraffic: false },
+        qualification: { source: "approved-workload-or-known-test-corpus", admission: "owner-scoped-approval-required", encoder: "existing-hub", decoder: "existing-hub", remoteDecoderQualified: false, codebookUsageMustBeMeasured: true, countAllTransferLegs: true, linkSavingsVerified: false },
+        assessment: { node: "pi2", required: false, start: "approved-consultation-only" }
+      },
       routingChangesAuthorized: false,
       allTrafficCompressionClaim: false
     }
@@ -46,7 +53,7 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
       installer: "scripts/spiderclaw-pi/sovereignpi-standalone.sh",
       starter: null,
       requiredComponents: ["pi1-identity", "local-governance-adapter", "native-supervision"],
-      requiredEvidence: ["release-authenticity", "governed-execution", "native-hardware", "recovery-reboot", "inline-gateway-topology-and-recovery"]
+      requiredEvidence: ["release-authenticity", "governed-execution", "native-hardware", "recovery-reboot", "data-center-mirror-and-test-path"]
     },
     pi2: {
       label: "Existing pentesting Pi 2",
@@ -68,7 +75,19 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
       installer: null,
       starter: "scripts/offline/start.sh",
       requiredComponents: ["postgresql", "api", "local-identity", "lsoa", "ollama", "nucleus-encoder", "nucleus-decoder", "integrated-spiderclaw", "pi1-identity", "pi2-identity"],
-      requiredEvidence: ["release-authenticity", "governed-execution", "native-hardware", "recovery-reboot", "pi-role-acceptance", "inline-gateway-topology-and-recovery"]
+      requiredEvidence: ["release-authenticity", "governed-execution", "native-hardware", "recovery-reboot", "pi-role-acceptance", "data-center-mirror-and-test-path"]
+    },
+    "data-center-testbed": {
+      label: "Offline data-center testbed \u2014 Hub + Pi 1",
+      description: "Offline Mac Hub plus Pi 1; Pi 2 is optional. Selected switch copies feed an isolated governed compression test path, not the production forwarding path. Mirror/capture and codec attachment remain unqualified.",
+      platform: "darwin",
+      arch: "arm64",
+      minimumNodeMajor: 22,
+      installer: null,
+      starter: null,
+      requiredComponents: ["api", "local-identity", "nucleus-encoder", "nucleus-decoder", "pi1-identity"],
+      optionalComponents: ["pi2-assessment"],
+      requiredEvidence: ["release-authenticity", "governed-execution", "native-hardware", "recovery-reboot", "data-center-mirror-and-test-path"]
     }
   },
   gates: [
@@ -78,7 +97,8 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
     { id: "recovery-reboot", description: "Witness controlled restart, reboot, unhealthy behavior and recovery without replacing retained identities or state." },
     { id: "active-campaign-authorization", description: "Active Pi 2 operations remain disabled by this workflow; a separate scoped, technique-specific, expiring authorization is mandatory." },
     { id: "pi-role-acceptance", description: "Bind two distinct public node IDs to the existing Pi roles using authenticated local Hub records; presence is not action coverage or physical-location proof." },
-    { id: "inline-gateway-topology-and-recovery", description: "Before routing changes, approve the physical gateway, interfaces/VLANs, managed traffic boundary, out-of-band access, configuration backup, failure behavior and verified bypass/restore procedure. Declared intent is not approval or live enforcement." }
+    { id: "inline-gateway-topology-and-recovery", description: "Before routing changes, approve the physical gateway, interfaces/VLANs, managed traffic boundary, out-of-band access, configuration backup, failure behavior and verified bypass/restore procedure. Declared intent is not approval or live enforcement." },
+    { id: "data-center-mirror-and-test-path", description: "Qualify approved switch mirror sources, direction, dedicated receive interface, loss/duplication limits and data custody; prove isolated owner-admitted test flow, actual codec/book use, exact restoration and complete transfer-byte accounting. Mirror observation is not production enforcement or proof of wire savings; Pi 2 is optional." }
   ],
   exitCodes: { "0": "Read-only operational checks passed or a plan was produced; not production acceptance.", "1": "Invalid invocation or refused execution.", "2": "Required checks are blocked, failed or not run." },
   safety: { noImplicitSudo: true, noPortScanning: true, noRemoteExecution: true, noAutomaticEnrollment: true, noAutomaticRepair: true, noProductionClaimFromJson: true }
@@ -240,14 +260,15 @@ function macListener(root, port, run = command) {
     note: "Working-directory observation is not loaded-code, release, process-environment or authority verification."
   };
 }
-function fleetChecks(data, bindings, now = Date.now()) {
+function fleetChecks(data, bindings, now = Date.now(), roles = ["pi1", "pi2"]) {
   const results = [];
   const base = data?.evidenceClass === "hub_accepted_signed_telemetry" && data?.hub?.source === "local_hub_verified_receipt_database" && typeof data?.hub?.hubId === "string" && Array.isArray(data?.nodes);
   const freshness = data?.freshnessSeconds;
   const captured = Date.parse(data?.capturedAt);
   const envelopeFresh = Number.isFinite(captured) && captured <= now + 3e4 && now - captured <= 6e4;
-  const distinct = bindings.pi1 && bindings.pi2 && bindings.pi1 !== bindings.pi2;
-  for (const role of ["pi1", "pi2"]) {
+  if (!roles.length || roles.some((role) => !["pi1", "pi2"].includes(role))) throw Error("INVALID_REQUIRED_FLEET_ROLES");
+  const distinct = roles.every((role) => typeof bindings[role] === "string" && bindings[role].length > 0) && new Set(roles.map((role) => bindings[role])).size === roles.length;
+  for (const role of roles) {
     const node = Array.isArray(data?.nodes) ? data.nodes.find((n) => n.nodeId === bindings[role]) : void 0;
     const issued = Date.parse(node?.lastIssuedAt), received = Date.parse(node?.lastReceivedAt), verified = Date.parse(node?.lastVerifiedAt);
     const live = base && envelopeFresh && distinct && Number.isFinite(freshness) && freshness > 0 && freshness <= 3600 && node?.ownership === "scoped" && typeof node.keyId === "string" && /^[a-f0-9]{64}$/i.test(node?.receiptHash || "") && Number.isSafeInteger(node.epochSeq) && node.epochSeq >= 0 && [issued, received, verified].every((time) => Number.isFinite(time) && time <= now + 3e4 && now - time <= freshness * 1e3);
@@ -376,7 +397,7 @@ async function verifyWorkflow(contract2, options, dependencies = {}) {
   add("native-platform", platform === profile.platform && arch === profile.arch, "NATIVE_HOST_REQUIRED", `Required ${profile.platform}/${profile.arch}; observed ${platform}/${arch}.`);
   add("node-runtime", +nodeVersion.split(".")[0] >= profile.minimumNodeMajor, `NODE_${profile.minimumNodeMajor}_REQUIRED`, `This native role requires Node.js ${profile.minimumNodeMajor}+; no compiler/model qualification is inferred.`);
   for (const file of [profile.installer, profile.starter].filter(Boolean)) add(`source:${file}`, fs4.existsSync(path3.join(state.root, file)), "MAINTAINED_ENTRYPOINT_REQUIRED", "Source presence is not proof of running code or signed delivery.");
-  const hubProfile = ["mac-hub", "hub-and-pis"].includes(options.profile);
+  const hubProfile = ["mac-hub", "hub-and-pis", "data-center-testbed"].includes(options.profile);
   if (options.profile !== "pi2") add("api-configuration", Boolean(state.api), "EXPLICIT_API_CONFIGURATION_REQUIRED", "Saved PORT or explicit loopback API required; no API port is guessed.");
   let listener = null;
   if (hubProfile) {
@@ -405,24 +426,28 @@ async function verifyWorkflow(contract2, options, dependencies = {}) {
       observe("local-account-setup", `${state.api}/platform/setup-status`, (d) => d?.setupComplete === true, "Existing local setup; never creates or resets an account.")
     ]);
     if (hubProfile) {
-      await Promise.all([
-        observe("lsoa-storage", `${state.api}/lsoa/connection-check`, (d) => d?.service === "guardian-posse-lsoa" && d?.sessionStorageAvailable === true, "HTTP 500 is a Hub/gateway failure; a missing old-build route is not a successful storage check."),
-        observe("ollama", `http://127.0.0.1:11434/api/tags`, (d) => Array.isArray(d?.models) && d.models.length > 0, "Loopback inventory only. No model prompt, download, training or cloud fallback."),
+      const serviceChecks = [
         observe("nucleus-encoder", `http://127.0.0.1:${state.encoderPort}/health`, (d) => d?.status === "ok", "Health only. An approved exact-byte roundtrip and codebook acceptance are still required."),
         observe("nucleus-decoder", `http://127.0.0.1:${state.decoderPort}/health`, (d) => d?.status === "ok", "Health only; not compression or enforcement acceptance.")
-      ]);
-      checks.push({
+      ];
+      if (options.profile !== "data-center-testbed") serviceChecks.push(
+        observe("lsoa-storage", `${state.api}/lsoa/connection-check`, (d) => d?.service === "guardian-posse-lsoa" && d?.sessionStorageAvailable === true, "HTTP 500 is a Hub/gateway failure; a missing old-build route is not a successful storage check."),
+        observe("ollama", `http://127.0.0.1:11434/api/tags`, (d) => Array.isArray(d?.models) && d.models.length > 0, "Loopback inventory only. No model prompt, download, training or cloud fallback.")
+      );
+      await Promise.all(serviceChecks);
+      if (options.profile !== "data-center-testbed") checks.push({
         id: "integrated-spiderclaw",
         status: "NOT_RUN",
         code: "GOVERNED_ACTIVATION_WITNESS_REQUIRED",
         detail: "Use the maintained native SpiderClaw/Hub qualification procedure; service health alone cannot prove activation or enforcement."
       });
     }
-    if (options.profile === "hub-and-pis") {
+    if (["hub-and-pis", "data-center-testbed"].includes(options.profile)) {
       if (options.pi1NodeId && options.pi1NodeId === options.pi2NodeId) throw Error("PI_ROLE_IDENTITIES_MUST_BE_DISTINCT");
+      const roles = options.profile === "data-center-testbed" && !options.pi2NodeId ? ["pi1"] : ["pi1", "pi2"];
       const result = await jsonRead(`${state.api}/telemetry/hub-local/signed-fleet/mine`, { send, headers });
-      if (result.ok) checks.push(...fleetChecks(result.data, { pi1: options.pi1NodeId, pi2: options.pi2NodeId }, now));
-      else for (const role of ["pi1", "pi2"]) checks.push({
+      if (result.ok) checks.push(...fleetChecks(result.data, { pi1: options.pi1NodeId, pi2: options.pi2NodeId }, now, roles));
+      else for (const role of roles) checks.push({
         id: `${role}-signed-presence`,
         status: "BLOCKED",
         code: result.code,
@@ -665,7 +690,7 @@ function writeReport(file, result) {
 async function main(args) {
   if (!args.length || args.includes("--help")) {
     console.log(`Guardian Posse consolidated native workflow (${contract.schema})
-Read-only: check | verify | status --root /absolute/checkout --profile mac-hub|pi1|pi2|hub-and-pis [--api-url http://127.0.0.1:<saved-port>/api] [--json]
+Read-only: check | verify | status --root /absolute/checkout --profile ${Object.keys(contract.profiles).join("|")} [--api-url http://127.0.0.1:<saved-port>/api] [--json]
 Plan only: plan --action install|start|update|repair --root /absolute/checkout --profile ROLE
 Native delegation: run with the IDENTICAL plan arguments and --approve-plan EXACT_HASH.
 Fresh installation requires --confirm-fresh-host. Update requires a separate fresh candidate,
