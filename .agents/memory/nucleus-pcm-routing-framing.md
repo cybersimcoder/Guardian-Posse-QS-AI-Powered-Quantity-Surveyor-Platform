@@ -205,3 +205,14 @@ which topology/path to use. An approved known-corpus run need not wait for SPAN;
 captured input still requires its own approved window and custody. Select and
 bind the actual workload before execution. Do not substitute the Hub-only NC2
 test for Pi 1 source provenance or owner-bound governance acceptance.
+
+The operator selected an **approved bounded capture window** as the first
+Path C input, rather than the suggested known corpus.
+
+**Why:** This was the explicit answer to the input-source choice.
+
+**How to apply:** Do not ask again whether to start with a corpus or substitute
+one for the selected capture. Establish the actual approved source/interface,
+window, byte/time limits and custody before execution. Choosing capture does
+not itself authorize unspecified traffic, persistent payload retention or
+network changes.
