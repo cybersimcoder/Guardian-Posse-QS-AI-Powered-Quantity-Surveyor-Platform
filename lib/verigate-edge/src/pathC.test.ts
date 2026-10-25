@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { generateKeyPairSync } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { seal, digest, type Admission, type SourceEvidence, type Acknowledgement, type Terminal } from "@guardian-posse/nucleus-sdk/path-c";
+import { verifyPathC } from "./pathC.js";
+
+function fixture() {
+  const pair=()=>{const k=generateKeyPairSync("ed25519");return {private:k.privateKey,
+    public:k.publicKey.export({type:"spki",format:"pem"}).toString()};};
+  const operator=pair(),source=pair(),receiver=pair(), now=Date.now();
+  const admission=seal<Admission>({schema:"gp.path-c.admission.v1",id:"verigate_fixture_001",
+    owner:"fixture-owner",workspace:"fixture-workspace",sourceNode:"pi",receiverNode:"hub",
+    sourceInterface:"fixture0",mirrorScope:"synthetic scope only",notBefore:now-1000,expiresAt:now+60000,
+    maxSeconds:60,maxBytes:8388608,profile:"nc2-lz77-v2-binary",sourceRuntime:"a".repeat(64),
+    receiverRuntime:"b".repeat(64)},operator.private);
+  const encoded=seal<SourceEvidence>({schema:"gp.path-c.source.v1",id:admission.body.id,
+    admissionHash:digest(admission),node:"pi",runtime:admission.body.sourceRuntime,profile:admission.body.profile,
+    strategy:"packed",codebookArtifactDigest:null,inputHash:"c".repeat(64),inputBytes:1000,
+    encodedHash:"d".repeat(64),encodedBytes:100,startedAt:now-500,capturedAt:now-300,
+    capture:{sourceInterface:"fixture0",stop:"time-limit",fidelity:"UNQUALIFIED"}},source.private);
+  const ack=seal<Acknowledgement>({schema:"gp.path-c.ack.v1",id:admission.body.id,admissionHash:digest(admission),
+    sourceHash:digest(encoded),node:"hub",runtime:admission.body.receiverRuntime,restoredHash:encoded.body.inputHash,
+    restoredBytes:1000,verifiedAt:now-200,method:"sha256-and-length",disposition:"COMPLETED"},receiver.private);
+  const terminal=seal<Terminal>({schema:"gp.path-c.terminal.v1",id:admission.body.id,
+    admissionHash:digest(admission),sourceHash:digest(encoded),acknowledgementHash:digest(ack),
+    completedAt:now-100,disposition:"COMPLETED",transport:{requestJsonBytes:2000,
+      acknowledgementJsonBytes:500,wireBytes:null}},source.private);
+  return {bundle:{admission,source:encoded,acknowledgement:ack,terminal},
+    trust:{operatorPublicKey:operator.public,sourcePublicKey:source.public,receiverPublicKey:receiver.public,
+      owner:"fixture-owner",workspace:"fixture-workspace",sourceNode:"pi",receiverNode:"hub",
+      activeAdmissionHashes:[digest(admission)]}};
+}
+describe("VeriGate Path C",()=>{
+  it("checks independent pins and two-ended terminal without claiming wire savings or hardware acceptance",()=>{
+    const f=fixture(),result=verifyPathC(f.bundle,f.trust);
+    expect(result.verified).toBe(true);expect(result.nativeHardwareQualified).toBe(false);
+    expect(result.wireSavingsVerified).toBe(false);
+    expect(verifyPathC(f.bundle,{...f.trust,activeAdmissionHashes:[]}).verdict).toBe("HARD_FAIL");
+    expect(verifyPathC({...f.bundle,acknowledgement:null as any},f.trust).verified).toBe(false);
+  });
+  it("CLI re-verifies retained metadata after a new process and returns nonzero on tamper",()=>{
+    const f=fixture(),dir=fs.mkdtempSync(path.join(os.tmpdir(),"vg-path-c-"));
+    try {
+      const bundle=path.join(dir,"bundle.json"),trust=path.join(dir,"trust.json");
+      fs.writeFileSync(bundle,JSON.stringify(f.bundle),{mode:0o600});
+      fs.writeFileSync(trust,JSON.stringify(f.trust),{mode:0o600});
+      const run=()=>spawnSync(process.execPath,["--import","tsx","src/cli.ts","path-c",bundle,trust],
+        {cwd:process.cwd(),encoding:"utf8",timeout:20000});
+      const first=run();expect(first.status,first.stderr).toBe(0);
+      expect(JSON.parse(first.stdout).verifier).toBe("VeriGate-Path-C-v1");
+      f.bundle.source.body.inputBytes++;
+      fs.writeFileSync(bundle,JSON.stringify(f.bundle));
+      const second=run();expect(second.status,second.stderr).toBe(2);
+      expect(JSON.parse(second.stdout).verified).toBe(false);
+    } finally {fs.rmSync(dir,{recursive:true,force:true});}
+  });
+});

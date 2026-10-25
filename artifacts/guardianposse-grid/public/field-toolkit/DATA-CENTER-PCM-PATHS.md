@@ -15,7 +15,9 @@ Pi 1 participate in an isolated, admitted compression/governance test stream.
 This is not an instruction to make Pi 1 the production default gateway or bridge.
 
 **Built:** shared profile, read-only local interface inventory, owner-scoped
-signed-presence checks and explicit acceptance blockers.
+signed-presence checks, explicit acceptance blockers, opt-in binary NC2 source
+capture/transport and receiver routes in the maintained field SDK, and the
+VeriGate signed two-ended metadata verifier.
 **Proposed / not yet witnessed:** switch mirror configuration, capture admission,
 Hub/Pi 1 codec attachment, governed workload execution and physical transport
 measurements. No production route, bridge, firewall or switch changes have been
@@ -116,6 +118,93 @@ proves distributed bandwidth savings.
 The current checker explicitly reports the Pi 1 encoder workload binding and
 two-ended VeriGate/receiver acknowledgement as NOT_RUN. The native installation
 and end-to-end retained acceptance have not been witnessed by this workflow.
+
+### Implemented source/receiver adapter — not installed-device acceptance
+
+The maintained `lib/nucleus-sdk` field process accepts an explicit
+`--path-c-config /absolute/operator-reviewed-policy.json` argument. With no
+argument, no Path C routes or capture are activated. This is an optional
+operation in the existing field process, not a replacement Hub decoder or
+competing startup service.
+
+The policy file is owner-owned and not group/world writable. Its fields are:
+`operatorPublicKey`, `sourcePublicKey`, `receiverPublicKey`, `sourceNode`,
+`receiverNode`, `owner`, `workspace`, `activeAdmissionHashes`,
+`stateDirectory`, and (source only) `receiverUrl`.
+All three public keys must be distinct Ed25519 identities, independently pinned
+by the operator, never adopted from an incoming bundle. The field process must
+already possess its existing matching signing identity and API authentication.
+No private keys belong in this policy file, commands, chat or customer bundles.
+State directories are owner-only, absolute, role-specific and non-symlinked.
+
+An independently operator-signed `gp.path-c.admission.v1` contains:
+`id`, `owner`, `workspace`, `sourceNode`, `receiverNode`, `sourceInterface`,
+`mirrorScope`, `notBefore`, `expiresAt`, `maxSeconds`, `maxBytes`, `profile`,
+`sourceRuntime`, and `receiverRuntime`. Time values are Unix milliseconds;
+the approval lasts at most five minutes. Limits cannot exceed 60 seconds or
+8,388,608 bytes. The exact signed admission digest must also appear in each
+node's current `activeAdmissionHashes`; removing it revokes future operations.
+Each runtime field pins the actual delivered `nc2Binary.js` artifact SHA-256.
+This file fingerprint is not remote process attestation or complete release
+signature verification.
+
+After native approval and existing supervisor configuration review:
+
+1. On Pi 1, an authenticated local request to `POST /path-c/capture` supplies
+   only `{"admission": <signed admission>}`. No caller-supplied payload, fallback
+   corpus or automatic capture on startup is accepted.
+2. The ARM64 Linux source captures with `/usr/bin/tcpdump`, without shell,
+   `sudo`, promiscuous mode, persistent payload files or network reconfiguration.
+   The configured interface and mirror scope still require physical validation.
+   Existing capture privilege must already be approved; the adapter never grants
+   it. It stops at the time or byte limit, whichever occurs first.
+3. Pi 1 encodes in memory using binary NC2-LZ77-v2 and sends compressed bytes,
+   signed source metadata and the admission to the Hub's authenticated
+   `POST /path-c/receive`, through an explicitly qualified HTTPS endpoint.
+   Certificate validation remains enabled; redirects and credentials in URLs
+   are refused. Keep the decoder listener loopback-only and qualify the existing
+   TLS gateway/transport route separately; no gateway is configured here.
+4. The Hub checks the operator/source signatures, current scope, runtime pin,
+   one-use admission and compressed digest/length, then decodes under the
+   approved output bound. It returns a signed SHA-256/length acknowledgement,
+   not restored raw bytes or a session key.
+5. Pi 1 verifies the acknowledgement and retains a signed terminal bundle.
+   `GET /path-c/evidence/:id` re-verifies retained source evidence on read.
+   The Hub retains the signed source metadata and its acknowledgement; this
+   alone is explicitly incomplete without the source terminal.
+
+Run the implemented VeriGate check from the reviewed complete source:
+
+```text
+pnpm --filter @workspace/verigate-edge run verify path-c /absolute/retained-evidence.json /absolute/independently-pinned-trust.json
+```
+
+The evidence is the `bundle` object, not a fabricated example or whole HTTP
+wrapper. Supply current independent trust/policy separately; trust embedded
+in evidence is never adopted. The verifier exits 2 on tamper, missing terminal,
+wrong owner/node, expired/revoked authority or evidence older than two minutes.
+An old valid signature is historical evidence, not current admission.
+The existing signed synthetic VeriGate evaluation kit does **not** become a
+qualified Path C native release merely because this source verifier exists.
+
+**Custody and failure behavior:** only admission, hashes, lengths, signatures
+and outcomes are retained. Durable claims prevent recapture/replay across
+restarts. A failed or interrupted transfer cannot be silently recaptured;
+use a separately approved new workload. A process crash may leave a capture
+lock: verify the old process group has stopped and preserve its incomplete
+records before an authorized operator clears that lock. There is no automatic
+lock-breaking, packet journal or hidden raw-data recovery.
+
+**Measurement boundaries:** request/acknowledgement JSON byte counts cover
+that source-to-receiver application exchange only. HTTP/TLS/framing,
+TCP retransmissions, control/readback requests and other legs remain unmeasured;
+total wire bytes and net link savings are explicitly unknown. Raw passthrough
+may still expand once transport overhead is included. The byte limit can end
+mid-PCAP record; capture fidelity, switch mirror loss/duplication and packet
+coverage remain unqualified. A digest/length check is not direct byte comparison.
+NC2 uses no Full Codebook (`codebookArtifactDigest: null`); configuring a legacy
+book elsewhere does not mean this path used it. These receipts are separate
+from existing PCM/CRTA ledger acceptance, release signing and native qualification.
 
 ### Codec and codebook honesty
 

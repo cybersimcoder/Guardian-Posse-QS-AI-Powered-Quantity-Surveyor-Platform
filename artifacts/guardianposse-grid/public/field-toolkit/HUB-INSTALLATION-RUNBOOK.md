@@ -17,7 +17,10 @@ approved known corpus or approved capture; a corpus run needs no switch mirror.
 Hub/Pi 1 inline processing refers to this isolated approved stream, not
 production forwarding. The production-gateway/bridge interpretation is superseded.
 See [Data-center PCM paths](DATA-CENTER-PCM-PATHS.md) for the current wiring,
-measurement boundaries and acceptance sequence.
+measurement boundaries and acceptance sequence, including the implemented
+opt-in Pi 1 capture/NC2 transport, Hub acknowledgement,
+and independent VeriGate retained-metadata check. Software tests do not install
+these adapters or satisfy physical data-path acceptance.
 
 Use `--profile data-center-testbed` on the Mac Hub with the approved Pi 1 public
 node binding and authorized session handoff. Pi 2 is not required by that profile.

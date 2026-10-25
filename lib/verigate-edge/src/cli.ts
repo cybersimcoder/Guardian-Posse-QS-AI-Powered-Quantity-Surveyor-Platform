@@ -10,6 +10,8 @@
 import { PayloadEnvelopeSchema } from "@workspace/verigate-contract";
 import { verifyPayload } from "./verifier.js";
 import { makeTrack, SCENARIOS, type ScenarioKind } from "./synthetic.js";
+import fs from "node:fs";
+import { verifyPathC } from "./pathC.js";
 
 async function readStdin(): Promise<string> {
   const chunks: Buffer[] = [];
@@ -40,6 +42,25 @@ function printReceipt(label: string, env: ReturnType<typeof makeTrack>, json = f
 }
 
 async function main() {
+  if (process.argv[2] === "path-c") {
+    try {
+      if (process.argv.length !== 5) throw Error("USAGE");
+      const read=(file: string) => {
+        const stat=fs.lstatSync(file);
+        if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 65536 ||
+            stat.uid !== process.getuid?.() || (stat.mode & 0o022)) throw Error("FILE_BOUNDARY");
+        return JSON.parse(fs.readFileSync(file,"utf8"));
+      };
+      // Trust is supplied independently, never read from the evidence bundle.
+      const result=verifyPathC(read(process.argv[3]),read(process.argv[4]));
+      console.log(JSON.stringify(result));
+      process.exitCode=result.verified ? 0 : 2;
+    } catch {
+      console.log(JSON.stringify({verified:false,verdict:"HARD_FAIL",error:"PATH_C_EVIDENCE_OR_TRUST_REQUIRED"}));
+      process.exitCode=2;
+    }
+    return;
+  }
   const json = process.argv[2] === "--json";
   const arg = process.argv[json ? 3 : 2];
 

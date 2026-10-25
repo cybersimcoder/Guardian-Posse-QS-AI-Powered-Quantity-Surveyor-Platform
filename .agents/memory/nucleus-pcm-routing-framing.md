@@ -244,3 +244,6 @@ working Hub codecs or moving codebook approval authority. Never infer deployed
 encoding or two-ended VeriGate acceptance from service names, node presence or
 a local roundtrip. Return an authenticated integrity acknowledgement rather
 than requiring a full raw echo; count every actual transfer leg.
+
+For the privacy-driven crash/retry boundary on this selected capture, see
+[Path C capture custody](path-c-capture-custody.md).

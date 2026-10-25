@@ -5,6 +5,7 @@ export {
   type VerifyResult,
   type EdgeTiming,
 } from "./verifier.js";
+export { verifyPathC } from "./pathC.js";
 export {
   runChecks,
   checkCodebook,

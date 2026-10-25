@@ -20,6 +20,7 @@ import { createSession, encodeBuffer, decodePayload, type EncodedPayload, type C
 import { codebookArtifactDigest, type CodebookTrainingProvenance } from "./codebookBuilder.js";
 import { NucleusClient, type NucleusClientConfig } from "./nucleusClient.js";
 import { captureNativeHostTelemetry, verifyCodecRoundtrip } from "./roundtripEvidence.js";
+import { mountPathC, type PathCConfig } from "./pathCRuntime.js";
 
 export interface FieldServerConfig {
   mode:                 "encoder" | "decoder";
@@ -35,6 +36,7 @@ export interface FieldServerConfig {
   apiToken?:             string;
   nucleus:              NucleusClientConfig;
   decoderEndpointUrl?:  string;  // encoder pushes payloads here after encoding
+  pathC?: () => PathCConfig; // Explicit opt-in; reload bounded authority for every operation.
 }
 
 export function createFieldServer(cfg: FieldServerConfig): { app: Application; client: NucleusClient } {
@@ -60,6 +62,7 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
   const client = new NucleusClient(cfg.nucleus);
   let   session = createSession(cfg.sessionKeyHex, cfg.initialCodebook);
 
+  app.use("/path-c", express.json({ limit: "12mb" }));
   app.use(express.json({ limit: "10mb" }));
 
   // ── Health ────────────────────────────────────────────────────────────────
@@ -91,6 +94,11 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
       return;
     }
     next();
+  });
+
+  if (cfg.pathC) mountPathC(app, {
+    config:cfg.pathC,mode:cfg.mode,nodeId:cfg.nodeId,
+    privateKey:cfg.nucleus.privateKey,apiToken:cfg.apiToken ?? "",
   });
 
   app.get("/status", (_req: Request, res: Response) => {

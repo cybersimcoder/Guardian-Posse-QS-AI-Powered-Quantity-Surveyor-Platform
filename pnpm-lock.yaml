@@ -3172,6 +3172,9 @@ importers:
 
   lib/verigate-edge:
     dependencies:
+      '@guardian-posse/nucleus-sdk':
+        specifier: workspace:*
+        version: link:../nucleus-sdk
       '@workspace/verigate-contract':
         specifier: workspace:*
         version: link:../verigate-contract
