@@ -2762,3 +2762,17 @@ mtime_ms = 1792866603784
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d821e05f-c7eb-44e8-a474-072cccea3cbc/28bf5144-0afc-4aeb-b7aa-30b4366326d8"
 storage_version_token = "1792866675738687"
 content_type = "text/html"
+
+[[outputs]]
+id = "ei5lTtCopwLtbvb4CdrUA"
+uri = "file://scripts/offline/HUB-INSTALLATION-RUNBOOK.md"
+type = "text"
+title = "Hub and existing Pi installation runbook"
+description = "Operator and agent instructions for preflight, approved installation/update, startup, verification and recovery. Includes explicit native-evidence blockers."
+logical_id = "eb5fec5c-473f-4d2a-a35e-eb1ff4862197"
+content_hash = "sha256:5617e7c8f6fedcd9fea1f32129f7d9b1e966790c7b4e2bf9b375d9673d9edbb7"
+size = 11401
+mtime_ms = 1792889107127
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/eb5fec5c-473f-4d2a-a35e-eb1ff4862197/2b2a5e4d-3204-4a46-b242-6e6abf148872"
+storage_version_token = "1792889731245004"
+content_type = "text/markdown"

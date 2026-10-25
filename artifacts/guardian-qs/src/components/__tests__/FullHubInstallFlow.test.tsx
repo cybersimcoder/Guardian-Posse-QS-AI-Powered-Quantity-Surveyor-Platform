@@ -15,7 +15,7 @@ const delivery = {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 // The read-only CLI download is static guide content, not part of the delivery package.
-const packageLinks = () => screen.queryAllByRole("link").filter(a => !/hub-agent-check\.mjs$/.test(a.getAttribute("href") ?? ""));
+const packageLinks = () => screen.queryAllByRole("link").filter(a => !/\/guardianposse-grid\/field-toolkit\//.test(a.getAttribute("href") ?? ""));
 it("offers the read-only CLI as a download", () => {
   render(<FullHubInstallFlow apiBase="/api-server" />);
   const a = screen.getByRole("link", { name: /hub-agent-check\.mjs/ });

@@ -954,6 +954,32 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   echo "  AutoSpec:               http://localhost:5184/autospec/"
 fi
 echo "  Update Checker:         background (see $LOG_DIR/update-checker.log)"
+# Consolidated checks are observations, not permission to take a running Hub down.
+# Keep one private, immutable report per startup; NOT_READY remains explicit.
+if [ -f "$REPO_ROOT/scripts/offline/hub-workflow.mjs" ]; then
+  _WF_DIR="$REPO_ROOT/.nucleus/qualification"
+  _WF_REPORT="$_WF_DIR/startup-$(date +%Y%m%dT%H%M%S)-$$.json"
+  if mkdir -p -m 700 "$_WF_DIR"; then
+    _WF_STATUS=0
+    node "$REPO_ROOT/scripts/offline/hub-workflow.mjs" verify \
+      --root "$REPO_ROOT" --profile mac-hub \
+      --api-url "http://127.0.0.1:${PORT:-8080}/api" --json \
+      --report "$_WF_REPORT" >/dev/null || _WF_STATUS=$?
+    if [ "$_WF_STATUS" -eq 0 ]; then
+      echo "  Consolidated operational checks completed; production acceptance is separate."
+    else
+      echo "  Consolidated verification: NOT_READY (exit $_WF_STATUS). Existing services remain running."
+    fi
+    if [ -f "$_WF_REPORT" ]; then
+      echo "  Verification report: $_WF_REPORT"
+    else
+      echo "  Report unavailable; review the fixed diagnostic code above. No readiness is inferred."
+    fi
+  else
+    echo "  Consolidated verification: NOT_READY; private report directory unavailable."
+  fi
+fi
+
 _SERVICE_PIDS=("$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID")
 if [[ "$_SIBLING_COUNT" -gt 0 ]]; then
   _SERVICE_PIDS+=("${SIBLING_PIDS[@]}")

@@ -1,0 +1,8 @@
+{
+  "kind": "checksums-not-signatures",
+  "files": {
+    "hub-workflow.mjs": "a332d5ecaedb70de7aeb6832226a121724cd45f08658215847c4ef9cec0ab3f7",
+    "hub-installation-contract.json": "bfc19c8bdbade0b2a7fcf7f496a6e1cafafe8a3e1602cb6d3db6092115baaa7d",
+    "HUB-INSTALLATION-RUNBOOK.md": "5617e7c8f6fedcd9fea1f32129f7d9b1e966790c7b4e2bf9b375d9673d9edbb7"
+  }
+}

@@ -1,3 +1,19 @@
+import { useState } from "react";
+import contract from "../../../../config/hub-installation-contract.json";
+
+type Profile = { label: string; description: string; platform?: string; arch?: string; requiredComponents?: string[]; requiredEvidence?: string[] };
+const phases = contract.phases as { id: string; title: string; description: string }[];
+const profiles = contract.profiles as Record<string, Profile>;
+const downloads = [
+  ["/guardianposse-grid/field-toolkit/hub-workflow.mjs", "hub-workflow.mjs", true],
+  ["/guardianposse-grid/field-toolkit/hub-installation-contract.json", "hub-installation-contract.json", true],
+  ["/guardianposse-grid/field-toolkit/HUB-INSTALLATION-RUNBOOK.md", "HUB-INSTALLATION-RUNBOOK.md", true],
+] as const;
+const wf = {
+  verify: (p: string) => `node scripts/offline/hub-workflow.mjs verify --root /absolute/checkout --profile ${p} --json`,
+  plan: (p: string) => `node scripts/offline/hub-workflow.mjs plan --action install --root /absolute/checkout --profile ${p} --api-url http://127.0.0.1:18080/api --json`,
+};
+
 const commands = {
   agentCheck: `node scripts/offline/hub-agent-check.mjs --root /absolute/checkout --api-url http://127.0.0.1:18080/api --json`,
   agentCheckNoUrl: `node scripts/offline/hub-agent-check.mjs --root /absolute/checkout --json`,
@@ -28,6 +44,47 @@ function Command({ text }: { text: string }) {
   return <pre className="mt-2 overflow-x-auto rounded-lg bg-slate-950 p-3 text-xs text-slate-200">{text}</pre>;
 }
 
+function ConsolidatedWorkflow() {
+  const keys = Object.keys(profiles);
+  const [sel, setSel] = useState(keys[0]);
+  const prof = profiles[sel];
+  return <section className="space-y-3 rounded-lg border border-emerald-800/50 p-4" data-testid="hub-consolidated-workflow" aria-labelledby="hub-workflow-heading">
+    <h3 id="hub-workflow-heading" className="font-semibold text-emerald-300">Consolidated installation workflow</h3>
+    <p>One explicit, evidence-bound workflow for Hub operators and their agents, replacing days of manual repair commands. The contract is machine-readable; it is not a signature or compliance certificate.</p>
+    <div role="group" aria-label="Profile" className="flex flex-wrap gap-2" data-testid="hub-profile-choices">
+      {keys.map(k => <button key={k} type="button" aria-pressed={sel === k} onClick={() => setSel(k)}
+        className={"rounded border px-3 py-1 " + (sel === k ? "border-emerald-400 text-emerald-200" : "border-slate-600")}>{profiles[k].label}</button>)}
+    </div>
+    <div data-testid="hub-profile-detail" className="rounded border border-slate-700 p-3">
+      <p>{prof.description}</p>
+      <p className="mt-1 text-xs">Selection is local to this page and changes nothing. {prof.platform ? "Platform: " + prof.platform + ". " : ""}{prof.arch ? "Arch: " + prof.arch + "." : ""}</p>
+      {prof.requiredComponents?.length ? <p className="mt-1 text-xs">Components: {prof.requiredComponents.join(", ")}</p> : null}
+      {prof.requiredEvidence?.length ? <p className="mt-1 text-xs">Required evidence: {prof.requiredEvidence.join(", ")}</p> : null}
+    </div>
+    <ol className="list-decimal space-y-1 pl-5" data-testid="hub-workflow-phases">
+      {phases.map(ph => <li key={ph.id}><strong>{ph.title}.</strong> {ph.description}</li>)}
+    </ol>
+    <h4 className="font-semibold">Read-only verify</h4>
+    <Command text={wf.verify(sel)} />
+    <p>Fleet: <code>--profile hub-and-pis</code></p>
+    <Command text={wf.verify("hub-and-pis")} />
+    <p>verify is READ-ONLY: it does not install, restart, enroll, scan or certify. Missing release, native or governance evidence blocks production acceptance; required native evidence that was not witnessed is reported NOT_RUN. Verification is not production certification, and it does not mean every acceptance adapter is automated. No active pentesting runs from verification.</p>
+    <h4 className="font-semibold">Mutations are plan-first</h4>
+    <Command text={wf.plan(sel)} />
+    <p>18080 is an example, not a default. Planning writes nothing. A change needs a reviewed plan plus exact hash approval by the owner; no execute command is offered here.</p>
+    <ul className="list-disc space-y-1 pl-5">
+      <li>Existing installations are not fresh installs: use start.sh for normal startup from the stable established root.</li>
+      <li>Update uses a separately staged candidate and the existing native --migrate-from with accepted recovery; never overwrite the current working tree.</li>
+      <li>Pi1 and pentest Pi2 identities and keys are preserved; there is no standalone SpiderClaw Pi assignment.</li>
+      <li>The Desktop 500 remains a blocker.</li>
+    </ul>
+    <ul className="list-disc pl-5" data-testid="hub-workflow-downloads">
+      {downloads.map(([href, name]) => <li key={name}><a className="text-emerald-300 underline" href={href} download={name}>Download {name}</a></li>)}
+    </ul>
+    <p>Review downloads before running; do not pipe them into a shell.</p>
+  </section>;
+}
+
 /** Instructions only: no local requests, startup, approval or relay mutations. */
 export function FullHubOperationsGuide() {
   return <section data-testid="full-hub-operations-guide" className="space-y-6 text-sm text-slate-300">
@@ -39,6 +96,8 @@ export function FullHubOperationsGuide() {
       may use API port 18080 behind nginx on 8080. Do not replace that gateway, launch duplicate
       services, rerun the installer, or restart the shared Hub to diagnose a missing codec.
     </div>
+
+    <ConsolidatedWorkflow />
 
     <section className="space-y-3" data-testid="full-hub-agent-sequence" aria-labelledby="agent-sequence-heading">
       <h3 id="agent-sequence-heading" className="font-semibold text-emerald-300">Agent-readable sequence: prerequisites, check, approved change, verify, recover</h3>

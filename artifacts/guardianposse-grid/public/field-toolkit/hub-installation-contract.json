@@ -1,0 +1,57 @@
+{
+  "schema": "guardian-posse.hub-installation-workflow.v1",
+  "phases": [
+    {"id":"preflight","title":"Preflight","description":"Bind the selected root, native host, saved ports, local identity and existing listeners before changes."},
+    {"id":"stage","title":"Stage an approved change","description":"Distinguish fresh installation from migration; preserve state and require an accepted recovery path."},
+    {"id":"activate","title":"Activate","description":"Delegate to the maintained native installer or supervisor, never create a competing startup stack."},
+    {"id":"verify","title":"Verify actual workflows","description":"Check services, local identity, LSOA storage, codecs and owner-bound Pi observations; preserve failures."},
+    {"id":"report","title":"Report and recover","description":"Emit one sanitized result with actionable blockers. Reboot, signatures and governed execution remain separate acceptance gates."}
+  ],
+  "profiles": {
+    "mac-hub": {
+      "label":"Apple Silicon Mac Hub",
+      "description":"Existing Hub, LSOA, Nucleus and integrated SpiderClaw; no new Pi role.",
+      "platform":"darwin","arch":"arm64","minimumNodeMajor":22,
+      "installer":"scripts/offline/install-mac-hub.sh",
+      "starter":"scripts/offline/start.sh",
+      "requiredComponents":["postgresql","api","local-identity","lsoa","ollama","nucleus-encoder","nucleus-decoder","integrated-spiderclaw"],
+      "requiredEvidence":["release-authenticity","governed-execution","native-hardware","recovery-reboot"]
+    },
+    "pi1": {
+      "label":"Existing Sovereign Pi 1",
+      "description":"Preserve Sovereign Pi 1 identity and its local governance connection.",
+      "platform":"linux","arch":"arm64","minimumNodeMajor":20,
+      "installer":"scripts/spiderclaw-pi/sovereignpi-standalone.sh",
+      "starter":null,
+      "requiredComponents":["pi1-identity","local-governance-adapter","native-supervision"],
+      "requiredEvidence":["release-authenticity","governed-execution","native-hardware","recovery-reboot"]
+    },
+    "pi2": {
+      "label":"Existing pentesting Pi 2",
+      "description":"Passive installation checks only. Active campaigns require separate scoped, timed authorization.",
+      "platform":"linux","arch":"arm64","minimumNodeMajor":20,
+      "installer":"scripts/spiderclaw-pi/install-pentest-pi.sh",
+      "starter":null,
+      "requiredComponents":["pi2-identity","local-governance-adapter","native-supervision"],
+      "requiredEvidence":["release-authenticity","governed-execution","native-hardware","recovery-reboot"]
+    },
+    "hub-and-pis": {
+      "label":"Mac Hub with existing Pi 1 and Pi 2",
+      "description":"Verify on the Hub; inspect only its authenticated, locally accepted signed fleet records. No SSH, discovery or remote installation.",
+      "platform":"darwin","arch":"arm64","minimumNodeMajor":22,
+      "installer":null,"starter":"scripts/offline/start.sh",
+      "requiredComponents":["postgresql","api","local-identity","lsoa","ollama","nucleus-encoder","nucleus-decoder","integrated-spiderclaw","pi1-identity","pi2-identity"],
+      "requiredEvidence":["release-authenticity","governed-execution","native-hardware","recovery-reboot","pi-role-acceptance"]
+    }
+  },
+  "gates": [
+    {"id":"release-authenticity","description":"Verify independent release signatures, exact delivered bytes, architecture and applicable Mac signing/notarization. Checksums and plan approvals are not signatures."},
+    {"id":"governed-execution","description":"Witness an approved action, bounded policy, execution steps, tool result, terminal outcome and retained, freshly reverified receipt chain. Test denied actions separately."},
+    {"id":"native-hardware","description":"Qualify the selected physical equipment and each required adapter. Simulator or source tests cannot substitute."},
+    {"id":"recovery-reboot","description":"Witness controlled restart, reboot, unhealthy behavior and recovery without replacing retained identities or state."},
+    {"id":"active-campaign-authorization","description":"Active Pi 2 operations remain disabled by this workflow; a separate scoped, technique-specific, expiring authorization is mandatory."},
+    {"id":"pi-role-acceptance","description":"Bind two distinct public node IDs to the existing Pi roles using authenticated local Hub records; presence is not action coverage or physical-location proof."}
+  ],
+  "exitCodes":{"0":"Read-only operational checks passed or a plan was produced; not production acceptance.","1":"Invalid invocation or refused execution.","2":"Required checks are blocked, failed or not run."},
+  "safety":{"noImplicitSudo":true,"noPortScanning":true,"noRemoteExecution":true,"noAutomaticEnrollment":true,"noAutomaticRepair":true,"noProductionClaimFromJson":true}
+}

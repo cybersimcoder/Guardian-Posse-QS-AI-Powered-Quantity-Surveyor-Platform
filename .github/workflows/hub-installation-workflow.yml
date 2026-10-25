@@ -1,0 +1,22 @@
+name: Hub installation workflow regressions
+on:
+  pull_request:
+    paths: ["config/hub-installation-contract.json", "scripts/offline/**", "artifacts/guardian-qs/src/components/FullHubOperationsGuide.tsx", ".github/workflows/hub-installation-workflow.yml"]
+  workflow_dispatch:
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:hub-workflow
+      - run: git diff --exit-code -- artifacts/guardianposse-grid/public/field-toolkit/
+      - run: node --test scripts/offline/test-hub-agent-check.mjs
+      - run: pnpm --filter @workspace/guardian-qs exec vitest run src/components/__tests__/FullHubInstallFlow.test.tsx src/components/__tests__/FullHubOperationsGuide.test.tsx
