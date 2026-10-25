@@ -1237,7 +1237,6 @@ export default function Hub() {
         {/* Grid backdrop — fills the full card */}
         <div className="absolute inset-0 pointer-events-none opacity-35" data-testid="landing-pcm-layer">
           <PcmCellGrid maxHeight={900} />
-          <PcmGovernanceSchematic />
         </div>
         <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#0f172a] via-[#0f172a]/80 to-transparent" />
         {/* Ambient glow */}
@@ -1246,7 +1245,7 @@ export default function Hub() {
           <div className="absolute bottom-0 right-0 w-[400px] h-[220px] rounded-full bg-primary/6 blur-3xl" />
         </div>
 
-        <div className="relative mx-auto max-w-5xl px-5 sm:px-8 pt-8 sm:pt-12 pb-9 sm:pb-32">
+        <div className="relative mx-auto max-w-5xl px-5 sm:px-8 pt-8 sm:pt-12 pb-9 sm:pb-8">
           {/* ── Main stack: GP on top / BFS AI on bottom ── */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -1310,6 +1309,9 @@ export default function Hub() {
             </a>
           </motion.div>
 
+        </div>
+        <div className="relative mx-auto max-w-5xl px-5 sm:px-8 pb-6 sm:pb-8">
+          <PcmGovernanceSchematic />
         </div>
       </section>
 

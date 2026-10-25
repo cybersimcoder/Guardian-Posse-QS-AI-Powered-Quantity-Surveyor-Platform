@@ -236,6 +236,14 @@ describe("Hub homepage — smoke", () => {
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
+  it("keeps the readable governance banner outside the faded background layer", () => {
+    render(<Hub />);
+    const banner = screen.getByRole("figure", { name: "Illustrative PCM governance: policy, decision, receipt" });
+    expect(screen.getByTestId("landing-hero").contains(banner)).toBe(true);
+    expect(screen.getByTestId("landing-pcm-layer").contains(banner)).toBe(false);
+    expect(banner.className).not.toContain("hidden");
+  });
+
   it("links the VeriGate product to its registered artifact route when the library is open", () => {
     render(<Hub />);
     expect(screen.getByTestId("hub-product-guardian-posse-verigate").getAttribute("href"))

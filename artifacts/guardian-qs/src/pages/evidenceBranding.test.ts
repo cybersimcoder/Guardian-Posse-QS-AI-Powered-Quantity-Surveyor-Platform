@@ -18,15 +18,16 @@ describe("Evidence-derived brand transfer", () => {
     expect(app).toContain("text-auth-brand");
   });
   it("retains operational links", () => {
-    for (const id of ["hero-ai-governance-evidence", "hero-catalogue", "hero-open-hub", "hero-add-a-pi"]) expect(hub).toContain(id);
+    expect(hub).toContain("hero-contact-us");
+    for (const id of ["hero-ai-governance-evidence", "hero-catalogue", "hero-open-hub", "hero-add-a-pi"]) expect(hub).not.toContain(id);
     expect(hub).toContain('href="/products"');
-    expect(hub).toContain('href="/kojie"');
-    expect(hub).toContain('href="/pi-crossover-provision"');
+    expect(hub).toContain("<SoftwareFlowGraphic />");
     expect(hub).toContain("/ai-governance-evidence/ai-governor");
     expect(hub).toContain("home-full-library");
   });
-  it("retains PCM squares and schematic, subordinated", () => {
-    expect(hub).toMatch(/landing-pcm-layer[\s\S]{0,200}PcmCellGrid[\s\S]{0,80}PcmGovernanceSchematic/);
+  it("retains faded PCM squares and a separate readable schematic", () => {
+    expect(hub).toMatch(/landing-pcm-layer[\s\S]{0,200}PcmCellGrid/);
+    expect(hub).toContain("<PcmGovernanceSchematic />");
     expect(hub).toContain("opacity-35");
     expect(nav).toContain("PcmCellGrid");
   });
