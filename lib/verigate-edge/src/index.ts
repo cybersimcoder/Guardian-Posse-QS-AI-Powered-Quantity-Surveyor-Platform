@@ -5,7 +5,7 @@ export {
   type VerifyResult,
   type EdgeTiming,
 } from "./verifier.js";
-export { verifyPathC } from "./pathC.js";
+// Node-only Path C signature verification is exposed via /server, not this browser entry.
 export {
   runChecks,
   checkCodebook,

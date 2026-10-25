@@ -17,3 +17,4 @@ description: Focused runtime, dependency, serialization and source-validation le
 - [Structured AI output](structured-ai-output-boundary.md) — HTTP success does not establish usable structured output.
 - [Excel leading-equals text](excel-leading-equals-text.md) — force string type for explanatory text starting with an equals sign.
 - [Native staging capacity tests](native-staging-capacity-tests.md) — temporary and workspace filesystems have independent space budgets; preserve installation capacity checks.
+- [Browser verification boundary](browser-verification-boundary.md) — do not rely on tree shaking to isolate native signature verification from web clients.

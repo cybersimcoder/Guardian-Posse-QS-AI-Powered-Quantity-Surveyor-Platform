@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { seal, digest, type Admission, type SourceEvidence, type Acknowledgement, type Terminal } from "@guardian-posse/nucleus-sdk/path-c";
-import { verifyPathC } from "./pathC.js";
+import { verifyPathC } from "@workspace/verigate-edge/server";
 
 function fixture() {
   const pair=()=>{const k=generateKeyPairSync("ed25519");return {private:k.privateKey,
