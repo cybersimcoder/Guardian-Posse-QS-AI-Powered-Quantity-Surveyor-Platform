@@ -1266,7 +1266,7 @@ export default function Hub() {
                   className="h-14 w-14 sm:h-16 sm:w-16 object-contain"
                 />
                 <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary">
-                  <Shield className="w-4 h-4" /> Guardian Posse™ · Guardian QS workspace
+                  <Shield className="w-4 h-4" /> Guardian Posse™
                 </p>
               </div>
               <span aria-hidden="true" className="hidden sm:block h-8 w-px bg-border" />

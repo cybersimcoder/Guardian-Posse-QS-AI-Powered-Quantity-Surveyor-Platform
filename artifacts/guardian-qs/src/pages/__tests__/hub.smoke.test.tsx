@@ -203,6 +203,8 @@ describe("Hub homepage — smoke", () => {
 
     const alliance = screen.getByTestId("landing-brand-alliance");
     const allianceQueries = within(alliance);
+    expect(allianceQueries.getByText("Guardian Posse™")).toBeTruthy();
+    expect(alliance.textContent).not.toContain("Guardian QS workspace");
     expect(alliance.getAttribute("aria-label")).toContain("Brown Federal Services");
     expect(allianceQueries.getByAltText("Guardian Posse").getAttribute("src")).toMatch(/guardian-posse-logo\.png$/);
     const bfsLogo = allianceQueries.getByAltText("Brown Federal Services");
