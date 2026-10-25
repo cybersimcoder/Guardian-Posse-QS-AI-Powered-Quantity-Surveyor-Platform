@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { checkHub, normalizeApiUrl, resolveApi, inspectAgentConfig, probeJson } from "./hub-agent-check.mjs";
 
 function fixture() {
@@ -98,4 +99,23 @@ test("explicit log directory is honored without evaluating shell configuration",
 test("downloadable checker is byte-identical to its maintained source", () => {
   assert.deepEqual(fs.readFileSync(new URL("./hub-agent-check.mjs", import.meta.url)),
     fs.readFileSync(new URL("../../artifacts/guardianposse-grid/public/field-toolkit/hub-agent-check.mjs", import.meta.url)));
+});
+
+test("CLI invoked through a symlinked temporary directory prints its report", () => {
+  const f = fixture();
+  try {
+    fs.writeFileSync(path.join(f.root, ".env.offline"), "PORT=not-configured\n");
+    const actual = path.join(f.root, "actual");
+    const alias = path.join(f.root, "alias");
+    fs.mkdirSync(actual);
+    fs.copyFileSync(new URL("./hub-agent-check.mjs", import.meta.url), path.join(actual, "check.mjs"));
+    fs.symlinkSync(actual, alias, "dir");
+    for (const flags of [[], ["--preserve-symlinks-main"]]) {
+      const result = spawnSync(process.execPath, [...flags, path.join(alias, "check.mjs"),
+        "--root", f.root, "--agent-config", f.config, "--json"], { encoding: "utf8", timeout: 10000 });
+      assert.equal(result.status, 2, "Unconfigured API must report exit 2, not silently exit 0");
+      assert.equal(JSON.parse(result.stdout).code, "API_NOT_CONFIGURED");
+      assert.equal(result.stderr, "");
+    }
+  } finally { f.cleanup(); }
 });

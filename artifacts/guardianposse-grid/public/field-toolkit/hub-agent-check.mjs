@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 export function normalizeApiUrl(value) {
   const url = new URL(value);
@@ -167,7 +167,10 @@ export async function main(args) {
   return report.operationalChecksPassed ? 0 : 2;
 }
 
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+// Node resolves ESM filenames through symlinks, but argv retains the invoked
+// spelling. macOS /tmp -> /private/tmp must not suppress this CLI's main().
+if (process.argv[1] && fs.existsSync(process.argv[1]) &&
+    fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   main(process.argv.slice(2)).then(code => { process.exitCode = code; })
     .catch(() => { console.error("Invalid configuration or invocation. No changes made. Use --help; do not include secrets in URLs."); process.exitCode = 1; });
 }
