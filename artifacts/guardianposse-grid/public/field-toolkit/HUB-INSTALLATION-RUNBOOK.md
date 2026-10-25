@@ -9,8 +9,10 @@ The machine-readable authority for profile names, stages and acceptance gates is
 
 **Current scope clarification:** qualify an offline data-center setup consisting
 of the Mac Hub and Pi 1, with optional Pi 2. **Path C is selected:** bounded Pi 1
-intake, owner-scoped approval, Hub encoding, measured test transport, matching
-decoder and exact restoration with retained terminal evidence. Start from an
+intake, owner-scoped approval, **Pi 1 encoding → measured transport → Mac Hub
+decoding**, receiver acknowledgement and **VeriGate verification of both ends**
+with retained terminal evidence. Preserve the existing Hub codec services.
+Start from an
 approved known corpus or approved capture; a corpus run needs no switch mirror.
 Hub/Pi 1 inline processing refers to this isolated approved stream, not
 production forwarding. The production-gateway/bridge interpretation is superseded.

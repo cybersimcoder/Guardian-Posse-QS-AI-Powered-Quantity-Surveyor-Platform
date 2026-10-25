@@ -31,6 +31,10 @@ test("selected operating model preserves Hub codecs and gates inline deployment 
   assert.equal(intent.pi2.automaticScanOnBoot,false);
   assert.equal(intent.pi2.scanRequiresApprovedEngagement,true);
   assert.equal(intent.nucleus.placement,"existing-hub");
+  assert.equal(intent.nucleus.preserveExistingHubServices,true);
+  assert.equal(intent.nucleus.pathCEncoder,"sovereign-pi1");
+  assert.equal(intent.nucleus.pathCDecoder,"existing-hub");
+  assert.equal(intent.nucleus.pi1EncoderQualified,false);
   assert.equal(intent.nucleus.attachmentVerified,false);
   assert.equal(intent.network.mode,"controlled-stream-path-c");
   assert.equal(intent.network.gatewayDevice,"sovereign-pi1");
@@ -44,6 +48,12 @@ test("selected operating model preserves Hub codecs and gates inline deployment 
   assert.equal(intent.network.paths.observation.governsOriginalTraffic,false);
   assert.equal(intent.network.paths.observation.captureStarted,false);
   assert.equal(intent.network.paths.qualification.remoteDecoderQualified,false);
+  assert.equal(intent.network.paths.qualification.encoder,"sovereign-pi1");
+  assert.equal(intent.network.paths.qualification.decoder,"existing-hub");
+  assert.equal(intent.network.paths.qualification.sourceEncoderQualified,false);
+  assert.equal(intent.network.paths.qualification.receiverAcknowledgementRequired,true);
+  assert.equal(intent.network.paths.qualification.verigateRequired,true);
+  assert.equal(intent.network.paths.qualification.verigateReceiptBindingVerified,false);
   assert.equal(intent.network.paths.qualification.selectedPath,"C");
   assert.equal(intent.network.paths.qualification.sourceSelected,false);
   assert.equal(intent.network.paths.qualification.mirrorRequiredForKnownCorpus,false);
@@ -232,6 +242,9 @@ test("data-center testbed requires Pi 1, permits absent Pi 2 and checks it only 
       const options={root:f.root,profile:"data-center-testbed",pi1NodeId:"one",...(includePi2?{pi2NodeId:"two"}:{})};
       const report=await verifyWorkflow(contract,options,{...native,send,now});
       assert.equal(report.checks.find(c=>c.id==="pi1-signed-presence").status,"PASSED");
+      assert.equal(report.checks.find(c=>c.id==="pi1-nucleus-encoder").status,"NOT_RUN");
+      assert.equal(report.checks.find(c=>c.id==="verigate-path-c-receipts").status,"NOT_RUN");
+      assert.ok(!report.checks.some(c=>c.id==="nucleus-encoder"));
       assert.equal(report.checks.some(c=>c.id==="pi2-signed-presence"),includePi2);
       if(includePi2) assert.equal(report.checks.find(c=>c.id==="pi2-signed-presence").status,"PASSED");
       assert.equal(report.acceptance.find(g=>g.id==="data-center-controlled-stream").status,"NOT_RUN");

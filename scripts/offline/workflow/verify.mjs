@@ -38,13 +38,19 @@ export async function verifyWorkflow(contract, options, dependencies = {}) {
     ]);
     if (hubProfile) {
       const serviceChecks=[
-        observe("nucleus-encoder",`http://127.0.0.1:${state.encoderPort}/health`,d => d?.status === "ok","Health only. An approved exact-byte roundtrip and codebook acceptance are still required."),
         observe("nucleus-decoder",`http://127.0.0.1:${state.decoderPort}/health`,d => d?.status === "ok","Health only; not compression or enforcement acceptance."),
       ];
       if(options.profile!=="data-center-testbed") serviceChecks.push(
+        observe("nucleus-encoder",`http://127.0.0.1:${state.encoderPort}/health`,d => d?.status === "ok","Health only. An approved exact-byte roundtrip and codebook acceptance are still required."),
         observe("lsoa-storage",`${state.api}/lsoa/connection-check`,d => d?.service === "guardian-posse-lsoa" && d?.sessionStorageAvailable === true,"HTTP 500 is a Hub/gateway failure; a missing old-build route is not a successful storage check."),
         observe("ollama",`http://127.0.0.1:11434/api/tags`,d => Array.isArray(d?.models) && d.models.length > 0,"Loopback inventory only. No model prompt, download, training or cloud fallback."));
       await Promise.all(serviceChecks);
+      if(options.profile==="data-center-testbed") {
+        checks.push({id:"pi1-nucleus-encoder",status:"NOT_RUN",code:"SOURCE_ENCODER_WORKLOAD_BINDING_REQUIRED",
+          detail:"Require actual Pi 1 encoder execution bound to the approved source, runtime/profile and applicable codebook. Hub encoder health or signed Pi presence is not a substitute."});
+        checks.push({id:"verigate-path-c-receipts",status:"NOT_RUN",code:"TWO_ENDED_VERIGATE_AND_RECEIVER_ACK_REQUIRED",
+          detail:"Require freshly verified retained source-encode and Hub-decode evidence plus authenticated receiver acknowledgement and terminal disposition. No self-declared JSON acceptance."});
+      }
       // Existing native collector understands the aggregate's detailed component predicates.
       // Do not accept a generic health boolean as proof of integrated SpiderClaw activation.
       if(options.profile!=="data-center-testbed") checks.push({id:"integrated-spiderclaw",status:"NOT_RUN",code:"GOVERNED_ACTIVATION_WITNESS_REQUIRED",

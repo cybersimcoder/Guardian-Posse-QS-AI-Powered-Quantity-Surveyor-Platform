@@ -229,3 +229,18 @@ not compression figures alone.
 capture fidelity and evidence-backed security/performance observations
 separately from compression results. Unknown mirror loss is not proof of
 production packet loss, and no actual finding may be invented from this intent.
+
+For selected Path C, the intended distributed loop is **Pi 1 source encoder →
+compressed transport → Mac Hub decoder → receiver acknowledgement**, with
+VeriGate verifying and retaining evidence from both ends.
+
+**Why:** The operator clarified that closing this distributed loop with VeriGate
+watching it was the whole purpose of building the platform. Keeping only
+Hub-local encode/decode was an incorrect interpretation of that direction.
+
+**How to apply:** This supersedes earlier Hub-encoder placement for the selected
+Pi 1-to-Hub stream. Add/qualify the source-side encoder without removing the
+working Hub codecs or moving codebook approval authority. Never infer deployed
+encoding or two-ended VeriGate acceptance from service names, node presence or
+a local roundtrip. Return an authenticated integrity acknowledgement rather
+than requiring a full raw echo; count every actual transfer leg.

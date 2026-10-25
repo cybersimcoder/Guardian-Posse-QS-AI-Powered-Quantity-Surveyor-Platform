@@ -7,7 +7,7 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
   operatingIntent: {
     evidenceScope: "DECLARED_INTENT_NOT_RUNTIME_EVIDENCE",
     pi2: { startup: "prepare-for-approved-consultation", automaticScanOnBoot: false, scanRequiresApprovedEngagement: true },
-    nucleus: { placement: "existing-hub", pi1Connection: "requires-qualified-attachment", codebookApprovalAuthority: "unchanged", attachmentVerified: false },
+    nucleus: { placement: "existing-hub", preserveExistingHubServices: true, pathCEncoder: "sovereign-pi1", pathCDecoder: "existing-hub", pi1EncoderQualified: false, pi1Connection: "requires-qualified-attachment", codebookApprovalAuthority: "unchanged", attachmentVerified: false },
     network: {
       mode: "controlled-stream-path-c",
       status: "PATH_C_SELECTED_AWAITING_APPROVED_SOURCE",
@@ -18,7 +18,7 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
       paths: {
         production: { behavior: "unchanged", testRigInProductionForwardingPath: false },
         observation: { source: "approved-switch-mirror", receiver: "pi1-dedicated-mirror-interface", interfaceAssigned: false, captureStarted: false, rawRetentionApproved: false, governsOriginalTraffic: false },
-        qualification: { selectedPath: "C", selectionBasis: "operator-selected-workflow-not-workload-execution-approval", source: "approved-workload-or-known-test-corpus", sourceSelected: false, mirrorRequiredForKnownCorpus: false, admission: "owner-scoped-approval-required", encoder: "existing-hub", decoder: "existing-hub", remoteDecoderQualified: false, codebookUsageMustBeMeasured: true, countAllTransferLegs: true, linkSavingsVerified: false },
+        qualification: { selectedPath: "C", selectionBasis: "operator-selected-workflow-not-workload-execution-approval", source: "approved-workload-or-known-test-corpus", inputMode: "bounded-capture", captureLimits: { maxSeconds: 60, maxBytes: 8388608 }, sourceSelected: false, mirrorRequiredForKnownCorpus: false, admission: "owner-scoped-approval-required", encoder: "sovereign-pi1", decoder: "existing-hub", sourceEncoderQualified: false, remoteDecoderQualified: false, codebookUsageMustBeMeasured: true, countAllTransferLegs: true, receiverAcknowledgementRequired: true, verigateRequired: true, verigateReceiptBindingVerified: false, linkSavingsVerified: false },
         assessment: { node: "pi2", required: false, start: "approved-consultation-only" }
       },
       routingChangesAuthorized: false,
@@ -79,13 +79,13 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
     },
     "data-center-testbed": {
       label: "Offline data-center testbed \u2014 Hub + Pi 1",
-      description: "Path C selected: offline Mac Hub plus Pi 1; Pi 2 is optional. An approved known corpus or approved capture feeds an isolated governed compression test stream. A corpus run does not require a switch mirror. Source admission, codec attachment and terminal evidence remain unqualified.",
+      description: "Path C selected: Pi 1 encoder sends the admitted compressed stream to the Mac Hub decoder; VeriGate must verify both ends and the receiver acknowledgement. Pi 2 is optional. Native codec attachment and retained verification remain unqualified. A corpus run does not require a switch mirror.",
       platform: "darwin",
       arch: "arm64",
       minimumNodeMajor: 22,
       installer: null,
       starter: null,
-      requiredComponents: ["api", "local-identity", "nucleus-encoder", "nucleus-decoder", "pi1-identity"],
+      requiredComponents: ["api", "local-identity", "pi1-identity", "pi1-nucleus-encoder", "nucleus-decoder", "verigate-path-c-receipts"],
       optionalComponents: ["pi2-assessment"],
       requiredEvidence: ["release-authenticity", "governed-execution", "native-hardware", "recovery-reboot", "data-center-controlled-stream"]
     }
@@ -99,7 +99,7 @@ var define_HUB_INSTALLATION_CONTRACT_default = {
     { id: "pi-role-acceptance", description: "Bind two distinct public node IDs to the existing Pi roles using authenticated local Hub records; presence is not action coverage or physical-location proof." },
     { id: "inline-gateway-topology-and-recovery", description: "Before routing changes, approve the physical gateway, interfaces/VLANs, managed traffic boundary, out-of-band access, configuration backup, failure behavior and verified bypass/restore procedure. Declared intent is not approval or live enforcement." },
     { id: "data-center-mirror-and-test-path", description: "For a captured workload, qualify approved switch mirror sources, direction, dedicated receive interface, loss/duplication limits and data custody. A known-corpus Path C run does not require this observation path. Mirror observation is not production enforcement or proof of wire savings." },
-    { id: "data-center-controlled-stream", description: "Path C requires bounded Pi 1 intake bound to the approved workload bytes and source identity, current owner-scoped policy/admission and test approval, actual Hub codec/profile and applicable exact codebook identity, qualified matching decoder context, complete test-leg accounting, exact restored bytes and retained freshly reverified hashes plus terminal receipt. Known corpus needs no SPAN; captured inputs additionally require approved scope, window, loss/duplication and custody evidence. Selection, simple NC2 roundtrip, health and JSON labels cannot satisfy this gate. Pi 2 is optional." }
+    { id: "data-center-controlled-stream", description: "Path C requires bounded Pi 1 intake bound to approved workload bytes and source identity, current owner-scoped policy/admission and test approval, a qualified Pi 1 source encoder and matching Mac Hub decoder with actual codec/profile and applicable exact book identity, complete test-leg accounting, restored-byte integrity and authenticated receiver acknowledgement. VeriGate must freshly verify and retain source encoding, receiver decoding and terminal receipt bindings; source presence, labels, checksums and local Hub roundtrips cannot substitute. Captured inputs additionally require approved scope/window, loss/duplication and custody evidence. A known corpus needs no SPAN. Preserve existing Hub services; Pi 2 is optional." }
   ],
   exitCodes: { "0": "Read-only operational checks passed or a plan was produced; not production acceptance.", "1": "Invalid invocation or refused execution.", "2": "Required checks are blocked, failed or not run." },
   safety: { noImplicitSudo: true, noPortScanning: true, noRemoteExecution: true, noAutomaticEnrollment: true, noAutomaticRepair: true, noProductionClaimFromJson: true }
@@ -428,14 +428,28 @@ async function verifyWorkflow(contract2, options, dependencies = {}) {
     ]);
     if (hubProfile) {
       const serviceChecks = [
-        observe("nucleus-encoder", `http://127.0.0.1:${state.encoderPort}/health`, (d) => d?.status === "ok", "Health only. An approved exact-byte roundtrip and codebook acceptance are still required."),
         observe("nucleus-decoder", `http://127.0.0.1:${state.decoderPort}/health`, (d) => d?.status === "ok", "Health only; not compression or enforcement acceptance.")
       ];
       if (options.profile !== "data-center-testbed") serviceChecks.push(
+        observe("nucleus-encoder", `http://127.0.0.1:${state.encoderPort}/health`, (d) => d?.status === "ok", "Health only. An approved exact-byte roundtrip and codebook acceptance are still required."),
         observe("lsoa-storage", `${state.api}/lsoa/connection-check`, (d) => d?.service === "guardian-posse-lsoa" && d?.sessionStorageAvailable === true, "HTTP 500 is a Hub/gateway failure; a missing old-build route is not a successful storage check."),
         observe("ollama", `http://127.0.0.1:11434/api/tags`, (d) => Array.isArray(d?.models) && d.models.length > 0, "Loopback inventory only. No model prompt, download, training or cloud fallback.")
       );
       await Promise.all(serviceChecks);
+      if (options.profile === "data-center-testbed") {
+        checks.push({
+          id: "pi1-nucleus-encoder",
+          status: "NOT_RUN",
+          code: "SOURCE_ENCODER_WORKLOAD_BINDING_REQUIRED",
+          detail: "Require actual Pi 1 encoder execution bound to the approved source, runtime/profile and applicable codebook. Hub encoder health or signed Pi presence is not a substitute."
+        });
+        checks.push({
+          id: "verigate-path-c-receipts",
+          status: "NOT_RUN",
+          code: "TWO_ENDED_VERIGATE_AND_RECEIVER_ACK_REQUIRED",
+          detail: "Require freshly verified retained source-encode and Hub-decode evidence plus authenticated receiver acknowledgement and terminal disposition. No self-declared JSON acceptance."
+        });
+      }
       if (options.profile !== "data-center-testbed") checks.push({
         id: "integrated-spiderclaw",
         status: "NOT_RUN",

@@ -68,13 +68,15 @@ Approved capture window OR approved known test corpus
                          |
         Owner-scoped policy/admission and test approval
                          |
-           existing Hub Nucleus encoder + actual profile
+           Pi 1 Nucleus encoder + actual qualified profile
                          |
              explicitly measured encoded/test leg
                          |
-             matching qualified decoder context
+            existing Hub decoder + matching context
                          |
-       exact restored bytes + result hashes + terminal receipt
+       restored-data integrity + receiver acknowledgement
+                         |
+       VeriGate verifies both ends + retained terminal receipt
 ```
 
 These are required boundaries, not a claim that every adapter is delivered.
@@ -88,19 +90,32 @@ expiry and deletion policy are approved. Retain sanitized manifests, hashes,
 counts and outcomes where sufficient. Do not start an unbounded packet capture
 or silently store customer payloads.
 
-### Keeping the existing Hub codecs
+### Source-side encoding, Hub decoding and VeriGate
 
-The working encoder and decoder stay on the Hub. The initial test can establish
-actual codec execution, compressed size, exact restoration and timing. If Pi 1
-sends raw samples to the Hub and receives encoded results, those are real
-transfer legs that must be counted.
+For the Pi 1-to-Hub direction, Pi 1 must encode before the measured link and the
+Hub must decode after it. Preserve the existing Hub encoder and decoder; this
+requires an additional qualified source-side encoder, not removal or relocation
+of the working Hub services. Codebook approval authority remains at the existing
+Hub/operator boundary; Pi 1 cannot self-approve or promote books.
 
-A Hub-local encode/decode result alone does not prove network bandwidth savings.
-For savings across a specific link, the receiver beyond that link needs a
-qualified matching decoder, or the full test topology must be measured with all
-raw, encoded, forwarding, encryption, framing and receipt traffic included.
-A future Pi 1 decoding endpoint must be independently qualified; it is not
-currently inferred from Pi 1 enrollment or from keeping a second codec on Hub.
+VeriGate must verify evidence from both ends: approved source/workload identity,
+actual encode/decode runtime/profile and applicable exact book, input/restored
+digests and lengths, sequence/replay continuity, receiver acknowledgement and
+terminal disposition. Retain and reverify those receipts. A service label,
+heartbeat or source-only receipt does not close the loop. VeriGate observation
+does not automatically constitute admission or production forwarding enforcement.
+
+Send the receiver's authenticated integrity result/receipt back, not a mandatory
+full restored-payload echo. Record the verification method honestly: matching
+digests/lengths and direct byte comparisons are distinct evidence methods.
+Include all framing, authentication, acknowledgement and retransmission traffic
+in measured link costs. If a qualification test returns full raw bytes, count
+that additional leg too. Neither a Hub-local roundtrip nor a codec ratio alone
+proves distributed bandwidth savings.
+
+The current checker explicitly reports the Pi 1 encoder workload binding and
+two-ended VeriGate/receiver acknowledgement as NOT_RUN. The native installation
+and end-to-end retained acceptance have not been witnessed by this workflow.
 
 ### Codec and codebook honesty
 
