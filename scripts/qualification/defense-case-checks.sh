@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 node scripts/qualification/defense-case-manifest.mjs --check
+node --test scripts/qualification/defense-case-manifest.test.mjs
 bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
   src/services/aiEscapeSimulation.policy-denial.test.ts \
   src/services/aiEscapeSimulation.isolation.test.ts \

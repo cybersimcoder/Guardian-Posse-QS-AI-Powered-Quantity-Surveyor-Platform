@@ -21,6 +21,7 @@ const paths = [
   "artifacts/guardianposse-grid/src/pages/DefenseTestProcedure.test.tsx",
   "artifacts/guardianposse-grid/src/pages/defenseRecordedApi.test.ts",
   "scripts/qualification/defense-case-manifest.mjs",
+  "scripts/qualification/defense-case-manifest.test.mjs",
   "scripts/qualification/defense-case-checks.sh",
   "artifacts/guardianposse-grid/src/lib/api.ts",
   "artifacts/guardianposse-grid/src/lib/api.test.ts",
