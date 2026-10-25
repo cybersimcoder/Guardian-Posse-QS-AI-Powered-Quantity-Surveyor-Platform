@@ -216,3 +216,16 @@ one for the selected capture. Establish the actual approved source/interface,
 window, byte/time limits and custody before execution. Choosing capture does
 not itself authorize unspecified traffic, persistent payload retention or
 network changes.
+
+The operator confirmed initial capture limits of **60 seconds and 8 MiB**.
+Stop at whichever limit is reached first; do not silently raise either limit
+or treat this sample as a full minute of traffic.
+
+**Why:** These were explicitly submitted capture limits. The operator also
+requested useful security recommendations and performance-impacting unknowns,
+not compression figures alone.
+
+**How to apply:** Bind limits to the eventual approved source/window. Report
+capture fidelity and evidence-backed security/performance observations
+separately from compression results. Unknown mirror loss is not proof of
+production packet loss, and no actual finding may be invented from this intent.
