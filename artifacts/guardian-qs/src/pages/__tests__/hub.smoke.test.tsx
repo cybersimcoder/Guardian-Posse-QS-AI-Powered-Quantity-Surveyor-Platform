@@ -171,7 +171,7 @@ describe("Hub homepage — smoke", () => {
 
   it("keeps the default landing on the two pillars with working links", () => {
     render(<Hub />);
-    expect(screen.getByTestId("hero-ai-governance-evidence").getAttribute("href")).toBe("/ai-governance-evidence/");
+    expect(screen.getByTestId("link-ai-governance-evidence").getAttribute("href")).toBe("/ai-governance-evidence/");
     expect(screen.getByTestId("link-customer-workspaces").getAttribute("href")).toBe("/sovereign-wl-composer/launch");
     expect(screen.getByTestId("link-cyber-doc-upload").getAttribute("href")).toBe("/cyber-doc-upload");
     expect(screen.getByTestId("home-full-library")).toBeTruthy();
@@ -216,14 +216,13 @@ describe("Hub homepage — smoke", () => {
     expect(allianceQueries.queryByText("AI Governer™ Certified")).toBeNull();
   });
 
-  it("links the landing page Add a Pi actions directly to the Grid fleet", () => {
+  it("does not render the four removed landing hero actions", () => {
     render(<Hub />);
-    const links = screen.getAllByRole("link", { name: "Add a Pi" });
-    expect(links.length).toBeGreaterThan(0);
-    for (const link of links) {
-      expect(link.getAttribute("href")).toBe("/guardianposse-grid/pi-fleet");
-      expect(link.tagName).toBe("A");
+    for (const id of ["hero-ai-governance-evidence", "hero-catalogue", "hero-open-hub", "hero-add-a-pi"]) {
+      expect(screen.queryByTestId(id)).toBeNull();
     }
+    expect(screen.getByTestId("link-ai-governance-evidence").getAttribute("href")).toBe("/ai-governance-evidence/");
+    expect(screen.getByTestId("link-product-catalogue").getAttribute("href")).toBe("/products");
   });
 
   it("links the VeriGate product to its registered artifact route when the library is open", () => {

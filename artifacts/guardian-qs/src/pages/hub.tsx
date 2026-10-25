@@ -1294,29 +1294,6 @@ export default function Hub() {
             Govern AI actions, retain their evidence and review cybersecurity signals in one connected workspace.
           </motion.p>
 
-          {/* ── CTA buttons ── */}
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.38 }}
-            className="flex flex-col sm:flex-row sm:flex-wrap gap-3"
-          >
-            <a href={resolveHubUrl("/ai-governance-evidence/")} data-testid="hero-ai-governance-evidence" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors">
-              <ShieldCheck className="w-4 h-4" />
-              AI Governance Evidence
-            </a>
-            <a href="/products" data-testid="hero-catalogue" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-semibold text-sm hover:bg-emerald-500/20">
-              <Network className="w-4 h-4" />
-              Product catalogue
-            </a>
-            <a href="/kojie" data-testid="hero-open-hub" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/20">
-              <Server className="w-4 h-4" /> Open Hub
-            </a>
-            <a href="/guardianposse-grid/pi-fleet" data-testid="hero-add-a-pi" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/20">
-              <Cpu className="w-4 h-4" /> Add a Pi
-            </a>
-          </motion.div>
-
         </div>
       </section>
 
