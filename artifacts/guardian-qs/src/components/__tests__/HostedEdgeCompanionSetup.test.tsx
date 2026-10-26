@@ -2,6 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { HostedEdgeCompanionSetup } from "../HostedEdgeCompanionSetup";
 
+vi.mock("@/lib/hub-auth-mode", () => ({
+  hubAuth: { local: false, error: null },
+}));
+
 afterEach(() => {
   cleanup();
   localStorage.removeItem("gp_token");

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "71a24baf9d75c209ad94dda3a9803a80a689e3cd",
+  "workspaceCommit": "b0464c52e21b736490e50befe0f6d61170e8f178",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "b70dc491a5a661d7cc96184eeb1cd4ea197043366dc3eaf5d4c844ff4ef9b74a",
+  "inventorySha256": "44db29eaf6040c0a3a6f3424acaf7e1db78d52bfd447d48ed51a61d0c7f74193",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -15773,8 +15773,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/HostedEdgeCompanionSetup.test.tsx",
       "mode": "100644",
-      "bytes": 2252,
-      "sha256": "c7ccfd404601bc3dc303d175294b239089600f1cfb86db0cef1115bfc3e77832"
+      "bytes": 2340,
+      "sha256": "5a952441f1ec0dd343a3055ada8c485d4134a267744f70199f7631528f30f217"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/HubAutoFill.smoke.test.tsx",
@@ -19055,8 +19055,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/PiTelemetry.freshness.test.tsx",
       "mode": "100644",
-      "bytes": 7946,
-      "sha256": "41f4c3c50ee1faa964d9e9b11c62afed38c23b85ce64db05d3e5e268f2fc8979"
+      "bytes": 8034,
+      "sha256": "a2754d6d298d0c8c711b59ed5d97cb56139773bfdc4ee77e34fce3f77091125b"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/PiTelemetry.gridBridge.test.tsx",
@@ -48932,5 +48932,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Full current source refresh, approved Zod/MSAL security upgrades, corrected Hub and desktop-agent setup links, navigation regressions and synchronized source/downloadable installation guidance; pending checked master merge"
+  "changeScope": "Full current source refresh, approved Zod/MSAL security upgrades, explicit hosted/native regression fixtures, corrected setup navigation and synchronized source/downloadable installation guidance; pending checked master merge"
 }
