@@ -6,7 +6,7 @@
  *   2. Nucleus-encoded (payload hash receipt ID)
  *   3. CRTA-chained (SHA-256 receipt linking all interactions)
  *
- * Pre-seeded: DOE National Lab / Energy Convention Oct 27-29, 2026
+ * Pre-seeded: ETEBA, Knoxville, TN, Oct 27–29, 2026.
  */
 
 import { useState, useEffect, useCallback } from "react";
@@ -61,6 +61,7 @@ interface Interaction {
   attendeeOrg: string | null;
   attendeeRole: string | null;
   attendeeEmail: string | null;
+  attendeePhone: string | null;
   interestAreas: string | null;
   demoPageShown: string | null;
   notes: string | null;
@@ -191,6 +192,12 @@ function InteractionCard({ r }: { r: Interaction }) {
 
       {open && (
         <div className="px-4 pb-4 space-y-3 border-t border-white/8 pt-3">
+          {(r.attendeePhone || r.attendeeEmail) && (
+            <div className="flex flex-wrap gap-4 text-sm">
+              {r.attendeePhone && <a className="text-cyan-300 hover:underline" href={`tel:${r.attendeePhone}`}>{r.attendeePhone}</a>}
+              {r.attendeeEmail && <a className="text-cyan-300 hover:underline" href={`mailto:${r.attendeeEmail}`}>{r.attendeeEmail}</a>}
+            </div>
+          )}
           {r.governorScore != null && (
             <div>
               <div className="text-[9px] font-mono uppercase tracking-widest text-white/30 mb-1.5">SpiderClaw Governor Score</div>
@@ -350,13 +357,19 @@ function LogModal({
             <div className="grid grid-cols-2 gap-3">
               {[
                 { label: "Name", key: "attendeeName", placeholder: "Jane Smith" },
-                { label: "Organization", key: "attendeeOrg", placeholder: "DOE / ORNL" },
+                { label: "Organization", key: "attendeeOrg", placeholder: "Electric utility / energy company" },
                 { label: "Role / Title", key: "attendeeRole", placeholder: "CISO, Director…" },
-                { label: "Email", key: "attendeeEmail", placeholder: "j.smith@doe.gov" },
+                { label: "Email", key: "attendeeEmail", placeholder: "jane@example.com" },
+                { label: "Phone Number", key: "attendeePhone", placeholder: "+1 865 555 0100 ext. 12" },
               ].map(({ label, key, placeholder }) => (
                 <div key={key}>
-                  <label className="block text-[10px] font-mono uppercase tracking-widest text-white/40 mb-1.5">{label}</label>
+                  <label htmlFor={`conference-${key}`} className="block text-[10px] font-mono uppercase tracking-widest text-white/40 mb-1.5">{label}</label>
                   <input
+                    id={`conference-${key}`}
+                    name={key}
+                    type={key === "attendeePhone" ? "tel" : key === "attendeeEmail" ? "email" : "text"}
+                    autoComplete={key === "attendeePhone" ? "tel" : undefined}
+                    maxLength={key === "attendeePhone" ? 80 : undefined}
                     value={(form as any)[key]}
                     onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
                     placeholder={placeholder}
@@ -394,7 +407,7 @@ function LogModal({
                 onChange={e => setForm(f => ({ ...f, demoPageShown: e.target.value }))}
                 className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white/70 focus:outline-none focus:border-cyan-500/40"
               >
-                <option value="/doe-demo">DOE Convention Demo</option>
+                <option value="/doe-demo">Electric Utilities &amp; Power Demo</option>
                 <option value="/data-center-chain">Data Center Chain</option>
                 <option value="/pi-fleet">Pi Fleet Dashboard</option>
                 <option value="/nucleus-testbed">PCM^RTOS Testbed</option>
@@ -443,42 +456,48 @@ export default function ConventionHub() {
   const [bootstrapped, setBootstrapped] = useState(false);
   const [loading, setLoading] = useState(true);
   const [lastReceipt, setLastReceipt] = useState<LogResult | null>(null);
+  const [loadError, setLoadError] = useState("");
 
-  // Bootstrap (seed DOE trip) then load
+  // Bootstrap corrects conference metadata without replacing its retained history.
   const bootstrap = useCallback(async () => {
     try {
-      await fetch(`${API()}/bootstrap`, { method: "POST" });
+      const res = await fetch(`${API()}/bootstrap`, { method: "POST" });
+      if (!res.ok) throw new Error("Conference setup failed");
       setBootstrapped(true);
     } catch {
-      setBootstrapped(true); // proceed anyway
+      setLoadError("Unable to load the ETEBA conference. Your saved records have not been cleared. Please retry.");
+      throw new Error("Conference setup failed");
     }
   }, []);
 
   const loadTrips = useCallback(async () => {
     try {
       const res = await fetch(`${API()}/trips`);
+      if (!res.ok) throw new Error("Conference list unavailable");
       const data = await res.json();
       if (Array.isArray(data)) setTrips(data);
-    } catch {}
+    } catch { setLoadError("Unable to refresh the conference list. Previously loaded records are retained."); }
   }, []);
 
   const loadDetail = useCallback(async (id: string) => {
     setLoading(true);
+    setLoadError("");
     try {
       const [detailRes, intRes] = await Promise.all([
         fetch(`${API()}/trips/${id}`),
         fetch(`${API()}/trips/${id}/interactions`),
       ]);
+      if (!detailRes.ok || !intRes.ok) throw new Error("Conference records unavailable");
       const detail = await detailRes.json();
       const ints   = await intRes.json();
       if (detail.trip) setTripDetail(detail);
       if (Array.isArray(ints)) setInteractions(ints);
-    } catch {}
+    } catch { setLoadError("Unable to refresh conference records. Previously loaded records are retained; do not assume the list is empty."); }
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    bootstrap().then(() => loadTrips().then(() => loadDetail(activeTripId)));
+    bootstrap().then(() => loadTrips().then(() => loadDetail(activeTripId))).catch(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -498,6 +517,7 @@ export default function ConventionHub() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
+      {loadError && <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">{loadError}</div>}
       {/* ── Page header ─────────────────────────────────────────────────── */}
       <div className="flex items-start justify-between">
         <div>
