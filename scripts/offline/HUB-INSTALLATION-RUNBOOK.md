@@ -6,6 +6,20 @@ bounded recovery and handover, use
 the same procedure as [DAILY-OPERATOR-SOP.md](DAILY-OPERATOR-SOP.md).
 Installation, migration and daily operation are separate procedures.
 
+## Stop, restart and data-preserving uninstall
+
+Updated installed roots include `scripts/offline/stop.sh`,
+`scripts/offline/uninstall.sh` and matching Mac `.command` launchers. Preview
+first; apply requires explicit no-active-work confirmation, and uninstall
+requires a second confirmation. See [HUB-STOP-UNINSTALL.md](HUB-STOP-UNINSTALL.md).
+The toolkit's self-contained `hub-lifecycle.mjs` requires the explicit actual
+`--root` when used outside the installation. Never copy only a shell launcher.
+The controller verifies owned runtime identities, unloads owned Mac login jobs,
+checks termination and preserves data/shared services/Pis/networking. Uninstall
+removes owned startup integration, not the retained program/data folder.
+An older native installation needs reviewed delivery; source changes are not
+hardware acceptance or an automatic update.
+
 ## Browser entry points and navigation checks
 
 Kojie Hub's primary installation scope is **MacBook Pro with the retained

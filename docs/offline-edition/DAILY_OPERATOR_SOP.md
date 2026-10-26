@@ -1,7 +1,8 @@
 # Production Governance System
 ## Daily Operator SOP — Cold Start, Checks and Fault Recovery
 
-**Document:** OPS-DAILY-001 · **Revision:** 1.0 · **Owner:** Customer System Administrator  
+**Document:** OPS-DAILY-001 · **Revision:** 1.1 · **Owner:** Customer System Administrator
+
 **Applies to:** Installed, commissioned white-label governance system; MacBook Pro Hub or Mac mini / Mac Studio Hub, with the site's assigned Pi 1 and Pi 2.  
 **Operating scenario:** Equipment has been shut down under an approved plan. Software, models, database, identities and service configuration are already installed.
 
@@ -362,10 +363,17 @@ queued relay items and the next responsible operator. Lock the screen.
 4. Shut down assigned Pi 2, then Pi 1 using the site-approved OS controls.
    If an assigned dependency order differs, follow the approved site card.
    Never pull a Pi's power cable as its normal shutdown command.
-5. Stop the Hub using its commissioned shutdown control. For an authorized
-   foreground supervisor, Control-C in its original Terminal invokes its cleanup;
-   verify its child services stopped. This does not automatically stop separately
-   supervised PostgreSQL, Ollama or other background services.
+5. Stop the Hub using its commissioned shutdown control. Updated installations
+   include `scripts/offline/stop.sh`: preview it first, then use
+   `--apply --confirm-no-active-work` only after approval and quiescing jobs.
+   It verifies the owned tree and clears owned Mac login registrations from
+   the current session to prevent KeepAlive restarting the Hub. It preserves
+   login plist files, so automatic-service restart requires approved
+   re-registration or the next normal sign-in, not just `kickstart`.
+   An authorized foreground supervisor also supports Control-C in its original
+   Terminal. Verify termination; separately supervised PostgreSQL and Ollama
+   remain running. See `scripts/offline/HUB-STOP-UNINSTALL.md` for precise stop,
+   restart and data-preserving uninstall steps. Uninstall is not daily shutdown.
 6. Use the Mac's normal **Shut Down** action after dependent work has stopped.
    Do not force power off or disable startup registration to keep it stopped.
 7. Leave shared networking/UPS on unless their separate approved plan says

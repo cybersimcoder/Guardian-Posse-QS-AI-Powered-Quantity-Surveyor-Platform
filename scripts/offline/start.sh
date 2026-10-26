@@ -75,6 +75,29 @@ if ! bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
   exit 1
 fi
 
+# Startup and operator stop/uninstall share one selected-root lifecycle lock.
+# Acquire after listener preflight, before loading credentials or starting work.
+_HUB_LIFECYCLE="$REPO_ROOT/scripts/offline/hub-lifecycle.mjs"
+_HUB_START_TOKEN="$(node "$_HUB_LIFECYCLE" begin-start --root "$REPO_ROOT" --pid "$$")" || exit 24
+cleanup() {
+  local previous=$? cleanup_failed=0
+  trap - EXIT INT TERM
+  echo
+  echo "Shutting down owned Hub children..."
+  node "$_HUB_LIFECYCLE" cleanup-children --root "$REPO_ROOT" --pid "$$" || cleanup_failed=1
+  if [ -n "$_HUB_START_TOKEN" ]; then
+    node "$_HUB_LIFECYCLE" end-start --root "$REPO_ROOT" --pid "$$" --token "$_HUB_START_TOKEN" || cleanup_failed=1
+  fi
+  if [ "$cleanup_failed" = 1 ]; then
+    echo "ERROR: Hub cleanup was incomplete; inspect lifecycle status before restarting." >&2
+    [ "$previous" -ne 0 ] || previous=25
+  fi
+  return "$previous"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 echo "Loading environment from $ENV_FILE"
 # Unset DATABASE_URL before sourcing so the validation below reflects only
 # what the env file provides — not whatever the caller's shell exported.
@@ -481,16 +504,6 @@ else
     exit 1
   fi
 fi
-
-cleanup() {
-  echo
-  echo "Shutting down..."
-  # 'xargs -r' is GNU-only and absent on macOS BSD xargs; use an explicit
-  # check instead so the trap works on both platforms.
-  local pids
-  pids=$(jobs -p 2>/dev/null) && [ -n "$pids" ] && kill $pids 2>/dev/null || true
-}
-trap cleanup EXIT INT TERM
 
 echo
 # A copied source tree may not contain ignored build output. Do not claim API
@@ -987,4 +1000,6 @@ fi
 if [[ -n "${UPDATE_CHECKER_PID:-}" ]]; then
   _SERVICE_PIDS+=("$UPDATE_CHECKER_PID")
 fi
+node "$_HUB_LIFECYCLE" end-start --root "$REPO_ROOT" --pid "$$" --token "$_HUB_START_TOKEN"
+_HUB_START_TOKEN=""
 wait "${_SERVICE_PIDS[@]}"

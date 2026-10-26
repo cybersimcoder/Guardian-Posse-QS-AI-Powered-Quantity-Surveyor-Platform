@@ -296,6 +296,11 @@ grep -Fxq 'export GQS_PORT="$GUARDIAN_PORT"' "$SCRIPT_DIR/start.sh" ||
   fail "startup must export the selected UI port to the API health probe"
 START_PORT_BLOCK="$(awk '
   /^_CALLER_PORT=/ { capture=1 }
+  # The real lifecycle handshake is tested separately with real Bash children.
+  # This fixture executes only environment/port resolution, not host lifecycle.
+  /^# Startup and operator stop\/uninstall/ { lifecycle=1 }
+  /^echo "Loading environment/ { lifecycle=0 }
+  lifecycle { next }
   capture { print }
   /^export GQS_PORT=/ { exit }
 ' "$SCRIPT_DIR/start.sh")"

@@ -26,7 +26,8 @@ test("daily command blocks use installed startup and bounded observation, never 
     assert.doesNotMatch(block, /install\.sh|install-mac|prepare-mac|git pull|killall|rm -|kickstart -k|--keep-running-not-ready/);
   }
   assert.match(read("scripts/offline/configure-mac-hub-startup.cjs"), /const HUB = "com\.guardianposse\.hub"/);
-  assert.match(read("scripts/offline/start.sh"), /trap cleanup EXIT INT TERM/);
+  assert.match(read("scripts/offline/start.sh"), /trap cleanup EXIT/);
+  assert.match(read("scripts/offline/start.sh"), /trap 'exit 143' TERM/);
 });
 
 test("production operator procedure retains authorization, offline, recovery and handover boundaries", () => {

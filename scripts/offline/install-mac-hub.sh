@@ -159,7 +159,7 @@ fi
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 REPO_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-for _required_source_file in package.json scripts/offline/start.sh scripts/offline/check-full-hub-links.mjs scripts/offline/lib/mac-prerequisites.sh lib/nucleus-sdk/package.json; do
+for _required_source_file in package.json scripts/offline/start.sh scripts/offline/hub-lifecycle.mjs scripts/offline/lifecycle/control.mjs scripts/offline/lifecycle/processes.mjs scripts/offline/lifecycle/listeners.mjs scripts/offline/workflow/config.mjs scripts/offline/stop.sh scripts/offline/uninstall.sh scripts/offline/check-full-hub-links.mjs scripts/offline/lib/mac-prerequisites.sh lib/nucleus-sdk/package.json; do
   [ -f "$REPO_ROOT/$_required_source_file" ] || {
     echo "ERROR: incomplete Mac Hub source checkout; required file missing: $_required_source_file. A downloaded installer alone is not an installation package." >&2
     exit 1

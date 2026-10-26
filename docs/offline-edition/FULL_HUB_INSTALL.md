@@ -4,6 +4,11 @@
 [Daily Operator SOP — Cold Start, Checks and Fault Recovery](DAILY_OPERATOR_SOP.md).
 Daily operation does not rerun installation or dependency preparation.
 
+For an installed Hub's scoped stop and data-preserving removal of startup
+integration, see `scripts/offline/HUB-STOP-UNINSTALL.md`. New media includes
+`stop.sh` / `uninstall.sh` and Mac Finder launchers; preview first. These tools
+do not delete databases, keys, evidence, models, program folders or shared services.
+
 ## Delivery boundary
 
 Use the maintained `scripts/offline/install-mac-hub.sh` from an independently
