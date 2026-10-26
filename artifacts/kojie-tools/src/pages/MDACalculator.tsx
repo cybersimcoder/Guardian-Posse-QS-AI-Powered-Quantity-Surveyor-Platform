@@ -204,7 +204,7 @@ export default function MDACalculator() {
     <>
       <SiteMeta
         title="MDA & Scan MDC Calculator — MARSSIM Survey Adequacy | Kojie"
-        description="Calculate Minimum Detectable Activity (MDA) for lab detectors and scan MDC for MARSSIM field surveys. Survey adequacy check (MDC ≤ DCGL_W/2) per NUREG-1575 §6.3.3. Free, no login."
+        description="Calculate Minimum Detectable Activity (MDA) for lab detectors and scan MDC for MARSSIM field surveys. Survey adequacy check (MDC ≤ DCGL_W/2) per NUREG-1575 §6.3.3. Part of the commercially licensed calculator bundle."
         keywords="MDA calculator, scan MDC calculator, MARSSIM survey adequacy, NUREG-1575 MDC, minimum detectable concentration, radiation detector sensitivity, Currie MDA, ANSI N13.30"
         canonical={canonical}
         jsonLd={jsonLd}

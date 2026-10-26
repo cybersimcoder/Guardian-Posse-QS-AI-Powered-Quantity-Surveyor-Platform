@@ -7,15 +7,18 @@ import { Router } from "express";
 import { createHash } from "node:crypto";
 import { pool } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
+import { requireAuth } from "../middleware/security.js";
+import { requireSpiderclawLocalRuntime } from "../middleware/spiderclawLocalRuntime.js";
 
 const router = Router();
+router.use("/jobs", requireAuth, requireSpiderclawLocalRuntime);
 
 // ── Schedule types ────────────────────────────────────────────────────────────
 // interval_minutes: { minutes: number }
 // daily:           { hour: number; minute: number }
 // weekly:          { weekday: 0-6; hour: number; minute: number }
 
-function nextRunAt(scheduleType: string, config: Record<string, number>): Date {
+export function nextRunAt(scheduleType: string, config: Record<string, number>): Date {
   const now = new Date();
   if (scheduleType === "interval_minutes") {
     return new Date(now.getTime() + (config.minutes ?? 60) * 60_000);
@@ -29,7 +32,7 @@ function nextRunAt(scheduleType: string, config: Record<string, number>): Date {
   if (scheduleType === "weekly") {
     const next = new Date(now);
     next.setHours(config.hour ?? 9, config.minute ?? 0, 0, 0);
-    const diff = (((config.weekday ?? 1) - now.getDay()) + 7) % 7 || 7;
+    const diff = (((config.weekday ?? 1) - now.getDay()) + 7) % 7;
     next.setDate(next.getDate() + diff);
     if (diff === 0 && next <= now) next.setDate(next.getDate() + 7);
     return next;
@@ -92,8 +95,10 @@ async function executeJob(jobId: number, prompt: string, model: string | null) {
       choices?: { message?: { content?: string } }[];
       usage?: { total_tokens?: number };
     };
+    if (!res.ok) throw new Error(`local_model_http_${res.status}`);
     const output = data.choices?.[0]?.message?.content ?? "";
-    const outputHash = createHash("sha256").update(output).digest("hex").slice(0, 16);
+    if (!output.trim()) throw new Error("local_model_empty_output");
+    const outputHash = createHash("sha256").update(output).digest("hex");
     const tokens = data.usage?.total_tokens ?? 0;
 
     await pool.query(
@@ -101,8 +106,8 @@ async function executeJob(jobId: number, prompt: string, model: string | null) {
       [output, outputHash, tokens, run.id]
     );
     await pool.query(
-      `UPDATE sc_ai_jobs SET last_run_at=NOW(), next_run_at=$1 WHERE id=$2`,
-      [nextRunAt("interval_minutes", { minutes: 60 }), jobId]
+      `UPDATE sc_ai_jobs SET last_run_at=NOW() WHERE id=$1`,
+      [jobId]
     );
   } catch (e) {
     await pool.query(
@@ -129,7 +134,10 @@ function startScheduler() {
       );
       for (const job of due) {
         const nxt = nextRunAt(job.schedule_type, job.schedule_config);
-        await pool.query(`UPDATE sc_ai_jobs SET next_run_at=$1 WHERE id=$2`, [nxt, job.id]);
+        const claimed = await pool.query(
+          `UPDATE sc_ai_jobs SET next_run_at=$1 WHERE id=$2 AND enabled=TRUE AND next_run_at <= NOW() RETURNING id`,
+          [nxt, job.id]);
+        if (!claimed.rowCount) continue;
         executeJob(job.id, job.prompt, job.model).catch(console.error);
       }
     } catch (e) {
@@ -143,7 +151,6 @@ function startScheduler() {
 router.get("/jobs", async (_req, res) => {
   try {
     await ready();
-    startScheduler();
     const { rows } = await pool.query(
       `SELECT j.*, (SELECT COUNT(*)::int FROM sc_ai_job_runs r WHERE r.job_id = j.id) AS run_count
        FROM sc_ai_jobs j ORDER BY j.created_at DESC`
@@ -157,19 +164,28 @@ router.get("/jobs", async (_req, res) => {
 router.post("/jobs", async (req, res) => {
   try {
     await ready();
-    startScheduler();
     const { name, schedule_type, schedule_config, prompt, model } = req.body as {
       name?: string; schedule_type?: string; schedule_config?: Record<string, number>;
       prompt?: string; model?: string;
     };
-    if (!name?.trim() || !schedule_type || !prompt?.trim())
+    if (typeof name !== "string" || !name.trim() || name.length > 160 ||
+        typeof prompt !== "string" || !prompt.trim() || prompt.length > 16000 ||
+        typeof schedule_type !== "string" ||
+        (model !== undefined && model !== null && (typeof model !== "string" || model.length > 400)))
       return void res.status(400).json({ error: "name, schedule_type, prompt required" });
 
     const cfg = schedule_config ?? {};
+    if (!["interval_minutes", "daily", "weekly"].includes(schedule_type) ||
+        (schedule_type === "interval_minutes" && (!Number.isInteger(cfg.minutes) || cfg.minutes < 5 || cfg.minutes > 10080)) ||
+        (schedule_type !== "interval_minutes" && (!Number.isInteger(cfg.hour) || cfg.hour < 0 || cfg.hour > 23 ||
+          !Number.isInteger(cfg.minute) || cfg.minute < 0 || cfg.minute > 59)) ||
+        (schedule_type === "weekly" && (!Number.isInteger(cfg.weekday) || cfg.weekday < 0 || cfg.weekday > 6))) {
+      return void res.status(400).json({ error: "invalid_job_schedule" });
+    }
     const nxt = nextRunAt(schedule_type, cfg);
     const { rows: [row] } = await pool.query(
-      `INSERT INTO sc_ai_jobs (name, schedule_type, schedule_config, prompt, model, next_run_at)
-       VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
+      `INSERT INTO sc_ai_jobs (name, schedule_type, schedule_config, prompt, model, next_run_at, enabled)
+       VALUES ($1,$2,$3,$4,$5,$6,FALSE) RETURNING *`,
       [name.trim(), schedule_type, JSON.stringify(cfg), prompt.trim(), model ?? null, nxt]
     );
     res.json(row);
@@ -182,11 +198,13 @@ router.patch("/jobs/:id", async (req, res) => {
   try {
     await ready();
     const { enabled } = req.body as { enabled?: boolean };
+    if (typeof enabled !== "boolean") return void res.status(400).json({ error: "enabled_boolean_required" });
     const { rows: [row] } = await pool.query(
       `UPDATE sc_ai_jobs SET enabled=$1 WHERE id=$2 RETURNING *`,
       [enabled, req.params.id]
     );
-    res.json(row ?? { error: "not found" });
+    if (!row) return void res.status(404).json({ error: "job_not_found" });
+    res.json(row);
   } catch (e) {
     res.status(500).json({ error: (e as Error).message });
   }
@@ -228,5 +246,9 @@ router.get("/jobs/:id/runs", async (req, res) => {
     res.status(500).json({ error: (e as Error).message });
   }
 });
+
+// Native supervisor restart restores the scheduler without a browser visit.
+// Cloud startup cannot activate local-model work.
+if (process.env.SPIDERCLAW_LOCAL_COMMANDS === "1") startScheduler();
 
 export default router;

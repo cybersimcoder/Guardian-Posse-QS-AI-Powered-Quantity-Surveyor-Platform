@@ -98,7 +98,7 @@ export default function LoopScalingCalculator() {
     <>
       <SiteMeta
         title="4-20mA Loop Scaling Calculator — mA to Engineering Units | Kojie"
-        description="Convert 4-20mA loop current to engineering units (GPM, PSI, °C, %) and reverse. Enter LRV, URV, and mA reading — instant conversion with full span table. Free, no login."
+        description="Convert 4-20mA loop current to engineering units (GPM, PSI, °C, %) and reverse. Enter LRV, URV, and mA reading — instant conversion with full span table. Part of the commercially licensed calculator bundle."
         keywords="4-20mA to engineering units, mA to process variable, loop scaling calculator, 4-20mA conversion, transmitter range scaling, mA to psi calculator"
         canonical={canonical}
         jsonLd={jsonLd}
@@ -107,7 +107,7 @@ export default function LoopScalingCalculator() {
       <div className="max-w-2xl mx-auto px-4 py-10">
         <div className="mb-6">
           <p className="text-xs font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
-            <Activity className="w-3 h-3" /> FREE TOOL · NO LOGIN REQUIRED
+            <Activity className="w-3 h-3" /> LICENSED CALCULATOR BUNDLE
           </p>
           <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground leading-tight">
             Loop Scaling<br />

@@ -4,8 +4,10 @@ import { eq, desc, sql } from 'drizzle-orm';
 import { stripeStorage } from '../stripeStorage';
 import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
 import { generateClerkExchangeToken, generateToken } from '../middleware/security.js';
-import { clerkClient, getAuth } from '@clerk/express';
+import { clerkClient } from '@clerk/express';
+import { getCloudSession as getAuth } from '../lib/cloudSession.js';
 import { resolveClerkEmailIdentity } from '../services/clerkEmailIdentity.js';
+import { adminDashboardAccess } from '../middleware/adminDashboardAccess.js';
 
 import { isAdminEmail } from '@workspace/admin-emails';
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -380,25 +382,19 @@ router.post('/auth/verify-otp', async (req, res) => {
 });
 
 // ── GET /admin/sessions ───────────────────────────────────────────────────
-router.get('/admin/sessions', async (req, res) => {
-  const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
+router.get('/admin/sessions', adminDashboardAccess(ADMIN_KEY), async (req, res) => {
   const sessions = await db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(500);
   return res.json(sessions);
 });
 
 // ── GET /admin/leads ──────────────────────────────────────────────────────
-router.get('/admin/leads', async (req, res) => {
-  const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
+router.get('/admin/leads', adminDashboardAccess(ADMIN_KEY), async (req, res) => {
   const leads = await db.select().from(leadsTable).orderBy(desc(leadsTable.createdAt)).limit(500);
   return res.json(leads);
 });
 
 // ── GET /admin/stats ──────────────────────────────────────────────────────
-router.get('/admin/stats', async (req, res) => {
-  const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
+router.get('/admin/stats', adminDashboardAccess(ADMIN_KEY), async (req, res) => {
   const [sessions, leads] = await Promise.all([
     db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(1000),
     db.select().from(leadsTable).orderBy(desc(leadsTable.createdAt)).limit(1000),

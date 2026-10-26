@@ -110,7 +110,7 @@ export default function VoltageDropCalculator() {
     <>
       <SiteMeta
         title="Voltage Drop Calculator (NEC) | Kojie"
-        description="Calculate voltage drop for any wire size, run length, and load current. Single-phase and 3-phase. Checks NEC 3% branch circuit and 5% total system recommendations. Free, no login."
+        description="Calculate voltage drop for any wire size, run length, and load current. Single-phase and 3-phase. Checks NEC 3% branch circuit and 5% total system recommendations. Part of the commercially licensed calculator bundle."
         keywords="voltage drop calculator, NEC voltage drop, wire voltage drop, cable voltage drop 3 phase, AWG voltage drop, electrical wire drop calculator"
         canonical={canonical}
         jsonLd={jsonLd}
@@ -119,7 +119,7 @@ export default function VoltageDropCalculator() {
       <div className="max-w-2xl mx-auto px-4 py-10">
         <div className="mb-6">
           <p className="text-xs font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
-            <span className="inline-block w-3 h-3 rounded-full border-2 border-primary" /> FREE TOOL · NO LOGIN REQUIRED
+            <span className="inline-block w-3 h-3 rounded-full border-2 border-primary" /> LICENSED CALCULATOR BUNDLE
           </p>
           <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground leading-tight">
             Voltage Drop<br />

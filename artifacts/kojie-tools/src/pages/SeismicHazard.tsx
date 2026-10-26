@@ -94,7 +94,7 @@ export default function SeismicHazard() {
     <>
       <SiteMeta
         title="Seismic Hazard Lookup — USGS PGA, Ss, S1 by Site · Kojie Tools"
-        description="Free seismic hazard lookup tool. Returns USGS Peak Ground Acceleration (PGA), short-period (Ss) and 1-second (S1) mapped spectral accelerations for any site, used for ASCE 7 and IBC seismic design."
+        description="Licensed seismic hazard lookup tool. Returns USGS Peak Ground Acceleration (PGA), short-period (Ss) and 1-second (S1) mapped spectral accelerations for any site, used for ASCE 7 and IBC seismic design."
         keywords="seismic hazard lookup, USGS PGA, ASCE 7 Ss S1, mapped spectral acceleration, IBC seismic design, design ground motion"
         path="/seismic-hazard"
         jsonLd={{
@@ -113,7 +113,7 @@ export default function SeismicHazard() {
         {/* Header */}
         <div className="space-y-2">
           <p className="text-[13px] font-mono text-primary tracking-widest uppercase flex items-center gap-2">
-            <Activity className="w-3 h-3" /> Free Tool · No Login Required · Live USGS Data
+            <Activity className="w-3 h-3" /> Licensed Calculator Bundle · Live USGS Data
           </p>
           <h1 className="text-3xl font-display font-bold tracking-tight" style={{ fontVariant: "small-caps" }}>
             ASCE 7 Seismic Hazard

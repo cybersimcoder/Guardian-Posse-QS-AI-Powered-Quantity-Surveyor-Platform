@@ -282,7 +282,7 @@ Expected: a JSON object with `"codewords"` (array of 4-bit indices) and `"blocks
 
 > **What is the Nucleus Codec?** The encoder compresses data using GCQ (Geometric Centroid Quantization — Guardian Posse Invention GP-#34) with APWR wear-levelling (GP-#36) and attaches a CRTA (Keyed Round-Trip Attestation) cryptographic tag per block. The decoder verifies the entire CRTA chain before decompressing. 100% Guardian Posse IP — no third-party codec SDK required.
 
-> **Access the Nucleus Grid testbed:** Start it separately with `PORT=5174 pnpm --filter @workspace/atombeam-grid run dev` then open `http://localhost:5174/nucleus-testbed` to run all 110 PCM formal-property test runners in your browser.
+> **Access the Nucleus Grid testbed:** Start it separately with `PORT=5174 pnpm --filter @workspace/guardianposse-grid run dev` then open `http://localhost:5174/nucleus-testbed` to run all 110 PCM formal-property test runners in your browser.
 
 ---
 

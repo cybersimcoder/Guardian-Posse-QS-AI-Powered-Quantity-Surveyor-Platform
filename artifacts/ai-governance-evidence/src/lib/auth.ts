@@ -37,6 +37,8 @@ export function clerkExchangeFailureMessage(error: unknown): string {
       return 'The session endpoint returned an unexpected response. Reload the preview and retry.';
     if (error.message === 'clerk_subject_mismatch')
       return 'The returned session did not match your signed-in account. Sign out and sign in again.';
+    if (error.message === 'backend_temporarily_unavailable' || error.status === 500)
+      return 'The session service is temporarily unavailable; this is not a password rejection. Wait a few seconds, then retry the API session.';
     if (error.status === 401)
       return 'The API rejected the Clerk session (HTTP 401). Retry for a fresh credential, or sign out and sign in again.';
     if (error.status === 408)

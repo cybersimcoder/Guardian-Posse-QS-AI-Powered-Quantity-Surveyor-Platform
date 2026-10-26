@@ -203,7 +203,7 @@ export default function VolumeEstimator() {
     <>
       <SiteMeta
         title="D&D Waste Volume Estimator — Nuclear Decommissioning LLW Planning | Kojie"
-        description="Free nuclear decommissioning waste volume estimator. Calculate LLW container counts, weights, and disposal cost ranges from room dimensions and contaminated surface areas. Supports concrete, steel, piping, and ancillary waste streams."
+        description="Licensed nuclear decommissioning waste volume estimator. Calculate LLW container counts, weights, and disposal cost ranges from room dimensions and contaminated surface areas. Supports concrete, steel, piping, and ancillary waste streams."
         keywords="nuclear decommissioning waste volume, LLW volume estimator, D&D waste calculator, nuclear waste container estimate, decommissioning cost estimate, radioactive waste disposal cost, 55-gallon drum nuclear waste, nuclear D&D planning tool"
         canonical="https://kojie.works/kojie-tools/volume-estimator"
         jsonLd={[

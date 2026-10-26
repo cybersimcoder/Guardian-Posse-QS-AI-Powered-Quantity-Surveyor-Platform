@@ -371,7 +371,7 @@ export default function DecayClassDemotion() {
     <>
       <SiteMeta
         title="Decay-in-Storage Class Demotion Solver | Kojie"
-        description="Free time-dependent waste-class solver: enter per-nuclide activity in activated steel/concrete or contaminated waste, get the year of demotion from GTCC → Class C → B → A under 10 CFR 61.55. Handles Pu-241 → Am-241 Bateman ingrowth and flags long-lived controllers (Nb-94, Ni-59, Tc-99) that produce no demotion within a 10,000-yr analysis horizon. Maps to 10 CFR 61.55/56, IAEA SRS-44, NUREG-1640, NUREG/CR-3474, EPRI 1015168, DOE M 435.1-1, ASTM C1572."
+        description="Licensed time-dependent waste-class solver: enter per-nuclide activity in activated steel/concrete or contaminated waste, get the year of demotion from GTCC → Class C → B → A under 10 CFR 61.55. Handles Pu-241 → Am-241 Bateman ingrowth and flags long-lived controllers (Nb-94, Ni-59, Tc-99) that produce no demotion within a 10,000-yr analysis horizon. Maps to 10 CFR 61.55/56, IAEA SRS-44, NUREG-1640, NUREG/CR-3474, EPRI 1015168, DOE M 435.1-1, ASTM C1572."
         keywords="decay in storage, waste classification demotion, 10 CFR 61.55 sum of fractions, GTCC to Class A, Pu-241 Am-241 ingrowth Bateman, decommissioning LLW storage strategy, EPRI 1015168, NUREG/CR-3474"
         canonical="https://kojie.works/kojie-tools/decay-class-demotion"
         jsonLd={[
@@ -394,7 +394,7 @@ export default function DecayClassDemotion() {
 
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
-            <CheckCircle className="w-3.5 h-3.5" /> Free Tool · No Login Required
+            <CheckCircle className="w-3.5 h-3.5" /> Licensed Calculator Bundle
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
             Decay-in-Storage<br />

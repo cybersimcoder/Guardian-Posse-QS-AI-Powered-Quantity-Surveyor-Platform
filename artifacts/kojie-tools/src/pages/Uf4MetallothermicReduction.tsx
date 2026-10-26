@@ -163,7 +163,7 @@ export default function Uf4MetallothermicReduction() {
       <div className="max-w-2xl mx-auto px-4 py-10">
         <div className="mb-6">
           <p className="text-xs font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
-            <Flame className="w-3 h-3" /> FREE TOOL · NO LOGIN REQUIRED · ENGINEERING THERMOCHEMISTRY
+            <Flame className="w-3 h-3" /> LICENSED CALCULATOR BUNDLE · ENGINEERING THERMOCHEMISTRY
           </p>
           <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground leading-tight">
             UF₄ Metallothermic<br />

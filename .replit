@@ -88,7 +88,7 @@ args = "atombeam-brand-guard-test"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "atombeam-grid-test"
+args = "guardianposse-grid-test"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
@@ -238,12 +238,12 @@ args = "bash scripts/test-atombeam-brand-guard.sh"
 isValidation = true
 
 [[workflows.workflow]]
-name = "atombeam-grid-test"
+name = "guardianposse-grid-test"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/atombeam-grid run test:ci"
+args = "pnpm --filter @workspace/guardianposse-grid run test:ci"
 
 [workflows.workflow.metadata]
 isValidation = true

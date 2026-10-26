@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ensureLocalOperatorSession, isLocalOperatorAccessEnabled, LOCAL_OPERATOR_CHANGED_EVENT } from "@workspace/api-client-react";
+import { authenticateLocalAccount, ensureLocalOperatorSession, isLocalOperatorAccessEnabled, LOCAL_OPERATOR_CHANGED_EVENT } from "@workspace/api-client-react";
 import { getApiBase } from "./api";
 
 type LocalUser = { id: string; email: string; name: string; role: string };
@@ -62,6 +62,7 @@ export function useLocalHubSession(): LocalHubSession {
         const operator = await ensureLocalOperatorSession(`${getApiBase()}/api`);
         if (!alive.current || revision !== generation.current) return;
         setUser(checkedUser(operator));
+        setSetupComplete(true);
         setError(null);
         return;
       }
@@ -105,6 +106,11 @@ export function useLocalHubSession(): LocalHubSession {
   }, []);
 
   const authenticate = useCallback(async (mode: "login" | "setup", fields: Record<string, string>) => {
+    if (isLocalOperatorAccessEnabled() && mode === "login") {
+      await authenticateLocalAccount(`${getApiBase()}/api`, { email: fields.email, password: fields.password });
+      await refresh();
+      return;
+    }
     const revision = ++generation.current;
     const response = await localFetch(`${getApiBase()}/api/platform/${mode}`, {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -130,7 +136,7 @@ export function useLocalHubSession(): LocalHubSession {
     setSetupComplete(true);
     setLoaded(true);
     setError(null);
-  }, []);
+  }, [refresh]);
 
   useEffect(() => {
     alive.current = true;

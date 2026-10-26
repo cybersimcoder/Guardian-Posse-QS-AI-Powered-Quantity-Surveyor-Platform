@@ -177,6 +177,15 @@ function CustomerAccessSession() {
           <div className="rounded-xl border bg-secondary/20 p-5"><LockKeyhole className="mb-3 h-5 w-5 text-accent" /><h3 className="text-sm font-semibold">Identity, not a local password</h3><p className="mt-2 text-xs leading-relaxed text-muted-foreground">Membership begins pending. Access activates only after the invited email is verified and used to sign in through its established provider. No password is created in this console.</p></div>
         </aside>
         <main className="min-w-0 space-y-6">
+          {slug && profile?.role === 'superuser' && !detailLoading && !detailError && <Card className="border-accent/30">
+            <CardHeader><CardTitle className="text-lg">CUI Enclave &amp; secure communications</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm text-muted-foreground">Prepare this workspace&apos;s existing admins for secure communications. Registration remains pending until verified enclave identity, certificate and encryption-key enrollment; platform-admin access is separate.</p>
+              <a data-testid="link-workspace-secure-comms" href={`/guardian-crm/secure-comms?workspace=${encodeURIComponent(slug)}`} className="inline-flex rounded-md border border-accent/40 px-4 py-2 text-sm text-accent">Open workspace enclave &amp; enrollment</a>
+              <p className="text-xs text-muted-foreground">CUI is sent directly from the browser to the separately configured mTLS enclave, never through the White Label API.</p>
+            </CardContent>
+          </Card>}
+          {directory?.canProvision && <a data-testid="link-platform-secure-comms" href="/guardian-crm/secure-comms" className="inline-flex rounded-md border px-4 py-2 text-sm">Platform-admin secure-comms enrollment</a>}
           {directory?.canProvision && <Card className="border-accent/25"><CardHeader><div className="flex items-center gap-2"><Plus className="h-5 w-5 text-accent" /><CardTitle className="text-lg">Provision a customer</CardTitle></div><p className="text-sm text-muted-foreground">Platform administrator only. This creates a real tenant and a pending first superuser; it does not issue credentials.</p></CardHeader><CardContent><form onSubmit={provision} className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2"><Label htmlFor="customer-name">Customer name</Label><Input id="customer-name" data-testid="input-customer-name" value={form.name} maxLength={160} required onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Organization name" /></div>
             <div className="space-y-2"><Label htmlFor="customer-slug">Tenant slug</Label><Input id="customer-slug" data-testid="input-customer-slug" value={form.slug} maxLength={63} required pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?" onChange={e => setForm({ ...form, slug: e.target.value.toLowerCase() })} placeholder="organization-name" /></div>

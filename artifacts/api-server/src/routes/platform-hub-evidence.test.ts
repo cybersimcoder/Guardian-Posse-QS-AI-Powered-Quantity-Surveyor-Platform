@@ -55,10 +55,10 @@ vi.mock("../middleware/security.js", () => ({
     if (!req.header("x-platform-user")) return res.status(401).json({ error: "platform_auth_required" });
     next();
   },
-  requirePlatformSuperAdmin: (req: Request, res: Response, next: NextFunction) =>
-    req.header("x-platform-role") === "superAdmin"
+  requirePlatformAdmin: (req: Request, res: Response, next: NextFunction) =>
+    ["admin", "superAdmin"].includes(req.header("x-platform-role") ?? "")
       ? next()
-      : res.status(403).json({ error: "platform_super_admin_required" }),
+      : res.status(403).json({ error: "platform_admin_required" }),
 }));
 vi.mock("../lib/nucleusFieldReceiptVerification.js", () => ({
   verifyNucleusFieldReceipt: verifyReceipt,
@@ -125,10 +125,11 @@ describe("GET /platform/hub-evidence", () => {
     expect(isMacLocalHubEvidenceAccessAllowed("darwin", "1", "::ffff:192.168.1.20")).toBe(false);
   });
 
-  it("requires platform authentication and the platform super-admin role", async () => {
+  it("allows installation administrators to read telemetry without granting operator access", async () => {
     expect((await get(undefined, false)).status).toBe(401);
     expect((await get("operator")).status).toBe(403);
-    expect((await get("admin")).status).toBe(403);
+    expect((await get("viewer")).status).toBe(403);
+    expect((await get("admin")).status).toBe(200);
     expect((await get("superAdmin")).status).toBe(200);
   });
 
@@ -269,7 +270,8 @@ describe("GET /platform/hub-evidence", () => {
     query.mockClear();
     try {
       expect((await get(undefined, false, "/host-guard/platform/hub-evidence")).status).toBe(401);
-      expect((await get("admin", true, "/host-guard/platform/hub-evidence")).status).toBe(403);
+      expect((await get("operator", true, "/host-guard/platform/hub-evidence")).status).toBe(403);
+      expect((await get("admin", true, "/host-guard/platform/hub-evidence")).status).toBe(404);
       const response = await get("superAdmin", true, "/host-guard/platform/hub-evidence");
       expect(response.status).toBe(404);
       expect(await response.json()).toEqual({ error: "not_found" });

@@ -1,0 +1,41 @@
+# robots.txt — kojie.works/guardianposse-grid (Guardian Posse, LLC)
+# Public capability/spec page. Crawlers and AI answer engines are welcome
+# to index and cite this content.
+
+User-agent: *
+Allow: /
+
+# ── Google (Search, AI Overviews/Gemini training, other fetchers) ─────────────
+User-agent: Googlebot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: GoogleOther
+Allow: /
+
+# ── Microsoft Bing / Copilot ──────────────────────────────────────────────────
+User-agent: Bingbot
+Allow: /
+
+# ── OpenAI (search, on-demand fetch, training) ────────────────────────────────
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: GPTBot
+Allow: /
+
+# ── Perplexity ────────────────────────────────────────────────────────────────
+User-agent: PerplexityBot
+Allow: /
+
+# ── Anthropic (Claude) ────────────────────────────────────────────────────────
+User-agent: ClaudeBot
+Allow: /
+
+# ── Apple (Siri, Spotlight, Apple Intelligence) ───────────────────────────────
+User-agent: Applebot
+Allow: /
+
+# Sitemaps
+Sitemap: https://kojie.works/guardianposse-grid/sitemap.xml

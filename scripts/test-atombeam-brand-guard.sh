@@ -38,7 +38,7 @@ run_guard_with_override() {
   # Build env with every dir var set to the empty dir, then override the one
   # we actually want to test.
   env \
-    _BRAND_GUARD_ATOMBEAM_GRID_SRC="$empty_dir" \
+    _BRAND_GUARD_GRID_SRC="$empty_dir" \
     _BRAND_GUARD_GQS_SRC="$empty_dir" \
     _BRAND_GUARD_CRM_SRC="$empty_dir" \
     _BRAND_GUARD_VLA_SRC="$empty_dir" \
@@ -168,32 +168,32 @@ export default function Bad() { return /* a */ <p>AtomBeam codec</p>; /* b */ }
 EOF
 }
 
-# ── Test 1: violation in atombeam-grid src dir ────────────────────────────────
+# ── Test 1: violation in guardianposse-grid src dir ────────────────────────────────
 echo ""
-echo "── Test 1: inject rendered 'AtomBeam' in atombeam-grid src, expect exit 1 ───────────────"
+echo "── Test 1: inject rendered 'AtomBeam' in guardianposse-grid src, expect exit 1 ───────────────"
 
 TMP1=$(mktemp -d)
 trap "rm -rf '$TMP1'" EXIT
 inject_violation "$TMP1"
 
-output=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP1" 2>&1) && ec=$? || ec=$?
+output=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP1" 2>&1) && ec=$? || ec=$?
 
 [ "$ec" -ne 1 ] && fail "Expected exit code 1, got $ec. Guard did not detect violation."
 echo "$output" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
 echo "$output" | grep -q "AtomBeam"           || fail "Expected 'AtomBeam' in error output."
-pass "Guard correctly detected violation in atombeam-grid src."
+pass "Guard correctly detected violation in guardianposse-grid src."
 
-# ── Test 2: guard passes once scratch is removed (atombeam-grid) ──────────────
+# ── Test 2: guard passes once scratch is removed (guardianposse-grid) ──────────────
 echo ""
 echo "── Test 2: after removing the violation, guard must pass ────────────────────────────────"
 
 rm -rf "$TMP1"
 mkdir -p "$TMP1"
 
-output2=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP1" 2>&1) && ec2=$? || ec2=$?
+output2=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP1" 2>&1) && ec2=$? || ec2=$?
 
 [ "$ec2" -ne 0 ] && fail "Guard failed after scratch removed (exit $ec2)."
-pass "Guard correctly returned exit code 0 on clean atombeam-grid src."
+pass "Guard correctly returned exit code 0 on clean guardianposse-grid src."
 
 # ── Test 3: violation in guardian-qs src dir (pages subdirectory) ─────────────
 echo ""
@@ -297,7 +297,7 @@ TMP10=$(mktemp -d)
 trap "rm -rf '$TMP10'" EXIT
 inject_exemption "$TMP10"
 
-output10=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP10" 2>&1) && ec10=$? || ec10=$?
+output10=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP10" 2>&1) && ec10=$? || ec10=$?
 
 [ "$ec10" -ne 0 ] && fail "Guard failed even though exemption annotation was present (exit $ec10)."
 pass "Guard correctly ignored the exempted line."
@@ -310,7 +310,7 @@ TMP11=$(mktemp -d)
 trap "rm -rf '$TMP11'" EXIT
 inject_attr_violation "$TMP11"
 
-output11=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP11" 2>&1) && ec11=$? || ec11=$?
+output11=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP11" 2>&1) && ec11=$? || ec11=$?
 
 [ "$ec11" -ne 1 ] && fail "Expected exit code 1, got $ec11. Guard did not detect JSX attribute violation."
 echo "$output11" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' for JSX attribute violation."
@@ -327,7 +327,7 @@ TMP12=$(mktemp -d)
 trap "rm -rf '$TMP12'" EXIT
 inject_bullet_template_violation "$TMP12"
 
-output12=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP12" 2>&1) && ec12=$? || ec12=$?
+output12=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP12" 2>&1) && ec12=$? || ec12=$?
 
 [ "$ec12" -ne 1 ] && fail "Expected exit code 1 for bullet-in-template violation, got $ec12. Guard did not detect it."
 echo "$output12" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' for bullet-template violation."
@@ -397,7 +397,7 @@ TMP17=$(mktemp -d)
 trap "rm -rf '$TMP17'" EXIT
 inject_block_comment "$TMP17"
 
-output17=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP17" 2>&1) && ec17=$? || ec17=$?
+output17=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP17" 2>&1) && ec17=$? || ec17=$?
 
 [ "$ec17" -ne 0 ] && fail "Guard failed on a block-comment continuation line (exit $ec17):\n$output17"
 pass "Guard correctly ignored 'AtomBeam' inside a /* … */ block comment continuation line."
@@ -410,7 +410,7 @@ TMP18=$(mktemp -d)
 trap "rm -rf '$TMP18'" EXIT
 inject_inline_comment_then_code "$TMP18"
 
-output18=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP18" 2>&1) && ec18=$? || ec18=$?
+output18=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP18" 2>&1) && ec18=$? || ec18=$?
 
 [ "$ec18" -ne 1 ] && fail "Expected exit code 1, got $ec18. Guard missed rendered code after */ on the same line."
 echo "$output18" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
@@ -424,7 +424,7 @@ TMP19=$(mktemp -d)
 trap "rm -rf '$TMP19'" EXIT
 inject_dual_inline_comments "$TMP19"
 
-output19=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP19" 2>&1) && ec19=$? || ec19=$?
+output19=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP19" 2>&1) && ec19=$? || ec19=$?
 
 [ "$ec19" -ne 1 ] && fail "Expected exit code 1, got $ec19. Guard missed AtomBeam between two inline block comments (greedy-match regression)."
 echo "$output19" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
@@ -536,7 +536,7 @@ TMP24=$(mktemp -d)
 trap "rm -rf '$TMP24'" EXIT
 inject_css_in_js_violation "$TMP24"
 
-output24=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP24" 2>&1) && ec24=$? || ec24=$?
+output24=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP24" 2>&1) && ec24=$? || ec24=$?
 
 [ "$ec24" -ne 1 ] && fail "Expected exit code 1, got $ec24. Guard did not detect CSS-in-JS style object string violation."
 echo "$output24" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
@@ -550,10 +550,10 @@ echo "── Test 25: after removing the CSS-in-JS violation, guard must pass �
 rm -rf "$TMP24"
 mkdir -p "$TMP24"
 
-output25=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP24" 2>&1) && ec25=$? || ec25=$?
+output25=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP24" 2>&1) && ec25=$? || ec25=$?
 
 [ "$ec25" -ne 0 ] && fail "Guard failed after CSS-in-JS scratch removed (exit $ec25):\n$output25"
-pass "Guard correctly returned exit code 0 on clean atombeam-grid src (post CSS-in-JS test)."
+pass "Guard correctly returned exit code 0 on clean guardianposse-grid src (post CSS-in-JS test)."
 
 
 # ── Test 26: violation in kojie-tools src dir ─────────────────────────────────
@@ -655,7 +655,7 @@ TMP32_ERR=$(mktemp)
 trap "rm -f '$TMP32_OUT' '$TMP32_ERR'" EXIT
 
 env \
-  _BRAND_GUARD_ATOMBEAM_GRID_SRC="$(mktemp -d)" \
+  _BRAND_GUARD_GRID_SRC="$(mktemp -d)" \
   _BRAND_GUARD_GQS_SRC="$(mktemp -d)" \
   _BRAND_GUARD_CRM_SRC="$(mktemp -d)" \
   _BRAND_GUARD_VLA_SRC="$(mktemp -d)" \
@@ -807,7 +807,7 @@ TMP39=$(mktemp -d)
 trap "rm -rf '$TMP39'" EXIT
 inject_styled_components_violation "$TMP39"
 
-output39=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP39" 2>&1) && ec39=$? || ec39=$?
+output39=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP39" 2>&1) && ec39=$? || ec39=$?
 
 [ "$ec39" -ne 1 ] && fail "Expected exit code 1, got $ec39. Guard did not detect styled-components tagged template literal violation."
 echo "$output39" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' in output."
@@ -821,10 +821,10 @@ echo "── Test 40: after removing the styled-components violation, guard must
 rm -rf "$TMP39"
 mkdir -p "$TMP39"
 
-output40=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP39" 2>&1) && ec40=$? || ec40=$?
+output40=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP39" 2>&1) && ec40=$? || ec40=$?
 
 [ "$ec40" -ne 0 ] && fail "Guard failed after styled-components scratch removed (exit $ec40):\n$output40"
-pass "Guard correctly returned exit code 0 on clean atombeam-grid src (post styled-components test)."
+pass "Guard correctly returned exit code 0 on clean guardianposse-grid src (post styled-components test)."
 
 # ── Test 41: violation buried in a kojie-talent-scout subdirectory ─────────────
 # Tests 28–29 inject into the top-level of the kojie-talent-scout temp tree via
@@ -1054,7 +1054,7 @@ TMP51=$(mktemp -d)
 trap "rm -rf '$TMP51'" EXIT
 inject_sco_tm_in_comment "$TMP51"
 
-output51=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP51" 2>&1) && ec51=$? || ec51=$?
+output51=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP51" 2>&1) && ec51=$? || ec51=$?
 
 [ "$ec51" -ne 0 ] && fail "Guard failed on 'Sovereign Composer™' inside a // comment (exit $ec51)."
 pass "Guard correctly ignored 'Sovereign Composer™' inside a // comment line."
@@ -1067,7 +1067,7 @@ TMP52=$(mktemp -d)
 trap "rm -rf '$TMP52'" EXIT
 inject_sco_tm_in_block_comment "$TMP52"
 
-output52=$(run_guard_with_override _BRAND_GUARD_ATOMBEAM_GRID_SRC "$TMP52" 2>&1) && ec52=$? || ec52=$?
+output52=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP52" 2>&1) && ec52=$? || ec52=$?
 
 [ "$ec52" -ne 0 ] && fail "Guard failed on 'Sovereign Composer™' inside a /* */ block comment (exit $ec52)."
 pass "Guard correctly ignored 'Sovereign Composer™' inside a /* */ block comment."

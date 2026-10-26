@@ -91,13 +91,13 @@ export default function NIOSHLifting() {
     <>
       <SiteMeta
         title="NIOSH Lifting Equation Calculator — Recommended Weight Limit & Lifting Index"
-        description="Calculate RWL and Lifting Index using the 1994 NIOSH Revised Lifting Equation. All 6 task multipliers (HM, VM, DM, AM, FM, CM). Free ergonomics tool."
+        description="Calculate RWL and Lifting Index using the 1994 NIOSH Revised Lifting Equation. All 6 task multipliers (HM, VM, DM, AM, FM, CM). Licensed ergonomics tool."
         keywords="NIOSH lifting equation calculator, recommended weight limit RWL, lifting index, ergonomics, OSHA manual handling"
         canonical={canonical}
         jsonLd={{
           "@context": "https://schema.org", "@type": "SoftwareApplication",
           "name": "NIOSH Lifting Equation Calculator", "applicationCategory": "Engineering",
-          "description": "1994 NIOSH Revised Lifting Equation — RWL and Lifting Index calculator. Free ergonomics compliance tool.",
+          "description": "1994 NIOSH Revised Lifting Equation — RWL and Lifting Index calculator. Licensed ergonomics compliance tool.",
           "url": canonical, "isAccessibleForFree": true,
         }}
       />
@@ -109,7 +109,7 @@ export default function NIOSHLifting() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">NIOSH Lifting Equation</h1>
-              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Licensed Bundle</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               1994 NIOSH Revised Lifting Equation — calculates the Recommended Weight Limit (RWL) and Lifting Index (LI) for any manual lifting task. LI &gt; 1.0 indicates musculoskeletal injury risk.

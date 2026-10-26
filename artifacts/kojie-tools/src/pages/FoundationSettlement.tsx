@@ -228,7 +228,7 @@ export default function FoundationSettlement() {
     <>
       <SiteMeta
         title="Foundation Settlement Calculator — Terzaghi Consolidation | Kojie.works"
-        description="Foundation settlement calculator using Terzaghi's primary consolidation theory and elastic immediate settlement. Compute Si, Sc, total settlement, time for 50% and 90% consolidation, and stress increase using 2:1 method. Free geotechnical engineering tool."
+        description="Foundation settlement calculator using Terzaghi's primary consolidation theory and elastic immediate settlement. Compute Si, Sc, total settlement, time for 50% and 90% consolidation, and stress increase using 2:1 method. Licensed geotechnical engineering tool."
         canonical={`https://kojie.works${BASE_URL}/foundation-settlement`}
       />
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">

@@ -10,9 +10,8 @@
 #
 #   2. "atombeam" (lowercase) must not appear in className attributes, CSS
 #      class selectors, or template-literal class strings in any GP artifact.
-#      The legacy directory name "atombeam-grid" is allowed in URL path strings
-#      only; it must not be used as a CSS class prefix or JS identifier that
-#      leaks into rendered class output.  Annotate exceptions with:
+#      This also applies to template-literal class strings and identifiers
+#      that leak into rendered class output. Annotate intentional exceptions with:
 #      {/* atombeam-brand-ok */}
 #
 #   3. "NeurPac" (AtomBeam's codec brand) must not appear as user-visible
@@ -26,12 +25,11 @@
 #      "Sovereign Site Composer™" is.  Annotate exceptions with:
 #      {/* sovereign-composer-tm-ok */}
 #
-# The guardianposse-grid (artifacts/atombeam-grid) is GP's own PCM^RTOS
-# platform.  The "atombeam-grid" directory name is a legacy artefact from
-# the original AtomBeam demo context.
+# The guardianposse-grid (artifacts/guardianposse-grid) is GP's own PCM^RTOS
+# platform. Its directory, package and public route use guardianposse-grid.
 #
 # Directory overrides (used by test-atombeam-brand-guard.sh):
-#   _BRAND_GUARD_ATOMBEAM_GRID_SRC  — replaces artifacts/atombeam-grid/src
+#   _BRAND_GUARD_GRID_SRC  — replaces artifacts/guardianposse-grid/src
 #   _BRAND_GUARD_GQS_SRC            — replaces artifacts/guardian-qs/src
 #   _BRAND_GUARD_CRM_SRC            — replaces artifacts/guardian-crm/src
 #   _BRAND_GUARD_VLA_SRC            — replaces artifacts/verified-legal-ai/src
@@ -41,7 +39,7 @@
 #   _BRAND_GUARD_AGE_SRC            — replaces artifacts/ai-governance-evidence/src
 #   _BRAND_GUARD_FPE_SRC            — replaces artifacts/forward-plan-engine/src
 
-ATOMBEAM_GRID_SRC="${_BRAND_GUARD_ATOMBEAM_GRID_SRC:-artifacts/atombeam-grid/src}"
+ATOMBEAM_GRID_SRC="${_BRAND_GUARD_GRID_SRC:-artifacts/guardianposse-grid/src}"
 GUARDIAN_QS_SRC="${_BRAND_GUARD_GQS_SRC:-artifacts/guardian-qs/src}"
 GUARDIAN_CRM_SRC="${_BRAND_GUARD_CRM_SRC:-artifacts/guardian-crm/src}"
 VERIFIED_LEGAL_AI_SRC="${_BRAND_GUARD_VLA_SRC:-artifacts/verified-legal-ai/src}"
@@ -224,7 +222,7 @@ FNR == 1 { in_block = 0 }
 # ── CSS class name / template literal check (#590) ───────────────────────────
 # Rule: "atombeam" (lowercase) must not appear in className attribute values,
 # CSS class selectors, or template-literal strings in any GP artifact.
-# URL paths (href="/atombeam-grid/") are excluded because the legacy directory
+# URL paths (href="/guardianposse-grid/") are excluded because the legacy directory
 # name is intentional; only class-name and non-URL contexts are flagged.
 # Annotate intentional exceptions with: {/* atombeam-brand-ok */}
 CSS_CLASS_TS_MATCHES=$(echo "$ALL_FILES" | tr '\n' '\0' | xargs -0 awk '
@@ -261,7 +259,7 @@ skip_file { next }
   if (line ~ /^[[:space:]]*import /) next
   if (line ~ /from[[:space:]]+["\x27]/) next
   # Only flag if "atombeam" appears inside a className, class, or template literal
-  # context — NOT in plain href="/atombeam-grid/" path strings.
+  # context — NOT in plain href="/guardianposse-grid/" path strings.
   stripped = line
   # Remove href="..." and src="..." values to avoid false positives on path strings
   gsub(/href=["\x27][^"'\'']*["\x27]/, "", stripped)
@@ -293,7 +291,7 @@ fi
 # ── NeurPac brand guard for pure GP artifacts (#585) ─────────────────────────
 # Rule: "NeurPac" (AtomBeam's codec brand) must not appear as user-visible
 # rendered copy in pure GP artifacts.  The guardianposse-grid artifact (dir:
-# atombeam-grid) is exempt because it integrates NeurPac as a third-party codec.
+# guardianposse-grid) is exempt because it integrates NeurPac as a third-party codec.
 # Import paths and URL paths to the NeurPac C2 API are excluded.
 # Annotate intentional exceptions with: {/* neurpac-brand-ok */}
 NEURPAC_MATCHES=$(echo "$GP_PURE_FILES" | tr '\n' '\0' | xargs -0 awk '
@@ -380,7 +378,7 @@ else
   echo "❌  BRAND GUARD FAILED: 'atombeam' found in a className/CSS/template-literal context"
   echo ""
   echo "    Rule: 'atombeam' (lowercase) must not appear as a CSS class prefix or"
-  echo "    template-literal identifier in GP artifacts. URL paths (/atombeam-grid/)"
+  echo "    template-literal identifier in GP artifacts. URL paths (/guardianposse-grid/)"
   echo "    are allowed; class names and rendered strings are not."
   echo ""
   if [ -n "$CSS_CLASS_TS_MATCHES" ]; then

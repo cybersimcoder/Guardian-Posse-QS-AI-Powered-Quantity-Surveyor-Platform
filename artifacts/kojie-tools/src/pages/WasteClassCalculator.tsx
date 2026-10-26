@@ -372,7 +372,7 @@ export default function WasteClassCalculator() {
     <>
       <SiteMeta
         title="10 CFR 61 Waste Classification Calculator — LLW Class A/B/C | Kojie"
-        description="Free 10 CFR 61 low-level radioactive waste classification calculator. Determine LLW Class A, B, or C using the summing-fractions rule for C-14, H-3, Cs-137, Co-60, and 10 other D&D radionuclides. KUMC presets included."
+        description="Licensed 10 CFR 61 low-level radioactive waste classification calculator. Determine LLW Class A, B, or C using the summing-fractions rule for C-14, H-3, Cs-137, Co-60, and 10 other D&D radionuclides. KUMC presets included."
         keywords="10 CFR 61 calculator, LLW waste classification, low-level radioactive waste class, sum of fractions LLW, waste classification C-14 H-3, Class A Class B Class C nuclear waste, radioactive waste disposal calculator, 10 CFR 61.55"
         canonical="https://kojie.works/kojie-tools/waste-classification"
         jsonLd={[

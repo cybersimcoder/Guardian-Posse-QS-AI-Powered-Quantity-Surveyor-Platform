@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { isIPv4, isIPv6 } from "node:net";
 import { pool } from "@workspace/db";
-import { requirePlatformAuth, requirePlatformSuperAdmin } from "../middleware/security.js";
+import { requirePlatformAuth, requirePlatformAdmin } from "../middleware/security.js";
 import { verifyNucleusFieldReceipt } from "../lib/nucleusFieldReceiptVerification.js";
 import { readMacHubProductInventory } from "../services/macHubProductInventory.js";
 
@@ -89,7 +89,7 @@ export function createPlatformHubEvidenceRouter(
   router.get(
   "/platform/hub-evidence",
   requirePlatformAuth,
-  requirePlatformSuperAdmin,
+  requirePlatformAdmin,
   async (req, res): Promise<void> => {
     if (!hostAccessAllowed(req.socket.remoteAddress)) {
       res.status(404).json({ error: "not_found" });

@@ -27,6 +27,10 @@ vi.mock('./api', () => ({
   useProposeEvidence: vi.fn(),
   useReviewProposal: vi.fn(),
   useRefreshPilotStatus: vi.fn(),
+  useOwnProposals: vi.fn(),
+  useCollectionProjects: vi.fn(),
+  useCollectionArtifacts: vi.fn(),
+  useQualifyCollection: vi.fn(),
 }));
 
 const queryClient = new QueryClient({
@@ -45,6 +49,20 @@ function TestProvider({ children }: { children: React.ReactNode }) {
 describe('NuclearCompliance Views', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(api.useBrokerSources).mockReturnValue({ data: { priority: ['cmmc-collector'], unsupported: [] }, isLoading: false } as any);
+    vi.mocked(api.usePendingProposals).mockReturnValue({ data: { proposals: [] }, isLoading: false } as any);
+    vi.mocked(api.useProposeEvidence).mockReturnValue({ mutate: vi.fn(), isPending: false } as any);
+    vi.mocked(api.useReviewProposal).mockReturnValue({ mutate: vi.fn(), isPending: false } as any);
+    vi.mocked(api.useOwnProposals).mockReturnValue({ data: { proposals: [] }, isLoading: false } as any);
+    vi.mocked(api.useCollectionProjects).mockReturnValue({ data: [{ id: 1, name: 'Fixture project' }] } as any);
+    vi.mocked(api.useCollectionArtifacts).mockReturnValue({ data: { artifacts: [{ id: 'test-record', sourceType: 'collector', originalFilename: 'Fixture' }] } } as any);
+    vi.mocked(api.usePilots).mockReturnValue({ data: { pilots: [{ id: 3, systemName: 'test-system', active: true }] } } as any);
+    const qualification: any = { data: undefined, isPending: false };
+    qualification.mutate = vi.fn((_input, options) => {
+      qualification.data = { state: 'READY_TO_SUBMIT', checkedAt: new Date().toISOString(), sourceSha256: 'a'.repeat(64) };
+      options?.onSuccess?.();
+    });
+    vi.mocked(api.useQualifyCollection).mockReturnValue(qualification);
   });
   afterEach(() => {
     cleanup();
@@ -66,6 +84,16 @@ describe('NuclearCompliance Views', () => {
   });
 
   describe('FrameworksView API States', () => {
+    it('shows failed loading as an actionable error, not an empty catalog', () => {
+      const refetch = vi.fn();
+      vi.mocked(api.useFrameworks).mockReturnValue({ error: new Error('source_unavailable'), isLoading: false, refetch } as any);
+      vi.mocked(api.useImportFrameworks).mockReturnValue({ mutate: vi.fn() } as any);
+      render(<FrameworksView />, { wrapper: TestProvider });
+      expect(screen.getByRole('alert').textContent).toContain('source_unavailable');
+      expect(screen.queryByText(/No frameworks loaded/i)).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: /Retry frameworks/i }));
+      expect(refetch).toHaveBeenCalledOnce();
+    });
     it('renders loading state', () => {
       vi.mocked(api.useFrameworks).mockReturnValue({ data: undefined, isLoading: true } as any);
       vi.mocked(api.useImportFrameworks).mockReturnValue({ mutate: vi.fn(), isPending: false } as any);
@@ -142,6 +170,43 @@ describe('NuclearCompliance Views', () => {
   });
 
   describe('BrokerSourcesView', () => {
+    const fillCollection = () => {
+      fireEvent.change(screen.getByLabelText(/Authorized project/i), { target: { value: '1' } });
+      fireEvent.change(screen.getByLabelText(/System Name/i), { target: { value: '3' } });
+      fireEvent.change(screen.getByLabelText(/Asset Reference/i), { target: { value: 'cm-ci:123' } });
+      fireEvent.change(screen.getByLabelText(/Control Candidate/i), { target: { value: 'AC-2' } });
+      fireEvent.change(screen.getByLabelText(/Source Record ID/i), { target: { value: 'test-record' } });
+    };
+    it('never turns a blocked qualification into a submittable proposal', () => {
+      const blocked: any = { data: undefined, isPending: false };
+      blocked.mutate = vi.fn((_input, options) => {
+        blocked.data = { state: 'BLOCKED', diagnostic: 'immutable_cmmc_collector_artifact_required', checkedAt: new Date().toISOString() };
+        options.onSuccess();
+      });
+      vi.mocked(api.useQualifyCollection).mockReturnValue(blocked);
+      render(<BrokerSourcesView />, { wrapper: TestProvider });
+      fillCollection();
+      fireEvent.click(screen.getByRole('button', { name: /Check collection readiness/i }));
+      expect(screen.getByText('Collection blocked')).toBeTruthy();
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: /Submit Proposal/i }).disabled).toBe(true);
+    });
+    it('invalidates a successful check when the asset changes', () => {
+      render(<BrokerSourcesView />, { wrapper: TestProvider });
+      fillCollection();
+      fireEvent.click(screen.getByRole('button', { name: /Check collection readiness/i }));
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: /Submit Proposal/i }).disabled).toBe(false);
+      fireEvent.change(screen.getByLabelText(/Asset Reference/i), { target: { value: 'cm-ci:999' } });
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: /Submit Proposal/i }).disabled).toBe(true);
+      expect(screen.queryByText(/Source reference checks passed/i)).toBeNull();
+    });
+    it('shows saved-collection failures without claiming the collection is empty', () => {
+      vi.mocked(api.useOwnProposals).mockReturnValue({ error: new Error('collection_store_unavailable'), isLoading: false } as any);
+      render(<BrokerSourcesView />, { wrapper: TestProvider });
+      fireEvent.change(screen.getByLabelText(/Authorized project/i), { target: { value: '1' } });
+      expect(screen.getByText('collection_store_unavailable', { exact: false })).toBeTruthy();
+      expect(screen.queryByText('No saved submissions for this project.')).toBeNull();
+      expect(screen.getByRole('button', { name: /Retry saved submissions/i })).toBeTruthy();
+    });
     it('submits exact structured fields (no generic payload string)', async () => {
       const mockPropose = vi.fn((vars, options) => { if (options?.onSuccess) options.onSuccess(); });
       vi.mocked(api.useBrokerSources).mockReturnValue({ data: undefined, isLoading: true } as any);
@@ -152,16 +217,18 @@ describe('NuclearCompliance Views', () => {
       render(<BrokerSourcesView />, { wrapper: TestProvider });
 
       // Change inputs
-      fireEvent.change(screen.getByLabelText(/System Name/i), { target: { value: 'test-system' } });
+      fireEvent.change(screen.getByLabelText(/Authorized project/i), { target: { value: '1' } });
+      fireEvent.change(screen.getByLabelText(/System Name/i), { target: { value: '3' } });
       fireEvent.change(screen.getByLabelText(/Asset Reference/i), { target: { value: 'cm-ci:123' } });
       fireEvent.change(screen.getByLabelText(/Control Candidate/i), { target: { value: 'AC-2' } });
-      fireEvent.change(screen.getByLabelText(/Source Class/i), { target: { value: 'test-source' } });
-      fireEvent.change(screen.getByLabelText(/Source Record URI/i), { target: { value: 'test-record' } });
+      fireEvent.change(screen.getByLabelText(/Source Record ID/i), { target: { value: 'test-record' } });
 
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: /Submit Proposal/i }).disabled).toBe(true);
+      fireEvent.click(screen.getByRole('button', { name: /Check collection readiness/i }));
       fireEvent.click(screen.getByRole('button', { name: /Submit Proposal/i }));
 
       expect(mockPropose).toHaveBeenCalledWith(
-        { projectId: 1, system: 'test-system', asset: 'cm-ci:123', controlCandidate: 'AC-2', sourceClass: 'test-source', sourceRecord: 'test-record' },
+        { projectId: 1, pilotSystemId: 3, system: 'test-system', asset: 'cm-ci:123', controlCandidate: 'AC-2', sourceClass: 'cmmc-collector', sourceRecord: 'test-record' },
         expect.any(Object)
       );
     });
@@ -180,6 +247,7 @@ describe('NuclearCompliance Views', () => {
 
       render(<BrokerSourcesView />, { wrapper: TestProvider });
 
+      fireEvent.change(screen.getByLabelText(/Authorized project/i), { target: { value: '1' } });
       expect(screen.getByText(/Independent Review Queue/i)).toBeTruthy();
       expect(screen.getByText(/server enforces identity — you cannot review your own proposals/i)).toBeTruthy();
       
@@ -201,6 +269,7 @@ describe('NuclearCompliance Views', () => {
 
       render(<BrokerSourcesView />, { wrapper: TestProvider });
 
+      fireEvent.change(screen.getByLabelText(/Authorized project/i), { target: { value: '1' } });
       fireEvent.click(screen.getByRole('button', { name: /Reject/i }));
       expect(mockReview).toHaveBeenCalledWith({ proposalId: 'prop-2', decision: 'rejected', projectId: 1 }, expect.any(Object));
     });

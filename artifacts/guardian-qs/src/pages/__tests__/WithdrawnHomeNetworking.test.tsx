@@ -29,7 +29,7 @@ describe("withdrawn home networking offer", () => {
   });
 
   it("withdraws the duplicate PCM setup route and its active navigation", () => {
-    const root = resolve(process.cwd(), "../atombeam-grid/src");
+    const root = resolve(process.cwd(), "../guardianposse-grid/src");
     const app = readFileSync(resolve(root, "App.tsx"), "utf8");
     expect(app).toContain('path="/home-network" component={WithdrawnHomeNetworking}');
     for (const file of [

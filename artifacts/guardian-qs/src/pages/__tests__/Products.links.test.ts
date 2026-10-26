@@ -14,7 +14,7 @@ function workspaceRoot() {
 
 const root = workspaceRoot();
 const guardianQsApp = readFileSync(join(root, "artifacts/guardian-qs/src/App.tsx"), "utf8");
-const guardianPlatformApp = readFileSync(join(root, "artifacts/atombeam-grid/src/App.tsx"), "utf8");
+const guardianPlatformApp = readFileSync(join(root, "artifacts/guardianposse-grid/src/App.tsx"), "utf8");
 const kojieToolsApp = readFileSync(join(root, "artifacts/kojie-tools/src/App.tsx"), "utf8");
 
 const artifactRoots = new Map([

@@ -2,15 +2,15 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const crypto = require("node:crypto");
 const { isTimestampOnlyGeneratedChange: check } = require("./mac-generated-timestamp-guard.cjs");
-const oscal = "artifacts/atombeam-grid/src/data/oscalExport.generated.json";
-const whitepaper = "artifacts/atombeam-grid/src/data/whitepaperSource.generated.json";
+const oscal = "artifacts/guardianposse-grid/src/data/oscalExport.generated.json";
+const whitepaper = "artifacts/guardianposse-grid/src/data/whitepaperSource.generated.json";
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + "\n");
 const original = encode({ generatedAt: "2026-10-01T21:01:24Z", familyCount: 14, bytes: 56688 });
 const updated = encode({ generatedAt: "2026-10-06T21:56:34Z", familyCount: 14, bytes: 56688 });
 test("accepts only the literal UTC timestamp change for the two exact paths", () => {
   for (const p of [oscal, whitepaper]) assert.equal(check(p, original, updated), true);
-  for (const p of ["src/data/oscalExport.generated.json", oscal + ".backup", "artifacts/atombeam-grid/src/data/other.generated.json",
-    "artifacts/api-server/src/app.ts", "artifacts/atombeam-grid/src/data/../data/oscalExport.generated.json"])
+  for (const p of ["src/data/oscalExport.generated.json", oscal + ".backup", "artifacts/guardianposse-grid/src/data/other.generated.json",
+    "artifacts/api-server/src/app.ts", "artifacts/guardianposse-grid/src/data/../data/oscalExport.generated.json"])
     assert.equal(check(p, original, updated), false);
 });
 test("stable fields, source hashes, layout, unknown fields and duplicate timestamp fields remain fail-closed", () => {

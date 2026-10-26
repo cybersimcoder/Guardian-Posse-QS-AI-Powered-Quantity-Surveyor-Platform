@@ -4,7 +4,7 @@
  */
 import crypto from "node:crypto";
 import { Router } from "express";
-import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import {
   db, projectsTable, REGULATIONS,
   complianceFrameworkVersionsTable, complianceFrameworkSourceObjectsTable, complianceRequirementsTable, complianceAssessmentObjectivesTable,
@@ -15,6 +15,7 @@ import {
 } from "@workspace/db";
 import { requireAdmin, requireAuth } from "../middleware/security.js";
 import { appendComplianceAuditLineage } from "../services/complianceAuditLineage.js";
+import { buildRegulatoryEvidencePreflight } from "../services/regulatoryEvidencePreflight.js";
 import { refreshAcceptedProposalStatuses } from "../services/nuclearEvidenceBroker.js";
 import { ObjectStorageService } from "../lib/objectStorage.js";
 import { CMMC_L2_ASSESSMENT_GUIDE_LOCATOR, CMMC_L2_REV2_CANONICAL_IDENTIFIERS, CMMC_L2_REV2_SOURCES, fetchCmmcL2Source, hasRecentCmmcReverification, parseOfficialCmmcRev2Csv } from "../services/cmmcL2SourceCustody.js";
@@ -133,7 +134,8 @@ export async function loadPilotComplianceRows(pilotId: number) {
     )).limit(1))[0] : null;
     const poam = (await db.select().from(compliancePoamItemsTable)
       .where(eq(compliancePoamItemsTable.applicabilityDecisionId, d.id))
-      .orderBy(desc(compliancePoamItemsTable.id)).limit(1))[0] ?? null;
+      .orderBy(sql`CASE WHEN ${compliancePoamItemsTable.status} IN ('OPEN', 'IN_PROGRESS') THEN 0 ELSE 1 END`,
+        desc(compliancePoamItemsTable.id)).limit(1))[0] ?? null;
     const implementations = await db.select().from(complianceImplementationStatementsTable).where(and(
       eq(complianceImplementationStatementsTable.applicabilityDecisionId, d.id),
       isNull(complianceImplementationStatementsTable.supersededAt),
@@ -467,12 +469,39 @@ router.get("/compliance-foundation/pilots/:pilotId/evidence", async (req, res) =
 
 router.get("/compliance-foundation/pilots/:pilotId/status", async (req, res) => {
   try {
+    const raw = req.query.frameworkVersionIds;
+    if (raw !== undefined && (typeof raw !== "string" || !/^[1-9][0-9]*(,[1-9][0-9]*){0,7}$/.test(raw))) {
+      throw new Error("select_up_to_eight_canonical_framework_versions");
+    }
+    const selectedFrameworkIds = typeof raw === "string" ? raw.split(",").map(Number) : [];
+    if (selectedFrameworkIds.some(id => !Number.isSafeInteger(id)) || new Set(selectedFrameworkIds).size !== selectedFrameworkIds.length) {
+      throw new Error("invalid_framework_version_selection");
+    }
     const [pilot] = await db.select().from(nuclearPilotSystemsTable).where(eq(nuclearPilotSystemsTable.id, Number(req.params.pilotId))).limit(1); if (!pilot) throw new Error("pilot_not_found"); await assertProject(req, pilot.projectId);
     const refreshed = await refreshBeforeComplianceRead(
       () => refreshAcceptedProposalStatuses({ projectId: pilot.projectId, pilotSystemId: pilot.id, actor: actor(req) }),
       () => loadPilotComplianceRows(pilot.id),
     );
-    res.json({ pilot: { id: pilot.id, projectId: pilot.projectId, systemName: pilot.systemName }, requirements: refreshed.value, sourceReverification: refreshed.sourceReverification, score: null, certification: false });
+    const versions = selectedFrameworkIds.length ? await db.select().from(complianceFrameworkVersionsTable)
+      .where(inArray(complianceFrameworkVersionsTable.id, selectedFrameworkIds)) : [];
+    const catalogRequirements = selectedFrameworkIds.length ? await db.select().from(complianceRequirementsTable)
+      .where(inArray(complianceRequirementsTable.frameworkVersionId, selectedFrameworkIds)).orderBy(asc(complianceRequirementsTable.id)).limit(5001) : [];
+    const sourceObjects = selectedFrameworkIds.length ? await db.select().from(complianceFrameworkSourceObjectsTable)
+      .where(inArray(complianceFrameworkSourceObjectsTable.frameworkVersionId, selectedFrameworkIds)) : [];
+    const preDecision = buildRegulatoryEvidencePreflight({
+      projectId: pilot.projectId, pilotId: pilot.id, active: pilot.active, selectedFrameworkIds,
+      catalogs: versions.map(v => ({ ...v, authorityRecordEligible: !v.retiredAt && (
+        v.frameworkKey === CMMC_L2_REV2_FRAMEWORK_KEY ? isCmmcL2PostureAuthoritative(v,
+          sourceObjects.filter(source => source.frameworkVersionId === v.id),
+          catalogRequirements.filter(requirement => requirement.frameworkVersionId === v.id)) :
+          v.availability === "AVAILABLE" && v.authoritativeLocalSource && !!v.approvedAt && !!v.approvedBy &&
+          !!v.lastReverifiedAt && +v.lastReverifiedAt <= Date.now() && Date.now() - +v.lastReverifiedAt < 24 * 60 * 60_000
+      ) })),
+      requirements: catalogRequirements.slice(0, 5000), catalogTruncated: catalogRequirements.length > 5000,
+      rows: refreshed.value,
+    });
+    res.json({ pilot: { id: pilot.id, projectId: pilot.projectId, systemName: pilot.systemName }, requirements: refreshed.value,
+      sourceReverification: refreshed.sourceReverification, preDecision, score: null, certification: false });
   } catch (error) { fail(res, error); }
 });
 

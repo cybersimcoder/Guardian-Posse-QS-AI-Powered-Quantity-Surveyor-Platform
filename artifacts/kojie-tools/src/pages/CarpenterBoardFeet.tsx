@@ -86,7 +86,7 @@ export default function CarpenterBoardFeet() {
     <>
       <SiteMeta
         title="Board Feet Calculator — Lumber Estimator with Waste | Kojie Tools"
-        description="Board feet calculator for lumber estimating. BF per piece, total BF, waste factor, cost estimate. Nominal to actual size chart. Free carpentry tool."
+        description="Board feet calculator for lumber estimating. BF per piece, total BF, waste factor, cost estimate. Nominal to actual size chart. Licensed carpentry tool."
         slug="carpenter-board-feet"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

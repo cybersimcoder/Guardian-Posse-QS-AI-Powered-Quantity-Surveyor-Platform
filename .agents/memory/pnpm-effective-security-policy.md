@@ -15,6 +15,17 @@ updated the lockfile and cleared the targeted audit findings.
 preserve existing compatibility overrides, and run the actual audit. Policy text
 or a successful install alone is not evidence that a security patch took effect.
 
+Catalog-backed dependencies also need their catalog minimum advanced when a
+security patch is required; a range-selector override alone can leave the old
+catalog resolution installed.
+
+**Why:** A security-qualified override table can coexist with unchanged catalog
+importers. The installed package and resulting lockfile, not selector text, are
+the evidence that remediation applied.
+
+**How to apply:** Check catalog entries as well as overrides, then confirm the
+resolved version and rescan before reporting an advisory cleared.
+
 This precedence observation is version-scoped. A native pnpm warning that the
 root manifest settings are ignored invalidates the assumption for that binary.
 

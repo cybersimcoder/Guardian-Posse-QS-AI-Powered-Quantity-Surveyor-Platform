@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="${1:-1.0.0}"
 KEY="${GP_RTOS_SIGNING_PRIVATE_KEY_FILE:-}"
 MEDIA="$ROOT/releases/sovereign-components/gp-rtos-pcm-premium-${VERSION}-linux.tar.gz"
-PUBLIC_OUT="$ROOT/artifacts/atombeam-grid/public/downloads/gp-rtos"
+PUBLIC_OUT="$ROOT/artifacts/guardianposse-grid/public/downloads/gp-rtos"
 TRUST_OUT="$ROOT/releases/trust/gp-rtos"
 
 [[ "$VERSION" =~ ^[A-Za-z0-9._-]{1,64}$ ]] || { echo "unsafe version" >&2; exit 1; }

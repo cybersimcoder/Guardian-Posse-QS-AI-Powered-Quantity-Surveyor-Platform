@@ -134,7 +134,7 @@ export default function ConduitFillCalculator() {
     <>
       <SiteMeta
         title="Conduit Fill Calculator (NEC Chapter 9) | Kojie"
-        description="Calculate conduit fill % for EMT, RMC, IMC, PVC Schedule 40/80. Uses NEC Chapter 9 Table 4 internal areas and Table 5 THHN conductor areas. Free, no login."
+        description="Calculate conduit fill % for EMT, RMC, IMC, PVC Schedule 40/80. Uses NEC Chapter 9 Table 4 internal areas and Table 5 THHN conductor areas. Part of the commercially licensed calculator bundle."
         keywords="conduit fill calculator, NEC conduit fill, EMT conduit fill, conduit fill percentage, NEC Chapter 9 conduit, THHN conduit fill"
         canonical={canonical}
         jsonLd={jsonLd}
@@ -143,7 +143,7 @@ export default function ConduitFillCalculator() {
       <div className="max-w-2xl mx-auto px-4 py-10">
         <div className="mb-6">
           <p className="text-xs font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
-            <span className="inline-block w-3 h-3 rounded-full border-2 border-primary" /> FREE TOOL · NO LOGIN REQUIRED
+            <span className="inline-block w-3 h-3 rounded-full border-2 border-primary" /> LICENSED CALCULATOR BUNDLE
           </p>
           <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground leading-tight">
             Conduit Fill<br />

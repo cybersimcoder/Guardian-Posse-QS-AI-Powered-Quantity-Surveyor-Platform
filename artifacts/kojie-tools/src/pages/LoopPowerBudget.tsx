@@ -109,7 +109,7 @@ export default function LoopPowerBudget() {
     <>
       <SiteMeta
         title="4-20mA Loop Power Budget Calculator | Kojie"
-        description="Calculate 4-20mA current loop power budget, transmitter compliance voltage at 4mA and 20mA, and maximum cable distance for any wire gauge. For nuclear facility and industrial instrumentation. Free, no login."
+        description="Calculate 4-20mA current loop power budget, transmitter compliance voltage at 4mA and 20mA, and maximum cable distance for any wire gauge. For nuclear facility and industrial instrumentation. Part of the commercially licensed calculator bundle."
         keywords="4-20mA loop calculator, loop power budget, transmitter compliance voltage, 4-20mA cable length, IS barrier loop, current loop design"
         canonical={canonical}
         jsonLd={jsonLd}
@@ -118,7 +118,7 @@ export default function LoopPowerBudget() {
       <div className="max-w-2xl mx-auto px-4 py-10">
         <div className="mb-6">
           <p className="text-xs font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
-            <Cpu className="w-3 h-3" /> FREE TOOL · NO LOGIN REQUIRED
+            <Cpu className="w-3 h-3" /> LICENSED CALCULATOR BUNDLE
           </p>
           <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground leading-tight">
             4–20mA Loop<br />

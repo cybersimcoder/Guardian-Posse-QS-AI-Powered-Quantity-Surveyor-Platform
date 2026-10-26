@@ -158,7 +158,7 @@ export default function GroundingSystemDesign() {
     <>
       <SiteMeta
         title="Grounding System Design — IEEE 80 | Substation Grid Resistance | Kojie.works"
-        description="IEEE 80-2013 substation grounding system calculator. Compute grid resistance (Sverak formula), GPR, touch and step voltage limits, conductor sizing, and rod resistance for any soil resistivity. Free electrical engineering tool."
+        description="IEEE 80-2013 substation grounding system calculator. Compute grid resistance (Sverak formula), GPR, touch and step voltage limits, conductor sizing, and rod resistance for any soil resistivity. Licensed electrical engineering tool."
         canonical={`https://kojie.works${BASE_URL}/grounding-system-design`}
       />
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">

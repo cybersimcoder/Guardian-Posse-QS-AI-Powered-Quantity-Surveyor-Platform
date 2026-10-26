@@ -7,6 +7,19 @@ The product's governance and cybersecurity decisions must continue using its
 mathematical and intelligence layers. Verify actual decision-path connections,
 not merely the presence of those layers in menus or capability copy.
 
+The operator explicitly includes Nucleus encoder, codebooks, decoder, VeriGate,
+AI Governor and AI Gov^rnd in the connected-tool requirement. Bridges must stay
+within the applicable regulatory and project requirement scope.
+
+**Why:** The operator asked to continue on working logic and connections,
+with all tools checking in and working together, rather than adding navigation.
+
+**How to apply:** Independent tool check-ins are observability, not proof of one
+governed operation. Require shared operation/payload bindings, the approved
+project baseline, current authority, verification and retained readback before
+claiming end-to-end completion. Candidate engineering crosswalks never establish
+requirement applicability or compliance.
+
 The operator reports a prior sovereign144.com math-engine connection and wants
 the platforms reconnected with gpcybersecurity.com and their relays for
 real-time PCM governance. Treat the historical connection as operator-reported,
@@ -79,3 +92,59 @@ peer keys and the mathematical baseline. Report verified / failed / not tested.
 Require positive and negative issuer tests for altered inputs/constants, missing
 provenance, stale evidence, wrong signatures, replay and revoked approvals.
 Certificates never substitute for separate execution or containment authority.
+
+The operator requires precise, reproducible mathematics for every RTOS, PCM and
+VeriGate evidence path and Codebook/codeword encoder/decoder conversion,
+including offline operation with offline models.
+
+**Why:** The operator explicitly requires these operations to work the same
+every time and to retain intelligence when disconnected, rather than treating a
+signature or online availability as mathematical correctness.
+
+**How to apply:** Qualify deterministic numerical/byte protocols independently
+from model inference. Preserve model-backed intelligence, but never let it alter
+codec rules, trusted constants or its own approval. Bind exact versions,
+artifacts, real inputs, results and uncertainty; verify offline/restart and
+cross-target behavior separately. Do not promise bit-identical LLM inference
+across hardware merely because temperature is zero or a receipt is signed.
+
+For advisory drafting, missing audit acknowledgement must be visible but need
+not destroy a usable draft. It must never authorize verified issuance or
+autonomous action. A timed-out write has an unknown outcome, not a proven failure.
+
+**Why:** The operator's bounded fail-closed requirement preserves useful,
+independent work while mathematical and evidence authority remain unverified.
+
+**How to apply:** Separate server-observed execution metadata from model-written
+confidence and from independently authenticated runtime/model identity.
+Never infer measured weights, server defaults or network isolation from a model
+name, a configured local provider, an HTTP response or an observation checksum.
+
+The operator's stated product goal is the full cloud suite plus an offline
+edition whose mathematics and applicable regulations govern the governance
+chain before a decision is admitted, not merely appear in a later audit report.
+
+**Why:** The operator explicitly identified pre-decision mathematical and
+regulatory governance as the mission. Existing authority checks or explanatory
+citations alone cannot satisfy it.
+
+**How to apply:** Bind an independently approved applicability determination,
+exact regulatory-source version, approved mathematical method and real input
+evidence to the same proposed action before admission. Preserve cloud/offline
+rule parity as a qualification target, not a completed claim. A missing source,
+review, calculation or current authority must remain unqualified; models must
+not invent applicability, thresholds or their own approval. Do not assume this
+entire architecture is covered by the first patent application without checking
+the actual filing and obtaining claim-scope review.
+
+The operator selected NRC nuclear decommissioning as the first regulatory pilot
+and explicitly included CMMC Level 2, with Zo Computer intended to work with
+SpiderClaw on evidence collection.
+
+**Why:** The pilot selection is not an instruction to exclude cybersecurity or
+to grant either evidence producer authority over its own acceptance.
+
+**How to apply:** Keep both regulatory contexts in the shared prerequisite
+design. Preserve the existing Zo connection direction and distinguish planned
+contribution, admitted source collection, independent acceptance, engineering
+mathematical qualification and final decision authority.

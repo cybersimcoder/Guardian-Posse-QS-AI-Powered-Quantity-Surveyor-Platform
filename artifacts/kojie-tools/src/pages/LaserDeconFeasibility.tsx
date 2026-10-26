@@ -278,7 +278,7 @@ export default function LaserDeconFeasibility() {
     <>
       <SiteMeta
         title="Laser Decon Feasibility & Dose-Savings Estimator — Stainless Steel | Kojie"
-        description="Free laser ablation decontamination feasibility tool for stainless steel. Calculates passes required, processing time, HEPA secondary waste, ALARA dose savings vs. electropolishing, bead blasting, and chemical gel — mapped to NUREG-1757, EPRI 3002000590, IAEA NW-T-1.33, ASTM E3081, ANSI Z136.1, and 10 CFR 20.1402."
+        description="Licensed laser ablation decontamination feasibility tool for stainless steel. Calculates passes required, processing time, HEPA secondary waste, ALARA dose savings vs. electropolishing, bead blasting, and chemical gel — mapped to NUREG-1757, EPRI 3002000590, IAEA NW-T-1.33, ASTM E3081, ANSI Z136.1, and 10 CFR 20.1402."
         keywords="laser decontamination stainless steel, laser ablation decon, nuclear laser decon, EPRI 3002000590, IAEA decontamination, decontamination factor DF stainless steel, ALARA laser ablation, NUREG-1757 remediation, ANSI Z136.1 Class 4"
         canonical="https://kojie.works/kojie-tools/laser-decon-feasibility"
         jsonLd={[
@@ -301,7 +301,7 @@ export default function LaserDeconFeasibility() {
         {/* Header */}
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
-            <CheckCircle className="w-3.5 h-3.5" /> Free Tool · No Login Required
+            <CheckCircle className="w-3.5 h-3.5" /> Licensed Calculator Bundle
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
             Laser Decon Feasibility<br />

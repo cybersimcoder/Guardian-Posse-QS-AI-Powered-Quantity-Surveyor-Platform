@@ -28,7 +28,7 @@ const FUCHSIA = "#d946ef";
    • Nucleus is the Guardian Posse compression engine
    • Nucleus Codec = Guardian Posse Nucleus Encoder / Decoder
 ──────────────────────────────────────────────────────────── */
-type CategoryGroup = "commercial" | "enterprise" | "free" | "proposed";
+type CategoryGroup = "commercial" | "enterprise" | "proposed";
 
 interface Spec { label: string; value: string }
 
@@ -349,34 +349,34 @@ export const PRODUCTS: Product[] = [
       "Composer configuration does not itself grant product licenses or full access from possession of a key",
     ],
     badge: "White Label · Scoped Licensing",
-    ctaLabel: "Create & Launch White Label",
+    ctaLabel: "Customer workspaces",
     ctaHref: "/sovereign-wl-composer/launch",
   },
 
-  /* ── FREE TOOLS & EVALUATIONS ─────────────────────────── */
+  /* ── LICENSED CALCULATOR BUNDLE ──────────────────────── */
   {
     id: "kojie-free",
-    group: "free",
+    group: "commercial",
     category: "ENGINEERING · TOOLS",
     accent: GOLD,
     icon: BookOpen,
-    name: "Kojie Calculator Library",
-    version: "Free Tier",
-    tagline: "Current Public Engineering Calculator Library",
-    oneLiner: "Open access to fundamental nuclear, electrical, and structural calculators for everyday engineering tasks.",
+    name: "Kojie Calculator Bundle",
+    version: "Commercial License",
+    tagline: "Licensed Engineering Calculator Bundle",
+    oneLiner: "A paid bundle of nuclear, electrical, structural and other engineering calculators. Contact us for current licensing and pricing.",
     specs: [
-      { label: "Access", value: "No account required" },
+      { label: "Access", value: "Paid commercial license" },
       { label: "Scope", value: "Live inventory and totals maintained by Kojie Tools" },
       { label: "Standards", value: "178 indexed standards" },
     ],
     bullets: [
       "Nuclear D&D (DCGL, MARSSIM WRS, ALARA)",
       "Electrical (arc flash IEEE 1584, NEC), piping (ASME B31.3)",
-      "No sign-up required for basic calculations",
+      "Commercial licensing for calculator access",
       "Instant results with clear formula transparency",
     ],
-    badge: "Free",
-    ctaLabel: "Use Library",
+    badge: "Paid License",
+    ctaLabel: "Explore Calculator Bundle",
     ctaHref: "/kojie-tools/",
   },
 
@@ -653,13 +653,19 @@ export const PRODUCTS: Product[] = [
 const CATEGORIES = [
   { key: "commercial", label: "Commercial Products" },
   { key: "enterprise", label: "Enterprise Platforms" },
-  { key: "free",       label: "Free Tools & Evaluations" },
   { key: "proposed",   label: "Proposed or Pilot Offers" },
+];
+
+/* Default discoverable focus: AI Governance and AI Cybersecurity workflows with working paths.
+   The full licensed inventory remains available in the explicit "Full inventory" view. */
+export const FOCUS_PRODUCT_IDS = [
+  "ai-governance", "guardian-qs", "spiderclaw", "verigate", "pen-testing-pi", "sovereign-wl", "kojie-free",
 ];
 
 /* ── ProductCard ─────────────────────────────────────────── */
 export default function Products() {
   const [selected, setSelected] = useState<Product | null>(null);
+  const [view, setView] = useState<"focus" | "all">("focus");
   const shouldReduceMotion = useReducedMotion();
   const animationDuration = shouldReduceMotion ? 0 : 0.25;
 
@@ -686,7 +692,7 @@ export default function Products() {
           </div>
           <h1 className="text-3xl font-display font-bold text-foreground mb-2 drop-shadow-sm">Products & Capabilities</h1>
           <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
-            Select an offering to review its delivery posture, technical boundaries, and working product path. Commercial, enterprise, free, and proposed offers are separated explicitly.
+            All products are commercially licensed, including the calculator bundle. Select an offering to review its delivery posture, technical boundaries and working product path. Contact us for current pricing; proposed offers remain separately identified.
           </p>
           <p className="text-muted-foreground text-xs max-w-2xl leading-relaxed mt-3">
             Production readiness is profile- and deployment-specific, not a blanket portfolio badge.
@@ -696,6 +702,30 @@ export default function Products() {
         </header>
 
         {/* Status/Scope Summary Band */}
+        <div className="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label="Catalogue view" data-testid="catalogue-view-toggle">
+          <button
+            type="button"
+            onClick={() => setView("focus")}
+            aria-pressed={view === "focus"}
+            data-testid="button-view-focus"
+            className={cn("rounded border px-3 py-1.5 text-xs font-mono font-bold", view === "focus" ? "border-primary/60 bg-primary/10 text-primary" : "border-border text-muted-foreground")}
+          >
+            AI Governance & AI Cybersecurity
+          </button>
+          <button
+            type="button"
+            onClick={() => setView("all")}
+            aria-pressed={view === "all"}
+            data-testid="button-view-all"
+            className={cn("rounded border px-3 py-1.5 text-xs font-mono font-bold", view === "all" ? "border-primary/60 bg-primary/10 text-primary" : "border-border text-muted-foreground")}
+          >
+            Full inventory (secondary)
+          </button>
+          <span className="text-[11px] text-muted-foreground">
+            {view === "focus" ? "Working governance and security workflows. Not every product is production-qualified; see each readiness note." : "Complete licensed inventory including pilot and proposed offers."}
+          </span>
+        </div>
+
         <section className="mb-8 rounded-xl border border-cyan-500/30 bg-cyan-500/[0.035] p-5 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-cyan-500/20 pb-4">
             <div>
@@ -707,7 +737,7 @@ export default function Products() {
             </div>
             <div className="flex gap-2">
               <a href="/sovereign-wl-composer/launch" className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-emerald-300 transition-colors motion-reduce:transition-none hover:bg-emerald-500/20 hover:border-emerald-500/60">
-                Create & Launch White Label <ArrowRight className="h-3 w-3" />
+                Customer workspaces <ArrowRight className="h-3 w-3" />
               </a>
               <a href="/services" className="inline-flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-cyan-300 transition-colors motion-reduce:transition-none hover:bg-cyan-500/20 hover:border-cyan-500/60">
                 Services & Pricing <ExternalLink className="h-3 w-3" />
@@ -720,7 +750,7 @@ export default function Products() {
           {/* Left Column - Products List */}
           <div className="lg:col-span-2 space-y-12">
             {CATEGORIES.map(cat => {
-              const groupProducts = PRODUCTS.filter(p => p.group === cat.key);
+              const groupProducts = PRODUCTS.filter(p => p.group === cat.key && (view === "all" || FOCUS_PRODUCT_IDS.includes(p.id)));
               if (groupProducts.length === 0) return null;
 
               return (

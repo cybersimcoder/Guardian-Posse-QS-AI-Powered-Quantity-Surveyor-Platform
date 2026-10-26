@@ -113,8 +113,8 @@ export const INITIAL_MODULES: Module[] = [
     description: 'Dedicated isolation boundary for processing CUI data.',
     category: 'Security',
     status: 'available',
-    route: '/ai-governance-evidence/cui-enclave',
-    boundary: 'Air-Gapped Equivalent',
+    route: '/sovereign-wl-composer/customer-access',
+    boundary: 'Dedicated mTLS Enclave Required',
     readiness: 'Depends on Dedicated Enclave',
     enclaveRequired: true
   },

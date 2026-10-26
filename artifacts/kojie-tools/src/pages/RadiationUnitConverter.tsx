@@ -96,7 +96,7 @@ export default function RadiationUnitConverter() {
         "name": "Radiation Unit Converter — Dose Rate & Activity",
         "applicationCategory": "UtilitiesApplication",
         "url": canonical,
-        "description": "Convert between radiation dose rate units (mrem/hr, µSv/hr, R/hr, mGy/hr) and activity units (Bq, dpm, pCi, µCi, Ci, MBq). All conversions in one step. Free, no login.",
+        "description": "Convert between radiation dose rate units (mrem/hr, µSv/hr, R/hr, mGy/hr) and activity units (Bq, dpm, pCi, µCi, Ci, MBq). All conversions in one step. Part of the commercially licensed calculator bundle.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
@@ -122,7 +122,7 @@ export default function RadiationUnitConverter() {
     <>
       <SiteMeta
         title="Radiation Unit Converter — Dose Rate & Activity | Kojie"
-        description="Convert mrem/hr ↔ µSv/hr ↔ R/hr ↔ mGy/hr and Bq ↔ dpm ↔ pCi ↔ µCi ↔ Ci ↔ MBq in one step. For radiation protection professionals. Free, no login."
+        description="Convert mrem/hr ↔ µSv/hr ↔ R/hr ↔ mGy/hr and Bq ↔ dpm ↔ pCi ↔ µCi ↔ Ci ↔ MBq in one step. For radiation protection professionals. Part of the commercially licensed calculator bundle."
         keywords="radiation unit converter, mrem to microsievert, Bq to Ci converter, dpm to Bq, pCi to Bq, mrem per hour to µSv, radiation dose converter"
         canonical={canonical}
         jsonLd={jsonLd}
@@ -131,7 +131,7 @@ export default function RadiationUnitConverter() {
       <div className="max-w-2xl mx-auto px-4 py-10">
         <div className="mb-6">
           <p className="text-xs font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
-            <Zap className="w-3 h-3" /> FREE TOOL · NO LOGIN REQUIRED
+            <Zap className="w-3 h-3" /> LICENSED CALCULATOR BUNDLE
           </p>
           <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground leading-tight">
             Radiation Unit<br />

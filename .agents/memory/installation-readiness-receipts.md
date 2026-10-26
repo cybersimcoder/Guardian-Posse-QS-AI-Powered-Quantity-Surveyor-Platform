@@ -22,3 +22,20 @@ the complete installation was read-only or transactional.
 port/profile resolver, honor explicit port selection, and fail closed on unknown
 listeners before setup changes. Do not recommend rerunning setup, broadly killing
 processes, or treating a new checkout as an approved runtime/state cutover.
+
+## Operator completion contract
+
+Consolidate installation, activation and verification into one supported,
+profile-scoped operator workflow instead of requiring repeated manual diagnostic
+commands after installation.
+
+**Why:** The user explicitly wants the lessons from field installations turned
+into scripted checks and balances, avoiding days of local command-by-command
+qualification after setup.
+
+**How to apply:** Convert each confirmed field failure into a regression test
+and an applicable installation or activation check. Reuse the maintained
+installers, share resolved runtime configuration, preserve working state, and
+produce one sanitized report with explicit blockers and bounded recovery steps.
+Automation must retain any missing physical, approval or signed-release evidence
+as incomplete rather than substituting a green setup-complete indicator.

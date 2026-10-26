@@ -15,11 +15,11 @@ import {
   GitMerge, Package, Radio, Swords, Navigation, Heart, Globe, Crosshair,
   Star, Pill, EyeOff, FileCheck2, Siren, Landmark, Inbox, Home, Usb,
 } from "lucide-react";
-import { useAuth } from "@/lib/authContext";
+import { useAuth, isOfflineMode } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { resolveHubUrl } from "@/lib/hubUrl";
-import { isAdminEmail } from "@workspace/admin-emails";
+import { canSeeCommandMenu } from "@/lib/command-menu-access";
 
 interface SidebarProps {
   projectId?: string;
@@ -304,7 +304,8 @@ const CALC_CATEGORIES = [
 
 export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) {
   const [location] = useLocation();
-  const { userEmail, signOut, openBillingPortal } = useAuth();
+  const auth = useAuth();
+  const { userEmail, signOut, openBillingPortal } = auth;
   const { t } = useTranslation();
   // Translate calculator-category labels by their stable `key`. The English
   // label in CALC_CATEGORIES is the fallback shown when no translation exists.
@@ -319,7 +320,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     prevLocationRef.current = location;
   }, [location, mobileOpen, onMobileClose]);
 
-  const isAdminUser = isAdminEmail(userEmail);
+  const isAdminUser = canSeeCommandMenu(auth, isOfflineMode);
 
   type NavItem = { name: string; path: string; icon: React.ElementType; external?: boolean };
   type GroupColor = "default" | "sky" | "orange" | "amber" | "emerald" | "cyan" | "teal" | "rose";
@@ -453,6 +454,10 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Settings",              path: "/settings",               icon: Settings },
         { name: "Legal & Compliance",    path: "/legal",                  icon: Scale },
       ],
+    }] : isOfflineMode ? [{
+      label: "Administration access",
+      color: "default" as GroupColor,
+      items: [{ name: "Admin Panel — owner unlock", path: "/admin", icon: Lock }],
     }] : []),
   ];
 

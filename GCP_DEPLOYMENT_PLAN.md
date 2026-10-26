@@ -178,7 +178,7 @@ Two-stage build using **Node 24 Alpine → nginx:stable-alpine**.
 |-----|-----------|
 | guardian-qs | `/` (root) |
 | verified-legal-ai | `/verified-legal-ai/` |
-| atombeam-grid | `/atombeam-grid/` |
+| guardianposse-grid | `/guardianposse-grid/` |
 | kojie-talent-scout | `/talent-scout/` |
 | autospec | `/autospec/` |
 | kojie-tools | `/kojie-tools/` |

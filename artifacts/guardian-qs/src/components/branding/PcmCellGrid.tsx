@@ -5,7 +5,7 @@ const CELL_PX = 18;
 const GAP_PX  = 2;
 const STEP    = CELL_PX + GAP_PX;
 
-// Match atombeam-grid hub palette: volt, cyan, violet
+// Match guardianposse-grid hub palette: volt, cyan, violet
 const STATE_FILL = [
   [255, 255, 255, 0.05],
   [212, 255,   0, 0.38],

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Safely publish the nonsecret Mac Hub LAN API origin for atombeam-grid.
+# Safely publish the nonsecret Mac Hub LAN API origin for guardianposse-grid.
 # Usage: publish-hub-lan-config.sh <repo-root> <active-api-port>
 set -euo pipefail
 
@@ -11,7 +11,7 @@ if [ -z "$REPO_ROOT" ] || [ -z "$ACTIVE_API_PORT" ]; then
 fi
 
 HUB_INFO_FILE="$REPO_ROOT/hub-info.env"
-PUBLIC_DIR="$REPO_ROOT/artifacts/atombeam-grid/dist/public"
+PUBLIC_DIR="$REPO_ROOT/artifacts/guardianposse-grid/dist/public"
 OUTPUT_FILE="$PUBLIC_DIR/hub-lan.json"
 TEMP_FILE="${OUTPUT_FILE}.tmp.$$"
 

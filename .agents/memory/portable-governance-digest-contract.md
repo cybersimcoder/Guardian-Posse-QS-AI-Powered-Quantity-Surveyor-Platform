@@ -42,3 +42,15 @@ the data is semantically unchanged.
 **How to apply:** Keep legacy signed-preimage verification separate from
 new sorted-key snapshot checksums. Force SQL parameters to text before casting
 the projection to JSONB, so parameter inference cannot normalize the retained text.
+
+Cross-language canonicalization requires a shared numeric and string domain,
+not just sorted keys.
+
+**Why:** Python can serialize a floating value as `1.0` where JavaScript emits
+`1`; large integers can also lose precision in JavaScript. The same logical
+object can otherwise acquire different signed preimages across runtimes.
+
+**How to apply:** For new bounded fixture protocols, restrict signed numbers
+to safe integers and identity strings to an explicit supported character set.
+For broader production contracts, qualify one full canonicalization standard
+with cross-runtime vectors; do not silently change existing signed formats.

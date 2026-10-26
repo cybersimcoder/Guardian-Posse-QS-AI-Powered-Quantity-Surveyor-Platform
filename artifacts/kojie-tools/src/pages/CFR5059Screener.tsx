@@ -289,7 +289,7 @@ export default function CFR5059Screener() {
     <>
       <SiteMeta
         title="10 CFR 50.59 Screening Tool — License Amendment Decision · Kojie Tools"
-        description="Free 10 CFR 50.59 change-evaluation screening tool. Walks through the 8 criteria of 50.59(c)(2) to determine whether a proposed change to a nuclear facility, procedure, or test/experiment requires an NRC License Amendment Request. Aligned with NEI 96-07 Rev. 1, RG 1.187, and NUREG-1764."
+        description="Licensed 10 CFR 50.59 change-evaluation screening tool. Walks through the 8 criteria of 50.59(c)(2) to determine whether a proposed change to a nuclear facility, procedure, or test/experiment requires an NRC License Amendment Request. Aligned with NEI 96-07 Rev. 1, RG 1.187, and NUREG-1764."
         keywords="10 CFR 50.59, 50.59 screening, license amendment request LAR, NEI 96-07, RG 1.187, NUREG-1764, nuclear change evaluation, UFSAR change"
         path="/cfr-5059-screener"
         jsonLd={{

@@ -62,7 +62,7 @@ export default function PipefitterRollingOffset() {
     <>
       <SiteMeta
         title="Rolling Offset Calculator — Pipefitter Travel & Run | Kojie Tools"
-        description="Rolling offset calculator for pipefitters. True offset, travel, and run for 22.5°, 30°, 45°, and 60° fittings. Free field-ready pipe fitting tool."
+        description="Rolling offset calculator for pipefitters. True offset, travel, and run for 22.5°, 30°, 45°, and 60° fittings. Licensed field-ready pipe fitting tool."
         slug="pipefitter-rolling-offset"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

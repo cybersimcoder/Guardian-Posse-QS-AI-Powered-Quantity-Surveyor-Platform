@@ -14,6 +14,8 @@ describe('API auth session', () => {
     [403, 'verified_email_required', /verify an email/i],
     [401, 'clerk_session_required', /HTTP 401/],
     [503, 'clerk_identity_unavailable', /temporarily unavailable/],
+    [503, 'backend_temporarily_unavailable', /not a password rejection/],
+    [500, 'internal_server_error', /not a password rejection/],
     [502, 'clerk_exchange_invalid_response', /unexpected response/],
   ])('explains handoff failure %s/%s without exposing provider details', (status, code, expected) => {
     expect(clerkExchangeFailureMessage(new ClerkExchangeError(status as number, code as string))).toMatch(expected as RegExp);

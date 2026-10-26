@@ -122,7 +122,7 @@ export default function PipefitterFittingMakeup() {
     <>
       <SiteMeta
         title="Pipe Fitting Makeup & Spool Length Calculator | Kojie Tools"
-        description="Pipe fitting takeout, makeup (thread engagement), and spool cut length calculator. NPT thread engagement per ASME B1.20.1. Center-to-center to cut length. Free pipefitter tool."
+        description="Pipe fitting takeout, makeup (thread engagement), and spool cut length calculator. NPT thread engagement per ASME B1.20.1. Center-to-center to cut length. Licensed pipefitter tool."
         slug="pipefitter-fitting-makeup"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

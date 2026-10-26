@@ -1,4 +1,5 @@
-import { clerkClient, getAuth } from "@clerk/express";
+import { clerkClient } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { isAdminEmail } from "@workspace/admin-emails";
 import type { NextFunction, Request, Response } from "express";
 import { requireAuth } from "./security.js";

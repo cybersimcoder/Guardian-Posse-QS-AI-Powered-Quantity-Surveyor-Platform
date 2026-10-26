@@ -1,4 +1,4 @@
-import { BOUNDARIES, PHASES, type BoundaryId } from "../../artifacts/atombeam-grid/src/pages/defenseCaseModel";
+import { BOUNDARIES, PHASES, type BoundaryId } from "../../artifacts/guardianposse-grid/src/pages/defenseCaseModel";
 
 type Procedure = {
   negative: string;

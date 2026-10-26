@@ -2,7 +2,26 @@
 # Software qualification only. Never installs on, pairs or commands equipment.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
+node --test artifacts/api-server/scripts/runtime-import-contract.test.mjs scripts/test-stage-api-production-runtime.mjs
+pnpm --filter @workspace/guardian-qs exec vitest run \
+  src/lib/command-menu-access.test.ts \
+  src/components/layout/Sidebar.local-admin.test.tsx \
+  src/pages/__tests__/dashboard.local-admin.test.tsx \
+  src/components/LocalHubAdministration.test.tsx
+pnpm --filter @workspace/guardian-qs exec vitest run \
+  src/lib/local-operator.test.tsx \
+  src/lib/__tests__/localHubSession.test.tsx \
+  src/components/__tests__/LocalHubAccountPanel.test.tsx \
+  src/components/__tests__/LocalAccountRecovery.test.tsx \
+  src/components/layout/GlobalNav.test.tsx \
+  src/components/__tests__/GlobalNav.adminScroll.test.tsx
+pnpm --filter @workspace/kojie-talent-scout exec vitest run \
+  src/lib/session-exchange.test.ts \
+  src/components/layout/AppLayout.test.tsx
 pnpm --filter @guardian-posse/nucleus-sdk run build
+pnpm --filter @workspace/api-server exec vitest run \
+  src/middleware/adminDashboardAccess.test.ts src/routes/auth.clerk-exchange.test.ts \
+  src/routes/mac-owner-auth.test.ts src/routes/platform-hub-evidence.test.ts
 pnpm --filter @guardian-posse/nucleus-sdk run test
 pnpm run test:mac-nucleus-build
 node --test scripts/offline/test-full-hub-links.mjs

@@ -8,6 +8,772 @@
 import * as zod from 'zod';
 
 
+export const getPlatformSecureCommsEnrollmentsResponsePreparedCountMin = 0;
+
+
+
+export const GetPlatformSecureCommsEnrollmentsResponse = zod.object({
+  "scope": zod.enum(['platform', 'workspace']),
+  "workspaceSlug": zod.string().nullable(),
+  "enrollments": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string().email(),
+  "sourceRole": zod.string(),
+  "status": zod.enum(['pending_identity_and_credentials']),
+  "sourceEligible": zod.boolean(),
+  "createdAt": zod.date()
+})),
+  "activation": zod.enum(['requires_verified_enclave_enrollment']),
+  "preparedCount": zod.number().int().min(getPlatformSecureCommsEnrollmentsResponsePreparedCountMin)
+})
+
+
+export const preparePlatformSecureCommsAdminsResponsePreparedCountMin = 0;
+
+
+
+export const PreparePlatformSecureCommsAdminsResponse = zod.object({
+  "scope": zod.enum(['platform', 'workspace']),
+  "workspaceSlug": zod.string().nullable(),
+  "enrollments": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string().email(),
+  "sourceRole": zod.string(),
+  "status": zod.enum(['pending_identity_and_credentials']),
+  "sourceEligible": zod.boolean(),
+  "createdAt": zod.date()
+})),
+  "activation": zod.enum(['requires_verified_enclave_enrollment']),
+  "preparedCount": zod.number().int().min(preparePlatformSecureCommsAdminsResponsePreparedCountMin)
+})
+
+
+export const getWorkspaceSecureCommsEnrollmentsPathSlugRegExp = new RegExp('^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$');
+
+
+export const GetWorkspaceSecureCommsEnrollmentsParams = zod.object({
+  "slug": zod.coerce.string().regex(getWorkspaceSecureCommsEnrollmentsPathSlugRegExp)
+})
+
+export const getWorkspaceSecureCommsEnrollmentsResponsePreparedCountMin = 0;
+
+
+
+export const GetWorkspaceSecureCommsEnrollmentsResponse = zod.object({
+  "scope": zod.enum(['platform', 'workspace']),
+  "workspaceSlug": zod.string().nullable(),
+  "enrollments": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string().email(),
+  "sourceRole": zod.string(),
+  "status": zod.enum(['pending_identity_and_credentials']),
+  "sourceEligible": zod.boolean(),
+  "createdAt": zod.date()
+})),
+  "activation": zod.enum(['requires_verified_enclave_enrollment']),
+  "preparedCount": zod.number().int().min(getWorkspaceSecureCommsEnrollmentsResponsePreparedCountMin)
+})
+
+
+export const prepareWorkspaceSecureCommsAdminsPathSlugRegExp = new RegExp('^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$');
+
+
+export const PrepareWorkspaceSecureCommsAdminsParams = zod.object({
+  "slug": zod.coerce.string().regex(prepareWorkspaceSecureCommsAdminsPathSlugRegExp)
+})
+
+export const prepareWorkspaceSecureCommsAdminsResponsePreparedCountMin = 0;
+
+
+
+export const PrepareWorkspaceSecureCommsAdminsResponse = zod.object({
+  "scope": zod.enum(['platform', 'workspace']),
+  "workspaceSlug": zod.string().nullable(),
+  "enrollments": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string().email(),
+  "sourceRole": zod.string(),
+  "status": zod.enum(['pending_identity_and_credentials']),
+  "sourceEligible": zod.boolean(),
+  "createdAt": zod.date()
+})),
+  "activation": zod.enum(['requires_verified_enclave_enrollment']),
+  "preparedCount": zod.number().int().min(prepareWorkspaceSecureCommsAdminsResponsePreparedCountMin)
+})
+
+
+export const startZoConnectionBodySecretSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const StartZoConnectionBody = zod.object({
+  "secretSha256": zod.string().regex(startZoConnectionBodySecretSha256RegExp)
+})
+
+export const StartZoConnectionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "expiresAt": zod.date(),
+  "verificationPath": zod.string()
+})
+
+
+export const ListZoConnectionsResponse = zod.object({
+  "viewerSubject": zod.string(),
+  "connections": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "scope": zod.enum(['zo:synthetic-connection-check:read']),
+  "status": zod.enum(['PENDING_APPROVAL', 'APPROVED_AWAITING_CHECK', 'AUTHENTICATED_SYNTHETIC_READ', 'EXPIRED', 'REVOKED']),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "approvedAt": zod.date().nullable(),
+  "revokedAt": zod.date().nullable(),
+  "lastCheckedAt": zod.date().nullable(),
+  "checkCount": zod.number().int(),
+  "liveEvidenceAccess": zod.literal(false),
+  "providerIdentityVerified": zod.literal(false),
+  "productionReady": zod.literal(false)
+})),
+  "hasMore": zod.boolean()
+})
+
+
+export const GetZoConnectionParams = zod.object({
+  "connectionId": zod.coerce.string().uuid()
+})
+
+export const GetZoConnectionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scope": zod.enum(['zo:synthetic-connection-check:read']),
+  "status": zod.enum(['PENDING_APPROVAL', 'APPROVED_AWAITING_CHECK', 'AUTHENTICATED_SYNTHETIC_READ', 'EXPIRED', 'REVOKED']),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "approvedAt": zod.date().nullable(),
+  "revokedAt": zod.date().nullable(),
+  "lastCheckedAt": zod.date().nullable(),
+  "checkCount": zod.number().int(),
+  "liveEvidenceAccess": zod.literal(false),
+  "providerIdentityVerified": zod.literal(false),
+  "productionReady": zod.literal(false)
+})
+
+
+export const RevokeZoConnectionParams = zod.object({
+  "connectionId": zod.coerce.string().uuid()
+})
+
+export const RevokeZoConnectionResponse = zod.void()
+
+
+export const ApproveZoConnectionParams = zod.object({
+  "connectionId": zod.coerce.string().uuid()
+})
+
+export const ApproveZoConnectionBody = zod.object({
+  "syntheticOnlyAcknowledged": zod.literal(true)
+})
+
+export const ApproveZoConnectionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scope": zod.enum(['zo:synthetic-connection-check:read']),
+  "status": zod.enum(['PENDING_APPROVAL', 'APPROVED_AWAITING_CHECK', 'AUTHENTICATED_SYNTHETIC_READ', 'EXPIRED', 'REVOKED']),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "approvedAt": zod.date().nullable(),
+  "revokedAt": zod.date().nullable(),
+  "lastCheckedAt": zod.date().nullable(),
+  "checkCount": zod.number().int(),
+  "liveEvidenceAccess": zod.literal(false),
+  "providerIdentityVerified": zod.literal(false),
+  "productionReady": zod.literal(false)
+})
+
+
+export const CheckZoConnectionResponse = zod.object({
+  "schema": zod.enum(['gp.zo.synthetic-connection-check.v1']),
+  "connectionId": zod.string().uuid(),
+  "status": zod.enum(['PENDING_APPROVAL', 'AUTHENTICATED_SYNTHETIC_READ']),
+  "scope": zod.enum(['zo:synthetic-connection-check:read']),
+  "checkedAt": zod.date().nullable(),
+  "sample": zod.enum(['SYNTHETIC ONLY — no evidence or device access.']),
+  "liveEvidenceAccess": zod.literal(false),
+  "providerIdentityVerified": zod.literal(false),
+  "airGapConnected": zod.literal(false),
+  "productionReady": zod.literal(false)
+})
+
+
+/**
+ * @summary Owner or designated reviewer reads bounded key-possession history, never admission
+ */
+export const GetObserverPossessionParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const getObserverPossessionResponseAttemptsItemChallengeBindingScopeDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getObserverPossessionResponseAttemptsItemChallengeSourceNodeIdRegExp = new RegExp('^[A-Za-z0-9._:-]{2,128}$');
+export const getObserverPossessionResponseAttemptsItemChallengeExpectedSpkiSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const getObserverPossessionResponseAttemptsItemChallengeLocalHostRefRegExp = new RegExp('^[A-Za-z0-9._:-]{2,80}$');
+export const getObserverPossessionResponseAttemptsItemChallengeCustodyPolicySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const getObserverPossessionResponseAttemptsItemChallengeNonceRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+
+
+export const GetObserverPossessionResponse = zod.object({
+  "requestId": zod.string(),
+  "state": zod.enum(['NO_CHALLENGE', 'AWAITING_PROOF', 'KEY_POSSESSION_VERIFIED', 'EXPIRED', 'BLOCKED_BY_REVIEW']),
+  "attempts": zod.array(zod.object({
+  "challenge": zod.object({
+  "schema": zod.enum(['gp-observer-possession-challenge-v1']),
+  "purpose": zod.enum(['local-key-possession-only']),
+  "id": zod.string().uuid(),
+  "bindingRequestId": zod.string().uuid(),
+  "bindingScopeDigest": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeBindingScopeDigestRegExp),
+  "sourceNodeId": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeSourceNodeIdRegExp),
+  "expectedSpkiSha256": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeExpectedSpkiSha256RegExp),
+  "localHostRef": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeLocalHostRefRegExp),
+  "custodyPolicySha256": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeCustodyPolicySha256RegExp),
+  "nonce": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeNonceRegExp),
+  "issuedAt": zod.string(),
+  "expiresAt": zod.string()
+}),
+  "challengeSha256": zod.string(),
+  "keyPossessionVerifiedAt": zod.string().nullable(),
+  "proofDigest": zod.string().nullable()
+})),
+  "admission": zod.enum(['BLOCKED']),
+  "physicalHostWitness": zod.enum(['NOT_PERFORMED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "clockBasis": zod.enum(['DATABASE_WALL_CLOCK_NOT_QUALIFIED'])
+})
+
+
+/**
+ * @summary Owner requests a purpose-separated nonce only after both humans approve a possession-consented scope
+ */
+export const IssueObserverPossessionChallengeParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const issueObserverPossessionChallengeBodyExpectedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const IssueObserverPossessionChallengeBody = zod.object({
+  "expectedDigest": zod.string().regex(issueObserverPossessionChallengeBodyExpectedDigestRegExp),
+  "localKeyUseAttestation": zod.literal(true)
+})
+
+export const issueObserverPossessionChallengeResponseAttemptsItemChallengeBindingScopeDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+export const issueObserverPossessionChallengeResponseAttemptsItemChallengeSourceNodeIdRegExp = new RegExp('^[A-Za-z0-9._:-]{2,128}$');
+export const issueObserverPossessionChallengeResponseAttemptsItemChallengeExpectedSpkiSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const issueObserverPossessionChallengeResponseAttemptsItemChallengeLocalHostRefRegExp = new RegExp('^[A-Za-z0-9._:-]{2,80}$');
+export const issueObserverPossessionChallengeResponseAttemptsItemChallengeCustodyPolicySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const issueObserverPossessionChallengeResponseAttemptsItemChallengeNonceRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+
+
+export const IssueObserverPossessionChallengeResponse = zod.object({
+  "requestId": zod.string(),
+  "state": zod.enum(['NO_CHALLENGE', 'AWAITING_PROOF', 'KEY_POSSESSION_VERIFIED', 'EXPIRED', 'BLOCKED_BY_REVIEW']),
+  "attempts": zod.array(zod.object({
+  "challenge": zod.object({
+  "schema": zod.enum(['gp-observer-possession-challenge-v1']),
+  "purpose": zod.enum(['local-key-possession-only']),
+  "id": zod.string().uuid(),
+  "bindingRequestId": zod.string().uuid(),
+  "bindingScopeDigest": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeBindingScopeDigestRegExp),
+  "sourceNodeId": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeSourceNodeIdRegExp),
+  "expectedSpkiSha256": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeExpectedSpkiSha256RegExp),
+  "localHostRef": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeLocalHostRefRegExp),
+  "custodyPolicySha256": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeCustodyPolicySha256RegExp),
+  "nonce": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeNonceRegExp),
+  "issuedAt": zod.string(),
+  "expiresAt": zod.string()
+}),
+  "challengeSha256": zod.string(),
+  "keyPossessionVerifiedAt": zod.string().nullable(),
+  "proofDigest": zod.string().nullable()
+})),
+  "admission": zod.enum(['BLOCKED']),
+  "physicalHostWitness": zod.enum(['NOT_PERFORMED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "clockBasis": zod.enum(['DATABASE_WALL_CLOCK_NOT_QUALIFIED'])
+})
+
+
+/**
+ * @summary Owner submits only a public Ed25519 key and domain-separated challenge signature
+ */
+export const SubmitObserverPossessionProofParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const submitObserverPossessionProofBodyExpectedChallengeSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitObserverPossessionProofBodyPublicKeySpkiDerBase64Min = 60;
+export const submitObserverPossessionProofBodyPublicKeySpkiDerBase64Max = 60;
+
+export const submitObserverPossessionProofBodySignatureBase64urlRegExp = new RegExp('^[A-Za-z0-9_-]{86}$');
+
+
+export const SubmitObserverPossessionProofBody = zod.object({
+  "challengeId": zod.string().uuid(),
+  "expectedChallengeSha256": zod.string().regex(submitObserverPossessionProofBodyExpectedChallengeSha256RegExp),
+  "publicKeySpkiDerBase64": zod.string().min(submitObserverPossessionProofBodyPublicKeySpkiDerBase64Min).max(submitObserverPossessionProofBodyPublicKeySpkiDerBase64Max),
+  "signatureBase64url": zod.string().regex(submitObserverPossessionProofBodySignatureBase64urlRegExp)
+})
+
+export const submitObserverPossessionProofResponseAttemptsItemChallengeBindingScopeDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitObserverPossessionProofResponseAttemptsItemChallengeSourceNodeIdRegExp = new RegExp('^[A-Za-z0-9._:-]{2,128}$');
+export const submitObserverPossessionProofResponseAttemptsItemChallengeExpectedSpkiSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitObserverPossessionProofResponseAttemptsItemChallengeLocalHostRefRegExp = new RegExp('^[A-Za-z0-9._:-]{2,80}$');
+export const submitObserverPossessionProofResponseAttemptsItemChallengeCustodyPolicySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitObserverPossessionProofResponseAttemptsItemChallengeNonceRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+
+
+export const SubmitObserverPossessionProofResponse = zod.object({
+  "requestId": zod.string(),
+  "state": zod.enum(['NO_CHALLENGE', 'AWAITING_PROOF', 'KEY_POSSESSION_VERIFIED', 'EXPIRED', 'BLOCKED_BY_REVIEW']),
+  "attempts": zod.array(zod.object({
+  "challenge": zod.object({
+  "schema": zod.enum(['gp-observer-possession-challenge-v1']),
+  "purpose": zod.enum(['local-key-possession-only']),
+  "id": zod.string().uuid(),
+  "bindingRequestId": zod.string().uuid(),
+  "bindingScopeDigest": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeBindingScopeDigestRegExp),
+  "sourceNodeId": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeSourceNodeIdRegExp),
+  "expectedSpkiSha256": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeExpectedSpkiSha256RegExp),
+  "localHostRef": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeLocalHostRefRegExp),
+  "custodyPolicySha256": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeCustodyPolicySha256RegExp),
+  "nonce": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeNonceRegExp),
+  "issuedAt": zod.string(),
+  "expiresAt": zod.string()
+}),
+  "challengeSha256": zod.string(),
+  "keyPossessionVerifiedAt": zod.string().nullable(),
+  "proofDigest": zod.string().nullable()
+})),
+  "admission": zod.enum(['BLOCKED']),
+  "physicalHostWitness": zod.enum(['NOT_PERFORMED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "clockBasis": zod.enum(['DATABASE_WALL_CLOCK_NOT_QUALIFIED'])
+})
+
+
+/**
+ * @summary List only the authenticated owner's or designated reviewer's human-review requests
+ */
+export const ListObserverBindingRequestsResponse = zod.object({
+  "viewerSubject": zod.string(),
+  "requests": zod.array(zod.object({
+  "id": zod.string(),
+  "ownerSubject": zod.string(),
+  "reviewerSubject": zod.string(),
+  "sourceNodeId": zod.string(),
+  "expectedSpkiSha256": zod.string(),
+  "localHostRef": zod.string(),
+  "custodyPolicySha256": zod.string(),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1', 'gp-observer-local-possession-v1']),
+  "canonicalScope": zod.string(),
+  "scopeDigest": zod.string(),
+  "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "ownerAttestedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "withdrawnAt": zod.string().nullable(),
+  "admission": zod.enum(['BLOCKED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "qualificationGates": zod.array(zod.string())
+})),
+  "hasMore": zod.boolean()
+})
+
+
+/**
+ * @summary Attest an immutable prospective scope and designate a distinct authenticated reviewer
+ */
+export const createObserverBindingRequestBodySourceNodeIdRegExp = new RegExp('^[A-Za-z0-9._:-]{2,128}$');
+export const createObserverBindingRequestBodyExpectedSpkiSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const createObserverBindingRequestBodyReviewerSubjectRegExp = new RegExp('^clerk:[A-Za-z0-9_-]{1,128}$');
+export const createObserverBindingRequestBodyLocalHostRefRegExp = new RegExp('^[A-Za-z0-9._:-]{2,80}$');
+export const createObserverBindingRequestBodyCustodyPolicySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const createObserverBindingRequestBodyExpiresInSecondsMin = 900;
+export const createObserverBindingRequestBodyExpiresInSecondsMax = 86400;
+
+
+
+export const CreateObserverBindingRequestBody = zod.object({
+  "sourceNodeId": zod.string().regex(createObserverBindingRequestBodySourceNodeIdRegExp),
+  "expectedSpkiSha256": zod.string().regex(createObserverBindingRequestBodyExpectedSpkiSha256RegExp),
+  "reviewerSubject": zod.string().regex(createObserverBindingRequestBodyReviewerSubjectRegExp),
+  "localHostRef": zod.string().regex(createObserverBindingRequestBodyLocalHostRefRegExp),
+  "custodyPolicySha256": zod.string().regex(createObserverBindingRequestBodyCustodyPolicySha256RegExp),
+  "expiresInSeconds": zod.number().int().min(createObserverBindingRequestBodyExpiresInSecondsMin).max(createObserverBindingRequestBodyExpiresInSecondsMax),
+  "ownerAttestation": zod.literal(true),
+  "localPossessionConsent": zod.literal(true).optional().describe('Explicitly request review of purpose-separated existing-key possession testing only; old review-only scopes never acquire this consent')
+})
+
+export const CreateObserverBindingRequestResponse = zod.object({
+  "id": zod.string(),
+  "ownerSubject": zod.string(),
+  "reviewerSubject": zod.string(),
+  "sourceNodeId": zod.string(),
+  "expectedSpkiSha256": zod.string(),
+  "localHostRef": zod.string(),
+  "custodyPolicySha256": zod.string(),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1', 'gp-observer-local-possession-v1']),
+  "canonicalScope": zod.string(),
+  "scopeDigest": zod.string(),
+  "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "ownerAttestedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "withdrawnAt": zod.string().nullable(),
+  "admission": zod.enum(['BLOCKED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "qualificationGates": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Owner explicitly approves the exact server-created scope digest before independent review
+ */
+export const AttestObserverBindingRequestParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const attestObserverBindingRequestBodyExpectedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const AttestObserverBindingRequestBody = zod.object({
+  "expectedDigest": zod.string().regex(attestObserverBindingRequestBodyExpectedDigestRegExp),
+  "ownerAttestation": zod.literal(true)
+})
+
+export const AttestObserverBindingRequestResponse = zod.object({
+  "id": zod.string(),
+  "ownerSubject": zod.string(),
+  "reviewerSubject": zod.string(),
+  "sourceNodeId": zod.string(),
+  "expectedSpkiSha256": zod.string(),
+  "localHostRef": zod.string(),
+  "custodyPolicySha256": zod.string(),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1', 'gp-observer-local-possession-v1']),
+  "canonicalScope": zod.string(),
+  "scopeDigest": zod.string(),
+  "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "ownerAttestedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "withdrawnAt": zod.string().nullable(),
+  "admission": zod.enum(['BLOCKED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "qualificationGates": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Designated reviewer attests independence and approves or rejects the exact scope digest
+ */
+export const ReviewObserverBindingRequestParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const reviewObserverBindingRequestBodyExpectedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const ReviewObserverBindingRequestBody = zod.object({
+  "expectedDigest": zod.string().regex(reviewObserverBindingRequestBodyExpectedDigestRegExp),
+  "decision": zod.enum(['APPROVE', 'REJECT']),
+  "independenceAttestation": zod.literal(true)
+})
+
+export const ReviewObserverBindingRequestResponse = zod.object({
+  "id": zod.string(),
+  "ownerSubject": zod.string(),
+  "reviewerSubject": zod.string(),
+  "sourceNodeId": zod.string(),
+  "expectedSpkiSha256": zod.string(),
+  "localHostRef": zod.string(),
+  "custodyPolicySha256": zod.string(),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1', 'gp-observer-local-possession-v1']),
+  "canonicalScope": zod.string(),
+  "scopeDigest": zod.string(),
+  "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "ownerAttestedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "withdrawnAt": zod.string().nullable(),
+  "admission": zod.enum(['BLOCKED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "qualificationGates": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Owner withdraws an exact review scope without deleting its history
+ */
+export const WithdrawObserverBindingRequestParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const withdrawObserverBindingRequestBodyExpectedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const WithdrawObserverBindingRequestBody = zod.object({
+  "expectedDigest": zod.string().regex(withdrawObserverBindingRequestBodyExpectedDigestRegExp)
+})
+
+export const WithdrawObserverBindingRequestResponse = zod.object({
+  "id": zod.string(),
+  "ownerSubject": zod.string(),
+  "reviewerSubject": zod.string(),
+  "sourceNodeId": zod.string(),
+  "expectedSpkiSha256": zod.string(),
+  "localHostRef": zod.string(),
+  "custodyPolicySha256": zod.string(),
+  "policyVersion": zod.enum(['gp-observer-human-review-v1', 'gp-observer-local-possession-v1']),
+  "canonicalScope": zod.string(),
+  "scopeDigest": zod.string(),
+  "status": zod.enum(['PENDING_OWNER_ATTESTATION', 'PENDING_REVIEW', 'APPROVED_PENDING_QUALIFICATION', 'REJECTED', 'WITHDRAWN', 'EXPIRED']),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "ownerAttestedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "withdrawnAt": zod.string().nullable(),
+  "admission": zod.enum(['BLOCKED']),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "qualificationGates": zod.array(zod.string())
+})
+
+
+/**
+ * Requires a verified cloud owner session. Queries only that owner's active source keys in a read-only transaction. Ownerless, foreign and missing sources are indistinguishable. Does not enroll, acquire receipts, activate capture or grant authority.
+ * @summary Read-only live metadata preflight, never binding admission
+ */
+export const checkObserverBindingPreflightBodySourceNodeIdMin = 2;
+export const checkObserverBindingPreflightBodySourceNodeIdMax = 128;
+
+
+export const checkObserverBindingPreflightBodySourceNodeIdRegExp = new RegExp('^[A-Za-z0-9._:-]{2,128}$');
+export const checkObserverBindingPreflightBodyExpectedSpkiSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const CheckObserverBindingPreflightBody = zod.object({
+  "sourceNodeId": zod.string().min(checkObserverBindingPreflightBodySourceNodeIdMin).max(checkObserverBindingPreflightBodySourceNodeIdMax).regex(checkObserverBindingPreflightBodySourceNodeIdRegExp),
+  "expectedSpkiSha256": zod.string().regex(checkObserverBindingPreflightBodyExpectedSpkiSha256RegExp)
+})
+
+export const CheckObserverBindingPreflightResponse = zod.object({
+  "schema": zod.enum(['gp-observer-live-preflight-v1']),
+  "stage": zod.enum(['LIVE_METADATA_PREFLIGHT']),
+  "checkedAt": zod.date(),
+  "sourceNodeId": zod.string(),
+  "sourceState": zod.enum(['OWNER_SCOPED_METADATA_MATCH', 'NOT_OWNED_OR_UNAVAILABLE', 'AMBIGUOUS_ACTIVE_KEYS', 'PIN_MISMATCH', 'INVALID_KEY_METADATA']),
+  "operationalStatus": zod.enum(['NOT_QUALIFIED']),
+  "admission": zod.enum(['BLOCKED']),
+  "mutationsPerformed": zod.literal(false),
+  "underlyingReceiptVerification": zod.enum(['NOT_PERFORMED']),
+  "checks": zod.array(zod.object({
+  "id": zod.string(),
+  "status": zod.enum(['CONFIRMED', 'NOT_CONFIRMED', 'NOT_IMPLEMENTED', 'NOT_EVALUATED']),
+  "detail": zod.string()
+}))
+})
+
+
+/**
+ * Requires the existing verified cloud Pi owner session. Never assigns legacy VeriGate ownership. Token is returned once; no target actions are permitted.
+ * @summary Delegate one cloud owner's Pi metadata stream to a read-only observer
+ */
+export const createObserverDelegationBodySourceNodeIdMax = 128;
+
+export const createObserverDelegationBodyExpiresInSecondsMin = 60;
+export const createObserverDelegationBodyExpiresInSecondsMax = 86400;
+
+
+
+export const CreateObserverDelegationBody = zod.object({
+  "sourceNodeId": zod.string().min(1).max(createObserverDelegationBodySourceNodeIdMax),
+  "expiresInSeconds": zod.number().int().min(createObserverDelegationBodyExpiresInSecondsMin).max(createObserverDelegationBodyExpiresInSecondsMax)
+})
+
+export const CreateObserverDelegationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "sourceNodeId": zod.string(),
+  "scope": zod.enum(['pi:receipt-metadata:read']),
+  "expiresAt": zod.date(),
+  "revokedAt": zod.date().nullable(),
+  "createdAt": zod.date()
+}).and(zod.object({
+  "token": zod.string().describe('Secret returned once; stored only as a SHA-256 hash.')
+}))
+
+
+/**
+ * @summary List the signed-in owner's observer delegations without secrets
+ */
+export const ListObserverDelegationsResponse = zod.object({
+  "delegations": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "sourceNodeId": zod.string(),
+  "scope": zod.enum(['pi:receipt-metadata:read']),
+  "expiresAt": zod.date(),
+  "revokedAt": zod.date().nullable(),
+  "createdAt": zod.date()
+})),
+  "hasMore": zod.boolean()
+})
+
+
+/**
+ * @summary Revoke only the signed-in owner's delegation
+ */
+export const RevokeObserverDelegationParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const RevokeObserverDelegationResponse = zod.void()
+
+
+/**
+ * Accepts only the dedicated opaque observer Bearer token, without browser cookies. New export sequence numbers are committed under a stream lock; raw source IDs are not used as checkpoints. Export checksums are unsigned and do not independently verify the source receipt. No raw payloads or keys are exported.
+ * @summary Read a resumable, source-bound Pi receipt metadata export
+ */
+export const getObserverReceiptFeedQueryAfterDefault = `0`;
+export const getObserverReceiptFeedQueryAfterRegExp = new RegExp('^(0|[1-9][0-9]{0,18})$');
+export const getObserverReceiptFeedQueryThroughRegExp = new RegExp('^(0|[1-9][0-9]{0,18})$');
+export const getObserverReceiptFeedQueryLimitDefault = 50;
+export const getObserverReceiptFeedQueryLimitMax = 100;
+
+
+
+export const GetObserverReceiptFeedQueryParams = zod.object({
+  "after": zod.coerce.string().regex(getObserverReceiptFeedQueryAfterRegExp).default(getObserverReceiptFeedQueryAfterDefault),
+  "through": zod.coerce.string().regex(getObserverReceiptFeedQueryThroughRegExp).optional(),
+  "limit": zod.coerce.number().int().min(1).max(getObserverReceiptFeedQueryLimitMax).default(getObserverReceiptFeedQueryLimitDefault)
+})
+
+export const GetObserverReceiptFeedResponse = zod.object({
+  "schema": zod.enum(['gp-observer-pi-metadata-feed-v1']),
+  "streamId": zod.string(),
+  "after": zod.string(),
+  "nextCursor": zod.string(),
+  "through": zod.string(),
+  "hasMore": zod.boolean(),
+  "captureBacklog": zod.boolean(),
+  "entries": zod.array(zod.object({
+  "canonicalEntry": zod.string().describe('Exact sorted-key JSON preimage of this metadata export entry, not the source receipt signing preimage.'),
+  "hash": zod.string()
+})),
+  "limitations": zod.array(zod.string())
+})
+
+
+/**
+ * Verified cloud owner only. Maximum 24 hours and 10000 journal entries plus a terminal marker. Capture failure can abort a subscribed source write. Does not grant receipt commands or disclose payloads.
+ * @summary Explicitly enable bounded transactional Pi metadata change capture
+ */
+export const createObserverRevisionSourceBodySourceNodeIdMax = 128;
+
+export const createObserverRevisionSourceBodyExpiresInSecondsMin = 60;
+export const createObserverRevisionSourceBodyExpiresInSecondsMax = 86400;
+
+
+
+export const CreateObserverRevisionSourceBody = zod.object({
+  "sourceNodeId": zod.string().min(1).max(createObserverRevisionSourceBodySourceNodeIdMax),
+  "expiresInSeconds": zod.number().int().min(createObserverRevisionSourceBodyExpiresInSecondsMin).max(createObserverRevisionSourceBodyExpiresInSecondsMax)
+})
+
+export const CreateObserverRevisionSourceResponse = zod.object({
+  "id": zod.string(),
+  "sourceNodeId": zod.string(),
+  "streamId": zod.string(),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "closedAt": zod.string().nullable(),
+  "closeReason": zod.string().nullable(),
+  "sequence": zod.string(),
+  "captureStatus": zod.enum(['ACTIVE', 'EXPIRED', 'CLOSED', 'CAPACITY_LIMIT'])
+})
+
+
+/**
+ * @summary List the signed-in owner's revision capture epochs
+ */
+export const ListObserverRevisionSourcesResponse = zod.object({
+  "sources": zod.array(zod.object({
+  "id": zod.string(),
+  "sourceNodeId": zod.string(),
+  "streamId": zod.string(),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "closedAt": zod.string().nullable(),
+  "closeReason": zod.string().nullable(),
+  "sequence": zod.string(),
+  "captureStatus": zod.enum(['ACTIVE', 'EXPIRED', 'CLOSED', 'CAPACITY_LIMIT'])
+})),
+  "hasMore": zod.boolean()
+})
+
+
+/**
+ * @summary Stop owned metadata capture without deleting its history
+ */
+export const CloseObserverRevisionSourceParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const CloseObserverRevisionSourceResponse = zod.void()
+
+
+/**
+ * Dedicated owner/node read token only, without cookies. Exact PostgreSQL JSONB text preimages and unsigned SHA-256 links are retained. No receipt signature verification or receiver acknowledgement is inferred.
+ * @summary Read immutable metadata revisions for an explicitly enabled capture epoch
+ */
+export const getObserverRevisionFeedQueryAfterDefault = `0`;
+export const getObserverRevisionFeedQueryAfterRegExp = new RegExp('^(0|[1-9][0-9]{0,18})$');
+export const getObserverRevisionFeedQueryThroughRegExp = new RegExp('^(0|[1-9][0-9]{0,18})$');
+export const getObserverRevisionFeedQueryLimitDefault = 50;
+export const getObserverRevisionFeedQueryLimitMax = 100;
+
+
+
+export const GetObserverRevisionFeedQueryParams = zod.object({
+  "captureId": zod.coerce.string().uuid(),
+  "after": zod.coerce.string().regex(getObserverRevisionFeedQueryAfterRegExp).default(getObserverRevisionFeedQueryAfterDefault),
+  "through": zod.coerce.string().regex(getObserverRevisionFeedQueryThroughRegExp).optional(),
+  "limit": zod.coerce.number().int().min(1).max(getObserverRevisionFeedQueryLimitMax).default(getObserverRevisionFeedQueryLimitDefault)
+})
+
+export const GetObserverRevisionFeedResponse = zod.object({
+  "schema": zod.enum(['gp-observer-pi-revision-feed-v1']),
+  "streamId": zod.string(),
+  "after": zod.string(),
+  "nextCursor": zod.string(),
+  "through": zod.string(),
+  "availableThrough": zod.string(),
+  "hasMore": zod.boolean(),
+  "pendingBeyondCut": zod.boolean(),
+  "source": zod.object({
+  "id": zod.string(),
+  "sourceNodeId": zod.string(),
+  "streamId": zod.string(),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "closedAt": zod.string().nullable(),
+  "closeReason": zod.string().nullable(),
+  "sequence": zod.string(),
+  "captureStatus": zod.enum(['ACTIVE', 'EXPIRED', 'CLOSED', 'CAPACITY_LIMIT'])
+}),
+  "entries": zod.array(zod.object({
+  "canonicalEntry": zod.string(),
+  "hash": zod.string()
+})),
+  "limitations": zod.array(zod.string())
+})
+
+
 export const ListStaffedEmployeesResponse = zod.object({
   "employees": zod.array(zod.object({
   "id": zod.number().int(),
@@ -2313,6 +3079,97 @@ export const ListPi2EvidenceOwnerCandidatesResponse = zod.object({
   "ownerId": zod.string(),
   "activeNodes": zod.number().int()
 }))
+})
+
+
+/**
+ * @summary Read the full source manifest with a verified workspace binding and SpiderClaw settings
+ */
+export const GetWorkspacePackageManifestParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetWorkspacePackageManifestResponse = zod.object({
+  "workspace": zod.object({
+  "slug": zod.string(),
+  "name": zod.string(),
+  "role": zod.string()
+}),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "manifestDigest": zod.string(),
+  "generatedAt": zod.date(),
+  "spiderclaw": zod.object({
+  "required": zod.boolean(),
+  "desiredState": zod.enum(['enabled', 'not_configured']),
+  "roleIds": zod.array(zod.string()),
+  "skillPackIds": zod.array(zod.string()),
+  "configuredAt": zod.string().nullable(),
+  "runtimeState": zod.enum(['not_observed'])
+}),
+  "roleCatalog": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string()
+})),
+  "skillCatalog": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string()
+})),
+  "limitations": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Save SpiderClaw desired state and roles with a workspace audit record, without remote execution
+ */
+export const ConfigureWorkspaceSpiderclawParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const configureWorkspaceSpiderclawBodyRoleIdsMax = 3;
+
+export const configureWorkspaceSpiderclawBodySkillPackIdsMax = 30;
+
+export const configureWorkspaceSpiderclawBodyManifestDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const ConfigureWorkspaceSpiderclawBody = zod.object({
+  "enabled": zod.literal(true),
+  "roleIds": zod.array(zod.string()).max(configureWorkspaceSpiderclawBodyRoleIdsMax),
+  "skillPackIds": zod.array(zod.string()).max(configureWorkspaceSpiderclawBodySkillPackIdsMax),
+  "manifestDigest": zod.string().regex(configureWorkspaceSpiderclawBodyManifestDigestRegExp),
+  "confirm": zod.literal(true)
+})
+
+export const ConfigureWorkspaceSpiderclawResponse = zod.object({
+  "workspace": zod.object({
+  "slug": zod.string(),
+  "name": zod.string(),
+  "role": zod.string()
+}),
+  "manifest": zod.record(zod.string(), zod.unknown()),
+  "manifestDigest": zod.string(),
+  "generatedAt": zod.date(),
+  "spiderclaw": zod.object({
+  "required": zod.boolean(),
+  "desiredState": zod.enum(['enabled', 'not_configured']),
+  "roleIds": zod.array(zod.string()),
+  "skillPackIds": zod.array(zod.string()),
+  "configuredAt": zod.string().nullable(),
+  "runtimeState": zod.enum(['not_observed'])
+}),
+  "roleCatalog": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string()
+})),
+  "skillCatalog": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string()
+})),
+  "limitations": zod.array(zod.string())
 })
 
 
@@ -4688,6 +5545,145 @@ export const ExportFpeProjectResponse = zod.unknown()
 
 
 /**
+ * @summary Prepare a local, metadata-only Zo review packet without sending it
+ */
+export const prepareCmmcDocumentationPacketBodyOrganizationMax = 160;
+
+export const prepareCmmcDocumentationPacketBodySystemMax = 160;
+
+export const prepareCmmcDocumentationPacketBodyBoundaryMax = 500;
+
+export const prepareCmmcDocumentationPacketBodyClassificationMax = 120;
+
+export const prepareCmmcDocumentationPacketBodyEvidenceArtifactIdsMax = 100;
+
+export const prepareCmmcDocumentationPacketBodyImplementationsItemNarrativeMax = 4000;
+
+export const prepareCmmcDocumentationPacketBodyImplementationsMax = 110;
+
+export const prepareCmmcDocumentationPacketBodyFindingsItemWeaknessMax = 2000;
+
+export const prepareCmmcDocumentationPacketBodyFindingsItemCorrectiveActionMax = 2000;
+
+export const prepareCmmcDocumentationPacketBodyFindingsItemResponsibleOwnerMax = 160;
+
+export const prepareCmmcDocumentationPacketBodyFindingsItemTargetDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const prepareCmmcDocumentationPacketBodyFindingsItemEvidenceArtifactIdsMax = 100;
+
+export const prepareCmmcDocumentationPacketBodyFindingsMax = 110;
+
+export const prepareCmmcDocumentationPacketBodyZoContributionPacketSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const prepareCmmcDocumentationPacketBodyZoContributionRecommendationsItemTextMax = 4000;
+
+export const prepareCmmcDocumentationPacketBodyZoContributionRecommendationsMax = 110;
+
+
+
+export const PrepareCmmcDocumentationPacketBody = zod.object({
+  "organization": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyOrganizationMax),
+  "system": zod.string().min(1).max(prepareCmmcDocumentationPacketBodySystemMax),
+  "boundary": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyBoundaryMax),
+  "classification": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyClassificationMax),
+  "evidenceArtifactIds": zod.array(zod.string().uuid()).min(1).max(prepareCmmcDocumentationPacketBodyEvidenceArtifactIdsMax),
+  "implementations": zod.array(zod.object({
+  "controlId": zod.string(),
+  "narrative": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyImplementationsItemNarrativeMax)
+})).max(prepareCmmcDocumentationPacketBodyImplementationsMax).optional(),
+  "findings": zod.array(zod.object({
+  "controlId": zod.string(),
+  "weakness": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyFindingsItemWeaknessMax),
+  "correctiveAction": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyFindingsItemCorrectiveActionMax),
+  "responsibleOwner": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyFindingsItemResponsibleOwnerMax),
+  "targetDate": zod.string().regex(prepareCmmcDocumentationPacketBodyFindingsItemTargetDateRegExp),
+  "evidenceArtifactIds": zod.array(zod.string().uuid()).min(1).max(prepareCmmcDocumentationPacketBodyFindingsItemEvidenceArtifactIdsMax)
+})).max(prepareCmmcDocumentationPacketBodyFindingsMax).optional(),
+  "attestFindingsReviewed": zod.boolean().optional(),
+  "zoContribution": zod.object({
+  "packetSha256": zod.string().regex(prepareCmmcDocumentationPacketBodyZoContributionPacketSha256RegExp),
+  "recommendations": zod.array(zod.object({
+  "controlId": zod.string(),
+  "text": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyZoContributionRecommendationsItemTextMax)
+})).max(prepareCmmcDocumentationPacketBodyZoContributionRecommendationsMax)
+}).optional()
+})
+
+export const PrepareCmmcDocumentationPacketResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * @summary Compile and retain local CMMC SSP and POAM drafts with an immutable evidence index
+ */
+export const createCmmcDocumentationBodyOrganizationMax = 160;
+
+export const createCmmcDocumentationBodySystemMax = 160;
+
+export const createCmmcDocumentationBodyBoundaryMax = 500;
+
+export const createCmmcDocumentationBodyClassificationMax = 120;
+
+export const createCmmcDocumentationBodyEvidenceArtifactIdsMax = 100;
+
+export const createCmmcDocumentationBodyImplementationsItemNarrativeMax = 4000;
+
+export const createCmmcDocumentationBodyImplementationsMax = 110;
+
+export const createCmmcDocumentationBodyFindingsItemWeaknessMax = 2000;
+
+export const createCmmcDocumentationBodyFindingsItemCorrectiveActionMax = 2000;
+
+export const createCmmcDocumentationBodyFindingsItemResponsibleOwnerMax = 160;
+
+export const createCmmcDocumentationBodyFindingsItemTargetDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createCmmcDocumentationBodyFindingsItemEvidenceArtifactIdsMax = 100;
+
+export const createCmmcDocumentationBodyFindingsMax = 110;
+
+export const createCmmcDocumentationBodyZoContributionPacketSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const createCmmcDocumentationBodyZoContributionRecommendationsItemTextMax = 4000;
+
+export const createCmmcDocumentationBodyZoContributionRecommendationsMax = 110;
+
+
+
+export const CreateCmmcDocumentationBody = zod.object({
+  "organization": zod.string().min(1).max(createCmmcDocumentationBodyOrganizationMax),
+  "system": zod.string().min(1).max(createCmmcDocumentationBodySystemMax),
+  "boundary": zod.string().min(1).max(createCmmcDocumentationBodyBoundaryMax),
+  "classification": zod.string().min(1).max(createCmmcDocumentationBodyClassificationMax),
+  "evidenceArtifactIds": zod.array(zod.string().uuid()).min(1).max(createCmmcDocumentationBodyEvidenceArtifactIdsMax),
+  "implementations": zod.array(zod.object({
+  "controlId": zod.string(),
+  "narrative": zod.string().min(1).max(createCmmcDocumentationBodyImplementationsItemNarrativeMax)
+})).max(createCmmcDocumentationBodyImplementationsMax).optional(),
+  "findings": zod.array(zod.object({
+  "controlId": zod.string(),
+  "weakness": zod.string().min(1).max(createCmmcDocumentationBodyFindingsItemWeaknessMax),
+  "correctiveAction": zod.string().min(1).max(createCmmcDocumentationBodyFindingsItemCorrectiveActionMax),
+  "responsibleOwner": zod.string().min(1).max(createCmmcDocumentationBodyFindingsItemResponsibleOwnerMax),
+  "targetDate": zod.string().regex(createCmmcDocumentationBodyFindingsItemTargetDateRegExp),
+  "evidenceArtifactIds": zod.array(zod.string().uuid()).min(1).max(createCmmcDocumentationBodyFindingsItemEvidenceArtifactIdsMax)
+})).max(createCmmcDocumentationBodyFindingsMax).optional(),
+  "attestFindingsReviewed": zod.boolean().optional(),
+  "zoContribution": zod.object({
+  "packetSha256": zod.string().regex(createCmmcDocumentationBodyZoContributionPacketSha256RegExp),
+  "recommendations": zod.array(zod.object({
+  "controlId": zod.string(),
+  "text": zod.string().min(1).max(createCmmcDocumentationBodyZoContributionRecommendationsItemTextMax)
+})).max(createCmmcDocumentationBodyZoContributionRecommendationsMax)
+}).optional()
+})
+
+export const CreateCmmcDocumentationResponse = zod.record(zod.string(), zod.unknown())
+
+
+export const ExportCmmcEvidenceIndexParams = zod.object({
+  "workspaceId": zod.coerce.string()
+})
+
+export const ExportCmmcEvidenceIndexResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
  * @summary List the authenticated owner's governance report workspaces
  */
 
@@ -6385,4 +7381,128 @@ export const ExecuteGuardianGovernorValidationResponse = zod.object({
   "leaseId": zod.string(),
   "executionReceiptId": zod.number().int(),
   "executionReceiptHash": zod.string()
+})
+
+
+/**
+ * @summary Check a retained source reference without accepting evidence
+ */
+export const qualifyNuclearEvidenceCollectionBodyProjectIdMax = 9007199254740991;
+
+export const qualifyNuclearEvidenceCollectionBodySystemMax = 160;
+
+export const qualifyNuclearEvidenceCollectionBodyAssetMax = 128;
+
+export const qualifyNuclearEvidenceCollectionBodyControlCandidateMax = 128;
+
+export const qualifyNuclearEvidenceCollectionBodySourceRecordMax = 160;
+
+export const qualifyNuclearEvidenceCollectionBodyPilotSystemIdMax = 9007199254740991;
+
+export const qualifyNuclearEvidenceCollectionBodyRequirementIdMax = 9007199254740991;
+
+
+
+export const QualifyNuclearEvidenceCollectionBody = zod.object({
+  "projectId": zod.number().int().min(1).max(qualifyNuclearEvidenceCollectionBodyProjectIdMax),
+  "system": zod.string().min(1).max(qualifyNuclearEvidenceCollectionBodySystemMax),
+  "asset": zod.string().min(1).max(qualifyNuclearEvidenceCollectionBodyAssetMax),
+  "controlCandidate": zod.string().min(1).max(qualifyNuclearEvidenceCollectionBodyControlCandidateMax),
+  "sourceClass": zod.enum(['cmmc-collector', 'site-command-center-cm', 'nucleus-field', 'pi-telemetry-v1', 'governance-approval', 'verified-legal-audit-pack', 'calculator', 'fpe', 'advisory-ai']),
+  "sourceRecord": zod.string().min(1).max(qualifyNuclearEvidenceCollectionBodySourceRecordMax),
+  "pilotSystemId": zod.number().int().min(1).max(qualifyNuclearEvidenceCollectionBodyPilotSystemIdMax).optional(),
+  "requirementId": zod.number().int().min(1).max(qualifyNuclearEvidenceCollectionBodyRequirementIdMax).optional()
+})
+
+export const QualifyNuclearEvidenceCollectionResponse = zod.object({
+  "schema": zod.literal("nuclear-evidence-collection-qualification/v1"),
+  "projectId": zod.number().int(),
+  "pilotSystemId": zod.number().int(),
+  "requirementId": zod.number().int(),
+  "checkedAt": zod.date(),
+  "state": zod.enum(['READY_TO_SUBMIT', 'BLOCKED']),
+  "sourceClass": zod.string(),
+  "sourceRecord": zod.string(),
+  "sourceSha256": zod.string().nullable(),
+  "diagnostic": zod.string().nullable(),
+  "qualificationScope": zod.literal("BROKER_SOURCE_REFERENCE_CHECKS"),
+  "byteLevelVerification": zod.literal("NOT_ESTABLISHED_BY_THIS_CHECK"),
+  "nativeExecutionAttestation": zod.literal("NOT_ESTABLISHED_BY_THIS_CHECK"),
+  "independentAcceptance": zod.literal("NOT_ACCEPTED"),
+  "mathematicalQualification": zod.literal("NOT_EVALUATED"),
+  "decisionAdmission": zod.literal("NOT_AUTHORIZED"),
+  "certification": zod.literal(false)
+})
+
+
+/**
+ * @summary Read the latest retained project-scoped receiver check
+ */
+export const getEngineeringReceiverQualificationPathProjectIdMax = 2147483647;
+
+
+
+export const GetEngineeringReceiverQualificationParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1).max(getEngineeringReceiverQualificationPathProjectIdMax)
+})
+
+export const GetEngineeringReceiverQualificationResponse = zod.object({
+  "qualification": zod.union([zod.object({
+  "schema": zod.enum(['gp-engineering-receiver-qualification/v1']),
+  "projectId": zod.number().int(),
+  "checkedAt": zod.date(),
+  "contractVersion": zod.enum(['gp-engineering-evidence/v1']),
+  "state": zod.enum(['BLOCKED', 'CONTRACT_CONFIRMED_AWAITING_CUSTODY']),
+  "qualified": zod.literal(false),
+  "checks": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['PASS', 'FAIL', 'NOT_RUN']),
+  "detail": zod.string()
+})),
+  "probe": zod.enum(['SIGNED_READ_ONLY_CAPABILITIES']),
+  "evidenceShared": zod.literal(false),
+  "decisionAdmission": zod.enum(['NOT_AUTHORIZED']),
+  "nextStep": zod.string()
+}),zod.null()]),
+  "receiptId": zod.number().int().nullable()
+})
+
+
+/**
+ * Does not activate a channel or qualify custody. Requires current project ownership or verified administrator access.
+ * @summary Check signed GP receiver capabilities without sending evidence
+ */
+export const qualifyEngineeringEvidenceReceiverPathProjectIdMax = 2147483647;
+
+
+
+export const QualifyEngineeringEvidenceReceiverParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1).max(qualifyEngineeringEvidenceReceiverPathProjectIdMax)
+})
+
+export const QualifyEngineeringEvidenceReceiverBody = zod.object({
+
+})
+
+export const QualifyEngineeringEvidenceReceiverResponse = zod.object({
+  "qualification": zod.union([zod.object({
+  "schema": zod.enum(['gp-engineering-receiver-qualification/v1']),
+  "projectId": zod.number().int(),
+  "checkedAt": zod.date(),
+  "contractVersion": zod.enum(['gp-engineering-evidence/v1']),
+  "state": zod.enum(['BLOCKED', 'CONTRACT_CONFIRMED_AWAITING_CUSTODY']),
+  "qualified": zod.literal(false),
+  "checks": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['PASS', 'FAIL', 'NOT_RUN']),
+  "detail": zod.string()
+})),
+  "probe": zod.enum(['SIGNED_READ_ONLY_CAPABILITIES']),
+  "evidenceShared": zod.literal(false),
+  "decisionAdmission": zod.enum(['NOT_AUTHORIZED']),
+  "nextStep": zod.string()
+}),zod.null()]),
+  "receiptId": zod.number().int().nullable()
 })

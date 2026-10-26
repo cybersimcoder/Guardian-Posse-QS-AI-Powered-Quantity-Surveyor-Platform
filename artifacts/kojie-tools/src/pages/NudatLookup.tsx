@@ -80,7 +80,7 @@ export default function NudatLookup() {
     <>
       <SiteMeta
         title="NuDat Isotope Lookup — Decay Data, Gamma Energies, Half-Life · Kojie Tools"
-        description="Free isotope lookup for radiation protection and health physics. Provides half-life, decay mode, gamma energies and intensities, and daughter products for over 3,000 nuclides — sourced from the NNDC NuDat 3 evaluated nuclear database."
+        description="Licensed isotope lookup for radiation protection and health physics. Provides half-life, decay mode, gamma energies and intensities, and daughter products for over 3,000 nuclides — sourced from the NNDC NuDat 3 evaluated nuclear database."
         keywords="NuDat lookup, isotope decay data, gamma energy table, half life calculator, nuclear data, NNDC, radioisotope properties"
         path="/nudat-lookup"
         jsonLd={{
@@ -99,7 +99,7 @@ export default function NudatLookup() {
         {/* Header */}
         <div className="space-y-2">
           <p className="text-[13px] font-mono text-primary tracking-widest uppercase flex items-center gap-2">
-            <Atom className="w-3 h-3" /> Free Tool · No Login Required · Live IAEA Data
+            <Atom className="w-3 h-3" /> Licensed Calculator Bundle · Live IAEA Data
           </p>
           <h1 className="text-3xl font-display font-bold tracking-tight" style={{ fontVariant: "small-caps" }}>
             NuDat Live Nuclear Database

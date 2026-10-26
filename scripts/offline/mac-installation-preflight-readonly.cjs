@@ -3,7 +3,7 @@
 const fs = require("node:fs"), path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const SOURCE_REFERENCE = "d822ad8615a540bb4f8da738d6a73b54e78efbf1";
-const PRODUCTS = ["guardian-qs", "api-server", "atombeam-grid", "ai-governance-evidence",
+const PRODUCTS = ["guardian-qs", "api-server", "guardianposse-grid", "ai-governance-evidence",
   "guardian-crm", "kojie-talent-scout", "kojie-tools", "forward-plan-engine",
   "verified-legal-ai", "sovereign-wl-composer", "lsoa-desktop-agent",
   "bfs-recruiter-guide-reference"];

@@ -4,13 +4,14 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { pool } from "@workspace/db";
-import { PCM4_AUTHORITY_DDL } from "./pcm4CodebookAuthority.js";
+import { PCM4_AUTHORITY_DDL, authorityDocument, setAuthorityDocument, withPcm4Authority } from "./pcm4CodebookAuthority.js";
 import {
   buildGcqCodebook,
   deterministicSyntheticBytes,
 } from "@guardian-posse/nucleus-sdk";
 import { Pcm4CodebookRegistry } from "./pcm4CodebookRegistry.js";
-import { Pcm4CodebookAcceptanceRegistry } from "./pcm4CodebookAcceptance.js";
+import { Pcm4CodebookAcceptanceRegistry, type Pcm4AcceptanceCase, type Pcm4AcceptanceRecord } from "./pcm4CodebookAcceptance.js";
+import { acceptancePreimage, precisionCasePasses } from "./pcm4CodebookEligibility.js";
 
 const originalValues = {
   scope: process.env.PCM4_AUTHORITY_SCOPE,
@@ -87,6 +88,44 @@ afterEach(() => {
 });
 
 describe("PCM4 Codebook workload acceptance", () => {
+  it("a valid independent signature cannot make failed precision evidence pass", async () => {
+    const { artifact, acceptancePrivateKey } = await fixture();
+    const registry = new Pcm4CodebookAcceptanceRegistry();
+    const run = await registry.run({
+      artifactDigest: artifact.artifactDigest, workloadId: "precision-negative",
+      cases: [{ caseId: "actual-bytes", bytes: Buffer.from("repeatable-input") }],
+      actor: "runner@gpcybersecurity.com",
+    });
+    const failed = structuredClone(run);
+    failed.cases[0]!.precision!.encodingRepeatable = false;
+    // Simulate a corrupt projection still asserting success and an authority
+    // signing its actual failed preimage. Neither must override the predicate.
+    failed.passed = true;
+    failed.acceptanceDigest = crypto.createHash("sha256").update(acceptancePreimage(failed)).digest("hex");
+    const message = Buffer.from(`pcm4-codebook-acceptance-v1:${failed.acceptanceDigest}`);
+    const signature = crypto.sign(null, message, acceptancePrivateKey);
+    expect(crypto.verify(null, message, crypto.createPublicKey(acceptancePrivateKey), signature)).toBe(true);
+    await withPcm4Authority("precision-negative-fixture", () => {
+      const state = authorityDocument<{ records: Pcm4AcceptanceRecord[] }>("acceptance");
+      state.records.push(failed);
+      setAuthorityDocument("acceptance", state);
+    });
+    await expect(registry.attest(failed.acceptanceDigest, signature.toString("base64"),
+      "independent-reviewer@gpcybersecurity.com")).rejects.toThrow(/failed or altered.*precision/);
+  });
+
+  it("rejects oversized aggregate work before resolving a Codebook or running the codec", async () => {
+    const registry = new Pcm4CodebookAcceptanceRegistry();
+    await expect(registry.run({
+      artifactDigest: "0".repeat(64), workloadId: "bounded-workload",
+      actor: "runner@gpcybersecurity.com",
+      cases: [
+        { caseId: "first", bytes: Buffer.alloc(6 * 1024 * 1024) },
+        { caseId: "second", bytes: Buffer.alloc(6 * 1024 * 1024) },
+      ],
+    })).rejects.toThrow(/10 MiB in total/);
+  });
+
   it("records no workload bytes and accepts an independently signed exact run", async () => {
     const { artifact, acceptancePrivateKey, codebookRegistry } = await fixture();
     const registry = new Pcm4CodebookAcceptanceRegistry();
@@ -102,6 +141,23 @@ describe("PCM4 Codebook workload acceptance", () => {
 
     expect(run.passed).toBe(true);
     expect(run.cases[0]?.exact).toBe(true);
+    expect(run.cases[0]?.precision).toMatchObject({
+      schema: "nucleus-full-precision-v1", verified: true,
+      byteExact: true, encodingRepeatable: true, decodingRepeatable: true,
+      inputUnchanged: true, codebookUnchanged: true,
+      evidenceScope: "local-codec-execution-not-model-or-rtos-attestation",
+    });
+    const changed = structuredClone(run);
+    changed.cases[0]!.precision!.encodingRepeatable = false;
+    expect(precisionCasePasses(changed.cases[0]!)).toBe(false);
+    expect(crypto.createHash("sha256").update(acceptancePreimage(changed)).digest("hex"))
+      .not.toBe(run.acceptanceDigest);
+    const reordered = structuredClone(run);
+    reordered.cases[0]!.precision = Object.fromEntries(
+      Object.entries(reordered.cases[0]!.precision!).reverse(),
+    ) as NonNullable<Pcm4AcceptanceCase["precision"]>;
+    expect(crypto.createHash("sha256").update(acceptancePreimage(reordered)).digest("hex"))
+      .toBe(run.acceptanceDigest);
     expect(JSON.stringify(run)).not.toContain(exactBytes.toString("base64"));
     const exported = await registry.exportRecord(run.acceptanceDigest);
     expect(exported).toMatchObject({

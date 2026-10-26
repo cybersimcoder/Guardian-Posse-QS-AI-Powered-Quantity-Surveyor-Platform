@@ -57,8 +57,8 @@ function syntheticRunner(calls, failure, mutate) {
   };
 }
 test("two exact generated inputs accept only timestamp drift, record hashes, and preserve pinned originals", t => {
-  const names = ["artifacts/atombeam-grid/src/data/oscalExport.generated.json",
-    "artifacts/atombeam-grid/src/data/whitepaperSource.generated.json"];
+  const names = ["artifacts/guardianposse-grid/src/data/oscalExport.generated.json",
+    "artifacts/guardianposse-grid/src/data/whitepaperSource.generated.json"];
   const originals = {
     [names[0]]: JSON.stringify({ generatedAt: "2026-10-01T21:01:24Z", familyCount: 14, bytes: 56688 }, null, 2) + "\n",
     [names[1]]: JSON.stringify({ markdownSha256: "a".repeat(64), generatedAt: "2026-10-01T21:01:25Z" }, null, 2) + "\n",
@@ -85,9 +85,9 @@ test("two exact generated inputs accept only timestamp drift, record hashes, and
   assert.equal(result.productionReady, false);
 });
 test("generated stable-field edits and lookalike generated filenames still stop the builder", t => {
-  for (const name of ["artifacts/atombeam-grid/src/data/oscalExport.generated.json",
-    "artifacts/atombeam-grid/src/data/whitepaperSource.generated.json",
-    "artifacts/atombeam-grid/src/data/other.generated.json"]) {
+  for (const name of ["artifacts/guardianposse-grid/src/data/oscalExport.generated.json",
+    "artifacts/guardianposse-grid/src/data/whitepaperSource.generated.json",
+    "artifacts/guardianposse-grid/src/data/other.generated.json"]) {
     const before = JSON.stringify({ generatedAt: "2026-10-01T21:01:24Z", sourceHash: "a".repeat(64) }, null, 2) + "\n";
     const f = fixture(t, { [name]: before });
     let caught;
