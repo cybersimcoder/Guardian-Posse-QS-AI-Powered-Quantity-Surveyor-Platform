@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "7ad8e837172fee176d62c9cf9357a0e51a96f02c",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "0fc7d017b6a74d557b8ce195a8faa9db605c16a3484fbae33bb29dc1e5853382",
+  "inventorySha256": "0acac53400c0d56f6a8ac83df7a07e14f177bb7e494961a84c1facd6b59d0b2c",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -26645,8 +26645,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/pages/ObserverPossessionPanel.test.tsx",
       "mode": "100644",
-      "bytes": 10835,
-      "sha256": "b2dba8427cae396161206657ad196cc4d48f35597cdee44430789e2e0ed45ee6"
+      "bytes": 10928,
+      "sha256": "1fdd3e6fbd2cd519918c1dc877b41859f5d73431dcf8b272b0b8d9644d8cd549"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/ObserverPossessionPanel.tsx",
