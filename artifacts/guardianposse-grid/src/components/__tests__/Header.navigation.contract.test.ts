@@ -42,7 +42,20 @@ describe("Header navigation contract", () => {
     expect(source).not.toContain("heading: 'Vertical ROI'");
     expect(source).not.toContain("href: '/ato-roi-calculator'");
     expect(source).toContain("label: 'Full Hub Install & Verify'");
-    expect(source).toMatch(/href: '\/kojie-hub',\s*external: true/);
-    expect(source).toMatch(/href: '\/lsoa'.*external: true/);
+    expect(source).toMatch(/href: '\/full-hub-install',\s*external: true/);
+    expect(source).toMatch(/href: '\/sovereign-desktop-agent'.*external: true/);
+  });
+
+  it("links installation entries to existing root-mounted QS routes, not retired aliases", () => {
+    const qsRouter = fs.readFileSync(path.resolve("../guardian-qs/src/App.tsx"), "utf8");
+    const tools = source.slice(source.indexOf("id: 'tools'"), source.indexOf("id: 'pi'"));
+    for (const destination of ["/full-hub-install", "/sovereign-desktop-agent"]) {
+      expect(qsRouter).toContain(`<Route path="${destination}"`);
+      expect(tools).toContain(`href: '${destination}'`);
+    }
+    expect(tools).not.toMatch(/href: '\/(?:kojie-hub|lsoa)'/);
+    expect(tools.match(/href: '\/full-hub-install'/g)).toHaveLength(2);
+    // Both desktop and mobile use full-navigation anchors for these sibling-app entries.
+    expect(source.match(/const El = isCrossArtifact \? 'a' : Link/g)).toHaveLength(2);
   });
 });

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "5940b65b3645f149fae426869f644a8e60653c77",
+  "workspaceCommit": "b9421a508d754dff6c95ff3b111aa3a213aca41a",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "09d55d4e0e3a2952c7ca52c8044669b3b0b206fcac1756634d2fe06ceba13cf1",
+  "inventorySha256": "ed81eb327ad4d5be76f5c0fad68789d82246fd20d58c3c7ed8c8f6e6db939c46",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -17,8 +17,8 @@
     {
       "path": ".agents/skills/sovereign-installation/SKILL.md",
       "mode": "100644",
-      "bytes": 6946,
-      "sha256": "339f687f0e2780dcc4c98f2492640100892e831ce8f28dfed589c4db55a47f83"
+      "bytes": 7500,
+      "sha256": "b181ee4171e5a3decc0006c8fc50abe35963b1497d452a553febfacdd2bf369c"
     },
     {
       "path": ".dockerignore",
@@ -22067,8 +22067,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/components/__tests__/Header.navigation.contract.test.ts",
       "mode": "100644",
-      "bytes": 2300,
-      "sha256": "dac9eb2271a6c80fcd46d83dc999922d2a9241a4e612b24862636b1fca970836"
+      "bytes": 3137,
+      "sha256": "604c82b23b9f9e51b7a23c9689d87b71d0663baf00db3baaca51b794965f3dfe"
     },
     {
       "path": "artifacts/guardianposse-grid/src/components/AIGovAmbient.tsx",
@@ -22265,8 +22265,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/components/Header.tsx",
       "mode": "100644",
-      "bytes": 35637,
-      "sha256": "9ca61248916268e448562de3840ebe34c9dbb2e961302b9dbf9e2afc900dfe12"
+      "bytes": 35665,
+      "sha256": "a1dfc5ecd7e7dd53fb6394bd4befd680411cde813b99a0c7f0b92e6f5e74281c"
     },
     {
       "path": "artifacts/guardianposse-grid/src/components/Hero.tsx",
@@ -45389,8 +45389,8 @@
     {
       "path": "scripts/offline/HUB-INSTALLATION-RUNBOOK.md",
       "mode": "100644",
-      "bytes": 16959,
-      "sha256": "3a5707457a8e07c7e3c808e8cc6d18ea5257eb1dafdbbca88cad5356e99ec7f5"
+      "bytes": 18183,
+      "sha256": "7c0f781662465d463b3eb82b9af39c3170b3fc08af447a1ab3ad51c0e8d5bf43"
     },
     {
       "path": "scripts/offline/HUB-START.md",
@@ -48932,5 +48932,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Full current source refresh for fresh installs, including Pi 1 VeriGate, hosted GP_RTOS checks and approved Zod/MSAL security upgrades; pending checked master merge"
+  "changeScope": "Full current source refresh, approved Zod/MSAL security upgrades, corrected Hub and desktop-agent setup links, navigation regressions and consolidated installation guidance; pending checked master merge"
 }

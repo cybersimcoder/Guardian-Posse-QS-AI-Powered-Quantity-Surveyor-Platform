@@ -37,7 +37,7 @@ const NAV_MENUS: NavMenu[] = [
     featured: {
       label: 'Full Hub Install & Verify',
       sub: 'Read-only check first, approved install or update, then verification and recovery evidence',
-      href: '/kojie-hub',
+      href: '/full-hub-install',
       external: true,
       color: '#00FFC8',
     },
@@ -48,8 +48,8 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Install & Setup',
           items: [
-            { label: 'Full Hub Install & Verify', href: '/kojie-hub', desc: 'Existing install vs fresh install, read-only check, approved install or update, verification, recovery', external: true },
-            { label: 'Desktop Agent Setup',       href: '/lsoa',      desc: 'Desktop agent setup — Hub URL is the API listener (/api), never the UI port', external: true },
+            { label: 'Full Hub Install & Verify', href: '/full-hub-install', desc: 'Existing install vs fresh install, read-only check, approved install or update, verification, recovery', external: true },
+            { label: 'Desktop Agent Setup',       href: '/sovereign-desktop-agent', desc: 'Desktop agent setup — Hub URL is the API listener (/api), never the UI port', external: true },
           ],
         },
       ],
