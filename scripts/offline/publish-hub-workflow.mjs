@@ -20,9 +20,10 @@ for (const [source,name] of [
   [new URL("../../config/hub-installation-contract.json",import.meta.url),"hub-installation-contract.json"],
   [new URL("./HUB-INSTALLATION-RUNBOOK.md",import.meta.url),"HUB-INSTALLATION-RUNBOOK.md"],
   [new URL("./DATA-CENTER-PCM-PATHS.md",import.meta.url),"DATA-CENTER-PCM-PATHS.md"],
+  [new URL("../../docs/offline-edition/DAILY_OPERATOR_SOP.md",import.meta.url),"DAILY-OPERATOR-SOP.md"],
 ]) fs.copyFileSync(source,new URL(name,target));
 const hashes = {};
-for (const name of ["hub-workflow.mjs","hub-installation-contract.json","HUB-INSTALLATION-RUNBOOK.md","DATA-CENTER-PCM-PATHS.md"]) {
+for (const name of ["hub-workflow.mjs","hub-installation-contract.json","HUB-INSTALLATION-RUNBOOK.md","DATA-CENTER-PCM-PATHS.md","DAILY-OPERATOR-SOP.md"]) {
   hashes[name] = createHash("sha256").update(fs.readFileSync(new URL(name,target))).digest("hex");
 }
 fs.writeFileSync(new URL("hub-workflow-checksums.json",target),JSON.stringify({kind:"checksums-not-signatures",files:hashes},null,2)+"\n");

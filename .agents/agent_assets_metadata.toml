@@ -2790,3 +2790,17 @@ mtime_ms = 1792894430858
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b4efbc9a-bdc9-4d6d-9f7a-cd83c217a790/e72dd304-0338-47e6-a51e-09170bcaf802"
 storage_version_token = "1792894586242563"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "2pYcCzep5eUHq_WnEK-nE"
+uri = "file://generated-artifacts/daily-operator-sop.html"
+type = "html"
+title = "Daily Operator SOP — Installed Production System"
+description = "Printable white-label procedure: cold start, daily checks, ten fault-recovery procedures, authorized service start, shutdown and shift handover. Includes a site-specific administrator handover card. Open and use Print / Save as PDF."
+logical_id = "06f71a6c-b46c-4d19-8ecc-e90ec5b01c82"
+content_hash = "sha256:47d1b322bfe6fe95108e336916401b340a0de71aeafd43566856a481dc676221"
+size = 29334
+mtime_ms = 1792983009355
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/06f71a6c-b46c-4d19-8ecc-e90ec5b01c82/fe5a61e0-cb53-40bc-b4d5-2a6892e85a45"
+storage_version_token = "1792983071082214"
+content_type = "text/html"

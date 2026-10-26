@@ -1,5 +1,11 @@
 # Guardian Posse — consolidated native installation and activation
 
+For a commissioned white-label installation's daily cold start, system checks,
+bounded recovery and handover, use
+`docs/offline-edition/DAILY_OPERATOR_SOP.md`. The distributed toolkit includes
+the same procedure as [DAILY-OPERATOR-SOP.md](DAILY-OPERATOR-SOP.md).
+Installation, migration and daily operation are separate procedures.
+
 ## Browser entry points and navigation checks
 
 Kojie Hub's primary installation scope is **MacBook Pro with the retained

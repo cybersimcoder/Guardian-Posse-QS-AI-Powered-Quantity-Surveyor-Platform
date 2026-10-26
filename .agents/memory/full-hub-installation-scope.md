@@ -77,6 +77,21 @@ as incomplete instead of adding unrestricted authentication bypasses.
 
 ## Primary Hub choices and installation discovery
 
+## Daily production operation is separate from installation
+
+The daily operator SOP assumes an installed, commissioned customer white-label
+system starting from approved power-off. Cover ordered startup, daily evidence
+checks, bounded safe recovery and handover; installation is not daily repair.
+
+**Why:** The user requested precise daily instructions for an operator, including
+how to start an already-installed production system and what to do when checks fail.
+
+**How to apply:** Require a completed site card with actual runtime, supervisor,
+URLs and delegated permissions. Preserve separate Pi roles and privileged approvals;
+never instruct operators to reinstall, reset identities or guess service names.
+
+## Hub installation discovery
+
 MacBook Pro with the retained decoder is the primary Hub design. Mac mini /
 Mac Studio-style customer hardware uses the same Mac installation family.
 Windows and Linux are expected platform-specific installation paths. Kojie Hub

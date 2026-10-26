@@ -1,5 +1,9 @@
 # Full native Mac Hub — KojieHub-linked applications and existing Pis
 
+**Already installed and commissioned?** Use
+[Daily Operator SOP — Cold Start, Checks and Fault Recovery](DAILY_OPERATOR_SOP.md).
+Daily operation does not rerun installation or dependency preparation.
+
 ## Delivery boundary
 
 Use the maintained `scripts/offline/install-mac-hub.sh` from an independently
