@@ -76,7 +76,7 @@ export default function SoilBearingCapacity() {
     <>
       <SiteMeta
         title="Soil Bearing Capacity Calculator — Terzaghi | Kojie.works"
-        description="Calculate ultimate and allowable soil bearing capacity using Terzaghi's bearing capacity equation for strip, square, and circular footings. Free civil geotechnical tool."
+        description="Calculate ultimate and allowable soil bearing capacity using Terzaghi's bearing capacity equation for strip, square, and circular footings. Licensed civil geotechnical tool."
         canonical={`${BASE_URL}/soil-bearing-capacity`}
       />
       <div className="min-h-screen bg-background text-foreground">

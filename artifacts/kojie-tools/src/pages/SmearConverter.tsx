@@ -170,7 +170,7 @@ export default function SmearConverter() {
     <>
       <SiteMeta
         title="Smear → Waste Class — Surface Activity to Ci/m³ | 10 CFR 61 | Nuclear D&D | Kojie"
-        description="Free smear (swipe) result converter for nuclear decommissioning. Converts surface activity in dpm/100cm² to volumetric concentration in Ci/m³ for 10 CFR 61 waste classification. Accounts for smear efficiency, contamination depth, and material density."
+        description="Licensed smear (swipe) result converter for nuclear decommissioning. Converts surface activity in dpm/100cm² to volumetric concentration in Ci/m³ for 10 CFR 61 waste classification. Accounts for smear efficiency, contamination depth, and material density."
         keywords="smear converter nuclear, swipe test dpm to Ci/m3, surface activity concentration calculator, nuclear smear efficiency, dpm 100cm2 to Ci m3, 10 CFR 61 waste classification input, radiological smear calculation"
         canonical="https://kojie.works/kojie-tools/smear-converter"
         jsonLd={[

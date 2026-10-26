@@ -117,6 +117,22 @@ set -a
 source "$ENV_FILE"
 set +a
 
+# Native startup selects local authority explicitly, regardless of retained
+# optional cloud settings. Do not edit settings or generate/rotate any key.
+export GP_AUTH_MODE="local"
+export VITE_GP_AUTH_MODE="$GP_AUTH_MODE"
+export VITE_CLERK_PUBLISHABLE_KEY=""
+export GP_LOCAL_OPERATOR_ACCESS="${GP_LOCAL_OPERATOR_ACCESS:-loopback}"
+export VITE_GP_LOCAL_OPERATOR_ACCESS="$GP_LOCAL_OPERATOR_ACCESS"
+case "$GP_LOCAL_OPERATOR_ACCESS" in
+  loopback|disabled) ;;
+  *) _err "Invalid local operator access configuration."; exit 2 ;;
+esac
+if [[ "$STATUS_ONLY" != "1" && -z "${SESSION_SECRET:-}" ]]; then
+  _err "Existing local session signing is not configured; startup stopped without changing accounts or keys."
+  exit 23
+fi
+
 PORT="${PORT:-8080}"
 GQS_PORT="${GQS_PORT:-5175}"
 GQS_BASE_PATH="${GQS_BASE_PATH:-/}"
@@ -270,17 +286,23 @@ _sep
 _info "Stage 4/6 — Guardian Posse API Server (all families)"
 
 if nc -z 127.0.0.1 "$PORT" 2>/dev/null; then
-  _ok "API server already running on port $PORT"
+  _warn "Existing API listener on port $PORT preserved. Its runtime identity and authentication mode are not verified; source changes have NOT been applied to that process."
 else
   _info "Building API server (if needed)…"
   cd "$REPO_ROOT"
-  pnpm --filter @workspace/api-server run build 2>/dev/null \
-    || _warn "Build step skipped or failed — will try running from source"
+  if ! pnpm --filter @workspace/api-server run build; then
+    _err "API build failed; refusing to launch a stale bundle."
+    exit 24
+  fi
+  if [[ ! -f "$REPO_ROOT/artifacts/api-server/dist/index.mjs" ]]; then
+    _err "Expected API entry dist/index.mjs is missing; startup stopped."
+    exit 24
+  fi
 
   _info "Starting API server on port $PORT…"
   start_logged api-server env NODE_ENV=production PORT="$PORT" \
     GP_AUTH_MODE="${GP_AUTH_MODE:-local}" GP_LOCAL_OPERATOR_ACCESS="${GP_LOCAL_OPERATOR_ACCESS:-loopback}" \
-    node "$REPO_ROOT/artifacts/api-server/dist/index.js"
+    node "$REPO_ROOT/artifacts/api-server/dist/index.mjs"
   disown
 
   _info "Waiting for API server health check…"

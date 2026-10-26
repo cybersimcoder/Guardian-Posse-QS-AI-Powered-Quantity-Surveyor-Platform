@@ -3,12 +3,12 @@
  * GP-#2190–#2199 (FAM-GPCR) · GP-NP-130
  */
 
-import { useState, useEffect, useCallback } from "react";
-import { useUser } from "@clerk/react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "wouter";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
-import { isOfflineMode } from "@/lib/authContext";
+import { useAuth } from "@/lib/authContext";
+import { councilApiUrl, councilResponse, councilSources } from "@/lib/govrnd-council";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import {
   Shield, GitMerge, AlertTriangle, CheckCircle,
@@ -92,10 +92,10 @@ function SectionHead({
 }
 
 const GOV_LINKS = [
-  { label: "Gov Agent Chain",     path: "/gov-agent-chain",         desc: "Where 8 specialized agents vote on every compliance decision",     color: "fuchsia", icon: <GitMerge size={14}/> },
-  { label: "AI Governor",         path: "/ai-governer",             desc: "Enforces governance rules for nuclear D&D AI recommendations",     color: "violet",  icon: <Shield size={14}/> },
-  { label: "Hive Mind",           path: "/govrnd-hive-mind",        desc: "12-agent orbital mesh — agents that watch each other for drift",   color: "blue",    icon: <Network size={14}/> },
-  { label: "Cross-Chain",         path: "/govrnd-cross-chain",      desc: "Integrity bridge — proves all chains agree on the same truth",     color: "cyan",    icon: <Lock size={14}/> },
+  { label: "Gov Agent Chain",     path: "/gov-agent-chain",         desc: "Review recorded agent proposals and votes",     color: "fuchsia", icon: <GitMerge size={14}/> },
+  { label: "AI Governor",         path: "/ai-governer",             desc: "Review project policies, authority and recorded decisions",     color: "violet",  icon: <Shield size={14}/> },
+  { label: "Hive Mind",           path: "/govrnd-hive-mind",        desc: "Review reported agent observations and drift",   color: "blue",    icon: <Network size={14}/> },
+  { label: "Cross-Chain",         path: "/govrnd-cross-chain",      desc: "Compare cross-chain records; shared bindings require verification",     color: "cyan",    icon: <Lock size={14}/> },
   { label: "Threat Analytics",    path: "/sovereign-threat",        desc: "Real-time threat signals correlated across your Pi fleet",         color: "orange",  icon: <AlertTriangle size={14}/> },
   { label: "Vulnerability Chain", path: "/sovereign-vulnerability", desc: "CVE lifecycle from discovery to patch attestation",                color: "red",     icon: <Zap size={14}/> },
   { label: "Config Management",   path: "/sovereign-config",        desc: "HMAC-sealed baselines — unauthorized changes trigger instant alert", color: "emerald", icon: <Activity size={14}/> },
@@ -116,8 +116,8 @@ const LINK_TEXT: Record<string, string> = {
 };
 
 export default function GovrndCouncilHub() {
-  const { user } = isOfflineMode ? { user: null } : useUser();
-  const clerkUserId = user?.id ?? null;
+  const auth = useAuth();
+  const clerkUserId = auth.authSource === "clerk" ? auth.userId : null;
   const [tab, setTab] = useState<Tab>("overview");
 
   const [bridges,   setBridges]   = useState<Bridge[]>([]);
@@ -128,6 +128,9 @@ export default function GovrndCouncilHub() {
   const [audit,     setAudit]     = useState<AuditEntry[]>([]);
   const [loading,   setLoading]   = useState(false);
   const [error,     setError]     = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const readController = useRef<AbortController | null>(null);
+  const actionController = useRef<AbortController | null>(null);
 
   const [dForm, setDForm] = useState({
     agent_id: "GGAC", verdict: "approve", council_epoch: "",
@@ -138,60 +141,105 @@ export default function GovrndCouncilHub() {
   const [gMsg,  setGMsg]  = useState<string | null>(null);
 
   const doFetch = useCallback(
-    (url: string, init?: RequestInit) => hubFetch(url, init ?? {}, clerkUserId),
-    [clerkUserId],
+    (url: string, init?: RequestInit) => {
+      if (!auth.isLoaded || !auth.isSignedIn || auth.apiSessionStatus !== "ready" || !auth.userId) {
+        return Promise.reject(Error("Verified API session required"));
+      }
+      return hubFetch(url, init ?? {}, clerkUserId);
+    },
+    [clerkUserId, auth.userId, auth.authSource, auth.isLoaded, auth.isSignedIn, auth.apiSessionStatus],
   );
 
   const loadAll = useCallback(async () => {
+    readController.current?.abort();
+    const controller = new AbortController();
+    readController.current = controller;
+    const timeout = setTimeout(() => controller.abort(), 15000);
     setLoading(true); setError(null);
+    setBridges([]); setCorrelate(null); setDecisions([]); setFeedback([]); setPending([]); setAudit([]);
     try {
-      const [bR, cR, decR, fbR, pendR, aR] = await Promise.all([
-        doFetch(`${API}api/gpcr/bridge-status`),
-        doFetch(`${API}api/gpcr/correlate`),
-        doFetch(`${API}api/gpcr/decisions`),
-        doFetch(`${API}api/gpcr/feedback`),
-        doFetch(`${API}api/scm/change-orders?status=pending`),
-        doFetch(`${API}api/gpcr/audit`),
-      ]);
-      if (bR.ok) setBridges((await bR.json() as { bridges: Bridge[] }).bridges);
-      if (cR.ok) setCorrelate(await cR.json() as Correlate);
-      if (decR.ok) setDecisions((await decR.json() as { decisions: Decision[] }).decisions);
-      if (fbR.ok) setFeedback((await fbR.json() as { feedback: Feedback[] }).feedback);
-      if (pendR.ok) setPending((await pendR.json() as { change_orders: PendingOrder[] }).change_orders);
-      if (aR.ok) setAudit((await aR.json() as { audit: AuditEntry[] }).audit);
-    } catch (e) { setError(String(e)); }
-    finally { setLoading(false); }
+      const errors: string[] = [];
+      await Promise.all(Object.entries(councilSources).map(async ([name, spec]) => {
+        try {
+          const raw = await councilResponse(await doFetch(councilApiUrl(API, spec.path), { signal: controller.signal }));
+          const value = spec.schema.parse(raw);
+          if (controller.signal.aborted) return;
+          if ("bridges" in value) setBridges(value.bridges);
+          else if ("gov_decisions_7d" in value) setCorrelate(value);
+          else if ("decisions" in value) setDecisions(value.decisions);
+          else if ("feedback" in value) setFeedback(value.feedback);
+          else if ("change_orders" in value) setPending(value.change_orders);
+          else if ("audit" in value) setAudit(value.audit);
+        } catch (e) {
+          errors.push(`${name}: ${e instanceof Error && /HTTP \d{3}/.test(e.message) ? e.message : "source unavailable or invalid"}`);
+        }
+      }));
+      if (readController.current === controller) {
+        setError(controller.signal.aborted ? "Council read timed out; partial reads are not a complete snapshot." : errors.length ? errors.join(" · ") : null);
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (readController.current === controller) setLoading(false);
+    }
   }, [doFetch]);
 
-  useEffect(() => { void loadAll(); }, [loadAll]);
+  useEffect(() => {
+    setDMsg(null); setGMsg(null); setBusy(false);
+    void loadAll();
+    const poll = setInterval(() => void loadAll(), 30000);
+    return () => {
+      clearInterval(poll);
+      readController.current?.abort();
+      readController.current = null;
+      actionController.current?.abort();
+      actionController.current = null;
+    };
+  }, [loadAll]);
+
+  const mutate = async (path: string, body: unknown, message: (value: string) => void) => {
+    if (actionController.current) return;
+    const controller = new AbortController();
+    actionController.current = controller;
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    setBusy(true); message("");
+    try {
+      const raw = await councilResponse(await doFetch(councilApiUrl(API, path), {
+        method: "POST", signal: controller.signal, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }));
+      if (controller.signal.aborted) throw Error("Action confirmation timed out; outcome unknown. Review audit evidence before retrying.");
+      message(raw && typeof raw === "object" && "message" in raw && typeof raw.message === "string"
+        ? raw.message : "API accepted the request; independently review its recorded outcome.");
+      await loadAll();
+    } catch (e) {
+      if (actionController.current === controller) message(controller.signal.aborted
+        ? "Action confirmation timed out; outcome unknown. Review audit evidence before retrying."
+        : `Action not confirmed: ${e instanceof Error ? e.message : "request failed"}. Review audit evidence before retrying.`);
+    } finally {
+      clearTimeout(timeout);
+      if (actionController.current === controller) { actionController.current = null; setBusy(false); }
+    }
+  };
 
   const registerDecision = async () => {
-    if (!dForm.agent_id) { setDMsg("agent_id required"); return; }
-    const r = await doFetch(`${API}api/gpcr/decision`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...dForm, ai_confidence: parseFloat(dForm.ai_confidence) }),
-    });
-    const d = await r.json() as Record<string, unknown>;
-    setDMsg(r.ok ? String(d["message"]) : String(d["error"]));
-    if (r.ok) await loadAll();
+    const confidence = Number(dForm.ai_confidence);
+    if (!dForm.agent_id.trim() || !dForm.rationale.trim() || !dForm.ai_confidence.trim() ||
+        !Number.isFinite(confidence) || confidence < 0 || confidence > 1) {
+      setDMsg("Agent, rationale and a confidence from 0 to 1 are required."); return;
+    }
+    await mutate("/gpcr/decision", { ...dForm, ai_confidence: confidence }, setDMsg);
   };
 
   const councilVote = async () => {
-    if (!gForm.change_id) { setGMsg("change_id required"); return; }
-    const r = await doFetch(`${API}api/gpcr/scm-gate/${gForm.change_id}`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ verdict: gForm.verdict, rationale: gForm.rationale, agent_id: "GGAC" }),
-    });
-    const d = await r.json() as Record<string, unknown>;
-    setGMsg(r.ok ? String(d["message"]) : String(d["error"]));
-    if (r.ok) await loadAll();
+    const id = Number(gForm.change_id);
+    if (!/^[1-9]\d*$/.test(gForm.change_id) || !Number.isSafeInteger(id) || !gForm.rationale.trim()) {
+      setGMsg("A positive integer change ID and rationale are required."); return;
+    }
+    await mutate(`/gpcr/scm-gate/${id}`, { verdict: gForm.verdict, rationale: gForm.rationale, agent_id: "GGAC" }, setGMsg);
   };
 
   const dispatch = async (id: number) => {
-    await doFetch(`${API}api/gpcr/decisions/${id}/dispatch`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
-    });
-    await loadAll();
+    await mutate(`/gpcr/decisions/${id}/dispatch`, {}, setDMsg);
   };
 
   const TABS: { id: Tab; label: string; badge?: number }[] = [
@@ -206,7 +254,7 @@ export default function GovrndCouncilHub() {
     <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
       <ClusterAdminReport
         pageTitle="Gov^rnd Council"
-        adminEmail={user?.primaryEmailAddress?.emailAddress}
+        adminEmail={auth.userEmail ?? undefined}
         getData={() => [
           { title: "Gov^rnd Council Summary", rows: [
             { label: "Bridge Records", value: (bridges ?? []).length },
@@ -234,18 +282,18 @@ export default function GovrndCouncilHub() {
         </div>
         <h1 className="text-3xl font-bold text-white mb-2">Gov^rnd Council</h1>
         <p className="text-base text-slate-200 font-medium max-w-2xl mb-2">
-          The single place where every AI governance decision is voted on, sealed, and made auditable.
+          Guardian Posse · AI Governance — council review, recorded decisions and source checks.
         </p>
         <p className="text-sm text-slate-400 max-w-2xl mb-4 leading-relaxed">
-          Without a council, agent decisions scatter across systems with no accountability trail.
-          Here every verdict is cryptographically sealed (CRTA), automatically fans out to your
-          threat and config chains, and creates an unbreakable paper trail that any regulator can verify.
+          A connected bridge means its database query succeeded, not that an operation was delivered,
+          approved or independently verified. Dispatch is an explicit privileged request; review its
+          recorded outcome before treating a downstream action as complete. Regulatory references below
+          are candidate mappings, not approved project requirements or compliance findings.
         </p>
         <div className="flex flex-wrap gap-1.5">
           {[
             { label: "NIST AI RMF GOVERN 1.1", color: "fuchsia" },
             { label: "NIST AI RMF MANAGE 2.2", color: "fuchsia" },
-            { label: "EO 14110 §5",             color: "violet" },
             { label: "EU AI Act Art. 14",        color: "blue" },
             { label: "NIST CA-7",               color: "slate" },
             { label: "CMMC CA.L2-3.12.3",       color: "slate" },
@@ -283,6 +331,8 @@ export default function GovrndCouncilHub() {
         </button>
       </div>
 
+      {dMsg && <p role="status" className="mb-4 rounded border border-fuchsia-800 p-3 text-sm text-slate-200">{dMsg}</p>}
+      {gMsg && <p role="status" className="mb-4 rounded border border-violet-800 p-3 text-sm text-slate-200">{gMsg}</p>}
       {error && (
         <div className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm">
           ⚠ {error}
@@ -312,6 +362,7 @@ export default function GovrndCouncilHub() {
             </div>
           )}
 
+          <Link href="/hub-governance" className="inline-block text-xs text-cyan-300 underline">Operator View · Nucleus, codebooks, VeriGate and requirement checkpoints</Link>
           {/* Chain Connection Status */}
           <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-5">
             <SectionHead
@@ -338,7 +389,7 @@ export default function GovrndCouncilHub() {
               ))}
               {bridges.length === 0 && !loading && (
                 <div className="col-span-4 text-slate-500 text-xs text-center py-4">
-                  No chain data yet — connect the API server to see live bridge status
+                  Bridge source unavailable or not yet read. No connection or empty-ledger result is inferred.
                 </div>
               )}
             </div>
@@ -371,11 +422,10 @@ export default function GovrndCouncilHub() {
                 placeholder="rationale"
                 className="bg-[#0e0e18] border border-[#2a2a3a] rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-600 focus:border-fuchsia-500/50 focus:outline-none" />
             </div>
-            <button onClick={registerDecision}
+            <button onClick={registerDecision} disabled={busy}
               className="px-5 py-2.5 text-sm font-semibold bg-fuchsia-600/20 border border-fuchsia-500/50 text-fuchsia-300 rounded-xl hover:bg-fuchsia-600/30 hover:border-fuchsia-400/70 transition-colors">
               Register Decision →
             </button>
-            {dMsg && <p className="mt-2 text-sm text-slate-300">{dMsg}</p>}
           </div>
 
           {/* Gov^rnd Network */}
@@ -436,7 +486,7 @@ export default function GovrndCouncilHub() {
                     <td className="px-3 py-2.5 text-slate-400 text-[9px] truncate max-w-[50px]" title={d.crta_hash}>{d.crta_hash.slice(0,10)}…</td>
                     <td className="px-3 py-2.5">
                       {!d.dispatched_at && (
-                        <button onClick={() => dispatch(d.id)}
+                        <button onClick={() => dispatch(d.id)} disabled={busy}
                           className="text-[11px] text-fuchsia-300 hover:text-fuchsia-200 font-semibold border border-fuchsia-500/30 px-2 py-0.5 rounded hover:bg-fuchsia-500/10 transition-colors">
                           Dispatch →
                         </button>
@@ -478,11 +528,10 @@ export default function GovrndCouncilHub() {
                 placeholder="rationale (required for audit)"
                 className="bg-[#0e0e18] border border-[#2a2a3a] rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-600 focus:border-violet-500/50 focus:outline-none" />
             </div>
-            <button onClick={councilVote}
+            <button onClick={councilVote} disabled={busy}
               className="px-5 py-2.5 text-sm font-semibold bg-violet-600/20 border border-violet-500/50 text-violet-300 rounded-xl hover:bg-violet-600/30 hover:border-violet-400/70 transition-colors">
               Submit Council Verdict →
             </button>
-            {gMsg && <p className="mt-2 text-sm text-slate-300">{gMsg}</p>}
           </div>
 
           <div className="bg-[#161620] border border-[#2a2a3a] rounded-xl overflow-hidden">

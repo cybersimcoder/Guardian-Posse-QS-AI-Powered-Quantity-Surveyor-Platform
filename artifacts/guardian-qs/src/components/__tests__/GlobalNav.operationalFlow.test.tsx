@@ -13,8 +13,8 @@ describe("GlobalNav — operational flow curation", () => {
       "② Assess Field Compliance",
       "③ Calculate & Plan Work",
       "④ Run Specialist Tools",
-      "① Prepare & Install — complete in order",
-      "④ Post-Install Monitoring",
+      "Observe current systems",
+      "Governed installation",
       "Command",
     ]) {
       expect(navSource).toContain(`label: "${group}"`);
@@ -40,11 +40,11 @@ describe("GlobalNav — operational flow curation", () => {
   it("retains the direct operational entry points that replace removed duplicates", () => {
     for (const retainedEntry of [
       "NRC Compliance Review",
-      "Initial Hub Setup",
-      "Configure Codebook",
+      "Mac Hub Readiness & Telemetry",
+      "Governance & Compression",
       "Start Secure Video Call",
-      "Fleet Live",
-      "Live Pi Health",
+      "Pi Fleet Telemetry",
+      "Package Installer",
     ]) {
       expect(navSource).toContain(retainedEntry);
     }
@@ -95,8 +95,13 @@ describe("GlobalNav — operational flow curation", () => {
     expect(navSource).not.toContain('path: "/guardianposse-grid/get-spiderclaw"');
   });
 
-  it("merges robot governance into Cluster Control Center without the review section", () => {
-    expect(navSource).toContain("...DEPLOY_MENU.groups, ...ROBOT_GOVERNANCE_GROUPS");
+  it("keeps Edge Control Center focused on observation and governed installation", () => {
+    const deploy = navSource.slice(navSource.indexOf("const DEPLOY_MENU:"), navSource.indexOf("const SECURE_COMMS_MENU:"));
+    expect(deploy).toContain('label: "Edge Control Center"');
+    expect(deploy).toContain('path: "/mac-hub-readiness"');
+    expect(deploy).toContain('path: "/pi-telemetry"');
+    expect(deploy).toContain('path: "/sovereign-package-install"');
+    expect(navSource).not.toContain("ROBOT_GOVERNANCE_GROUPS");
     expect(navSource).not.toContain('label: "Robot Governance"');
     expect(navSource).not.toContain('label: "④ Review & Govern"');
     expect(navSource).not.toContain('key: "cybersec"');

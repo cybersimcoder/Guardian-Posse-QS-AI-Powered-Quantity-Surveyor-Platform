@@ -131,7 +131,7 @@ export default function BeamCalculator() {
     <>
       <SiteMeta
         title="Beam Load & Deflection Calculator | Kojie.works"
-        description="Calculate reactions, maximum shear, bending moment, and mid-span deflection for simply supported, cantilever, and fixed-fixed beams. UDL and point load. Free civil structural tool."
+        description="Calculate reactions, maximum shear, bending moment, and mid-span deflection for simply supported, cantilever, and fixed-fixed beams. UDL and point load. Licensed civil structural tool."
         canonical={`${BASE_URL}/beam-calculator`}
       />
       <div className="min-h-screen bg-background text-foreground">

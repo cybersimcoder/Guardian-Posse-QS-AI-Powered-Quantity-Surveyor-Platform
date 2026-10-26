@@ -105,7 +105,7 @@ export default function SlaUptimeCalculator() {
     <>
       <SiteMeta
         title="SLA & Uptime Calculator — Downtime Budget by Tier | Kojie.works"
-        description="Convert any SLA percentage to downtime in minutes, hours, and days per day/week/month/year. Multi-service SLA compounding and error budget. Free, no login."
+        description="Convert any SLA percentage to downtime in minutes, hours, and days per day/week/month/year. Multi-service SLA compounding and error budget. Part of the commercially licensed calculator bundle."
         canonical="/sla-uptime"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-10">
@@ -119,7 +119,7 @@ export default function SlaUptimeCalculator() {
           </h1>
           <p className="text-muted-foreground text-base max-w-2xl">
             Convert any uptime SLA percentage into concrete downtime budgets — per day, week, month, quarter, and year.
-            Chain multiple service SLAs to find your composite availability. Free, no login.
+            Chain multiple service SLAs to find your composite availability. Part of the commercially licensed calculator bundle.
           </p>
         </div>
 

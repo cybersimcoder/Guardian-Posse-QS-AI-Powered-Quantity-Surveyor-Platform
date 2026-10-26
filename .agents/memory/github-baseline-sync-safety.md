@@ -3,6 +3,19 @@ name: GitHub baseline sync safety
 description: How to avoid misreading Git divergence and overwriting a private remote from stale local tracking data.
 ---
 
+An isolated Git checkout can still inherit an LFS storage path inside the
+protected workspace Git directory. Constrain LFS storage to the isolated
+repository before checkout; skipping smudge is appropriate only for unchanged
+remote LFS pointers that are not being qualified as delivered file bytes.
+
+**Why:** A scratch worktree checkout tried to populate the main workspace's
+LFS store, hit Git protection, and left an initializing worktree and index lock.
+
+**How to apply:** Configure only the scratch repository, preserve the protected
+workspace, and verify no checkout process remains before removing a stale
+scratch-specific lock. Never bypass workspace Git protection or treat an LFS
+pointer as the original attachment.
+
 A successful Git push can precede the pull-request API's new head readback.
 Confirm the expected ref and tree with bounded read-only retries before declaring
 publication failed. Never re-push or force an update merely because one API read

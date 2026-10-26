@@ -72,3 +72,20 @@ access requirements when requesting the software operating SOP.
 adapter, rather than substituting hosted links or assuming a clone provides
 working local access. Preserve the working Mac; mark unavailable local adapters
 as incomplete instead of adding unrestricted authentication bypasses.
+
+## Consolidate field lessons into recurring installation checks
+
+Confirmed installation defects should become shared scripted checks and
+regressions, with one agent-readable workflow covering the Mac Hub and the
+existing two Pi roles. A sequence of new one-off Terminal repairs is not the
+requested end state. Keep fresh installation, approved migration, normal startup,
+read-only verification and recovery distinct.
+
+**Why:** After weeks of field-installation problems, the user explicitly asked
+for all three: Mac consolidation, Hub plus existing Pi-role coverage, and a full
+operator/agent runbook.
+
+**How to apply:** Preserve the established runtime and retained state. Turn each
+confirmed field lesson into a repeatable check; leave unknown serving-root,
+unwitnessed activation and physical-acceptance gaps explicit rather than making
+installation completion or service health stand in for production readiness.

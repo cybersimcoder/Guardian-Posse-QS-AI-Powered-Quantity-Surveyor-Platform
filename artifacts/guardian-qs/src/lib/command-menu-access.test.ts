@@ -9,6 +9,14 @@ const local = (role = "admin") => ({
 });
 
 describe("Command menu identity boundaries", () => {
+  it.each([
+    { isLoaded: false }, { isSignedIn: false },
+    { apiSessionStatus: "loading" as const }, { apiSessionStatus: "error" as const },
+  ])("does not show hosted administrator controls before verification: %j", patch => {
+    expect(canSeeCommandMenu({
+      ...local(), authSource: "clerk", userEmail: ADMIN_EMAILS[0], ...patch,
+    }, false)).toBe(false);
+  });
   it.each(["admin", "superAdmin"])("shows verified native %s without a hosted admin email", role => {
     expect(canSeeCommandMenu(local(role), true)).toBe(true);
     expect(verifiedLocalNavigationRole(local(role))).toBe(role);

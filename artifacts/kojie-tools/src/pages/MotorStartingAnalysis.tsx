@@ -215,7 +215,7 @@ export default function MotorStartingAnalysis() {
     <>
       <SiteMeta
         title="Motor Starting Analysis — LRA, Voltage Dip, NEMA Code | Kojie.works"
-        description="Motor starting analysis calculator. Compute locked rotor current (LRA), starting kVA, voltage dip during DOL start, and compare starting methods (DOL, star-delta, autotransformer, soft starter, VFD). NEMA code letter based. Free engineering tool."
+        description="Motor starting analysis calculator. Compute locked rotor current (LRA), starting kVA, voltage dip during DOL start, and compare starting methods (DOL, star-delta, autotransformer, soft starter, VFD). NEMA code letter based. Licensed engineering tool."
         canonical={`https://kojie.works${BASE_URL}/motor-starting-analysis`}
       />
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">

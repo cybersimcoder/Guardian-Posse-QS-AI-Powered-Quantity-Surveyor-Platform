@@ -19,7 +19,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-GRID_DIR="$SCRIPT_DIR/../artifacts/atombeam-grid"
+GRID_DIR="$SCRIPT_DIR/../artifacts/guardianposse-grid"
 
 FULL_DOC="$GRID_DIR/public/oscal/atombeam-cmmc-oscal.json"
 SUMMARY="$GRID_DIR/src/data/oscalExport.generated.json"
@@ -79,7 +79,7 @@ SUMMARY_BYTES=$(python3 -c "import json; print(json.load(open('$SUMMARY'))['byte
 if [[ "$ACTUAL_BYTES" == "$SUMMARY_BYTES" ]]; then
   ok "summary.bytes ($SUMMARY_BYTES) matches actual file size ($ACTUAL_BYTES)"
 else
-  fail "summary.bytes=$SUMMARY_BYTES but actual file size=$ACTUAL_BYTES — run 'pnpm --filter @workspace/atombeam-grid run gen:oscal' to regenerate both files"
+  fail "summary.bytes=$SUMMARY_BYTES but actual file size=$ACTUAL_BYTES — run 'pnpm --filter @workspace/guardianposse-grid run gen:oscal' to regenerate both files"
 fi
 
 # ── E. summary.familyCount == implemented-requirements count in full doc ─────
@@ -132,7 +132,7 @@ fi
 echo ""
 echo "PASSED=$PASS  FAILED=$FAIL"
 if [[ $FAIL -gt 0 ]]; then
-  echo "RESULT: FAIL — run 'pnpm --filter @workspace/atombeam-grid run gen:oscal' to regenerate"
+  echo "RESULT: FAIL — run 'pnpm --filter @workspace/guardianposse-grid run gen:oscal' to regenerate"
   exit 1
 fi
 echo "RESULT: PASS"

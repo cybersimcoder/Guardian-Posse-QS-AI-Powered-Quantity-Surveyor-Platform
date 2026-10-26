@@ -1,0 +1,326 @@
+@layer theme, base, components, utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Raleway:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@workspace/brand-tokens/a11y.css";
+@import "@workspace/brand-tokens/palette.css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --font-sans: var(--app-font-sans);
+  --font-mono: var(--app-font-mono);
+  --font-display: 'Cormorant Garamond', serif;
+  --font-serif: 'Cormorant Garamond', serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Guardian Posse "neon-sign" brand palette (2026-07-02): Deep Shadow Blue
+   background, Neon Cyan primary highlight, Electric Blue borders/accents,
+   Amber Gold secondary (badges only). Guardian Posse keeps its own Outfit/Space
+   Mono type system and sharp (0rem) --radius — only the color system is
+   aligned with guardian-qs/kojie-tools/autospec/verified-legal-ai/kojie-talent-scout. */
+:root, .dark {
+  --background: 211 85% 4%;      /* very deep navy — near-black with blue cast */
+  --foreground: 0 0% 98%;
+
+  --border: 200 52% 28%;         /* more visible on dark bg */
+  --input: 205 50% 9%;           /* darkened input bg */
+  --ring: 186 100% 50%;          /* Neon Cyan */
+
+  --card: 211 72% 7%;            /* darkened card surface */
+  --card-foreground: 0 0% 98%;
+  --card-border: 205 60% 30%;    /* brighter border for contrast */
+
+  --popover: 211 72% 7%;
+  --popover-foreground: 0 0% 98%;
+  --popover-border: 205 60% 30%;
+
+  --primary: 186 100% 50%;       /* #00E5FF Neon Cyan */
+  --primary-foreground: 211 85% 4%;
+
+  --secondary: 205 45% 11%;      /* darkened secondary surface */
+  --secondary-foreground: 0 0% 98%;
+
+  --muted: 205 45% 11%;          /* darkened muted surface */
+  --muted-foreground: 210 25% 96%; /* bright near-white for readability */
+
+  --accent: 200 92% 49%;         /* #0AA6F1 Electric Blue */
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+
+  --app-font-sans: 'Outfit', sans-serif;
+  --app-font-mono: 'Space Mono', monospace;
+  --radius: 0rem; /* Sharp edges for technical precision */
+}
+
+@layer base {
+  /* Fluid type scale: 18 px @ 375 px viewport → 22 px @ 1280 px+.
+     All Tailwind rem utilities (text-sm/base/lg/xl/…) scale in lockstep.
+     Minimum 18 px for readability. */
+  html {
+    font-size: clamp(18px, calc(15px + 0.85vw), 22px);
+    /* Thin brand scrollbar — Talent Scout polish */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 229, 255, 0.28) transparent;
+  }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.22); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0, 229, 255, 0.44); }
+
+  /* Brand selection highlight */
+  ::selection {
+    background: rgba(0, 229, 255, 0.22);
+    color: hsl(0 0% 100%);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+
+  /* ── Global editorial heading treatment — Talent Scout typography lift ──
+     All h1s inside <main> get the GP serif display font by default.
+     Any h1 that explicitly carries .font-mono wins via class specificity,
+     so technical/mono-style pages are unaffected.
+     Chain pages, Verticals, and Nucleus sub-pages all get the serif lift
+     without a single page file change.                                    */
+  main h1 {
+    font-family: 'Cormorant Garamond', serif;
+    letter-spacing: -0.015em;
+    line-height: 1.07;
+  }
+
+  /* GP serif headline treatment — VeriGate pages (existing, kept) */
+  .verigate-page h1 {
+    font-family: 'Cormorant Garamond', serif;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Custom noise overlay */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* CRT scanline effect */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 49;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+  background-size: 100% 4px;
+  opacity: 0.15;
+}
+
+/* Tech grid background */
+.bg-grid {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+/* PCM multi-level cell grid — global fixed background layer */
+@keyframes pcm-cell-breathe {
+  0%, 100% { opacity: 0.55; }
+  50%       { opacity: 1;    }
+}
+
+/* PCM multi-level cell grid — for sticky/fixed headers (absolute position variant) */
+.pcm-header-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+
+  background-image:
+    linear-gradient(to right, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+    radial-gradient(circle at center, rgba(0, 229, 255, 0.22) 1px, transparent 2px);
+  background-size:
+    32px 32px,
+    32px 32px,
+    16px 16px,
+    16px 16px,
+    32px 32px;
+}
+
+.pcm-panel-bg {
+  background-image:
+    /* Radial spotlight — faint cyan glow at the top of every sticky chain header */
+    radial-gradient(ellipse 100% 200% at 50% 0%, rgba(0, 229, 255, 0.08) 0%, transparent 60%),
+    linear-gradient(to right, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+    radial-gradient(circle at center, rgba(0, 229, 255, 0.22) 1px, transparent 2px);
+  background-size:
+    100% 100%,
+    32px 32px,
+    32px 32px,
+    16px 16px,
+    16px 16px,
+    32px 32px;
+}
+
+.pcm-grid-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+
+  /* Outer grid lines (32 px cells) */
+  background-image:
+    linear-gradient(to right, rgba(0, 229, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.055) 1px, transparent 1px),
+    /* Inner half-pitch accent lines — the "multi-level cell" sub-grid */
+    linear-gradient(to right, rgba(0, 229, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.018) 1px, transparent 1px),
+    /* Corner-dot glow at every major cell intersection */
+    radial-gradient(circle at center, rgba(0, 229, 255, 0.18) 1px, transparent 2px);
+  background-size:
+    32px 32px,
+    32px 32px,
+    16px 16px,
+    16px 16px,
+    32px 32px;
+
+  animation: pcm-cell-breathe 8s ease-in-out infinite;
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, hsl(var(--foreground)) 0%, hsl(var(--muted-foreground)) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-volt {
+  background: linear-gradient(135deg, #00E5FF 0%, #0AA6F1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-cyan {
+  background: linear-gradient(135deg, #00E5FF 0%, #0AA6F1 60%, #7C3AED 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-amber {
+  background: linear-gradient(135deg, #F59E0B 0%, #FDE68A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Subtle teal glow on interactive cards */
+.card-glow {
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.card-glow:hover {
+  box-shadow: 0 0 0 1px rgba(0,229,255,0.18), 0 4px 24px rgba(0,229,255,0.10);
+  border-color: rgba(0,229,255,0.30);
+}
+
+/* Radial spotlight — use on hero sections for depth */
+.hero-radial {
+  background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(0,229,255,0.07) 0%, transparent 70%);
+}
+
+/* Print / Save-as-PDF: render the team dossier as a clean document.
+   Scoped to the team-matrix page so other artifact pages are unaffected. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  .team-matrix-doc,
+  .team-matrix-doc *,
+  .team-matrix-doc *::before,
+  .team-matrix-doc *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .team-matrix-doc > header,
+  .team-matrix-doc > footer,
+  .team-matrix-doc .no-print {
+    display: none !important;
+  }
+  .team-matrix-doc main {
+    padding-top: 0 !important;
+    max-width: none !important;
+  }
+  /* Keep small blocks intact; let long dossier sections break naturally. */
+  .team-matrix-doc article,
+  .team-matrix-doc [data-testid^="incoming-"] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+
+/* Guardian QS-approved brand scope (mirrors QS .evidence-brand): applied only to
+   the header, home hero/page and Pi operations bridge, never to diagrams. */
+.gp-qs-brand, .gp-qs-brand :where(h1,h2,h3,h4) {
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  letter-spacing: -0.01em;
+}
+.gp-qs-brand :where(h1,h2,h3,h4) { letter-spacing: -0.02em; font-weight: 700; }
+.gp-qs-brand :where(.font-mono, code) { font-family: var(--app-font-mono); }
+.gp-qs-surface { background-color: #0f172a; }
+.gp-qs-card { background-color: #0b1324; border: 1px solid rgba(34, 211, 238, 0.22); }
+.gp-qs-card:hover { border-color: rgba(34, 211, 238, 0.55); }

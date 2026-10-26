@@ -108,7 +108,7 @@ export default function ApiRetryBackoff() {
     <>
       <SiteMeta
         title="API Retry & Exponential Backoff Calculator | Kojie.works"
-        description="Calculate exponential backoff delays with jitter for API retry logic. See per-attempt delays, total wait budget, and copy TypeScript/Python code. Free, no login."
+        description="Calculate exponential backoff delays with jitter for API retry logic. See per-attempt delays, total wait budget, and copy TypeScript/Python code. Part of the commercially licensed calculator bundle."
         canonical="/api-retry-backoff"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

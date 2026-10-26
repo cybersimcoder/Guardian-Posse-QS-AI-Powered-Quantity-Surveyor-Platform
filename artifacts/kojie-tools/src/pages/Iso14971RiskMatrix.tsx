@@ -72,7 +72,7 @@ export default function Iso14971RiskMatrix() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteMeta
         title="ISO 14971 Risk Matrix — Medical Device Risk Acceptability"
-        description="Free ISO 14971:2019 risk evaluation matrix. Severity × probability → broadly acceptable / ALARP / intolerable region with risk control guidance."
+        description="Licensed ISO 14971:2019 risk evaluation matrix. Severity × probability → broadly acceptable / ALARP / intolerable region with risk control guidance."
         path="/iso-14971-risk-matrix"
       />
 

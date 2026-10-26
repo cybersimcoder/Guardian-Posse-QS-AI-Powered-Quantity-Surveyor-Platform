@@ -426,7 +426,7 @@ export default function VolumetricActivationEstimator() {
     <>
       <SiteMeta
         title="Volumetric Activation Estimator — Reactor Steel & Bioshield Concrete | Kojie"
-        description="Free neutron-activation calculator for reactor steel and bioshield concrete. Computes per-nuclide specific activity (Fe-55, Co-60, Ni-63, Ni-59, Nb-94, Tc-99, Eu-152/154, H-3, Ca-41, Ba-133) from flux × irradiation × cooling, with 10 CFR 61.55 Class A/B/C screening. Maps to NUREG/CR-3474, NUREG/CR-4289, IAEA TRS-389, NUREG-1640, ASTM E261, and ANSI/ANS-6.4.2."
+        description="Licensed neutron-activation calculator for reactor steel and bioshield concrete. Computes per-nuclide specific activity (Fe-55, Co-60, Ni-63, Ni-59, Nb-94, Tc-99, Eu-152/154, H-3, Ca-41, Ba-133) from flux × irradiation × cooling, with 10 CFR 61.55 Class A/B/C screening. Maps to NUREG/CR-3474, NUREG/CR-4289, IAEA TRS-389, NUREG-1640, ASTM E261, and ANSI/ANS-6.4.2."
         keywords="neutron activation calculator, reactor steel activation, bioshield concrete activation, Co-60 activation, Ni-63 activation, Nb-94 Class C, Eu-152 concrete, 10 CFR 61.55 activated metal, NUREG/CR-3474, IAEA TRS-389, decommissioning characterization"
         canonical="https://kojie.works/kojie-tools/volumetric-activation-estimator"
         jsonLd={[
@@ -450,7 +450,7 @@ export default function VolumetricActivationEstimator() {
         {/* Header */}
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
-            <CheckCircle className="w-3.5 h-3.5" /> Free Tool · No Login Required
+            <CheckCircle className="w-3.5 h-3.5" /> Licensed Calculator Bundle
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
             Volumetric Activation<br />

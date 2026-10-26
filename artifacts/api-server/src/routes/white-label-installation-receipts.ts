@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { Router, type Request, type Response } from "express";
 import rateLimit from "express-rate-limit";
-import { clerkClient, getAuth } from "@clerk/express";
+import { clerkClient } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { pool } from "@workspace/db";
 import componentPackageCatalogue from "../data/component-package-catalogue.json";
 import { ensurePiTelemetryTables } from "./pi-telemetry.js";

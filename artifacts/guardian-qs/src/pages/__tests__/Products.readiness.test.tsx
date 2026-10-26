@@ -28,6 +28,7 @@ describe("catalogue runtime qualification boundaries", () => {
 
   it("renders the selected runtime's production gates and updates them on selection", async () => {
     render(<Products />);
+    fireEvent.click(screen.getByTestId("button-view-all"));
     fireEvent.click(screen.getByText("Nucleus Codebook SDK"));
     let readiness = await screen.findByRole("region", { name: "Deployment readiness" });
     expect(within(readiness).getByText(/Deployment readiness: Operational evaluation/)).toBeTruthy();

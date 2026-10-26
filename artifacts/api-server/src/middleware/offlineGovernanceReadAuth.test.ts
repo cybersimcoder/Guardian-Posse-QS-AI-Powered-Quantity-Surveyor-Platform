@@ -14,6 +14,8 @@ const routes = [
   "/api/spiderclaw/health",
   "/api/spiderclaw/governance/journal/verify",
   "/api/nucleus/codebooks/status",
+  "/api/verigate/relay-status",
+  "/api/verigate/operational-evidence",
 ];
 const secret = "governance-read-fixture-only-not-a-real-secret";
 let auth: typeof import("./offlineNucleusAuth.js");
@@ -106,6 +108,22 @@ describe("exact offline governance read authority", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ syntheticRead: true, cloudEmailWasAssigned: false });
     expect(decorations).toBe(0);
+  });
+
+  it.each(routes.slice(3))("keeps %s on verified native authority with partial Clerk keys", async route => {
+    vi.stubEnv("CLERK_SECRET_KEY", "synthetic-configured-marker");
+    vi.stubEnv("CLERK_PUBLISHABLE_KEY", "");
+    for (const url of [route, "/api-server" + route]) {
+      const response = await get(url, token());
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({
+        platformRole: "superAdmin", cloudEmailWasAssigned: false, syntheticRead: true,
+      });
+      expect((await get(url, token("admin", "cloud-super@example.test"))).status).toBe(403);
+      expect((await get(url, token(), { cookie: "__session=synthetic" })).status).toBe(598);
+      expect((await get(url, token(), { "x-forwarded-for": "192.168.1.20" })).status).toBe(598);
+    }
+    expect(passed).toBe(4);
   });
 
   it("does not elevate native viewer, mix cookies or accept forged platform tokens with Clerk configured", async () => {
@@ -206,6 +224,16 @@ describe("exact offline governance read authority", () => {
     ["POST", "/api/spiderclaw/agent/command/execute"],
     ["GET", "/api/spiderclaw/%68ealth"],
     ["GET", "/api/spiderclaw//health"],
+    ["POST", "/api/verigate/relay-status"],
+    ["POST", "/api/verigate/operational-evidence"],
+    ["GET", "/api/verigate/relay-status/"],
+    ["GET", "/api/verigate/operational-evidence/private"],
+    ["GET", "/api/verigate/%72elay-status"],
+    ["GET", "/api/verigate//relay-status"],
+    ["GET", "/api/verigate/receipts"],
+    ["GET", "/api/verigate/runs"],
+    ["POST", "/api/verigate/receipts"],
+    ["POST", "/api/verigate/deep-check"],
   ])("does not grant a native exception to %s %s", (method, url) => {
     expect(auth.isOfflineGovernanceReadPath(method, url)).toBe(false);
   });

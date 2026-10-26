@@ -203,7 +203,7 @@ export default function ThermocoupleCalculator() {
     <>
       <SiteMeta
         title="Thermocouple Calculator — Type K, J, E, T, N, S, R, B | mV to Temperature"
-        description="Free thermocouple calculator for Type K, J, E, T, N, S, R, and B. Convert millivolts to temperature (°C, °F, K) or temperature to mV using NIST ITS-90 polynomial tables. Used at ORNL, ANO, and industrial instrumentation systems."
+        description="Licensed thermocouple calculator for Type K, J, E, T, N, S, R, and B. Convert millivolts to temperature (°C, °F, K) or temperature to mV using NIST ITS-90 polynomial tables. Used at ORNL, ANO, and industrial instrumentation systems."
         url={`https://kojie.works${BASE_URL}/thermocouple-calculator`}
         jsonLd={{
           "@context": "https://schema.org",
@@ -219,7 +219,7 @@ export default function ThermocoupleCalculator() {
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-8">
         {/* Header */}
         <div>
-          <p className="text-xs font-mono tracking-widest text-primary/70 uppercase mb-1">FREE TOOL · NO LOGIN REQUIRED</p>
+          <p className="text-xs font-mono tracking-widest text-primary/70 uppercase mb-1">LICENSED CALCULATOR BUNDLE</p>
           <h1 className="text-4xl font-display font-black text-foreground tracking-tight">Thermocouple Calculator</h1>
           <p className="text-lg font-display text-primary mt-1">Type K · J · E · T · N · S · R · B — NIST ITS-90</p>
           <p className="text-muted-foreground mt-3 leading-relaxed">

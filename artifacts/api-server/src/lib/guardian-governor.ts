@@ -3,11 +3,13 @@ import { and, eq, isNull, gt, desc, sql } from "drizzle-orm";
 import { db, guardianAgentsTable, guardianToolsTable, guardianPoliciesTable, guardianApprovalsTable, guardianProposalsTable, guardianGovernorReceiptsTable } from "@workspace/db";
 import { appendGovernanceAction } from "./governance-action.js";
 import { matchesTaskResourceScope, type TaskResourceRule } from "./guardian-task-scope.js";
+import { checkEngineeringMath, type EngineeringMathRule } from "./guardian-engineering-math.js";
+import { isNucleusProbePayload, runNucleusGovernedProbe, NUCLEUS_PROBE_TOOL, NUCLEUS_PROBE_ACTION } from "./nucleus-governed-probe.js";
 
 export const policySchema: {
   allowedAgentIds: string[]; allowedToolActions: Record<string, string[]>;
   riskByAction: Record<string, string>; approvalRequired: Record<string, boolean>;
-  maxPayloadBytes: number; taskResourceRules?: TaskResourceRule[];
+  maxPayloadBytes: number; taskResourceRules?: TaskResourceRule[]; engineeringMathRules?: EngineeringMathRule[];
 } = {
   allowedAgentIds: [] as string[], allowedToolActions: {} as Record<string, string[]>,
   riskByAction: {} as Record<string, string>, approvalRequired: {} as Record<string, boolean>,
@@ -25,6 +27,12 @@ export class GovernorPolicyDeniedError extends Error {}
 export class GovernorTaskScopeDeniedError extends GovernorPolicyDeniedError {
   constructor(public readonly policyVersion: number, public readonly policyDigest: string) {
     super("task/resource scope denied");
+  }
+}
+export class GovernorEngineeringMathDeniedError extends GovernorPolicyDeniedError {
+  constructor(public readonly policyVersion: number, public readonly policyDigest: string,
+    public readonly diagnostic: string, public readonly constraintId?: string) {
+    super(`engineering math denied: ${diagnostic}`);
   }
 }
 export function approvalDecision(leaseExpiresAt: Date, now = new Date()) {
@@ -121,6 +129,10 @@ export async function evaluate(projectId: number, agentId: string, toolId: strin
   if (!matchesTaskResourceScope(doc.taskResourceRules, agentId, toolId, action, payload)) {
     throw new GovernorTaskScopeDeniedError(policy.version, policy.digest);
   }
+  const math = checkEngineeringMath(doc.engineeringMathRules, toolId, action, payload);
+  if (!math.allowed) {
+    throw new GovernorEngineeringMathDeniedError(policy.version, policy.digest, math.reason, math.constraintId);
+  }
   return { agent, tool, policy, payloadHash, approvalRequired: doc.approvalRequired[action] === true, risk: doc.riskByAction[action] ?? "low" };
 }
 export async function evaluateWithTx(tx: any, projectId: number, agentId: string, toolId: string, action: string, payload: unknown) {
@@ -135,6 +147,10 @@ export async function evaluateWithTx(tx: any, projectId: number, agentId: string
        Buffer.byteLength(canonical(payload), "utf8") > doc.maxPayloadBytes) throw new GovernorPolicyDeniedError("policy denied proposed action");
   if (!matchesTaskResourceScope(doc.taskResourceRules, agentId, toolId, action, payload)) {
     throw new GovernorTaskScopeDeniedError(policy.version, policy.digest);
+  }
+  const math = checkEngineeringMath(doc.engineeringMathRules, toolId, action, payload);
+  if (!math.allowed) {
+    throw new GovernorEngineeringMathDeniedError(policy.version, policy.digest, math.reason, math.constraintId);
   }
   return { agent, tool, policy, payloadHash, approvalRequired: doc.approvalRequired[action] === true, risk: doc.riskByAction[action] ?? "low" };
 }
@@ -164,12 +180,14 @@ export async function recoverStaleExecuting(maxAgeMs = 15 * 60_000): Promise<num
   } catch { return 0; }
 }
 export function validateAdapterInput(toolId: string, action: string, payload: unknown): void {
+  if (toolId === NUCLEUS_PROBE_TOOL && action === NUCLEUS_PROBE_ACTION && isNucleusProbePayload(payload)) return;
   if (toolId === "echo.record" && action === "record") return;
   if (toolId === "hash.sha256" && action === "hash" && typeof payload === "string") return;
   throw new GovernorPolicyDeniedError("adapter or payload is not approved for deterministic validation");
 }
 export async function safeAdapter(toolId: string, action: string, payload: unknown) {
   validateAdapterInput(toolId, action, payload);
+  if (toolId === NUCLEUS_PROBE_TOOL && action === NUCLEUS_PROBE_ACTION) return runNucleusGovernedProbe(payload);
   if (toolId === "echo.record" && action === "record") return { adapter: "echo.record", deterministicValidation: true, recorded: payload };
   if (toolId === "hash.sha256" && action === "hash") {
     if (typeof payload !== "string") throw new Error("hash.sha256 requires a supplied text string");

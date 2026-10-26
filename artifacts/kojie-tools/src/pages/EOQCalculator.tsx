@@ -74,7 +74,7 @@ export default function EOQCalculator() {
     <>
       <SiteMeta
         title="EOQ Calculator — Economic Order Quantity, Reorder Point, Safety Stock"
-        description="Calculate EOQ, reorder point (ROP), average inventory, total annual cost, and optimal order frequency. Free inventory optimization tool — Wilson formula."
+        description="Calculate EOQ, reorder point (ROP), average inventory, total annual cost, and optimal order frequency. Licensed inventory optimization tool — Wilson formula."
         keywords="EOQ calculator, economic order quantity, reorder point calculator, safety stock, inventory optimization, Wilson formula"
         canonical={canonical}
         jsonLd={{
@@ -92,7 +92,7 @@ export default function EOQCalculator() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">EOQ / Reorder Point Calculator</h1>
-              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Licensed Bundle</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Wilson EOQ formula — calculates the optimal order quantity that minimizes total annual holding and ordering cost. Includes reorder point (ROP) and safety stock.

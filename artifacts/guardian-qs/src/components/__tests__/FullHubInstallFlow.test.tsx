@@ -14,6 +14,15 @@ const delivery = {
 };
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
+// The read-only CLI download is static guide content, not part of the delivery package.
+const packageLinks = () => screen.queryAllByRole("link").filter(a => !/\/guardianposse-grid\/field-toolkit\//.test(a.getAttribute("href") ?? ""));
+it("offers the read-only CLI as a download", () => {
+  render(<FullHubInstallFlow apiBase="/api-server" />);
+  const a = screen.getByRole("link", { name: /hub-agent-check\.mjs/ });
+  expect(a.getAttribute("href")).toBe("/guardianposse-grid/field-toolkit/hub-agent-check.mjs");
+  expect(a.hasAttribute("download")).toBe(true);
+});
+
 describe("full Hub install flow", () => {
   it("documents the explicit existing-install entry point and automatic-operation boundaries", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => delivery }));
@@ -43,7 +52,7 @@ describe("full Hub install flow", () => {
     expect(screen.getByText("bash scripts/offline/install-mac-hub.sh --full-platforms")).toBeTruthy();
     expect(screen.getByText(/not a signed, self-contained Mac release/)).toBeTruthy();
     expect(screen.queryByText(/Add your Clerk key/)).toBeNull();
-    expect(screen.getAllByRole("link")).toHaveLength(4);
+    expect(packageLinks()).toHaveLength(4);
   });
   it("offers retry after failure without offering stale downloads", async () => {
     const request = vi.fn().mockRejectedValueOnce(Error("fixture")).mockResolvedValue({
@@ -52,7 +61,7 @@ describe("full Hub install flow", () => {
     vi.stubGlobal("fetch", request);
     render(<FullHubInstallFlow apiBase="" />);
     await screen.findByRole("alert");
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(packageLinks()).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     await screen.findByRole("link", { name: "Read-only link checker" });
   });
@@ -61,7 +70,7 @@ describe("full Hub install flow", () => {
       vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => value }));
       render(<FullHubInstallFlow apiBase="" />);
       await waitFor(() => expect(screen.getByRole("alert")).toBeTruthy());
-      expect(screen.queryByRole("link")).toBeNull();
+      expect(packageLinks()).toHaveLength(0);
     },
   );
   it("keeps operating instructions available even when downloads are unavailable", async () => {
@@ -69,11 +78,14 @@ describe("full Hub install flow", () => {
     render(<FullHubInstallFlow apiBase="" />);
     await screen.findByRole("alert");
     expect(screen.getByTestId("full-hub-operations-guide")).toBeTruthy();
+    expect(screen.getByTestId("full-hub-agent-sequence").textContent).toContain("hub-agent-check.mjs");
+    expect(screen.getByTestId("full-hub-agent-sequence").textContent).toContain("NOT_VERIFIED");
+    expect(screen.getByTestId("full-hub-desktop-url-note").textContent).toContain("/api");
     expect(screen.getByText("pnpm --filter @workspace/lsoa-agent run dev")).toBeTruthy();
     expect(screen.getByText(/Open Local SpiderClaw full Hub/)).toBeTruthy();
     expect(screen.getByText(/roundtrip.verified=true/)).toBeTruthy();
     expect(screen.getByText(/Full action coverage requires/)).toBeTruthy();
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(packageLinks()).toHaveLength(0);
   });
   it("includes a separately approved digest and preserves the relay and existing runtime", async () => {
     const request = vi.fn().mockResolvedValue({ ok: true, json: async () => delivery });

@@ -21,7 +21,7 @@ export async function readMacHubProductInventory(root = process.env.GP_HUB_PRODU
     const products: Product[] = [];
     for (const entry of entries.slice(0, 50)) {
       const productRoot = path.join(directory, entry.name);
-      let title = entry.name === "atombeam-grid" ? "Guardian Posse PCM^RTOS" : entry.name.replaceAll("-", " ");
+      let title = entry.name === "guardianposse-grid" ? "Guardian Posse PCM^RTOS" : entry.name.replaceAll("-", " ");
       // Read a bounded installed artifact title, not arbitrary source or credentials.
       try {
         if (!(await lstat(path.join(productRoot, ".replit-artifact"))).isDirectory()) throw new Error("manifest_directory_unavailable");

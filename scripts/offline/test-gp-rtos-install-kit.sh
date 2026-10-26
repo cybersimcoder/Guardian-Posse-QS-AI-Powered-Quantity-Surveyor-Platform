@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 VERSION="${1:-1.0.0}"
 BUILDER="$ROOT/scripts/build-gp-rtos-install-kit.sh"
 KIT="$ROOT/releases/install-kits/gp-rtos-posix-proof-install-kit-$VERSION.tar.gz"
-PUBLIC="$ROOT/artifacts/atombeam-grid/public/downloads/gp-rtos/gp-rtos-posix-proof-install-kit-$VERSION.kit"
+PUBLIC="$ROOT/artifacts/guardianposse-grid/public/downloads/gp-rtos/gp-rtos-posix-proof-install-kit-$VERSION.kit"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 

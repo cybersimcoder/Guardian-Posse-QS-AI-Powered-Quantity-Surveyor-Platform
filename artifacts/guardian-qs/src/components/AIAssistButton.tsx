@@ -38,6 +38,13 @@ interface AssistResult {
   confidence: "high" | "medium" | "low";
   dataUsed: string[];
   missingData: string[];
+  inferenceEvidence?: {
+    configuredProvider: "local" | "hosted";
+    modelIdentity: string;
+    modelLabelAgreement: string;
+    observationSha256: string;
+    auditPersistence: "RECORDED" | "UNAVAILABLE" | "OUTCOME_UNKNOWN";
+  };
 }
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "/api-server/api";
@@ -184,7 +191,7 @@ export function AIAssistButton({
               <span className="text-xs font-semibold text-purple-300">AI Draft — {fieldLabel}</span>
               {result.confidence && (
                 <span className={cn("text-[10px] font-mono uppercase", confidenceColor[result.confidence])}>
-                  {result.confidence} confidence
+                  {result.confidence} model-reported confidence
                 </span>
               )}
             </div>
@@ -199,6 +206,24 @@ export function AIAssistButton({
                 <X className="h-3 w-3" />
               </Button>
             </div>
+          </div>
+
+          <div className="px-3 py-2 text-[11px] text-amber-200/90 border-b border-purple-500/20">
+            Advisory draft — human review required. Mathematical correctness and model identity are not verified.
+            {result.inferenceEvidence ? (
+              <>
+                <div>
+                  Configured provider: {result.inferenceEvidence.configuredProvider}.
+                  {" "}Audit: {result.inferenceEvidence.auditPersistence === "RECORDED"
+                    ? "write confirmed" : result.inferenceEvidence.auditPersistence === "OUTCOME_UNKNOWN"
+                    ? "write outcome unknown; no automatic retry" : "unavailable; draft remains usable"}.
+                </div>
+                {result.inferenceEvidence.modelLabelAgreement === "DIFFERENT" && (
+                  <div>Reported model label differs from the requested label; identity remains unmeasured.</div>
+                )}
+                <div className="font-mono break-all">Observation checksum: {result.inferenceEvidence.observationSha256}</div>
+              </>
+            ) : <div>Inference execution evidence is unavailable for this draft.</div>}
           </div>
 
           {/* Draft text */}

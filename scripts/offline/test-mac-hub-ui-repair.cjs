@@ -130,3 +130,21 @@ test("a preview retaining the old index triggers recovery without service calls"
     assert.equal(fs.existsSync(path.join(f.root, f.front, ".gp-ui-repair-lock")), false);
   } finally { f.close(); }
 });
+for (const [failureCall, stage] of [[2, "after-build-before-publish"], [3, "after-publish"]]) {
+  test(`network failure at ${stage} reports its cause and restores source/index`, async t => {
+    const f = fixture(); try {
+      const opts = nativeOptions(f, t); if (!opts) return;
+      let calls = 0;
+      await assert.rejects(repair({ ...opts, apply: true, observe: async () => {
+        if (++calls === failureCall)
+          throw Object.assign(Error("connection dropped"), { code: "ECONNRESET" });
+        return opts.observe();
+      } }), new RegExp(`${stage} \\[ECONNRESET\\].*original source/index restored`));
+      assert.equal(f.read(f.front + "dist/public/index.html"), "old index");
+      assert.equal(f.read(f.front + "src/App.tsx"), "old source");
+      assert.equal(fs.existsSync(path.join(f.root, f.front, ".gp-ui-repair-lock")), false);
+      for (const row of f.payload.preserved)
+        assert.equal(sha(Buffer.from(f.read(row.file))), row.sha256);
+    } finally { f.close(); }
+  });
+}

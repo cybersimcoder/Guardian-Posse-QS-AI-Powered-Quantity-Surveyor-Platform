@@ -823,7 +823,7 @@ function Router() {
               <span className="text-primary font-bold font-display tracking-wider">KOJIE</span><span className="font-bold font-display tracking-wider">.WORKS</span>
               <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="gold-text font-bold ml-2 text-xs tracking-widest hover:underline">· POWERED BY GUARDIAN POSSE ↗</a>
             </div>
-            <p className="text-xs">Free engineering calculators · Nuclear (MARSSIM · NRC 10 CFR 20.1402) · Electrical · Mechanical · Computer · Civil · Data Center · O&amp;G · Project Controls</p>
+            <p className="text-xs">Commercially licensed calculator bundle · Nuclear (MARSSIM · NRC 10 CFR 20.1402) · Electrical · Mechanical · Computer · Civil · Data Center · O&amp;G · Project Controls</p>
             <div className="flex items-center gap-3 text-xs">
               <a href={PLATFORM_URL} className="text-primary hover:underline">Access Kojie Platform →</a>
               <span className="opacity-30">·</span>

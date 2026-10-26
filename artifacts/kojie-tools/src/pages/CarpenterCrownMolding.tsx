@@ -72,7 +72,7 @@ export default function CarpenterCrownMolding() {
     <>
       <SiteMeta
         title="Crown Molding Calculator — Compound Miter & Bevel Angles | Kojie Tools"
-        description="Crown molding compound miter and bevel angle calculator. Flat-on-table and nested methods. Any corner angle and spring angle. Free carpentry tool."
+        description="Crown molding compound miter and bevel angle calculator. Flat-on-table and nested methods. Any corner angle and spring angle. Licensed carpentry tool."
         slug="carpenter-crown-molding"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

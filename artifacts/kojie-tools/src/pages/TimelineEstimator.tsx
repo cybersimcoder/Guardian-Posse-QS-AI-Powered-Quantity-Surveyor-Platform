@@ -130,7 +130,7 @@ export default function TimelineEstimator() {
     <>
       <SiteMeta
         title="Nuclear Decommissioning Timeline Estimator — Phase-by-Phase Schedule | Kojie"
-        description="Free nuclear decommissioning timeline estimator. Enter your regulatory jurisdiction, contamination profile, and records quality to get a phase-by-phase project schedule from HSA through NRC license termination."
+        description="Licensed nuclear decommissioning timeline estimator. Enter your regulatory jurisdiction, contamination profile, and records quality to get a phase-by-phase project schedule from HSA through NRC license termination."
         keywords="nuclear decommissioning timeline, NRC license termination timeline, decommissioning schedule estimate, MARSSIM phases duration, FSS timeline, nuclear D&D project schedule"
         canonical="https://kojie.works/kojie-tools/timeline-estimator"
         jsonLd={[
@@ -180,7 +180,7 @@ export default function TimelineEstimator() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-10">
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
-            <Clock className="w-3.5 h-3.5" /> Free Tool · No Login Required
+            <Clock className="w-3.5 h-3.5" /> Licensed Calculator Bundle
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
             Decommissioning<br />

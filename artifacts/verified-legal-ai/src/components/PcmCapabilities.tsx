@@ -7,7 +7,7 @@
 import { ExternalLink, FileSignature, Link2, Lock, EyeOff, FolderSearch, FileStack, ShieldAlert, ShieldCheck, ArrowRight } from "lucide-react";
 
 // ── Cross-artifact base for Nucleus backlinks ────────────────────────────────
-// Guardian Posse Nucleus lives in the atombeam-grid artifact.
+// Guardian Posse Nucleus lives in the guardianposse-grid artifact.
 const NUCLEUS_BASE = "/guardianposse-grid";
 
 // ── Data ──────────────────────────────────────────────────────────────────────

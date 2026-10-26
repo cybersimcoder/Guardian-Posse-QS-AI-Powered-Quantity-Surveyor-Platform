@@ -35,6 +35,7 @@ pnpm --filter @workspace/api-server deploy --prod --legacy "$STAGE_DIR"
 for package_path in \
   "express" \
   "pg" \
+  "jsdom" \
   "exceljs" \
   "@e965/xlsx" \
   "@google/genai" \

@@ -6,7 +6,7 @@ const digest = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 const blobId = bytes => crypto.createHash("sha1")
   .update(Buffer.concat([Buffer.from(`blob ${bytes.length}\0`), bytes])).digest("hex");
 const BASES = {
-  "guardian-qs": "/", "atombeam-grid": "/guardianposse-grid/",
+  "guardian-qs": "/", "guardianposse-grid": "/guardianposse-grid/",
   "kojie-talent-scout": "/talent-scout/",
 };
 function directory(p) {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
+import CmmcZoDocumentation from "./CmmcZoDocumentation";
 import { apiHeaders, getApiBase } from "@/lib/api";
 
 type Kind = "governance-audit" | "cmmc-l2";
@@ -14,7 +15,6 @@ export default function SpiderClawDrafts({ onCreated }: { onCreated: (id: string
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState("");
-  if (!isLocalOperatorAccessEnabled()) return null;
 
   const create = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -34,7 +34,8 @@ export default function SpiderClawDrafts({ onCreated }: { onCreated: (id: string
     finally { setBusy(false); }
   };
 
-  return <form onSubmit={create} className="mb-6 rounded-xl border border-primary/30 bg-card p-5 space-y-3" data-testid="spiderclaw-drafts">
+  if (!isLocalOperatorAccessEnabled()) return <CmmcZoDocumentation onCreated={onCreated} />;
+  return <><CmmcZoDocumentation onCreated={onCreated} /><form onSubmit={create} className="mb-6 rounded-xl border border-primary/30 bg-card p-5 space-y-3" data-testid="spiderclaw-drafts">
     <h2 className="text-lg font-bold">SpiderClaw · retained compliance drafts</h2>
     <p className="text-sm text-muted-foreground">
       Compile a draft from this Hub's received SpiderClaw receipt metadata and save an immutable report revision.
@@ -56,5 +57,5 @@ export default function SpiderClawDrafts({ onCreated }: { onCreated: (id: string
     <button disabled={busy} type="submit" className="rounded border border-primary px-4 py-2 text-sm font-semibold disabled:opacity-50">{busy ? "Saving…" : "Create and save draft"}</button>
     {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
     {confirmation && <p role="status" className="text-sm break-words">{confirmation}</p>}
-  </form>;
+  </form></>;
 }

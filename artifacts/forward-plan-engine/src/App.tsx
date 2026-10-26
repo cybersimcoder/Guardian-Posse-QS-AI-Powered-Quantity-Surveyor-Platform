@@ -67,7 +67,7 @@ function Router() {
 
 function App() {
   return (
-    <LocalOperatorGate apiUrl={`${window.location.origin}/api`} appName="Forward Plan Engine">
+    <LocalOperatorGate apiUrl={`${window.location.origin}/api`} appName="Guardian Posse — Forward Plan Engine">
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>

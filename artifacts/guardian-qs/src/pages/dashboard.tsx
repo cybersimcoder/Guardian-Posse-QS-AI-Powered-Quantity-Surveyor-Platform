@@ -7,7 +7,7 @@ import {
   AlertTriangle, Brain, FolderOpen, Upload, Wifi, Shield,
   Zap, FileText, Star, Lock,
 } from "lucide-react";
-import { isAdminEmail } from "@workspace/admin-emails";
+import { canSeeCommandMenu, verifiedLocalNavigationRole } from "@/lib/command-menu-access";
 import { ProjectChainModel } from "@/components/ProjectChainModel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { NewProjectModal } from "@/components/NewProjectModal";
-import { useAuth } from "@/lib/authContext";
+import { useAuth, isOfflineMode } from "@/lib/authContext";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { NucleusStatus } from "@/components/NucleusStatus";
 import { NucleusCodecPanel } from "@/components/NucleusCodecPanel";
@@ -29,7 +29,11 @@ export default function Dashboard() {
   const [, navigate] = useLocation();
   const [showNewProject, setShowNewProject] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{ id: number; name: string } | null>(null);
-  const { userEmail } = useAuth();
+  const auth = useAuth();
+  const { userEmail } = auth;
+  const localMode = isOfflineMode || auth.authSource === "platform";
+  const localRole = verifiedLocalNavigationRole(auth);
+  const canAdminister = canSeeCommandMenu(auth, isOfflineMode);
 
   const hasKnowledge = !!localStorage.getItem(KNOWLEDGE_BANK_KEY);
 
@@ -113,6 +117,15 @@ export default function Dashboard() {
         ]}
       />
     <div className="space-y-8 animate-in fade-in duration-500">
+      {localMode && <nav aria-label="Local Hub account and administration" className="flex flex-wrap items-center gap-4 rounded-xl border border-border px-4 py-3 text-sm">
+        <span>{localRole ? `Verified local role: ${localRole}` : "Local account verification required"}</span>
+        <Link href="/local-account" className="underline">Verify or switch local account</Link>
+        <Link href="/admin" className="underline">{canAdminister ? "Local Admin Panel" : "Administrator access recovery"}</Link>
+      </nav>}
+      <p className="text-sm text-muted-foreground">
+        Open a project below to show its MARSSIM, MARSAME, ALARA and other project tabs.
+        Installation administration is available separately through Command and Admin Panel.
+      </p>
       {/* Partner-facing entry: links to the Intelligence Layer showcase */}
       <Link
         href="/intelligence"
@@ -348,13 +361,13 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* ── Superadmin command strip (Kojie / admin only) ────────────────── */}
-      {isAdminEmail(userEmail ?? "") && (
+      {/* Use the same verified authority as Command and the sidebar. */}
+      {canAdminister && (
         <div className="pt-6 border-t border-border/40">
           <div className="flex items-center gap-2 mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
             <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400/80">
-              Superadmin Command
+              {localMode && localRole !== "superAdmin" ? "Administrator Command" : "Superadmin Command"}
             </span>
           </div>
           <div className="flex flex-wrap gap-2">

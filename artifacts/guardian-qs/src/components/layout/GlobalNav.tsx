@@ -135,67 +135,23 @@ const DEPLOY_MENU: DropdownMenuDef = {
   twoCol: true,
   groups: [
     {
-      label: "Hub Management",
+      label: "Observe current systems",
       items: [
-        { name: "Hub Overview",               path: "/sovereign-hub",             icon: Layers },
-        { name: "Configuration Baseline",     path: "/sovereign-config",          icon: FileCheck2 },
-        { name: "Package Installer",          path: "/sovereign-package-install", icon: Package },
-        { name: "Scripts Directory",          path: "/scripts-directory",         icon: Terminal },
-        { name: "Initial Hub Setup",          path: "/hub-provision-panel",       icon: Cpu },
-        { name: "Hub Readiness Checklist",    path: "/mac-hub-readiness",         icon: Cpu },
-        { name: "Mission Ops Center",         path: "/mac-hub-moc",               icon: Signal },
-        { name: "Edge Node Setup",            path: "/c2edge-hub",                icon: Signal },
+        { name: "Hub & Edge Overview",         path: "/sovereign-hub",             icon: Layers },
+        { name: "Mac Hub Readiness & Telemetry", path: "/mac-hub-readiness",        icon: Cpu },
+        { name: "Pi Fleet Telemetry",          path: "/pi-telemetry",              icon: Signal },
+        { name: "Governance & Compression",    path: "/hub-governance",            icon: Activity },
       ],
     },
     {
-      label: "Pi Device Management",
+      label: "Governed installation",
       items: [
-        { name: "BFS Automations",         path: "/hub-automations",           icon: Zap },
-        { name: "Add a New Pi",           path: "/pi-crossover-provision",    icon: Network },
-        { name: "Offline / Air-Gap Ops",  path: "/spiderclaw-offline-ops",    icon: EyeOff },
+        { name: "Package Installer",           path: "/sovereign-package-install", icon: Package },
+        { name: "Customer Installation & Receipts", path: "/sovereign-wl-composer/setup", icon: FileCheck2, external: true },
       ],
     },
   ],
 };
-
-// Robot deployment steps are grouped inside Cluster Control Center.
-const ROBOT_GOVERNANCE_GROUPS: NavGroup[] = [
-    {
-      label: "① Prepare & Install — complete in order",
-      items: [
-        { name: "1 · Download Governance SDK", path: "/sdk-console",                           icon: Download },
-        { name: "2 · Install Encoder / Decoder", path: "/guardianposse-grid/nucleus-native-codec", icon: Cpu,          external: true },
-        { name: "3 · Configure Codebook",      path: "/codebook-sovereignty",                   icon: BookOpen },
-        { name: "4 · Validate RTOS Target",    path: "/guardianposse-grid/rtos-sdk",            icon: ClipboardCheck, external: true },
-      ],
-    },
-    {
-      label: "② Verify Installation",
-      items: [
-        { name: "VeriGate Receipt Bridge", path: "/verigate-sovereign-bridge",             icon: GitMerge },
-        { name: "VeriGate Admission Prep", path: "/verigate-admission",                    icon: ShieldCheck },
-        { name: "Governance Chains",       path: "/governance-chains",                     icon: GitMerge },
-        { name: "Installation Testbed",   path: "/guardianposse-grid/pcm-testbed",         icon: ClipboardCheck, external: true },
-      ],
-    },
-    {
-      label: "③ Evidence & Logs",
-      items: [
-        { name: "Gather Installation Logs", path: "/log-agg",             icon: FileText },
-         { name: "Open VeriGate Receipt Ledger", path: "/guardianposse-grid/receipts", icon: FileCheck2, external: true },
-        { name: "Evidence Packages",       path: "/evidence-packages",    icon: Package },
-        { name: "SIEM Receipt Bridge",     path: "/siem-bridge",          icon: Zap },
-      ],
-    },
-    {
-      label: "④ Post-Install Monitoring",
-      items: [
-        { name: "Fleet Live",              path: "/fleet-live",          icon: Activity },
-        { name: "Live Pi Health",          path: "/pi-telemetry",        icon: Signal },
-        { name: "Fleet Command Center",    path: "/fleet-ops-panel",     icon: Signal },
-      ],
-    },
-];
 
 // ── Secure Comms — configure crypto posture, then call, message, and verify ────
 const SECURE_COMMS_MENU: DropdownMenuDef = {
@@ -400,11 +356,23 @@ export function GlobalNav() {
   const menus: DropdownMenuDef[] = [
     PRODUCTS_MENU,
     NUCLEAR_MENU,
-    { ...DEPLOY_MENU, groups: [...DEPLOY_MENU.groups, ...ROBOT_GOVERNANCE_GROUPS] },
+    DEPLOY_MENU,
     SECURE_COMMS_MENU,
     appsMenu,
     ...(canOperateSovereignty ? [SOVEREIGNTY_MENU] : []),
-    ...(isAdmin ? [COMMAND_MENU] : []),
+    ...(isAdmin ? [{
+      ...COMMAND_MENU,
+      groups: isOfflineMode ? [...COMMAND_MENU.groups, {
+        label: "Local administration",
+        items: [{ name: "Local Admin Panel", path: "/admin", icon: ShieldCheck }],
+      }] : COMMAND_MENU.groups,
+    }] : isOfflineMode ? [{
+      key: "local-admin-recovery", label: "Administration", icon: ShieldCheck,
+      groups: [{
+        label: "Owner access",
+        items: [{ name: "Unlock local administration", path: "/admin", icon: ShieldCheck }],
+      }],
+    }] : []),
   ];
 
   // ── ResizeObserver: recalculate overflow whenever container width changes ──
@@ -653,10 +621,10 @@ export function GlobalNav() {
       {/* ── Nav bar — 2-row desktop layout ──────────────────────────────────── */}
       <nav
         ref={navRef}
-        className="sticky top-0 z-40 flex flex-col bg-[#050c10] border-b border-cyan-500/20 shrink-0"
+        data-testid="global-nav" className="evidence-brand sticky top-0 z-40 flex flex-col bg-[#0f172a] border-b border-border/60 shrink-0"
       >
         {/* Subtle PCM background */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.07]">
+        <div className="absolute inset-0 pointer-events-none opacity-[0.05]" data-testid="nav-pcm-layer">
           <PcmCellGrid />
         </div>
 
@@ -671,14 +639,14 @@ export function GlobalNav() {
             <img
               src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
               alt="Guardian Posse"
-              className="w-7 h-7 object-contain"
+              className="w-8 h-8 object-contain"
             />
-            <div className="flex-col hidden sm:flex leading-tight">
-              <span className="font-display font-black text-sm tracking-wider leading-none">
-                <span className="text-primary">GUARDIAN</span>
-                <span className="text-white"> POSSE™</span>
+            <div className="flex flex-col leading-tight" data-testid="text-gp-wordmark">
+              <span className="font-bold text-sm sm:text-base tracking-tight leading-none whitespace-nowrap">
+                <span className="text-white">Guardian</span>
+                <span className="text-primary"> Posse™</span>
               </span>
-              <span className="text-[8px] font-mono tracking-widest uppercase" style={{ color: "#F2A900" }}>
+              <span className="hidden sm:block text-[8px] font-mono tracking-widest uppercase text-muted-foreground">
                 gpcybersecurity.com
               </span>
             </div>
@@ -687,10 +655,10 @@ export function GlobalNav() {
           <span aria-hidden="true" className="mx-3 h-6 w-px bg-white/20 shrink-0" />
           <div className="flex items-center gap-2 shrink-0" role="group" aria-label="Brown Federal Services">
             <img
-              src={`${import.meta.env.BASE_URL}brown-federal-services-logo.png`}
+              src={`${import.meta.env.BASE_URL}brown-federal-services-logo-transparent.png`}
               alt="Brown Federal Services"
               data-testid="img-bfs-logo"
-              className="h-9 w-auto max-w-[96px] sm:max-w-[120px] object-contain bg-black rounded"
+              className="w-7 h-7 object-contain"
             />
           </div>
 

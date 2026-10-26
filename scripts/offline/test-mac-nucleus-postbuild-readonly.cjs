@@ -15,8 +15,8 @@ function fixture(t) {
     for (let d = path.dirname(p); d.startsWith(home) && d !== home; d = path.dirname(d)) own(d);
     fs.writeFileSync(p, b); own(p);
   }
-  const paths = ["artifacts/atombeam-grid/src/data/oscalExport.generated.json",
-    "artifacts/atombeam-grid/src/data/whitepaperSource.generated.json"];
+  const paths = ["artifacts/guardianposse-grid/src/data/oscalExport.generated.json",
+    "artifacts/guardianposse-grid/src/data/whitepaperSource.generated.json"];
   const pretty = v => Buffer.from(JSON.stringify(v, null, 2) + "\n");
   const originals = [pretty({ generatedAt: "2026-10-01T21:01:24Z", familyCount: 14 }),
     pretty({ generatedAt: "2026-10-01T21:01:25Z", markdownSha256: "b".repeat(64) })];

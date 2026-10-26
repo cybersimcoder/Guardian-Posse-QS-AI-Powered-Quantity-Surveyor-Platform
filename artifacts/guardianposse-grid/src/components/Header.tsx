@@ -1,0 +1,620 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
+import { useUser, useClerk } from '@clerk/react';
+import { Link } from 'wouter';
+import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import BreadcrumbBar from '@/components/BreadcrumbBar';
+import { Menu, X, ChevronDown, ExternalLink } from 'lucide-react';
+
+// ─── Data types ───────────────────────────────────────────────────────────────
+type NavItem    = { label: string; href: string; desc: string; external?: boolean };
+type NavSection = { heading: string; items: NavItem[] };
+type NavMenu = {
+  id: string;
+  label: string;
+  labelHref?: string;
+  sup?: string;
+  hint: string;
+  featured?: { label: string; sub: string; href: string; external?: boolean; color: string };
+  width: number;
+  align: 'left' | 'right';
+  columns: NavSection[][];
+};
+
+// ─── Menu data ────────────────────────────────────────────────────────────────
+// Philosophy: Tools → Pi Fleet → Nucleus.
+// Nav is clean. Every page is reachable but only actionable items surface here.
+// ──────────────────────────────────────────────────────────────────────────────
+const NAV_MENUS: NavMenu[] = [
+
+  // ── 2. TOOLS ────────────────────────────────────────────────────────────────
+  // Install/verify entry points, live testbeds, and PQC comms pages.
+  // Calculator and ROI routes remain reachable by URL; they are not in this menu.
+  {
+    id: 'tools',
+    label: 'Tools',
+    hint: 'Install, verify, and test within explicit execution boundaries',
+    featured: {
+      label: 'Full Hub Install & Verify',
+      sub: 'Read-only check first, approved install or update, then verification and recovery evidence',
+      href: '/full-hub-install',
+      external: true,
+      color: '#00FFC8',
+    },
+    width: 980,
+    align: 'left',
+    columns: [
+      [
+        {
+          heading: 'Install & Setup',
+          items: [
+            { label: 'Full Hub Install & Verify', href: '/full-hub-install', desc: 'Existing install vs fresh install, read-only check, approved install or update, verification, recovery', external: true },
+            { label: 'Desktop Agent Setup',       href: '/sovereign-desktop-agent', desc: 'Desktop agent setup — Hub URL is the API listener (/api), never the UI port', external: true },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Live Testbeds',
+          items: [
+            { label: 'PCM Integration Testbed', href: '/pcm-testbed',               desc: '110 formal-property proofs — runnable in browser, auditor-ready, live right now' },
+            { label: 'Visualizer',              href: '/visualizer',                desc: 'Live graph of governance chains across your infrastructure — see the whole picture at once' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'PQC Secure Comms',
+          items: [
+            { label: 'Secure Comms Hub',         href: '/secure-comms',                    desc: '111 post-quantum sovereign comms inventions across 12 families — ML-KEM-768 + ML-DSA-65, CRTA receipt chain on every session' },
+            { label: 'PQ Messenger',             href: '/pq-messenger',                    desc: 'ML-KEM-768 key encapsulation + ML-DSA-65 signing — every message and session governed with CRTA receipts' },
+            { label: 'PQC Video Stream',         href: '/pqc-video-stream',                desc: 'Native codec video segments sealed per-frame — GOP preamble, frame integrity, and adaptive bandwidth receipts' },
+            { label: 'Sovereign Messenger',      href: '/sovereign-messenger-service',     desc: 'Air-gap-capable store-and-forward relay — VeriGate thread seal, C2 link bridge, and identity continuity receipts' },
+            { label: 'SecureMeet Rooms',         href: '/secure-meet',                     desc: 'VeriGate-sealed meeting rooms — PQ key exchange at session start, CRTA receipt on every participant join and leave event' },
+            { label: 'PQC Manifest',             href: '/pqc-manifest',                    desc: 'Full inventory of post-quantum primitives deployed — ML-KEM-768, ML-DSA-65, CNSA 2.0 migration status per endpoint' },
+          ],
+        },
+      ],
+    ],
+  },
+
+  // ── 3. PI FLEET ─────────────────────────────────────────────────────────────
+  // Sovereign hardware. Plug in, connect, it just works.
+  // Hub online + Pi's online = everything sealed automatically. No CLI needed.
+  {
+    id: 'pi',
+    label: 'Pi Fleet',
+    hint: 'Plug in, connect — your Pi fleet just works',
+    featured: {
+      label: 'Pi Fleet Dashboard',
+      sub: 'All your nodes — live heartbeat, posture, receipt — one view, no commands needed',
+      href: '/pi-fleet',
+      color: '#10B981',
+    },
+    width: 700,
+    align: 'right',
+    columns: [
+      [
+        {
+          heading: 'Get Up and Running',
+          items: [
+            { label: 'InstallerPi Enclave',       href: '/installer-pi',              desc: 'Bootstrap any Pi fleet — Nucleus SDK + Platform Hub + GP OS Stack, CRTA-signed and deployed in one launch' },
+            { label: 'DOE Convention Demo',      href: '/doe-demo',                  desc: '8 Pi nodes · power/water/air telemetry · FEMP calculators · CRTA receipt chain — live scripted demo' },
+            { label: 'Pi Fleet Dashboard',      href: '/pi-fleet',                  desc: 'All your SovereignPi nodes — live status, heartbeat, and governance receipt in one view' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Advanced',
+          items: [
+            { label: 'Defense Case',          href: '/pi-fleet/defense-case',       desc: 'Synthetic Pi Fleet control-path telemetry replay with bounded fixtures and no live enforcement claim' },
+            { label: 'SpiderClaw Compliance',   href: '/spiderclaw-compliance',     desc: 'Live compliance chains, vertical training scores, and platform enrollment — every event sealed' },
+          ],
+        },
+      ],
+    ],
+  },
+
+  // ── 5. NUCLEUS^RTOS ─────────────────────────────────────────────────────────
+  // Codec-native governance. Sub-1ms receipts from sensor to cloud.
+  // Actionable pages only — briefing pages are reachable via URL, not in the nav.
+  {
+    id: 'nucleus',
+    label: 'Nucleus',
+    sup: 'RTOS',
+    hint: 'Sub-1ms codec receipts — from sensor to cloud, governed at RTOS speed',
+    featured: {
+      label: 'PCM Integration Testbed',
+      sub: '110 formal proofs — runnable in browser right now, auditor-ready',
+      href: '/pcm-testbed',
+      color: '#00FFC8',
+    },
+    width: 720,
+    align: 'right',
+    columns: [
+      [
+        {
+          heading: 'Start Here',
+          items: [
+            { label: 'How Nucleus Works',       href: '/pcm-how-it-works',          desc: 'Plain-English walkthrough — sensor input to signed governance receipt, no jargon' },
+            { label: 'PCM Integration Testbed', href: '/pcm-testbed',               desc: '110 formal-property proofs runnable in browser — auditor-ready, live right now' },
+            { label: 'Live Telemetry Pipeline', href: '/pipeline',                  desc: 'Watch governance chains forming on real data in real time' },
+            { label: 'Nucleus Telemetry',       href: '/pcm-telemetry',             desc: 'Telemetry governance — every reading sealed at acquisition, chain visible end to end' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Build With It',
+          items: [
+            { label: 'RTOS SDK',                href: '/nucleus-rtos-sdk',          desc: 'Integrate Nucleus governance into your own RTOS — SDK docs, integration guide, and live API' },
+            { label: 'GCQ Technology',          href: '/nucleus-gcq',               desc: 'Guardian Posse compression algorithm — the codec powering the governance chain at RTOS speed' },
+            { label: 'Cybersecurity Hub',       href: '/nucleus-cybersecurity',     desc: 'VPS³ · managed compliance · C2 chain governance — full cybersecurity offering in one view' },
+            { label: 'GP_RTOS POSIX Proof Runtime', href: '/gp-rtos',                desc: 'Installable Linux x86_64/aarch64 host proof with exact receipts, manifest, SBOM, rollback, and explicit target-RTOS exclusions' },
+          ],
+        },
+      ],
+    ],
+  },
+
+  // ── PLACEHOLDER — old Chains id kept for nav data compatibility ──────────────
+  // The Chains, Verticals, AI Governer, VeriGate, Platform, and ROI tabs have
+  // been replaced by the five tabs above. Individual pages remain reachable
+  // at their existing URLs. Nothing was deleted — just removed from nav.
+  // ──────────────────────────────────────────────────────────────────────────────
+];
+
+// ─── Header component ─────────────────────────────────────────────────────────
+function ClerkHeader() {
+  const { isSignedIn } = useUser();
+  const { openSignIn, openSignUp } = useClerk();
+  return <HeaderView isSignedIn={!!isSignedIn} openSignIn={() => openSignIn()}
+    openSignUp={() => openSignUp()} localIdentity={false} />;
+}
+
+/** Local navigation does not require a Clerk provider or assert an authenticated identity. */
+export function Header({ clerkEnabled = false }: { clerkEnabled?: boolean }) {
+  if (clerkEnabled) return <ClerkHeader />;
+  const account = () => window.location.assign(`${import.meta.env.BASE_URL}platform-login`);
+  const setup = () => window.location.assign(`${import.meta.env.BASE_URL}platform-setup`);
+  return <HeaderView isSignedIn={false} openSignIn={account} openSignUp={setup} localIdentity />;
+}
+
+function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
+  isSignedIn: boolean;
+  openSignIn: (options?: object) => void;
+  openSignUp: (options?: object) => void;
+  localIdentity: boolean;
+}) {
+  const { scrollY } = useScroll();
+  const [openMenu, setOpenMenu]     = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileExp, setMobileExp]   = useState<string | null>(null);
+
+  function handleProofsClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (!isSignedIn && !localIdentity) {
+      e.preventDefault();
+      openSignIn();
+    }
+  }
+
+  // Viewport-clamped panel positioning
+  const navRef   = useRef<HTMLElement>(null);
+  const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [panelPos, setPanelPos] = useState<Record<string, { top: number; left: number }>>({});
+
+  const openMenuWithPos = useCallback((menuId: string) => {
+    const navEl  = navRef.current;
+    const itemEl = itemRefs.current[menuId];
+    if (navEl && itemEl) {
+      const navRect  = navEl.getBoundingClientRect();
+      const itemRect = itemEl.getBoundingClientRect();
+      const menu     = NAV_MENUS.find(m => m.id === menuId);
+      const w        = menu?.width ?? 400;
+      const left     = Math.max(8, Math.min(itemRect.left, window.innerWidth - w - 8));
+      setPanelPos(prev => ({ ...prev, [menuId]: { top: navRect.bottom + 4, left } }));
+    }
+    setOpenMenu(menuId);
+  }, []);
+
+  // Debounced close — gives the mouse time to travel from the nav button into the panel
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scheduleClose = useCallback(() => {
+    closeTimer.current = setTimeout(() => setOpenMenu(null), 150);
+  }, []);
+  const cancelClose = useCallback(() => {
+    if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; }
+  }, []);
+  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
+
+  const backgroundColor = useTransform(scrollY, [0, 100], ['rgba(15,23,42,0)', 'rgba(15,23,42,1)']);
+  const borderBottom    = useTransform(scrollY, [0, 100], ['1px solid rgba(255,255,255,0)', '1px solid rgba(255,255,255,0.1)']);
+  const backdropFilter  = useTransform(scrollY, [0, 100], ['blur(0px)', 'blur(12px)']);
+
+  const PQC_TICKS = [
+    { dot: '#00E5FF', text: 'VeriGate — Critical Infrastructure AI Governance' },
+    { dot: '#8B5CF6', text: 'PQC Governance Active · ML-DSA-65 · FIPS 204' },
+    { dot: '#8B5CF6', text: 'CRTA — why was this authorized at execution?' },
+    { dot: '#8B5CF6', text: 'AGCS v1 · FIPS 140-3 Key Issuance' },
+  ];
+  const [tickIdx, setTickIdx] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTickIdx(i => (i + 1) % PQC_TICKS.length), 4000);
+    return () => clearInterval(id);
+  }, []);
+  const currentTick = PQC_TICKS[tickIdx];
+
+  const close = () => setOpenMenu(null);
+
+  return (
+    <>
+      <motion.header
+        className="gp-qs-brand fixed top-0 left-0 right-0 z-50"
+        style={{ borderBottom }}
+      >
+        {/* Background layer — absolute, behind content via z-[-1] so it never
+            occludes the logo or nav on scroll. overflow-hidden removed because
+            dropdowns already escape via portal. */}
+        <motion.div
+          className="absolute inset-0 pointer-events-none z-[-1]"
+          style={{ backgroundColor, backdropFilter }}
+          aria-hidden="true"
+        />
+        <div className="pcm-header-bg" aria-hidden="true" />
+        <div className="relative z-[1] container mx-auto px-6 flex flex-col">
+
+          {/* ── Utility bar ─────────────────────────────────────────────────── */}
+          <div className="hidden xl:flex items-center justify-between py-1 border-b border-border/20">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground/60 uppercase tracking-widest transition-colors duration-500">
+                <span className="h-1.5 w-1.5 rounded-full animate-pulse shrink-0" style={{ background: currentTick.dot }} />
+                <span style={{ color: tickIdx === 0 ? undefined : '#a78bfa' }}>{currentTick.text}</span>
+              </div>
+              <a
+                href="https://aigoverner.com/guardianposse-grid/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-[13px] font-mono font-bold uppercase tracking-widest transition-colors whitespace-nowrap"
+                style={{ color: '#8B5CF6' }}
+              >
+                <ExternalLink className="w-2.5 h-2.5" />
+                aigoverner.com
+              </a>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <a href="/"    className="px-2.5 py-0.5 rounded border border-primary/30  text-[13px] font-mono font-bold text-primary  hover:bg-primary/10  transition-colors whitespace-nowrap">GUARDIAN QS ↗</a>
+              <a href="/kojie-tools/vfd-sizer" className="px-2.5 py-0.5 rounded border border-sky-400/30   text-[13px] font-mono font-bold text-sky-400   hover:bg-sky-400/10   transition-colors whitespace-nowrap">AUTOSPEC ↗</a>
+              <a href="/talent-scout/"   className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[13px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-colors whitespace-nowrap">TALENT SCOUT ↗</a>
+              <a href="/guardianposse-grid/pcm-testbed" onClick={handleProofsClick} className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[13px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-colors whitespace-nowrap">PROOFS ↗</a>
+              <a href="/guardianposse-grid/spiderclaw-standalone"  className="px-2.5 py-0.5 rounded border border-green-400/40  text-[13px] font-mono font-bold text-green-400  hover:bg-green-400/10  transition-colors whitespace-nowrap">DOWNLOAD ↗</a>
+              <a href="/kojie-tools/"    className="ml-1 px-3 py-0.5 rounded bg-primary text-[13px] font-mono font-bold text-primary-foreground hover:bg-primary/90 transition-colors whitespace-nowrap">Try It →</a>
+            </div>
+          </div>
+
+          {/* ── Main nav row ────────────────────────────────────────────────── */}
+          <div className="h-16 flex items-center justify-between">
+
+            {/* Logo */}
+            <a href="https://guardianposse.com" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity shrink-0" title="Guardian Posse Hub">
+              <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="Guardian Posse" className="w-8 h-8 object-contain shrink-0" />
+              <div className="text-left leading-none">
+                <span className="font-bold text-sm sm:text-base tracking-tight leading-none whitespace-nowrap" data-testid="text-gp-wordmark">
+                  <span className="text-white">Guardian</span>
+                  <span className="text-primary"> Posse™</span>
+                </span>
+                <div className="flex items-center gap-1 mt-[3px]">
+                  <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#00E5FF' }}>VeriGate</span>
+                  <span className="text-[8px] font-mono text-muted-foreground/50">×</span>
+                  <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#F2A900' }}>Guardian Posse Nucleus</span>
+                </div>
+              </div>
+            </a>
+
+            {/* Desktop nav */}
+            <nav ref={navRef} className="hidden xl:flex items-center gap-7 text-sm font-mono uppercase tracking-wider text-muted-foreground">
+              {NAV_MENUS.map(menu => (
+                <div
+                  key={menu.id}
+                  ref={el => { itemRefs.current[menu.id] = el; }}
+                  className="relative"
+                  onMouseEnter={() => { cancelClose(); openMenuWithPos(menu.id); }}
+                  onMouseLeave={scheduleClose}
+                >
+                  <button
+                    type="button"
+                    onClick={() => openMenu === menu.id ? setOpenMenu(null) : openMenuWithPos(menu.id)}
+                    aria-expanded={openMenu === menu.id}
+                    className="flex items-center gap-1 hover:text-primary transition-colors whitespace-nowrap focus:outline-none"
+                  >
+                    {menu.label}
+                    {menu.sup && (
+                      <sup className="text-[7px] relative -top-1.5 tracking-widest font-bold text-primary">{menu.sup}</sup>
+                    )}
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${openMenu === menu.id ? 'rotate-180' : ''}`} />
+                  </button>
+                </div>
+              ))}
+
+              <Link href="/team"    className="hover:text-primary transition-colors whitespace-nowrap">Team</Link>
+              <Link
+                href="/contact"
+                className="text-foreground hover:text-primary transition-colors border border-border/70 hover:border-primary/50 px-4 py-1.5 rounded whitespace-nowrap"
+              >
+                Contact
+              </Link>
+              {!isSignedIn && (
+                <>
+                  <button
+                    onClick={() => openSignIn({})}
+                    className="text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
+                  >
+                    {localIdentity ? "Local account" : "Sign in"}
+                  </button>
+                  <button
+                    onClick={() => openSignUp({})}
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors px-4 py-1.5 rounded font-semibold whitespace-nowrap"
+                  >
+                    {localIdentity ? "Account setup" : "Sign up"}
+                  </button>
+                </>
+              )}
+            </nav>
+
+            {/* Mobile hamburger */}
+            <button
+              className="xl:hidden text-foreground hover:text-primary transition-colors p-2"
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+          </div>
+
+          {/* ── Breadcrumb row ──────────────────────────────────────────────── */}
+          <BreadcrumbBar />
+
+        </div>
+      </motion.header>
+
+      {/* ── Desktop dropdown portal — rendered at document.body to escape any CSS containment ── */}
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {(() => {
+            const activeMenu = NAV_MENUS.find(m => m.id === openMenu);
+            if (!activeMenu) return null;
+            const pos = panelPos[activeMenu.id];
+            const featured = activeMenu.featured;
+            const FeaturedEl = featured?.external ? 'a' : Link;
+            return (
+              <motion.div
+                key={activeMenu.id}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.15 }}
+                className="fixed border border-border bg-background/98 backdrop-blur-sm rounded-xl shadow-[0_12px_40px_-8px_rgba(0,0,0,0.9)] z-[9999] overflow-hidden pcm-panel-bg"
+                style={{
+                  width: `${activeMenu.width}px`,
+                  top:  pos?.top  ?? 88,
+                  left: pos?.left ?? 0,
+                  maxHeight: 'min(82vh, calc(100vh - 6rem))',
+                }}
+                onMouseEnter={cancelClose}
+                onMouseLeave={scheduleClose}
+              >
+                {/* Top hint bar */}
+                <div className="px-4 pt-2.5 pb-1.5 text-[13px] font-mono uppercase tracking-[0.22em] text-muted-foreground/55 border-b border-border/60 bg-background/98 shrink-0">
+                  {activeMenu.hint}
+                </div>
+
+                {/* Featured brand strip */}
+                {featured && (
+                  <FeaturedEl
+                    href={featured.href}
+                    onClick={close}
+                    className="flex items-center justify-between px-4 py-3 border-b border-border/40 hover:opacity-90 transition-opacity"
+                    style={{ background: `${featured.color}14` }}
+                  >
+                    <div>
+                      <div className="text-[14px] font-black font-mono uppercase tracking-[0.18em] leading-none" style={{ color: featured.color }}>
+                        {featured.label}
+                      </div>
+                      <div className="text-[13px] text-muted-foreground/60 mt-1 font-sans normal-case tracking-normal leading-snug max-w-lg">
+                        {featured.sub}
+                      </div>
+                    </div>
+                    <div className="ml-4 shrink-0 text-[13px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded border" style={{ color: featured.color, borderColor: `${featured.color}50` }}>
+                      Overview →
+                    </div>
+                  </FeaturedEl>
+                )}
+
+                {/* Column grid — always 3 columns */}
+                {(() => {
+                  const allSections = activeMenu.columns.flat();
+                  const numCols = 3;
+                  const total = allSections.length;
+                  const base = Math.floor(total / numCols);
+                  const extra = total % numCols;
+                  let start = 0;
+                  const cols3 = Array.from({ length: numCols }, (_, i) => {
+                    const count = base + (i < extra ? 1 : 0);
+                    const slice = allSections.slice(start, start + count);
+                    start += count;
+                    return slice;
+                  });
+                  return (
+                    <div
+                      className="overflow-y-auto"
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(3, 1fr)',
+                        maxHeight: 'calc(82vh - 2.5rem)',
+                      }}
+                    >
+                      {cols3.map((col, ci) => (
+                        <div
+                          key={ci}
+                          className={`p-4 space-y-5 ${ci < numCols - 1 ? 'border-r border-border/25' : ''}`}
+                        >
+                          {col.map(section => (
+                            <div key={section.heading}>
+                              <div className="text-[13px] font-mono font-bold uppercase tracking-[0.2em] text-foreground/70 border-b border-border/40 pb-1.5 mb-2">
+                                {section.heading}
+                              </div>
+                              <div className="space-y-0.5">
+                                {section.items.map(item => {
+                                  const isGuardianQs = item.href.startsWith('/guardian-qs/');
+                                  const isCrossArtifact = item.external || isGuardianQs || /^\/(autospec|talent-scout|kojie-tools|verified-legal-ai|guardianposse-grid)\//.test(item.href);
+                                  const El = isCrossArtifact ? 'a' : Link;
+                                  const resolvedHref = isGuardianQs ? item.href.slice('/guardian-qs'.length) : item.href;
+                                  return (
+                                    <El
+                                      key={item.href}
+                                      href={resolvedHref}
+                                      onClick={close}
+                                      className="flex items-start gap-0 px-2 py-1.5 rounded-lg transition-colors hover:bg-primary/8 group"
+                                    >
+                                      <div className="min-w-0">
+                                        <div className="text-[13px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight group-hover:text-primary transition-colors">
+                                          {item.label}
+                                        </div>
+                                        <div className="text-[13px] text-muted-foreground/55 mt-0.5 leading-snug normal-case font-sans tracking-normal">
+                                          {item.desc}
+                                        </div>
+                                      </div>
+                                    </El>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </motion.div>
+            );
+          })()}
+        </AnimatePresence>,
+        document.body
+      )}
+
+      {/* ── Mobile full-screen menu ──────────────────────────────────────────── */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed inset-0 z-[100] bg-background flex flex-col overflow-y-auto pcm-panel-bg"
+          >
+            {/* Header */}
+            <div className="container mx-auto px-6 h-16 flex items-center justify-between border-b border-border/50 shrink-0">
+              <div>
+                <div className="font-bold text-base leading-none tracking-tight">
+                  Guardian Posse<span className="text-primary">™</span>
+                </div>
+                <div className="text-[13px] text-primary uppercase tracking-widest font-mono mt-0.5">VeriGate Platform</div>
+              </div>
+              <button className="text-foreground hover:text-primary transition-colors p-2" onClick={() => setMobileOpen(false)}>
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            {/* Utility links */}
+            <div className="border-b border-border/30 px-6 py-2 flex flex-wrap gap-2">
+              <a href="/"    className="text-[13px] font-mono font-bold text-primary border border-primary/30 px-2.5 py-1 rounded hover:bg-primary/10 transition-colors">GUARDIAN QS ↗</a>
+              <a href="/kojie-tools/vfd-sizer" className="text-[13px] font-mono font-bold text-sky-400 border border-sky-400/30 px-2.5 py-1 rounded hover:bg-sky-400/10 transition-colors">AUTOSPEC ↗</a>
+              <a href="/talent-scout/"   className="text-[13px] font-mono font-bold text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded hover:bg-amber-400/10 transition-colors">TALENT SCOUT ↗</a>
+              <a href="/guardianposse-grid/pcm-testbed" onClick={handleProofsClick} className="text-[13px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-colors">PROOFS ↗</a>
+              <a href="/guardianposse-grid/spiderclaw-standalone"  className="text-[13px] font-mono font-bold text-green-400  border border-green-400/40  px-2.5 py-1 rounded hover:bg-green-400/10  transition-colors">DOWNLOAD ↗</a>
+            </div>
+
+            {/* Accordion nav */}
+            <nav className="flex-1 container mx-auto px-6 py-4 space-y-2">
+              {NAV_MENUS.map(menu => (
+                <div key={menu.id} className="border border-border/40 rounded-xl overflow-hidden">
+                  <button
+                    className="w-full flex items-center justify-between px-4 py-3.5 font-mono text-sm uppercase tracking-wider text-foreground hover:text-primary transition-colors"
+                    onClick={() => setMobileExp(v => v === menu.id ? null : menu.id)}
+                  >
+                    <span>
+                      {menu.label}
+                      {menu.sup && <sup className="text-[8px] text-primary ml-0.5">{menu.sup}</sup>}
+                    </span>
+                    <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${mobileExp === menu.id ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  <AnimatePresence>
+                    {mobileExp === menu.id && (
+                      <motion.div
+                        initial={{ height: 0 }}
+                        animate={{ height: 'auto' }}
+                        exit={{ height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="border-t border-border/40 p-4 space-y-5">
+                          {menu.columns.flat().map(section => (
+                            <div key={section.heading}>
+                              <div className="text-[13px] font-mono font-bold uppercase tracking-widest text-primary/70 mb-2 pb-1 border-b border-border/30">
+                                {section.heading}
+                              </div>
+                              <div className="space-y-1">
+                                {section.items.map(item => {
+                                  const isGuardianQs = item.href.startsWith('/guardian-qs/');
+                                  const isCrossArtifact = item.external || isGuardianQs || /^\/(autospec|talent-scout|kojie-tools|verified-legal-ai|guardianposse-grid)\//.test(item.href);
+                                  const El = isCrossArtifact ? 'a' : Link;
+                                  const resolvedHref = isGuardianQs ? item.href.slice('/guardian-qs'.length) : item.href;
+                                  return (
+                                    <El
+                                      key={item.href}
+                                      href={resolvedHref}
+                                      onClick={() => setMobileOpen(false)}
+                                      className="block px-2 py-1.5 rounded-lg hover:bg-primary/8 transition-colors"
+                                    >
+                                      <div className="text-[13px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight">{item.label}</div>
+                                      <div className="text-[13px] text-muted-foreground/55 mt-0.5 leading-snug font-sans normal-case tracking-normal">{item.desc}</div>
+                                    </El>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ))}
+
+              {/* Bottom actions */}
+              <div className="flex gap-3 pt-2">
+                <Link href="/team"    onClick={() => setMobileOpen(false)} className="flex-1 text-center py-3 font-mono text-sm uppercase tracking-wider border border-border rounded-xl hover:text-primary hover:border-primary/50 transition-colors">Team</Link>
+                <Link href="/contact" onClick={() => setMobileOpen(false)} className="flex-1 text-center py-3 font-mono text-sm uppercase tracking-wider border border-primary text-primary rounded-xl hover:bg-primary/10 transition-colors">Contact</Link>
+              </div>
+              {!isSignedIn && (
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => { openSignUp({}); setMobileOpen(false); }}
+                    className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground font-mono text-sm uppercase tracking-wider hover:bg-primary/90 transition-colors"
+                  >
+                    {localIdentity ? "Account setup" : "Sign up"}
+                  </button>
+                  <button
+                    onClick={() => { openSignIn({}); setMobileOpen(false); }}
+                    className="flex-1 py-3 rounded-xl border border-border font-mono text-sm uppercase tracking-wider hover:text-primary hover:border-primary/50 transition-colors"
+                  >
+                    {localIdentity ? "Local account" : "Sign in"}
+                  </button>
+                </div>
+              )}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

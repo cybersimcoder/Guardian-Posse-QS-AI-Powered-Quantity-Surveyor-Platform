@@ -50,6 +50,14 @@ Every supported application and agent installation must declare its governance a
 
 ## Verification and disclosure
 
+For hosted Grid installation navigation, use `/full-hub-install` for the full
+Hub guide and `/sovereign-desktop-agent` for desktop-agent setup. The latter
+retains its existing account/session requirements. Neither `/kojie-hub` nor
+`/lsoa` is a frontend setup route; `/api/kojie-hub` is a separate valid backend
+namespace. Preserve full-navigation anchors between artifacts and use the actual
+QS origin/port on separate native listeners. Run the Header navigation contract
+test, which compares the links with the real QS routes, before source promotion.
+
 Test the coherent installer changes with focused installer/service/package regressions, syntax checks, and appropriate builds. Require target-host evidence for claims about device startup or safety enforcement.
 
 Describe capabilities as Built, Measured, Proposed, or Synthetic where applicable. Preserve the strict-honesty requirements of the customer capability skill; never turn installation policy into an unsupported security guarantee.

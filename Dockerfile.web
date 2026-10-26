@@ -21,7 +21,7 @@ COPY --from=builder /app/artifacts/guardian-qs/dist/public          /usr/share/n
 
 # All other SPAs at their own path prefixes (matching Replit previewPaths)
 COPY --from=builder /app/artifacts/verified-legal-ai/dist/public    /usr/share/nginx/html/verified-legal-ai/
-COPY --from=builder /app/artifacts/atombeam-grid/dist/public        /usr/share/nginx/html/atombeam-grid/
+COPY --from=builder /app/artifacts/guardianposse-grid/dist/public        /usr/share/nginx/html/guardianposse-grid/
 COPY --from=builder /app/artifacts/kojie-talent-scout/dist/public   /usr/share/nginx/html/talent-scout/
 COPY --from=builder /app/artifacts/autospec/dist/public             /usr/share/nginx/html/autospec/
 COPY --from=builder /app/artifacts/kojie-tools/dist/public          /usr/share/nginx/html/kojie-tools/

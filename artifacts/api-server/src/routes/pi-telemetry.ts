@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from "express";
-import { clerkClient, getAuth } from "@clerk/express";
+import { clerkClient } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { pool } from "@workspace/db";
 import crypto from "crypto";
 import os from "os";

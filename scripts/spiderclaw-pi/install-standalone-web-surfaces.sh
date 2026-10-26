@@ -45,8 +45,8 @@ if [ -d "$WEB_SOURCE/guardian-qs" ]; then
 fi
 
 GRID_SOURCE=""
-if [ -d "$WEB_SOURCE/atombeam-grid" ]; then
-  GRID_SOURCE="$WEB_SOURCE/atombeam-grid"
+if [ -d "$WEB_SOURCE/guardianposse-grid" ]; then
+  GRID_SOURCE="$WEB_SOURCE/guardianposse-grid"
 elif [ -d "$WEB_SOURCE/guardianposse-grid" ]; then
   GRID_SOURCE="$WEB_SOURCE/guardianposse-grid"
 fi

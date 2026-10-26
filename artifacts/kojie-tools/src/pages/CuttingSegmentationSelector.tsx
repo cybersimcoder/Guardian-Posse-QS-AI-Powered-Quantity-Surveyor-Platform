@@ -313,7 +313,7 @@ export default function CuttingSegmentationSelector() {
     <>
       <SiteMeta
         title="Cutting & Segmentation Method Selector — Activated Metal D&D | Kojie"
-        description="Free cutting method selector for nuclear D&D — ranks plasma (air/underwater), oxyfuel, abrasive waterjet, diamond wire, mechanical band saw, wire EDM, and shear by ALARA worker dose, secondary waste mass, processing time, and cost per metre. Maps to EPRI 1011230, IAEA-TECDOC-1602, NUREG/CR-6498, ANSI Z49.1, NFPA 51B, 10 CFR 20.1003, and 10 CFR 61.55."
+        description="Licensed cutting method selector for nuclear D&D — ranks plasma (air/underwater), oxyfuel, abrasive waterjet, diamond wire, mechanical band saw, wire EDM, and shear by ALARA worker dose, secondary waste mass, processing time, and cost per metre. Maps to EPRI 1011230, IAEA-TECDOC-1602, NUREG/CR-6498, ANSI Z49.1, NFPA 51B, 10 CFR 20.1003, and 10 CFR 61.55."
         keywords="nuclear cutting method selector, RPV segmentation, underwater plasma cutting, diamond wire D&D, abrasive waterjet nuclear, EPRI 1011230, IAEA-TECDOC-1602, activated metal cutting, ALARA cutting method, secondary waste cutting"
         canonical="https://kojie.works/kojie-tools/cutting-segmentation-selector"
         jsonLd={[
@@ -336,7 +336,7 @@ export default function CuttingSegmentationSelector() {
 
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
-            <CheckCircle className="w-3.5 h-3.5" /> Free Tool · No Login Required
+            <CheckCircle className="w-3.5 h-3.5" /> Licensed Calculator Bundle
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
             Cutting &amp; Segmentation<br />

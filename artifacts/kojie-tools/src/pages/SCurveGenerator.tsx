@@ -125,7 +125,7 @@ export default function SCurveGenerator() {
     <>
       <SiteMeta
         title="S-Curve Generator — EVM Planned vs Actual | PV · EV · AC"
-        description="Free project S-curve generator with EVM metrics. Plot planned value (PV), earned value (EV), and actual cost (AC) curves. Compute SPI, CPI, EAC, TCPI in real time. Used for nuclear D&D, data center builds, and ORNL infrastructure projects."
+        description="Licensed project S-curve generator with EVM metrics. Plot planned value (PV), earned value (EV), and actual cost (AC) curves. Compute SPI, CPI, EAC, TCPI in real time. Used for nuclear D&D, data center builds, and ORNL infrastructure projects."
         url={`https://kojie.works${BASE_URL}/s-curve-generator`}
         jsonLd={[{
           "@context": "https://schema.org",
@@ -140,7 +140,7 @@ export default function SCurveGenerator() {
 
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-6">
         <div>
-          <p className="text-xs font-mono tracking-widest text-primary/70 uppercase mb-1">FREE TOOL · NO LOGIN REQUIRED</p>
+          <p className="text-xs font-mono tracking-widest text-primary/70 uppercase mb-1">LICENSED CALCULATOR BUNDLE</p>
           <h1 className="text-4xl font-display font-black text-foreground tracking-tight">S-Curve Generator</h1>
           <p className="text-lg font-display text-primary mt-1">PV · EV · AC — Earned Value Progress Curve</p>
           <p className="text-muted-foreground mt-3 leading-relaxed text-sm">

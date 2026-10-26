@@ -3,6 +3,16 @@ name: Clerk API-session identity continuity
 description: Preserve the verified Clerk subject through an established API-session exchange without changing subscription or trial identity namespaces.
 ---
 
+Identity transitions must invalidate and re-arm exchanges independently of the final rendered subject.
+
+**Why:** React can batch an account disappearing and returning into an unchanged final subject.
+Cancelling its pending exchange without re-arming its lifecycle can leave completion waiting forever.
+The SDK can also notify a new identity before React's account hook catches up.
+
+**How to apply:** Reconcile every observed identity transition, reject stale hook snapshots and late
+responses, and preserve intentional sign-out through same-account notification bounces. Do not grant
+access merely to end a spinner; the API must still verify the active account.
+
 An API-session wrapper for a verified Clerk login must retain the canonical server-verified Clerk subject. A verified email and a Clerk user ID are not interchangeable account keys.
 
 **Why:** Subscription and trial records may already use the Clerk subject. Falling back to the email after changing authentication transport can hide an existing purchase or create an apparently new trial for the same person.

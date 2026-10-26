@@ -68,7 +68,7 @@ test("PEM symlinks and oversized files are refused", () => {
 });
 test("tool inventory distinguishes native LSOA from its website and preserves legacy GP directory names", () => {
   assert.ok(TOOLS.some(([id, title]) => id === "lsoa-desktop-agent" && title.includes("not native")));
-  assert.ok(TOOLS.some(([id, title]) => id === "atombeam-grid" && title.includes("Nucleus")));
+  assert.ok(TOOLS.some(([id, title]) => id === "guardianposse-grid" && title.includes("Nucleus")));
   assert.ok(TOOLS.some(([id, , route]) => id === "guardian-qs" && route === "/"));
 });
 test("existing source is inspected without loading env values or treating a dangling destination as unused", async () => {

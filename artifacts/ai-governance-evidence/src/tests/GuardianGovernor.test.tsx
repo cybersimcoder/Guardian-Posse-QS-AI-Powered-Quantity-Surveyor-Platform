@@ -411,6 +411,34 @@ describe('GuardianGovernor UI', () => {
   });
 });
 
+it('snapshots explicit engineering constraints without granting a hash bypass or auto-activating', async () => {
+  const snapshot = vi.fn().mockResolvedValue({ ok: true });
+  vi.mocked(useCreateGuardianPolicy).mockReturnValue({ mutateAsync: snapshot, isPending: false } as any);
+  renderWithClient(<GuardianGovernor />);
+  fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
+  fireEvent.click(screen.getByText('Access'));
+  fireEvent.keyDown(screen.getByRole('tab', { name: 'Policy Management' }), { key: 'Enter' });
+  fireEvent.click(screen.getByLabelText('Require engineering-math constraints'));
+  const rules = [{ toolId: 'echo.record', action: 'record', constraints: [{
+    id: 'load', unit: 'kN', terms: [{ metric: 'load', coefficient: '1' }], min: '0', max: '100',
+  }] }];
+  fireEvent.change(screen.getByLabelText('Engineering-math rules (JSON array)'), { target: { value: '{bad' } });
+  expect(screen.getByText('Snapshot New Policy').hasAttribute('disabled')).toBe(true);
+  fireEvent.change(screen.getByLabelText('Engineering-math rules (JSON array)'), { target: { value: JSON.stringify(rules) } });
+  fireEvent.click(screen.getByText('Snapshot New Policy'));
+  await waitFor(() => expect(snapshot).toHaveBeenCalledOnce());
+  const document = snapshot.mock.calls[0][0].document;
+  expect(document.engineeringMathRules).toEqual(rules);
+  expect(document.allowedToolActions['hash.sha256']).toBeUndefined();
+  expect(document.approvalRequired.record).toBe(true);
+  fireEvent.click(screen.getByTestId('switch-project'));
+  fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '456' } });
+  fireEvent.click(screen.getByText('Access'));
+  fireEvent.keyDown(screen.getByRole('tab', { name: 'Policy Management' }), { key: 'Enter' });
+  expect((screen.getByLabelText('Require engineering-math constraints') as HTMLInputElement).checked).toBe(false);
+  expect(screen.queryByLabelText('Engineering-math rules (JSON array)')).toBeNull();
+});
+
 it('sends an explicit scoped policy snapshot without silently granting other agents or hash actions', async () => {
   const snapshot = vi.fn().mockResolvedValue({ ok: true });
   vi.mocked(useCreateGuardianPolicy).mockReturnValue({ mutateAsync: snapshot, isPending: false } as any);

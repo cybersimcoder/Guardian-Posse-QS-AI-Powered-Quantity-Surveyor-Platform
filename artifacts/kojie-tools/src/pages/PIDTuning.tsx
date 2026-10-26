@@ -116,7 +116,7 @@ export default function PIDTuning() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">PID Tuning Calculator</h1>
-              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Licensed Bundle</span>
             </div>
             <p className="text-muted-foreground text-sm">Calculate Kp, Ki, Kd from a FOPDT process model (open-loop step test) or ultimate gain/period (closed-loop). Compares Ziegler-Nichols, IMC-PID, and Cohen-Coon side by side.</p>
           </div>

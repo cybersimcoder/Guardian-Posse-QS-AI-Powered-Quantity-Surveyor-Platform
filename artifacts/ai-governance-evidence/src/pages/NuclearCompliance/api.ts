@@ -10,16 +10,25 @@ const getHeaders = () => {
 };
 
 export const apiFetch = async (path: string, options: RequestInit = {}) => {
-  const res = await fetch(`/api${path}`, {
-    ...options,
-    headers: { ...getHeaders(), ...options.headers }
-  });
+  let res: Response;
+  const deadline = AbortSignal.timeout(45_000);
+  try {
+    res = await fetch(`/api${path}`, {
+      ...options,
+      signal: options.signal ? AbortSignal.any([options.signal, deadline]) : deadline,
+      headers: { ...getHeaders(), ...options.headers }
+    });
+  } catch (error) {
+    if (deadline.aborted) throw new Error('The evidence request timed out. No readiness result is available. Retry or check source connectivity.');
+    throw error;
+  }
   if (!res.ok) {
-    let msg = 'API error';
+    let msg = `Evidence request failed (HTTP ${res.status})`;
     try {
       const err = await res.json();
       msg = err.error || msg;
     } catch {}
+    if (res.status === 401) msg = 'Your API session is unavailable or expired. Sign in again before loading evidence.';
     throw new Error(msg);
   }
   return res.json();
@@ -27,11 +36,13 @@ export const apiFetch = async (path: string, options: RequestInit = {}) => {
 
 export const useFrameworks = () => useQuery({
   queryKey: ['nuclear', 'frameworks'],
+  retry: false,
   queryFn: () => apiFetch('/compliance-foundation/frameworks')
 });
 
 export const usePilots = (projectId: number) => useQuery({
   queryKey: ['nuclear', 'pilots', projectId],
+  retry: false,
   queryFn: () => apiFetch(`/compliance-foundation/pilots/${projectId}`),
   enabled: !!projectId
 });
@@ -50,9 +61,11 @@ export const useCreatePilot = () => {
   });
 };
 
-export const usePilotStatus = (pilotId: number | null) => useQuery({
-  queryKey: ['nuclear', 'pilot-status', pilotId],
-  queryFn: () => apiFetch(`/compliance-foundation/pilots/${pilotId}/status`),
+export const usePilotStatus = (pilotId: number | null, frameworkVersionIds: number[] = []) => useQuery({
+  queryKey: ['nuclear', 'pilot-status', pilotId, [...frameworkVersionIds].sort((a, b) => a - b).join(',')],
+  retry: false,
+  queryFn: () => apiFetch(`/compliance-foundation/pilots/${pilotId}/status${frameworkVersionIds.length
+    ? `?frameworkVersionIds=${[...frameworkVersionIds].sort((a, b) => a - b).join(',')}` : ''}`),
   enabled: !!pilotId
 });
 
@@ -159,13 +172,39 @@ export const useRefreshPilotStatus = () => {
 
 export const useBrokerSources = () => useQuery({
   queryKey: ['nuclear', 'broker', 'sources'],
+  retry: false,
   queryFn: () => apiFetch('/nuclear-evidence-broker/sources')
 });
 
 export const usePendingProposals = (projectId: number | null) => useQuery({
   queryKey: ['nuclear', 'broker', 'proposals', projectId],
   queryFn: () => apiFetch(`/nuclear-evidence-broker/projects/${projectId}/proposals`),
-  enabled: !!projectId
+  enabled: !!projectId,
+  retry: false, refetchInterval: 30_000
+});
+
+export const useCollectionProjects = () => useQuery({
+  queryKey: ['nuclear', 'collection-projects'],
+  queryFn: () => apiFetch('/projects'),
+  retry: false
+});
+
+export const useCollectionArtifacts = (projectId: number | null) => useQuery({
+  queryKey: ['nuclear', 'collection-artifacts', projectId],
+  queryFn: () => apiFetch(`/cmmc-hub/evidence/artifacts?projectId=${projectId}`),
+  enabled: !!projectId, retry: false, staleTime: 15_000
+});
+
+export const useOwnProposals = (projectId: number | null) => useQuery({
+  queryKey: ['nuclear', 'broker', 'own-proposals', projectId],
+  queryFn: () => apiFetch(`/nuclear-evidence-broker/projects/${projectId}/proposals?view=mine`),
+  enabled: !!projectId, retry: false, refetchInterval: 30_000
+});
+
+export const useQualifyCollection = () => useMutation({
+  mutationFn: (data: Record<string, unknown>) => apiFetch('/nuclear-evidence-broker/qualify', {
+    method: 'POST', body: JSON.stringify(data)
+  })
 });
 
 export const useProposeEvidence = () => {
@@ -178,6 +217,7 @@ export const useProposeEvidence = () => {
       }),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['nuclear', 'broker', 'proposals', variables.projectId] });
+      queryClient.invalidateQueries({ queryKey: ['nuclear', 'broker', 'own-proposals', variables.projectId] });
     }
   });
 };
@@ -192,6 +232,8 @@ export const useReviewProposal = () => {
       }),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['nuclear', 'broker', 'proposals', variables.projectId] });
+      queryClient.invalidateQueries({ queryKey: ['nuclear', 'broker', 'own-proposals', variables.projectId] });
+      queryClient.invalidateQueries({ queryKey: ['nuclear', 'pilot-status'] });
     }
   });
 };

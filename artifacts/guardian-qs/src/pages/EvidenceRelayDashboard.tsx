@@ -68,6 +68,7 @@ interface RelayPush {
   ts:           string;
   relayId:      string | null;
   ok:           boolean;
+  deliveryState?: "LOCAL_ONLY";
   error?:       string;
   erbpTag:      string;
   ttlExpiry:    string;
@@ -134,7 +135,7 @@ function PushBundlePanel({ postureScore, captureCount }: { postureScore: number;
   const qc = useQueryClient();
   const [pushResult, setPushResult] = useState<RelayPush | null>(null);
 
-  const { mutate: doPush, isPending } = useMutation({
+  const { mutate: doPush, isPending, error: pushError } = useMutation({
     mutationFn: async () => {
       return relayFetch<{ push: RelayPush }>("/api/otcomply/intelligence/evidence/relay/push", {
         method: "POST",
@@ -150,13 +151,13 @@ function PushBundlePanel({ postureScore, captureCount }: { postureScore: number;
   return (
     <div className="p-4 bg-white/[0.03] border border-white/10 rounded-lg space-y-3">
       <div className="flex items-center gap-2">
-        <span className="text-sm font-medium text-white/80">Push Evidence Bundle</span>
+        <span className="text-sm font-medium text-white/80">Retain Evidence Bundle Reference</span>
         <Tag text="ERBS-CR GP-#1463" />
         <Tag text="ERBP-CR GP-#1464" />
       </div>
       <p className="text-xs text-white/40">
-        Seal {captureCount} evidence captures into a relay bundle signed by the GP relay operator.
-        The relay issues a co-signature — auditors verify via relay, not this server.
+        Retain a local hash reference for {captureCount} captures. Legacy bundle transmission is blocked
+        until the receiver contract and protected custody are qualified. No snapshot leaves this server.
       </p>
       <div className="flex items-center gap-3 text-xs text-white/50">
         <span>Captures: <span className="text-white/80 font-mono">{captureCount}</span></span>
@@ -168,13 +169,16 @@ function PushBundlePanel({ postureScore, captureCount }: { postureScore: number;
         disabled={isPending || captureCount === 0}
         className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-white text-xs font-medium rounded transition-colors"
       >
-        {isPending ? "Pushing to relay…" : "Push to GP Relay"}
+        {isPending ? "Retaining reference…" : "Retain Local Reference"}
       </button>
+      {pushError && <p role="alert" className="text-xs text-red-400">{pushError instanceof Error ? pushError.message : "Reference retention failed."}</p>}
       {pushResult && (
         <div className={`p-3 rounded text-xs font-mono space-y-1 ${pushResult.ok ? "bg-green-500/10 text-green-400" : "bg-amber-500/10 text-amber-400"}`}>
           <div className="flex items-center gap-2">
             <StatusDot ok={pushResult.ok} />
-            <span>{pushResult.ok ? "Bundle accepted by relay" : "Relay unreachable — receipt stored locally"}</span>
+            <span>{pushResult.deliveryState === "LOCAL_ONLY"
+              ? "Retained locally — receiver contract not qualified; nothing transmitted"
+              : "Historical sender status — receiver custody not established here"}</span>
           </div>
           <div className="text-white/40">Bundle: {pushResult.bundleId.slice(0, 20)}…</div>
           <div className="text-white/40">Hash: {pushResult.bundleHash.slice(0, 24)}…</div>
@@ -205,7 +209,7 @@ function RelayInventory() {
       </div>
       {pushes.length === 0 && (
         <div className="text-xs text-white/30 py-4 text-center border border-dashed border-white/10 rounded-lg">
-          No bundles pushed yet. Push your first evidence bundle above.
+          No local bundle references yet. Retain a reference above.
         </div>
       )}
       {pushes.map(p => (
@@ -432,7 +436,7 @@ export default function EvidenceRelayDashboard() {
           )}
         </div>
         <p className="text-sm text-white/40">
-          Push sealed evidence bundles through gpcybersecurity.com relay.
+          Retain local references for future protected exchange with gpcybersecurity.com. Historical sender marks are not verified receiver custody.
           Auditors verify provenance via relay co-signature — never against this server.
         </p>
       </div>

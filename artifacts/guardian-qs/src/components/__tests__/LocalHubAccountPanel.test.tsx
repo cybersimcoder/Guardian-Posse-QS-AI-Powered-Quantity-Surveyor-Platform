@@ -49,6 +49,8 @@ describe("explicit local administrator setup", () => {
     state.setupComplete = null;
     render(<LocalHubAccountPanel />);
     expect(screen.queryByText("Create first local administrator")).toBeNull();
-    expect(screen.queryByLabelText("Password")).toBeNull();
+    expect(screen.getByLabelText("Password")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Sign in locally" })).toBeTruthy();
+    expect(state.authenticate).not.toHaveBeenCalled();
   });
 });

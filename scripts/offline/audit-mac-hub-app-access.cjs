@@ -9,7 +9,7 @@ function audit(root = path.resolve(__dirname, "../..")) {
   const names = ["guardian-qs", ...Array.from(block[1].matchAll(/"([^":]+):\d+:[^"]+"/g), m => m[1])];
   const scopes = {
     "guardian-qs": "Local account setup, current platform identity and scoped local operations; hosted projects remain separate.",
-    "atombeam-grid": "Native launcher builds without Clerk; local account and fleet paths exist. Individual backend permission gates still apply.",
+    "guardianposse-grid": "Native launcher builds without Clerk; local account and fleet paths exist. Individual backend permission gates still apply.",
     "sovereign-wl-composer": "Customer platform identity is independent; cloud superuser identity remains Clerk-verified.",
     "verified-legal-ai": "Protected legal evidence requires Clerk. Missing configuration now shows a diagnostic, not an import crash.",
     "kojie-talent-scout": "Protected recruiting requires Clerk. Missing configuration now shows a diagnostic, not an import crash.",

@@ -39,7 +39,7 @@ fail() { echo "  FAIL: $*" >&2; FAIL=1; }
 info() { echo "$*"; }
 
 OUT_DIR="patent-filing/applications"
-GEN_CMD="pnpm --filter @workspace/atombeam-grid run gen:patent-drawings"
+GEN_CMD="pnpm --filter @workspace/guardianposse-grid run gen:patent-drawings"
 
 # ---------------------------------------------------------------------------
 # Spec table: slug | expected-sheets | required labels (space-separated)

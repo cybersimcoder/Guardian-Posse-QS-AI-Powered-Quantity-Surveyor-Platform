@@ -335,7 +335,7 @@ export async function quantizeAndBind(
  * a safetensors tensor by the caller, e.g. via `readSafetensorsTensor`) →
  * binarize → real GCQ codebook → signed, chained LWQP receipt. This is the
  * "verify an actual checkpoint file" entrypoint — the CLI and the
- * atombeam-grid LWQP page both call this same function so the two surfaces
+ * guardianposse-grid LWQP page both call this same function so the two surfaces
  * cannot silently diverge.
  */
 export interface QuantizeTensorResult {

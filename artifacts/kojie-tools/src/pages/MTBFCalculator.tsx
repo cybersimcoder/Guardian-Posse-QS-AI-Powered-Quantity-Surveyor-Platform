@@ -85,7 +85,7 @@ export default function MTBFCalculator() {
     <>
       <SiteMeta
         title="MTBF / MTTR / Availability Calculator — Reliability Engineering"
-        description="Calculate MTBF, MTTR, system availability, failure rate, and mission reliability from failure records or direct input. Free reliability engineering tool."
+        description="Calculate MTBF, MTTR, system availability, failure rate, and mission reliability from failure records or direct input. Licensed reliability engineering tool."
         keywords="MTBF calculator, MTTR calculator, system availability, failure rate, reliability engineering, MIL-HDBK-217"
         canonical={canonical}
         jsonLd={{
@@ -103,7 +103,7 @@ export default function MTBFCalculator() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">MTBF / MTTR / Availability</h1>
-              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Licensed Bundle</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Mean Time Between Failures, Mean Time To Repair, system availability, failure rate (λ), and mission reliability from failure records or direct MTBF/MTTR input.

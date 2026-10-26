@@ -7,7 +7,7 @@ Platform artifacts, including CRM, must not pass the managed Clerk proxy URL to 
 
 **Why:** The API Clerk proxy intentionally no-ops outside production. If a production-style proxy value reaches Vite development, Clerk requests its browser script from the disabled endpoint, receives JSON/401, and the runtime error overlay replaces the application.
 
-**How to apply:** Keep offline mode conditional on the publishable key. Ignore the proxy URL only in Vite development, preserve it for production builds, and verify both the rendered sign-in page and browser logs after changing Clerk wiring.
+**How to apply:** Keep offline mode conditional on the publishable key. Preserve canonical ClerkProvider wiring. If production proxy configuration is inherited by development, isolate it in Vite's serve configuration, not by changing managed secrets or the production proxy. Preserve the configured proxy for production builds, and verify the rendered sign-in page and browser logs.
 
 Bound sign-in SDK identity initialization separately from API-token exchange.
 Repeated unresolved SDK notifications must not restart that deadline or erase

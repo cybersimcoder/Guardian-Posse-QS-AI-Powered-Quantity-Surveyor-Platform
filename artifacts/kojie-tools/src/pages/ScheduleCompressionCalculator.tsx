@@ -72,7 +72,7 @@ export default function ScheduleCompressionCalculator() {
     <>
       <SiteMeta
         title="Schedule Compression Calculator — Crashing vs Fast-Tracking | Kojie.works"
-        description="Calculate schedule crashing cost and fast-tracking risk trade-offs. Determine how many days you can compress, the additional cost, and net schedule gain. Free project controls tool."
+        description="Calculate schedule crashing cost and fast-tracking risk trade-offs. Determine how many days you can compress, the additional cost, and net schedule gain. Licensed project controls tool."
         canonical={`${BASE_URL}/schedule-compression`}
       />
 

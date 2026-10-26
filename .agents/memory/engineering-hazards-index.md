@@ -15,3 +15,6 @@ description: Focused runtime, dependency, serialization and source-validation le
 - [Read-only Git execution](read-only-git-execution-boundary.md) — worktree filters may execute during no-mutation checks.
 - [Drizzle BigInt defaults](drizzle-bigint-defaults.md) — raw BigInt can break schema diffing.
 - [Structured AI output](structured-ai-output-boundary.md) — HTTP success does not establish usable structured output.
+- [Excel leading-equals text](excel-leading-equals-text.md) — force string type for explanatory text starting with an equals sign.
+- [Native staging capacity tests](native-staging-capacity-tests.md) — temporary and workspace filesystems have independent space budgets; preserve installation capacity checks.
+- [Browser verification boundary](browser-verification-boundary.md) — do not rely on tree shaking to isolate native signature verification from web clients.

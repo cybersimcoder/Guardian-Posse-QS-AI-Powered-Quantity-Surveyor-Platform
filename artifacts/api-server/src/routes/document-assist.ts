@@ -22,6 +22,7 @@ import { siteBriefTable, knowledgeBankTable, auditLogsTable } from "@workspace/d
 import { desc, or, eq, isNull } from "drizzle-orm";
 import { sanitizeAiInput, PromptInjectionError } from "../lib/promptSanitizer.js";
 import { getUserEmail } from "../middleware/security.js";
+import { makeInferenceObservation, observeAuditPersistence, observeInferenceAttempt } from "../services/inferenceObservation.js";
 import {
   resolveOpenAICompatEndpoint,
   adaptChatBodyForEndpoint,
@@ -299,12 +300,14 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
 
     const requestUrl = `${endpoint.baseUrl}/chat/completions`;
     const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
+    let requestBody = JSON.stringify(body);
 
     let aiRes = await fetchWithTimeout(requestUrl, {
       method: "POST",
       headers,
-      body: JSON.stringify(body),
+      body: requestBody,
     }, timeoutMs);
+    const attempts = [observeInferenceAttempt(requestBody, aiRes.status)];
 
     // Some local OpenAI-compat servers (older llama.cpp builds, some LM
     // Studio versions) reject `response_format: {type:"json_object"}`
@@ -320,12 +323,13 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
       const looksLikeJsonModeRejection =
         aiRes.status < 500 && /response_format|json_object|json mode/i.test(firstErr);
       if (looksLikeJsonModeRejection) {
-        console.warn(`[DocumentAssist] Local endpoint rejected response_format, retrying without JSON mode:`, firstErr);
+        requestBody = JSON.stringify(withoutJsonMode(body));
         aiRes = await fetchWithTimeout(requestUrl, {
           method: "POST",
           headers,
-          body: JSON.stringify(withoutJsonMode(body)),
+          body: requestBody,
         }, timeoutMs);
+        attempts.push(observeInferenceAttempt(requestBody, aiRes.status));
       } else {
         console.error(`[DocumentAssist] AI endpoint error (local=${endpoint.isLocal}):`, firstErr);
         return res.status(502).json({ error: "AI service error" });
@@ -338,7 +342,7 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
       return res.status(502).json({ error: "AI service error" });
     }
 
-    const json = await aiRes.json() as { choices: Array<{ message: { content: string } }> };
+    const json = await aiRes.json() as { model?: unknown; choices: Array<{ message: { content: string } }> };
     const content = json.choices?.[0]?.message?.content ?? "{}";
 
     let parsedRaw: unknown;
@@ -355,11 +359,15 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
     const parsed = parsedRaw as {
       draft: string; confidence?: string; dataUsed?: unknown; missingData?: unknown;
     };
+    const inferenceObservation = makeInferenceObservation({
+      isLocal: endpoint.isLocal, attempts, assistantContent: content,
+      draft: parsed.draft, reportedModel: json.model,
+    });
 
     // ── AI draft audit trail ─────────────────────────────────────────────────
     // Log every successful AI draft for NRC compliance trail:
     // "This section was AI-assisted by user X on [date] for document Y, section Z"
-    db.insert(auditLogsTable).values({
+    const auditPersistence = await observeAuditPersistence(() => db.insert(auditLogsTable).values({
       eventType: "ai_document_draft",
       userEmail,
       ipAddress,
@@ -375,10 +383,12 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
         confidence:   parsed.confidence ?? "unknown",
         dataUsedCount: Array.isArray(parsed.dataUsed) ? parsed.dataUsed.length : 0,
         projectId:    projectId ?? null,
+        inferenceObservation,
       },
-    }).catch(() => {});
+    }));
 
-    return res.json(parsed);
+    // Reserved evidence is constructed by the server, never adopted from model JSON.
+    return res.json({ ...parsed, inferenceEvidence: { ...inferenceObservation, auditPersistence } });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error("[DocumentAssist] Error:", msg);

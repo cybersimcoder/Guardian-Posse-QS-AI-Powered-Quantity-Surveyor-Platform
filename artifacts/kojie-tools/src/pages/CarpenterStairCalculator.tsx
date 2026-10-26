@@ -108,7 +108,7 @@ export default function CarpenterStairCalculator() {
     <>
       <SiteMeta
         title="Stair Calculator — Riser Height, Tread Depth, Stringer Length | Kojie Tools"
-        description="IRC-compliant stair calculator: riser count, riser height, tread depth, stringer length, plumb cut and seat cut angles. Free carpentry tool."
+        description="IRC-compliant stair calculator: riser count, riser height, tread depth, stringer length, plumb cut and seat cut angles. Licensed carpentry tool."
         slug="carpenter-stair-calculator"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

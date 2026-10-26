@@ -116,7 +116,7 @@ export default function EACCalculator() {
     <>
       <SiteMeta
         title="EAC Calculator — Estimate at Completion (All 4 PMBOK Methods) | Kojie.works"
-        description="Compare all four PMBOK EAC forecasting methods side-by-side: CPI continuation, remaining at budget, manager's bottom-up ETC, and composite CPI×SPI. Free project controls tool."
+        description="Compare all four PMBOK EAC forecasting methods side-by-side: CPI continuation, remaining at budget, manager's bottom-up ETC, and composite CPI×SPI. Licensed project controls tool."
         canonical={`${BASE_URL}/eac-calculator`}
       />
 

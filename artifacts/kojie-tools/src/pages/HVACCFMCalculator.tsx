@@ -61,7 +61,7 @@ export default function HVACCFMCalculator() {
     <>
       <SiteMeta
         title="HVAC CFM & Air Changes per Hour Calculator — ASHRAE 62 | Kojie Tools"
-        description="HVAC CFM and air changes per hour (ACH) calculator. Convert between CFM and ACH. Room type targets per ASHRAE 62.1/62.2. Residential whole-house ventilation (ASHRAE 62.2). Free HVAC tool."
+        description="HVAC CFM and air changes per hour (ACH) calculator. Convert between CFM and ACH. Room type targets per ASHRAE 62.1/62.2. Residential whole-house ventilation (ASHRAE 62.2). Licensed HVAC tool."
         slug="hvac-cfm-calculator"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

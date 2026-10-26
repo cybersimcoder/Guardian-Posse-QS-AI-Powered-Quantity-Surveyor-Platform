@@ -32,5 +32,6 @@ export function canSeeCommandMenu(auth: NavigationIdentity, nativeMode: boolean)
     return role === "admin" || role === "superAdmin";
   }
   // Preserve the existing hosted policy; a local role cannot grant cloud access.
-  return isAdminEmail(auth.userEmail);
+  return auth.isLoaded && auth.isSignedIn && auth.apiSessionStatus === "ready" &&
+    isAdminEmail(auth.userEmail);
 }

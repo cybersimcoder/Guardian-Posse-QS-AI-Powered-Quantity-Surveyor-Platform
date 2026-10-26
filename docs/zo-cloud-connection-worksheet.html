@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardian Posse — Zo connection worksheet</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;color:#172b3a;background:#f3f6f8;margin:0}
+main{max-width:940px;margin:24px auto;padding:28px;background:white;border:1px solid #d1dbe2}
+h1{font-size:29px;line-height:1.2}h2{font-size:21px;margin-top:30px}code{overflow-wrap:anywhere;font-size:13px}
+.notice{padding:15px;background:#fff3d8;border-left:4px solid #a47114}
+label{display:block;font-weight:650;margin-top:18px}input,select{box-sizing:border-box;width:100%;padding:10px;font:inherit;border:1px solid #a6b5c1;border-radius:4px}
+small{display:block;color:#425b6d;margin:5px 0 12px}button,.download{display:inline-block;border:0;border-radius:4px;background:#174366;color:white;padding:10px 15px;margin:6px 5px 6px 0;font:inherit;text-decoration:none;cursor:pointer}
+pre{padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f6;font-size:13px}
+#message{font-weight:650}table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;border:1px solid #d1dbe2;padding:10px}
+@media print{body{background:white}main{margin:0;border:0;padding:0}.controls{display:none}input,select{border:1px solid #aaa}}
+</style></head><body><main>
+<h1>Zo connection worksheet</h1>
+<p>Guardian Posse • reusable, non-secret connection references</p>
+<p class="notice"><strong>Worksheet only — NOT_CONNECTED — NOT_AUTHORIZED.</strong>
+Filling fields does not verify ownership, record human approval, qualify a source or enable Zo access.
+No passwords, private keys, session tokens, API tokens, enrollment tokens, raw evidence or private paths belong here.</p>
+<h2>Keep these three workflows separate</h2>
+<table><tr><th>Workflow</th><th>What it needs</th></tr>
+<tr><td>Cloud reachability check</td><td>One credential-free HTTPS request. No Pi identity required. A 401 shows the authentication gate, not a working data connection.</td></tr>
+<tr><td>CMMC manual packet review</td><td>An accepted Hub, an owner-reviewed metadata packet and approved transfer. A Pi ID is only relevant if that source evidence is actually being admitted. Never connect an air-gapped Mac to Zo.</td></tr>
+<tr><td>Pi-derived cloud metadata</td><td>Verified source references, exact disclosure scope, actual owner/reviewer decisions and qualified server admission. A worksheet or token alone does not establish these facts.</td></tr></table>
+<p>Verified production base: <code>https://kojieai.com</code>. This kit does not change domains or publish software.</p>
+<label for="workflow">Workflow to prepare</label>
+<select id="workflow"><option value="CMMC_MANUAL_PACKET">CMMC — manual metadata packet exchange</option>
+<option value="PI_CLOUD_METADATA">Pi — cloud metadata read, pending qualification</option></select>
+<div id="fields"></div>
+<div class="controls"><button id="save" type="button">Download filled worksheet JSON</button>
+<label for="load">Reopen a saved worksheet JSON (16 KiB maximum)</label><input id="load" type="file" accept=".json,application/json">
+<button id="plan" type="button">Check reference gaps locally</button></div>
+<p id="message" role="status" aria-live="polite"></p><pre id="result">No references checked yet.</pre>
+<p>Your entries stay in this page's memory. There is no autosave, localStorage, form submission or network request.
+Download the JSON before closing. Keep it in approved local records; do not return a filled worksheet to chat by default.
+Printing/saving this page as PDF can retain visible entries too.</p>
+<h2>Who collects what?</h2>
+<ol><li>First choose the workflow. Leave irrelevant fields blank; do not create a Pi identity just to use Zo.</li>
+<li>For Pi telemetry, collect the existing signed identity and public records. Do not re-enroll, rotate keys, run an installer or alter Pi roles.
+Registry labels alone do not prove ownership or source identity.</li>
+<li>Only once the applicable source references and actual custody policy exist, use GP's <strong>Pi Fleet → Observer binding human review</strong>.
+The reviewer supplies their own server-reported subject. The owner submits the actual scope, then uses <strong>Attest exact digest</strong>.
+The separate reviewer examines that same scope and independently approves or rejects. A review request ID is generated only after submission.</li>
+<li>Leave optional local key-possession consent unchecked for a human-review-only request. A later key-use test needs separate explicit consent.
+Even approved human review leaves source admission blocked until the remaining qualification gates are met.</li>
+<li>For the air-gapped Hub, use the existing CMMC Documents packet preparation and explicit review/download workflow only after native acceptance.
+Transfer only authorized metadata using the approved media process; import drafting recommendations back for human review.
+No network tunnel, Zo agent or raw-evidence upload is enabled here.</li></ol>
+<h2>Cloud preparation kit — run only on an online machine or Zo</h2>
+<p>The client makes one unauthenticated GET with TLS verification, no redirects or cookies, a 10-second deadline and a 4 KiB body cap.
+It never reads a token. Authenticated reads are deliberately not implemented in this kit.</p>
+<a class="download controls" download="gp-zo-cloud-preparation-kit.zip" href="data:application/zip;base64,__ZIP_BASE64__">Download preparation client ZIP</a>
+<p>ZIP SHA-256: <code>__ZIP_SHA__</code><br>Client SHA-256: <code>__CLIENT_SHA__</code></p>
+<p>These checksums detect byte changes; they are not independent release signatures. Review the source before running.
+The ZIP contains the client, its contract module, a blank JSON worksheet, instructions and member checksums—no runtime credentials or Hub state.</p>
+<pre>node zo-cloud-preflight.mjs --help
+node zo-cloud-preflight.mjs --plan zo-connection-worksheet.json
+node zo-cloud-preflight.mjs --preflight</pre>
+<p>The client requires existing Node.js 22+ and no added packages. The first two commands need no network.
+Run the preflight in Zo to observe Zo's path; running it elsewhere does not prove Zo connectivity.
+Do not run the network command on the air-gapped Hub.</p>
+<h2>Before any authenticated connection</h2>
+<p>Remaining work includes source qualification, approved disclosure, independently reviewed authority and a secure capability handoff.
+Only then qualify a short-lived owner/source-scoped read capability with expiry, revocation, cursor/gap and recovery tests.
+Do not give Zo a GP administrator session or put a full-access Zo API key in GP.</p>
+<p>The existing metadata feed may materialize retained export snapshots in the cloud database during an authenticated GET.
+“Read-only” means no device commands; it does not mean zero server-side writes.
+Metadata checksums are unsigned and do not independently verify underlying receipts.</p>
+</main><script type="module">
+__CONTRACT_SOURCE__
+const byId = id => document.getElementById(id);
+for (const [key, [title, hint]] of Object.entries(FIELDS)) {
+  const label = document.createElement("label"); label.htmlFor = key; label.textContent = title;
+  const input = document.createElement("input"); input.id = key; input.maxLength = 128; input.autocomplete = "off"; input.spellcheck = false;
+  const help = document.createElement("small"); help.textContent = hint;
+  byId("fields").append(label, input, help);
+}
+function current() {
+  const w = emptyWorksheet(); w.workflow = byId("workflow").value;
+  for (const key of Object.keys(FIELDS)) w.fields[key] = byId(key).value.trim();
+  return validateWorksheet(w);
+}
+function failure() { byId("message").textContent = "Invalid worksheet or reference. Use only the supported non-secret fields; nothing was sent."; }
+byId("plan").onclick = () => { try {
+  byId("result").textContent = JSON.stringify(planWorksheet(current()), null, 2);
+  byId("message").textContent = "Local reference check only. No approval or connection was established.";
+} catch { failure(); } };
+byId("save").onclick = () => { try {
+  const bytes = JSON.stringify(current(), null, 2) + "\n";
+  const url = URL.createObjectURL(new Blob([bytes], {type:"application/json"}));
+  const a = document.createElement("a"); a.href = url; a.download = "zo-connection-worksheet.json";
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  byId("message").textContent = "Download requested. Keep this non-secret reference sheet in approved local records.";
+} catch { failure(); } };
+byId("load").onchange = async event => { try {
+  const f = event.target.files[0]; if (!f || f.size > 16384) throw Error();
+  const w = validateWorksheet(JSON.parse(await f.text()));
+  byId("workflow").value = w.workflow;
+  for (const key of Object.keys(FIELDS)) byId(key).value = w.fields[key];
+  byId("result").textContent = "Imported reference sheet; run the local gap check.";
+  byId("message").textContent = "Worksheet reopened locally. Approval and connection remain unverified.";
+} catch { failure(); } finally { event.target.value = ""; } };
+</script></body></html>

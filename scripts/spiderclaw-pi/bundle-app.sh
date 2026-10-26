@@ -10,7 +10,7 @@
 #  Included artifacts:
 #    api-server      → Node.js backend (port 8080, systemd service)
 #    guardian-qs     → Guardian Posse QS web app  (served at /)
-#    atombeam-grid   → Guardian Posse PCM^RTOS      (served at /guardianposse-grid/)
+#    guardianposse-grid   → Guardian Posse PCM^RTOS      (served at /guardianposse-grid/)
 #    kojie-tools     → Nuclear Decommissioning     (served at /nuclear/)
 #
 #  Usage:
@@ -123,10 +123,10 @@ else
   ok "guardian-qs → $WEB_STAGE/guardian-qs"
 
   step "Building Guardian Posse PCM^RTOS (BASE_PATH=/guardianposse-grid/)"
-  BASE_PATH=/guardianposse-grid/ PORT=8081 pnpm --filter @workspace/atombeam-grid run build
+  BASE_PATH=/guardianposse-grid/ PORT=8081 pnpm --filter @workspace/guardianposse-grid run build
   mkdir -p "$WEB_STAGE/guardianposse-grid"
-  cp -r artifacts/atombeam-grid/dist/public/. "$WEB_STAGE/guardianposse-grid/"
-  ok "atombeam-grid → $WEB_STAGE/guardianposse-grid"
+  cp -r artifacts/guardianposse-grid/dist/public/. "$WEB_STAGE/guardianposse-grid/"
+  ok "guardianposse-grid → $WEB_STAGE/guardianposse-grid"
 
   step "Building Nuclear Decommissioning Tools (BASE_PATH=/nuclear/)"
   BASE_PATH=/nuclear/ PORT=8082 pnpm --filter @workspace/kojie-tools run build

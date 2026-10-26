@@ -2,7 +2,7 @@
 /**
  * Sync the web-served telemetry fixture from its canonical harness run.
  *
- * The public download served at /atombeam-grid/testbed/pcm-telemetry.jsonl
+ * The public download served at /guardianposse-grid/testbed/pcm-telemetry.jsonl
  * MUST be byte-identical to a real, frozen harness run. The harness stamps each
  * record with wall-clock time and a timestamped run_id, so its output is NOT
  * reproducible across runs — we therefore PIN one committed run as canonical and
@@ -27,7 +27,7 @@ const CANONICAL = resolve(
 );
 const PUBLIC_COPY = resolve(
   ROOT,
-  "artifacts/atombeam-grid/public/testbed/pcm-telemetry.jsonl",
+  "artifacts/guardianposse-grid/public/testbed/pcm-telemetry.jsonl",
 );
 
 const sha256 = (s: string) =>

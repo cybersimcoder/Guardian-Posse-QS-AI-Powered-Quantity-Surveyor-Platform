@@ -115,7 +115,7 @@ export default function ManningsEquation() {
     <>
       <SiteMeta
         title="Manning's Equation Flow Calculator | Kojie.works"
-        description="Calculate open-channel and full-pipe flow using Manning's equation. Supports trapezoidal, rectangular, triangular, and circular sections. Solve for flow, slope, or depth. Free civil engineering tool."
+        description="Calculate open-channel and full-pipe flow using Manning's equation. Supports trapezoidal, rectangular, triangular, and circular sections. Solve for flow, slope, or depth. Licensed civil engineering tool."
         canonical={`${BASE_URL}/mannings-equation`}
       />
       <div className="min-h-screen bg-background text-foreground">

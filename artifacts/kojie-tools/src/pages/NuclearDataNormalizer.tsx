@@ -383,7 +383,7 @@ export default function NuclearDataNormalizer() {
     <>
       <SiteMeta
         title="Nuclear Survey Data Normalizer — Any Format to dpm/100cm² | Kojie"
-        description="Free AI-powered nuclear survey data normalizer. Convert any lab CSV (LSC, gamma spec, GM tube) to MARSSIM-ready dpm/100cm². Handles dpm, pCi, Bq, CPM with automatic unit conversion and DCGL comparison."
+        description="Licensed AI-powered nuclear survey data normalizer. Convert any lab CSV (LSC, gamma spec, GM tube) to MARSSIM-ready dpm/100cm². Handles dpm, pCi, Bq, CPM with automatic unit conversion and DCGL comparison."
         keywords="nuclear data normalizer, nuclear unit conversion, dpm 100cm2, LSC data, MARSSIM data format, smear survey data, nuclear lab CSV, radiation survey normalization"
         jsonLd={[
           {
@@ -431,7 +431,7 @@ export default function NuclearDataNormalizer() {
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
             <Zap className="w-3.5 h-3.5" />
-            Free Tool #13
+            Licensed Bundle #13
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
             Nuclear Survey Data Normalizer

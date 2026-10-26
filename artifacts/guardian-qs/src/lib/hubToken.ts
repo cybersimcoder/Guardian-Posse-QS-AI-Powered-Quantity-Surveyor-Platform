@@ -8,15 +8,20 @@
  *
  * This module provides:
  *   hubFetch()          — drop-in fetch that attaches the token and retries on 401/403
- *   getHubToken()       — reads gp_token from localStorage
+ *   getHubToken()       — reads platform_token locally, gp_token when hosted
  *   exchangeHubToken()  — calls /api/auth/clerk-exchange and persists the new token
  *   hubConnected()      — quick synchronous check (for UI badges)
  */
 
 import { getApiBase } from "./api";
+import { hubAuth } from "./hub-auth-mode";
 
 export function getHubToken(): string | null {
-  try { return localStorage.getItem("gp_token"); } catch { return null; }
+  if (hubAuth.error) return null;
+  try {
+    // Native identity must never fall back to a stale hosted/Clerk token.
+    return localStorage.getItem(hubAuth.local ? "platform_token" : "gp_token");
+  } catch { return null; }
 }
 
 export function hubConnected(): boolean {
@@ -29,6 +34,7 @@ export function hubConnected(): boolean {
  * Returns true on success.
  */
 export async function exchangeHubToken(clerkUserId: string): Promise<boolean> {
+  if (hubAuth.local || hubAuth.error) return false;
   try {
     const res = await fetch(`${getApiBase()}/api/auth/clerk-exchange`, {
       method: "POST",
@@ -72,7 +78,7 @@ export async function hubFetch(
   const first = await fetch(url, withToken(getHubToken()));
 
   // On auth failure, try to get a fresh token and retry once
-  if ((first.status === 401 || first.status === 403) && clerkUserId) {
+  if (!hubAuth.local && (first.status === 401 || first.status === 403) && clerkUserId) {
     const ok = await exchangeHubToken(clerkUserId);
     if (ok) {
       return fetch(url, withToken(getHubToken()));

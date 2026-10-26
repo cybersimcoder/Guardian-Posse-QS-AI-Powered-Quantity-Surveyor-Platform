@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
-import { getApiBase } from "@/lib/api";
-
-const API = getApiBase();
+import { spiderclawRequest } from "@/lib/spiderclaw-request";
+import { SpiderclawOperatorGuide } from "@/components/SpiderclawOperatorGuide";
+import { isOfflineHub } from "@/lib/hubUrl";
 
 interface Pack {
   id: string; name: string; description: string; category: string;
@@ -32,45 +32,51 @@ export default function SpiderclawSkillPacks() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [asking, setAsking] = useState(false);
+  const [error, setError] = useState("");
+  const local = isOfflineHub();
 
   const load = useCallback(async () => {
+    if (!local) return;
+    setError("");
     try {
       const [packsRes, corpusRes] = await Promise.all([
-        fetch(`${API}api/spiderclaw/skill-packs`).then(r => r.json()),
-        fetch(`${API}api/spiderclaw/skill-packs/corpus-status`).then(r => r.json()).catch(() => ({ totalDocs: 0 })),
+        spiderclawRequest<{ packs: Pack[] }>("/skill-packs"),
+        spiderclawRequest<{ totalDocs: number }>("/skill-packs/corpus-status"),
       ]);
       setPacks(packsRes.packs ?? []);
       setCorpusDocs(corpusRes.totalDocs ?? 0);
-    } catch { /* ignore */ }
-  }, []);
+    } catch (cause) { setPacks([]); setError(cause instanceof Error ? cause.message : "Could not load local skill packs."); }
+  }, [local]);
 
   useEffect(() => { load(); }, [load]);
 
   async function ingest(packId: string) {
     setIngesting(packId);
     try {
-      await fetch(`${API}api/spiderclaw/skill-packs/${packId}/ingest`, { method: "POST" });
+      await spiderclawRequest(`/skill-packs/${encodeURIComponent(packId)}/ingest`, { method: "POST" });
       await load();
-    } finally { setIngesting(null); }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Ingestion failed."); }
+    finally { setIngesting(null); }
   }
 
   async function remove(packId: string) {
+    if (!window.confirm("Remove this skill pack from the local corpus? Existing job prompts are not changed.")) return;
     setRemoving(packId);
     try {
-      await fetch(`${API}api/spiderclaw/skill-packs/${packId}`, { method: "DELETE" });
+      await spiderclawRequest(`/skill-packs/${encodeURIComponent(packId)}`, { method: "DELETE" });
       await load();
-    } finally { setRemoving(null); }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Removal failed."); }
+    finally { setRemoving(null); }
   }
 
   async function ask() {
     if (!question.trim()) return;
     setAsking(true); setAnswer("");
     try {
-      const r = await fetch(`${API}api/spiderclaw/skill-packs/ask`, {
+      const d = await spiderclawRequest<{ answer?: string; error?: string }>("/skill-packs/ask", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question }),
       });
-      const d = await r.json();
       setAnswer(d.answer ?? d.error ?? "No response.");
     } catch { setAnswer("Request failed."); }
     finally { setAsking(false); }
@@ -79,6 +85,9 @@ export default function SpiderclawSkillPacks() {
   return (
     <div className="min-h-screen bg-[#030810] text-white p-6">
       <div className="max-w-5xl mx-auto space-y-6">
+        <SpiderclawOperatorGuide area="skills" />
+        {!local && <div role="status" className="rounded border border-amber-600/50 p-4">Cloud instructions only. Open this page on your installed Hub to ingest skills or query its local model. No cloud corpus is treated as your device.</div>}
+        {error && <div role="alert" className="rounded border border-red-500/40 p-4">{error}<button className="ml-3 underline" onClick={() => void load()}>Retry</button></div>}
 
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -94,7 +103,7 @@ export default function SpiderclawSkillPacks() {
 
         {/* Pack Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {packs.map(pack => (
+          {local && packs.map(pack => (
             <div key={pack.id} className="bg-slate-900 border border-slate-700 rounded-xl p-5 space-y-3">
               <div className="flex items-start gap-2">
                 <div className="flex-1">
@@ -158,7 +167,7 @@ export default function SpiderclawSkillPacks() {
             />
             <button
               onClick={ask}
-              disabled={asking || !question.trim()}
+              disabled={!local || asking || !question.trim()}
               className="px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-semibold hover:bg-sky-500 transition disabled:opacity-50"
             >
               {asking ? "…" : "Ask"}

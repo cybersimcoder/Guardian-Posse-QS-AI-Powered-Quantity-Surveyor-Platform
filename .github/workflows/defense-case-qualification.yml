@@ -31,9 +31,9 @@ jobs:
       - name: Isolation, denial classification, authorization and persistence
         run: bash artifacts/api-server/scripts/test-with-ephemeral-db.sh src/services/aiEscapeSimulation.policy-denial.test.ts src/services/aiEscapeSimulation.isolation.test.ts src/routes/ai-escape-pentest.auth.integration.test.ts src/routes/ai-escape-pentest.persistence.test.ts
       - name: Case-study UI and installed-definition checks
-        run: pnpm --filter @workspace/atombeam-grid exec vitest run src/pages/DefenseCase.test.tsx src/pages/DefenseRecordedChecks.test.tsx src/pages/DefenseTestProcedure.test.tsx src/pages/defenseRecordedApi.test.ts src/lib/api.test.ts
+        run: pnpm --filter @workspace/guardianposse-grid exec vitest run src/pages/DefenseCase.test.tsx src/pages/DefenseRecordedChecks.test.tsx src/pages/DefenseTestProcedure.test.tsx src/pages/defenseRecordedApi.test.ts src/lib/api.test.ts
       - name: Case-study type safety
-        run: pnpm --filter @workspace/atombeam-grid exec tsc --noEmit
+        run: pnpm --filter @workspace/guardianposse-grid exec tsc --noEmit
       - name: Execute the eight isolated synthetic checks
         env:
           PENTEST_WEBHOOK_ALLOWLIST: approved-callback.example.invalid

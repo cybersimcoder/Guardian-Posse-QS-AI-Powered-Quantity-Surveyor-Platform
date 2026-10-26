@@ -5,7 +5,8 @@
   "type": "module",
   "main": "dist/index.js",
   "exports": {
-    ".": "./dist/index.js"
+    ".": "./dist/index.js",
+    "./path-c": "./src/pathCProtocol.ts"
   },
   "bin": {
     "nucleus-field": "dist/bin/nucleus-field.js"

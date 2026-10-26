@@ -98,7 +98,8 @@
             </div>
             <p class="panel-copy">Register this local session and sync completed chat receipts to a Hub you control. This does not grant Replit, production, or terminal access.</p>
             <label for="hub-url">Hub URL</label>
-            <input id="hub-url" type="url" placeholder="https://your-guardian-hub.example" />
+            <input id="hub-url" type="url" placeholder="https://your-guardian-hub.example/api" aria-describedby="hub-url-help" />
+            <p id="hub-url-help" class="privacy-note">Use the API listener from the Hub configuration, ending in /api — not UI ports 5173/5176 or Ollama port 11434. On this same computer HTTP loopback is allowed; remote Hubs require HTTPS. An HTTP 500 can come from the server or a misrouted gateway: verify the saved API/upstream port and Hub logs/schema. Do not move a working listener or add Clerk keys to guess around it.</p>
             <div class="hub-actions">
               <button id="hub-connect" class="secondary-button" type="button">Connect</button>
               <button id="hub-disconnect" class="text-button" type="button">Disconnect</button>

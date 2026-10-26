@@ -102,8 +102,9 @@ fi
 
 # ── Track stage timing ─────────────────────────────────────────────────────────
 declare -A STAGE_STATUS
-STAGE_NAMES=("hw-profile" "codebook-adapt" "base-install" "net-discover" "net-autoconfig" "patch-timer" "sdep-receipt")
+STAGE_NAMES=("hw-profile" "codebook-adapt" "base-install" "local-governance" "net-discover" "net-autoconfig" "patch-timer" "sdep-receipt")
 for s in "${STAGE_NAMES[@]}"; do STAGE_STATUS[$s]="pending"; done
+STAGE_STATUS[local-governance]="not-applicable"
 
 _mark_stage() { STAGE_STATUS[$1]="$2"; }
 
@@ -175,6 +176,22 @@ print(d['derived']['recommendedOllamaModel'])
   GP_DEPLOY_TIER="$PI_TIER_OVERRIDE" bash "$BASE_INSTALL_SCRIPT" "${INSTALL_ARGS[@]}"
   ok "Base install complete (tier=$PI_TIER_OVERRIDE  model=$RECOMMENDED_MODEL)"
   _mark_stage "base-install" "done"
+fi
+
+# Pi 1 standalone delivery must exercise its local verifier and hosted harness.
+# This is a bounded source check, not service installation or device admission.
+if [ -n "$STANDALONE_EXTRACTED_ROOT" ]; then
+  stage "Pi 1 — Local VeriGate and GP_RTOS hosted check"
+  LOCAL_CHECK="$REPO_ROOT/dist/pi1-governance/qualify.mjs"
+  [ -f "$LOCAL_CHECK" ] || die "Required Pi 1 governance runtime is missing"
+  mkdir -p "$RECEIPT_DIR"
+  LOCAL_REPORT="$(mktemp "$RECEIPT_DIR/pi1-governance.XXXXXX")"
+  chmod 600 "$LOCAL_REPORT"
+  if ! node "$LOCAL_CHECK" --check >"$LOCAL_REPORT"; then
+    die "Pi 1 local governance check failed; retained report: $LOCAL_REPORT"
+  fi
+  ok "Local hosted checks passed; NOT native RTOS acceptance. Report: $LOCAL_REPORT"
+  _mark_stage "local-governance" "done"
 fi
 
 # ── STAGE 4: Network Discovery ────────────────────────────────────────────────

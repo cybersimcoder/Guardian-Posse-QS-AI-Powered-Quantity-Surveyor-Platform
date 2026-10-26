@@ -350,7 +350,7 @@ export default function SumOfFractionsCalculator() {
         {/* ── Header ─────────────────────────────────────────────────────── */}
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
-            <Sigma className="w-3.5 h-3.5" /> Free Tool · No Login Required
+            <Sigma className="w-3.5 h-3.5" /> Licensed Calculator Bundle
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
             Sum of Fractions
