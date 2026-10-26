@@ -270,6 +270,11 @@ phase2_deps() {
     ok "Node.js $(node --version) installed"
   fi
 
+  if [ -n "$STANDALONE_EXTRACTED_ROOT" ]; then
+    step "Phase 2 — Installing Pi 1 hosted harness build prerequisites"
+    apt-get install -y build-essential
+  fi
+
   step "Phase 2 — Installing nginx"
   if command -v nginx > /dev/null 2>&1; then
     ok "nginx already present: $(nginx -v 2>&1)"

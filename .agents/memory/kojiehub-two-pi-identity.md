@@ -26,3 +26,14 @@ enrollment, trusted coordinator, or working containment adapter.
 Verify Pi 3's independent owner-bound enrollment and exact enforcement adapter
 before coordinating actions. Pi 2 results are review inputs, never automatic
 permission for Pi 3 to close ports, isolate hosts, or execute captured content.
+
+Pi 1 must include local VeriGate verification and a checked GP_RTOS harness;
+a dedicated fourth verifier node is optional, not an approved dependency.
+
+**Why:** On 2026-10-25 the operator chose to proceed with VeriGate on Pi 1
+and repair the harness rather than wait for another dedicated Pi.
+
+**How to apply:** Preserve existing Pi identities and working installations.
+Require verified delivery and target observations before claiming the runtime
+is installed. Hosted POSIX checks remain separate from native GP_RTOS appliance
+acceptance, and local verifier availability does not itself grant action authority.

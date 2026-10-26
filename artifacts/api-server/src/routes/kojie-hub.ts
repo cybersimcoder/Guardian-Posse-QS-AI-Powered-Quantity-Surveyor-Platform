@@ -7566,6 +7566,7 @@ function _buildPiBundle(): Promise<string> {
       // copied as a directory: the launcher verifies every file using the
       // MANIFEST.sha256 written below before it starts either node role.
       { src: "scripts/spiderclaw-pi",                        dest: "standalone/scripts" },
+      { src: "artifacts/api-server/dist/pi1-governance",       dest: "api-server/dist/pi1-governance" },
       // The Pi1 governance view must not silently disappear when a frontend
       // was not built. Stage the actual static root, not the dist wrapper.
       { src: "artifacts/guardian-qs/dist/public",            dest: "web/guardian-qs" },
@@ -7720,7 +7721,8 @@ function _getPiBundle(): Promise<string> {
         const { mtimeMs: distMtime } = fs.statSync(distIdx);
         const gridMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/guardianposse-grid/dist/public/index.html")).mtimeMs;
         const qsMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/guardian-qs/dist/public/index.html")).mtimeMs;
-        if (_piWebBuildFresh() && cacheMtime >= Math.max(distMtime, gridMtime, qsMtime)) {
+        const governanceMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/api-server/dist/pi1-governance/verigate.mjs")).mtimeMs;
+        if (_piWebBuildFresh() && cacheMtime >= Math.max(distMtime, gridMtime, qsMtime, governanceMtime)) {
           return Promise.resolve(_PI_BUNDLE_CACHE); // fresh — serve immediately
         }
         const staleSecs = Math.round((distMtime - cacheMtime) / 1000);

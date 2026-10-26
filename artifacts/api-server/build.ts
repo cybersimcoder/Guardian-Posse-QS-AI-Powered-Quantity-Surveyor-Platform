@@ -8,6 +8,7 @@ import { computeApiBuildInputDigest } from "./scripts/api-build-input-digest.js"
 import { createEnrollmentKit } from "./src/routes/pi-enrollment-kit-assets.js";
 import { execFileSync } from "node:child_process";
 import { assertRuntimeImportContract } from "./scripts/runtime-import-contract.mjs";
+import { buildPi1Governance } from "./scripts/build-pi1-governance.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -164,6 +165,7 @@ async function buildAll() {
     path.join(distDir, "edge-hosted-presence.cjs"),
     await readFile(path.join(__dirname, "src/assets/edge-hosted-presence.cjs")),
   );
+  await buildPi1Governance(workspaceRoot, path.join(distDir, "pi1-governance"));
   const inputDigest = computeApiBuildInputDigest(workspaceRoot);
   await writeFile(path.join(distDir, "build-inputs.sha256"), `${inputDigest}\n`);
   console.log(`recorded API build-input fingerprint ${inputDigest.slice(0, 16)}…`);

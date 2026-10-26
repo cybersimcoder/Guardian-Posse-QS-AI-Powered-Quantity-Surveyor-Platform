@@ -11,6 +11,27 @@
   },
   "includedRequired": [
     {
+      "id": "pi1-verigate-local-verifier",
+      "bundlePath": "api-server/dist/pi1-governance/verigate.mjs",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "local VeriGate evaluation and signed Path C verification with independently supplied trust; no automatic action authority"
+    },
+    {
+      "id": "pi1-governance-local-check",
+      "bundlePath": "api-server/dist/pi1-governance/qualify.mjs",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "isolated local verifier self-test and five-roundtrip hosted POSIX harness check; not native appliance acceptance"
+    },
+    {
+      "id": "pi1-gp-rtos-harness-source",
+      "bundlePath": "api-server/dist/pi1-governance/native/gp-rtos-harness/Makefile",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "source compiled on the receiving host, never a cloud-built executable"
+    },
+    {
       "id": "pi1-launcher",
       "bundlePath": "standalone/scripts/sovereignpi-standalone.sh",
       "kind": "file",
