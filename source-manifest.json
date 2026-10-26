@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "7ad8e837172fee176d62c9cf9357a0e51a96f02c",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "4cda12d3df3307a9a1e5d6bad8a96ccf532260894185ed28d2f1d9de93ba61e2",
+  "inventorySha256": "0fc7d017b6a74d557b8ce195a8faa9db605c16a3484fbae33bb29dc1e5853382",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -16469,8 +16469,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/layout/GlobalNav.test.tsx",
       "mode": "100644",
-      "bytes": 2799,
-      "sha256": "8c09c74f24d048ddb0dc93a47e761ce3404c441443f91e02ebf16e785ba9a841"
+      "bytes": 2811,
+      "sha256": "7d9702d1a4a066c2ce77970bee2297d2f53148b881fc1be0002ff88f4d3e863b"
     },
     {
       "path": "artifacts/guardian-qs/src/components/layout/GlobalNav.tsx",
@@ -44213,14 +44213,14 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 7340,
-      "sha256": "8dbf283b79c0cc87848d3cfb92f525d809c82a0603bf688a5b82762dc26562d3"
+      "bytes": 7385,
+      "sha256": "3e02a1da355cbf901f8b8c8f4e44844fde323af159ba75318b73c5bca9e9fd7e"
     },
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
-      "bytes": 631279,
-      "sha256": "74feb34757b75235c91917604010d85c293feaf891239091895ce08d4864a362"
+      "bytes": 631312,
+      "sha256": "bb46062f18dcb50f928159271cfe7fdd0789581d0906a17ac74fed5e3822491c"
     },
     {
       "path": "pnpm-workspace.yaml",
@@ -48926,5 +48926,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
+  "changeScope": "Full current source refresh for fresh installs, including Pi 1 local VeriGate and hosted GP_RTOS checks; pending checked master merge"
 }
