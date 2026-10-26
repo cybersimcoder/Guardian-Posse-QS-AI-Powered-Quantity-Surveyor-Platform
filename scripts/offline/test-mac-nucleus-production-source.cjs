@@ -1,8 +1,9 @@
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const root = path.resolve(__dirname, "../.."), read = p => fs.readFileSync(path.join(root, p), "utf8");
-test("Mac installer refuses incompatible toolchains without global provisioning", () => {
+test("Mac installer provisions a scoped qualified pair without replacing global tools", () => {
   const s = read("scripts/offline/install-mac-hub.sh");
+  assert.ok(s.includes('gp_mac_bootstrap_toolchain "$STRICT_OFFLINE" "$UPDATE_URL_ONLY"'));
   assert.match(s, /\[ "\$NODE_MAJOR" -ge 22 \]/); assert.match(s, /\[ "\$PNPM_VERSION" = "10\.26\.1" \]/);
   assert.ok(!s.includes("corepack prepare pnpm@latest")); assert.ok(!s.includes("npm install -g pnpm"));
   assert.ok(s.indexOf("export NPM_CONFIG_IGNORE_PNPMFILE=true") < s.indexOf('PNPM_VERSION="$(pnpm --version)"'));

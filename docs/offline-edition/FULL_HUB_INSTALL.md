@@ -16,6 +16,152 @@ Database migration/cutover requires the existing reviewed backup/recovery gates.
 
 ## Mac preparation and installation
 
+### Hub choices
+
+- **MacBook Pro — primary design:** the established Mac Hub with the retained
+  Nucleus decoder and approved Pi 1 encode → Hub decode path.
+- **Mac mini / Mac Studio-style desktop — customer alternative:** the same
+  maintained native Mac installer and governance boundaries, sized and
+  independently qualified for the selected machine. Ultra-class hardware is
+  an option to qualify, not evidence of installation or performance.
+- **Windows and Linux — expected installation paths:** use their existing
+  platform-specific procedures, not the Mac full-platform flag. Windows starts
+  with `scripts/offline/install-windows.ps1`, followed by
+  `scripts/offline/install-windows-hub.ps1`; Linux uses the generic
+  `scripts/offline/install.sh` and its documented distribution prerequisites.
+  These paths are not asserted to have Mac full-platform parity or current
+  native hardware acceptance. Never copy Mac launchd/Homebrew steps to them.
+- **Pi 1 and Pi 2:** installation/enrollment remains role-specific; Pi 2 active
+  assessments still require separate bounded campaign authorization.
+
+The primary installation choices, Pi-role scripts, product downloads and these
+instructions belong together in Kojie Hub. Operational consoles and diagnostics
+remain available separately. A locally installed Hub must provide its retained
+guidance without needing cloud login; cloud-only or signed downloads still
+require their existing authorization and network access.
+
+#### Existing Pi roles: maintained source, not legacy full-Pi-Hub bootstrap
+
+1. Preserve the current Pi's identity, keys, role and working services. Obtain
+   the reviewed complete source and the applicable verified role bundle.
+2. Only on an approved **fresh ARM64 Pi 1**, review maintained source
+   `scripts/spiderclaw-pi/sovereignpi-standalone.sh`. From the root of the
+   independently verified **extracted SovereignPi bundle**, run:
+   `sudo bash standalone/scripts/sovereignpi-standalone.sh --role pi1`.
+   The bundle must contain `MANIFEST.sha256` and the role inventory; one source
+   file is insufficient. Review native prerequisites and operator handoff first.
+3. Only on an approved **fresh ARM64 pentest Pi 2**, the maintained source
+   entry is: `sudo bash scripts/spiderclaw-pi/install-pentest-pi.sh`.
+   Complete its protected credential prompts/file handoff. Installing tools is
+   not authorization to scan; active commands remain engagement/campaign-bound.
+4. Retain role-local installation/verification evidence, then verify the Hub's
+   distinct Pi bindings using the consolidated runbook. Do not run Pi installers
+   on the Mac or reinstall the working Pis just to match new source.
+
+The legacy generated `target=pi1` script installs a full Pi-hosted Hub.
+It is not the default for the MacBook Pro / Mac desktop Hub plus attached Pis.
+A signed download URL is transport authorization, not an independent release
+signature. Offline use requires retained approved bytes and native prerequisites;
+the online review links do not provide a portable signed offline distribution.
+
+### Numbered operator SOP and configuration-management record
+
+This is the source-install procedure, not a signed native release qualification.
+Use **NOT STARTED / IN PROGRESS / PASS / BLOCKED / FAILED** for each checklist
+item. Record observed results; do not pre-fill successful outcomes.
+
+1. **Identify the target and authorize the change.** Record the Mac asset ID,
+   architecture, OS version, operator, change approval, installation mode
+   (fresh / approved migration / verification only), intended API/UI ports,
+   model tag and existing Pi identities. A working Hub must use its approved
+   migration/cutover procedure, not a second installation.
+2. **Retain recovery evidence.** Record the established runtime root, backup
+   location, restore review, local identity/key custody and rollback owner.
+   Do not copy credentials into the configuration-management record.
+3. **Stage complete approved source.** The canonical private source is
+   `https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`.
+   Use an independently approved immutable source commit, recorded in the
+   change record. Do not substitute the latest branch name for approval.
+   A safe candidate location is `$HOME/GuardianPosse/source-candidates/mac-hub`,
+   expanded to an absolute path before use. Never clone into an occupied root:
+
+   ```sh
+   GP_SOURCE_ROOT="$HOME/GuardianPosse/source-candidates/mac-hub"
+   /bin/mkdir -p "$HOME/GuardianPosse/source-candidates"
+   /usr/bin/git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git "$GP_SOURCE_ROOT"
+   cd "$GP_SOURCE_ROOT"
+   /usr/bin/git rev-parse HEAD
+   ```
+
+   Compare the reported commit with the independently approved change record
+   before proceeding. If Git is absent, macOS may request Apple Command Line
+   Tools approval. A complete approved source archive is an alternative; one
+   downloaded shell script is not.
+4. **Select connected or disconnected preparation.** For an ordinary online
+   installation, go to step 5: it provisions missing prerequisites automatically.
+   To install disconnected, run this on the **same target Mac** while connected:
+
+   ```sh
+   /bin/bash scripts/offline/prepare-mac-hub-offline.sh
+   ```
+
+   It provisions missing Homebrew, Apple build tools, scoped Node/pnpm and
+   PostgreSQL/Ollama; caches the exact frozen workspace packages, pnpm
+   distribution, desktop tray/Electron and selected model; and checks local
+   PostgreSQL availability. Newly installed PostgreSQL is started automatically.
+   Existing unknown database services are not replaced or upgraded. Native
+   permission dialogs need operator approval. Preparation does not create the
+   Hub database, apply schemas, enroll a Pi or start a Hub.
+   It prepares this Mac's caches, not transferable signed media for a clean
+   second Mac. A cold disconnected target without approved prerequisites is
+   **BLOCKED**, not silently switched online.
+5. **Execute one approved installation.** Run as the regular installation
+   operator, not a root shell. For a fresh online target:
+
+   ```sh
+   /bin/bash scripts/offline/install.sh --full-hub
+   ```
+
+   For the prepared, disconnected target:
+
+   ```sh
+   /bin/bash scripts/offline/install.sh --full-hub --strict-offline
+   ```
+
+   Use the same exact `--model` tag in preparation and installation when
+   overriding the default. Approve macOS administrator/Command Line Tools
+   prompts; the script requests installation and waits for build-tool
+   availability, rather than bypassing OS approval. Reuse the same command to
+   resume after an interrupted prerequisite download. Do not delete retained
+   state or rerun an installer against occupied Hub listeners.
+6. **Capture the selected configuration.** Record actual Node/pnpm and
+   PostgreSQL/Ollama versions, selected executable paths, approved source
+   commit, installer checksum, frozen lockfile checksum, model tag, local
+   runtime root, API/UI ports and service identity. The launch service must
+   use the same selected Node/pnpm pair. Do not record secrets or raw env files.
+7. **Verify every delivered platform.** Run
+   `node scripts/offline/check-full-hub-links.mjs`, then perform role-appropriate
+   sign-in/local access, save/reload, governance and model checks for every
+   selected tool. Use the current Hub installation contract and checker output
+   as the component inventory; a reachable link alone is not workflow acceptance.
+   Preserve Sovereign Pi 1 and pentesting Pi 2 identities and independent keys.
+8. **Record acceptance or hold.** Retain the read-only reports, actual failure
+   messages, component-level outcomes, independent reviewer and disposition.
+   Database restoration, signed release/media verification, native execution
+   and physical Mac/Pi acceptance remain separate gates. A preparation message
+   or installer exit zero must not be recorded as production READY.
+
+| Configuration-management field | Operator-recorded evidence |
+|---|---|
+| Change approval / target asset / operator / reviewer | Approved record, without credentials |
+| Approved source commit / lockfile and installer checksums | Exact observed identifiers; checksums are not signatures |
+| Online or prepared-offline / exact model | Selected mode and observed local availability |
+| Actual tool versions and executable paths / service identity | Installer output and launch service readback |
+| API and each UI port / selected platform inventory | Contract plus read-only link report |
+| Backup / recovery / rollback owner | Reviewed locations and acceptance, no raw keys |
+| Each application and Pi workflow | PASS / BLOCKED / FAILED with retained evidence |
+| Final disposition and outstanding gaps | Reviewed acceptance or hold; never inferred READY |
+
 ### Which install script should I use?
 
 The maintained full native Mac Hub installer is
@@ -26,7 +172,8 @@ It is not a new root-level `install.sh` or a standalone installation package.
 |---|---|
 | `bash scripts/offline/install-mac-hub.sh --full-platforms` | Maintained full native Mac installer; only for an approved target/source transition. |
 | `bash scripts/offline/install.sh --full-hub` | Explicit convenience entry point delegating to the same Mac installer with `--full-platforms`; forwards Mac installer options. |
-| `bash scripts/offline/install.sh` | Existing generic offline setup; unchanged, not the full-Mac selector. |
+| `bash scripts/offline/install.sh` | Generic setup; on macOS uses the same prerequisite bootstrap, but is not the full-Mac selector. |
+| `bash scripts/offline/prepare-mac-hub-offline.sh` | Connected, same-Mac prerequisite/cache preparation before a strict-offline install. |
 | `bash scripts/offline/start.sh` | Starts the configured runtime; not a source update or safe command to launch over an existing supervised Hub. |
 
 If the Mac file tree lacks `scripts/offline/install-mac-hub.sh`, that checkout
@@ -49,11 +196,21 @@ existing gateway, source, state and keys. Use the separately approved migration,
 recovery and exact-service cutover procedure in
 `scripts/offline/mac-nucleus-controlled-update.md`.
 
-The maintained installer requires macOS, existing Node.js 22+ and pnpm 10.26.1.
-PostgreSQL and Ollama use the existing native Homebrew path. For strict offline
-installation, prerequisites, the pnpm store, qualified native dependency binaries
-and the selected model must already be staged; `--strict-offline` must fail rather
-than fetch them. Do not blanket-enable dependency installation hooks.
+The online installer provisions missing Homebrew and Apple build tools, selects
+or installs keg-only Node.js 22+, and provisions pnpm 10.26.1 in a user-scoped
+directory when necessary. Compatible tools are reused. It does not globally
+relink Node, activate Corepack or rewrite shell profiles. PostgreSQL and Ollama
+continue through the native Homebrew path, without an automatic database
+major-version migration. The Homebrew bootstrap script has an immutable upstream
+commit and checked SHA-256; formulas resolve upstream patch versions, so record
+the actual versions rather than claiming a fully pinned native release.
+
+For strict offline installation, run the connected preparation above first.
+Installed prerequisites, package caches, qualified native dependency binaries
+and the selected model must be local. Cache-only pnpm provisioning uses
+`npm --offline`; missing prerequisites fail explicitly rather than fetching.
+Do not blanket-enable workspace dependency hooks. Repair/update-URL mode does
+not provision missing tools or request Apple build-tool installation.
 
 In the approved source root, first compare the installer's SHA-256 with the
 download metadata:

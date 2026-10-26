@@ -16,15 +16,15 @@ export const GetPlatformSecureCommsEnrollmentsResponse = zod.object({
   "scope": zod.enum(['platform', 'workspace']),
   "workspaceSlug": zod.string().nullable(),
   "enrollments": zod.array(zod.object({
-  "id": zod.string().uuid(),
-  "email": zod.string().email(),
+  "id": zod.uuid(),
+  "email": zod.email(),
   "sourceRole": zod.string(),
   "status": zod.enum(['pending_identity_and_credentials']),
   "sourceEligible": zod.boolean(),
   "createdAt": zod.date()
 })),
   "activation": zod.enum(['requires_verified_enclave_enrollment']),
-  "preparedCount": zod.number().int().min(getPlatformSecureCommsEnrollmentsResponsePreparedCountMin)
+  "preparedCount": zod.int().min(getPlatformSecureCommsEnrollmentsResponsePreparedCountMin)
 })
 
 
@@ -36,15 +36,15 @@ export const PreparePlatformSecureCommsAdminsResponse = zod.object({
   "scope": zod.enum(['platform', 'workspace']),
   "workspaceSlug": zod.string().nullable(),
   "enrollments": zod.array(zod.object({
-  "id": zod.string().uuid(),
-  "email": zod.string().email(),
+  "id": zod.uuid(),
+  "email": zod.email(),
   "sourceRole": zod.string(),
   "status": zod.enum(['pending_identity_and_credentials']),
   "sourceEligible": zod.boolean(),
   "createdAt": zod.date()
 })),
   "activation": zod.enum(['requires_verified_enclave_enrollment']),
-  "preparedCount": zod.number().int().min(preparePlatformSecureCommsAdminsResponsePreparedCountMin)
+  "preparedCount": zod.int().min(preparePlatformSecureCommsAdminsResponsePreparedCountMin)
 })
 
 
@@ -63,15 +63,15 @@ export const GetWorkspaceSecureCommsEnrollmentsResponse = zod.object({
   "scope": zod.enum(['platform', 'workspace']),
   "workspaceSlug": zod.string().nullable(),
   "enrollments": zod.array(zod.object({
-  "id": zod.string().uuid(),
-  "email": zod.string().email(),
+  "id": zod.uuid(),
+  "email": zod.email(),
   "sourceRole": zod.string(),
   "status": zod.enum(['pending_identity_and_credentials']),
   "sourceEligible": zod.boolean(),
   "createdAt": zod.date()
 })),
   "activation": zod.enum(['requires_verified_enclave_enrollment']),
-  "preparedCount": zod.number().int().min(getWorkspaceSecureCommsEnrollmentsResponsePreparedCountMin)
+  "preparedCount": zod.int().min(getWorkspaceSecureCommsEnrollmentsResponsePreparedCountMin)
 })
 
 
@@ -90,15 +90,15 @@ export const PrepareWorkspaceSecureCommsAdminsResponse = zod.object({
   "scope": zod.enum(['platform', 'workspace']),
   "workspaceSlug": zod.string().nullable(),
   "enrollments": zod.array(zod.object({
-  "id": zod.string().uuid(),
-  "email": zod.string().email(),
+  "id": zod.uuid(),
+  "email": zod.email(),
   "sourceRole": zod.string(),
   "status": zod.enum(['pending_identity_and_credentials']),
   "sourceEligible": zod.boolean(),
   "createdAt": zod.date()
 })),
   "activation": zod.enum(['requires_verified_enclave_enrollment']),
-  "preparedCount": zod.number().int().min(prepareWorkspaceSecureCommsAdminsResponsePreparedCountMin)
+  "preparedCount": zod.int().min(prepareWorkspaceSecureCommsAdminsResponsePreparedCountMin)
 })
 
 
@@ -110,7 +110,7 @@ export const StartZoConnectionBody = zod.object({
 })
 
 export const StartZoConnectionResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "expiresAt": zod.date(),
   "verificationPath": zod.string()
 })
@@ -119,7 +119,7 @@ export const StartZoConnectionResponse = zod.object({
 export const ListZoConnectionsResponse = zod.object({
   "viewerSubject": zod.string(),
   "connections": zod.array(zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "scope": zod.enum(['zo:synthetic-connection-check:read']),
   "status": zod.enum(['PENDING_APPROVAL', 'APPROVED_AWAITING_CHECK', 'AUTHENTICATED_SYNTHETIC_READ', 'EXPIRED', 'REVOKED']),
   "createdAt": zod.date(),
@@ -127,7 +127,7 @@ export const ListZoConnectionsResponse = zod.object({
   "approvedAt": zod.date().nullable(),
   "revokedAt": zod.date().nullable(),
   "lastCheckedAt": zod.date().nullable(),
-  "checkCount": zod.number().int(),
+  "checkCount": zod.int(),
   "liveEvidenceAccess": zod.literal(false),
   "providerIdentityVerified": zod.literal(false),
   "productionReady": zod.literal(false)
@@ -137,11 +137,11 @@ export const ListZoConnectionsResponse = zod.object({
 
 
 export const GetZoConnectionParams = zod.object({
-  "connectionId": zod.coerce.string().uuid()
+  "connectionId": zod.uuid()
 })
 
 export const GetZoConnectionResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "scope": zod.enum(['zo:synthetic-connection-check:read']),
   "status": zod.enum(['PENDING_APPROVAL', 'APPROVED_AWAITING_CHECK', 'AUTHENTICATED_SYNTHETIC_READ', 'EXPIRED', 'REVOKED']),
   "createdAt": zod.date(),
@@ -149,7 +149,7 @@ export const GetZoConnectionResponse = zod.object({
   "approvedAt": zod.date().nullable(),
   "revokedAt": zod.date().nullable(),
   "lastCheckedAt": zod.date().nullable(),
-  "checkCount": zod.number().int(),
+  "checkCount": zod.int(),
   "liveEvidenceAccess": zod.literal(false),
   "providerIdentityVerified": zod.literal(false),
   "productionReady": zod.literal(false)
@@ -157,14 +157,14 @@ export const GetZoConnectionResponse = zod.object({
 
 
 export const RevokeZoConnectionParams = zod.object({
-  "connectionId": zod.coerce.string().uuid()
+  "connectionId": zod.uuid()
 })
 
 export const RevokeZoConnectionResponse = zod.void()
 
 
 export const ApproveZoConnectionParams = zod.object({
-  "connectionId": zod.coerce.string().uuid()
+  "connectionId": zod.uuid()
 })
 
 export const ApproveZoConnectionBody = zod.object({
@@ -172,7 +172,7 @@ export const ApproveZoConnectionBody = zod.object({
 })
 
 export const ApproveZoConnectionResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "scope": zod.enum(['zo:synthetic-connection-check:read']),
   "status": zod.enum(['PENDING_APPROVAL', 'APPROVED_AWAITING_CHECK', 'AUTHENTICATED_SYNTHETIC_READ', 'EXPIRED', 'REVOKED']),
   "createdAt": zod.date(),
@@ -180,7 +180,7 @@ export const ApproveZoConnectionResponse = zod.object({
   "approvedAt": zod.date().nullable(),
   "revokedAt": zod.date().nullable(),
   "lastCheckedAt": zod.date().nullable(),
-  "checkCount": zod.number().int(),
+  "checkCount": zod.int(),
   "liveEvidenceAccess": zod.literal(false),
   "providerIdentityVerified": zod.literal(false),
   "productionReady": zod.literal(false)
@@ -189,7 +189,7 @@ export const ApproveZoConnectionResponse = zod.object({
 
 export const CheckZoConnectionResponse = zod.object({
   "schema": zod.enum(['gp.zo.synthetic-connection-check.v1']),
-  "connectionId": zod.string().uuid(),
+  "connectionId": zod.uuid(),
   "status": zod.enum(['PENDING_APPROVAL', 'AUTHENTICATED_SYNTHETIC_READ']),
   "scope": zod.enum(['zo:synthetic-connection-check:read']),
   "checkedAt": zod.date().nullable(),
@@ -205,7 +205,7 @@ export const CheckZoConnectionResponse = zod.object({
  * @summary Owner or designated reviewer reads bounded key-possession history, never admission
  */
 export const GetObserverPossessionParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const getObserverPossessionResponseAttemptsItemChallengeBindingScopeDigestRegExp = new RegExp('^[a-f0-9]{64}$');
@@ -223,8 +223,8 @@ export const GetObserverPossessionResponse = zod.object({
   "challenge": zod.object({
   "schema": zod.enum(['gp-observer-possession-challenge-v1']),
   "purpose": zod.enum(['local-key-possession-only']),
-  "id": zod.string().uuid(),
-  "bindingRequestId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "bindingRequestId": zod.uuid(),
   "bindingScopeDigest": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeBindingScopeDigestRegExp),
   "sourceNodeId": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeSourceNodeIdRegExp),
   "expectedSpkiSha256": zod.string().regex(getObserverPossessionResponseAttemptsItemChallengeExpectedSpkiSha256RegExp),
@@ -249,7 +249,7 @@ export const GetObserverPossessionResponse = zod.object({
  * @summary Owner requests a purpose-separated nonce only after both humans approve a possession-consented scope
  */
 export const IssueObserverPossessionChallengeParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const issueObserverPossessionChallengeBodyExpectedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
@@ -275,8 +275,8 @@ export const IssueObserverPossessionChallengeResponse = zod.object({
   "challenge": zod.object({
   "schema": zod.enum(['gp-observer-possession-challenge-v1']),
   "purpose": zod.enum(['local-key-possession-only']),
-  "id": zod.string().uuid(),
-  "bindingRequestId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "bindingRequestId": zod.uuid(),
   "bindingScopeDigest": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeBindingScopeDigestRegExp),
   "sourceNodeId": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeSourceNodeIdRegExp),
   "expectedSpkiSha256": zod.string().regex(issueObserverPossessionChallengeResponseAttemptsItemChallengeExpectedSpkiSha256RegExp),
@@ -301,7 +301,7 @@ export const IssueObserverPossessionChallengeResponse = zod.object({
  * @summary Owner submits only a public Ed25519 key and domain-separated challenge signature
  */
 export const SubmitObserverPossessionProofParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const submitObserverPossessionProofBodyExpectedChallengeSha256RegExp = new RegExp('^[a-f0-9]{64}$');
@@ -312,7 +312,7 @@ export const submitObserverPossessionProofBodySignatureBase64urlRegExp = new Reg
 
 
 export const SubmitObserverPossessionProofBody = zod.object({
-  "challengeId": zod.string().uuid(),
+  "challengeId": zod.uuid(),
   "expectedChallengeSha256": zod.string().regex(submitObserverPossessionProofBodyExpectedChallengeSha256RegExp),
   "publicKeySpkiDerBase64": zod.string().min(submitObserverPossessionProofBodyPublicKeySpkiDerBase64Min).max(submitObserverPossessionProofBodyPublicKeySpkiDerBase64Max),
   "signatureBase64url": zod.string().regex(submitObserverPossessionProofBodySignatureBase64urlRegExp)
@@ -333,8 +333,8 @@ export const SubmitObserverPossessionProofResponse = zod.object({
   "challenge": zod.object({
   "schema": zod.enum(['gp-observer-possession-challenge-v1']),
   "purpose": zod.enum(['local-key-possession-only']),
-  "id": zod.string().uuid(),
-  "bindingRequestId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "bindingRequestId": zod.uuid(),
   "bindingScopeDigest": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeBindingScopeDigestRegExp),
   "sourceNodeId": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeSourceNodeIdRegExp),
   "expectedSpkiSha256": zod.string().regex(submitObserverPossessionProofResponseAttemptsItemChallengeExpectedSpkiSha256RegExp),
@@ -404,7 +404,7 @@ export const CreateObserverBindingRequestBody = zod.object({
   "reviewerSubject": zod.string().regex(createObserverBindingRequestBodyReviewerSubjectRegExp),
   "localHostRef": zod.string().regex(createObserverBindingRequestBodyLocalHostRefRegExp),
   "custodyPolicySha256": zod.string().regex(createObserverBindingRequestBodyCustodyPolicySha256RegExp),
-  "expiresInSeconds": zod.number().int().min(createObserverBindingRequestBodyExpiresInSecondsMin).max(createObserverBindingRequestBodyExpiresInSecondsMax),
+  "expiresInSeconds": zod.int().min(createObserverBindingRequestBodyExpiresInSecondsMin).max(createObserverBindingRequestBodyExpiresInSecondsMax),
   "ownerAttestation": zod.literal(true),
   "localPossessionConsent": zod.literal(true).optional().describe('Explicitly request review of purpose-separated existing-key possession testing only; old review-only scopes never acquire this consent')
 })
@@ -436,7 +436,7 @@ export const CreateObserverBindingRequestResponse = zod.object({
  * @summary Owner explicitly approves the exact server-created scope digest before independent review
  */
 export const AttestObserverBindingRequestParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const attestObserverBindingRequestBodyExpectedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
@@ -474,7 +474,7 @@ export const AttestObserverBindingRequestResponse = zod.object({
  * @summary Designated reviewer attests independence and approves or rejects the exact scope digest
  */
 export const ReviewObserverBindingRequestParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const reviewObserverBindingRequestBodyExpectedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
@@ -513,7 +513,7 @@ export const ReviewObserverBindingRequestResponse = zod.object({
  * @summary Owner withdraws an exact review scope without deleting its history
  */
 export const WithdrawObserverBindingRequestParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const withdrawObserverBindingRequestBodyExpectedDigestRegExp = new RegExp('^[a-f0-9]{64}$');
@@ -594,11 +594,11 @@ export const createObserverDelegationBodyExpiresInSecondsMax = 86400;
 
 export const CreateObserverDelegationBody = zod.object({
   "sourceNodeId": zod.string().min(1).max(createObserverDelegationBodySourceNodeIdMax),
-  "expiresInSeconds": zod.number().int().min(createObserverDelegationBodyExpiresInSecondsMin).max(createObserverDelegationBodyExpiresInSecondsMax)
+  "expiresInSeconds": zod.int().min(createObserverDelegationBodyExpiresInSecondsMin).max(createObserverDelegationBodyExpiresInSecondsMax)
 })
 
 export const CreateObserverDelegationResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "sourceNodeId": zod.string(),
   "scope": zod.enum(['pi:receipt-metadata:read']),
   "expiresAt": zod.date(),
@@ -614,7 +614,7 @@ export const CreateObserverDelegationResponse = zod.object({
  */
 export const ListObserverDelegationsResponse = zod.object({
   "delegations": zod.array(zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "sourceNodeId": zod.string(),
   "scope": zod.enum(['pi:receipt-metadata:read']),
   "expiresAt": zod.date(),
@@ -629,7 +629,7 @@ export const ListObserverDelegationsResponse = zod.object({
  * @summary Revoke only the signed-in owner's delegation
  */
 export const RevokeObserverDelegationParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const RevokeObserverDelegationResponse = zod.void()
@@ -682,7 +682,7 @@ export const createObserverRevisionSourceBodyExpiresInSecondsMax = 86400;
 
 export const CreateObserverRevisionSourceBody = zod.object({
   "sourceNodeId": zod.string().min(1).max(createObserverRevisionSourceBodySourceNodeIdMax),
-  "expiresInSeconds": zod.number().int().min(createObserverRevisionSourceBodyExpiresInSecondsMin).max(createObserverRevisionSourceBodyExpiresInSecondsMax)
+  "expiresInSeconds": zod.int().min(createObserverRevisionSourceBodyExpiresInSecondsMin).max(createObserverRevisionSourceBodyExpiresInSecondsMax)
 })
 
 export const CreateObserverRevisionSourceResponse = zod.object({
@@ -721,7 +721,7 @@ export const ListObserverRevisionSourcesResponse = zod.object({
  * @summary Stop owned metadata capture without deleting its history
  */
 export const CloseObserverRevisionSourceParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const CloseObserverRevisionSourceResponse = zod.void()
@@ -740,7 +740,7 @@ export const getObserverRevisionFeedQueryLimitMax = 100;
 
 
 export const GetObserverRevisionFeedQueryParams = zod.object({
-  "captureId": zod.coerce.string().uuid(),
+  "captureId": zod.uuid(),
   "after": zod.coerce.string().regex(getObserverRevisionFeedQueryAfterRegExp).default(getObserverRevisionFeedQueryAfterDefault),
   "through": zod.coerce.string().regex(getObserverRevisionFeedQueryThroughRegExp).optional(),
   "limit": zod.coerce.number().int().min(1).max(getObserverRevisionFeedQueryLimitMax).default(getObserverRevisionFeedQueryLimitDefault)
@@ -776,8 +776,8 @@ export const GetObserverRevisionFeedResponse = zod.object({
 
 export const ListStaffedEmployeesResponse = zod.object({
   "employees": zod.array(zod.object({
-  "id": zod.number().int(),
-  "contactId": zod.number().int(),
+  "id": zod.int(),
+  "contactId": zod.int(),
   "fullName": zod.string(),
   "email": zod.string().nullable(),
   "clientName": zod.string(),
@@ -787,8 +787,8 @@ export const ListStaffedEmployeesResponse = zod.object({
   "endDate": zod.string().nullable(),
   "status": zod.enum(['active', 'available', 'ended', 'needs_review']),
   "notes": zod.string(),
-  "preferredResumeId": zod.number().int().nullable(),
-  "version": zod.number().int(),
+  "preferredResumeId": zod.int().nullable(),
+  "version": zod.int(),
   "archivedAt": zod.string().nullable(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -821,15 +821,15 @@ export const CreateStaffedEmployeeBody = zod.object({
   "notes": zod.string().max(createStaffedEmployeeBodyOneNotesMax),
   "confirmed": zod.literal(true)
 }).and(zod.object({
-  "contactId": zod.number().int().min(1).optional(),
+  "contactId": zod.int().min(1).optional(),
   "fullName": zod.string().min(1).max(createStaffedEmployeeBodyTwoFullNameMax).optional(),
   "email": zod.string().max(createStaffedEmployeeBodyTwoEmailMax).nullish()
 }))
 
 export const CreateStaffedEmployeeResponse = zod.object({
   "employee": zod.object({
-  "id": zod.number().int(),
-  "contactId": zod.number().int(),
+  "id": zod.int(),
+  "contactId": zod.int(),
   "fullName": zod.string(),
   "email": zod.string().nullable(),
   "clientName": zod.string(),
@@ -839,8 +839,8 @@ export const CreateStaffedEmployeeResponse = zod.object({
   "endDate": zod.string().nullable(),
   "status": zod.enum(['active', 'available', 'ended', 'needs_review']),
   "notes": zod.string(),
-  "preferredResumeId": zod.number().int().nullable(),
-  "version": zod.number().int(),
+  "preferredResumeId": zod.int().nullable(),
+  "version": zod.int(),
   "archivedAt": zod.string().nullable(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -857,8 +857,8 @@ export const ReadStaffedEmployeeParams = zod.object({
 
 export const ReadStaffedEmployeeResponse = zod.object({
   "employee": zod.object({
-  "id": zod.number().int(),
-  "contactId": zod.number().int(),
+  "id": zod.int(),
+  "contactId": zod.int(),
   "fullName": zod.string(),
   "email": zod.string().nullable(),
   "clientName": zod.string(),
@@ -868,14 +868,14 @@ export const ReadStaffedEmployeeResponse = zod.object({
   "endDate": zod.string().nullable(),
   "status": zod.enum(['active', 'available', 'ended', 'needs_review']),
   "notes": zod.string(),
-  "preferredResumeId": zod.number().int().nullable(),
-  "version": zod.number().int(),
+  "preferredResumeId": zod.int().nullable(),
+  "version": zod.int(),
   "archivedAt": zod.string().nullable(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 }),
   "resumes": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "filename": zod.string(),
   "createdAt": zod.string(),
   "originalAvailable": zod.boolean(),
@@ -884,7 +884,7 @@ export const ReadStaffedEmployeeResponse = zod.object({
 }).nullable()
 })),
   "history": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "kind": zod.enum(['created', 'updated', 'archived', 'restored']),
   "recordedAt": zod.string(),
   "before": zod.record(zod.string(), zod.unknown()).nullable(),
@@ -922,14 +922,14 @@ export const UpdateStaffedEmployeeBody = zod.object({
   "notes": zod.string().max(updateStaffedEmployeeBodyOneNotesMax),
   "confirmed": zod.literal(true)
 }).and(zod.object({
-  "version": zod.number().int().min(1),
-  "preferredResumeId": zod.number().int().min(1).nullable()
+  "version": zod.int().min(1),
+  "preferredResumeId": zod.int().min(1).nullable()
 }))
 
 export const UpdateStaffedEmployeeResponse = zod.object({
   "employee": zod.object({
-  "id": zod.number().int(),
-  "contactId": zod.number().int(),
+  "id": zod.int(),
+  "contactId": zod.int(),
   "fullName": zod.string(),
   "email": zod.string().nullable(),
   "clientName": zod.string(),
@@ -939,8 +939,8 @@ export const UpdateStaffedEmployeeResponse = zod.object({
   "endDate": zod.string().nullable(),
   "status": zod.enum(['active', 'available', 'ended', 'needs_review']),
   "notes": zod.string(),
-  "preferredResumeId": zod.number().int().nullable(),
-  "version": zod.number().int(),
+  "preferredResumeId": zod.int().nullable(),
+  "version": zod.int(),
   "archivedAt": zod.string().nullable(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -959,14 +959,14 @@ export const ArchiveStaffedEmployeeParams = zod.object({
 
 
 export const ArchiveStaffedEmployeeBody = zod.object({
-  "version": zod.number().int().min(1),
+  "version": zod.int().min(1),
   "archived": zod.boolean()
 })
 
 export const ArchiveStaffedEmployeeResponse = zod.object({
   "employee": zod.object({
-  "id": zod.number().int(),
-  "contactId": zod.number().int(),
+  "id": zod.int(),
+  "contactId": zod.int(),
   "fullName": zod.string(),
   "email": zod.string().nullable(),
   "clientName": zod.string(),
@@ -976,8 +976,8 @@ export const ArchiveStaffedEmployeeResponse = zod.object({
   "endDate": zod.string().nullable(),
   "status": zod.enum(['active', 'available', 'ended', 'needs_review']),
   "notes": zod.string(),
-  "preferredResumeId": zod.number().int().nullable(),
-  "version": zod.number().int(),
+  "preferredResumeId": zod.int().nullable(),
+  "version": zod.int(),
   "archivedAt": zod.string().nullable(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -1033,8 +1033,8 @@ export const ListCandidatePocketImportsParams = zod.object({
 
 export const ListCandidatePocketImportsResponse = zod.object({
   "imports": zod.array(zod.object({
-  "id": zod.number().int(),
-  "contactId": zod.number().int(),
+  "id": zod.int(),
+  "contactId": zod.int(),
   "sourceUrl": zod.string(),
   "sourceSha256": zod.string(),
   "title": zod.string(),
@@ -1070,8 +1070,8 @@ export const ConfirmCandidatePocketImportBody = zod.object({
 
 export const ConfirmCandidatePocketImportResponse = zod.object({
   "import": zod.object({
-  "id": zod.number().int(),
-  "contactId": zod.number().int(),
+  "id": zod.int(),
+  "contactId": zod.int(),
   "sourceUrl": zod.string(),
   "sourceSha256": zod.string(),
   "title": zod.string(),
@@ -1101,8 +1101,8 @@ export const ReadCandidatePocketImportParams = zod.object({
 
 export const ReadCandidatePocketImportResponse = zod.object({
   "import": zod.object({
-  "id": zod.number().int(),
-  "contactId": zod.number().int(),
+  "id": zod.int(),
+  "contactId": zod.int(),
   "sourceUrl": zod.string(),
   "sourceSha256": zod.string(),
   "title": zod.string(),
@@ -1160,14 +1160,14 @@ export const GetNetworkNucleusPathResponse = zod.object({
   "available": zod.boolean(),
   "reason": zod.string(),
   "records": zod.array(zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "observedAt": zod.string(),
   "source": zod.string(),
   "codecProfile": zod.string(),
-  "inputBytes": zod.number().int(),
-  "codecBytes": zod.number().int(),
-  "retainedBytes": zod.number().int(),
-  "savedBytes": zod.number().int(),
+  "inputBytes": zod.int(),
+  "codecBytes": zod.int(),
+  "retainedBytes": zod.int(),
+  "savedBytes": zod.int(),
   "savingsPercent": zod.number(),
   "inputSha256": zod.string(),
   "compressedSha256": zod.string(),
@@ -1190,14 +1190,14 @@ export const CollectNetworkNucleusEvidenceBody = zod.object({
 })
 
 export const CollectNetworkNucleusEvidenceResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "observedAt": zod.string(),
   "source": zod.string(),
   "codecProfile": zod.string(),
-  "inputBytes": zod.number().int(),
-  "codecBytes": zod.number().int(),
-  "retainedBytes": zod.number().int(),
-  "savedBytes": zod.number().int(),
+  "inputBytes": zod.int(),
+  "codecBytes": zod.int(),
+  "retainedBytes": zod.int(),
+  "savedBytes": zod.int(),
   "savingsPercent": zod.number(),
   "inputSha256": zod.string(),
   "compressedSha256": zod.string(),
@@ -1214,19 +1214,19 @@ export const CollectNetworkNucleusEvidenceResponse = zod.object({
  * @summary Read and verify retained owner-scoped network evidence
  */
 export const GetNetworkNucleusEvidenceParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const GetNetworkNucleusEvidenceResponse = zod.object({
   "record": zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "observedAt": zod.string(),
   "source": zod.string(),
   "codecProfile": zod.string(),
-  "inputBytes": zod.number().int(),
-  "codecBytes": zod.number().int(),
-  "retainedBytes": zod.number().int(),
-  "savedBytes": zod.number().int(),
+  "inputBytes": zod.int(),
+  "codecBytes": zod.int(),
+  "retainedBytes": zod.int(),
+  "savedBytes": zod.int(),
   "savingsPercent": zod.number(),
   "inputSha256": zod.string(),
   "compressedSha256": zod.string(),
@@ -1245,7 +1245,7 @@ export const GetNetworkNucleusEvidenceResponse = zod.object({
  * @summary Download the verified NC2 payload for an owner-scoped observation
  */
 export const DownloadNetworkNucleusPayloadParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const DownloadNetworkNucleusPayloadResponse = zod.unknown()
@@ -1317,16 +1317,16 @@ export const DeleteVaultResumeResponse = zod.object({
 
 
 export const BridgeRecruitingCandidateToCrmBody = zod.object({
-  "contactId": zod.number().int().min(1),
-  "crmContactId": zod.number().int().min(1).optional(),
+  "contactId": zod.int().min(1),
+  "crmContactId": zod.int().min(1).optional(),
   "confirmedLive": zod.literal(true),
   "shareHistory": zod.literal(true)
 })
 
 export const BridgeRecruitingCandidateToCrmResponse = zod.object({
-  "id": zod.number().int(),
-  "sourceContactId": zod.number().int(),
-  "crmContactId": zod.number().int(),
+  "id": zod.int(),
+  "sourceContactId": zod.int(),
+  "crmContactId": zod.int(),
   "candidateName": zod.string(),
   "email": zod.string().nullable(),
   "phone": zod.string().nullable(),
@@ -1356,9 +1356,9 @@ export const ListCrmCandidatesQueryParams = zod.object({
 
 export const ListCrmCandidatesResponse = zod.object({
   "candidates": zod.array(zod.object({
-  "id": zod.number().int(),
-  "sourceContactId": zod.number().int(),
-  "crmContactId": zod.number().int(),
+  "id": zod.int(),
+  "sourceContactId": zod.int(),
+  "crmContactId": zod.int(),
   "candidateName": zod.string(),
   "email": zod.string().nullable(),
   "phone": zod.string().nullable(),
@@ -1394,9 +1394,9 @@ export const GetCrmCandidateRelationshipQueryParams = zod.object({
 
 export const GetCrmCandidateRelationshipResponse = zod.object({
   "candidate": zod.object({
-  "id": zod.number().int(),
-  "sourceContactId": zod.number().int(),
-  "crmContactId": zod.number().int(),
+  "id": zod.int(),
+  "sourceContactId": zod.int(),
+  "crmContactId": zod.int(),
   "candidateName": zod.string(),
   "email": zod.string().nullable(),
   "phone": zod.string().nullable(),
@@ -1409,7 +1409,7 @@ export const GetCrmCandidateRelationshipResponse = zod.object({
   "sourceAvailable": zod.boolean()
 }),
   "events": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "kind": zod.string(),
   "title": zod.string(),
   "notes": zod.string().nullable(),
@@ -1446,9 +1446,9 @@ export const UpdateCrmCandidateRelationshipBody = zod.object({
 })
 
 export const UpdateCrmCandidateRelationshipResponse = zod.object({
-  "id": zod.number().int(),
-  "sourceContactId": zod.number().int(),
-  "crmContactId": zod.number().int(),
+  "id": zod.int(),
+  "sourceContactId": zod.int(),
+  "crmContactId": zod.int(),
   "candidateName": zod.string(),
   "email": zod.string().nullable(),
   "phone": zod.string().nullable(),
@@ -1474,9 +1474,9 @@ export const FindRecruitingCandidateCrmLinkParams = zod.object({
 
 export const FindRecruitingCandidateCrmLinkResponse = zod.object({
   "candidate": zod.object({
-  "id": zod.number().int(),
-  "sourceContactId": zod.number().int(),
-  "crmContactId": zod.number().int(),
+  "id": zod.int(),
+  "sourceContactId": zod.int(),
+  "crmContactId": zod.int(),
   "candidateName": zod.string(),
   "email": zod.string().nullable(),
   "phone": zod.string().nullable(),
@@ -1528,15 +1528,15 @@ export const GetRecruiterReadinessResponse = zod.object({
   "checkedAt": zod.string().nullable()
 })),
   "cleanup": zod.object({
-  "approvedScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupApprovedScoutsMin),
-  "archivedScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupArchivedScoutsMin),
-  "missingScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupMissingScoutsMin),
-  "remainingScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupRemainingScoutsMin),
-  "approvedJobs": zod.number().int().min(getRecruiterReadinessResponseCleanupApprovedJobsMin),
-  "closedJobs": zod.number().int().min(getRecruiterReadinessResponseCleanupClosedJobsMin),
-  "missingJobs": zod.number().int().min(getRecruiterReadinessResponseCleanupMissingJobsMin),
-  "remainingJobs": zod.number().int().min(getRecruiterReadinessResponseCleanupRemainingJobsMin),
-  "activeOperatorScouts": zod.number().int().min(getRecruiterReadinessResponseCleanupActiveOperatorScoutsMin)
+  "approvedScouts": zod.int().min(getRecruiterReadinessResponseCleanupApprovedScoutsMin),
+  "archivedScouts": zod.int().min(getRecruiterReadinessResponseCleanupArchivedScoutsMin),
+  "missingScouts": zod.int().min(getRecruiterReadinessResponseCleanupMissingScoutsMin),
+  "remainingScouts": zod.int().min(getRecruiterReadinessResponseCleanupRemainingScoutsMin),
+  "approvedJobs": zod.int().min(getRecruiterReadinessResponseCleanupApprovedJobsMin),
+  "closedJobs": zod.int().min(getRecruiterReadinessResponseCleanupClosedJobsMin),
+  "missingJobs": zod.int().min(getRecruiterReadinessResponseCleanupMissingJobsMin),
+  "remainingJobs": zod.int().min(getRecruiterReadinessResponseCleanupRemainingJobsMin),
+  "activeOperatorScouts": zod.int().min(getRecruiterReadinessResponseCleanupActiveOperatorScoutsMin)
 }),
   "mailbox": zod.object({
   "configured": zod.boolean(),
@@ -1585,15 +1585,15 @@ export const CheckRecruiterMailboxAccessResponse = zod.object({
   "checkedAt": zod.string().nullable()
 })),
   "cleanup": zod.object({
-  "approvedScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupApprovedScoutsMin),
-  "archivedScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupArchivedScoutsMin),
-  "missingScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupMissingScoutsMin),
-  "remainingScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupRemainingScoutsMin),
-  "approvedJobs": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupApprovedJobsMin),
-  "closedJobs": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupClosedJobsMin),
-  "missingJobs": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupMissingJobsMin),
-  "remainingJobs": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupRemainingJobsMin),
-  "activeOperatorScouts": zod.number().int().min(checkRecruiterMailboxAccessResponseCleanupActiveOperatorScoutsMin)
+  "approvedScouts": zod.int().min(checkRecruiterMailboxAccessResponseCleanupApprovedScoutsMin),
+  "archivedScouts": zod.int().min(checkRecruiterMailboxAccessResponseCleanupArchivedScoutsMin),
+  "missingScouts": zod.int().min(checkRecruiterMailboxAccessResponseCleanupMissingScoutsMin),
+  "remainingScouts": zod.int().min(checkRecruiterMailboxAccessResponseCleanupRemainingScoutsMin),
+  "approvedJobs": zod.int().min(checkRecruiterMailboxAccessResponseCleanupApprovedJobsMin),
+  "closedJobs": zod.int().min(checkRecruiterMailboxAccessResponseCleanupClosedJobsMin),
+  "missingJobs": zod.int().min(checkRecruiterMailboxAccessResponseCleanupMissingJobsMin),
+  "remainingJobs": zod.int().min(checkRecruiterMailboxAccessResponseCleanupRemainingJobsMin),
+  "activeOperatorScouts": zod.int().min(checkRecruiterMailboxAccessResponseCleanupActiveOperatorScoutsMin)
 }),
   "mailbox": zod.object({
   "configured": zod.boolean(),
@@ -1623,14 +1623,14 @@ export const GetVerigateOperationalEvidenceResponse = zod.object({
   "expiresAt": zod.string(),
   "scope": zod.enum(['installation_admin_legacy_unbound']),
   "retentionState": zod.enum(['recent', 'stale', 'empty', 'invalid']),
-  "sampledReceiptCount": zod.number().int().min(getVerigateOperationalEvidenceResponseSampledReceiptCountMin).max(getVerigateOperationalEvidenceResponseSampledReceiptCountMax),
-  "recentRetainedCount": zod.number().int().min(getVerigateOperationalEvidenceResponseRecentRetainedCountMin).max(getVerigateOperationalEvidenceResponseRecentRetainedCountMax),
+  "sampledReceiptCount": zod.int().min(getVerigateOperationalEvidenceResponseSampledReceiptCountMin).max(getVerigateOperationalEvidenceResponseSampledReceiptCountMax),
+  "recentRetainedCount": zod.int().min(getVerigateOperationalEvidenceResponseRecentRetainedCountMin).max(getVerigateOperationalEvidenceResponseRecentRetainedCountMax),
   "latestReceiptId": zod.string().nullable(),
   "latestIssuedAt": zod.string().nullable(),
   "latestRetainedAt": zod.string().nullable(),
   "digestIntegrity": zod.enum(['matches', 'mismatch', 'unavailable']),
   "transportConnected": zod.boolean(),
-  "sampledReceiptBoundAcknowledgements": zod.number().int().min(getVerigateOperationalEvidenceResponseSampledReceiptBoundAcknowledgementsMin).max(getVerigateOperationalEvidenceResponseSampledReceiptBoundAcknowledgementsMax),
+  "sampledReceiptBoundAcknowledgements": zod.int().min(getVerigateOperationalEvidenceResponseSampledReceiptBoundAcknowledgementsMin).max(getVerigateOperationalEvidenceResponseSampledReceiptBoundAcknowledgementsMax),
   "sourceHostVerified": zod.literal(false),
   "productionReady": zod.literal(false),
   "blockers": zod.array(zod.string())
@@ -1654,7 +1654,7 @@ export const GetCatalogRuntimeReadinessResponse = zod.object({
   "installedObservedAt": zod.string().nullable(),
   "transportConnected": zod.boolean(),
   "lastSuccessfulCheckin": zod.string().nullable(),
-  "receiptBoundAcknowledgements": zod.number().int().nullable(),
+  "receiptBoundAcknowledgements": zod.int().nullable(),
   "verigateEvidenceState": zod.enum(['historical_acknowledgements', 'missing', 'unavailable']),
   "sourceGaps": zod.array(zod.string()),
   "productionAccepted": zod.literal(false)
@@ -1675,17 +1675,17 @@ export const ImportScoutCsvBatchBody = zod.object({
 })
 
 export const ImportScoutCsvBatchResponse = zod.object({
-  "valid": zod.number().int(),
-  "duplicates": zod.number().int(),
-  "invalid": zod.number().int(),
-  "imported": zod.number().int(),
+  "valid": zod.int(),
+  "duplicates": zod.int(),
+  "invalid": zod.int(),
+  "imported": zod.int(),
   "committed": zod.boolean(),
   "sequences": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string()
 })),
   "rows": zod.array(zod.object({
-  "row": zod.number().int(),
+  "row": zod.int(),
   "name": zod.string(),
   "roleTitle": zod.string(),
   "brief": zod.string(),
@@ -1704,11 +1704,11 @@ export const ImportScoutCsvBatchResponse = zod.object({
 export const GetScoutCandidateTrackingResponse = zod.object({
   "asOf": zod.date(),
   "tracking": zod.array(zod.object({
-  "scoutId": zod.number().int(),
-  "candidateCount": zod.number().int(),
-  "resumeCount": zod.number().int(),
-  "untracked": zod.number().int(),
-  "stages": zod.record(zod.string(), zod.number().int())
+  "scoutId": zod.int(),
+  "candidateCount": zod.int(),
+  "resumeCount": zod.int(),
+  "untracked": zod.int(),
+  "stages": zod.record(zod.string(), zod.int())
 }))
 })
 
@@ -1731,29 +1731,29 @@ export const GetScoutVaultCandidatesQueryParams = zod.object({
 })
 
 export const GetScoutVaultCandidatesResponse = zod.object({
-  "scanned": zod.number().int(),
-  "eligible": zod.number().int(),
-  "returned": zod.number().int(),
-  "excludedClosed": zod.number().int(),
+  "scanned": zod.int(),
+  "eligible": zod.int(),
+  "returned": zod.int(),
+  "excludedClosed": zod.int(),
   "truncated": zod.boolean(),
   "asOf": zod.date(),
   "scoutName": zod.string(),
   "matches": zod.array(zod.object({
-  "resumeId": zod.number().int(),
-  "scoutId": zod.number().int(),
-  "contactId": zod.number().int().nullable(),
+  "resumeId": zod.int(),
+  "scoutId": zod.int(),
+  "contactId": zod.int().nullable(),
   "candidateName": zod.string(),
   "filename": zod.string(),
   "sourceScoutName": zod.string(),
   "skills": zod.array(zod.string()),
   "pipeline": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "stage": zod.string(),
   "jobTitle": zod.string().nullable(),
   "lastActivityAt": zod.date()
 })),
   "fit": zod.object({
-  "score": zod.number().int(),
+  "score": zod.int(),
   "matched": zod.array(zod.string()),
   "missing": zod.array(zod.string()),
   "signals": zod.array(zod.string())
@@ -1774,12 +1774,12 @@ export const GetNativeBridgeResultsResponse = zod.object({
   "productionReady": zod.literal(false),
   "reason": zod.string().nullable(),
   "bridges": zod.array(zod.object({
-  "projectId": zod.number().int(),
+  "projectId": zod.int(),
   "nodeId": zod.string(),
   "state": zod.enum(['available', 'unavailable', 'integrity_error', 'quarantined']),
   "reason": zod.string().nullable(),
   "capturedAt": zod.date(),
-  "totalJobs": zod.number().int(),
+  "totalJobs": zod.int(),
   "truncated": zod.boolean(),
   "jobs": zod.array(zod.object({
   "jobId": zod.string(),
@@ -1787,8 +1787,8 @@ export const GetNativeBridgeResultsResponse = zod.object({
   "phase": zod.enum(['queued', 'accepted', 'completed', 'failed', 'interrupted', 'expired', 'denied']),
   "timestamp": zod.date(),
   "inputSha256": zod.string().nullable(),
-  "inputBytes": zod.number().int().nullable(),
-  "encodedBytes": zod.number().int().nullable(),
+  "inputBytes": zod.int().nullable(),
+  "encodedBytes": zod.int().nullable(),
   "encodedSha256": zod.string().nullable(),
   "ticketHash": zod.string(),
   "receiptHash": zod.string().nullable(),
@@ -1832,16 +1832,16 @@ export const recordNucleusFailureReportBodyPayloadSha256RegExp = new RegExp('^[a
 
 
 export const RecordNucleusFailureReportBody = zod.object({
-  "attemptId": zod.string().uuid(),
+  "attemptId": zod.uuid(),
   "source": zod.enum(['manual', 'native-host-telemetry']),
   "codec": zod.enum(['nc2', 'field']),
   "operation": zod.enum(['encode', 'decode']),
   "stage": zod.enum(['session', 'transport', 'response', 'integrity', 'api']),
   "errorCode": zod.enum(['AUTH_REQUIRED', 'NATIVE_LOCAL_SESSION_REQUIRED', 'API_RESPONSE_FAILED', 'CONTRACT_INVALID', 'ROUNDTRIP_MISMATCH', 'REQUEST_TIMED_OUT', 'TRANSPORT_UNAVAILABLE']),
-  "httpStatus": zod.number().int().min(recordNucleusFailureReportBodyHttpStatusMin).max(recordNucleusFailureReportBodyHttpStatusMax).nullable(),
+  "httpStatus": zod.int().min(recordNucleusFailureReportBodyHttpStatusMin).max(recordNucleusFailureReportBodyHttpStatusMax).nullable(),
   "durationMs": zod.number().min(recordNucleusFailureReportBodyDurationMsMin).max(recordNucleusFailureReportBodyDurationMsMax).nullable(),
-  "inputBytes": zod.number().int().min(recordNucleusFailureReportBodyInputBytesMin).max(recordNucleusFailureReportBodyInputBytesMax).nullable(),
-  "payloadBytes": zod.number().int().min(recordNucleusFailureReportBodyPayloadBytesMin).max(recordNucleusFailureReportBodyPayloadBytesMax).nullable(),
+  "inputBytes": zod.int().min(recordNucleusFailureReportBodyInputBytesMin).max(recordNucleusFailureReportBodyInputBytesMax).nullable(),
+  "payloadBytes": zod.int().min(recordNucleusFailureReportBodyPayloadBytesMin).max(recordNucleusFailureReportBodyPayloadBytesMax).nullable(),
   "inputSha256": zod.string().regex(recordNucleusFailureReportBodyInputSha256RegExp).nullable(),
   "payloadSha256": zod.string().regex(recordNucleusFailureReportBodyPayloadSha256RegExp).nullable()
 })
@@ -2150,9 +2150,9 @@ export const CreateMacHubNetworkDraftResponse = zod.object({
   "state": zod.enum(['UNCONFIGURED']),
   "references": zod.array(zod.string())
 }),
-  "approval": zod.object({
+  "approval": zod.looseObject({
 
-}).passthrough().nullable(),
+}).nullable(),
   "signed": zod.boolean(),
   "executionEnabled": zod.boolean(),
   "rollback": zod.object({
@@ -2191,20 +2191,20 @@ export const getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsMax = 6;
 
 
 export const GetRecruitingMoodBoardDetailResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "companyName": zod.string(),
   "websiteBrief": zod.union([zod.object({
   "version": zod.literal(1),
   "retrievedAt": zod.date(),
-  "homepageUrl": zod.string().url().nullable(),
-  "pagesReviewed": zod.number().int().min(getRecruitingMoodBoardDetailResponseWebsiteBriefOnePagesReviewedMin),
+  "homepageUrl": zod.url().nullable(),
+  "pagesReviewed": zod.int().min(getRecruitingMoodBoardDetailResponseWebsiteBriefOnePagesReviewedMin),
   "sections": zod.array(zod.object({
   "key": zod.enum(['who', 'what', 'when', 'where', 'why', 'how']),
   "title": zod.string(),
   "status": zod.enum(['website_stated', 'not_stated']),
   "findings": zod.array(zod.object({
   "excerpt": zod.string().max(getRecruitingMoodBoardDetailResponseWebsiteBriefOneSectionsItemFindingsItemExcerptMax),
-  "sourceUrl": zod.string().url(),
+  "sourceUrl": zod.url(),
   "sourcePath": zod.string(),
   "retrievedAt": zod.date(),
   "publishedAt": zod.string().nullable()
@@ -2259,21 +2259,21 @@ export const getRecruitingKpisResponseSourcesMax = 50;
 export const GetRecruitingKpisResponse = zod.object({
   "capturedAt": zod.date(),
   "since": zod.date(),
-  "days": zod.number().int(),
-  "personnelTotal": zod.number().int().min(getRecruitingKpisResponsePersonnelTotalMin).nullable(),
-  "personnelAdditions": zod.number().int().min(getRecruitingKpisResponsePersonnelAdditionsMin).nullable(),
-  "positionsIdentified": zod.number().int().min(getRecruitingKpisResponsePositionsIdentifiedMin).nullable(),
-  "positionsPosted": zod.number().int().min(getRecruitingKpisResponsePositionsPostedMin).nullable(),
-  "wins": zod.number().int().min(getRecruitingKpisResponseWinsMin).nullable(),
-  "losses": zod.number().int().min(getRecruitingKpisResponseLossesMin).nullable(),
+  "days": zod.int(),
+  "personnelTotal": zod.int().min(getRecruitingKpisResponsePersonnelTotalMin).nullable(),
+  "personnelAdditions": zod.int().min(getRecruitingKpisResponsePersonnelAdditionsMin).nullable(),
+  "positionsIdentified": zod.int().min(getRecruitingKpisResponsePositionsIdentifiedMin).nullable(),
+  "positionsPosted": zod.int().min(getRecruitingKpisResponsePositionsPostedMin).nullable(),
+  "wins": zod.int().min(getRecruitingKpisResponseWinsMin).nullable(),
+  "losses": zod.int().min(getRecruitingKpisResponseLossesMin).nullable(),
   "winPercent": zod.number().min(getRecruitingKpisResponseWinPercentMin).max(getRecruitingKpisResponseWinPercentMax).nullable(),
   "sourceState": zod.enum(['available', 'unavailable']),
   "sourcesTruncated": zod.boolean(),
   "sources": zod.array(zod.object({
   "source": zod.string(),
-  "people": zod.number().int().min(getRecruitingKpisResponseSourcesItemPeopleMin),
-  "wins": zod.number().int().min(getRecruitingKpisResponseSourcesItemWinsMin),
-  "closed": zod.number().int().min(getRecruitingKpisResponseSourcesItemClosedMin),
+  "people": zod.int().min(getRecruitingKpisResponseSourcesItemPeopleMin),
+  "wins": zod.int().min(getRecruitingKpisResponseSourcesItemWinsMin),
+  "closed": zod.int().min(getRecruitingKpisResponseSourcesItemClosedMin),
   "score": zod.number().min(getRecruitingKpisResponseSourcesItemScoreMin).max(getRecruitingKpisResponseSourcesItemScoreMax).nullable()
 })).max(getRecruitingKpisResponseSourcesMax)
 })
@@ -2286,15 +2286,15 @@ export const UploadRecruitingCandidateResumeBody = zod.object({
   "filename": zod.string(),
   "mimeType": zod.string().optional(),
   "content": zod.string().describe('Base64 encoded resume; maximum decoded size 20 MB.'),
-  "contactId": zod.number().int().min(1).optional()
+  "contactId": zod.int().min(1).optional()
 })
 
 export const UploadRecruitingCandidateResumeResponse = zod.object({
-  "contactId": zod.number().int(),
+  "contactId": zod.int(),
   "resume": zod.object({
-  "id": zod.number().int(),
-  "scoutId": zod.number().int().nullable(),
-  "contactId": zod.number().int(),
+  "id": zod.int(),
+  "scoutId": zod.int().nullable(),
+  "contactId": zod.int(),
   "filename": zod.string()
 })
 })
@@ -2311,19 +2311,19 @@ export const IntakeRecruitingReceivedApplicationParams = zod.object({
 
 
 export const IntakeRecruitingReceivedApplicationBody = zod.object({
-  "contactId": zod.number().int().min(1).optional()
+  "contactId": zod.int().min(1).optional()
 })
 
 export const IntakeRecruitingReceivedApplicationResponse = zod.object({
   "resumeKey": zod.string(),
-  "contactId": zod.number().int(),
-  "applicationId": zod.number().int().nullable()
+  "contactId": zod.int(),
+  "applicationId": zod.int().nullable()
 })
 
 
 export const GetRecruitingResumeBaselineResponse = zod.object({
-  "resumeCount": zod.number().int(),
-  "candidateCount": zod.number().int(),
+  "resumeCount": zod.int(),
+  "candidateCount": zod.int(),
   "unlinkedResumes": zod.array(zod.record(zod.string(), zod.unknown())),
   "contactsWithoutResume": zod.array(zod.record(zod.string(), zod.unknown())),
   "legacyHistory": zod.array(zod.record(zod.string(), zod.unknown())),
@@ -2341,12 +2341,12 @@ export const LinkRecruitingResumeCandidateParams = zod.object({
 
 
 export const LinkRecruitingResumeCandidateBody = zod.object({
-  "contactId": zod.number().int().min(1)
+  "contactId": zod.int().min(1)
 })
 
 export const LinkRecruitingResumeCandidateResponse = zod.object({
   "resumeKey": zod.string(),
-  "contactId": zod.number().int()
+  "contactId": zod.int()
 })
 
 
@@ -2380,39 +2380,39 @@ export const GetRecruitingCareerOverviewQueryParams = zod.object({
 export const GetRecruitingCareerOverviewResponse = zod.object({
   "candidates": zod.array(zod.object({
   "candidateKey": zod.string(),
-  "contactId": zod.number().int(),
+  "contactId": zod.int(),
   "name": zod.string(),
   "email": zod.string().nullable(),
   "resumes": zod.array(zod.object({
   "key": zod.string(),
   "source": zod.enum(['scout', 'personal']),
-  "id": zod.number().int(),
-  "scoutId": zod.number().int().nullable(),
-  "contactId": zod.number().int().nullable(),
+  "id": zod.int(),
+  "scoutId": zod.int().nullable(),
+  "contactId": zod.int().nullable(),
   "filename": zod.string(),
   "skills": zod.array(zod.string()),
-  "fitScore": zod.number().int().nullable(),
+  "fitScore": zod.int().nullable(),
   "createdAt": zod.date(),
   "primary": zod.boolean().optional(),
   "originalAvailable": zod.boolean()
 })),
   "kpis": zod.object({
-  "trackedJobs": zod.number().int(),
-  "applied": zod.number().int(),
-  "interviews": zod.number().int(),
-  "offers": zod.number().int(),
-  "portalSubmissions": zod.number().int()
+  "trackedJobs": zod.int(),
+  "applied": zod.int(),
+  "interviews": zod.int(),
+  "offers": zod.int(),
+  "portalSubmissions": zod.int()
 })
 })),
   "personalResumes": zod.array(zod.object({
   "key": zod.string(),
   "source": zod.enum(['scout', 'personal']),
-  "id": zod.number().int(),
-  "scoutId": zod.number().int().nullable(),
-  "contactId": zod.number().int().nullable(),
+  "id": zod.int(),
+  "scoutId": zod.int().nullable(),
+  "contactId": zod.int().nullable(),
   "filename": zod.string(),
   "skills": zod.array(zod.string()),
-  "fitScore": zod.number().int().nullable(),
+  "fitScore": zod.int().nullable(),
   "createdAt": zod.date(),
   "primary": zod.boolean().optional(),
   "originalAvailable": zod.boolean()
@@ -2431,12 +2431,12 @@ export const GetRecruitingCareerResumeResponse = zod.object({
   "resume": zod.object({
   "key": zod.string(),
   "source": zod.enum(['scout', 'personal']),
-  "id": zod.number().int(),
-  "scoutId": zod.number().int().nullable(),
-  "contactId": zod.number().int().nullable(),
+  "id": zod.int(),
+  "scoutId": zod.int().nullable(),
+  "contactId": zod.int().nullable(),
   "filename": zod.string(),
   "skills": zod.array(zod.string()),
-  "fitScore": zod.number().int().nullable(),
+  "fitScore": zod.int().nullable(),
   "createdAt": zod.date(),
   "primary": zod.boolean().optional(),
   "originalAvailable": zod.boolean()
@@ -2446,30 +2446,30 @@ export const GetRecruitingCareerResumeResponse = zod.object({
   "versions": zod.array(zod.object({
   "key": zod.string(),
   "source": zod.enum(['scout', 'personal']),
-  "id": zod.number().int(),
-  "scoutId": zod.number().int().nullable(),
-  "contactId": zod.number().int().nullable(),
+  "id": zod.int(),
+  "scoutId": zod.int().nullable(),
+  "contactId": zod.int().nullable(),
   "filename": zod.string(),
   "skills": zod.array(zod.string()),
-  "fitScore": zod.number().int().nullable(),
+  "fitScore": zod.int().nullable(),
   "createdAt": zod.date(),
   "primary": zod.boolean().optional(),
   "originalAvailable": zod.boolean()
 })),
   "matches": zod.array(zod.object({
-  "jobId": zod.number().int(),
+  "jobId": zod.int(),
   "title": zod.string(),
   "companyName": zod.string().nullable(),
   "location": zod.string().nullable(),
   "status": zod.string(),
   "visibility": zod.enum(['owned', 'public']),
   "applyUrl": zod.string().nullable(),
-  "score": zod.number().int(),
+  "score": zod.int(),
   "matched": zod.array(zod.string()),
   "missing": zod.array(zod.string()),
   "application": zod.union([zod.object({
-  "id": zod.number().int(),
-  "jobId": zod.number().int().nullable(),
+  "id": zod.int(),
+  "jobId": zod.int().nullable(),
   "jobTitle": zod.string(),
   "companyName": zod.string().nullable(),
   "resumeKey": zod.string(),
@@ -2481,10 +2481,10 @@ export const GetRecruitingCareerResumeResponse = zod.object({
   "source": zod.enum(['operator_recorded', 'portal_submission'])
 }),zod.null()])
 })),
-  "scannedJobs": zod.number().int(),
+  "scannedJobs": zod.int(),
   "applications": zod.array(zod.object({
-  "id": zod.number().int(),
-  "jobId": zod.number().int().nullable(),
+  "id": zod.int(),
+  "jobId": zod.int().nullable(),
   "jobTitle": zod.string(),
   "companyName": zod.string().nullable(),
   "resumeKey": zod.string(),
@@ -2496,11 +2496,11 @@ export const GetRecruitingCareerResumeResponse = zod.object({
   "source": zod.enum(['operator_recorded', 'portal_submission'])
 })),
   "kpis": zod.object({
-  "trackedJobs": zod.number().int(),
-  "applied": zod.number().int(),
-  "interviews": zod.number().int(),
-  "offers": zod.number().int(),
-  "portalSubmissions": zod.number().int()
+  "trackedJobs": zod.int(),
+  "applied": zod.int(),
+  "interviews": zod.int(),
+  "offers": zod.int(),
+  "portalSubmissions": zod.int()
 })
 })
 
@@ -2528,7 +2528,7 @@ export const RecordRecruitingCareerApplicationBody = zod.object({
   "notes": zod.string().max(recordRecruitingCareerApplicationBodyOneNotesMax).optional(),
   "appliedAt": zod.date().nullish()
 }).and(zod.object({
-  "jobId": zod.number().int().min(1).optional(),
+  "jobId": zod.int().min(1).optional(),
   "jobTitle": zod.string().min(1).max(recordRecruitingCareerApplicationBodyTwoJobTitleMax).optional(),
   "companyName": zod.string().min(1).max(recordRecruitingCareerApplicationBodyTwoCompanyNameMax).optional(),
   "jobReference": zod.string().max(recordRecruitingCareerApplicationBodyTwoJobReferenceMax).optional()
@@ -2536,8 +2536,8 @@ export const RecordRecruitingCareerApplicationBody = zod.object({
 
 export const RecordRecruitingCareerApplicationResponse = zod.object({
   "application": zod.object({
-  "id": zod.number().int(),
-  "jobId": zod.number().int().nullable(),
+  "id": zod.int(),
+  "jobId": zod.int().nullable(),
   "jobTitle": zod.string(),
   "companyName": zod.string().nullable(),
   "resumeKey": zod.string(),
@@ -2570,8 +2570,8 @@ export const UpdateRecruitingCareerApplicationBody = zod.object({
 
 export const UpdateRecruitingCareerApplicationResponse = zod.object({
   "application": zod.object({
-  "id": zod.number().int(),
-  "jobId": zod.number().int().nullable(),
+  "id": zod.int(),
+  "jobId": zod.int().nullable(),
   "jobTitle": zod.string(),
   "companyName": zod.string().nullable(),
   "resumeKey": zod.string(),
@@ -2631,9 +2631,9 @@ export const DownloadRecruitingCareerResumeOriginalResponse = zod.unknown()
 
 export const ListLocalGovernorProjectsResponse = zod.object({
   "identityDomain": zod.enum(['platform']),
-  "ownerUserId": zod.string().uuid(),
+  "ownerUserId": zod.uuid(),
   "projects": zod.array(zod.object({
-  "id": zod.number().int().min(1),
+  "id": zod.int().min(1),
   "name": zod.string(),
   "createdAt": zod.date()
 })),
@@ -2650,7 +2650,7 @@ export const createLocalGovernorProjectBodyNameMax = 160;
 
 export const CreateLocalGovernorProjectBody = zod.object({
   "name": zod.string().min(1).max(createLocalGovernorProjectBodyNameMax),
-  "requestId": zod.string().uuid()
+  "requestId": zod.uuid()
 })
 
 
@@ -2658,9 +2658,9 @@ export const CreateLocalGovernorProjectBody = zod.object({
 
 export const CreateLocalGovernorProjectResponse = zod.object({
   "identityDomain": zod.enum(['platform']),
-  "ownerUserId": zod.string().uuid(),
+  "ownerUserId": zod.uuid(),
   "project": zod.object({
-  "id": zod.number().int().min(1),
+  "id": zod.int().min(1),
   "name": zod.string(),
   "createdAt": zod.date()
 }),
@@ -2696,17 +2696,17 @@ export const getLocalGovernorEvidenceResponseChainHeadRegExp = new RegExp('^[a-f
 export const GetLocalGovernorEvidenceResponse = zod.object({
   "exportFormat": zod.enum(['guardian-local-governor-v1']),
   "identityDomain": zod.enum(['platform']),
-  "ownerUserId": zod.string().uuid(),
-  "projectId": zod.number().int().min(1),
-  "proposals": zod.array(zod.object({
+  "ownerUserId": zod.uuid(),
+  "projectId": zod.int().min(1),
+  "proposals": zod.array(zod.looseObject({
 
-}).passthrough()).max(getLocalGovernorEvidenceResponseProposalsMax),
-  "approvals": zod.array(zod.object({
+})).max(getLocalGovernorEvidenceResponseProposalsMax),
+  "approvals": zod.array(zod.looseObject({
 
-}).passthrough()).max(getLocalGovernorEvidenceResponseApprovalsMax),
+})).max(getLocalGovernorEvidenceResponseApprovalsMax),
   "receipts": zod.array(zod.object({
-  "id": zod.number().int().min(1),
-  "projectId": zod.number().int().min(1),
+  "id": zod.int().min(1),
+  "projectId": zod.int().min(1),
   "sequence": zod.literal(1),
   "eventType": zod.enum(['local.project.create']),
   "outcome": zod.enum(['recorded']),
@@ -2714,7 +2714,7 @@ export const GetLocalGovernorEvidenceResponse = zod.object({
   "payloadHash": zod.string().regex(getLocalGovernorEvidenceResponseReceiptsItemPayloadHashRegExp),
   "detail": zod.object({
   "identityDomain": zod.enum(['platform']),
-  "ownerUserId": zod.string().uuid()
+  "ownerUserId": zod.uuid()
 }),
   "predecessorHash": zod.string().regex(getLocalGovernorEvidenceResponseReceiptsItemPredecessorHashRegExp),
   "createdAt": zod.date(),
@@ -2835,7 +2835,7 @@ export const GetSpiderClawNativeOverwatchCatalogResponse = zod.object({
 
 export const ObserveSpiderClawOverwatchSkillBody = zod.object({
   "skillId": zod.enum(['host.processes', 'host.listeners', 'host.security-posture', 'defense.stop-process', 'defense.isolate-host']),
-  "projectId": zod.number().int().min(1).optional()
+  "projectId": zod.int().min(1).optional()
 })
 
 export const observeSpiderClawOverwatchSkillResponseSourceCatalogDigestRegExp = new RegExp('^[a-f0-9]{64}$');
@@ -2854,7 +2854,7 @@ export const ObserveSpiderClawOverwatchSkillResponse = zod.object({
 }),
   "actor": zod.string().min(1),
   "project": zod.object({
-  "projectId": zod.number().int().min(1),
+  "projectId": zod.int().min(1),
   "ownerVerified": zod.literal(true)
 }).nullable(),
   "observation": zod.object({
@@ -2931,7 +2931,7 @@ export const SubmitPi2SignedObservationBody = zod.object({
   "type": zod.enum(['pcap', 'finding']),
   "filename": zod.string().max(submitPi2SignedObservationBodyFilenameMax).nullable(),
   "sha256": zod.string().regex(submitPi2SignedObservationBodySha256RegExp),
-  "sizeBytes": zod.number().int().min(submitPi2SignedObservationBodySizeBytesMin).max(submitPi2SignedObservationBodySizeBytesMax),
+  "sizeBytes": zod.int().min(submitPi2SignedObservationBodySizeBytesMin).max(submitPi2SignedObservationBodySizeBytesMax),
   "issuedAt": zod.date(),
   "nonce": zod.string().regex(submitPi2SignedObservationBodyNonceRegExp),
   "metadata": zod.union([zod.object({
@@ -2965,13 +2965,13 @@ export const listMyPi2EvidenceResponseEvidenceItemMetadataOneEvidenceSha256RegEx
 export const ListMyPi2EvidenceResponse = zod.object({
   "ok": zod.literal(true),
   "evidence": zod.array(zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "type": zod.enum(['pcap', 'finding']),
   "nodeId": zod.string(),
   "campaignId": zod.string(),
   "filename": zod.string().nullable(),
   "sha256": zod.string().regex(listMyPi2EvidenceResponseEvidenceItemSha256RegExp),
-  "sizeBytes": zod.number().int().min(listMyPi2EvidenceResponseEvidenceItemSizeBytesMin),
+  "sizeBytes": zod.int().min(listMyPi2EvidenceResponseEvidenceItemSizeBytesMin),
   "receiptHash": zod.string().regex(listMyPi2EvidenceResponseEvidenceItemReceiptHashRegExp),
   "metadata": zod.union([zod.object({
   "kind": zod.literal("operator-observation"),
@@ -3009,13 +3009,13 @@ export const listGlobalPi2EvidenceResponseEvidenceItemMetadataOneEvidenceSha256R
 export const ListGlobalPi2EvidenceResponse = zod.object({
   "ok": zod.literal(true),
   "evidence": zod.array(zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "type": zod.enum(['pcap', 'finding']),
   "nodeId": zod.string(),
   "campaignId": zod.string(),
   "filename": zod.string().nullable(),
   "sha256": zod.string().regex(listGlobalPi2EvidenceResponseEvidenceItemSha256RegExp),
-  "sizeBytes": zod.number().int().min(listGlobalPi2EvidenceResponseEvidenceItemSizeBytesMin),
+  "sizeBytes": zod.int().min(listGlobalPi2EvidenceResponseEvidenceItemSizeBytesMin),
   "receiptHash": zod.string().regex(listGlobalPi2EvidenceResponseEvidenceItemReceiptHashRegExp),
   "metadata": zod.union([zod.object({
   "kind": zod.literal("operator-observation"),
@@ -3041,7 +3041,7 @@ export const ListGlobalPi2EvidenceResponse = zod.object({
  * @summary Download a privately stored capture by opaque ID
  */
 export const DownloadMyPi2CaptureParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const DownloadMyPi2CaptureResponse = zod.unknown()
@@ -3052,9 +3052,9 @@ export const DownloadMyPi2CaptureResponse = zod.unknown()
  */
 export const ListPi2CampaignOwnerBindingsResponse = zod.object({
   "ok": zod.literal(true),
-  "bindings": zod.array(zod.object({
+  "bindings": zod.array(zod.looseObject({
 
-}).passthrough())
+}))
 })
 
 
@@ -3077,7 +3077,7 @@ export const ListPi2EvidenceOwnerCandidatesResponse = zod.object({
   "ok": zod.literal(true),
   "owners": zod.array(zod.object({
   "ownerId": zod.string(),
-  "activeNodes": zod.number().int()
+  "activeNodes": zod.int()
 }))
 })
 
@@ -3202,11 +3202,11 @@ export const GetWhiteLabelWorkspaceTelemetryResponse = zod.object({
   "logoSvg": zod.string().nullable()
 }),
   "summary": zod.object({
-  "sourceCount": zod.number().int(),
-  "onlineCount": zod.number().int(),
-  "staleCount": zod.number().int(),
-  "verifiedEventCount": zod.number().int(),
-  "legacyEventCount": zod.number().int(),
+  "sourceCount": zod.int(),
+  "onlineCount": zod.int(),
+  "staleCount": zod.int(),
+  "verifiedEventCount": zod.int(),
+  "legacyEventCount": zod.int(),
   "newestEventAt": zod.date().nullable()
 }),
   "sources": zod.array(zod.object({
@@ -3254,7 +3254,7 @@ export const ListCrmContactsQueryParams = zod.object({
 })
 
 export const ListCrmContactsResponseItem = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "firstName": zod.string(),
   "lastName": zod.string(),
   "email": zod.string().nullish(),
@@ -3290,7 +3290,7 @@ export const CreateCrmContactBody = zod.object({
 })
 
 export const CreateCrmContactResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "firstName": zod.string(),
   "lastName": zod.string(),
   "email": zod.string().nullish(),
@@ -3316,7 +3316,7 @@ export const GetCrmContactParams = zod.object({
 })
 
 export const GetCrmContactResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "firstName": zod.string(),
   "lastName": zod.string(),
   "email": zod.string().nullish(),
@@ -3355,7 +3355,7 @@ export const UpdateCrmContactBody = zod.object({
 })
 
 export const UpdateCrmContactResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "firstName": zod.string(),
   "lastName": zod.string(),
   "email": zod.string().nullish(),
@@ -3392,9 +3392,9 @@ export const ListCrmDealsQueryParams = zod.object({
 })
 
 export const ListCrmDealsResponseItem = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
-  "contactId": zod.number().int(),
+  "contactId": zod.int(),
   "contactName": zod.string().nullish(),
   "value": zod.number(),
   "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
@@ -3415,7 +3415,7 @@ export const ListCrmDealsResponse = zod.array(ListCrmDealsResponseItem)
  */
 export const CreateCrmDealBody = zod.object({
   "title": zod.string(),
-  "contactId": zod.number().int(),
+  "contactId": zod.int(),
   "value": zod.number(),
   "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']).optional(),
   "probability": zod.number().optional(),
@@ -3425,9 +3425,9 @@ export const CreateCrmDealBody = zod.object({
 })
 
 export const CreateCrmDealResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
-  "contactId": zod.number().int(),
+  "contactId": zod.int(),
   "contactName": zod.string().nullish(),
   "value": zod.number(),
   "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
@@ -3450,9 +3450,9 @@ export const GetCrmDealParams = zod.object({
 })
 
 export const GetCrmDealResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
-  "contactId": zod.number().int(),
+  "contactId": zod.int(),
   "contactName": zod.string().nullish(),
   "value": zod.number(),
   "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
@@ -3476,7 +3476,7 @@ export const UpdateCrmDealParams = zod.object({
 
 export const UpdateCrmDealBody = zod.object({
   "title": zod.string().optional(),
-  "contactId": zod.number().int().optional(),
+  "contactId": zod.int().optional(),
   "value": zod.number().optional(),
   "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']).optional(),
   "probability": zod.number().optional(),
@@ -3486,9 +3486,9 @@ export const UpdateCrmDealBody = zod.object({
 })
 
 export const UpdateCrmDealResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
-  "contactId": zod.number().int(),
+  "contactId": zod.int(),
   "contactName": zod.string().nullish(),
   "value": zod.number(),
   "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
@@ -3523,9 +3523,9 @@ export const ListCrmActivitiesQueryParams = zod.object({
 })
 
 export const ListCrmActivitiesResponseItem = zod.object({
-  "id": zod.number().int(),
-  "contactId": zod.number().int().nullish(),
-  "dealId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "contactId": zod.int().nullish(),
+  "dealId": zod.int().nullish(),
   "type": zod.enum(['call', 'email', 'meeting', 'note', 'proposal', 'demo', 'follow_up']),
   "subject": zod.string(),
   "body": zod.string().nullish(),
@@ -3541,8 +3541,8 @@ export const ListCrmActivitiesResponse = zod.array(ListCrmActivitiesResponseItem
  * @summary Log an activity
  */
 export const CreateCrmActivityBody = zod.object({
-  "contactId": zod.number().int().optional(),
-  "dealId": zod.number().int().optional(),
+  "contactId": zod.int().optional(),
+  "dealId": zod.int().optional(),
   "type": zod.enum(['call', 'email', 'meeting', 'note', 'proposal', 'demo', 'follow_up']),
   "subject": zod.string(),
   "body": zod.string().optional(),
@@ -3550,9 +3550,9 @@ export const CreateCrmActivityBody = zod.object({
 })
 
 export const CreateCrmActivityResponse = zod.object({
-  "id": zod.number().int(),
-  "contactId": zod.number().int().nullish(),
-  "dealId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "contactId": zod.int().nullish(),
+  "dealId": zod.int().nullish(),
   "type": zod.enum(['call', 'email', 'meeting', 'note', 'proposal', 'demo', 'follow_up']),
   "subject": zod.string(),
   "body": zod.string().nullish(),
@@ -3567,18 +3567,18 @@ export const CreateCrmActivityResponse = zod.object({
  * @summary CRM dashboard summary — pipeline value, Omega score, stage counts
  */
 export const GetCrmDashboardResponse = zod.object({
-  "totalContacts": zod.number().int(),
-  "activeDeals": zod.number().int(),
+  "totalContacts": zod.int(),
+  "activeDeals": zod.int(),
   "pipelineValue": zod.number(),
   "weightedValue": zod.number(),
   "avgOmegaScore": zod.number(),
-  "closedWonThisMonth": zod.number().int(),
+  "closedWonThisMonth": zod.int(),
   "closedWonValue": zod.number(),
-  "activitiesThisWeek": zod.number().int(),
+  "activitiesThisWeek": zod.int(),
   "recentActivities": zod.array(zod.object({
-  "id": zod.number().int(),
-  "contactId": zod.number().int().nullish(),
-  "dealId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "contactId": zod.int().nullish(),
+  "dealId": zod.int().nullish(),
   "type": zod.enum(['call', 'email', 'meeting', 'note', 'proposal', 'demo', 'follow_up']),
   "subject": zod.string(),
   "body": zod.string().nullish(),
@@ -3587,7 +3587,7 @@ export const GetCrmDashboardResponse = zod.object({
   "govRndCoSig": zod.string().describe('GOV^RND co-signature attestation'),
   "createdAt": zod.string()
 })),
-  "stageCounts": zod.record(zod.string(), zod.number().int())
+  "stageCounts": zod.record(zod.string(), zod.int())
 })
 
 
@@ -3597,13 +3597,13 @@ export const GetCrmDashboardResponse = zod.object({
 export const GetCrmPipelineResponseItem = zod.object({
   "stage": zod.string(),
   "label": zod.string(),
-  "count": zod.number().int(),
+  "count": zod.int(),
   "totalValue": zod.number(),
   "avgOmegaScore": zod.number(),
   "deals": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "title": zod.string(),
-  "contactId": zod.number().int(),
+  "contactId": zod.int(),
   "contactName": zod.string().nullish(),
   "value": zod.number(),
   "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
@@ -3628,14 +3628,14 @@ export const GetCrmAuditTrailQueryParams = zod.object({
 })
 
 export const GetCrmAuditTrailResponseItem = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "action": zod.string(),
   "entityType": zod.string(),
-  "entityId": zod.number().int(),
+  "entityId": zod.int(),
   "actorLabel": zod.string(),
   "sha256Hash": zod.string(),
   "prevHash": zod.string().nullish(),
-  "chainPosition": zod.number().int(),
+  "chainPosition": zod.int(),
   "createdAt": zod.string()
 })
 export const GetCrmAuditTrailResponse = zod.array(GetCrmAuditTrailResponseItem)
@@ -3649,10 +3649,10 @@ export const GetCrmAuditVerificationResponse = zod.object({
   "valid": zod.boolean(),
   "structurallyValid": zod.boolean(),
   "cryptographicallyAuthenticated": zod.literal(false),
-  "entriesChecked": zod.number().int(),
-  "legacyUnverifiableEntries": zod.number().int(),
-  "verifiedV2Entries": zod.number().int(),
-  "firstBrokenEntryId": zod.number().int().nullable(),
+  "entriesChecked": zod.int(),
+  "legacyUnverifiableEntries": zod.int(),
+  "verifiedV2Entries": zod.int(),
+  "firstBrokenEntryId": zod.int().nullable(),
   "prefixAnchored": zod.boolean(),
   "truncated": zod.boolean(),
   "cryptographicState": zod.enum(['unkeyed-sha256']),
@@ -3672,12 +3672,12 @@ export const HealthCheckResponse = zod.object({
  * @summary List all projects
  */
 export const ListProjectsResponseItem = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string(),
   "address": zod.string().nullish(),
   "clientName": zod.string().nullish(),
   "status": zod.enum(['active', 'completed', 'on_hold', 'archived']),
-  "photoCount": zod.number().int(),
+  "photoCount": zod.int(),
   "lastUpdateDate": zod.string().nullish(),
   "overallCompletion": zod.number().nullish(),
   "createdAt": zod.string()
@@ -3697,12 +3697,12 @@ export const CreateProjectBody = zod.object({
 })
 
 export const CreateProjectResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string(),
   "address": zod.string().nullish(),
   "clientName": zod.string().nullish(),
   "status": zod.enum(['active', 'completed', 'on_hold', 'archived']),
-  "photoCount": zod.number().int(),
+  "photoCount": zod.int(),
   "lastUpdateDate": zod.string().nullish(),
   "overallCompletion": zod.number().nullish(),
   "createdAt": zod.string()
@@ -3717,12 +3717,12 @@ export const GetProjectParams = zod.object({
 })
 
 export const GetProjectResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string(),
   "address": zod.string().nullish(),
   "clientName": zod.string().nullish(),
   "status": zod.enum(['active', 'completed', 'on_hold', 'archived']),
-  "photoCount": zod.number().int(),
+  "photoCount": zod.int(),
   "lastUpdateDate": zod.string().nullish(),
   "overallCompletion": zod.number().nullish(),
   "createdAt": zod.string()
@@ -3737,17 +3737,17 @@ export const GetProjectStatsParams = zod.object({
 })
 
 export const GetProjectStatsResponse = zod.object({
-  "projectId": zod.number().int(),
-  "totalPhotos": zod.number().int(),
-  "analyzedPhotos": zod.number().int(),
-  "totalMeasurements": zod.number().int(),
-  "pendingQuestions": zod.number().int(),
-  "answeredQuestions": zod.number().int(),
-  "boqItems": zod.number().int(),
+  "projectId": zod.int(),
+  "totalPhotos": zod.int(),
+  "analyzedPhotos": zod.int(),
+  "totalMeasurements": zod.int(),
+  "pendingQuestions": zod.int(),
+  "answeredQuestions": zod.int(),
+  "boqItems": zod.int(),
   "avgConsensusConfidence": zod.number().nullish(),
-  "flaggedMeasurements": zod.number().int(),
-  "measurementsByCategory": zod.record(zod.string(), zod.number().int()),
-  "marssimSurveys": zod.number().int()
+  "flaggedMeasurements": zod.int(),
+  "measurementsByCategory": zod.record(zod.string(), zod.int()),
+  "marssimSurveys": zod.int()
 })
 
 
@@ -3759,15 +3759,15 @@ export const ListPhotoSetsParams = zod.object({
 })
 
 export const ListPhotoSetsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "source": zod.enum(['multivista', 'manual', 'procore', 'mobile', 'openspace']),
   "building": zod.string().nullish(),
   "wing": zod.string().nullish(),
   "floor": zod.string().nullish(),
   "area": zod.string().nullish(),
   "photoType": zod.enum(['standard', 'panorama_360', 'aerial']),
-  "photoCount": zod.number().int(),
+  "photoCount": zod.int(),
   "captureDate": zod.string().nullish(),
   "processingStatus": zod.enum(['queued', 'processing', 'complete', 'failed']),
   "uploadedAt": zod.string()
@@ -3793,15 +3793,15 @@ export const CreatePhotoSetBody = zod.object({
 })
 
 export const CreatePhotoSetResponse = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "source": zod.enum(['multivista', 'manual', 'procore', 'mobile', 'openspace']),
   "building": zod.string().nullish(),
   "wing": zod.string().nullish(),
   "floor": zod.string().nullish(),
   "area": zod.string().nullish(),
   "photoType": zod.enum(['standard', 'panorama_360', 'aerial']),
-  "photoCount": zod.number().int(),
+  "photoCount": zod.int(),
   "captureDate": zod.string().nullish(),
   "processingStatus": zod.enum(['queued', 'processing', 'complete', 'failed']),
   "uploadedAt": zod.string()
@@ -3822,16 +3822,16 @@ export const ListPhotosQueryParams = zod.object({
 })
 
 export const ListPhotosResponseItem = zod.object({
-  "id": zod.number().int(),
-  "photoSetId": zod.number().int().nullish(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "photoSetId": zod.int().nullish(),
+  "projectId": zod.int(),
   "fileUrl": zod.string(),
   "objectPath": zod.string().nullish(),
   "thumbnailUrl": zod.string().nullish(),
   "isPanorama": zod.boolean(),
   "photoCategory": zod.enum(['standard', 'panorama_360', 'panorama_segment', 'stitched_pano']).nullish(),
-  "parentPanoId": zod.number().int().nullish(),
-  "segmentIndex": zod.number().int().nullish(),
+  "parentPanoId": zod.int().nullish(),
+  "segmentIndex": zod.int().nullish(),
   "gpsLat": zod.number().nullish(),
   "gpsLng": zod.number().nullish(),
   "analysisStatus": zod.enum(['pending', 'analyzing', 'complete', 'failed']),
@@ -3857,10 +3857,10 @@ export const ListMeasurementsQueryParams = zod.object({
 })
 
 export const ListMeasurementsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
-  "photoId": zod.number().int().nullish(),
-  "questionId": zod.number().int().nullish(),
+  "id": zod.int(),
+  "projectId": zod.int(),
+  "photoId": zod.int().nullish(),
+  "questionId": zod.int().nullish(),
   "category": zod.enum(['count', 'linear', 'area', 'volume', 'percentage']),
   "itemType": zod.string(),
   "measuredValue": zod.number(),
@@ -3891,8 +3891,8 @@ export const ListQuestionsParams = zod.object({
 })
 
 export const ListQuestionsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "questionText": zod.string(),
   "parsedIntent": zod.record(zod.string(), zod.unknown()).nullish(),
   "status": zod.enum(['submitted', 'analyzing', 'answered', 'flagged']),
@@ -3900,7 +3900,7 @@ export const ListQuestionsResponseItem = zod.object({
   "answerValue": zod.number().nullish(),
   "answerUnit": zod.string().nullish(),
   "confidence": zod.number().nullish(),
-  "photoEvidence": zod.array(zod.number().int()).nullish(),
+  "photoEvidence": zod.array(zod.int()).nullish(),
   "agentBreakdown": zod.array(zod.object({
   "agentName": zod.string(),
   "model": zod.string(),
@@ -3931,12 +3931,12 @@ export const AskQuestionBody = zod.object({
   "questionText": zod.string(),
   "building": zod.string().optional(),
   "wing": zod.string().optional(),
-  "photoSetIds": zod.array(zod.number().int()).optional()
+  "photoSetIds": zod.array(zod.int()).optional()
 })
 
 export const AskQuestionResponse = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "questionText": zod.string(),
   "parsedIntent": zod.record(zod.string(), zod.unknown()).nullish(),
   "status": zod.enum(['submitted', 'analyzing', 'answered', 'flagged']),
@@ -3944,7 +3944,7 @@ export const AskQuestionResponse = zod.object({
   "answerValue": zod.number().nullish(),
   "answerUnit": zod.string().nullish(),
   "confidence": zod.number().nullish(),
-  "photoEvidence": zod.array(zod.number().int()).nullish(),
+  "photoEvidence": zod.array(zod.int()).nullish(),
   "agentBreakdown": zod.array(zod.object({
   "agentName": zod.string(),
   "model": zod.string(),
@@ -3971,8 +3971,8 @@ export const GetQuestionParams = zod.object({
 })
 
 export const GetQuestionResponse = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "questionText": zod.string(),
   "parsedIntent": zod.record(zod.string(), zod.unknown()).nullish(),
   "status": zod.enum(['submitted', 'analyzing', 'answered', 'flagged']),
@@ -3980,7 +3980,7 @@ export const GetQuestionResponse = zod.object({
   "answerValue": zod.number().nullish(),
   "answerUnit": zod.string().nullish(),
   "confidence": zod.number().nullish(),
-  "photoEvidence": zod.array(zod.number().int()).nullish(),
+  "photoEvidence": zod.array(zod.int()).nullish(),
   "agentBreakdown": zod.array(zod.object({
   "agentName": zod.string(),
   "model": zod.string(),
@@ -4014,7 +4014,7 @@ export const AnalyzePhotoBody = zod.object({
 
 export const AnalyzePhotoResponse = zod.object({
   "jobId": zod.string(),
-  "photoId": zod.number().int(),
+  "photoId": zod.int(),
   "status": zod.enum(['queued', 'running', 'complete', 'failed']),
   "targetItem": zod.string(),
   "agentResults": zod.array(zod.object({
@@ -4039,7 +4039,7 @@ export const GetAnalysisJobParams = zod.object({
 
 export const GetAnalysisJobResponse = zod.object({
   "jobId": zod.string(),
-  "photoId": zod.number().int(),
+  "photoId": zod.int(),
   "status": zod.enum(['queued', 'running', 'complete', 'failed']),
   "targetItem": zod.string(),
   "agentResults": zod.array(zod.object({
@@ -4063,8 +4063,8 @@ export const ListBoqItemsParams = zod.object({
 })
 
 export const ListBoqItemsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "itemCode": zod.string().nullish(),
   "description": zod.string(),
   "unit": zod.string(),
@@ -4096,8 +4096,8 @@ export const CreateBoqItemBody = zod.object({
 })
 
 export const CreateBoqItemResponse = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "itemCode": zod.string().nullish(),
   "description": zod.string(),
   "unit": zod.string(),
@@ -4119,9 +4119,9 @@ export const ListClaimsParams = zod.object({
 })
 
 export const ListClaimsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
-  "claimNumber": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
+  "claimNumber": zod.int(),
   "periodStart": zod.string(),
   "periodEnd": zod.string(),
   "totalValue": zod.number(),
@@ -4146,9 +4146,9 @@ export const CreateClaimBody = zod.object({
 })
 
 export const CreateClaimResponse = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
-  "claimNumber": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
+  "claimNumber": zod.int(),
   "periodStart": zod.string(),
   "periodEnd": zod.string(),
   "totalValue": zod.number(),
@@ -4163,8 +4163,8 @@ export const CreateClaimResponse = zod.object({
  * @summary Register an uploaded photo in the database after GCS upload
  */
 export const RegisterUploadedPhotoBody = zod.object({
-  "projectId": zod.number().int(),
-  "photoSetId": zod.number().int().optional(),
+  "projectId": zod.int(),
+  "photoSetId": zod.int().optional(),
   "objectPath": zod.string(),
   "originalFilename": zod.string(),
   "isPanorama": zod.boolean().optional(),
@@ -4177,16 +4177,16 @@ export const RegisterUploadedPhotoBody = zod.object({
 })
 
 export const RegisterUploadedPhotoResponse = zod.object({
-  "id": zod.number().int(),
-  "photoSetId": zod.number().int().nullish(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "photoSetId": zod.int().nullish(),
+  "projectId": zod.int(),
   "fileUrl": zod.string(),
   "objectPath": zod.string().nullish(),
   "thumbnailUrl": zod.string().nullish(),
   "isPanorama": zod.boolean(),
   "photoCategory": zod.enum(['standard', 'panorama_360', 'panorama_segment', 'stitched_pano']).nullish(),
-  "parentPanoId": zod.number().int().nullish(),
-  "segmentIndex": zod.number().int().nullish(),
+  "parentPanoId": zod.int().nullish(),
+  "segmentIndex": zod.int().nullish(),
   "gpsLat": zod.number().nullish(),
   "gpsLng": zod.number().nullish(),
   "analysisStatus": zod.enum(['pending', 'analyzing', 'complete', 'failed']),
@@ -4206,15 +4206,15 @@ export const StitchPanoramaParams = zod.object({
 })
 
 export const StitchPanoramaBody = zod.object({
-  "segmentPhotoIds": zod.array(zod.number().int()),
+  "segmentPhotoIds": zod.array(zod.int()),
   "method": zod.enum(['sequential', 'overlap', 'equirectangular']).describe('Stitching method - sequential for ordered segments, overlap for feature matching, equirectangular for 360 panoramas')
 })
 
 export const StitchPanoramaResponse = zod.object({
   "jobId": zod.string(),
   "status": zod.enum(['queued', 'stitching', 'complete', 'failed']),
-  "segmentCount": zod.number().int(),
-  "resultPhotoId": zod.number().int().nullish(),
+  "segmentCount": zod.int(),
+  "resultPhotoId": zod.int().nullish(),
   "resultObjectPath": zod.string().nullish(),
   "overlapPct": zod.number().nullish(),
   "method": zod.string(),
@@ -4234,8 +4234,8 @@ export const GetStitchJobParams = zod.object({
 export const GetStitchJobResponse = zod.object({
   "jobId": zod.string(),
   "status": zod.enum(['queued', 'stitching', 'complete', 'failed']),
-  "segmentCount": zod.number().int(),
-  "resultPhotoId": zod.number().int().nullish(),
+  "segmentCount": zod.int(),
+  "resultPhotoId": zod.int().nullish(),
   "resultObjectPath": zod.string().nullish(),
   "overlapPct": zod.number().nullish(),
   "method": zod.string(),
@@ -4255,7 +4255,7 @@ export const GetStitchJobResponse = zod.object({
 
 export const RequestUploadUrlBody = zod.object({
   "name": zod.string().min(1),
-  "size": zod.number().int().min(1),
+  "size": zod.int().min(1),
   "contentType": zod.string().min(1)
 })
 
@@ -4265,11 +4265,11 @@ export const RequestUploadUrlBody = zod.object({
 
 
 export const RequestUploadUrlResponse = zod.object({
-  "uploadURL": zod.string().url(),
+  "uploadURL": zod.url(),
   "objectPath": zod.string(),
   "metadata": zod.object({
   "name": zod.string().min(1),
-  "size": zod.number().int().min(1),
+  "size": zod.int().min(1),
   "contentType": zod.string().min(1)
 }).optional()
 })
@@ -4303,8 +4303,8 @@ export const ListMarssimSurveysParams = zod.object({
 })
 
 export const ListMarssimSurveysResponseItem = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "surveyName": zod.string(),
   "surveyType": zod.enum(['scoping', 'characterization', 'final_status']),
   "siteDescription": zod.string().nullish(),
@@ -4316,10 +4316,10 @@ export const ListMarssimSurveysResponseItem = zod.object({
   "alphaValue": zod.number().describe('Type I error rate (false positive) for hypothesis testing'),
   "betaValue": zod.number().describe('Type II error rate (false negative) for hypothesis testing'),
   "status": zod.enum(['planning', 'characterization', 'survey_in_progress', 'data_analysis', 'complete', 'approved']),
-  "totalSurveyUnits": zod.number().int(),
-  "passingUnits": zod.number().int(),
-  "failingUnits": zod.number().int(),
-  "inconclusiveUnits": zod.number().int(),
+  "totalSurveyUnits": zod.int(),
+  "passingUnits": zod.int(),
+  "failingUnits": zod.int(),
+  "inconclusiveUnits": zod.int(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -4347,8 +4347,8 @@ export const CreateMarssimSurveyBody = zod.object({
 })
 
 export const CreateMarssimSurveyResponse = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "surveyName": zod.string(),
   "surveyType": zod.enum(['scoping', 'characterization', 'final_status']),
   "siteDescription": zod.string().nullish(),
@@ -4360,10 +4360,10 @@ export const CreateMarssimSurveyResponse = zod.object({
   "alphaValue": zod.number().describe('Type I error rate (false positive) for hypothesis testing'),
   "betaValue": zod.number().describe('Type II error rate (false negative) for hypothesis testing'),
   "status": zod.enum(['planning', 'characterization', 'survey_in_progress', 'data_analysis', 'complete', 'approved']),
-  "totalSurveyUnits": zod.number().int(),
-  "passingUnits": zod.number().int(),
-  "failingUnits": zod.number().int(),
-  "inconclusiveUnits": zod.number().int(),
+  "totalSurveyUnits": zod.int(),
+  "passingUnits": zod.int(),
+  "failingUnits": zod.int(),
+  "inconclusiveUnits": zod.int(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -4377,8 +4377,8 @@ export const GetMarssimSurveyParams = zod.object({
 })
 
 export const GetMarssimSurveyResponse = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "surveyName": zod.string(),
   "surveyType": zod.enum(['scoping', 'characterization', 'final_status']),
   "siteDescription": zod.string().nullish(),
@@ -4390,10 +4390,10 @@ export const GetMarssimSurveyResponse = zod.object({
   "alphaValue": zod.number().describe('Type I error rate (false positive) for hypothesis testing'),
   "betaValue": zod.number().describe('Type II error rate (false negative) for hypothesis testing'),
   "status": zod.enum(['planning', 'characterization', 'survey_in_progress', 'data_analysis', 'complete', 'approved']),
-  "totalSurveyUnits": zod.number().int(),
-  "passingUnits": zod.number().int(),
-  "failingUnits": zod.number().int(),
-  "inconclusiveUnits": zod.number().int(),
+  "totalSurveyUnits": zod.int(),
+  "passingUnits": zod.int(),
+  "failingUnits": zod.int(),
+  "inconclusiveUnits": zod.int(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -4407,15 +4407,15 @@ export const ListSurveyUnitsParams = zod.object({
 })
 
 export const ListSurveyUnitsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "surveyId": zod.number().int(),
+  "id": zod.int(),
+  "surveyId": zod.int(),
   "unitName": zod.string(),
   "classification": zod.enum(['class_1', 'class_2', 'class_3']).describe('Class 1 = highest contamination potential, Class 3 = lowest'),
   "unitType": zod.enum(['structure', 'land']),
   "areaM2": zod.number().nullish().describe('Survey unit area in square meters'),
   "location": zod.string().nullish(),
-  "minSampleCount": zod.number().int().describe('Minimum number of measurements required per MARSSIM for this class'),
-  "actualSampleCount": zod.number().int(),
+  "minSampleCount": zod.int().describe('Minimum number of measurements required per MARSSIM for this class'),
+  "actualSampleCount": zod.int(),
   "scanCoverage": zod.number().nullish().describe('Percentage of unit area scanned'),
   "status": zod.enum(['planned', 'in_progress', 'complete', 'pass', 'fail', 'inconclusive']),
   "testResult": zod.record(zod.string(), zod.unknown()).nullish(),
@@ -4442,15 +4442,15 @@ export const CreateSurveyUnitBody = zod.object({
 })
 
 export const CreateSurveyUnitResponse = zod.object({
-  "id": zod.number().int(),
-  "surveyId": zod.number().int(),
+  "id": zod.int(),
+  "surveyId": zod.int(),
   "unitName": zod.string(),
   "classification": zod.enum(['class_1', 'class_2', 'class_3']).describe('Class 1 = highest contamination potential, Class 3 = lowest'),
   "unitType": zod.enum(['structure', 'land']),
   "areaM2": zod.number().nullish().describe('Survey unit area in square meters'),
   "location": zod.string().nullish(),
-  "minSampleCount": zod.number().int().describe('Minimum number of measurements required per MARSSIM for this class'),
-  "actualSampleCount": zod.number().int(),
+  "minSampleCount": zod.int().describe('Minimum number of measurements required per MARSSIM for this class'),
+  "actualSampleCount": zod.int(),
   "scanCoverage": zod.number().nullish().describe('Percentage of unit area scanned'),
   "status": zod.enum(['planned', 'in_progress', 'complete', 'pass', 'fail', 'inconclusive']),
   "testResult": zod.record(zod.string(), zod.unknown()).nullish(),
@@ -4467,8 +4467,8 @@ export const ListRadiationMeasurementsParams = zod.object({
 })
 
 export const ListRadiationMeasurementsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "surveyUnitId": zod.number().int(),
+  "id": zod.int(),
+  "surveyUnitId": zod.int(),
   "measurementType": zod.enum(['alpha', 'beta_gamma', 'gamma', 'neutron', 'total']),
   "instrumentType": zod.string().nullish().describe('Detector type (e.g. GM tube, NaI scintillator, alpha probe)'),
   "value": zod.number().describe('Measured activity or dose rate'),
@@ -4481,7 +4481,7 @@ export const ListRadiationMeasurementsResponseItem = zod.object({
   "scanOrSample": zod.enum(['scan', 'sample']),
   "exceededDcglW": zod.boolean(),
   "exceededDcglEmc": zod.boolean(),
-  "photoId": zod.number().int().nullish(),
+  "photoId": zod.int().nullish(),
   "measuredAt": zod.string(),
   "measuredBy": zod.string().nullish()
 })
@@ -4505,14 +4505,14 @@ export const AddRadiationMeasurementBody = zod.object({
   "locationY": zod.number().optional(),
   "depth": zod.number().optional(),
   "scanOrSample": zod.enum(['scan', 'sample']),
-  "photoId": zod.number().int().optional(),
+  "photoId": zod.int().optional(),
   "measuredAt": zod.string().optional(),
   "measuredBy": zod.string().optional()
 })
 
 export const AddRadiationMeasurementResponse = zod.object({
-  "id": zod.number().int(),
-  "surveyUnitId": zod.number().int(),
+  "id": zod.int(),
+  "surveyUnitId": zod.int(),
   "measurementType": zod.enum(['alpha', 'beta_gamma', 'gamma', 'neutron', 'total']),
   "instrumentType": zod.string().nullish().describe('Detector type (e.g. GM tube, NaI scintillator, alpha probe)'),
   "value": zod.number().describe('Measured activity or dose rate'),
@@ -4525,7 +4525,7 @@ export const AddRadiationMeasurementResponse = zod.object({
   "scanOrSample": zod.enum(['scan', 'sample']),
   "exceededDcglW": zod.boolean(),
   "exceededDcglEmc": zod.boolean(),
-  "photoId": zod.number().int().nullish(),
+  "photoId": zod.int().nullish(),
   "measuredAt": zod.string(),
   "measuredBy": zod.string().nullish()
 })
@@ -4539,10 +4539,10 @@ export const RunStatisticalTestParams = zod.object({
 })
 
 export const RunStatisticalTestResponse = zod.object({
-  "surveyUnitId": zod.number().int(),
+  "surveyUnitId": zod.int(),
   "testType": zod.string().describe('MARSSIM Wilcoxon Rank Sum (WRS) test or Sign test'),
-  "sampleCount": zod.number().int(),
-  "referenceAreaCount": zod.number().int(),
+  "sampleCount": zod.int(),
+  "referenceAreaCount": zod.int(),
   "wrsStatistic": zod.number().nullish().describe('Wilcoxon Rank Sum test statistic'),
   "wrsThreshold": zod.number().nullish().describe('Critical value for WRS at the specified alpha level'),
   "passed": zod.boolean(),
@@ -4550,10 +4550,10 @@ export const RunStatisticalTestResponse = zod.object({
   "dcglWComparison": zod.object({
   "mean": zod.number().optional(),
   "max": zod.number().optional(),
-  "exceedances": zod.number().int().optional()
+  "exceedances": zod.int().optional()
 }),
   "emcCheck": zod.object({
-  "hotspotCount": zod.number().int().optional(),
+  "hotspotCount": zod.int().optional(),
   "maxValue": zod.number().optional(),
   "dcglEmc": zod.number().optional()
 }).nullish(),
@@ -4590,8 +4590,8 @@ export const ListRegulationsResponse = zod.object({
   "contaminationPotential": zod.string(),
   "maxAreaStructure_m2": zod.number().nullish(),
   "maxAreaLand_m2": zod.number().nullish(),
-  "minSamplesStructure": zod.number().int(),
-  "minSamplesLand": zod.number().int(),
+  "minSamplesStructure": zod.int(),
+  "minSamplesLand": zod.int(),
   "scanCoverageRequirement": zod.string(),
   "examples": zod.array(zod.string()).optional()
 })),
@@ -4622,12 +4622,12 @@ export const MarssimAiAssistResponse = zod.object({
  * @summary List all cases for the authenticated user
  */
 export const ListCnCasesResponseItem = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "userId": zod.string(),
   "name": zod.string(),
   "description": zod.string().nullish(),
-  "outputCount": zod.number().int(),
-  "pendingApprovals": zod.number().int(),
+  "outputCount": zod.int(),
+  "pendingApprovals": zod.int(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -4646,12 +4646,12 @@ export const CreateCnCaseBody = zod.object({
 })
 
 export const CreateCnCaseResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "userId": zod.string(),
   "name": zod.string(),
   "description": zod.string().nullish(),
-  "outputCount": zod.number().int(),
-  "pendingApprovals": zod.number().int(),
+  "outputCount": zod.int(),
+  "pendingApprovals": zod.int(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -4665,12 +4665,12 @@ export const GetCnCaseParams = zod.object({
 })
 
 export const GetCnCaseResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "userId": zod.string(),
   "name": zod.string(),
   "description": zod.string().nullish(),
-  "outputCount": zod.number().int(),
-  "pendingApprovals": zod.number().int(),
+  "outputCount": zod.int(),
+  "pendingApprovals": zod.int(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -4692,12 +4692,12 @@ export const UpdateCnCaseBody = zod.object({
 })
 
 export const UpdateCnCaseResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "userId": zod.string(),
   "name": zod.string(),
   "description": zod.string().nullish(),
-  "outputCount": zod.number().int(),
-  "pendingApprovals": zod.number().int(),
+  "outputCount": zod.int(),
+  "pendingApprovals": zod.int(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -4721,8 +4721,8 @@ export const ListCnOutputsParams = zod.object({
 })
 
 export const ListCnOutputsResponseItem = zod.object({
-  "id": zod.number().int(),
-  "caseId": zod.number().int(),
+  "id": zod.int(),
+  "caseId": zod.int(),
   "userId": zod.string(),
   "type": zod.enum(['clinical_note', 'prior_auth', 'appeal', 'summary']),
   "status": zod.enum(['draft', 'approved', 'exported']),
@@ -4750,8 +4750,8 @@ export const CreateCnOutputBody = zod.object({
 })
 
 export const CreateCnOutputResponse = zod.object({
-  "id": zod.number().int(),
-  "caseId": zod.number().int(),
+  "id": zod.int(),
+  "caseId": zod.int(),
   "userId": zod.string(),
   "type": zod.enum(['clinical_note', 'prior_auth', 'appeal', 'summary']),
   "status": zod.enum(['draft', 'approved', 'exported']),
@@ -4773,8 +4773,8 @@ export const GetCnOutputParams = zod.object({
 })
 
 export const GetCnOutputResponse = zod.object({
-  "id": zod.number().int(),
-  "caseId": zod.number().int(),
+  "id": zod.int(),
+  "caseId": zod.int(),
   "userId": zod.string(),
   "type": zod.enum(['clinical_note', 'prior_auth', 'appeal', 'summary']),
   "status": zod.enum(['draft', 'approved', 'exported']),
@@ -4803,8 +4803,8 @@ export const UpdateCnOutputBody = zod.object({
 })
 
 export const UpdateCnOutputResponse = zod.object({
-  "id": zod.number().int(),
-  "caseId": zod.number().int(),
+  "id": zod.int(),
+  "caseId": zod.int(),
   "userId": zod.string(),
   "type": zod.enum(['clinical_note', 'prior_auth', 'appeal', 'summary']),
   "status": zod.enum(['draft', 'approved', 'exported']),
@@ -4837,8 +4837,8 @@ export const ApproveCnOutputParams = zod.object({
 })
 
 export const ApproveCnOutputResponse = zod.object({
-  "id": zod.number().int(),
-  "caseId": zod.number().int(),
+  "id": zod.int(),
+  "caseId": zod.int(),
   "userId": zod.string(),
   "type": zod.enum(['clinical_note', 'prior_auth', 'appeal', 'summary']),
   "status": zod.enum(['draft', 'approved', 'exported']),
@@ -4975,17 +4975,17 @@ export const GenerateCnRefineResponse = zod.object({
  * @summary Dashboard summary — case count, pending approvals, recent outputs, usage
  */
 export const GetCnDashboardResponse = zod.object({
-  "totalCases": zod.number().int(),
-  "totalOutputs": zod.number().int(),
-  "pendingApprovals": zod.number().int(),
-  "approvedThisMonth": zod.number().int(),
+  "totalCases": zod.int(),
+  "totalOutputs": zod.int(),
+  "pendingApprovals": zod.int(),
+  "approvedThisMonth": zod.int(),
   "usagePercent": zod.number().describe('Percentage of monthly AI request cap used (0–100)'),
   "tier": zod.enum(['free', 'pro']),
-  "requestsUsed": zod.number().int(),
-  "requestsCap": zod.number().int(),
+  "requestsUsed": zod.int(),
+  "requestsCap": zod.int(),
   "recentOutputs": zod.array(zod.object({
-  "id": zod.number().int(),
-  "caseId": zod.number().int(),
+  "id": zod.int(),
+  "caseId": zod.int(),
   "userId": zod.string(),
   "type": zod.enum(['clinical_note', 'prior_auth', 'appeal', 'summary']),
   "status": zod.enum(['draft', 'approved', 'exported']),
@@ -4997,12 +4997,12 @@ export const GetCnDashboardResponse = zod.object({
   "updatedAt": zod.string()
 })),
   "recentCases": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "userId": zod.string(),
   "name": zod.string(),
   "description": zod.string().nullish(),
-  "outputCount": zod.number().int(),
-  "pendingApprovals": zod.number().int(),
+  "outputCount": zod.int(),
+  "pendingApprovals": zod.int(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 }))
@@ -5016,8 +5016,8 @@ export const GetCnUsageResponse = zod.object({
   "userId": zod.string(),
   "tier": zod.enum(['free', 'pro']),
   "periodMonth": zod.string(),
-  "requestsUsed": zod.number().int(),
-  "requestsCap": zod.number().int(),
+  "requestsUsed": zod.int(),
+  "requestsCap": zod.int(),
   "usagePercent": zod.number(),
   "resetDate": zod.string().describe('First day of next month — when usage resets')
 })
@@ -5032,10 +5032,10 @@ export const ListCnAuditQueryParams = zod.object({
 })
 
 export const ListCnAuditResponseItem = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "userId": zod.string(),
-  "caseId": zod.number().int().nullish(),
-  "outputId": zod.number().int().nullish(),
+  "caseId": zod.int().nullish(),
+  "outputId": zod.int().nullish(),
   "action": zod.enum(['case_created', 'case_updated', 'case_deleted', 'output_generated', 'output_viewed', 'output_edited', 'output_approved', 'output_exported', 'output_deleted']),
   "metadata": zod.record(zod.string(), zod.unknown()).nullish(),
   "createdAt": zod.string()
@@ -5047,22 +5047,22 @@ export const ListCnAuditResponse = zod.array(ListCnAuditResponseItem)
  * @summary Portfolio-level summary across all FPE projects
  */
 export const GetFpeDashboardResponse = zod.object({
-  "totalProjects": zod.number().int(),
-  "activeProjects": zod.number().int(),
-  "totalActivities": zod.number().int(),
-  "projectsWithSimulation": zod.number().int(),
+  "totalProjects": zod.int(),
+  "activeProjects": zod.int(),
+  "totalActivities": zod.int(),
+  "projectsWithSimulation": zod.int(),
   "portfolioHealthSummary": zod.object({
-  "green": zod.number().int(),
-  "yellow": zod.number().int(),
-  "red": zod.number().int()
+  "green": zod.int(),
+  "yellow": zod.int(),
+  "red": zod.int()
 }),
   "recentProjects": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string(),
   "description": zod.string().nullish(),
   "dataDate": zod.string().nullish().describe('Project data date (baseline cutoff) ISO date string'),
   "status": zod.enum(['active', 'completed', 'archived']),
-  "totalActivities": zod.number().int(),
+  "totalActivities": zod.int(),
   "subprojects": zod.array(zod.string()),
   "hasSimulation": zod.boolean(),
   "createdAt": zod.string(),
@@ -5087,12 +5087,12 @@ export const DownloadFpeX326SampleDocumentResponse = zod.unknown()
  * @summary List all Forward Plan Engine projects
  */
 export const ListFpeProjectsResponseItem = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string(),
   "description": zod.string().nullish(),
   "dataDate": zod.string().nullish().describe('Project data date (baseline cutoff) ISO date string'),
   "status": zod.enum(['active', 'completed', 'archived']),
-  "totalActivities": zod.number().int(),
+  "totalActivities": zod.int(),
   "subprojects": zod.array(zod.string()),
   "hasSimulation": zod.boolean(),
   "createdAt": zod.string(),
@@ -5114,12 +5114,12 @@ export const CreateFpeProjectBody = zod.object({
 })
 
 export const CreateFpeProjectResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string(),
   "description": zod.string().nullish(),
   "dataDate": zod.string().nullish().describe('Project data date (baseline cutoff) ISO date string'),
   "status": zod.enum(['active', 'completed', 'archived']),
-  "totalActivities": zod.number().int(),
+  "totalActivities": zod.int(),
   "subprojects": zod.array(zod.string()),
   "hasSimulation": zod.boolean(),
   "createdAt": zod.string(),
@@ -5135,12 +5135,12 @@ export const GetFpeProjectParams = zod.object({
 })
 
 export const GetFpeProjectResponse = zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "name": zod.string(),
   "description": zod.string().nullish(),
   "dataDate": zod.string().nullish().describe('Project data date (baseline cutoff) ISO date string'),
   "status": zod.enum(['active', 'completed', 'archived']),
-  "totalActivities": zod.number().int(),
+  "totalActivities": zod.int(),
   "subprojects": zod.array(zod.string()),
   "hasSimulation": zod.boolean(),
   "createdAt": zod.string(),
@@ -5171,11 +5171,11 @@ export const ImportFpeFileBody = zod.object({
 })
 
 export const ImportFpeFileResponse = zod.object({
-  "fileId": zod.number().int(),
-  "activitiesImported": zod.number().int(),
+  "fileId": zod.int(),
+  "activitiesImported": zod.int(),
   "subprojectsFound": zod.array(zod.string()),
   "warnings": zod.array(zod.string()),
-  "parseTimeMs": zod.number().int()
+  "parseTimeMs": zod.int()
 })
 
 
@@ -5187,12 +5187,12 @@ export const ListFpeFilesParams = zod.object({
 })
 
 export const ListFpeFilesResponseItem = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "filename": zod.string(),
   "fileType": zod.enum(['xer', 'p6xml', 'csv_schedule', 'csv_cost', 'excel', 'json', 'wbs', 'cobra_backup']),
   "parseStatus": zod.enum(['pending', 'success', 'failed']),
-  "activitiesImported": zod.number().int().nullish(),
+  "activitiesImported": zod.int().nullish(),
   "parseError": zod.string().nullish(),
   "parsedAt": zod.string().nullish(),
   "createdAt": zod.string()
@@ -5213,8 +5213,8 @@ export const ListFpeActivitiesQueryParams = zod.object({
 })
 
 export const ListFpeActivitiesResponseItem = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "activityId": zod.string().describe('Original activity ID from P6\/schedule'),
   "wbsCode": zod.string().nullish(),
   "activityName": zod.string(),
@@ -5260,8 +5260,8 @@ export const UpdateFpeActivityBody = zod.object({
 })
 
 export const UpdateFpeActivityResponse = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "activityId": zod.string().describe('Original activity ID from P6\/schedule'),
   "wbsCode": zod.string().nullish(),
   "activityName": zod.string(),
@@ -5295,7 +5295,7 @@ export const GetFpeVarianceParams = zod.object({
 })
 
 export const GetFpeVarianceResponse = zod.object({
-  "projectId": zod.number().int(),
+  "projectId": zod.int(),
   "dataDate": zod.string().nullish(),
   "overallSv": zod.number().describe('Schedule Variance (EV - PV) in days'),
   "overallSpi": zod.number().describe('Schedule Performance Index (EV \/ PV)'),
@@ -5306,7 +5306,7 @@ export const GetFpeVarianceResponse = zod.object({
   "overallEtc": zod.number().describe('Estimate To Completion (EAC - AC)'),
   "bySubproject": zod.array(zod.object({
   "subproject": zod.string(),
-  "activityCount": zod.number().int(),
+  "activityCount": zod.int(),
   "sv": zod.number(),
   "spi": zod.number(),
   "cv": zod.number(),
@@ -5314,7 +5314,7 @@ export const GetFpeVarianceResponse = zod.object({
   "bac": zod.number(),
   "eac": zod.number(),
   "percentComplete": zod.number(),
-  "criticalCount": zod.number().int(),
+  "criticalCount": zod.int(),
   "healthStatus": zod.enum(['green', 'yellow', 'red'])
 })),
   "svTrend": zod.array(zod.object({
@@ -5336,7 +5336,7 @@ export const GetFpeInterrelationsParams = zod.object({
 })
 
 export const GetFpeInterrelationsResponse = zod.object({
-  "projectId": zod.number().int(),
+  "projectId": zod.int(),
   "nodes": zod.array(zod.object({
   "id": zod.string(),
   "label": zod.string(),
@@ -5356,11 +5356,11 @@ export const GetFpeInterrelationsResponse = zod.object({
   "criticalPath": zod.array(zod.string()).describe('Activity IDs on the critical path'),
   "longestPath": zod.number().describe('Total critical path duration in days'),
   "floatDistribution": zod.object({
-  "negative": zod.number().int(),
-  "zero": zod.number().int(),
-  "low": zod.number().int(),
-  "medium": zod.number().int(),
-  "high": zod.number().int()
+  "negative": zod.int(),
+  "zero": zod.int(),
+  "low": zod.int(),
+  "medium": zod.int(),
+  "high": zod.int()
 })
 })
 
@@ -5377,15 +5377,15 @@ export const runFpeSimulationBodyDistributionTypeDefault = `pert_beta`;
 export const runFpeSimulationBodyCorrelationFactorDefault = 0.3;
 
 export const RunFpeSimulationBody = zod.object({
-  "runCount": zod.number().int().default(runFpeSimulationBodyRunCountDefault).describe('Number of Monte Carlo iterations (default 10000)'),
+  "runCount": zod.int().default(runFpeSimulationBodyRunCountDefault).describe('Number of Monte Carlo iterations (default 10000)'),
   "distributionType": zod.enum(['pert_beta', 'triangular']).default(runFpeSimulationBodyDistributionTypeDefault).describe('PERT Beta (weighted mean) or Triangular distribution'),
   "correlationFactor": zod.number().default(runFpeSimulationBodyCorrelationFactorDefault).describe('Cross-activity correlation coefficient 0-1 (default 0.3)')
 })
 
 export const RunFpeSimulationResponse = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
-  "runCount": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
+  "runCount": zod.int(),
   "distributionType": zod.string(),
   "p10FinishDate": zod.string().nullish(),
   "p50FinishDate": zod.string().nullish(),
@@ -5399,12 +5399,12 @@ export const RunFpeSimulationResponse = zod.object({
   "stdDevDays": zod.number().nullish(),
   "completionDistribution": zod.array(zod.object({
   "label": zod.string(),
-  "count": zod.number().int(),
+  "count": zod.int(),
   "cumulative": zod.number().describe('Cumulative probability 0-1')
 })).describe('Histogram bins for finish date distribution'),
   "costDistribution": zod.array(zod.object({
   "label": zod.string(),
-  "count": zod.number().int(),
+  "count": zod.int(),
   "cumulative": zod.number().describe('Cumulative probability 0-1')
 })).describe('Histogram bins for total cost distribution'),
   "sCurveData": zod.array(zod.object({
@@ -5414,7 +5414,7 @@ export const RunFpeSimulationResponse = zod.object({
   "p80": zod.number(),
   "p90": zod.number()
 })).describe('Cumulative probability S-curve data points'),
-  "runDurationMs": zod.number().int().optional(),
+  "runDurationMs": zod.int().optional(),
   "createdAt": zod.string()
 })
 
@@ -5427,9 +5427,9 @@ export const GetFpeSimulationParams = zod.object({
 })
 
 export const GetFpeSimulationResponse = zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
-  "runCount": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
+  "runCount": zod.int(),
   "distributionType": zod.string(),
   "p10FinishDate": zod.string().nullish(),
   "p50FinishDate": zod.string().nullish(),
@@ -5443,12 +5443,12 @@ export const GetFpeSimulationResponse = zod.object({
   "stdDevDays": zod.number().nullish(),
   "completionDistribution": zod.array(zod.object({
   "label": zod.string(),
-  "count": zod.number().int(),
+  "count": zod.int(),
   "cumulative": zod.number().describe('Cumulative probability 0-1')
 })).describe('Histogram bins for finish date distribution'),
   "costDistribution": zod.array(zod.object({
   "label": zod.string(),
-  "count": zod.number().int(),
+  "count": zod.int(),
   "cumulative": zod.number().describe('Cumulative probability 0-1')
 })).describe('Histogram bins for total cost distribution'),
   "sCurveData": zod.array(zod.object({
@@ -5458,7 +5458,7 @@ export const GetFpeSimulationResponse = zod.object({
   "p80": zod.number(),
   "p90": zod.number()
 })).describe('Cumulative probability S-curve data points'),
-  "runDurationMs": zod.number().int().optional(),
+  "runDurationMs": zod.int().optional(),
   "createdAt": zod.string()
 })
 
@@ -5471,7 +5471,7 @@ export const GetFpeTornadoParams = zod.object({
 })
 
 export const GetFpeTornadoResponse = zod.object({
-  "projectId": zod.number().int(),
+  "projectId": zod.int(),
   "baselineDurationDays": zod.number(),
   "items": zod.array(zod.object({
   "activityId": zod.string(),
@@ -5480,7 +5480,7 @@ export const GetFpeTornadoResponse = zod.object({
   "lowImpactDays": zod.number().describe('Project duration shift when this activity uses optimistic estimate'),
   "highImpactDays": zod.number().describe('Project duration shift when this activity uses pessimistic estimate'),
   "swingDays": zod.number().describe('Total swing (highImpact - lowImpact)'),
-  "sensitivityRank": zod.number().int()
+  "sensitivityRank": zod.int()
 }))
 })
 
@@ -5493,7 +5493,7 @@ export const GetFpeForwardPlanParams = zod.object({
 })
 
 export const GetFpeForwardPlanResponse = zod.object({
-  "projectId": zod.number().int(),
+  "projectId": zod.int(),
   "dataDate": zod.string().nullish(),
   "milestones": zod.array(zod.object({
   "activityId": zod.string(),
@@ -5516,7 +5516,7 @@ export const GetFpeForwardPlanResponse = zod.object({
   "p10Finish": zod.string().nullish(),
   "p50Finish": zod.string().nullish(),
   "p80Finish": zod.string().nullish(),
-  "activityCount": zod.number().int(),
+  "activityCount": zod.int(),
   "healthStatus": zod.enum(['green', 'yellow', 'red'])
 })).describe('Subproject-level confidence bands for Gantt display'),
   "recommendedFinishDate": zod.string().nullish().describe('Recommended P80 finish date for contract planning'),
@@ -5584,7 +5584,7 @@ export const PrepareCmmcDocumentationPacketBody = zod.object({
   "system": zod.string().min(1).max(prepareCmmcDocumentationPacketBodySystemMax),
   "boundary": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyBoundaryMax),
   "classification": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyClassificationMax),
-  "evidenceArtifactIds": zod.array(zod.string().uuid()).min(1).max(prepareCmmcDocumentationPacketBodyEvidenceArtifactIdsMax),
+  "evidenceArtifactIds": zod.array(zod.uuid()).min(1).max(prepareCmmcDocumentationPacketBodyEvidenceArtifactIdsMax),
   "implementations": zod.array(zod.object({
   "controlId": zod.string(),
   "narrative": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyImplementationsItemNarrativeMax)
@@ -5595,7 +5595,7 @@ export const PrepareCmmcDocumentationPacketBody = zod.object({
   "correctiveAction": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyFindingsItemCorrectiveActionMax),
   "responsibleOwner": zod.string().min(1).max(prepareCmmcDocumentationPacketBodyFindingsItemResponsibleOwnerMax),
   "targetDate": zod.string().regex(prepareCmmcDocumentationPacketBodyFindingsItemTargetDateRegExp),
-  "evidenceArtifactIds": zod.array(zod.string().uuid()).min(1).max(prepareCmmcDocumentationPacketBodyFindingsItemEvidenceArtifactIdsMax)
+  "evidenceArtifactIds": zod.array(zod.uuid()).min(1).max(prepareCmmcDocumentationPacketBodyFindingsItemEvidenceArtifactIdsMax)
 })).max(prepareCmmcDocumentationPacketBodyFindingsMax).optional(),
   "attestFindingsReviewed": zod.boolean().optional(),
   "zoContribution": zod.object({
@@ -5650,7 +5650,7 @@ export const CreateCmmcDocumentationBody = zod.object({
   "system": zod.string().min(1).max(createCmmcDocumentationBodySystemMax),
   "boundary": zod.string().min(1).max(createCmmcDocumentationBodyBoundaryMax),
   "classification": zod.string().min(1).max(createCmmcDocumentationBodyClassificationMax),
-  "evidenceArtifactIds": zod.array(zod.string().uuid()).min(1).max(createCmmcDocumentationBodyEvidenceArtifactIdsMax),
+  "evidenceArtifactIds": zod.array(zod.uuid()).min(1).max(createCmmcDocumentationBodyEvidenceArtifactIdsMax),
   "implementations": zod.array(zod.object({
   "controlId": zod.string(),
   "narrative": zod.string().min(1).max(createCmmcDocumentationBodyImplementationsItemNarrativeMax)
@@ -5661,7 +5661,7 @@ export const CreateCmmcDocumentationBody = zod.object({
   "correctiveAction": zod.string().min(1).max(createCmmcDocumentationBodyFindingsItemCorrectiveActionMax),
   "responsibleOwner": zod.string().min(1).max(createCmmcDocumentationBodyFindingsItemResponsibleOwnerMax),
   "targetDate": zod.string().regex(createCmmcDocumentationBodyFindingsItemTargetDateRegExp),
-  "evidenceArtifactIds": zod.array(zod.string().uuid()).min(1).max(createCmmcDocumentationBodyFindingsItemEvidenceArtifactIdsMax)
+  "evidenceArtifactIds": zod.array(zod.uuid()).min(1).max(createCmmcDocumentationBodyFindingsItemEvidenceArtifactIdsMax)
 })).max(createCmmcDocumentationBodyFindingsMax).optional(),
   "attestFindingsReviewed": zod.boolean().optional(),
   "zoContribution": zod.object({
@@ -5701,13 +5701,13 @@ export const ListGovernanceReportWorkspacesResponseItem = zod.object({
   "createdAt": zod.date(),
   "updatedAt": zod.date(),
   "latestRevision": zod.union([zod.object({
-  "number": zod.number().int().min(1),
+  "number": zod.int().min(1),
   "inputSnapshot": zod.record(zod.string(), zod.unknown()),
   "htmlSha256": zod.string().regex(listGovernanceReportWorkspacesResponseLatestRevisionOneHtmlSha256RegExp),
-  "createdBy": zod.string().email(),
+  "createdBy": zod.email(),
   "createdAt": zod.date()
 }).describe('An immutable saved revision.'),zod.null()]),
-  "ownerEmail": zod.string().email()
+  "ownerEmail": zod.email()
 })
 export const ListGovernanceReportWorkspacesResponse = zod.array(ListGovernanceReportWorkspacesResponseItem)
 
@@ -5741,13 +5741,13 @@ export const CreateGovernanceReportWorkspaceResponse = zod.object({
   "createdAt": zod.date(),
   "updatedAt": zod.date(),
   "latestRevision": zod.union([zod.object({
-  "number": zod.number().int().min(1),
+  "number": zod.int().min(1),
   "inputSnapshot": zod.record(zod.string(), zod.unknown()),
   "htmlSha256": zod.string().regex(createGovernanceReportWorkspaceResponseLatestRevisionOneHtmlSha256RegExp),
-  "createdBy": zod.string().email(),
+  "createdBy": zod.email(),
   "createdAt": zod.date()
 }).describe('An immutable saved revision.'),zod.null()]),
-  "ownerEmail": zod.string().email()
+  "ownerEmail": zod.email()
 })
 
 
@@ -5777,25 +5777,25 @@ export const GetGovernanceReportWorkspaceResponse = zod.object({
   "createdAt": zod.date(),
   "updatedAt": zod.date(),
   "latestRevision": zod.union([zod.object({
-  "number": zod.number().int().min(1),
+  "number": zod.int().min(1),
   "inputSnapshot": zod.record(zod.string(), zod.unknown()),
   "htmlSha256": zod.string().regex(getGovernanceReportWorkspaceResponseOneLatestRevisionOneHtmlSha256RegExp),
-  "createdBy": zod.string().email(),
+  "createdBy": zod.email(),
   "createdAt": zod.date()
 }).describe('An immutable saved revision.'),zod.null()]),
-  "ownerEmail": zod.string().email()
+  "ownerEmail": zod.email()
 }).and(zod.object({
   "revisions": zod.array(zod.object({
-  "number": zod.number().int().min(1),
+  "number": zod.int().min(1),
   "inputSnapshot": zod.record(zod.string(), zod.unknown()),
   "htmlSha256": zod.string().regex(getGovernanceReportWorkspaceResponseTwoRevisionsItemHtmlSha256RegExp),
-  "createdBy": zod.string().email(),
+  "createdBy": zod.email(),
   "createdAt": zod.date()
 }).describe('An immutable saved revision.')).describe('Immutable revisions ordered newest-first.'),
   "reviews": zod.array(zod.unknown().and(zod.object({
   "status": zod.enum(['REQUEST_CHANGES', 'REVIEWED', 'APPROVED', 'REJECTED']),
   "rationale": zod.string().min(1),
-  "actor": zod.string().email(),
+  "actor": zod.email(),
   "createdAt": zod.date(),
   "explicitHumanAttestation": zod.boolean().optional(),
   "approvalDate": zod.date().optional()
@@ -5846,13 +5846,13 @@ export const UpdateGovernanceReportWorkspaceResponse = zod.object({
   "createdAt": zod.date(),
   "updatedAt": zod.date(),
   "latestRevision": zod.union([zod.object({
-  "number": zod.number().int().min(1),
+  "number": zod.int().min(1),
   "inputSnapshot": zod.record(zod.string(), zod.unknown()),
   "htmlSha256": zod.string().regex(updateGovernanceReportWorkspaceResponseLatestRevisionOneHtmlSha256RegExp),
-  "createdBy": zod.string().email(),
+  "createdBy": zod.email(),
   "createdAt": zod.date()
 }).describe('An immutable saved revision.'),zod.null()]),
-  "ownerEmail": zod.string().email()
+  "ownerEmail": zod.email()
 })
 
 
@@ -5872,10 +5872,10 @@ export const createGovernanceReportRevisionResponseHtmlSha256RegExp = new RegExp
 
 
 export const CreateGovernanceReportRevisionResponse = zod.object({
-  "number": zod.number().int().min(1),
+  "number": zod.int().min(1),
   "inputSnapshot": zod.record(zod.string(), zod.unknown()),
   "htmlSha256": zod.string().regex(createGovernanceReportRevisionResponseHtmlSha256RegExp),
-  "createdBy": zod.string().email(),
+  "createdBy": zod.email(),
   "createdAt": zod.date()
 }).describe('An immutable saved revision.')
 
@@ -5903,7 +5903,7 @@ export const CreateGovernanceReportReviewBody = zod.unknown().and(zod.object({
 export const CreateGovernanceReportReviewResponse = zod.unknown().and(zod.object({
   "status": zod.enum(['REQUEST_CHANGES', 'REVIEWED', 'APPROVED', 'REJECTED']),
   "rationale": zod.string().min(1),
-  "actor": zod.string().email(),
+  "actor": zod.email(),
   "createdAt": zod.date(),
   "explicitHumanAttestation": zod.boolean().optional(),
   "approvalDate": zod.date().optional()
@@ -6120,7 +6120,7 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
 }),
   "limits": zod.object({
   "maxRequestBytes": zod.literal(262144).describe('256 KiB'),
-  "timestampSkewSeconds": zod.number().int().max(getGeospatialGovernanceContractResponseLimitsTimestampSkewSecondsMax),
+  "timestampSkewSeconds": zod.int().max(getGeospatialGovernanceContractResponseLimitsTimestampSkewSecondsMax),
   "nonceMinLength": zod.literal(16),
   "nonceMaxLength": zod.literal(256)
 }),
@@ -6138,9 +6138,9 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
   "type": zod.literal("object"),
   "required": zod.array(zod.string()),
   "additionalProperties": zod.literal(false),
-  "properties": zod.object({
+  "properties": zod.looseObject({
 
-}).passthrough()
+})
 }),
   "receipt": zod.object({
   "$schema": zod.literal("https://json-schema.org/draft/2020-12/schema"),
@@ -6148,9 +6148,9 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
   "type": zod.literal("object"),
   "required": zod.array(zod.string()),
   "additionalProperties": zod.literal(false),
-  "properties": zod.object({
+  "properties": zod.looseObject({
 
-}).passthrough()
+})
 }),
   "eventRecord": zod.object({
   "$schema": zod.literal("https://json-schema.org/draft/2020-12/schema"),
@@ -6158,9 +6158,9 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
   "type": zod.literal("object"),
   "required": zod.array(zod.string()),
   "additionalProperties": zod.literal(false),
-  "properties": zod.object({
+  "properties": zod.looseObject({
 
-}).passthrough()
+})
 }),
   "codecRoundTripInput": zod.object({
   "$schema": zod.literal("https://json-schema.org/draft/2020-12/schema"),
@@ -6168,9 +6168,9 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
   "type": zod.literal("object"),
   "required": zod.array(zod.string()),
   "additionalProperties": zod.literal(false),
-  "properties": zod.object({
+  "properties": zod.looseObject({
 
-}).passthrough()
+})
 }),
   "codecRoundTripResult": zod.object({
   "$schema": zod.literal("https://json-schema.org/draft/2020-12/schema"),
@@ -6178,9 +6178,9 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
   "type": zod.literal("object"),
   "required": zod.array(zod.string()),
   "additionalProperties": zod.literal(false),
-  "properties": zod.object({
+  "properties": zod.looseObject({
 
-}).passthrough()
+})
 }),
   "deliveryInput": zod.object({
   "$schema": zod.literal("https://json-schema.org/draft/2020-12/schema"),
@@ -6188,9 +6188,9 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
   "type": zod.literal("object"),
   "required": zod.array(zod.string()),
   "additionalProperties": zod.literal(false),
-  "properties": zod.object({
+  "properties": zod.looseObject({
 
-}).passthrough()
+})
 }),
   "deliveryResult": zod.object({
   "$schema": zod.literal("https://json-schema.org/draft/2020-12/schema"),
@@ -6198,17 +6198,17 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
   "type": zod.literal("object"),
   "required": zod.array(zod.string()),
   "additionalProperties": zod.literal(false),
-  "properties": zod.object({
+  "properties": zod.looseObject({
 
-}).passthrough()
+})
 }),
   "errorEnvelope": zod.object({
   "$schema": zod.literal("https://json-schema.org/draft/2020-12/schema"),
   "$id": zod.literal("https://api.guardianposse.com/schemas/error-envelope.json"),
   "type": zod.literal("object"),
-  "properties": zod.object({
+  "properties": zod.looseObject({
 
-}).passthrough()
+})
 })
 }),
   "forbiddenMetadataFields": zod.array(zod.string()).min(getGeospatialGovernanceContractResponseForbiddenMetadataFieldsMin),
@@ -6216,7 +6216,7 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
   "evidenceComplianceDisclaimer": zod.string(),
   "examples": zod.object({
   "eventInput": zod.object({
-  "eventId": zod.string().uuid(),
+  "eventId": zod.uuid(),
   "eventType": zod.enum(['source_asset', 'processing', 'derived_asset', 'review', 'model_revision', 'access_grant', 'access_revoke', 'release', 'export', 'defect']),
   "tenantId": zod.string().min(1).max(getGeospatialGovernanceContractResponseExamplesEventInputTenantIdMax),
   "projectId": zod.string().min(1).max(getGeospatialGovernanceContractResponseExamplesEventInputProjectIdMax),
@@ -6233,11 +6233,11 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
   "limitations": zod.array(zod.string().min(1).max(getGeospatialGovernanceContractResponseExamplesEventInputLimitationsItemMax)).max(getGeospatialGovernanceContractResponseExamplesEventInputLimitationsMax).optional()
 }).describe('Metadata-only event. Raw geometry, coordinates, imagery, and other raw geospatial payloads are not accepted.'),
   "receipt": zod.object({
-  "receiptId": zod.string().uuid(),
+  "receiptId": zod.uuid(),
   "replayed": zod.boolean(),
   "tenantId": zod.string(),
   "projectId": zod.string(),
-  "eventId": zod.string().uuid(),
+  "eventId": zod.uuid(),
   "eventType": zod.enum(['source_asset', 'processing', 'derived_asset', 'review', 'model_revision', 'access_grant', 'access_revoke', 'release', 'export', 'defect']),
   "payloadSha256": zod.string().regex(getGeospatialGovernanceContractResponseExamplesReceiptPayloadSha256RegExp),
   "predecessorHash": zod.string().regex(getGeospatialGovernanceContractResponseExamplesReceiptPredecessorHashRegExp).nullable(),
@@ -6248,47 +6248,47 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
   "codecRoundTripInput": zod.object({
   "tenantId": zod.string().min(1).max(getGeospatialGovernanceContractResponseExamplesCodecRoundTripInputTenantIdMax),
   "projectId": zod.string().min(1).max(getGeospatialGovernanceContractResponseExamplesCodecRoundTripInputProjectIdMax),
-  "requestId": zod.string().uuid(),
+  "requestId": zod.uuid(),
   "label": zod.string().min(1).max(getGeospatialGovernanceContractResponseExamplesCodecRoundTripInputLabelMax).optional(),
   "encoding": zod.enum(['utf8', 'base64']),
   "data": zod.string().max(getGeospatialGovernanceContractResponseExamplesCodecRoundTripInputDataMax).describe('UTF-8 text or base64 input. The complete serialized request body is limited to 256 KiB, so clients must leave space for JSON fields and escaping.')
 }).describe('The entire serialized JSON request body, including data and optional label, must not exceed 262144 bytes (256 KiB).'),
   "codecRoundTripResult": zod.object({
-  "requestId": zod.string().uuid(),
+  "requestId": zod.uuid(),
   "tenantId": zod.string(),
   "projectId": zod.string(),
   "algorithm": zod.literal("NC2-LZ77").describe('Exact codec algorithm identifier.'),
   "codecFingerprint": zod.string().regex(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultCodecFingerprintRegExp),
-  "originalBytes": zod.number().int().min(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultOriginalBytesMin).max(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultOriginalBytesMax),
-  "compressedBytes": zod.number().int().min(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultCompressedBytesMin).max(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultCompressedBytesMax),
+  "originalBytes": zod.int().min(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultOriginalBytesMin).max(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultOriginalBytesMax),
+  "compressedBytes": zod.int().min(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultCompressedBytesMin).max(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultCompressedBytesMax),
   "ratio": zod.number().min(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultRatioMin),
   "sourceSha256": zod.string().regex(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultSourceSha256RegExp),
   "compressedSha256": zod.string().regex(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultCompressedSha256RegExp),
   "decodedSha256": zod.string().regex(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultDecodedSha256RegExp),
   "roundTripEqual": zod.literal(true).describe('Required true for a successful response.'),
-  "receiptId": zod.string().uuid(),
+  "receiptId": zod.uuid(),
   "receivedAt": zod.date(),
   "disclaimer": zod.string().describe('Codec integrity only; this response makes no compliance determination and does not establish spatial correctness.')
 }).describe('A successful response always proves byte-for-byte equality of the decoded payload only.'),
   "deliveryInput": zod.object({
-  "eventId": zod.string().uuid(),
-  "receiptId": zod.string().uuid(),
+  "eventId": zod.uuid(),
+  "receiptId": zod.uuid(),
   "receiptHash": zod.string().regex(getGeospatialGovernanceContractResponseExamplesDeliveryInputReceiptHashRegExp),
-  "codecReceiptId": zod.string().uuid().optional(),
+  "codecReceiptId": zod.uuid().optional(),
   "codecReceiptHash": zod.string().regex(getGeospatialGovernanceContractResponseExamplesDeliveryInputCodecReceiptHashRegExp).optional().describe('Persisted codec compressed SHA-256 metadata hash.'),
   "idempotencyKey": zod.string().min(1).max(getGeospatialGovernanceContractResponseExamplesDeliveryInputIdempotencyKeyMax),
   "evidenceReferences": zod.array(zod.string().min(1).max(getGeospatialGovernanceContractResponseExamplesDeliveryInputEvidenceReferencesItemMax)).max(getGeospatialGovernanceContractResponseExamplesDeliveryInputEvidenceReferencesMax).optional(),
   "limitations": zod.array(zod.string().min(1).max(getGeospatialGovernanceContractResponseExamplesDeliveryInputLimitationsItemMax)).max(getGeospatialGovernanceContractResponseExamplesDeliveryInputLimitationsMax).optional()
 }).describe('Metadata-only delivery linkage. Tenant\/project and raw source data are not accepted.'),
   "deliveryResult": zod.object({
-  "deliveryId": zod.string().uuid(),
+  "deliveryId": zod.uuid(),
   "status": zod.literal("ACCEPTED"),
   "replayed": zod.boolean(),
-  "governanceActionReceiptId": zod.number().int().min(1),
-  "eventId": zod.string().uuid(),
-  "receiptId": zod.string().uuid(),
+  "governanceActionReceiptId": zod.int().min(1),
+  "eventId": zod.uuid(),
+  "receiptId": zod.uuid(),
   "receiptHash": zod.string().regex(getGeospatialGovernanceContractResponseExamplesDeliveryResultReceiptHashRegExp),
-  "codecReceiptId": zod.string().uuid().optional(),
+  "codecReceiptId": zod.uuid().optional(),
   "codecReceiptHash": zod.string().regex(getGeospatialGovernanceContractResponseExamplesDeliveryResultCodecReceiptHashRegExp).optional(),
   "acceptedAt": zod.date(),
   "disclaimer": zod.string()
@@ -6310,11 +6310,11 @@ export const GetCrmProjectContractKeysParams = zod.object({
 
 export const GetCrmProjectContractKeysResponse = zod.object({
   "customerName": zod.string(),
-  "projectId": zod.number().int(),
+  "projectId": zod.int(),
   "tenantId": zod.string(),
   "governedProjectId": zod.string(),
   "clients": zod.array(zod.object({
-  "clientId": zod.string().uuid(),
+  "clientId": zod.uuid(),
   "name": zod.string(),
   "tenantId": zod.string(),
   "allowedProjectIds": zod.array(zod.string()),
@@ -6356,7 +6356,7 @@ export const CreateCrmProjectContractKeyBody = zod.object({
 
 
 export const CreateCrmProjectContractKeyResponse = zod.object({
-  "clientId": zod.string().uuid(),
+  "clientId": zod.uuid(),
   "name": zod.string(),
   "tenantId": zod.string(),
   "allowedProjectIds": zod.array(zod.string()),
@@ -6381,14 +6381,14 @@ export const CreateCrmProjectContractKeyResponse = zod.object({
 
 export const RotateCrmProjectContractKeyParams = zod.object({
   "projectId": zod.coerce.number().int().min(1),
-  "clientId": zod.coerce.string().uuid()
+  "clientId": zod.uuid()
 })
 
 
 
 
 export const RotateCrmProjectContractKeyResponse = zod.object({
-  "clientId": zod.string().uuid(),
+  "clientId": zod.uuid(),
   "name": zod.string(),
   "tenantId": zod.string(),
   "allowedProjectIds": zod.array(zod.string()),
@@ -6413,11 +6413,11 @@ export const RotateCrmProjectContractKeyResponse = zod.object({
 
 export const RevokeCrmProjectContractKeyParams = zod.object({
   "projectId": zod.coerce.number().int().min(1),
-  "clientId": zod.coerce.string().uuid()
+  "clientId": zod.uuid()
 })
 
 export const RevokeCrmProjectContractKeyResponse = zod.object({
-  "clientId": zod.string().uuid(),
+  "clientId": zod.uuid(),
   "name": zod.string(),
   "tenantId": zod.string(),
   "allowedProjectIds": zod.array(zod.string()),
@@ -6437,7 +6437,7 @@ export const RevokeCrmProjectContractKeyResponse = zod.object({
  * @summary List geospatial governance service clients
  */
 export const ListGeospatialGovernanceClientsResponseItem = zod.object({
-  "clientId": zod.string().uuid(),
+  "clientId": zod.uuid(),
   "name": zod.string(),
   "tenantId": zod.string(),
   "allowedProjectIds": zod.array(zod.string()),
@@ -6480,7 +6480,7 @@ export const CreateGeospatialGovernanceClientBody = zod.object({
 
 
 export const CreateGeospatialGovernanceClientResponse = zod.object({
-  "clientId": zod.string().uuid(),
+  "clientId": zod.uuid(),
   "name": zod.string(),
   "tenantId": zod.string(),
   "allowedProjectIds": zod.array(zod.string()),
@@ -6502,14 +6502,14 @@ export const CreateGeospatialGovernanceClientResponse = zod.object({
  * @summary Rotate a geospatial governance service-client token
  */
 export const RotateGeospatialGovernanceClientParams = zod.object({
-  "clientId": zod.coerce.string().uuid()
+  "clientId": zod.uuid()
 })
 
 
 
 
 export const RotateGeospatialGovernanceClientResponse = zod.object({
-  "clientId": zod.string().uuid(),
+  "clientId": zod.uuid(),
   "name": zod.string(),
   "tenantId": zod.string(),
   "allowedProjectIds": zod.array(zod.string()),
@@ -6531,11 +6531,11 @@ export const RotateGeospatialGovernanceClientResponse = zod.object({
  * @summary Revoke a geospatial governance service client
  */
 export const RevokeGeospatialGovernanceClientParams = zod.object({
-  "clientId": zod.coerce.string().uuid()
+  "clientId": zod.uuid()
 })
 
 export const RevokeGeospatialGovernanceClientResponse = zod.object({
-  "clientId": zod.string().uuid(),
+  "clientId": zod.uuid(),
   "name": zod.string(),
   "tenantId": zod.string(),
   "allowedProjectIds": zod.array(zod.string()),
@@ -6606,7 +6606,7 @@ export const listGeospatialGovernanceEventsResponseItemsItemReceiptHashRegExp = 
 export const ListGeospatialGovernanceEventsResponse = zod.object({
   "items": zod.array(zod.object({
   "event": zod.object({
-  "eventId": zod.string().uuid(),
+  "eventId": zod.uuid(),
   "eventType": zod.enum(['source_asset', 'processing', 'derived_asset', 'review', 'model_revision', 'access_grant', 'access_revoke', 'release', 'export', 'defect']),
   "tenantId": zod.string().min(1).max(listGeospatialGovernanceEventsResponseItemsItemEventTenantIdMax),
   "projectId": zod.string().min(1).max(listGeospatialGovernanceEventsResponseItemsItemEventProjectIdMax),
@@ -6623,11 +6623,11 @@ export const ListGeospatialGovernanceEventsResponse = zod.object({
   "limitations": zod.array(zod.string().min(1).max(listGeospatialGovernanceEventsResponseItemsItemEventLimitationsItemMax)).max(listGeospatialGovernanceEventsResponseItemsItemEventLimitationsMax).optional()
 }).describe('Metadata-only event. Raw geometry, coordinates, imagery, and other raw geospatial payloads are not accepted.'),
   "receipt": zod.object({
-  "receiptId": zod.string().uuid(),
+  "receiptId": zod.uuid(),
   "replayed": zod.boolean(),
   "tenantId": zod.string(),
   "projectId": zod.string(),
-  "eventId": zod.string().uuid(),
+  "eventId": zod.uuid(),
   "eventType": zod.enum(['source_asset', 'processing', 'derived_asset', 'review', 'model_revision', 'access_grant', 'access_revoke', 'release', 'export', 'defect']),
   "payloadSha256": zod.string().regex(listGeospatialGovernanceEventsResponseItemsItemReceiptPayloadSha256RegExp),
   "predecessorHash": zod.string().regex(listGeospatialGovernanceEventsResponseItemsItemReceiptPredecessorHashRegExp).nullable(),
@@ -6689,7 +6689,7 @@ export const createGeospatialGovernanceEventBodyLimitationsMax = 50;
 
 
 export const CreateGeospatialGovernanceEventBody = zod.object({
-  "eventId": zod.string().uuid(),
+  "eventId": zod.uuid(),
   "eventType": zod.enum(['source_asset', 'processing', 'derived_asset', 'review', 'model_revision', 'access_grant', 'access_revoke', 'release', 'export', 'defect']),
   "tenantId": zod.string().min(1).max(createGeospatialGovernanceEventBodyTenantIdMax),
   "projectId": zod.string().min(1).max(createGeospatialGovernanceEventBodyProjectIdMax),
@@ -6712,11 +6712,11 @@ export const createGeospatialGovernanceEventResponseHashRegExp = new RegExp('^[a
 
 
 export const CreateGeospatialGovernanceEventResponse = zod.object({
-  "receiptId": zod.string().uuid(),
+  "receiptId": zod.uuid(),
   "replayed": zod.boolean(),
   "tenantId": zod.string(),
   "projectId": zod.string(),
-  "eventId": zod.string().uuid(),
+  "eventId": zod.uuid(),
   "eventType": zod.enum(['source_asset', 'processing', 'derived_asset', 'review', 'model_revision', 'access_grant', 'access_revoke', 'release', 'export', 'defect']),
   "payloadSha256": zod.string().regex(createGeospatialGovernanceEventResponsePayloadSha256RegExp),
   "predecessorHash": zod.string().regex(createGeospatialGovernanceEventResponsePredecessorHashRegExp).nullable(),
@@ -6731,7 +6731,7 @@ export const CreateGeospatialGovernanceEventResponse = zod.object({
  * @summary Get an event and its receipt
  */
 export const GetGeospatialGovernanceEventParams = zod.object({
-  "eventId": zod.coerce.string().uuid()
+  "eventId": zod.uuid()
 })
 
 export const getGeospatialGovernanceEventHeaderXGPKeyIdMax = 128;
@@ -6783,7 +6783,7 @@ export const getGeospatialGovernanceEventResponseReceiptHashRegExp = new RegExp(
 
 export const GetGeospatialGovernanceEventResponse = zod.object({
   "event": zod.object({
-  "eventId": zod.string().uuid(),
+  "eventId": zod.uuid(),
   "eventType": zod.enum(['source_asset', 'processing', 'derived_asset', 'review', 'model_revision', 'access_grant', 'access_revoke', 'release', 'export', 'defect']),
   "tenantId": zod.string().min(1).max(getGeospatialGovernanceEventResponseEventTenantIdMax),
   "projectId": zod.string().min(1).max(getGeospatialGovernanceEventResponseEventProjectIdMax),
@@ -6800,11 +6800,11 @@ export const GetGeospatialGovernanceEventResponse = zod.object({
   "limitations": zod.array(zod.string().min(1).max(getGeospatialGovernanceEventResponseEventLimitationsItemMax)).max(getGeospatialGovernanceEventResponseEventLimitationsMax).optional()
 }).describe('Metadata-only event. Raw geometry, coordinates, imagery, and other raw geospatial payloads are not accepted.'),
   "receipt": zod.object({
-  "receiptId": zod.string().uuid(),
+  "receiptId": zod.uuid(),
   "replayed": zod.boolean(),
   "tenantId": zod.string(),
   "projectId": zod.string(),
-  "eventId": zod.string().uuid(),
+  "eventId": zod.uuid(),
   "eventType": zod.enum(['source_asset', 'processing', 'derived_asset', 'review', 'model_revision', 'access_grant', 'access_revoke', 'release', 'export', 'defect']),
   "payloadSha256": zod.string().regex(getGeospatialGovernanceEventResponseReceiptPayloadSha256RegExp),
   "predecessorHash": zod.string().regex(getGeospatialGovernanceEventResponseReceiptPredecessorHashRegExp).nullable(),
@@ -6851,10 +6851,10 @@ export const createGeospatialGovernanceDeliveryBodyLimitationsMax = 50;
 
 
 export const CreateGeospatialGovernanceDeliveryBody = zod.object({
-  "eventId": zod.string().uuid(),
-  "receiptId": zod.string().uuid(),
+  "eventId": zod.uuid(),
+  "receiptId": zod.uuid(),
   "receiptHash": zod.string().regex(createGeospatialGovernanceDeliveryBodyReceiptHashRegExp),
-  "codecReceiptId": zod.string().uuid().optional(),
+  "codecReceiptId": zod.uuid().optional(),
   "codecReceiptHash": zod.string().regex(createGeospatialGovernanceDeliveryBodyCodecReceiptHashRegExp).optional().describe('Persisted codec compressed SHA-256 metadata hash.'),
   "idempotencyKey": zod.string().min(1).max(createGeospatialGovernanceDeliveryBodyIdempotencyKeyMax),
   "evidenceReferences": zod.array(zod.string().min(1).max(createGeospatialGovernanceDeliveryBodyEvidenceReferencesItemMax)).max(createGeospatialGovernanceDeliveryBodyEvidenceReferencesMax).optional(),
@@ -6867,14 +6867,14 @@ export const createGeospatialGovernanceDeliveryResponseCodecReceiptHashRegExp = 
 
 
 export const CreateGeospatialGovernanceDeliveryResponse = zod.object({
-  "deliveryId": zod.string().uuid(),
+  "deliveryId": zod.uuid(),
   "status": zod.literal("ACCEPTED"),
   "replayed": zod.boolean(),
-  "governanceActionReceiptId": zod.number().int().min(1),
-  "eventId": zod.string().uuid(),
-  "receiptId": zod.string().uuid(),
+  "governanceActionReceiptId": zod.int().min(1),
+  "eventId": zod.uuid(),
+  "receiptId": zod.uuid(),
   "receiptHash": zod.string().regex(createGeospatialGovernanceDeliveryResponseReceiptHashRegExp),
-  "codecReceiptId": zod.string().uuid().optional(),
+  "codecReceiptId": zod.uuid().optional(),
   "codecReceiptHash": zod.string().regex(createGeospatialGovernanceDeliveryResponseCodecReceiptHashRegExp).optional(),
   "acceptedAt": zod.date(),
   "disclaimer": zod.string()
@@ -6915,7 +6915,7 @@ export const roundTripGeospatialGovernanceCodecBodyDataMax = 262144;
 export const RoundTripGeospatialGovernanceCodecBody = zod.object({
   "tenantId": zod.string().min(1).max(roundTripGeospatialGovernanceCodecBodyTenantIdMax),
   "projectId": zod.string().min(1).max(roundTripGeospatialGovernanceCodecBodyProjectIdMax),
-  "requestId": zod.string().uuid(),
+  "requestId": zod.uuid(),
   "label": zod.string().min(1).max(roundTripGeospatialGovernanceCodecBodyLabelMax).optional(),
   "encoding": zod.enum(['utf8', 'base64']),
   "data": zod.string().max(roundTripGeospatialGovernanceCodecBodyDataMax).describe('UTF-8 text or base64 input. The complete serialized request body is limited to 256 KiB, so clients must leave space for JSON fields and escaping.')
@@ -6936,19 +6936,19 @@ export const roundTripGeospatialGovernanceCodecResponseDecodedSha256RegExp = new
 
 
 export const RoundTripGeospatialGovernanceCodecResponse = zod.object({
-  "requestId": zod.string().uuid(),
+  "requestId": zod.uuid(),
   "tenantId": zod.string(),
   "projectId": zod.string(),
   "algorithm": zod.literal("NC2-LZ77").describe('Exact codec algorithm identifier.'),
   "codecFingerprint": zod.string().regex(roundTripGeospatialGovernanceCodecResponseCodecFingerprintRegExp),
-  "originalBytes": zod.number().int().min(roundTripGeospatialGovernanceCodecResponseOriginalBytesMin).max(roundTripGeospatialGovernanceCodecResponseOriginalBytesMax),
-  "compressedBytes": zod.number().int().min(roundTripGeospatialGovernanceCodecResponseCompressedBytesMin).max(roundTripGeospatialGovernanceCodecResponseCompressedBytesMax),
+  "originalBytes": zod.int().min(roundTripGeospatialGovernanceCodecResponseOriginalBytesMin).max(roundTripGeospatialGovernanceCodecResponseOriginalBytesMax),
+  "compressedBytes": zod.int().min(roundTripGeospatialGovernanceCodecResponseCompressedBytesMin).max(roundTripGeospatialGovernanceCodecResponseCompressedBytesMax),
   "ratio": zod.number().min(roundTripGeospatialGovernanceCodecResponseRatioMin),
   "sourceSha256": zod.string().regex(roundTripGeospatialGovernanceCodecResponseSourceSha256RegExp),
   "compressedSha256": zod.string().regex(roundTripGeospatialGovernanceCodecResponseCompressedSha256RegExp),
   "decodedSha256": zod.string().regex(roundTripGeospatialGovernanceCodecResponseDecodedSha256RegExp),
   "roundTripEqual": zod.literal(true).describe('Required true for a successful response.'),
-  "receiptId": zod.string().uuid(),
+  "receiptId": zod.uuid(),
   "receivedAt": zod.date(),
   "disclaimer": zod.string().describe('Codec integrity only; this response makes no compliance determination and does not establish spatial correctness.')
 }).describe('A successful response always proves byte-for-byte equality of the decoded payload only.')
@@ -6969,7 +6969,7 @@ export const ListFrameworkNativeSourcesResponseItem = zod.object({
   "sourceId": zod.enum(['cmmc-l1-hub', 'nist-ai-rmf-hub', 'nist800171r3-hub', 'iec62443-3-3-hub']),
   "status": zod.enum(['CONNECTED_NO_EVIDENCE', 'CONNECTED_WITH_EVIDENCE', 'DEGRADED']),
   "score": zod.number().min(listFrameworkNativeSourcesResponseScoreMin).max(listFrameworkNativeSourcesResponseScoreMax).nullable(),
-  "evidenceCount": zod.number().int().min(listFrameworkNativeSourcesResponseEvidenceCountMin),
+  "evidenceCount": zod.int().min(listFrameworkNativeSourcesResponseEvidenceCountMin),
   "checkedAt": zod.date(),
   "disclaimer": zod.string().describe('Connectivity and operator-supplied evidence status only; never a certification, attestation, or compliance determination.')
 })
@@ -6995,7 +6995,7 @@ export const GetFrameworkNativeSourceStatusResponse = zod.object({
   "sourceId": zod.enum(['cmmc-l1-hub', 'nist-ai-rmf-hub', 'nist800171r3-hub', 'iec62443-3-3-hub']),
   "status": zod.enum(['CONNECTED_NO_EVIDENCE', 'CONNECTED_WITH_EVIDENCE', 'DEGRADED']),
   "score": zod.number().min(getFrameworkNativeSourceStatusResponseScoreMin).max(getFrameworkNativeSourceStatusResponseScoreMax).nullable(),
-  "evidenceCount": zod.number().int().min(getFrameworkNativeSourceStatusResponseEvidenceCountMin),
+  "evidenceCount": zod.int().min(getFrameworkNativeSourceStatusResponseEvidenceCountMin),
   "checkedAt": zod.date(),
   "disclaimer": zod.string().describe('Connectivity and operator-supplied evidence status only; never a certification, attestation, or compliance determination.')
 })
@@ -7087,7 +7087,7 @@ export const createDcglRegulatoryCalculationRunBodyInputAreaCm2Max = 1000000000;
 
 
 export const CreateDcglRegulatoryCalculationRunBody = zod.object({
-  "idempotencyKey": zod.string().uuid(),
+  "idempotencyKey": zod.uuid(),
   "siteLabel": zod.string().min(1).max(createDcglRegulatoryCalculationRunBodySiteLabelMax),
   "surveyUnitLabel": zod.string().min(1).max(createDcglRegulatoryCalculationRunBodySurveyUnitLabelMax),
   "regulationEditionOrAsOf": zod.string().min(1).max(createDcglRegulatoryCalculationRunBodyRegulationEditionOrAsOfMax),
@@ -7113,8 +7113,8 @@ export const createDcglRegulatoryCalculationRunResponseRunReceiptDigestRegExp = 
 export const CreateDcglRegulatoryCalculationRunResponse = zod.object({
   "idempotent": zod.boolean(),
   "run": zod.object({
-  "runId": zod.string().uuid(),
-  "actorEmail": zod.string().email(),
+  "runId": zod.uuid(),
+  "actorEmail": zod.email(),
   "createdAt": zod.date(),
   "status": zod.enum(['SCREENING_ONLY_NOT_RELEASE_AUTHORIZATION']),
   "calculationVersion": zod.string(),
@@ -7149,8 +7149,8 @@ export const listMyDcglRegulatoryCalculationRunsResponseRunsItemReceiptDigestReg
 
 export const ListMyDcglRegulatoryCalculationRunsResponse = zod.object({
   "runs": zod.array(zod.object({
-  "runId": zod.string().uuid(),
-  "actorEmail": zod.string().email(),
+  "runId": zod.uuid(),
+  "actorEmail": zod.email(),
   "createdAt": zod.date(),
   "status": zod.enum(['SCREENING_ONLY_NOT_RELEASE_AUTHORIZATION']),
   "calculationVersion": zod.string(),
@@ -7169,7 +7169,7 @@ export const ListMyDcglRegulatoryCalculationRunsResponse = zod.object({
  * @summary Get one DCGL screening run belonging to the authenticated user (owner-scoped)
  */
 export const GetMyDcglRegulatoryCalculationRunParams = zod.object({
-  "runId": zod.coerce.string().uuid()
+  "runId": zod.uuid()
 })
 
 export const getMyDcglRegulatoryCalculationRunResponseInputHashRegExp = new RegExp('^[a-f0-9]{64}$');
@@ -7179,8 +7179,8 @@ export const getMyDcglRegulatoryCalculationRunResponseReceiptDigestRegExp = new 
 
 
 export const GetMyDcglRegulatoryCalculationRunResponse = zod.object({
-  "runId": zod.string().uuid(),
-  "actorEmail": zod.string().email(),
+  "runId": zod.uuid(),
+  "actorEmail": zod.email(),
   "createdAt": zod.date(),
   "status": zod.enum(['SCREENING_ONLY_NOT_RELEASE_AUTHORIZATION']),
   "calculationVersion": zod.string(),
@@ -7207,7 +7207,7 @@ export const GetOTComplyReadObservationQueryParams = zod.object({
 
 export const GetOTComplyReadObservationResponse = zod.object({
   "ok": zod.boolean().optional(),
-  "projectId": zod.number().int(),
+  "projectId": zod.int(),
   "clientId": zod.string(),
   "observation": zod.record(zod.string(), zod.unknown()).nullable().describe('Sanitized endpoint status, body classification, byte count and canonical metadata checksum. Never contains credentials, provider document bodies, or provider approval claims.'),
   "outboundBoundary": zod.object({
@@ -7226,12 +7226,12 @@ export const GetOTComplyReadObservationResponse = zod.object({
 
 
 export const CheckOTComplyReadObservationBody = zod.object({
-  "projectId": zod.number().int().min(1)
+  "projectId": zod.int().min(1)
 })
 
 export const CheckOTComplyReadObservationResponse = zod.object({
   "ok": zod.boolean().optional(),
-  "projectId": zod.number().int(),
+  "projectId": zod.int(),
   "clientId": zod.string(),
   "observation": zod.record(zod.string(), zod.unknown()).nullable().describe('Sanitized endpoint status, body classification, byte count and canonical metadata checksum. Never contains credentials, provider document bodies, or provider approval claims.'),
   "outboundBoundary": zod.object({
@@ -7255,8 +7255,8 @@ export const ListGuardianGovernorProposalsQueryParams = zod.object({
 export const ListGuardianGovernorProposalsResponse = zod.object({
   "ok": zod.boolean(),
   "proposals": zod.array(zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "proposalId": zod.string(),
   "agentId": zod.string(),
   "toolId": zod.string(),
@@ -7264,14 +7264,14 @@ export const ListGuardianGovernorProposalsResponse = zod.object({
   "payload": zod.unknown(),
   "payloadHash": zod.string(),
   "policyDigest": zod.string(),
-  "policyVersion": zod.number().int(),
+  "policyVersion": zod.int(),
   "approvalRequired": zod.boolean(),
   "approvalGranted": zod.boolean().optional().describe('A retained approval matches the exact proposal binding; not proof of current execution eligibility'),
   "leaseId": zod.string(),
   "leaseExpiresAt": zod.date(),
   "state": zod.enum(['pending', 'executing', 'executed', 'denied', 'expired', 'invalidated', 'failed']),
   "resultJson": zod.unknown().optional(),
-  "executionReceiptId": zod.number().int().nullish(),
+  "executionReceiptId": zod.int().nullish(),
   "executionReceiptHash": zod.string().nullish(),
   "executingAt": zod.date().nullish(),
   "createdAt": zod.date()
@@ -7290,7 +7290,7 @@ export const createGuardianGovernorProposalBodyAgentIdMax = 120;
 
 
 export const CreateGuardianGovernorProposalBody = zod.object({
-  "projectId": zod.number().int().min(1),
+  "projectId": zod.int().min(1),
   "proposalId": zod.string().min(1).max(createGuardianGovernorProposalBodyProposalIdMax),
   "agentId": zod.string().min(1).max(createGuardianGovernorProposalBodyAgentIdMax),
   "toolId": zod.enum(['echo.record', 'hash.sha256']),
@@ -7301,8 +7301,8 @@ export const CreateGuardianGovernorProposalBody = zod.object({
 export const CreateGuardianGovernorProposalResponse = zod.object({
   "ok": zod.boolean(),
   "proposal": zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "proposalId": zod.string(),
   "agentId": zod.string(),
   "toolId": zod.string(),
@@ -7310,14 +7310,14 @@ export const CreateGuardianGovernorProposalResponse = zod.object({
   "payload": zod.unknown(),
   "payloadHash": zod.string(),
   "policyDigest": zod.string(),
-  "policyVersion": zod.number().int(),
+  "policyVersion": zod.int(),
   "approvalRequired": zod.boolean(),
   "approvalGranted": zod.boolean().optional().describe('A retained approval matches the exact proposal binding; not proof of current execution eligibility'),
   "leaseId": zod.string(),
   "leaseExpiresAt": zod.date(),
   "state": zod.enum(['pending', 'executing', 'executed', 'denied', 'expired', 'invalidated', 'failed']),
   "resultJson": zod.unknown().optional(),
-  "executionReceiptId": zod.number().int().nullish(),
+  "executionReceiptId": zod.int().nullish(),
   "executionReceiptHash": zod.string().nullish(),
   "executingAt": zod.date().nullish(),
   "createdAt": zod.date()
@@ -7334,23 +7334,23 @@ export const approveGuardianGovernorProposalBodyProposalIdMax = 120;
 
 
 export const ApproveGuardianGovernorProposalBody = zod.object({
-  "projectId": zod.number().int().min(1),
+  "projectId": zod.int().min(1),
   "proposalId": zod.string().min(1).max(approveGuardianGovernorProposalBodyProposalIdMax)
 })
 
 export const ApproveGuardianGovernorProposalResponse = zod.object({
   "ok": zod.boolean(),
   "approval": zod.object({
-  "id": zod.number().int(),
-  "projectId": zod.number().int(),
+  "id": zod.int(),
+  "projectId": zod.int(),
   "proposalId": zod.string(),
   "agentId": zod.string(),
   "toolId": zod.string(),
   "action": zod.string(),
   "payloadHash": zod.string(),
   "policyDigest": zod.string(),
-  "policyVersion": zod.number().int(),
-  "receiptId": zod.number().int(),
+  "policyVersion": zod.int(),
+  "receiptId": zod.int(),
   "createdAt": zod.date()
 }),
   "leaseExpiresAt": zod.date(),
@@ -7369,7 +7369,7 @@ export const executeGuardianGovernorValidationBodyLeaseIdMax = 120;
 
 
 export const ExecuteGuardianGovernorValidationBody = zod.object({
-  "projectId": zod.number().int().min(1),
+  "projectId": zod.int().min(1),
   "proposalId": zod.string().min(1).max(executeGuardianGovernorValidationBodyProposalIdMax),
   "leaseId": zod.string().min(1).max(executeGuardianGovernorValidationBodyLeaseIdMax),
   "payload": zod.unknown().describe('Must match the stored canonical payload hash exactly')
@@ -7379,7 +7379,7 @@ export const ExecuteGuardianGovernorValidationResponse = zod.object({
   "ok": zod.boolean(),
   "result": zod.unknown(),
   "leaseId": zod.string(),
-  "executionReceiptId": zod.number().int(),
+  "executionReceiptId": zod.int(),
   "executionReceiptHash": zod.string()
 })
 
@@ -7404,21 +7404,21 @@ export const qualifyNuclearEvidenceCollectionBodyRequirementIdMax = 900719925474
 
 
 export const QualifyNuclearEvidenceCollectionBody = zod.object({
-  "projectId": zod.number().int().min(1).max(qualifyNuclearEvidenceCollectionBodyProjectIdMax),
+  "projectId": zod.int().min(1).max(qualifyNuclearEvidenceCollectionBodyProjectIdMax),
   "system": zod.string().min(1).max(qualifyNuclearEvidenceCollectionBodySystemMax),
   "asset": zod.string().min(1).max(qualifyNuclearEvidenceCollectionBodyAssetMax),
   "controlCandidate": zod.string().min(1).max(qualifyNuclearEvidenceCollectionBodyControlCandidateMax),
   "sourceClass": zod.enum(['cmmc-collector', 'site-command-center-cm', 'nucleus-field', 'pi-telemetry-v1', 'governance-approval', 'verified-legal-audit-pack', 'calculator', 'fpe', 'advisory-ai']),
   "sourceRecord": zod.string().min(1).max(qualifyNuclearEvidenceCollectionBodySourceRecordMax),
-  "pilotSystemId": zod.number().int().min(1).max(qualifyNuclearEvidenceCollectionBodyPilotSystemIdMax).optional(),
-  "requirementId": zod.number().int().min(1).max(qualifyNuclearEvidenceCollectionBodyRequirementIdMax).optional()
+  "pilotSystemId": zod.int().min(1).max(qualifyNuclearEvidenceCollectionBodyPilotSystemIdMax).optional(),
+  "requirementId": zod.int().min(1).max(qualifyNuclearEvidenceCollectionBodyRequirementIdMax).optional()
 })
 
 export const QualifyNuclearEvidenceCollectionResponse = zod.object({
   "schema": zod.literal("nuclear-evidence-collection-qualification/v1"),
-  "projectId": zod.number().int(),
-  "pilotSystemId": zod.number().int(),
-  "requirementId": zod.number().int(),
+  "projectId": zod.int(),
+  "pilotSystemId": zod.int(),
+  "requirementId": zod.int(),
   "checkedAt": zod.date(),
   "state": zod.enum(['READY_TO_SUBMIT', 'BLOCKED']),
   "sourceClass": zod.string(),
@@ -7449,7 +7449,7 @@ export const GetEngineeringReceiverQualificationParams = zod.object({
 export const GetEngineeringReceiverQualificationResponse = zod.object({
   "qualification": zod.union([zod.object({
   "schema": zod.enum(['gp-engineering-receiver-qualification/v1']),
-  "projectId": zod.number().int(),
+  "projectId": zod.int(),
   "checkedAt": zod.date(),
   "contractVersion": zod.enum(['gp-engineering-evidence/v1']),
   "state": zod.enum(['BLOCKED', 'CONTRACT_CONFIRMED_AWAITING_CUSTODY']),
@@ -7465,7 +7465,7 @@ export const GetEngineeringReceiverQualificationResponse = zod.object({
   "decisionAdmission": zod.enum(['NOT_AUTHORIZED']),
   "nextStep": zod.string()
 }),zod.null()]),
-  "receiptId": zod.number().int().nullable()
+  "receiptId": zod.int().nullable()
 })
 
 
@@ -7488,7 +7488,7 @@ export const QualifyEngineeringEvidenceReceiverBody = zod.object({
 export const QualifyEngineeringEvidenceReceiverResponse = zod.object({
   "qualification": zod.union([zod.object({
   "schema": zod.enum(['gp-engineering-receiver-qualification/v1']),
-  "projectId": zod.number().int(),
+  "projectId": zod.int(),
   "checkedAt": zod.date(),
   "contractVersion": zod.enum(['gp-engineering-evidence/v1']),
   "state": zod.enum(['BLOCKED', 'CONTRACT_CONFIRMED_AWAITING_CUSTODY']),
@@ -7504,5 +7504,5 @@ export const QualifyEngineeringEvidenceReceiverResponse = zod.object({
   "decisionAdmission": zod.enum(['NOT_AUTHORIZED']),
   "nextStep": zod.string()
 }),zod.null()]),
-  "receiptId": zod.number().int().nullable()
+  "receiptId": zod.int().nullable()
 })

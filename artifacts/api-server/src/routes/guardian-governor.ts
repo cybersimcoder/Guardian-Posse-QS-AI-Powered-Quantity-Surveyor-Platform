@@ -90,7 +90,7 @@ async function projectTransition(req: any, args: Parameters<typeof appendTransit
 }
 
 router.post("/agents", async (req, res): Promise<void> => {
-  const parsed = z.object({ ...scope.shape, agentId: id, metadata: z.record(z.unknown()).optional() }).strict().safeParse(req.body);
+  const parsed = z.object({ ...scope.shape, agentId: id, metadata: z.record(z.string(), z.unknown()).optional() }).strict().safeParse(req.body);
   if (!parsed.success) { invalid(res, parsed.error); return; }
   try {
     if (JSON.stringify(parsed.data.metadata ?? {}).length > 20_000) { res.status(400).json({ ok: false, error: "metadata too large" }); return; }

@@ -34,6 +34,7 @@
 # before creating it.
 
 set -euo pipefail
+export PATH="${PATH:-}:/usr/bin:/bin:/usr/sbin:/sbin"
 
 # FULL_HUB_DISPATCH_BEGIN
 # Explicit selection only: existing generic install/repair behavior is unchanged.
@@ -163,6 +164,12 @@ fi
 # 1. Node + pnpm
 # ---------------------------------------------------------------------------
 bold "1. Checking Node.js and pnpm"
+if [ "$(uname -s)" = Darwin ]; then
+  source "$REPO_ROOT/scripts/offline/lib/mac-prerequisites.sh"
+  gp_mac_bootstrap_toolchain "$STRICT_OFFLINE" "$UPDATE_URL_ONLY" || die "Mac prerequisite provisioning did not complete."
+  [ "$UPDATE_URL_ONLY" = 1 ] || gp_mac_ensure_build_tools "$STRICT_OFFLINE" ||
+    die "Apple build prerequisites did not complete."
+fi
 if ! command -v node >/dev/null 2>&1; then
   die "Node.js not found. Install Node.js 20+ (https://nodejs.org) and re-run this script."
 fi

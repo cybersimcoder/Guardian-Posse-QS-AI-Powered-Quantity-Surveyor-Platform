@@ -75,6 +75,24 @@ as incomplete instead of adding unrestricted authentication bypasses.
 
 ## Consolidate field lessons into recurring installation checks
 
+## Primary Hub choices and installation discovery
+
+MacBook Pro with the retained decoder is the primary Hub design. Mac mini /
+Mac Studio-style customer hardware uses the same Mac installation family.
+Windows and Linux are expected platform-specific installation paths. Kojie Hub
+must make primary Hub scripts, existing Pi 1/Pi 2, product downloads and numbered
+online/offline instructions easy to find together, separate from advanced tools.
+
+**Why:** The user clarified this product scope after the command center became
+too crowded to find the installation path quickly.
+
+**How to apply:** Preserve existing working systems and authorization boundaries.
+Pair automated missing-dependency installation with versioned SOP/checklist and
+configuration-management evidence; do not equate listed hardware or installer
+completion with actual target acceptance.
+
+## Recurring field-installation checks
+
 Confirmed installation defects should become shared scripted checks and
 regressions, with one agent-readable workflow covering the Mac Hub and the
 existing two Pi roles. A sequence of new one-off Terminal repairs is not the

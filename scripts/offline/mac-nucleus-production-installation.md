@@ -10,7 +10,7 @@ acceptance separate.
 
 ## Maintained source propagation
 
-- `install-mac-hub.sh` requires existing Node 22+ and pnpm 10.26.1, disables
+- `install-mac-hub.sh` selects or provisions scoped Node 22+ and pnpm 10.26.1 online, disables
   workspace hooks early, freezes both online/offline dependency installation,
   forbids blanket dependency-hook approval, checks native esbuild and runs the
   Sovereign release build (including the Mac/Nucleus regression gate, SDK,

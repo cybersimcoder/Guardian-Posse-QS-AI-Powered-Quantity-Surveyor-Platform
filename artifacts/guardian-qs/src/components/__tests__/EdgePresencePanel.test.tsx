@@ -6,6 +6,9 @@ let currentAccount = { userId: "account-a", userEmail: "a@example.test", isLoade
 vi.mock("@/lib/authContext", () => ({
   useAuth: () => currentAccount,
 }));
+vi.mock("@/lib/hub-auth-mode", () => ({
+  hubAuth: { local: true, error: null },
+}));
 
 const reply = (status: number, body: unknown) => ({
   ok: status >= 200 && status < 300,
@@ -16,6 +19,7 @@ const reply = (status: number, body: unknown) => ({
 afterEach(() => {
   cleanup();
   localStorage.removeItem("gp_token");
+  localStorage.removeItem("platform_token");
   currentAccount = { userId: "account-a", userEmail: "a@example.test", isLoaded: true, isSignedIn: true, apiSessionStatus: "ready" };
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -52,7 +56,7 @@ describe("Mac Mini Edge presence", () => {
   });
 
   it("sends the platform Hub bearer token while preserving cookie authentication", async () => {
-    localStorage.setItem("gp_token", "local-platform-session");
+    localStorage.setItem("platform_token", "local-platform-session");
     const request = vi.fn(async () => reply(200, { nodes: [] }));
     vi.stubGlobal("fetch", request);
     render(<EdgePresencePanel />);
@@ -132,7 +136,7 @@ describe("Mac Mini Edge presence", () => {
   });
 
   it("does not query the new account with the previous account's stored Hub token", async () => {
-    localStorage.setItem("gp_token", "account-a-token");
+    localStorage.setItem("platform_token", "account-a-token");
     const request = vi.fn(async () => reply(200, { nodes: [
       { node_id: "private-edge-a", role: "edge", status: "online", last_seen: new Date().toISOString() },
     ] }));
@@ -144,7 +148,7 @@ describe("Mac Mini Edge presence", () => {
     expect(screen.queryByTestId("edge-node-private-edge-a")).toBeNull();
     expect(screen.getByTestId("status-edge-error").textContent).toMatch(/fresh Hub token after account changes/);
     expect(request).toHaveBeenCalledTimes(1);
-    localStorage.setItem("gp_token", "account-b-token");
+    localStorage.setItem("platform_token", "account-b-token");
     request.mockResolvedValueOnce(reply(200, { nodes: [] }));
     view.rerender(<EdgePresencePanel />);
     await waitFor(() => expect(screen.getByTestId("status-edge-presence").textContent).toMatch(/Edge absent/));
@@ -152,7 +156,7 @@ describe("Mac Mini Edge presence", () => {
   });
 
   it("issues a one-time ticket for the exact node ID, copies once, and hides the credential", async () => {
-    localStorage.setItem("gp_token", "hub-session");
+    localStorage.setItem("platform_token", "hub-session");
     const request = vi.fn(async (url: string, _options?: RequestInit) => url.endsWith("/pairing-tickets")
       ? reply(200, { pairingCredential: "single-use-secret", expiresAt: new Date(Date.now() + 5 * 60_000).toISOString() })
       : reply(200, { nodes: [] }));
@@ -169,7 +173,7 @@ describe("Mac Mini Edge presence", () => {
     expect(options!.credentials).toBe("include");
     expect(options!.headers).toEqual(expect.objectContaining({ Authorization: "Bearer hub-session", "Content-Type": "application/json" }));
     expect(JSON.parse(options!.body as string)).toEqual({ nodeId: "mac-mini-c2" });
-    expect(localStorage.getItem("gp_token")).toBe("hub-session");
+    expect(localStorage.getItem("platform_token")).toBe("hub-session");
     fireEvent.click(screen.getByTestId("button-copy-edge-pairing"));
     await waitFor(() => expect(screen.queryByTestId("text-edge-pairing-credential")).toBeNull());
     expect(writeText).toHaveBeenCalledOnce();

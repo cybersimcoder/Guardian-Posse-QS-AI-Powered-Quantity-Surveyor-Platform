@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getApiBase } from "@/lib/api";
 import { FullHubOperationsGuide } from "./FullHubOperationsGuide";
+import { InstallationStart } from "./InstallationStart";
+import { useLocation } from "wouter";
 
 type Delivery = {
   schema: string;
@@ -47,6 +49,18 @@ export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
     <p>Use the maintained installer from a reviewed, complete source checkout. It selects local
       authentication and full-platform startup. No Clerk key or cloud sign-in is required for
       supported local workflows. This replaces the older Node 20/nginx bootstrap for this path.</p>
+    <div data-testid="full-hub-prerequisite-automation" className="rounded-lg border border-slate-700 p-3 space-y-2">
+      <h4 className="font-semibold text-emerald-300">Prerequisites are scripted</h4>
+      <p>Online Mac installation provisions missing Homebrew, Apple build tools, Node.js 22+,
+        pinned user-scoped pnpm 10.26.1, PostgreSQL and Ollama. Compatible existing tools
+        are reused; global Node links and shell profiles are not replaced.
+        Approve native macOS or administrator prompts when requested.</p>
+      <p>For a disconnected installation, prepare this same Mac and checkout while connected:</p>
+      <pre className="overflow-x-auto rounded bg-slate-950 p-2">bash scripts/offline/prepare-mac-hub-offline.sh</pre>
+      <p>Then use <code>install.sh --full-hub --strict-offline</code>. Missing offline prerequisites
+        remain explicit blockers, never permission for a network fallback. Preparation is not installation
+        or production acceptance. The downloadable guide contains the numbered SOP and configuration-management checklist.</p>
+    </div>
     <div data-testid="full-hub-script-selection" className="rounded-lg border border-slate-700 p-3 space-y-2">
       <h4 className="font-semibold text-emerald-300">Which script should I use?</h4>
       <p>The maintained full Mac installer is <code>scripts/offline/install-mac-hub.sh</code>.
@@ -78,8 +92,9 @@ bash scripts/offline/install.sh --full-hub --help`}</pre>
         <a className="text-emerald-300 underline" href={`${endpoint}/SHA256SUMS`} download>SHA-256 checksums</a>
       </div>
       <ol className="list-decimal space-y-3 pl-5">
-        <li>Stage the approved source separately. Confirm Node.js 22+, pnpm 10.26.1,
-          native prerequisites, reviewed recovery and source identity.</li>
+        <li>Stage the approved source separately. Confirm the target, source identity,
+          recovery approval and online/offline mode. The online installer provisions missing prerequisites;
+          disconnected targets use the connected preparation step first.</li>
         <li>Compare the installer bytes in that source checkout with the download metadata:
           <pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-2">shasum -a 256 scripts/offline/install-mac-hub.sh</pre>
           <p className="mt-1 break-all font-mono text-[10px]">
@@ -107,10 +122,14 @@ bash scripts/offline/install.sh --full-hub --help`}</pre>
 
 /** Public, read-only installation information; never a private Kojie identity bypass. */
 export function FullHubInstallPage() {
+  const [, setLocation] = useLocation();
   return <main className="mx-auto max-w-4xl space-y-6 px-6 py-10">
     <h1 className="text-3xl font-semibold">Full Hub installation</h1>
     <p className="text-sm text-slate-400">KojieHub-linked applications and existing Pis.
       Installation tools and checks are available without granting access to personal command-center records.</p>
-    <FullHubInstallFlow apiBase={getApiBase()} />
+    <InstallationStart
+      onOpenAdvanced={() => setLocation("/kojie?workspace=pi-scripts")}
+      macFlow={<FullHubInstallFlow apiBase={getApiBase()} />}
+    />
   </main>;
 }

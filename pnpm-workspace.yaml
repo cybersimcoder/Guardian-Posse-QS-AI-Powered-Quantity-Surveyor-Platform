@@ -42,7 +42,7 @@ catalog:
   vite: ^7.3.7
   wouter: ^3.3.5
   z3-solver: ^4.15.0
-  zod: ^3.25.76
+  zod: 4.6.7
 
 minimumReleaseAge: 1440
 

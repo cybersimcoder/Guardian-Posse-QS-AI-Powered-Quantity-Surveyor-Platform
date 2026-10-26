@@ -1,5 +1,50 @@
 # Guardian Posse — consolidated native installation and activation
 
+## Browser entry points and navigation checks
+
+Kojie Hub's primary installation scope is **MacBook Pro with the retained
+Nucleus decoder**, with **Mac mini / Mac Studio-style** customer hardware using
+the same maintained Mac path. Windows and Linux remain explicit platform-specific
+installation choices, not claims of equivalent Mac full-platform qualification.
+Keep Hub choices, existing Pi 1/Pi 2 scripts, product downloads and online/offline
+SOPs together; keep operational diagnostics separate from the starting path.
+
+The numbered Mac operator SOP and configuration-management record are maintained
+in `docs/offline-edition/FULL_HUB_INSTALL.md` and delivered by the Full Hub
+installation page's guide download. The online installer now provisions missing
+Homebrew, Apple build tools and a scoped Node/pnpm pair; PostgreSQL/Ollama remain
+scripted native dependencies. Compatible tools and global links are preserved.
+For a same-Mac disconnected install, run
+`bash scripts/offline/prepare-mac-hub-offline.sh` while connected, then
+`bash scripts/offline/install.sh --full-hub --strict-offline`.
+Cold disconnected targets without approved prerequisites remain BLOCKED.
+Preparation, installation, read-only verification and production acceptance are
+distinct checklist stages; retain actual versions, source pins and review evidence.
+
+In the hosted Grid, **Tools → Install & Setup** links to the root-mounted
+Guardian QS pages:
+
+- **Full Hub Install & Verify:** `/full-hub-install` (public installation guidance).
+- **Desktop Agent Setup:** `/sovereign-desktop-agent` (existing account/session
+  requirements still apply).
+
+The featured Full Hub link uses the same installation page. `/kojie-hub` and
+`/lsoa` are not frontend setup routes. Do not confuse the valid `/api/kojie-hub`
+backend namespace with a browser page, or prepend the Grid artifact path to
+these QS destinations. Cross-app entries must use ordinary navigation anchors.
+On a native installation with separate frontend listeners, use the actual QS
+frontend origin and port; the agent's Hub API address is a separate setting.
+
+Run the shared navigation regression before source promotion:
+
+```sh
+pnpm --filter @workspace/guardianposse-grid exec vitest run src/components/__tests__/Header.navigation.contract.test.ts
+```
+
+It checks installation links against the real QS route declarations. A page
+loading, an available link, or a passing source check does not establish native
+installation, enrollment, release signing, or hardware acceptance.
+
 This is the operator/agent entry point for the Mac Hub, existing Sovereign Pi 1,
 existing pentesting Pi 2, and their combined observation profile.
 The machine-readable authority for profile names, stages and acceptance gates is

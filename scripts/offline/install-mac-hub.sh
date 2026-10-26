@@ -49,8 +49,8 @@
 #                        Pis are optional; this does not authorize scans/changes.
 #
 #  What this script does (safe to re-run — every step is idempotent):
-#    1.  macOS + Homebrew guard
-#    2.  Existing Node.js 22+ and pnpm 10.26.1 (no global provisioning)
+#    1.  macOS + automatic Homebrew provisioning (online only)
+#    2.  Select/provision Node.js 22+ and user-scoped pnpm 10.26.1
 #    3.  PostgreSQL via Homebrew
 #    4.  Ollama via Homebrew — model sized for Apple Silicon unified memory
 #    5.  .env.offline — hub additions: HOST=0.0.0.0, NODE_ROLE=hub, Nucleus URLs
@@ -63,6 +63,7 @@
 # ═══════════════════════════════════════════════════════════════════════════════
 
 set -euo pipefail
+export PATH="${PATH:-}:/usr/bin:/bin:/usr/sbin:/sbin"
 
 # ── Argument parsing ──────────────────────────────────────────────────────────
 PORT_OVERRIDE=""
@@ -158,7 +159,7 @@ fi
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 REPO_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-for _required_source_file in package.json scripts/offline/start.sh scripts/offline/check-full-hub-links.mjs lib/nucleus-sdk/package.json; do
+for _required_source_file in package.json scripts/offline/start.sh scripts/offline/check-full-hub-links.mjs scripts/offline/lib/mac-prerequisites.sh lib/nucleus-sdk/package.json; do
   [ -f "$REPO_ROOT/$_required_source_file" ] || {
     echo "ERROR: incomplete Mac Hub source checkout; required file missing: $_required_source_file. A downloaded installer alone is not an installation package." >&2
     exit 1
@@ -435,37 +436,17 @@ fi
 
 # ── 1. Homebrew ───────────────────────────────────────────────────────────────
 step "1. Homebrew"
-_BREW_BIN=""
-for _candidate in /opt/homebrew/bin /usr/local/bin; do
-  if [ -x "${_candidate}/brew" ]; then
-    _BREW_BIN="$_candidate"
-    break
-  fi
-done
-[ -n "$_BREW_BIN" ] || die "Homebrew not found. Install it from https://brew.sh, then re-run this script."
-
-case ":${PATH}:" in
-  *":${_BREW_BIN}:"*) ;;
-  *)
-    warn "Homebrew's bin dir ($_BREW_BIN) not in PATH — adding it for this run."
-    warn "Permanent fix: add to ~/.zprofile:  eval \"\$(${_BREW_BIN}/brew shellenv)\""
-    export PATH="${_BREW_BIN}:${PATH}"
-    ;;
-esac
-ok "Homebrew found at $_BREW_BIN"
+source "$REPO_ROOT/scripts/offline/lib/mac-prerequisites.sh"
+gp_mac_bootstrap_toolchain "$STRICT_OFFLINE" "$UPDATE_URL_ONLY" || die "Mac prerequisite provisioning did not complete; no Hub configuration was changed."
+if [ "$UPDATE_URL_ONLY" != 1 ]; then
+  gp_mac_ensure_build_tools "$STRICT_OFFLINE" || die "Apple build prerequisites did not complete."
+fi
 
 # ── 2. Node + pnpm ────────────────────────────────────────────────────────────
 step "2. Node.js and pnpm"
-if ! command -v node >/dev/null 2>&1; then
-  die "Node.js not found. Select an existing Node.js 22+ installation before retrying."
-fi
 NODE_MAJOR="$(node -e 'console.log(process.versions.node.split(".")[0])')"
-[ "$NODE_MAJOR" -ge 22 ] || die "Node.js 22+ required (found $(node -v)). Select the qualified toolchain; do not relink the working Hub."
+[ "$NODE_MAJOR" -ge 22 ] || die "Node.js 22+ required (found $(node -v)); scoped provisioning failed."
 ok "Node $(node -v)"
-
-if ! command -v pnpm >/dev/null 2>&1; then
-  die "Existing pnpm 10.26.1 is required. No automatic download, Corepack activation or global install is permitted."
-fi
 # Set early, including for version queries: command arguments alone are too late
 # to suppress workspace hook loading. Keep the selected pair in launchd's PATH.
 export NPM_CONFIG_IGNORE_PNPMFILE=true
@@ -473,7 +454,7 @@ export npm_config_ignore_pnpmfile=true
 export COREPACK_ENABLE_NETWORK=0
 PNPM_VERSION="$(pnpm --version)" || die "Selected pnpm could not report its version."
 [ "$PNPM_VERSION" = "10.26.1" ] ||
-  die "pnpm 10.26.1 required (found $PNPM_VERSION). Preserve the existing working toolchain; select a qualified scoped pair."
+  die "pnpm 10.26.1 required (found $PNPM_VERSION); scoped provisioning failed."
 ok "pnpm $PNPM_VERSION"
 
 # ── PostgreSQL helpers (macOS TCP path) ───────────────────────────────────────
