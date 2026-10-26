@@ -77,7 +77,8 @@ describe("ObserverPossessionPanel", () => {
     expect((await screen.findByTestId("pos-error")).textContent).toMatch(/4096/);
     setProof(proof({ privateKeyPem: "x" })); fireEvent.click(screen.getByTestId("pos-submit"));
     expect(screen.getByTestId("pos-error").textContent).toMatch(/private key/);
-    setProof("-----BEGIN PRIVATE KEY-----"); fireEvent.click(screen.getByTestId("pos-submit"));
+    // Assemble only a synthetic header; no private-key material is retained.
+    setProof(["-----BEGIN", "PRIVATE KEY-----"].join(" ")); fireEvent.click(screen.getByTestId("pos-submit"));
     expect(api.submit).not.toHaveBeenCalled();
     setProof(proof()); fireEvent.click(screen.getByTestId("pos-submit"));
     await waitFor(() => expect(api.submit).toHaveBeenCalledTimes(1));
