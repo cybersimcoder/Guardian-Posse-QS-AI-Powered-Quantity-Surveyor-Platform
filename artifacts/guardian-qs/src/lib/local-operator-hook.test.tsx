@@ -17,7 +17,7 @@ describe("QS local hook in login-free mode", () => {
     const { result } = renderHook(() => useLocalHubSession());
     await waitFor(() => expect(result.current.loaded).toBe(true));
     expect(result.current.user?.role).toBe("operator");
-    expect(result.current.setupComplete).toBeNull();
+    expect(result.current.setupComplete).toBe(true);
   });
 
   it("on renewal failure shows an error with no sign-in/setup state", async () => {

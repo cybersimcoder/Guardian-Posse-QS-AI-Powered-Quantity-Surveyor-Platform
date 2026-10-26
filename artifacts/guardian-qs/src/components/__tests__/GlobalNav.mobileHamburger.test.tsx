@@ -43,6 +43,8 @@ vi.mock("@/lib/authContext", () => ({
     openBillingPortal: undefined,
     isLoaded: true,
     isSignedIn: true,
+    authSource: "clerk",
+    apiSessionStatus: "ready",
   }),
   isOfflineMode: false,
   AuthContext: {

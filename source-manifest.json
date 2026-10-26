@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "8c75ef51b10239be5d1763a0bd4c4ebaa192cde2",
+  "workspaceCommit": "5940b65b3645f149fae426869f644a8e60653c77",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "7257bbcb3d159f7b387d120ee3898aca747c46b29ef37e843e4948846b7dbe56",
+  "inventorySha256": "09d55d4e0e3a2952c7ca52c8044669b3b0b206fcac1756634d2fe06ceba13cf1",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -15629,8 +15629,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/EdgePresencePanel.test.tsx",
       "mode": "100644",
-      "bytes": 13453,
-      "sha256": "9e27d2a351eca423909e90af0b5965e4e1ac9c3e7f5fcdb4862ed8500b79383b"
+      "bytes": 13614,
+      "sha256": "1121c8ec0fbbbf3d7a7211a296b37b97777e1619907cefa088a30e34178989c3"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/ErrorBoundary.test.tsx",
@@ -15725,14 +15725,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.mobileHamburger.test.tsx",
       "mode": "100644",
-      "bytes": 7420,
-      "sha256": "4590847e76da95e499a7d5c7168410e34278a60ad72354feb48af1f1c0d7c44b"
+      "bytes": 7476,
+      "sha256": "db7dc8d6cbb6877c2dcb9eeb57cb014e4070b4021fcbe9759b157ceddeabf425"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.operationalFlow.test.tsx",
       "mode": "100644",
-      "bytes": 4307,
-      "sha256": "52ae7ca27f123e31d3e004b055ccf9fdcdabe8401129115b2228e6e09e0e6a2e"
+      "bytes": 4653,
+      "sha256": "51d348989009b3754c30d0243e353e20530b21b11927709853faedf04ae2f253"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.sovereigntyAccess.test.tsx",
@@ -16181,8 +16181,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/branding/SoftwareFlowGraphic.test.tsx",
       "mode": "100644",
-      "bytes": 958,
-      "sha256": "db7feb0d8a528f433b580778027ec9de00a81b2c12cf3c51fd03f7b0ee661c6d"
+      "bytes": 963,
+      "sha256": "1159f41ff6c513a622ada2ba4a4b15ac4615f51ef75a5ba77cb0ef49b8531a86"
     },
     {
       "path": "artifacts/guardian-qs/src/components/branding/SoftwareFlowGraphic.tsx",
@@ -18036,7 +18036,7 @@
       "path": "artifacts/guardian-qs/src/lib/local-operator-hook.test.tsx",
       "mode": "100644",
       "bytes": 2141,
-      "sha256": "f412d12ea6183c2f00da2582d6794bbf481301085e51b21b62955be193b5fa70"
+      "sha256": "9b829ea858e667c25308b666f74404a55bee93d19fdf950056db76f64ba8ca5e"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/local-operator.test.tsx",
