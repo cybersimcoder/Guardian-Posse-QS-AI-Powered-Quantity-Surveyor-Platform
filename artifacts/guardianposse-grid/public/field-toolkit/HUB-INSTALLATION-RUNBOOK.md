@@ -1,5 +1,31 @@
 # Guardian Posse — consolidated native installation and activation
 
+## Browser entry points and navigation checks
+
+In the hosted Grid, **Tools → Install & Setup** links to the root-mounted
+Guardian QS pages:
+
+- **Full Hub Install & Verify:** `/full-hub-install` (public installation guidance).
+- **Desktop Agent Setup:** `/sovereign-desktop-agent` (existing account/session
+  requirements still apply).
+
+The featured Full Hub link uses the same installation page. `/kojie-hub` and
+`/lsoa` are not frontend setup routes. Do not confuse the valid `/api/kojie-hub`
+backend namespace with a browser page, or prepend the Grid artifact path to
+these QS destinations. Cross-app entries must use ordinary navigation anchors.
+On a native installation with separate frontend listeners, use the actual QS
+frontend origin and port; the agent's Hub API address is a separate setting.
+
+Run the shared navigation regression before source promotion:
+
+```sh
+pnpm --filter @workspace/guardianposse-grid exec vitest run src/components/__tests__/Header.navigation.contract.test.ts
+```
+
+It checks installation links against the real QS route declarations. A page
+loading, an available link, or a passing source check does not establish native
+installation, enrollment, release signing, or hardware acceptance.
+
 This is the operator/agent entry point for the Mac Hub, existing Sovereign Pi 1,
 existing pentesting Pi 2, and their combined observation profile.
 The machine-readable authority for profile names, stages and acceptance gates is

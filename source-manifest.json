@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "b9421a508d754dff6c95ff3b111aa3a213aca41a",
+  "workspaceCommit": "71a24baf9d75c209ad94dda3a9803a80a689e3cd",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "ed81eb327ad4d5be76f5c0fad68789d82246fd20d58c3c7ed8c8f6e6db939c46",
+  "inventorySha256": "b70dc491a5a661d7cc96184eeb1cd4ea197043366dc3eaf5d4c844ff4ef9b74a",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -21917,14 +21917,14 @@
     {
       "path": "artifacts/guardianposse-grid/public/field-toolkit/HUB-INSTALLATION-RUNBOOK.md",
       "mode": "100644",
-      "bytes": 16959,
-      "sha256": "3a5707457a8e07c7e3c808e8cc6d18ea5257eb1dafdbbca88cad5356e99ec7f5"
+      "bytes": 18183,
+      "sha256": "7c0f781662465d463b3eb82b9af39c3170b3fc08af447a1ab3ad51c0e8d5bf43"
     },
     {
       "path": "artifacts/guardianposse-grid/public/field-toolkit/hub-workflow-checksums.json",
       "mode": "100644",
       "bytes": 459,
-      "sha256": "543e130d8c1864dec7fa83563f668b722da78d4ab1727619de8990bdafc10b20"
+      "sha256": "04af4f6872d6770b889a29fe2352afc2cc6be3c7d3cb8507a1addaef7b601e70"
     },
     {
       "path": "artifacts/guardianposse-grid/public/field-toolkit/hub-workflow.mjs",
@@ -48932,5 +48932,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Full current source refresh, approved Zod/MSAL security upgrades, corrected Hub and desktop-agent setup links, navigation regressions and consolidated installation guidance; pending checked master merge"
+  "changeScope": "Full current source refresh, approved Zod/MSAL security upgrades, corrected Hub and desktop-agent setup links, navigation regressions and synchronized source/downloadable installation guidance; pending checked master merge"
 }
