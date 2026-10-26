@@ -57,7 +57,7 @@ export async function qualifyEngineeringReceiver(projectId: number, options: {
   const envelope = z.object({
     contractVersion: z.literal("gp-readonly-v2"), service: z.literal("security-capabilities"),
     tenantId: z.string(), generatedAt: z.string(), readOnly: z.literal(true),
-    data: z.record(z.unknown()),
+    data: z.record(z.string(), z.unknown()),
   }).safeParse(result.ok ? result.body : null);
   const generated = envelope.success ? Date.parse(envelope.data.generatedAt) : NaN;
   const fresh = envelope.success && envelope.data.tenantId === context.tenantId &&

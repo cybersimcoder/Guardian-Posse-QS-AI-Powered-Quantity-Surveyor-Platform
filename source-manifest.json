@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "7ad8e837172fee176d62c9cf9357a0e51a96f02c",
+  "workspaceCommit": "8c75ef51b10239be5d1763a0bd4c4ebaa192cde2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "0acac53400c0d56f6a8ac83df7a07e14f177bb7e494961a84c1facd6b59d0b2c",
+  "inventorySha256": "7257bbcb3d159f7b387d120ee3898aca747c46b29ef37e843e4948846b7dbe56",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -3929,8 +3929,8 @@
     {
       "path": "artifacts/api-server/src/routes/c2-edge.ts",
       "mode": "100644",
-      "bytes": 75026,
-      "sha256": "a84bc34ddd1629888d9e08a3441b8721c840fe61e409b5eeb9438ce42f267d74"
+      "bytes": 75038,
+      "sha256": "e7b05549169a9e9182a3244f2fd397ca0daa44542ebcf8bf43fa67dbba7175f9"
     },
     {
       "path": "artifacts/api-server/src/routes/c2edge-ping.smoke.test.ts",
@@ -5363,8 +5363,8 @@
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.ts",
       "mode": "100644",
-      "bytes": 34655,
-      "sha256": "8c245e876e29d63fadaae0d5e2cc64e05a23a2a8c2499c1d974e545d7f33b52a"
+      "bytes": 34667,
+      "sha256": "5bdfc1582c28e50b2cc60256ce7579d5e2f3ea671167870eceefa261ce854705"
     },
     {
       "path": "artifacts/api-server/src/routes/hak5-bbw.smoke.test.ts",
@@ -6371,8 +6371,8 @@
     {
       "path": "artifacts/api-server/src/routes/nucleus-keys.ts",
       "mode": "100644",
-      "bytes": 6103,
-      "sha256": "15aa6d5e591d5ddfc1939dd57a6ca86c7183ee923d674aa0a429f4480aa1f59e"
+      "bytes": 6067,
+      "sha256": "b2576b3f4523556eb3765dd4f3292fff9c882ecc7a01feac0c7b2e38e734bf88"
     },
     {
       "path": "artifacts/api-server/src/routes/nucleus-proxy.auth.integration.test.ts",
@@ -8741,8 +8741,8 @@
     {
       "path": "artifacts/api-server/src/routes/verigate-keys.ts",
       "mode": "100644",
-      "bytes": 6943,
-      "sha256": "eb27624db18e70f4b6b2597986f598797affc3508d59dfbda1dfed35d80afac6"
+      "bytes": 6909,
+      "sha256": "bdf0fbbcec5723ddad36d058ec9894b9a572161fa074ce443f05a0158c0e539e"
     },
     {
       "path": "artifacts/api-server/src/routes/verigate-nuclear.smoke.test.ts",
@@ -9295,6 +9295,12 @@
       "mode": "100644",
       "bytes": 3814,
       "sha256": "65e1e75a39cd13c3e9df4b8158a21b6cd39221c85b327bd9fe9712052b2dc985"
+    },
+    {
+      "path": "artifacts/api-server/src/security/dependencyUpgrade.integration.test.ts",
+      "mode": "100644",
+      "bytes": 4163,
+      "sha256": "30c8490f080ec841207098f4401d5d7f52e360f4bb1409c89afe5d2fa4e9e878"
     },
     {
       "path": "artifacts/api-server/src/security/noCommittedPrivateKeys.test.ts",
@@ -10247,8 +10253,8 @@
     {
       "path": "artifacts/api-server/src/services/gpEngineeringReceiverQualification.ts",
       "mode": "100644",
-      "bytes": 7741,
-      "sha256": "d54ed39599fbb492574756ff76e2b5b6ab4763b1b6eac6ff0c07a692da25cf67"
+      "bytes": 7753,
+      "sha256": "243522feb055a1b4f26536295794eaff4d29f13f5a2943dc6ed274c9bd1e7624"
     },
     {
       "path": "artifacts/api-server/src/services/gpMeza0910Proof.test.ts",
@@ -37896,7 +37902,7 @@
       "path": "lib/api-spec/orval.config.ts",
       "mode": "100644",
       "bytes": 1720,
-      "sha256": "c198a12fa7ba450b7326325fabae4e42c153f034cdfcb8b5acaf3e8bd3dd161e"
+      "sha256": "31e005e8a8caaef5fa026f15218ea015d6fa0571c7cfb8a2a707f5abf7939186"
     },
     {
       "path": "lib/api-spec/package.json",
@@ -37913,8 +37919,8 @@
     {
       "path": "lib/api-zod/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 296740,
-      "sha256": "bf0968387a5c4355abbbceb07423ce6d0a1fa40695270539d23c07cce19358d8"
+      "bytes": 291076,
+      "sha256": "665f3cf3da6089b23c5acea0676812365370f63b9709d7d747642440cc33d3be"
     },
     {
       "path": "lib/api-zod/src/generated/types/agentResult.ts",
@@ -44213,20 +44219,20 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 7385,
-      "sha256": "3e02a1da355cbf901f8b8c8f4e44844fde323af159ba75318b73c5bca9e9fd7e"
+      "bytes": 7442,
+      "sha256": "1e634d6dea38b858ec08ffd86ca89a385dbec35240d9bd3a3f6418802585c606"
     },
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
-      "bytes": 631312,
-      "sha256": "bb46062f18dcb50f928159271cfe7fdd0789581d0906a17ac74fed5e3822491c"
+      "bytes": 631359,
+      "sha256": "c15bb70fe676e6417e36f44ca8759f7fcbc114be0b784f4fb1c2a582a12d2e08"
     },
     {
       "path": "pnpm-workspace.yaml",
       "mode": "100644",
-      "bytes": 4705,
-      "sha256": "630efde336e7c2d575f2df12670c9097161724ae945df3e6e4c28ae141a1166a"
+      "bytes": 4702,
+      "sha256": "74e788f48982f9ea6bd84dc79d007a0b63bc46c0576398ba94f1a73d42e14a04"
     },
     {
       "path": "scripts/arc/certify-pi-node.sh",
@@ -48926,5 +48932,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Full current source refresh for fresh installs, including Pi 1 local VeriGate and hosted GP_RTOS checks; pending checked master merge"
+  "changeScope": "Full current source refresh for fresh installs, including Pi 1 VeriGate, hosted GP_RTOS checks and approved Zod/MSAL security upgrades; pending checked master merge"
 }

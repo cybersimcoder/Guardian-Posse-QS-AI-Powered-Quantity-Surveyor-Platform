@@ -63,6 +63,8 @@
       "sharp"
     ],
     "overrides": {
+      "zod": "4.6.7",
+      "@azure/msal-node": "7.1.1",
       "postcss": ">=8.5.26",
       "fast-xml-parser": ">=5.10.1",
       "qs": "6.16.0",
