@@ -22,3 +22,17 @@ specified the audience for the associated demonstration.
 **How to apply:** Preserve contact and receipt history when correcting event
 metadata, do not invent a venue, and keep utility scenarios explicitly separate
 from live power-system control, production evidence and regulatory certification.
+
+## Calendar bookings versus held meetings
+
+Treat Calendly bookings as source scheduling records, not proof of attendance
+or completed CRM meetings. Preserve saved CRM notes and logs independently.
+
+**Why:** Calendly tracking was added to Meetings without authorization to
+rewrite entered logs, create duplicate meeting histories, or infer that a past
+booking was actually held.
+
+**How to apply:** Keep source status, cancellation, rescheduling, time zone and
+read freshness explicit. Any future durable import needs its own deduplication,
+update, deletion and audit contract; do not silently turn the read-only view
+into an importer.

@@ -95,6 +95,19 @@ First establish the listening process's working directory and whether it serves
 development sources or built assets. An operator-supplied checkout path alone
 does not establish the active runtime or its output layout.
 
+A launchd plist's working directory is supervisor configuration, not evidence
+that the API listener executes from that checkout. Terminal working directory
+also has no bearing on which process answers a localhost HTTP probe.
+
+**Why:** A Mac reported healthy dashboard/API responses and a configured older
+Hub supervisor while the operator reported starting the API from fresh source.
+Those observations cannot establish one active source identity without listener
+and parent-process inspection.
+
+**How to apply:** Preserve responding services, inspect listener working
+directories and bounded parent chains without printing arguments or secrets,
+and account for an nginx gateway before selecting a startup or repair target.
+
 **Why:** The operator's working Hub can coexist with an older, blank Grid UI
 whose build marker does not record its connection settings. A supplied source
 folder can also lack the assumed compiled-output directory; do not create that

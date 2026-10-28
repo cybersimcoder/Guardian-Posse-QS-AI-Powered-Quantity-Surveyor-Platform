@@ -5,6 +5,66 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type CalendlyMeetingPageStatus = typeof CalendlyMeetingPageStatus[keyof typeof CalendlyMeetingPageStatus];
+
+
+export const CalendlyMeetingPageStatus = {
+  active: 'active',
+  canceled: 'canceled',
+} as const;
+
+export type CalendlyMeetingStatus = typeof CalendlyMeetingStatus[keyof typeof CalendlyMeetingStatus];
+
+
+export const CalendlyMeetingStatus = {
+  active: 'active',
+  canceled: 'canceled',
+} as const;
+
+export type CalendlyInviteeStatus = typeof CalendlyInviteeStatus[keyof typeof CalendlyInviteeStatus];
+
+
+export const CalendlyInviteeStatus = {
+  active: 'active',
+  canceled: 'canceled',
+} as const;
+
+export interface CalendlyInvitee {
+  name: string;
+  email: string;
+  status: CalendlyInviteeStatus;
+  rescheduled: boolean;
+}
+
+export interface CalendlyMeeting {
+  uri: string;
+  title: string;
+  startTime: string;
+  endTime: string;
+  status: CalendlyMeetingStatus;
+  /** @nullable */
+  location: string | null;
+  /** @nullable */
+  joinUrl: string | null;
+  /** @nullable */
+  cancellationReason: string | null;
+  inviteesTruncated: boolean;
+  invitees: CalendlyInvitee[];
+}
+
+export interface CalendlyMeetingPage {
+  meetings: CalendlyMeeting[];
+  /** @nullable */
+  nextPageToken: string | null;
+  fetchedAt: string;
+  from: string;
+  to: string;
+  status: CalendlyMeetingPageStatus;
+  /** @nullable */
+  schedulingUrl: string | null;
+  timezone: string;
+}
+
 export interface SpiderclawWorkspaceSettings {
   enabled: true;
   /** @maxItems 3 */
@@ -5919,6 +5979,24 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ListCalendlyMeetingsParams = {
+from?: string;
+to?: string;
+status?: ListCalendlyMeetingsStatus;
+/**
+ * @maxLength 4096
+ */
+pageToken?: string;
+};
+
+export type ListCalendlyMeetingsStatus = typeof ListCalendlyMeetingsStatus[keyof typeof ListCalendlyMeetingsStatus];
+
+
+export const ListCalendlyMeetingsStatus = {
+  active: 'active',
+  canceled: 'canceled',
+} as const;
 
 export type ListObserverDelegations200 = {
   delegations: ObserverDelegation[];

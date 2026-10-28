@@ -27,6 +27,7 @@ import type {
   AskQuestionRequest,
   BadRequestResponse,
   BoqItem,
+  CalendlyMeetingPage,
   CandidateBridgeInput,
   CatalogRuntimeReadiness,
   CheckOTComplyReadObservationBody,
@@ -165,6 +166,7 @@ import type {
   LinkRecruitingHistoricalPipelineResumeBody,
   LinkRecruitingResumeCandidate200,
   LinkRecruitingResumeCandidateBody,
+  ListCalendlyMeetingsParams,
   ListCandidatePocketImports200,
   ListCnAuditParams,
   ListCrmActivitiesParams,
@@ -311,6 +313,91 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListCalendlyMeetingsUrl = (params?: ListCalendlyMeetingsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/calendly/meetings?${stringifiedParams}` : `/api/crm/calendly/meetings`
+}
+
+/**
+ * Authenticated CRM access. Reads only the connected Calendly user's calendar. Active bookings do not establish attendance. Cancellation and rescheduling remain managed in Calendly.
+ * @summary Read the workspace Calendly schedule without modifying CRM logs
+ */
+export const listCalendlyMeetings = async (params?: ListCalendlyMeetingsParams, options?: Parameters<typeof customFetch>[1]): Promise<CalendlyMeetingPage> => {
+
+  return customFetch<CalendlyMeetingPage>(getListCalendlyMeetingsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCalendlyMeetingsQueryKey = (params?: ListCalendlyMeetingsParams,) => {
+    return [
+    `/api/crm/calendly/meetings`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListCalendlyMeetingsQueryOptions = <TData = Awaited<ReturnType<typeof listCalendlyMeetings>>, TError = ErrorType<void>>(params?: ListCalendlyMeetingsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCalendlyMeetings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCalendlyMeetingsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCalendlyMeetings>>> = ({ signal }) => listCalendlyMeetings(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCalendlyMeetings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCalendlyMeetingsQueryResult = NonNullable<Awaited<ReturnType<typeof listCalendlyMeetings>>>
+export type ListCalendlyMeetingsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the workspace Calendly schedule without modifying CRM logs
+ */
+
+export function useListCalendlyMeetings<TData = Awaited<ReturnType<typeof listCalendlyMeetings>>, TError = ErrorType<void>>(
+ params?: ListCalendlyMeetingsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCalendlyMeetings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCalendlyMeetingsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetPlatformSecureCommsEnrollmentsUrl = () => {
 
