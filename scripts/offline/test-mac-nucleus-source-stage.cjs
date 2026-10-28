@@ -5,6 +5,11 @@ const { stageSource, REPOSITORY, BUILDER, INSPECTOR, validate, NETWORK_SOURCE_FI
   NETWORK_REVIEW_FOLDERS, OWNER_REVIEW_FOLDER, OWNER_REVIEW_FOLDERS, OWNER_SOURCE_FILES } = require("./mac-nucleus-source-stage.cjs");
 const { build, render } = require("./build-mac-nucleus-source-stage-command.cjs");
 function fixture(t, modify = {}) {
+  // Synthetic Mac capacity must not inherit the cloud /tmp filesystem size.
+  // Keep the real 10 GiB production safety gate unchanged.
+  t.mock.method(fs, "statfsSync", () => ({
+    bavail: modify.availableBytes ?? 16 * 1024 ** 3, bsize: 1,
+  }));
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "gp-codec-stage-"));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   const uid = process.getuid() || 1000;
@@ -43,6 +48,12 @@ function fixture(t, modify = {}) {
   return { home, manifest, host, execute, calls, destination, parentEnvironment: {
     PATH: process.env.PATH, DATABASE_URL: "never-forward-this", NODE_OPTIONS: "never-forward-this" } };
 }
+test("insufficient target space stops before fetching or creating a review checkout", t => {
+  const f = fixture(t, { availableBytes: 10 * 1024 ** 3 - 1 });
+  assert.throws(() => stageSource(f), /INSUFFICIENT_SOURCE_STAGING_SPACE/);
+  assert.equal(f.calls.length, 0);
+  assert.equal(fs.existsSync(f.destination), false);
+});
 test("stages exact source and pinned plan without invoking a package manager, service or working checkout", t => {
   const f = fixture(t), result = stageSource(f);
   assert.equal(result.status, "SOURCE_STAGED_PLAN_ONLY");

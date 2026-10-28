@@ -142,8 +142,14 @@ export function startNetworkObserver() {
 export function networkEvidenceStatus() {
   if (!fs.existsSync(networkEvidenceDir)) return { status: "not_observed" };
   safeDir(networkEvidenceDir);
-  const files = fs.readdirSync(networkEvidenceDir).filter(name => /^\d{16}-[a-f0-9-]+\.json$/.test(name)).sort();
-  if (!files.length) return { status: "not_observed" };
+  const entries = fs.readdirSync(networkEvidenceDir);
+  const files = entries.filter(name => /^\d{16}-[a-f0-9-]+\.json$/.test(name)).sort();
+  if (!files.length) return {
+    status: entries.length ? "unavailable" : "not_observed",
+    retainedEvents: 0, latestLocallyVerified: false,
+    capacityReached: entries.length >= MAX_NETWORK_EVENTS,
+    unrecognizedEntries: entries.length,
+  };
   if (files.length > MAX_NETWORK_EVENTS) throw new Error("network_evidence_capacity");
   const bytes = readProtected(path.join(networkEvidenceDir, files.at(-1)));
   const { signature, ...event } = JSON.parse(bytes);
@@ -157,8 +163,113 @@ export function networkEvidenceStatus() {
     latestLocallyVerified: true, observedAt: event.observedAt,
     kind: event.kind, observation: event.observation,
     activeActionsAuthorized: false, hubAdmission: "not_established",
-    capacityReached: files.length >= MAX_NETWORK_EVENTS,
+    capacityReached: entries.length >= MAX_NETWORK_EVENTS,
+    unrecognizedEntries: entries.length - files.length,
   };
+}
+
+const NETWORK_EVENT_NAME = /^\d{16}-[a-f0-9-]+\.json$/;
+const networkArchivePayload = manifest => `GP-PI-NETWORK-ARCHIVE-v1\0${canonicalJson(manifest)}`;
+function verifyNetworkEventBytes(bytes, config, publicKey) {
+  const { signature, ...event } = JSON.parse(bytes);
+  if (event.format !== "GP-PI-NETWORK-OBSERVATION-v1" ||
+      event.nodeId !== config.nodeId || event.keyId !== (config.keyId ?? null) ||
+      !crypto.verify(null, Buffer.from(canonicalJson(event)), publicKey, Buffer.from(signature, "base64"))) {
+    throw new Error("network_evidence_signature_invalid");
+  }
+}
+function archiveDirectory(destination) {
+  if (!path.isAbsolute(destination)) throw new Error("archive destination must be absolute");
+  const normalized = path.resolve(destination);
+  const relative = path.relative(root, normalized);
+  const outsideState = relative === ".." || relative.startsWith(`..${path.sep}`);
+  if (normalized !== destination || path.dirname(normalized) === normalized ||
+      !outsideState) {
+    throw new Error("archive must be outside the live agent state directory");
+  }
+  const parent = path.dirname(normalized);
+  // Do not follow a link or silently chmod an operator-supplied ancestor.
+  if (fs.realpathSync(parent) !== parent) throw new Error("archive parent must be canonical");
+  const stat = fs.lstatSync(parent);
+  if (!stat.isDirectory() || stat.uid !== expectedOwner().uid || (stat.mode & 0o777) !== 0o700) {
+    throw new Error("archive parent must already be private and owned by the agent operator");
+  }
+  return normalized;
+}
+
+/** Export first; no live evidence is removed by this operation. */
+export function archiveNetworkEvidence(destination) {
+  const target = archiveDirectory(destination);
+  if (fs.existsSync(target)) throw new Error("archive destination already exists; choose a new directory");
+  safeDir(networkEvidenceDir);
+  const names = fs.readdirSync(networkEvidenceDir).sort();
+  if (!names.length || names.length > MAX_NETWORK_EVENTS || names.some(name => !NETWORK_EVENT_NAME.test(name))) {
+    throw new Error("network evidence inventory requires review; no archive created");
+  }
+  const config = cfg();
+  const pem = readProtected(keyFile), publicKey = crypto.createPublicKey(pem);
+  fs.mkdirSync(target, { mode: 0o700 });
+  fsyncDirectory(path.dirname(target));
+  const entries = [];
+  for (const name of names) {
+    const bytes = readProtected(path.join(networkEvidenceDir, name));
+    verifyNetworkEventBytes(bytes, config, publicKey);
+    atomic(path.join(target, name), bytes);
+    if (readProtected(path.join(target, name)) !== bytes) throw new Error("archive readback failed");
+    entries.push({ name, sha256: crypto.createHash("sha256").update(bytes).digest("hex") });
+  }
+  const manifest = {
+    format: "GP-PI-NETWORK-ARCHIVE-v1", nodeId: config.nodeId, keyId: config.keyId ?? null,
+    createdAt: new Date().toISOString(), entries,
+    authority: "local-retention-only", hubAdmission: "not_established",
+  };
+  const signature = crypto.sign(null, Buffer.from(networkArchivePayload(manifest)), pem).toString("base64");
+  atomic(path.join(target, "manifest.json"), `${JSON.stringify({ ...manifest, signature })}\n`);
+  return { archivedEvents: entries.length, liveEventsRemoved: 0, hubAdmission: "not_established" };
+}
+
+/** Explicit reclamation only after the complete signed archive has been reverified. */
+export function pruneArchivedNetworkEvidence(destination, confirmation) {
+  if (confirmation !== "--confirm-archived") throw new Error("explicit --confirm-archived required");
+  const target = archiveDirectory(destination);
+  const targetStat = fs.lstatSync(target);
+  if (!targetStat.isDirectory() || targetStat.isSymbolicLink() ||
+      targetStat.uid !== expectedOwner().uid || (targetStat.mode & 0o777) !== 0o700) {
+    throw new Error("unsafe archive directory");
+  }
+  const { signature, ...manifest } = JSON.parse(readProtected(path.join(target, "manifest.json")));
+  const config = cfg(), publicKey = crypto.createPublicKey(readProtected(keyFile));
+  if (manifest.format !== "GP-PI-NETWORK-ARCHIVE-v1" || manifest.nodeId !== config.nodeId ||
+      manifest.keyId !== (config.keyId ?? null) ||
+      !Array.isArray(manifest.entries) || !manifest.entries.length || manifest.entries.length > MAX_NETWORK_EVENTS ||
+      new Set(manifest.entries.map(entry => entry.name)).size !== manifest.entries.length ||
+      !crypto.verify(null, Buffer.from(networkArchivePayload(manifest)), publicKey, Buffer.from(signature, "base64"))) {
+    throw new Error("network archive manifest invalid");
+  }
+  const digest = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
+  // Validate the entire archive and every still-present source before removing anything.
+  for (const entry of manifest.entries) {
+    if (!NETWORK_EVENT_NAME.test(entry.name) || !/^[a-f0-9]{64}$/.test(entry.sha256)) {
+      throw new Error("unsafe network archive entry");
+    }
+    const bytes = readProtected(path.join(target, entry.name));
+    verifyNetworkEventBytes(bytes, config, publicKey);
+    if (digest(bytes) !== entry.sha256) throw new Error("network archive hash mismatch");
+    const source = path.join(networkEvidenceDir, entry.name);
+    if (fs.existsSync(source) && digest(readProtected(source)) !== entry.sha256) {
+      throw new Error("live evidence changed; no pruning authorized");
+    }
+  }
+  let removed = 0;
+  for (const entry of manifest.entries) {
+    const source = path.join(networkEvidenceDir, entry.name);
+    if (!fs.existsSync(source)) continue; // Resume interrupted reclamation safely.
+    if (digest(readProtected(source)) !== entry.sha256) throw new Error("live evidence changed during pruning");
+    fs.unlinkSync(source);
+    removed++;
+  }
+  fsyncDirectory(networkEvidenceDir);
+  return { liveEventsRemoved: removed, archiveVerified: true, hubAdmission: "not_established" };
 }
 const expectedOwner = () => testOwnerOverride || { uid: 0, gid: 0 };
 export function enableTestOwnerOverride() {
@@ -1018,6 +1129,14 @@ export async function startLocalEvidenceServer(options = {}) {
 }
 async function main() {
   const command = process.argv[2];
+  if (command === "archive-network-evidence" || command === "prune-network-evidence") {
+    const expectedArgs = command === "archive-network-evidence" ? 4 : 5;
+    if (process.argv.length !== expectedArgs) throw new Error("supply an absolute private archive directory; pruning also requires --confirm-archived");
+    const result = command === "archive-network-evidence"
+      ? archiveNetworkEvidence(process.argv[3])
+      : pruneArchivedNetworkEvidence(process.argv[3], process.argv[4]);
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`); return;
+  }
   if (command === "network-status") {
     process.stdout.write(`${JSON.stringify(networkEvidenceStatus(), null, 2)}\n`); return;
   }
@@ -1063,6 +1182,6 @@ async function main() {
     try { await runLoop(); } finally { stopObserver(); evidenceServer.close(); }
     return;
   }
-  throw new Error("usage: pi-fleet-agent network-status | identity-status | prepare-identity | set-home-id <Home ID> | set-host-diagnostics on|off | import-marssim-survey <protected JSON file> | enroll --ticket-stdin [--allow-offline] | run");
+  throw new Error("usage: pi-fleet-agent archive-network-evidence <private-directory> | prune-network-evidence <private-directory> --confirm-archived | network-status | identity-status | prepare-identity | set-home-id <Home ID> | set-host-diagnostics on|off | import-marssim-survey <protected JSON file> | enroll --ticket-stdin [--allow-offline] | run");
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { process.stderr.write(`pi-fleet-agent: ${e.message}\n`); process.exitCode = 1; });

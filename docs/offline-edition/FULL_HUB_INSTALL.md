@@ -130,10 +130,49 @@ approved source cutover. Never copy cloud credentials into the Mac.
     operational. The sender reports that unavailability in newly created signed
     heartbeats. `network-status` reports `capacityReached` for a full valid store;
     an older valid event is historical, not proof monitoring continues.
-    Do not delete events automatically. Arrange approved archival/retention before
-    resuming a full store. Test invalid signature, wrong owner, revoked key and
+    Do not delete events automatically. Use the explicit verified archival
+    procedure below before resuming a full store. Test invalid signature, wrong owner, revoked key and
     stale receipt denial with dedicated fixtures, never by corrupting production
     keys or records. Restore the approved network topology after testing.
+
+### Recover a full local network-evidence store
+
+This is an explicit retention operation on **Pi 1**, not enrollment, a Hub
+database repair or permission to delete the only copy of evidence. Obtain the
+site's retention approval. Choose a **new** archive directory under a canonical,
+already-existing, agent-operator-owned mode-0700 parent outside `/var/lib/pi-fleet`.
+Do not reuse a directory or use a shared/linked parent. For the standard root-run
+agent, an administrator can prepare `/var/lib/pi-fleet-archives` privately first.
+
+After reviewing that destination, the following example uses a new archive name;
+if it already exists, choose another name rather than overwriting it:
+
+```bash
+sudo install -d -m 700 -o root -g root /var/lib/pi-fleet-archives
+sudo /usr/local/sbin/pi-fleet-agent archive-network-evidence /var/lib/pi-fleet-archives/reviewed-network-events
+```
+
+Archive creation does **not** remove live events. It copies exact protected
+bytes, verifies each event with the existing device key, verifies readback, and
+seals the inventory with that key. A partial/failed export has no authority to
+reclaim space. Existing archives, malformed/unknown files, different identity,
+unsafe permissions or invalid signatures stop the operation.
+
+Only after reviewing the completed archive and approving reclamation, run:
+
+```bash
+sudo /usr/local/sbin/pi-fleet-agent prune-network-evidence /var/lib/pi-fleet-archives/reviewed-network-events --confirm-archived
+sudo /usr/local/sbin/pi-fleet-agent network-status
+```
+
+**Pruning deletes the live copies named in the verified archive.** It retains the
+archive itself, refuses changed live bytes, and leaves newer/unarchived events
+alone. The whole archive is reverified before any deletion; repeating the command
+can finish an interrupted reclamation. No device keys or telemetry spool receipts
+are changed. With the agent running, the next observer cycle should record
+`network_observation_resumed`; verify its timestamp, local signature and a fresh
+Hub receipt separately. Archiving a valid historical event is not a statement
+that current monitoring is healthy or that the Hub admitted it.
 
 ### Acceptance and configuration-management evidence
 
