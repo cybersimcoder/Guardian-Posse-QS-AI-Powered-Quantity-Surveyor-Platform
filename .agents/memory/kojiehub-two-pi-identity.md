@@ -9,6 +9,18 @@ Sovereign Pi remains Pi 1. The second physical target is Pi 2 — Pen Testing Pi
 
 **How to apply:** Keep Pi 1 state and installation paths unchanged. Browser issuance for Pi 2 must use a verified super-admin session and a short-lived signed installer URL bound to the `pentest-pi` target.
 
+Generic telemetry mesh roles such as "field" and "relay" must not be assigned
+to the numbered physical Pis by diagram position. In particular, Pi 2 is not
+an assumed relay between Pi 1 and the Hub.
+
+**Why:** The operator found the existing configured-architecture diagram's
+Pi 1/Pi 2 labels incorrect and interpreted its green styling as possible live
+recognition while the actual node read was still pending.
+
+**How to apply:** Keep configured role illustrations distinct from enrolled
+node records, signed receipt freshness and observed transport paths. Diagram
+colors and a successful Hub health check never establish Pi recognition.
+
 The customer-facing theme for the two-node program is “Offense + Defense”: Pi 1 is defensive observation and governance; Pi 2 is separate, authorized assessment. This is a positioning framework, not a claim that both Pis are online, that every defensive control is active, or that offensive execution is approved.
 
 **Why:** The operator chose offense/defense as the overall go-to-market theme for the two physical Pis; a product-navigation “LIVE” badge can otherwise be confused with verified device presence or an active test.
