@@ -1,5 +1,155 @@
 # Full native Mac Hub — KojieHub-linked applications and existing Pis
 
+## Pi 1 telemetry and earliest passive governance — validation SOP
+
+### Scope and authority
+
+Sovereign Pi 1 remains the existing defensive observation/governance node.
+Do not substitute Pen Testing Pi 2, generate replacement keys, reset chain/spool
+state, or re-enroll merely because a dashboard is empty. An assigned address,
+Bonjour advertisement, API health response, or newly created table is **not**
+verified fleet presence. Observation starts without waiting for network-online;
+this never grants scanning, containment, firewall changes, or command execution.
+
+This procedure requires the reviewed source candidate to have been delivered
+and qualified on the target Mac and Pi. Editing Replit source or publishing the
+cloud app does **not** update either physical machine. Preserve the working
+installation, local credentials and a recoverable database backup before an
+approved source cutover. Never copy cloud credentials into the Mac.
+
+### Numbered validation procedure
+
+1. **Identify the active Mac Hub.** Record the API listener's actual working
+   directory, selected local database and API port. Do not infer these from the
+   Terminal directory or confuse nginx with the API. Confirm the Pi's configured
+   destination is that Hub's LAN-reachable address, not `localhost` on the Pi.
+   DHCP/address availability is separate from authentication and enrollment.
+
+2. **Check schema without starting the API.** From the reviewed, delivered source
+   in the actual Hub directory, using the existing qualified Node/pnpm toolchain:
+
+   ```bash
+   bash scripts/offline/pi-telemetry-schema.sh --check
+   ```
+
+   The wrapper uses that directory's existing `.env.offline`, never prints it,
+   and imports only the database/schema module—not the API or CRM route graph.
+   Exit 0 means the checked schema contract exists; exit 2 means it is incomplete;
+   exit 1 means an operation failed. This does not prove it matches an already
+   running process's connection. Stop on a target/configuration mismatch.
+
+3. **Apply only the telemetry schema if missing and approved.** After confirming
+   the target and backup, run:
+
+   ```bash
+   bash scripts/offline/pi-telemetry-schema.sh --apply
+   bash scripts/offline/pi-telemetry-schema.sh --check
+   ```
+
+   Require `schemaReady: true` and every check true. The transaction creates or
+   upgrades the telemetry node, packet, key and bootstrap-token tables plus
+   existing Edge identity/pairing tables; it serializes initializers and retains
+   existing records. It retains the established legacy-receipt normalization and
+   replaces the old global receipt-hash index with owner-scoped/unassigned
+   indexes. This is **not** a full CRM schema migration, enrollment recovery,
+   reassignment of old devices, or permission to bypass signature checks.
+   `enrollmentRestored` and `physicalPiVerified` deliberately remain false.
+
+4. **Verify API availability independently.** After the separately approved
+   native source activation, require the API to remain running, the signed-in
+   telemetry read to return successfully, and a signed-in fleet view to load.
+   Anonymous protected reads should be denied (401/403), not opened for
+   convenience. A CRM missing-table failure must be explicit without killing
+   unrelated telemetry. If the installed older API still crashes, stop and
+   deliver/qualify the repaired source; creating telemetry tables alone does not
+   repair every other missing application schema.
+
+5. **Verify the existing Pi service, without reinstallation.** On Pi 1:
+
+   ```bash
+   sudo systemctl is-enabled pi-fleet-agent.service
+   sudo systemctl is-active pi-fleet-agent.service
+   sudo systemctl cat pi-fleet-agent.service
+   sudo /usr/local/sbin/pi-fleet-agent identity-status
+   sudo /usr/local/sbin/pi-fleet-agent network-status
+   ```
+
+   Review output locally; do not share private configuration, keys or tickets.
+   The reviewed unit starts after local filesystems and no longer waits for
+   `network-online.target`. The upgraded process observes immediately on start
+   and samples passive kernel link/interface-address state every **2 seconds**. This is a
+   scheduling target, not a hard real-time guarantee or an internet-connectivity
+   test. An already running older unit is not updated by a cloud publish.
+
+6. **Validate local evidence before Hub acceptance.** Require `network-status`
+   to report `local_signed_observation`, `latestLocallyVerified: true`,
+   `activeActionsAuthorized: false` and `hubAdmission: not_established`.
+   Record the observation timestamp and kind. Interface count and a fingerprint
+   are retained, not raw IP addresses, MAC addresses, SSIDs or packet contents.
+   Events are individually signed with the existing key and stored privately
+   under `/var/lib/pi-fleet/network-governance`; they are **not** a new Hub
+   admission chain. The command verifies the latest retained event, not every
+   historical event. Missing keys fail observation rather than create an identity.
+
+7. **Validate connection/change timing on an authorized test network.** Use a
+   local Pi console or an approved alternate management path before disconnecting
+   anything; do not drop the only SSH connection. In a controlled test, remove and
+   restore the network connection, then compare actual transition times with
+   newly retained `network_link_lost`, `network_link_acquired`,
+   `network_address_acquired`, or `network_address_changed` observations.
+   On Linux, kernel `operstate` is sampled independently of assigned addresses:
+   link-up can be recorded as `link_up_address_pending` before DHCP completes,
+   and a down link with a stale address remains `no_active_link`. Where kernel
+   link state is unavailable, `linkStateObserved: false` is not a link-up claim.
+   Record measured delay; a startup event alone does not prove transition
+   detection. Neither link-up nor an address proves Hub reachability, and no
+   active scanning is performed.
+
+8. **Validate owner-bound Hub telemetry separately.** In the signed-in Hub
+   telemetry view, require `pi1-sovereign`, the expected owner and existing key,
+   a fresh cryptographically verified receipt, and increasing sequence/hash
+   continuity. Check both issue and receive time (150-second freshness window).
+   The signed heartbeat includes the current local network-governance summary.
+   A locally signed event alone is not Hub admission or trusted policy approval.
+   Missing enrollment records require custody recovery or separately approved
+   pairing—not silently adopting the currently logged-in user.
+
+9. **Validate offline retention and recovery.** With an approved test outage,
+   local observations must persist while the telemetry sender retains exact
+   queued receipt bytes. Healthy sends occur every 30 seconds; network failures
+   back off from 30 seconds to at most 5 minutes. Local observation still samples
+   independently every 2 seconds. After restoration, allow pending receipts to
+   replay and require a newly issued fresh receipt before claiming online.
+   Do not label old queued receipts as current presence. Reboot Pi 1 in a
+   maintenance window and repeat local signature, identity, sequence and Hub
+   freshness checks. Failure is NOT_READY, not a reason to delete the spool.
+
+10. **Verify storage and negative cases.** Local network-event retention is
+    bounded to 512 files; capacity, unsafe permissions or signing failures mark
+    current local observation unavailable while leaving telemetry independently
+    operational. The sender reports that unavailability in newly created signed
+    heartbeats. `network-status` reports `capacityReached` for a full valid store;
+    an older valid event is historical, not proof monitoring continues.
+    Do not delete events automatically. Arrange approved archival/retention before
+    resuming a full store. Test invalid signature, wrong owner, revoked key and
+    stale receipt denial with dedicated fixtures, never by corrupting production
+    keys or records. Restore the approved network topology after testing.
+
+### Acceptance and configuration-management evidence
+
+Retain source/agent/unit hashes and exact versions, active Hub directory and
+selected target database, backup/recovery reference, schema check results,
+unchanged Pi identity fingerprint, service enable/active state, observed network
+event timestamps and measured delay, latest local verification result, Hub
+owner/key/receipt sequence and hashes, offline/reboot results, and reviewer
+approval. Keep records private; share only sanitized results.
+
+**PASS requires all applicable checks above on physical equipment.** Schema-only,
+local-only, missing owner/key records, stale delivery, capacity exhaustion or
+unavailable observation remains NOT_READY for end-to-end Pi governance.
+No step establishes hardware identity, arbitrary network enforcement, compliance
+certification, or authorization for active Pi 2 assessments.
+
 **Already installed and commissioned?** Use
 [Daily Operator SOP — Cold Start, Checks and Fault Recovery](DAILY_OPERATOR_SOP.md).
 Daily operation does not rerun installation or dependency preparation.

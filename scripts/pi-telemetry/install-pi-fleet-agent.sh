@@ -643,8 +643,7 @@ NODE_ID="${resolved#*$'\n'}"
   cat >"$staged_unit" <<UNIT
 [Unit]
 Description=Guardian Posse signed Pi fleet telemetry
-After=network-online.target
-Wants=network-online.target
+After=local-fs.target
 [Service]
 Type=simple
 ExecStart=$agent_file run

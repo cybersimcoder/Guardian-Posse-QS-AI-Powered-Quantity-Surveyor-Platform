@@ -7,6 +7,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
+import os from "node:os";
 import path from "node:path";
 
 export const DEFAULTS = {
@@ -40,6 +41,125 @@ export const LOCAL_EVIDENCE_PORT = Number(process.env.PI_FLEET_LOCAL_PORT || 876
 const mode = (file) => fs.statSync(file).mode & 0o777;
 let testOwnerOverride = null;
 let lastRetryObservation = null;
+let networkGovernanceObservation = { status: "not_observed" };
+const networkEvidenceDir = path.join(root, "network-governance");
+export const NETWORK_OBSERVATION_INTERVAL_MS = 2000;
+export const MAX_NETWORK_EVENTS = 512;
+
+export function localLinkStates() {
+  if (process.platform !== "linux") return {};
+  const states = {};
+  for (const name of fs.readdirSync("/sys/class/net")) {
+    if (name === "lo" || !/^[A-Za-z0-9_.:-]+$/.test(name)) continue;
+    const state = fs.readFileSync(`/sys/class/net/${name}/operstate`, "utf8").trim();
+    states[name] = ["up", "down", "dormant", "unknown", "lowerlayerdown",
+      "notpresent", "testing"].includes(state) ? state : "unknown";
+  }
+  return states;
+}
+
+/** Kernel link/address state is not a reachability or enforcement test. */
+export function networkSnapshot(interfaces = os.networkInterfaces(), linkStates = localLinkStates()) {
+  const addresses = Object.entries(interfaces).flatMap(([name, entries]) =>
+    (entries ?? []).filter(entry => !entry.internal).map(entry => ({
+      name, family: entry.family, address: entry.address, cidr: entry.cidr,
+    })));
+  addresses.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+  const links = Object.entries(linkStates).sort(([a], [b]) => a.localeCompare(b));
+  const activeLinks = links.filter(([, state]) => state === "up").length;
+  return {
+    status: links.length && !activeLinks ? "no_active_link" :
+      (addresses.length ? "address_assigned" : (activeLinks ? "link_up_address_pending" : "no_address")),
+    interfaceCount: new Set(addresses.map(entry => entry.name)).size,
+    activeLinks, linkStateObserved: links.length > 0,
+    fingerprint: crypto.createHash("sha256").update(canonicalJson({ addresses, links })).digest("hex"),
+  };
+}
+
+/** Immutable, standalone signed observations; deliberately not a Hub admission chain. */
+export function recordNetworkObservation(kind, snapshot) {
+  const c = cfg();
+  // Never generate a replacement identity as a side effect of observation.
+  const pem = readProtected(keyFile);
+  safeDir(networkEvidenceDir);
+  const files = fs.readdirSync(networkEvidenceDir);
+  if (files.length >= MAX_NETWORK_EVENTS) throw new Error("network_evidence_capacity");
+  const event = {
+    format: "GP-PI-NETWORK-OBSERVATION-v1", eventId: crypto.randomUUID(),
+    nodeId: c.nodeId, keyId: c.keyId ?? null, observedAt: new Date().toISOString(),
+    kind, observation: snapshot,
+    policy: "passive-observation-only",
+    activeActionsAuthorized: false, hubAdmission: "not_established",
+  };
+  const signature = crypto.sign(null, Buffer.from(canonicalJson(event)), pem).toString("base64");
+  const bytes = `${JSON.stringify({ ...event, signature })}\n`;
+  atomic(path.join(networkEvidenceDir, `${String(Date.now()).padStart(16, "0")}-${event.eventId}.json`), bytes);
+  networkGovernanceObservation = {
+    status: "local_signed_observation",
+    eventId: event.eventId, observedAt: event.observedAt, kind,
+    observation: snapshot, eventHash: crypto.createHash("sha256").update(bytes).digest("hex"),
+    activeActionsAuthorized: false, hubAdmission: "not_established",
+  };
+  return networkGovernanceObservation;
+}
+
+export function createNetworkObserver({
+  snapshot = networkSnapshot, record = recordNetworkObservation,
+  log = message => process.stderr.write(`${message}\n`),
+} = {}) {
+  let previous = null;
+  let failed = false;
+  return () => {
+    try {
+      const current = snapshot();
+      if (!previous || previous.fingerprint !== current.fingerprint || failed) {
+        const kind = !previous ? "agent_started" :
+          (failed ? "network_observation_resumed" :
+          (current.activeLinks > previous.activeLinks ? "network_link_acquired" :
+          (current.activeLinks < previous.activeLinks ? "network_link_lost" :
+          (current.status === "no_address" ? "network_address_lost" :
+            (previous.status === "no_address" ? "network_address_acquired" : "network_address_changed")))));
+        record(kind, current);
+        previous = current; // Only advance after durable evidence was retained.
+        failed = false;
+      }
+    } catch {
+      networkGovernanceObservation = { status: "unavailable", activeActionsAuthorized: false };
+      if (!failed) log("pi-fleet-agent: local network governance evidence unavailable; telemetry remains independent");
+      failed = true;
+    }
+  };
+}
+
+export function startNetworkObserver() {
+  const observe = createNetworkObserver();
+  observe();
+  const timer = setInterval(observe, NETWORK_OBSERVATION_INTERVAL_MS);
+  timer.unref();
+  return () => clearInterval(timer);
+}
+
+export function networkEvidenceStatus() {
+  if (!fs.existsSync(networkEvidenceDir)) return { status: "not_observed" };
+  safeDir(networkEvidenceDir);
+  const files = fs.readdirSync(networkEvidenceDir).filter(name => /^\d{16}-[a-f0-9-]+\.json$/.test(name)).sort();
+  if (!files.length) return { status: "not_observed" };
+  if (files.length > MAX_NETWORK_EVENTS) throw new Error("network_evidence_capacity");
+  const bytes = readProtected(path.join(networkEvidenceDir, files.at(-1)));
+  const { signature, ...event } = JSON.parse(bytes);
+  const c = cfg();
+  const valid = event.nodeId === c.nodeId && event.keyId === (c.keyId ?? null) &&
+    crypto.verify(null, Buffer.from(canonicalJson(event)),
+      crypto.createPublicKey(readProtected(keyFile)), Buffer.from(signature, "base64"));
+  if (!valid) throw new Error("network_evidence_signature_invalid");
+  return {
+    status: "local_signed_observation", retainedEvents: files.length,
+    latestLocallyVerified: true, observedAt: event.observedAt,
+    kind: event.kind, observation: event.observation,
+    activeActionsAuthorized: false, hubAdmission: "not_established",
+    capacityReached: files.length >= MAX_NETWORK_EVENTS,
+  };
+}
 const expectedOwner = () => testOwnerOverride || { uid: 0, gid: 0 };
 export function enableTestOwnerOverride() {
   if (process.env.NODE_ENV !== "test") throw new Error("test owner override is unavailable outside tests");
@@ -548,7 +668,9 @@ async function sendOnceWithLock(payload) {
   const c = cfg(), id = identity(); if (!c.enrolled || !c.keyId) throw new Error("agent is not enrolled");
   safeDir(spool);
   const state = fs.existsSync(stateFile) ? JSON.parse(readProtected(stateFile)) : { epochSeq: 0, receiptHash: "GENESIS" };
-  payload ??= { role: c.role, label: c.label, health: "ok", ...(c.homeId ? { homeId: c.homeId } : {}),
+  payload ??= { role: c.role, label: c.label, health: "ok",
+    networkGovernance: networkGovernanceObservation,
+    ...(c.homeId ? { homeId: c.homeId } : {}),
     ...(c.role === "sovereign" ? {
       ...(c.includeHostDiagnostics === true ? readHostDiagnostics() : { hostDiagnosticsStatus: "disabled" }),
       ...pendingMarssimSurvey(state.lastSurveyDigest),
@@ -896,6 +1018,9 @@ export async function startLocalEvidenceServer(options = {}) {
 }
 async function main() {
   const command = process.argv[2];
+  if (command === "network-status") {
+    process.stdout.write(`${JSON.stringify(networkEvidenceStatus(), null, 2)}\n`); return;
+  }
   if (command === "identity-status") {
     process.stdout.write(`${JSON.stringify(identityStatus(), null, 2)}\n`); return;
   }
@@ -929,12 +1054,15 @@ async function main() {
     return;
   }
   if (command === "run") {
-    const evidenceServer = await startLocalEvidenceServer();
+    const stopObserver = startNetworkObserver();
+    const evidenceServer = await startLocalEvidenceServer().catch(error => {
+      stopObserver();
+      throw error;
+    });
     process.stderr.write(`pi-fleet-agent: read-only local evidence browser at http://${LOCAL_EVIDENCE_HOST}:${LOCAL_EVIDENCE_PORT}/\n`);
-    await runLoop();
-    evidenceServer.close();
+    try { await runLoop(); } finally { stopObserver(); evidenceServer.close(); }
     return;
   }
-  throw new Error("usage: pi-fleet-agent identity-status | prepare-identity | set-home-id <Home ID> | set-host-diagnostics on|off | import-marssim-survey <protected JSON file> | enroll --ticket-stdin [--allow-offline] | run");
+  throw new Error("usage: pi-fleet-agent network-status | identity-status | prepare-identity | set-home-id <Home ID> | set-host-diagnostics on|off | import-marssim-survey <protected JSON file> | enroll --ticket-stdin [--allow-offline] | run");
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { process.stderr.write(`pi-fleet-agent: ${e.message}\n`); process.exitCode = 1; });

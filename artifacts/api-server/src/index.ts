@@ -412,6 +412,11 @@ async function runStartupTasks() {
 
   if (!await waitForStartupDatabase()) return;
 
+  await step("piTelemetrySchema", async () => {
+    const { ensurePiTelemetrySchema } = await import("./lib/piTelemetrySchema.js");
+    await ensurePiTelemetrySchema();
+  });
+
   // Schema/index bootstrap must precede every route-owned hydration or audit
   // initializer. Route imports are intentionally DB-free.
   await step("createIndexes", async () => {
