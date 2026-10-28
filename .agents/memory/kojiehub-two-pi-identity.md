@@ -9,6 +9,16 @@ Sovereign Pi remains Pi 1. The second physical target is Pi 2 — Pen Testing Pi
 
 **How to apply:** Keep Pi 1 state and installation paths unchanged. Browser issuance for Pi 2 must use a verified super-admin session and a short-lived signed installer URL bound to the `pentest-pi` target.
 
+The operator states that Sovereign Pi 1 was originally enrolled on the Mac Hub,
+not the cloud dashboard. This is operator-reported provenance, not independent
+verification of a retained enrollment record.
+
+**Why:** Recovery must preserve the original local device identity and custody;
+substituting a cloud enrollment or issuing new keys would not recover that state.
+
+**How to apply:** Locate the original local store and verify its owner binding
+before proposing re-enrollment or treating a newly initialized database as recovered.
+
 Generic telemetry mesh roles such as "field" and "relay" must not be assigned
 to the numbered physical Pis by diagram position. In particular, Pi 2 is not
 an assumed relay between Pi 1 and the Hub.
