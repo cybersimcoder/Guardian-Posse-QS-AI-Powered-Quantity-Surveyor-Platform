@@ -174,6 +174,30 @@ if [ -n "$EXPECTED_SOURCE_COMMIT" ]; then
   echo "$_source_pin_result"
 fi
 source "$REPO_ROOT/scripts/offline/lib/hub-platform-sources.sh"
+SOURCE_CANDIDATE_BUILD=0
+if [ -e "$REPO_ROOT/source-manifest.json" ] || [ -L "$REPO_ROOT/source-manifest.json" ]; then
+  [ -f "$REPO_ROOT/scripts/offline/production-repository/verify-source.mjs" ] || {
+    echo "ERROR: source candidate is missing its inventory verifier; no installation performed." >&2
+    exit 1
+  }
+  if ! command -v node >/dev/null 2>&1; then
+    [ "$(uname -s)" = Darwin ] || {
+      echo "ERROR: source verification requires Node; no Hub installation performed." >&2
+      exit 1
+    }
+    gp_hub_require_platform_sources "$REPO_ROOT" || exit 1
+    echo "Provisioning the verification runtime before inventory checks; no Hub keys/schema/services will be created."
+    source "$REPO_ROOT/scripts/offline/lib/mac-prerequisites.sh"
+    gp_mac_bootstrap_toolchain "$STRICT_OFFLINE" "$UPDATE_URL_ONLY" || exit 1
+  fi
+  node "$REPO_ROOT/scripts/offline/production-repository/verify-source.mjs" "$REPO_ROOT" || {
+    echo "ERROR: source candidate inventory failed; no installation performed." >&2
+    exit 1
+  }
+  SOURCE_CANDIDATE_BUILD=1
+  echo "Reviewed source candidate: source compilation only, not signed release-media or native acceptance."
+fi
+export NPM_CONFIG_IGNORE_PNPMFILE=true
 if [ "$FULL_PLATFORMS" = 1 ]; then
   gp_hub_require_platform_sources "$REPO_ROOT" || exit 1
 fi
@@ -899,20 +923,26 @@ if [ "$STRICT_OFFLINE" = 1 ]; then
   # --offline prevents registry fetches; --ignore-scripts also prevents
   # dependency lifecycle hooks from making their own outbound requests.
   # Native binaries must be staged and accepted as part of release media.
-  pnpm install --offline --frozen-lockfile --ignore-scripts
+  pnpm install --offline --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
 else
-  pnpm install --frozen-lockfile --ignore-scripts
+  pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
 fi
 # Do not blanket-approve dependency hooks. Delivered platform binaries must
 # already be usable; a missing binary stops before credentials/schema/activation.
 pnpm exec esbuild --version ||
   die "Qualified native esbuild binary is unavailable. Preserve this attempt; do not enable all dependency hooks."
-pnpm run build:sovereign-release ||
-  die "Qualified SDK/API/frontend build or integrity gate failed; refusing credential/schema/activation steps."
+if [ "$SOURCE_CANDIDATE_BUILD" = 1 ]; then
+  pnpm run build:sovereign-source ||
+    die "Reviewed source compilation failed; refusing credential/schema/activation steps."
+else
+  pnpm run build:sovereign-release ||
+    die "Qualified SDK/API/frontend build or integrity gate failed; refusing credential/schema/activation steps."
+fi
 # api-server imports the SDK package's dist/index.js at boot. pnpm install
 # links workspace packages but does not build their TypeScript output.
-# build:sovereign-release above builds the SDK, legal frontend and API only
-# after the regression gate, then regenerates/checks the package inventory.
+# Both guarded builds compile the SDK/frontends/API after the regression gate.
+# Only release builds regenerate/check the compiled-media inventory; a verified
+# source checkout does not contain that media and cannot claim release acceptance.
 [ -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ] ||
   die "Nucleus SDK build output is missing; Hub API cannot start."
 if ! node "$REPO_ROOT/scripts/offline/configure-local-hub-auth.cjs" "$ENV_FILE"; then

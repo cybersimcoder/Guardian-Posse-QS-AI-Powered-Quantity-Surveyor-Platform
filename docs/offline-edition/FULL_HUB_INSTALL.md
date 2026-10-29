@@ -209,6 +209,14 @@ do not need to invoke a second Mac-specific installer. The existing
 retained Hub configuration or custody directories is not inferred to be fresh;
 legacy repair/database/skip-start options retain their established behavior.
 
+A checkout with a valid source-candidate inventory is verified before Hub
+setup (provisioning its verification runtime first if needed) and uses guarded
+source compilation, not release-media regeneration:
+the exported source intentionally excludes compiled customer installers.
+The release build and its integrity gate remain required for actual release
+media. Starting the source candidate does not establish signatures, Mac
+notarization, native acceptance or recovered Pi owner bindings.
+
 Clone a reviewed runnable `main` into a new unoccupied Home folder only **after**
 its source promotion is verified. A metadata-only bootstrap `main` is not a
 runnable installer; a review branch being staged does
@@ -273,6 +281,10 @@ latest retained passive-network evidence and its no-action-authority boundary.
 It never shows keys, tickets, raw queued payloads or local filesystem paths.
 Network evidence failures are visible without suppressing delivery status.
 If a refresh fails, the retained snapshot is explicitly not current evidence.
+If the GUI port is occupied, telemetry and passive observation continue, the
+agent reports GUI unavailability, and it retries the same loopback port. It does
+not terminate the other listener, silently choose a different port, or make
+unavailable GUI evidence current.
 
 Open it in the browser running on that Pi. For Mac-side viewing, use the
 installer's SSH-tunnel instructions with the confirmed existing Pi account and

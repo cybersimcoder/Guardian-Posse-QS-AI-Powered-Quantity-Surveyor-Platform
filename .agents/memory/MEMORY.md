@@ -144,3 +144,4 @@
 - [Trigger dependency publication](trigger-dependency-publication.md) — installed triggers need their history tables in the actual dev schema before Publish; disposable-schema tests are insufficient.
 - [Bounded fail-closed and severity](bounded-fail-closed-and-severity.md) — isolate failed actions; preserve other tools and visibility; distinguish impact, threat seriousness and evidence uncertainty.
 - [Artifact namespace migration](artifact-namespace-migration.md) — preserve immutable registry IDs; stop the old managed listener before moving its directory.
+- [Full Hub source completeness](full-hub-source-completeness.md) — independently build every installed app; public generator inputs and root configuration belong in source exports.

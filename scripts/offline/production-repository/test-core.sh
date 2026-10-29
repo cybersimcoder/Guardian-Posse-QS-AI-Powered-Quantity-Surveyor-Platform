@@ -33,6 +33,7 @@ node --test scripts/offline/test-hub-platform-sources.mjs
 node --test scripts/pi-telemetry/test-pi-network-governance.mjs \
   scripts/pi-telemetry/test-pi-fleet-local-evidence.mjs \
   scripts/pi-telemetry/test-pi-local-evidence-refresh.mjs \
+  scripts/pi-telemetry/test-pi-evidence-port-isolation.mjs \
   scripts/pi-telemetry/test-pi-network-retention.mjs \
   scripts/pi-telemetry/test-pi-fleet-agent-persistence.mjs \
   scripts/pi-telemetry/test-pi-install-production.mjs

@@ -41,6 +41,8 @@ export const LOCAL_EVIDENCE_PORT = Number(process.env.PI_FLEET_LOCAL_PORT || 876
 const mode = (file) => fs.statSync(file).mode & 0o777;
 let testOwnerOverride = null;
 let lastRetryObservation = null;
+let telemetryAgentState = "not_started";
+let localEvidenceBrowserState = "not_started";
 let networkGovernanceObservation = { status: "not_observed" };
 const networkEvidenceDir = path.join(root, "network-governance");
 export const NETWORK_OBSERVATION_INTERVAL_MS = 2000;
@@ -1081,8 +1083,8 @@ export function localEvidenceStatus(now = Date.now()) {
       hubAdmission: "not_established_by_this_view",
     },
     services: {
-      telemetryAgent: "running",
-      localEvidenceBrowser: "running",
+      telemetryAgent: telemetryAgentState,
+      localEvidenceBrowser: localEvidenceBrowserState,
       enrollment: enrollment === "configured" ? "active" : "waiting",
     },
   };
@@ -1188,7 +1190,62 @@ export async function startLocalEvidenceServer(options = {}) {
     server.once("error", reject);
     server.listen(options.port ?? LOCAL_EVIDENCE_PORT, options.host ?? LOCAL_EVIDENCE_HOST, resolve);
   });
+  localEvidenceBrowserState = "running";
   return server;
+}
+/** Local GUI availability must never become telemetry/enrollment authority. */
+export async function runAgent({
+  host = LOCAL_EVIDENCE_HOST, port = LOCAL_EVIDENCE_PORT,
+  browserRetryMs = 30_000, runTelemetry = runLoop,
+  observe = startNetworkObserver,
+  log = message => process.stderr.write(`${message}\n`),
+} = {}) {
+  // Reject unsafe configuration, rather than turning an invalid bind into a fallback.
+  if (!isLoopbackHost(host) || !Number.isInteger(port) || port < 1 || port > 65535 ||
+      !Number.isInteger(browserRetryMs) || browserRetryMs < 10) {
+    throw new Error("invalid loopback evidence browser configuration");
+  }
+  let browser = null, pending = null, stopped = false, timer;
+  const stopObserver = observe();
+  const attempt = () => {
+    if (stopped || browser || pending) return pending;
+    pending = (async () => {
+      try {
+        const opened = await startLocalEvidenceServer({ host, port });
+        browser = opened;
+        opened.on("error", () => {
+          localEvidenceBrowserState = "unavailable";
+          opened.close();
+          if (browser === opened) browser = null;
+        });
+        log(`pi-fleet-agent: read-only local evidence browser at http://${host}:${port}/`);
+      } catch (error) {
+        const state = error?.code === "EADDRINUSE" ? "unavailable_port_occupied" : "unavailable";
+        if (localEvidenceBrowserState !== state) {
+          log(`pi-fleet-agent: local evidence browser ${state}; telemetry continues; retrying the same loopback port.`);
+        }
+        localEvidenceBrowserState = state;
+      }
+    })().finally(() => { pending = null; });
+    return pending;
+  };
+  try {
+    await attempt();
+    telemetryAgentState = "running";
+    timer = setInterval(() => { void attempt(); }, browserRetryMs);
+    timer.unref();
+    await runTelemetry();
+  } finally {
+    stopped = true;
+    clearInterval(timer);
+    telemetryAgentState = "stopped";
+    stopObserver();
+    if (pending) await pending;
+    if (browser) {
+      await new Promise(resolve => browser.close(resolve));
+    }
+    localEvidenceBrowserState = "stopped";
+  }
 }
 async function main() {
   const command = process.argv[2];
@@ -1236,13 +1293,7 @@ async function main() {
     return;
   }
   if (command === "run") {
-    const stopObserver = startNetworkObserver();
-    const evidenceServer = await startLocalEvidenceServer().catch(error => {
-      stopObserver();
-      throw error;
-    });
-    process.stderr.write(`pi-fleet-agent: read-only local evidence browser at http://${LOCAL_EVIDENCE_HOST}:${LOCAL_EVIDENCE_PORT}/\n`);
-    try { await runLoop(); } finally { stopObserver(); evidenceServer.close(); }
+    await runAgent();
     return;
   }
   throw new Error("usage: pi-fleet-agent archive-network-evidence <private-directory> | prune-network-evidence <private-directory> --confirm-archived | network-status | identity-status | prepare-identity | set-home-id <Home ID> | set-host-diagnostics on|off | import-marssim-survey <protected JSON file> | enroll --ticket-stdin [--allow-offline] | run");

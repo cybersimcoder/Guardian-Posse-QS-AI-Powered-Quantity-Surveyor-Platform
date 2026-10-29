@@ -97,6 +97,14 @@ test("standalone Mac installer rejects incomplete source before host setup", t =
   assert.match(out.stderr, /incomplete Mac Hub source checkout/);
   assert.doesNotMatch(out.stdout, /Installing|PostgreSQL|Ollama/);
 });
+test("verified source candidates use source compilation without weakening release-media gates", () => {
+  const guard = macSource.indexOf('SOURCE_CANDIDATE_BUILD=0');
+  assert.ok(guard > 0);
+  assert.ok(macSource.indexOf("verify-source.mjs", guard) < macSource.indexOf('step "1.'));
+  assert.ok(macSource.includes('if [ "$SOURCE_CANDIDATE_BUILD" = 1 ]; then\n  pnpm run build:sovereign-source'));
+  assert.ok(macSource.includes("pnpm run build:sovereign-release"));
+  assert.ok(macSource.includes("export NPM_CONFIG_IGNORE_PNPMFILE=true"));
+});
 
 for (const configured of [false, true]) {
   test(`Mac refresh ${configured ? "preserves configured field URLs" : "backfills missing field URLs"}`, t => {
