@@ -6,6 +6,30 @@ bounded recovery and handover, use
 the same procedure as [DAILY-OPERATOR-SOP.md](DAILY-OPERATOR-SOP.md).
 Installation, migration and daily operation are separate procedures.
 
+## Production installation order and stop conditions
+
+1. Qualify the reviewed source with
+   `bash scripts/offline/production-repository/test-core.sh`. These are software
+   checks, including disposable-database and early Pi observation tests; they
+   neither install on equipment nor restore missing enrollment.
+2. Build the candidate with `pnpm run build:sovereign-release`. Retain the exact
+   delivery inventory. A changed Pi agent **or installer** requires an API
+   rebuild because enrollment downloads contain staged copies of those files.
+3. Independently verify the release signatures and the intended target/architecture.
+   Unsigned bytes are not production-authorized merely because hashes match.
+4. Follow the numbered native preflight, database backup, installation/schema,
+   startup, Pi receipt and outage/reboot acceptance sequence in
+   `docs/offline-edition/FULL_HUB_INSTALL.md`. Preserve the working installation,
+   keys, records, services and LAN configuration. Missing enrollment needs
+   custody recovery, not automatic re-enrollment.
+5. Record each failure and recovery outcome. A full local network-evidence store
+   requires approved, verified archival before explicit reclamation; see the
+   guide. Check local observation and fresh Hub acceptance separately.
+
+Stop at the first failed prerequisite rather than continuing into activation.
+Passing these source/build checks does not satisfy signature, restore, native
+supervision, actual network-transition or physical-device acceptance gates.
+
 ## Stop, restart and data-preserving uninstall
 
 Updated installed roots include `scripts/offline/stop.sh`,

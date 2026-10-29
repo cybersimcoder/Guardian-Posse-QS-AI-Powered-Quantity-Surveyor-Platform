@@ -1,6 +1,11 @@
 # Production Governance System
 ## Daily Operator SOP — Cold Start, Checks and Fault Recovery
 
+For missing telemetry schema, Pi 1 early network observations, signed evidence,
+offline replay and reboot acceptance, use the numbered
+[Pi 1 telemetry validation SOP](FULL_HUB_INSTALL.md#pi-1-telemetry-and-earliest-passive-governance--validation-sop).
+Do not recreate identities or treat a network connection as verified governance.
+
 **Document:** OPS-DAILY-001 · **Revision:** 1.1 · **Owner:** Customer System Administrator
 
 **Applies to:** Installed, commissioned white-label governance system; MacBook Pro Hub or Mac mini / Mac Studio Hub, with the site's assigned Pi 1 and Pi 2.  

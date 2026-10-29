@@ -43,3 +43,14 @@ substituted for an independent approving review.
 **How to apply:** Read current protection settings, open a reviewable pull
 request, obtain explicit approval before activating previously disabled CI,
 and never bypass protection or self-approve the required independent review.
+
+Focused source qualification does not replace the complete API and UI
+regression gates when integrating the full repository.
+
+**Why:** Build and focused-source checks can pass while authorization fixtures
+in the broader suite fail on an unmodeled infrastructure dependency. Such a
+failure must not be mistaken for proof that the access-control rule is wrong.
+
+**How to apply:** Diagnose the failure before changing runtime authorization,
+repair test infrastructure where appropriate, retain positive and negative
+authorization assertions, and require the full hosted gates before merging.

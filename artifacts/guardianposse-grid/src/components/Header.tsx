@@ -300,19 +300,19 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
               <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="Guardian Posse" className="w-8 h-8 object-contain shrink-0" />
               <div className="text-left leading-none">
                 <span className="font-bold text-sm sm:text-base tracking-tight leading-none whitespace-nowrap" data-testid="text-gp-wordmark">
-                  <span className="text-white">Guardian</span>
-                  <span className="text-primary"> Posse™</span>
+                  <span className="text-slate-100">Guardian Posse</span>
+                  <span className="text-cyan-300"> Grid</span>
                 </span>
                 <div className="flex items-center gap-1 mt-[3px]">
-                  <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#00E5FF' }}>VeriGate</span>
-                  <span className="text-[8px] font-mono text-muted-foreground/50">×</span>
-                  <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#F2A900' }}>Guardian Posse Nucleus</span>
+                  <span className="text-[11px] font-medium" style={{ color: '#00E5FF' }}>VeriGate</span>
+                  <span className="text-[11px] text-muted-foreground/50">×</span>
+                  <span className="text-[11px] font-medium" style={{ color: '#F2A900' }}>Guardian Posse Nucleus</span>
                 </div>
               </div>
             </a>
 
             {/* Desktop nav */}
-            <nav ref={navRef} className="hidden xl:flex items-center gap-7 text-sm font-mono uppercase tracking-wider text-muted-foreground">
+            <nav ref={navRef} className="hidden xl:flex items-center gap-7 text-sm font-medium text-slate-300">
               {NAV_MENUS.map(menu => (
                 <div
                   key={menu.id}
@@ -403,7 +403,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
                 onMouseLeave={scheduleClose}
               >
                 {/* Top hint bar */}
-                <div className="px-4 pt-2.5 pb-1.5 text-[13px] font-mono uppercase tracking-[0.22em] text-muted-foreground/55 border-b border-border/60 bg-background/98 shrink-0">
+                <div className="px-4 pt-2.5 pb-1.5 text-[13px] font-medium text-muted-foreground/70 border-b border-border/60 bg-background/98 shrink-0">
                   {activeMenu.hint}
                 </div>
 
@@ -459,7 +459,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
                         >
                           {col.map(section => (
                             <div key={section.heading}>
-                              <div className="text-[13px] font-mono font-bold uppercase tracking-[0.2em] text-foreground/70 border-b border-border/40 pb-1.5 mb-2">
+                              <div className="text-[13px] font-semibold text-foreground/75 border-b border-border/40 pb-1.5 mb-2">
                                 {section.heading}
                               </div>
                               <div className="space-y-0.5">
@@ -514,9 +514,9 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
             <div className="container mx-auto px-6 h-16 flex items-center justify-between border-b border-border/50 shrink-0">
               <div>
                 <div className="font-bold text-base leading-none tracking-tight">
-                  Guardian Posse<span className="text-primary">™</span>
+                  Guardian Posse <span className="text-cyan-300">Grid</span>
                 </div>
-                <div className="text-[13px] text-primary uppercase tracking-widest font-mono mt-0.5">VeriGate Platform</div>
+                <div className="text-[13px] text-cyan-200/80 mt-0.5">VeriGate Platform</div>
               </div>
               <button className="text-foreground hover:text-primary transition-colors p-2" onClick={() => setMobileOpen(false)}>
                 <X className="w-6 h-6" />
@@ -537,7 +537,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
               {NAV_MENUS.map(menu => (
                 <div key={menu.id} className="border border-border/40 rounded-xl overflow-hidden">
                   <button
-                    className="w-full flex items-center justify-between px-4 py-3.5 font-mono text-sm uppercase tracking-wider text-foreground hover:text-primary transition-colors"
+                    className="w-full flex items-center justify-between px-4 py-3.5 text-base font-medium text-foreground hover:text-primary transition-colors"
                     onClick={() => setMobileExp(v => v === menu.id ? null : menu.id)}
                   >
                     <span>
@@ -559,7 +559,7 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
                         <div className="border-t border-border/40 p-4 space-y-5">
                           {menu.columns.flat().map(section => (
                             <div key={section.heading}>
-                              <div className="text-[13px] font-mono font-bold uppercase tracking-widest text-primary/70 mb-2 pb-1 border-b border-border/30">
+                              <div className="text-[13px] font-semibold text-cyan-200/80 mb-2 pb-1 border-b border-border/30">
                                 {section.heading}
                               </div>
                               <div className="space-y-1">
@@ -592,20 +592,20 @@ function HeaderView({ isSignedIn, openSignIn, openSignUp, localIdentity }: {
 
               {/* Bottom actions */}
               <div className="flex gap-3 pt-2">
-                <Link href="/team"    onClick={() => setMobileOpen(false)} className="flex-1 text-center py-3 font-mono text-sm uppercase tracking-wider border border-border rounded-xl hover:text-primary hover:border-primary/50 transition-colors">Team</Link>
-                <Link href="/contact" onClick={() => setMobileOpen(false)} className="flex-1 text-center py-3 font-mono text-sm uppercase tracking-wider border border-primary text-primary rounded-xl hover:bg-primary/10 transition-colors">Contact</Link>
+                <Link href="/team"    onClick={() => setMobileOpen(false)} className="flex-1 text-center py-3 text-sm font-medium border border-border rounded-xl hover:text-primary hover:border-primary/50 transition-colors">Team</Link>
+                <Link href="/contact" onClick={() => setMobileOpen(false)} className="flex-1 text-center py-3 text-sm font-medium border border-primary text-primary rounded-xl hover:bg-primary/10 transition-colors">Contact</Link>
               </div>
               {!isSignedIn && (
                 <div className="flex gap-3">
                   <button
                     onClick={() => { openSignUp({}); setMobileOpen(false); }}
-                    className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground font-mono text-sm uppercase tracking-wider hover:bg-primary/90 transition-colors"
+                    className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
                   >
                     {localIdentity ? "Account setup" : "Sign up"}
                   </button>
                   <button
                     onClick={() => { openSignIn({}); setMobileOpen(false); }}
-                    className="flex-1 py-3 rounded-xl border border-border font-mono text-sm uppercase tracking-wider hover:text-primary hover:border-primary/50 transition-colors"
+                    className="flex-1 py-3 rounded-xl border border-border text-sm font-medium hover:text-primary hover:border-primary/50 transition-colors"
                   >
                     {localIdentity ? "Local account" : "Sign in"}
                   </button>
