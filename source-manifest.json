@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "525fb18216ec09b966e0eb70013fda56d2950774",
   "binding": "merged-original-repository-tracked-source-bytes-not-a-release-signature",
-  "inventorySha256": "ef115abf1a70985638ef6a5ec6eba5bb8dafbc2921d936ae25aa0e356caa760f",
+  "inventorySha256": "49e72d49106dccd971c5987adeca815d905a3a8a18956255fe7d853502928652",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -7001,8 +7001,8 @@
     {
       "path": "artifacts/api-server/src/routes/pi-telemetry.pi2-clerk-auth.test.ts",
       "mode": "100644",
-      "bytes": 23753,
-      "sha256": "4d2650e4ea5a6400e1665154802dfe48547a4c1faefa2f13a0e07cdd9ab4ff3c"
+      "bytes": 23837,
+      "sha256": "0a822badb91dc6ff0c8524f89b39ac22f5ac9be8544fd788e7f0b5f642309eb9"
     },
     {
       "path": "artifacts/api-server/src/routes/pi-telemetry.pi2-enrollment.integration.test.ts",

@@ -49,6 +49,10 @@ vi.mock("@workspace/db", () => ({
   auditLogsTable: {},
   pool: {
     query: poolQuery,
+    connect: async () => ({
+      query: poolQuery,
+      release: vi.fn(),
+    }),
   },
 }));
 
