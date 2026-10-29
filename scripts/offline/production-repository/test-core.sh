@@ -8,7 +8,9 @@ pnpm --filter @workspace/guardian-qs exec vitest run \
   src/lib/hubUrl.local.test.ts \
   src/components/layout/Sidebar.local-admin.test.tsx \
   src/pages/__tests__/dashboard.local-admin.test.tsx \
-  src/components/LocalHubAdministration.test.tsx
+  src/components/LocalHubAdministration.test.tsx \
+  src/components/InstallationStart.test.tsx \
+  src/components/__tests__/FullHubInstallFlow.test.tsx
 pnpm --filter @workspace/guardian-qs exec vitest run \
   src/lib/local-operator.test.tsx \
   src/lib/__tests__/localHubSession.test.tsx \
@@ -26,8 +28,11 @@ pnpm --filter @workspace/api-server exec vitest run \
 pnpm --filter @guardian-posse/nucleus-sdk run test
 pnpm run test:mac-nucleus-build
 node --test scripts/offline/test-full-hub-links.mjs
+node --test scripts/offline/test-full-hub-install-entrypoints.mjs
 node --test scripts/offline/test-hub-platform-sources.mjs
 node --test scripts/pi-telemetry/test-pi-network-governance.mjs \
+  scripts/pi-telemetry/test-pi-fleet-local-evidence.mjs \
+  scripts/pi-telemetry/test-pi-local-evidence-refresh.mjs \
   scripts/pi-telemetry/test-pi-network-retention.mjs \
   scripts/pi-telemetry/test-pi-fleet-agent-persistence.mjs \
   scripts/pi-telemetry/test-pi-install-production.mjs

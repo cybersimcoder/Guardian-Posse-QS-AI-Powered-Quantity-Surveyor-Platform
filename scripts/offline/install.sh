@@ -12,6 +12,9 @@
 # Usage:
 #   bash scripts/offline/install.sh [--db-url <postgresql://...>] [--port <number>]
 #                                   [--update-url | --repair]
+#   On a fresh macOS checkout, the normal command installs the full Mac Hub:
+#     bash scripts/offline/install.sh
+#   Existing configured checkouts and generic repair options retain their path.
 #   bash scripts/offline/install.sh --full-hub [Mac Hub installer options]
 #     Explicit full-Mac entry point; delegates to install-mac-hub.sh
 #     with --full-platforms. Requires a reviewed complete source checkout.
@@ -37,15 +40,30 @@ set -euo pipefail
 export PATH="${PATH:-}:/usr/bin:/bin:/usr/sbin:/sbin"
 
 # FULL_HUB_DISPATCH_BEGIN
-# Explicit selection only: existing generic install/repair behavior is unchanged.
+# Fresh Mac defaults to the full Hub. Preserve existing generic repair behavior.
 _REQUEST_FULL_HUB=0
+_GENERIC_INSTALL_OPTION=0
 _FULL_HUB_ARGS=(--full-platforms)
 for _install_arg in "$@"; do
   case "$_install_arg" in
     --full-hub|--full-platforms) _REQUEST_FULL_HUB=1 ;;
+    --db-url|--db-url=*|--update-url|--repair|--skip-start|-h|--help)
+      _GENERIC_INSTALL_OPTION=1
+      _FULL_HUB_ARGS+=("$_install_arg") ;;
     *) _FULL_HUB_ARGS+=("$_install_arg") ;;
   esac
 done
+_entry_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+if [ "$_REQUEST_FULL_HUB" = 0 ] && [ "$_GENERIC_INSTALL_OPTION" = 0 ] &&
+   [ "$(uname -s)" = Darwin ]; then
+  _fresh_mac_source=1
+  for _retained_state in .env.offline hub-info.env .guardian-posse .nucleus .spiderclaw; do
+    if [ -e "$_entry_root/$_retained_state" ] || [ -L "$_entry_root/$_retained_state" ]; then
+      _fresh_mac_source=0
+    fi
+  done
+  if [ "$_fresh_mac_source" = 1 ]; then _REQUEST_FULL_HUB=1; fi
+fi
 if [ "$_REQUEST_FULL_HUB" = 1 ]; then
   _full_hub_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   _full_hub_installer="$_full_hub_dir/install-mac-hub.sh"

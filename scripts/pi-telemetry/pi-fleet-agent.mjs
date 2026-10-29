@@ -1044,7 +1044,23 @@ export function localEvidenceStatus(now = Date.now()) {
       receiptHash: journal.lastAccepted.hash,
     }, now)
     : { fresh: false };
+  let network;
+  try {
+    const observed = networkEvidenceStatus();
+    network = {
+      status: observed.status, observedAt: observed.observedAt ?? null,
+      kind: observed.kind ?? null,
+      latestLocallyVerified: observed.latestLocallyVerified === true,
+      retainedEvents: observed.retainedEvents ?? 0,
+      capacityReached: observed.capacityReached === true,
+      unrecognizedEntries: observed.unrecognizedEntries ?? 0,
+    };
+  } catch {
+    // Optional network evidence must not hide telemetry delivery status.
+    network = { status: "unavailable", latestLocallyVerified: false };
+  }
   return {
+    capturedAt: new Date(now).toISOString(),
     nodeId: c.nodeId,
     role: c.role,
     enrollment,
@@ -1058,6 +1074,12 @@ export function localEvidenceStatus(now = Date.now()) {
     reportedAcceptanceFresh: acceptedFreshness.fresh,
     spool: { receipts: receipts.length, bytes: spoolBytes },
     lastRetry: lastRetryObservation,
+    network,
+    governance: {
+      activeActionsAuthorized: false,
+      scope: "Read-only local evidence; no scanning, remediation or command authority.",
+      hubAdmission: "not_established_by_this_view",
+    },
     services: {
       telemetryAgent: "running",
       localEvidenceBrowser: "running",
@@ -1076,11 +1098,41 @@ dt{color:#a8c0ca;margin-top:.8rem}dd{margin:.15rem 0 0;overflow-wrap:anywhere}
 </style>
 <h1>Pi fleet — local evidence</h1>
 <p class="notice">Read-only, on-device view. No tickets, keys, queued payloads, or file paths are shown. Neither TLS nor a signed receipt proves hardware identity.</p>
+<p id="refresh-status" role="status">Waiting for the first local status read…</p>
+<button id="refresh" type="button">Refresh now</button>
 <section id="evidence" class="card" aria-live="polite">Loading local evidence…</section>
 <script>
-const fields=[["Device","nodeId"],["Role","role"],["Enrollment","enrollment"],["Hub transport security","transportSecurity"],["Telemetry agent","services.telemetryAgent"],["Evidence browser","services.localEvidenceBrowser"],["Chain journal","chainJournal"],["Signed chain tip","chainTip"],["Spool","spool"],["Most recent retry","lastRetry"]];
+const fields=[["Device","nodeId"],["Role","role"],["Enrollment","enrollment"],["Hub transport security","transportSecurity"],["Telemetry agent","services.telemetryAgent"],["Evidence browser","services.localEvidenceBrowser"],["Chain journal","chainJournal"],["Signed chain tip","chainTip"],["Reported acceptance fresh","reportedAcceptanceFresh"],["Spool","spool"],["Most recent retry (historical)","lastRetry"],["Latest retained network observation","network"],["Governance boundary","governance"]];
 const get=(obj,key)=>key.split(".").reduce((value,part)=>value?.[part],obj);
-fetch("/api/status",{cache:"no-store"}).then(response=>{if(!response.ok)throw Error("Local evidence is unavailable or unsafe.");return response.json()}).then(data=>{const section=document.querySelector("#evidence");section.replaceChildren();for(const [label,key] of fields){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;const value=get(data,key);dd.textContent=value==null?"None recorded":typeof value==="object"?JSON.stringify(value):String(value);section.append(dt,dd)}const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent="Acceptance interpretation";dd.textContent=data.acceptanceInterpretation+" "+(data.reportedAcceptance==null?"No response recorded.":JSON.stringify(data.reportedAcceptance));section.append(dt,dd)}).catch(error=>{document.querySelector("#evidence").textContent=error.message});
+let pending=false, stopped=false, timer, controller, lastSuccess=null;
+async function refresh(){
+  if(pending||stopped)return;
+  pending=true;clearTimeout(timer);controller=new AbortController();
+  const deadline=setTimeout(()=>controller.abort(),4000);
+  const banner=document.querySelector("#refresh-status"),button=document.querySelector("#refresh");
+  button.disabled=true;
+  try{
+    const response=await fetch("/api/status",{cache:"no-store",signal:controller.signal});
+    if(!response.ok)throw Error("unavailable");
+    const data=await response.json();
+    if(stopped)return;
+    const section=document.querySelector("#evidence");section.replaceChildren();
+    for(const [label,key]of fields){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;const value=get(data,key);dd.textContent=value==null?"None recorded":typeof value==="object"?JSON.stringify(value):String(value);section.append(dt,dd)}
+    const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent="Acceptance interpretation";dd.textContent=data.acceptanceInterpretation+" "+(data.reportedAcceptance==null?"No response recorded.":JSON.stringify(data.reportedAcceptance));section.append(dt,dd);
+    lastSuccess=data.capturedAt||new Date().toISOString();
+    banner.textContent="Local status read: "+lastSuccess+". Refreshes every 5 seconds; this is not a Hub reachability check.";
+  }catch{
+    if(stopped)return;
+    banner.textContent=lastSuccess?"Current local status unavailable. Displaying the retained snapshot from "+lastSuccess+"; it is not current evidence. Retrying.":"Local status unavailable or unsafe. No current evidence. Retrying.";
+  }finally{
+    clearTimeout(deadline);pending=false;button.disabled=false;
+    if(!stopped)timer=setTimeout(refresh,5000);
+  }
+}
+document.querySelector("#refresh").addEventListener("click",refresh);
+window.addEventListener("pagehide",()=>{stopped=true;clearTimeout(timer);controller?.abort()});
+window.addEventListener("pageshow",()=>{if(stopped){stopped=false;refresh()}});
+refresh();
 </script></html>`;
 function isLoopbackHost(host) {
   if (net.isIP(host) === 4) return Number(host.split(".")[0]) === 127;
@@ -1095,6 +1147,17 @@ export function createLocalEvidenceServer({ host = LOCAL_EVIDENCE_HOST, port = L
     response.setHeader("Cache-Control", "no-store");
     response.setHeader("Referrer-Policy", "no-referrer");
     response.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
+    // Loopback binding alone does not prevent DNS rebinding or cross-site reads.
+    let authority;
+    try { authority = new URL(`http://${request.headers.host}`); } catch {}
+    if (!authority || !["localhost", "127.0.0.1", "[::1]"].includes(authority.hostname) ||
+        authority.username || authority.password || authority.pathname !== "/" ||
+        authority.search || authority.hash ||
+        (request.headers.origin && request.headers.origin !== authority.origin) ||
+        request.headers["sec-fetch-site"] === "cross-site") {
+      response.writeHead(403).end();
+      return;
+    }
     if (request.method !== "GET") {
       response.writeHead(405, { Allow: "GET" }).end();
       return;

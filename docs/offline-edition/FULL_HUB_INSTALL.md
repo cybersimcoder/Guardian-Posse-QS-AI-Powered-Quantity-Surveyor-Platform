@@ -202,6 +202,20 @@ do not delete databases, keys, evidence, models, program folders or shared servi
 
 ### Fresh Mac baseline: separate preparation from cutover
 
+The normal entry point on a **fresh Mac checkout** is
+`bash scripts/offline/install.sh`; it selects the full Hub internally. Operators
+do not need to invoke a second Mac-specific installer. The existing
+`start.command` / `start.sh` remains the startup path. A checkout containing
+retained Hub configuration or custody directories is not inferred to be fresh;
+legacy repair/database/skip-start options retain their established behavior.
+
+Clone a reviewed runnable `main` into a new unoccupied Home folder only **after**
+its source promotion is verified. A metadata-only bootstrap `main` is not a
+runnable installer; a review branch being staged does
+not mean it has been merged. Do not use an uninstall to compensate for a stale
+clone. Keep the previous installation stopped but recoverable after approved
+cutover, with its database, owner bindings, receipts and Pi enrollment intact.
+
 Use a fresh, complete checkout for a new baseline. Do not reset or install over
 `GuardianPosseHub` or any later retained checkout merely because it is behind.
 The intended fresh destination is `$HOME/GuardianPosseHub-fresh`; if anything
@@ -242,6 +256,31 @@ architecture and toolchain, old/new roots, backup and isolated-restore evidence,
 service/gateway ownership, configured app ports, each application's result,
 unchanged identity references (never private keys), Pi role-specific results,
 governance terminal receipts, restart/recovery outcomes and cutover approval.
+
+### Simple Pi-side telemetry GUI
+
+The maintained fleet agent includes a dependency-free, read-only local evidence
+GUI at **`http://127.0.0.1:8765/` on each Pi**. It does not require a full
+SpiderClaw standalone stack or a working Hub connection. It is served by the
+existing `pi-fleet-agent.service`, including while enrollment is pending.
+An older installed agent does not acquire this GUI from a cloud publish or a
+Mac reinstall; its separately reviewed delivery must preserve identity and spool.
+
+The GUI refreshes every five seconds and offers **Refresh now**. It shows the
+Pi role, enrollment configuration, latest reported acceptance and freshness,
+signed-chain journal, queued receipt counts, historical retry information,
+latest retained passive-network evidence and its no-action-authority boundary.
+It never shows keys, tickets, raw queued payloads or local filesystem paths.
+Network evidence failures are visible without suppressing delivery status.
+If a refresh fails, the retained snapshot is explicitly not current evidence.
+
+Open it in the browser running on that Pi. For Mac-side viewing, use the
+installer's SSH-tunnel instructions with the confirmed existing Pi account and
+address. `localhost` on the Mac is not the Pi. Use a separate local tunnel for
+each Pi; do not expose this unauthenticated local view on `0.0.0.0`, replace
+nginx, or re-enroll a device merely to obtain a GUI. Keep the existing
+SpiderClaw Pi1 port-80 surface distinct. These observations do not authorize
+Pi 2 assessments or prove Hub admission, hardware identity or compliance.
 
 ### Apps links: a working 5173 page is not full-platform availability
 
@@ -391,13 +430,13 @@ item. Record observed results; do not pre-fill successful outcomes.
    operator, not a root shell. For a fresh online target:
 
    ```sh
-   /bin/bash scripts/offline/install.sh --full-hub
+   /bin/bash scripts/offline/install.sh
    ```
 
    For the prepared, disconnected target:
 
    ```sh
-   /bin/bash scripts/offline/install.sh --full-hub --strict-offline
+   /bin/bash scripts/offline/install.sh --strict-offline
    ```
 
    Use the same exact `--model` tag in preparation and installation when
@@ -444,7 +483,7 @@ It is not a new root-level `install.sh` or a standalone installation package.
 |---|---|
 | `bash scripts/offline/install-mac-hub.sh --full-platforms` | Maintained full native Mac installer; only for an approved target/source transition. |
 | `bash scripts/offline/install.sh --full-hub` | Explicit convenience entry point delegating to the same Mac installer with `--full-platforms`; forwards Mac installer options. |
-| `bash scripts/offline/install.sh` | Generic setup; on macOS uses the same prerequisite bootstrap, but is not the full-Mac selector. |
+| `bash scripts/offline/install.sh` | Normal entry point: a fresh macOS checkout automatically selects the full Mac Hub. Existing configured checkouts retain generic behavior; use the explicit full-Hub selector only after reviewing an existing-installation transition. |
 | `bash scripts/offline/prepare-mac-hub-offline.sh` | Connected, same-Mac prerequisite/cache preparation before a strict-offline install. |
 | `bash scripts/offline/start.sh` | Starts the configured runtime; not a source update or safe command to launch over an existing supervised Hub. |
 

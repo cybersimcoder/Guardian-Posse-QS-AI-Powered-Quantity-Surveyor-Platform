@@ -54,7 +54,8 @@ function MacGuide() {
           <ol className="list-decimal space-y-3 pl-5 text-xs text-slate-300">
             <li>Stage the approved complete source and confirm the target, approval and recovery evidence.</li>
             <li>From the source root run:
-              <div className="mt-1"><Cmd label="Online full Hub" text="bash scripts/offline/install.sh --full-hub" /></div>
+              <div className="mt-1"><Cmd label="Online full Hub" text="bash scripts/offline/install.sh" /></div>
+              <p className="mt-1 text-xs text-slate-400">A fresh Mac checkout selects the full Hub automatically. Existing configured installs are preserved; do not uninstall to repair missing telemetry.</p>
             </li>
             <li>After launch, run the read-only link check:
               <div className="mt-1"><Cmd label="Link check" text="node scripts/offline/check-full-hub-links.mjs" /></div>
@@ -68,7 +69,7 @@ function MacGuide() {
               <div className="mt-1"><Cmd label="Connected preparation" text="bash scripts/offline/prepare-mac-hub-offline.sh" /></div>
             </li>
             <li>Disconnect, then from the same checkout:
-              <div className="mt-1"><Cmd label="Strict offline" text="bash scripts/offline/install.sh --full-hub --strict-offline" /></div>
+              <div className="mt-1"><Cmd label="Strict offline" text="bash scripts/offline/install.sh --strict-offline" /></div>
             </li>
             <li>Missing offline prerequisites are blockers; the installer does not fetch them.</li>
           </ol>

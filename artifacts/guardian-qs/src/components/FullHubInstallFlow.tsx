@@ -57,14 +57,14 @@ export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
         Approve native macOS or administrator prompts when requested.</p>
       <p>For a disconnected installation, prepare this same Mac and checkout while connected:</p>
       <pre className="overflow-x-auto rounded bg-slate-950 p-2">bash scripts/offline/prepare-mac-hub-offline.sh</pre>
-      <p>Then use <code>install.sh --full-hub --strict-offline</code>. Missing offline prerequisites
+      <p>Then use <code>install.sh --strict-offline</code> on the fresh Mac checkout. Missing offline prerequisites
         remain explicit blockers, never permission for a network fallback. Preparation is not installation
         or production acceptance. The downloadable guide contains the numbered SOP and configuration-management checklist.</p>
     </div>
     <div data-testid="full-hub-script-selection" className="rounded-lg border border-slate-700 p-3 space-y-2">
       <h4 className="font-semibold text-emerald-300">Which script should I use?</h4>
       <p>The maintained full Mac installer is <code>scripts/offline/install-mac-hub.sh</code>.
-        From an approved complete source root, <code>bash scripts/offline/install.sh --full-hub</code>
+        From an approved fresh Mac source root, <code>bash scripts/offline/install.sh</code>
         now delegates to that installer with <code>--full-platforms</code>.
         Ordinary <code>install.sh</code> remains the generic offline setup;
         <code> start.sh</code> starts an already configured runtime and is not an upgrade command.</p>

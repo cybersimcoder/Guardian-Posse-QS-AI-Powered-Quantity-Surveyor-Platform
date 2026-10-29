@@ -12,9 +12,9 @@ const setup = (adv = vi.fn()) => {
 describe("InstallationStart", () => {
   it("shows online and offline Mac commands by default", () => {
     setup();
-    expect(screen.getByText("bash scripts/offline/install.sh --full-hub")).toBeTruthy();
+    expect(screen.getByText("bash scripts/offline/install.sh")).toBeTruthy();
     expect(screen.getByText("bash scripts/offline/prepare-mac-hub-offline.sh")).toBeTruthy();
-    expect(screen.getByText("bash scripts/offline/install.sh --full-hub --strict-offline")).toBeTruthy();
+    expect(screen.getByText("bash scripts/offline/install.sh --strict-offline")).toBeTruthy();
     expect(screen.getByText(/this page does not install anything/)).toBeTruthy();
   });
   it("switches platforms with honest limits and no remote pipe", () => {
@@ -48,7 +48,7 @@ describe("InstallationStart", () => {
     const writeText = vi.fn().mockRejectedValue(new Error("Not permitted"));
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     setup();
-    fireEvent.click(screen.getByRole("button", { name: "Copy command: bash scripts/offline/install.sh --full-hub" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy command: bash scripts/offline/install.sh" }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("copy it manually"));
   });
 });

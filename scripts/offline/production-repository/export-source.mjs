@@ -33,6 +33,7 @@ const EXTRA = [
   "scripts/offline/production-repository/test-core.sh",
   "scripts/offline/production-repository/build-inventory.mjs",
   "scripts/offline/production-repository/build-inventory.test.mjs",
+  "scripts/pi-telemetry/test-pi-local-evidence-refresh.mjs",
 ];
 const TEXT = /\.(?:[cm]?[jt]sx?|json|ya?ml|sh|ps1|py|css|scss|html|toml|sql|md|svg|ttl|c|cc|cpp|h|hpp|txt|cmake|thy|smt2|sig|pub|rs|s|ld|readme)$/i;
 const DENIED_PART = /^(?:node_modules|dist|build|coverage|tmp|downloads|attached_assets|exports|backups|credentials|\.git|\.agents|\.local|\.nucleus|\.guardian-posse|\.spiderclaw)$/i;

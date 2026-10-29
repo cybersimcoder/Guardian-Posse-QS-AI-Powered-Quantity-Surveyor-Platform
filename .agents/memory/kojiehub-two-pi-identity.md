@@ -5,6 +5,16 @@ description: Preserve Pi 1 and Pi 2 identities while treating dedicated SpiderCl
 
 Sovereign Pi remains Pi 1. The second physical target is Pi 2 — Pen Testing Pi—and must use the dedicated Pen Testing Pi installer.
 
+Both existing Pis need a simple on-device telemetry/governance GUI that remains
+useful when the Hub is unavailable, reusing existing agent/SpiderClaw capabilities.
+
+**Why:** The operator explicitly requested Pi-side visibility rather than relying
+only on a Hub GUI that currently shows no telemetry.
+
+**How to apply:** Keep local observation, reported Hub acceptance and active-action
+authority distinct. Preserve each Pi's role and credentials; a Mac reinstall
+alone cannot install or verify a newer Pi GUI.
+
 **Why:** The operator explicitly separated the existing Sovereign Pi from the new Pen Testing Pi to prevent installer, node identity, and operational-role confusion.
 
 **How to apply:** Keep Pi 1 state and installation paths unchanged. Browser issuance for Pi 2 must use a verified super-admin session and a short-lived signed installer URL bound to the `pentest-pi` target.
