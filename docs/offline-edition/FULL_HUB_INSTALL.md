@@ -200,6 +200,49 @@ do not delete databases, keys, evidence, models, program folders or shared servi
 
 ## Delivery boundary
 
+### Fresh Mac baseline: separate preparation from cutover
+
+Use a fresh, complete checkout for a new baseline. Do not reset or install over
+`GuardianPosseHub` or any later retained checkout merely because it is behind.
+The intended fresh destination is `$HOME/GuardianPosseHub-fresh`; if anything
+already occupies it, stop and choose a separately approved destination rather
+than overwriting, renaming or deleting it automatically.
+
+1. **Select the source.** Read the actual private production repository's live
+   branch and reviewed immutable commit. Compare it with the current source
+   candidate before transfer. A remembered commit, Git remote, hosted publish
+   or successful earlier build does not establish the latest baseline.
+2. **Stage without activation.** Fetch that exact reviewed source into the new
+   destination. Verify clean Git identity and the applicable source inventory.
+   Do not copy cloud credentials or run the installer while staging source.
+3. **Qualify the whole Hub.** Run the maintained source gates and native
+   qualified-toolchain build. Production-baseline installation requires all
+   eleven Hub web platforms and overrides inherited `CORE_ONLY=1`. Missing
+   source is an explicit stop, not permission to omit an Apps destination.
+4. **Verify the release and recovery.** Require independently trusted release
+   signatures and the target architecture. Inventory the actual working Hub,
+   existing services, database, Nucleus custody and both Pi roles. Retain an
+   approved consistent backup and witnessed isolated restore before migration.
+5. **Authorize a separate cutover.** A new checkout does not authorize taking
+   over the old launchd label, ports or nginx gateway. Preserve the old source
+   and state; use the maintained migration/stop procedures only after approval.
+   Reuse existing owner/node identities rather than re-enrolling the Pis.
+6. **Exercise the installed baseline.** Verify every Apps destination on its
+   actual port, local access and protected-action denial, actual database
+   records, SpiderClaw supervision, Nucleus roundtrip and governance evidence.
+   Verify Pi 1 telemetry and separately authorized Pi 2 paths; a heartbeat is
+   not all-application governance acceptance.
+7. **Accept or recover.** Witness restart, reboot, outage/replay and recovery.
+   Keep the candidate NOT_READY until the required checks are complete. A
+   failed check must retain the old recovery path, not trigger a reinstall loop.
+
+**Configuration-management checklist:** reviewed repository and commit,
+source inventory and delivered-byte hashes, signature trust reference, native
+architecture and toolchain, old/new roots, backup and isolated-restore evidence,
+service/gateway ownership, configured app ports, each application's result,
+unchanged identity references (never private keys), Pi role-specific results,
+governance terminal receipts, restart/recovery outcomes and cutover approval.
+
 ### Apps links: a working 5173 page is not full-platform availability
 
 The native Apps menu uses the browser's Hub hostname and separate fixed

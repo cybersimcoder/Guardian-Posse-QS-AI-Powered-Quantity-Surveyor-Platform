@@ -113,6 +113,12 @@ set +a
 NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-7340}"
 NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
 GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"
+# Fail an incomplete full-platform delivery before starting any owned service.
+# Core-only remains an explicit non-baseline profile, not a cloud fallback.
+if [[ "${CORE_ONLY:-0}" != "1" ]]; then
+  source "$REPO_ROOT/scripts/offline/lib/hub-platform-sources.sh"
+  gp_hub_require_platform_sources "$REPO_ROOT" || exit 20
+fi
 # The API deep-health probe must follow the UI port this supervisor launches,
 # not its legacy independent default or an inherited probe-only override.
 export GQS_PORT="$GUARDIAN_PORT"

@@ -43,6 +43,7 @@
 #                        old source HEAD is separately recorded and verified
 #    --production-baseline
 #                        Require a clean exact source pin before host changes;
+#                        require all Hub platforms (overrides CORE_ONLY=1);
 #                        collect read-only baseline evidence (not mission authority)
 #    --all-in-one        Production baseline plus supervised AC sleep assertions
 #                        and required read-only Mac security observations.
@@ -146,6 +147,7 @@ fi
 if [ "$PRODUCTION_BASELINE" = 1 ]; then
   [ -n "$EXPECTED_SOURCE_COMMIT" ] && [ "$UPDATE_URL_ONLY" = 0 ] && [ "$REMOVE_AUTOSTART" = 0 ] ||
     { echo "ERROR: --production-baseline requires --expected-source-commit and cannot repair/remove services." >&2; exit 1; }
+  FULL_PLATFORMS=1
 fi
 
 if [ "$STRICT_OFFLINE" = 1 ]; then
@@ -159,7 +161,7 @@ fi
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 REPO_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-for _required_source_file in package.json scripts/offline/start.sh scripts/offline/hub-lifecycle.mjs scripts/offline/lifecycle/control.mjs scripts/offline/lifecycle/processes.mjs scripts/offline/lifecycle/listeners.mjs scripts/offline/workflow/config.mjs scripts/offline/stop.sh scripts/offline/uninstall.sh scripts/offline/check-full-hub-links.mjs scripts/offline/lib/mac-prerequisites.sh lib/nucleus-sdk/package.json; do
+for _required_source_file in package.json scripts/offline/start.sh scripts/offline/hub-lifecycle.mjs scripts/offline/lifecycle/control.mjs scripts/offline/lifecycle/processes.mjs scripts/offline/lifecycle/listeners.mjs scripts/offline/workflow/config.mjs scripts/offline/stop.sh scripts/offline/uninstall.sh scripts/offline/check-full-hub-links.mjs scripts/offline/lib/mac-prerequisites.sh scripts/offline/lib/hub-platform-sources.sh lib/nucleus-sdk/package.json; do
   [ -f "$REPO_ROOT/$_required_source_file" ] || {
     echo "ERROR: incomplete Mac Hub source checkout; required file missing: $_required_source_file. A downloaded installer alone is not an installation package." >&2
     exit 1
@@ -170,6 +172,10 @@ if [ -n "$EXPECTED_SOURCE_COMMIT" ]; then
     { echo "ERROR: source provenance failed before host changes." >&2; exit 1; }
   EXPECTED_SOURCE_COMMIT="${_source_pin_result#SOURCE_PIN_VERIFIED }"
   echo "$_source_pin_result"
+fi
+source "$REPO_ROOT/scripts/offline/lib/hub-platform-sources.sh"
+if [ "$FULL_PLATFORMS" = 1 ]; then
+  gp_hub_require_platform_sources "$REPO_ROOT" || exit 1
 fi
 if [ -n "$MIGRATE_FROM" ]; then
   command -v perl >/dev/null 2>&1 ||
@@ -217,6 +223,8 @@ STORED_HUB_PROFILE="$(_read_env_value GP_HUB_PROFILE)"
 if [ "$STORED_HUB_PROFILE" = "all-in-one" ]; then
   ALL_IN_ONE=1
   PRODUCTION_BASELINE=1
+  FULL_PLATFORMS=1
+  gp_hub_require_platform_sources "$REPO_ROOT" || exit 1
   [ -n "$EXPECTED_SOURCE_COMMIT" ] && [ "$UPDATE_URL_ONLY" = 0 ] && [ "$REMOVE_AUTOSTART" = 0 ] ||
     { echo "ERROR: existing all-in-one profile requires an exact source pin for installation; use the dedicated service-policy tools for changes." >&2; exit 1; }
 fi

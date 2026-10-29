@@ -26,6 +26,7 @@ pnpm --filter @workspace/api-server exec vitest run \
 pnpm --filter @guardian-posse/nucleus-sdk run test
 pnpm run test:mac-nucleus-build
 node --test scripts/offline/test-full-hub-links.mjs
+node --test scripts/offline/test-hub-platform-sources.mjs
 node --test scripts/pi-telemetry/test-pi-network-governance.mjs \
   scripts/pi-telemetry/test-pi-network-retention.mjs \
   scripts/pi-telemetry/test-pi-fleet-agent-persistence.mjs \
