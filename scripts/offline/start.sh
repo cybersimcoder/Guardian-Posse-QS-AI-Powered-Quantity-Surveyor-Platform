@@ -648,7 +648,7 @@ echo "Starting Guardian QS on http://localhost:${GUARDIAN_PORT} (opens automatic
 # so the hub runs a production bundle — faster startup, no JIT overhead, and
 # no Vite development-server artefacts in the browser console.
 start_logged guardian-qs env HUB_API_PORT="${PORT:-8080}" PORT="$GUARDIAN_PORT" \
-  pnpm --filter @workspace/guardian-qs run serve --host 127.0.0.1
+  pnpm --filter @workspace/guardian-qs run serve --host 127.0.0.1 --strictPort
 WEB_PID=$!
 
 # ── Sibling artifacts (hub mode — all apps on their own ports) ────────────────
@@ -754,12 +754,12 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     # Vite loads this config again for `preview`; a build-time BASE_PATH alone
     # does not carry over to the serving process.
     start_logged "${_app}" env BASE_PATH="${_base}" PORT="${_port}" \
-      pnpm --filter "${_pkg}" run serve --host 127.0.0.1
+      pnpm --filter "${_pkg}" run serve --host 127.0.0.1 --strictPort
     SIBLING_PIDS+=($!)
     _SIBLING_COUNT=$((_SIBLING_COUNT + 1))
   done
 else
-  echo "(CORE_ONLY=1: skipping sibling artifacts — GlobalNav cross-app links will use cloud URLs)"
+  echo "(CORE_ONLY=1: sibling applications are not started; Apps links remain local and will be unavailable unless separately running)"
 fi
 
 # ── Common installation readiness gate + receipt ──────────────────────────────

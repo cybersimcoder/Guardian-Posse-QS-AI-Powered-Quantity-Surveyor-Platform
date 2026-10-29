@@ -200,6 +200,37 @@ do not delete databases, keys, evidence, models, program folders or shared servi
 
 ## Delivery boundary
 
+### Apps links: a working 5173 page is not full-platform availability
+
+The native Apps menu uses the browser's Hub hostname and separate fixed
+application ports: Forward Plan Engine 5174, Grid 5176, CRM 5177,
+Verified Legal AI 5178, AI Governance Evidence 5179, Nuclear Tools 5180,
+Talent Scout 5181, Composer 5182 and Desktop Agent 5183.
+`localhost` means the computer running the browser, not automatically the Mac Hub.
+Mac Bonjour names ending in `.local` are supported navigation addresses; neither
+a hostname nor an IP address establishes identity or authorization.
+
+If links fail, preserve the running installation. Record the browser's actual
+destination and error, then run the delivered read-only check on the Mac:
+
+```bash
+node scripts/offline/check-full-hub-links.mjs --api-port 18080 --guardian-port 5173
+```
+
+Those ports are the retained field configuration, not discovery; substitute
+the confirmed active API and Guardian ports if different. The check reports each
+application separately without logging in or altering services. An available
+5173 page does not prove the sibling listeners started. `CORE_ONLY=1` deliberately
+omits them and does not redirect links to cloud services.
+
+Native startup keeps listeners on loopback and requires their assigned ports;
+an occupied port must fail rather than silently move an application away from
+its menu link. LAN browser access requires the existing approved gateway or
+separately reviewed exposure configuration. Do not open ports, replace nginx,
+kill unknown listeners or rerun installation to make links appear available.
+HTTP availability is only transport evidence; protected workflows and physical
+Pi acceptance remain separate checks.
+
 Use the maintained `scripts/offline/install-mac-hub.sh` from an independently
 reviewed, complete source checkout. A script download is **not** the source
 checkout, a signed native release, or permission to overwrite a working Hub.

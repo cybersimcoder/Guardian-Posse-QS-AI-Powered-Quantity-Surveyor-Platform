@@ -5,6 +5,7 @@ cd "$(dirname "$0")/../../.."
 node --test artifacts/api-server/scripts/runtime-import-contract.test.mjs scripts/test-stage-api-production-runtime.mjs
 pnpm --filter @workspace/guardian-qs exec vitest run \
   src/lib/command-menu-access.test.ts \
+  src/lib/hubUrl.local.test.ts \
   src/components/layout/Sidebar.local-admin.test.tsx \
   src/pages/__tests__/dashboard.local-admin.test.tsx \
   src/components/LocalHubAdministration.test.tsx
