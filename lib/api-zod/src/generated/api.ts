@@ -8,6 +8,50 @@
 import * as zod from 'zod';
 
 
+/**
+ * Authenticated CRM access. Reads only the connected Calendly user's calendar. Active bookings do not establish attendance. Cancellation and rescheduling remain managed in Calendly.
+ * @summary Read the workspace Calendly schedule without modifying CRM logs
+ */
+export const listCalendlyMeetingsQueryStatusDefault = `active`;
+export const listCalendlyMeetingsQueryPageTokenMax = 4096;
+
+
+
+export const ListCalendlyMeetingsQueryParams = zod.object({
+  "from": zod.date().optional(),
+  "to": zod.date().optional(),
+  "status": zod.enum(['active', 'canceled']).default(listCalendlyMeetingsQueryStatusDefault),
+  "pageToken": zod.coerce.string().max(listCalendlyMeetingsQueryPageTokenMax).optional()
+})
+
+export const ListCalendlyMeetingsResponse = zod.object({
+  "meetings": zod.array(zod.object({
+  "uri": zod.string(),
+  "title": zod.string(),
+  "startTime": zod.date(),
+  "endTime": zod.date(),
+  "status": zod.enum(['active', 'canceled']),
+  "location": zod.string().nullable(),
+  "joinUrl": zod.string().nullable(),
+  "cancellationReason": zod.string().nullable(),
+  "inviteesTruncated": zod.boolean(),
+  "invitees": zod.array(zod.object({
+  "name": zod.string(),
+  "email": zod.string(),
+  "status": zod.enum(['active', 'canceled']),
+  "rescheduled": zod.boolean()
+}))
+})),
+  "nextPageToken": zod.string().nullable(),
+  "fetchedAt": zod.date(),
+  "from": zod.date(),
+  "to": zod.date(),
+  "status": zod.enum(['active', 'canceled']),
+  "schedulingUrl": zod.string().nullable(),
+  "timezone": zod.string()
+})
+
+
 export const getPlatformSecureCommsEnrollmentsResponsePreparedCountMin = 0;
 
 

@@ -29,7 +29,7 @@ describe("full Hub install flow", () => {
     render(<FullHubInstallFlow apiBase="" />);
     await screen.findByRole("link", { name: "Native installer source" });
     const selection = screen.getByTestId("full-hub-script-selection");
-    expect(selection.textContent).toContain("bash scripts/offline/install.sh --full-hub");
+    expect(selection.textContent).toContain("bash scripts/offline/install.sh");
     expect(selection.textContent).toContain("is not an upgrade command");
     const automation = screen.getByTestId("full-hub-automation-boundary");
     expect(automation.textContent).toContain("all Hub application data");

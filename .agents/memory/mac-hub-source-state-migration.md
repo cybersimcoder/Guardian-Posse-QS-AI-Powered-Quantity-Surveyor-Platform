@@ -28,6 +28,28 @@ shell. Preserve shell configuration and handle expected safety stops explicitly.
 Mac Hub updates must preserve “all of our products working like they do now,”
 not just demonstrate the core command-center build.
 
+The operator wants a fresh Mac installation from the current reviewed baseline,
+not continued repair of an increasingly stale installed Hub.
+
+The intended operator flow is cloning a runnable reviewed `main` into a new Home
+folder, then using the normal install/start entry points, not requiring a second
+Mac-specific command.
+
+**Why:** The operator explicitly clarified that they have only used the normal
+installer and want the full Mac Hub through that same entry point.
+
+**How to apply:** Make fresh-Mac defaults explicit while retaining existing repair
+and configured-install behavior. A staged review branch is not a runnable main
+branch or authorization to merge it. Do not infer freshness from missing telemetry.
+
+**Why:** The operator explicitly raised the gap between the working installation
+and the accumulated repository improvements and requested a fresh installation.
+
+**How to apply:** Reconcile the live production source before staging into an
+unoccupied approved destination. Keep source preparation, native qualification,
+state migration and service cutover separate; preserve the existing installation
+as the recovery path until target-specific acceptance.
+
 **Why:** The operator explicitly requested the latest local source with
 continuity of the existing product set, rather than a replacement that loses
 working applications or their data.
@@ -94,6 +116,19 @@ runtime configuration, and a repair must not require newer metadata formats.
 First establish the listening process's working directory and whether it serves
 development sources or built assets. An operator-supplied checkout path alone
 does not establish the active runtime or its output layout.
+
+A launchd plist's working directory is supervisor configuration, not evidence
+that the API listener executes from that checkout. Terminal working directory
+also has no bearing on which process answers a localhost HTTP probe.
+
+**Why:** A Mac reported healthy dashboard/API responses and a configured older
+Hub supervisor while the operator reported starting the API from fresh source.
+Those observations cannot establish one active source identity without listener
+and parent-process inspection.
+
+**How to apply:** Preserve responding services, inspect listener working
+directories and bounded parent chains without printing arguments or secrets,
+and account for an nginx gateway before selecting a startup or repair target.
 
 **Why:** The operator's working Hub can coexist with an older, blank Grid UI
 whose build marker does not record its connection settings. A supplied source

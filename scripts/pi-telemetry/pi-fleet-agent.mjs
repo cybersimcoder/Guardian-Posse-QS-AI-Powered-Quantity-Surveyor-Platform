@@ -7,6 +7,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
+import os from "node:os";
 import path from "node:path";
 
 export const DEFAULTS = {
@@ -40,6 +41,238 @@ export const LOCAL_EVIDENCE_PORT = Number(process.env.PI_FLEET_LOCAL_PORT || 876
 const mode = (file) => fs.statSync(file).mode & 0o777;
 let testOwnerOverride = null;
 let lastRetryObservation = null;
+let telemetryAgentState = "not_started";
+let localEvidenceBrowserState = "not_started";
+let networkGovernanceObservation = { status: "not_observed" };
+const networkEvidenceDir = path.join(root, "network-governance");
+export const NETWORK_OBSERVATION_INTERVAL_MS = 2000;
+export const MAX_NETWORK_EVENTS = 512;
+
+export function localLinkStates() {
+  if (process.platform !== "linux") return {};
+  const states = {};
+  for (const name of fs.readdirSync("/sys/class/net")) {
+    if (name === "lo" || !/^[A-Za-z0-9_.:-]+$/.test(name)) continue;
+    const state = fs.readFileSync(`/sys/class/net/${name}/operstate`, "utf8").trim();
+    states[name] = ["up", "down", "dormant", "unknown", "lowerlayerdown",
+      "notpresent", "testing"].includes(state) ? state : "unknown";
+  }
+  return states;
+}
+
+/** Kernel link/address state is not a reachability or enforcement test. */
+export function networkSnapshot(interfaces = os.networkInterfaces(), linkStates = localLinkStates()) {
+  const addresses = Object.entries(interfaces).flatMap(([name, entries]) =>
+    (entries ?? []).filter(entry => !entry.internal).map(entry => ({
+      name, family: entry.family, address: entry.address, cidr: entry.cidr,
+    })));
+  addresses.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+  const links = Object.entries(linkStates).sort(([a], [b]) => a.localeCompare(b));
+  const activeLinks = links.filter(([, state]) => state === "up").length;
+  return {
+    status: links.length && !activeLinks ? "no_active_link" :
+      (addresses.length ? "address_assigned" : (activeLinks ? "link_up_address_pending" : "no_address")),
+    interfaceCount: new Set(addresses.map(entry => entry.name)).size,
+    activeLinks, linkStateObserved: links.length > 0,
+    fingerprint: crypto.createHash("sha256").update(canonicalJson({ addresses, links })).digest("hex"),
+  };
+}
+
+/** Immutable, standalone signed observations; deliberately not a Hub admission chain. */
+export function recordNetworkObservation(kind, snapshot) {
+  const c = cfg();
+  // Never generate a replacement identity as a side effect of observation.
+  const pem = readProtected(keyFile);
+  safeDir(networkEvidenceDir);
+  const files = fs.readdirSync(networkEvidenceDir);
+  if (files.length >= MAX_NETWORK_EVENTS) throw new Error("network_evidence_capacity");
+  const event = {
+    format: "GP-PI-NETWORK-OBSERVATION-v1", eventId: crypto.randomUUID(),
+    nodeId: c.nodeId, keyId: c.keyId ?? null, observedAt: new Date().toISOString(),
+    kind, observation: snapshot,
+    policy: "passive-observation-only",
+    activeActionsAuthorized: false, hubAdmission: "not_established",
+  };
+  const signature = crypto.sign(null, Buffer.from(canonicalJson(event)), pem).toString("base64");
+  const bytes = `${JSON.stringify({ ...event, signature })}\n`;
+  atomic(path.join(networkEvidenceDir, `${String(Date.now()).padStart(16, "0")}-${event.eventId}.json`), bytes);
+  networkGovernanceObservation = {
+    status: "local_signed_observation",
+    eventId: event.eventId, observedAt: event.observedAt, kind,
+    observation: snapshot, eventHash: crypto.createHash("sha256").update(bytes).digest("hex"),
+    activeActionsAuthorized: false, hubAdmission: "not_established",
+  };
+  return networkGovernanceObservation;
+}
+
+export function createNetworkObserver({
+  snapshot = networkSnapshot, record = recordNetworkObservation,
+  log = message => process.stderr.write(`${message}\n`),
+} = {}) {
+  let previous = null;
+  let failed = false;
+  return () => {
+    try {
+      const current = snapshot();
+      if (!previous || previous.fingerprint !== current.fingerprint || failed) {
+        const kind = !previous ? "agent_started" :
+          (failed ? "network_observation_resumed" :
+          (current.activeLinks > previous.activeLinks ? "network_link_acquired" :
+          (current.activeLinks < previous.activeLinks ? "network_link_lost" :
+          (current.status === "no_address" ? "network_address_lost" :
+            (previous.status === "no_address" ? "network_address_acquired" : "network_address_changed")))));
+        record(kind, current);
+        previous = current; // Only advance after durable evidence was retained.
+        failed = false;
+      }
+    } catch {
+      networkGovernanceObservation = { status: "unavailable", activeActionsAuthorized: false };
+      if (!failed) log("pi-fleet-agent: local network governance evidence unavailable; telemetry remains independent");
+      failed = true;
+    }
+  };
+}
+
+export function startNetworkObserver() {
+  const observe = createNetworkObserver();
+  observe();
+  const timer = setInterval(observe, NETWORK_OBSERVATION_INTERVAL_MS);
+  timer.unref();
+  return () => clearInterval(timer);
+}
+
+export function networkEvidenceStatus() {
+  if (!fs.existsSync(networkEvidenceDir)) return { status: "not_observed" };
+  safeDir(networkEvidenceDir);
+  const entries = fs.readdirSync(networkEvidenceDir);
+  const files = entries.filter(name => /^\d{16}-[a-f0-9-]+\.json$/.test(name)).sort();
+  if (!files.length) return {
+    status: entries.length ? "unavailable" : "not_observed",
+    retainedEvents: 0, latestLocallyVerified: false,
+    capacityReached: entries.length >= MAX_NETWORK_EVENTS,
+    unrecognizedEntries: entries.length,
+  };
+  if (files.length > MAX_NETWORK_EVENTS) throw new Error("network_evidence_capacity");
+  const bytes = readProtected(path.join(networkEvidenceDir, files.at(-1)));
+  const { signature, ...event } = JSON.parse(bytes);
+  const c = cfg();
+  const valid = event.nodeId === c.nodeId && event.keyId === (c.keyId ?? null) &&
+    crypto.verify(null, Buffer.from(canonicalJson(event)),
+      crypto.createPublicKey(readProtected(keyFile)), Buffer.from(signature, "base64"));
+  if (!valid) throw new Error("network_evidence_signature_invalid");
+  return {
+    status: "local_signed_observation", retainedEvents: files.length,
+    latestLocallyVerified: true, observedAt: event.observedAt,
+    kind: event.kind, observation: event.observation,
+    activeActionsAuthorized: false, hubAdmission: "not_established",
+    capacityReached: entries.length >= MAX_NETWORK_EVENTS,
+    unrecognizedEntries: entries.length - files.length,
+  };
+}
+
+const NETWORK_EVENT_NAME = /^\d{16}-[a-f0-9-]+\.json$/;
+const networkArchivePayload = manifest => `GP-PI-NETWORK-ARCHIVE-v1\0${canonicalJson(manifest)}`;
+function verifyNetworkEventBytes(bytes, config, publicKey) {
+  const { signature, ...event } = JSON.parse(bytes);
+  if (event.format !== "GP-PI-NETWORK-OBSERVATION-v1" ||
+      event.nodeId !== config.nodeId || event.keyId !== (config.keyId ?? null) ||
+      !crypto.verify(null, Buffer.from(canonicalJson(event)), publicKey, Buffer.from(signature, "base64"))) {
+    throw new Error("network_evidence_signature_invalid");
+  }
+}
+function archiveDirectory(destination) {
+  if (!path.isAbsolute(destination)) throw new Error("archive destination must be absolute");
+  const normalized = path.resolve(destination);
+  const relative = path.relative(root, normalized);
+  const outsideState = relative === ".." || relative.startsWith(`..${path.sep}`);
+  if (normalized !== destination || path.dirname(normalized) === normalized ||
+      !outsideState) {
+    throw new Error("archive must be outside the live agent state directory");
+  }
+  const parent = path.dirname(normalized);
+  // Do not follow a link or silently chmod an operator-supplied ancestor.
+  if (fs.realpathSync(parent) !== parent) throw new Error("archive parent must be canonical");
+  const stat = fs.lstatSync(parent);
+  if (!stat.isDirectory() || stat.uid !== expectedOwner().uid || (stat.mode & 0o777) !== 0o700) {
+    throw new Error("archive parent must already be private and owned by the agent operator");
+  }
+  return normalized;
+}
+
+/** Export first; no live evidence is removed by this operation. */
+export function archiveNetworkEvidence(destination) {
+  const target = archiveDirectory(destination);
+  if (fs.existsSync(target)) throw new Error("archive destination already exists; choose a new directory");
+  safeDir(networkEvidenceDir);
+  const names = fs.readdirSync(networkEvidenceDir).sort();
+  if (!names.length || names.length > MAX_NETWORK_EVENTS || names.some(name => !NETWORK_EVENT_NAME.test(name))) {
+    throw new Error("network evidence inventory requires review; no archive created");
+  }
+  const config = cfg();
+  const pem = readProtected(keyFile), publicKey = crypto.createPublicKey(pem);
+  fs.mkdirSync(target, { mode: 0o700 });
+  fsyncDirectory(path.dirname(target));
+  const entries = [];
+  for (const name of names) {
+    const bytes = readProtected(path.join(networkEvidenceDir, name));
+    verifyNetworkEventBytes(bytes, config, publicKey);
+    atomic(path.join(target, name), bytes);
+    if (readProtected(path.join(target, name)) !== bytes) throw new Error("archive readback failed");
+    entries.push({ name, sha256: crypto.createHash("sha256").update(bytes).digest("hex") });
+  }
+  const manifest = {
+    format: "GP-PI-NETWORK-ARCHIVE-v1", nodeId: config.nodeId, keyId: config.keyId ?? null,
+    createdAt: new Date().toISOString(), entries,
+    authority: "local-retention-only", hubAdmission: "not_established",
+  };
+  const signature = crypto.sign(null, Buffer.from(networkArchivePayload(manifest)), pem).toString("base64");
+  atomic(path.join(target, "manifest.json"), `${JSON.stringify({ ...manifest, signature })}\n`);
+  return { archivedEvents: entries.length, liveEventsRemoved: 0, hubAdmission: "not_established" };
+}
+
+/** Explicit reclamation only after the complete signed archive has been reverified. */
+export function pruneArchivedNetworkEvidence(destination, confirmation) {
+  if (confirmation !== "--confirm-archived") throw new Error("explicit --confirm-archived required");
+  const target = archiveDirectory(destination);
+  const targetStat = fs.lstatSync(target);
+  if (!targetStat.isDirectory() || targetStat.isSymbolicLink() ||
+      targetStat.uid !== expectedOwner().uid || (targetStat.mode & 0o777) !== 0o700) {
+    throw new Error("unsafe archive directory");
+  }
+  const { signature, ...manifest } = JSON.parse(readProtected(path.join(target, "manifest.json")));
+  const config = cfg(), publicKey = crypto.createPublicKey(readProtected(keyFile));
+  if (manifest.format !== "GP-PI-NETWORK-ARCHIVE-v1" || manifest.nodeId !== config.nodeId ||
+      manifest.keyId !== (config.keyId ?? null) ||
+      !Array.isArray(manifest.entries) || !manifest.entries.length || manifest.entries.length > MAX_NETWORK_EVENTS ||
+      new Set(manifest.entries.map(entry => entry.name)).size !== manifest.entries.length ||
+      !crypto.verify(null, Buffer.from(networkArchivePayload(manifest)), publicKey, Buffer.from(signature, "base64"))) {
+    throw new Error("network archive manifest invalid");
+  }
+  const digest = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
+  // Validate the entire archive and every still-present source before removing anything.
+  for (const entry of manifest.entries) {
+    if (!NETWORK_EVENT_NAME.test(entry.name) || !/^[a-f0-9]{64}$/.test(entry.sha256)) {
+      throw new Error("unsafe network archive entry");
+    }
+    const bytes = readProtected(path.join(target, entry.name));
+    verifyNetworkEventBytes(bytes, config, publicKey);
+    if (digest(bytes) !== entry.sha256) throw new Error("network archive hash mismatch");
+    const source = path.join(networkEvidenceDir, entry.name);
+    if (fs.existsSync(source) && digest(readProtected(source)) !== entry.sha256) {
+      throw new Error("live evidence changed; no pruning authorized");
+    }
+  }
+  let removed = 0;
+  for (const entry of manifest.entries) {
+    const source = path.join(networkEvidenceDir, entry.name);
+    if (!fs.existsSync(source)) continue; // Resume interrupted reclamation safely.
+    if (digest(readProtected(source)) !== entry.sha256) throw new Error("live evidence changed during pruning");
+    fs.unlinkSync(source);
+    removed++;
+  }
+  fsyncDirectory(networkEvidenceDir);
+  return { liveEventsRemoved: removed, archiveVerified: true, hubAdmission: "not_established" };
+}
 const expectedOwner = () => testOwnerOverride || { uid: 0, gid: 0 };
 export function enableTestOwnerOverride() {
   if (process.env.NODE_ENV !== "test") throw new Error("test owner override is unavailable outside tests");
@@ -548,7 +781,9 @@ async function sendOnceWithLock(payload) {
   const c = cfg(), id = identity(); if (!c.enrolled || !c.keyId) throw new Error("agent is not enrolled");
   safeDir(spool);
   const state = fs.existsSync(stateFile) ? JSON.parse(readProtected(stateFile)) : { epochSeq: 0, receiptHash: "GENESIS" };
-  payload ??= { role: c.role, label: c.label, health: "ok", ...(c.homeId ? { homeId: c.homeId } : {}),
+  payload ??= { role: c.role, label: c.label, health: "ok",
+    networkGovernance: networkGovernanceObservation,
+    ...(c.homeId ? { homeId: c.homeId } : {}),
     ...(c.role === "sovereign" ? {
       ...(c.includeHostDiagnostics === true ? readHostDiagnostics() : { hostDiagnosticsStatus: "disabled" }),
       ...pendingMarssimSurvey(state.lastSurveyDigest),
@@ -811,7 +1046,23 @@ export function localEvidenceStatus(now = Date.now()) {
       receiptHash: journal.lastAccepted.hash,
     }, now)
     : { fresh: false };
+  let network;
+  try {
+    const observed = networkEvidenceStatus();
+    network = {
+      status: observed.status, observedAt: observed.observedAt ?? null,
+      kind: observed.kind ?? null,
+      latestLocallyVerified: observed.latestLocallyVerified === true,
+      retainedEvents: observed.retainedEvents ?? 0,
+      capacityReached: observed.capacityReached === true,
+      unrecognizedEntries: observed.unrecognizedEntries ?? 0,
+    };
+  } catch {
+    // Optional network evidence must not hide telemetry delivery status.
+    network = { status: "unavailable", latestLocallyVerified: false };
+  }
   return {
+    capturedAt: new Date(now).toISOString(),
     nodeId: c.nodeId,
     role: c.role,
     enrollment,
@@ -825,9 +1076,15 @@ export function localEvidenceStatus(now = Date.now()) {
     reportedAcceptanceFresh: acceptedFreshness.fresh,
     spool: { receipts: receipts.length, bytes: spoolBytes },
     lastRetry: lastRetryObservation,
+    network,
+    governance: {
+      activeActionsAuthorized: false,
+      scope: "Read-only local evidence; no scanning, remediation or command authority.",
+      hubAdmission: "not_established_by_this_view",
+    },
     services: {
-      telemetryAgent: "running",
-      localEvidenceBrowser: "running",
+      telemetryAgent: telemetryAgentState,
+      localEvidenceBrowser: localEvidenceBrowserState,
       enrollment: enrollment === "configured" ? "active" : "waiting",
     },
   };
@@ -843,11 +1100,41 @@ dt{color:#a8c0ca;margin-top:.8rem}dd{margin:.15rem 0 0;overflow-wrap:anywhere}
 </style>
 <h1>Pi fleet — local evidence</h1>
 <p class="notice">Read-only, on-device view. No tickets, keys, queued payloads, or file paths are shown. Neither TLS nor a signed receipt proves hardware identity.</p>
+<p id="refresh-status" role="status">Waiting for the first local status read…</p>
+<button id="refresh" type="button">Refresh now</button>
 <section id="evidence" class="card" aria-live="polite">Loading local evidence…</section>
 <script>
-const fields=[["Device","nodeId"],["Role","role"],["Enrollment","enrollment"],["Hub transport security","transportSecurity"],["Telemetry agent","services.telemetryAgent"],["Evidence browser","services.localEvidenceBrowser"],["Chain journal","chainJournal"],["Signed chain tip","chainTip"],["Spool","spool"],["Most recent retry","lastRetry"]];
+const fields=[["Device","nodeId"],["Role","role"],["Enrollment","enrollment"],["Hub transport security","transportSecurity"],["Telemetry agent","services.telemetryAgent"],["Evidence browser","services.localEvidenceBrowser"],["Chain journal","chainJournal"],["Signed chain tip","chainTip"],["Reported acceptance fresh","reportedAcceptanceFresh"],["Spool","spool"],["Most recent retry (historical)","lastRetry"],["Latest retained network observation","network"],["Governance boundary","governance"]];
 const get=(obj,key)=>key.split(".").reduce((value,part)=>value?.[part],obj);
-fetch("/api/status",{cache:"no-store"}).then(response=>{if(!response.ok)throw Error("Local evidence is unavailable or unsafe.");return response.json()}).then(data=>{const section=document.querySelector("#evidence");section.replaceChildren();for(const [label,key] of fields){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;const value=get(data,key);dd.textContent=value==null?"None recorded":typeof value==="object"?JSON.stringify(value):String(value);section.append(dt,dd)}const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent="Acceptance interpretation";dd.textContent=data.acceptanceInterpretation+" "+(data.reportedAcceptance==null?"No response recorded.":JSON.stringify(data.reportedAcceptance));section.append(dt,dd)}).catch(error=>{document.querySelector("#evidence").textContent=error.message});
+let pending=false, stopped=false, timer, controller, lastSuccess=null;
+async function refresh(){
+  if(pending||stopped)return;
+  pending=true;clearTimeout(timer);controller=new AbortController();
+  const deadline=setTimeout(()=>controller.abort(),4000);
+  const banner=document.querySelector("#refresh-status"),button=document.querySelector("#refresh");
+  button.disabled=true;
+  try{
+    const response=await fetch("/api/status",{cache:"no-store",signal:controller.signal});
+    if(!response.ok)throw Error("unavailable");
+    const data=await response.json();
+    if(stopped)return;
+    const section=document.querySelector("#evidence");section.replaceChildren();
+    for(const [label,key]of fields){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;const value=get(data,key);dd.textContent=value==null?"None recorded":typeof value==="object"?JSON.stringify(value):String(value);section.append(dt,dd)}
+    const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent="Acceptance interpretation";dd.textContent=data.acceptanceInterpretation+" "+(data.reportedAcceptance==null?"No response recorded.":JSON.stringify(data.reportedAcceptance));section.append(dt,dd);
+    lastSuccess=data.capturedAt||new Date().toISOString();
+    banner.textContent="Local status read: "+lastSuccess+". Refreshes every 5 seconds; this is not a Hub reachability check.";
+  }catch{
+    if(stopped)return;
+    banner.textContent=lastSuccess?"Current local status unavailable. Displaying the retained snapshot from "+lastSuccess+"; it is not current evidence. Retrying.":"Local status unavailable or unsafe. No current evidence. Retrying.";
+  }finally{
+    clearTimeout(deadline);pending=false;button.disabled=false;
+    if(!stopped)timer=setTimeout(refresh,5000);
+  }
+}
+document.querySelector("#refresh").addEventListener("click",refresh);
+window.addEventListener("pagehide",()=>{stopped=true;clearTimeout(timer);controller?.abort()});
+window.addEventListener("pageshow",()=>{if(stopped){stopped=false;refresh()}});
+refresh();
 </script></html>`;
 function isLoopbackHost(host) {
   if (net.isIP(host) === 4) return Number(host.split(".")[0]) === 127;
@@ -862,6 +1149,17 @@ export function createLocalEvidenceServer({ host = LOCAL_EVIDENCE_HOST, port = L
     response.setHeader("Cache-Control", "no-store");
     response.setHeader("Referrer-Policy", "no-referrer");
     response.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
+    // Loopback binding alone does not prevent DNS rebinding or cross-site reads.
+    let authority;
+    try { authority = new URL(`http://${request.headers.host}`); } catch {}
+    if (!authority || !["localhost", "127.0.0.1", "[::1]"].includes(authority.hostname) ||
+        authority.username || authority.password || authority.pathname !== "/" ||
+        authority.search || authority.hash ||
+        (request.headers.origin && request.headers.origin !== authority.origin) ||
+        request.headers["sec-fetch-site"] === "cross-site") {
+      response.writeHead(403).end();
+      return;
+    }
     if (request.method !== "GET") {
       response.writeHead(405, { Allow: "GET" }).end();
       return;
@@ -892,10 +1190,76 @@ export async function startLocalEvidenceServer(options = {}) {
     server.once("error", reject);
     server.listen(options.port ?? LOCAL_EVIDENCE_PORT, options.host ?? LOCAL_EVIDENCE_HOST, resolve);
   });
+  localEvidenceBrowserState = "running";
   return server;
+}
+/** Local GUI availability must never become telemetry/enrollment authority. */
+export async function runAgent({
+  host = LOCAL_EVIDENCE_HOST, port = LOCAL_EVIDENCE_PORT,
+  browserRetryMs = 30_000, runTelemetry = runLoop,
+  observe = startNetworkObserver,
+  log = message => process.stderr.write(`${message}\n`),
+} = {}) {
+  // Reject unsafe configuration, rather than turning an invalid bind into a fallback.
+  if (!isLoopbackHost(host) || !Number.isInteger(port) || port < 1 || port > 65535 ||
+      !Number.isInteger(browserRetryMs) || browserRetryMs < 10) {
+    throw new Error("invalid loopback evidence browser configuration");
+  }
+  let browser = null, pending = null, stopped = false, timer;
+  const stopObserver = observe();
+  const attempt = () => {
+    if (stopped || browser || pending) return pending;
+    pending = (async () => {
+      try {
+        const opened = await startLocalEvidenceServer({ host, port });
+        browser = opened;
+        opened.on("error", () => {
+          localEvidenceBrowserState = "unavailable";
+          opened.close();
+          if (browser === opened) browser = null;
+        });
+        log(`pi-fleet-agent: read-only local evidence browser at http://${host}:${port}/`);
+      } catch (error) {
+        const state = error?.code === "EADDRINUSE" ? "unavailable_port_occupied" : "unavailable";
+        if (localEvidenceBrowserState !== state) {
+          log(`pi-fleet-agent: local evidence browser ${state}; telemetry continues; retrying the same loopback port.`);
+        }
+        localEvidenceBrowserState = state;
+      }
+    })().finally(() => { pending = null; });
+    return pending;
+  };
+  try {
+    await attempt();
+    telemetryAgentState = "running";
+    timer = setInterval(() => { void attempt(); }, browserRetryMs);
+    timer.unref();
+    await runTelemetry();
+  } finally {
+    stopped = true;
+    clearInterval(timer);
+    telemetryAgentState = "stopped";
+    stopObserver();
+    if (pending) await pending;
+    if (browser) {
+      await new Promise(resolve => browser.close(resolve));
+    }
+    localEvidenceBrowserState = "stopped";
+  }
 }
 async function main() {
   const command = process.argv[2];
+  if (command === "archive-network-evidence" || command === "prune-network-evidence") {
+    const expectedArgs = command === "archive-network-evidence" ? 4 : 5;
+    if (process.argv.length !== expectedArgs) throw new Error("supply an absolute private archive directory; pruning also requires --confirm-archived");
+    const result = command === "archive-network-evidence"
+      ? archiveNetworkEvidence(process.argv[3])
+      : pruneArchivedNetworkEvidence(process.argv[3], process.argv[4]);
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`); return;
+  }
+  if (command === "network-status") {
+    process.stdout.write(`${JSON.stringify(networkEvidenceStatus(), null, 2)}\n`); return;
+  }
   if (command === "identity-status") {
     process.stdout.write(`${JSON.stringify(identityStatus(), null, 2)}\n`); return;
   }
@@ -929,12 +1293,9 @@ async function main() {
     return;
   }
   if (command === "run") {
-    const evidenceServer = await startLocalEvidenceServer();
-    process.stderr.write(`pi-fleet-agent: read-only local evidence browser at http://${LOCAL_EVIDENCE_HOST}:${LOCAL_EVIDENCE_PORT}/\n`);
-    await runLoop();
-    evidenceServer.close();
+    await runAgent();
     return;
   }
-  throw new Error("usage: pi-fleet-agent identity-status | prepare-identity | set-home-id <Home ID> | set-host-diagnostics on|off | import-marssim-survey <protected JSON file> | enroll --ticket-stdin [--allow-offline] | run");
+  throw new Error("usage: pi-fleet-agent archive-network-evidence <private-directory> | prune-network-evidence <private-directory> --confirm-archived | network-status | identity-status | prepare-identity | set-home-id <Home ID> | set-host-diagnostics on|off | import-marssim-survey <protected JSON file> | enroll --ticket-stdin [--allow-offline] | run");
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { process.stderr.write(`pi-fleet-agent: ${e.message}\n`); process.exitCode = 1; });

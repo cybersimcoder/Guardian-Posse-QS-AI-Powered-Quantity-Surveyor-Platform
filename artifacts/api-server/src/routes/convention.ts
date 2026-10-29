@@ -13,7 +13,7 @@
  *   GET  /api/convention/trips/:id/interactions  — interaction log
  *   POST /api/convention/trips/:id/interactions  — log new interaction
  *   GET  /api/convention/trips/:id/chain         — receipt chain
- *   POST /api/convention/bootstrap               — seed DOE Oct 2026 trip (idempotent)
+ *   POST /api/convention/bootstrap               — seed/correct ETEBA Oct 2026 metadata (idempotent)
  */
 
 import { Router } from "express";
@@ -27,6 +27,7 @@ import {
 import { eq, desc, count, sql } from "drizzle-orm";
 import { createId } from "@paralleldrive/cuid2";
 import crypto from "crypto";
+import { ETEBA_TRIP, etebaCorrection } from "../services/etebaConference.js";
 
 const router = Router();
 
@@ -166,22 +167,6 @@ async function ensureTables(): Promise<void> {
   `);
 }
 
-// ── DOE Oct 2026 seed ─────────────────────────────────────────────────────────
-const DOE_TRIP_SEED: NewConventionTrip = {
-  id: "doe-oct-2026",
-  name: "DOE National Laboratory / Energy Convention 2026",
-  venue: "Walter E. Washington Convention Center",
-  city: "Washington, D.C.",
-  startDate: "2026-10-27",
-  endDate: "2026-10-29",
-  boothNumber: "TBD",
-  description:
-    "Guardian Posse PCM^RTOS sovereign data-center demo booth. " +
-    "Showcasing real-time Pi fleet telemetry, DOE FEMP compliance scoring, " +
-    "CRTA receipt chains, and SpiderClaw AI Governor at 8-node demo scale.",
-  status: "upcoming",
-};
-
 // ── Bootstrap ─────────────────────────────────────────────────────────────────
 router.post("/bootstrap", async (req, res) => {
   try {
@@ -190,13 +175,20 @@ router.post("/bootstrap", async (req, res) => {
     const existing = await db
       .select()
       .from(conventionTrips)
-      .where(eq(conventionTrips.id, DOE_TRIP_SEED.id))
+      .where(eq(conventionTrips.id, ETEBA_TRIP.id))
       .limit(1);
 
     if (existing.length === 0) {
-      const hash = sha256(`GENESIS|${DOE_TRIP_SEED.id}|${new Date().toISOString()}`);
-      await db.insert(conventionTrips).values({ ...DOE_TRIP_SEED, crtaReceiptHash: hash });
-      return res.json({ ok: true, seeded: true, trip: DOE_TRIP_SEED });
+      const hash = sha256(`GENESIS|${ETEBA_TRIP.id}|${new Date().toISOString()}`);
+      const [trip] = await db.insert(conventionTrips).values({ ...ETEBA_TRIP, crtaReceiptHash: hash }).returning();
+      return res.json({ ok: true, seeded: true, trip });
+    }
+    const correction = etebaCorrection(existing[0]);
+    if (Object.keys(correction).length) {
+      const [trip] = await db.update(conventionTrips)
+        .set({ ...correction, updatedAt: new Date() })
+        .where(eq(conventionTrips.id, ETEBA_TRIP.id)).returning();
+      return res.json({ ok: true, seeded: false, updated: true, trip });
     }
     return res.json({ ok: true, seeded: false, trip: existing[0] });
   } catch (err: any) {
@@ -300,6 +292,9 @@ router.post("/trips/:id/interactions", async (req, res) => {
     notes,
   } = req.body;
 
+  if (attendeePhone != null && (typeof attendeePhone !== "string" || attendeePhone.length > 80))
+    return res.status(400).json({ error: "Phone number must be text up to 80 characters." });
+
   try {
     await ensureTables();
 
@@ -357,7 +352,7 @@ router.post("/trips/:id/interactions", async (req, res) => {
         attendeeOrg,
         attendeeRole,
         attendeeEmail,
-        attendeePhone,
+        attendeePhone: attendeePhone?.trim() || null,
         interestAreas,
         demoPageShown,
         notes,

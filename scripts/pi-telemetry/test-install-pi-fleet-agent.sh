@@ -241,7 +241,8 @@ summary="$(print_install_identity '{"nodeId":"pi2-custom","role":"pentest","labe
   exit 1
 }
 grep -Fq 'ExecStart=$agent_file run' "$script_dir/install-pi-fleet-agent.sh" &&
-  grep -Fq 'startLocalEvidenceServer()' "$script_dir/pi-fleet-agent.mjs" || {
+  grep -Fq 'await runAgent();' "$script_dir/pi-fleet-agent.mjs" &&
+  grep -Fq 'startLocalEvidenceServer({ host, port })' "$script_dir/pi-fleet-agent.mjs" || {
   echo "local evidence browser is not started solely by the installed agent service" >&2
   exit 1
 }

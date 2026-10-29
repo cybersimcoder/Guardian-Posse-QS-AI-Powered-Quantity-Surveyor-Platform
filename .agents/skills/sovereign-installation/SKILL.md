@@ -7,6 +7,23 @@ description: Build, audit, package, and export reproducible Guardian Posse white
 
 ## Required installation policy
 
+Mac installation delivery must include a numbered operator SOP and a
+configuration-management evidence checklist. Use the maintained full-install
+guide as the canonical operator procedure and keep online guidance, downloadable
+copies and scripts synchronized. Online installers provision missing Homebrew,
+Apple build tools and a scoped qualified Node/pnpm pair, reusing compatible tools
+without global relinks. Native approval dialogs remain explicit. Use the
+same-Mac connected offline-preparation command before strict-offline installation;
+never label a cold disconnected target ready or introduce a network fallback.
+Repair and source-only staging are not authorization to provision global tools.
+
+Organize Kojie Hub installation discovery around the MacBook Pro decoder Hub
+as the primary design and Mac mini / Mac Studio-style customer hardware as the
+same Mac installation family. Keep expected Windows/Linux paths explicit and
+honest about qualification limits. Group primary Hub scripts, existing Pi 1/Pi 2,
+product downloads and online/offline instructions together, separate from
+operational consoles, without changing authorization or role boundaries.
+
 Include SpiderClaw as a required, configured, automatically supervised component of supported customer installation profiles. This is an installation requirement, not a claim that every existing package implements it.
 
 - Confirm the operator's physical topology before adding a standalone Pi service. Preserve Sovereign Pi 1, pentesting Pi 2, and their independent credentials.

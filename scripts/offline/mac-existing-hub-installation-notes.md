@@ -1,5 +1,11 @@
 # Existing Mac Hub: preserve the working services
 
+For missing Pi telemetry tables and early passive network-governance acceptance,
+follow the numbered validation SOP in
+`docs/offline-edition/FULL_HUB_INSTALL.md`. Its schema-only check/repair does not
+load the API or create replacement Pi identity. Deliver and qualify the reviewed
+source first; workspace changes do not repair an older running Mac API.
+
 The supplied installation log shows a second checkout applying database schema
 and updating its environment before startup refused occupied listeners. That
 startup refusal did not undo the earlier setup changes. Do not rerun setup as a

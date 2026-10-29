@@ -48,6 +48,27 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /crm/calendly/meetings:
+    get:
+      operationId: listCalendlyMeetings
+      tags: [crm]
+      summary: Read the workspace Calendly schedule without modifying CRM logs
+      description: Authenticated CRM access. Reads only the connected Calendly user's calendar. Active bookings do not establish attendance. Cancellation and rescheduling remain managed in Calendly.
+      parameters:
+        - { in: query, name: from, schema: { type: string, format: date-time } }
+        - { in: query, name: to, schema: { type: string, format: date-time } }
+        - { in: query, name: status, schema: { type: string, enum: [active, canceled], default: active } }
+        - { in: query, name: pageToken, schema: { type: string, maxLength: 4096 } }
+      responses:
+        "200":
+          description: One page of Calendly bookings with the time window and pagination preserved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CalendlyMeetingPage" }
+        "400": { description: Invalid time window or query }
+        "401": { description: CRM sign-in required }
+        "502": { description: Calendly could not supply the requested page }
+        "503": { description: Online Calendly connection unavailable in this runtime }
   /secure-comms/platform/enrollments:
     get:
       operationId: getPlatformSecureCommsEnrollments
@@ -5398,6 +5419,40 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    CalendlyMeetingPage:
+      type: object
+      required: [meetings, nextPageToken, fetchedAt, from, to, status, schedulingUrl, timezone]
+      properties:
+        meetings: { type: array, items: { $ref: "#/components/schemas/CalendlyMeeting" } }
+        nextPageToken: { type: [string, "null"] }
+        fetchedAt: { type: string, format: date-time }
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        status: { type: string, enum: [active, canceled] }
+        schedulingUrl: { type: [string, "null"] }
+        timezone: { type: string }
+    CalendlyMeeting:
+      type: object
+      required: [uri, title, startTime, endTime, status, location, joinUrl, invitees, inviteesTruncated, cancellationReason]
+      properties:
+        uri: { type: string }
+        title: { type: string }
+        startTime: { type: string, format: date-time }
+        endTime: { type: string, format: date-time }
+        status: { type: string, enum: [active, canceled] }
+        location: { type: [string, "null"] }
+        joinUrl: { type: [string, "null"] }
+        cancellationReason: { type: [string, "null"] }
+        inviteesTruncated: { type: boolean }
+        invitees: { type: array, items: { $ref: "#/components/schemas/CalendlyInvitee" } }
+    CalendlyInvitee:
+      type: object
+      required: [name, email, status, rescheduled]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        status: { type: string, enum: [active, canceled] }
+        rescheduled: { type: boolean }
     SpiderclawWorkspaceSettings:
       type: object
       additionalProperties: false

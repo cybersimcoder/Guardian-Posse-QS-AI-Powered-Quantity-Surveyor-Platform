@@ -1,6 +1,45 @@
 # Guardian Posse — consolidated native installation and activation
 
+For a commissioned white-label installation's daily cold start, system checks,
+bounded recovery and handover, use
+`docs/offline-edition/DAILY_OPERATOR_SOP.md`. The distributed toolkit includes
+the same procedure as [DAILY-OPERATOR-SOP.md](DAILY-OPERATOR-SOP.md).
+Installation, migration and daily operation are separate procedures.
+
+## Stop, restart and data-preserving uninstall
+
+Updated installed roots include `scripts/offline/stop.sh`,
+`scripts/offline/uninstall.sh` and matching Mac `.command` launchers. Preview
+first; apply requires explicit no-active-work confirmation, and uninstall
+requires a second confirmation. See [HUB-STOP-UNINSTALL.md](HUB-STOP-UNINSTALL.md).
+The toolkit's self-contained `hub-lifecycle.mjs` requires the explicit actual
+`--root` when used outside the installation. Never copy only a shell launcher.
+The controller verifies owned runtime identities, unloads owned Mac login jobs,
+checks termination and preserves data/shared services/Pis/networking. Uninstall
+removes owned startup integration, not the retained program/data folder.
+An older native installation needs reviewed delivery; source changes are not
+hardware acceptance or an automatic update.
+
 ## Browser entry points and navigation checks
+
+Kojie Hub's primary installation scope is **MacBook Pro with the retained
+Nucleus decoder**, with **Mac mini / Mac Studio-style** customer hardware using
+the same maintained Mac path. Windows and Linux remain explicit platform-specific
+installation choices, not claims of equivalent Mac full-platform qualification.
+Keep Hub choices, existing Pi 1/Pi 2 scripts, product downloads and online/offline
+SOPs together; keep operational diagnostics separate from the starting path.
+
+The numbered Mac operator SOP and configuration-management record are maintained
+in `docs/offline-edition/FULL_HUB_INSTALL.md` and delivered by the Full Hub
+installation page's guide download. The online installer now provisions missing
+Homebrew, Apple build tools and a scoped Node/pnpm pair; PostgreSQL/Ollama remain
+scripted native dependencies. Compatible tools and global links are preserved.
+For a same-Mac disconnected install, run
+`bash scripts/offline/prepare-mac-hub-offline.sh` while connected, then
+`bash scripts/offline/install.sh --full-hub --strict-offline`.
+Cold disconnected targets without approved prerequisites remain BLOCKED.
+Preparation, installation, read-only verification and production acceptance are
+distinct checklist stages; retain actual versions, source pins and review evidence.
 
 In the hosted Grid, **Tools → Install & Setup** links to the root-mounted
 Guardian QS pages:

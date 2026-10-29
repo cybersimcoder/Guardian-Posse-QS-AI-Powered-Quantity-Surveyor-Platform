@@ -1,6 +1,329 @@
 # Full native Mac Hub — KojieHub-linked applications and existing Pis
 
+## Pi 1 telemetry and earliest passive governance — validation SOP
+
+### Scope and authority
+
+Sovereign Pi 1 remains the existing defensive observation/governance node.
+Do not substitute Pen Testing Pi 2, generate replacement keys, reset chain/spool
+state, or re-enroll merely because a dashboard is empty. An assigned address,
+Bonjour advertisement, API health response, or newly created table is **not**
+verified fleet presence. Observation starts without waiting for network-online;
+this never grants scanning, containment, firewall changes, or command execution.
+
+This procedure requires the reviewed source candidate to have been delivered
+and qualified on the target Mac and Pi. Editing Replit source or publishing the
+cloud app does **not** update either physical machine. Preserve the working
+installation, local credentials and a recoverable database backup before an
+approved source cutover. Never copy cloud credentials into the Mac.
+
+### Numbered validation procedure
+
+1. **Identify the active Mac Hub.** Record the API listener's actual working
+   directory, selected local database and API port. Do not infer these from the
+   Terminal directory or confuse nginx with the API. Confirm the Pi's configured
+   destination is that Hub's LAN-reachable address, not `localhost` on the Pi.
+   DHCP/address availability is separate from authentication and enrollment.
+
+2. **Check schema without starting the API.** From the reviewed, delivered source
+   in the actual Hub directory, using the existing qualified Node/pnpm toolchain:
+
+   ```bash
+   bash scripts/offline/pi-telemetry-schema.sh --check
+   ```
+
+   The wrapper uses that directory's existing `.env.offline`, never prints it,
+   and imports only the database/schema module—not the API or CRM route graph.
+   Exit 0 means the checked schema contract exists; exit 2 means it is incomplete;
+   exit 1 means an operation failed. This does not prove it matches an already
+   running process's connection. Stop on a target/configuration mismatch.
+
+3. **Apply only the telemetry schema if missing and approved.** After confirming
+   the target and backup, run:
+
+   ```bash
+   bash scripts/offline/pi-telemetry-schema.sh --apply
+   bash scripts/offline/pi-telemetry-schema.sh --check
+   ```
+
+   Require `schemaReady: true` and every check true. The transaction creates or
+   upgrades the telemetry node, packet, key and bootstrap-token tables plus
+   existing Edge identity/pairing tables; it serializes initializers and retains
+   existing records. It retains the established legacy-receipt normalization and
+   replaces the old global receipt-hash index with owner-scoped/unassigned
+   indexes. This is **not** a full CRM schema migration, enrollment recovery,
+   reassignment of old devices, or permission to bypass signature checks.
+   `enrollmentRestored` and `physicalPiVerified` deliberately remain false.
+
+4. **Verify API availability independently.** After the separately approved
+   native source activation, require the API to remain running, the signed-in
+   telemetry read to return successfully, and a signed-in fleet view to load.
+   Anonymous protected reads should be denied (401/403), not opened for
+   convenience. A CRM missing-table failure must be explicit without killing
+   unrelated telemetry. If the installed older API still crashes, stop and
+   deliver/qualify the repaired source; creating telemetry tables alone does not
+   repair every other missing application schema.
+
+5. **Verify the existing Pi service, without reinstallation.** On Pi 1:
+
+   ```bash
+   sudo systemctl is-enabled pi-fleet-agent.service
+   sudo systemctl is-active pi-fleet-agent.service
+   sudo systemctl cat pi-fleet-agent.service
+   sudo /usr/local/sbin/pi-fleet-agent identity-status
+   sudo /usr/local/sbin/pi-fleet-agent network-status
+   ```
+
+   Review output locally; do not share private configuration, keys or tickets.
+   The reviewed unit starts after local filesystems and no longer waits for
+   `network-online.target`. The upgraded process observes immediately on start
+   and samples passive kernel link/interface-address state every **2 seconds**. This is a
+   scheduling target, not a hard real-time guarantee or an internet-connectivity
+   test. An already running older unit is not updated by a cloud publish.
+
+6. **Validate local evidence before Hub acceptance.** Require `network-status`
+   to report `local_signed_observation`, `latestLocallyVerified: true`,
+   `activeActionsAuthorized: false` and `hubAdmission: not_established`.
+   Record the observation timestamp and kind. Interface count and a fingerprint
+   are retained, not raw IP addresses, MAC addresses, SSIDs or packet contents.
+   Events are individually signed with the existing key and stored privately
+   under `/var/lib/pi-fleet/network-governance`; they are **not** a new Hub
+   admission chain. The command verifies the latest retained event, not every
+   historical event. Missing keys fail observation rather than create an identity.
+
+7. **Validate connection/change timing on an authorized test network.** Use a
+   local Pi console or an approved alternate management path before disconnecting
+   anything; do not drop the only SSH connection. In a controlled test, remove and
+   restore the network connection, then compare actual transition times with
+   newly retained `network_link_lost`, `network_link_acquired`,
+   `network_address_acquired`, or `network_address_changed` observations.
+   On Linux, kernel `operstate` is sampled independently of assigned addresses:
+   link-up can be recorded as `link_up_address_pending` before DHCP completes,
+   and a down link with a stale address remains `no_active_link`. Where kernel
+   link state is unavailable, `linkStateObserved: false` is not a link-up claim.
+   Record measured delay; a startup event alone does not prove transition
+   detection. Neither link-up nor an address proves Hub reachability, and no
+   active scanning is performed.
+
+8. **Validate owner-bound Hub telemetry separately.** In the signed-in Hub
+   telemetry view, require `pi1-sovereign`, the expected owner and existing key,
+   a fresh cryptographically verified receipt, and increasing sequence/hash
+   continuity. Check both issue and receive time (150-second freshness window).
+   The signed heartbeat includes the current local network-governance summary.
+   A locally signed event alone is not Hub admission or trusted policy approval.
+   Missing enrollment records require custody recovery or separately approved
+   pairing—not silently adopting the currently logged-in user.
+
+9. **Validate offline retention and recovery.** With an approved test outage,
+   local observations must persist while the telemetry sender retains exact
+   queued receipt bytes. Healthy sends occur every 30 seconds; network failures
+   back off from 30 seconds to at most 5 minutes. Local observation still samples
+   independently every 2 seconds. After restoration, allow pending receipts to
+   replay and require a newly issued fresh receipt before claiming online.
+   Do not label old queued receipts as current presence. Reboot Pi 1 in a
+   maintenance window and repeat local signature, identity, sequence and Hub
+   freshness checks. Failure is NOT_READY, not a reason to delete the spool.
+
+10. **Verify storage and negative cases.** Local network-event retention is
+    bounded to 512 files; capacity, unsafe permissions or signing failures mark
+    current local observation unavailable while leaving telemetry independently
+    operational. The sender reports that unavailability in newly created signed
+    heartbeats. `network-status` reports `capacityReached` for a full valid store;
+    an older valid event is historical, not proof monitoring continues.
+    Do not delete events automatically. Use the explicit verified archival
+    procedure below before resuming a full store. Test invalid signature, wrong owner, revoked key and
+    stale receipt denial with dedicated fixtures, never by corrupting production
+    keys or records. Restore the approved network topology after testing.
+
+### Recover a full local network-evidence store
+
+This is an explicit retention operation on **Pi 1**, not enrollment, a Hub
+database repair or permission to delete the only copy of evidence. Obtain the
+site's retention approval. Choose a **new** archive directory under a canonical,
+already-existing, agent-operator-owned mode-0700 parent outside `/var/lib/pi-fleet`.
+Do not reuse a directory or use a shared/linked parent. For the standard root-run
+agent, an administrator can prepare `/var/lib/pi-fleet-archives` privately first.
+
+After reviewing that destination, the following example uses a new archive name;
+if it already exists, choose another name rather than overwriting it:
+
+```bash
+sudo install -d -m 700 -o root -g root /var/lib/pi-fleet-archives
+sudo /usr/local/sbin/pi-fleet-agent archive-network-evidence /var/lib/pi-fleet-archives/reviewed-network-events
+```
+
+Archive creation does **not** remove live events. It copies exact protected
+bytes, verifies each event with the existing device key, verifies readback, and
+seals the inventory with that key. A partial/failed export has no authority to
+reclaim space. Existing archives, malformed/unknown files, different identity,
+unsafe permissions or invalid signatures stop the operation.
+
+Only after reviewing the completed archive and approving reclamation, run:
+
+```bash
+sudo /usr/local/sbin/pi-fleet-agent prune-network-evidence /var/lib/pi-fleet-archives/reviewed-network-events --confirm-archived
+sudo /usr/local/sbin/pi-fleet-agent network-status
+```
+
+**Pruning deletes the live copies named in the verified archive.** It retains the
+archive itself, refuses changed live bytes, and leaves newer/unarchived events
+alone. The whole archive is reverified before any deletion; repeating the command
+can finish an interrupted reclamation. No device keys or telemetry spool receipts
+are changed. With the agent running, the next observer cycle should record
+`network_observation_resumed`; verify its timestamp, local signature and a fresh
+Hub receipt separately. Archiving a valid historical event is not a statement
+that current monitoring is healthy or that the Hub admitted it.
+
+### Acceptance and configuration-management evidence
+
+Retain source/agent/unit hashes and exact versions, active Hub directory and
+selected target database, backup/recovery reference, schema check results,
+unchanged Pi identity fingerprint, service enable/active state, observed network
+event timestamps and measured delay, latest local verification result, Hub
+owner/key/receipt sequence and hashes, offline/reboot results, and reviewer
+approval. Keep records private; share only sanitized results.
+
+**PASS requires all applicable checks above on physical equipment.** Schema-only,
+local-only, missing owner/key records, stale delivery, capacity exhaustion or
+unavailable observation remains NOT_READY for end-to-end Pi governance.
+No step establishes hardware identity, arbitrary network enforcement, compliance
+certification, or authorization for active Pi 2 assessments.
+
+**Already installed and commissioned?** Use
+[Daily Operator SOP — Cold Start, Checks and Fault Recovery](DAILY_OPERATOR_SOP.md).
+Daily operation does not rerun installation or dependency preparation.
+
+For an installed Hub's scoped stop and data-preserving removal of startup
+integration, see `scripts/offline/HUB-STOP-UNINSTALL.md`. New media includes
+`stop.sh` / `uninstall.sh` and Mac Finder launchers; preview first. These tools
+do not delete databases, keys, evidence, models, program folders or shared services.
+
 ## Delivery boundary
+
+### Fresh Mac baseline: separate preparation from cutover
+
+The normal entry point on a **fresh Mac checkout** is
+`bash scripts/offline/install.sh`; it selects the full Hub internally. Operators
+do not need to invoke a second Mac-specific installer. The existing
+`start.command` / `start.sh` remains the startup path. A checkout containing
+retained Hub configuration or custody directories is not inferred to be fresh;
+legacy repair/database/skip-start options retain their established behavior.
+
+A checkout with a valid source-candidate inventory is verified before Hub
+setup (provisioning its verification runtime first if needed) and uses guarded
+source compilation, not release-media regeneration:
+the exported source intentionally excludes compiled customer installers.
+The release build and its integrity gate remain required for actual release
+media. Starting the source candidate does not establish signatures, Mac
+notarization, native acceptance or recovered Pi owner bindings.
+
+Clone a reviewed runnable `main` into a new unoccupied Home folder only **after**
+its source promotion is verified. A metadata-only bootstrap `main` is not a
+runnable installer; a review branch being staged does
+not mean it has been merged. Do not use an uninstall to compensate for a stale
+clone. Keep the previous installation stopped but recoverable after approved
+cutover, with its database, owner bindings, receipts and Pi enrollment intact.
+
+Use a fresh, complete checkout for a new baseline. Do not reset or install over
+`GuardianPosseHub` or any later retained checkout merely because it is behind.
+The intended fresh destination is `$HOME/GuardianPosseHub-fresh`; if anything
+already occupies it, stop and choose a separately approved destination rather
+than overwriting, renaming or deleting it automatically.
+
+1. **Select the source.** Read the actual private production repository's live
+   branch and reviewed immutable commit. Compare it with the current source
+   candidate before transfer. A remembered commit, Git remote, hosted publish
+   or successful earlier build does not establish the latest baseline.
+2. **Stage without activation.** Fetch that exact reviewed source into the new
+   destination. Verify clean Git identity and the applicable source inventory.
+   Do not copy cloud credentials or run the installer while staging source.
+3. **Qualify the whole Hub.** Run the maintained source gates and native
+   qualified-toolchain build. Production-baseline installation requires all
+   eleven Hub web platforms and overrides inherited `CORE_ONLY=1`. Missing
+   source is an explicit stop, not permission to omit an Apps destination.
+4. **Verify the release and recovery.** Require independently trusted release
+   signatures and the target architecture. Inventory the actual working Hub,
+   existing services, database, Nucleus custody and both Pi roles. Retain an
+   approved consistent backup and witnessed isolated restore before migration.
+5. **Authorize a separate cutover.** A new checkout does not authorize taking
+   over the old launchd label, ports or nginx gateway. Preserve the old source
+   and state; use the maintained migration/stop procedures only after approval.
+   Reuse existing owner/node identities rather than re-enrolling the Pis.
+6. **Exercise the installed baseline.** Verify every Apps destination on its
+   actual port, local access and protected-action denial, actual database
+   records, SpiderClaw supervision, Nucleus roundtrip and governance evidence.
+   Verify Pi 1 telemetry and separately authorized Pi 2 paths; a heartbeat is
+   not all-application governance acceptance.
+7. **Accept or recover.** Witness restart, reboot, outage/replay and recovery.
+   Keep the candidate NOT_READY until the required checks are complete. A
+   failed check must retain the old recovery path, not trigger a reinstall loop.
+
+**Configuration-management checklist:** reviewed repository and commit,
+source inventory and delivered-byte hashes, signature trust reference, native
+architecture and toolchain, old/new roots, backup and isolated-restore evidence,
+service/gateway ownership, configured app ports, each application's result,
+unchanged identity references (never private keys), Pi role-specific results,
+governance terminal receipts, restart/recovery outcomes and cutover approval.
+
+### Simple Pi-side telemetry GUI
+
+The maintained fleet agent includes a dependency-free, read-only local evidence
+GUI at **`http://127.0.0.1:8765/` on each Pi**. It does not require a full
+SpiderClaw standalone stack or a working Hub connection. It is served by the
+existing `pi-fleet-agent.service`, including while enrollment is pending.
+An older installed agent does not acquire this GUI from a cloud publish or a
+Mac reinstall; its separately reviewed delivery must preserve identity and spool.
+
+The GUI refreshes every five seconds and offers **Refresh now**. It shows the
+Pi role, enrollment configuration, latest reported acceptance and freshness,
+signed-chain journal, queued receipt counts, historical retry information,
+latest retained passive-network evidence and its no-action-authority boundary.
+It never shows keys, tickets, raw queued payloads or local filesystem paths.
+Network evidence failures are visible without suppressing delivery status.
+If a refresh fails, the retained snapshot is explicitly not current evidence.
+If the GUI port is occupied, telemetry and passive observation continue, the
+agent reports GUI unavailability, and it retries the same loopback port. It does
+not terminate the other listener, silently choose a different port, or make
+unavailable GUI evidence current.
+
+Open it in the browser running on that Pi. For Mac-side viewing, use the
+installer's SSH-tunnel instructions with the confirmed existing Pi account and
+address. `localhost` on the Mac is not the Pi. Use a separate local tunnel for
+each Pi; do not expose this unauthenticated local view on `0.0.0.0`, replace
+nginx, or re-enroll a device merely to obtain a GUI. Keep the existing
+SpiderClaw Pi1 port-80 surface distinct. These observations do not authorize
+Pi 2 assessments or prove Hub admission, hardware identity or compliance.
+
+### Apps links: a working 5173 page is not full-platform availability
+
+The native Apps menu uses the browser's Hub hostname and separate fixed
+application ports: Forward Plan Engine 5174, Grid 5176, CRM 5177,
+Verified Legal AI 5178, AI Governance Evidence 5179, Nuclear Tools 5180,
+Talent Scout 5181, Composer 5182 and Desktop Agent 5183.
+`localhost` means the computer running the browser, not automatically the Mac Hub.
+Mac Bonjour names ending in `.local` are supported navigation addresses; neither
+a hostname nor an IP address establishes identity or authorization.
+
+If links fail, preserve the running installation. Record the browser's actual
+destination and error, then run the delivered read-only check on the Mac:
+
+```bash
+node scripts/offline/check-full-hub-links.mjs --api-port 18080 --guardian-port 5173
+```
+
+Those ports are the retained field configuration, not discovery; substitute
+the confirmed active API and Guardian ports if different. The check reports each
+application separately without logging in or altering services. An available
+5173 page does not prove the sibling listeners started. `CORE_ONLY=1` deliberately
+omits them and does not redirect links to cloud services.
+
+Native startup keeps listeners on loopback and requires their assigned ports;
+an occupied port must fail rather than silently move an application away from
+its menu link. LAN browser access requires the existing approved gateway or
+separately reviewed exposure configuration. Do not open ports, replace nginx,
+kill unknown listeners or rerun installation to make links appear available.
+HTTP availability is only transport evidence; protected workflows and physical
+Pi acceptance remain separate checks.
 
 Use the maintained `scripts/offline/install-mac-hub.sh` from an independently
 reviewed, complete source checkout. A script download is **not** the source
@@ -16,6 +339,152 @@ Database migration/cutover requires the existing reviewed backup/recovery gates.
 
 ## Mac preparation and installation
 
+### Hub choices
+
+- **MacBook Pro — primary design:** the established Mac Hub with the retained
+  Nucleus decoder and approved Pi 1 encode → Hub decode path.
+- **Mac mini / Mac Studio-style desktop — customer alternative:** the same
+  maintained native Mac installer and governance boundaries, sized and
+  independently qualified for the selected machine. Ultra-class hardware is
+  an option to qualify, not evidence of installation or performance.
+- **Windows and Linux — expected installation paths:** use their existing
+  platform-specific procedures, not the Mac full-platform flag. Windows starts
+  with `scripts/offline/install-windows.ps1`, followed by
+  `scripts/offline/install-windows-hub.ps1`; Linux uses the generic
+  `scripts/offline/install.sh` and its documented distribution prerequisites.
+  These paths are not asserted to have Mac full-platform parity or current
+  native hardware acceptance. Never copy Mac launchd/Homebrew steps to them.
+- **Pi 1 and Pi 2:** installation/enrollment remains role-specific; Pi 2 active
+  assessments still require separate bounded campaign authorization.
+
+The primary installation choices, Pi-role scripts, product downloads and these
+instructions belong together in Kojie Hub. Operational consoles and diagnostics
+remain available separately. A locally installed Hub must provide its retained
+guidance without needing cloud login; cloud-only or signed downloads still
+require their existing authorization and network access.
+
+#### Existing Pi roles: maintained source, not legacy full-Pi-Hub bootstrap
+
+1. Preserve the current Pi's identity, keys, role and working services. Obtain
+   the reviewed complete source and the applicable verified role bundle.
+2. Only on an approved **fresh ARM64 Pi 1**, review maintained source
+   `scripts/spiderclaw-pi/sovereignpi-standalone.sh`. From the root of the
+   independently verified **extracted SovereignPi bundle**, run:
+   `sudo bash standalone/scripts/sovereignpi-standalone.sh --role pi1`.
+   The bundle must contain `MANIFEST.sha256` and the role inventory; one source
+   file is insufficient. Review native prerequisites and operator handoff first.
+3. Only on an approved **fresh ARM64 pentest Pi 2**, the maintained source
+   entry is: `sudo bash scripts/spiderclaw-pi/install-pentest-pi.sh`.
+   Complete its protected credential prompts/file handoff. Installing tools is
+   not authorization to scan; active commands remain engagement/campaign-bound.
+4. Retain role-local installation/verification evidence, then verify the Hub's
+   distinct Pi bindings using the consolidated runbook. Do not run Pi installers
+   on the Mac or reinstall the working Pis just to match new source.
+
+The legacy generated `target=pi1` script installs a full Pi-hosted Hub.
+It is not the default for the MacBook Pro / Mac desktop Hub plus attached Pis.
+A signed download URL is transport authorization, not an independent release
+signature. Offline use requires retained approved bytes and native prerequisites;
+the online review links do not provide a portable signed offline distribution.
+
+### Numbered operator SOP and configuration-management record
+
+This is the source-install procedure, not a signed native release qualification.
+Use **NOT STARTED / IN PROGRESS / PASS / BLOCKED / FAILED** for each checklist
+item. Record observed results; do not pre-fill successful outcomes.
+
+1. **Identify the target and authorize the change.** Record the Mac asset ID,
+   architecture, OS version, operator, change approval, installation mode
+   (fresh / approved migration / verification only), intended API/UI ports,
+   model tag and existing Pi identities. A working Hub must use its approved
+   migration/cutover procedure, not a second installation.
+2. **Retain recovery evidence.** Record the established runtime root, backup
+   location, restore review, local identity/key custody and rollback owner.
+   Do not copy credentials into the configuration-management record.
+3. **Stage complete approved source.** The canonical private source is
+   `https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`.
+   Use an independently approved immutable source commit, recorded in the
+   change record. Do not substitute the latest branch name for approval.
+   A safe candidate location is `$HOME/GuardianPosse/source-candidates/mac-hub`,
+   expanded to an absolute path before use. Never clone into an occupied root:
+
+   ```sh
+   GP_SOURCE_ROOT="$HOME/GuardianPosse/source-candidates/mac-hub"
+   /bin/mkdir -p "$HOME/GuardianPosse/source-candidates"
+   /usr/bin/git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git "$GP_SOURCE_ROOT"
+   cd "$GP_SOURCE_ROOT"
+   /usr/bin/git rev-parse HEAD
+   ```
+
+   Compare the reported commit with the independently approved change record
+   before proceeding. If Git is absent, macOS may request Apple Command Line
+   Tools approval. A complete approved source archive is an alternative; one
+   downloaded shell script is not.
+4. **Select connected or disconnected preparation.** For an ordinary online
+   installation, go to step 5: it provisions missing prerequisites automatically.
+   To install disconnected, run this on the **same target Mac** while connected:
+
+   ```sh
+   /bin/bash scripts/offline/prepare-mac-hub-offline.sh
+   ```
+
+   It provisions missing Homebrew, Apple build tools, scoped Node/pnpm and
+   PostgreSQL/Ollama; caches the exact frozen workspace packages, pnpm
+   distribution, desktop tray/Electron and selected model; and checks local
+   PostgreSQL availability. Newly installed PostgreSQL is started automatically.
+   Existing unknown database services are not replaced or upgraded. Native
+   permission dialogs need operator approval. Preparation does not create the
+   Hub database, apply schemas, enroll a Pi or start a Hub.
+   It prepares this Mac's caches, not transferable signed media for a clean
+   second Mac. A cold disconnected target without approved prerequisites is
+   **BLOCKED**, not silently switched online.
+5. **Execute one approved installation.** Run as the regular installation
+   operator, not a root shell. For a fresh online target:
+
+   ```sh
+   /bin/bash scripts/offline/install.sh
+   ```
+
+   For the prepared, disconnected target:
+
+   ```sh
+   /bin/bash scripts/offline/install.sh --strict-offline
+   ```
+
+   Use the same exact `--model` tag in preparation and installation when
+   overriding the default. Approve macOS administrator/Command Line Tools
+   prompts; the script requests installation and waits for build-tool
+   availability, rather than bypassing OS approval. Reuse the same command to
+   resume after an interrupted prerequisite download. Do not delete retained
+   state or rerun an installer against occupied Hub listeners.
+6. **Capture the selected configuration.** Record actual Node/pnpm and
+   PostgreSQL/Ollama versions, selected executable paths, approved source
+   commit, installer checksum, frozen lockfile checksum, model tag, local
+   runtime root, API/UI ports and service identity. The launch service must
+   use the same selected Node/pnpm pair. Do not record secrets or raw env files.
+7. **Verify every delivered platform.** Run
+   `node scripts/offline/check-full-hub-links.mjs`, then perform role-appropriate
+   sign-in/local access, save/reload, governance and model checks for every
+   selected tool. Use the current Hub installation contract and checker output
+   as the component inventory; a reachable link alone is not workflow acceptance.
+   Preserve Sovereign Pi 1 and pentesting Pi 2 identities and independent keys.
+8. **Record acceptance or hold.** Retain the read-only reports, actual failure
+   messages, component-level outcomes, independent reviewer and disposition.
+   Database restoration, signed release/media verification, native execution
+   and physical Mac/Pi acceptance remain separate gates. A preparation message
+   or installer exit zero must not be recorded as production READY.
+
+| Configuration-management field | Operator-recorded evidence |
+|---|---|
+| Change approval / target asset / operator / reviewer | Approved record, without credentials |
+| Approved source commit / lockfile and installer checksums | Exact observed identifiers; checksums are not signatures |
+| Online or prepared-offline / exact model | Selected mode and observed local availability |
+| Actual tool versions and executable paths / service identity | Installer output and launch service readback |
+| API and each UI port / selected platform inventory | Contract plus read-only link report |
+| Backup / recovery / rollback owner | Reviewed locations and acceptance, no raw keys |
+| Each application and Pi workflow | PASS / BLOCKED / FAILED with retained evidence |
+| Final disposition and outstanding gaps | Reviewed acceptance or hold; never inferred READY |
+
 ### Which install script should I use?
 
 The maintained full native Mac Hub installer is
@@ -26,7 +495,8 @@ It is not a new root-level `install.sh` or a standalone installation package.
 |---|---|
 | `bash scripts/offline/install-mac-hub.sh --full-platforms` | Maintained full native Mac installer; only for an approved target/source transition. |
 | `bash scripts/offline/install.sh --full-hub` | Explicit convenience entry point delegating to the same Mac installer with `--full-platforms`; forwards Mac installer options. |
-| `bash scripts/offline/install.sh` | Existing generic offline setup; unchanged, not the full-Mac selector. |
+| `bash scripts/offline/install.sh` | Normal entry point: a fresh macOS checkout automatically selects the full Mac Hub. Existing configured checkouts retain generic behavior; use the explicit full-Hub selector only after reviewing an existing-installation transition. |
+| `bash scripts/offline/prepare-mac-hub-offline.sh` | Connected, same-Mac prerequisite/cache preparation before a strict-offline install. |
 | `bash scripts/offline/start.sh` | Starts the configured runtime; not a source update or safe command to launch over an existing supervised Hub. |
 
 If the Mac file tree lacks `scripts/offline/install-mac-hub.sh`, that checkout
@@ -49,11 +519,21 @@ existing gateway, source, state and keys. Use the separately approved migration,
 recovery and exact-service cutover procedure in
 `scripts/offline/mac-nucleus-controlled-update.md`.
 
-The maintained installer requires macOS, existing Node.js 22+ and pnpm 10.26.1.
-PostgreSQL and Ollama use the existing native Homebrew path. For strict offline
-installation, prerequisites, the pnpm store, qualified native dependency binaries
-and the selected model must already be staged; `--strict-offline` must fail rather
-than fetch them. Do not blanket-enable dependency installation hooks.
+The online installer provisions missing Homebrew and Apple build tools, selects
+or installs keg-only Node.js 22+, and provisions pnpm 10.26.1 in a user-scoped
+directory when necessary. Compatible tools are reused. It does not globally
+relink Node, activate Corepack or rewrite shell profiles. PostgreSQL and Ollama
+continue through the native Homebrew path, without an automatic database
+major-version migration. The Homebrew bootstrap script has an immutable upstream
+commit and checked SHA-256; formulas resolve upstream patch versions, so record
+the actual versions rather than claiming a fully pinned native release.
+
+For strict offline installation, run the connected preparation above first.
+Installed prerequisites, package caches, qualified native dependency binaries
+and the selected model must be local. Cache-only pnpm provisioning uses
+`npm --offline`; missing prerequisites fail explicitly rather than fetching.
+Do not blanket-enable workspace dependency hooks. Repair/update-URL mode does
+not provision missing tools or request Apple build-tool installation.
 
 In the approved source root, first compare the installer's SHA-256 with the
 download metadata:

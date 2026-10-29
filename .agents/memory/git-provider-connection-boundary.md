@@ -28,3 +28,14 @@ handoff from metadata alone. If the catalog-resolved card still reports a missin
 connector/provider ID, treat that as an unavailable connection flow, not another
 request for the user to reconnect. Do not assume that repeating attachment or
 switching between initial-connect and reauthorize forms will repair it.
+
+Do not diagnose expired GitHub credentials from a failed redirected job-log
+download alone.
+
+**Why:** Private-repository reads, branch pushes and pull-request updates
+succeeded while job-log downloads returned an authentication error at the
+redirected storage endpoint. Check annotations remained readable.
+
+**How to apply:** Distinguish GitHub API authorization from log-storage transport.
+Use check-run annotations and job-step conclusions when logs are unavailable.
+Never forward GitHub authorization headers to a different redirect host.

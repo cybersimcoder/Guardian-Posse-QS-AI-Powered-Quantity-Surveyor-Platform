@@ -197,6 +197,7 @@ for source in \
   scripts/offline/install-mac-hub.sh \
   scripts/offline/configure-mac-hub-power.cjs \
   scripts/offline/lib/mac-hub-power-profile.sh \
+  scripts/offline/lib/hub-platform-sources.sh \
   scripts/offline/start.sh \
   scripts/offline/mac-owner-access.mjs \
   artifacts/api-server/src/lib/macOwnerProtocol.cjs \

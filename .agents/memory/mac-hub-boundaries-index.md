@@ -20,3 +20,4 @@ description: Index of native Mac Hub launch, routing, local operator evidence, a
 - [Source and state migration](mac-hub-source-state-migration.md) — destination source pins and preserved historical custody are separate; database recovery remains operator evidence.
 - [Electron startup policy](mac-hub-electron-startup-policy.md) — automatic Hub after sign-in; manual Electron never owns an installed supervisor.
 - [Critical networking scope](macbook-hub-critical-networking.md) — live MacBook Pro Hub; home LAN and Layer 3 MINT require governed changes without disrupting running tools.
+- [Stop and uninstall boundary](hub-stop-uninstall-boundary.md) — explicit scoped stop; uninstall preserves custody and is not program/data erasure.

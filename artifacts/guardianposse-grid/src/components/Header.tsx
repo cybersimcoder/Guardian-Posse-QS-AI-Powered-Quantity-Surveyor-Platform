@@ -99,7 +99,7 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'Get Up and Running',
           items: [
             { label: 'InstallerPi Enclave',       href: '/installer-pi',              desc: 'Bootstrap any Pi fleet — Nucleus SDK + Platform Hub + GP OS Stack, CRTA-signed and deployed in one launch' },
-            { label: 'DOE Convention Demo',      href: '/doe-demo',                  desc: '8 Pi nodes · power/water/air telemetry · FEMP calculators · CRTA receipt chain — live scripted demo' },
+            { label: 'Utilities & Power Demo',   href: '/doe-demo',                  desc: 'ETEBA Knoxville · substation, generation and outage scenarios · synthetic operator review demo; DOE alternate available' },
             { label: 'Pi Fleet Dashboard',      href: '/pi-fleet',                  desc: 'All your SovereignPi nodes — live status, heartbeat, and governance receipt in one view' },
           ],
         },
