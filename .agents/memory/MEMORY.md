@@ -1,3 +1,4 @@
+- [Canonical QS source repository](canonical-qs-source-repository.md) — use the original Guardian Posse QS repository's master, not the separate production repository's main.
 - [Zo and governed GP integration](zo-governed-integration-boundary.md) — Zo initiates; synthetic pairing is separate from source admission and never grants device authority or raw-data custody.
 - [Secure-comms enrollment authority](secure-comms-enrollment-authority.md) — both admin groups stay workspace-separated; pending registration never supplies enclave membership or tenant admission.
 - [Governance observer custody](governance-observer-custody-boundary.md) — owner/source delegation is not legacy ownership; metadata checksums are not receipt verification; custody order differs from source IDs.

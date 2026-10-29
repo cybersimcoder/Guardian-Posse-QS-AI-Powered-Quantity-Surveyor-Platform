@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "525fb18216ec09b966e0eb70013fda56d2950774",
   "binding": "merged-original-repository-tracked-source-bytes-not-a-release-signature",
-  "inventorySha256": "3ea22b95199032bcb793e63bf0bd15685d84289576a552fded2f1149b1ab0c8d",
+  "inventorySha256": "ef115abf1a70985638ef6a5ec6eba5bb8dafbc2921d936ae25aa0e356caa760f",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -47009,8 +47009,8 @@
     {
       "path": "scripts/offline/test-install-mac-field-regressions.cjs",
       "mode": "100644",
-      "bytes": 3985,
-      "sha256": "cd01365c4f9def3524cf0f95a0c9f877b0c719865e4d9cd38d39018c598d1fcf"
+      "bytes": 4261,
+      "sha256": "6912923425bcafaff03552f745052c963f8d78abb120da3ec3da59311f098c59"
     },
     {
       "path": "scripts/offline/test-install-mac-hub-env.sh",

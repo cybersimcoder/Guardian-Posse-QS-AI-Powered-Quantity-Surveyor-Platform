@@ -13,6 +13,10 @@ function fixture(t, guardExit = 0) {
   const bin = path.join(dir, "bin"), offline = path.join(dir, "scripts/offline");
   fs.mkdirSync(bin, { recursive: true });
   fs.mkdirSync(offline, { recursive: true });
+  // These guard tests exercise the retained generic installation path.
+  // Fresh Mac dispatch is covered by test-full-hub-install-entrypoints.mjs;
+  // an incomplete fresh fixture must not be mistaken for a configured Hub.
+  fs.mkdirSync(path.join(dir, ".guardian-posse"));
   function command(name, text) {
     const file = path.join(bin, name);
     fs.writeFileSync(file, "#!/bin/sh\n" + text, { mode: 0o755 });
