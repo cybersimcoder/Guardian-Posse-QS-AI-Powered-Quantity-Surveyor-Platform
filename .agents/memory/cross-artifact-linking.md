@@ -49,6 +49,18 @@ artifact use the root-relative path. Public destinations must be un-gated routes
 
 # Root-mounted Guardian QS is not a prefixed sibling
 
+Native Apps availability must be checked independently of the primary Hub page.
+Keep fixed-port links and listeners aligned; preserve loopback/gateway exposure
+rather than treating LAN navigation support as permission to expose services.
+
+**Why:** The operator reported that the main page loaded while every Apps
+destination failed. A successful primary-page check cannot establish sibling
+service availability, and `localhost` refers to the browser's computer.
+
+**How to apply:** Check each configured listener and the browser destination
+separately. Support Mac Bonjour navigation without treating its name as trusted
+identity. Keep actual installed-target failures unresolved until observed there.
+
 Guardian QS is mounted at `/`, not `/guardian-qs/`. From another artifact, use
 the canonical root route for its pages. A legacy `/guardian-qs/...` link may
 appear to enter the correct app but can fall through to its 404 after sign-in:

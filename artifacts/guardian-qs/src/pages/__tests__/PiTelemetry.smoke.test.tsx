@@ -1,6 +1,13 @@
 import React from "react";
-import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
+import { describe, it, expect, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { render, cleanup, screen } from "@testing-library/react";
+
+const auth = vi.hoisted(() => ({
+  authSource: "clerk", isLoaded: true, isSignedIn: false,
+  apiSessionStatus: "ready",
+}));
+vi.mock("@/lib/authContext", () => ({ useAuth: () => auth }));
+beforeEach(() => Object.assign(auth, { isLoaded: true, isSignedIn: false, apiSessionStatus: "ready" }));
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
@@ -51,5 +58,33 @@ describe("PiTelemetry — smoke", () => {
     const C = await load();
     render(<C />);
     expect(document.querySelector("[data-plugin-runtime-error-modal]")).toBeNull();
+  });
+  it("preserves Pi 1 and Pi 2 roles without inventing live presence or a Pi-to-Pi relay", async () => {
+    const C = await load();
+    render(<C />);
+    expect(screen.getByText("Sovereign Pi 1")).toBeTruthy();
+    expect(screen.getByText("Pen Testing Pi 2")).toBeTruthy();
+    expect(screen.queryByText("Field Agent")).toBeNull();
+    expect(screen.queryByText("Relay Gateway")).toBeNull();
+    expect(screen.getAllByText("Configured role · Reporting unconfirmed")).toHaveLength(2);
+    expect(screen.getByText("Independent nodes")).toBeTruthy();
+    expect(screen.queryByText(":8420")).toBeNull();
+    expect(screen.queryByText(":8421")).toBeNull();
+  });
+  it("does not leave signed-out operators staring at a node-loading spinner", async () => {
+    const C = await load();
+    render(<C />);
+    expect(screen.getByTestId("telemetry-nodes-session-unavailable").textContent).toContain("Node records have not been checked");
+    expect(screen.queryByText("Loading nodes…")).toBeNull();
+  });
+  it("explains pending and failed API sessions instead of implying Pi discovery", async () => {
+    const C = await load();
+    auth.apiSessionStatus = "loading";
+    const view = render(<C />);
+    expect(screen.getByTestId("telemetry-nodes-session-loading")).toBeTruthy();
+    expect(screen.queryByText("Loading nodes…")).toBeNull();
+    auth.apiSessionStatus = "error";
+    view.rerender(<C />);
+    expect(screen.getByTestId("telemetry-nodes-session-unavailable")).toBeTruthy();
   });
 });

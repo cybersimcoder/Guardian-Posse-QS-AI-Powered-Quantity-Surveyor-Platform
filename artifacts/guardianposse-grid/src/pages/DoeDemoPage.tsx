@@ -17,6 +17,7 @@ import {
   TrendingUp, Network, Signal, Radio, Terminal, Download,
 } from "lucide-react";
 import { API_BASE } from "@/lib/api";
+import UtilityPowerDemo from "@/components/UtilityPowerDemo";
 import DoeHubModal from "@/components/DoeHubModal";
 import DoeEdgeAiModal from "@/components/DoeEdgeAiModal";
 import DoePiTelemetryModal, { type PiNodeSnapshot } from "@/components/DoePiTelemetryModal";
@@ -1468,7 +1469,7 @@ function LogDemoCrmButton() {
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
-export default function DoeDemoPage() {
+function DoeDataCenterDemo() {
   const [activeNode, setActiveNode] = useState<NodeId>("AI_CORE");
   // Lifted from EnvironmentalCalculators so CostSavingsSection can use live power savings
   // Default = 5MW facility, PUE 1.22 vs FEMP baseline 1.58
@@ -1697,6 +1698,22 @@ export default function DoeDemoPage() {
           </div>
         </div>
       </section>
+    </div>
+  );
+}
+
+export default function DoeDemoPage() {
+  const [audience, setAudience] = useState<"utility" | "doe">("utility");
+  return (
+    <div>
+      <div className="container mx-auto px-6 max-w-7xl pt-4 flex gap-2" role="tablist" aria-label="Demo audience">
+        {([["utility", "Electric Utilities & Power"], ["doe", "DOE / Data Center (alternate)"]] as const).map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={audience === id} data-testid={`tab-audience-${id}`}
+            onClick={() => setAudience(id)}
+            className={`px-3 py-1.5 rounded border text-xs font-mono uppercase tracking-widest ${audience === id ? "border-cyan-400 bg-cyan-500/10 text-cyan-300" : "border-border text-muted-foreground"}`}>{label}</button>
+        ))}
+      </div>
+      {audience === "utility" ? <UtilityPowerDemo /> : <DoeDataCenterDemo />}
     </div>
   );
 }

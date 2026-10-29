@@ -42,6 +42,9 @@ function effectiveLocalHost(): string | null {
   if (
     h === "localhost" ||
     h === "127.0.0.1" ||
+    h === "[::1]" ||
+    // Bonjour names are normal native Mac Hub entry points, not cloud hosts.
+    /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.local$/i.test(h) ||
     /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h) ||
     /^192\.168\.\d{1,3}\.\d{1,3}$/.test(h) ||
     /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(h)
@@ -106,7 +109,8 @@ export function hubAppOrigin(pathPrefix: string): string {
   const host = effectiveLocalHost();
   if (!host) return "";
   for (const [prefix, port] of HUB_APP_PORTS) {
-    if (pathPrefix === prefix || pathPrefix.startsWith(prefix)) {
+    if (pathPrefix === prefix || pathPrefix.startsWith(prefix + "/") ||
+      pathPrefix.startsWith(prefix + "?") || pathPrefix.startsWith(prefix + "#")) {
       return `http://${host}:${port}`;
     }
   }

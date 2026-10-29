@@ -27,7 +27,7 @@ import {
   Network,
   Lock,
 } from "lucide-react";
-import penTestImg from "@assets/gpPenTest_1784890901918.PNG";
+import penTestImg from "../assets/pen-test-use-case.png";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 

@@ -21,6 +21,13 @@ test("covers the full native launcher catalogue without claiming acceptance", as
   assert.ok(!JSON.stringify(report).includes("sensitive-fixture"));
 });
 
+test("native application listeners cannot silently move away from Apps link ports", () => {
+  const startup = fs.readFileSync(new URL("./start.sh", import.meta.url), "utf8");
+  assert.match(startup, /@workspace\/guardian-qs run serve --host 127\.0\.0\.1 --strictPort/);
+  assert.match(startup, /"\$\{_pkg\}" run serve --host 127\.0\.0\.1 --strictPort/);
+  assert.ok(!startup.includes("GlobalNav cross-app links will use cloud URLs"));
+});
+
 test("reports auth denials, redirects, wrong media and connection failures independently", async () => {
   const request = async url => {
     const p = Number(new URL(url).port);

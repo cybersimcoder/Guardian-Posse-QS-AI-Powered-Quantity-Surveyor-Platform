@@ -8,6 +8,7 @@ import { crmContacts, crmDeals, crmActivities, crmAuditLog, crmWorkOrders, crmCh
 import { eq, and, ilike, or, desc, sql } from "drizzle-orm";
 import { crmClientsRouter } from "./crm-clients.js";
 import { offlineRecruitingRouter } from "./crm-offline-recruiting.js";
+import { crmCalendlyRouter } from "./crm-calendly.js";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage";
 import { ensureCanCharge, chargeCredits, QuotaExceededError } from "../lib/hunterQuota.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
@@ -32,6 +33,7 @@ export const crmRouter = Router();
 // CRM resources use the existing shared-workspace model. Authenticate the
 // entire CRM surface without assigning or backfilling ownership on legacy rows.
 crmRouter.use(requireAuth);
+crmRouter.use("/calendly", crmCalendlyRouter);
 crmRouter.use("/offline-recruiting", offlineRecruitingRouter);
 crmRouter.use(crmClientsRouter);
 

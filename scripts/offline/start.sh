@@ -75,6 +75,29 @@ if ! bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
   exit 1
 fi
 
+# Startup and operator stop/uninstall share one selected-root lifecycle lock.
+# Acquire after listener preflight, before loading credentials or starting work.
+_HUB_LIFECYCLE="$REPO_ROOT/scripts/offline/hub-lifecycle.mjs"
+_HUB_START_TOKEN="$(node "$_HUB_LIFECYCLE" begin-start --root "$REPO_ROOT" --pid "$$")" || exit 24
+cleanup() {
+  local previous=$? cleanup_failed=0
+  trap - EXIT INT TERM
+  echo
+  echo "Shutting down owned Hub children..."
+  node "$_HUB_LIFECYCLE" cleanup-children --root "$REPO_ROOT" --pid "$$" || cleanup_failed=1
+  if [ -n "$_HUB_START_TOKEN" ]; then
+    node "$_HUB_LIFECYCLE" end-start --root "$REPO_ROOT" --pid "$$" --token "$_HUB_START_TOKEN" || cleanup_failed=1
+  fi
+  if [ "$cleanup_failed" = 1 ]; then
+    echo "ERROR: Hub cleanup was incomplete; inspect lifecycle status before restarting." >&2
+    [ "$previous" -ne 0 ] || previous=25
+  fi
+  return "$previous"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 echo "Loading environment from $ENV_FILE"
 # Unset DATABASE_URL before sourcing so the validation below reflects only
 # what the env file provides — not whatever the caller's shell exported.
@@ -90,6 +113,12 @@ set +a
 NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-7340}"
 NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
 GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"
+# Fail an incomplete full-platform delivery before starting any owned service.
+# Core-only remains an explicit non-baseline profile, not a cloud fallback.
+if [[ "${CORE_ONLY:-0}" != "1" ]]; then
+  source "$REPO_ROOT/scripts/offline/lib/hub-platform-sources.sh"
+  gp_hub_require_platform_sources "$REPO_ROOT" || exit 20
+fi
 # The API deep-health probe must follow the UI port this supervisor launches,
 # not its legacy independent default or an inherited probe-only override.
 export GQS_PORT="$GUARDIAN_PORT"
@@ -482,16 +511,6 @@ else
   fi
 fi
 
-cleanup() {
-  echo
-  echo "Shutting down..."
-  # 'xargs -r' is GNU-only and absent on macOS BSD xargs; use an explicit
-  # check instead so the trap works on both platforms.
-  local pids
-  pids=$(jobs -p 2>/dev/null) && [ -n "$pids" ] && kill $pids 2>/dev/null || true
-}
-trap cleanup EXIT INT TERM
-
 echo
 # A copied source tree may not contain ignored build output. Do not claim API
 # readiness against an unrelated process while this required import is missing.
@@ -635,7 +654,7 @@ echo "Starting Guardian QS on http://localhost:${GUARDIAN_PORT} (opens automatic
 # so the hub runs a production bundle — faster startup, no JIT overhead, and
 # no Vite development-server artefacts in the browser console.
 start_logged guardian-qs env HUB_API_PORT="${PORT:-8080}" PORT="$GUARDIAN_PORT" \
-  pnpm --filter @workspace/guardian-qs run serve --host 127.0.0.1
+  pnpm --filter @workspace/guardian-qs run serve --host 127.0.0.1 --strictPort
 WEB_PID=$!
 
 # ── Sibling artifacts (hub mode — all apps on their own ports) ────────────────
@@ -741,12 +760,12 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     # Vite loads this config again for `preview`; a build-time BASE_PATH alone
     # does not carry over to the serving process.
     start_logged "${_app}" env BASE_PATH="${_base}" PORT="${_port}" \
-      pnpm --filter "${_pkg}" run serve --host 127.0.0.1
+      pnpm --filter "${_pkg}" run serve --host 127.0.0.1 --strictPort
     SIBLING_PIDS+=($!)
     _SIBLING_COUNT=$((_SIBLING_COUNT + 1))
   done
 else
-  echo "(CORE_ONLY=1: skipping sibling artifacts — GlobalNav cross-app links will use cloud URLs)"
+  echo "(CORE_ONLY=1: sibling applications are not started; Apps links remain local and will be unavailable unless separately running)"
 fi
 
 # ── Common installation readiness gate + receipt ──────────────────────────────
@@ -987,4 +1006,6 @@ fi
 if [[ -n "${UPDATE_CHECKER_PID:-}" ]]; then
   _SERVICE_PIDS+=("$UPDATE_CHECKER_PID")
 fi
+node "$_HUB_LIFECYCLE" end-start --root "$REPO_ROOT" --pid "$$" --token "$_HUB_START_TOKEN"
+_HUB_START_TOKEN=""
 wait "${_SERVICE_PIDS[@]}"

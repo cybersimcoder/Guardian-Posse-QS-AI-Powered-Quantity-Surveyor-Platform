@@ -13,6 +13,10 @@ function fixture(t, guardExit = 0) {
   const bin = path.join(dir, "bin"), offline = path.join(dir, "scripts/offline");
   fs.mkdirSync(bin, { recursive: true });
   fs.mkdirSync(offline, { recursive: true });
+  // These guard tests exercise the retained generic installation path.
+  // Fresh Mac dispatch is covered by test-full-hub-install-entrypoints.mjs;
+  // an incomplete fresh fixture must not be mistaken for a configured Hub.
+  fs.mkdirSync(path.join(dir, ".guardian-posse"));
   function command(name, text) {
     const file = path.join(bin, name);
     fs.writeFileSync(file, "#!/bin/sh\n" + text, { mode: 0o755 });
@@ -26,6 +30,7 @@ function fixture(t, guardExit = 0) {
   fs.copyFileSync(path.join(root, "scripts/offline/install-usb-watcher.sh"), path.join(offline, "install-usb-watcher.sh"));
   fs.mkdirSync(path.join(offline, "lib"));
   fs.copyFileSync(path.join(root, "scripts/offline/lib/hub-port-config.sh"), path.join(offline, "lib/hub-port-config.sh"));
+  fs.copyFileSync(path.join(root, "scripts/offline/lib/mac-prerequisites.sh"), path.join(offline, "lib/mac-prerequisites.sh"));
   fs.writeFileSync(path.join(offline, "check-hub-port-collisions.sh"),
     `#!/bin/bash\nprintf '%s\\n' "$@" >> "$HOME/preflight-args"\nfor arg in "$@"; do\n  if [ "$arg" = --select-api-port ]; then printf '%s\\n' 18080; fi\ndone\nexit ${guardExit}\n`);
   const env = { HOME: dir, PATH: bin + ":/usr/bin:/bin", LANG: "C" };
@@ -41,11 +46,11 @@ test("occupied Mac listeners stop installation before env/schema/dependency chan
   assert.equal(fs.existsSync(path.join(f.dir, ".env.offline")), false);
   assert.equal(fs.existsSync(path.join(f.dir, "MUTATED")), false);
 });
-test("unqualified pnpm 11 stops the Mac installer before configuration changes", t => {
+test("strict-offline missing Homebrew stops before configuration changes or network provisioning", t => {
   const f = fixture(t);
-  const run = spawnSync("/bin/bash", [path.join(f.offline, "install.sh")], { env: f.env, encoding: "utf8" });
+  const run = spawnSync("/bin/bash", [path.join(f.offline, "install.sh"), "--strict-offline"], { env: f.env, encoding: "utf8" });
   assert.notEqual(run.status, 0);
-  assert.match(run.stderr, /requires pnpm 10\.26\.1; found 11\.17\.0/);
+  assert.match(run.stderr, /OFFLINE_CACHE_MISSING: Homebrew/);
   assert.match(fs.readFileSync(path.join(f.dir, "preflight-args"), "utf8"), /--api-port\n18080/);
   assert.equal(fs.existsSync(path.join(f.dir, ".env.offline")), false);
 });

@@ -22,6 +22,44 @@ function fixture(t, withDelegate = true) {
   return { root, scripts, entry };
 }
 
+function macEnvironment(root) {
+  const bin = join(root, "bin");
+  mkdirSync(bin);
+  writeFileSync(join(bin, "uname"), "#!/bin/sh\nprintf 'Darwin\\n'\n", { mode: 0o755 });
+  return { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+}
+test("plain install on a fresh Mac selects every Hub platform with no special flag", t => {
+  const { root, entry } = fixture(t);
+  const out = execFileSync("bash", [entry, "--port", "18080", "--strict-offline"],
+    { encoding: "utf8", env: macEnvironment(root) });
+  assert.deepEqual(out.trim().split("\n").slice(1),
+    ["--full-platforms", "--port", "18080", "--strict-offline"]);
+});
+test("fresh Mac help remains read-only and does not delegate", t => {
+  const { root, entry } = fixture(t);
+  const out = execFileSync("bash", [entry, "--help"],
+    { encoding: "utf8", env: macEnvironment(root) });
+  assert.doesNotMatch(out, /delegating/);
+});
+test("plain fresh Mac install refuses an incomplete delegate instead of generic fallback", t => {
+  const { root, entry } = fixture(t, false);
+  const out = spawnSync("bash", [entry], { encoding: "utf8", env: macEnvironment(root) });
+  assert.equal(out.status, 1);
+  assert.match(out.stderr, /complete source checkout/);
+});
+test("retained Hub state is never inferred to be a fresh Mac installation", t => {
+  for (const state of [".env.offline", "hub-info.env", ".guardian-posse", ".nucleus", ".spiderclaw"]) {
+    const { root, entry } = fixture(t);
+    writeFileSync(join(root, state), "retained fixture");
+    // An invalid option stops generic setup before host commands can run.
+    const out = spawnSync("bash", [entry, "--invalid-test-option"],
+      { encoding: "utf8", env: macEnvironment(root) });
+    assert.equal(out.status, 1);
+    assert.match(out.stderr, /unknown option/);
+    assert.doesNotMatch(out.stdout, /delegating/);
+  }
+});
+
 test("full-Hub selector delegates once and preserves Mac options", t => {
   const { entry } = fixture(t);
   const out = execFileSync("bash", [entry, "--full-hub", "--port", "18080", "--strict-offline"], { encoding: "utf8" });
@@ -58,6 +96,14 @@ test("standalone Mac installer rejects incomplete source before host setup", t =
   assert.equal(out.status, 1);
   assert.match(out.stderr, /incomplete Mac Hub source checkout/);
   assert.doesNotMatch(out.stdout, /Installing|PostgreSQL|Ollama/);
+});
+test("verified source candidates use source compilation without weakening release-media gates", () => {
+  const guard = macSource.indexOf('SOURCE_CANDIDATE_BUILD=0');
+  assert.ok(guard > 0);
+  assert.ok(macSource.indexOf("verify-source.mjs", guard) < macSource.indexOf('step "1.'));
+  assert.ok(macSource.includes('if [ "$SOURCE_CANDIDATE_BUILD" = 1 ]; then\n  pnpm run build:sovereign-source'));
+  assert.ok(macSource.includes("pnpm run build:sovereign-release"));
+  assert.ok(macSource.includes("export NPM_CONFIG_IGNORE_PNPMFILE=true"));
 });
 
 for (const configured of [false, true]) {

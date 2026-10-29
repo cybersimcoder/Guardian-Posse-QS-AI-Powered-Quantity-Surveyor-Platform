@@ -5,9 +5,41 @@ description: Preserve Pi 1 and Pi 2 identities while treating dedicated SpiderCl
 
 Sovereign Pi remains Pi 1. The second physical target is Pi 2 — Pen Testing Pi—and must use the dedicated Pen Testing Pi installer.
 
+Both existing Pis need a simple on-device telemetry/governance GUI that remains
+useful when the Hub is unavailable, reusing existing agent/SpiderClaw capabilities.
+
+**Why:** The operator explicitly requested Pi-side visibility rather than relying
+only on a Hub GUI that currently shows no telemetry.
+
+**How to apply:** Keep local observation, reported Hub acceptance and active-action
+authority distinct. Preserve each Pi's role and credentials; a Mac reinstall
+alone cannot install or verify a newer Pi GUI.
+
 **Why:** The operator explicitly separated the existing Sovereign Pi from the new Pen Testing Pi to prevent installer, node identity, and operational-role confusion.
 
 **How to apply:** Keep Pi 1 state and installation paths unchanged. Browser issuance for Pi 2 must use a verified super-admin session and a short-lived signed installer URL bound to the `pentest-pi` target.
+
+The operator states that Sovereign Pi 1 was originally enrolled on the Mac Hub,
+not the cloud dashboard. This is operator-reported provenance, not independent
+verification of a retained enrollment record.
+
+**Why:** Recovery must preserve the original local device identity and custody;
+substituting a cloud enrollment or issuing new keys would not recover that state.
+
+**How to apply:** Locate the original local store and verify its owner binding
+before proposing re-enrollment or treating a newly initialized database as recovered.
+
+Generic telemetry mesh roles such as "field" and "relay" must not be assigned
+to the numbered physical Pis by diagram position. In particular, Pi 2 is not
+an assumed relay between Pi 1 and the Hub.
+
+**Why:** The operator found the existing configured-architecture diagram's
+Pi 1/Pi 2 labels incorrect and interpreted its green styling as possible live
+recognition while the actual node read was still pending.
+
+**How to apply:** Keep configured role illustrations distinct from enrolled
+node records, signed receipt freshness and observed transport paths. Diagram
+colors and a successful Hub health check never establish Pi recognition.
 
 The customer-facing theme for the two-node program is “Offense + Defense”: Pi 1 is defensive observation and governance; Pi 2 is separate, authorized assessment. This is a positioning framework, not a claim that both Pis are online, that every defensive control is active, or that offensive execution is approved.
 

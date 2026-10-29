@@ -8,7 +8,15 @@ const { query, getUser, verifyPlatformToken, verifyToken } = vi.hoisted(() => ({
   verifyPlatformToken: vi.fn((_token: string): any => null),
   verifyToken: vi.fn((_token: string): any => null),
 }));
-vi.mock("@workspace/db", () => ({ pool: { query } }));
+vi.mock("@workspace/db", () => ({ pool: {
+  query,
+  connect: async () => ({
+    query: async (sql: string, ...args: unknown[]) =>
+      /^(BEGIN|COMMIT|ROLLBACK|SET LOCAL|SELECT pg_advisory_xact_lock)/.test(sql)
+        ? { rows: [] } : query(sql, ...args),
+    release: () => {},
+  }),
+} }));
 vi.mock("@clerk/express", () => ({
   getAuth: vi.fn((req: any) => ({ userId: req?.clerkSessionSubject ?? req?.clerkUserId ?? null })),
   clerkClient: { users: { getUser } },

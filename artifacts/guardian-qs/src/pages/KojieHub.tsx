@@ -6,6 +6,7 @@
 
 import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { FullHubInstallFlow } from "@/components/FullHubInstallFlow";
+import { InstallationStart } from "@/components/InstallationStart";
 import { GridPiBridge } from "@/components/GridPiBridge";
 import { resolveHubUrl } from "@/lib/hubUrl";
 import { useState, useEffect, useCallback } from "react";
@@ -1293,7 +1294,7 @@ type FleetNode = {
 };
 export default function KojieHub() {
   useEffect(() => { document.title = "Guardian Posse Hub — AI Governance & AI Cybersecurity"; }, []);
-  const { userEmail } = useAuth();
+  const { userEmail, getApiToken } = useAuth();
   const { isLoaded, isSignedIn } = useAuth();
   const [, setLoc] = useLocation();
 
@@ -1411,6 +1412,7 @@ export default function KojieHub() {
     const requested = new URLSearchParams(window.location.search).get("workspace");
     return requested === "pi-scripts" || requested === "fleet-deploy" ? requested : "installation";
   });
+  const [legacyInstallOpen, setLegacyInstallOpen] = useState(false);
   const setActiveTab = (tab: typeof activeTab) => {
     setActiveTabState(tab);
     const url = new URL(window.location.href);
@@ -1572,6 +1574,8 @@ export default function KojieHub() {
   // ── Authenticated KOJIE view ─────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-[#070711] text-slate-100">
+      <details className="mx-auto max-w-6xl px-6 pt-4">
+        <summary className="cursor-pointer text-xs text-slate-400">Advanced navigation and native diagnostics</summary>
       <NucleusOperatorTelemetry compact />
       <div className="mx-auto max-w-6xl px-6 pt-4"><NativeBridgeResults /></div>
       <nav aria-label="Guardian Posse Hub tools" className="mx-auto max-w-6xl px-6 pt-4 flex flex-wrap gap-4 text-sm text-cyan-300">
@@ -1594,6 +1598,7 @@ export default function KojieHub() {
         <span className="mx-3 text-slate-600">|</span>
         <Link href="/verigate-admission" data-testid="link-verigate-admission" className="text-sm text-amber-300 underline">VeriGate Admission Prep</Link>
       </div>
+      </details>
       {/* ── Identity Banner ────────────────────────────────────────────────── */}
       <div className="border-b border-cyan-900/40 bg-gradient-to-r from-cyan-950/30 via-[#070711] to-[#070711] px-6 py-8">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-6">
@@ -1606,7 +1611,7 @@ export default function KojieHub() {
                 <h1 className="text-3xl font-black tracking-tight text-cyan-300">Guardian Posse Hub</h1>
               </div>
               <p className="text-cyan-200 text-sm">AI Governance · AI Cybersecurity</p>
-              <p className="text-slate-400 text-xs mt-1">Install, connect and review your tools. Readiness comes from retained evidence, not a diagram or a health response.</p>
+              <p className="text-slate-400 text-xs mt-1">MacBook Pro decoder Hub · Mac mini / Mac Studio alternative · Pi 1 and Pi 2 · product installation guides.</p>
             </div>
           </div>
           <div className="text-xs text-slate-400">
@@ -1618,6 +1623,9 @@ export default function KojieHub() {
 
       <div className="max-w-6xl mx-auto px-6 py-8 space-y-10">
 
+        <details className="rounded-xl border border-slate-800 p-4">
+          <summary className="cursor-pointer text-sm text-slate-300">Operational status, Edge and legacy setup navigation</summary>
+          <div className="mt-4 space-y-6">
         <GridPiBridge />
 
         {/* ── Family Status ───────────────────────────────────────────────── */}
@@ -1683,6 +1691,7 @@ export default function KojieHub() {
         </section>
 
         <EdgePresencePanel onOpenEdgeInstall={() => {
+          setLegacyInstallOpen(true);
           setActiveTab("installation");
           setInstallMode("edge");
           setPreferredEdgePlatform("macmini");
@@ -1697,11 +1706,14 @@ export default function KojieHub() {
               setActiveTab("pi-scripts");
               window.setTimeout(() => document.getElementById("hub-section-pi-deploy")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
             } else {
+              setLegacyInstallOpen(true);
               setInstallMode(process);
               setActiveTab("installation");
             }
           }}
         />
+          </div>
+        </details>
 
         {/* ── Hub Tab Switcher ─────────────────────────────────────────────── */}
         <Tabs value={activeTab} onValueChange={value => setActiveTab(value as typeof activeTab)}>
@@ -1726,6 +1738,13 @@ export default function KojieHub() {
         {/* ── Installation Tab ─────────────────────────────────────────────── */}
         {activeTab === "installation" && (
           <TabsContent value="installation">
+          <InstallationStart
+            onOpenAdvanced={() => setActiveTab("pi-scripts")}
+            macFlow={<FullHubInstallFlow apiBase={API} />}
+          />
+          <details open={legacyInstallOpen} onToggle={event => setLegacyInstallOpen(event.currentTarget.open)}
+            className="mt-6 rounded-xl border border-slate-800 p-3">
+            <summary className="cursor-pointer text-xs font-semibold text-slate-300">Edge, Pi and legacy installation options</summary>
           <InstallationTab
             mode={installMode}
             onModeChange={setInstallMode}
@@ -1735,6 +1754,7 @@ export default function KojieHub() {
               window.setTimeout(() => document.getElementById("hub-section-pi-deploy")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
             }}
           />
+          </details>
           </TabsContent>
         )}
 
