@@ -11,6 +11,7 @@ import { ShieldCheck, Lock, LogIn, UserPlus } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { API_BASE, LOCAL_HUB_MODE } from "@/lib/api";
+import { GridClerkContext } from "@/lib/GridClerkContext";
 import { LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
 
 // ── Lazy page imports — each loads only when its route is visited ─────────────
@@ -326,6 +327,7 @@ const PlatformLogin                      = lazy(() => import("@/pages/PlatformLo
 const AcceptInvite                       = lazy(() => import("@/pages/AcceptInvite"));
 const UserManagement                     = lazy(() => import("@/pages/UserManagement"));
 const LocalHubEvidence                   = lazy(() => import("@/pages/LocalHubEvidence"));
+const FormalEvidence                     = lazy(() => import("@/pages/FormalEvidence"));
 
 // ── Shared query client ────────────────────────────────────────────────────────
 const queryClient = new QueryClient();
@@ -374,6 +376,7 @@ function Router() {
             <Route path="/team" component={TeamMatrix} />
             <Route path="/contact" component={Contact} />
             <Route path="/receipts" component={ReceiptLedger} />
+            <Route path="/formal" component={FormalEvidence} />
             <Route path="/verigate-first-use-case" component={NucleusFirstUseCase} />
             <Route path="/nuclear-telemetry" component={NuclearTelemetry} />
             <Route path="/gpnuclear-rtos" component={GpNuclearRtos} />
@@ -714,13 +717,61 @@ function PostHogIdentifier() {
 // pages. Every authenticated access is logged to the audit trail.
 // Routes that are publicly accessible without sign-in (convention demos, etc.)
 const PUBLIC_PATHS = [
-  "/contact", "/doe-demo", "/installer-pi", "/loot-viewer", "/gp-rtos", "/verigate", "/pen-testing-pi", "/spiderclaw-standalone",
+  "/contact", "/doe-demo", "/installer-pi", "/formal", "/loot-viewer", "/gp-rtos", "/verigate", "/pen-testing-pi", "/spiderclaw-standalone",
   // Platform-auth pages use their own JWT system (no Clerk required)
   "/platform-setup", "/platform-login", "/accept-invite", "/user-management",
 ];
 function isPublicPath() {
   const path = window.location.pathname.replace(/^\/guardianposse-grid/, "");
   return PUBLIC_PATHS.some(p => path === p || path.startsWith(p + "/"));
+}
+
+export function SignedOutWelcome({ onSignIn, onSignUp }: { onSignIn: () => void; onSignUp: () => void }) {
+  const reduce = useReducedMotion();
+  return (
+    <div className="gp-welcome fixed inset-0 overflow-y-auto flex flex-col items-center p-6" data-testid="signed-out-welcome">
+      <motion.div className="relative z-10 my-auto shrink-0 w-full max-w-md flex flex-col items-center gap-7 text-center py-6"
+        initial={reduce ? false : { opacity: 0, y: 12 }} animate={reduce ? undefined : { opacity: 1, y: 0 }}
+        transition={reduce ? undefined : { duration: 0.4, ease: "easeOut" }}>
+        <div className="flex flex-col items-center gap-4">
+          <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="Guardian Posse" className="w-20 h-20 object-contain" />
+          <div>
+            <div className="gp-welcome-brand mb-2">Guardian Posse Grid</div>
+            <h1 className="gp-welcome-title">
+              AI governance and <span className="text-cyan-300">AI cybersecurity</span>
+            </h1>
+            <p className="mt-3 text-base text-slate-300 leading-relaxed">
+              Welcome back. Sign in to open your Grid workspace, Pi operations and Nucleus PCM tools.
+            </p>
+          </div>
+        </div>
+        <div className="gp-welcome-note w-full text-left">
+          <div className="flex items-center gap-2 text-cyan-200 text-sm font-semibold mb-1">
+            <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+            Access is monitored and logged
+          </div>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            This platform contains proprietary IP, patent-pending inventions, and
+            deployment tooling. All access events are timestamped and recorded.
+          </p>
+        </div>
+        <div className="flex flex-col gap-3 w-full">
+          <button type="button" onClick={onSignIn} data-testid="button-sign-in" className="gp-btn gp-btn-primary w-full">
+            <LogIn className="w-4 h-4" aria-hidden="true" />
+            Sign in to access
+          </button>
+          <button type="button" onClick={onSignUp} data-testid="button-sign-up" className="gp-btn gp-btn-quiet w-full">
+            <UserPlus className="w-4 h-4" aria-hidden="true" />
+            Create account
+          </button>
+        </div>
+        <p className="text-sm text-slate-400 flex items-center gap-1.5">
+          <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+          VeriGate · PCM^RTOS · SDVOSB
+        </p>
+      </motion.div>
+    </div>
+  );
 }
 
 function SiteAuthGate({ children }: { children: React.ReactNode }) {
@@ -753,76 +804,15 @@ function SiteAuthGate({ children }: { children: React.ReactNode }) {
   // Loading: show dark screen (no flash)
   if (!isLoaded) {
     return (
-      <div className="fixed inset-0 bg-[#060b14] flex items-center justify-center">
-        <div className="w-6 h-6 rounded-full border-2 border-cyan-400/40 border-t-cyan-400 animate-spin" />
+      <div className="gp-welcome fixed inset-0 flex items-center justify-center" role="status" aria-label="Loading">
+        <div className="w-6 h-6 rounded-full border-2 border-cyan-400/30 border-t-cyan-300 animate-spin motion-reduce:animate-none" />
       </div>
     );
   }
 
-  // Not signed in: show hard gate
+  // Not signed in: show welcome gate (auth still required)
   if (!isSignedIn) {
-    return (
-      <div className="fixed inset-0 bg-[#060b14] flex flex-col items-center justify-center p-6"
-        style={{ backgroundImage: "radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,229,255,0.07), transparent)" }}>
-        {/* subtle grid */}
-        <div className="absolute inset-0 pointer-events-none opacity-20"
-          style={{ backgroundImage: "radial-gradient(circle, rgba(0,229,255,0.12) 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
-
-        <motion.div className="relative z-10 w-full max-w-sm flex flex-col items-center gap-6 text-center"
-          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}>
-
-          {/* brand mark */}
-          <div className="flex flex-col items-center gap-3">
-            <div className="p-3.5 rounded-2xl border border-cyan-400/25 bg-cyan-400/8">
-              <Lock className="w-7 h-7 text-cyan-400" />
-            </div>
-            <div>
-              <div className="font-mono text-[10px] uppercase tracking-widest text-cyan-400/60 mb-1">
-                Guardian Posse™ · PCM^RTOS
-              </div>
-              <h1 className="text-2xl font-bold text-white">
-                Restricted Platform
-              </h1>
-            </div>
-          </div>
-
-          {/* access notice */}
-          <div className="rounded-xl border border-cyan-400/15 bg-cyan-400/5 px-5 py-4 text-left space-y-1.5">
-            <div className="flex items-center gap-2 text-cyan-300 text-xs font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-              Access is monitored and logged
-            </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              This platform contains proprietary IP, patent-pending inventions, and
-              deployment tooling. All access events are timestamped and recorded. Sign in
-              to continue.
-            </p>
-          </div>
-
-          {/* actions */}
-          <div className="flex flex-col gap-2.5 w-full">
-            <button
-              onClick={() => openSignIn({})}
-              className="flex items-center justify-center gap-2 w-full rounded-xl py-3 font-semibold text-sm text-[#060b14] transition-all hover:opacity-90"
-              style={{ background: "linear-gradient(135deg, #00E5FF, #0ab6f8)" }}>
-              <LogIn className="w-4 h-4" />
-              Sign in to access
-            </button>
-            <button
-              onClick={() => openSignUp({})}
-              className="flex items-center justify-center gap-2 w-full rounded-xl border border-white/10 py-3 font-semibold text-sm text-white/70 hover:text-white hover:border-white/20 transition-all">
-              <UserPlus className="w-4 h-4" />
-              Create account
-            </button>
-          </div>
-
-          <p className="font-mono text-[10px] text-slate-600">
-            GP-#1219–#1883 · VeriGate · PCM^RTOS · SDVOSB
-          </p>
-        </motion.div>
-      </div>
-    );
+    return <SignedOutWelcome onSignIn={() => openSignIn({})} onSignUp={() => openSignUp({})} />;
   }
 
   return <>{children}</>;
@@ -1022,10 +1012,12 @@ function AppWithClerk() {
       signUpFallbackRedirectUrl="/"
       signInFallbackRedirectUrl="/"
     >
-      <PostHogIdentifier />
-      <SiteAuthGate>
-        <AppInner />
-      </SiteAuthGate>
+      <GridClerkContext.Provider value={true}>
+        <PostHogIdentifier />
+        <SiteAuthGate>
+          <AppInner />
+        </SiteAuthGate>
+      </GridClerkContext.Provider>
     </ClerkProvider>
   );
 }

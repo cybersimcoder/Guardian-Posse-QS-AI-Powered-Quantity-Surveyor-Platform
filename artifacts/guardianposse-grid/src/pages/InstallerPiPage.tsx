@@ -6,7 +6,7 @@
  * hardware. Real signed Pi enrollment is available from the Pi Fleet wizard.
  */
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useContext } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
 import {
@@ -18,6 +18,7 @@ import {
 import { useUser, useAuth } from "@clerk/react";
 import { PiOperationsBridge } from "@/components/PiOperationsBridge";
 import { API_BASE } from "@/lib/api";
+import { GridClerkContext } from "@/lib/GridClerkContext";
 
 // ── Types mirroring the backend ───────────────────────────────────────────────
 
@@ -39,6 +40,27 @@ interface SessionState {
   log:        LogLine[];
   receipts:   Receipt[];
   elapsedMs:  number;
+}
+
+export function isInstallerSession(value: unknown): value is SessionState {
+  if (!value || typeof value !== "object") return false;
+  const s = value as Record<string, unknown>;
+  const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object";
+  return typeof s.sessionId === "string" && s.sessionId.length > 0
+    && typeof s.status === "string" && ["running", "complete", "failed"].includes(s.status)
+    && typeof s.phase === "string" && ["IDLE", "FETCHING", "VERIFYING", "ENCODING", "SIGNING", "DEPLOYING", "COMPLETE"].includes(s.phase)
+    && typeof s.phaseIndex === "number" && Number.isInteger(s.phaseIndex)
+    && typeof s.elapsedMs === "number" && Number.isFinite(s.elapsedMs) && s.elapsedMs >= 0
+    && Array.isArray(s.nodes) && s.nodes.every(n => typeof n === "string")
+    && Array.isArray(s.log) && s.log.every(l => record(l)
+      && typeof l.ts === "string" && typeof l.msg === "string"
+      && typeof l.level === "string" && ["info", "ok", "warn", "data"].includes(l.level))
+    && Array.isArray(s.receipts) && s.receipts.every(r => record(r)
+      && ["packageId", "packageLabel", "sha256", "nucleusId", "crtaRoot", "signedAt"]
+        .every(key => typeof r[key] === "string")
+      && typeof r.sizeBytes === "number" && Number.isFinite(r.sizeBytes)
+      && typeof r.fileCount === "number" && Number.isFinite(r.fileCount)
+      && Array.isArray(r.deployedTo) && r.deployedTo.every(n => typeof n === "string"));
 }
 
 interface PackageDeliveryTarget {
@@ -631,7 +653,22 @@ function GovTrainingControlCenter() {
 }
 
 export default function InstallerPiPage() {
+  const clerkAvailable = useContext(GridClerkContext);
+  return clerkAvailable
+    ? <HostedInstallerPiPage />
+    : <InstallerPiView isSignedIn={false} user={null} clerkAvailable={false} />;
+}
+
+function HostedInstallerPiPage() {
   const { isSignedIn, user } = useUser();
+  return <InstallerPiView isSignedIn={!!isSignedIn} user={user} clerkAvailable />;
+}
+
+function InstallerPiView({ isSignedIn, user, clerkAvailable }: {
+  isSignedIn: boolean;
+  user: ReturnType<typeof useUser>["user"];
+  clerkAvailable: boolean;
+}) {
   const [session, setSession] = useState<SessionState | null>(null);
   const [launching, setLaunching] = useState(false);
   const [showGate, setShowGate] = useState(false);
@@ -660,10 +697,20 @@ export default function InstallerPiPage() {
           return { ...base, delivery: remote?.delivery };
         }));
       })
-      .catch(err => console.error("Failed to fetch packages", err));
+      .catch(() => setPageError("Package catalogue unavailable. The cards below are illustrative, not verified delivery or Pi connectivity."));
   }, []);
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const mounted = useRef(true);
+  const activeSimulation = useRef<string | null>(null);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      activeSimulation.current = null;
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, []);
 
   // Auto-scroll terminal
   useEffect(() => {
@@ -674,18 +721,24 @@ export default function InstallerPiPage() {
 
   // Poll while running
   const poll = useCallback(async (id: string) => {
+    if (!mounted.current || activeSimulation.current !== id) return;
     try {
       const r = await fetch(`${API_BASE}installer-pi/sessions/${id}`);
       if (!r.ok) {
         const body = await r.json().catch(() => ({}));
         throw new Error(apiErrorMessage(body, `Simulation status request failed (${r.status}).`));
       }
-      const data: SessionState = await r.json();
+      const data: unknown = await r.json();
+      if (!mounted.current || activeSimulation.current !== id) return;
+      if (!isInstallerSession(data) || data.sessionId !== id) {
+        throw new Error("Invalid simulation status response. No Pi connectivity or installation is established.");
+      }
       setSession(data);
       if (data.status !== "running") {
         if (pollRef.current) clearInterval(pollRef.current);
       }
     } catch (err) {
+      if (!mounted.current || activeSimulation.current !== id) return;
       if (pollRef.current) clearInterval(pollRef.current);
       setPageError(err instanceof Error ? err.message : "Could not load simulation status.");
     }
@@ -714,6 +767,8 @@ export default function InstallerPiPage() {
         setPageError("The simulation API returned no session ID. No simulation was started.");
         return;
       }
+      if (!mounted.current) return;
+      activeSimulation.current = sessionId;
       setSession({
         sessionId, status: "running", phase: "IDLE", phaseIndex: 0,
         nodes: targetNodes ?? ["GPOS-HUB-01","GPOS-FIELD-01","GPOS-FIELD-02","GPOS-CERTIFIER-01"],
@@ -766,6 +821,7 @@ export default function InstallerPiPage() {
   };
 
   const reset = () => {
+    activeSimulation.current = null;
     if (pollRef.current) clearInterval(pollRef.current);
     setSession(null);
     setPageError("");
@@ -1125,7 +1181,13 @@ export default function InstallerPiPage() {
 
         {/* Gov Training Control Center */}
         <div className="mt-8">
-          <GovTrainingControlCenter />
+          {clerkAvailable ? <GovTrainingControlCenter /> : (
+            <section role="status" className="rounded-xl border border-amber-500/30 p-4 text-sm text-amber-200">
+              Local/public view — no hosted Clerk session is assumed. Hosted training controls
+              are unavailable here. Use the operator-protected Hub destinations above for real
+              Pi enrollment and fleet operations; this installer remains a simulation.
+            </section>
+          )}
         </div>
       </div>
       <PiOperationsBridge current="installer-pi" />

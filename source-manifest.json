@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "525fb18216ec09b966e0eb70013fda56d2950774",
-  "binding": "merged-original-repository-tracked-source-bytes-not-a-release-signature",
-  "inventorySha256": "49e72d49106dccd971c5987adeca815d905a3a8a18956255fe7d853502928652",
+  "workspaceCommit": "99c4008e9b5168ff5aaff26dbd21e3f9ffcb6f33",
+  "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
+  "inventorySha256": "e89ed80efda0b6e2a712c03d4e7fcb2ff1af9ac0de7bc85cc7c19c0aa0774865",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -93,10 +93,16 @@
       "sha256": "15627f4c8a7712613e7967bf9653d274de2367ced7d2a8d3f396b2ed5955b111"
     },
     {
+      "path": "artifacts/ai-governance-evidence/src/components/EvidenceChainStatus.navigation.test.ts",
+      "mode": "100644",
+      "bytes": 667,
+      "sha256": "b4347f71fc4dfbc9e5444f8b56ad2a6fdeba5f196637a60355a919ff63318735"
+    },
+    {
       "path": "artifacts/ai-governance-evidence/src/components/EvidenceChainStatus.tsx",
       "mode": "100644",
-      "bytes": 13667,
-      "sha256": "11b1affa5af1f3fb27f6d03402d4bd7e117747e198f2f341b7c807f448b4b043"
+      "bytes": 13511,
+      "sha256": "2595e3127d8bdafa69265d89cd63173ae0303ba97020d4a981ffeffc4f7c77e0"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/EvidenceCollectionCard.otcomplyObservation.test.tsx",
@@ -627,6 +633,18 @@
       "sha256": "0b384407424d61f3297e878f1eab8ee1ab89f36f7e49dbfc76dda7559e1da035"
     },
     {
+      "path": "artifacts/ai-governance-evidence/src/lib/evidencePackDownload.test.tsx",
+      "mode": "100644",
+      "bytes": 6006,
+      "sha256": "d09073a4589b1d7b765300ce0a8c7f48191050bc70a9be2aea128a26a86bef63"
+    },
+    {
+      "path": "artifacts/ai-governance-evidence/src/lib/evidencePackDownload.ts",
+      "mode": "100644",
+      "bytes": 3953,
+      "sha256": "f9c733addb47a72b103bbd06dd8a853a9eebf6614ae9aa9a592c247f4f78b270"
+    },
+    {
       "path": "artifacts/ai-governance-evidence/src/lib/evidenceProcessRegistry.ts",
       "mode": "100644",
       "bytes": 33195,
@@ -897,10 +915,16 @@
       "sha256": "846123689b6fa658994d247939d80b5c950b41a23aa3c052ad3213b78670dd05"
     },
     {
+      "path": "artifacts/ai-governance-evidence/src/pages/Collect.test.tsx",
+      "mode": "100644",
+      "bytes": 2529,
+      "sha256": "be91ce4a27d69ddec67148585998e91bd53c96efe48bd42514178391b4ba443e"
+    },
+    {
       "path": "artifacts/ai-governance-evidence/src/pages/Collect.tsx",
       "mode": "100644",
-      "bytes": 37109,
-      "sha256": "51832fee9219ab5a5e25e1a03d9dc7dfd62435707286904186948d24fd776eb3"
+      "bytes": 37996,
+      "sha256": "6c24609ff125f9a542359306ce285093ea8eb83aefdff6beacee3d1a39c8da69"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/ComplianceAutomation.tsx",
@@ -1259,8 +1283,8 @@
     {
       "path": "artifacts/ai-governance-evidence/vitest.config.ts",
       "mode": "100644",
-      "bytes": 437,
-      "sha256": "7375c7378dcd1b252935f0e68fb58ccf26590b182e332715ecb5d3f633d6aa75"
+      "bytes": 468,
+      "sha256": "793a316e4cff8d3296a04303d32d36a7ffd4598644bf10a05f41380e637f89bc"
     },
     {
       "path": "artifacts/api-server/.replit-artifact/artifact.toml",
@@ -2389,6 +2413,18 @@
       "mode": "100644",
       "bytes": 8566,
       "sha256": "9af36f9ec70c88b84f78a447f146625ed3158684d86fe54f3a49c79255250e53"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/isabelleHarnessDownload.test.ts",
+      "mode": "100644",
+      "bytes": 2279,
+      "sha256": "cc23f504b1a233d844ac76028986aec17e64174ccc2796c8bdf5fe7ec3ac91f8"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/isabelleHarnessDownload.ts",
+      "mode": "100644",
+      "bytes": 1375,
+      "sha256": "43e37667f20f44656efaebd0e2ecb44a7245699ff722011a006c8252b878a009"
     },
     {
       "path": "artifacts/api-server/src/lib/leadAlert.smoke.test.ts",
@@ -8003,8 +8039,8 @@
     {
       "path": "artifacts/api-server/src/routes/sc-pi-deploy.ts",
       "mode": "100644",
-      "bytes": 21186,
-      "sha256": "e8bc5f1f174c5c76323f41fb583836c90f0aa9e5e2a66e50e49609d9e7db6d09"
+      "bytes": 21246,
+      "sha256": "02429a73d2fb5479c02ea29a37efa57b22a077c452572e924af3d30eb818585c"
     },
     {
       "path": "artifacts/api-server/src/routes/sc-rag.smoke.test.ts",
@@ -17387,8 +17423,8 @@
     {
       "path": "artifacts/guardian-qs/src/data/governance-chain-catalogue.json",
       "mode": "100644",
-      "bytes": 157753,
-      "sha256": "413780595a93bfc34a3574c3e5331bd9492046d0c13142c9d03521028886b37c"
+      "bytes": 157296,
+      "sha256": "b1ad9f946e258ce1d7a541bd25dc8510ca707863d5432a74c3230b34b491b29c"
     },
     {
       "path": "artifacts/guardian-qs/src/data/reg-context-map.ts",
@@ -18141,10 +18177,28 @@
       "sha256": "906bc7e8cc56dde7cfedf1e23419f7e9d43464c0a0d0e571f977f18542ce82bd"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/localHubSession.test.tsx",
+      "mode": "100644",
+      "bytes": 4691,
+      "sha256": "c7282bebba7694f97902770256eb6005fcbddefb4119d87d9fa0b25ec702b489"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/localHubSession.ts",
       "mode": "100644",
-      "bytes": 7289,
-      "sha256": "feeeb530c019307bbc17b623c3268564cf94bce3678170b27a157dd2c467a093"
+      "bytes": 7422,
+      "sha256": "7ca779418f172b39e66a82d47e0db456d9119fcb51b4b8fe62fb1b3f9ea271d8"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/localHubTransport.test.ts",
+      "mode": "100644",
+      "bytes": 1898,
+      "sha256": "c9d9d8fb9a207f4f6b1fcaf180501ead10ff153e5f1e1a4ea5c1bf27a80fea1a"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/localHubTransport.ts",
+      "mode": "100644",
+      "bytes": 857,
+      "sha256": "97ef1f84cfefb58c4cc747ab9dd906fcf240bdf4e06e0285cd986798744d53ec"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/localSignedFleet.ts",
@@ -21969,6 +22023,12 @@
       "sha256": "e998f1d8fccd5d583282442ef9cf8767626748a207201de550ad888bad896cba"
     },
     {
+      "path": "artifacts/guardianposse-grid/oversight-sandbox.html",
+      "mode": "100644",
+      "bytes": 397,
+      "sha256": "750dd58788b596ddc37af7bed2820005e8544556a14fda16493594376705954c"
+    },
+    {
       "path": "artifacts/guardianposse-grid/package.json",
       "mode": "100644",
       "bytes": 4188,
@@ -22151,8 +22211,14 @@
     {
       "path": "artifacts/guardianposse-grid/src/App.tsx",
       "mode": "100644",
-      "bytes": 72225,
-      "sha256": "945a2732fe4dbcb3c48c0caa466e6944b6bdc81c93df5e9d6d7aaf602ea3a81a"
+      "bytes": 72263,
+      "sha256": "74e7e986ade8b31ed94902e8f87ed83ec0c625006bb9f81ced4cdf3fd0b98009"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/App.welcome.test.tsx",
+      "mode": "100644",
+      "bytes": 1536,
+      "sha256": "256307250bc52d979bbfa021446c62ff7090c7be53598c43cbbb07d159eaec2e"
     },
     {
       "path": "artifacts/guardianposse-grid/src/assets/pen-test-use-case.png",
@@ -22373,14 +22439,14 @@
     {
       "path": "artifacts/guardianposse-grid/src/components/Header.tsx",
       "mode": "100644",
-      "bytes": 35682,
-      "sha256": "a8d46d789ebea41be7f5085dc5503923f0902d679de83a780b0282ce49935d36"
+      "bytes": 35340,
+      "sha256": "f1e0040411df5c2c1479a3a58ece182ea3c14c2539f4604fc3bd715343500be5"
     },
     {
       "path": "artifacts/guardianposse-grid/src/components/Hero.tsx",
       "mode": "100644",
-      "bytes": 14211,
-      "sha256": "820f7081ff12ceb8d5f1252aeff5ec7c83fd892d6510927a61a85c80c8d6a1fc"
+      "bytes": 13564,
+      "sha256": "8169e9c147e3a0666543f2e5d674ba3e5764d517a62f80e752d67ad4977ef998"
     },
     {
       "path": "artifacts/guardianposse-grid/src/components/InnovationModal.tsx",
@@ -23063,8 +23129,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/index.css",
       "mode": "100644",
-      "bytes": 11350,
-      "sha256": "a765800108389d60b86eb3596a1851f2e251e5f7a49195eff36a9d37d16c087d"
+      "bytes": 13107,
+      "sha256": "1ec95412c212c45173742f6e208fc9a47493ceebe0e33604aae1b3a65beeac47"
     },
     {
       "path": "artifacts/guardianposse-grid/src/lib/analytics.ts",
@@ -23095,6 +23161,12 @@
       "mode": "100644",
       "bytes": 3858,
       "sha256": "f2d2b9f7e9300977530eaa3966bee740be2f079e61d17a6b242dfcbaa4ab9497"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/lib/GridClerkContext.ts",
+      "mode": "100644",
+      "bytes": 308,
+      "sha256": "32ccf081d80f0a4980193b5a3eb3e3e82c111d84af3e10d1ac3833b36186928d"
     },
     {
       "path": "artifacts/guardianposse-grid/src/lib/integratedNucleusPipeline.test.ts",
@@ -23371,6 +23443,54 @@
       "mode": "100644",
       "bytes": 157,
       "sha256": "29946f51942fba11605c7595fd82b50b0d7e50148e0194fd356dacbc958f18ec"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/boundary.test.ts",
+      "mode": "100644",
+      "bytes": 1923,
+      "sha256": "8205950a21073ddb3426b3739ebb34357a44edf31d45725af51fcf6f31d3a71f"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/main.tsx",
+      "mode": "100644",
+      "bytes": 667,
+      "sha256": "69bd85373e66315bc1eb773d8d3305ae6d50a388b819be2946345229d7e1bc2f"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/model.test.ts",
+      "mode": "100644",
+      "bytes": 4498,
+      "sha256": "95b28ffadc73f0f12b5ce32855f62570663b7ac4cc09097f666bd87fcf10ba24"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/model.ts",
+      "mode": "100644",
+      "bytes": 6856,
+      "sha256": "009761e3d2bd3deb13dccda0b1a8154cd18dd6388e67d1fcb30b8704cab3b119"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/oversight.css",
+      "mode": "100644",
+      "bytes": 11644,
+      "sha256": "e9789a75508e5bd3f1b93ca1a76485e3e342e1db6c0a1f1218d88390d4263fe2"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/OversightSandbox.test.tsx",
+      "mode": "100644",
+      "bytes": 7824,
+      "sha256": "27b5a47b21808d91dec9fc10ef5cc42fef56afced5d65b2df5feab089c29987c"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/OversightSandbox.tsx",
+      "mode": "100644",
+      "bytes": 14359,
+      "sha256": "71a21aa3d1597d69eca60af324f4355fa5b35ef205921c5cc6e1b098c292a4ad"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/README.md",
+      "mode": "100644",
+      "bytes": 4449,
+      "sha256": "29ac8b680eab3e3ff64a23f539e83bc0df8dbc89542df82ae28599bfbed6e2b6"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/__tests__/AcceptInvite.smoke.test.tsx",
@@ -23945,8 +24065,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/pages/__tests__/Home.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 1394,
-      "sha256": "cb45e8fcfe21f95d8dd1fbf10786ca96905b66812f308e8779646545792d1783"
+      "bytes": 2085,
+      "sha256": "5b44028a83c6aae6192af03a51982a719c68a4cdb2d3262ae55d8ddd43e54685"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/__tests__/homeNetworkReport.test.ts",
@@ -25965,6 +26085,18 @@
       "sha256": "1c17c5a547f944f0c38d22022f46528e7f5d358250262743a43bd10599450746"
     },
     {
+      "path": "artifacts/guardianposse-grid/src/pages/FormalEvidence.test.tsx",
+      "mode": "100644",
+      "bytes": 1566,
+      "sha256": "5aac1dfebeed37553e187979c5c7e3720d8cdd515d7c36222600983715768f4b"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/pages/FormalEvidence.tsx",
+      "mode": "100644",
+      "bytes": 3942,
+      "sha256": "ed6cbe47ef9a32773c5af24787648f4506a55b4426860d16bec4a493b5a7935d"
+    },
+    {
       "path": "artifacts/guardianposse-grid/src/pages/FullChainAudit.tsx",
       "mode": "100644",
       "bytes": 29013,
@@ -26057,8 +26189,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/pages/Home.tsx",
       "mode": "100644",
-      "bytes": 30248,
-      "sha256": "4c0b3e4968abfc7a5b12f47a09abbd85ffa007613606c927a9b677c9ef44968a"
+      "bytes": 29946,
+      "sha256": "d82bea3b49db60b2d55b68a667b4d2d2f8a4ddd827a770c59396b8c27fa60ac1"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/homeNetworkReport.ts",
@@ -26133,16 +26265,22 @@
       "sha256": "c8062e50b41c64141d419b7e7cf86a5044e94faa642c36655d70e8e30c48332b"
     },
     {
+      "path": "artifacts/guardianposse-grid/src/pages/InstallerPiPage.local.test.tsx",
+      "mode": "100644",
+      "bytes": 3110,
+      "sha256": "91dba3d4f34c86e38aebea352664178fdd73b9ed43241d9335ef38caadb55fc5"
+    },
+    {
       "path": "artifacts/guardianposse-grid/src/pages/InstallerPiPage.test.tsx",
       "mode": "100644",
-      "bytes": 6530,
-      "sha256": "2af9fab54f8d5ac184b1dde0db5c860c506170969f0f26c64569c6715740fae5"
+      "bytes": 6932,
+      "sha256": "6c778c2ec041fce69ae17df869e6d7f41f68e5e1341ccdd42f648309de320720"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/InstallerPiPage.tsx",
       "mode": "100644",
-      "bytes": 53789,
-      "sha256": "18c1322fc2f0c6b6f36bf9ddee141477b72537339a8f5eac81e3fdc0b6866e09"
+      "bytes": 57138,
+      "sha256": "d1385ef476b6c12e4a1b12775017b95e4d0f5ea638b0d598244ca40411eca02c"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/Isa62443LoopChain.tsx",
@@ -26825,8 +26963,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/pages/OnPremDeploy.tsx",
       "mode": "100644",
-      "bytes": 42592,
-      "sha256": "f0ddf46901b22d0dd08d9a249339d578c6d2194e594089df82f4e8241cd20d98"
+      "bytes": 42719,
+      "sha256": "a39c0baa3ece903aa070e0786d262d0b38c3ac9bd7a3d0a6b7cc0ec3f0c304a7"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/OperatorTestimonyReceipt.tsx",
@@ -26943,10 +27081,16 @@
       "sha256": "68368e342842ed5625f2038c96345e1294faf4d37b7042497d5fefe7c22dcdaf"
     },
     {
+      "path": "artifacts/guardianposse-grid/src/pages/PiFleetDashboard.local.test.tsx",
+      "mode": "100644",
+      "bytes": 2914,
+      "sha256": "a57272e2603cc249f58c012ffbc8c6b77cd22482c6dc06455f6779820e596cbd"
+    },
+    {
       "path": "artifacts/guardianposse-grid/src/pages/PiFleetDashboard.tsx",
       "mode": "100644",
-      "bytes": 79768,
-      "sha256": "f02507ae71551441c74a3c28732d83dc7cd67564cb4c94b68fffe56c38541bce"
+      "bytes": 80380,
+      "sha256": "191dea1c72aa7fa84e08d02ab4da621bb3df38630750c7a21f43db9671dc0f8d"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/PipelineLeakChain.tsx",
@@ -37533,6 +37677,12 @@
       "sha256": "889d048fda66988fd9ff6a4986b29931fb308766cbaa8f13274b09661ce5f2e5"
     },
     {
+      "path": "docs/offline-edition/MAC_ISABELLE_EVALUATION_KIT.md",
+      "mode": "100644",
+      "bytes": 7230,
+      "sha256": "664afb6bee4905bbbe3d0db16361db06c4fee1541a414b72969afea1081e8192"
+    },
+    {
       "path": "docs/offline-edition/MAC_ISOLATED_BUILD.md",
       "mode": "100644",
       "bytes": 9473,
@@ -44412,13 +44562,13 @@
       "path": "package.json",
       "mode": "100644",
       "bytes": 7485,
-      "sha256": "c79d684b400a536074f6d93f26238ebb85b169ba31575ca4db7dc0f19b21c39d"
+      "sha256": "38ced23e232f127903b128d9360a6cc3f7fcd184ac9216e2a73a0e475f7ebb83"
     },
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
-      "bytes": 631359,
-      "sha256": "c15bb70fe676e6417e36f44ca8759f7fcbc114be0b784f4fb1c2a582a12d2e08"
+      "bytes": 631486,
+      "sha256": "5474bdf35847b555f1acc338aa45f3b044461b4aa80d74c2f05733d403b4892d"
     },
     {
       "path": "pnpm-workspace.yaml",
@@ -45683,8 +45833,8 @@
     {
       "path": "scripts/offline/install-mac-hub.sh",
       "mode": "100755",
-      "bytes": 82435,
-      "sha256": "19b57e9f82e0adba667aced4de32ac2daeff09a721d9cdd3832249eb05a80e12"
+      "bytes": 82618,
+      "sha256": "3c7ac037723642eec8984afec2dbcc971f1b6315c1bb0d147b7ccd26b7d7aba3"
     },
     {
       "path": "scripts/offline/install-mint-pi-telemetry.sh",
@@ -45755,8 +45905,8 @@
     {
       "path": "scripts/offline/install.sh",
       "mode": "100755",
-      "bytes": 49049,
-      "sha256": "31bd24c40d07556d59a96fb2a4369dd14e6ef8048aeca08316f51eb1b756df90"
+      "bytes": 48890,
+      "sha256": "2983e7058750d07887146f47f8b5aed7aad36945d0a325d5ef7f8703d1a7d27c"
     },
     {
       "path": "scripts/offline/installation-receipt.mjs",
@@ -46469,8 +46619,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 3759,
-      "sha256": "c41f2f876ba9bdc4ccd248de7a37d5ca8025e7ce226fbe4dfbd21eb34c362012"
+      "bytes": 3911,
+      "sha256": "b74ee1abf440306686d2a12ca948b3c8bc8dec2caa6780e021f2b7068768113b"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",
@@ -48483,6 +48633,60 @@
       "sha256": "a52f1083751d52e31dc6fcfcd92e04c85cbddedda8a04c08ad6d9e6c21ce17ce"
     },
     {
+      "path": "scripts/qualification/verigate-fixtures/catalog.mjs",
+      "mode": "100644",
+      "bytes": 2973,
+      "sha256": "cc3ec613c05e8093d8ca2ac09b9f2e6a5a481fdcf3649ab4e4cf6f4ad83bcacc"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/cli.mjs",
+      "mode": "100644",
+      "bytes": 3281,
+      "sha256": "cbbeca2f1a4bddda1af476242f98d74abe4a363ba3ac0c7436690499dce75c2b"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/controls.mjs",
+      "mode": "100644",
+      "bytes": 5903,
+      "sha256": "6cf79fe7f29b7ad06bd8eb7d93073a57faf20704d4f0fae57b9a32388a3732c2"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/fixtures.json",
+      "mode": "100644",
+      "bytes": 755,
+      "sha256": "719772bee3480846bf0bd6276436435f96f4015bb8f8419e79f8cd1d44e54525"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/guard.mjs",
+      "mode": "100644",
+      "bytes": 7072,
+      "sha256": "e044de02091c7db5bb47e21f344a4d430d47000fde39b08f8394642ace8a922a"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/README.md",
+      "mode": "100644",
+      "bytes": 5713,
+      "sha256": "1abb67ca7726a52e53366ab7f0811d90bd1bf9910bc8b5eb3a01f4cf4ac10f2b"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/report.mjs",
+      "mode": "100644",
+      "bytes": 1837,
+      "sha256": "307e26da0813cca35666e3c6a59df93c4071e08cb1d9c171d89cf6c477df04af"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/run.sh",
+      "mode": "100644",
+      "bytes": 719,
+      "sha256": "f4a40576ba55c5936cfab8fa873b37bba472f67a1786c183bc5ca4b02e735061"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/sdk-observations.mjs",
+      "mode": "100644",
+      "bytes": 3951,
+      "sha256": "d5b67017a289fcecb1719b2e251887c616c879a95de103d1751216e262faf7ec"
+    },
+    {
       "path": "scripts/regen-calc-routes.mjs",
       "mode": "100755",
       "bytes": 2801,
@@ -48593,8 +48797,8 @@
     {
       "path": "scripts/spiderclaw-pi/install-isabelle-harness.sh",
       "mode": "100644",
-      "bytes": 25638,
-      "sha256": "651aad6be84768bddbe9c499f9f9ee25f2b9ab8d9fff6e3fb1d17bee0e594ab5"
+      "bytes": 428,
+      "sha256": "2f075a219c02734c68f1454d038d4198d1d0229be1a602c56ad5a126b1979084"
     },
     {
       "path": "scripts/spiderclaw-pi/install-pentest-pi.sh",
@@ -48613,6 +48817,18 @@
       "mode": "100644",
       "bytes": 35856,
       "sha256": "5c6d797788fd1a36dc4e897097a781f130b718f0b26185e2ffad67254cdbde91"
+    },
+    {
+      "path": "scripts/spiderclaw-pi/isabelle-harness.mjs",
+      "mode": "100644",
+      "bytes": 12576,
+      "sha256": "3439ddb7247aa89a88b7af00900b93736a78bb8c2487fafc61622509f0a3bd1b"
+    },
+    {
+      "path": "scripts/spiderclaw-pi/isabelle-harness.test.mjs",
+      "mode": "100644",
+      "bytes": 13237,
+      "sha256": "46221844399d37844fc701127a52355d2e0eb14f3d258ea1d643cfd9f65a7ace"
     },
     {
       "path": "scripts/spiderclaw-pi/net-autoconfig.sh",
@@ -48881,8 +49097,8 @@
     {
       "path": "scripts/src/check-formal-proofs.ts",
       "mode": "100644",
-      "bytes": 12061,
-      "sha256": "7ddcf96bd8bb6dd7dc206e53ad7641d507b87fcb1f7d36b3b4cba294f724177b"
+      "bytes": 12850,
+      "sha256": "a5d5d68c37801b9e2e99873d3f4b9fcfdedf6f21df463f54a0d3b7e25dda795d"
     },
     {
       "path": "scripts/src/check-smt-bundle.ts",
@@ -49234,8 +49450,8 @@
     "status": "WORKFLOW_INCLUDED_EXECUTION_NOT_VERIFIED"
   },
   "gates": {
-    "sourceTests": "NOT_RECORDED_FOR_MERGED_CANDIDATE",
-    "build": "NOT_RECORDED_FOR_MERGED_CANDIDATE",
+    "sourceTests": "NOT_RECORDED",
+    "build": "NOT_RECORDED",
     "secretScan": "HEURISTIC_ONLY",
     "releaseSignatures": "NOT_VERIFIED",
     "nativeMac": "NOT_VERIFIED",
@@ -49244,5 +49460,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Original Guardian Posse QS master integration of current workspace and retained remote history"
+  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
 }
