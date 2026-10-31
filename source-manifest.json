@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "ed0c23b7d9da98a804ab6e11556bc320d14476e6",
+  "workspaceCommit": "2e685ef745036a872a988f594a7feb5b299366ff",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "efd7c26159fd2443d746ca06e9062a85026c1462f791da765a9ebd7619a38c76",
+  "inventorySha256": "8a9e76922d1ec09ad7e80de95e8317bec9142885de5e224fd70a97b03ba0b533",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -37547,8 +37547,8 @@
     {
       "path": "docs/offline-edition/MAC_ISABELLE_EVALUATION_KIT.md",
       "mode": "100644",
-      "bytes": 7093,
-      "sha256": "094ba02a8e4427240700d4e924ffd7e82e10289f64755b800d7521df16956b29"
+      "bytes": 7230,
+      "sha256": "664afb6bee4905bbbe3d0db16361db06c4fee1541a414b72969afea1081e8192"
     },
     {
       "path": "docs/offline-edition/MAC_ISOLATED_BUILD.md",
@@ -48635,14 +48635,14 @@
     {
       "path": "scripts/spiderclaw-pi/isabelle-harness.mjs",
       "mode": "100644",
-      "bytes": 12007,
-      "sha256": "808bb16a856bf2cf3cf87f68ab1058666356db91a4fb3970db6343a7785961c5"
+      "bytes": 12576,
+      "sha256": "3439ddb7247aa89a88b7af00900b93736a78bb8c2487fafc61622509f0a3bd1b"
     },
     {
       "path": "scripts/spiderclaw-pi/isabelle-harness.test.mjs",
       "mode": "100644",
-      "bytes": 12552,
-      "sha256": "aa77a7a4ee0af439a6b6249cacd86c29e1a790847afda313db57c3b930e030f0"
+      "bytes": 13237,
+      "sha256": "46221844399d37844fc701127a52355d2e0eb14f3d258ea1d643cfd9f65a7ace"
     },
     {
       "path": "scripts/spiderclaw-pi/net-autoconfig.sh",

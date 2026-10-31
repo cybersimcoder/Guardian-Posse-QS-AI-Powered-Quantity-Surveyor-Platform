@@ -44,6 +44,8 @@ rejected rather than followed to a different host. Files are streamed to a
 private partial file, hash-verified, then published without overwriting an
 existing archive. Failed partials are removed. Acquisition cannot be combined
 with offline or source-audit mode. There are no fabricated built-in digests.
+The destination must have at least 8 GiB free before acquisition; streamed
+archives are capped at 4 GiB. There is no force-space bypass.
 With `--dry-run`, acquisition validates configuration without contacting the
 server or writing files.
 

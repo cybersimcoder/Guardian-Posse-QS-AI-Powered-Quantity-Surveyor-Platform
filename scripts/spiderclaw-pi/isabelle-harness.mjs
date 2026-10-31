@@ -10,7 +10,7 @@ import crypto from "node:crypto";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import { pipeline } from "node:stream/promises";
-import { Readable } from "node:stream";
+import { Readable, Transform } from "node:stream";
 
 const VERSION = "Isabelle2024";
 const SESSIONS = [
@@ -98,6 +98,10 @@ async function acquire(options) {
         !url.pathname.split("/").at(-1)?.startsWith(`${VERSION}_`)) {
       fail("Use an official HTTPS Isabelle2024 distribution URL without credentials or query parameters");
     }
+    const space = fs.statfsSync(path.dirname(destination), { bigint: true });
+    if (space.bavail * space.bsize < 8n * 1024n ** 3n) {
+      fail("Toolchain acquisition requires at least 8 GiB free; no space-guard override");
+    }
     if (options.dryRun) {
       console.log("Preflight: explicit verified download requested; no network action performed");
       return;
@@ -106,7 +110,16 @@ async function acquire(options) {
     try {
       const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(1800000) });
       if (!response.ok || !response.body) fail("Official toolchain download failed");
-      await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(temporary, { flags: "wx", mode: 0o600 }));
+      let bytes = 0;
+      const bounded = new Transform({
+        transform(chunk, _encoding, callback) {
+          bytes += chunk.length;
+          if (bytes > 4 * 1024 ** 3) callback(new Error("Distribution exceeds the 4 GiB acquisition limit"));
+          else callback(null, chunk);
+        },
+      });
+      await pipeline(Readable.fromWeb(response.body), bounded,
+        fs.createWriteStream(temporary, { flags: "wx", mode: 0o600 }));
       await verifyArchive(temporary, expected);
       // Atomic, no-clobber publication; never extract or execute downloaded bytes.
       fs.linkSync(temporary, destination);

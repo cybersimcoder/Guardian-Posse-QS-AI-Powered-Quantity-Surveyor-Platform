@@ -195,6 +195,19 @@ test("strict offline environment rejects acquisition even without the CLI flag",
   assert.equal(run(f, ["--fetch-toolchain"], { GP_STRICT_OFFLINE: "1" }).status, 1);
   assert(!fs.existsSync(f.env.CALL_LOG));
 });
+test("insufficient destination space fails before a fetch is attempted", () => {
+  const f = fixture();
+  const stub = path.join(f.root, "space-stub.mjs");
+  fs.writeFileSync(stub, `import fs from "node:fs";
+fs.statfsSync=()=>({bavail:1n,bsize:1n});
+globalThis.fetch=()=>{fs.writeFileSync(process.env.CALL_LOG,"unexpected network");throw Error("unexpected fetch");};`);
+  assert.equal(run(f, ["--fetch-toolchain"], {
+    NODE_OPTIONS: `--import=${stub}`, ISABELLE_TARBALL: path.join(f.root, "new.tar.gz"),
+    ISABELLE_URL: "https://isabelle.in.tum.de/dist/Isabelle2024_macos.tar.gz",
+    ISABELLE_SHA256: "a".repeat(64),
+  }).status, 1);
+  assert(!fs.existsSync(f.env.CALL_LOG));
+});
 for (const installer of ["install.sh", "install-mac-hub.sh"]) {
   test(`${installer}: strict offline honors explicitly requested verification and propagates failure`, () => {
     const f = fixture();
