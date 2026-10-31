@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "1ad3b8b98b2758791e9c96cd91dbe1ab7c9a69b2",
+  "workspaceCommit": "99c4008e9b5168ff5aaff26dbd21e3f9ffcb6f33",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "5a73612946d5c560f613f61d18b5b89ae571593638a74393b63cde252d163801",
+  "inventorySha256": "e89ed80efda0b6e2a712c03d4e7fcb2ff1af9ac0de7bc85cc7c19c0aa0774865",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -17423,8 +17423,8 @@
     {
       "path": "artifacts/guardian-qs/src/data/governance-chain-catalogue.json",
       "mode": "100644",
-      "bytes": 157753,
-      "sha256": "413780595a93bfc34a3574c3e5331bd9492046d0c13142c9d03521028886b37c"
+      "bytes": 157296,
+      "sha256": "b1ad9f946e258ce1d7a541bd25dc8510ca707863d5432a74c3230b34b491b29c"
     },
     {
       "path": "artifacts/guardian-qs/src/data/reg-context-map.ts",
@@ -49460,5 +49460,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Integration candidate retaining PRs 34-40, source-only GP_RTOS evidence, follow-redirects 1.16.2 and evidence navigation CI discovery; no deployment or proof/runtime qualification"
+  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
 }
