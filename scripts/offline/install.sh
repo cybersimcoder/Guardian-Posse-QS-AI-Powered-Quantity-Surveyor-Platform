@@ -819,21 +819,18 @@ echo
 
 # ---------------------------------------------------------------------------
 # 7. Isabelle formal verification — always runs a lightweight source-audit
-#    check; pass --with-isabelle to download Isabelle2024 and run all 6
-#    proof gates (adds ~800 MB download + ~5–10 min first-run build time).
+#    check; --with-isabelle requires a complete pre-staged Isabelle2024
+#    toolchain and cached proof dependencies. No implicit network acquisition.
 # ---------------------------------------------------------------------------
 bold "7. Isabelle formal verification"
 HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
 
 if [ "$WITH_ISABELLE" = 1 ] && [ ! -f "$HARNESS" ]; then
-  warn "Harness script not found at $HARNESS — skipping verification"
+  die "Required Isabelle harness is missing."
 elif [ "$WITH_ISABELLE" = 1 ]; then
-  [ "$STRICT_OFFLINE" != 1 ] || offline_missing "Isabelle full verification assets (installer download is disabled)"
-  info "Running full Isabelle install + all 6 proof gates (--with-isabelle)"
-  bash "$HARNESS" || {
-    warn "Isabelle full-chain harness reported failures. Review /tmp/isabelle-*.log"
-    warn "To retry without the heavy download: bash $HARNESS --no-jdk"
-  }
+  info "Running required Isabelle evaluation with cached dependencies (--with-isabelle)"
+  GP_STRICT_OFFLINE="$STRICT_OFFLINE" bash "$HARNESS" ||
+    die "Required Isabelle verification failed; no fully verified installation is established."
 else
   info "Running lightweight source-audit + SMT check (pass --with-isabelle for full Isabelle)"
   # The full installation harness requires associative arrays (Bash 4+).

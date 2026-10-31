@@ -47,7 +47,14 @@ const FORMAL_DIR = join(REPO_ROOT, "formal");
  * Both are gated together because the product publicly claims BOTH sets are
  * "machine-checked, sorry-free".
  */
-const SESSIONS = ["LegalVerify_Compliance", "VeriGate_Trust"] as const;
+// Pending RTOS/PCM models are opt-in until an exact kernel run qualifies them.
+// The offline harness includes them; the established product gate is unchanged.
+const INCLUDE_RTOS_PCM = process.argv.includes("--include-rtos-pcm");
+const SOURCE_AUDIT_ONLY = process.argv.includes("--source-audit-only");
+const SESSIONS = [
+  "LegalVerify_Compliance", "VeriGate_Trust",
+  ...(INCLUDE_RTOS_PCM ? ["GPRTOS_Properties", "PCM_Compositions"] : []),
+];
 
 /** Theory files (relative to formal/) the product claims are machine-checked. */
 const HONESTY_THEORIES = [
@@ -57,7 +64,13 @@ const HONESTY_THEORIES = [
   "LegalVerify/Assurance_Case_Properties.thy",
   "LegalVerify/Calibration_Certification.thy",
   "VeriGate/VTS_Properties.thy",
-] as const;
+  ...(INCLUDE_RTOS_PCM ? [
+    "GPRTOS/TaskDeadline_Properties.thy",
+    "GPRTOS/EpochSeal_Properties.thy",
+    "GPRTOS/RtosChain_Properties.thy",
+    "VeriGate/PCM_Compositions.thy",
+  ] : []),
+];
 
 type Finding = { file: string; message: string };
 
@@ -257,7 +270,10 @@ function main(): void {
   console.log(`\n${BOLD}2. Isabelle kernel build${RESET}`);
   let buildFailed = false;
   let kernelSkipped = false;
-  if (!isabelleAvailable()) {
+  if (SOURCE_AUDIT_ONLY) {
+    kernelSkipped = true;
+    console.log(`   ${YELLOW}Kernel SKIPPED: explicit source-audit-only mode; no Isabelle invocation.${RESET}`);
+  } else if (!isabelleAvailable()) {
     // A green source audit only proves the absence of `sorry` tokens, not that
     // the proofs actually type-check. The default is therefore fail-closed: a
     // missing toolchain is an error, NOT a silent pass.
@@ -318,7 +334,7 @@ function main(): void {
   if (kernelSkipped) {
     console.log(
       `${YELLOW}${BOLD}PASSED (source-audit only)${RESET} — proofs are sorry-free and structurally ` +
-        `intact; kernel machine-check SKIPPED (Isabelle not installed). Published .thy files ` +
+        `intact; kernel machine-check SKIPPED (${SOURCE_AUDIT_ONLY ? "explicit audit-only request" : "Isabelle not installed"}). Published .thy files ` +
         `remain machine-checkable.`,
     );
     return;

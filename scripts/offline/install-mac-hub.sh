@@ -1220,13 +1220,16 @@ fi
 
 # ── 8. Formal verification (optional) ─────────────────────────────────────────
 HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
-if [ -f "$HARNESS" ]; then
+if [ "$WITH_ISABELLE" = 1 ] && [ ! -f "$HARNESS" ]; then
+  die "Required Isabelle harness is missing."
+elif [ -f "$HARNESS" ]; then
   step "8. Formal verification (Isabelle)"
-  if [ "$STRICT_OFFLINE" = 1 ]; then
-    info "Skipping optional Isabelle harness in strict offline mode; it may provision JDK/Isabelle from the network."
-  elif [ "$WITH_ISABELLE" = 1 ]; then
-    info "Running full Isabelle install + all 6 proof gates..."
-    bash "$HARNESS" || warn "Isabelle harness reported failures — see /tmp/isabelle-*.log"
+  if [ "$WITH_ISABELLE" = 1 ]; then
+    info "Running required Isabelle evaluation with cached dependencies..."
+    GP_STRICT_OFFLINE="$STRICT_OFFLINE" bash "$HARNESS" ||
+      die "Required Isabelle verification failed; no fully verified installation is established."
+  elif [ "$STRICT_OFFLINE" = 1 ]; then
+    info "Skipping optional Isabelle harness in strict offline mode; use --with-isabelle with pre-staged dependencies."
   else
     info "Running lightweight source-audit + SMT check..."
     bash "$HARNESS" --skip-proofs || warn "Source-audit check failed — see /tmp/gp-proofs.log"
