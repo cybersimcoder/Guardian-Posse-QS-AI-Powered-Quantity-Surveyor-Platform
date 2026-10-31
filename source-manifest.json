@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "525fb18216ec09b966e0eb70013fda56d2950774",
-  "binding": "merged-original-repository-tracked-source-bytes-not-a-release-signature",
-  "inventorySha256": "49e72d49106dccd971c5987adeca815d905a3a8a18956255fe7d853502928652",
+  "workspaceCommit": "ed0c23b7d9da98a804ab6e11556bc320d14476e6",
+  "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
+  "inventorySha256": "efd7c26159fd2443d746ca06e9062a85026c1462f791da765a9ebd7619a38c76",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2389,6 +2389,18 @@
       "mode": "100644",
       "bytes": 8566,
       "sha256": "9af36f9ec70c88b84f78a447f146625ed3158684d86fe54f3a49c79255250e53"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/isabelleHarnessDownload.test.ts",
+      "mode": "100644",
+      "bytes": 2279,
+      "sha256": "cc23f504b1a233d844ac76028986aec17e64174ccc2796c8bdf5fe7ec3ac91f8"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/isabelleHarnessDownload.ts",
+      "mode": "100644",
+      "bytes": 1375,
+      "sha256": "43e37667f20f44656efaebd0e2ecb44a7245699ff722011a006c8252b878a009"
     },
     {
       "path": "artifacts/api-server/src/lib/leadAlert.smoke.test.ts",
@@ -8003,8 +8015,8 @@
     {
       "path": "artifacts/api-server/src/routes/sc-pi-deploy.ts",
       "mode": "100644",
-      "bytes": 21186,
-      "sha256": "e8bc5f1f174c5c76323f41fb583836c90f0aa9e5e2a66e50e49609d9e7db6d09"
+      "bytes": 21246,
+      "sha256": "02429a73d2fb5479c02ea29a37efa57b22a077c452572e924af3d30eb818585c"
     },
     {
       "path": "artifacts/api-server/src/routes/sc-rag.smoke.test.ts",
@@ -26825,8 +26837,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/pages/OnPremDeploy.tsx",
       "mode": "100644",
-      "bytes": 42592,
-      "sha256": "f0ddf46901b22d0dd08d9a249339d578c6d2194e594089df82f4e8241cd20d98"
+      "bytes": 42719,
+      "sha256": "a39c0baa3ece903aa070e0786d262d0b38c3ac9bd7a3d0a6b7cc0ec3f0c304a7"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/OperatorTestimonyReceipt.tsx",
@@ -37533,6 +37545,12 @@
       "sha256": "889d048fda66988fd9ff6a4986b29931fb308766cbaa8f13274b09661ce5f2e5"
     },
     {
+      "path": "docs/offline-edition/MAC_ISABELLE_EVALUATION_KIT.md",
+      "mode": "100644",
+      "bytes": 7093,
+      "sha256": "094ba02a8e4427240700d4e924ffd7e82e10289f64755b800d7521df16956b29"
+    },
+    {
       "path": "docs/offline-edition/MAC_ISOLATED_BUILD.md",
       "mode": "100644",
       "bytes": 9473,
@@ -45683,8 +45701,8 @@
     {
       "path": "scripts/offline/install-mac-hub.sh",
       "mode": "100755",
-      "bytes": 82435,
-      "sha256": "19b57e9f82e0adba667aced4de32ac2daeff09a721d9cdd3832249eb05a80e12"
+      "bytes": 82618,
+      "sha256": "3c7ac037723642eec8984afec2dbcc971f1b6315c1bb0d147b7ccd26b7d7aba3"
     },
     {
       "path": "scripts/offline/install-mint-pi-telemetry.sh",
@@ -45755,8 +45773,8 @@
     {
       "path": "scripts/offline/install.sh",
       "mode": "100755",
-      "bytes": 49049,
-      "sha256": "31bd24c40d07556d59a96fb2a4369dd14e6ef8048aeca08316f51eb1b756df90"
+      "bytes": 48890,
+      "sha256": "2983e7058750d07887146f47f8b5aed7aad36945d0a325d5ef7f8703d1a7d27c"
     },
     {
       "path": "scripts/offline/installation-receipt.mjs",
@@ -46469,8 +46487,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 3759,
-      "sha256": "c41f2f876ba9bdc4ccd248de7a37d5ca8025e7ce226fbe4dfbd21eb34c362012"
+      "bytes": 3911,
+      "sha256": "b74ee1abf440306686d2a12ca948b3c8bc8dec2caa6780e021f2b7068768113b"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",
@@ -48593,8 +48611,8 @@
     {
       "path": "scripts/spiderclaw-pi/install-isabelle-harness.sh",
       "mode": "100644",
-      "bytes": 25638,
-      "sha256": "651aad6be84768bddbe9c499f9f9ee25f2b9ab8d9fff6e3fb1d17bee0e594ab5"
+      "bytes": 428,
+      "sha256": "2f075a219c02734c68f1454d038d4198d1d0229be1a602c56ad5a126b1979084"
     },
     {
       "path": "scripts/spiderclaw-pi/install-pentest-pi.sh",
@@ -48613,6 +48631,18 @@
       "mode": "100644",
       "bytes": 35856,
       "sha256": "5c6d797788fd1a36dc4e897097a781f130b718f0b26185e2ffad67254cdbde91"
+    },
+    {
+      "path": "scripts/spiderclaw-pi/isabelle-harness.mjs",
+      "mode": "100644",
+      "bytes": 12007,
+      "sha256": "808bb16a856bf2cf3cf87f68ab1058666356db91a4fb3970db6343a7785961c5"
+    },
+    {
+      "path": "scripts/spiderclaw-pi/isabelle-harness.test.mjs",
+      "mode": "100644",
+      "bytes": 12552,
+      "sha256": "aa77a7a4ee0af439a6b6249cacd86c29e1a790847afda313db57c3b930e030f0"
     },
     {
       "path": "scripts/spiderclaw-pi/net-autoconfig.sh",
@@ -48881,8 +48911,8 @@
     {
       "path": "scripts/src/check-formal-proofs.ts",
       "mode": "100644",
-      "bytes": 12061,
-      "sha256": "7ddcf96bd8bb6dd7dc206e53ad7641d507b87fcb1f7d36b3b4cba294f724177b"
+      "bytes": 12850,
+      "sha256": "a5d5d68c37801b9e2e99873d3f4b9fcfdedf6f21df463f54a0d3b7e25dda795d"
     },
     {
       "path": "scripts/src/check-smt-bundle.ts",
@@ -49234,8 +49264,8 @@
     "status": "WORKFLOW_INCLUDED_EXECUTION_NOT_VERIFIED"
   },
   "gates": {
-    "sourceTests": "NOT_RECORDED_FOR_MERGED_CANDIDATE",
-    "build": "NOT_RECORDED_FOR_MERGED_CANDIDATE",
+    "sourceTests": "NOT_RECORDED",
+    "build": "NOT_RECORDED",
     "secretScan": "HEURISTIC_ONLY",
     "releaseSignatures": "NOT_VERIFIED",
     "nativeMac": "NOT_VERIFIED",
@@ -49244,5 +49274,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Original Guardian Posse QS master integration of current workspace and retained remote history"
+  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
 }

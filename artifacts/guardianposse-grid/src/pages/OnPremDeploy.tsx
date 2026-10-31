@@ -602,28 +602,29 @@ export default function OnPremDeploy() {
           <div className="mb-8">
             <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-border bg-background/50 text-xs font-mono uppercase tracking-widest text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
-              FAM-DOB · Isabelle2024 Full-Chain Harness · GP-#1105–#1114
+              FAM-DOB · Isabelle2024 Evaluation Harness · GP-#1105–#1114
             </div>
-            <h2 className="text-2xl md:text-3xl font-bold">Formally verified. On the device.</h2>
+            <h2 className="text-2xl md:text-3xl font-bold">Run the proof gates. Retain the evidence.</h2>
             <p className="mt-3 text-muted-foreground max-w-2xl">
-              The Isabelle full-chain harness auto-installs Isabelle2024 directly on the deployment host,
-              builds the GP proof session, and runs all 6 formal verification gates. On success it emits an
-              OPHV-CR governance receipt — a machine-checkable record that the proof chain was verified on
-              this specific device, at this specific time.
+              Use a complete, pre-staged Isabelle2024 toolchain and cached proof dependencies.
+              Full evaluation builds the LegalVerify, VeriGate, GP RTOS and PCM sessions.
+              Its unsigned evaluation record binds source hashes, process results and fresh logs.
+              Source audit alone is partial evidence, not a kernel proof, signed certificate,
+              native Mac activation or target-device RTOS qualification.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
             {[
               { step: '01', color: 'text-violet-400 bg-violet-400/10 border-violet-400/20',
-                title: 'Auto-install Isabelle2024',
-                desc: 'Detects Linux x86-64 or ARM64 (Raspberry Pi), downloads the correct build, verifies sha256 before extracting. Works completely offline when the tarball is pre-loaded.' },
+                title: 'Pre-stage trusted dependencies',
+                desc: 'Use the official Mac ARM64-compatible or Linux distribution. Explicit acquisition requires a trusted SHA-256; audit-only mode never downloads. No automatic JDK or package installation.' },
               { step: '02', color: 'text-sky-400 bg-sky-400/10 border-sky-400/20',
-                title: 'Run 6 proof gates',
-                desc: 'Builds the GP_Proofs session and runs CRTA chain, trust monoid non-vacuity, HMAC-SHA256 derivation, and SMT Z3 arithmetic core checks — all in one command.' },
+                title: 'Require successful proof exits',
+                desc: 'Audit the sources, build GPRTOS_Properties and PCM_Compositions alongside the existing product sessions, then run both SMT checks. Failed required processes fail the evaluation.' },
               { step: '03', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20',
-                title: 'Emit OPHV-CR receipt',
-                desc: 'Writes a signed On-Prem Harnessed Verification receipt on all-PASS. The receipt is OPAG-CR epoch-included — survives air-gap periods and is includable in CMMC L2 exports.' },
+                title: 'Retain unsigned evaluation evidence',
+                desc: 'Each run receives a private, fresh log directory and a hash-bound evaluation record. Signing, compliance acceptance, governed execution authority and service activation are separate steps.' },
             ].map(s => (
               <div key={s.step} className={`rounded-xl border ${s.color} p-5`}>
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg ${s.color} font-mono font-bold text-sm mb-3`}>
@@ -636,26 +637,24 @@ export default function OnPremDeploy() {
           </div>
 
           <div className="rounded-xl border border-border bg-foreground/[0.02] p-6 space-y-4">
-            <div className="text-sm font-semibold text-foreground">Install + run (one command)</div>
+            <div className="text-sm font-semibold text-foreground">Evaluate reviewed source without activating services</div>
             <div className="bg-background/60 rounded-lg border border-border px-5 py-4 font-mono text-xs space-y-2">
               <div className="text-muted-foreground"># Download harness from your SpiderClaw deployment</div>
               <div className="text-primary">curl -fsSL https://&lt;your-host&gt;/api/spiderclaw/pi-deploy/isabelle-harness -o install-isabelle-harness.sh</div>
-              <div className="text-muted-foreground mt-2"># Full install + proofs (first run ~10 min for Isabelle heap build)</div>
-              <div className="text-emerald-400">bash install-isabelle-harness.sh</div>
+              <div className="text-muted-foreground mt-2"># From your reviewed checkout, with ISABELLE_HOME and cached dependencies configured</div>
+              <div className="text-emerald-400">bash install-isabelle-harness.sh --source-root "$PWD" --offline</div>
               <div className="text-muted-foreground mt-2"># Source-audit mode — no Isabelle download (faster, for air-gap environments)</div>
-              <div className="text-amber-400">bash install-isabelle-harness.sh --skip-proofs</div>
-              <div className="text-muted-foreground mt-2"># Schedule monthly re-verification (Java already installed)</div>
-              <div className="text-cyan-400">echo '0 2 1 * * bash ~/install-isabelle-harness.sh --no-jdk' | crontab -</div>
+              <div className="text-amber-400">bash install-isabelle-harness.sh --source-root "$PWD" --skip-proofs --offline</div>
+              <div className="text-muted-foreground mt-2"># Read-only full-mode dependency preflight; no download, proof run or receipt</div>
+              <div className="text-cyan-400">bash install-isabelle-harness.sh --source-root "$PWD" --offline --dry-run</div>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2 pt-2">
               {[
-                { id: 'GATE-01', label: 'Isabelle session build',       mode: 'automated' },
-                { id: 'GATE-02', label: 'SMT Z3 arithmetic core',       mode: 'machine-checked' },
-                { id: 'GATE-03', label: 'CRTA chain source audit',      mode: 'automated' },
-                { id: 'GATE-04', label: 'Trust monoid non-vacuity',     mode: 'machine-checked' },
-                { id: 'GATE-05', label: 'HMAC-SHA256 key derivation',   mode: 'automated' },
-                { id: 'GATE-06', label: 'Formal proof coverage',        mode: 'source-audit' },
+                { id: 'GATE-01', label: 'Declared theory source audit', mode: 'source-audit' },
+                { id: 'GATE-02', label: 'Four Isabelle sessions',        mode: 'kernel build required' },
+                { id: 'GATE-03', label: 'SMT arithmetic core',           mode: 'process exit required' },
+                { id: 'GATE-04', label: 'SMT bundle',                    mode: 'process exit required' },
               ].map(g => (
                 <div key={g.id} className="flex items-center gap-2 rounded-lg bg-foreground/[0.03] border border-border/50 px-3 py-2">
                   <span className="text-xs font-mono text-violet-400 shrink-0 w-16">{g.id}</span>
