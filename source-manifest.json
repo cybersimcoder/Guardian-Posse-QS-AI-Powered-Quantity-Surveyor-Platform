@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "525fb18216ec09b966e0eb70013fda56d2950774",
-  "binding": "merged-original-repository-tracked-source-bytes-not-a-release-signature",
-  "inventorySha256": "49e72d49106dccd971c5987adeca815d905a3a8a18956255fe7d853502928652",
+  "workspaceCommit": "ed0c23b7d9da98a804ab6e11556bc320d14476e6",
+  "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
+  "inventorySha256": "0202201fec8f9e66ce60a3c67ad282a159f0543b0551c38da8d28ce134edb7b9",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -21969,6 +21969,12 @@
       "sha256": "e998f1d8fccd5d583282442ef9cf8767626748a207201de550ad888bad896cba"
     },
     {
+      "path": "artifacts/guardianposse-grid/oversight-sandbox.html",
+      "mode": "100644",
+      "bytes": 397,
+      "sha256": "750dd58788b596ddc37af7bed2820005e8544556a14fda16493594376705954c"
+    },
+    {
       "path": "artifacts/guardianposse-grid/package.json",
       "mode": "100644",
       "bytes": 4188,
@@ -23371,6 +23377,54 @@
       "mode": "100644",
       "bytes": 157,
       "sha256": "29946f51942fba11605c7595fd82b50b0d7e50148e0194fd356dacbc958f18ec"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/boundary.test.ts",
+      "mode": "100644",
+      "bytes": 1923,
+      "sha256": "8205950a21073ddb3426b3739ebb34357a44edf31d45725af51fcf6f31d3a71f"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/main.tsx",
+      "mode": "100644",
+      "bytes": 667,
+      "sha256": "69bd85373e66315bc1eb773d8d3305ae6d50a388b819be2946345229d7e1bc2f"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/model.test.ts",
+      "mode": "100644",
+      "bytes": 4498,
+      "sha256": "95b28ffadc73f0f12b5ce32855f62570663b7ac4cc09097f666bd87fcf10ba24"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/model.ts",
+      "mode": "100644",
+      "bytes": 6856,
+      "sha256": "009761e3d2bd3deb13dccda0b1a8154cd18dd6388e67d1fcb30b8704cab3b119"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/oversight.css",
+      "mode": "100644",
+      "bytes": 11644,
+      "sha256": "e9789a75508e5bd3f1b93ca1a76485e3e342e1db6c0a1f1218d88390d4263fe2"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/OversightSandbox.test.tsx",
+      "mode": "100644",
+      "bytes": 7040,
+      "sha256": "d0348485d857710158af3c8f2480afaf17a481210b6138cdbf3cb049ef574086"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/OversightSandbox.tsx",
+      "mode": "100644",
+      "bytes": 12381,
+      "sha256": "76528b25b9d87474f2c150cd2541f9c36d410586e993dd5317b75dcb6ce8bb4d"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/oversight/README.md",
+      "mode": "100644",
+      "bytes": 3844,
+      "sha256": "5983879deb78f495dd34f6bcab72fa6ae09e2ff3222f920b7a8f7a28b256870e"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/__tests__/AcceptInvite.smoke.test.tsx",
@@ -49234,8 +49288,8 @@
     "status": "WORKFLOW_INCLUDED_EXECUTION_NOT_VERIFIED"
   },
   "gates": {
-    "sourceTests": "NOT_RECORDED_FOR_MERGED_CANDIDATE",
-    "build": "NOT_RECORDED_FOR_MERGED_CANDIDATE",
+    "sourceTests": "NOT_RECORDED",
+    "build": "NOT_RECORDED",
     "secretScan": "HEURISTIC_ONLY",
     "releaseSignatures": "NOT_VERIFIED",
     "nativeMac": "NOT_VERIFIED",
@@ -49244,5 +49298,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Original Guardian Posse QS master integration of current workspace and retained remote history"
+  "changeScope": "Development-only LSOA fixture oversight desk with evidence inbox, non-authoritative review decisions and unconnected Isabelle status; no live execution or production route"
 }
