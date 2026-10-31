@@ -18,7 +18,7 @@ function ScrollCue() {
       className={`hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex-col items-center gap-1 rounded-full border border-border bg-background/90 backdrop-blur-sm px-4 py-2 shadow-lg text-muted-foreground hover:text-primary hover:border-primary/50 transition-opacity duration-300 ${visible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
       data-testid="link-scroll-cue"
     >
-      <span className="text-[13px] font-mono uppercase tracking-widest">Scroll for platforms</span>
+      <span className="text-sm">Scroll for platforms</span>
       <ChevronDown className="w-4 h-4 animate-bounce motion-reduce:animate-none" />
     </a>
   );
@@ -205,13 +205,13 @@ export function Hero() {
       <div className="absolute inset-0 pointer-events-none"><PcmCellGrid maxHeight={900} /></div>
       {/* Gradient veil */}
       <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#0f172a] via-[#0f172a]/70 to-transparent" />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/6 blur-[140px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/4 blur-[140px] rounded-full pointer-events-none" />
 
       {/* GP logo badge — decorative bottom-right */}
       <motion.img
         src="/guardianposse-grid/guardian-posse-logo.png"
         alt="Guardian Posse"
-        className="absolute bottom-8 right-8 w-24 h-24 object-contain drop-shadow-[0_0_40px_rgba(0,229,255,0.35)] pointer-events-none hidden lg:block z-10 opacity-70"
+        className="absolute bottom-8 right-8 w-24 h-24 object-contain pointer-events-none hidden lg:block z-10 opacity-70"
         initial={reduce ? false : { opacity: 0, scale: 0.75 }}
         animate={reduce ? undefined : { opacity: 0.7, scale: 1 }}
         transition={reduce ? undefined : { duration: 0.9, delay: 0.4, ease: 'easeOut' }}
@@ -227,8 +227,8 @@ export function Hero() {
           >
             {/* Hub-style eyebrow label */}
             <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/5 backdrop-blur-sm">
-              <span className="flex h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary">
+              <span className="flex h-1.5 w-1.5 rounded-full bg-primary" />
+              <span className="text-sm font-medium text-cyan-200">
                 Guardian Posse™ · Critical Infrastructure AI Governance
               </span>
             </div>
@@ -247,40 +247,40 @@ export function Hero() {
             </p>
 
             <div className="mb-8">
-              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-3">Switch Vertical</div>
+              <div className="text-sm font-medium text-slate-300 mb-3">Switch vertical</div>
               <VerticalSwitcher compact />
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
               <a
                 href="#markets"
-                className="px-6 py-3 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all text-center uppercase tracking-wide text-xs shadow-[0_0_24px_rgba(0,229,255,0.2)] hover:shadow-[0_0_36px_rgba(0,229,255,0.35)]"
+                className="gp-btn gp-btn-primary"
               >
                 See Governance Demos
               </a>
               <a
                 href="#calculator"
-                className="px-6 py-3 bg-card border border-border text-foreground font-bold rounded hover:bg-muted transition-all text-center uppercase tracking-wide text-xs"
+                className="gp-btn gp-btn-quiet"
               >
                 Calculate ROI
               </a>
               <a
                 href={`${import.meta.env.BASE_URL}cyber-ai-governance`}
-                className="px-6 py-3 text-muted-foreground hover:text-foreground font-bold transition-all text-center uppercase tracking-wide text-xs underline decoration-border underline-offset-4"
+                className="gp-btn gp-btn-link"
               >
                 AI Governance Bridge →
               </a>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-slate-300">
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-primary shrink-0" /> CMMC · FedRAMP · NERC CIP · SOC 2
+                <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" /> CMMC · FedRAMP · NERC CIP · SOC 2
               </span>
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-emerald-400 shrink-0" /> Every audit event — chain-proven
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" /> Audit events retained for human review
               </span>
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-primary/60 shrink-0" /> White-label · Deploy in 24 hours
+                <span className="h-1.5 w-1.5 rounded-full bg-primary/60 shrink-0" /> White-label · Deploy in 24 hours
               </span>
             </div>
           </motion.div>

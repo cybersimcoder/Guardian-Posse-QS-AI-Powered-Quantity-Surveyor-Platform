@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "525fb18216ec09b966e0eb70013fda56d2950774",
-  "binding": "merged-original-repository-tracked-source-bytes-not-a-release-signature",
-  "inventorySha256": "49e72d49106dccd971c5987adeca815d905a3a8a18956255fe7d853502928652",
+  "workspaceCommit": "ed0c23b7d9da98a804ab6e11556bc320d14476e6",
+  "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
+  "inventorySha256": "09dc9a268c883dd0dcba0380c029fae134a6d89df9ac5dc52adf2c1c460d1991",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -22151,8 +22151,14 @@
     {
       "path": "artifacts/guardianposse-grid/src/App.tsx",
       "mode": "100644",
-      "bytes": 72225,
-      "sha256": "945a2732fe4dbcb3c48c0caa466e6944b6bdc81c93df5e9d6d7aaf602ea3a81a"
+      "bytes": 71950,
+      "sha256": "50ca0917345d14d13366fa58e699f59e025c4161c1ae6a553682b2a2169a55c2"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/App.welcome.test.tsx",
+      "mode": "100644",
+      "bytes": 1536,
+      "sha256": "256307250bc52d979bbfa021446c62ff7090c7be53598c43cbbb07d159eaec2e"
     },
     {
       "path": "artifacts/guardianposse-grid/src/assets/pen-test-use-case.png",
@@ -22373,14 +22379,14 @@
     {
       "path": "artifacts/guardianposse-grid/src/components/Header.tsx",
       "mode": "100644",
-      "bytes": 35682,
-      "sha256": "a8d46d789ebea41be7f5085dc5503923f0902d679de83a780b0282ce49935d36"
+      "bytes": 35340,
+      "sha256": "f1e0040411df5c2c1479a3a58ece182ea3c14c2539f4604fc3bd715343500be5"
     },
     {
       "path": "artifacts/guardianposse-grid/src/components/Hero.tsx",
       "mode": "100644",
-      "bytes": 14211,
-      "sha256": "820f7081ff12ceb8d5f1252aeff5ec7c83fd892d6510927a61a85c80c8d6a1fc"
+      "bytes": 13564,
+      "sha256": "8169e9c147e3a0666543f2e5d674ba3e5764d517a62f80e752d67ad4977ef998"
     },
     {
       "path": "artifacts/guardianposse-grid/src/components/InnovationModal.tsx",
@@ -23063,8 +23069,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/index.css",
       "mode": "100644",
-      "bytes": 11350,
-      "sha256": "a765800108389d60b86eb3596a1851f2e251e5f7a49195eff36a9d37d16c087d"
+      "bytes": 13107,
+      "sha256": "1ec95412c212c45173742f6e208fc9a47493ceebe0e33604aae1b3a65beeac47"
     },
     {
       "path": "artifacts/guardianposse-grid/src/lib/analytics.ts",
@@ -23945,8 +23951,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/pages/__tests__/Home.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 1394,
-      "sha256": "cb45e8fcfe21f95d8dd1fbf10786ca96905b66812f308e8779646545792d1783"
+      "bytes": 2085,
+      "sha256": "5b44028a83c6aae6192af03a51982a719c68a4cdb2d3262ae55d8ddd43e54685"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/__tests__/homeNetworkReport.test.ts",
@@ -26057,8 +26063,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/pages/Home.tsx",
       "mode": "100644",
-      "bytes": 30248,
-      "sha256": "4c0b3e4968abfc7a5b12f47a09abbd85ffa007613606c927a9b677c9ef44968a"
+      "bytes": 29946,
+      "sha256": "d82bea3b49db60b2d55b68a667b4d2d2f8a4ddd827a770c59396b8c27fa60ac1"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/homeNetworkReport.ts",
@@ -49234,8 +49240,8 @@
     "status": "WORKFLOW_INCLUDED_EXECUTION_NOT_VERIFIED"
   },
   "gates": {
-    "sourceTests": "NOT_RECORDED_FOR_MERGED_CANDIDATE",
-    "build": "NOT_RECORDED_FOR_MERGED_CANDIDATE",
+    "sourceTests": "NOT_RECORDED",
+    "build": "NOT_RECORDED",
     "secretScan": "HEURISTIC_ONLY",
     "releaseSignatures": "NOT_VERIFIED",
     "nativeMac": "NOT_VERIFIED",
@@ -49244,5 +49250,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Original Guardian Posse QS master integration of current workspace and retained remote history"
+  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
 }
