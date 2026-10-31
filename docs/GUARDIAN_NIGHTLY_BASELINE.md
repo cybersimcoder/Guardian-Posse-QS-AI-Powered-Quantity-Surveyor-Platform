@@ -60,6 +60,11 @@ and grants no execution authority. No runtime receipts are accepted by this UI.
 
 ## Review and continuation
 
+The evidence app's navigation test did not match its Vitest include patterns.
+The candidate adds the navigation pattern and explicitly runs the evidence
+download, collection and local-navigation cases in CI. The 21 focused evidence
+tests passed with the navigation case actually discovered.
+
 1. Review the integration PR diff and compare its ancestry with PRs #34–#40.
    Do not separately merge the stale source-manifest snapshots as a shortcut.
 2. Require green required checks on the integration PR's latest head. Pending

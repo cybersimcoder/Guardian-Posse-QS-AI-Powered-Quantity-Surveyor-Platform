@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "641204e7ed441ab71750344cf80f85bfeb34e6d7",
+  "workspaceCommit": "1ad3b8b98b2758791e9c96cd91dbe1ab7c9a69b2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "2b7cc28e33285e2e61479eb89fce7ac419b4b5082554135af79340ddeda2b5e6",
+  "inventorySha256": "5a73612946d5c560f613f61d18b5b89ae571593638a74393b63cde252d163801",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1283,8 +1283,8 @@
     {
       "path": "artifacts/ai-governance-evidence/vitest.config.ts",
       "mode": "100644",
-      "bytes": 437,
-      "sha256": "7375c7378dcd1b252935f0e68fb58ccf26590b182e332715ecb5d3f633d6aa75"
+      "bytes": 468,
+      "sha256": "793a316e4cff8d3296a04303d32d36a7ffd4598644bf10a05f41380e637f89bc"
     },
     {
       "path": "artifacts/api-server/.replit-artifact/artifact.toml",
@@ -49460,5 +49460,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Integration candidate retaining PRs 34-40, separate GP_RTOS source evidence and patched follow-redirects 1.16.2; no deployment, proof execution or target-runtime qualification"
+  "changeScope": "Integration candidate retaining PRs 34-40, source-only GP_RTOS evidence, follow-redirects 1.16.2 and evidence navigation CI discovery; no deployment or proof/runtime qualification"
 }

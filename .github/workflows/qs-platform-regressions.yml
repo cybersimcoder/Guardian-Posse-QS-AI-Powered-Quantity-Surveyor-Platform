@@ -124,3 +124,5 @@ jobs:
         run: |
           pnpm --filter @workspace/guardian-qs exec vitest run
           pnpm --filter @workspace/guardianposse-grid exec vitest run
+      - name: Evidence download and local navigation regressions
+        run: pnpm --filter @workspace/ai-governance-evidence exec vitest run src/lib/evidencePackDownload.test.tsx src/pages/Collect.test.tsx src/components/EvidenceChainStatus.navigation.test.ts
