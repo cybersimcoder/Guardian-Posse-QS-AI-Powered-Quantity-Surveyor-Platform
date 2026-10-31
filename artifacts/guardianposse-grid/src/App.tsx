@@ -11,6 +11,7 @@ import { ShieldCheck, Lock, LogIn, UserPlus } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { API_BASE, LOCAL_HUB_MODE } from "@/lib/api";
+import { GridClerkContext } from "@/lib/GridClerkContext";
 import { LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
 
 // ── Lazy page imports — each loads only when its route is visited ─────────────
@@ -326,6 +327,7 @@ const PlatformLogin                      = lazy(() => import("@/pages/PlatformLo
 const AcceptInvite                       = lazy(() => import("@/pages/AcceptInvite"));
 const UserManagement                     = lazy(() => import("@/pages/UserManagement"));
 const LocalHubEvidence                   = lazy(() => import("@/pages/LocalHubEvidence"));
+const FormalEvidence                     = lazy(() => import("@/pages/FormalEvidence"));
 
 // ── Shared query client ────────────────────────────────────────────────────────
 const queryClient = new QueryClient();
@@ -374,6 +376,7 @@ function Router() {
             <Route path="/team" component={TeamMatrix} />
             <Route path="/contact" component={Contact} />
             <Route path="/receipts" component={ReceiptLedger} />
+            <Route path="/formal" component={FormalEvidence} />
             <Route path="/verigate-first-use-case" component={NucleusFirstUseCase} />
             <Route path="/nuclear-telemetry" component={NuclearTelemetry} />
             <Route path="/gpnuclear-rtos" component={GpNuclearRtos} />
@@ -714,7 +717,7 @@ function PostHogIdentifier() {
 // pages. Every authenticated access is logged to the audit trail.
 // Routes that are publicly accessible without sign-in (convention demos, etc.)
 const PUBLIC_PATHS = [
-  "/contact", "/doe-demo", "/installer-pi", "/loot-viewer", "/gp-rtos", "/verigate", "/pen-testing-pi", "/spiderclaw-standalone",
+  "/contact", "/doe-demo", "/installer-pi", "/formal", "/loot-viewer", "/gp-rtos", "/verigate", "/pen-testing-pi", "/spiderclaw-standalone",
   // Platform-auth pages use their own JWT system (no Clerk required)
   "/platform-setup", "/platform-login", "/accept-invite", "/user-management",
 ];
@@ -1022,10 +1025,12 @@ function AppWithClerk() {
       signUpFallbackRedirectUrl="/"
       signInFallbackRedirectUrl="/"
     >
-      <PostHogIdentifier />
-      <SiteAuthGate>
-        <AppInner />
-      </SiteAuthGate>
+      <GridClerkContext.Provider value={true}>
+        <PostHogIdentifier />
+        <SiteAuthGate>
+          <AppInner />
+        </SiteAuthGate>
+      </GridClerkContext.Provider>
     </ClerkProvider>
   );
 }
