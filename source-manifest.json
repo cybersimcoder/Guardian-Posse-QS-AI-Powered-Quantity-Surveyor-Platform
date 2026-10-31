@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "e0cbce480357d6415c9af6c4f4fb2678e0eaf7ea",
+  "workspaceCommit": "a398abfb5a0c651b619f01c8dd4ed5d1050a9fe5",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "2248c476c33b14676851f4b15a465e6a04dad6297c442bbf4dacdb6152d92b76",
+  "inventorySha256": "d84d98bf59cd70441c153f94b5de3e25f7a3d56865b7db952a1ec952da750543",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -627,6 +627,18 @@
       "sha256": "0b384407424d61f3297e878f1eab8ee1ab89f36f7e49dbfc76dda7559e1da035"
     },
     {
+      "path": "artifacts/ai-governance-evidence/src/lib/evidencePackDownload.test.tsx",
+      "mode": "100644",
+      "bytes": 6006,
+      "sha256": "d09073a4589b1d7b765300ce0a8c7f48191050bc70a9be2aea128a26a86bef63"
+    },
+    {
+      "path": "artifacts/ai-governance-evidence/src/lib/evidencePackDownload.ts",
+      "mode": "100644",
+      "bytes": 3953,
+      "sha256": "f9c733addb47a72b103bbd06dd8a853a9eebf6614ae9aa9a592c247f4f78b270"
+    },
+    {
       "path": "artifacts/ai-governance-evidence/src/lib/evidenceProcessRegistry.ts",
       "mode": "100644",
       "bytes": 33195,
@@ -897,10 +909,16 @@
       "sha256": "846123689b6fa658994d247939d80b5c950b41a23aa3c052ad3213b78670dd05"
     },
     {
+      "path": "artifacts/ai-governance-evidence/src/pages/Collect.test.tsx",
+      "mode": "100644",
+      "bytes": 2529,
+      "sha256": "be91ce4a27d69ddec67148585998e91bd53c96efe48bd42514178391b4ba443e"
+    },
+    {
       "path": "artifacts/ai-governance-evidence/src/pages/Collect.tsx",
       "mode": "100644",
-      "bytes": 37109,
-      "sha256": "51832fee9219ab5a5e25e1a03d9dc7dfd62435707286904186948d24fd776eb3"
+      "bytes": 37996,
+      "sha256": "6c24609ff125f9a542359306ce285093ea8eb83aefdff6beacee3d1a39c8da69"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/ComplianceAutomation.tsx",
