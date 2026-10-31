@@ -53,5 +53,6 @@ setup command as verification.
 **How to apply:** Preserve the distinction between toolchain availability,
 successful selected proof-session evaluation and RTOS implementation/target
 qualification. Watching an installation never grants authority to install,
-repair, activate services or approve its own evidence. Clarify whether “port”
-means a platform port, network port or governed execution path before scoping it.
+repair, activate services or approve its own evidence. The operator clarified
+that “port through RTOS” means the governed RTOS execution path, not a network
+port or a hardware/platform port.
