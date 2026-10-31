@@ -74,6 +74,7 @@ export default function OversightSandbox() {
           <a href="#evidence"><Inbox size={18} /> Evidence inbox <span>{requests.length}</span></a>
           <a href="#review"><ClipboardCheck size={18} /> Human review</a>
           <a href="#isabelle"><FileCode2 size={18} /> Isabelle evidence</a>
+          <a href="#gp-rtos"><ShieldCheck size={18} /> GP_RTOS evidence</a>
         </nav>
         <div className="lsoa-side-note"><LockKeyhole size={19} /><strong>Human authority stays explicit.</strong><p>This page cannot contact a Hub, run a proof or execute a repair.</p></div>
         <small className="lsoa-sidebar-footer">GuardianPosse · Nucleus<br />Development rehearsal / v1</small>
@@ -126,6 +127,20 @@ export default function OversightSandbox() {
           <section className="lsoa-panel lsoa-isabelle" id="isabelle"><div><p className="lsoa-eyebrow">03 / FORMAL EVIDENCE</p><h2>Isabelle status</h2><p>Read-only status. This page has not located or accessed an Isabelle installation.</p></div><span className="lsoa-badge amber">NOT CONNECTED</span>
             <dl><dt>Executable / version</dt><dd>Unavailable · no local adapter</dd><dt>Source checkout</dt><dd>Not established for a proof result</dd><dt>Completed sessions</dt><dd>No validated completion evidence loaded</dd><dt>Acceptance</dt><dd>BLOCKED · source-only and simulated records are not kernel results</dd></dl>
             <div className="lsoa-unavailable"><button disabled className="lsoa-button secondary">Run proofs — unavailable</button><button disabled className="lsoa-button secondary">Restart Hub — unavailable</button><button disabled className="lsoa-button secondary">Connect live Hub — unavailable</button></div>
+          </section>
+          <section className="lsoa-panel lsoa-isabelle" id="gp-rtos">
+            <div><p className="lsoa-eyebrow">04 / RUNTIME EVIDENCE</p><h2>GP_RTOS runtime evidence</h2><p>Source inspected. No harness run or runtime receipt has been loaded or validated here.</p></div>
+            <span className="lsoa-badge amber">SOURCE ONLY · NOT CONNECTED</span>
+            <dl>
+              <dt>GuardianPosse implementation</dt><dd>NC2-LZ77 codec and CRTA receipt-chain C code</dd>
+              <dt>Scheduler dependency</dt><dd>MIT-licensed FreeRTOS · GCC/POSIX host simulator, not an independent GuardianPosse kernel</dd>
+              <dt>Source references</dt><dd><code>native/gp-rtos-harness/src/gp_nc2.c</code><br /><code>native/gp-rtos-harness/src/gp_crta.c</code><br /><code>native/gp-rtos-harness/demo/gp_rtos_demo.c</code></dd>
+              <dt>Runtime receipt boundary</dt><dd>The demo emits scheduler, codec, honesty scope and encode/decode chain records. A committed sample is not a fresh run or an independently verified attestation.</dd>
+              <dt>Evidence still required</dt><dd>Exact source revision, build/toolchain manifest, declared host or target, artifact byte hashes, freshness and independently checked receipt-chain integrity.</dd>
+              <dt>Acceptance</dt><dd>BLOCKED · runtime execution unverified; target-device qualification, WCET and certification not established</dd>
+            </dl>
+            <p>Isabelle checks formal proofs. GP_RTOS receipts describe runtime observations. Neither evidence layer substitutes for the other or establishes target-device qualification on its own.</p>
+            <div className="lsoa-unavailable"><button disabled className="lsoa-button secondary">Run GP_RTOS harness — unavailable</button><button disabled className="lsoa-button secondary">Import runtime receipts — unavailable</button></div>
           </section>
           <section className="lsoa-footer-panel"><div><CircleHelp size={19} /><p><strong>A review record is not an approval token.</strong><br />Memory learning, threat replay, live evidence intake and service execution remain outside this first slice.</p></div><button className="lsoa-button secondary" onClick={download}><Download size={15} /> Download rehearsal JSON</button></section>
         </main>

@@ -1,5 +1,16 @@
 # LSOA sandbox oversight — first slice
 
+## GP_RTOS evidence layer
+
+The separate GP_RTOS panel identifies the GuardianPosse NC2-LZ77 and CRTA C
+implementation and its MIT-licensed FreeRTOS GCC/POSIX scheduler dependency.
+It does not claim an independently written GuardianPosse kernel. Source
+references and committed demo samples do not establish a fresh run,
+receipt-chain verification, on-target behavior, WCET or certification.
+The runtime evidence adapter is unavailable and run/import controls are
+disabled. No proofs, harness, device or service commands are executed.
+Isabelle proof evidence and GP_RTOS runtime evidence remain distinct.
+
 A standalone development-only review desk, not a production control plane.
 No existing application route, authentication gate or permission is modified.
 The dedicated HTML entry is not an input to the standard production build.

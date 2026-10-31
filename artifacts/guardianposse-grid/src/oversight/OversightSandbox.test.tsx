@@ -17,6 +17,16 @@ const note = () => fireEvent.change(screen.getByLabelText("Rehearsal reason"), {
 const ready = () => waitFor(() => expect(screen.getByRole("button", { name: "Approve rehearsal" })).toBeEnabled());
 
 describe("fixture-only review desk", () => {
+  it("separates GP_RTOS source evidence from formal proofs and runtime qualification", async () => {
+    render(<OversightSandbox />); await ready();
+    expect(screen.getByRole("link", { name: "GP_RTOS evidence" })).toHaveAttribute("href", "#gp-rtos");
+    expect(screen.getByRole("heading", { name: "GP_RTOS runtime evidence" })).toBeInTheDocument();
+    expect(screen.getByText(/MIT-licensed FreeRTOS/)).toHaveTextContent("not an independent GuardianPosse kernel");
+    expect(screen.getByText(/runtime execution unverified/)).toBeInTheDocument();
+    for (const name of ["Run GP_RTOS harness — unavailable", "Import runtime receipts — unavailable"])
+      expect(screen.getByRole("button", { name })).toBeDisabled();
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
   it("labels scope and keeps every live control disabled", async () => {
     render(<OversightSandbox />); await ready();
     expect(screen.getByText("Sandbox only. Nothing here authorizes execution.")).toBeInTheDocument();
