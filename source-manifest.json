@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "525fb18216ec09b966e0eb70013fda56d2950774",
-  "binding": "merged-original-repository-tracked-source-bytes-not-a-release-signature",
-  "inventorySha256": "49e72d49106dccd971c5987adeca815d905a3a8a18956255fe7d853502928652",
+  "workspaceCommit": "ed0c23b7d9da98a804ab6e11556bc320d14476e6",
+  "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
+  "inventorySha256": "fdf72d273669532a9c353df042aabb24a483eeae8388ab13647427e8898422d1",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -18141,10 +18141,28 @@
       "sha256": "906bc7e8cc56dde7cfedf1e23419f7e9d43464c0a0d0e571f977f18542ce82bd"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/localHubSession.test.tsx",
+      "mode": "100644",
+      "bytes": 4691,
+      "sha256": "c7282bebba7694f97902770256eb6005fcbddefb4119d87d9fa0b25ec702b489"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/localHubSession.ts",
       "mode": "100644",
-      "bytes": 7289,
-      "sha256": "feeeb530c019307bbc17b623c3268564cf94bce3678170b27a157dd2c467a093"
+      "bytes": 7422,
+      "sha256": "7ca779418f172b39e66a82d47e0db456d9119fcb51b4b8fe62fb1b3f9ea271d8"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/localHubTransport.test.ts",
+      "mode": "100644",
+      "bytes": 1898,
+      "sha256": "c9d9d8fb9a207f4f6b1fcaf180501ead10ff153e5f1e1a4ea5c1bf27a80fea1a"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/localHubTransport.ts",
+      "mode": "100644",
+      "bytes": 857,
+      "sha256": "97ef1f84cfefb58c4cc747ab9dd906fcf240bdf4e06e0285cd986798744d53ec"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/localSignedFleet.ts",
@@ -49234,8 +49252,8 @@
     "status": "WORKFLOW_INCLUDED_EXECUTION_NOT_VERIFIED"
   },
   "gates": {
-    "sourceTests": "NOT_RECORDED_FOR_MERGED_CANDIDATE",
-    "build": "NOT_RECORDED_FOR_MERGED_CANDIDATE",
+    "sourceTests": "NOT_RECORDED",
+    "build": "NOT_RECORDED",
     "secretScan": "HEURISTIC_ONLY",
     "releaseSignatures": "NOT_VERIFIED",
     "nativeMac": "NOT_VERIFIED",
@@ -49244,5 +49262,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Original Guardian Posse QS master integration of current workspace and retained remote history"
+  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
 }
