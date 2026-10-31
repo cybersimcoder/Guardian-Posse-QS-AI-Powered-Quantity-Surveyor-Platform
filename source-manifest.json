@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "525fb18216ec09b966e0eb70013fda56d2950774",
-  "binding": "merged-original-repository-tracked-source-bytes-not-a-release-signature",
-  "inventorySha256": "49e72d49106dccd971c5987adeca815d905a3a8a18956255fe7d853502928652",
+  "workspaceCommit": "ed0c23b7d9da98a804ab6e11556bc320d14476e6",
+  "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
+  "inventorySha256": "71a32dce187ca74f6246a6c73cfe86ec058003096b51eaf159b96b49ac9c1c44",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -48483,6 +48483,60 @@
       "sha256": "a52f1083751d52e31dc6fcfcd92e04c85cbddedda8a04c08ad6d9e6c21ce17ce"
     },
     {
+      "path": "scripts/qualification/verigate-fixtures/catalog.mjs",
+      "mode": "100644",
+      "bytes": 2973,
+      "sha256": "cc3ec613c05e8093d8ca2ac09b9f2e6a5a481fdcf3649ab4e4cf6f4ad83bcacc"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/cli.mjs",
+      "mode": "100644",
+      "bytes": 3281,
+      "sha256": "cbbeca2f1a4bddda1af476242f98d74abe4a363ba3ac0c7436690499dce75c2b"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/controls.mjs",
+      "mode": "100644",
+      "bytes": 5903,
+      "sha256": "6cf79fe7f29b7ad06bd8eb7d93073a57faf20704d4f0fae57b9a32388a3732c2"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/fixtures.json",
+      "mode": "100644",
+      "bytes": 755,
+      "sha256": "719772bee3480846bf0bd6276436435f96f4015bb8f8419e79f8cd1d44e54525"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/guard.mjs",
+      "mode": "100644",
+      "bytes": 7072,
+      "sha256": "e044de02091c7db5bb47e21f344a4d430d47000fde39b08f8394642ace8a922a"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/README.md",
+      "mode": "100644",
+      "bytes": 5713,
+      "sha256": "1abb67ca7726a52e53366ab7f0811d90bd1bf9910bc8b5eb3a01f4cf4ac10f2b"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/report.mjs",
+      "mode": "100644",
+      "bytes": 1837,
+      "sha256": "307e26da0813cca35666e3c6a59df93c4071e08cb1d9c171d89cf6c477df04af"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/run.sh",
+      "mode": "100644",
+      "bytes": 719,
+      "sha256": "f4a40576ba55c5936cfab8fa873b37bba472f67a1786c183bc5ca4b02e735061"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/sdk-observations.mjs",
+      "mode": "100644",
+      "bytes": 3951,
+      "sha256": "d5b67017a289fcecb1719b2e251887c616c879a95de103d1751216e262faf7ec"
+    },
+    {
       "path": "scripts/regen-calc-routes.mjs",
       "mode": "100755",
       "bytes": 2801,
@@ -49234,8 +49288,8 @@
     "status": "WORKFLOW_INCLUDED_EXECUTION_NOT_VERIFIED"
   },
   "gates": {
-    "sourceTests": "NOT_RECORDED_FOR_MERGED_CANDIDATE",
-    "build": "NOT_RECORDED_FOR_MERGED_CANDIDATE",
+    "sourceTests": "NOT_RECORDED",
+    "build": "NOT_RECORDED",
     "secretScan": "HEURISTIC_ONLY",
     "releaseSignatures": "NOT_VERIFIED",
     "nativeMac": "NOT_VERIFIED",
@@ -49244,5 +49298,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Original Guardian Posse QS master integration of current workspace and retained remote history"
+  "changeScope": "Isolated trusted-code VeriGate fixture harness with default-deny I/O controls and explicitly blocked integration acceptance; no proof/device/service execution"
 }
