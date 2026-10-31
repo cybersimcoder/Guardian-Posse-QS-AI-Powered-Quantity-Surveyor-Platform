@@ -317,9 +317,9 @@ function Card({ card, onClick }: { card: ShowcaseCard; onClick: () => void }) {
   return (
     <motion.button
       onClick={onClick}
-      className="group relative w-full text-left rounded-2xl border overflow-hidden transition-all"
+      className="gp-focus group relative w-full text-left rounded-2xl border overflow-hidden transition-colors"
       style={{ borderColor: `${card.color}28`, background: `${card.color}04` }}
-      whileHover={{ boxShadow: `0 0 40px ${card.color}14`, borderColor: `${card.color}50` }}
+      whileHover={{ borderColor: `${card.color}50` }}
     >
       {/* Left accent bar */}
       <div className="absolute top-0 left-0 bottom-0 w-[3px]" style={{ background: card.color, opacity: 0.7 }} />
@@ -337,7 +337,7 @@ function Card({ card, onClick }: { card: ShowcaseCard; onClick: () => void }) {
             <span className="text-base font-black tracking-tight" style={{ color: card.color }}>
               {card.title}
             </span>
-            <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground">
+            <span className="text-sm text-slate-300">
               {card.tagline}
             </span>
           </div>
@@ -387,7 +387,7 @@ export default function Home() {
         <div className="border-b border-border/30 bg-card/20">
           <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
               <span className="hidden sm:inline">GP_RTOS · AI Governer · Gov^rnd · SpiderClaw · PQC · PCM^RTOS · Nucleus</span>
               <span className="sm:hidden">Full GP stack — 7 layers</span>
             </div>
@@ -406,15 +406,15 @@ export default function Home() {
         {/* ── Showcase ─────────────────────────────────────────── */}
         <section id="markets" className="max-w-6xl mx-auto px-4 py-14">
           <div className="mb-10">
-            <div className="text-xs font-mono font-bold uppercase tracking-widest text-primary/60 mb-3">
-              Regulation · Compliance · Tools
+            <div className="text-sm font-medium text-cyan-200/90 mb-3">
+              Governance evidence and tools
             </div>
             <h2 className="text-3xl font-black mb-4 leading-tight">
-              The regulations define the requirement.<br className="hidden sm:block" />
-              The team builds the tool that proves it.
+              Frameworks set the questions.<br className="hidden sm:block" />
+              These tools help keep the evidence.
             </h2>
             <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-              CMMC mandates a provable evidence chain — so we built VeriGate and SpiderClaw. NRC requires auditable AI governance on every inference — so we built the AI Governer. DOE demands air-gap operation and MARSSIM-aligned survey chains — so we built Nucleus on Pi. The capability follows the regulation; the receipt proves the compliance.
+              Frameworks such as CMMC, NRC guidance and DOE survey practice ask teams to show their work. VeriGate, SpiderClaw, the AI Governer and Nucleus on Pi retain receipts and records for human reviewers and assessors. Using these tools does not by itself establish compliance or certification; each deployment still needs its own assessment.
             </p>
           </div>
 
@@ -428,7 +428,7 @@ export default function Home() {
         {/* ── Live tools strip ─────────────────────────────────── */}
         <section className="border-t border-b border-border/30 bg-muted/5 py-6">
           <div className="max-w-6xl mx-auto px-4">
-            <div className="text-[11px] font-mono font-bold uppercase tracking-widest text-muted-foreground/60 mb-3">
+            <div className="text-sm font-medium text-slate-300 mb-3">
               Workspace tools and reference views
             </div>
             <div className="flex flex-wrap gap-2">
@@ -436,13 +436,13 @@ export default function Home() {
                 t.external
                   ? <a key={t.label} href={t.href}
                       className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/40 bg-background/60 text-xs font-mono hover:border-primary/40 hover:text-primary transition-all">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-300/70" />
                       {t.label}
                       <ExternalLink className="w-2.5 h-2.5 opacity-40" />
                     </a>
                   : <a key={t.label} href={`${BASE}${t.href}`}
                       className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/40 bg-background/60 text-xs font-mono hover:border-primary/40 hover:text-primary transition-all">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-300/70" />
                       {t.label}
                     </a>
               ))}
@@ -459,7 +459,7 @@ export default function Home() {
           <div className="rounded-2xl border border-border/30 bg-card/30 p-8 sm:p-10">
             <div className="grid sm:grid-cols-2 gap-8 items-center">
               <div>
-                <div className="text-xs font-mono font-bold uppercase tracking-widest text-primary/60 mb-3">
+                <div className="text-sm font-medium text-cyan-200/90 mb-3">
                   White Label
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-black mb-3 leading-tight">
@@ -483,7 +483,7 @@ export default function Home() {
                 <div className="flex flex-wrap gap-3">
                   <button
                     onClick={() => setContactOpen(true)}
-                    className="inline-flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground rounded-lg font-bold text-sm hover:bg-primary/90 transition-all shadow-[0_0_24px_rgba(0,229,255,0.18)]">
+                    className="inline-flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground rounded-lg font-bold text-sm hover:bg-primary/90 transition-all">
                     <Mail className="w-4 h-4" />
                     Start a Conversation
                   </button>
