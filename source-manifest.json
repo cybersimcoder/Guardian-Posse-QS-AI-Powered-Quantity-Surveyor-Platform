@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "99c4008e9b5168ff5aaff26dbd21e3f9ffcb6f33",
+  "workspaceCommit": "0f0c1cd52597b0d27df80d766fea77fe081e540c",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "e89ed80efda0b6e2a712c03d4e7fcb2ff1af9ac0de7bc85cc7c19c0aa0774865",
+  "inventorySha256": "60ab413e2f38b39e555f1bb09e2dd7acde357f94e80602193cbb19a6868c726d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -5639,8 +5639,8 @@
     {
       "path": "artifacts/api-server/src/routes/index.ts",
       "mode": "100644",
-      "bytes": 95217,
-      "sha256": "479b40a68f61f5f4a4f612189b6471945cfc7e7a49d73e2f96b195d904261d2a"
+      "bytes": 95332,
+      "sha256": "7933a6fb9bccf3a161d1a44c03e552a3eb2420da562a2bdeccc3ee9555febb8b"
     },
     {
       "path": "artifacts/api-server/src/routes/inference-crta.smoke.test.ts",
@@ -5713,6 +5713,18 @@
       "mode": "100644",
       "bytes": 24978,
       "sha256": "a0f078af183a57052c8fd55e2351e10548f4529270381845d3ea170e2c8c4deb"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/isabelle-sandbox.test.ts",
+      "mode": "100644",
+      "bytes": 3931,
+      "sha256": "d8cd7f2ed19d6d23d814f4fbd9a604bfeebd018e258e484e3b768476fa720fa3"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/isabelle-sandbox.ts",
+      "mode": "100644",
+      "bytes": 5128,
+      "sha256": "04f97dedd638d1da31837a855f9073ea0b9c86c4e99f7c809a0a408e61385862"
     },
     {
       "path": "artifacts/api-server/src/routes/iso27001-evidence-hub.ts",
@@ -10657,6 +10669,18 @@
       "mode": "100644",
       "bytes": 6440,
       "sha256": "b8199a106acaf7be4828e473ab87d2a02106f3fe5491200d8ba33ef8128f4f2b"
+    },
+    {
+      "path": "artifacts/api-server/src/services/isabelleSandbox.test.ts",
+      "mode": "100644",
+      "bytes": 8613,
+      "sha256": "7ebfef5f167d4a4ca53c052a2d07c6f44242540048e1c3bb3e56687f09c52be1"
+    },
+    {
+      "path": "artifacts/api-server/src/services/isabelleSandbox.ts",
+      "mode": "100644",
+      "bytes": 12733,
+      "sha256": "4a05532e0a095152c99da3f3ebf035a168ae2a37eba9d3be479895718f06e845"
     },
     {
       "path": "artifacts/api-server/src/services/jdKnowledge.smoke.test.ts",
@@ -48817,6 +48841,18 @@
       "mode": "100644",
       "bytes": 35856,
       "sha256": "5c6d797788fd1a36dc4e897097a781f130b718f0b26185e2ffad67254cdbde91"
+    },
+    {
+      "path": "scripts/spiderclaw-pi/isabelle-boundary-isolate.sh",
+      "mode": "100644",
+      "bytes": 1870,
+      "sha256": "e9630b1c8439927be1210ac682e6e9b334e514de14db0052c6b9c0702d05b7b4"
+    },
+    {
+      "path": "scripts/spiderclaw-pi/isabelle-boundary-probe.cjs",
+      "mode": "100644",
+      "bytes": 1083,
+      "sha256": "d0efabb854ba1469cc4afb21098ec97a264e99b3ac1775b42a2f3a64010e023d"
     },
     {
       "path": "scripts/spiderclaw-pi/isabelle-harness.mjs",

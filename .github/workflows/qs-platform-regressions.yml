@@ -98,6 +98,7 @@ jobs:
             --exclude src/lib/sovereignPackage.nativeDelivery.test.ts \
             --reporter=default --reporter=json --outputFile="$RUNNER_TEMP/api-results.json"
           echo "BLOCKED: native delivered-file acceptance requires exact packages absent from this source export." >> "$GITHUB_STEP_SUMMARY"
+          echo "Isabelle sandbox: portable admission/auth controls only. Five opt-in Linux worker isolation cases are NOT RUN in CI; real kernel/RTOS acceptance remains BLOCKED." >> "$GITHUB_STEP_SUMMARY"
       - name: Retain synthetic-test result counts even on failure
         if: always()
         uses: actions/upload-artifact@v4
