@@ -255,5 +255,11 @@ not new end-to-end acceptance.
   approval round trip. The disposable-store integration suite has passed;
   it does not substitute for either of these acceptance gates.
 
+The separate source-only browser launcher is documented in
+[`pcm-browser-acceptance-launcher.md`](pcm-browser-acceptance-launcher.md).
+It excludes normal application startup but does not fix the known local
+platform-token versus PCM administrator-session incompatibility. Do not treat
+successful password login or the host software tests as browser acceptance.
+
 All are explicit blockers, not implicit passes from CI. No merge or deployment
 is authorized or performed by this integration.

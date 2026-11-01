@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "e0a108cd9f9dd74513385710e4297ed7d87c3d26",
+  "workspaceCommit": "b5b88afd76ff9e2eafefa524d7cc6111f8372c35",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "fad87a0be108cfcee73734b152eb48d010db81f7afe9887c9405ca741bcb5cc7",
+  "inventorySha256": "f22461a57723f00659d00097e19faa8d3b1766942ddf07d74030bad0858d5f95",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1407,6 +1407,12 @@
       "sha256": "7d37a63c1015b8662ec4885df39d079d33cd2344532d0a72b6fd0b2f1587513c"
     },
     {
+      "path": "artifacts/api-server/scripts/browser-acceptance.ts",
+      "mode": "100644",
+      "bytes": 1659,
+      "sha256": "5c2d2dda151b78ded6d71d6ba4540e8d119b5dd889a48ea1ab948d015c26aa6f"
+    },
+    {
       "path": "artifacts/api-server/scripts/build-native-qualification.mjs",
       "mode": "100644",
       "bytes": 3153,
@@ -1669,6 +1675,18 @@
       "mode": "100644",
       "bytes": 6585,
       "sha256": "1b86d363f1c3a7ca0d4589f666fda86807fd95c100457901896dd41338e88ac7"
+    },
+    {
+      "path": "artifacts/api-server/src/browserAcceptance.test.ts",
+      "mode": "100644",
+      "bytes": 9114,
+      "sha256": "f32d166370a7f37fbc16c1a798a71170aade6212b1d577c8f644d54a6358bcf1"
+    },
+    {
+      "path": "artifacts/api-server/src/browserAcceptance.ts",
+      "mode": "100644",
+      "bytes": 9122,
+      "sha256": "0823c20d533912b1226a8ffddbd35f990a69871717b27459527bdaf9b656cff8"
     },
     {
       "path": "artifacts/api-server/src/data/authentiaad-corpus.ts",
@@ -49604,5 +49622,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Unmerged draft PR 44 host PCM round-trip integration, exact-job oversight and disposable canonical-store acceptance; not a production release"
+  "changeScope": "Unmerged draft PR 44 host PCM integration and default-off source-only browser acceptance launcher; not activated or production qualified"
 }
