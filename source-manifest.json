@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "99c4008e9b5168ff5aaff26dbd21e3f9ffcb6f33",
+  "workspaceCommit": "0f0c1cd52597b0d27df80d766fea77fe081e540c",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "e89ed80efda0b6e2a712c03d4e7fcb2ff1af9ac0de7bc85cc7c19c0aa0774865",
+  "inventorySha256": "8f658ef16dfb501ca3550a53046112c62906ff1d75f20afde459fae1924848d8",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -48609,6 +48609,12 @@
       "sha256": "b1404414196db6697d1e54c2fd1b17d13f53300f534f19111ad183118c96b880"
     },
     {
+      "path": "scripts/qualification/build-transfer-exercise.mjs",
+      "mode": "100644",
+      "bytes": 6320,
+      "sha256": "8ab49d1c182b8f41386d3a2bd7383c4feef4152da2f31247dde7c9f0033a4455"
+    },
+    {
       "path": "scripts/qualification/catalog-runtime-checks.sh",
       "mode": "100644",
       "bytes": 1217,
@@ -48631,6 +48637,12 @@
       "mode": "100644",
       "bytes": 2634,
       "sha256": "a52f1083751d52e31dc6fcfcd92e04c85cbddedda8a04c08ad6d9e6c21ce17ce"
+    },
+    {
+      "path": "scripts/qualification/test-transfer-exercise.mjs",
+      "mode": "100644",
+      "bytes": 7551,
+      "sha256": "d85a24e81fe1feb2d7f34c340a40dd35e6624f6511c237f78742b065a875eeba"
     },
     {
       "path": "scripts/qualification/verigate-fixtures/catalog.mjs",
@@ -48685,6 +48697,36 @@
       "mode": "100644",
       "bytes": 3951,
       "sha256": "d5b67017a289fcecb1719b2e251887c616c879a95de103d1751216e262faf7ec"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/transfer-exercise.mjs",
+      "mode": "100644",
+      "bytes": 18782,
+      "sha256": "6a4f93eb98be51c6509d90c59f9f902711a3ff94109ea5f2d2d762e14ed502cf"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/transfer-model.mjs",
+      "mode": "100644",
+      "bytes": 3972,
+      "sha256": "0000a7c8079e9b8e23c90dab38a1e0037cfcce0645c863d28fe02f9e6f695b30"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/TRANSFER-README.md",
+      "mode": "100644",
+      "bytes": 9114,
+      "sha256": "500ac2c0c94953f365653d10e52c93c03f57339a26ce34bc1e9c5e3cdfccebfd"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/transfer-run.sh",
+      "mode": "100644",
+      "bytes": 1590,
+      "sha256": "ca8c4e1ced5a89065da28e6439f11507d55b43ac7dd5790fa3cd9bcb1a098290"
+    },
+    {
+      "path": "scripts/qualification/verigate-fixtures/transfer-verifier.mjs",
+      "mode": "100644",
+      "bytes": 2990,
+      "sha256": "183ef415fd4e65e58338564b2fbb386c4e32899b598ace27c4d81a0b8f4be11c"
     },
     {
       "path": "scripts/regen-calc-routes.mjs",
