@@ -52,4 +52,4 @@ env -i PATH="$PATH" HOME="$ROOT" TMPDIR=/tmp \
   DATABASE_URL="postgresql://postgres@localhost/guardian_governor_test?host=$SOCKET&port=5432" \
   EPHEMERAL_DATABASE_TESTS=1 GUARDIAN_GOVERNOR_TEST_ROOT="$ROOT" GP_PCM_CANONICAL_TESTS=1 \
   node node_modules/vitest/vitest.mjs run src/routes/pcm-roundtrip-sandbox.postgres.integration.test.ts \
-    --maxWorkers=1 --no-file-parallelism --cache=false
+    --configLoader runner --maxWorkers=1 --no-file-parallelism --cache=false

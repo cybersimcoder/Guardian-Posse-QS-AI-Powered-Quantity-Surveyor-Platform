@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c5b9523598e2fe730064e017cc470891bc5c4a90",
+  "workspaceCommit": "e0a108cd9f9dd74513385710e4297ed7d87c3d26",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "858401c50366580f3c432e8e36d84dab4db78d30096964ba965ee55a431b3dcf",
+  "inventorySha256": "fad87a0be108cfcee73734b152eb48d010db81f7afe9887c9405ca741bcb5cc7",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1595,8 +1595,8 @@
     {
       "path": "artifacts/api-server/scripts/test-pcm-canonical-postgres.sh",
       "mode": "100644",
-      "bytes": 2560,
-      "sha256": "21699f4caee8ee8e1ead06844c3c7a64f9cd724c50086bf3004f60dca1a1b20b"
+      "bytes": 2582,
+      "sha256": "bf9a5eee04cf0b9674a80aa5a08caf81472c854bcf9e7766e246ec3855abd755"
     },
     {
       "path": "artifacts/api-server/scripts/test-with-ephemeral-db.sh",
@@ -6773,8 +6773,8 @@
     {
       "path": "artifacts/api-server/src/routes/pcm-roundtrip-sandbox.postgres.integration.test.ts",
       "mode": "100644",
-      "bytes": 7731,
-      "sha256": "621de483dd099bb707f7318438ff36c5d6361a6564a853abb2a7666d0933a770"
+      "bytes": 8779,
+      "sha256": "ff39ff711146fe3311397c2f509d6ebdd8828eb2ae3b5ac01f2677ea8f91c60b"
     },
     {
       "path": "artifacts/api-server/src/routes/pcm-roundtrip-sandbox.test.ts",
@@ -49604,5 +49604,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
+  "changeScope": "Unmerged draft PR 44 host PCM round-trip integration, exact-job oversight and disposable canonical-store acceptance; not a production release"
 }

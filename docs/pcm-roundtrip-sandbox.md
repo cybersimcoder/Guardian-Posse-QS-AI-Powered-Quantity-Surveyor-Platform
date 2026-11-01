@@ -21,7 +21,7 @@ not enabled for this work.
 | Task | Implemented source | Focused evidence | Explicit limit |
 |---|---|---|---|
 | 1. Exact job and integration baseline | `pcmRoundTripContract.ts`; independent `gp.pcm.host-roundtrip.job.v1` | Strict fields, changed policy/operation/parameters/limits, input bounds and runtime identity tests | Source-run host profile only; not complete supply-chain attestation |
-| 2. Human decision → PCM admission | `pcm-roundtrip-sandbox.ts`; existing session/admin middleware, canonical action intake and approval-reference lookup | Genuine API JWT middleware invocation; canonical DB lookup/chain **fixtures**; opt-in real PostgreSQL integration specifications | PostgreSQL suite is NOT_RUN until disposable-database approval; no real human UI session exercised |
+| 2. Human decision → PCM admission | `pcm-roundtrip-sandbox.ts`; existing session/admin middleware, canonical action intake and approval-reference lookup | Genuine API JWT middleware invocation; fixture controls plus three opt-in actual PostgreSQL canonical integration cases | Disposable-store software acceptance only; no real human UI session exercised |
 | 3. Durable single-use dispatch | `pcmRoundTripSandbox.ts`; SQLite immediate transaction, spend-before-component, private fixed entry | Two broker instances, revoke-during-refresh, replay, reopen, injected uncertain failure and retained-SPENT fixture | Same-process component entry; no OS isolation, native permit, physical worker or resource supervisor qualification |
 | 4. Bound result and independent verification | `pcmRoundTripVerifier.ts`; strict receipt and separate re-decode | Actual maintained NC2 encode/decode, raw passthrough, mismatched receipt/admission/artifact rejection | Independent computation, **not independent receipt authentication**, not generated-codebook/CRTA |
 | 5. Oversight lifecycle and denial visibility | Authenticated read model and `PcmRoundTripOversight` in Governance Operations | Mocked-API UI cases for explicit request/review/approve/run/publish, digest substitution, unknown chain, lost response and stale selection | Component tests are not a live browser/human approval session; no live-service recovery |
@@ -193,16 +193,26 @@ from the genuine JWT middleware and actual codec observations.
 
 The source now includes three real canonical-store integration cases in
 `pcm-roundtrip-sandbox.postgres.integration.test.ts`. They are disabled by
-default and **not counted as passing** in restricted verification. They specify:
+default. After explicit disposable-database authorization on November 1, 2026,
+**all three passed** against the actual canonical implementation. They verify:
 
 1. Actual canonical intake → signed API-session middleware → canonical approval
    record → bound admission → actual host NC2 → reverified, idempotent canonical
    terminal digest receipt.
 2. Local revocation after actual canonical approval denies dispatch.
-3. Tampering with an actual canonical approval denies dispatch before spend.
+3. Exact payload substitution and unrelated signed-field tampering of an
+   actual canonical approval both deny dispatch before spend.
 
 These are still **synthetic test operators**, not evidence that a human performed
 the review. No HTTP listener, native executor or proof evaluator is involved.
+The in-memory router harness includes the real outer `requireAuth` layer that
+the application mounts before the canonical administrator-only approval router.
+It never injects verified claims. The runner uses Vite's supported
+`--configLoader runner` mode to avoid writing bundled configuration into
+root-owned dependencies while tests execute as an unprivileged user.
+Post-run checks found no remaining PostgreSQL processes or `gov_pg_*` cluster
+directories. No software installation, permission broadening or application
+service activation was needed.
 
 Only after explicit authorization for a disposable test database:
 
@@ -241,8 +251,9 @@ not new end-to-end acceptance.
   and source-to-delivered-binary authenticity.
 - Real required Isabelle evaluation, exact theory/session/toolchain/result
   binding and its own selected-profile completion gate.
-- Actual execution of the opt-in canonical-store suite, browser verification
-  of the oversight UI, and a real authenticated human approval round trip.
+- Browser verification of the oversight UI and a real authenticated human
+  approval round trip. The disposable-store integration suite has passed;
+  it does not substitute for either of these acceptance gates.
 
 All are explicit blockers, not implicit passes from CI. No merge or deployment
 is authorized or performed by this integration.
