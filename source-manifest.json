@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "b5b88afd76ff9e2eafefa524d7cc6111f8372c35",
+  "workspaceCommit": "6855115a4f76cfc9ed122fbf51a1bdc24ae57983",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "f22461a57723f00659d00097e19faa8d3b1766942ddf07d74030bad0858d5f95",
+  "inventorySha256": "7b66b95c520b223a35d366be19385eb321dbe145d703f5ac9ed813869a979d21",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1385,8 +1385,8 @@
     {
       "path": "artifacts/api-server/package.json",
       "mode": "100644",
-      "bytes": 3878,
-      "sha256": "d91bc62867326a72c93dbdf35f5d2815474cb06431f5d56a8fa05f2b88c83c58"
+      "bytes": 3929,
+      "sha256": "f7e531923b3fdbbcf37012413cd9870c5b253e73cd634bb2c5216fc094bc3287"
     },
     {
       "path": "artifacts/api-server/scripts/api-build-input-digest.ts",
@@ -1679,14 +1679,14 @@
     {
       "path": "artifacts/api-server/src/browserAcceptance.test.ts",
       "mode": "100644",
-      "bytes": 9114,
-      "sha256": "f32d166370a7f37fbc16c1a798a71170aade6212b1d577c8f644d54a6358bcf1"
+      "bytes": 9160,
+      "sha256": "29eb130ab40f902dc90fb0f05f6d0fbdfadaf40ebfe5858217376fcd3559233d"
     },
     {
       "path": "artifacts/api-server/src/browserAcceptance.ts",
       "mode": "100644",
-      "bytes": 9122,
-      "sha256": "0823c20d533912b1226a8ffddbd35f990a69871717b27459527bdaf9b656cff8"
+      "bytes": 11056,
+      "sha256": "6754c69ac28c3c802d7860ba60e64e697dd9c653e6d861810f648424a13c94a9"
     },
     {
       "path": "artifacts/api-server/src/data/authentiaad-corpus.ts",
@@ -5219,8 +5219,8 @@
     {
       "path": "artifacts/api-server/src/routes/governance-actions.ts",
       "mode": "100644",
-      "bytes": 5814,
-      "sha256": "ddde847c3099f0f063227b4afe53f205a1a31501e01509a908cd4a776f0ca90a"
+      "bytes": 7079,
+      "sha256": "9e5d8de0ea181d61c03f62acd2916918e5f152bf5f58ed02fbeabf2e714e01a4"
     },
     {
       "path": "artifacts/api-server/src/routes/governance-observer.binding-requests.integration.test.ts",
@@ -5935,6 +5935,12 @@
       "mode": "100644",
       "bytes": 16857,
       "sha256": "b763f9ab377ede5218f96641afe438a5b7361561f5475f6a4009c955b8c059f9"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/local-account-acceptance.test.ts",
+      "mode": "100644",
+      "bytes": 10847,
+      "sha256": "8a864734cc4e848848385d06ba1cb8ddc0dda778ee12f24a0cc50a47b00572a3"
     },
     {
       "path": "artifacts/api-server/src/routes/local-governor.postgres.test.ts",
@@ -6803,8 +6809,8 @@
     {
       "path": "artifacts/api-server/src/routes/pcm-roundtrip-sandbox.ts",
       "mode": "100644",
-      "bytes": 8758,
-      "sha256": "4b9a4215baaf17e16081c3bc3f172f583f6128950d8f918056bc20e8aa880df5"
+      "bytes": 11314,
+      "sha256": "f5c7a24005003b6256b2d8cff6414ce9ead751c5403ab8c7e5653a6e84084ca9"
     },
     {
       "path": "artifacts/api-server/src/routes/pentest-pi.archive-authorization.test.ts",
@@ -11085,6 +11091,48 @@
       "sha256": "0b1f5af4339139c5588b9ff2a6b78d5fdd2f6180679b8b5fec986d5f08d6c5e0"
     },
     {
+      "path": "artifacts/api-server/src/services/localAcceptanceFixtures.ts",
+      "mode": "100644",
+      "bytes": 2225,
+      "sha256": "79ce8294696d362fec5ac235586df27e1e36664e934ea29cae975a11c17160a8"
+    },
+    {
+      "path": "artifacts/api-server/src/services/localAcceptanceRequest.ts",
+      "mode": "100644",
+      "bytes": 3541,
+      "sha256": "699d391419deb47dbcb8a15f21a8994b3e77a38bc19f1e5f55fdc92d0709f8f8"
+    },
+    {
+      "path": "artifacts/api-server/src/services/localAcceptanceSchemas.test.ts",
+      "mode": "100644",
+      "bytes": 7344,
+      "sha256": "711091bd56ec91212d18058011dd1f9caa140f9a4cd2323db9c7333858adeb1d"
+    },
+    {
+      "path": "artifacts/api-server/src/services/localAcceptanceSchemas.ts",
+      "mode": "100644",
+      "bytes": 7523,
+      "sha256": "b0f9b6cbb26329da0eba4cd5bd4356d612f4d2029865fb6e6961e4a34cd0e8c7"
+    },
+    {
+      "path": "artifacts/api-server/src/services/localAccountAuthority.test.ts",
+      "mode": "100644",
+      "bytes": 11763,
+      "sha256": "de3ba879aefaffc12dd7a9c5cac4f61d013ec96d56306fc420001e9e20472879"
+    },
+    {
+      "path": "artifacts/api-server/src/services/localAccountAuthority.ts",
+      "mode": "100644",
+      "bytes": 7138,
+      "sha256": "e55e641756f13ffb855d25970540724d2af55222941b751c5b649805c7de3fb7"
+    },
+    {
+      "path": "artifacts/api-server/src/services/localApprovalReaders.ts",
+      "mode": "100644",
+      "bytes": 2872,
+      "sha256": "09f6e3ca7b0f922f83399b26e8ebab2047618f2ab6ee7d74e620a7580ae275c4"
+    },
+    {
       "path": "artifacts/api-server/src/services/localHubDocumentWriter.test.ts",
       "mode": "100644",
       "bytes": 4445,
@@ -11435,8 +11483,8 @@
     {
       "path": "artifacts/api-server/src/services/pcmRoundTripContract.ts",
       "mode": "100644",
-      "bytes": 3351,
-      "sha256": "95c627745ad2a05c8e15a19fbd76d6a0375d018b99f44fe17bbf5362f25d7dc7"
+      "bytes": 3534,
+      "sha256": "e91b0d8bc5dfe696ba88354a8786d00252cf1fa96a3264942da29a79dada5f60"
     },
     {
       "path": "artifacts/api-server/src/services/pcmRoundTripSandbox.test.ts",
@@ -11447,8 +11495,8 @@
     {
       "path": "artifacts/api-server/src/services/pcmRoundTripSandbox.ts",
       "mode": "100644",
-      "bytes": 11777,
-      "sha256": "58860e3e42e23759123f00115cb71555689723904c285d98884cd3ece579b86f"
+      "bytes": 11948,
+      "sha256": "41c2e1d507426e728553cb2a35fc9614277a4426c2b94d271ac1bd958975c3c5"
     },
     {
       "path": "artifacts/api-server/src/services/pcmRoundTripVerifier.ts",
@@ -44675,8 +44723,8 @@
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
-      "bytes": 631486,
-      "sha256": "5474bdf35847b555f1acc338aa45f3b044461b4aa80d74c2f05733d403b4892d"
+      "bytes": 631617,
+      "sha256": "e710670c5a30c782a58ac77fa860a82609d3381388cd2f4689e93ca8f551d523"
     },
     {
       "path": "pnpm-workspace.yaml",
@@ -49622,5 +49670,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Unmerged draft PR 44 host PCM integration and default-off source-only browser acceptance launcher; not activated or production qualified"
+  "changeScope": "Unmerged draft PCM host integration with default-off scoped local-account authority, canonical approval stamps and isolated conformance fixtures; not production qualified"
 }

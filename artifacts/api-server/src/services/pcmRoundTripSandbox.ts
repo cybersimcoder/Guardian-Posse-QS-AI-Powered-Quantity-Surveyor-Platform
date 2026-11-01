@@ -27,8 +27,10 @@ export const ROUNDTRIP_BLOCKERS = [
 export class PcmRoundTripSandbox {
   #db: DatabaseSync;
   #readApproval: ApprovalReader;
+  #readHistoricalApproval: ApprovalReader;
   #identity: () => RuntimeIdentity;
-  constructor(directory: string, readApproval: ApprovalReader, identity: () => RuntimeIdentity) {
+  constructor(directory: string, readApproval: ApprovalReader, identity: () => RuntimeIdentity,
+    readHistoricalApproval: ApprovalReader = readApproval) {
     if (!path.isAbsolute(directory)) throw Error("absolute_private_directory_required");
     fs.mkdirSync(directory, { mode: 0o700, recursive: true });
     const stat = fs.lstatSync(directory);
@@ -47,7 +49,8 @@ export class PcmRoundTripSandbox {
         seq INTEGER PRIMARY KEY, job TEXT NOT NULL, payload TEXT NOT NULL,
         previous TEXT NOT NULL, digest TEXT NOT NULL
       );`);
-    this.#readApproval = readApproval; this.#identity = identity;
+    this.#readApproval = readApproval; this.#readHistoricalApproval = readHistoricalApproval;
+    this.#identity = identity;
   }
   close() { this.#db.close(); }
   #row(id: string) { return this.#db.prepare("SELECT * FROM jobs WHERE id=?").get(id) as Row | undefined; }
@@ -215,7 +218,7 @@ export class PcmRoundTripSandbox {
     });
     // Historical approval/chain authentication, not a fresh execution grant.
     // Expiry may have elapsed after a successful run; publication never dispatches.
-    const approval = await this.#readApproval(id, evidence.approvalReference, evidence.jobDigest);
+    const approval = await this.#readHistoricalApproval(id, evidence.approvalReference, evidence.jobDigest);
     if (!approval || hash(approval) !== evidence.approvalDigest)
       throw Error("canonical_approval_evidence_unavailable");
     return evidence;

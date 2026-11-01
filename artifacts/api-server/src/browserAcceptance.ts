@@ -6,6 +6,9 @@
 import type { Express, RequestHandler } from "express";
 import { lstat, realpath } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
+import { createLocalAccountAuthority, rejectLocal } from "./services/localAccountAuthority.js";
+import { localRequestGate } from "./services/localAcceptanceRequest.js";
+import { createLocalApprovalContext, createLocalApprovalReaders } from "./services/localApprovalReaders.js";
 
 export type AcceptanceConfig = {
   origin: string; bind: "127.0.0.1" | "0.0.0.0"; port: number;
@@ -60,7 +63,7 @@ const jobWrite = new RegExp(`^/api/pcm-roundtrip-sandbox/jobs/${uuid}/(?:authori
 export function acceptanceRequestAllowed(method: string, path: string): boolean {
   if (method === "GET") return [
     "/api/healthz", "/api/platform/setup-status", "/api/platform/me",
-    "/api/governance-actions", "/api/governance-actions/",
+    "/api/governance-actions",
     "/api/governance-actions/verify", "/api/governance-actions/export",
   ].includes(path) || jobRead.test(path);
   return method === "POST" && ([
@@ -75,12 +78,12 @@ export function acceptanceFence(config: AcceptanceConfig): RequestHandler {
     // Exact raw path: encoded traversal, extra slashes and prefix aliases are
     // refused, not normalized into the allowlist. Browser uses /api via Vite.
     const path = req.originalUrl.split("?")[0];
-    if (!acceptanceRequestAllowed(req.method, path))
-      return void res.status(404).json({ error: "outside_browser_acceptance_surface" });
     if (req.headers.origin !== undefined && req.headers.origin !== config.origin)
-      return void res.status(403).json({ error: "acceptance_origin_mismatch" });
+      return void rejectLocal(req, res, "request_origin_forbidden");
     if (req.headers["sec-fetch-site"] === "cross-site")
-      return void res.status(403).json({ error: "cross_site_acceptance_refused" });
+      return void rejectLocal(req, res, "request_origin_forbidden");
+    if (!acceptanceRequestAllowed(req.method, path))
+      return void rejectLocal(req, res, "route_unavailable");
     next();
   };
 }
@@ -100,21 +103,24 @@ export function composeAcceptance(config: AcceptanceConfig, bindings: Bindings):
   app.disable("x-powered-by");
   app.set("trust proxy", false);
   app.use(acceptanceFence(config));
-  app.use(bindings.json());
+  // Platform login/setup retains its existing parser and authentication policy.
+  // Protected bodies are parsed only AFTER scoped authentication.
+  app.use((req, res, next) => req.path.startsWith("/api/platform/")
+    ? bindings.json()(req, res, next) : next());
   app.get("/api/healthz", (_req, res) => res.json({
     status: "restricted_acceptance_surface",
-    localPcmBrowserAcceptance: "BLOCKED_AUTH_COMPATIBILITY",
+    localPcmBrowserAcceptance: "SCOPED_ADAPTER_WIRED_NOT_BROWSER_VALIDATED",
     productionReady: false, nativeRtosDispatch: false,
     isabelleEvaluation: false, generatedCodebookCrta: false,
   }));
   app.use("/api", bindings.platform);
-  // The normal application supplies this outer layer. Do not inject verified
-  // claims or exchange platform tokens to bypass the known incompatibility.
+  // Trusted composition selects local authority; no token exchange or global
+  // legacy-verifier relaxation. PCM selects the same dependency internally.
   app.use("/api/governance-actions", bindings.requireAuth, bindings.governance);
   app.use("/api/pcm-roundtrip-sandbox", bindings.pcm); // Already auth + admin.
-  app.use((_req, res) => res.status(404).json({ error: "acceptance_route_not_found" }));
-  app.use((_error: unknown, _req: unknown, res: any, _next: unknown) =>
-    res.status(400).json({ error: "acceptance_request_failed" }));
+  app.use((req, res) => rejectLocal(req, res, "route_unavailable"));
+  app.use((error: any, req: any, res: any, _next: unknown) =>
+    rejectLocal(req, res, error?.type === "entity.too.large" ? "request_too_large" : "request_invalid"));
   return app;
 }
 
@@ -148,17 +154,42 @@ export async function prepareBrowserAcceptance(args: string[] = process.argv.sli
       throw Error("private_socket_and_existing_acceptance_schema_required");
     // Do not import app.ts, index.ts or routes/index.ts. Only this explicit
     // allowlist; no normal initialization, schedulers, seeds, relay or workers.
-    const [express, platform, governance, pcm, security] = await Promise.all([
+    const [express, platform, governance, pcm, core] = await Promise.all([
       import("express"), import("./routes/platform-auth.js"),
       import("./routes/governance-actions.js"), import("./routes/pcm-roundtrip-sandbox.js"),
-      import("./middleware/security.js"),
+      import("./services/pcmRoundTripSandbox.js"),
     ]);
+    // Explicit columns only: passwords and session secrets never enter this reader.
+    const accounts = async (id: string) => {
+      const result = await pool.query(
+        "SELECT id, email, name, role, active FROM public.platform_users WHERE id = $1 LIMIT 1", [id]);
+      return result.rows[0] ?? null;
+    };
+    const auth = createLocalAccountAuthority(process.env.SESSION_SECRET!, accounts);
+    const protectedRequest = express.default.Router();
+    protectedRequest.use(auth, express.default.text({ type: () => true, limit: "16kb" }), localRequestGate);
+    const canonical = await import("./lib/governance-action.js");
+    const readers = createLocalApprovalReaders(async (id, reference, digest) => {
+      return pcm.readCanonicalRoundTripRecord(id, reference, digest);
+    }, accounts);
+    let broker: InstanceType<typeof core.PcmRoundTripSandbox> | undefined;
+    const getBroker = () => {
+      if (!config.pcmEnabled || !config.jobDirectory) throw Error("sandbox_disabled");
+      return broker ??= new core.PcmRoundTripSandbox(
+        config.jobDirectory, readers.live, pcm.roundTripRuntimeIdentity, readers.historical);
+    };
+    const review = governance.createGovernanceActionsRouter({
+      approvalContext: createLocalApprovalContext(id => getBroker().inspect(id)),
+    });
     const app = composeAcceptance(config, {
       app: express.default, json: () => express.default.json({ limit: "16kb" }),
-      platform: platform.default, governance: governance.default,
-      pcm: pcm.default, requireAuth: security.requireAuth,
+      platform: platform.default, governance: review,
+      pcm: pcm.createPcmRoundTripRouter({ broker: getBroker, intake: canonical.appendGovernanceAction,
+        authenticate: protectedRequest }), requireAuth: protectedRequest,
     });
-    return { app, config, close: () => pool.end() };
+    return { app, config, close: async () => {
+      try { broker?.close(); } finally { await pool.end(); }
+    } };
   } catch (error) {
     await pool.end();
     throw error;

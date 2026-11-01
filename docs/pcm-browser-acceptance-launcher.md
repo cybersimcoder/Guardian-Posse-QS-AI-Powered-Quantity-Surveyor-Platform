@@ -2,17 +2,20 @@
 
 This entry point is separate from `src/index.ts`, `src/app.ts` and
 `src/routes/index.ts`. It is not added to normal dev/start scripts or deployment.
-**No services were started to prepare it.** No authentication policy, token
-format, role mapping, existing route middleware or NC2 allowlist is changed.
+**No services were started to prepare it.** Normal application authentication,
+token format, role mapping and NC2 allowlist remain unchanged. Only this explicit
+composition selects the scoped compatibility adapter described in
+[local-account acceptance](pcm-local-account-acceptance.md).
 
 ## What it deliberately does not do
 
 - Start PostgreSQL, Vite, native workers, schedulers, Pi/device tools or services.
 - Create/migrate/seed tables, install dependencies, launch child processes,
   contact an external verifier or start Isabelle/proof evaluators.
-- Turn platform login tokens into legacy administrator sessions or inject
-  verified claims. Local password sign-in → PCM remains
-  `BLOCKED_AUTH_COMPATIBILITY`; health metadata states that explicitly.
+- Exchange platform login tokens for legacy sessions. The scoped adapter
+  independently verifies password-session claims, reads the current account,
+  and creates request-local compatibility fields only after authorization.
+  Health reports `SCOPED_ADAPTER_WIRED_NOT_BROWSER_VALIDATED`, not a browser pass.
 - Supply OS confinement, independent receipt authentication, generated-codebook
   CRTA qualification, production readiness or authorization to deploy/merge.
 
@@ -81,7 +84,7 @@ authorization where applicable.
   authorize/run/revoke/publish-evidence.
 
 The actual existing routers are mounted unchanged. Canonical review retains
-the actual outer `requireAuth` layer; PCM retains its own authentication and
+the selected outer authentication layer; PCM selects the same scoped dependency internally and
 administrator middleware. Other platform operations, Mac-owner handoffs,
 login-free operator sessions, invites, device routes, hub restarts and proof
 routes are not exposed. Dependencies are imported only after opt-in/custody/DB
@@ -91,7 +94,7 @@ state but do not call the normal application startup or schedulers.
 ## Validation and remaining gates
 
 Source-only tests cover cold imports, default refusal, configuration gates,
-transport allowlisting, preserved middleware composition and blocked readiness
+transport allowlisting, scoped middleware composition and unvalidated readiness
 metadata. They use in-memory composition and deny connections/listening/process
 launches; they do not start the API, frontend or database.
 
@@ -101,8 +104,8 @@ pnpm --filter @workspace/api-server exec vitest run src/browserAcceptance.test.t
 
 An authorized live preparation/listen/shutdown, exact existing schema
 compatibility, real sign-in, role enforcement, and the full browser workflow
-remain **NOT_RUN**. The known platform-token/PCM-session mismatch must be
-resolved separately before an end-to-end browser pass can be claimed.
+remain **NOT_RUN**. The source adapter and in-memory fixture checks do not
+establish a real browser pass or cross-store revocation serialization.
 
 On future shutdown, stop the acceptance HTTP server and pool, preserve selected
 redacted evidence, and separately stop/remove the database and frontend through

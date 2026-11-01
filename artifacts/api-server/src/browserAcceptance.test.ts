@@ -116,7 +116,7 @@ describe("source-only browser acceptance launcher — no services or providers",
       { setHeader: vi.fn() } as any, next);
     expect(next).toHaveBeenCalledOnce(); // Transport allowlist is NOT authentication.
   });
-  it("preserves actual auth composition and marks local PCM compatibility blocked", () => {
+  it("uses selected auth composition but never claims browser validation", () => {
     const app: any = { disable: vi.fn(), set: vi.fn(), use: vi.fn(), get: vi.fn() };
     const platform = vi.fn(), governance = vi.fn(), pcm = vi.fn(), requireAuth = vi.fn();
     composeAcceptance(acceptanceConfig(env(), args), {
@@ -127,7 +127,7 @@ describe("source-only browser acceptance launcher — no services or providers",
     const res = { json: vi.fn() };
     app.get.mock.calls[0][1]({}, res);
     expect(res.json.mock.calls[0][0]).toMatchObject({
-      localPcmBrowserAcceptance: "BLOCKED_AUTH_COMPATIBILITY", productionReady: false,
+      localPcmBrowserAcceptance: "SCOPED_ADAPTER_WIRED_NOT_BROWSER_VALIDATED", productionReady: false,
     });
   });
   it("has an explicit narrow dynamic-import list, with no normal application bootstrap", () => {
@@ -136,7 +136,7 @@ describe("source-only browser acceptance launcher — no services or providers",
     expect(imports.sort()).toEqual([
       "@workspace/db", "express",
       "./routes/platform-auth.js", "./routes/governance-actions.js",
-      "./routes/pcm-roundtrip-sandbox.js", "./middleware/security.js",
+      "./routes/pcm-roundtrip-sandbox.js", "./services/pcmRoundTripSandbox.js", "./lib/governance-action.js",
     ].sort());
     expect(source).toContain('new URL("../scripts/guardian-governor-test-isolation.ts", import.meta.url)');
   });

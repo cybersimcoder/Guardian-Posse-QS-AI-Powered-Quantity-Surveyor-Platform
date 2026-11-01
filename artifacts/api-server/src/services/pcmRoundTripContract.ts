@@ -4,6 +4,7 @@
  */
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { authorityStamp } from "./localAccountAuthority.js";
 
 export function canonical(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
@@ -40,6 +41,8 @@ export const approvalSchema = z.object({
   reference: z.string().min(1).max(200),
   approver: z.string().min(1).max(160), jobDigest: digest,
   decidedAt: z.number().int().nonnegative(), expiresAt: z.number().int().positive(),
+  // Separately versioned local stamp; legacy composition remains unstamped.
+  localAuthority: authorityStamp.optional(),
 }).strict();
 export type VerifiedApproval = z.infer<typeof approvalSchema>;
 /** Server composition capability, NEVER populated from a request body. */
