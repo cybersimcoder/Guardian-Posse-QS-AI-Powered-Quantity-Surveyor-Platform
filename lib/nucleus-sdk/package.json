@@ -6,6 +6,7 @@
   "main": "dist/index.js",
   "exports": {
     ".": "./dist/index.js",
+    "./nc2": "./dist/nc2Binary.js",
     "./path-c": "./src/pathCProtocol.ts"
   },
   "bin": {
