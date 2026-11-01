@@ -193,4 +193,31 @@ export class PcmRoundTripSandbox {
       nativeRtosDispatch: false, productionReady: false, blockers: ROUNDTRIP_BLOCKERS,
     };
   }
+  /** Digest-only publication material; never exposes selected/encoded input. */
+  async verifiedEvidence(id: string) {
+    const evidence = this.#transaction(() => {
+      const row = this.#row(id);
+      if (!row || row.state !== "VERIFIED" || !row.approval || !row.receipt)
+        throw Error("verified_result_required");
+      const job = jobSchema.parse(JSON.parse(row.job));
+      const approval = approvalSchema.parse(JSON.parse(row.approval));
+      const admission = this.#events().find(event =>
+        event.job === id && (JSON.parse(event.payload) as Row).state === "SPENT");
+      if (!admission) throw Error("admission_evidence_required");
+      const verification = verifyRoundTrip(job, approval, admission.digest, JSON.parse(row.receipt));
+      return {
+        job, jobDigest: hash(job), receiptDigest: verification.receiptDigest,
+        admissionDigest: admission.digest, approvalDigest: hash(approval),
+        approvalReference: approval.reference, approver: approval.approver,
+        classification: "HOST_COMPONENT_LOCAL_INTEGRITY_ONLY" as const,
+        productionReady: false,
+      };
+    });
+    // Historical approval/chain authentication, not a fresh execution grant.
+    // Expiry may have elapsed after a successful run; publication never dispatches.
+    const approval = await this.#readApproval(id, evidence.approvalReference, evidence.jobDigest);
+    if (!approval || hash(approval) !== evidence.approvalDigest)
+      throw Error("canonical_approval_evidence_unavailable");
+    return evidence;
+  }
 }

@@ -115,6 +115,42 @@ export function createPcmRoundTripRouter(deps: Dependencies) {
     try { return res.json({ status: deps.broker().revoke(String(req.params.id)) }); }
     catch { return res.status(503).json({ error: "sandbox_unavailable" }); }
   });
+  router.post("/jobs/:id/publish-evidence", async (req, res) => {
+    if (!idSchema.safeParse(req.params.id).success || !emptySchema.safeParse(req.body).success)
+      return res.status(400).json({ error: "invalid_request" });
+    try {
+      // Revalidates retained evidence only. This path can never call run().
+      const evidence = await deps.broker().verifiedEvidence(String(req.params.id));
+      const requestId = `pcm-host:${evidence.job.id}:evidence`;
+      const result = await deps.intake({
+        actionId: evidence.job.id, requestId,
+        agent: "pcm-host-roundtrip-sandbox", actor: getUserEmail(req)!,
+        actionType: evidence.job.operation, target: evidence.job.target,
+        phase: "evidence", decision: "allowed", outcome: "executed",
+        approvalRequired: true, approvalSatisfied: true,
+        approver: evidence.approver,
+        // The canonical authorization remains the approver source of truth.
+        replayReferences: [evidence.approvalReference],
+        payloadHashes: { pcmJob: evidence.jobDigest },
+        evidenceHashes: [evidence.receiptDigest, evidence.admissionDigest, evidence.approvalDigest],
+        receiptIds: [evidence.job.id, evidence.receiptDigest],
+        context: { classification: evidence.classification, productionReady: false,
+          nativeRtosDispatch: false, kernelChecked: false, generatedCodebookCrta: false,
+          independentReceiptAuthentication: false },
+      });
+      if (!result.rowId || result.envelope?.actionId !== evidence.job.id ||
+          result.envelope.phase !== "evidence" || result.envelope.requestId !== requestId ||
+          result.envelope.payloadHashes.pcmJob !== evidence.jobDigest ||
+          !result.envelope.evidenceHashes.includes(evidence.receiptDigest))
+        return res.status(503).json({ error: "publication_unconfirmed",
+        executionRetryAllowed: false, next: "Inspect canonical evidence history; never rerun the job." });
+      return res.json({ canonicalReceiptId: result.rowId, reference: requestId,
+        receiptDigest: evidence.receiptDigest, replayed: result.replayed,
+        productionReady: false, executionRetryAllowed: false });
+    } catch {
+      return res.status(409).json({ error: "verified_evidence_not_publishable", executionRetryAllowed: false });
+    }
+  });
   return router;
 }
 export default createPcmRoundTripRouter({ broker: defaultBroker, intake: appendGovernanceAction });

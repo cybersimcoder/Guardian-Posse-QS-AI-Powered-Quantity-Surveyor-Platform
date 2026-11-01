@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "eb0fe41a5c206bbbd6e30698b44cfe46d6cedf55",
+  "workspaceCommit": "c5b9523598e2fe730064e017cc470891bc5c4a90",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "8a6d6d3a37ff5a46f2070ec23d3d5536f3621e40b82f02c0a1726c27db81ddc2",
+  "inventorySha256": "858401c50366580f3c432e8e36d84dab4db78d30096964ba965ee55a431b3dcf",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1591,6 +1591,12 @@
       "mode": "100644",
       "bytes": 733,
       "sha256": "4337fad009043cd28d7c9e33d156cf62d85b563f531e30e5bac420eda160cde2"
+    },
+    {
+      "path": "artifacts/api-server/scripts/test-pcm-canonical-postgres.sh",
+      "mode": "100644",
+      "bytes": 2560,
+      "sha256": "21699f4caee8ee8e1ead06844c3c7a64f9cd724c50086bf3004f60dca1a1b20b"
     },
     {
       "path": "artifacts/api-server/scripts/test-with-ephemeral-db.sh",
@@ -6765,16 +6771,22 @@
       "sha256": "fd6f1a6571778546590d0c99ef8978510eaacb8ffdddd02c2dd28eae0c3b7951"
     },
     {
+      "path": "artifacts/api-server/src/routes/pcm-roundtrip-sandbox.postgres.integration.test.ts",
+      "mode": "100644",
+      "bytes": 7731,
+      "sha256": "621de483dd099bb707f7318438ff36c5d6361a6564a853abb2a7666d0933a770"
+    },
+    {
       "path": "artifacts/api-server/src/routes/pcm-roundtrip-sandbox.test.ts",
       "mode": "100644",
-      "bytes": 9590,
-      "sha256": "1721f6234b6bb28d935c3e9a7c0c0c01cc6a71b774578ffb85f8c21c3b28bc9c"
+      "bytes": 12254,
+      "sha256": "bb6b59c8c84f4c875cb6ba0992a90af8833f50b4169894942a8249d6286f6ad5"
     },
     {
       "path": "artifacts/api-server/src/routes/pcm-roundtrip-sandbox.ts",
       "mode": "100644",
-      "bytes": 6458,
-      "sha256": "19820110ec5eed7b886a1256961bfebc1974d88a22816db6d3fa9e66892266a8"
+      "bytes": 8758,
+      "sha256": "4b9a4215baaf17e16081c3bc3f172f583f6128950d8f918056bc20e8aa880df5"
     },
     {
       "path": "artifacts/api-server/src/routes/pentest-pi.archive-authorization.test.ts",
@@ -11417,8 +11429,8 @@
     {
       "path": "artifacts/api-server/src/services/pcmRoundTripSandbox.ts",
       "mode": "100644",
-      "bytes": 10241,
-      "sha256": "80ab47efe673bfa4cf45ccbd600d68ec1cee37881f0ec00738a88f8664e04e10"
+      "bytes": 11777,
+      "sha256": "58860e3e42e23759123f00115cb71555689723904c285d98884cd3ece579b86f"
     },
     {
       "path": "artifacts/api-server/src/services/pcmRoundTripVerifier.ts",
@@ -16935,6 +16947,18 @@
       "sha256": "79b8c3135fc6531f05dd15c88333fcc5c7a78393a4b7902def96a2a504371557"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/PcmRoundTripOversight.test.tsx",
+      "mode": "100644",
+      "bytes": 5475,
+      "sha256": "beb303eb6b1142734e07e88b38368c0ba437f0b7a0ea92a9e74a121e9bd1cc41"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/PcmRoundTripOversight.tsx",
+      "mode": "100644",
+      "bytes": 9786,
+      "sha256": "be299dcb1e792847f377729853387141cb3089f6c1fb3a18c99486163959c69b"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/PhaseRelevantCard.tsx",
       "mode": "100644",
       "bytes": 6309,
@@ -20657,8 +20681,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/GovernanceOperations.tsx",
       "mode": "100644",
-      "bytes": 23845,
-      "sha256": "6cd77161026b4443452e536182343ff074c1918ac817f798d25b065e187bb334"
+      "bytes": 24344,
+      "sha256": "04d1d6ab2ff448d9c1b371d1145df50fa15a077b688694baaebe6752bd5d65af"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/GovernanceRiskComplianceHub.tsx",
@@ -22039,6 +22063,12 @@
       "mode": "100644",
       "bytes": 214,
       "sha256": "90fd6396bb86eff68f60497899930be3709ee2ac8d1c4620df2400e8fd420588"
+    },
+    {
+      "path": "artifacts/guardian-qs/tsconfig.pcm-check.json",
+      "mode": "100644",
+      "bytes": 246,
+      "sha256": "37eeff8b8e21d81acf51ba54dc5c3eb71b604d83b3047a0f5b610c53f34f7b15"
     },
     {
       "path": "artifacts/guardian-qs/tsconfig.telemetry.json",
@@ -49574,5 +49604,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Unmerged PCM host-roundtrip sandbox integration of PRs 42 and 43; native, proof and production acceptance remain blocked"
+  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
 }

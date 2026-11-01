@@ -21,10 +21,10 @@ not enabled for this work.
 | Task | Implemented source | Focused evidence | Explicit limit |
 |---|---|---|---|
 | 1. Exact job and integration baseline | `pcmRoundTripContract.ts`; independent `gp.pcm.host-roundtrip.job.v1` | Strict fields, changed policy/operation/parameters/limits, input bounds and runtime identity tests | Source-run host profile only; not complete supply-chain attestation |
-| 2. Human decision → PCM admission | `pcm-roundtrip-sandbox.ts`; existing session/admin middleware, canonical action intake and approval-reference lookup | Genuine API JWT middleware invocation; canonical DB lookup/chain **fixtures**; forged/non-admin/self-asserted/missing/expired approval tests | No live PostgreSQL approval transaction or real human UI session exercised |
+| 2. Human decision → PCM admission | `pcm-roundtrip-sandbox.ts`; existing session/admin middleware, canonical action intake and approval-reference lookup | Genuine API JWT middleware invocation; canonical DB lookup/chain **fixtures**; opt-in real PostgreSQL integration specifications | PostgreSQL suite is NOT_RUN until disposable-database approval; no real human UI session exercised |
 | 3. Durable single-use dispatch | `pcmRoundTripSandbox.ts`; SQLite immediate transaction, spend-before-component, private fixed entry | Two broker instances, revoke-during-refresh, replay, reopen, injected uncertain failure and retained-SPENT fixture | Same-process component entry; no OS isolation, native permit, physical worker or resource supervisor qualification |
 | 4. Bound result and independent verification | `pcmRoundTripVerifier.ts`; strict receipt and separate re-decode | Actual maintained NC2 encode/decode, raw passthrough, mismatched receipt/admission/artifact rejection | Independent computation, **not independent receipt authentication**, not generated-codebook/CRTA |
-| 5. Oversight lifecycle and denial visibility | Authenticated `GET /api/pcm-roundtrip-sandbox/jobs/:id` read model, timeline and blocker list | Request → approve → SPENT → VERIFIED; REVOKED/UNKNOWN; default-off/production/deployment refusal | API read model only; no new GUI controls or live-service recovery |
+| 5. Oversight lifecycle and denial visibility | Authenticated read model and `PcmRoundTripOversight` in Governance Operations | Mocked-API UI cases for explicit request/review/approve/run/publish, digest substitution, unknown chain, lost response and stale selection | Component tests are not a live browser/human approval session; no live-service recovery |
 
 Source paths above are under `artifacts/api-server/src/services`, except
 `pcm-roundtrip-sandbox.ts` under `src/routes`.
@@ -101,6 +101,38 @@ classification is always `HOST_COMPONENT_LOCAL_INTEGRITY_ONLY`, with native RTOS
 kernel proof, generated-codebook/CRTA and production readiness all `false`.
 It makes no compression-savings claim; receipt overhead may outweigh compression.
 
+## Canonical terminal evidence and GUI follow-up
+
+Governance Operations (`/guardian-qs/governance-operations` in the sibling-app
+layout) now includes PCM host oversight. An operator can explicitly create a
+request from a **public synthetic host fixture**, inspect all bound job fields
+and digests, acknowledge review, record canonical approval and bind its reference.
+Execution is a **separate button**: approving never automatically runs a job.
+The checkbox is only UI review acknowledgement, never server authority.
+The generic approval button is hidden for PCM jobs so their exact-job panel is
+used instead. Existing non-PCM approval behavior is unchanged.
+
+Unknown/broken canonical chain, local integrity failure, expiry and uncertain
+states disable applicable controls. A lost run response immediately leaves
+the panel in `UNKNOWN`, with execution disabled until an explicit refresh
+establishes server state. Delayed responses from an old selection are ignored.
+There are no automatic execution retries, service-restart controls, installers,
+proof buttons or native-device operations in this panel. Backend flags are not
+activated by visiting it.
+
+`POST /api/pcm-roundtrip-sandbox/jobs/<id>/publish-evidence` accepts only `{}`.
+It rechecks the retained local snapshot chain, exact admission, approval and
+receipt, independently re-decodes the artifact, and re-resolves the original
+canonical approval/chain. Historical approval expiry does not authorize new
+execution but does not erase a completed run's verifiable evidence.
+Publication uses the existing canonical append operation and a deterministic
+`pcm-host:<id>:evidence` idempotency reference. It publishes **digests only**,
+with host-only classification and false native/proof/CRTA/readiness flags.
+It never calls dispatch or the encoder. Missing or inconsistent publication
+confirmation must be inspected in canonical history; it does not refund spend
+or authorize execution retry. Canonical chain HMAC is still not independently
+authenticated receipt/receiver acceptance.
+
 ## Operator flow (documentation only; not activated in this task)
 
 These routes exist only behind the existing authenticated administrator
@@ -143,6 +175,10 @@ pnpm --filter @workspace/api-server exec tsc --noEmit --target ES2022 \
   --skipLibCheck --types node \
   src/services/pcmRoundTripContract.ts src/services/pcmRoundTripSandbox.ts \
   src/services/pcmRoundTripVerifier.ts src/services/pcmRoundTripSandbox.test.ts
+pnpm --filter @workspace/guardian-qs exec vitest run \
+  src/components/PcmRoundTripOversight.test.tsx \
+  src/pages/__tests__/GovernanceOperations.smoke.test.tsx --maxWorkers=1
+pnpm --filter @workspace/guardian-qs exec tsc -p tsconfig.pcm-check.json --noEmit
 ```
 
 These tests use temporary private SQLite files, selected synthetic input,
@@ -152,6 +188,39 @@ PostgreSQL authority. Process launch/network APIs are denied by test tripwires;
 these are regression guards, **not a hostile-code confinement proof**.
 The canonical adapter's record/chain responses are mocked and clearly separated
 from the genuine JWT middleware and actual codec observations.
+
+### Separately approved disposable PostgreSQL acceptance
+
+The source now includes three real canonical-store integration cases in
+`pcm-roundtrip-sandbox.postgres.integration.test.ts`. They are disabled by
+default and **not counted as passing** in restricted verification. They specify:
+
+1. Actual canonical intake → signed API-session middleware → canonical approval
+   record → bound admission → actual host NC2 → reverified, idempotent canonical
+   terminal digest receipt.
+2. Local revocation after actual canonical approval denies dispatch.
+3. Tampering with an actual canonical approval denies dispatch before spend.
+
+These are still **synthetic test operators**, not evidence that a human performed
+the review. No HTTP listener, native executor or proof evaluator is involved.
+
+Only after explicit authorization for a disposable test database:
+
+```sh
+bash artifacts/api-server/scripts/test-pcm-canonical-postgres.sh \
+  --allow-disposable-postgres
+```
+
+The runner refuses missing opt-in, clears ordinary application environment,
+uses an existing unprivileged account when launched as root, starts only a
+private Unix-socket PostgreSQL cluster and tears it down on exit. It installs
+nothing. Filesystem marker and connected-server data-directory/database
+identity checks precede every test schema write. Only the audit table is
+provisioned in that disposable cluster; the actual canonical implementation
+is used, not a replacement store. Test signing material is generated in memory,
+never printed or reused as deployment configuration. If cleanup fails, stop
+and inspect the retained private cluster rather than claiming isolation or
+successful teardown.
 
 No proof, native worker, hardware/device command, installer, network-dependent
 evaluation, live human session or service activation is part of these commands.
@@ -172,8 +241,8 @@ not new end-to-end acceptance.
   and source-to-delivered-binary authenticity.
 - Real required Isabelle evaluation, exact theory/session/toolchain/result
   binding and its own selected-profile completion gate.
-- Authenticated human/UI approval round trip against the canonical store and
-  reviewed oversight UI integration.
+- Actual execution of the opt-in canonical-store suite, browser verification
+  of the oversight UI, and a real authenticated human approval round trip.
 
 All are explicit blockers, not implicit passes from CI. No merge or deployment
 is authorized or performed by this integration.

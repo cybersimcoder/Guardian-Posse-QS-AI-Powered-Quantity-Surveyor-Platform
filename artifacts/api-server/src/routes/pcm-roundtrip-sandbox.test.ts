@@ -124,6 +124,43 @@ describe("default-off PCM sandbox route composition", () => {
     const id = f.intake.mock.calls[0][0].actionId;
     expect(f.core.inspect(id)?.state).toBe("REVOKED");
   });
+  it("publishes only reverified digest evidence; replay does not execute the codec", async () => {
+    const f = fixture();
+    const created = f.core.request("admin@example.invalid", Buffer.from("public fixture".repeat(40)).toString("base64"));
+    const reference = `operator-approval:${created.job.id}`;
+    f.approvals.set(reference, { reference, approver: "reviewer@example.invalid", jobDigest: created.digest,
+      decidedAt: Date.now(), expiresAt: Date.now() + 60_000 });
+    expect((await invoke(f.router, "post", "/jobs/:id/publish-evidence", {}, f.token, created.job.id)).status).toBe(409);
+    await f.core.authorize(created.job.id, reference); await f.core.run(created.job.id);
+    const run = vi.spyOn(f.core, "run");
+    f.intake.mockImplementation(async input => ({ rowId: 42, envelope: input, replayed: true }));
+    for (let i = 0; i < 2; i++) {
+      const response = await invoke(f.router, "post", "/jobs/:id/publish-evidence", {}, f.token, created.job.id);
+      expect(response.status).toBe(200);
+      expect(response.value).toMatchObject({ canonicalReceiptId: 42, executionRetryAllowed: false, productionReady: false });
+    }
+    const payload = f.intake.mock.calls[0][0];
+    expect(payload).toMatchObject({ phase: "evidence", approver: "reviewer@example.invalid",
+      replayReferences: [reference], payloadHashes: { pcmJob: created.digest } });
+    expect(JSON.stringify(payload)).not.toContain("encodedBase64");
+    expect(JSON.stringify(payload)).not.toContain("inputBase64");
+    expect(run).not.toHaveBeenCalled();
+    f.approvals.clear();
+    expect((await invoke(f.router, "post", "/jobs/:id/publish-evidence", {}, f.token, created.job.id)).status).toBe(409);
+    expect(run).not.toHaveBeenCalled();
+  });
+  it("keeps a verified result non-retryable when canonical publication is unavailable", async () => {
+    const f = fixture(), created = f.core.request("admin@example.invalid", "YQ==");
+    const reference = `operator-approval:${created.job.id}`;
+    f.approvals.set(reference, { reference, approver: "reviewer@example.invalid", jobDigest: created.digest,
+      decidedAt: Date.now(), expiresAt: Date.now() + 60_000 });
+    await f.core.authorize(created.job.id, reference); await f.core.run(created.job.id);
+    f.intake.mockResolvedValue({ rowId: null });
+    const response = await invoke(f.router, "post", "/jobs/:id/publish-evidence", {}, f.token, created.job.id);
+    expect(response.status).toBe(503); expect(response.value.executionRetryAllowed).toBe(false);
+    expect(f.core.inspect(created.job.id)?.state).toBe("VERIFIED");
+    await expect(f.core.run(created.job.id)).rejects.toThrow("authority_denied");
+  });
   it("rejects extra dispatch fields and malformed job identifiers", async () => {
     const f = fixture();
     expect((await invoke(f.router, "post", "/jobs/:id/run", { permit: "fake" }, f.token, "not-a-uuid")).status).toBe(400);
