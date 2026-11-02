@@ -490,6 +490,14 @@ Next the existing external GP_RTOS release authority must sign the exact archive
 The existing `scripts/sign-gp-rtos-release.sh` is Linux-media-specific: do not call
 it on a Mac archive or relabel Linux media.
 
+An existing native build/signing process was operator-reported, but its Mac
+artifact coverage and trust pins have not been inspected. Preserve that process.
+The helper below is an optional reference implementation, not an approved
+replacement. The existing release authority must explicitly review and approve
+its integration before use. If the established process already produces the
+required archive and detached signature, use that process and verify its outputs
+under WI-RTOS-02 instead.
+
 **Publisher host, not the customer installation:** transfer only the approved
 archive and its independently reviewed SHA-256 to the existing release authority.
 Keep the dedicated release private key there; never move it into Replit or the
