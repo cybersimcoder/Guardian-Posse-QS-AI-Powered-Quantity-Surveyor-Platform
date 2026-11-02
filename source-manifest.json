@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "0f0c1cd52597b0d27df80d766fea77fe081e540c",
+  "workspaceCommit": "b8f8f80c59a5556c8fe5b40a92c60a171ff2fdc6",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "b55d3d12ede12ce4561b28b51f56a629af8c1d79d9111d429d4f98b77ccabd2c",
+  "inventorySha256": "6fefea46c01a3b484e5864c43915ad3e35957c5e541eab7918399ba430d0ce25",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -15809,14 +15809,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/FullHubInstallFlow.test.tsx",
       "mode": "100644",
-      "bytes": 6807,
-      "sha256": "df99ccc8a2fa56e72972a6ee7ae5d9b0be748c18dc687d32fe1315a4faf25a13"
+      "bytes": 7064,
+      "sha256": "c6f785b3887612c53253a46b8dd1204c6e3806d7cfa0c9790198ed1cfe118d45"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/FullHubOperationsGuide.test.tsx",
       "mode": "100644",
-      "bytes": 2889,
-      "sha256": "fa6aab616498bf5d2d2824a3ca924ee458ff70a09ea053d4f8f5fa31c20b53b6"
+      "bytes": 2999,
+      "sha256": "2875486c0bf8e706f1810289c76844990959d333af38f532bd6d4775dd92e164"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GenerateClaimModal.smoke.test.tsx",
@@ -16433,14 +16433,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/FullHubInstallFlow.tsx",
       "mode": "100644",
-      "bytes": 8873,
-      "sha256": "0370211f2e8310c08383a0dd1c33787dea55e3446e1027682df52af4e925e328"
+      "bytes": 10546,
+      "sha256": "e7e7adeda391963ec6314a5cee8d9fdc13cce0534605c40d7d803002e4a3adf6"
     },
     {
       "path": "artifacts/guardian-qs/src/components/FullHubOperationsGuide.tsx",
       "mode": "100644",
-      "bytes": 21776,
-      "sha256": "32f9562bdc138357470371c9d1e5691a6b295d819d17c652e1012185990c1f5a"
+      "bytes": 22270,
+      "sha256": "faaa36dfdbbc907b74f75ed9e7321fa91fc421e71233201b39cb690d2ff91c04"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GenerateClaimModal.tsx",
@@ -16571,14 +16571,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/InstallationStart.test.tsx",
       "mode": "100644",
-      "bytes": 3112,
-      "sha256": "78fb7046958c38a831e539456eced8a08846cd3dd7fb17825bcf182753697e44"
+      "bytes": 3390,
+      "sha256": "612cee2bd34cbe6165fbbb683eabc8d7732778017d6f52429c36023b04c3e095"
     },
     {
       "path": "artifacts/guardian-qs/src/components/InstallationStart.tsx",
       "mode": "100644",
-      "bytes": 10845,
-      "sha256": "05bdcd2d06d8ba640d792d4116614643973f93d178cfd32846dd01b74c55b00e"
+      "bytes": 12326,
+      "sha256": "bcb4c6715ab0ba4af63e20f3ef5f16e19d3ad713c5ff58d6578e8c7daa17527f"
     },
     {
       "path": "artifacts/guardian-qs/src/components/KevAlertBanner.tsx",
@@ -18127,6 +18127,18 @@
       "mode": "100644",
       "bytes": 921,
       "sha256": "6aa68a13c8c9713f1ce67166b5e54e6bfcbd3d194a88505314c107b61cb9dacc"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/hubInstallationCopy.test.ts",
+      "mode": "100644",
+      "bytes": 1823,
+      "sha256": "529d25533f1a79e4ed7a4b121a65978e7b009deb9a0d2dfe28fe09b1e4e00ddc"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/hubInstallationCopy.ts",
+      "mode": "100644",
+      "bytes": 1440,
+      "sha256": "433ddf7e236be44b7d5bdf91456076c7e2342adcdcb763ffa5c530485dc269a5"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/hubToken.ts",
@@ -37781,8 +37793,8 @@
     {
       "path": "docs/offline-edition/README.md",
       "mode": "100644",
-      "bytes": 22904,
-      "sha256": "5a9687f30829786b9d99cade10d22293f92a841e0642769c44747430dbd6a01d"
+      "bytes": 22991,
+      "sha256": "d719816228029966649c898e3b92ca34832386648d98886b86f1c445e28c37f8"
     },
     {
       "path": "docs/offline-edition/SOVEREIGN_PI1_GPRTOS_INSTALLATION.md",
@@ -38077,6 +38089,18 @@
       "mode": "100644",
       "bytes": 22820,
       "sha256": "6c477ece17462bf52d0a670e686b4d0b221c3526815db7bd4999137440cb08e9"
+    },
+    {
+      "path": "INSTALL-LOCAL.md",
+      "mode": "100644",
+      "bytes": 27486,
+      "sha256": "62ad89f35b479bc2d64e0d9a22f9ef3add17f7cef4f1ee0b9c33328283e175af"
+    },
+    {
+      "path": "INSTALL.md",
+      "mode": "100644",
+      "bytes": 4030,
+      "sha256": "9b7ee7744d8f1880532d3b4dcd7c3dfb826ec37445a7828169b5eec57cf78dc8"
     },
     {
       "path": "integrations/gp-relay-read-receiver/kojie_readonly_relay.py",
@@ -45737,8 +45761,8 @@
     {
       "path": "scripts/offline/HUB-INSTALLATION-RUNBOOK.md",
       "mode": "100644",
-      "bytes": 22182,
-      "sha256": "d2d22194b87aa0872556b97e8e861779b868b64097a63d87cfd3ef295fda23b6"
+      "bytes": 23287,
+      "sha256": "0d6f557023dab1d357c53b7bb141ca89c437db6a2ccb12058dbd35d1413437f3"
     },
     {
       "path": "scripts/offline/hub-lifecycle.mjs",
@@ -46583,8 +46607,8 @@
     {
       "path": "scripts/offline/production-repository/export-source.mjs",
       "mode": "100644",
-      "bytes": 9504,
-      "sha256": "1a4d473b9c5cb2ca4e96943099d00b266779afb8cba307659fd3c26401d8549a"
+      "bytes": 9538,
+      "sha256": "8c08790dbefd3f09c5a3a925cd5174fbbf49dd5f3a46da6ea50c2cd93e609366"
     },
     {
       "path": "scripts/offline/production-repository/export-source.test.mjs",
@@ -47231,8 +47255,8 @@
     {
       "path": "scripts/offline/test-live-branch-install-guide.mjs",
       "mode": "100644",
-      "bytes": 4747,
-      "sha256": "c0b90ccfed12bb4f68ed02a1c7e454339df9b5cf0f15dfba144485a799f858e7"
+      "bytes": 6148,
+      "sha256": "d5f5119af201c93ab174755ae58565e9f7dc58b0a3d93fab9ba49491d9a90bb6"
     },
     {
       "path": "scripts/offline/test-local-hub-auth.cjs",
@@ -49472,5 +49496,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Live master Hub installation documentation and isolated procedure regression tests; existing live installer/runtime bytes preserved"
+  "changeScope": "Align Hub setup copy and guarded command examples to pinned live-master process; preserve live runtime and installer safeguards; public runbook outputs retain source-policy boundary"
 }

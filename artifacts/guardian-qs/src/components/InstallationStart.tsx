@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { hubInstallCommands, hubSourceRepository } from "@/lib/hubInstallationCopy";
 
 type Platform = "macbook" | "desktop" | "windows" | "linux";
 
@@ -48,17 +49,28 @@ function MacGuide() {
         Approve native macOS prompts when asked. Target installation and acceptance are still required.
       </p>
       <p className="text-xs text-amber-200">{RUN_NOTE}</p>
+      <p className="text-xs text-slate-300" data-testid="install-live-source">
+        Source: <code>{hubSourceRepository}</code>, protected <code>master</code>.
+        Review GitHub checks and approve an exact commit, then download into the new,
+        unoccupied <code>$HOME/GuardianPosseHub-fresh</code> folder using the numbered guide below.
+        Set GP_SOURCE_ROOT and GP_APPROVED_COMMIT through that procedure before copying installation commands.
+        A new folder on a working Mac is not a fresh-machine installation.
+      </p>
       <div className="grid gap-4 md:grid-cols-2">
         <section className="space-y-3 rounded-xl border border-slate-800 p-4" data-testid="install-online">
           <h4 className="text-sm font-bold text-slate-100">Online installation</h4>
           <ol className="list-decimal space-y-3 pl-5 text-xs text-slate-300">
-            <li>Stage the approved complete source and confirm the target, approval and recovery evidence.</li>
-            <li>From the source root run:
-              <div className="mt-1"><Cmd label="Online full Hub" text="bash scripts/offline/install.sh" /></div>
-              <p className="mt-1 text-xs text-slate-400">A fresh Mac checkout selects the full Hub automatically. Existing configured installs are preserved; do not uninstall to repair missing telemetry.</p>
+            <li>Stage the approved complete source and confirm the target, approval and recovery evidence. These commands perform installation; they are not previews.</li>
+            <li>Fresh Mac only:
+              <div className="mt-1"><Cmd label="Fresh online full Hub" text={hubInstallCommands.freshOnline} /></div>
+              <p className="mt-1 text-xs text-slate-400">The exact clean commit and all Hub platforms are required. Do not uninstall to repair missing telemetry.</p>
+            </li>
+            <li>Existing Hub only, after a tested backup/isolated restore, approved downtime and scoped stop:
+              <div className="mt-1"><Cmd label="Approved existing-Hub migration" text={hubInstallCommands.migrateOnline} /></div>
+              <p className="mt-1 text-xs text-slate-400">Set GP_OLD_ROOT to the confirmed runtime. The restore flag is an attestation, not a backup operation. Preserve nginx, data, keys and existing Pi roles.</p>
             </li>
             <li>After launch, run the read-only link check:
-              <div className="mt-1"><Cmd label="Link check" text="node scripts/offline/check-full-hub-links.mjs" /></div>
+              <div className="mt-1"><Cmd label="Link check with commissioned ports" text={hubInstallCommands.checkLinks} /></div>
             </li>
           </ol>
         </section>
@@ -66,17 +78,20 @@ function MacGuide() {
           <h4 className="text-sm font-bold text-slate-100">Offline installation</h4>
           <ol className="list-decimal space-y-3 pl-5 text-xs text-slate-300">
             <li>While connected, on the same Mac:
-              <div className="mt-1"><Cmd label="Connected preparation" text="bash scripts/offline/prepare-mac-hub-offline.sh" /></div>
+              <div className="mt-1"><Cmd label="Connected preparation" text={hubInstallCommands.prepareOffline} /></div>
             </li>
-            <li>Disconnect, then from the same checkout:
-              <div className="mt-1"><Cmd label="Strict offline" text="bash scripts/offline/install.sh --strict-offline" /></div>
+            <li>For a fresh Mac, disconnect, then use the same verified checkout:
+              <div className="mt-1"><Cmd label="Fresh strict offline" text={hubInstallCommands.freshOffline} /></div>
             </li>
+            <li>For an existing Hub, use the migration procedure and add --strict-offline only after its recovery and stop gates.</li>
             <li>Missing offline prerequisites are blockers; the installer does not fetch them.</li>
           </ol>
         </section>
       </div>
       <p className="text-[11px] text-slate-500">
-        The maintained installer is scripts/offline/install-mac-hub.sh. Preparation is not installation or production acceptance.
+        The maintained installer is scripts/offline/install-mac-hub.sh. It attempts native service startup.
+        Do not also run start.sh when the automatic service is loaded. Preparation and installation are not production acceptance;
+        verify all products, stored records, Nucleus, SpiderClaw, Pi continuity and reboot/recovery on the target.
       </p>
     </div>
   );
