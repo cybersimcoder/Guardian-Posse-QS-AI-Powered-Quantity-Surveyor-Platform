@@ -1,6 +1,11 @@
 # Offline Local-Model Export Edition
 
-> **Mac Hub setup and updates:** follow [FULL_HUB_INSTALL.md](FULL_HUB_INSTALL.md),
+> **Start here:** [Guardian Posse — Installation, Operations & Work Instructions](GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
+> One manual orders all delivered Hub capabilities, including the RTOS harness,
+> followed by daily SOPs and targeted tool work instructions. Other files in this
+> directory are maintained component sources or engineering references.
+
+> **Detailed installation reference:** [FULL_HUB_INSTALL.md](FULL_HUB_INSTALL.md),
 > beginning with “Live master: download → installation → startup.”
 > Review and pin the original QS repository's protected `master`, stage a new
 > unoccupied source folder, choose fresh installation or approved migration,

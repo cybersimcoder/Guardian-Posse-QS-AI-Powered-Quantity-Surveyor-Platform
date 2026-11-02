@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Documentation checks only: never install, scan, enroll or change host keys."""
+import importlib.util
+import json
+import re
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("operator_manual", HERE / "build-operator-manual.py")
+manual = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(manual)
+
+
+class OperatorManualTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.text = manual.assemble()
+
+    def test_three_levels_and_required_capabilities(self):
+        for value in ["# Part I — Installation", "# Part II — Daily",
+                      "# Part III — Tool-specific", "I-10.", "WI-RTOS-01",
+                      "WI-NUC-01", "WI-NUC-02", "WI-PI2-01", "WI-PI2-02", "WI-PI2-03"]:
+            self.assertIn(value, self.text)
+        self.assertNotRegex(self.text, r"\{\{[A-Z_]+\}\}")
+        self.assertEqual(len(re.findall(r"^\| [a-z][a-z-]+ \| \d+ \|", self.text, re.M)), 11)
+
+    def test_shell_syntax_without_executing_commands(self):
+        blocks = re.findall(r"^```(?:sh|bash)\n(.*?)^```", self.text, re.M | re.S)
+        self.assertGreater(len(blocks), 20)
+        for block in blocks:
+            result = subprocess.run(["bash", "-n"], input=block, text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_source_staging_reused_exactly(self):
+        source = (manual.ROOT / manual.INSTALL).read_text()
+        stage = re.search(r"^```sh\nGP_SOURCE_ROOT=.*?^```", source, re.M | re.S)[0]
+        self.assertEqual(self.text.count(stage), 1)
+        self.assertIn("--no-checkout", stage)
+        self.assertIn("--detach", stage)
+
+    def test_daily_sop_included_not_replaced_by_installation(self):
+        for value in ["## 1. Site card", "## 4. Daily system checks", "## 8. End of shift"]:
+            self.assertIn(value.replace("##", "####", 1), self.text)
+        self.assertIn("Do not run `install.sh`", self.text)
+
+    def test_command_contracts_and_readiness_boundaries(self):
+        routes = (manual.ROOT / "artifacts/api-server/src/routes/pentest-pi.ts").read_text()
+        for endpoint in ['router.post("/campaigns"', 'router.get("/campaigns/:campaignId"',
+                         'router.post("/campaigns/:campaignId/stop"']:
+            self.assertIn(endpoint, routes)
+        checker = (manual.ROOT / "scripts/offline/check-gp-rtos-mac-native.mjs").read_text()
+        self.assertIn('"--inspect"', checker)
+        self.assertIn('"--smoke"', checker)
+        self.assertIn("not a read-only `--check`", self.text)
+        self.assertIn("No production-install command", self.text)
+        self.assertIn("mark active execution BLOCKED", self.text)
+        self.assertNotIn("nmap -s", self.text)
+        self.assertIn('req.body?.reason', routes)
+        self.assertIn('GP_APPROVED_CAMPAIGN_STOP_JSON', self.text)
+        self.assertNotIn("--data '{}'", self.text)
+
+    def test_portable_render_and_anchor_integrity(self):
+        body, toc = manual.render(self.text)
+        ids = re.findall(r' id="([^"]+)"', body)
+        self.assertEqual(len(ids), len(set(ids)))
+        for _, anchor, _ in toc:
+            self.assertIn(f'id="{anchor}"', body)
+        for target in re.findall(r'href="#([^"]+)"', body):
+            self.assertIn(target, ids + ["manual-top"])
+        self.assertNotRegex(body, r'href="(?:FULL_HUB|DAILY_OPERATOR)')
+
+    def test_public_key_inspection_never_creates_missing_state(self):
+        code = re.search(r"<<'GP_PUBLIC_KEYS'\n(.*?)\nGP_PUBLIC_KEYS", self.text, re.S)[1]
+        with tempfile.TemporaryDirectory() as root:
+            missing = Path(root) / "not-created"
+            result = subprocess.run(["node", "--input-type=module", "-", str(missing)],
+                                    input=code, text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(missing.exists())
+        self.assertNotRegex(code, r"writeFile|mkdir|private-key|execFile")
+
+    def test_public_key_inspection_accepts_binding_and_rejects_tamper(self):
+        code = re.search(r"<<'GP_PUBLIC_KEYS'\n(.*?)\nGP_PUBLIC_KEYS", self.text, re.S)[1]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            root.chmod(0o700)
+            fixture = subprocess.run(["node", "--input-type=module", "-"], input="""
+import crypto from 'node:crypto';
+const {publicKey} = crypto.generateKeyPairSync('ed25519');
+const pem = publicKey.export({type:'spki',format:'pem'});
+const fingerprint=crypto.createHash('sha256').update(publicKey.export({type:'spki',format:'der'})).digest('hex');
+console.log(JSON.stringify({pem,fingerprint}));
+""", text=True, capture_output=True, check=True)
+            key = json.loads(fixture.stdout)
+            for role in ["encoder", "decoder"]:
+                folder = root / role
+                folder.mkdir(mode=0o700)
+                state = {"credentialId": role, "nodeId": role}
+                request = dict(state, mode=role, fingerprint=key["fingerprint"], publicKeyPem=key["pem"])
+                for name, value in [("credential-state.json", json.dumps(state)),
+                                    ("enrollment-request.json", json.dumps(request)),
+                                    ("public-key.pem", key["pem"])]:
+                    target = folder / name
+                    target.write_text(value)
+                    target.chmod(0o600)
+            before = {str(p): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+            good = subprocess.run(["node", "--input-type=module", "-", str(root)],
+                                  input=code, text=True, capture_output=True)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            self.assertEqual(len(good.stdout.splitlines()), 2)
+            self.assertIn('"privateKeyPossession":"NOT_CHECKED"', good.stdout)
+            self.assertEqual(before, {str(p): p.read_bytes() for p in root.rglob("*") if p.is_file()})
+            (root / "decoder/enrollment-request.json").write_text("{}")
+            bad = subprocess.run(["node", "--input-type=module", "-", str(root)],
+                                 input=code, text=True, capture_output=True)
+            self.assertNotEqual(bad.returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -3,6 +3,19 @@ name: Full Hub installation scope
 description: Operator-approved scope for the full Hub installation, distinct from an entire-catalogue rollout.
 ---
 
+Use one controlled operator manual with three levels: ordered installation of
+delivered capabilities including the RTOS harness; daily operating SOPs; and
+targeted, code-bearing work instructions for specific tool actions such as Pi 2
+assessments and Nucleus key operations.
+
+**Why:** On 2026-11-02, the operator identified the proliferation of separate
+installation handoffs as confusing and explicitly requested this hierarchy.
+
+**How to apply:** Deliver one assembled manual as the operator starting point.
+Keep underlying engineering references and historical evidence, but do not
+present them as competing installation sequences or silently delete them.
+Separate action authority and physical qualification from documentation readiness.
+
 The operator selected “KojieHub-linked apps and existing Pis,” not the entire
 product catalogue, for the full Hub installation on 2026-10-09.
 

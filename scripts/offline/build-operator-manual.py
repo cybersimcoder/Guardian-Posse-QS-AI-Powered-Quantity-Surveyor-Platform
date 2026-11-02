@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Assemble the single offline operator manual without executing its commands."""
+import base64
+import hashlib
+import html
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MASTER = "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md"
+INSTALL = "docs/offline-edition/FULL_HUB_INSTALL.md"
+DAILY = "docs/offline-edition/DAILY_OPERATOR_SOP.md"
+APPS = "scripts/offline/check-full-hub-links.mjs"
+LOGO = "artifacts/guardian-qs/public/guardian-posse-logo.png"
+OUT = ROOT / "generated-artifacts/guardian-posse-operator-manual"
+
+
+def assemble():
+    source = (ROOT / MASTER).read_text()
+    installation = (ROOT / INSTALL).read_text()
+    staging = re.search(r"^```sh\nGP_SOURCE_ROOT=.*?^```", installation, re.M | re.S)
+    if not staging:
+        raise ValueError("Maintained source-staging block missing")
+    daily = (ROOT / DAILY).read_text()
+    # Preserve the actual SOP, nesting its headings under the manual's Part II.
+    daily = re.sub(
+        r"^(#{1,6}) (.*)$",
+        lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
+        daily, flags=re.M,
+    )
+    apps = re.findall(r'\["([^"]+)", (\d+), "([^"]+)"\]', (ROOT / APPS).read_text())
+    if len(apps) != 11:
+        raise ValueError("Review changed Hub application inventory before issuing manual")
+    inventory = "\n".join([
+        "| Delivered application | Checker default port | Base path |",
+        "|---|---|---|",
+        *[f"| {name} | {port} | `{path}` |" for name, port, path in apps],
+    ])
+    for marker, value in {
+        "{{SOURCE_STAGING_BLOCK}}": staging[0],
+        "{{DAILY_OPERATIONS}}": daily,
+        "{{HUB_APPLICATION_INVENTORY}}": inventory,
+    }.items():
+        if source.count(marker) != 1:
+            raise ValueError(f"Expected one assembly marker: {marker}")
+        source = source.replace(marker, value)
+    if re.search(r"\{\{[A-Z_]+\}\}", source):
+        raise ValueError("Unresolved manual assembly marker")
+    return source
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def inline(text):
+    escaped = html.escape(text)
+    tokens = []
+
+    def token(match):
+        tokens.append("<code>" + match[1] + "</code>")
+        return f"\x00{len(tokens)-1}\x00"
+
+    escaped = re.sub(r"`([^`]+)`", token, escaped)
+    escaped = re.sub(r"\*\*(.*?)\*\*", r"<strong>\1</strong>", escaped)
+
+    def link(match):
+        label, target = match[1], html.unescape(match[2])
+        if "FULL_HUB_INSTALL.md#pi-1-telemetry" in target:
+            target = "#wi-pi1-01-check-the-installed-sovereign-pi-1"
+        elif "GUARDIAN_POSSE_OPERATIONS_MANUAL.md" in target:
+            target = "#manual-top"
+        elif not target.startswith(("https://", "#")):
+            # A portable offline manual must not offer dead sibling-file links.
+            return label + " <span class=\"reference\">(supporting source reference)</span>"
+        return '<a href="' + html.escape(target, quote=True) + '">' + label + "</a>"
+
+    escaped = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", link, escaped)
+    return re.sub(r"\x00(\d+)\x00", lambda m: tokens[int(m[1])], escaped)
+
+
+def render(markdown):
+    lines = markdown.splitlines()
+    blocks, toc, seen = [], [], {}
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip():
+            i += 1
+            continue
+        if line.startswith("```"):
+            language, body = line[3:].strip(), []
+            i += 1
+            while i < len(lines) and not lines[i].startswith("```"):
+                body.append(lines[i])
+                i += 1
+            if i == len(lines):
+                raise ValueError("Unclosed code fence")
+            code = html.escape("\n".join(body))
+            blocks.append(f'<div class="code-label">{html.escape(language or "text")} · operator executes only after approval</div><pre><code>{code}</code></pre>')
+            i += 1
+            continue
+        heading = re.match(r"^(#{1,6}) (.*)$", line)
+        if heading:
+            level, title = len(heading[1]), heading[2]
+            anchor = slug(title)
+            seen[anchor] = seen.get(anchor, 0) + 1
+            if seen[anchor] > 1:
+                anchor += "-" + str(seen[anchor])
+            blocks.append(f'<h{level} id="{anchor}">{inline(title)}</h{level}>')
+            if level <= 2:
+                toc.append((level, anchor, title))
+            i += 1
+            continue
+        if line.startswith("|"):
+            rows = []
+            while i < len(lines) and lines[i].startswith("|"):
+                row = lines[i]
+                if not re.match(r"^\|[\s:|-]+\|$", row):
+                    cells = row.strip().strip("|").split("|")
+                    celltype = "th" if not rows else "td"
+                    rows.append("<tr>" + "".join(f"<{celltype}>{inline(c.strip())}</{celltype}>" for c in cells) + "</tr>")
+                i += 1
+            blocks.append('<div class="table-wrap"><table>' + "".join(rows) + "</table></div>")
+            continue
+        item = re.match(r"^(?:[-*]|\d+\.) (.*)$", line)
+        if item:
+            items = []
+            while i < len(lines):
+                item = re.match(r"^(?:[-*]|\d+\.) (.*)$", lines[i])
+                if not item:
+                    break
+                content = item[1]
+                i += 1
+                while i < len(lines) and lines[i].strip() and not re.match(r"^(?:[-*]|\d+\.) |^#|^```|^\|", lines[i]):
+                    content += " " + lines[i].strip()
+                    i += 1
+                items.append("<li>" + inline(content) + "</li>")
+            blocks.append("<ul>" + "".join(items) + "</ul>")
+            continue
+        paragraph = [line.strip()]
+        i += 1
+        while i < len(lines) and lines[i].strip() and not re.match(r"^#|^```|^\||^(?:[-*]|\d+\.) ", lines[i]):
+            paragraph.append(lines[i].strip())
+            i += 1
+        blocks.append("<p>" + inline(" ".join(paragraph)) + "</p>")
+    return "\n".join(blocks), toc
+
+
+def build():
+    markdown = assemble()
+    body, toc = render(markdown)
+    image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
+    inputs = [MASTER, INSTALL, DAILY, APPS, LOGO, "scripts/offline/build-operator-manual.py"]
+    hashes = [(p, hashlib.sha256((ROOT / p).read_bytes()).hexdigest()) for p in inputs]
+    links = "".join(
+        f'<a class="level-{level}" href="#{anchor}">{html.escape(title)}</a>'
+        for level, anchor, title in toc
+    )
+    provenance = "".join(f"<tr><td>{html.escape(p)}</td><td><code>{digest}</code></td></tr>" for p, digest in hashes)
+    document = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardian Posse — Single Operator Manual</title><style>
+@page{size:Letter;margin:.65in .55in}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#edf2f6;color:#142c41;font:15px/1.6 Arial,Helvetica,sans-serif}
+header{background:#020b15;color:white;border-bottom:4px solid #00e5ff;padding:25px 5vw;display:flex;align-items:center;gap:24px}
+header img{width:95px;height:95px;object-fit:contain}.brand{color:#00e5ff;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:bold}
+header strong{display:block;font-size:26px;line-height:1.3;margin:8px 0}header p{color:#c4d6e5;margin:0;font-size:13px}
+.layout{max-width:1480px;margin:auto;display:grid;grid-template-columns:295px minmax(0,1fr);gap:25px;padding:25px}
+nav{position:sticky;top:16px;align-self:start;max-height:94vh;overflow:auto;background:#fff;border:1px solid #d6e1e9;padding:17px}
+nav strong{display:block;font-size:11px;letter-spacing:1px;margin-bottom:9px}nav a{display:block;font-size:11px;line-height:1.4;padding:6px 0;text-decoration:none;color:#31546b}
+nav .level-1{font-weight:bold;color:#064c73;border-top:1px solid #dce5ec;margin-top:10px;padding-top:10px}
+main{background:#fff;padding:30px 38px;min-width:0;border:1px solid #d6e1e9}h1,h2,h3,h4,h5,h6{line-height:1.3;scroll-margin-top:20px}
+h1{font-size:27px;border-bottom:3px solid #00b9d1;padding-bottom:13px;margin:40px 0 22px}h1:first-child{margin-top:0}
+h2{font-size:20px;margin:32px 0 14px;color:#074b6c}h3{font-size:18px;margin-top:28px}h4,h5,h6{font-size:16px;margin-top:24px}
+p{margin:13px 0}a{color:#075f8b}code{font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+p code,li code,td code{background:#edf4f8;padding:1px 3px}
+.code-label{font-size:9px;color:#486577;text-transform:uppercase;letter-spacing:.8px;margin-top:17px}
+pre{margin:5px 0 19px;background:#0b1c2b;color:#eef8ff;padding:16px;border-left:3px solid #00c5dd;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+pre code{background:none;padding:0;font-size:11px}.table-wrap{overflow:auto;margin:17px 0}table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:9px;border:1px solid #d2dfe8;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#edf5f9;color:#0a4364}
+.reference{font-size:11px;color:#5d7282}.provenance td{font-size:10px}.provenance code{font-size:9px;word-break:break-all}footer{font-size:11px;padding:20px;color:#526c7e;text-align:center}
+@media(max-width:850px){.layout{display:block;padding:12px}nav{position:static;max-height:300px;margin-bottom:15px}main{padding:20px}header{padding:20px;gap:14px}header strong{font-size:21px}}
+@media print{body{background:white;font-size:10pt;line-height:1.45}header{padding:0 0 18px;background:white;color:#142c41;border-color:#00a9c4}header img{width:70px;height:70px}header p{color:#34576c}.brand{color:#075b80}header strong{font-size:20pt}.layout{display:block;padding:0}nav{position:static;max-height:none;columns:2;padding:12px;margin:18px 0 28px;break-after:page}nav a{font-size:8pt}main{padding:0;border:0}h1{break-before:page;font-size:21pt}h1:first-child{break-before:auto}h2,h3,h4,h5,h6,.code-label{break-after:avoid}h2{font-size:15pt}h3,h4,h5,h6{font-size:12pt}pre{background:#f0f5f8;color:#112b3d;overflow:visible;padding:10px}pre code{font-size:8pt}table{font-size:8pt}tr{break-inside:avoid}footer{font-size:8pt}}
+</style></head><body id="manual-top">"""
+    document += f'<header><img src="data:image/png;base64,{image}" alt="Guardian Posse eagle logo"><div><div class="brand">Guardian Posse · GP-OPS-001</div><strong>One operator manual.</strong><p>Install &amp; commission → operate daily → perform authorized tool actions.</p></div></header>'
+    document += f'<div class="layout"><nav aria-label="Manual contents"><strong>CONTENTS · ONE READING ORDER</strong>{links}</nav><main>{body}'
+    document += '<h2 id="assembly-provenance">Assembly provenance — checksums, not signatures</h2><p>These identify the source used to assemble this document. They do not establish source approval, release trust or target acceptance.</p>'
+    document += f'<table class="provenance"><tr><th>Maintained source</th><th>SHA-256</th></tr>{provenance}</table></main></div>'
+    document += '<footer>Guardian Posse, LLC · GP-OPS-001 · Installation, daily SOPs and targeted work instructions · No physical acceptance implied</footer></body></html>'
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "Guardian-Posse-Operator-Manual.md").write_text(markdown)
+    target = OUT / "Guardian-Posse-Operator-Manual.html"
+    target.write_text(document)
+    return target
+
+
+if __name__ == "__main__":
+    print(build().relative_to(ROOT))
