@@ -1,6 +1,11 @@
 # Installing on Your Own Computer
 
-For the maintained **Mac Hub**, follow
+**Single Mac Hub operator starting point:**
+[Installation, Operations & Work Instructions](docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
+Use its installation part once, daily SOPs after commissioning, and targeted
+work instructions only under the required authority.
+
+For detailed **Mac Hub installation engineering reference**, see
 [Full native Mac Hub — live master through startup](docs/offline-edition/FULL_HUB_INSTALL.md).
 It covers private source access, reviewed commit pinning, separate download,
 fresh installation or approved state migration, startup and target acceptance.
