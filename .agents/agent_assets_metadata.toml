@@ -2832,3 +2832,31 @@ mtime_ms = 1793645003341
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4f6230dc-fe93-492b-a2f4-5a23f0404824/2f56badb-7526-44f9-8aea-35a51ac82690"
 storage_version_token = "1793645007965380"
 content_type = "text/html"
+
+[[outputs]]
+id = "zcg0H9qbrWC_DWU4fSjdb"
+uri = "file://generated-artifacts/guardian-posse-capability-card/Guardian-Posse-Capability-Card.pdf"
+type = "pdf"
+title = "Guardian Posse — One-Page Capability Card"
+description = "Print-ready US Letter PDF in Guardian Posse navy, cyan and gold, featuring the eagle logo, six core capabilities, SDVOSB identity and website."
+logical_id = "a818feb0-6bb3-4097-a500-d0ad81c02489"
+content_hash = "sha256:e3f25ea7ea4718f6c018010f5c25433888c9e39573ec5815e74c40db348a546e"
+size = 421730
+mtime_ms = 1793651803124
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a818feb0-6bb3-4097-a500-d0ad81c02489/85d50861-7a1a-4151-b086-0d9e38873097"
+storage_version_token = "1793651833537478"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "ck_1z0PJoAaXhbMmbOxf8"
+uri = "file://generated-artifacts/guardian-posse-capability-card/Guardian-Posse-Capability-Card.png"
+type = "image"
+title = "Capability Card — Image Preview"
+description = "High-resolution preview of the complete one-page Guardian Posse capability card."
+logical_id = "c876222f-d75c-4a08-af26-4a57ff8432b6"
+content_hash = "sha256:ca4003f4d5c2d3f0d03dfe1443fa0ed6f7ab65ca1854a5ce81b7fde23bac2314"
+size = 169630
+mtime_ms = 1793651808670
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c876222f-d75c-4a08-af26-4a57ff8432b6/a054321e-d1ab-480b-98a0-ca253a091420"
+storage_version_token = "1793651834486186"
+content_type = "image/png"

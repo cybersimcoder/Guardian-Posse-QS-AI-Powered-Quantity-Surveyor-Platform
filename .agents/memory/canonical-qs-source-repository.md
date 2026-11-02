@@ -17,6 +17,15 @@ live GitHub protections and integrate both histories without force pushes,
 wholesale export overlays or resurrection of remote-deleted private uploads.
 Source integration does not authorize changing physical Mac/Pi installations.
 
+Keep the installation instructions current as the process evolves, including
+operator-facing command copy and downloadable guidance.
+
+**Why:** On 2026-11-02, the operator explicitly approved the installation
+instruction approach and requested that updates continue as work proceeds.
+
+**How to apply:** Reconcile instructions with the actual reviewed process when
+that process changes; do not treat earlier source approval as physical acceptance.
+
 Compare source histories in both directions before promotion. A newer workspace
 feature does not establish that every workspace installer is newer than GitHub.
 
