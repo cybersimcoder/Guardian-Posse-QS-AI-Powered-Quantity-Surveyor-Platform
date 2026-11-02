@@ -82,6 +82,12 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
       - run: pnpm run typecheck:libs
       - run: pnpm --filter @guardian-posse/nucleus-sdk run build
+      - name: Signed Nucleus–VeriGate host exchange and safe operator command
+        working-directory: artifacts/api-server
+        run: |
+          node node_modules/vitest/vitest.mjs run \
+            --config vitest.nucleus-verigate.config.ts --configLoader runner \
+            --maxWorkers=1 --no-file-parallelism
       - name: Compile native controller modules used by integration fixtures
         run: pnpm --filter @workspace/lsoa-agent run build:main
       - name: Disposable database prerequisites
