@@ -393,6 +393,9 @@ label.text-muted-foreground {
    Light-mode ink is darker for readable text on white surfaces. */
 :root { --gp-link-hover: #00c8a0; }
 .light { --gp-link-hover: #007d64; }
+/* The top bar and its portalled/mobile panels retain dark surfaces in either
+   theme. The theme-aware sidebar and page cards still use the light-mode ink. */
+[data-governance-navigation="dark"] { --gp-link-hover: #00c8a0; }
 
 [data-governance-navigation] a:is(:hover, :focus-visible),
 [data-governance-navigation] [data-nav-trigger]:is(:hover, :focus-visible),
