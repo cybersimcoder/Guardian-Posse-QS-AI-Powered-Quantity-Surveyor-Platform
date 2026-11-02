@@ -1,5 +1,255 @@
 # Full native Mac Hub — KojieHub-linked applications and existing Pis
 
+**Installing or updating from GitHub?** Start with
+[Live `master`: download → installation → startup](#live-master-download--installation--startup).
+It covers a fresh Mac and the separate, approved migration of an existing Hub.
+Daily use after commissioning follows [DAILY_OPERATOR_SOP.md](DAILY_OPERATOR_SOP.md),
+not another installation.
+
+## Live `master`: download → installation → startup
+
+### 1. Source, approval and private GitHub access
+
+The canonical repository is
+`https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git`,
+branch **`master`**. The separate `guardian-posse-hub-nucleus-production`
+repository's `main` is not this installation source.
+
+The [GitHub baseline verification record](GITHUB_BASELINE_VERIFICATION.md)
+records the observed commit, required checks and known workspace differences.
+That is a dated observation, not perpetual approval of future commits or Mac
+hardware acceptance. Before each installation, an authorized reviewer must
+confirm the branch, exact commit, required check conclusions and change scope.
+If `master` advances, review the new commit and update the approved pin; do not
+silently install either a moving branch or a remembered older commit.
+
+Run these commands **on the target Mac**, as the regular installation operator,
+not in Replit or a root shell. Git and authorized private-repository access must
+work before source download. If macOS requests Command Line Tools, approve and
+finish that installation before continuing. Where GitHub CLI is available,
+use its browser login and Git credential integration:
+
+```sh
+gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git
+gh api repos/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/branches/master --jq '{name, protected, sha: .commit.sha}'
+```
+
+Use an approved GitHub CLI installation method if it is missing, or your
+existing approved Git authentication. Never paste a PAT into a clone URL,
+download notes or chat. Mac authentication is separate from Replit credentials.
+Review the exact commit's GitHub checks, including all pages of results:
+
+```sh
+gh api --paginate repos/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/commits/0f0c1cd52597b0d27df80d766fea77fe081e540c/check-runs --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
+```
+
+Replace that commit in the checks command when reviewing a newer baseline.
+Enter the reviewed full commit at the prompt below; do not copy the historical
+verification pin as an approval of a newer branch. The required contexts observed at verification
+are listed in the verification record; re-read current branch protection when
+approving a new baseline. A pending combined legacy status with no status entries
+is not a failed check-run, and does not independently establish successful CI.
+
+### 2. Download the exact approved live branch — no host activation
+
+Keep this Terminal open for subsequent steps. The variables below are source
+coordinates, not credentials. The destination is the previously approved fresh
+Home folder. If it exists, stop and obtain approval for a different destination;
+do not delete or reuse it. Failed downloads are retained for inspection.
+
+```sh
+GP_SOURCE_ROOT="$HOME/GuardianPosseHub-fresh"
+printf 'Reviewed and approved full master commit: '
+IFS= read -r GP_APPROVED_COMMIT
+if /bin/bash -s -- "$GP_SOURCE_ROOT" "$GP_APPROVED_COMMIT" <<'GP_STAGE'
+set -euo pipefail
+export LC_ALL=C
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+destination="$1"
+approved="$2"
+repository="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git"
+[[ "$approved" =~ ^[0-9a-f]{40}$ ]] || { echo "STOP: invalid approved commit" >&2; exit 1; }
+[[ "$destination" = /* && ! -e "$destination" && ! -L "$destination" ]] ||
+  { echo "STOP: destination must be new and absolute" >&2; exit 1; }
+tip="$(git ls-remote --exit-code "$repository" refs/heads/master | awk '$2 == "refs/heads/master" {print $1}')"
+[[ "$tip" = "$approved" ]] ||
+  { echo "STOP: live master differs from the approved pin; review it first" >&2; exit 1; }
+git clone --no-checkout --single-branch --branch master "$repository" "$destination"
+[[ "$(git -C "$destination" rev-parse refs/remotes/origin/master)" = "$approved" ]] ||
+  { echo "STOP: master changed during download; retain this candidate for review" >&2; exit 1; }
+git -C "$destination" checkout --detach "$approved"
+bash "$destination/scripts/offline/verify-mac-hub-source-pin.sh" "$destination" "$approved"
+GP_STAGE
+then
+  printf '%s\n' "Source staged only. No installation, schema change or startup was performed."
+else
+  printf '%s\n' "STOP: source staging failed. Do not continue to installation."
+fi
+```
+
+Require `SOURCE_PIN_VERIFIED` with the approved full commit. Review the actual
+exit/output before proceeding; a retained folder alone is not success. The
+command uses a separate Bash process and does not set `-e`/`-u` in interactive
+zsh. It downloads the complete Git checkout, not a standalone installer.
+No services, databases, models, device identities or gateway settings are changed.
+GitHub source provenance is not an independently trusted native release signature.
+
+### 3. Choose fresh installation OR existing-Hub migration
+
+**Fresh Mac:** use a machine with no occupied Hub services or operational state
+to adopt. After source approval, continue to step 4. This is not the correct
+choice merely because the *new folder* is empty on an already operational Mac.
+
+**Existing Hub:** preserve all currently working products and stored data.
+Record the actual runtime root, API/UI ports, launchd jobs, nginx ownership,
+database, external custody paths, Nucleus identities and Pi 1/Pi 2 bindings.
+Do not infer the active root from the Terminal directory. Retain a consistent
+approved PostgreSQL backup and witness an isolated restore **before** migration.
+File-state migration does not back up, copy or independently verify PostgreSQL.
+Approve the final database target and schema-change scope; never replace a
+database URL by guesswork or merge restored/live data silently.
+
+Enter the confirmed existing absolute runtime root, then preview migration
+using the **new** checkout's helper:
+
+```sh
+printf 'Confirmed existing Hub absolute root: '
+IFS= read -r GP_OLD_ROOT
+perl "$GP_SOURCE_ROOT/scripts/offline/migrate-mac-hub-state.pl" \
+  --source "$GP_OLD_ROOT" --destination "$GP_SOURCE_ROOT" \
+  --expected-source-commit "$GP_APPROVED_COMMIT"
+```
+
+This preview does not copy state or stop services. Loaded jobs/occupied ports
+can be reported as apply blockers while the old Hub is still running. Any
+source, custody, ownership or recovery mismatch is a hold, not permission to
+delete a marker, rotate a key or bypass a guard.
+
+During the separately approved maintenance window, quiesce work and use
+[HUB-STOP-UNINSTALL.md](../../scripts/offline/HUB-STOP-UNINSTALL.md) to preview and
+stop only the confirmed old runtime. The reviewed fresh lifecycle tool supports
+an explicit `--root` for an older installation; an unrecognized legacy service
+must remain blocked for review. Preview first, without stopping anything:
+
+```sh
+/bin/bash "$GP_SOURCE_ROOT/scripts/offline/stop.sh" --root "$GP_OLD_ROOT"
+```
+
+Only after reviewing the preview, completing recovery preparation, and
+confirming no active work in the approved maintenance window:
+
+```sh
+/bin/bash "$GP_SOURCE_ROOT/scripts/offline/stop.sh" --root "$GP_OLD_ROOT" \
+  --apply --confirm-no-active-work
+```
+
+Require a confirmed scoped stop. If the old Hub is not recognized, retain the
+failure and review its actual service ownership; do not improvise a stop.
+Do not kill nginx, clear ports, uninstall shared
+PostgreSQL/Ollama or start a second stack. Migration requires old Hub/tray jobs
+fully unloaded and configured ports clear. Do not uninstall the old program.
+
+### 4. Install once through the normal entry point
+
+These are **mutating installation commands**, not dry runs. Online installation
+can provision prerequisites, change schema/configuration and register/start
+services. Read the numbered SOP below and approve native macOS prompts.
+The `--production-baseline` option enforces an exact clean source pin and all
+Hub platforms; it is not a certification or a claim of production acceptance.
+
+For a **fresh online Mac only**, from the verified new root:
+
+```sh
+(cd "$GP_SOURCE_ROOT" && /bin/bash scripts/offline/install.sh \
+  --production-baseline --expected-source-commit "$GP_APPROVED_COMMIT")
+```
+
+For an **existing Hub only**, after approved recovery, quiescence and stop:
+
+```sh
+(cd "$GP_SOURCE_ROOT" && /bin/bash scripts/offline/install.sh --full-hub \
+  --production-baseline --expected-source-commit "$GP_APPROVED_COMMIT" \
+  --migrate-from "$GP_OLD_ROOT" --backup-restore-confirmed)
+```
+
+Choose exactly one command. `--backup-restore-confirmed` is an operator
+attestation, not a backup operation or independently verified restore.
+Migration preserves the supported retained file-state inventory, not every
+arbitrary external directory. Review exclusions/external paths beforehand.
+A partial installation can have changed schema or services before failing;
+do not assume it automatically rolled back, retry against occupied listeners
+or erase `.mac-hub-migration` readiness markers.
+
+For a disconnected target, use same-Mac connected preparation from the numbered
+SOP, then add `--strict-offline` to the applicable approved install command.
+Preparation must not modify the approved tracked source; repeat the source-pin
+check before installation. No implicit online fallback is allowed.
+
+### 5. Startup and immediate checks
+
+The Mac installer registers the native Hub service and attempts startup.
+Do **not** also run `start.sh` if that service is loaded/running.
+Record the selected API port from local configuration/installer output; do not
+assume nginx on 8080 is the API. The Hub UI is normally on local port 5173;
+use the actual commissioned URLs and ports.
+
+For an explicitly commissioned **manual** profile, with the automatic service
+not loaded, startup from the installed root is:
+
+```sh
+(cd "$GP_SOURCE_ROOT" && /bin/bash scripts/offline/start.sh)
+```
+
+For the **automatic** Mac profile, use its registered service and configured
+sign-in startup. If a scoped stop unloaded it, follow the exact re-registration
+procedure in `HUB-STOP-UNINSTALL.md`; `kickstart` alone cannot register a job.
+Do not start Electron as another supervisor. macOS user LaunchAgents require
+the assigned user session; power-on reaching the login screen is not sufficient.
+
+Run the read-only link checker with the commissioned ports. Enter the actual
+values recorded from this installation, not remembered examples:
+
+```sh
+printf 'Commissioned API port: '
+IFS= read -r GP_API_PORT
+printf 'Commissioned Guardian UI port: '
+IFS= read -r GP_GUARDIAN_PORT
+node "$GP_SOURCE_ROOT/scripts/offline/check-full-hub-links.mjs" \
+  --api-port "$GP_API_PORT" --guardian-port "$GP_GUARDIAN_PORT"
+```
+
+Retain per-platform results, not just the 5173 landing page.
+HTTP transport, sign-in and workflow acceptance are distinct. Verify all Apps
+destinations, retained records/save/reload, local models, Nucleus encode/decode
+and governance evidence, integrated SpiderClaw supervision, unchanged Pi identity,
+fresh owner-bound Pi 1 telemetry and separately authorized Pi 2 workflows.
+No reinstall or re-enrollment of working Pis is implied.
+
+### 6. Acceptance, cold start and recovery
+
+Use **NOT_STARTED / IN_PROGRESS / PASS / BLOCKED / FAILED** per component.
+Witness restart, sign-out/sign-in or reboot, model availability, offline/replay
+behavior and required product workflows on the actual Mac/Pis. Follow the
+[Daily Operator SOP](DAILY_OPERATOR_SOP.md) after commissioning. CI success and
+a completed installer do not establish physical end-to-end acceptance.
+
+On failure, retain logs and source/build identity; stop only the verified new
+runtime through the maintained lifecycle procedure. Recovery needs the approved
+old service registration, compatible database state and preserved file custody.
+If schema or data changed, switching the old code directory back is **not**
+sufficient rollback: use the tested database/file recovery plan and reconcile
+any writes since backup before resuming. Do not run old and new writers together.
+
+**Configuration-management evidence:** source repository/branch/pin and current
+GitHub checks; source/installer/lockfile hashes; old/new roots and toolchain;
+approved change and maintenance window; database target and backup/isolated
+restore reference; unchanged public identity references (never private keys);
+service/gateway/port ownership; every product and Pi result; native signature
+qualification or explicit absence; startup/reboot/replay/recovery results;
+reviewer, final disposition and any outstanding gaps. Keep sensitive records
+local and share only sanitized results.
+
 ## Pi 1 telemetry and earliest passive governance — validation SOP
 
 ### Scope and authority
@@ -217,7 +467,7 @@ The release build and its integrity gate remain required for actual release
 media. Starting the source candidate does not establish signatures, Mac
 notarization, native acceptance or recovered Pi owner bindings.
 
-Clone a reviewed runnable `main` into a new unoccupied Home folder only **after**
+Clone the reviewed runnable canonical `master` into a new unoccupied Home folder only **after**
 its source promotion is verified. A metadata-only bootstrap `main` is not a
 runnable installer; a review branch being staged does
 not mean it has been merged. Do not use an uninstall to compensate for a stale
@@ -230,7 +480,7 @@ The intended fresh destination is `$HOME/GuardianPosseHub-fresh`; if anything
 already occupies it, stop and choose a separately approved destination rather
 than overwriting, renaming or deleting it automatically.
 
-1. **Select the source.** Read the actual private production repository's live
+1. **Select the source.** Read the canonical private QS repository's live `master`
    branch and reviewed immutable commit. Compare it with the current source
    candidate before transfer. A remembered commit, Git remote, hosted publish
    or successful earlier build does not establish the latest baseline.
@@ -403,29 +653,20 @@ item. Record observed results; do not pre-fill successful outcomes.
    Do not copy credentials into the configuration-management record.
 3. **Stage complete approved source.** The canonical private source is
    `https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`.
-   Use an independently approved immutable source commit, recorded in the
-   change record. Do not substitute the latest branch name for approval.
-   A safe candidate location is `$HOME/GuardianPosse/source-candidates/mac-hub`,
-   expanded to an absolute path before use. Never clone into an occupied root:
-
-   ```sh
-   GP_SOURCE_ROOT="$HOME/GuardianPosse/source-candidates/mac-hub"
-   /bin/mkdir -p "$HOME/GuardianPosse/source-candidates"
-   /usr/bin/git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git "$GP_SOURCE_ROOT"
-   cd "$GP_SOURCE_ROOT"
-   /usr/bin/git rev-parse HEAD
-   ```
-
-   Compare the reported commit with the independently approved change record
-   before proceeding. If Git is absent, macOS may request Apple Command Line
-   Tools approval. A complete approved source archive is an alternative; one
-   downloaded shell script is not.
+   Use the pinned live-`master` download procedure at the start of this guide,
+   recording its independently approved immutable commit in the change record.
+   The default fresh destination is `$HOME/GuardianPosseHub-fresh`; never reuse
+   an occupied directory. Do not substitute a moving branch for approval.
+   Remain in the verified new root for preparation and installation, or use
+   its absolute script paths. A reviewed complete source archive is an
+   alternative only with separately verified provenance and a supported
+   inventory path; one downloaded shell script is not.
 4. **Select connected or disconnected preparation.** For an ordinary online
    installation, go to step 5: it provisions missing prerequisites automatically.
    To install disconnected, run this on the **same target Mac** while connected:
 
    ```sh
-   /bin/bash scripts/offline/prepare-mac-hub-offline.sh
+   (cd "$GP_SOURCE_ROOT" && /bin/bash scripts/offline/prepare-mac-hub-offline.sh)
    ```
 
    It provisions missing Homebrew, Apple build tools, scoped Node/pnpm and
@@ -442,13 +683,15 @@ item. Record observed results; do not pre-fill successful outcomes.
    operator, not a root shell. For a fresh online target:
 
    ```sh
-   /bin/bash scripts/offline/install.sh
+   (cd "$GP_SOURCE_ROOT" && /bin/bash scripts/offline/install.sh \
+     --production-baseline --expected-source-commit "$GP_APPROVED_COMMIT")
    ```
 
    For the prepared, disconnected target:
 
    ```sh
-   /bin/bash scripts/offline/install.sh --strict-offline
+   (cd "$GP_SOURCE_ROOT" && /bin/bash scripts/offline/install.sh --strict-offline \
+     --production-baseline --expected-source-commit "$GP_APPROVED_COMMIT")
    ```
 
    Use the same exact `--model` tag in preparation and installation when
@@ -463,7 +706,8 @@ item. Record observed results; do not pre-fill successful outcomes.
    runtime root, API/UI ports and service identity. The launch service must
    use the same selected Node/pnpm pair. Do not record secrets or raw env files.
 7. **Verify every delivered platform.** Run
-   `node scripts/offline/check-full-hub-links.mjs`, then perform role-appropriate
+   `node "$GP_SOURCE_ROOT/scripts/offline/check-full-hub-links.mjs"` with the
+   recorded API/Guardian ports, then perform role-appropriate
    sign-in/local access, save/reload, governance and model checks for every
    selected tool. Use the current Hub installation contract and checker output
    as the component inventory; a reachable link alone is not workflow acceptance.

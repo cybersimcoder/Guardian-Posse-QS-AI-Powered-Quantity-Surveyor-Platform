@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "99c4008e9b5168ff5aaff26dbd21e3f9ffcb6f33",
+  "workspaceCommit": "0f0c1cd52597b0d27df80d766fea77fe081e540c",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "e89ed80efda0b6e2a712c03d4e7fcb2ff1af9ac0de7bc85cc7c19c0aa0774865",
+  "inventorySha256": "b55d3d12ede12ce4561b28b51f56a629af8c1d79d9111d429d4f98b77ccabd2c",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -37559,8 +37559,14 @@
     {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 46490,
-      "sha256": "5771096d4b4edfd796814c16979312e2e169f8f82ba03cdc3134b291de3b59fc"
+      "bytes": 59446,
+      "sha256": "e2aec5beb6704239f21481f2cdae373484b8c8b00f6151a847d89e5ef099b68d"
+    },
+    {
+      "path": "docs/offline-edition/GITHUB_BASELINE_VERIFICATION.md",
+      "mode": "100644",
+      "bytes": 4068,
+      "sha256": "0aad03c17afdacbb9b03ae6491cc563de9881718b5035adb9b7be824b9c7af78"
     },
     {
       "path": "docs/offline-edition/GP_RTOS_BRIDGE_HANDOFF_CHECKLIST.md",
@@ -46019,8 +46025,8 @@
     {
       "path": "scripts/offline/mac-existing-hub-installation-notes.md",
       "mode": "100644",
-      "bytes": 2154,
-      "sha256": "7ec44a64e125c04b2af6b08d0b8fed9f0152c661aef7e336840f147b6956ddc1"
+      "bytes": 2681,
+      "sha256": "da080d2a08256dfc5001c0d2204ac7f6bd2f8bc39f8de291977b557ad5ec740e"
     },
     {
       "path": "scripts/offline/mac-generated-timestamp-guard.cjs",
@@ -46619,8 +46625,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 3911,
-      "sha256": "b74ee1abf440306686d2a12ca948b3c8bc8dec2caa6780e021f2b7068768113b"
+      "bytes": 3974,
+      "sha256": "165c62cbd9facf4526536f28213945489df1312e38f31c0335d9e860ca8b57bf"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",
@@ -47221,6 +47227,12 @@
       "mode": "100644",
       "bytes": 6239,
       "sha256": "f87100300f990b0f12c833c0bc5f994bf9453136806dbd867de8cff752c84fd6"
+    },
+    {
+      "path": "scripts/offline/test-live-branch-install-guide.mjs",
+      "mode": "100644",
+      "bytes": 4747,
+      "sha256": "c0b90ccfed12bb4f68ed02a1c7e454339df9b5cf0f15dfba144485a799f858e7"
     },
     {
       "path": "scripts/offline/test-local-hub-auth.cjs",
@@ -49460,5 +49472,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
+  "changeScope": "Live master Hub installation documentation and isolated procedure regression tests; existing live installer/runtime bytes preserved"
 }
