@@ -30,6 +30,7 @@ pnpm run test:mac-nucleus-build
 node --test scripts/offline/test-full-hub-links.mjs
 node --test scripts/offline/test-full-hub-install-entrypoints.mjs
 node --test scripts/offline/test-live-branch-install-guide.mjs
+bash scripts/offline/test-native-capability-source.sh
 node --test scripts/offline/test-hub-platform-sources.mjs
 node --test scripts/pi-telemetry/test-pi-network-governance.mjs \
   scripts/pi-telemetry/test-pi-fleet-local-evidence.mjs \

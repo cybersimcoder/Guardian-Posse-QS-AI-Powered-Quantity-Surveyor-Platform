@@ -3,6 +3,17 @@ name: Mac Hub terminal diagnostics
 description: Copy-paste diagnostics must tolerate interactive zsh and preserve its special command-search variables.
 ---
 
+When a Mac prompt needs a commit hash or filesystem path, state that it requires
+the actual value, not a yes/no confirmation. For a recovery handoff, prefer
+inserting the independently verified approved source pin directly.
+
+**Why:** The operator entered `yes` at both the approved-commit and existing-root
+prompts, then attempted migration after source staging had correctly refused.
+
+**How to apply:** Keep source staging separate from installation and migration.
+Require successful source-pin verification before offering the next runnable
+step, and never infer a runtime root from a proposed fresh checkout.
+
 Do not use `path` as a shell-loop variable in Mac terminal instructions.
 Use a neutral name such as `probe_url`, omit standalone comment lines, and
 use absolute system-command paths for recovery diagnostics.
