@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "6855115a4f76cfc9ed122fbf51a1bdc24ae57983",
+  "workspaceCommit": "6c1b614d758435f6c861368b032f17b8c80f3910",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "7b66b95c520b223a35d366be19385eb321dbe145d703f5ac9ed813869a979d21",
+  "inventorySha256": "86ac5e3526929cd69449da3d2a624d50f3ff19e1e5ba55d9aa572e2d7ed6af35",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -15665,8 +15665,8 @@
     {
       "path": "artifacts/guardian-qs/index.html",
       "mode": "100644",
-      "bytes": 28532,
-      "sha256": "fe810e20542289d32a61cf63d8464f0b7526ba9046699255423e32c3f2e56fbd"
+      "bytes": 28754,
+      "sha256": "5fa1ac99c5a0a5777633ae8c0621b2e623e8a883afa92e0f19d6ac94f5305947"
     },
     {
       "path": "artifacts/guardian-qs/package.json",
@@ -18023,8 +18023,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/analytics.ts",
       "mode": "100644",
-      "bytes": 932,
-      "sha256": "5de9c14ffaea44205d09d67ffdecd715c6fd4ddb689674300730f53590f8b311"
+      "bytes": 987,
+      "sha256": "7ee1da9bad27b1ac4c5edf0708bf9ee02a030c3b4bb9e3b511750d0208c76a57"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/analyticsEngine.ts",
@@ -18163,6 +18163,18 @@
       "mode": "100644",
       "bytes": 10558,
       "sha256": "f87c737ab09f44dac60eba7052d05f1a3cea6854487fcb2974c71d06c95a7944"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/frontendAcceptance.test.ts",
+      "mode": "100644",
+      "bytes": 4226,
+      "sha256": "09b3a425d7794c6519d33937994c13a023723e6d1dc9b26dacd8dded9034cf25"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/frontendAcceptance.ts",
+      "mode": "100644",
+      "bytes": 1972,
+      "sha256": "f0299fd5d58eab0e493c6770dc8b318cf726c7a7bfd1367ebc5fc8b80bf98e07"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/governed-connections.test.ts",
@@ -22145,8 +22157,8 @@
     {
       "path": "artifacts/guardian-qs/vite.config.ts",
       "mode": "100644",
-      "bytes": 4923,
-      "sha256": "c64a61b2848e1a87e818683015ffc754f41e22436ef6ca2b689b273f8aa753fb"
+      "bytes": 5370,
+      "sha256": "ed6b384eb8250dbf6da7ceceaeb1dd0d63c93c5cb8a4950f2db1010177a71325"
     },
     {
       "path": "artifacts/guardian-qs/vitest.config.ts",
@@ -49670,5 +49682,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Unmerged draft PCM host integration with default-off scoped local-account authority, canonical approval stamps and isolated conformance fixtures; not production qualified"
+  "changeScope": "Unmerged draft PCM host integration with scoped local-account authority and default-off frontend acceptance; not production qualified"
 }

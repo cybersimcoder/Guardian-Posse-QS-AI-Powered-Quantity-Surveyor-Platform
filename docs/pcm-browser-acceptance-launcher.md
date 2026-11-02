@@ -68,6 +68,10 @@ There is no automatic endpoint mutation.
 5. Separately approve/start the frontend, with base `/`, port 5180,
    `HUB_API_PORT=8080`, `VITE_GP_AUTH_MODE=local` and the existing sandbox
    transport configuration. Use `/governance-operations` and `/api/*`.
+   For the frontend-only no-tracking acceptance profile, separately opt into
+   `GP_FRONTEND_ACCEPTANCE=1`; see
+   [frontend acceptance](pcm-frontend-acceptance.md). That profile does not
+   enable the API, database or host exercise.
    The `/api-server/api/*` alias is intentionally not served by this restricted
    entry point. No frontend or endpoint is started/changed by the API CLI.
 
