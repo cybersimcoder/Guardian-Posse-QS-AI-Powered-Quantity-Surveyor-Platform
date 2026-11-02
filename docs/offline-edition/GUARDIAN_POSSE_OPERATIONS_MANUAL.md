@@ -1,6 +1,6 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 1.1 · **Issued:** 2026-11-02
+**Document:** GP-OPS-001 · **Revision:** 1.2 · **Issued:** 2026-11-02
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Start here — one manual, three levels
@@ -274,6 +274,9 @@ Run **WI-RTOS-01** on the Mac after toolchain and API setup. It inspects the
 Mac SDK context and performs the hosted evaluation in temporary storage.
 Retain the exact source, target, compiler/SDK and observed result.
 
+If only source is available, first use **WI-RTOS-00** to build and prepare a
+Mac release candidate. A Linux release archive cannot be substituted for it.
+
 The harness source is `native/gp-rtos-harness`; the separately attributed
 FreeRTOS kernel is its scheduler dependency. The Linux/Pi Makefile supports
 `make run`, but the Mac path must use the Mac-specific checker with SDK selection.
@@ -403,7 +406,8 @@ GNU make/timeout and the ephemeral PostgreSQL test prerequisites.
   bash scripts/offline/test-native-capability-source.sh)
 ```
 
-**Effect:** runs the manual command/assembly checks, Linux hosted worker
+**Effect:** runs the manual command/assembly checks, Mac packaging and disposable
+publisher-signing fixtures, Linux hosted worker
 non-admission test, Mac checker/bridge fixtures, command-approval/effect fixtures,
 and campaign/retest tests in an automatically created disposable database.
 No retained customer database is selected. No real scanner is launched, no
@@ -415,6 +419,109 @@ its complete current required-check set on the approved head.
 **Stop:** any failed or skipped required gate, wrong source revision or database
 isolation error. A green source gate leaves native Mac signing/service acceptance
 and physical Pi 2 execution/cancellation **NOT VERIFIED**.
+
+## WI-RTOS-00 — Build and package a source-only Mac candidate
+
+**Host:** authorized Apple Silicon Mac, as the regular release operator.
+**Authority:** approved source build and, separately, the existing Apple signing
+and publisher release authorities. This instruction does not create a signing
+identity or authorize service activation.
+**Prerequisites:** exact clean reviewed source pin; usable Apple SDK/compiler;
+existing private, operator-owned GP_RTOS `builds` and `packages` parent directories
+under `$HOME/Library/Application Support/GuardianPosse/GP_RTOS`. The administrator
+must create/validate those parents without replacing retained state.
+
+Set `GP_RTOS_BUILD_ROOT` to a new direct child of the dedicated builds parent.
+It must not already exist. Build from the reviewed source:
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Reviewed source root required}" &&
+  bash scripts/offline/build-gp-rtos-mac-candidate.sh \
+    --expected-commit "${GP_APPROVED_COMMIT:?Approved full commit required}" \
+    --output "${GP_RTOS_BUILD_ROOT:?New absolute dedicated build directory required}")
+```
+
+**Expected:** ARM64 unsigned worker and candidate-manifest.txt, both NOT_READY.
+The builder uses the selected Mac SDK and isolated archived source, not the
+working Hub tree. Keep its original manifest as build evidence. A successful
+build has not produced a trusted release.
+
+Only the authorized release signer may sign this executable using the existing
+approved Developer ID identity:
+
+```sh
+/usr/bin/codesign --options runtime --timestamp \
+  --sign "${GP_MAC_SIGNING_IDENTITY:?Existing approved Developer ID identity required}" \
+  "${GP_RTOS_BUILD_ROOT:?Approved build directory required}/gp_rtos_service"
+```
+
+This uses the Mac's existing signing authority; never paste private keys or
+signing credentials into chat, this manual or the source tree. Complete the
+approved Apple notarization/Gatekeeper release process. Signing/notarization can
+require connected release preparation; that is distinct from offline runtime.
+If no authorized signer, configured notarization process or accepted Gatekeeper
+result exists, stop at unsigned/signed candidate status.
+
+After signing, an independent reviewer records the exact signed binary SHA-256
+as `GP_RTOS_APPROVED_SIGNED_SHA256`, the Apple Team ID as `GP_APPLE_TEAM_ID`,
+and a new archive destination under the private packages parent as
+`GP_RTOS_ARCHIVE`. Do not use the unsigned pre-signing hash: signing changes bytes.
+Package the exact reviewed signed binary:
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Reviewed source root required}" &&
+  /usr/bin/python3 scripts/offline/package-gp-rtos-mac-candidate.py \
+    --candidate "${GP_RTOS_BUILD_ROOT:?Approved build directory required}" \
+    --output "${GP_RTOS_ARCHIVE:?New absolute private .tar.gz destination required}" \
+    --expected-commit "${GP_APPROVED_COMMIT:?Approved full source commit required}" \
+    --expected-signed-sha256 "${GP_RTOS_APPROVED_SIGNED_SHA256:?Independent signed-binary hash required}" \
+    --expected-team-id "${GP_APPLE_TEAM_ID:?Independently approved Apple Team ID required}")
+```
+
+**Expected:** exactly two regular archive members: gp_rtos_service and
+candidate-manifest.txt. The packaged manifest has the post-signing binary hash;
+the original build manifest is not edited. The tool verifies ARM64, code
+signature, exact Team ID and Gatekeeper against a private byte snapshot. It
+refuses existing output and reports NOT_READY, NOT_PERFORMED activation and
+NOT_CREATED archive publisher signature. These checks do not prove a reproducible
+source build or native action-adapter acceptance.
+
+Next the existing external GP_RTOS release authority must sign the exact archive.
+The existing `scripts/sign-gp-rtos-release.sh` is Linux-media-specific: do not call
+it on a Mac archive or relabel Linux media.
+
+**Publisher host, not the customer installation:** transfer only the approved
+archive and its independently reviewed SHA-256 to the existing release authority.
+Keep the dedicated release private key there; never move it into Replit or the
+customer Hub just to perform signing. The issuer needs qualified Python 3 and
+an explicitly approved canonical OpenSSL executable with Ed25519 raw-sign support.
+Use existing private, operator-owned files and a new detached-signature path.
+The pinned public-key copy must also be owner-only in this signing workspace.
+
+The authorized publisher may run:
+
+```sh
+python3 "${GP_SOURCE_ROOT:?Reviewed source root on the release-authority host required}/scripts/offline/sign-gp-rtos-mac-candidate.py" \
+  --archive "${GP_RTOS_ARCHIVE:?Exact approved archive path on publisher host required}" \
+  --signature "${GP_RTOS_SIGNATURE:?New private detached-signature destination required}" \
+  --private-key "${GP_RTOS_SIGNING_PRIVATE_KEY_FILE:?Existing dedicated external release key path required}" \
+  --trust-key "${GP_RTOS_TRUST_KEY:?Independently pinned public-key file required}" \
+  --expected-key-id "${GP_RTOS_KEY_ID:?Independently approved release key ID required}" \
+  --expected-archive-sha256 "${GP_RTOS_APPROVED_ARCHIVE_SHA256:?Independently reviewed package SHA-256 required}" \
+  --openssl "${GP_RTOS_OPENSSL:?Approved canonical absolute OpenSSL path required}"
+```
+
+**Expected:** detached signature created and independently verified against the
+pinned Ed25519 public key, with matching exact archive bytes. The helper generates
+no keys and overwrites no files. Its report leaves native service acceptance
+NOT_VERIFIED, readiness NOT_READY and activation NOT_PERFORMED. Archive signing
+does not replace Apple signing, source review or target acceptance.
+Return the archive and detached signature through the approved release channel.
+Obtain the public key/key ID independently, then proceed to **WI-RTOS-02**.
+
+**Stop:** dirty/mismatched source, occupied output, missing SDK, changed signed
+hash, wrong architecture/Team, Gatekeeper rejection, missing publisher signature
+or absent accepted Hub adapter. Never bootstrap a review-only LaunchAgent.
 
 ## WI-RTOS-01 — Inspect and exercise the Mac hosted harness
 
@@ -656,6 +763,12 @@ mode, authorizationConfirmed=true and authorizationActor. An active engagement
 also needs its bounded windowStart/windowEnd, approvedTechniques, stopConditions
 and exclusions from the actual written authorization. These are real engagement
 values, not demonstration targets or permission inferred from network reachability.
+
+Written approval being available is not itself an execution scope. Before any
+scan, extract the actual authorized target addresses/names, technique and port
+bounds, Pi/interface, start/end window, exclusions and stop conditions. Keep
+credentials and customer-confidential document contents outside this manual.
+Do not infer those bounds from a checkbox or from ownership of the platform.
 
 Creation is an authority mutation, not a daily probe:
 
