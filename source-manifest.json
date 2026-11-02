@@ -4,7 +4,7 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "ccfbcea58d5c0a093dfff60600e657e2c8413db0",
+  "workspaceCommit": "ec9725cf3e3d54dd698f57f1e1cc6202acb640a2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
   "inventorySha256": "7de2d334531fc2c59c22f3147158279998fe047cc6df50fced6b6abf6102ec3e",
   "files": [
@@ -49544,5 +49544,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Mac source-only candidate packaging and external Ed25519 archive-signing path; preserve non-admitting service boundary; depends on operator manual qualification base"
+  "changeScope": "Mac source candidate packaging and optional external publisher signing reference; existing native process and non-admission preserved"
 }
