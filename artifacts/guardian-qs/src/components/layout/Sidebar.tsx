@@ -544,7 +544,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
 
 
   return (
-    <aside className={mobileOpen
+    <aside data-governance-navigation="" className={mobileOpen
       ? "w-full bg-card border-r border-border h-full flex flex-col"
       : "w-64 bg-card border-r border-border h-screen sticky top-0 flex flex-col hidden md:flex"
     }>
