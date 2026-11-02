@@ -23,6 +23,21 @@ specified the audience for the associated demonstration.
 metadata, do not invent a venue, and keep utility scenarios explicitly separate
 from live power-system control, production evidence and regulatory certification.
 
+## Convention contact intake
+
+For ETEBA contact intake, the supplied workbook defines duplicates as the same
+individual and company; different employees at one organization stay separate.
+Retain its review flags, opportunity suggestions and source references without
+turning them into independently verified identities or completed outreach.
+
+**Why:** The operator supplied business-card transcriptions with explicit
+verification limits and requested entry into the live hosted CRM, not the
+offline Hub or development database.
+
+**How to apply:** Preserve existing contact history, do not silently merge
+conflicting identities, and require the normal signed-in production write path.
+Prepared files, preview results and test writes do not establish live import.
+
 ## Calendar bookings versus held meetings
 
 Treat Calendly bookings as source scheduling records, not proof of attendance
