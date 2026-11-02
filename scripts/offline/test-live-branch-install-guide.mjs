@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
+import { eligible } from "./production-repository/export-source.mjs";
 
 const guide = readFileSync(new URL("../../docs/offline-edition/FULL_HUB_INSTALL.md", import.meta.url), "utf8");
 const staging = guide.match(/<<'GP_STAGE'\n([\s\S]*?)\nGP_STAGE/)[1];
@@ -96,4 +97,29 @@ test("normal installation, migration, startup and recovery remain separately bou
   assert.match(guide, /Do \*\*not\*\* also run `start\.sh`/);
   assert.match(guide, /switching the old code directory back is \*\*not\*\*/);
   assert.doesNotMatch(guide, /Clone a reviewed runnable `main`/);
+});
+
+test("maintained installation entry documents identify the canonical process", () => {
+  assert.equal(eligible("INSTALL.md"), true, "referenced public setup guide is a source dependency");
+  assert.equal(eligible("INSTALL-LOCAL.md"), true, "referenced public setup guide is a source dependency");
+  for (const file of ["../../INSTALL.md", "../../INSTALL-LOCAL.md",
+    "../../docs/offline-edition/README.md", "./HUB-INSTALLATION-RUNBOOK.md"]) {
+    const copy = readFileSync(new URL(file, import.meta.url), "utf8");
+    assert.match(copy, /FULL_HUB_INSTALL\.md/);
+    assert.match(copy, /master/);
+    assert.match(copy, /migration/);
+  }
+  const publicPath = "artifacts/guardianposse-grid/public/field-toolkit/HUB-INSTALLATION-RUNBOOK.md";
+  const publicCopy = new URL(`../../${publicPath}`, import.meta.url);
+  if (existsSync(publicCopy)) {
+    assert.equal(
+      readFileSync(new URL("./HUB-INSTALLATION-RUNBOOK.md", import.meta.url), "utf8"),
+      readFileSync(publicCopy, "utf8"),
+      "downloadable runbook must match maintained instructions");
+  } else {
+    // Clean source exports regenerate the public copy during Grid's build.
+    assert.equal(eligible(publicPath), false);
+    assert.match(readFileSync(new URL("./publish-hub-workflow.mjs", import.meta.url), "utf8"),
+      /HUB-INSTALLATION-RUNBOOK\.md/);
+  }
 });

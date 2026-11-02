@@ -27,3 +27,14 @@ absent from that live baseline. A wholesale overlay could regress live safety.
 **How to apply:** Pin and inspect the actual branch, required check conclusions
 and relevant file differences. Keep source verification, documentation updates,
 source promotion and physical installation acceptance separately stated.
+
+An attached/healthy GitHub connector can still supply no callable connection.
+Existing authenticated Git/GitHub CLI access is a separate verification route.
+
+**Why:** The connector yielded an empty connection list while authenticated
+`git ls-remote` and `gh api` successfully read the private canonical repository.
+Anonymous 404 responses did not indicate that the repository or branch was absent.
+
+**How to apply:** Keep credentials inside the existing credential helper/CLI.
+Do not hunt for or print tokens. Report which route actually verified the source;
+do not infer private repository state from connector presence or public access.

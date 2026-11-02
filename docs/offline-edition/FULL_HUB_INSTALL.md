@@ -44,8 +44,9 @@ Review the exact commit's GitHub checks, including all pages of results:
 gh api --paginate repos/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/commits/0f0c1cd52597b0d27df80d766fea77fe081e540c/check-runs --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
 ```
 
-Replace that commit in the checks command and `GP_APPROVED_COMMIT` below only
-after reviewing a newer baseline. The required contexts observed at verification
+Replace that commit in the checks command when reviewing a newer baseline.
+Enter the reviewed full commit at the prompt below; do not copy the historical
+verification pin as an approval of a newer branch. The required contexts observed at verification
 are listed in the verification record; re-read current branch protection when
 approving a new baseline. A pending combined legacy status with no status entries
 is not a failed check-run, and does not independently establish successful CI.
@@ -59,7 +60,8 @@ do not delete or reuse it. Failed downloads are retained for inspection.
 
 ```sh
 GP_SOURCE_ROOT="$HOME/GuardianPosseHub-fresh"
-GP_APPROVED_COMMIT="0f0c1cd52597b0d27df80d766fea77fe081e540c"
+printf 'Reviewed and approved full master commit: '
+IFS= read -r GP_APPROVED_COMMIT
 if /bin/bash -s -- "$GP_SOURCE_ROOT" "$GP_APPROVED_COMMIT" <<'GP_STAGE'
 set -euo pipefail
 export LC_ALL=C
