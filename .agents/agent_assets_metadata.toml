@@ -2804,3 +2804,17 @@ mtime_ms = 1792983009355
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/06f71a6c-b46c-4d19-8ecc-e90ec5b01c82/fe5a61e0-cb53-40bc-b4d5-2a6892e85a45"
 storage_version_token = "1792983071082214"
 content_type = "text/html"
+
+[[outputs]]
+id = "um4SfrxxM1nqg02Y1tDaN"
+uri = "file://generated-artifacts/eteba-2026/crm-contacts.csv"
+type = "table"
+title = "ETEBA 2026 — Mapped CRM Contacts"
+description = "63 contacts with original details, opportunity notes, priority, source references and six review flags. Prepared only; not imported into the live CRM."
+logical_id = "39606d07-2eb7-424d-be87-bc59487ea6c9"
+content_hash = "sha256:8cf9dbb05a925235a7a82d2c0de805a0d09edc894eaffb174cd160352aba93c2"
+size = 121708
+mtime_ms = 1793636927493
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/39606d07-2eb7-424d-be87-bc59487ea6c9/437b02aa-8dd6-4d21-afb3-19a958d5d561"
+storage_version_token = "1793636936090670"
+content_type = "text/csv"
