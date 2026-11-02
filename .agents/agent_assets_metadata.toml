@@ -2818,3 +2818,17 @@ mtime_ms = 1793636927493
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/39606d07-2eb7-424d-be87-bc59487ea6c9/437b02aa-8dd6-4d21-afb3-19a958d5d561"
 storage_version_token = "1793636936090670"
 content_type = "text/csv"
+
+[[outputs]]
+id = "ZbAo_PwWYz9CJ72xVgEyG"
+uri = "file://generated-artifacts/mac-hub-live-master-installation.html"
+type = "html"
+title = "Mac Hub — Live GitHub Installation & Startup"
+description = "Numbered download, migration/fresh-install, startup and recovery procedure, with the dated GitHub baseline verification record. No physical installation or GitHub promotion has been performed."
+logical_id = "4f6230dc-fe93-492b-a2f4-5a23f0404824"
+content_hash = "sha256:a9531009e53d9a4976b99009e22f1e953f729ae7d516596a87f2e28416ab60e8"
+size = 25609
+mtime_ms = 1793642659034
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4f6230dc-fe93-492b-a2f4-5a23f0404824/3acd2e41-24e1-4370-bfe9-496e271544ff"
+storage_version_token = "1793642665065737"
+content_type = "text/html"

@@ -16,3 +16,14 @@ and the word “main” caused confusion.
 live GitHub protections and integrate both histories without force pushes,
 wholesale export overlays or resurrection of remote-deleted private uploads.
 Source integration does not authorize changing physical Mac/Pi installations.
+
+Compare source histories in both directions before promotion. A newer workspace
+feature does not establish that every workspace installer is newer than GitHub.
+
+**Why:** Live installer verification found stricter explicit-proof failure
+handling on GitHub while the workspace independently contained a CRM feature
+absent from that live baseline. A wholesale overlay could regress live safety.
+
+**How to apply:** Pin and inspect the actual branch, required check conclusions
+and relevant file differences. Keep source verification, documentation updates,
+source promotion and physical installation acceptance separately stated.

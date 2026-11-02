@@ -31,7 +31,8 @@ not just demonstrate the core command-center build.
 The operator wants a fresh Mac installation from the current reviewed baseline,
 not continued repair of an increasingly stale installed Hub.
 
-The intended operator flow is cloning a runnable reviewed `main` into a new Home
+The intended operator flow is cloning the canonical QS repository's runnable,
+reviewed `master` into a new Home
 folder, then using the normal install/start entry points, not requiring a second
 Mac-specific command.
 
@@ -39,7 +40,7 @@ Mac-specific command.
 installer and want the full Mac Hub through that same entry point.
 
 **How to apply:** Make fresh-Mac defaults explicit while retaining existing repair
-and configured-install behavior. A staged review branch is not a runnable main
+and configured-install behavior. A staged review branch is not the runnable default
 branch or authorization to merge it. Do not infer freshness from missing telemetry.
 
 **Why:** The operator explicitly raised the gap between the working installation
