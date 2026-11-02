@@ -21,7 +21,7 @@ class OperatorManualTests(unittest.TestCase):
 
     def test_three_levels_and_required_capabilities(self):
         for value in ["# Part I — Installation", "# Part II — Daily",
-                      "# Part III — Tool-specific", "I-10.", "WI-RTOS-01",
+                      "# Part III — Tool-specific", "I-10.", "WI-RTOS-00", "WI-RTOS-01",
                       "WI-NUC-01", "WI-NUC-02", "WI-PI2-01", "WI-PI2-02", "WI-PI2-03"]:
             self.assertIn(value, self.text)
         self.assertNotRegex(self.text, r"\{\{[A-Z_]+\}\}")
@@ -67,6 +67,8 @@ class OperatorManualTests(unittest.TestCase):
         self.assertIn("test-with-ephemeral-db.sh", gate)
         self.assertIn("test-gp-rtos-mac-service.sh", gate)
         self.assertIn("test-orchestrator-approval-effects.mjs", gate)
+        self.assertIn("test-package-gp-rtos-mac-candidate.py", gate)
+        self.assertIn("test-sign-gp-rtos-mac-candidate.py", gate)
         self.assertNotRegex(gate, r"install-gp-rtos-mac-service.sh --(?:stage|activate)")
 
     def test_portable_render_and_anchor_integrity(self):

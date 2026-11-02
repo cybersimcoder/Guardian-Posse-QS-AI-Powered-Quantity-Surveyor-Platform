@@ -13,6 +13,8 @@ printf '%s\n' \
   'No service activation, publisher signing, enrollment or network scan is authorized.'
 
 python3 scripts/offline/test-operator-manual.py
+python3 scripts/offline/test-package-gp-rtos-mac-candidate.py
+python3 scripts/offline/test-sign-gp-rtos-mac-candidate.py
 bash scripts/offline/test-gp-rtos-mac-service.sh
 node --test \
   scripts/offline/test-check-gp-rtos-mac-native.mjs \

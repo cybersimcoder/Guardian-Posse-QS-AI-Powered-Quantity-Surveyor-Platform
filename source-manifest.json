@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "50099e807022d290c76fb4c14171e7584a4ef9d4",
+  "workspaceCommit": "ec9725cf3e3d54dd698f57f1e1cc6202acb640a2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "d2b8ec9c636201685db4b347a41de748b23063d67e9c398537d832a6e2f05822",
+  "inventorySha256": "7de2d334531fc2c59c22f3147158279998fe047cc6df50fced6b6abf6102ec3e",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -37601,8 +37601,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 38317,
-      "sha256": "791de5bdfff5181ef2c5f4451a725ce64a512a60c9288abe5abce32136cbac53"
+      "bytes": 45415,
+      "sha256": "0385c02140a1b6e4733d6af315ffc0e0f2c1cbba5e17a86515135577ac2d5ff7"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -46521,6 +46521,12 @@
       "sha256": "87263b326d6be8bca0433033c8abc8518e633cabcf0db0b849b2056c5cc06e33"
     },
     {
+      "path": "scripts/offline/package-gp-rtos-mac-candidate.py",
+      "mode": "100644",
+      "bytes": 6891,
+      "sha256": "55cd1478f08059ebfa5609fdb32ad505ca415003ade492125875bf88bd4f7818"
+    },
+    {
       "path": "scripts/offline/pi-fleet-local-report.sh",
       "mode": "100644",
       "bytes": 3401,
@@ -46867,6 +46873,12 @@
       "mode": "100644",
       "bytes": 27286,
       "sha256": "f8bc3a754e788319a5d4aee554f2b2c4e432a2b5b63e74041304fa1258821837"
+    },
+    {
+      "path": "scripts/offline/sign-gp-rtos-mac-candidate.py",
+      "mode": "100644",
+      "bytes": 4958,
+      "sha256": "f824d8431ffe75349488b8e9b900bebda0f17f3b19ad7452f7091c2292d44805"
     },
     {
       "path": "scripts/offline/simulate-partial-install.mjs",
@@ -47651,8 +47663,8 @@
     {
       "path": "scripts/offline/test-native-capability-source.sh",
       "mode": "100644",
-      "bytes": 1336,
-      "sha256": "d249ae3fce669dd45f28b8999c4133d5d8f753f332414027f4607c4d61daa3d8"
+      "bytes": 1457,
+      "sha256": "9c5361c965ceddc4134da5f9c36a29e1c10b3d74fe5d4aa18baf0218847ee696"
     },
     {
       "path": "scripts/offline/test-network-address.sh",
@@ -47681,14 +47693,20 @@
     {
       "path": "scripts/offline/test-operator-manual.py",
       "mode": "100644",
-      "bytes": 6977,
-      "sha256": "0aa8c703de74b65cfff70ae766f98582f2be63d2df49c04cc711f955af2cd5ca"
+      "bytes": 7126,
+      "sha256": "e48f9273e27d502dd640f9b2b8d339bcec0a4f159cbb1b00eeb3e8f6f61f0b43"
     },
     {
       "path": "scripts/offline/test-package-cmmc-hub-acceptance.py",
       "mode": "100644",
       "bytes": 3117,
       "sha256": "724fd95eb7ae0485c9bca81917aec906bb88ee9fc6ce19ae431bf5cefb79b3a4"
+    },
+    {
+      "path": "scripts/offline/test-package-gp-rtos-mac-candidate.py",
+      "mode": "100644",
+      "bytes": 7179,
+      "sha256": "48f9a8df57e37e60962c2ac0f929cbf5f6c6973813d9464c733c852b040e5740"
     },
     {
       "path": "scripts/offline/test-peer-auth-warning.sh",
@@ -47833,6 +47851,12 @@
       "mode": "100644",
       "bytes": 3501,
       "sha256": "1abeb39670aeeda8120b24de2ea025455b3a5f040629492aed1cc15f178b6a6b"
+    },
+    {
+      "path": "scripts/offline/test-sign-gp-rtos-mac-candidate.py",
+      "mode": "100644",
+      "bytes": 4877,
+      "sha256": "65130ac9592a8bd207ad591f3141e6c99a915df425ec0aa3368dda3123800dcb"
     },
     {
       "path": "scripts/offline/test-sovereign-pi-arcs-source-drift.sh",
@@ -49520,5 +49544,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Single controlled operator manual and Linux RTOS/Pi 2 source qualification gate; preserve native non-admission, scoped scan authority and newer live proof checks"
+  "changeScope": "Mac source candidate packaging and optional external publisher signing reference; existing native process and non-admission preserved"
 }
