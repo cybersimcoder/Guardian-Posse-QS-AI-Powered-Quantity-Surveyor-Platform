@@ -1,6 +1,15 @@
 # Installing on Your Own Computer
 
-This guide walks you through installing the Guardian Posse platform on your Mac, Linux, or Windows computer. The platform runs entirely on your machine — no data is sent to the cloud.
+For the maintained **Mac Hub**, follow
+[Full native Mac Hub — live master through startup](docs/offline-edition/FULL_HUB_INSTALL.md).
+It covers private source access, reviewed commit pinning, separate download,
+fresh installation or approved state migration, startup and target acceptance.
+Never use an unpinned clone, generic setup or manual second supervisor to update
+a working Hub. Preserve its data, nginx, keys and existing Pi identities.
+
+The remaining generic Linux/Windows setup is separate from the qualified Mac
+Hub path. Local execution alone does not establish zero network egress; review
+the selected integrations, configuration and actual enforcement evidence.
 
 > **No technical experience needed.** Every command is spelled out exactly as you need to type it.
 
