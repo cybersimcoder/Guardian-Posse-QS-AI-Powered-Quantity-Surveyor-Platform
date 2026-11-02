@@ -1,5 +1,11 @@
 # Full native Mac Hub — KojieHub-linked applications and existing Pis
 
+> **Operator starting point:** use
+> [Guardian Posse — Installation, Operations & Work Instructions](GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
+> That manual orders installation, daily SOPs and targeted work instructions,
+> including the RTOS harness. This document is its detailed installation
+> engineering reference, not a second guide to run afterward.
+
 **Installing or updating from GitHub?** Start with
 [Live `master`: download → installation → startup](#live-master-download--installation--startup).
 It covers a fresh Mac and the separate, approved migration of an existing Hub.

@@ -1,4 +1,9 @@
-# Guardian Posse — consolidated native installation and activation
+# Guardian Posse — native installation engineering reference
+
+**Operator starting point:** `docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md`
+is the single manual for ordered installation, RTOS harness qualification,
+daily SOPs and targeted work instructions. This file is supporting engineering
+reference, not a second operator installation sequence.
 
 For a commissioned white-label installation's daily cold start, system checks,
 bounded recovery and handover, use

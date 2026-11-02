@@ -1,0 +1,756 @@
+# Guardian Posse — Installation, Operations & Work Instructions
+
+**Document:** GP-OPS-001 · **Revision:** 1.1 · **Issued:** 2026-11-02
+**Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
+
+## Start here — one manual, three levels
+
+This is the single operator starting point for the delivered Mac Hub and its
+assigned Pi capabilities. Follow **Part I once for installation and commissioning**,
+**Part II every operating day**, and **Part III only for the authorized targeted
+action you need**. Do not work through a directory of old exports.
+
+This manual replaces earlier standalone installation handoffs as the operator
+reading order. Those files remain historical evidence or engineering references;
+they are not additional installation steps. Do not delete receipts, retained
+source or a working installation while consolidating documentation.
+
+| Level | Purpose | Who uses it | When |
+|---|---|---|---|
+| Part I — Installation & commissioning | Establish all delivered capabilities in dependency order | Authorized administrator | New installation or separately approved migration |
+| Part II — Daily SOPs | Start, inspect, operate, hand over and shut down | Assigned operator | After commissioning; never rerun installation |
+| Part III — Work instructions | Perform one bounded action with exact code and evidence | Specifically authorized operator | Only when that action is required |
+
+**Scope:** MacBook Pro decoder Hub, or the same installation family on Mac mini /
+Mac Studio; all eleven delivered Hub web applications; local models; Nucleus;
+integrated SpiderClaw; hosted GP_RTOS harness; desktop-agent workflow; existing
+Sovereign Pi 1 and pentesting/HaK5 Pi 2. An additional C2 Edge host, standalone
+SpiderClaw Pi, replacement OS or other catalogue product needs its own approved
+site scope. It is not silently installed.
+
+**Critical readiness distinction:** GP_RTOS hosted-POSIX evaluation is included
+below. A signed, continuously running native Mac RTOS service and its accepted
+Hub action adapter are separate gates. The reviewed native handoff exposes
+verification/staging, not an accepted production-install command. If the site
+requires that service, the overall installation remains **BLOCKED** until it is
+delivered and qualified. A passing harness must not be substituted for it.
+
+**Commands in this manual are displayed instructions, not remote execution.**
+Run Mac commands on the assigned Mac and Pi commands on the assigned Pi.
+No installation, scan, enrollment, key creation or service change was performed
+by producing this document.
+
+# Part I — Installation & commissioning
+
+## I-01. Establish the site card and change authority
+
+Start **NOT_STARTED**. Use **IN_PROGRESS / PASS / BLOCKED / FAILED** per item.
+Only observed, retained results may be marked PASS. Record:
+
+| Site-card field | Required value |
+|---|---|
+| Change approval, administrator, acceptance reviewer | Named roles and maintenance window |
+| Hub asset, architecture, OS and installation mode | Fresh / approved migration / inspection only |
+| Approved source | Canonical repository, master, exact reviewed full commit |
+| Existing and new runtime roots | Actual absolute paths; not the Terminal directory |
+| Database and recovery | Locally identified target, consistent backup and witnessed isolated restore |
+| Service and gateway ownership | Existing launchd jobs, nginx ownership and selected ports |
+| Local URLs | Actual API origin, Guardian URL, all app URLs, encoder and decoder origins |
+| Models and offline mode | Exact model identities, local runtime, permitted external dependencies |
+| Identities | Existing encoder, decoder, Pi 1 and Pi 2 public identity references |
+| RTOS delivery | Hosted evaluation and native service requirements recorded separately |
+| Evidence and support | Private evidence location, rollback owner, operator permissions |
+
+Do not record tokens, private keys, database connection strings or raw environment
+files in the card. Fill the detailed daily site card in Part II before handover.
+
+## I-02. Confirm source and approve its exact revision
+
+Canonical source:
+`https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git`
+on **master**. Do not substitute the separate production repository's main.
+
+On the Mac, as the normal installation operator, complete approved Git tooling
+and private-repository access. Where GitHub CLI is available:
+
+```sh
+gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git
+gh api repos/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/branches/master --jq '{name, protected, sha: .commit.sha}'
+```
+
+Review the actual branch protection, exact commit and every page of check runs.
+The following review value is public source identity, not a credential:
+
+```sh
+printf 'Exact master commit to review: '
+IFS= read -r GP_REVIEW_COMMIT
+if printf '%s\n' "$GP_REVIEW_COMMIT" | grep -Eq '^[0-9a-f]{40}$'; then
+  gh api --paginate "repos/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/commits/$GP_REVIEW_COMMIT/check-runs" \
+    --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
+else
+  printf '%s\n' 'STOP: a full reviewed commit is required.'
+fi
+```
+
+Do not proceed until the required checks, change scope and exact source are
+independently approved. A previous successful commit does not approve today's tip.
+Credentials stay in the Mac's approved credential integration, never clone URLs.
+
+## I-03. Stage the reviewed source without activation
+
+Keep this Terminal open. Use a new, unoccupied destination. This code is drawn
+directly from the maintained source-staging procedure; it does not run an installer.
+
+{{SOURCE_STAGING_BLOCK}}
+
+Require `SOURCE_PIN_VERIFIED` with the approved commit. Failure is a stop;
+a retained directory is not success. Record the verified root and source identity.
+
+Before target promotion, the reviewed change also passes the Linux source gate
+in **WI-QUAL-01** through the normal protected pull request. That gate does not
+replace the Mac and Pi qualification steps below.
+
+## I-04. Prepare recovery and distinguish fresh from migration
+
+**Fresh** means no working Hub services or state to adopt, not merely a new
+directory. An operational Mac must follow the migration branch.
+
+For an existing Hub, inventory its actual listeners, launchd jobs, gateway,
+database, external custody, models, Nucleus credentials, receipts and Pi bindings.
+Retain an approved consistent database backup and witness an isolated restore.
+File migration does not back up PostgreSQL.
+
+Preview from the newly verified source:
+
+```sh
+printf 'Confirmed existing Hub absolute runtime root: '
+IFS= read -r GP_OLD_ROOT
+perl "${GP_SOURCE_ROOT:?Verified source root required}/scripts/offline/migrate-mac-hub-state.pl" \
+  --source "${GP_OLD_ROOT:?Confirmed existing root required}" \
+  --destination "$GP_SOURCE_ROOT" \
+  --expected-source-commit "${GP_APPROVED_COMMIT:?Approved commit required}"
+```
+
+Occupied old services may be preview blockers. Do not cut over yet, delete
+readiness markers or rotate identities. Record database compatibility and the
+tested old-service/file/database recovery plan.
+
+## I-05. Provision prerequisites and choose connected or strict-offline installation
+
+The normal online installer provisions supported missing prerequisites using
+native approval dialogs and scoped qualified tools. Reuse compatible tools;
+do not globally relink Node or replace an unknown database service.
+
+For disconnected installation, first run connected preparation on the **same
+target Mac**, using the selected model identity consistently:
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Verified source root required}" &&
+  /bin/bash scripts/offline/prepare-mac-hub-offline.sh)
+```
+
+This prepares toolchain, package and model caches and may provision/start
+prerequisites. It is not source-only staging, transferable signed media,
+database enrollment or Hub commissioning. Repeat source verification afterward:
+
+```sh
+bash "${GP_SOURCE_ROOT:?Verified source root required}/scripts/offline/verify-mac-hub-source-pin.sh" \
+  "$GP_SOURCE_ROOT" "${GP_APPROVED_COMMIT:?Approved commit required}"
+```
+
+A cold disconnected target with missing prerequisites stays BLOCKED. Runtime
+offline operation does not mean model provisioning and source delivery occurred
+without a separately approved preparation path.
+
+## I-06. Stop only the confirmed old Hub during approved migration
+
+Fresh targets skip this step. On an existing Hub, first quiesce work and review
+the lifecycle preview:
+
+```sh
+/bin/bash "${GP_SOURCE_ROOT:?Verified source root required}/scripts/offline/stop.sh" \
+  --root "${GP_OLD_ROOT:?Confirmed existing root required}"
+```
+
+Only after approved recovery preparation and confirmation of no active work:
+
+```sh
+/bin/bash "${GP_SOURCE_ROOT:?Verified source root required}/scripts/offline/stop.sh" \
+  --root "${GP_OLD_ROOT:?Confirmed existing root required}" \
+  --apply --confirm-no-active-work
+```
+
+Require a recognized, scoped stop and unloaded old Hub/tray jobs. An unknown
+legacy service is a hold. Do not kill nginx, clear unrelated listeners, uninstall
+shared PostgreSQL/Ollama or erase the old source.
+
+## I-07. Install the complete Hub once
+
+These commands mutate the Mac, can change database schema, and can register and
+start services. Run as the regular installation operator with explicit approval.
+Choose exactly one path:
+
+**Fresh online target:**
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Verified source root required}" &&
+  /bin/bash scripts/offline/install.sh --production-baseline \
+    --expected-source-commit "${GP_APPROVED_COMMIT:?Approved commit required}")
+```
+
+**Approved existing-Hub migration:**
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Verified source root required}" &&
+  /bin/bash scripts/offline/install.sh --full-hub --production-baseline \
+    --expected-source-commit "${GP_APPROVED_COMMIT:?Approved commit required}" \
+    --migrate-from "${GP_OLD_ROOT:?Confirmed existing root required}" \
+    --backup-restore-confirmed)
+```
+
+For a prepared disconnected target add `--strict-offline` to the applicable
+command. There is no implicit online fallback. The backup flag is an operator
+attestation, not a backup/restore operation.
+
+The production-baseline profile requires all eleven Hub applications rather than
+silently accepting an inherited core-only setting. The following inventory is
+generated from the maintained transport checker, not a separate hand-typed list.
+Ports are checker defaults: record actual commissioned configuration and
+explicitly reconcile custom application listeners.
+
+{{HUB_APPLICATION_INVENTORY}}
+
+Installed web destinations do not establish customer workflow acceptance.
+Calculator applications supply tools; Guardian Posse is not being described as
+providing professional project controls services.
+
+## I-08. Confirm core startup, models, identity and application state
+
+The Mac installer attempts native service startup. **Never start a second
+supervisor**. For the automatic profile, use its reviewed registered service.
+Re-registration after unloading requires the maintained lifecycle procedure;
+`kickstart` cannot register an absent job.
+
+Only for an explicitly commissioned manual profile, with the automatic service
+not loaded:
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Installed verified root required}" &&
+  /bin/bash scripts/offline/start.sh)
+```
+
+Record actual API/UI ports, Node/pnpm executables and local database. Do not
+assume nginx on 8080 is the API. Verify approved local model availability,
+offline inference, local account scope, role denial, and representative
+save/reload against retained customer records. Do not auto-create demo records.
+
+The LSOA public product page is not the native desktop executable. Require the
+approved native package, local IPC/model behavior and protected-workflow
+acceptance; a source development launch is not a signed-release substitute.
+
+## I-09. Commission Nucleus and integrated SpiderClaw
+
+Use **WI-NUC-01** to inspect existing public credential bindings. Use
+**WI-NUC-02** only for approved missing fresh identities, not as a repair shortcut.
+Review encoder and decoder enrollment separately under the correct owner.
+Do not join local and cloud ownership merely because account emails match.
+
+Use **WI-NUC-03** for field health and the explicitly approved roundtrip.
+Require both preserved role identities, fresh owner-bound signed observations,
+exact-byte restoration, receiver acknowledgement and retained receipt verification.
+
+Integrated SpiderClaw is required and supervised under the Hub profile.
+Verify its declared adapters, model behavior, stop/restart and terminal evidence.
+Missing runtime/adapter/enforcement stays visible. An always-running process
+does not establish arbitrary firewall or action authority.
+
+Do not load a codebook just because its digest can be computed. Follow
+**WI-NUC-04** for independent approval and exact-artifact checks.
+
+## I-10. Qualify the RTOS harness, then assess the native-service gate
+
+Run **WI-RTOS-01** on the Mac after toolchain and API setup. It inspects the
+Mac SDK context and performs the hosted evaluation in temporary storage.
+Retain the exact source, target, compiler/SDK and observed result.
+
+The harness source is `native/gp-rtos-harness`; the separately attributed
+FreeRTOS kernel is its scheduler dependency. The Linux/Pi Makefile supports
+`make run`, but the Mac path must use the Mac-specific checker with SDK selection.
+Do not introduce Linux package-install commands on the Mac.
+
+For an independently approved signed Mac candidate use **WI-RTOS-02** to verify
+and stage, not activate. If required native signatures, service integration,
+Hub adapter or physical acceptance are absent, record BLOCKED here. Do not
+claim five hosted roundtrips prove hard-real-time timing, launchd operation,
+hardware isolation or accepted production governance.
+
+## I-11. Verify assigned Pi capabilities without replacing their identities
+
+**Pi 1:** retain the Sovereign role and existing Ed25519 identity. Use
+**WI-PI1-01** to verify its installed agent and local observation, then require
+fresh owner-bound Hub receipts and sequence continuity. Preserve queued offline
+receipts and distinguish historical replay from current presence.
+
+**Pi 2:** retain the pentesting/HaK5 role and independent credentials. Use
+**WI-PI2-01** to check scan readiness, **WI-PI2-02** to register/read bounded
+engagement authority, and **WI-PI2-03** for authorized task execution and stop.
+Ready at boot means **start when the consultation is approved**, not scan on boot.
+
+For a separately approved fresh ARM64 Pi 2, the source installer is
+`scripts/spiderclaw-pi/install-pentest-pi.sh`. It changes packages, units and
+local configuration; do not run it on a working Pi just to clear a dashboard.
+Pi 1 enrollment, Pi 2 authority and a third SpiderClaw role are never interchangeable.
+
+## I-12. Accept every required capability or retain a visible hold
+
+Run the transport check from **WI-HUB-01**, then independently witness:
+
+| Capability group | Required evidence |
+|---|---|
+| API, database and eleven apps | Actual listeners, correct local identity, protected-action denial, representative save/reload |
+| Local AI | Approved model identity, offline inference, unavailable-model behavior and no unapproved cloud fallback |
+| Nucleus | Distinct retained keys, approved enrollment, roundtrip, accepted signed receipts and continuity |
+| SpiderClaw / governance | Actual installed supervision, supported action adapters, bounded approval and terminal outcomes |
+| Hosted GP_RTOS | On-Mac SDK/build context and retained hosted test result |
+| Native RTOS service, if required | Trusted signed release, installed service/adapter and target-specific acceptance; otherwise BLOCKED |
+| Native desktop agent | Package trust, local execution, protected workflows and approved native startup |
+| Pi 1 | Existing owner/key, local observations, fresh signed Hub evidence and offline/reboot recovery |
+| Pi 2 | Ready toolset, scoped live authorization, actual approved execution and returned terminal evidence |
+| Recovery | Cold start, sign-out/sign-in or reboot, outage/replay, backup/restore and controlled rollback witness |
+
+Record PASS / BLOCKED / FAILED per required capability with reviewer and retained
+evidence. No installer exit, page, heartbeat or CI result is an all-capabilities
+acceptance verdict. Keep unaffected visibility available while isolating failed
+actions unless the incident plan requires broader isolation.
+
+On failure preserve logs and source identity. Stop only the recognized new runtime.
+Recover the old service registration, compatible database and retained custody.
+Switching code directories back is not database rollback. Never run two writers.
+
+## I-13. Issue the operator handover
+
+Approve the daily site card, startup method, commissioned bookmarks, delegated
+recovery permissions and work-instruction permissions. Record outstanding gaps
+with owners and restrictions. Part II begins only after the applicable acceptance
+and operating authority exist.
+
+# Part II — Daily operations SOPs
+
+This part is reused directly from the maintained daily operating procedure.
+Its site card and restrictions remain binding. It does not authorize installation,
+model downloads, key changes or active Pi 2 scans.
+
+{{DAILY_OPERATIONS}}
+
+# Part III — Tool-specific work instructions
+
+## How to use a work instruction
+
+Read its **host, authority, prerequisites, commands, expected evidence and stop
+conditions** before running anything. A missing site-card value is a stop, not
+permission to use a remembered port or invent a credential. Use the installed
+qualified Node toolchain. Commands below do not set interactive zsh `path` or
+change global shell error options.
+
+Reuse `GP_SOURCE_ROOT` only for the verified installed root. Set plain coordinates
+from the approved site card; these are not secrets:
+
+```sh
+printf 'Installed verified absolute root: '
+IFS= read -r GP_SOURCE_ROOT
+printf 'Commissioned API port: '
+IFS= read -r GP_API_PORT
+printf 'Commissioned Guardian UI port: '
+IFS= read -r GP_GUARDIAN_PORT
+printf 'Commissioned API origin, scheme and port only: '
+IFS= read -r GP_API_ORIGIN
+```
+
+Where authenticated curl is needed, the administrator supplies an existing
+private, owner-only curl configuration through the site's secure process.
+It must target the approved service with the correct credential type. Never
+type a token into a command argument, export it into this manual, print the
+configuration, use verbose curl, or reuse another role's credentials.
+
+## WI-HUB-01 — Check application transport
+
+**Host:** Mac Hub. **Authority:** delegated read-only checks.
+**Prerequisites:** commissioned root and actual API/Guardian ports.
+
+```sh
+node "${GP_SOURCE_ROOT:?Installed root required}/scripts/offline/check-full-hub-links.mjs" \
+  --api-port "${GP_API_PORT:?Commissioned API port required}" \
+  --guardian-port "${GP_GUARDIAN_PORT:?Commissioned UI port required}"
+```
+
+**Expected:** individual results for API and eleven applications. AUTH_REQUIRED
+means a protected destination, not accepted user access. HTTP_AVAILABLE is
+transport only. The checker uses its listed defaults for other apps; custom
+listeners require separately reconciled checks.
+**Stop:** wrong identity, failed required app, redirect or unexpected listener.
+Do not reinstall or free ports.
+
+## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
+
+**Host:** approved Linux review/CI runner, not the target Mac or Pi.
+**Authority:** software verification of an isolated reviewed checkout.
+**Prerequisites:** the qualified repository toolchain, Python 3, C compiler,
+GNU make/timeout and the ephemeral PostgreSQL test prerequisites.
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Reviewed source root required}" &&
+  bash scripts/offline/test-native-capability-source.sh)
+```
+
+**Effect:** runs the manual command/assembly checks, Linux hosted worker
+non-admission test, Mac checker/bridge fixtures, command-approval/effect fixtures,
+and campaign/retest tests in an automatically created disposable database.
+No retained customer database is selected. No real scanner is launched, no
+publisher key is used, and no target service is installed or activated.
+
+**Expected:** all constituent commands exit successfully and the final
+SOURCE QUALIFICATION PASSED message. The protected GitHub PR must still pass
+its complete current required-check set on the approved head.
+**Stop:** any failed or skipped required gate, wrong source revision or database
+isolation error. A green source gate leaves native Mac signing/service acceptance
+and physical Pi 2 execution/cancellation **NOT VERIFIED**.
+
+## WI-RTOS-01 — Inspect and exercise the Mac hosted harness
+
+**Host:** Mac Hub, never the cloud workspace as a substitute.
+**Authority:** read-only inspection; separately approved local smoke execution.
+**Prerequisites:** verified source, selected Node, Apple Command Line Tools and
+usable macOS SDK; real commissioned API port.
+
+Inspect first:
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Installed root required}" &&
+  node scripts/offline/check-gp-rtos-mac-native.mjs --inspect \
+    --hub-port "${GP_API_PORT:?Commissioned API port required}")
+```
+
+After approving the temporary build and local execution:
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Installed root required}" &&
+  node scripts/offline/check-gp-rtos-mac-native.mjs --smoke \
+    --hub-port "${GP_API_PORT:?Commissioned API port required}")
+```
+
+**Expected:** stage-specific report and, where supported, five observed NC2/CRTA
+roundtrips. The checker selects the macOS SDK; temporary files are removed.
+Retain the report privately. Its readiness and installation fields may correctly
+remain NOT_READY / not_performed.
+**Stop:** missing SDK, header failure, mismatch, missing report or incorrect Hub
+origin. Do not change global compilers or label hosted evidence native acceptance.
+
+## WI-RTOS-02 — Verify a signed Mac RTOS service candidate
+
+**Host:** Mac Hub. **Authority:** approved candidate verification; not activation.
+**Prerequisites:** actual delivered Mac archive and detached signature,
+independently pinned publisher public key/key ID and approved Apple Team ID.
+The administrator supplies the following non-secret path/identity variables.
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Verified root required}" &&
+  bash scripts/offline/install-gp-rtos-mac-service.sh --dry-run \
+    --archive "${GP_RTOS_ARCHIVE:?Approved absolute Mac archive path required}" \
+    --signature "${GP_RTOS_SIGNATURE:?Detached signature path required}" \
+    --trust-key "${GP_RTOS_TRUST_KEY:?Pinned public key path required}" \
+    --expected-key-id "${GP_RTOS_KEY_ID:?Independently approved publisher key ID required}" \
+    --expected-team-id "${GP_APPLE_TEAM_ID:?Approved Apple Team ID required}")
+```
+
+**Expected:** verification or explicit failure, no service activation.
+Approved staging uses the same arguments with `--stage --root` in place of
+`--dry-run`. The new root must be an unoccupied direct child of the existing
+private `$HOME/Library/Application Support/GuardianPosse/GP_RTOS/candidates`
+directory. Stage only after reviewing the delivered candidate and installer.
+Do not bootstrap a proposed LaunchAgent.
+**Stop:** missing release, signature/trust mismatch, occupied root or unqualified
+Hub adapter. No production-install command is established by this instruction.
+
+## WI-NUC-01 — Verify retained public credential bindings without creating keys
+
+**Host:** Mac Hub. **Authority:** local read-only credential inspection.
+**Prerequisites:** administrator-confirmed absolute existing credentials directory,
+stored in `GP_NUCLEUS_CREDENTIALS_DIR`. Do not guess it from the current folder.
+
+```sh
+node --input-type=module - "${GP_NUCLEUS_CREDENTIALS_DIR:?Confirmed existing credential root required}" <<'GP_PUBLIC_KEYS'
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+const root = process.argv[2];
+if (!path.isAbsolute(root)) throw Error("Absolute existing root required");
+function privateEntry(p, directory) {
+  const s = fs.lstatSync(p);
+  if (s.isSymbolicLink() || (directory ? !s.isDirectory() : !s.isFile()) ||
+      (s.mode & 0o077) || (process.getuid && s.uid !== process.getuid()))
+    throw Error("Unsafe ownership or permissions");
+}
+privateEntry(root, true);
+for (const role of ["encoder", "decoder"]) {
+  const dir = path.join(root, role);
+  privateEntry(dir, true);
+  for (const name of ["credential-state.json", "enrollment-request.json", "public-key.pem"])
+    privateEntry(path.join(dir, name), false);
+  const state = JSON.parse(fs.readFileSync(path.join(dir, "credential-state.json")));
+  const request = JSON.parse(fs.readFileSync(path.join(dir, "enrollment-request.json")));
+  const pem = fs.readFileSync(path.join(dir, "public-key.pem"), "utf8");
+  const fingerprint = crypto.createHash("sha256")
+    .update(crypto.createPublicKey(pem).export({type:"spki", format:"der"})).digest("hex");
+  if (!state.credentialId || state.credentialId !== request.credentialId ||
+      state.nodeId !== request.nodeId || request.mode !== role ||
+      request.publicKeyPem !== pem || request.fingerprint !== fingerprint)
+    throw Error("Public credential binding mismatch");
+  console.log(JSON.stringify({role, fingerprint, localPublicBinding:"MATCH",
+    privateKeyPossession:"NOT_CHECKED", receiverEnrollment:"NOT_CHECKED"}));
+}
+GP_PUBLIC_KEYS
+```
+
+**Expected:** separate role fingerprints and matching retained public bindings.
+No private key is read or printed, and no file is created. This does not prove
+Keychain possession, complete queue recovery or Hub enrollment.
+**Stop:** absent/partial bundle, ownership failure or mismatch. Preserve it;
+do not delete or regenerate to recover.
+
+## WI-NUC-02 — Provision approved fresh identities, without automatic enrollment
+
+**Host:** Mac Hub as the actual installation operator, never root/another user.
+**Authority:** explicit identity-provisioning approval.
+**Prerequisites:** SDK/toolchain available; approved credential root and recovery
+plan. Existing partial bundles or an unconfirmed root are holds.
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Verified root required}" &&
+  NUCLEUS_CREDENTIALS_DIR="${GP_NUCLEUS_CREDENTIALS_DIR:?Approved credential root required}" \
+    node scripts/offline/provision-nucleus-credentials.mjs)
+```
+
+**Effect:** can create missing encoder/decoder identities, private state and queue
+keys. On Mac, private signing keys use this user's login Keychain. Existing
+complete bundles are validated; this command is not a read-only `--check` and
+has no documented key-rotation flag.
+**Expected:** separate public fingerprints, retained private state and explicit
+not-automatically-enrolled status. An authorized owner reviews/enrolls each
+public request through the commissioned enrollment workflow; verify receiver
+readback and fresh signed observations separately.
+**Stop:** Keychain lookup mismatch, partial bundle, unreadable state or missing
+owner-bound enrollment path. Do not export private PEMs, copy keys between roles,
+clear sequences or turn an enrollment failure into key rotation.
+
+## WI-NUC-03 — Check field roles and perform an approved roundtrip
+
+**Host:** Mac Hub. **Authority:** read-only health/status; separate approval for
+the evidence-producing canary. **Prerequisites:** actual encoder/decoder origins
+and role-specific approved local auth configuration, if required.
+
+Public health checks use configured origins, not assumed default ports:
+
+```sh
+curl --fail --silent --show-error --max-time 5 \
+  "${GP_ENCODER_ORIGIN:?Commissioned encoder origin required}/health"
+curl --fail --silent --show-error --max-time 5 \
+  "${GP_DECODER_ORIGIN:?Commissioned decoder origin required}/health"
+```
+
+For protected status and the encoder observation use the existing private curl
+configuration whose location is `GP_NUCLEUS_ENCODER_CURL_CONFIG`:
+
+```sh
+curl --config "${GP_NUCLEUS_ENCODER_CURL_CONFIG:?Approved private local auth configuration required}" \
+  --fail --silent --show-error --max-time 5 \
+  "${GP_ENCODER_ORIGIN:?Commissioned encoder origin required}/status"
+```
+
+After approving native OS telemetry observation and confirming the compatible
+Apple Silicon SDK and decoder forwarding configuration:
+
+```sh
+curl --config "${GP_NUCLEUS_ENCODER_CURL_CONFIG:?Approved private local auth configuration required}" \
+  --fail --silent --show-error --max-time 30 \
+  --header 'Content-Type: application/json' \
+  --data '{"source":"native-host-telemetry","verifyRoundtrip":true}' \
+  "${GP_ENCODER_ORIGIN:?Commissioned encoder origin required}/encode"
+```
+
+**Expected:** ok=true, correct source, roundtrip.verified=true, exact restored
+bytes/hashes, matching session/head, and retained encoder and decoder receipts.
+Then require two advancing fresh owner-bound signed observations from both roles
+and independent receiver acknowledgement/re-verification. Keep raw data local.
+**Stop:** data-field-required response, unsupported runtime, mismatch, missing
+receiver evidence or wrong identity. HTTP 200 is not roundtrip acceptance.
+
+## WI-NUC-04 — Verify an independently approved codebook
+
+**Host:** Mac Hub. **Authority:** read-only approved-artifact comparison.
+**Prerequisites:** a separately approved publication/training-use scope and
+digest, recorded as `NUCLEUS_CODEBOOK_APPROVED_DIGEST`.
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Verified root required}" &&
+  NUCLEUS_CODEBOOK_APPROVED_DIGEST="${NUCLEUS_CODEBOOK_APPROVED_DIGEST:?Independent approved digest required}" \
+  node -e 'const c=require("./.nucleus/codebook.json"); if(!/^[a-f0-9]{64}$/i.test(process.env.NUCLEUS_CODEBOOK_APPROVED_DIGEST||"") || c.artifactDigest !== process.env.NUCLEUS_CODEBOOK_APPROVED_DIGEST) process.exit(1); console.log("APPROVED_DIGEST_MATCH_ONLY")')
+```
+
+**Expected:** exact declared digest match only. Computing the book's own digest
+does not approve it, and matching metadata does not prove complete artifact
+verification or active codec use. Production NC2 and evaluation-only Codebook
+Full remain distinct.
+**Stop:** missing independent approval, mismatch, unknown provenance or missing
+runtime activation procedure. Service interruption/loading requires a separately
+approved controlled update; do not start another Hub supervisor.
+
+## WI-PI1-01 — Check the installed Sovereign Pi 1
+
+**Host:** physical Pi 1, using its approved console/SSH path.
+**Authority:** delegated local status checks, with sudo only where authorized.
+**Prerequisites:** installed maintained fleet agent and preserved node identity.
+
+```sh
+sudo systemctl is-enabled pi-fleet-agent.service
+sudo systemctl is-active pi-fleet-agent.service
+sudo /usr/local/sbin/pi-fleet-agent identity-status
+sudo /usr/local/sbin/pi-fleet-agent network-status
+```
+
+**Expected:** intended role/key, current local signature verification and separately
+fresh owner-bound Hub evidence. Local observation is not Hub admission.
+**Stop:** missing key, stale replay, wrong owner/role or full evidence storage.
+Do not reinstall, reenroll, delete spool or change network settings.
+
+## WI-PI2-01 — Check assessment readiness without starting a scan
+
+**Host:** physical Pi 2. **Authority:** delegated readiness checks.
+**Prerequisites:** assigned pentesting/HaK5 role, reviewed installed image and
+service map. Run only the units commissioned for this Pi; a missing required
+unit is a hold, not permission to create one.
+
+```sh
+command -v nmap
+command -v tcpdump
+nmap --version
+sudo systemctl is-active spiderclaw.service
+sudo systemctl is-active gp-pcap-watcher.service
+sudo systemctl is-active gp-loot-sync.service
+```
+
+**Expected:** installed tool versions and required service status. The PCAP watcher
+does not start packet capture. Keep credential and raw capture directories private.
+**Stop:** unknown OS/tool ownership, missing required tools, absent result-return
+path or unapproved interface. Readiness never starts a consultation automatically.
+
+## WI-PI2-02 — Register and read a specifically authorized campaign
+
+**Host:** approved administrator workstation reaching the commissioned Hub API.
+**Authority:** engagement owner approval plus the required pentest API permission.
+**Prerequisites:** actual API origin; existing private pentest curl configuration
+at `GP_PENTEST_CURL_CONFIG`; reviewed JSON at `GP_APPROVED_CAMPAIGN_JSON`.
+
+The reviewed JSON must contain campaignId, campaignName, allowedHostnames,
+mode, authorizationConfirmed=true and authorizationActor. An active engagement
+also needs its bounded windowStart/windowEnd, approvedTechniques, stopConditions
+and exclusions from the actual written authorization. These are real engagement
+values, not demonstration targets or permission inferred from network reachability.
+
+Creation is an authority mutation, not a daily probe:
+
+```sh
+curl --config "${GP_PENTEST_CURL_CONFIG:?Approved private pentest auth configuration required}" \
+  --fail --silent --show-error --max-time 15 \
+  --header 'Content-Type: application/json' \
+  --data-binary "@${GP_APPROVED_CAMPAIGN_JSON:?Approved real campaign JSON path required}" \
+  "${GP_API_ORIGIN:?Commissioned API origin required}/api/pentest-pi/campaigns"
+```
+
+**Expected:** HTTP 201 with ok=true and the retained campaign. A duplicate ID
+is a hold for readback/review, not a reason to overwrite authorization.
+
+Read the exact campaign using its URL-encoded approved ID in
+`GP_CAMPAIGN_PATH_ID`:
+
+```sh
+curl --config "${GP_PENTEST_CURL_CONFIG:?Approved private pentest auth configuration required}" \
+  --fail --silent --show-error --max-time 10 \
+  "${GP_API_ORIGIN:?Commissioned API origin required}/api/pentest-pi/campaigns/${GP_CAMPAIGN_PATH_ID:?URL-encoded approved campaign ID required}"
+```
+
+**Expected:** matching mode, allowed targets, exclusions, techniques, active
+time window and stop conditions. A retained campaign is not a device-execution
+lease or proof a scan ran.
+**Stop:** passive/stopped/expired campaign for an active request, storage failure,
+scope mismatch or no approved authority. Never bypass the guard with raw nmap.
+
+## WI-PI2-03 — Execute only through the accepted tool adapter; stop a campaign
+
+**Host:** assigned Pi 2 and its commissioned controlling Hub.
+**Authority:** fresh active engagement authority for the exact target, technique,
+interface, window and action. Boot readiness does not renew that authority.
+
+Before execution, verify the installed tool adapter claims a bounded device
+task, checks current campaign authority, records acceptance before effect, and
+returns completed / denied / failed / expired / interrupted evidence. Execute
+only the approved action through that accepted adapter. Do not equate the
+`/l2scan` or `/l4scan` receipt-intake surface with a verified local scanner launch,
+or substitute external hosted job submission for offline Pi execution.
+
+**Execution hold:** this manual does not invent a universal scan-launch CLI.
+Where the installed device adapter and exact approved execution command have not
+been commissioned and witnessed, mark active execution BLOCKED. The site
+administrator must issue the adapter-specific command under this WI's revision
+control after testing the real Pi result path; telemetry is not completion.
+
+To stop the exact approved campaign (authority mutation), prepare the reviewed
+JSON at `GP_APPROVED_CAMPAIGN_STOP_JSON`. It must contain a nonempty `reason`
+describing the actual stop decision; an empty object is rejected by the API.
+
+```sh
+curl --config "${GP_PENTEST_CURL_CONFIG:?Approved private pentest auth configuration required}" \
+  --fail --silent --show-error --max-time 10 \
+  --request POST --header 'Content-Type: application/json' \
+  --data-binary "@${GP_APPROVED_CAMPAIGN_STOP_JSON:?Approved stop JSON with nonempty reason required}" \
+  "${GP_API_ORIGIN:?Commissioned API origin required}/api/pentest-pi/campaigns/${GP_CAMPAIGN_PATH_ID:?URL-encoded approved campaign ID required}/stop"
+```
+
+**Expected:** server-confirmed stopped authority and separately verified terminal
+device state. A campaign stop is not by itself proof that an already running
+process terminated. Follow the commissioned adapter's cancellation procedure
+and retain the outcome.
+**Stop/escalate:** unexplained execution, missing result, stop failure or scope
+breach. Preserve evidence; do not retry with broader privileges or a new campaign.
+
+## WI-REC-01 — Preserve evidence and hand over an unresolved failure
+
+**Host:** affected device; evidence retained under the site's custody policy.
+**Authority:** delegated incident/handover actions only.
+
+Record manual/WI revision, approved source/release identity, actual host and role,
+requested action, public authority reference, start/end time, exact exit/status,
+sanitized error, terminal outcome and reviewer. Retain original evidence privately.
+Use Part II's fault procedure and the approved recovery plan; no generic wipe,
+key reset, unrestricted shell or reinstall command is authorized here.
+
+# Document control and supporting references
+
+The manual is assembled from this controlled source, the maintained source-stage
+block, the actual application inventory and the daily SOP. Its generator records
+source-file hashes for drift detection; these are checksums, not release signatures.
+Update the manual and its relevant WI together when a real process changes.
+
+Supporting source references are for the maintainer, not extra operator guides:
+
+- `docs/offline-edition/FULL_HUB_INSTALL.md` — detailed installation engineering reference.
+- `docs/offline-edition/DAILY_OPERATOR_SOP.md` — maintained Part II source.
+- `scripts/offline/HUB-STOP-UNINSTALL.md` — exact lifecycle and re-registration contract.
+- `docs/offline-edition/GP_RTOS_MACBOOK_PRO_NATIVE_HANDOFF.md` — RTOS native readiness boundaries.
+- `scripts/offline/MAC-HUB-CODEBOOK-PUBLICATION.md` — controlled codebook publication.
+- `scripts/offline/provision-nucleus-credentials.mjs` — non-rotating provisioning implementation.
+- `artifacts/api-server/src/routes/pentest-pi.ts` — campaign/receipt API contract.
+
+No physical acceptance, release signing, source promotion or hosted publication is
+implied by issuing this manual. Installation and service configurations may or may
+not require updates / revision as operational data arrives.

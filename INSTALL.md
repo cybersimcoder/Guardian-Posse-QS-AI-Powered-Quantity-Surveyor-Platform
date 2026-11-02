@@ -1,6 +1,12 @@
 # Guardian Posse Platform — Installation Guide
 
-> **Current Mac Hub installation/update:** use
+> **Single Mac Hub operator manual:** start with
+> [Installation, Operations & Work Instructions](docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
+> It orders installation, RTOS harness qualification, daily SOPs and targeted
+> tool actions. The older detailed installation reference below is supporting
+> material, not an additional operator sequence.
+
+> **Supporting Mac Hub installation/update reference:**
 > [Full native Mac Hub — live master through startup](docs/offline-edition/FULL_HUB_INSTALL.md).
 > Review and pin the original QS repository's protected `master`, download into
 > a new unoccupied root, choose fresh installation or approved existing-Hub

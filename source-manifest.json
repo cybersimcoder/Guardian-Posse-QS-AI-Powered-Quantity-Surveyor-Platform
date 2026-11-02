@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "b8f8f80c59a5556c8fe5b40a92c60a171ff2fdc6",
+  "workspaceCommit": "50099e807022d290c76fb4c14171e7584a4ef9d4",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "6fefea46c01a3b484e5864c43915ad3e35957c5e541eab7918399ba430d0ce25",
+  "inventorySha256": "d2b8ec9c636201685db4b347a41de748b23063d67e9c398537d832a6e2f05822",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -17,8 +17,8 @@
     {
       "path": ".agents/skills/sovereign-installation/SKILL.md",
       "mode": "100644",
-      "bytes": 8666,
-      "sha256": "fa8389da9242c17bd1bfe8e0fd43a45fe9dd1f472304c634745008b939723f05"
+      "bytes": 8988,
+      "sha256": "e2698ee8019db0c46fdf3c778030ca656ef25d68ed8e6be05c7ef7df73690372"
     },
     {
       "path": ".dockerignore",
@@ -37559,8 +37559,8 @@
     {
       "path": "docs/offline-edition/DAILY_OPERATOR_SOP.md",
       "mode": "100644",
-      "bytes": 25921,
-      "sha256": "8bc00f8809585cec2680900eab9761cc0d259bba1ed4b7e67325b814ae7e148c"
+      "bytes": 26184,
+      "sha256": "5dd7bda86619b6ab3759e3c51eafb544e968dfd15dec9d72bfe9adaae0e50d69"
     },
     {
       "path": "docs/offline-edition/FINE_TUNING.md",
@@ -37571,8 +37571,8 @@
     {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 59446,
-      "sha256": "e2aec5beb6704239f21481f2cdae373484b8c8b00f6151a847d89e5ef099b68d"
+      "bytes": 59801,
+      "sha256": "dbd70dbcb27f1ae21fc765cb4e58be9805f62c3c6588a088839894518e4feecf"
     },
     {
       "path": "docs/offline-edition/GITHUB_BASELINE_VERIFICATION.md",
@@ -37597,6 +37597,12 @@
       "mode": "100644",
       "bytes": 14574,
       "sha256": "e90171df6ab20ca58996b7ff54f67c0df5450b2e332ecaa927440e65293769f4"
+    },
+    {
+      "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
+      "mode": "100644",
+      "bytes": 38317,
+      "sha256": "791de5bdfff5181ef2c5f4451a725ce64a512a60c9288abe5abce32136cbac53"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -37793,8 +37799,8 @@
     {
       "path": "docs/offline-edition/README.md",
       "mode": "100644",
-      "bytes": 22991,
-      "sha256": "d719816228029966649c898e3b92ca34832386648d98886b86f1c445e28c37f8"
+      "bytes": 23347,
+      "sha256": "9f493b721ec63c390a829d9021935642654c9ac8c9b10b19f8e265d3639a3eaf"
     },
     {
       "path": "docs/offline-edition/SOVEREIGN_PI1_GPRTOS_INSTALLATION.md",
@@ -38093,14 +38099,14 @@
     {
       "path": "INSTALL-LOCAL.md",
       "mode": "100644",
-      "bytes": 27486,
-      "sha256": "62ad89f35b479bc2d64e0d9a22f9ef3add17f7cef4f1ee0b9c33328283e175af"
+      "bytes": 27793,
+      "sha256": "ae4c34ad7f6e35f9d500559cef6ff2a16c80eee6d4676f5da4d7977cd68d48cb"
     },
     {
       "path": "INSTALL.md",
       "mode": "100644",
-      "bytes": 4030,
-      "sha256": "9b7ee7744d8f1880532d3b4dcd7c3dfb826ec37445a7828169b5eec57cf78dc8"
+      "bytes": 4402,
+      "sha256": "cd607efdf9858cf35c6336e1932e5ff53f4a175404ca7a0662e6c5734beeba1c"
     },
     {
       "path": "integrations/gp-relay-read-receiver/kojie_readonly_relay.py",
@@ -45351,6 +45357,12 @@
       "sha256": "b8a15139c7366cf6f4d0ad3ee59670d68c7ed6ba749e29b35887f08994c15aa8"
     },
     {
+      "path": "scripts/offline/build-operator-manual.py",
+      "mode": "100644",
+      "bytes": 11435,
+      "sha256": "f0204c08e8d7a4dfb5c9bf244540d1a79b663ae6c0a8edfeccada48186420ce3"
+    },
+    {
       "path": "scripts/offline/build-pi-image.sh",
       "mode": "100755",
       "bytes": 7523,
@@ -45761,8 +45773,8 @@
     {
       "path": "scripts/offline/HUB-INSTALLATION-RUNBOOK.md",
       "mode": "100644",
-      "bytes": 23287,
-      "sha256": "0d6f557023dab1d357c53b7bb141ca89c437db6a2ccb12058dbd35d1413437f3"
+      "bytes": 23580,
+      "sha256": "635caa8e6067a88b8a23d11c48ccb6cd55e2491de7b74e44e9d73b1cb4dfd30e"
     },
     {
       "path": "scripts/offline/hub-lifecycle.mjs",
@@ -46649,8 +46661,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 3974,
-      "sha256": "165c62cbd9facf4526536f28213945489df1312e38f31c0335d9e860ca8b57bf"
+      "bytes": 4028,
+      "sha256": "612291cb6aa8e4a545ff3fd62451c05483c2c1498c7144a336ca6bd2e88a2363"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",
@@ -47637,6 +47649,12 @@
       "sha256": "16bb8635a2480d96f62c2ad0da07ea31e998e272a1134e723f2c16b056669abc"
     },
     {
+      "path": "scripts/offline/test-native-capability-source.sh",
+      "mode": "100644",
+      "bytes": 1336,
+      "sha256": "d249ae3fce669dd45f28b8999c4133d5d8f753f332414027f4607c4d61daa3d8"
+    },
+    {
       "path": "scripts/offline/test-network-address.sh",
       "mode": "100755",
       "bytes": 1568,
@@ -47659,6 +47677,12 @@
       "mode": "100644",
       "bytes": 1541,
       "sha256": "17f57285a43352382864436f45bea9b0cb27fc931aec1bb4120018c851faec13"
+    },
+    {
+      "path": "scripts/offline/test-operator-manual.py",
+      "mode": "100644",
+      "bytes": 6977,
+      "sha256": "0aa8c703de74b65cfff70ae766f98582f2be63d2df49c04cc711f955af2cd5ca"
     },
     {
       "path": "scripts/offline/test-package-cmmc-hub-acceptance.py",
@@ -49496,5 +49520,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Align Hub setup copy and guarded command examples to pinned live-master process; preserve live runtime and installer safeguards; public runbook outputs retain source-policy boundary"
+  "changeScope": "Single controlled operator manual and Linux RTOS/Pi 2 source qualification gate; preserve native non-admission, scoped scan authority and newer live proof checks"
 }
