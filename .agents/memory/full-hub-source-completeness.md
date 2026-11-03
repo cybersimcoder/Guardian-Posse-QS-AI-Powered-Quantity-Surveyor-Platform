@@ -54,3 +54,16 @@ failure must not be mistaken for proof that the access-control rule is wrong.
 **How to apply:** Diagnose the failure before changing runtime authorization,
 repair test infrastructure where appropriate, retain positive and negative
 authorization assertions, and require the full hosted gates before merging.
+
+The operator requires Linux, Windows and macOS compatibility, with a Linux
+sandbox as the first update/qualification target and the GitHub baseline feeding
+the Mac download.
+
+**Why:** The operator explicitly selected this sequence rather than Mac-only
+qualification. A platform-specific adapter or tools-only codebook handoff does
+not satisfy the complete ecosystem requirement.
+
+**How to apply:** Keep source promotion separate from installed-host changes.
+Identify the actual sandbox before treating the cloud workspace as that target,
+and require platform-specific operational evidence before claiming Windows or
+Mac acceptance.

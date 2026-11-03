@@ -2874,3 +2874,17 @@ mtime_ms = 1793655827906
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/2159c8be-ce13-4752-b095-76cf8846344c"
 storage_version_token = "1793655858870984"
 content_type = "text/html"
+
+[[outputs]]
+id = "KAJX9qDDW8bbR2MsDFMXY"
+uri = "file://docs/native-admission-authority-checklist.html"
+type = "html"
+title = "Printable authority checklist template"
+description = "Unsigned review template; use prepare to generate the exact job-bound form for printing and signature. This template grants no authority."
+logical_id = "75f050c4-3e10-4659-9ee6-826e316197c3"
+content_hash = "sha256:4daf7e4691debaf5aed800a86bed581f2db1ea93842c4f2920abc674729b8996"
+size = 2852
+mtime_ms = 1793661388494
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/75f050c4-3e10-4659-9ee6-826e316197c3/ed1fa855-96d8-4182-a1ba-39254fe1d87d"
+storage_version_token = "1793661415205965"
+content_type = "text/html"
