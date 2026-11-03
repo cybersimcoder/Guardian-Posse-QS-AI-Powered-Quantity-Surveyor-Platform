@@ -1,10 +1,15 @@
 import { useRoute, Link } from "wouter";
 import { useState, useCallback, useRef, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { 
   useGetCrmContact, 
   useListCrmDeals, 
   useListCrmActivities,
-  useUpdateCrmContact
+  useUpdateCrmContact,
+  getGetCrmContactQueryKey,
+  getListCrmContactsQueryKey,
+  getListCrmDealsQueryKey,
+  getListCrmActivitiesQueryKey,
 } from "@workspace/api-client-react";
 import { formatCurrency } from "@/lib/utils";
 import { OmegaScore } from "@/components/ui/OmegaScore";
@@ -268,23 +273,38 @@ function GpComplianceScanPanel({ contactId }: { contactId: number }) {
 
 export default function ContactDetail() {
   const [, params] = useRoute("/contacts/:id");
-  const contactId = params?.id ? parseInt(params.id, 10) : 0;
+  const contactId = Number(params?.id);
+  const validId = Number.isSafeInteger(contactId) && contactId > 0;
+  const queryClient = useQueryClient();
 
-  const { data: contact, isLoading: contactLoading } = useGetCrmContact(contactId, { 
-    query: { queryKey: [], enabled: !!contactId } 
+  const { data: contact, isLoading: contactLoading, isError: contactError, error, refetch } = useGetCrmContact(contactId, {
+    query: { queryKey: getGetCrmContactQueryKey(contactId), enabled: validId }
   });
   
-  const { data: deals, isLoading: dealsLoading } = useListCrmDeals(
+  const { data: deals, isLoading: dealsLoading, isError: dealsError } = useListCrmDeals(
     { contactId }, 
-    { query: { queryKey: [], enabled: !!contactId } }
+    { query: { queryKey: getListCrmDealsQueryKey({ contactId }), enabled: validId } }
   );
   
-  const { data: activities, isLoading: activitiesLoading } = useListCrmActivities(
+  const { data: activities, isLoading: activitiesLoading, isError: activitiesError } = useListCrmActivities(
     { contactId }, 
-    { query: { queryKey: [], enabled: !!contactId } }
+    { query: { queryKey: getListCrmActivitiesQueryKey({ contactId }), enabled: validId } }
   );
 
   const updateContact = useUpdateCrmContact();
+
+  if (!validId || contactError || (!contactLoading && !contact)) {
+    const notFound = error && "status" in error && error.status === 404;
+    return (
+      <div className="space-y-4 p-6" role="alert">
+        <p>{!validId ? "Invalid contact link." : notFound ? "Contact not found." : "Unable to load this contact. Please retry."}</p>
+        <div className="flex gap-4 items-center">
+          <Link href="/contacts">Back to contacts</Link>
+          {validId && <Button variant="outline" onClick={() => void refetch()}>Retry</Button>}
+        </div>
+      </div>
+    );
+  }
 
   if (contactLoading || !contact) {
     return (
@@ -295,7 +315,12 @@ export default function ContactDetail() {
   }
 
   const handleStageChange = (newStage: any) => {
-    updateContact.mutate({ id: contactId, data: { stage: newStage } });
+    updateContact.mutate({ id: contactId, data: { stage: newStage } }, {
+      onSuccess: () => {
+        void queryClient.invalidateQueries({ queryKey: getGetCrmContactQueryKey(contactId) });
+        void queryClient.invalidateQueries({ queryKey: getListCrmContactsQueryKey() });
+      },
+    });
   };
 
   return (
@@ -412,6 +437,8 @@ export default function ContactDetail() {
             <CardContent className="p-0 flex-1 overflow-y-auto">
               {dealsLoading ? (
                 <div className="p-4 text-center font-mono text-xs text-primary animate-pulse">SCANNING...</div>
+              ) : dealsError ? (
+                <div role="alert" className="p-4 text-sm text-red-400">Unable to load linked deals.</div>
               ) : deals?.length === 0 ? (
                 <div className="p-4 text-center font-mono text-xs text-muted-foreground border-b border-border/50 border-dashed m-4">NO LINKED OPERATIONS</div>
               ) : (
@@ -446,6 +473,8 @@ export default function ContactDetail() {
             <CardContent className="p-0 flex-1 overflow-y-auto">
               {activitiesLoading ? (
                 <div className="p-4 text-center font-mono text-xs text-primary animate-pulse">RETRIEVING LEDGER...</div>
+              ) : activitiesError ? (
+                <div role="alert" className="p-4 text-sm text-red-400">Unable to load contact activity.</div>
               ) : activities?.length === 0 ? (
                 <div className="p-8 text-center font-mono text-sm text-muted-foreground border border-dashed border-border/50 m-4">
                   NO AUDIT EVENTS DETECTED
