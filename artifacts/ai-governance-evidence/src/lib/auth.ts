@@ -26,8 +26,16 @@ export class ClerkExchangeError extends Error {
   }
 }
 
+export class SessionStorageError extends Error {
+  constructor() {
+    super('Browser storage is unavailable. Allow site storage for this site, then retry the session.');
+    this.name = 'SessionStorageError';
+  }
+}
+
 /** Safe, actionable diagnostics; never display credentials or provider payloads. */
 export function clerkExchangeFailureMessage(error: unknown): string {
+  if (error instanceof SessionStorageError) return error.message;
   if (error instanceof ClerkExchangeError) {
     if (error.message === 'verified_email_required')
       return 'Verify an email address on your Clerk account, then retry the API session.';
@@ -96,7 +104,7 @@ export function setToken(token: string): void {
   } catch {
     // Surface blocked storage to the caller so sign-in can't appear successful
     // when the app cannot retain the resulting session.
-    throw new Error('Unable to store the sign-in session in this browser.');
+    throw new SessionStorageError();
   }
 }
 
@@ -109,7 +117,7 @@ export function clearToken(options: { requestClerkSignOut?: boolean } = {}): voi
       window.dispatchEvent(new CustomEvent('gp-auth-signout-request'));
     }
   } catch {
-    throw new Error('Unable to clear the sign-in session from this browser.');
+    throw new SessionStorageError();
   }
 }
 

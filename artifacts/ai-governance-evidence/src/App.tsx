@@ -12,7 +12,7 @@ import { ShieldCheck } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import SignInModal from '@/components/SignInModal';
-import { clerkProxyUrlForEnvironment, ClerkExchangeError, clerkExchangeFailureMessage, clearToken, decodeTokenPayload, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken, tokenSecondsUntilExpiry } from '@/lib/auth';
+import { clerkProxyUrlForEnvironment, ClerkExchangeError, SessionStorageError, clerkExchangeFailureMessage, clearToken, decodeTokenPayload, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken, tokenSecondsUntilExpiry } from '@/lib/auth';
 import { getApiBase } from '@/lib/api';
 
 import Home from '@/pages/Home';
@@ -566,8 +566,10 @@ function ClerkAuthLifecycle() {
         user?.id === userId;
       clearRefreshTimer();
       clerkSessionTokenRef.current = null;
-      clearToken({ requestClerkSignOut: false });
       try {
+        // Storage can be denied in an embedded/private browser. Keep cleanup
+        // inside the bounded failure path, not before its try/finally.
+        clearToken({ requestClerkSignOut: false });
         const token = await exchangeClerkSession(
           getApiBase(), requestController.signal, () => getClerkTokenRef.current({ skipCache: true }),
         );
@@ -584,9 +586,11 @@ function ClerkAuthLifecycle() {
       } catch (error) {
         if (isCurrentRequest()) {
           clerkSessionTokenRef.current = null;
-          clearToken({ requestClerkSignOut: false });
+          // Do not let cleanup hide the original failure or leave the UI pending.
+          try { clearToken({ requestClerkSignOut: false }); } catch { /* Report below; never accept the failed session. */ }
           const status = error instanceof ClerkExchangeError ? error.status : undefined;
-          const retryable = status === undefined || status === 408 || status === 429 || status >= 500;
+          const retryable = !(error instanceof SessionStorageError) &&
+            (status === undefined || status === 408 || status === 429 || status >= 500);
           const retryAfterMs = typeof error === 'object' && error !== null &&
             'retryAfterMs' in error && typeof error.retryAfterMs === 'number'
             ? error.retryAfterMs

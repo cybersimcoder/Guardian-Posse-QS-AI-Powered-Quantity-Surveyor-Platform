@@ -42,3 +42,16 @@ A verified Clerk request subject and a subsequent provider user lookup are separ
 **Why:** Generic rejection hides whether the credential failed, identity lookup was unavailable, email verification was missing, or the endpoint returned the wrong response. Reusing cached credentials can make an explicit retry ineffective.
 
 **How to apply:** Retain canonical subject and verified-email requirements, return retryable provider failures without issuing a token, and show safe failure reasons. A passing mocked recovery test does not prove the user's preview session now completes.
+
+Treat browser session storage as a fallible part of the handoff, including token
+removal before the request and cleanup after a failure.
+
+**Why:** Storage exceptions outside the exchange's try/finally can leave its
+in-flight latch set without any visible failure. Cleanup can also throw again
+and hide the original error, even when the API returned successfully.
+
+**How to apply:** Bound storage operations inside the failure path, surface a
+safe actionable storage error, stop automatic retries for blocked storage, and
+allow explicit recovery after storage becomes available. Never grant access
+merely because Clerk has loaded, or claim a reproduced failure path proves
+the cause in a specific published browser.

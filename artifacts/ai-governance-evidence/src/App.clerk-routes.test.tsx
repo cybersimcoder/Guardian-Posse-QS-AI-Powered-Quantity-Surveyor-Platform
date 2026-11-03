@@ -525,6 +525,57 @@ describe('configured Clerk routes', () => {
     });
   });
 
+  it('shows a recoverable error when browser session cleanup is blocked', async () => {
+    clerkState.user = { id: 'storage_blocked_actor' };
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    const remove = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new DOMException('Storage blocked', 'SecurityError');
+    });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    try {
+      render(<App />);
+      expect(await screen.findByRole('heading', { name: 'Could not finish sign-in' })).toBeTruthy();
+      expect(screen.getAllByRole('alert').some(element =>
+        /browser.*storage|storage.*browser/i.test(element.textContent ?? ''))).toBe(true);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
+    } finally {
+      remove.mockRestore();
+    }
+    fetchMock.mockResolvedValue({
+      ok: true, json: async () => ({ token: tokenForUser('storage_blocked_actor') }),
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Retry session' })[0]);
+    expect(await screen.findByTestId('auth-protected-ready')).toBeTruthy();
+  });
+
+  it('shows a recoverable error when the verified API session cannot be stored', async () => {
+    clerkState.user = { id: 'storage_write_blocked_actor' };
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage blocked', 'QuotaExceededError');
+    });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true, json: async () => ({ token: tokenForUser('storage_write_blocked_actor') }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    try {
+      render(<App />);
+      expect(await screen.findByRole('heading', { name: 'Could not finish sign-in' })).toBeTruthy();
+      expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
+      expect(localStorage.getItem('gp_session_token')).toBeNull();
+    } finally {
+      write.mockRestore();
+    }
+    fireEvent.click(screen.getAllByRole('button', { name: 'Retry session' })[0]);
+    expect(await screen.findByTestId('auth-protected-ready')).toBeTruthy();
+  });
+
   it('keeps a rejected Clerk exchange on an explicit error state, never on public home', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: false,
