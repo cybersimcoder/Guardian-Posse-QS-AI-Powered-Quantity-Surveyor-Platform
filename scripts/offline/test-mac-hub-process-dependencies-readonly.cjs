@@ -144,3 +144,31 @@ test("exact batch ownership delivery refuses unsupported hosts without commands"
   vm.runInNewContext(script, { require, process, console: { log: v => logs.push(v) } });
   assert.equal(JSON.parse(logs[0]).reason, "NATIVE_MAC_USER_REQUIRED");
 });
+test("current port-owner names distinguish nginx without returning unknown command text", () => {
+  const { inspectPort8080OwnerClasses } = require("./mac-hub-process-dependencies-readonly.cjs");
+  const r = inspectPort8080OwnerClasses({ platform: "darwin", uid: 501,
+    execute: (tool, args, opts) => {
+      assert.equal(tool, "/usr/sbin/lsof");
+      assert.deepEqual(args, ["-nP","-iTCP:8080","-sTCP:LISTEN","-Fpc"]);
+      assert.equal(opts.timeout, 4000);
+      return { status: 0, stdout: "p789\ncnginx\np947\ncnginx\np948\ncPRIVATE_COMMAND\n" };
+    } });
+  assert.deepEqual(r.owners.map(r => r.executableClass), ["NGINX","NGINX","OTHER_WITHHELD"]);
+  assert.doesNotMatch(JSON.stringify(r), /PRIVATE_COMMAND/);
+});
+test("failed name lookup never claims absence and withholds stderr", () => {
+  const { inspectPort8080OwnerClasses } = require("./mac-hub-process-dependencies-readonly.cjs");
+  const r = inspectPort8080OwnerClasses({ platform: "darwin", uid: 501,
+    execute: () => ({ status: 1, stdout: "", stderr: "PRIVATE_ERROR" }) });
+  assert.equal(r.status, "LISTENER_OWNER_QUERY_UNAVAILABLE");
+  assert.equal(r.absenceNotEstablished, true);
+  assert.doesNotMatch(JSON.stringify(r), /PRIVATE_ERROR/);
+});
+test("exact port-owner class command runs independently and refuses non-Mac", () => {
+  const { portOwnerClassCommand } = require("./mac-hub-process-dependencies-readonly.cjs");
+  const command = portOwnerClassCommand(), logs = [];
+  const script = command.slice(command.indexOf("\n") + 1, command.lastIndexOf("GP_PORT_8080_OWNERS"));
+  new vm.Script(script);
+  vm.runInNewContext(script, { require, process, console: { log: v => logs.push(v) } });
+  assert.equal(JSON.parse(logs[0]).reason, "NATIVE_MAC_USER_REQUIRED");
+});

@@ -184,5 +184,36 @@ function ownershipCommand() {
   return '/usr/bin/env -i HOME="$HOME" PATH="/opt/homebrew/bin:/usr/bin:/bin" /opt/homebrew/bin/node --input-type=commonjs <<\'GP_HUB_LISTENER_OWNERSHIP\'\n' +
     inspectHubListenerOwnership.toString() + '\nconsole.log(JSON.stringify(inspectHubListenerOwnership(), null, 2));\nGP_HUB_LISTENER_OWNERSHIP\n';
 }
-module.exports = { inspectHubProcessesAndDependencies, nativeCommand, inspectHubListenerOwnership, ownershipCommand };
+function inspectPort8080OwnerClasses(deps = {}) {
+  const out = { status: "READ_ONLY_PORT_8080_OWNER_CLASSES", servicesChanged: false,
+    filesWritten: false, argumentsRead: false, environmentRead: false, configurationRead: false };
+  if ((deps.platform || process.platform) !== "darwin" || !(Number.isInteger(deps.uid ?? process.getuid?.())) ||
+    (deps.uid ?? process.getuid?.()) <= 0) return { ...out, status: "STOPPED", reason: "NATIVE_MAC_USER_REQUIRED" };
+  try {
+    const r = (deps.execute || require("node:child_process").spawnSync)("/usr/sbin/lsof",
+      ["-nP","-iTCP:8080","-sTCP:LISTEN","-Fpc"], {
+        env: { PATH: "/usr/bin:/bin", LANG: "C", LC_ALL: "C" },
+        encoding: "utf8", timeout: 4000, maxBuffer: 32768, stdio: ["ignore","pipe","pipe"]
+      });
+    if (r.error || r.signal || r.status !== 0 || typeof r.stdout !== "string")
+      return { ...out, status: "LISTENER_OWNER_QUERY_UNAVAILABLE", absenceNotEstablished: true };
+    const owners = []; let row;
+    for (const line of r.stdout.split(/\r?\n/)) {
+      if (/^p[1-9]\d{0,9}$/.test(line)) {
+        if (owners.length >= 16) return { ...out, status: "OWNER_BOUND_EXCEEDED" };
+        row = { pid: Number(line.slice(1)), executableClass: "NOT_REPORTED" }; owners.push(row);
+      } else if (row && line.startsWith("c")) {
+        const name = line.slice(1);
+        row.executableClass = ["nginx","node","httpd","caddy"].includes(name) ? name.toUpperCase() : "OTHER_WITHHELD";
+      }
+    }
+    return { ...out, owners, observation: "CURRENT_SOCKET_OWNER_NAMES_NOT_GATEWAY_CONFIGURATION_OR_API_HEALTH" };
+  } catch { return { ...out, status: "LISTENER_OWNER_QUERY_UNAVAILABLE", rawErrors: "WITHHELD" }; }
+}
+function portOwnerClassCommand() {
+  return '/usr/bin/env -i PATH="/opt/homebrew/bin:/usr/bin:/bin" /opt/homebrew/bin/node --input-type=commonjs <<\'GP_PORT_8080_OWNERS\'\n' +
+    inspectPort8080OwnerClasses.toString() + '\nconsole.log(JSON.stringify(inspectPort8080OwnerClasses(), null, 2));\nGP_PORT_8080_OWNERS\n';
+}
+module.exports = { inspectHubProcessesAndDependencies, nativeCommand, inspectHubListenerOwnership, ownershipCommand,
+  inspectPort8080OwnerClasses, portOwnerClassCommand };
 if (require.main === module) console.log(JSON.stringify(inspectHubProcessesAndDependencies(), null, 2));
