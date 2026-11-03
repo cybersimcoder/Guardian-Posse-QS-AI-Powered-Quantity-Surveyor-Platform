@@ -2809,14 +2809,14 @@ content_type = "text/html"
 id = "um4SfrxxM1nqg02Y1tDaN"
 uri = "file://generated-artifacts/eteba-2026/crm-contacts.csv"
 type = "table"
-title = "ETEBA 2026 — Mapped CRM Contacts"
-description = "63 contacts with original details, opportunity notes, priority, source references and six review flags. Prepared only; not imported into the live CRM."
+title = "ETEBA — 63-contact recovery import"
+description = "Validated CSV for the signed-in production CRM importer. Preserves all 63 contacts, six Needs review flags, source references and outreach notes. Not yet imported into production."
 logical_id = "39606d07-2eb7-424d-be87-bc59487ea6c9"
 content_hash = "sha256:8cf9dbb05a925235a7a82d2c0de805a0d09edc894eaffb174cd160352aba93c2"
 size = 121708
-mtime_ms = 1793636927493
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/39606d07-2eb7-424d-be87-bc59487ea6c9/437b02aa-8dd6-4d21-afb3-19a958d5d561"
-storage_version_token = "1793636936090670"
+mtime_ms = 1793717206469
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/39606d07-2eb7-424d-be87-bc59487ea6c9/5ebdb49d-4744-4bfa-8fb7-fc03b74103c3"
+storage_version_token = "1793729919785566"
 content_type = "text/csv"
 
 [[outputs]]

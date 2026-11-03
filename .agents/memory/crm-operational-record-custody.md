@@ -38,6 +38,16 @@ offline Hub or development database.
 conflicting identities, and require the normal signed-in production write path.
 Prepared files, preview results and test writes do not establish live import.
 
+On 2026-11-03, the operator confirmed that the missing hosted-production
+contacts are the 63-contact ETEBA workbook set.
+
+**Why:** This identifies the intended recovery source; it does not establish
+that a prior live import succeeded or that records were deleted.
+
+**How to apply:** Reconcile this set through the signed-in production importer,
+preserving the six review flags and source notes. Do not substitute development
+contacts or treat the separate Mac schema failure as evidence of hosted loss.
+
 ## Calendar bookings versus held meetings
 
 Treat Calendly bookings as source scheduling records, not proof of attendance
