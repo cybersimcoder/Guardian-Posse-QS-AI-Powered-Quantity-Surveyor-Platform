@@ -1,7 +1,8 @@
 "use strict";
 const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs");
 const os=require("node:os"),path=require("node:path"),crypto=require("node:crypto"),vm=require("node:vm");
-const {parseDiagnosticEnv,prepareApiDiagnostic,runBoundedApiDiagnostic,nativeCommand}=require("./mac-hub-bounded-api-diagnostic.cjs");
+const {parseDiagnosticEnv,prepareApiDiagnostic,runBoundedApiDiagnostic,nativeCommand,
+  inspectDeclaredApiExecutables,executableMetadataCommand}=require("./mac-hub-bounded-api-diagnostic.cjs");
 const id="367a8674-0132-451a-a05a-3cbbeb9f8c3a";
 function temporary(t){
   const home=fs.mkdtempSync(path.join(os.tmpdir(),"gp-bounded-api-"));
@@ -19,7 +20,10 @@ function fixture(t,options={}){
   fs.writeFileSync(config,options.config||"PORT=18080\nDATABASE_URL='postgresql://user:PRIVATE_SECRET@localhost:5432/LOCAL_DB'\n",{mode:0o600});
   const pkg=path.join(root,"artifacts/api-server/package.json");
   fs.writeFileSync(pkg,JSON.stringify({name:"@workspace/api-server",scripts:{dev:"NODE_ENV=development tsx ./src/index.ts"}}));
-  const io=Object.create(fs),node="/opt/homebrew/Cellar/node/25.0.0/bin/node";
+  const io=Object.create(fs),node=options.scopedNode?path.join(home,"qualified-node/bin/node"):
+    "/opt/homebrew/Cellar/node/25.0.0/bin/node";
+  if(options.scopedNode){fs.mkdirSync(path.dirname(node),{recursive:true,mode:0o700});
+    fs.writeFileSync(node,"NOT_EXECUTED_BY_METADATA_TEST",{mode:0o755});}
   io.realpathSync=p=>p==="/opt/homebrew/bin/node"?node:p==="/opt/homebrew/bin/pnpm"?
     options.corepack?"/opt/homebrew/Cellar/corepack/1/bin/pnpm.cjs":"/opt/homebrew/Cellar/pnpm/10/libexec/lib/node_modules/pnpm/bin/pnpm.cjs":
     fs.realpathSync(p);
@@ -39,7 +43,7 @@ function fixture(t,options={}){
   };
   const deps={fs:io,home,uid,platform:"darwin",nodePath:"/opt/homebrew/bin/node",execute,
     expectedStarterHash:crypto.createHash("sha256").update(source).digest("hex")};
-  return {home,root,config,pkg,calls,deps,run:()=>prepareApiDiagnostic(deps)};
+  return {home,root,config,pkg,calls,deps,node,run:()=>prepareApiDiagnostic(deps)};
 }
 function plan(t,code){
   const home=temporary(t);
@@ -76,6 +80,36 @@ test("unsafe source directory reports fixed metadata instead of relaxing the gat
     assert.equal(e.safeFacts.groupOrOtherWritable,true);
     assert.doesNotMatch(JSON.stringify(e.safeFacts),/PRIVATE_|gp-bounded-api-/);return true;
   });
+});
+test("executable rejection identifies its role and failed predicates without disclosing paths",t=>{
+  const f=fixture(t,{scopedNode:true});
+  assert.throws(()=>f.run(),e=>{
+    assert.equal(e.safeCode,"EXECUTABLE_LOCATION_REQUIRES_REVIEW");
+    assert.deepEqual(e.safeFacts,{executable:"node",failedPredicates:["locationAccepted"]});
+    assert.doesNotMatch(JSON.stringify(e.safeFacts),/gp-bounded-api-/);return true;
+  });
+});
+test("read-only executable review separates a scoped path from unsafe file permissions",t=>{
+  const f=fixture(t,{scopedNode:true});
+  const r=inspectDeclaredApiExecutables(f.deps);
+  assert.equal(r.status,"READ_ONLY_EXECUTABLE_METADATA");
+  assert.equal(r.apiLaunchAttempted,false);assert.equal(r.attemptMarkerCreated,false);
+  assert.equal(r.selectedToolsInvokedAsSubprocesses,false);assert.equal(r.filesystemChanges,false);
+  assert.equal(r.executables[0].resolved,"$HOME/qualified-node/bin/node");
+  assert.equal(r.executables[0].matchesReaderInterpreter,true);
+  assert.deepEqual(r.executables[0].failedOriginalPredicates,["locationAccepted"]);
+  assert.ok(f.calls.every(([binary])=>binary==="/bin/launchctl"));
+  fs.chmodSync(f.node,0o777);
+  const changed=inspectDeclaredApiExecutables(f.deps);
+  assert.deepEqual(changed.executables[0].failedOriginalPredicates,["locationAccepted","notGroupOrOtherWritable"]);
+  assert.doesNotMatch(JSON.stringify(changed),/PRIVATE_SECRET|LOCAL_DB|gp-bounded-api-/);
+});
+test("metadata command is self-contained and refuses unsupported hosts before accessing private inputs",()=>{
+  const command=executableMetadataCommand(),logs=[],script=command.slice(command.indexOf("\n")+1,command.lastIndexOf("GP_API_EXECUTABLE_METADATA"));
+  new vm.Script(script);
+  vm.runInNewContext(script,{require,process,Buffer,console:{log:v=>logs.push(v)}});
+  assert.equal(JSON.parse(logs[0]).reason,"NATIVE_MAC_USER_REQUIRED");
+  assert.doesNotMatch(command,/spawn\(|fchmod|O_CREAT|base64|gunzip/);
 });
 test("real failed child is bounded, classified, reaped and cannot be launched twice with the same marker",async t=>{
   const p=plan(t,'console.error("Error: Cannot find package PRIVATE_PACKAGE imported from PRIVATE_RECORD");process.exit(7)');

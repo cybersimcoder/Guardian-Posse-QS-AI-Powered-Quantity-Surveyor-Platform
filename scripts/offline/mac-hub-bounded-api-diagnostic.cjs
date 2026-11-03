@@ -92,8 +92,12 @@ function prepareApiDiagnostic(deps={}) {
     for(const dir of env.PATH.split(":")){
       const target=path.join(dir,name);let real,s;
       try{real=fs.realpathSync(target);s=fs.statSync(real);}catch(e){if(e.code==="ENOENT")continue;throw e;}
-      check(/^\/opt\/homebrew\/(?:Cellar|bin|opt)\//.test(real)&&s.isFile()&&[0,uid].includes(s.uid)&&
-        !(s.mode&0o022)&&(s.mode&0o111),"EXECUTABLE_LOCATION_REQUIRES_REVIEW");
+      const predicates={locationAccepted:/^\/opt\/homebrew\/(?:Cellar|bin|opt)\//.test(real),
+        regularFile:s.isFile(),ownerAccepted:[0,uid].includes(s.uid),
+        notGroupOrOtherWritable:!(s.mode&0o022),anyExecutableBit:!!(s.mode&0o111)};
+      if(!Object.values(predicates).every(Boolean))throw Object.assign(Error("STOP"),{
+        safeCode:"EXECUTABLE_LOCATION_REQUIRES_REVIEW",safeFacts:{executable:name,
+          failedPredicates:Object.keys(predicates).filter(k=>!predicates[k])}});
       return real;
     }
     throw Object.assign(Error("STOP"),{safeCode:"REQUIRED_EXISTING_EXECUTABLE_MISSING"});
@@ -153,6 +157,73 @@ function prepareApiDiagnostic(deps={}) {
   };
   recheck();
   return {home,uid,cwd:root,command,args,env,branch,recheck};
+}
+
+function inspectDeclaredApiExecutables(deps={}) {
+  const fs=deps.fs||require("node:fs"),path=require("node:path");
+  const home=deps.home||require("node:os").homedir(),uid=deps.uid??process.getuid?.();
+  const root=path.join(home,"GuardianPosseHub"),out={status:"READ_ONLY_EXECUTABLE_METADATA",
+    apiLaunchAttempted:false,selectedToolsInvokedAsSubprocesses:false,attemptMarkerCreated:false,
+    filesystemChanges:false,servicesChanged:false,configurationValuesReturned:false};
+  const check=(ok,code)=>{if(!ok)throw Object.assign(Error("STOP"),{safeCode:code});};
+  const safe=e=>e?.safeCode||(["ENOENT","EACCES","EPERM","ELOOP","ENOTDIR"].includes(e?.code)?e.code:"CHECK_UNAVAILABLE");
+  const location=p=>{
+    const v=p.startsWith(home+"/")?"$HOME"+p.slice(home.length):
+      /^\/(?:opt\/homebrew|usr\/local|usr\/bin|bin)\//.test(p)?p:"PATH_WITHHELD";
+    return v.length<=512&&/^(?:\$HOME|\/)[A-Za-z0-9_./@+ -]*$/.test(v)?v:"PATH_WITHHELD";
+  };
+  let fd,b;
+  try{
+    check((deps.platform||process.platform)==="darwin"&&Number.isInteger(uid)&&uid>0&&
+      path.isAbsolute(home)&&home!=="/"&&!/[\x00-\x1f\x7f]/.test(home),"NATIVE_MAC_USER_REQUIRED");
+    for(const p of [home,root]){const s=fs.lstatSync(p);
+      check(s.isDirectory()&&!s.isSymbolicLink()&&s.uid===uid&&!(s.mode&0o022),"DIRECTORY_REQUIRES_REVIEW");}
+    const r=(deps.execute||require("node:child_process").spawnSync)("/bin/launchctl",
+      ["print","gui/"+uid+"/com.guardianposse.hub"],{env:{HOME:home,PATH:"/usr/bin:/bin",LANG:"C",LC_ALL:"C"},
+        encoding:"utf8",timeout:3000,maxBuffer:131072,stdio:["ignore","pipe","pipe"]});
+    check(!r.error&&!r.signal&&r.status===0&&typeof r.stdout==="string"&&
+      /^\tworking directory = (.*)$/m.exec(r.stdout)?.[1]===root,"HUB_JOB_BINDING_UNAVAILABLE");
+    const blocks=[...r.stdout.matchAll(/^\t(?:inherited )?environment = \{\r?\n([\s\S]*?)^\t\}/gm)].map(m=>m[1]);
+    const values=key=>blocks.flatMap(block=>block.split(/\r?\n/).map(s=>
+      new RegExp("^\\s*"+key+"\\s*=>\\s*(.*?)\\s*$").exec(s)?.[1]).filter(s=>s!==undefined));
+    const paths=values("PATH"),alternate=values("OFFLINE_ENV_FILE");
+    check(alternate.length<=1&&alternate.every(p=>!p||p===root+"/.env.offline"),"ALTERNATIVE_ENV_FILE_REQUIRES_REVIEW");
+    check(paths.length<=1,"AMBIGUOUS_CALLER_PATH");
+    const target=path.join(root,".env.offline");
+    fd=fs.openSync(target,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);
+    const before=fs.fstatSync(fd),same=(a,z)=>["dev","ino","uid","mode","nlink","size","mtimeMs","ctimeMs"].every(k=>a[k]===z[k]);
+    check(before.isFile()&&before.uid===uid&&before.nlink===1&&!(before.mode&0o077)&&
+      Number.isSafeInteger(before.size)&&before.size>0&&before.size<=131072,"PRIVATE_CONFIG_REQUIRES_REVIEW");
+    b=Buffer.alloc(before.size);let pos=0;
+    while(pos<b.length){const n=fs.readSync(fd,b,pos,b.length-pos,pos);check(n>0,"CONFIG_CHANGED");pos+=n;}
+    check(same(before,fs.fstatSync(fd))&&same(before,fs.lstatSync(target)),"CONFIG_CHANGED");
+    const env=parseDiagnosticEnv(b.toString("utf8")),selected=Object.hasOwn(env,"PATH")?env.PATH:paths[0];
+    check(typeof selected==="string"&&selected.length<=8192&&selected.split(":").length<=32&&
+      selected.split(":").every(p=>path.isAbsolute(p)&&!/[${}`\x00-\x20]/.test(p)),"DECLARED_PATH_REQUIRES_REVIEW");
+    const interpreter=fs.realpathSync(deps.nodePath||process.execPath);
+    out.readerInterpreter=location(interpreter);out.selection="FIRST_EXISTING_CANDIDATE_AS_IN_STOPPED_RUNNER";
+    out.executables=["node","pnpm"].map(role=>{
+      for(const dir of selected.split(":")){
+        const candidate=path.join(dir,role);let real,s;
+        try{real=fs.realpathSync(candidate);s=fs.statSync(real);}catch(e){if(e.code==="ENOENT")continue;
+          return {role,status:"METADATA_UNAVAILABLE",reason:safe(e)};}
+        let executableByCurrentUser=false;
+        try{fs.accessSync(real,fs.constants.X_OK);executableByCurrentUser=true;}catch{}
+        const gates={locationAccepted:/^\/opt\/homebrew\/(?:Cellar|bin|opt)\//.test(real),
+          regularFile:s.isFile(),ownerAccepted:[0,uid].includes(s.uid),
+          notGroupOrOtherWritable:!(s.mode&0o022),anyExecutableBit:!!(s.mode&0o111)};
+        return {role,status:"METADATA_OBSERVED",candidate:location(candidate),resolved:location(real),
+          mode:(s.mode&0o7777).toString(8),ownerUID:s.uid,linkCount:s.nlink,bytes:s.size,
+          executableByCurrentUser,matchesReaderInterpreter:real===interpreter,
+          corepackPathObserved:/(?:^|\/)corepack(?:\/|$)/.test(real),
+          failedOriginalPredicates:Object.keys(gates).filter(k=>!gates[k])};
+      }
+      return {role,status:"NO_EXISTING_CANDIDATE"};
+    });
+    check(same(before,fs.fstatSync(fd))&&same(before,fs.lstatSync(target)),"CONFIG_CHANGED");
+    out.metadataIsNotRuntimeQualification=true;return out;
+  }catch(e){return {...out,status:"EXECUTABLE_METADATA_STOPPED",reason:safe(e),rawErrorsReturned:false};}
+  finally{b?.fill(0);if(fd!==undefined)try{fs.closeSync(fd);}catch{}}
 }
 
 async function runBoundedApiDiagnostic(attemptId,deps={}) {
@@ -254,4 +325,10 @@ function nativeCommand(attemptId=require("node:crypto").randomUUID()){
     [classifyHubStartupTail,parseDiagnosticEnv,prepareApiDiagnostic,runBoundedApiDiagnostic].map(f=>f.toString()).join("\n")+
     "\nrunBoundedApiDiagnostic("+JSON.stringify(attemptId)+").then(r=>console.log(JSON.stringify(r,null,2)));\nGP_BOUNDED_API_DIAGNOSTIC\n";
 }
-module.exports={parseDiagnosticEnv,prepareApiDiagnostic,runBoundedApiDiagnostic,nativeCommand};
+function executableMetadataCommand(){
+  return '/usr/bin/env -i HOME="$HOME" PATH="/opt/homebrew/bin:/usr/bin:/bin" /opt/homebrew/bin/node --input-type=commonjs <<\'GP_API_EXECUTABLE_METADATA\'\n'+
+    parseDiagnosticEnv.toString()+"\n"+inspectDeclaredApiExecutables.toString()+
+    '\nconsole.log(JSON.stringify(inspectDeclaredApiExecutables(),null,2));\nGP_API_EXECUTABLE_METADATA\n';
+}
+module.exports={parseDiagnosticEnv,prepareApiDiagnostic,runBoundedApiDiagnostic,nativeCommand,
+  inspectDeclaredApiExecutables,executableMetadataCommand};

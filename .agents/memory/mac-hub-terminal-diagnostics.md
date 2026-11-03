@@ -120,3 +120,15 @@ defect and could have been mistaken for archive damage.
 **How to apply:** Validate the exact delivered command, not just its source
 generator. Treat payload decoding/checksum failure as a delivery problem, never
 as permission to modify backups, relax schema checks or retry restoration.
+
+When a gate combines several predicates, return the fixed component role and the
+individual failed predicates, not only a generic location/metadata error.
+
+**Why:** A combined executable guard could mean an unrecognized scoped toolchain,
+unsafe ownership, writable mode, or missing execute bits. Treating those as the
+same fault sent the operator into another diagnostic round without evidence for
+the appropriate remedy.
+
+**How to apply:** Keep predicates unchanged while inspecting metadata, withhold
+credentials and arbitrary paths, and consult the toolchain-selection constraints.
+A non-Homebrew installation is not, by itself, a broken runtime.
