@@ -1,7 +1,7 @@
 "use strict";
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),os=require("node:os"),path=require("node:path"),vm=require("node:vm");
-const {inspectGatewayPorts,nativeCommand}=require("./mac-hub-gateway-port-readonly.cjs");
+const {inspectGatewayPorts,nativeCommand,inspectGatewayFileMetadata,metadataCommand}=require("./mac-hub-gateway-port-readonly.cjs");
 function fixture(t,options={}){
   const home=fs.mkdtempSync(path.join(os.tmpdir(),"gp-gateway-port-")),root=path.join(home,"GuardianPosseHub");
   t.after(()=>fs.rmSync(home,{recursive:true,force:true}));
@@ -21,7 +21,8 @@ function fixture(t,options={}){
     return {status:0,stdout:"\targuments = {\n\t\t/opt/homebrew/opt/nginx/bin/nginx\n"+
       (options.nginxArgs||"\t\t-g\n\t\tdaemon off;\n")+"\t}\n"};
   };
-  return {root,nginx,calls,run:()=>inspectGatewayPorts({fs:io,home,uid,platform:"darwin",execute})};
+  return {root,nginx,calls,deps:{fs:io,home,uid,platform:"darwin",execute},
+    run:()=>inspectGatewayPorts({fs:io,home,uid,platform:"darwin",execute})};
 }
 test("projects only loopback endpoint candidates and literal Hub port",t=>{
   const f=fixture(t),r=f.run();
@@ -87,4 +88,30 @@ test("delivered command is self-contained, Node-compatible source and refuses no
   const r=JSON.parse(logs[0]);assert.equal(r.hubPort.reason,"NATIVE_MAC_USER_REQUIRED");
   assert.equal(r.nginx.reason,"NATIVE_MAC_USER_REQUIRED");
   assert.doesNotMatch(command,/nginx\s+-[tTs]|base64|gunzip/);
+});
+test("metadata inventory distinguishes empty files from unsafe modes without reading bytes",t=>{
+  const f=fixture(t);
+  fs.writeFileSync(path.join(f.nginx,"servers/empty-private-name"),"");
+  fs.writeFileSync(path.join(f.nginx,"servers/writable-private-name"),"not-read",{mode:0o666});
+  fs.chmodSync(path.join(f.nginx,"servers/writable-private-name"),0o666);
+  f.deps.fs.openSync=()=>{throw Error("FILE_OPEN_NOT_AUTHORIZED");};
+  const r=inspectGatewayFileMetadata(f.deps),rows=r.directories.find(r=>r.directory==="servers").entriesThatWouldFailReaderGate;
+  assert.ok(rows.some(r=>r.failedGates.includes("nonEmpty")));
+  assert.ok(rows.some(r=>r.failedGates.includes("notGroupOrOtherWritable")));
+  assert.equal(r.fileContentsRead,false);
+  assert.doesNotMatch(JSON.stringify(r),/empty-private-name|writable-private-name|not-read/);
+});
+test("system-domain job observation is distinct from an unavailable GUI definition",t=>{
+  const f=fixture(t);f.deps.execute=(_tool,args)=>args[1].startsWith("system/")?
+    {status:0,stdout:"\tpid = 789\n\tenvironment = {\nPRIVATE_SECRET\n}\n"}:{status:1,stdout:"",stderr:"PRIVATE_ERROR"};
+  const r=inspectGatewayFileMetadata(f.deps);
+  assert.equal(r.jobs[0].status,"NOT_OBSERVED");
+  assert.equal(r.jobs[1].pid,789);
+  assert.doesNotMatch(JSON.stringify(r),/PRIVATE_/);
+});
+test("metadata command has no application execution and refuses unsupported hosts",()=>{
+  const command=metadataCommand(),logs=[],script=command.slice(command.indexOf("\n")+1,command.lastIndexOf("GP_GATEWAY_METADATA"));
+  new vm.Script(script);
+  vm.runInNewContext(script,{require,process,console:{log:v=>logs.push(v)}});
+  assert.equal(JSON.parse(logs[0]).reason,"NATIVE_MAC_USER_REQUIRED");
 });

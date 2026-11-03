@@ -151,4 +151,59 @@ function nativeCommand(){
   return '/usr/bin/env -i HOME="$HOME" PATH="/opt/homebrew/bin:/usr/bin:/bin" /opt/homebrew/bin/node --input-type=commonjs <<\'GP_GATEWAY_PORT_REVIEW\'\n'+
     inspectGatewayPorts.toString()+'\nconsole.log(JSON.stringify(inspectGatewayPorts(),null,2));\nGP_GATEWAY_PORT_REVIEW\n';
 }
-module.exports={inspectGatewayPorts,nativeCommand};
+function inspectGatewayFileMetadata(deps = {}) {
+  const fs=deps.fs||require("node:fs"),path=require("node:path"),uid=deps.uid??process.getuid?.();
+  const execute=deps.execute||require("node:child_process").spawnSync;
+  const out={status:"READ_ONLY_GATEWAY_METADATA",fileContentsRead:false,filesWritten:false,
+    servicesChanged:false,nginxExecuted:false,configurationValuesReturned:false,
+    scope:"FIXED_DIRECTORY_INVENTORY_NOT_INCLUDE_GRAPH_OR_RUNNING_CONFIGURATION_PROOF"};
+  if((deps.platform||process.platform)!=="darwin"||!Number.isInteger(uid)||uid<=0)
+    return {...out,status:"STOPPED",reason:"NATIVE_MAC_USER_REQUIRED"};
+  const safe=e=>["ENOENT","EACCES","EPERM","ELOOP","ENOTDIR"].includes(e?.code)?e.code:"CHECK_UNAVAILABLE";
+  out.jobs=[["USER_GUI","gui/"+uid],["SYSTEM","system"]].map(([domain,target])=>{
+    try{
+      const r=execute("/bin/launchctl",["print",target+"/homebrew.mxcl.nginx"],{
+        env:{PATH:"/usr/bin:/bin",LANG:"C",LC_ALL:"C"},encoding:"utf8",timeout:3000,
+        maxBuffer:131072,stdio:["ignore","pipe","pipe"]});
+      if(r.error||r.signal||r.status!==0||typeof r.stdout!=="string")return {domain,status:"NOT_OBSERVED"};
+      const pid=/^\tpid = ([1-9]\d*)$/m.exec(r.stdout)?.[1];
+      return {domain,status:"JOB_DEFINITION_OBSERVED",pid:pid?Number(pid):null,
+        definitionIsNotLoadedConfigProof:true};
+    }catch{return {domain,status:"QUERY_UNAVAILABLE"};}
+  });
+  const base="/opt/homebrew/etc/nginx";let returned=0;
+  out.directories=["","servers","conf.d"].map(relative=>{
+    const target=path.join(base,relative),row={directory:relative||"NGINX_ROOT"};
+    try{
+      for(const dir of relative?[base,target]:[base]){
+        const d=fs.lstatSync(dir);
+        if(!d.isDirectory()||d.isSymbolicLink()||![0,uid].includes(d.uid)||(d.mode&0o022))
+          return {...row,status:"DIRECTORY_METADATA_REQUIRES_REVIEW",symlink:d.isSymbolicLink(),
+            ownerAccepted:[0,uid].includes(d.uid),groupOrOtherWritable:!!(d.mode&0o022)};
+      }
+      const names=fs.readdirSync(target).sort();
+      if(names.length>128)return {...row,status:"DIRECTORY_ENTRY_BOUND_EXCEEDED"};
+      let compliant=0,directories=0;const candidates=[];
+      for(let index=0;index<names.length;index++){
+        const name=names[index],s=fs.lstatSync(path.join(target,name));
+        if(s.isDirectory()&&!s.isSymbolicLink()){directories++;continue;}
+        const gates={regularFile:s.isFile()&&!s.isSymbolicLink(),ownerAccepted:[0,uid].includes(s.uid),
+          singleLink:s.nlink===1,nonEmpty:s.size>0,withinByteBound:s.size<=131072,
+          notGroupOrOtherWritable:!(s.mode&0o022)};
+        if(Object.values(gates).every(Boolean)){compliant++;continue;}
+        if(returned++>=48)return {...row,status:"RESULT_BOUND_REACHED",candidateDetailsTruncated:true};
+        candidates.push({entryIndex:index,knownFile:relative===""&&["nginx.conf","mime.types"].includes(name)?name:"NAME_WITHHELD",
+          bytes:s.size,linkCount:s.nlink,symlink:s.isSymbolicLink(),failedGates:Object.keys(gates).filter(k=>!gates[k])});
+      }
+      return {...row,status:"METADATA_OBSERVED",entries:names.length,compliantFiles:compliant,
+        subdirectoriesNotTraversed:directories,entriesThatWouldFailReaderGate:candidates,
+        inventoryDoesNotEstablishThatAnEntryIsIncluded:true};
+    }catch(e){return {...row,status:"METADATA_UNAVAILABLE",reason:safe(e)};}
+  });
+  return out;
+}
+function metadataCommand(){
+  return '/usr/bin/env -i PATH="/opt/homebrew/bin:/usr/bin:/bin" /opt/homebrew/bin/node --input-type=commonjs <<\'GP_GATEWAY_METADATA\'\n'+
+    inspectGatewayFileMetadata.toString()+'\nconsole.log(JSON.stringify(inspectGatewayFileMetadata(),null,2));\nGP_GATEWAY_METADATA\n';
+}
+module.exports={inspectGatewayPorts,nativeCommand,inspectGatewayFileMetadata,metadataCommand};
