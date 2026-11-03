@@ -168,3 +168,6 @@ could not be recovered. An empty recognized-error list is not an error-free run.
 and files, cap captured bytes, and keep raw logs off chat/cloud by default.
 Preserve unfamiliar errors for authorized local review. A consumed startup
 attempt still requires new execution approval; logging changes do not reset it.
+Once capture is verified, inspect the retained output locally before requesting
+another execution. An unfamiliar error is a log-review problem, not authority
+to repeat the startup or upload private raw logs.
