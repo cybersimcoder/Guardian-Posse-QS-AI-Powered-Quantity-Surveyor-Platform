@@ -101,6 +101,20 @@ test("unknown installed logging layout is never replaced with an assumed path",t
   assert.equal(r.reason,"INSTALLED_LOGGING_LAYOUT_REQUIRES_REVIEW");
   assert.equal(f.opened.some(p=>p.endsWith("api-server.log")),false);
 });
+test("legacy direct API launch is recognized without invented component log or private config reads",t=>{
+  const source='if [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then\n'+
+    '  SPIDERCLAW_LOCAL_COMMANDS=1 node "$SOVEREIGN_RUNTIME_ENTRYPOINT" &\nelse\n'+
+    '  SPIDERCLAW_LOCAL_COMMANDS=1 pnpm --filter @workspace/api-server run dev &\nfi\n';
+  const f=fixture(t,{source}),r=f.run();
+  assert.equal(r.status,"LEGACY_DIRECT_API_LAUNCH_OBSERVED");
+  assert.equal(r.logBytesRead,0);
+  assert.equal(r.componentLogPathNotInferred,true);
+  assert.equal(f.opened.includes(f.config),false);
+  assert.equal(f.opened.some(p=>p.endsWith("api-server.log")),false);
+  assert.equal(r.recognizedErrors,undefined);
+  fs.writeFileSync(f.source,source.replace('ENTRYPOINT" &','ENTRYPOINT" > PRIVATE_LOG &'));
+  assert.equal(f.run().reason,"INSTALLED_LOGGING_LAYOUT_REQUIRES_REVIEW");
+});
 test("alternative selected env file stops before private configuration read",t=>{
   const f=fixture(t,{envLines:"\t\tOFFLINE_ENV_FILE => /private/another.env\n"}),r=f.run();
   assert.equal(r.reason,"ALTERNATIVE_ENV_FILE_REQUIRES_REVIEW");

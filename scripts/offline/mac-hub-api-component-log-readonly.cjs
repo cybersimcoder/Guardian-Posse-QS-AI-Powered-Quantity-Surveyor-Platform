@@ -50,10 +50,20 @@ function inspectApiComponentLog(deps = {}) {
     out.stage="INSTALLED_LOGGING_DECLARATIONS";
     const source=read(path.join(root,"scripts/offline/start.sh"),131072);
     const active=source.split(/\r?\n/).filter(s=>!/^\s*#/.test(s)).join("\n");
-    check(/^LOG_DIR="\$\{GP_LOG_DIR:-\$REPO_ROOT\/\.nucleus\/logs\}"$/m.test(active)&&
+    const componentLogger=/^LOG_DIR="\$\{GP_LOG_DIR:-\$REPO_ROOT\/\.nucleus\/logs\}"$/m.test(active)&&
       (active.match(/^LOG_DIR=/gm)||[]).length===1&&
       active.includes('node "$LOG_STREAM" "$LOG_DIR/$name.log" -- "$@" &')&&
-      /\bstart_logged api-server\b/.test(active),"INSTALLED_LOGGING_LAYOUT_REQUIRES_REVIEW");
+      /\bstart_logged api-server\b/.test(active);
+    const directApiLaunch=/^if \[ -n "\$\{SOVEREIGN_RUNTIME_ENTRYPOINT:-\}" \]; then\r?\n  SPIDERCLAW_LOCAL_COMMANDS=1 node "\$SOVEREIGN_RUNTIME_ENTRYPOINT" &\r?\nelse\r?\n  SPIDERCLAW_LOCAL_COMMANDS=1 pnpm --filter @workspace\/api-server run dev &\r?\nfi$/m.test(active);
+    if(directApiLaunch&&!componentLogger){
+      check(source===read(path.join(root,"scripts/offline/start.sh"),131072),"SOURCE_OR_CONFIGURATION_CHANGED");
+      return {...out,status:"LEGACY_DIRECT_API_LAUNCH_OBSERVED",componentLogReadAttempted:false,
+        matchedBlockHasOutputRedirection:false,
+        outputBinding:"CHILD_INHERITS_STDIO_UNLESS_REDIRECTED_ELSEWHERE",
+        interpretation:"ON_DISK_LAUNCH_BLOCK_NOT_CURRENT_PROCESS_OR_COMPLETE_LOG_ROUTING_PROOF",
+        componentLogPathNotInferred:true};
+    }
+    check(componentLogger&&!directApiLaunch,"INSTALLED_LOGGING_LAYOUT_REQUIRES_REVIEW");
     out.stage="DECLARED_LOG_DIRECTORY";
     const blocks=[...r.stdout.matchAll(/^\t(?:inherited )?environment = \{\r?\n([\s\S]*?)^\t\}/gm)].map(m=>m[1]);
     const values=key=>blocks.flatMap(b=>b.split(/\r?\n/).map(s=>

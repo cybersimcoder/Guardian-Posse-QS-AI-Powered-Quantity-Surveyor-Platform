@@ -56,6 +56,21 @@ chmod, ownership changes, file-mode normalization, source edits or service resta
 Repeat the read-only compatibility check afterward; permission repair is not
 source-patch or activation approval.
 
+## Installed-version logging differences
+
+Establish the installed launcher's logging behavior before proposing a component
+log. Do not assume current-source logging features exist in an older installation.
+
+**Why:** The retained installation baseline launched the API as direct background
+children, while newer source used a per-component logging wrapper. A reader built
+only against newer source sent the operator through a nonexistent logging path.
+Unlinked supervisor logs do not imply an accessible component log exists.
+
+**How to apply:** Inspect the recorded baseline first, then distinguish it from
+local installed changes. Recognize direct-child stdout/stderr inheritance without
+claiming complete runtime routing. Stop log-path guesses when no accessible
+destination is established; a new execution attempt needs separate approval.
+
 ## Open logs with missing filenames
 
 When lsof reports an open log but reading its pathname returns ENOENT, check
