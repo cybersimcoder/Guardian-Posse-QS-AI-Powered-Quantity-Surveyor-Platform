@@ -3310,6 +3310,14 @@ export const GetWhiteLabelWorkspaceTelemetryResponse = zod.object({
 
 
 /**
+ * Authenticated shared-workspace roster. Assignment does not change access or grant permissions.
+ * @summary List configured admins available for contact assignment
+ */
+export const ListCrmContactAssigneesResponseItem = zod.string()
+export const ListCrmContactAssigneesResponse = zod.array(ListCrmContactAssigneesResponseItem)
+
+
+/**
  * @summary List all CRM contacts
  */
 export const ListCrmContactsQueryParams = zod.object({
@@ -3321,6 +3329,7 @@ export const ListCrmContactsQueryParams = zod.object({
 })
 
 export const ListCrmContactsResponseItem = zod.object({
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
   "id": zod.int(),
   "firstName": zod.string(),
   "lastName": zod.string(),
@@ -3344,6 +3353,7 @@ export const ListCrmContactsResponse = zod.array(ListCrmContactsResponseItem)
  * @summary Create a new CRM contact
  */
 export const CreateCrmContactBody = zod.object({
+  "assignedTo": zod.string().nullish(),
   "firstName": zod.string(),
   "lastName": zod.string(),
   "email": zod.string().optional(),
@@ -3357,6 +3367,7 @@ export const CreateCrmContactBody = zod.object({
 })
 
 export const CreateCrmContactResponse = zod.object({
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
   "id": zod.int(),
   "firstName": zod.string(),
   "lastName": zod.string(),
@@ -3417,6 +3428,7 @@ export const GetCrmContactParams = zod.object({
 })
 
 export const GetCrmContactResponse = zod.object({
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
   "id": zod.int(),
   "firstName": zod.string(),
   "lastName": zod.string(),
@@ -3443,6 +3455,7 @@ export const UpdateCrmContactParams = zod.object({
 })
 
 export const UpdateCrmContactBody = zod.object({
+  "assignedTo": zod.string().nullish(),
   "firstName": zod.string().optional(),
   "lastName": zod.string().optional(),
   "email": zod.string().optional(),
@@ -3456,6 +3469,7 @@ export const UpdateCrmContactBody = zod.object({
 })
 
 export const UpdateCrmContactResponse = zod.object({
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
   "id": zod.int(),
   "firstName": zod.string(),
   "lastName": zod.string(),

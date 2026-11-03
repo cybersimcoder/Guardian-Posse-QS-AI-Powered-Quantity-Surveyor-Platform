@@ -11,6 +11,7 @@ import { Search, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import ContactImportDialog from "@/components/ContactImportDialog";
+import ContactAssigneeSelect from "@/components/ContactAssigneeSelect";
 
 // ── Create Contact Modal ──────────────────────────────────────────────────────
 
@@ -33,6 +34,7 @@ function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (ope
     firstName: "", lastName: "", email: "", phone: "",
     company: "", title: "", stage: "prospect",
     cmmcPosture: "none", notes: "",
+    assignedTo: "",
   });
   const [err, setErr] = useState("");
 
@@ -65,6 +67,7 @@ function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (ope
 
         <div className="overflow-y-auto flex-1">
           <form onSubmit={submit} className="p-4 sm:p-5 space-y-4">
+            <ContactAssigneeSelect id="new-assigned-to" value={form.assignedTo} onChange={value => set("assignedTo", value)} disabled={isPending} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {field("f-fname", "First Name *", <input id="f-fname" className={inp} value={form.firstName} onChange={e => set("firstName", e.target.value)} placeholder="Jane" />)}
               {field("f-lname", "Last Name *",  <input id="f-lname" className={inp} value={form.lastName}  onChange={e => set("lastName",  e.target.value)} placeholder="Smith" />)}

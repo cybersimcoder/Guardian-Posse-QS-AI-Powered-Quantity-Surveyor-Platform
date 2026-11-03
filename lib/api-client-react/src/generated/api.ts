@@ -8350,6 +8350,84 @@ export function useGetWhiteLabelWorkspaceTelemetry<TData = Awaited<ReturnType<ty
 
 
 
+export const getListCrmContactAssigneesUrl = () => {
+
+
+
+
+  return `/api/crm/contact-assignees`
+}
+
+/**
+ * Authenticated shared-workspace roster. Assignment does not change access or grant permissions.
+ * @summary List configured admins available for contact assignment
+ */
+export const listCrmContactAssignees = async ( options?: Parameters<typeof customFetch>[1]): Promise<string[]> => {
+
+  return customFetch<string[]>(getListCrmContactAssigneesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCrmContactAssigneesQueryKey = () => {
+    return [
+    `/api/crm/contact-assignees`
+    ] as const;
+    }
+
+
+export const getListCrmContactAssigneesQueryOptions = <TData = Awaited<ReturnType<typeof listCrmContactAssignees>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCrmContactAssignees>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCrmContactAssigneesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCrmContactAssignees>>> = ({ signal }) => listCrmContactAssignees({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCrmContactAssignees>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCrmContactAssigneesQueryResult = NonNullable<Awaited<ReturnType<typeof listCrmContactAssignees>>>
+export type ListCrmContactAssigneesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List configured admins available for contact assignment
+ */
+
+export function useListCrmContactAssignees<TData = Awaited<ReturnType<typeof listCrmContactAssignees>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCrmContactAssignees>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCrmContactAssigneesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getListCrmContactsUrl = (params?: ListCrmContactsParams,) => {
   const normalizedParams = new URLSearchParams();
 

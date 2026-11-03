@@ -1,11 +1,13 @@
 import { z } from "zod/v4";
 import { and, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { crmContacts } from "@workspace/db";
+import { crmContactAssigneeInput } from "./crmContactAssignees.js";
 
 const stages = ["prospect", "qualified", "proposal", "negotiation", "closed_won", "closed_lost"] as const;
 const postures = ["none", "l1", "l2", "l3"] as const;
 const optionalText = (max: number) => z.string().trim().max(max).transform(value => value || null).optional();
 export const crmContactUpdateInput = z.object({
+  assignedTo: crmContactAssigneeInput,
   firstName: z.string().trim().min(1).max(200).optional(),
   lastName: z.string().trim().max(200).optional(),
   email: z.string().trim().max(320).refine(value => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value), "Email format is invalid")

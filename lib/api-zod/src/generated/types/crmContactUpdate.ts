@@ -9,6 +9,8 @@ import type { CrmContactUpdateCmmcPosture } from './crmContactUpdateCmmcPosture'
 import type { CrmContactUpdateStage } from './crmContactUpdateStage';
 
 export interface CrmContactUpdate {
+  /** @nullable */
+  assignedTo?: string | null;
   firstName?: string;
   lastName?: string;
   email?: string;

@@ -2354,6 +2354,22 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
   # ── CRM: Contacts ────────────────────────────────────────────────────────────
+  /crm/contact-assignees:
+    get:
+      operationId: listCrmContactAssignees
+      tags: [crm]
+      summary: List configured admins available for contact assignment
+      description: Authenticated shared-workspace roster. Assignment does not change access or grant permissions.
+      responses:
+        "200":
+          description: Unique admin email addresses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
   /crm/contacts:
     get:
       operationId: listCrmContacts
@@ -8310,6 +8326,9 @@ components:
     CrmContact:
       type: object
       properties:
+        assignedTo:
+          type: ["string", "null"]
+          description: Assigned admin email, or null for Unassigned. Does not control access.
         id:
           type: integer
         firstName:
@@ -8402,6 +8421,8 @@ components:
     CrmContactInput:
       type: object
       properties:
+        assignedTo:
+          type: ["string", "null"]
         firstName:
           type: string
         lastName:
@@ -8435,6 +8456,8 @@ components:
       additionalProperties: false
       minProperties: 1
       properties:
+        assignedTo:
+          type: ["string", "null"]
         firstName:
           type: string
         lastName:

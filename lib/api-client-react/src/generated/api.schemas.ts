@@ -3914,6 +3914,11 @@ export const CrmContactCmmcPosture = {
 } as const;
 
 export interface CrmContact {
+  /**
+     * Assigned admin email, or null for Unassigned. Does not control access.
+     * @nullable
+     */
+  assignedTo?: string | null;
   id: number;
   firstName: string;
   lastName: string;
@@ -4007,6 +4012,8 @@ export const CrmContactInputCmmcPosture = {
 } as const;
 
 export interface CrmContactInput {
+  /** @nullable */
+  assignedTo?: string | null;
   firstName: string;
   lastName: string;
   email?: string;
@@ -4042,6 +4049,8 @@ export const CrmContactUpdateCmmcPosture = {
 } as const;
 
 export interface CrmContactUpdate {
+  /** @nullable */
+  assignedTo?: string | null;
   firstName?: string;
   lastName?: string;
   email?: string;

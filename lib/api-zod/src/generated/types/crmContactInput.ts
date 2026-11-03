@@ -9,6 +9,8 @@ import type { CrmContactInputCmmcPosture } from './crmContactInputCmmcPosture';
 import type { CrmContactInputStage } from './crmContactInputStage';
 
 export interface CrmContactInput {
+  /** @nullable */
+  assignedTo?: string | null;
   firstName: string;
   lastName: string;
   email?: string;

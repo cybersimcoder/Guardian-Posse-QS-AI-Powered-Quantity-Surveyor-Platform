@@ -335,6 +335,9 @@ export default function ContactDetail() {
         <Link href="/contacts" className="text-sm text-primary hover:underline">Back to contacts</Link>
         <EditContactButton key={contact.id} contact={contact} />
       </div>
+      <div className="text-sm text-muted-foreground">
+        Assigned to: <span className="text-foreground">{contact.assignedTo || "Unassigned"}</span>
+      </div>
       {/* Header Profile */}
       <div className="flex flex-col sm:flex-row gap-6 items-start justify-between flex-shrink-0">
         <div className="flex flex-col sm:flex-row gap-6 items-start min-w-0 w-full">

@@ -14,6 +14,7 @@ function setup(initial = "/guardian-crm/contacts/1") {
   const contact = {
     id: 1, firstName: "Alice", lastName: "Example", email: "alice@example.test", phone: "555-0100",
     company: "Example Utility", title: "Engineer", stage: "prospect", cmmcPosture: "l2",
+    assignedTo: null as string | null,
     omegaScore: 0.5, notes: "Retained convention history", tags: ["Convention contact", "Review, carefully"],
     crtaReceiptHash: null,
   };
@@ -21,6 +22,7 @@ function setup(initial = "/guardian-crm/contacts/1") {
   let failSave = false, failRead = false;
   const api = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), "http://localhost");
+    if (url.pathname.endsWith("/contact-assignees")) return json(["alice-admin@example.test", "bob-admin@example.test"]);
     if (init?.method === "PATCH") {
       const body = JSON.parse(String(init.body));
       patches.push(body);
@@ -56,6 +58,28 @@ function setup(initial = "/guardian-crm/contacts/1") {
 }
 
 describe("contact editor", () => {
+  it("lists admins, persists assignment, prefills on reopen and clears with Unassigned", async () => {
+    const state = setup();
+    fireEvent.click(await screen.findByRole("button", { name: "Edit contact" }));
+    const dropdown = screen.getByLabelText("Assigned to");
+    await waitFor(() => expect(dropdown).not.toBeDisabled());
+    expect(screen.getByRole("option", { name: "alice-admin@example.test" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "bob-admin@example.test" })).toBeInTheDocument();
+    fireEvent.change(dropdown, { target: { value: "alice-admin@example.test" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(state.patches).toEqual([{ assignedTo: "alice-admin@example.test" }]);
+    expect(screen.getByText("alice-admin@example.test")).toBeInTheDocument();
+    state.view.unmount(); state.client.clear(); render(state.tree());
+    fireEvent.click(await screen.findByRole("button", { name: "Edit contact" }));
+    await waitFor(() => expect(screen.getByLabelText("Assigned to")).not.toBeDisabled());
+    expect(screen.getByLabelText("Assigned to")).toHaveValue("alice-admin@example.test");
+    fireEvent.change(screen.getByLabelText("Assigned to"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(state.patches[1]).toEqual({ assignedTo: null });
+    expect(state.contact.assignedTo).toBeNull();
+  });
   it("prefills all fields, sends only changed values, updates the profile and survives remount", async () => {
     const state = setup();
     fireEvent.click(await screen.findByRole("button", { name: "Edit contact" }));

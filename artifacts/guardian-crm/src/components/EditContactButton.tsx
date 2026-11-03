@@ -5,6 +5,7 @@ import {
   type CrmContact, type CrmContactUpdate,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
+import ContactAssigneeSelect from "@/components/ContactAssigneeSelect";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const stages = ["prospect", "qualified", "proposal", "negotiation", "closed_won", "closed_lost"];
@@ -14,6 +15,7 @@ function initialForm(contact: CrmContact) {
     firstName: contact.firstName, lastName: contact.lastName,
     email: contact.email ?? "", phone: contact.phone ?? "",
     company: contact.company ?? "", title: contact.title ?? "",
+    assignedTo: contact.assignedTo ?? "",
     stage: contact.stage ?? "prospect", cmmcPosture: contact.cmmcPosture ?? "none",
     tags: (contact.tags ?? []).join("\n"), notes: contact.notes ?? "",
   };
@@ -36,7 +38,7 @@ function EditDialog({ contact, onClose, onSaved }: {
     const changes: Record<string, unknown> = {};
     for (const key of Object.keys(form) as Array<keyof typeof form>) {
       if (form[key] !== initial[key]) {
-        changes[key] = key === "tags"
+        changes[key] = key === "assignedTo" ? form.assignedTo || null : key === "tags"
           ? [...new Set(form.tags.split("\n").map(tag => tag.trim()).filter(Boolean))]
           : key === "notes" ? form[key] : form[key].trim();
       }
@@ -65,6 +67,7 @@ function EditDialog({ contact, onClose, onSaved }: {
         </DialogHeader>
         <form onSubmit={save} className="space-y-4" aria-label="Edit contact">
           <fieldset disabled={update.isPending} className="space-y-4">
+            <ContactAssigneeSelect id="edit-assigned-to" value={form.assignedTo} onChange={value => field("assignedTo", value)} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {([
                 ["firstName", "First name", "text", 200], ["lastName", "Last name", "text", 200],

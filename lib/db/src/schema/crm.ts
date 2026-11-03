@@ -8,6 +8,7 @@ export const crmContacts = pgTable("crm_contacts", {
   phone: text("phone"),
   company: text("company"),
   title: text("title"),
+  assignedTo: text("assigned_to"),
   stage: text("stage").notNull().default("prospect"),
   omegaScore: real("omega_score").notNull().default(0.5),
   cmmcPosture: text("cmmc_posture").default("none"),

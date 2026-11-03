@@ -27,6 +27,7 @@ import { authorizeCrmDealMutation } from "../services/crmDealAuthorization.js";
 import { verifyCrmAuditChain } from "../lib/crmAuditIntegrity.js";
 import { crmContactUpdateInput, crmContactSearchInput, crmContactSearchWhere } from "../services/crmContactInput.js";
 import { crmActivityInput, crmActivityQuery } from "../services/crmActivityInput.js";
+import { CRM_CONTACT_ASSIGNEES, crmContactAssigneeInput } from "../services/crmContactAssignees.js";
 import {
   appendCrmAuditLog as appendAuditLog,
   appendCrmAuditLogInTransaction as appendAuditLogInTransaction,
@@ -94,6 +95,10 @@ async function mintCrtaReceipt(action: string, payload: object): Promise<{ hash:
 
 // ── Contacts ─────────────────────────────────────────────────────────────────
 
+crmRouter.get("/contact-assignees", (_req, res) => {
+  res.json(CRM_CONTACT_ASSIGNEES);
+});
+
 crmRouter.get("/contacts", async (req, res) => {
   const query = crmContactSearchInput.safeParse(req.query);
   if (!query.success) return res.status(400).json({ error: "Invalid contact search or filter." });
@@ -112,6 +117,8 @@ crmRouter.get("/contacts", async (req, res) => {
 });
 
 crmRouter.post("/contacts", async (req, res) => {
+  const assignment = crmContactAssigneeInput.safeParse(req.body.assignedTo);
+  if (!assignment.success) return res.status(400).json({ error: "Choose a configured admin or Unassigned." });
   try {
     const { firstName, lastName, email, phone, company, title, stage, cmmcPosture, tags, notes } = req.body;
     const omegaScore = computeOmegaScore({ stage: stage ?? "prospect", cmmcPosture });
@@ -126,6 +133,7 @@ crmRouter.post("/contacts", async (req, res) => {
         phone: phone ?? null,
         company: company ?? null,
         title: title ?? null,
+        assignedTo: assignment.data ?? null,
         stage: stage ?? "prospect",
         omegaScore,
         cmmcPosture: cmmcPosture ?? "none",
@@ -133,7 +141,9 @@ crmRouter.post("/contacts", async (req, res) => {
         notes: notes ?? null,
         crtaReceiptHash: hash,
       }).returning();
-      await appendAuditLogInTransaction(tx, "contact.created", "contact", created.id, { firstName, lastName }, actor);
+      await appendAuditLogInTransaction(tx, "contact.created", "contact", created.id, {
+        firstName, lastName, assignedTo: assignment.data ?? null,
+      }, actor);
       return created;
     });
     res.status(201).json({ ...contact, tags: (contact.tags as string[]) ?? [] });

@@ -9,6 +9,11 @@ import type { CrmContactCmmcPosture } from './crmContactCmmcPosture';
 import type { CrmContactStage } from './crmContactStage';
 
 export interface CrmContact {
+  /**
+     * Assigned admin email, or null for Unassigned. Does not control access.
+     * @nullable
+     */
+  assignedTo?: string | null;
   id: number;
   firstName: string;
   lastName: string;
