@@ -2888,3 +2888,17 @@ mtime_ms = 1793661388494
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/75f050c4-3e10-4659-9ee6-826e316197c3/ed1fa855-96d8-4182-a1ba-39254fe1d87d"
 storage_version_token = "1793661415205965"
 content_type = "text/html"
+
+[[outputs]]
+id = "7REFZee3syUd3S4BwQ8UG"
+uri = "file://generated-artifacts/crm/ETEBA_2026_CRM_Import.csv"
+type = "table"
+title = "ETEBA 2026 — CRM Import"
+description = "Validated 63-contact CSV for the signed-in production CRM importer. Preserves all source columns, 61 supplied phone numbers, six review flags and verification-queue notes. No production records have been imported yet."
+logical_id = "e9fd97fa-a6fa-4cea-9b26-a2c8e920e33c"
+content_hash = "sha256:63f5701d7799608e74a5a714be04e077f9cf71578d1e6ddf56155c44a3026448"
+size = 32420
+mtime_ms = 1793740890931
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e9fd97fa-a6fa-4cea-9b26-a2c8e920e33c/ab210644-7805-4585-9c95-00a627e0e497"
+storage_version_token = "1793740916948337"
+content_type = "text/csv"
