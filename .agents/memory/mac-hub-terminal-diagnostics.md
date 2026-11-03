@@ -192,3 +192,10 @@ Any OS-user fallback must be explicitly opted into for the diagnostic child,
 derived from the current UID-verified OS account, and separately reported.
 Preserve explicit URL/query, PGUSER and USER identities; do not persist this
 diagnostic correction into the installed service without separate authority.
+
+Native evidence supports the OS fallback for the diagnostic child only; it
+advanced beyond the missing-username error to missing-relation errors.
+That is not evidence of an empty database, lost records, a correct search path,
+or compatibility between installed source and retained schema. Establish the
+intended target and relation visibility read-only before proposing any DDL,
+schema synchronization, reset, or restoration.
