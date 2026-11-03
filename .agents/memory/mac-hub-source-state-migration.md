@@ -188,6 +188,20 @@ inferring service binding from the folder name. Do not overwrite it, copy
 credentials/state, normalize its permissions, run database operations or change
 its services without separate scoped approval.
 
+The operator reports moving multiple Hub-named folders under Builds and prefers
+installation-baseline repair with the existing database preserved, followed by
+a fresh backup after validation, rather than treating database restoration as
+the default response to an API outage.
+
+**Why:** Mixed source/build paths are a plausible startup failure mechanism;
+the reported folder moves do not prove two active runtimes or database damage.
+
+**How to apply:** Prioritize a read-only comparison of runtime roots, loaded
+service paths, gateway upstreams, build identities and toolchains. Preserve the
+pre-repair backup and dirty field fixes. A later fresh backup supplements that
+backup; it does not establish restore acceptance. This diagnostic priority
+does not authorize installation, schema writes, startup, or account changes.
+
 The operator confirmed that the working Hub's database is local to the Mac,
 not the Replit workspace database. Native preflight observed the configured
 PostgreSQL endpoint; live Hub-session binding and cluster attestation remain

@@ -1,6 +1,6 @@
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
 const crypto = require("node:crypto"), dns = require("node:dns/promises");
-const {spawnSync} = require("node:child_process");
+const { spawnSync } = require("node:child_process");
 let stage = "HOST_AND_CONFIG";
 function check(ok) { if (!ok) throw new Error("CHECK_STOPPED"); }
 function privateRead(file) {
@@ -10,8 +10,8 @@ function privateRead(file) {
     check(a.isFile() && a.uid === process.getuid() && a.nlink === 1 &&
       !(a.mode & 0o077) && a.size > 0 && a.size <= 131072);
     const bytes = fs.readFileSync(fd), b = fs.fstatSync(fd), c = fs.lstatSync(file);
-    check(bytes.length === a.size && [b,c].every(s =>
-      ["dev","ino","uid","mode","nlink","size","mtimeMs","ctimeMs"].every(k => s[k] === a[k])));
+    check(bytes.length === a.size && [b, c].every(s =>
+      ["dev", "ino", "uid", "mode", "nlink", "size", "mtimeMs", "ctimeMs"].every(k => s[k] === a[k])));
     return bytes;
   } finally { fs.closeSync(fd); }
 }
@@ -26,11 +26,11 @@ function privateRead(file) {
   const rows = text.split(/\r?\n/).filter(s => /^\s*(?:export\s+)?DATABASE_URL\s*=/.test(s));
   check(rows.length === 1);
   let value = rows[0].replace(/^\s*(?:export\s+)?DATABASE_URL\s*=\s*/, "").trim();
-  if (/^(['"])[\s\S]*\1$/.test(value)) value = value.slice(1,-1);
+  if (/^(['"])[\s\S]*\1$/.test(value)) value = value.slice(1, -1);
   check(!/[\s$\x60\\'"]/.test(value));
   const u = new URL(value), host = u.hostname.replace(/^\[|\]$/g, "");
-  check(["postgres:","postgresql:"].includes(u.protocol) && !u.hash &&
-    ["localhost","127.0.0.1","::1"].includes(host) && /^\d+$/.test(u.port));
+  check(["postgres:", "postgresql:"].includes(u.protocol) && !u.hash &&
+    ["localhost", "127.0.0.1", "::1"].includes(host) && /^\d+$/.test(u.port));
   const port = Number(u.port);
   check(port > 0 && port <= 65535 && [...u.searchParams.keys()].every(k => k === "sslmode") &&
     u.searchParams.getAll("sslmode").length <= 1);
@@ -38,17 +38,17 @@ function privateRead(file) {
   const user = u.username ? decodeURIComponent(u.username) : os.userInfo().username;
   const password = decodeURIComponent(u.password), sslmode = u.searchParams.get("sslmode") || "prefer";
   check(/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,62}$/.test(database) && user && !/[\0\r\n]/.test(user + password) &&
-    ["disable","allow","prefer","require","verify-ca","verify-full"].includes(sslmode));
+    ["disable", "allow", "prefer", "require", "verify-ca", "verify-full"].includes(sslmode));
   const address = host === "localhost" ? (await dns.lookup(host)).address : host;
-  check(["127.0.0.1","::1"].includes(address));
+  check(["127.0.0.1", "::1"].includes(address));
   stage = "CLIENT_VERIFICATION";
   const tool = fs.realpathSync("/opt/homebrew/opt/postgresql@15/bin/psql"), ts = fs.lstatSync(tool);
   check(/^\/opt\/homebrew\/Cellar\/postgresql@15\/[^/]+\/bin\/psql$/.test(tool) &&
-    ts.isFile() && !ts.isSymbolicLink() && [0,process.getuid()].includes(ts.uid) &&
+    ts.isFile() && !ts.isSymbolicLink() && [0, process.getuid()].includes(ts.uid) &&
     !(ts.mode & 0o022) && (ts.mode & 0o111));
-  const base = {HOME:"/nonexistent", PATH:"/usr/bin:/bin", LANG:"C", LC_ALL:"C"};
-  const options = {encoding:"utf8", timeout:20000, killSignal:"SIGKILL", maxBuffer:1048576, stdio:["pipe","pipe","pipe"]};
-  const version = spawnSync(tool,["--version"],{...options,env:base});
+  const base = { HOME: "/nonexistent", PATH: "/usr/bin:/bin", LANG: "C", LC_ALL: "C" };
+  const options = { encoding: "utf8", timeout: 20000, killSignal: "SIGKILL", maxBuffer: 1048576, stdio: ["pipe", "pipe", "pipe"] };
+  const version = spawnSync(tool, ["--version"], { ...options, env: base });
   check(!version.error && version.status === 0 && /^psql \(PostgreSQL\) 15\.18(?:\s|$)/.test(version.stdout));
   stage = "READ_ONLY_DATABASE_METADATA";
   const sql = [
@@ -139,71 +139,77 @@ function privateRead(file) {
     ") AS value)) ELSE pg_catalog.json_build_object('bound',false) END;",
     "ROLLBACK;",
   ].join("\n");
-  const result = spawnSync(tool,["-X","-w","-qAt","-v","ON_ERROR_STOP=1"],{...options,input:sql,env:{...base,
-    PGHOST:host,PGHOSTADDR:address,PGPORT:String(port),PGDATABASE:database,PGUSER:user,PGPASSWORD:password,
-    PGPASSFILE:"/dev/null",PGSERVICEFILE:"/dev/null",PGSYSCONFDIR:"/nonexistent",PGSSLMODE:sslmode,
-    PGGSSENCMODE:"disable",PGCONNECT_TIMEOUT:"5",PGAPPNAME:"gp-readonly-now-catalog",
-    PGOPTIONS:"-c default_transaction_read_only=on -c statement_timeout=5000 -c lock_timeout=1000"}});
+  const result = spawnSync(tool, ["-X", "-w", "-qAt", "-v", "ON_ERROR_STOP=1"], {
+    ...options, input: sql, env: {
+      ...base,
+      PGHOST: host, PGHOSTADDR: address, PGPORT: String(port), PGDATABASE: database, PGUSER: user, PGPASSWORD: password,
+      PGPASSFILE: "/dev/null", PGSERVICEFILE: "/dev/null", PGSYSCONFDIR: "/nonexistent", PGSSLMODE: sslmode,
+      PGGSSENCMODE: "disable", PGCONNECT_TIMEOUT: "5", PGAPPNAME: "gp-readonly-now-catalog",
+      PGOPTIONS: "-c default_transaction_read_only=on -c statement_timeout=5000 -c lock_timeout=1000"
+    }
+  });
   check(!result.error && result.status === 0);
   stage = "RESULT_AND_CONFIG_VERIFICATION";
-  const rowsOut=result.stdout.trim().split(/\r?\n/);check(rowsOut.length===2);
-  const [v,m]=rowsOut.map(s=>JSON.parse(s));
-  check(v.database===database&&v.user===user&&v.readOnly==="on"&&v.address===address&&v.port===port&&
-    String(v.version)==="150018"&&/^\d{1,20}$/.test(v.cluster)&&/^\d+$/.test(v.oid)&&
+  const rowsOut = result.stdout.trim().split(/\r?\n/); check(rowsOut.length === 2);
+  const [v, m] = rowsOut.map(s => JSON.parse(s));
+  check(v.database === database && v.user === user && v.readOnly === "on" && v.address === address && v.port === port &&
+    String(v.version) === "150018" && /^\d{1,20}$/.test(v.cluster) && /^\d+$/.test(v.oid) &&
     original.equals(privateRead(config)));
-  stage="SOURCE_BINDING";
-  const fp=(kind,x)=>crypto.createHash("sha256").update(kind+":"+x).digest("hex");
-  check(fp("pg-system-identifier",v.cluster)==="4103cce99f7c7d16a45a3127dcf6c15b659c2df716820c7f138275dfe615890c"&&
-    fp("pg-database",v.cluster+":"+v.oid+":"+database)==="485c2077f9ff3fc26ac3e1dfbb37814eaa2d18d94fe4b7e4b0b741676fad13c8"&&m.bound===true);
-  stage="CATALOG_SHAPES";
-function summarize(v) {
-  const check = ok => { if (!ok) throw new Error("EXECUTABLE_CATALOG_SHAPE_UNRECOGNIZED"); };
-  const count = n => Number.isSafeInteger(n) && n >= 0;
-  const kinds = ["DEFAULT","GENERATED_COLUMN","INDEX_EXPRESSION_OR_PREDICATE",
-    "CHECK_CONSTRAINT","TRIGGER_WHEN","VIEW_OR_RULE","ROW_SECURITY_POLICY"];
-  const typeKinds = ["ENUM","DOMAIN","RANGE","MULTIRANGE","COMPOSITE","BASE","OTHER"];
-  const counts = ["customRoutines","definerRoutines","configuredRoutines","nonPlpgsqlRoutines",
-    "eventTriggers","foreignServers","untrustedProceduralLanguages"];
-  const edgeCounts = ["objects","routineEdges","nonCatalogRoutineEdges","operatorEdges","nonCatalogOperatorEdges"];
-  const publicNames = ["plpgsql","pgcrypto","uuid-ossp","vector","pg_stat_statements","pg_trgm","citext",
-    "hstore","btree_gin","btree_gist","pg_cron","postgres_fdw","file_fdw","dblink","http","plpython3u",
-    "plperl","plperlu","plv8","postgis","postgis_topology","timescaledb","pg_partman"];
-  check(v && counts.every(k => count(v[k])));
-  check(["definerRoutines","configuredRoutines","nonPlpgsqlRoutines"].every(k => v[k] <= v.customRoutines));
-  check(Array.isArray(v.extensions) && v.extensions.length <= 1000 &&
-    v.extensions.every(e => e && typeof e.name === "string" && e.name.length > 0 && e.name.length <= 63 &&
-      typeof e.version === "string" && e.version.length <= 127 && typeof e.available === "boolean") &&
-    new Set(v.extensions.map(e => e.name)).size === v.extensions.length);
-  check(Array.isArray(v.types) && v.types.length <= typeKinds.length &&
-    v.types.every(t => typeKinds.includes(t.kind) && count(t.count)) &&
-    new Set(v.types.map(t => t.kind)).size === v.types.length);
-  check(Array.isArray(v.expressions) && v.expressions.length === kinds.length &&
-    v.expressions.every(e => kinds.includes(e.kind) && edgeCounts.every(k => count(e[k])) &&
-      e.nonCatalogRoutineEdges <= e.routineEdges && e.nonCatalogOperatorEdges <= e.operatorEdges) &&
-    new Set(v.expressions.map(e => e.kind)).size === kinds.length);
-  return {
-    publicExtensions: v.extensions.filter(e => publicNames.includes(e.name)).map(e => ({
-      identifier: e.name,
-      numericVersion: /^\d+(?:\.\d+){0,3}$/.test(e.version) ? e.version : "OTHER_PRIVATE_VERSION",
-      installedVersionListedAsAvailable: e.available,
-    })),
-    unknownExtensionCount: v.extensions.filter(e => !publicNames.includes(e.name)).length,
-    extensionPackageProvenance: "NOT_VERIFIED_BY_CATALOG",
-    nonExtensionTypeCounts: v.types.map(t => ({ kind: t.kind, count: t.count })),
-    expressionDependencyCounts: v.expressions.map(e => Object.fromEntries(
-      ["kind",...edgeCounts].map(k => [k,e[k]]))),
-    routineAndOtherCounts: Object.fromEntries(counts.map(k => [k,v[k]])),
-    dependencyCoverage: "DIRECT_CATALOG_EDGES_ONLY_PINNED_BUILTINS_INDIRECT_AND_TYPE_EFFECTS_NOT_COMPLETE",
-    applicationRecordsRead: false, storedExpressionsExecuted: false, expressionsDeparsed: false,
-    privateNamesDefinitionsVersionsAndDigestsReturned: false,
-    archiveToLiveIdentityComparison: "NOT_PERFORMED",
-    executableSchemaReview: "INCOMPLETE_METADATA_ONLY", restoreAuthorized: false, acceptedRecovery: "NOT_VERIFIED",
-  };
-}
-  const review=summarize(m.review);
-  console.log(JSON.stringify({status:"BOUND_EXECUTABLE_CATALOG_METADATA_OBSERVED",sourceFingerprintsMatch:true,
-    serverVersion:"15.18",clientVersion:"15.18",transactionReadOnly:true,configBytesUnchanged:true,
-    ...review,binding:"CONFIGURED_DATABASE_CATALOG_NOT_ACTIVE_API_OR_RESTORED_ARCHIVE",
-    persistentSettingsChanged:false,filesWritten:false,servicesChanged:false,
-    apiStartupCause:"NOT_ESTABLISHED",adminTelemetryAuthorization:"NOT_TESTED"}));
-})().catch(()=>{console.log(JSON.stringify({status:"READ_ONLY_EXECUTABLE_CATALOG_STOPPED",stage,rawErrors:"WITHHELD",restoreAuthorized:false}));process.exitCode=1;});
+  stage = "SOURCE_BINDING";
+  const fp = (kind, x) => crypto.createHash("sha256").update(kind + ":" + x).digest("hex");
+  check(fp("pg-system-identifier", v.cluster) === "4103cce99f7c7d16a45a3127dcf6c15b659c2df716820c7f138275dfe615890c" &&
+    fp("pg-database", v.cluster + ":" + v.oid + ":" + database) === "485c2077f9ff3fc26ac3e1dfbb37814eaa2d18d94fe4b7e4b0b741676fad13c8" && m.bound === true);
+  stage = "CATALOG_SHAPES";
+  function summarize(v) {
+    const check = ok => { if (!ok) throw new Error("EXECUTABLE_CATALOG_SHAPE_UNRECOGNIZED"); };
+    const count = n => Number.isSafeInteger(n) && n >= 0;
+    const kinds = ["DEFAULT", "GENERATED_COLUMN", "INDEX_EXPRESSION_OR_PREDICATE",
+      "CHECK_CONSTRAINT", "TRIGGER_WHEN", "VIEW_OR_RULE", "ROW_SECURITY_POLICY"];
+    const typeKinds = ["ENUM", "DOMAIN", "RANGE", "MULTIRANGE", "COMPOSITE", "BASE", "OTHER"];
+    const counts = ["customRoutines", "definerRoutines", "configuredRoutines", "nonPlpgsqlRoutines",
+      "eventTriggers", "foreignServers", "untrustedProceduralLanguages"];
+    const edgeCounts = ["objects", "routineEdges", "nonCatalogRoutineEdges", "operatorEdges", "nonCatalogOperatorEdges"];
+    const publicNames = ["plpgsql", "pgcrypto", "uuid-ossp", "vector", "pg_stat_statements", "pg_trgm", "citext",
+      "hstore", "btree_gin", "btree_gist", "pg_cron", "postgres_fdw", "file_fdw", "dblink", "http", "plpython3u",
+      "plperl", "plperlu", "plv8", "postgis", "postgis_topology", "timescaledb", "pg_partman"];
+    check(v && counts.every(k => count(v[k])));
+    check(["definerRoutines", "configuredRoutines", "nonPlpgsqlRoutines"].every(k => v[k] <= v.customRoutines));
+    check(Array.isArray(v.extensions) && v.extensions.length <= 1000 &&
+      v.extensions.every(e => e && typeof e.name === "string" && e.name.length > 0 && e.name.length <= 63 &&
+        typeof e.version === "string" && e.version.length <= 127 && typeof e.available === "boolean") &&
+      new Set(v.extensions.map(e => e.name)).size === v.extensions.length);
+    check(Array.isArray(v.types) && v.types.length <= typeKinds.length &&
+      v.types.every(t => typeKinds.includes(t.kind) && count(t.count)) &&
+      new Set(v.types.map(t => t.kind)).size === v.types.length);
+    check(Array.isArray(v.expressions) && v.expressions.length === kinds.length &&
+      v.expressions.every(e => kinds.includes(e.kind) && edgeCounts.every(k => count(e[k])) &&
+        e.nonCatalogRoutineEdges <= e.routineEdges && e.nonCatalogOperatorEdges <= e.operatorEdges) &&
+      new Set(v.expressions.map(e => e.kind)).size === kinds.length);
+    return {
+      publicExtensions: v.extensions.filter(e => publicNames.includes(e.name)).map(e => ({
+        identifier: e.name,
+        numericVersion: /^\d+(?:\.\d+){0,3}$/.test(e.version) ? e.version : "OTHER_PRIVATE_VERSION",
+        installedVersionListedAsAvailable: e.available,
+      })),
+      unknownExtensionCount: v.extensions.filter(e => !publicNames.includes(e.name)).length,
+      extensionPackageProvenance: "NOT_VERIFIED_BY_CATALOG",
+      nonExtensionTypeCounts: v.types.map(t => ({ kind: t.kind, count: t.count })),
+      expressionDependencyCounts: v.expressions.map(e => Object.fromEntries(
+        ["kind", ...edgeCounts].map(k => [k, e[k]]))),
+      routineAndOtherCounts: Object.fromEntries(counts.map(k => [k, v[k]])),
+      dependencyCoverage: "DIRECT_CATALOG_EDGES_ONLY_PINNED_BUILTINS_INDIRECT_AND_TYPE_EFFECTS_NOT_COMPLETE",
+      applicationRecordsRead: false, storedExpressionsExecuted: false, expressionsDeparsed: false,
+      privateNamesDefinitionsVersionsAndDigestsReturned: false,
+      archiveToLiveIdentityComparison: "NOT_PERFORMED",
+      executableSchemaReview: "INCOMPLETE_METADATA_ONLY", restoreAuthorized: false, acceptedRecovery: "NOT_VERIFIED",
+    };
+  }
+  const review = summarize(m.review);
+  console.log(JSON.stringify({
+    status: "BOUND_EXECUTABLE_CATALOG_METADATA_OBSERVED", sourceFingerprintsMatch: true,
+    serverVersion: "15.18", clientVersion: "15.18", transactionReadOnly: true, configBytesUnchanged: true,
+    ...review, binding: "CONFIGURED_DATABASE_CATALOG_NOT_ACTIVE_API_OR_RESTORED_ARCHIVE",
+    persistentSettingsChanged: false, filesWritten: false, servicesChanged: false,
+    apiStartupCause: "NOT_ESTABLISHED", adminTelemetryAuthorization: "NOT_TESTED"
+  }));
+})().catch(() => { console.log(JSON.stringify({ status: "READ_ONLY_EXECUTABLE_CATALOG_STOPPED", stage, rawErrors: "WITHHELD", restoreAuthorized: false })); process.exitCode = 1; });
