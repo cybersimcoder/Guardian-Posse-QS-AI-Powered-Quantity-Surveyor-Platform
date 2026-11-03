@@ -170,9 +170,12 @@ allowed pinned source preparation without reusing an occupied fresh-Hub
 destination. Successful source staging does not approve that folder for runtime
 activation or establish the installed Hub's identity.
 
-The operator identified `$HOME/GuardianPosseHub` as the existing working
-installation to protect; native directory metadata confirmed that location,
-distinct from the fresh checkout and isolated build stage.
+The previously identified `$HOME/GuardianPosseHub` location is historical.
+Later native listener and working-directory observations located the running
+app processes under `$HOME/Builds/GuardianPosseHub`, including its artifact
+subfolders. A separate fresh checkout also exists under `$HOME/Builds`.
+Revalidate the API and supervisor independently; app working directories alone
+do not establish their source identity or authorize migration.
 
 **Why:** The working installation holds operational continuity that the staged
 build does not establish or replace.
