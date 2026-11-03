@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const clerkState = vi.hoisted(() => ({
+  realDashboard: false,
   providerProps: null as Record<string, unknown> | null,
   user: null as { id: string } | null,
   isLoaded: true,
@@ -68,9 +69,14 @@ vi.mock('@clerk/react/internal', () => ({
 }));
 
 vi.mock('@clerk/themes', () => ({ shadcn: {} }));
-vi.mock('@/pages/Dashboard', () => ({
-  default: () => React.createElement('div', { 'data-testid': 'dashboard-content' }, 'Verified dashboard'),
-}));
+vi.mock('@/pages/Dashboard', async importOriginal => {
+  const { default: Dashboard } = await importOriginal<typeof import('./pages/Dashboard')>();
+  return {
+    default: () => clerkState.realDashboard
+      ? React.createElement(Dashboard)
+      : React.createElement('div', { 'data-testid': 'dashboard-content' }, 'Verified dashboard'),
+  };
+});
 
 const clerkRoutes = [
   ['/ai-governance-evidence/sign-in', 'clerk-sign-in', '/ai-governance-evidence/sign-in'],
@@ -84,6 +90,7 @@ beforeEach(() => {
   vi.stubEnv('VITE_CLERK_PROXY_URL', 'https://managed-proxy.example');
   vi.stubEnv('BASE_URL', '/ai-governance-evidence/');
   clerkState.providerProps = null;
+  clerkState.realDashboard = false;
   clerkState.user = null;
   clerkState.isLoaded = true;
   clerkState.sdkUser = undefined;
@@ -127,6 +134,39 @@ function expiredOfflineToken(): string {
 }
 
 describe('configured Clerk routes', () => {
+  it('finishes the handoff into the real dashboard when catalog-unavailable posture omits sync details', async () => {
+    const userId = 'real_dashboard_actor';
+    clerkState.user = { id: userId };
+    clerkState.realDashboard = true;
+    vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+      if (input.endsWith('/api/auth/clerk-exchange')) {
+        return { ok: true, status: 200, json: async () => ({ token: tokenForUser(userId) }) };
+      }
+      if (input.includes('/intelligence/posture')) {
+        return { ok: true, status: 200, json: async () => ({
+          schema: 'cmmc-l2-evidence-posture/v1', certification: false,
+          assessmentLabel: 'Evidence-backed self-assessment',
+          selection: { projectId: null, pilotId: null, selectionRequired: true },
+          available: { projects: [], pilots: [] },
+          catalog: { sourceAuthority: { authoritative: false, current: false, reason: 'Official baseline unavailable.' } },
+          score: null, stateCounts: null, families: [],
+          poams: { active: 0, overdue: 0, open: [], closedCount: 0 },
+          nextActions: ['Register and re-verify the official baseline.'],
+        }) };
+      }
+      return { ok: false, status: 403, json: async () => ({ error: 'forbidden' }) };
+    }));
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    render(<App />);
+    expect(await screen.findByText('Catalog authority unavailable')).toBeTruthy();
+    expect(screen.getByTestId('auth-protected-ready')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Finishing sign-in…' })).toBeNull();
+    expect(window.location.pathname).toBe('/ai-governance-evidence/dashboard');
+    expect(screen.getByTestId('session-handoff-diagnostics').textContent).toContain('"protectedGate": "ready"');
+  }, 15_000);
+
   it('starts the handoff when Clerk has advanced beyond the initial listener snapshot', async () => {
     const userId = 'listener_snapshot_actor';
     clerkState.isLoaded = false;

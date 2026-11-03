@@ -61,3 +61,14 @@ safe actionable storage error, stop automatic retries for blocked storage, and
 allow explicit recovery after storage becomes available. Never grant access
 merely because Clerk has loaded, or claim a reproduced failure path proves
 the cause in a specific published browser.
+
+Verify a reported sign-in failure through the real protected destination, not only
+the callback, token exchange, or a placeholder destination.
+
+**Why:** A destination rendering crash can look like another stalled sign-in
+screen. Passing authentication tests with a mocked destination cannot detect that
+failure, and an anonymous browser check cannot verify the signed-in page.
+
+**How to apply:** Include the real destination in a route-level regression with
+the endpoint's unavailable, selection-required, and populated response states.
+Separate a repaired rendering error from proof that the user's live session works.

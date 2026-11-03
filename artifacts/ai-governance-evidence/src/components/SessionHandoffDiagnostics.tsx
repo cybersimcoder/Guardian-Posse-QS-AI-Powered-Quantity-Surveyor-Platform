@@ -44,7 +44,7 @@ export function SessionHandoffDiagnostics({ loaded, subject, sdkSubject, page }:
     history: state.history,
   };
   return (
-    <details open className="w-full max-w-md rounded border border-border p-3 text-left text-xs text-muted-foreground">
+    <details open={state.protectedGate !== 'ready'} className="w-full max-w-md rounded border border-border p-3 text-left text-xs text-muted-foreground">
       <summary className="cursor-pointer font-semibold">Sign-in diagnostics D2</summary>
       <pre data-testid="session-handoff-diagnostics" className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words">
         {JSON.stringify(report, null, 2)}

@@ -10,64 +10,7 @@ import {
 import { buildPoamWorkbook, downloadPoamWorkbook, type PoamRow } from '@/lib/poamXlsx';
 import { apiHeaders, getApiBase } from '@/lib/api';
 import { Link } from 'wouter';
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-interface ControlFamily {
-  abbrev: string;
-  name: string;
-  practices: number;
-  met: number;
-  score: number;
-  poams: number;
-  gpReceipt: string;
-}
-
-interface PoamNote {
-  noteId: string;
-  poamId: string;
-  note: string;
-  author: string;
-  percentComplete: number;
-  ts: string;
-}
-
-interface OpenPoam {
-  id: string;
-  control: string;
-  title: string;
-  priority: 'High' | 'Medium' | 'Low';
-  dueDate: string;
-  owner: string;
-  status: 'Open';
-  gpReceipt: string;
-  notes: PoamNote[];
-  percentComplete: number;
-  staleDays: number | null;
-}
-
-interface OicReceipt {
-  id: string;
-  gp: string;
-  desc: string;
-  tag: string;
-}
-
-interface PostureData {
-  otcomply: { synced: boolean; lastSync: string; source: string };
-  score: { met: number; accepted: number; applicable: number; total: number; unassessed: number; percent: number } | null;
-  families: ControlFamily[];
-  poams: { open: OpenPoam[]; closedCount: number; active: number; overdue: number };
-  gpChainIntegrity: { chainRoot: string; verifiedAt: string };
-  famOic: OicReceipt[];
-  certification: false;
-  assessmentLabel: string;
-  selection: { projectId: number | null; pilotId: number | null; selectionRequired: boolean };
-  available: { projects: Array<{ id: number; name: string }>; pilots: Array<{ id: number; projectId: number; systemName: string; active: boolean }> };
-  stateCounts: { accepted: number; missing: number; stale: number; unsupported: number; 'active-poam': number; 'not-applicable': number };
-  nextActions: string[];
-  catalog: { sourceAuthority: { authoritative: boolean; current: boolean; reason: string | null } };
-}
+import { parsePostureResponse, type PostureData, type ControlFamily, type OpenPoam } from '@/lib/postureResponse';
 
 // ── Fetcher ───────────────────────────────────────────────────────────────────
 
@@ -85,7 +28,10 @@ async function fetchPosture(projectId: number | null, pilotId: number | null): P
     if (res.status === 400) throw new Error('The selected project or pilot is invalid.');
     throw new Error('Evidence-backed posture is temporarily unavailable.');
   }
-  return await res.json() as PostureData;
+  let payload: unknown;
+  try { payload = await res.json(); }
+  catch { throw new Error('The evidence posture service returned an unreadable response. Refresh to try again.'); }
+  return parsePostureResponse(payload);
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -499,7 +445,7 @@ export default function Dashboard() {
               </div>
             )}
             <div className="flex items-center gap-3">
-              {data && (
+              {data?.otcomply && (
                 <div className={`flex items-center gap-2 px-3 py-2 rounded border text-xs font-mono ${
                   data.otcomply.synced
                     ? 'border-emerald-500/30 bg-emerald-900/20 text-emerald-400'
@@ -547,7 +493,19 @@ export default function Dashboard() {
         </div>
       )}
 
-      {data && data.score && (
+      {data?.score && data.selection.selectionRequired && (
+        <div className="max-w-6xl mx-auto px-4 py-12">
+          <div className="bg-card border border-primary/30 rounded-lg p-6">
+            <h2 className="font-semibold text-foreground">Select a project and pilot</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Choose an authorized project and pilot above to view its evidence-backed posture. No assessment is shown before selection.</p>
+            <ul className="mt-3 text-sm text-muted-foreground">
+              {data.nextActions.map(action => <li key={action}>{action}</li>)}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {data && data.score && data.stateCounts && data.otcomply && data.gpChainIntegrity && data.famOic && !data.selection.selectionRequired && (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
 
           {/* Score + sync strip */}
