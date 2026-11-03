@@ -1,5 +1,6 @@
 "use strict";
 const {classifyHubStartupTail}=require("./mac-hub-startup-logs-readonly.cjs");
+const {createPrivateApiOutput}=require("./mac-hub-api-private-output.cjs");
 
 function parseDiagnosticEnv(text) {
   const out=Object.create(null),stop=()=>{throw Object.assign(Error("STOP"),{safeCode:"NON_LITERAL_OR_AMBIGUOUS_ENV_FILE"});};
@@ -265,7 +266,7 @@ async function runBoundedApiDiagnostic(attemptId,deps={}) {
     hubOrNginxRestarted:false,installersOrDatabaseRepairCommandsRun:false,
     databaseAndBackgroundSideEffectsPossible:true,cleanupScope:"OWN_PROCESS_GROUP_ONLY"};
   const check=(ok,code)=>{if(!ok)throw Object.assign(Error("STOP"),{safeCode:code});};
-  let marker,child,watch,finish,signalHandler,finished=false;
+  let marker,child,watch,finish,signalHandler,privateOutput,finished=false;
   let stdout=Buffer.alloc(0),stderr=Buffer.alloc(0),stdoutBytes=0,stderrBytes=0,exitCode=null,exitSignal=null;
   let stdoutEnded=false,stderrEnded=false;
   const kill=deps.kill||process.kill.bind(process),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -291,6 +292,8 @@ async function runBoundedApiDiagnostic(attemptId,deps={}) {
     marker=fs.openSync(path.join(plan.home,name),fs.constants.O_WRONLY|fs.constants.O_CREAT|fs.constants.O_EXCL|fs.constants.O_NOFOLLOW,0o600);
     fs.writeFileSync(marker,JSON.stringify({phase:"CONSUMED",createdAt:new Date().toISOString()})+"\n");
     fs.fsyncSync(marker);out.privateAttemptMarker=name;
+    plan.recheck();out.stage="PRIVATE_LOG_SETUP";out.privateLogs={};
+    privateOutput=createPrivateApiOutput(plan.home,attemptId,out.privateLogs,{fs,uid:plan.uid??process.getuid?.()});
     plan.recheck();out.stage="BOUNDED_API_START";out.apiLaunchAttempted=true;
     const completed=new Promise(resolve=>{finish=reason=>{if(!finished){finished=true;resolve(reason);}};});
     signalHandler=()=>finish("OPERATOR_INTERRUPTED");
@@ -310,8 +313,10 @@ async function runBoundedApiDiagnostic(attemptId,deps={}) {
     out.processGroupId=child.pid||null;
     if(child.pid){fs.writeFileSync(marker,JSON.stringify({phase:"SPAWNED",processGroupId:child.pid})+"\n");fs.fsyncSync(marker);}
     child.stdout.on("data",b=>{stdoutBytes+=b.length;stdout=Buffer.concat([stdout,b]).subarray(0,16384);
+      if(!privateOutput.append("stdout",b))finish("PRIVATE_LOG_WRITE_FAILED");
       if(stdoutBytes+stderrBytes>1048576)finish("OUTPUT_LIMIT");});
     child.stderr.on("data",b=>{stderrBytes+=b.length;stderr=Buffer.concat([stderr,b]).subarray(0,16384);
+      if(!privateOutput.append("stderr",b))finish("PRIVATE_LOG_WRITE_FAILED");
       if(stdoutBytes+stderrBytes>1048576)finish("OUTPUT_LIMIT");});
     out.completionReason=await completed;clearTimeout(watch);
     await sleep(100);out.exitCode=exitCode;out.exitSignal=exitSignal;
@@ -329,6 +334,8 @@ async function runBoundedApiDiagnostic(attemptId,deps={}) {
     child.stdout.destroy();child.stderr.destroy();
     check(out.ownProcessGroupGone,"PROCESS_GROUP_TERMINATION_UNVERIFIED");
     check(out.outputStreamsDrained,"OUTPUT_DRAIN_UNVERIFIED");
+    privateOutput.close({stdout:stdoutBytes,stderr:stderrBytes,drained:true});
+    check(out.privateLogs.verifiedAtClose,"PRIVATE_LOG_RETENTION_UNVERIFIED");
     out.exitCode=exitCode;out.exitSignal=exitSignal;
     const classify=deps.classify||classifyHubStartupTail;
     const interpretation="FRESH_DIAGNOSTIC_OUTPUT_NOT_PERSISTENT_RUNTIME_READY_PROOF";
@@ -346,16 +353,17 @@ async function runBoundedApiDiagnostic(attemptId,deps={}) {
     }
     return {...out,reason:e?.safeCode||(["ENOENT","EACCES","EPERM","ELOOP","ENOTDIR","EEXIST"].includes(e?.code)?e.code:"CHECK_UNAVAILABLE"),
       ...(e?.safeFacts?{inputMetadata:e.safeFacts}:{}),
-      rawErrorsReturned:false,doNotRetryWithoutNewApproval:out.apiLaunchAttempted||e?.code==="EEXIST"};
+      rawErrorsReturned:false,doNotRetryWithoutNewApproval:marker!==undefined||out.apiLaunchAttempted||e?.code==="EEXIST"};
   }finally{
     if(watch)clearTimeout(watch);
     if(signalHandler)for(const s of ["SIGINT","SIGTERM","SIGHUP"])process.removeListener(s,signalHandler);
+    privateOutput?.close({stdout:stdoutBytes,stderr:stderrBytes,drained:stdoutEnded&&stderrEnded});
     stdout.fill(0);stderr.fill(0);if(marker!==undefined)try{fs.closeSync(marker);}catch{}
   }
 }
 function nativeCommand(attemptId=require("node:crypto").randomUUID()){
   return '/usr/bin/env -i HOME="$HOME" PATH="/opt/homebrew/bin:/usr/bin:/bin" /opt/homebrew/bin/node --input-type=commonjs <<\'GP_BOUNDED_API_DIAGNOSTIC\'\n'+
-    [classifyHubStartupTail,parseDiagnosticEnv,prepareApiDiagnostic,runBoundedApiDiagnostic].map(f=>f.toString()).join("\n")+
+    [classifyHubStartupTail,parseDiagnosticEnv,prepareApiDiagnostic,createPrivateApiOutput,runBoundedApiDiagnostic].map(f=>f.toString()).join("\n")+
     "\nrunBoundedApiDiagnostic("+JSON.stringify(attemptId)+").then(r=>console.log(JSON.stringify(r,null,2)));\nGP_BOUNDED_API_DIAGNOSTIC\n";
 }
 function inspectApiDevInputMetadata(deps={}){

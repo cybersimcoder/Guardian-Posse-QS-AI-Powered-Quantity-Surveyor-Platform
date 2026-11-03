@@ -207,6 +207,36 @@ test("real long-running child reaches deadline and only its own group is stopped
   assert.equal(r.ownProcessGroupGone,true);assert.equal(r.status,"BOUNDED_API_DIAGNOSTIC_COMPLETE");
   assert.throws(()=>process.kill(-r.processGroupId,0),e=>e.code==="ESRCH");
 });
+test("unrecognized failed startup output survives locally after buffers are discarded",async t=>{
+  const text="PRIVATE_UNCLASSIFIED_STARTUP_MESSAGE\n".repeat(125);
+  const p=plan(t,"process.stderr.write("+JSON.stringify(text)+");process.exitCode=1;");
+  const r=await runBoundedApiDiagnostic(id,{prepare:()=>p,probe:async()=>{},durationMs:5000});
+  assert.equal(r.status,"BOUNDED_API_DIAGNOSTIC_COMPLETE");assert.equal(r.exitCode,1);
+  assert.equal(r.stderr.classification,"NO_RECOGNIZED_SIGNATURES");
+  assert.equal(r.privateLogs.verifiedAtClose,true);assert.equal(r.privateLogs.captureComplete,true);
+  const local=path.join(p.home,r.privateLogs.directoryRelative,"stderr.log");
+  assert.equal(fs.readFileSync(local,"utf8"),text);assert.equal(fs.statSync(local).mode&0o777,0o600);
+  assert.doesNotMatch(JSON.stringify(r),/PRIVATE_UNCLASSIFIED_STARTUP_MESSAGE|gp-bounded-api-/);
+});
+test("private-log setup failure stops before spawning and cannot reuse a consumed attempt",async t=>{
+  const p=plan(t,"process.exit(99)"),io=Object.create(fs);let starts=0;
+  io.mkdirSync=()=>{throw Object.assign(Error("PRIVATE_SETUP_FAILURE"),{code:"ENOSPC"});};
+  const deps={fs:io,prepare:()=>p,probe:async()=>{},spawn:()=>{starts++;throw Error("MUST_NOT_SPAWN");}};
+  const r=await runBoundedApiDiagnostic(id,deps);
+  assert.equal(r.stage,"PRIVATE_LOG_SETUP");assert.equal(r.reason,"ENOSPC");assert.equal(r.apiLaunchAttempted,false);
+  assert.equal(r.doNotRetryWithoutNewApproval,true);assert.equal(starts,0);
+  assert.equal((await runBoundedApiDiagnostic(id,deps)).reason,"EEXIST");
+  assert.doesNotMatch(JSON.stringify(r),/PRIVATE_SETUP_FAILURE/);
+});
+test("private-log write failure stops its own child and reports retention failure",async t=>{
+  const p=plan(t,'console.error("PRIVATE_LOG_WRITE_TEST");setInterval(()=>{},100)'),io=Object.create(fs);
+  io.writeSync=()=>{throw Object.assign(Error("PRIVATE_WRITE_FAILURE"),{code:"ENOSPC"});};
+  const r=await runBoundedApiDiagnostic(id,{fs:io,prepare:()=>p,probe:async()=>{},durationMs:5000});
+  assert.equal(r.status,"API_DIAGNOSTIC_STOPPED");assert.equal(r.completionReason,"PRIVATE_LOG_WRITE_FAILED");
+  assert.equal(r.ownProcessGroupGone,true);assert.equal(r.privateLogs.failureCode,"ENOSPC");
+  assert.equal(r.reason,"PRIVATE_LOG_RETENTION_UNVERIFIED");assert.equal(r.doNotRetryWithoutNewApproval,true);
+  assert.doesNotMatch(JSON.stringify(r),/PRIVATE_WRITE_FAILURE|PRIVATE_LOG_WRITE_TEST/);
+});
 test("real installed tsx CLI runs an isolated TypeScript fixture without pnpm or a database",async t=>{
   const p=plan(t,""),cli=fs.realpathSync(path.join(__dirname,"../../artifacts/api-server/node_modules/tsx/dist/cli.mjs"));
   fs.writeFileSync(path.join(p.home,"entry.ts"),'const keep: number = 1; console.error("Cannot find package PRIVATE_TSX_FIXTURE"); setInterval(()=>{},keep*100);\n');
