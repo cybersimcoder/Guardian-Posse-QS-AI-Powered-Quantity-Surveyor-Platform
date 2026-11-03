@@ -89,17 +89,41 @@ test("delivered command is self-contained, Node-compatible source and refuses no
   assert.equal(r.nginx.reason,"NATIVE_MAC_USER_REQUIRED");
   assert.doesNotMatch(command,/nginx\s+-[tTs]|base64|gunzip/);
 });
-test("metadata inventory distinguishes empty files from unsafe modes without reading bytes",t=>{
+test("metadata inventory accepts empty files but flags unsafe modes without reading bytes",t=>{
   const f=fixture(t);
   fs.writeFileSync(path.join(f.nginx,"servers/empty-private-name"),"");
   fs.writeFileSync(path.join(f.nginx,"servers/writable-private-name"),"not-read",{mode:0o666});
   fs.chmodSync(path.join(f.nginx,"servers/writable-private-name"),0o666);
   f.deps.fs.openSync=()=>{throw Error("FILE_OPEN_NOT_AUTHORIZED");};
   const r=inspectGatewayFileMetadata(f.deps),rows=r.directories.find(r=>r.directory==="servers").entriesThatWouldFailReaderGate;
-  assert.ok(rows.some(r=>r.failedGates.includes("nonEmpty")));
+  assert.equal(r.directories.find(r=>r.directory==="servers").emptyRegularFiles,1);
+  assert.equal(rows.length,1);
   assert.ok(rows.some(r=>r.failedGates.includes("notGroupOrOtherWritable")));
   assert.equal(r.fileContentsRead,false);
   assert.doesNotMatch(JSON.stringify(r),/empty-private-name|writable-private-name|not-read/);
+});
+test("empty nginx include is accepted without skipping the following nonempty include",t=>{
+  const f=fixture(t);
+  fs.writeFileSync(path.join(f.nginx,"servers/00-empty"),"");
+  const r=f.run();
+  assert.equal(r.nginx.filesRead,3);
+  assert.equal(r.nginx.emptyConfigurationFiles,1);
+  assert.equal(r.nginx.loopbackCandidates[0].port,18080);
+  assert.deepEqual(r.nginx.incompleteReasons,[]);
+});
+test("allowing empty nginx files never allows an empty private Hub configuration",t=>{
+  const f=fixture(t);
+  fs.writeFileSync(path.join(f.root,".env.offline"),"");
+  const r=f.run();
+  assert.equal(r.hubPort.reason,"CONFIG_FILE_REQUIRES_REVIEW");
+  assert.equal(r.nginx.loopbackCandidates[0].matchesHubCandidatePort,null);
+});
+test("empty nginx files still require safe ownership, permissions and links",t=>{
+  const f=fixture(t),empty=path.join(f.nginx,"servers/00-empty");
+  fs.writeFileSync(empty,"");fs.chmodSync(empty,0o666);
+  assert.ok(f.run().nginx.incompleteReasons.includes("CONFIG_FILE_REQUIRES_REVIEW"));
+  fs.chmodSync(empty,0o644);fs.linkSync(empty,path.join(f.nginx,"linked-outside-include"));
+  assert.ok(f.run().nginx.incompleteReasons.includes("CONFIG_FILE_REQUIRES_REVIEW"));
 });
 test("system-domain job observation is distinct from an unavailable GUI definition",t=>{
   const f=fixture(t);f.deps.execute=(_tool,args)=>args[1].startsWith("system/")?

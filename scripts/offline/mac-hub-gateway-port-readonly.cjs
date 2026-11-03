@@ -25,7 +25,8 @@ function inspectGatewayPorts(deps = {}) {
     try {
       fd = fs.openSync(target, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
       const s = fs.fstatSync(fd);
-      check(s.isFile() && [0,uid].includes(s.uid) && s.nlink === 1 && s.size > 0 &&
+      check(s.isFile() && [0,uid].includes(s.uid) && s.nlink === 1 && Number.isSafeInteger(s.size) &&
+        s.size >= 0 && (!privateFile || s.size > 0) &&
         s.size <= 131072 && !(s.mode & (privateFile ? 0o077 : 0o022)) &&
         (!privateFile || s.uid === uid), "CONFIG_FILE_REQUIRES_REVIEW");
       const b = Buffer.alloc(s.size); let p = 0;
@@ -140,7 +141,8 @@ function inspectGatewayPorts(deps = {}) {
     visit(selected);
     for(const [target,text] of snapshots)check(read(target,base)===text,"CONFIG_CHANGED");
     out.nginx={jobDefinitionObserved:job!==null,selection:i<0?"HOMEBREW_DEFAULT_CONFIG_CANDIDATE":"JOB_EXPLICIT_CONFIG",
-      filesRead:snapshots.length,configurationBytesRead:total,loopbackCandidates:endpoints,
+      filesRead:snapshots.length,emptyConfigurationFiles:snapshots.filter(([,text])=>text.length===0).length,
+      configurationBytesRead:total,loopbackCandidates:endpoints,
       incompleteReasons:[...new Set(incomplete)],routeAssociation:"NOT_EVALUATED",
       aliasesAndVariables:"NOT_RESOLVED",onDiskConfigurationNotProofOfLoadedConfiguration:true,
       observations:"SEPARATE_NON_ATOMIC_FILE_READS_NOT_A_CONFIGURATION_SNAPSHOT"};
@@ -183,19 +185,20 @@ function inspectGatewayFileMetadata(deps = {}) {
       }
       const names=fs.readdirSync(target).sort();
       if(names.length>128)return {...row,status:"DIRECTORY_ENTRY_BOUND_EXCEEDED"};
-      let compliant=0,directories=0;const candidates=[];
+      let compliant=0,directories=0,emptyFiles=0;const candidates=[];
       for(let index=0;index<names.length;index++){
         const name=names[index],s=fs.lstatSync(path.join(target,name));
         if(s.isDirectory()&&!s.isSymbolicLink()){directories++;continue;}
+        if(s.isFile()&&!s.isSymbolicLink()&&s.size===0)emptyFiles++;
         const gates={regularFile:s.isFile()&&!s.isSymbolicLink(),ownerAccepted:[0,uid].includes(s.uid),
-          singleLink:s.nlink===1,nonEmpty:s.size>0,withinByteBound:s.size<=131072,
+          singleLink:s.nlink===1,validSize:Number.isSafeInteger(s.size)&&s.size>=0,withinByteBound:s.size<=131072,
           notGroupOrOtherWritable:!(s.mode&0o022)};
         if(Object.values(gates).every(Boolean)){compliant++;continue;}
         if(returned++>=48)return {...row,status:"RESULT_BOUND_REACHED",candidateDetailsTruncated:true};
         candidates.push({entryIndex:index,knownFile:relative===""&&["nginx.conf","mime.types"].includes(name)?name:"NAME_WITHHELD",
           bytes:s.size,linkCount:s.nlink,symlink:s.isSymbolicLink(),failedGates:Object.keys(gates).filter(k=>!gates[k])});
       }
-      return {...row,status:"METADATA_OBSERVED",entries:names.length,compliantFiles:compliant,
+      return {...row,status:"METADATA_OBSERVED",entries:names.length,compliantFiles:compliant,emptyRegularFiles:emptyFiles,
         subdirectoriesNotTraversed:directories,entriesThatWouldFailReaderGate:candidates,
         inventoryDoesNotEstablishThatAnEntryIsIncluded:true};
     }catch(e){return {...row,status:"METADATA_UNAVAILABLE",reason:safe(e)};}
