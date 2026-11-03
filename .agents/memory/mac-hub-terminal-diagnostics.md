@@ -70,3 +70,17 @@ not establish that its displayed pathname remains accessible.
 **How to apply:** Use a bounded read-only lsof link-count check. Do not recreate
 the log, redirect descriptors, attach a debugger or restart the service merely
 to obtain logs; those changes require separately scoped approval.
+
+## Native command delivery integrity
+
+Do not manually transcribe long compressed or base64 command payloads into chat.
+Prefer readable commands or an exact-byte delivery path, and include fixed,
+sanitized failure-stage labels without returning raw exceptions.
+
+**Why:** A tested private-schema reviewer was corrupted during chat transcription;
+decompression correctly refused it, but its generic stop concealed the delivery
+defect and could have been mistaken for archive damage.
+
+**How to apply:** Validate the exact delivered command, not just its source
+generator. Treat payload decoding/checksum failure as a delivery problem, never
+as permission to modify backups, relax schema checks or retry restoration.
