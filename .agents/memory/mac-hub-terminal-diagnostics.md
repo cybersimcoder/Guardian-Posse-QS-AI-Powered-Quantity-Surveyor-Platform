@@ -55,3 +55,17 @@ directories. Remove only the approved group/world write bits, without recursive
 chmod, ownership changes, file-mode normalization, source edits or service restarts.
 Repeat the read-only compatibility check afterward; permission repair is not
 source-patch or activation approval.
+
+## Open logs with missing filenames
+
+When lsof reports an open log but reading its pathname returns ENOENT, check
+the descriptor's link count before repeating reads through alternate path names.
+Treat an unlinked-open file as a hypothesis until link-count evidence confirms it.
+
+**Why:** The Mac supervisor retained log descriptors while reads through both
+the configured `/tmp` name and lsof's `/private/tmp` name failed. An open
+descriptor does not establish that its displayed pathname remains accessible.
+
+**How to apply:** Use a bounded read-only lsof link-count check. Do not recreate
+the log, redirect descriptors, attach a debugger or restart the service merely
+to obtain logs; those changes require separately scoped approval.
