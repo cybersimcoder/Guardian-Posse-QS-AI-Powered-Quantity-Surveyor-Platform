@@ -199,3 +199,15 @@ That is not evidence of an empty database, lost records, a correct search path,
 or compatibility between installed source and retained schema. Establish the
 intended target and relation visibility read-only before proposing any DDL,
 schema synchronization, reset, or restoration.
+
+For native handoffs after opening `less`, explicitly require exiting with `q`
+and seeing the normal shell prompt before pasting another command. Distinguish
+the Replit-generated command text from the JSON produced by executing it on Mac.
+
+**Why:** Repeated API crash excerpts were eventually confirmed to come from the
+still-open saved-log viewer, not new database probes. Repeating diagnostic
+instructions without checking the terminal state did not resolve the confusion.
+
+**How to apply:** Give window-labeled steps, do not count displayed command text
+as execution evidence, and do not request more startup attempts for a viewer or
+handoff problem.
