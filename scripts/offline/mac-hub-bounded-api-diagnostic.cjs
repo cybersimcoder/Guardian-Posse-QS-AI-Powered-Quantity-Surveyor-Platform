@@ -358,10 +358,69 @@ function nativeCommand(attemptId=require("node:crypto").randomUUID()){
     [classifyHubStartupTail,parseDiagnosticEnv,prepareApiDiagnostic,runBoundedApiDiagnostic].map(f=>f.toString()).join("\n")+
     "\nrunBoundedApiDiagnostic("+JSON.stringify(attemptId)+").then(r=>console.log(JSON.stringify(r,null,2)));\nGP_BOUNDED_API_DIAGNOSTIC\n";
 }
+function inspectApiDevInputMetadata(deps={}){
+  const fs=deps.fs||require("node:fs"),path=require("node:path");
+  const home=deps.home||require("node:os").homedir(),uid=deps.uid??process.getuid?.();
+  const root=path.join(home,"GuardianPosseHub"),out={status:"READ_ONLY_DEV_INPUT_METADATA",
+    apiLaunchAttempted:false,attemptMarkerCreated:false,filesystemChanges:false,
+    servicesChanged:false,fileContentsRead:false,rawErrorsReturned:false};
+  const safe=e=>["ENOENT","EACCES","EPERM","ELOOP","ENOTDIR"].includes(e?.code)?e.code:"METADATA_UNAVAILABLE";
+  try{
+    if((deps.platform||process.platform)!=="darwin"||!Number.isInteger(uid)||uid<=0||
+      !path.isAbsolute(home)||home==="/"||/[\x00-\x1f\x7f]/.test(home))
+      return {...out,status:"DEV_INPUT_METADATA_STOPPED",reason:"NATIVE_MAC_USER_REQUIRED"};
+    for(const p of [home,root]){
+      const s=fs.lstatSync(p);
+      if(!s.isDirectory()||s.isSymbolicLink()||s.uid!==uid||(s.mode&0o022))
+        return {...out,status:"DEV_INPUT_METADATA_STOPPED",reason:"HOME_OR_HUB_DIRECTORY_REQUIRES_REVIEW"};
+    }
+    out.inputs=[
+      ["API_PACKAGE","artifacts/api-server/package.json",true],
+      ["API_SOURCE","artifacts/api-server/src/index.ts",true],
+      ["LOCAL_TSX_CLI","artifacts/api-server/node_modules/tsx/dist/cli.mjs",false]
+    ].map(([input,relative,strict])=>{
+      try{
+        const target=path.join(root,relative),alias=fs.lstatSync(target),real=fs.realpathSync(target);
+        if(!real.startsWith(root+"/"))return {input,status:"RESOLVED_OUTSIDE_HUB_WITHHELD"};
+        const s=fs.lstatSync(real),gates={regularFile:s.isFile(),
+          nonSymlinkSource:!strict||!alias.isSymbolicLink(),
+          ownerAccepted:strict?s.uid===uid:[0,uid].includes(s.uid),
+          acceptedPermissions:!(s.mode&0o022),singleLink:!strict||s.nlink===1,
+          nonemptyBoundedSize:Number.isSafeInteger(s.size)&&s.size>0&&(!strict||s.size<=131072),
+          expectedCliLocation:strict||real.endsWith("/tsx/dist/cli.mjs")};
+        const blockingDirectories=[],seen=new Set();
+        for(const entry of [target,real]){
+          const parts=path.relative(root,path.dirname(entry)).split("/").filter(Boolean);
+          if(parts.length>16)return {input,status:"PARENT_BOUND_EXCEEDED"};
+          let parent=root;
+          for(const part of ["",...parts]){
+            if(part)parent=path.join(parent,part);
+            if(seen.has(parent))continue;seen.add(parent);
+            const d=fs.lstatSync(parent),ownerAccepted=strict?d.uid===uid:[0,uid].includes(d.uid);
+            if(!d.isDirectory()||d.isSymbolicLink()||!ownerAccepted||(d.mode&0o022))
+              blockingDirectories.push({relative:parent===root?"HUB_ROOT":path.relative(root,parent),
+                mode:(d.mode&0o7777).toString(8),directory:d.isDirectory(),symlink:d.isSymbolicLink(),
+                ownerAccepted,groupWritable:!!(d.mode&0o020),otherWritable:!!(d.mode&0o002)});
+          }
+        }
+        return {input,status:"METADATA_OBSERVED",mode:(s.mode&0o7777).toString(8),
+          ownerAccepted:gates.ownerAccepted,links:s.nlink,bytes:s.size,
+          groupWritable:!!(s.mode&0o020),otherWritable:!!(s.mode&0o002),
+          blockingFilePredicates:Object.keys(gates).filter(k=>!gates[k]),blockingDirectories};
+      }catch(e){return {input,status:"METADATA_UNAVAILABLE",reason:safe(e)};}
+    });
+    out.metadataIsNotRuntimeQualification=true;return out;
+  }catch(e){return {...out,status:"DEV_INPUT_METADATA_STOPPED",reason:safe(e)};}
+}
+function devInputMetadataCommand(){
+  return '/usr/bin/env -i HOME="$HOME" PATH="/opt/homebrew/bin:/usr/bin:/bin" /opt/homebrew/bin/node --input-type=commonjs <<\'GP_DEV_INPUT_METADATA\'\n'+
+    inspectApiDevInputMetadata.toString()+
+    '\nconsole.log(JSON.stringify(inspectApiDevInputMetadata(),null,2));\nGP_DEV_INPUT_METADATA\n';
+}
 function executableMetadataCommand(){
   return '/usr/bin/env -i HOME="$HOME" PATH="/opt/homebrew/bin:/usr/bin:/bin" /opt/homebrew/bin/node --input-type=commonjs <<\'GP_API_EXECUTABLE_METADATA\'\n'+
     parseDiagnosticEnv.toString()+"\n"+inspectDeclaredApiExecutables.toString()+
     '\nconsole.log(JSON.stringify(inspectDeclaredApiExecutables(),null,2));\nGP_API_EXECUTABLE_METADATA\n';
 }
 module.exports={parseDiagnosticEnv,prepareApiDiagnostic,runBoundedApiDiagnostic,nativeCommand,
-  inspectDeclaredApiExecutables,executableMetadataCommand};
+  inspectDeclaredApiExecutables,executableMetadataCommand,inspectApiDevInputMetadata,devInputMetadataCommand};

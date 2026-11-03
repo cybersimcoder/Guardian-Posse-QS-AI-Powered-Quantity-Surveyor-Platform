@@ -132,3 +132,16 @@ the appropriate remedy.
 **How to apply:** Keep predicates unchanged while inspecting metadata, withhold
 credentials and arbitrary paths, and consult the toolchain-selection constraints.
 A non-Homebrew installation is not, by itself, a broken runtime.
+
+Before proposing a permission repair, collect bounded metadata for the remaining
+known launch inputs and their parent directories together, without opening file
+contents or executing selected tools.
+
+**Why:** Sequential stop-on-first-error launches exposed separate directory,
+executable-location and package-file permission gates without reaching the API.
+One complete metadata review reduces repeated operator runs and avoids pressure
+to broaden a repair to recursive permission changes.
+
+**How to apply:** Keep diagnosis read-only and repair approval itemized. Approval
+to harden directories does not extend to file modes; do not consume the API
+attempt merely to discover another metadata gate.

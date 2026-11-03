@@ -2,7 +2,7 @@
 const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs");
 const os=require("node:os"),path=require("node:path"),crypto=require("node:crypto"),vm=require("node:vm");
 const {parseDiagnosticEnv,prepareApiDiagnostic,runBoundedApiDiagnostic,nativeCommand,
-  inspectDeclaredApiExecutables,executableMetadataCommand}=require("./mac-hub-bounded-api-diagnostic.cjs");
+  inspectDeclaredApiExecutables,executableMetadataCommand,inspectApiDevInputMetadata,devInputMetadataCommand}=require("./mac-hub-bounded-api-diagnostic.cjs");
 const id="367a8674-0132-451a-a05a-3cbbeb9f8c3a";
 function temporary(t){
   const home=fs.mkdtempSync(path.join(os.tmpdir(),"gp-bounded-api-"));
@@ -138,6 +138,38 @@ test("metadata command is self-contained and refuses unsupported hosts before ac
   vm.runInNewContext(script,{require,process,Buffer,console:{log:v=>logs.push(v)}});
   assert.equal(JSON.parse(logs[0]).reason,"NATIVE_MAC_USER_REQUIRED");
   assert.doesNotMatch(command,/spawn\(|fchmod|O_CREAT|base64|gunzip/);
+});
+test("dev metadata checks all three inputs and reports exact write bits without reading contents or invoking tools",t=>{
+  const f=fixture(t);
+  fs.chmodSync(f.pkg,0o666);
+  fs.chmodSync(path.join(f.root,"artifacts/api-server/src/index.ts"),0o646);
+  fs.chmodSync(path.join(f.root,"artifacts/api-server/node_modules/tsx/dist"),0o777);
+  f.deps.fs.openSync=f.deps.fs.readFileSync=()=>{throw Error("CONTENT_ACCESS_FORBIDDEN");};
+  const r=inspectApiDevInputMetadata(f.deps);
+  assert.equal(r.status,"READ_ONLY_DEV_INPUT_METADATA");assert.equal(r.inputs.length,3);
+  assert.equal(r.fileContentsRead,false);assert.equal(r.apiLaunchAttempted,false);
+  assert.equal(r.attemptMarkerCreated,false);assert.deepEqual(f.calls,[]);
+  assert.deepEqual(r.inputs[0].blockingFilePredicates,["acceptedPermissions"]);
+  assert.equal(r.inputs[0].groupWritable,true);assert.equal(r.inputs[0].otherWritable,true);
+  assert.equal(r.inputs[1].groupWritable,false);assert.equal(r.inputs[1].otherWritable,true);
+  assert.ok(r.inputs[2].blockingDirectories.some(d=>d.relative.endsWith("/tsx/dist")&&d.mode==="777"));
+  assert.doesNotMatch(JSON.stringify(r),/PRIVATE_|gp-bounded-api-|CONTENT_ACCESS_FORBIDDEN/);
+});
+test("dev metadata withholds an escaped CLI path instead of inspecting that target",t=>{
+  const f=fixture(t),outside=temporary(t),entry=path.join(f.root,"artifacts/api-server/node_modules/tsx/dist/cli.mjs");
+  fs.writeFileSync(path.join(outside,"private.mjs"),"PRIVATE_CONTENT");fs.unlinkSync(entry);
+  fs.symlinkSync(path.join(outside,"private.mjs"),entry);
+  const r=inspectApiDevInputMetadata(f.deps);
+  assert.equal(r.inputs[2].status,"RESOLVED_OUTSIDE_HUB_WITHHELD");
+  assert.doesNotMatch(JSON.stringify(r),/private\.mjs|PRIVATE_CONTENT|gp-bounded-api-/);
+});
+test("exact dev metadata handoff has no execution or mutation capability and parses on its own",()=>{
+  const command=devInputMetadataCommand(),logs=[];
+  const script=command.slice(command.indexOf("\n")+1,command.lastIndexOf("GP_DEV_INPUT_METADATA"));
+  new vm.Script(script);
+  vm.runInNewContext(script,{require,process,console:{log:v=>logs.push(v)}});
+  assert.equal(JSON.parse(logs[0]).reason,"NATIVE_MAC_USER_REQUIRED");
+  assert.doesNotMatch(command,/child_process|spawn|openSync|readFile|chmod|writeFile|O_CREAT|runBoundedApiDiagnostic/);
 });
 test("real failed child is bounded, classified, reaped and cannot be launched twice with the same marker",async t=>{
   const p=plan(t,'console.error("Error: Cannot find package PRIVATE_PACKAGE imported from PRIVATE_RECORD");process.exit(7)');
