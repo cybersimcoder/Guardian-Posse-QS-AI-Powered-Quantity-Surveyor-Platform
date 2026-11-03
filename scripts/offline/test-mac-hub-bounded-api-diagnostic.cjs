@@ -1,0 +1,144 @@
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs");
+const os=require("node:os"),path=require("node:path"),crypto=require("node:crypto"),vm=require("node:vm");
+const {parseDiagnosticEnv,prepareApiDiagnostic,runBoundedApiDiagnostic,nativeCommand}=require("./mac-hub-bounded-api-diagnostic.cjs");
+const id="367a8674-0132-451a-a05a-3cbbeb9f8c3a";
+function temporary(t){
+  const home=fs.mkdtempSync(path.join(os.tmpdir(),"gp-bounded-api-"));
+  t.after(()=>fs.rmSync(home,{recursive:true,force:true}));return home;
+}
+function fixture(t,options={}){
+  const home=temporary(t),root=path.join(home,"GuardianPosseHub"),uid=process.getuid();
+  for(const p of [root,"scripts","scripts/offline","artifacts","artifacts/api-server"].map(p=>
+    p===root?p:path.join(root,p)))fs.mkdirSync(p,{mode:0o700});
+  const source='if [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then\n'+
+    '  SPIDERCLAW_LOCAL_COMMANDS=1 node "$SOVEREIGN_RUNTIME_ENTRYPOINT" &\nelse\n'+
+    '  SPIDERCLAW_LOCAL_COMMANDS=1 pnpm --filter @workspace/api-server run dev &\nfi\n';
+  fs.writeFileSync(path.join(root,"scripts/offline/start.sh"),source,{mode:0o644});
+  const config=path.join(root,".env.offline");
+  fs.writeFileSync(config,options.config||"PORT=18080\nDATABASE_URL='postgresql://user:PRIVATE_SECRET@localhost:5432/LOCAL_DB'\n",{mode:0o600});
+  const pkg=path.join(root,"artifacts/api-server/package.json");
+  fs.writeFileSync(pkg,JSON.stringify({name:"@workspace/api-server",scripts:{dev:"NODE_ENV=development tsx ./src/index.ts"}}));
+  const io=Object.create(fs),node="/opt/homebrew/Cellar/node/25.0.0/bin/node";
+  io.realpathSync=p=>p==="/opt/homebrew/bin/node"?node:p==="/opt/homebrew/bin/pnpm"?
+    options.corepack?"/opt/homebrew/Cellar/corepack/1/bin/pnpm.cjs":"/opt/homebrew/Cellar/pnpm/10/libexec/lib/node_modules/pnpm/bin/pnpm.cjs":
+    fs.realpathSync(p);
+  io.statSync=p=>p.startsWith("/opt/homebrew/Cellar/")?fs.statSync(process.execPath):fs.statSync(p);
+  const calls=[];
+  const execute=(tool,args)=>{
+    calls.push([tool,args]);
+    if(tool==="/bin/launchctl")return args[1].endsWith("/com.guardianposse.hub")?
+      {status:0,stdout:"\tpid = 111\n\tworking directory = "+root+"\n\targuments = {\n\t\t/bin/bash\n\t\t"+
+        root+"/scripts/offline/start.sh\n\t}\n\tenvironment = {\n\t\tPATH => /opt/homebrew/bin:/usr/bin:/bin\n\t}\n"}:
+      {status:1,stdout:"",stderr:""};
+    if(tool==="/bin/ps"&&args[0]==="-axo")return {status:0,stdout:"111 1 "+uid+" bash\n"+
+      (options.existingApi?"222 111 "+uid+" node\n":"")};
+    if(tool==="/usr/sbin/lsof"&&args.includes("cwd"))return {status:0,stdout:"p222\nn"+root+"/artifacts/api-server\n"};
+    if(tool==="/usr/sbin/lsof")return options.listener?{status:0,stdout:"p333\n",stderr:""}:{status:1,stdout:"",stderr:""};
+    throw Error("UNEXPECTED_TOOL");
+  };
+  const deps={fs:io,home,uid,platform:"darwin",nodePath:"/opt/homebrew/bin/node",execute,
+    expectedStarterHash:crypto.createHash("sha256").update(source).digest("hex")};
+  return {home,root,config,pkg,calls,deps,run:()=>prepareApiDiagnostic(deps)};
+}
+function plan(t,code){
+  const home=temporary(t);
+  return {home,cwd:home,command:process.execPath,args:["-e",code],env:{PATH:"/usr/bin:/bin"},branch:"TEST_ONLY",recheck(){}};
+}
+test("literal env parser supports shell literals without executing expansion or accepting duplicate keys",()=>{
+  const r=parseDiagnosticEnv("A='literal$secret'\nexport B=\"with spaces\" # comment\nC=literal#part\nD= # comment\n");
+  assert.equal(r.A,"literal$secret");assert.equal(r.B,"with spaces");assert.equal(r.C,"literal#part");assert.equal(r.D,"");
+  for(const input of ["A=$(touch PRIVATE)\n","A=\"${PRIVATE}\"\n","A=x; touch PRIVATE\n","A=one\nA=two\n","BASH_ENV=/private/script\n",
+    "A= command\n","A='x'#not-a-comment\n"])
+    assert.throws(()=>parseDiagnosticEnv(input),e=>e.safeCode==="NON_LITERAL_OR_AMBIGUOUS_ENV_FILE");
+});
+test("preflight selects existing pnpm dev command and never prints configuration or source",t=>{
+  const f=fixture(t),r=f.run();
+  assert.equal(r.branch,"EXISTING_PNPM_DEV_SCRIPT");
+  assert.deepEqual(r.args.slice(1),["--filter","@workspace/api-server","run","dev"]);
+  assert.equal(r.env.SPIDERCLAW_LOCAL_COMMANDS,"1");
+  assert.equal(f.calls.some(([tool,args])=>args.includes("install")||tool.includes("psql")),false);
+  fs.appendFileSync(f.config,"NEW=private\n");assert.throws(()=>r.recheck(),e=>e.safeCode==="INPUTS_CHANGED");
+});
+test("preflight refuses changed starter, remote database, existing listener, existing API and Corepack",t=>{
+  const a=fixture(t);fs.appendFileSync(path.join(a.root,"scripts/offline/start.sh"),"# changed\n");
+  assert.throws(()=>a.run(),e=>e.safeCode==="INSTALLED_STARTER_CHANGED");
+  const b=fixture(t,{config:"PORT=18080\nDATABASE_URL=postgresql://PRIVATE@remote.example:5432/db\n"});
+  assert.throws(()=>b.run(),e=>e.safeCode==="DATABASE_NOT_EXPLICIT_LOCAL_POSTGRESQL");
+  assert.throws(()=>fixture(t,{listener:true}).run(),e=>e.safeCode==="API_LISTENER_PRESENT_OR_CHECK_UNAVAILABLE");
+  assert.throws(()=>fixture(t,{existingApi:true}).run(),e=>e.safeCode==="EXISTING_API_DIRECTORY_PROCESS");
+  assert.throws(()=>fixture(t,{corepack:true}).run(),e=>e.safeCode==="EXISTING_NON_COREPACK_PNPM_REQUIRED");
+});
+test("unsafe source directory reports fixed metadata instead of relaxing the gate or revealing private paths",t=>{
+  const f=fixture(t);fs.chmodSync(path.join(f.root,"artifacts"),0o777);
+  assert.throws(()=>f.run(),e=>{
+    assert.equal(e.safeFacts.directory,"artifacts");assert.equal(e.safeFacts.input,"API_PACKAGE");
+    assert.equal(e.safeFacts.groupOrOtherWritable,true);
+    assert.doesNotMatch(JSON.stringify(e.safeFacts),/PRIVATE_|gp-bounded-api-/);return true;
+  });
+});
+test("real failed child is bounded, classified, reaped and cannot be launched twice with the same marker",async t=>{
+  const p=plan(t,'console.error("Error: Cannot find package PRIVATE_PACKAGE imported from PRIVATE_RECORD");process.exit(7)');
+  let starts=0;const spawn=require("node:child_process").spawn;
+  const deps={prepare:()=>p,probe:async()=>{},durationMs:5000,spawn:(...args)=>{starts++;return spawn(...args);}};
+  const r=await runBoundedApiDiagnostic(id,deps);
+  assert.equal(r.status,"BOUNDED_API_DIAGNOSTIC_COMPLETE");
+  assert.equal(r.exitCode,7);assert.equal(r.ownProcessGroupGone,true);assert.equal(r.outputStreamsDrained,true);
+  assert.ok(r.stderr.recognizedErrors.some(r=>r.category==="NODE_PACKAGE_NOT_FOUND"));
+  assert.doesNotMatch(JSON.stringify(r),/PRIVATE_|gp-bounded-api-|Cannot find package/);
+  assert.equal(fs.statSync(path.join(p.home,r.privateAttemptMarker)).mode&0o777,0o600);
+  const again=await runBoundedApiDiagnostic(id,deps);
+  assert.equal(again.reason,"EEXIST");assert.equal(starts,1);assert.equal(again.apiLaunchAttempted,false);
+});
+test("real long-running child reaches deadline and only its own group is stopped",async t=>{
+  const p=plan(t,'process.on("SIGTERM",()=>{});setInterval(()=>{},100)');
+  const r=await runBoundedApiDiagnostic(id,{prepare:()=>p,probe:async()=>{},durationMs:250});
+  assert.equal(r.completionReason,"DIAGNOSTIC_DEADLINE");
+  assert.equal(r.ownProcessGroupGone,true);assert.equal(r.status,"BOUNDED_API_DIAGNOSTIC_COMPLETE");
+  assert.throws(()=>process.kill(-r.processGroupId,0),e=>e.code==="ESRCH");
+});
+test("real noisy child retains no more than 32 KB and stops on the output bound",async t=>{
+  const p=plan(t,'for(let i=0;i<400;i++)process.stdout.write("PRIVATE_PADDING".repeat(1000));setInterval(()=>{},100)');
+  const r=await runBoundedApiDiagnostic(id,{prepare:()=>p,probe:async()=>{},durationMs:5000});
+  assert.equal(r.completionReason,"OUTPUT_LIMIT");
+  assert.equal(r.ownProcessGroupGone,true);
+  assert.ok(r.stdout.bytesRetained+r.stderr.bytesRetained<=32768);
+  assert.doesNotMatch(JSON.stringify(r),/PRIVATE_PADDING/);
+});
+test("preflight and port-probe failures cannot consume the one attempt or spawn a child",async t=>{
+  const p=plan(t,"process.exit(99)"),deps={prepare:()=>p,probe:async()=>{throw Object.assign(Error("PRIVATE_ERROR"),{safeCode:"PORT_BUSY"});},
+    spawn:()=>{throw Error("MUST_NOT_SPAWN");}};
+  const r=await runBoundedApiDiagnostic(id,deps);
+  assert.equal(r.apiLaunchAttempted,false);assert.equal(r.reason,"PORT_BUSY");assert.deepEqual(fs.readdirSync(p.home),[]);
+  assert.doesNotMatch(JSON.stringify(r),/PRIVATE_ERROR/);
+});
+test("unverified termination is reported rather than called stopped or retried",async t=>{
+  const {EventEmitter}=require("node:events"),{PassThrough}=require("node:stream"),p=plan(t,"");
+  const child=new EventEmitter();child.pid=500001;child.stdout=new PassThrough();child.stderr=new PassThrough();
+  const r=await runBoundedApiDiagnostic(id,{prepare:()=>p,probe:async()=>{},spawn:()=>{
+    setImmediate(()=>{child.stdout.end();child.stderr.end();child.emit("exit",0,null);});return child;
+  },kill:(pid)=>{
+    assert.equal(pid,-500001);throw Object.assign(Error("PRIVATE_KILL_ERROR"),{code:"EPERM"});
+  }});
+  assert.equal(r.status,"API_DIAGNOSTIC_STOPPED");assert.equal(r.ownProcessGroupGone,false);
+  assert.equal(r.doNotRetryWithoutNewApproval,true);assert.equal(r.reason,"EPERM");
+  assert.doesNotMatch(JSON.stringify(r),/PRIVATE_KILL_ERROR/);
+});
+test("a gone process group with undrained pipes never becomes verified completion",async t=>{
+  const {EventEmitter}=require("node:events"),{PassThrough}=require("node:stream"),p=plan(t,"");
+  const child=new EventEmitter();child.pid=500002;child.stdout=new PassThrough();child.stderr=new PassThrough();
+  const r=await runBoundedApiDiagnostic(id,{prepare:()=>p,probe:async()=>{},spawn:()=>{
+    setImmediate(()=>child.emit("exit",0,null));return child;
+  },kill:(pid,sig)=>{
+    assert.equal(pid,-500002);assert.equal(sig,0);throw Object.assign(Error("gone"),{code:"ESRCH"});
+  }});
+  assert.equal(r.reason,"OUTPUT_DRAIN_UNVERIFIED");assert.equal(r.outputStreamsDrained,false);
+  assert.equal(r.ownProcessGroupGone,true);assert.equal(r.status,"API_DIAGNOSTIC_STOPPED");
+});
+test("exact delivered command is parseable and refuses unsupported hosts before mutation",async()=>{
+  const command=nativeCommand(id),logs=[],script=command.slice(command.indexOf("\n")+1,command.lastIndexOf("GP_BOUNDED_API_DIAGNOSTIC"));
+  new vm.Script(script);
+  await vm.runInNewContext(script,{require,process,Buffer,URL,console:{log:v=>logs.push(v)}});
+  const r=JSON.parse(logs[0]);assert.equal(r.reason,"NATIVE_MAC_USER_REQUIRED");assert.equal(r.apiLaunchAttempted,false);
+  assert.doesNotMatch(command,/base64|gunzip|shell:\s*true|source "\$|spawnSync\([^)]*install/);
+});

@@ -71,6 +71,19 @@ local installed changes. Recognize direct-child stdout/stderr inheritance withou
 claiming complete runtime routing. Stop log-path guesses when no accessible
 destination is established; a new execution attempt needs separate approval.
 
+An API-only diagnostic start is real application execution, not an extension of
+read-only log inspection. Stopping its process group does not roll back database
+initialization, writes, network calls, or detached background effects.
+
+**Why:** Recovering inaccessible historical startup output can require a fresh
+execution, and normal startup may have persistent effects even when it fails.
+Approval for one bounded attempt is not approval for repeated launches.
+
+**How to apply:** Explain normal startup effects before requesting execution
+approval. Consume one-attempt authority before spawning; do not silently retry
+after a failed spawn or diagnostic timeout. Verify only the group actually
+created, retain unknown cleanup states, and never substitute a full Hub restart.
+
 ## Open logs with missing filenames
 
 When lsof reports an open log but reading its pathname returns ENOENT, check
