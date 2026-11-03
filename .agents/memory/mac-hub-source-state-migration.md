@@ -323,6 +323,20 @@ name resolution when classifying archive expressions. Finite syntax classes and
 trigger-target links remain bounded observations, never full schema or restore
 approval.
 
+An exact-signature lookup such as `to_regprocedure('now()')` is insufficient
+by itself for a zero-argument call-resolution review. Conservatively inspect
+other candidates with defaults or variadic arguments on the effective path;
+never execute a candidate merely to discover its result.
+
+**Why:** Exact signature lookup does not cover all call-resolution candidates.
+Forcing `search_path=pg_catalog` before observing the configured session also
+hides the path being investigated.
+
+**How to apply:** Capture configured-session lookup metadata first using
+explicitly qualified catalog operations, then narrow the diagnostic connection's
+path for further catalog reads. Keep that observation separate from actual API
+session settings, trigger execution, archive/live identity and admin authority.
+
 Validate native catalog JSON types against real PostgreSQL, not only mocked
 JavaScript metadata. PostgreSQL JSON conversion serializes an uncast OID as a
 string; project a numeric SQL type when the contract requires a JSON number.
