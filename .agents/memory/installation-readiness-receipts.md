@@ -39,3 +39,20 @@ installers, share resolved runtime configuration, preserve working state, and
 produce one sanitized report with explicit blockers and bounded recovery steps.
 Automation must retain any missing physical, approval or signed-release evidence
 as incomplete rather than substituting a green setup-complete indicator.
+
+## Optional Isabelle and installation observation
+
+The operator wants Isabelle available as an optional offline-installation
+component, with SpiderClaw watching whether its installation and evaluation
+actually succeed for the intended RTOS integration.
+
+**Why:** The operator explicitly requested optional Isabelle selection and an
+installation watcher, rather than treating an installed directory or completed
+setup command as verification.
+
+**How to apply:** Preserve the distinction between toolchain availability,
+successful selected proof-session evaluation and RTOS implementation/target
+qualification. Watching an installation never grants authority to install,
+repair, activate services or approve its own evidence. The operator clarified
+that “port through RTOS” means the governed RTOS execution path, not a network
+port or a hardware/platform port.

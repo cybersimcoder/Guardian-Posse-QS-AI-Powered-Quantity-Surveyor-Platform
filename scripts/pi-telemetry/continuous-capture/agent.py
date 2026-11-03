@@ -24,6 +24,7 @@ from policy import (STATE, RUNTIME, UNIT, LEGACY, LEGACY_SHA, atomic_json, audit
 from capture import Capture, kill_process
 from writer import interrupted
 from verify import acceptance, verify_segment
+from l2scope import assert_window, validate_scope
 
 PROFILE = "governed-local-passive-continuous-capture"
 STATES = {"READY_AWAITING_SCOPE", "CAPTURING", "PAUSED_NETWORK", "PAUSED_STORAGE",
@@ -44,14 +45,21 @@ def approve(args, root=STATE):
     observed = network(args.interface)
     if not observed["anchored"] and not args.isolated_link:
         raise ValueError("NO_NETWORK_ANCHOR_USE_EXPLICIT_ISOLATED_LINK_APPROVAL")
-    cidrs = scopes(args.cidr or (observed["prefixes"] if args.connected_subnets else []))
-    policy = validate({
+    layer2 = (validate_scope(read_json(Path(args.layer2_scope)))
+              if getattr(args, "layer2_scope", None) else None)
+    if layer2:
+        assert_window(layer2)
+    cidrs = [] if layer2 else scopes(args.cidr or (observed["prefixes"] if args.connected_subnets else []))
+    value = {
         "schema": "gp.local-passive-policy.v1", "authority": "local-root-attested-until-revoked",
         "engagement": args.engagement, "interface": args.interface, "cidrs": cidrs,
         "networkFingerprint": observed["fingerprint"], "networkObservation": observed,
         "isolatedLink": args.isolated_link,
         "promiscuous": args.promiscuous, "reserveMiB": args.reserve_mib,
-        "retention": "operator-administered-no-automatic-deletion", "approvedAt": time.time()})
+        "retention": "operator-administered-no-automatic-deletion", "approvedAt": time.time()}
+    if layer2:
+        value["layer2Scope"] = layer2
+    policy = validate(value)
     # Compile only: tcpdump -d emits BPF instructions, not packets.
     command(["/usr/bin/tcpdump", "-i", args.interface, "-d", bpf(policy)], timeout=5)
     with control_lock(root):
@@ -147,14 +155,15 @@ def run(root=STATE):
                 # Only fixed, locally produced codes; never subprocess/journal output.
                 known = {"NETWORK_CHANGED", "UNANCHORED_NETWORK", "NETWORK_EVENT_RECHECK_REQUIRED",
                          "POLICY_REVOKED_OR_CHANGED", "STORAGE_RESERVE_REACHED", "TCPDUMP_EXITED",
-                         "INTERFACE_NOT_UP", "UNSUPPORTED_PCAP", "INVALID_PCAP_RECORD"}
+                         "INTERFACE_NOT_UP", "UNSUPPORTED_PCAP", "INVALID_PCAP_RECORD",
+                         "L2_SCOPE_WINDOW_CLOSED"}
                 code = str(error) if str(error) in known else type(error).__name__
                 if capture:
                     try:
                         capture.close(code)
                     finally:
                         capture = None
-                status.update(state="READY_AWAITING_SCOPE" if code == "POLICY_REVOKED_OR_CHANGED" else
+                status.update(state="READY_AWAITING_SCOPE" if code in {"POLICY_REVOKED_OR_CHANGED", "L2_SCOPE_WINDOW_CLOSED"} else
                               "PAUSED_STORAGE" if code == "STORAGE_RESERVE_REACHED" else
                               "PAUSED_NETWORK" if code in {"NETWORK_CHANGED", "UNANCHORED_NETWORK",
                                                           "INTERFACE_NOT_UP", "NETWORK_EVENT_RECHECK_REQUIRED"}
@@ -222,6 +231,11 @@ def main():
         sub.add_parser(name)
     verify = sub.add_parser("verify")
     verify.add_argument("--file", required=True)
+    analysis = sub.add_parser("analyze", help="Analyze verified retained PCAPs; never capture or probe")
+    analysis.add_argument("--scope", required=True)
+    analysis.add_argument("--pcap", action="append", required=True)
+    analysis.add_argument("--output", required=True)
+    analysis.add_argument("--ack-authorized-analysis", action="store_true")
     inspect = sub.add_parser("inspect")
     inspect.add_argument("--interface", required=True)
     grant = sub.add_parser("approve")
@@ -230,11 +244,27 @@ def main():
     choice = grant.add_mutually_exclusive_group(required=True)
     choice.add_argument("--cidr", action="append")
     choice.add_argument("--connected-subnets", action="store_true")
+    choice.add_argument("--layer2-scope", help="Private reviewed passive L2 scope JSON; no active authority")
     grant.add_argument("--ack-authorized", action="store_true")
     grant.add_argument("--promiscuous", action="store_true")
     grant.add_argument("--isolated-link", action="store_true")
     grant.add_argument("--reserve-mib", type=int, default=512)
     args = parser.parse_args()
+    if args.action == "analyze":
+        if not args.ack_authorized_analysis:
+            raise ValueError("EXPLICIT_ANALYSIS_AUTHORIZATION_REQUIRED")
+        from l2inventory import analyze, read_scope
+        from l2report import publish
+        receipts = {}
+        for file in args.pcap:
+            receipt = verify_segment(file)
+            receipts[file] = {"status": "LOCAL_CHECKSUM_POLICY_BOUND_NOT_DEVICE_SIGNED",
+                              "policySha256": receipt["policySha256"]}
+        report = analyze(read_scope(args.scope), args.pcap, receipts)
+        publish(report, args.output)
+        print(json.dumps({"status": "PASSIVE_REPORT_WRITTEN", "assets": len(report["assets"]),
+                          "observedLinks": len(report["links"]), "activeEnrichment": "DISABLED"}))
+        return
     if args.action == "run":
         run()
         return

@@ -3,6 +3,19 @@ name: Full Hub installation scope
 description: Operator-approved scope for the full Hub installation, distinct from an entire-catalogue rollout.
 ---
 
+Use one controlled operator manual with three levels: ordered installation of
+delivered capabilities including the RTOS harness; daily operating SOPs; and
+targeted, code-bearing work instructions for specific tool actions such as Pi 2
+assessments and Nucleus key operations.
+
+**Why:** On 2026-11-02, the operator identified the proliferation of separate
+installation handoffs as confusing and explicitly requested this hierarchy.
+
+**How to apply:** Deliver one assembled manual as the operator starting point.
+Keep underlying engineering references and historical evidence, but do not
+present them as competing installation sequences or silently delete them.
+Separate action authority and physical qualification from documentation readiness.
+
 The operator selected “KojieHub-linked apps and existing Pis,” not the entire
 product catalogue, for the full Hub installation on 2026-10-09.
 
@@ -72,6 +85,21 @@ access requirements when requesting the software operating SOP.
 adapter, rather than substituting hosted links or assuming a clone provides
 working local access. Preserve the working Mac; mark unavailable local adapters
 as incomplete instead of adding unrestricted authentication bypasses.
+
+Admin-authenticated telemetry is an explicit full-platform installation
+acceptance requirement, not an optional Guardian QS feature.
+
+**Why:** The operator reiterated that delivery must cover the full platform,
+especially telemetry authenticated by an admin user. A reachable page or public
+health response does not satisfy this requirement.
+
+**How to apply:** Witness a real approved admin session accessing the intended
+telemetry scope and exercising only separately authorized administrative actions.
+Verify unauthenticated and insufficient-role denials at privileged boundaries.
+Keep historical SSO and local operator identities separate, preserve existing
+Pi credentials, and distinguish human admin authorization from device signature
+verification. Do not enroll an administrator or alter access policy merely to
+make acceptance pass.
 
 ## Consolidate field lessons into recurring installation checks
 

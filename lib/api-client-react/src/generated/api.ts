@@ -65,6 +65,8 @@ import type {
   CrmCandidateList,
   CrmCandidateUpdate,
   CrmContact,
+  CrmContactImportInput,
+  CrmContactImportResult,
   CrmContactInput,
   CrmContactUpdate,
   CrmDashboard,
@@ -8434,6 +8436,85 @@ export const useCreateCrmContact = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getCreateCrmContactMutationOptions(options));
+    }
+
+export const getImportCrmContactsCsvUrl = () => {
+
+
+
+
+  return `/api/crm/contacts/import`
+}
+
+/**
+ * Existing records stay unchanged. Duplicate name/company rows are skipped. Conflicting email identities and invalid rows block import. No outreach is sent.
+ * @summary Preview or atomically import contacts from CSV under the signed-in session
+ */
+export const importCrmContactsCsv = async (crmContactImportInput: CrmContactImportInput, options?: Parameters<typeof customFetch>[1]): Promise<CrmContactImportResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CrmContactImportResult>(getImportCrmContactsCsvUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(crmContactImportInput)
+  }
+);}
+
+
+
+
+
+export const getImportCrmContactsCsvMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importCrmContactsCsv>>, TError,ImportCrmContactsCsvMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof importCrmContactsCsv>>, TError,ImportCrmContactsCsvMutationVariables, TContext> => {
+
+const mutationKey = ['importCrmContactsCsv'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importCrmContactsCsv>>, ImportCrmContactsCsvMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  importCrmContactsCsv(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportCrmContactsCsvMutationResult = NonNullable<Awaited<ReturnType<typeof importCrmContactsCsv>>>
+    export type ImportCrmContactsCsvMutationBody = BodyType<CrmContactImportInput>
+    export type ImportCrmContactsCsvMutationError = ErrorType<void>
+    export type ImportCrmContactsCsvMutationVariables = {data: BodyType<CrmContactImportInput>}
+
+    /**
+ * @summary Preview or atomically import contacts from CSV under the signed-in session
+ */
+export const useImportCrmContactsCsv = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importCrmContactsCsv>>, TError,ImportCrmContactsCsvMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof importCrmContactsCsv>>,
+        TError,
+        ImportCrmContactsCsvMutationVariables,
+        TContext
+      > => {
+      return useMutation(getImportCrmContactsCsvMutationOptions(options));
     }
 
 export const getGetCrmContactUrl = (id: number,) => {

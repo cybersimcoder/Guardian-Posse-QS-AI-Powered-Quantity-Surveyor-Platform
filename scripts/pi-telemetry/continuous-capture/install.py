@@ -23,7 +23,8 @@ CLI = BASE / "gp-pi2-capture"
 UNIT = "gp-pentest-pi.service"
 LEGACY = Path("/opt/gp-pentest-pi/agent.js")
 PIN = "f9b4755e9e782f75f03da8c94b045aca8256f466ff9a122379a5fbe0ca3b9655"
-NAMES = {"agent.py", "policy.py", "capture.py", "writer.py", "verify.py"}
+NAMES = {"agent.py", "policy.py", "capture.py", "writer.py", "verify.py",
+         "l2scope.py", "l2frames.py", "l2inventory.py", "l2report.py"}
 PHASE = "NO_ACTION"
 
 

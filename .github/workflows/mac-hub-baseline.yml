@@ -25,6 +25,16 @@ jobs:
         run: pnpm run typecheck:libs
       - name: Compile Nucleus SDK before API consumer tests
         run: pnpm --filter @guardian-posse/nucleus-sdk run build
+      - name: Retained Hub diagnostic bytes and recovery boundaries
+        run: |
+          node --test \
+            scripts/offline/test-mac-hub-bounded-api-diagnostic.cjs \
+            scripts/offline/test-mac-hub-api-database-identity-readonly.cjs \
+            scripts/offline/test-mac-hub-api-private-output.cjs \
+            scripts/offline/test-mac-hub-executable-catalog-metadata.cjs \
+            scripts/offline/test-mac-hub-executable-catalog-native.cjs \
+            scripts/offline/test-mac-hub-crm-relation-readonly.cjs \
+            scripts/offline/test-mac-hub-startup-logs-readonly.cjs
       - name: Installer provenance and observation boundaries
         run: |
           bash -n scripts/offline/install-mac-hub.sh scripts/offline/verify-mac-hub-source-pin.sh

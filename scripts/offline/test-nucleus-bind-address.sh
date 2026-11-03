@@ -25,6 +25,23 @@ PASS=0; FAIL=0
 
 ok()   { printf "  PASS  %s\n" "$1"; PASS=$((PASS+1)); }
 fail() { printf "  FAIL  %s\n" "$1"; FAIL=$((FAIL+1)); }
+HOST_PATTERN="(^|[[:space:]])HOST=(\"0\\.0\\.0\\.0\"|'0\\.0\\.0\\.0'|0\\.0\\.0\\.0)([[:space:]]|$)"
+
+# Quoting is optional in shell assignments; require an exact HOST value.
+for fragment in 'HOST=0.0.0.0 NUCLEUS_MODE=encoder' 'HOST="0.0.0.0" NUCLEUS_MODE=encoder' "HOST='0.0.0.0' NUCLEUS_MODE=encoder"; do
+  if printf '%s\n' "$fragment" | grep -Eq "$HOST_PATTERN"; then
+    ok "S-00: accepts a valid quoted or unquoted LAN bind assignment"
+  else
+    fail "S-00: rejects a valid LAN bind assignment"
+  fi
+done
+for fragment in 'HOST=127.0.0.1' 'HOST=0.0.0.01' 'GHOST=0.0.0.0' 'HOST="0.0.0.0"suffix'; do
+  if printf '%s\n' "$fragment" | grep -Eq "$HOST_PATTERN"; then
+    fail "S-00: accepts an invalid or unrelated bind assignment"
+  else
+    ok "S-00: rejects an invalid or unrelated bind assignment"
+  fi
+done
 
 echo ""
 echo "── Nucleus bind-address drift tests ──────────────────────────────────────"
@@ -42,7 +59,7 @@ else fail "S-01: start-hub-full.sh not found at $START_SCRIPT"; exit 1; fi
 # Matches the block that starts the Nucleus encoder — must contain HOST="0.0.0.0"
 # on the same command (same or adjacent line) as nucleus-field-server.js
 ENCODER_BLOCK="$(grep -A3 "NUCLEUS_MODE=encoder" "$START_SCRIPT" 2>/dev/null || true)"
-if echo "$ENCODER_BLOCK" | grep -q 'HOST=.0\.0\.0\.0.'; then
+if echo "$ENCODER_BLOCK" | grep -Eq "$HOST_PATTERN"; then
   ok 'S-02: Nucleus encoder start includes HOST=0.0.0.0'
 else
   fail 'S-02: Nucleus encoder start MISSING HOST=0.0.0.0'
@@ -53,7 +70,7 @@ fi
 
 # ── S-03: Decoder launch has HOST=0.0.0.0 ────────────────────────────────────
 DECODER_BLOCK="$(grep -A3 "NUCLEUS_MODE=decoder" "$START_SCRIPT" 2>/dev/null || true)"
-if echo "$DECODER_BLOCK" | grep -q 'HOST=.0\.0\.0\.0.'; then
+if echo "$DECODER_BLOCK" | grep -Eq "$HOST_PATTERN"; then
   ok 'S-03: Nucleus decoder start includes HOST=0.0.0.0'
 else
   fail 'S-03: Nucleus decoder start MISSING HOST=0.0.0.0'
@@ -64,13 +81,13 @@ fi
 
 # ── S-04: HOST=0.0.0.0 appears BEFORE the node invocation (not after) ────────
 # Checks ordering — env var must precede the command it applies to
-ENC_LINE="$(grep -n 'HOST=.0\.0\.0\.0.*NUCLEUS_MODE=encoder\|NUCLEUS_MODE=encoder.*HOST=.0\.0\.0\.0' "$START_SCRIPT" 2>/dev/null || true)"
+ENC_LINE="$(grep -n 'NUCLEUS_MODE=encoder' "$START_SCRIPT" 2>/dev/null | grep -E "$HOST_PATTERN" || true)"
 if [[ -n "$ENC_LINE" ]]; then
   ok "S-04: HOST=0.0.0.0 and NUCLEUS_MODE=encoder on same command line"
 else
   # Accept adjacent lines too (multi-line shell with \)
   COMBINED="$(grep -B1 -A1 "NUCLEUS_MODE=encoder" "$START_SCRIPT" 2>/dev/null || true)"
-  if echo "$COMBINED" | grep -q 'HOST=.0\.0\.0\.0.'; then
+  if echo "$COMBINED" | grep -Eq "$HOST_PATTERN"; then
     ok "S-04: HOST=0.0.0.0 adjacent to NUCLEUS_MODE=encoder (multi-line OK)"
   else
     fail "S-04: HOST=0.0.0.0 not found adjacent to encoder launch command"

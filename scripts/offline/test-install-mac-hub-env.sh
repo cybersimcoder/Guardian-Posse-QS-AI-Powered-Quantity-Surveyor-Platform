@@ -93,6 +93,8 @@ apply_hub_env_update() {
   local MODEL_OVERRIDE="${4:-}"
   local MODEL_ENV_BACKFILL="${5:-0}"
   local OLLAMA_MODEL="${6:-fixture-model}"
+  local NUCLEUS_ENCODER_PORT="${7:-7340}"
+  local NUCLEUS_DECODER_PORT="${8:-7341}"
   local LOCAL_HUB_DIR="${REPO_ROOT}/.guardian-posse/hub-documents"
   local LOCAL_HUB_ID="test-hub"
 
@@ -126,8 +128,15 @@ apply_hub_env_update() {
   if [ -n "$MODEL_OVERRIDE" ] || [ "$MODEL_ENV_BACKFILL" = 1 ]; then
     set_env_var "AI_LOCAL_MODEL" "$OLLAMA_MODEL"
   fi
-  set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:7340"
-  set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
+  if ! grep -q '^NUCLEUS_ENCODER_URL=.' "$ENV_FILE"; then
+    set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:${NUCLEUS_ENCODER_PORT:-7340}"
+  fi
+  if ! grep -q '^NUCLEUS_DECODER_URL=.' "$ENV_FILE"; then
+    set_env_var "NUCLEUS_DECODER_URL" "http://localhost:${NUCLEUS_DECODER_PORT:-7341}"
+  fi
+  set_env_var "NPM_CONFIG_IGNORE_PNPMFILE" "true"
+  set_env_var "npm_config_ignore_pnpmfile" "true"
+  set_env_var "COREPACK_ENABLE_NETWORK" "0"
   if [ "$MIGRATION_APPLIED" != 1 ] || ! grep -q '^NUCLEUS_CODEBOOK_PATH=' "$ENV_FILE" 2>/dev/null; then
     set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
   fi
@@ -340,6 +349,26 @@ fi
 # File must be unchanged — no hub keys should have been partially written.
 assert_not_contains "$ENV" "HOST=0.0.0.0"   "T8: file contents unchanged after read-only abort"
 assert_not_contains "$ENV" "NODE_ROLE=hub"  "T8: file not partially modified after read-only abort"
+
+# ---------------------------------------------------------------------------
+# T9: Existing codec destinations survive refresh; package-manager policy is explicit.
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env9-endpoints"
+printf 'NUCLEUS_ENCODER_URL=http://localhost:17440\nNUCLEUS_DECODER_URL=http://localhost:17441\n' > "$ENV"
+apply_hub_env_update "$ENV" "$_TMPDIR" 0 "" 0 fixture-model 18440 18441
+assert_contains "$ENV" "NUCLEUS_ENCODER_URL=http://localhost:17440" "T9: custom encoder destination preserved"
+assert_contains "$ENV" "NUCLEUS_DECODER_URL=http://localhost:17441" "T9: custom decoder destination preserved"
+assert_contains "$ENV" "NPM_CONFIG_IGNORE_PNPMFILE=true" "T9: upper-case pnpmfile guard written"
+assert_contains "$ENV" "npm_config_ignore_pnpmfile=true" "T9: lower-case pnpmfile guard written"
+assert_contains "$ENV" "COREPACK_ENABLE_NETWORK=0" "T9: Corepack network disabled"
+
+# T10: Empty or absent destinations use the configured role-local ports.
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env10-endpoints"
+printf 'NUCLEUS_ENCODER_URL=\n' > "$ENV"
+apply_hub_env_update "$ENV" "$_TMPDIR" 0 "" 0 fixture-model 18440 18441
+assert_contains "$ENV" "NUCLEUS_ENCODER_URL=http://localhost:18440" "T10: empty encoder uses configured port"
+assert_contains "$ENV" "NUCLEUS_DECODER_URL=http://localhost:18441" "T10: missing decoder uses configured port"
 
 # ---------------------------------------------------------------------------
 # Summary

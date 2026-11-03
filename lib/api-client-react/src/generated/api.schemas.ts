@@ -3928,6 +3928,62 @@ export interface CrmContact {
   updatedAt: string;
 }
 
+export type CrmContactImportInputMode = typeof CrmContactImportInputMode[keyof typeof CrmContactImportInputMode];
+
+
+export const CrmContactImportInputMode = {
+  preview: 'preview',
+  import: 'import',
+} as const;
+
+export interface CrmContactImportInput {
+  /** @maxLength 1048576 */
+  csv: string;
+  mode: CrmContactImportInputMode;
+}
+
+export type CrmContactImportResultMode = typeof CrmContactImportResultMode[keyof typeof CrmContactImportResultMode];
+
+
+export const CrmContactImportResultMode = {
+  preview: 'preview',
+  import: 'import',
+} as const;
+
+export type CrmContactImportResultRowsItemStatus = typeof CrmContactImportResultRowsItemStatus[keyof typeof CrmContactImportResultRowsItemStatus];
+
+
+export const CrmContactImportResultRowsItemStatus = {
+  ready: 'ready',
+  duplicate: 'duplicate',
+  invalid: 'invalid',
+  imported: 'imported',
+} as const;
+
+export type CrmContactImportResultRowsItem = {
+  row: number;
+  name: string;
+  company: string;
+  email: string;
+  status: CrmContactImportResultRowsItemStatus;
+  reason?: string;
+  contactId?: number;
+};
+
+export type CrmContactImportResultSummary = {
+  total: number;
+  ready: number;
+  duplicates: number;
+  invalid: number;
+  imported: number;
+};
+
+export interface CrmContactImportResult {
+  mode: CrmContactImportResultMode;
+  rows: CrmContactImportResultRowsItem[];
+  summary: CrmContactImportResultSummary;
+}
+
 export type CrmContactInputStage = typeof CrmContactInputStage[keyof typeof CrmContactInputStage];
 
 

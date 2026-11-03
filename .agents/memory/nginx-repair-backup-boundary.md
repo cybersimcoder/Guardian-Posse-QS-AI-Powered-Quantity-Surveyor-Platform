@@ -18,6 +18,18 @@ file and verify the entire configuration again before any reload or restart.
 For recovery, preserve rather than delete backups; relocate only explicitly
 identified files after checking their bytes, ownership, and destination.
 
+Empty nginx include files are not, by themselves, configuration faults.
+Do not apply private credential-file nonempty requirements to nginx includes.
+
+**Why:** Native metadata isolated a zero-byte regular include as the only failed
+reader predicate. A diagnostic refusal must not be presented as an nginx fault
+or used to justify permission changes, deletion, or service restart.
+
+**How to apply:** Permit zero-length nginx configuration reads while retaining
+ownership, no-follow, single-link, write-permission, size and stability gates.
+Keep private Hub configuration validation separate. An accepted on-disk read
+still does not prove which configuration a running nginx process has loaded.
+
 ## Mac listener ownership
 
 The operator's native listener check showed nginx owning the API-facing port

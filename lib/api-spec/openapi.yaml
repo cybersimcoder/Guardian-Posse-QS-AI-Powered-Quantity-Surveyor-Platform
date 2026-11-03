@@ -2357,6 +2357,34 @@ paths:
               schema:
                 $ref: "#/components/schemas/CrmContact"
 
+  /crm/contacts/import:
+    post:
+      operationId: importCrmContactsCsv
+      tags: [crm]
+      summary: Preview or atomically import contacts from CSV under the signed-in session
+      description: Existing records stay unchanged. Duplicate name/company rows are skipped. Conflicting email identities and invalid rows block import. No outreach is sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrmContactImportInput"
+      responses:
+        "200":
+          description: Preview or committed import results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmContactImportResult"
+        "400":
+          description: Invalid CSV or request
+        "401":
+          description: Sign-in required
+        "422":
+          description: Invalid rows prevent all writes
+        "500":
+          description: Transaction failed with no partial batch saved
+
   /crm/contacts/{id}:
     get:
       operationId: getCrmContact
@@ -8259,6 +8287,59 @@ components:
         - tags
         - createdAt
         - updatedAt
+
+    CrmContactImportInput:
+      type: object
+      required: [csv, mode]
+      properties:
+        csv:
+          type: string
+          maxLength: 1048576
+        mode:
+          type: string
+          enum: [preview, import]
+    CrmContactImportResult:
+      type: object
+      required: [mode, rows, summary]
+      properties:
+        mode:
+          type: string
+          enum: [preview, import]
+        rows:
+          type: array
+          items:
+            type: object
+            required: [row, name, company, email, status]
+            properties:
+              row:
+                type: integer
+              name:
+                type: string
+              company:
+                type: string
+              email:
+                type: string
+              status:
+                type: string
+                enum: [ready, duplicate, invalid, imported]
+              reason:
+                type: string
+              contactId:
+                type: integer
+        summary:
+          type: object
+          required: [total, ready, duplicates, invalid, imported]
+          properties:
+            total:
+              type: integer
+            ready:
+              type: integer
+            duplicates:
+              type: integer
+            invalid:
+              type: integer
+            imported:
+              type: integer
 
     CrmContactInput:
       type: object

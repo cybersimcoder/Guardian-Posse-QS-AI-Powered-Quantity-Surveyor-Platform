@@ -7,6 +7,7 @@ import re
 import signal
 import subprocess
 import time
+from l2scope import assert_window
 import uuid
 
 from policy import STATE, audit, bpf, digest, network, read_json, safe_dir, validate
@@ -40,6 +41,8 @@ def free_bytes(root):
 class Capture:
     def __init__(self, policy, root=STATE):
         validate(policy)
+        if policy.get("layer2Scope"):
+            assert_window(policy["layer2Scope"])
         self.root, self.policy = root, policy
         self.policy_hash = digest(policy)
         self.network_due = 0
@@ -63,7 +66,8 @@ class Capture:
                    "engagement": policy["engagement"], "session": folder.name,
                    "captureRelease": Path(__file__).parent.name}
         self.writer = Writer(folder, binding)
-        args = ["/usr/bin/tcpdump", "-nn", "-i", policy["interface"], "-s", "256",
+        args = ["/usr/bin/tcpdump", "-nn", "-i", policy["interface"], "-s",
+                str(policy.get("layer2Scope", {}).get("snapshotBytes", 256)),
                 "-U", "-Z", "root", "-w", "-"]
         if not policy["promiscuous"]:
             args.append("-p")
@@ -112,6 +116,8 @@ class Capture:
         return True
 
     def tick(self):
+        if self.policy.get("layer2Scope"):
+            assert_window(self.policy["layer2Scope"])
         current = read_json(self.root / "active-policy.json")
         if current is None or digest(validate(current)) != self.policy_hash:
             raise ValueError("POLICY_REVOKED_OR_CHANGED")
