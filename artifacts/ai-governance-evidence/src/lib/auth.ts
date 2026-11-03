@@ -114,6 +114,7 @@ export function clearToken(options: { requestClerkSignOut?: boolean } = {}): voi
   try {
     localStorage.removeItem(KEY);
     localStorage.removeItem(LEGACY_KEY);
+    observeHandoff('session-cleared');
     window.dispatchEvent(new CustomEvent('gp-auth-changed'));
     if (options.requestClerkSignOut !== false) {
       window.dispatchEvent(new CustomEvent('gp-auth-signout-request'));

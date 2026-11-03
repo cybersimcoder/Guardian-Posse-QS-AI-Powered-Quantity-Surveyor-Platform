@@ -13,7 +13,7 @@ import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import SignInModal from '@/components/SignInModal';
 import { SessionHandoffDiagnostics } from '@/components/SessionHandoffDiagnostics';
-import { observeHandoff } from '@/lib/sessionHandoffDiagnostics';
+import { observeHandoff, observeProtectedGate } from '@/lib/sessionHandoffDiagnostics';
 import { clerkProxyUrlForEnvironment, ClerkExchangeError, SessionStorageError, clerkExchangeFailureMessage, clearToken, decodeTokenPayload, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken, tokenSecondsUntilExpiry } from '@/lib/auth';
 import { getApiBase } from '@/lib/api';
 
@@ -158,6 +158,10 @@ function ProtectedRoute({ component: Component, clerkSubject, clerkLoaded = true
     (clerkSubject
       ? tokenClaims.source === 'clerk' && tokenClaims.clerkUserId === clerkSubject
       : !clerkMode || tokenClaims.source !== 'clerk');
+  useEffect(() => {
+    observeProtectedGate(validToken ? 'ready' : 'waiting');
+    return () => observeProtectedGate('not-mounted');
+  }, [validToken]);
   if (!validToken) {
     if (deviceOperator) {
       // Shared device gate renews the grant; never show human sign-in here.
@@ -241,9 +245,8 @@ function ClerkSignUpPage() {
   );
 }
 
-function CompletionStatus({ clerkSubject, clerkSdkSubject, clerkLoaded = true, clerkMode = false, signOut }: {
+function CompletionStatus({ clerkSubject, clerkLoaded = true, clerkMode = false, signOut }: {
   clerkSubject?: string;
-  clerkSdkSubject?: string;
   clerkLoaded?: boolean;
   clerkMode?: boolean;
   signOut?: () => void;
@@ -338,7 +341,6 @@ function CompletionStatus({ clerkSubject, clerkSdkSubject, clerkLoaded = true, c
         else clearToken();
         setLocation('/', { replace: true });
       }} className="rounded border border-border px-4 py-2 text-sm">Sign out</button>
-      {clerkMode && <SessionHandoffDiagnostics loaded={clerkLoaded} subject={clerkSubject} sdkSubject={clerkSdkSubject} />}
     </main>
   );
 }
@@ -347,7 +349,7 @@ function ClerkCompletionPage() {
   const { user, isLoaded } = useUser();
   const clerk = useClerk();
   const { signOut } = clerk;
-  return <CompletionStatus clerkSubject={user?.id} clerkSdkSubject={clerk.user?.id} clerkLoaded={isLoaded} clerkMode signOut={() => {
+  return <CompletionStatus clerkSubject={user?.id} clerkLoaded={isLoaded} clerkMode signOut={() => {
     clearToken({ requestClerkSignOut: false });
     void signOut({ redirectUrl: basePath || '/' });
   }} />;
@@ -522,9 +524,11 @@ function ClerkAuthLifecycle() {
       observedClerkUserIdRef.current = userId;
       currentClerkUserIdRef.current = userId;
       if (previousUserIdRef.current !== undefined && previousUserIdRef.current !== userId) {
+        observeHandoff('sdk-account-transition');
         queryClient.clear();
         clearClerkSessionFailure();
         exchangeGenerationRef.current += 1;
+        if (exchangeAbortControllerRef.current) observeHandoff('exchange-cancelled');
         exchangeAbortControllerRef.current?.abort();
         exchangeAbortControllerRef.current = null;
         clearToken({ requestClerkSignOut: false });
@@ -607,7 +611,6 @@ function ClerkAuthLifecycle() {
         return;
       }
       exchangeInFlight = true;
-      observeHandoff('requesting-clerk-credential');
       retriesStopped = false;
       const requestGeneration = ++exchangeGenerationRef.current;
       const requestController = new AbortController();
@@ -624,6 +627,7 @@ function ClerkAuthLifecycle() {
         // Storage can be denied in an embedded/private browser. Keep cleanup
         // inside the bounded failure path, not before its try/finally.
         clearToken({ requestClerkSignOut: false });
+        observeHandoff('requesting-clerk-credential');
         const token = await exchangeClerkSession(
           getApiBase(), requestController.signal, () => getClerkTokenRef.current({ skipCache: true }),
         );
@@ -799,6 +803,21 @@ const clerkAppearance = {
   },
 };
 
+/** Keep observations mounted while callback and protected routes replace each other. */
+function ClerkHandoffMonitor() {
+  const { user, isLoaded } = useUser();
+  const clerk = useClerk();
+  const [location] = useLocation();
+  if (!user?.id) return null;
+  const page = location === '/auth/complete' ? 'completion'
+    : location === '/dashboard' ? 'dashboard' : 'other';
+  return (
+    <aside aria-label="Sign-in diagnostics" className="fixed bottom-3 right-3 left-3 z-[70] ml-auto max-w-md rounded bg-card shadow-xl">
+      <SessionHandoffDiagnostics loaded={isLoaded} subject={user.id} sdkSubject={clerk.user?.id} page={page} />
+    </aside>
+  );
+}
+
 function ClerkRoutes() {
   const [, setLocation] = useLocation();
   return (
@@ -825,6 +844,7 @@ function ClerkRoutes() {
         <Route path="/sign-up/*?" component={ClerkSignUpPage} />
         <Route><Router clerkMode /></Route>
       </Switch>
+      <ClerkHandoffMonitor />
       <Toaster />
     </ClerkProvider>
   );

@@ -164,7 +164,7 @@ describe('configured Clerk routes', () => {
     render(<App />);
     expect(screen.getByText('Waiting for a verified API session for your signed-in account.')).toBeTruthy();
     const diagnostics = screen.getByTestId('session-handoff-diagnostics').textContent ?? '';
-    expect(diagnostics).toContain('handoff-D1');
+    expect(diagnostics).toContain('handoff-D2');
     expect(diagnostics).toContain('identity-reconciliation-deferred');
     expect(diagnostics).not.toContain(userId);
     expect(diagnostics).not.toContain('clerk-sdk-session-credential');
@@ -197,6 +197,35 @@ describe('configured Clerk routes', () => {
     expect(clerkState.getToken).not.toHaveBeenCalled();
     expect(localStorage.getItem('gp_session_token')).toBeNull();
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
+  }, 15_000);
+
+  it('keeps diagnostics across completion navigation and subsequent protected session loss', async () => {
+    const userId = 'navigation_diagnostic_actor';
+    clerkState.user = { id: userId };
+    let finish!: (response: unknown) => void;
+    const fetchMock = vi.fn().mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
+      .mockImplementation(() => new Promise(() => {}));
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    render(<App />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const panel = screen.getByTestId('session-handoff-diagnostics');
+    await act(async () => {
+      finish({ ok: true, status: 200, json: async () => ({ token: tokenForUser(userId) }) });
+    });
+    expect(await screen.findByTestId('auth-protected-ready')).toBeTruthy();
+    expect(screen.getByTestId('session-handoff-diagnostics')).toBe(panel);
+    expect(panel.textContent).toContain('"page": "dashboard"');
+    expect(panel.textContent).toContain('"protectedGate": "ready"');
+    const { clearToken } = await import('./lib/auth');
+    act(() => clearToken({ requestClerkSignOut: false }));
+    await waitFor(() => expect(panel.textContent).toContain('"protectedGate": "waiting"'));
+    expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
+    expect(screen.getByTestId('session-handoff-diagnostics')).toBe(panel);
+    expect(panel.textContent).toContain('session-cleared');
+    expect(panel.textContent).not.toContain(userId);
   }, 15_000);
 
   it('recovers when Clerk clears and restores the same account during an in-flight exchange', async () => {

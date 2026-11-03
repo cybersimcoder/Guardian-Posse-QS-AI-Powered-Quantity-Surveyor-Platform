@@ -11,6 +11,8 @@ export type HandoffStage =
   | 'requesting-api-session'
   | 'api-response'
   | 'session-stored'
+  | 'session-cleared'
+  | 'sdk-account-transition'
   | 'retry-scheduled'
   | 'exchange-failed'
   | 'exchange-cancelled';
@@ -21,6 +23,7 @@ type Observation = {
   cancellations: number;
   completionMounts: number;
   httpStatus: number | null;
+  protectedGate: 'not-mounted' | 'waiting' | 'ready';
   history: readonly string[];
 };
 
@@ -28,7 +31,7 @@ const epoch = Date.now();
 const subscribers = new Set<() => void>();
 let observation: Observation = {
   stage: 'app-loaded', attempts: 0, cancellations: 0,
-  completionMounts: 0, httpStatus: null, history: [],
+  completionMounts: 0, httpStatus: null, protectedGate: 'not-mounted', history: [],
 };
 
 function publish(next: Observation) {
@@ -50,6 +53,10 @@ export function observeHandoff(stage: HandoffStage, httpStatus?: number) {
 
 export function observeCompletionMount() {
   publish({ ...observation, completionMounts: observation.completionMounts + 1 });
+}
+
+export function observeProtectedGate(protectedGate: Observation['protectedGate']) {
+  if (observation.protectedGate !== protectedGate) publish({ ...observation, protectedGate });
 }
 
 export function readHandoffDiagnostics() { return observation; }

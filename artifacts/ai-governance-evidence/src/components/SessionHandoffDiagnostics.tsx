@@ -7,10 +7,11 @@ import {
 } from '@/lib/sessionHandoffDiagnostics';
 
 /** Safe enough to screenshot: no tokens, account IDs, emails, or roles. */
-export function SessionHandoffDiagnostics({ loaded, subject, sdkSubject }: {
+export function SessionHandoffDiagnostics({ loaded, subject, sdkSubject, page }: {
   loaded: boolean;
   subject?: string;
   sdkSubject?: string;
+  page: 'completion' | 'dashboard' | 'other';
 }) {
   const state = useSyncExternalStore(subscribeHandoffDiagnostics, readHandoffDiagnostics);
   const [seconds, setSeconds] = useState(0);
@@ -23,7 +24,9 @@ export function SessionHandoffDiagnostics({ loaded, subject, sdkSubject }: {
   const token = getToken();
   const claims = token ? decodeTokenPayload(token) : null;
   const report = {
-    check: 'handoff-D1',
+    check: 'handoff-D2',
+    page,
+    protectedGate: state.protectedGate,
     environment: import.meta.env.DEV ? 'development' : 'production',
     screenSeconds: seconds,
     stage: state.stage,
@@ -42,7 +45,7 @@ export function SessionHandoffDiagnostics({ loaded, subject, sdkSubject }: {
   };
   return (
     <details open className="w-full max-w-md rounded border border-border p-3 text-left text-xs text-muted-foreground">
-      <summary className="cursor-pointer font-semibold">Sign-in diagnostics D1</summary>
+      <summary className="cursor-pointer font-semibold">Sign-in diagnostics D2</summary>
       <pre data-testid="session-handoff-diagnostics" className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words">
         {JSON.stringify(report, null, 2)}
       </pre>

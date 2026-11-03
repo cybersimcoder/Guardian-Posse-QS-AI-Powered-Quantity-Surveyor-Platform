@@ -14,7 +14,7 @@ describe('credential-free sign-in observations', () => {
       attempts: 1, cancellations: 1, completionMounts: 1, httpStatus: 401,
     });
     expect(Object.keys(diagnostics.readHandoffDiagnostics()).sort()).toEqual([
-      'attempts', 'cancellations', 'completionMounts', 'history', 'httpStatus', 'stage',
+      'attempts', 'cancellations', 'completionMounts', 'history', 'httpStatus', 'protectedGate', 'stage',
     ]);
   });
 
