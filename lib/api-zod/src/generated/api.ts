@@ -9,6 +9,26 @@ import * as zod from 'zod';
 
 
 /**
+ * Authenticated, atomic and retry-safe reconciliation of at most 1000 retained interactions. Preserves existing CRM fields and convention history; ambiguous identity matches require review. Does not imply verified identity or completed outreach.
+ * @summary Sync named saved convention attendees into the shared CRM
+ */
+export const SyncConventionContactsParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const SyncConventionContactsResponse = zod.object({
+  "ok": zod.boolean(),
+  "summary": zod.object({
+  "created": zod.int(),
+  "updated": zod.int(),
+  "unchanged": zod.int(),
+  "skipped": zod.int(),
+  "needs_review": zod.int()
+})
+})
+
+
+/**
  * Authenticated CRM access. Reads only the connected Calendly user's calendar. Active bookings do not establish attendance. Cancellation and rescheduling remain managed in Calendly.
  * @summary Read the workspace Calendly schedule without modifying CRM logs
  */

@@ -48,6 +48,19 @@ that a prior live import succeeded or that records were deleted.
 preserving the six review flags and source notes. Do not substitute development
 contacts or treat the separate Mac schema failure as evidence of hosted loss.
 
+## Convention-to-Contacts workflow
+
+Named Convention Tracker entries belong in the shared Contacts registry as well
+as the retained event history. Historical entries need an explicit reconciliation
+path, not a claim that they were already imported.
+
+**Why:** On 2026-11-03 the operator requested that contacts entered through
+Convention Tracker update Contacts too.
+
+**How to apply:** Preserve event receipts and existing CRM data, flag ambiguous
+identity matches rather than silently merging, and distinguish preview/test
+results from actual hosted or Mac installation writes.
+
 ## ETEBA admin sharing
 
 The ETEBA contacts must be shared among the CRM admins, not private to the

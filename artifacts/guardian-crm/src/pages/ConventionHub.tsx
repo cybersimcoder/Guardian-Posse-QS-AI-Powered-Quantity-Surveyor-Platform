@@ -10,6 +10,10 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { getListCrmContactsQueryKey } from "@workspace/api-client-react";
+import { Link } from "wouter";
+import { crmFetch } from "@/lib/crm-api";
 import {
   MapPin, Calendar, Zap, Users, Star, Shield, Activity,
   ChevronRight, Loader2, Plus, CheckCircle2, Hash,
@@ -80,6 +84,7 @@ interface LogResult {
   governor: { score: number; classification: string };
   nucleus: { receiptId: string; payloadHash: string };
   chain: { position: number; hash: string; prevHash: string | null };
+  crmContact?: { status: string; contactId: number | null };
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -264,7 +269,7 @@ function LogModal({
   const submit = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API()}/trips/${tripId}/interactions`, {
+      const res = await crmFetch(`${API()}/trips/${tripId}/interactions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...form, interestAreas: form.interestAreas.join(",") }),
@@ -447,6 +452,27 @@ function LogModal({
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function ConventionHub() {
+  const queryClient = useQueryClient();
+  const [syncing, setSyncing] = useState(false);
+  const [syncMessage, setSyncMessage] = useState("");
+  const [syncError, setSyncError] = useState("");
+  const syncSavedContacts = async () => {
+    setSyncing(true);
+    setSyncError("");
+    setSyncMessage("");
+    try {
+      const res = await crmFetch(`${API()}/trips/${activeTripId}/sync-contacts`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok || !data.ok || !data.summary) throw new Error(data.error ?? "Contacts sync failed.");
+      const s = data.summary;
+      setSyncMessage(`Contacts: ${s.created} created, ${s.updated} updated, ${s.unchanged} already synced, ${s.skipped} unnamed, ${s.needs_review} need review.`);
+      await queryClient.invalidateQueries({ queryKey: getListCrmContactsQueryKey() });
+    } catch (error) {
+      setSyncError(error instanceof Error ? error.message : "Contacts sync failed.");
+    } finally {
+      setSyncing(false);
+    }
+  };
   const [trips, setTrips] = useState<Trip[]>([]);
   const [activeTripId, setActiveTripId] = useState("doe-oct-2026");
   const [tripDetail, setTripDetail] = useState<{ trip: Trip; stats: TripStats } | null>(null);
@@ -506,6 +532,13 @@ export default function ConventionHub() {
 
   const handleLogSuccess = (r: LogResult) => {
     setLastReceipt(r);
+    void queryClient.invalidateQueries({ queryKey: getListCrmContactsQueryKey() });
+    setSyncMessage(r.crmContact?.contactId != null
+      ? `Contact ${r.crmContact.status} in Contacts. Existing CRM details were preserved; convention details are in the contact notes.`
+      : "");
+    setSyncError(r.crmContact?.status === "needs_review"
+      ? "Interaction saved. The Contacts match needs review; no contact was merged."
+      : r.crmContact?.status === "skipped" ? "Interaction saved without a Contacts record because no attendee name was supplied." : "");
     setShowModal(false);
     loadDetail(activeTripId);
     loadTrips();
@@ -518,6 +551,11 @@ export default function ConventionHub() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {loadError && <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">{loadError}</div>}
+      {syncMessage && <div role="status" className="text-sm text-emerald-300">{syncMessage}</div>}
+      {syncError && <div role="alert" className="text-sm text-amber-300">{syncError}</div>}
+      {lastReceipt?.crmContact?.contactId != null && (
+        <Link href={`/contacts/${lastReceipt.crmContact.contactId}`} className="text-sm text-primary underline">Open contact</Link>
+      )}
       {/* ── Page header ─────────────────────────────────────────────────── */}
       <div className="flex items-start justify-between">
         <div>
@@ -532,6 +570,10 @@ export default function ConventionHub() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <button onClick={syncSavedContacts} disabled={syncing || !trip}
+            className="text-xs px-3 py-2 rounded-lg border border-border disabled:opacity-50">
+            {syncing ? "Syncing contacts…" : "Sync saved contacts"}
+          </button>
           {trips.length > 1 && (
             <select
               value={activeTripId}

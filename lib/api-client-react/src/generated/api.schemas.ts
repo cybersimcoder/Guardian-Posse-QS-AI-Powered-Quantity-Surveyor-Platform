@@ -5,6 +5,20 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type CrmContactsCsvInputMode = typeof CrmContactsCsvInputMode[keyof typeof CrmContactsCsvInputMode];
+
+
+export const CrmContactsCsvInputMode = {
+  preview: 'preview',
+  import: 'import',
+} as const;
+
+export interface CrmContactsCsvInput {
+  /** @maxLength 1048576 */
+  csv: string;
+  mode: CrmContactsCsvInputMode;
+}
+
 export type CalendlyMeetingPageStatus = typeof CalendlyMeetingPageStatus[keyof typeof CalendlyMeetingPageStatus];
 
 
@@ -6022,6 +6036,19 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  */
 export type GeospatialGovernanceSignatureParameter = string;
 
+export type SyncConventionContacts200Summary = {
+  created: number;
+  updated: number;
+  unchanged: number;
+  skipped: number;
+  needs_review: number;
+};
+
+export type SyncConventionContacts200 = {
+  ok: boolean;
+  summary: SyncConventionContacts200Summary;
+};
+
 export type ListCalendlyMeetingsParams = {
 from?: string;
 to?: string;
@@ -6472,20 +6499,6 @@ limit?: number;
 export type ListCrmContactsParams = {
 stage?: string;
 search?: string;
-};
-
-export type ImportCrmContactsCsvBodyMode = typeof ImportCrmContactsCsvBodyMode[keyof typeof ImportCrmContactsCsvBodyMode];
-
-
-export const ImportCrmContactsCsvBodyMode = {
-  preview: 'preview',
-  import: 'import',
-} as const;
-
-export type ImportCrmContactsCsvBody = {
-  /** @maxLength 1048576 */
-  csv: string;
-  mode: ImportCrmContactsCsvBodyMode;
 };
 
 export type ListCrmDealsParams = {

@@ -6,10 +6,10 @@
  * OpenAPI spec version: 0.2.0
  */
 
-export type ImportCrmContactsCsvBodyMode = typeof ImportCrmContactsCsvBodyMode[keyof typeof ImportCrmContactsCsvBodyMode];
+export type CrmContactsCsvInputMode = typeof CrmContactsCsvInputMode[keyof typeof CrmContactsCsvInputMode];
 
 
-export const ImportCrmContactsCsvBodyMode = {
+export const CrmContactsCsvInputMode = {
   preview: 'preview',
   import: 'import',
 } as const;

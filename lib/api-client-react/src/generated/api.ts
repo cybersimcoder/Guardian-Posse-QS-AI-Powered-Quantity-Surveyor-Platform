@@ -68,6 +68,7 @@ import type {
   CrmContactImportResult,
   CrmContactInput,
   CrmContactUpdate,
+  CrmContactsCsvInput,
   CrmDashboard,
   CrmDeal,
   CrmDealInput,
@@ -160,7 +161,6 @@ import type {
   HubLearningPackReply,
   HubLearningReviewRequest,
   HubLearningStageRequest,
-  ImportCrmContactsCsvBody,
   ImportFpeFileBody,
   IntakeRecruitingReceivedApplication200,
   IntakeRecruitingReceivedApplicationBody,
@@ -270,6 +270,7 @@ import type {
   StatisticalTestResult,
   StitchJob,
   StitchRequest,
+  SyncConventionContacts200,
   UnauthorizedResponse,
   UploadRecruitingCandidateResume200,
   UploadRecruitingCandidateResumeBody,
@@ -315,6 +316,79 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getSyncConventionContactsUrl = (id: string,) => {
+
+
+
+
+  return `/api/convention/trips/${id}/sync-contacts`
+}
+
+/**
+ * Authenticated, atomic and retry-safe reconciliation of at most 1000 retained interactions. Preserves existing CRM fields and convention history; ambiguous identity matches require review. Does not imply verified identity or completed outreach.
+ * @summary Sync named saved convention attendees into the shared CRM
+ */
+export const syncConventionContacts = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<SyncConventionContacts200> => {
+
+  return customFetch<SyncConventionContacts200>(getSyncConventionContactsUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSyncConventionContactsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncConventionContacts>>, TError,SyncConventionContactsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof syncConventionContacts>>, TError,SyncConventionContactsMutationVariables, TContext> => {
+
+const mutationKey = ['syncConventionContacts'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof syncConventionContacts>>, SyncConventionContactsMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  syncConventionContacts(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SyncConventionContactsMutationResult = NonNullable<Awaited<ReturnType<typeof syncConventionContacts>>>
+
+    export type SyncConventionContactsMutationError = ErrorType<void>
+    export type SyncConventionContactsMutationVariables = {id: string}
+
+    /**
+ * @summary Sync named saved convention attendees into the shared CRM
+ */
+export const useSyncConventionContacts = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncConventionContacts>>, TError,SyncConventionContactsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof syncConventionContacts>>,
+        TError,
+        SyncConventionContactsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSyncConventionContactsMutationOptions(options));
+    }
 
 export const getListCalendlyMeetingsUrl = (params?: ListCalendlyMeetingsParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -8450,7 +8524,7 @@ export const getImportCrmContactsCsvUrl = () => {
  * Existing records stay unchanged. Duplicate name/company rows are skipped. Conflicting email identities and invalid rows block import. No outreach is sent.
  * @summary Preview or atomically import contacts from CSV under the signed-in session
  */
-export const importCrmContactsCsv = async (importCrmContactsCsvBody: ImportCrmContactsCsvBody, options?: Parameters<typeof customFetch>[1]): Promise<CrmContactImportResult> => {
+export const importCrmContactsCsv = async (crmContactsCsvInput: CrmContactsCsvInput, options?: Parameters<typeof customFetch>[1]): Promise<CrmContactImportResult> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -8463,7 +8537,7 @@ return customFetch<CrmContactImportResult>(getImportCrmContactsCsvUrl(),
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(importCrmContactsCsvBody)
+    body: JSON.stringify(crmContactsCsvInput)
   }
 );}
 
@@ -8499,9 +8573,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type ImportCrmContactsCsvMutationResult = NonNullable<Awaited<ReturnType<typeof importCrmContactsCsv>>>
-    export type ImportCrmContactsCsvMutationBody = BodyType<ImportCrmContactsCsvBody>
+    export type ImportCrmContactsCsvMutationBody = BodyType<CrmContactsCsvInput>
     export type ImportCrmContactsCsvMutationError = ErrorType<void>
-    export type ImportCrmContactsCsvMutationVariables = {data: BodyType<ImportCrmContactsCsvBody>}
+    export type ImportCrmContactsCsvMutationVariables = {data: BodyType<CrmContactsCsvInput>}
 
     /**
  * @summary Preview or atomically import contacts from CSV under the signed-in session

@@ -28,6 +28,8 @@ import { eq, desc, count, sql } from "drizzle-orm";
 import { createId } from "@paralleldrive/cuid2";
 import crypto from "crypto";
 import { ETEBA_TRIP, etebaCorrection } from "../services/etebaConference.js";
+import { getUserEmail, requireAuth } from "../middleware/security.js";
+import { syncConventionContact } from "../services/conventionCrmContact.js";
 
 const router = Router();
 
@@ -279,7 +281,9 @@ router.get("/trips/:id/interactions", async (req, res) => {
 });
 
 // ── Log interaction (SpiderClaw + Nucleus + CRTA) ─────────────────────────────
-router.post("/trips/:id/interactions", async (req, res) => {
+router.post("/trips/:id/interactions", requireAuth, async (req, res) => {
+  const tripId = req.params.id;
+  if (typeof tripId !== "string") return res.status(400).json({ error: "Invalid trip ID" });
   const {
     interactionType = "contact",
     attendeeName,
@@ -294,6 +298,12 @@ router.post("/trips/:id/interactions", async (req, res) => {
 
   if (attendeePhone != null && (typeof attendeePhone !== "string" || attendeePhone.length > 80))
     return res.status(400).json({ error: "Phone number must be text up to 80 characters." });
+  for (const value of [attendeeName, attendeeOrg, attendeeRole, attendeeEmail, interestAreas, notes]) {
+    if (value != null && (typeof value !== "string" || value.length > 10000))
+      return res.status(400).json({ error: "Attendee fields must be text up to 10,000 characters." });
+  }
+  const actor = getUserEmail(req);
+  if (!actor) return res.status(401).json({ error: "Sign in before saving convention contacts." });
 
   try {
     await ensureTables();
@@ -301,7 +311,7 @@ router.post("/trips/:id/interactions", async (req, res) => {
     const [trip] = await db
       .select()
       .from(conventionTrips)
-      .where(eq(conventionTrips.id, req.params.id))
+      .where(eq(conventionTrips.id, tripId))
       .limit(1);
     if (!trip) return res.status(404).json({ error: "Trip not found" });
 
@@ -328,10 +338,12 @@ router.post("/trips/:id/interactions", async (req, res) => {
     const { receiptId, payloadHash } = nucleusEncode(nucleusPayload);
 
     // 3. Chain position + CRTA hash (link to latest interaction)
-    const latest = await db
+    const result = await db.transaction(async tx => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${tripId}))`);
+    const latest = await tx
       .select()
       .from(conventionInteractions)
-      .where(eq(conventionInteractions.tripId, req.params.id))
+      .where(eq(conventionInteractions.tripId, tripId))
       .orderBy(desc(conventionInteractions.chainPosition))
       .limit(1);
 
@@ -342,7 +354,7 @@ router.post("/trips/:id/interactions", async (req, res) => {
     const crtaReceiptHash = buildCrtaHash(prevHash, id, ts, payloadHash);
 
     // 4. Persist
-    const [interaction] = await db
+    const [interaction] = await tx
       .insert(conventionInteractions)
       .values({
         id,
@@ -366,15 +378,45 @@ router.post("/trips/:id/interactions", async (req, res) => {
       } as NewConventionInteraction)
       .returning();
 
+    const crmContact = await syncConventionContact(tx, interaction, trip.name, actor);
+    return { interaction, crmContact, chainPosition, crtaReceiptHash, prevHash };
+    });
     return res.json({
       ok: true,
-      interaction,
+      interaction: result.interaction,
+      crmContact: result.crmContact,
       governor: { score, classification },
       nucleus: { receiptId, payloadHash },
-      chain: { position: chainPosition, hash: crtaReceiptHash, prevHash },
+      chain: { position: result.chainPosition, hash: result.crtaReceiptHash, prevHash: result.prevHash },
     });
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: "The interaction and Contacts update could not be saved. Neither change was committed. Please retry." });
+  }
+});
+
+router.post("/trips/:id/sync-contacts", requireAuth, async (req, res) => {
+  const tripId = req.params.id;
+  if (typeof tripId !== "string") return res.status(400).json({ error: "Invalid trip ID" });
+  const actor = getUserEmail(req);
+  if (!actor) return res.status(401).json({ error: "Sign in before syncing contacts." });
+  try {
+    const result = await db.transaction(async tx => {
+      const [trip] = await tx.select().from(conventionTrips).where(eq(conventionTrips.id, tripId)).limit(1);
+      if (!trip) return null;
+      const rows = await tx.select().from(conventionInteractions)
+        .where(eq(conventionInteractions.tripId, trip.id)).orderBy(conventionInteractions.chainPosition).limit(1001);
+      if (rows.length > 1000) throw new Error("Batch limit exceeded");
+      const summary: Record<string, number> = { created: 0, updated: 0, unchanged: 0, skipped: 0, needs_review: 0 };
+      for (const row of rows) {
+        const contact = await syncConventionContact(tx, row, trip.name, actor);
+        summary[contact.status]++;
+      }
+      return { ok: true, summary };
+    });
+    if (!result) return res.status(404).json({ error: "Trip not found" });
+    return res.json(result);
+  } catch {
+    return res.status(500).json({ error: "Saved contacts could not be synced. No partial sync was committed." });
   }
 });
 

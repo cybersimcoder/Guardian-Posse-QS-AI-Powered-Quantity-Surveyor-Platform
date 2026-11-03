@@ -48,6 +48,44 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /convention/trips/{id}/sync-contacts:
+    post:
+      operationId: syncConventionContacts
+      tags: [crm]
+      summary: Sync named saved convention attendees into the shared CRM
+      description: Authenticated, atomic and retry-safe reconciliation of at most 1000 retained interactions. Preserves existing CRM fields and convention history; ambiguous identity matches require review. Does not imply verified identity or completed outreach.
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Contacts reconciled; skipped and ambiguous attendees remain in convention history.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, summary]
+                properties:
+                  ok: { type: boolean }
+                  summary:
+                    type: object
+                    required: [created, updated, unchanged, skipped, needs_review]
+                    properties:
+                      created: { type: integer }
+                      updated: { type: integer }
+                      unchanged: { type: integer }
+                      skipped: { type: integer }
+                      needs_review: { type: integer }
+        "401":
+          description: Authentication required.
+        "404":
+          description: Trip not found.
+        "500":
+          description: Transaction rolled back; no partial contact sync was committed.
   /crm/calendly/meetings:
     get:
       operationId: listCalendlyMeetings
@@ -2368,15 +2406,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required: [csv, mode]
-              properties:
-                csv:
-                  type: string
-                  maxLength: 1048576
-                mode:
-                  type: string
-                  enum: [preview, import]
+              $ref: "#/components/schemas/CrmContactsCsvInput"
       responses:
         "200":
           description: Preview or committed import results
@@ -5455,6 +5485,16 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    CrmContactsCsvInput:
+      type: object
+      required: [csv, mode]
+      properties:
+        csv:
+          type: string
+          maxLength: 1048576
+        mode:
+          type: string
+          enum: [preview, import]
     CalendlyMeetingPage:
       type: object
       required: [meetings, nextPageToken, fetchedAt, from, to, status, schedulingUrl, timezone]
