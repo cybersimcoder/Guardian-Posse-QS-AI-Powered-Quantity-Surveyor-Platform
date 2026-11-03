@@ -156,3 +156,15 @@ an unnecessary destructive dependency repair.
 **How to apply:** Keep resolved-path confinement and metadata revalidation;
 make the metadata review mirror the runner's checks. Never replace or chmod a
 normal package link solely because it is a symlink.
+
+An execution diagnostic must preserve bounded, owner-only local output before
+discarding its in-memory buffers, including when no error signature matches.
+
+**Why:** A native API exited unsuccessfully with substantial, fully captured
+stderr, but category-only output concealed the cause and the discarded text
+could not be recovered. An empty recognized-error list is not an error-free run.
+
+**How to apply:** Obtain approval for local retention, protect the log directory
+and files, cap captured bytes, and keep raw logs off chat/cloud by default.
+Preserve unfamiliar errors for authorized local review. A consumed startup
+attempt still requires new execution approval; logging changes do not reset it.
