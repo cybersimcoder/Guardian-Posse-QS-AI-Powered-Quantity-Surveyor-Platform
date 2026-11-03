@@ -222,11 +222,17 @@ Hub supervisor's presence, or infer two active Hub builds from retained folders.
 **Why:** Independent launch-agent definitions can use different Node symlink
 paths while the Hub supervisor remains bound to the intended installation.
 Different symlink names alone do not establish different Node binaries.
+Subsequent native metadata distinguished a Hermes-managed Node from Homebrew
+Node by resolved file identity, and showed the standalone API agent referencing
+the separate `.guardian-posse` deployment layout rather than the Hub checkout.
 
 **How to apply:** Inspect the failed component's loaded definition, candidate
 script arguments and resolved executable identity before proposing cutover.
 Distinguish loader modules from application entrypoints. A missing root-level
 start.sh says nothing about the actual scripts/offline startup paths.
+Treat legacy deployment references separately; do not copy built artifacts
+between layouts or repoint an agent before reviewing service ownership and its
+actual failure.
 
 Existing working-Hub accounts are expected. The operator clarified that their
 historical sign-in used Clerk/SSO, not the offline/platform email-password flow.
