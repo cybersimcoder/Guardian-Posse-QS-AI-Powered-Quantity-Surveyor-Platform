@@ -93,6 +93,21 @@ function prepareApiDiagnostic(deps={}) {
   try{db=new URL(env.DATABASE_URL);}catch{check(false,"DATABASE_URL_INVALID");}
   check(["postgres:","postgresql:"].includes(db.protocol)&&["localhost","127.0.0.1","[::1]"].includes(db.hostname),
     "DATABASE_NOT_EXPLICIT_LOCAL_POSTGRESQL");
+  const databaseIdentityAdjustment={requested:deps.useVerifiedOsUserFallback===true,applied:false,
+    source:"NONE",scope:"DIAGNOSTIC_CHILD_ENVIRONMENT_ONLY"};
+  const verifiedOsUser=()=>{
+    let account;
+    try{account=(deps.userInfo||require("node:os").userInfo)();}catch{check(false,"VERIFIED_OS_USER_UNAVAILABLE");}
+    check(account&&account.uid===uid&&typeof account.username==="string"&&
+      account.username.length>0&&account.username.length<=256&&!/[\x00-\x1f\x7f]/.test(account.username),
+      "VERIFIED_OS_USER_REQUIRES_REVIEW");
+    return account.username;
+  };
+  if(databaseIdentityAdjustment.requested&&!db.username&&
+    !(db.searchParams.getAll("user").at(-1)||"")&&!env.PGUSER&&!env.USER){
+    env.USER=verifiedOsUser();databaseIdentityAdjustment.applied=true;
+    databaseIdentityAdjustment.source="CURRENT_OS_ACCOUNT_VERIFIED_UID";
+  }
   check(!env.BASH_ENV&&!env.ENV,"IMPLICIT_SHELL_HOOK_REQUIRES_REVIEW");
   const binary=name=>{
     for(const dir of env.PATH.split(":")){
@@ -174,6 +189,7 @@ function prepareApiDiagnostic(deps={}) {
     check(source===read("scripts/offline/start.sh")&&config===read(".env.offline",true)&&
       (!packageText||packageText===read("artifacts/api-server/package.json"))&&
       (!sourceEntry||sourceEntry===read("artifacts/api-server/src/index.ts")),"INPUTS_CHANGED");
+    if(databaseIdentityAdjustment.applied)check(verifiedOsUser()===env.USER,"OS_IDENTITY_CHANGED");
     check(binary("node")===command&&same(nodeBefore,fs.statSync(command)),"CONFIGURED_NODE_CHANGED");
     if(command===path.join(home,".hermes/node/bin/node"))protectedParents(command,home,"CONFIGURED_NODE");
     if(cli){protectedParents(cli,root,"LOCAL_TSX_CLI");
@@ -189,7 +205,7 @@ function prepareApiDiagnostic(deps={}) {
         .map(m=>m[1]).join("\0")===blocks.join("\0"),"HUB_JOB_CHANGED");
   };
   recheck();
-  return {home,uid,cwd,command,args,env,branch,recheck};
+  return {home,uid,cwd,command,args,env,branch,recheck,databaseIdentityAdjustment};
 }
 
 function inspectDeclaredApiExecutables(deps={}) {
@@ -275,6 +291,10 @@ async function runBoundedApiDiagnostic(attemptId,deps={}) {
   try{
     const plan=(deps.prepare||prepareApiDiagnostic)(deps);
     out.branch=plan.branch;out.environmentBinding="DECLARED_JOB_AND_LITERAL_FILE_NOT_LIVE_PROCESS_ENVIRONMENT";
+    out.databaseIdentityAdjustment=plan.databaseIdentityAdjustment||{requested:false,applied:false,
+      source:"NONE",scope:"DIAGNOSTIC_CHILD_ENVIRONMENT_ONLY"};
+    if(out.databaseIdentityAdjustment.applied)
+      out.environmentBinding="DECLARED_JOB_AND_LITERAL_FILE_PLUS_VERIFIED_OS_USER_NOT_LIVE_ENVIRONMENT_ATTESTATION";
     out.sourceTrust="KNOWN_STARTER_ONLY_NOT_FULL_DEPENDENCY_ATTESTATION";
     out.packageManagerInvoked=false;out.packageManagerStartupPathTested=false;
     out.stage="EXCLUSIVE_PORT_PROBE";
@@ -361,10 +381,12 @@ async function runBoundedApiDiagnostic(attemptId,deps={}) {
     stdout.fill(0);stderr.fill(0);if(marker!==undefined)try{fs.closeSync(marker);}catch{}
   }
 }
-function nativeCommand(attemptId=require("node:crypto").randomUUID()){
+function nativeCommand(attemptId=require("node:crypto").randomUUID(),options={}){
   return '/usr/bin/env -i HOME="$HOME" PATH="/opt/homebrew/bin:/usr/bin:/bin" /opt/homebrew/bin/node --input-type=commonjs <<\'GP_BOUNDED_API_DIAGNOSTIC\'\n'+
     [classifyHubStartupTail,parseDiagnosticEnv,prepareApiDiagnostic,createPrivateApiOutput,runBoundedApiDiagnostic].map(f=>f.toString()).join("\n")+
-    "\nrunBoundedApiDiagnostic("+JSON.stringify(attemptId)+").then(r=>console.log(JSON.stringify(r,null,2)));\nGP_BOUNDED_API_DIAGNOSTIC\n";
+    "\nrunBoundedApiDiagnostic("+JSON.stringify(attemptId)+","+
+    JSON.stringify({useVerifiedOsUserFallback:options.useVerifiedOsUserFallback===true})+
+    ").then(r=>console.log(JSON.stringify(r,null,2)));\nGP_BOUNDED_API_DIAGNOSTIC\n";
 }
 function inspectApiDevInputMetadata(deps={}){
   const fs=deps.fs||require("node:fs"),path=require("node:path");

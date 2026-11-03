@@ -71,6 +71,54 @@ test("preflight selects verified local API dev leaf without invoking pnpm or cha
   assert.equal(f.calls.some(([tool,args])=>args.includes("install")||tool.includes("psql")),false);
   fs.appendFileSync(f.config,"NEW=private\n");assert.throws(()=>r.recheck(),e=>e.safeCode==="INPUTS_CHANGED");
 });
+test("verified OS USER fallback is opt-in, child-only, and does not rewrite the database URL or config",t=>{
+  const config="PORT=18080\nDATABASE_URL=postgresql://localhost:5432/PRIVATE_DB\n";
+  const f=fixture(t,{config});
+  f.deps.userInfo=()=>({uid:process.getuid(),username:"PRIVATE_OS_ACCOUNT"});
+  assert.equal(f.run().env.USER,undefined);
+  f.deps.useVerifiedOsUserFallback=true;
+  const r=f.run();
+  assert.equal(r.env.USER,"PRIVATE_OS_ACCOUNT");assert.equal(r.env.PGUSER,undefined);
+  assert.equal(r.env.DATABASE_URL,"postgresql://localhost:5432/PRIVATE_DB");
+  assert.deepEqual(r.databaseIdentityAdjustment,{requested:true,applied:true,
+    source:"CURRENT_OS_ACCOUNT_VERIFIED_UID",scope:"DIAGNOSTIC_CHILD_ENVIRONMENT_ONLY"});
+  assert.equal(fs.readFileSync(f.config,"utf8"),config);
+  assert.doesNotMatch(JSON.stringify(r.databaseIdentityAdjustment),/PRIVATE_/);
+});
+test("explicit URL, query, PGUSER and USER identities are never replaced by the OS fallback",t=>{
+  const profiles=[
+    "DATABASE_URL=postgresql://PRIVATE_URI@localhost:5432/PRIVATE_DB\n",
+    "DATABASE_URL='postgresql://localhost:5432/PRIVATE_DB?user=PRIVATE_QUERY'\n",
+    "DATABASE_URL=postgresql://localhost:5432/PRIVATE_DB\nPGUSER=PRIVATE_PGUSER\n",
+    "DATABASE_URL=postgresql://localhost:5432/PRIVATE_DB\nUSER=PRIVATE_USER\n"
+  ];
+  for(const profile of profiles){
+    const f=fixture(t,{config:"PORT=18080\n"+profile});
+    f.deps.useVerifiedOsUserFallback=true;
+    f.deps.userInfo=()=>{throw Error("OS_LOOKUP_MUST_NOT_RUN");};
+    assert.equal(f.run().databaseIdentityAdjustment.applied,false);
+    assert.equal(fs.readFileSync(f.config,"utf8"),"PORT=18080\n"+profile);
+  }
+});
+test("missing or mismatched OS account refuses the fallback without borrowing the shell identity",t=>{
+  const config="PORT=18080\nDATABASE_URL=postgresql://localhost:5432/PRIVATE_DB\n";
+  for(const account of [{uid:process.getuid()+1,username:"PRIVATE_OTHER"},
+    {uid:process.getuid(),username:""},{uid:process.getuid(),username:"PRIVATE\nACCOUNT"}]){
+    const f=fixture(t,{config});f.deps.useVerifiedOsUserFallback=true;f.deps.userInfo=()=>account;
+    assert.throws(()=>f.run(),e=>e.safeCode==="VERIFIED_OS_USER_REQUIRES_REVIEW");
+    assert.equal(fs.readFileSync(f.config,"utf8"),config);
+  }
+  const f=fixture(t,{config});f.deps.useVerifiedOsUserFallback=true;
+  f.deps.userInfo=()=>{throw Error("PRIVATE_OS_FAILURE");};
+  assert.throws(()=>f.run(),e=>e.safeCode==="VERIFIED_OS_USER_UNAVAILABLE"&&!e.message.includes("PRIVATE_OS_FAILURE"));
+});
+test("changed verified OS identity is detected by the final pre-launch recheck",t=>{
+  const f=fixture(t,{config:"PORT=18080\nDATABASE_URL=postgresql://localhost:5432/PRIVATE_DB\n"});
+  let username="PRIVATE_BEFORE";f.deps.useVerifiedOsUserFallback=true;
+  f.deps.userInfo=()=>({uid:process.getuid(),username});
+  const p=f.run();username="PRIVATE_AFTER";
+  assert.throws(()=>p.recheck(),e=>e.safeCode==="OS_IDENTITY_CHANGED");
+});
 test("preflight refuses changed starter, remote database, existing listener and existing API",t=>{
   const a=fixture(t);fs.appendFileSync(path.join(a.root,"scripts/offline/start.sh"),"# changed\n");
   assert.throws(()=>a.run(),e=>e.safeCode==="INSTALLED_STARTER_CHANGED");
@@ -293,4 +341,13 @@ test("exact delivered command is parseable and refuses unsupported hosts before 
   await vm.runInNewContext(script,{require,process,Buffer,URL,console:{log:v=>logs.push(v)}});
   const r=JSON.parse(logs[0]);assert.equal(r.reason,"NATIVE_MAC_USER_REQUIRED");assert.equal(r.apiLaunchAttempted,false);
   assert.doesNotMatch(command,/base64|gunzip|shell:\s*true|source "\$|spawnSync\([^)]*install/);
+});
+test("opt-in native fallback command is self-contained and explicitly binds the approved profile",async()=>{
+  const command=nativeCommand(id,{useVerifiedOsUserFallback:true}),logs=[];
+  assert.match(command,/"useVerifiedOsUserFallback":true/);
+  const script=command.slice(command.indexOf("\n")+1,command.lastIndexOf("GP_BOUNDED_API_DIAGNOSTIC"));
+  new vm.Script(script);
+  await vm.runInNewContext(script,{require,process,Buffer,URL,console:{log:v=>logs.push(v)}});
+  assert.equal(JSON.parse(logs[0]).reason,"NATIVE_MAC_USER_REQUIRED");
+  assert.equal(JSON.parse(logs[0]).apiLaunchAttempted,false);
 });

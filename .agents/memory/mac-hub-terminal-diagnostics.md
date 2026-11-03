@@ -179,11 +179,16 @@ in response to a failure from a deliberately isolated diagnostic environment.
 USER-based default. LOGNAME alone does not supply that default. The earlier
 read-only native database probe explicitly used the OS account when the URL
 omitted a username; that probe can succeed while an isolated Node environment
-has no username. This is a demonstrated diagnostic risk, not proof of the normal
-Hub's live environment or of its final exit cause.
+has no username. Native presence-only review confirmed this omission with an
+available OS account. It does not attest the normal Hub's live environment or
+prove the final exit cause.
 
 **How to apply:** Inspect presence and precedence without printing values or
 connecting. Preserve explicit database identities, never borrow cloud secrets
 or the entire interactive environment, and obtain approval before another
 startup. Do not repair roles/passwords merely to compensate for a probe's
 missing OS identity.
+Any OS-user fallback must be explicitly opted into for the diagnostic child,
+derived from the current UID-verified OS account, and separately reported.
+Preserve explicit URL/query, PGUSER and USER identities; do not persist this
+diagnostic correction into the installed service without separate authority.
