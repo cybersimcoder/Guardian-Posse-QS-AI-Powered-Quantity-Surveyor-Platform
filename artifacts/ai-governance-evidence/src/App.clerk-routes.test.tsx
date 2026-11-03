@@ -6,6 +6,8 @@ const clerkState = vi.hoisted(() => ({
   providerProps: null as Record<string, unknown> | null,
   user: null as { id: string } | null,
   isLoaded: true,
+  sdkUser: undefined as { id: string } | null | undefined,
+  initialListenerUser: undefined as { id: string } | null | undefined,
   listener: null as ((state: { user: { id: string } | null }) => void) | null,
   getToken: vi.fn<(options?: { skipCache?: boolean }) => Promise<string | null>>(),
 }));
@@ -13,6 +15,23 @@ const clerkState = vi.hoisted(() => ({
 vi.mock('@clerk/react', async () => {
   const ReactModule = await import('react');
   const WouterModule = await import('wouter');
+  const clerk = {
+    get user() { return clerkState.sdkUser === undefined ? clerkState.user : clerkState.sdkUser; },
+    addListener: (callback: (state: { user: { id: string } | null }) => void) => {
+      const emit = (state: { user: { id: string } | null }) => {
+        clerkState.sdkUser = state.user;
+        callback(state);
+      };
+      clerkState.listener = emit;
+      if (clerkState.initialListenerUser !== undefined) {
+        callback({ user: clerkState.initialListenerUser });
+      }
+      return () => {
+        if (clerkState.listener === emit) clerkState.listener = null;
+      };
+    },
+    signOut: vi.fn(),
+  };
   return {
     ClerkProvider: ({ children, ...props }: { children: React.ReactNode } & Record<string, unknown>) => {
       clerkState.providerProps = props;
@@ -38,15 +57,7 @@ vi.mock('@clerk/react', async () => {
         'data-force-redirect': props.forceRedirectUrl,
         'data-fallback-redirect': props.fallbackRedirectUrl,
       }, 'Clerk sign-up UI'),
-    useClerk: () => ({
-      addListener: (callback: (state: { user: { id: string } | null }) => void) => {
-        clerkState.listener = callback;
-        return () => {
-          if (clerkState.listener === callback) clerkState.listener = null;
-        };
-      },
-      signOut: vi.fn(),
-    }),
+    useClerk: () => clerk,
     useUser: () => ({ user: clerkState.user, isLoaded: clerkState.isLoaded }),
     useAuth: () => ({ getToken: clerkState.getToken }),
   };
@@ -75,6 +86,8 @@ beforeEach(() => {
   clerkState.providerProps = null;
   clerkState.user = null;
   clerkState.isLoaded = true;
+  clerkState.sdkUser = undefined;
+  clerkState.initialListenerUser = undefined;
   clerkState.listener = null;
   clerkState.getToken.mockReset().mockResolvedValue('clerk-sdk-session-credential');
 });
@@ -114,6 +127,73 @@ function expiredOfflineToken(): string {
 }
 
 describe('configured Clerk routes', () => {
+  it('starts the handoff when Clerk has advanced beyond the initial listener snapshot', async () => {
+    const userId = 'listener_snapshot_actor';
+    clerkState.isLoaded = false;
+    clerkState.initialListenerUser = null;
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true, json: async () => ({ token: tokenForUser(userId) }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    const view = render(<App />);
+    // The SDK's live account and React hook advance before this subscriber
+    // receives a new notification. Its earlier null snapshot must not latch.
+    clerkState.initialListenerUser = undefined;
+    clerkState.user = { id: userId };
+    clerkState.isLoaded = true;
+    view.rerender(<App />);
+    expect(await screen.findByTestId('auth-protected-ready')).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  }, 15_000);
+
+  it('lets Retry session restart a handoff whose identity reconciliation was deferred', async () => {
+    const userId = 'deferred_retry_actor';
+    clerkState.user = { id: userId };
+    clerkState.initialListenerUser = null;
+    clerkState.sdkUser = null;
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true, json: async () => ({ token: tokenForUser(userId) }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    render(<App />);
+    expect(screen.getByText('Waiting for a verified API session for your signed-in account.')).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+    clerkState.initialListenerUser = undefined;
+    clerkState.sdkUser = { id: userId };
+    fireEvent.click(screen.getByRole('button', { name: 'Retry session' }));
+    expect(await screen.findByTestId('auth-protected-ready')).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  }, 15_000);
+
+  it('bounds a deferred handoff and never exchanges a stale rendered account on retry', async () => {
+    const userId = 'stale_render_actor';
+    clerkState.user = { id: userId };
+    clerkState.initialListenerUser = null;
+    clerkState.sdkUser = null;
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    render(<App />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+    expect(screen.getByRole('heading', { name: 'Could not finish sign-in' })).toBeTruthy();
+    expect(screen.getAllByRole('alert').some(element =>
+      /handoff did not complete/i.test(element.textContent ?? ''))).toBe(true);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Retry session' })[0]);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(clerkState.getToken).not.toHaveBeenCalled();
+    expect(localStorage.getItem('gp_session_token')).toBeNull();
+    expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
+  }, 15_000);
+
   it('recovers when Clerk clears and restores the same account during an in-flight exchange', async () => {
     const userId = 'batched_identity_actor';
     clerkState.user = { id: userId };

@@ -7,11 +7,17 @@ Identity transitions must invalidate and re-arm exchanges independently of the f
 
 **Why:** React can batch an account disappearing and returning into an unchanged final subject.
 Cancelling its pending exchange without re-arming its lifecycle can leave completion waiting forever.
-The SDK can also notify a new identity before React's account hook catches up.
+The SDK can notify a new identity before React's account hook catches up; an
+earlier listener snapshot can also lag the hook. Neither snapshot alone is
+always the newest one.
 
-**How to apply:** Reconcile every observed identity transition, reject stale hook snapshots and late
-responses, and preserve intentional sign-out through same-account notification bounces. Do not grant
-access merely to end a spinner; the API must still verify the active account.
+**How to apply:** Resolve listener/hook disagreement against Clerk's current live
+resource, reject stale hook snapshots and late responses, and preserve intentional
+sign-out through same-account notification bounces. Retry must remain subscribed
+even if identity reconciliation exits before starting an exchange; active exchanges
+still own their cooldown. Bound waits before requests start as well as requests
+themselves. Do not grant access merely to end a spinner; the API must still verify
+the active account.
 
 An API-session wrapper for a verified Clerk login must retain the canonical server-verified Clerk subject. A verified email and a Clerk user ID are not interchangeable account keys.
 

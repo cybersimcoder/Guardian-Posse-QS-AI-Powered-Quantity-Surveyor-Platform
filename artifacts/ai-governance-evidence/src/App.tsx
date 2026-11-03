@@ -263,6 +263,8 @@ function CompletionStatus({ clerkSubject, clerkLoaded = true, clerkMode = false,
     window.addEventListener('gp-auth-changed', syncToken);
     window.addEventListener('gp-auth-session-error', sessionError);
     window.addEventListener('gp-auth-session-status', sessionError);
+    // The lifecycle may have written the session between render and subscription.
+    syncToken();
     return () => {
       window.removeEventListener('gp-auth-changed', syncToken);
       window.removeEventListener('gp-auth-session-error', sessionError);
@@ -287,6 +289,17 @@ function CompletionStatus({ clerkSubject, clerkLoaded = true, clerkMode = false,
   useEffect(() => {
     if (verified) setLocation('/dashboard', { replace: true });
   }, [verified, setLocation]);
+
+  useEffect(() => {
+    if (!clerkMode || !clerkLoaded || !clerkSubject || verified || error) return;
+    // Also bound waits before an exchange starts (identity reconciliation), not
+    // only the request itself. This state must never be an indefinite spinner.
+    const timer = window.setTimeout(() => {
+      retainClerkSessionFailure(clerkSubject,
+        'The verified session handoff did not complete. Retry the session, or sign out and sign in again.');
+    }, 20_000);
+    return () => window.clearTimeout(timer);
+  }, [clerkMode, clerkLoaded, clerkSubject, verified, error]);
 
   if (verified) return <div role="status">Opening your verified dashboard…</div>;
   if (signedOutWithoutSession) {
@@ -461,7 +474,10 @@ function ClerkSessionNotice() {
 
 /** Keep user-scoped API sessions and React Query data bound to one Clerk subject. */
 function ClerkAuthLifecycle() {
-  const { addListener, signOut } = useClerk();
+  const clerk = useClerk();
+  const { addListener, signOut } = clerk;
+  const clerkRef = useRef(clerk);
+  clerkRef.current = clerk;
   const { getToken: getClerkToken } = useAuth();
   const getClerkTokenRef = useRef(getClerkToken);
   getClerkTokenRef.current = getClerkToken;
@@ -476,6 +492,23 @@ function ClerkAuthLifecycle() {
   const exchangeAbortControllerRef = useRef<AbortController | null>(null);
   const clerkSessionTokenRef = useRef<string | null>(null);
   const signOutRequestedRef = useRef(false);
+  const retryHandlerRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const retry = () => {
+      if (signOutRequestedRef.current) return;
+      if (retryHandlerRef.current) {
+        // An active lifecycle owns its cooldown and in-flight deduplication.
+        retryHandlerRef.current();
+      } else {
+        // Re-arm even when reconciliation returned before installing a handler.
+        // The exchange effect still checks the live Clerk account below.
+        setIdentityRevision(revision => revision + 1);
+      }
+    };
+    window.addEventListener('gp-auth-session-retry', retry);
+    return () => window.removeEventListener('gp-auth-session-retry', retry);
+  }, []);
 
   useEffect(() => {
     if (previousUserIdRef.current === undefined) previousUserIdRef.current = user?.id ?? null;
@@ -506,7 +539,15 @@ function ClerkAuthLifecycle() {
     // SDK notifications can precede React's useUser render. Never overwrite
     // the newer SDK identity with a stale hook value while reconciling.
     if (observedClerkUserIdRef.current !== undefined &&
-        observedClerkUserIdRef.current !== userId) return;
+        observedClerkUserIdRef.current !== userId) {
+      // The listener snapshot can itself lag the hook (e.g. initial null
+      // emission during SDK loading). Resolve disagreement with Clerk's live
+      // resource, never permanently latch on an old notification or trust a
+      // stale React render over a newer SDK account.
+      if ((clerkRef.current.user?.id ?? null) !== userId) return;
+      observedClerkUserIdRef.current = userId;
+      previousUserIdRef.current = userId;
+    }
     // A same-account SDK bounce must not undo an intentional sign-out.
     // A confirmed signed-out render (or a different account) may start a new
     // lifecycle later; merely restoring the previous subject may not.
@@ -691,7 +732,7 @@ function ClerkAuthLifecycle() {
 
     window.addEventListener('gp-auth-changed', handleAuthChanged);
     window.addEventListener('gp-auth-signout-request', handleSignOutIntent);
-    window.addEventListener('gp-auth-session-retry', handleSessionRetry);
+    retryHandlerRef.current = handleSessionRetry;
     // Always obtain a fresh Clerk-bound API token after the callback, reload,
     // or account change; never let a previously stored OTP token block it.
     void exchangeSession();
@@ -704,7 +745,7 @@ function ClerkAuthLifecycle() {
       if (reconcileTimer !== undefined) window.clearTimeout(reconcileTimer);
       window.removeEventListener('gp-auth-changed', handleAuthChanged);
       window.removeEventListener('gp-auth-signout-request', handleSignOutIntent);
-      window.removeEventListener('gp-auth-session-retry', handleSessionRetry);
+      if (retryHandlerRef.current === handleSessionRetry) retryHandlerRef.current = null;
     };
   }, [isLoaded, user?.id, queryClient, identityRevision]);
 
