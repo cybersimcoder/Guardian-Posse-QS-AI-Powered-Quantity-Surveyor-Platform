@@ -230,6 +230,9 @@ the separate `.guardian-posse` deployment layout rather than the Hub checkout.
 script arguments and resolved executable identity before proposing cutover.
 Distinguish loader modules from application entrypoints. A missing root-level
 start.sh says nothing about the actual scripts/offline startup paths.
+Do not substitute a launcher because its name says "full Hub": native readback
+selected scripts/offline/start.sh. Defects in an alternative launcher do not
+establish the loaded service's failure. Revalidate that selection before repair.
 Treat legacy deployment references separately; do not copy built artifacts
 between layouts or repoint an agent before reviewing service ownership and its
 actual failure.
