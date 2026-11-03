@@ -48,6 +48,18 @@ that a prior live import succeeded or that records were deleted.
 preserving the six review flags and source notes. Do not substitute development
 contacts or treat the separate Mac schema failure as evidence of hosted loss.
 
+## ETEBA admin sharing
+
+The ETEBA contacts must be shared among the CRM admins, not private to the
+account that imports them.
+
+**Why:** On 2026-11-03, the operator explicitly requested admin sharing for
+this contact set.
+
+**How to apply:** Preserve shared contact visibility when recovering or changing
+contact access. This request does not by itself require admin-only visibility,
+grant new admin roles, or authorize cross-environment data replication.
+
 ## Calendar bookings versus held meetings
 
 Treat Calendly bookings as source scheduling records, not proof of attendance
