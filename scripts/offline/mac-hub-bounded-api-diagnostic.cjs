@@ -389,7 +389,7 @@ function inspectApiDevInputMetadata(deps={}){
           nonemptyBoundedSize:Number.isSafeInteger(s.size)&&s.size>0&&(!strict||s.size<=131072),
           expectedCliLocation:strict||real.endsWith("/tsx/dist/cli.mjs")};
         const blockingDirectories=[],seen=new Set();
-        for(const entry of [target,real]){
+        for(const entry of strict?[target,real]:[real]){
           const parts=path.relative(root,path.dirname(entry)).split("/").filter(Boolean);
           if(parts.length>16)return {input,status:"PARENT_BOUND_EXCEEDED"};
           let parent=root;
@@ -403,7 +403,8 @@ function inspectApiDevInputMetadata(deps={}){
                 ownerAccepted,groupWritable:!!(d.mode&0o020),otherWritable:!!(d.mode&0o002)});
           }
         }
-        return {input,status:"METADATA_OBSERVED",mode:(s.mode&0o7777).toString(8),
+        return {input,status:"METADATA_OBSERVED",declaredPathResolvesElsewhere:target!==real,
+          mode:(s.mode&0o7777).toString(8),
           ownerAccepted:gates.ownerAccepted,links:s.nlink,bytes:s.size,
           groupWritable:!!(s.mode&0o020),otherWritable:!!(s.mode&0o002),
           blockingFilePredicates:Object.keys(gates).filter(k=>!gates[k]),blockingDirectories};

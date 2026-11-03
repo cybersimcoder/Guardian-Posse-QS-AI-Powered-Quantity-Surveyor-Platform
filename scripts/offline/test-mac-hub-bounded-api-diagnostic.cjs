@@ -163,6 +163,22 @@ test("dev metadata withholds an escaped CLI path instead of inspecting that targ
   assert.equal(r.inputs[2].status,"RESOLVED_OUTSIDE_HUB_WITHHELD");
   assert.doesNotMatch(JSON.stringify(r),/private\.mjs|PRIVATE_CONTENT|gp-bounded-api-/);
 });
+test("dev metadata agrees with preflight about a normal in-Hub pnpm tsx directory symlink",t=>{
+  const f=fixture(t),alias=path.join(f.root,"artifacts/api-server/node_modules/tsx");
+  const physical=path.join(f.root,"node_modules/.pnpm/tsx@4.20.6/node_modules/tsx");
+  fs.mkdirSync(path.dirname(physical),{recursive:true,mode:0o700});
+  fs.renameSync(alias,physical);
+  fs.symlinkSync(path.relative(path.dirname(alias),physical),alias);
+  const r=inspectApiDevInputMetadata(f.deps),cli=r.inputs[2];
+  assert.equal(cli.status,"METADATA_OBSERVED");
+  assert.equal(cli.declaredPathResolvesElsewhere,true);
+  assert.deepEqual(cli.blockingDirectories,[]);
+  assert.deepEqual(cli.blockingFilePredicates,[]);
+  assert.equal(f.run().args[0],path.join(physical,"dist/cli.mjs"));
+  fs.chmodSync(path.join(physical,"dist"),0o777);
+  assert.ok(inspectApiDevInputMetadata(f.deps).inputs[2].blockingDirectories.some(d=>d.relative.endsWith("/tsx/dist")));
+  assert.throws(()=>f.run(),e=>e.safeCode==="EXECUTABLE_PARENT_REQUIRES_REVIEW");
+});
 test("exact dev metadata handoff has no execution or mutation capability and parses on its own",()=>{
   const command=devInputMetadataCommand(),logs=[];
   const script=command.slice(command.indexOf("\n")+1,command.lastIndexOf("GP_DEV_INPUT_METADATA"));

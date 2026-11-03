@@ -145,3 +145,14 @@ to broaden a repair to recursive permission changes.
 **How to apply:** Keep diagnosis read-only and repair approval itemized. Approval
 to harden directories does not extend to file modes; do not consume the API
 attempt merely to discover another metadata gate.
+
+For direct Node execution of a package-manager CLI, distinguish the declared
+package symlink from the resolved executable and its protected parent chain.
+
+**Why:** A normal pnpm directory link was reported as blocking even though the
+runner correctly checked the canonical in-Hub CLI path. That label could prompt
+an unnecessary destructive dependency repair.
+
+**How to apply:** Keep resolved-path confinement and metadata revalidation;
+make the metadata review mirror the runner's checks. Never replace or chmod a
+normal package link solely because it is a symlink.
