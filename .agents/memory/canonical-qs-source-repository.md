@@ -47,3 +47,23 @@ Anonymous 404 responses did not indicate that the repository or branch was absen
 **How to apply:** Keep credentials inside the existing credential helper/CLI.
 Do not hunt for or print tokens. Report which route actually verified the source;
 do not infer private repository state from connector presence or public access.
+
+Integration reviews should retain the live baseline's historical uploaded assets
+unless their removal is separately in scope, rather than automatically carrying
+workspace asset-cleanup deletions into a Hub readiness change.
+
+**Why:** Source histories can contain unrelated private-document cleanup alongside
+installer repairs; preserving evidence custody is separate from source promotion.
+
+**How to apply:** Compare against the actual live tree, exclude unrelated asset
+deletions and generated asset-library metadata from the review, and never
+resurrect files already removed from the live repository.
+
+Native diagnostic source changes require reviewing the full exact-byte pin
+dependency chain, including derived probes, not only the launcher next to a file.
+
+**Why:** A standalone diagnostic can embed maintained logic and also serve as the
+hash-pinned template for another probe; formatting-only drift can break delivery.
+
+**How to apply:** Check maintained-function parity and all dependent pin tests
+together. New candidate hashes do not modify or attest historical Mac downloads.
