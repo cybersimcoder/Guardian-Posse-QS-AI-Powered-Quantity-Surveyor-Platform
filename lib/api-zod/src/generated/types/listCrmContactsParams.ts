@@ -5,8 +5,12 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+import type { ListCrmContactsCmmcPosture } from './listCrmContactsCmmcPosture';
 
 export type ListCrmContactsParams = {
 stage?: string;
 search?: string;
+cmmcPosture?: ListCrmContactsCmmcPosture;
+company?: string;
+tag?: string;
 };

@@ -19,6 +19,7 @@ import { CrtaReceipt } from "@/components/ui/CrtaReceipt";
 import { GovRndCoSig } from "@/components/ui/GovRndCoSig";
 import { crmFetch } from "@/lib/crm-api";
 import { Button } from "@/components/ui/button";
+import EditContactButton from "@/components/EditContactButton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -325,6 +326,10 @@ export default function ContactDetail() {
 
   return (
     <div className="space-y-6 h-full flex flex-col">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/contacts" className="text-sm text-primary hover:underline">Back to contacts</Link>
+        <EditContactButton key={contact.id} contact={contact} />
+      </div>
       {/* Header Profile */}
       <div className="flex flex-col sm:flex-row gap-6 items-start justify-between flex-shrink-0">
         <div className="flex flex-col sm:flex-row gap-6 items-start min-w-0 w-full">

@@ -3314,7 +3314,10 @@ export const GetWhiteLabelWorkspaceTelemetryResponse = zod.object({
  */
 export const ListCrmContactsQueryParams = zod.object({
   "stage": zod.coerce.string().optional(),
-  "search": zod.coerce.string().optional()
+  "search": zod.coerce.string().optional(),
+  "cmmcPosture": zod.enum(['none', 'l1', 'l2', 'l3']).optional(),
+  "company": zod.coerce.string().optional(),
+  "tag": zod.coerce.string().optional()
 })
 
 export const ListCrmContactsResponseItem = zod.object({

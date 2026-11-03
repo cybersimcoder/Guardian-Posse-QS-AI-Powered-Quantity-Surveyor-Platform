@@ -6499,7 +6499,20 @@ limit?: number;
 export type ListCrmContactsParams = {
 stage?: string;
 search?: string;
+cmmcPosture?: ListCrmContactsCmmcPosture;
+company?: string;
+tag?: string;
 };
+
+export type ListCrmContactsCmmcPosture = typeof ListCrmContactsCmmcPosture[keyof typeof ListCrmContactsCmmcPosture];
+
+
+export const ListCrmContactsCmmcPosture = {
+  none: 'none',
+  l1: 'l1',
+  l2: 'l2',
+  l3: 'l3',
+} as const;
 
 export type ListCrmDealsParams = {
 stage?: string;

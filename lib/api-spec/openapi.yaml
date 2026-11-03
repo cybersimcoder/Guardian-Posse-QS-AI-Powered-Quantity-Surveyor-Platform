@@ -2368,6 +2368,17 @@ paths:
           in: query
           schema:
             type: string
+        - name: cmmcPosture
+          in: query
+          schema:
+            type: string
+            enum: [none, l1, l2, l3]
+        - name: company
+          in: query
+          schema: { type: string }
+        - name: tag
+          in: query
+          schema: { type: string }
       responses:
         "200":
           description: List of contacts
@@ -8412,6 +8423,8 @@ components:
 
     CrmContactUpdate:
       type: object
+      additionalProperties: false
+      minProperties: 1
       properties:
         firstName:
           type: string

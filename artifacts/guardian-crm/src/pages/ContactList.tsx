@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { useListCrmContacts, useCreateCrmContact, type CrmContactInput } from "@workspace/api-client-react";
+import { useListCrmContacts, useCreateCrmContact, type CrmContactInput, type ListCrmContactsParams } from "@workspace/api-client-react";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { OmegaScore } from "@/components/ui/OmegaScore";
 import { CmmcBadge } from "@/components/ui/CmmcBadge";
 import { StageBadge } from "@/components/ui/StageBadge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Link } from "wouter";
+import { Link, useSearchParams } from "wouter";
 import { Search, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
@@ -112,10 +112,23 @@ function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (ope
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function ContactList() {
-  const [search, setSearch] = useState("");
+  const [params, setParams] = useSearchParams();
+  const search = params.get("search") ?? "";
+  function filter(name: string, value: string) {
+    setParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (value) next.set(name, value); else next.delete(name);
+      return next;
+    }, { replace: true });
+  }
+  const filters: ListCrmContactsParams = {
+    search: search || undefined, stage: params.get("stage") || undefined,
+    cmmcPosture: (params.get("cmmcPosture") || undefined) as ListCrmContactsParams["cmmcPosture"],
+    company: params.get("company") || undefined, tag: params.get("tag") || undefined,
+  };
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
-  const { data: contacts, isLoading } = useListCrmContacts({ search });
+  const { data: contacts, isLoading, isError, refetch, isFetching } = useListCrmContacts(filters);
 
   return (
     <div className="space-y-6 h-full flex flex-col">
@@ -141,12 +154,44 @@ export default function ContactList() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
         <Input 
           id="f-search"
-          placeholder="SEARCH REGISTRY..." 
+          placeholder="Search name, email, phone, company, title or tags"
           className="pl-10 font-mono bg-card/50 border-border/50 rounded-none focus-visible:ring-primary h-11 sm:h-9"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => filter("search", e.target.value)}
         />
       </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div>
+          <label htmlFor="filter-stage" className="text-xs font-mono">Stage filter</label>
+          <select id="filter-stage" className="w-full border border-border bg-background p-2 text-sm" value={filters.stage ?? ""} onChange={e => filter("stage", e.target.value)}>
+            <option value="">All stages</option>
+            {STAGES.map(stage => <option key={stage} value={stage}>{stage.replaceAll("_", " ")}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="filter-cmmc" className="text-xs font-mono">CMMC filter</label>
+          <select id="filter-cmmc" className="w-full border border-border bg-background p-2 text-sm" value={filters.cmmcPosture ?? ""} onChange={e => filter("cmmcPosture", e.target.value)}>
+            <option value="">All postures</option>
+            {CMMC.map(posture => <option key={posture} value={posture}>{posture.toUpperCase()}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="filter-company" className="text-xs font-mono">Company filter</label>
+          <Input id="filter-company" placeholder="Any company" value={filters.company ?? ""} onChange={e => filter("company", e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="filter-tag" className="text-xs font-mono">Tag filter</label>
+          <Input id="filter-tag" placeholder="Any tag" value={filters.tag ?? ""} onChange={e => filter("tag", e.target.value)} />
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span role="status">{isError ? "Contact search unavailable." : isFetching ? "Searching contacts…" : `${contacts?.length ?? 0} contacts found`}</span>
+        <Button variant="outline" onClick={() => setParams(new URLSearchParams(), { replace: true })} disabled={!Object.values(filters).some(Boolean)}>Clear filters</Button>
+      </div>
+      {isError && <div role="alert" className="text-sm text-red-400">
+        Unable to load contacts. Your filters have been retained.{" "}
+        <Button variant="outline" onClick={() => void refetch()}>Retry search</Button>
+      </div>}
 
       <div className="flex-1 overflow-auto border border-border/50 bg-card/30">
         <Table>
@@ -160,7 +205,9 @@ export default function ContactList() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading ? (
+            {isError ? (
+              <TableRow><TableCell colSpan={5}>Contact results could not be loaded.</TableCell></TableRow>
+            ) : isLoading ? (
               <TableRow>
                 <TableCell colSpan={5} className="h-24 text-center font-mono text-primary animate-pulse">
                   SCANNING REGISTRY...

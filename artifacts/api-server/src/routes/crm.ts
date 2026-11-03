@@ -25,6 +25,7 @@ import { getUserEmail, requireAuth } from "../middleware/security.js";
 import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
 import { authorizeCrmDealMutation } from "../services/crmDealAuthorization.js";
 import { verifyCrmAuditChain } from "../lib/crmAuditIntegrity.js";
+import { crmContactUpdateInput, crmContactSearchInput, crmContactSearchWhere } from "../services/crmContactInput.js";
 import {
   appendCrmAuditLog as appendAuditLog,
   appendCrmAuditLogInTransaction as appendAuditLogInTransaction,
@@ -93,23 +94,11 @@ async function mintCrtaReceipt(action: string, payload: object): Promise<{ hash:
 // ── Contacts ─────────────────────────────────────────────────────────────────
 
 crmRouter.get("/contacts", async (req, res) => {
+  const query = crmContactSearchInput.safeParse(req.query);
+  if (!query.success) return res.status(400).json({ error: "Invalid contact search or filter." });
   try {
-    const { stage, search } = req.query as Record<string, string>;
-    const conditions: ReturnType<typeof eq>[] = [];
-    if (stage) conditions.push(eq(crmContacts.stage, stage));
-    if (search) {
-      conditions.push(
-        or(
-          ilike(crmContacts.firstName, `%${search}%`),
-          ilike(crmContacts.lastName, `%${search}%`),
-          ilike(crmContacts.company, `%${search}%`),
-          ilike(crmContacts.email, `%${search}%`)
-        ) as ReturnType<typeof eq>
-      );
-    }
-    const rows = conditions.length > 0
-      ? await db.select().from(crmContacts).where(and(...conditions)).orderBy(desc(crmContacts.updatedAt))
-      : await db.select().from(crmContacts).orderBy(desc(crmContacts.updatedAt));
+    const rows = await db.select().from(crmContacts).where(crmContactSearchWhere(query.data))
+      .orderBy(desc(crmContacts.updatedAt), desc(crmContacts.id));
 
     res.json(rows.map(r => ({
       ...r,
@@ -165,22 +154,24 @@ crmRouter.get("/contacts/:id", async (req, res) => {
 });
 
 crmRouter.patch("/contacts/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ error: "Invalid contact ID." });
+  const parsed = crmContactUpdateInput.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid contact changes. Check names, email, stage, posture, tags and field lengths. Only editable contact fields are accepted." });
   try {
-    const id = parseInt(req.params.id);
-    const updates = req.body;
-    if (updates.stage || updates.cmmcPosture) {
-      const existing = await db.select().from(crmContacts).where(eq(crmContacts.id, id));
-      if (!existing[0]) return res.status(404).json({ error: "Not found" });
-      updates.omegaScore = computeOmegaScore({
-        stage: updates.stage ?? existing[0].stage,
-        cmmcPosture: updates.cmmcPosture ?? existing[0].cmmcPosture,
-      });
-    }
-    const { hash } = await mintCrtaReceipt("contact.updated", { id, ...updates });
-    updates.crtaReceiptHash = hash;
-    updates.updatedAt = new Date();
-
     const updated = await db.transaction(async tx => {
+      const [existing] = await tx.select().from(crmContacts).where(eq(crmContacts.id, id)).for("update");
+      if (!existing) return null;
+      const { hash } = await mintCrtaReceipt("contact.updated", { id, ...parsed.data });
+      const updates = {
+        ...parsed.data,
+        omegaScore: parsed.data.stage !== undefined || parsed.data.cmmcPosture !== undefined ? computeOmegaScore({
+          stage: parsed.data.stage ?? existing.stage,
+          cmmcPosture: parsed.data.cmmcPosture ?? existing.cmmcPosture,
+        }) : existing.omegaScore,
+        crtaReceiptHash: hash,
+        updatedAt: new Date(),
+      };
       const [row] = await tx.update(crmContacts).set(updates).where(eq(crmContacts.id, id)).returning();
       if (row) await appendAuditLogInTransaction(tx, "contact.updated", "contact", id, updates, getUserEmail(req) ?? "unknown");
       return row;
@@ -188,7 +179,7 @@ crmRouter.patch("/contacts/:id", async (req, res) => {
     if (!updated) return res.status(404).json({ error: "Contact not found" });
     res.json({ ...updated, tags: (updated.tags as string[]) ?? [] });
   } catch (err) {
-    console.error("[CRM] PATCH /contacts/:id error:", err);
+    console.error("[CRM] PATCH /contacts/:id transaction failed");
     res.status(500).json({ error: "Internal server error" });
   }
 });

@@ -370,6 +370,7 @@ export * from './listCandidatePocketImports200';
 export * from './listCnAuditParams';
 export * from './listCrmActivitiesParams';
 export * from './listCrmCandidatesParams';
+export * from './listCrmContactsCmmcPosture';
 export * from './listCrmContactsParams';
 export * from './listCrmDealsParams';
 export * from './listFpeActivitiesParams';
