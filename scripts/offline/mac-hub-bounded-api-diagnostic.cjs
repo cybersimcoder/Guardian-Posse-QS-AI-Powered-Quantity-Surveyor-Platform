@@ -44,8 +44,13 @@ function prepareApiDiagnostic(deps={}) {
     try{
       fd=fs.openSync(target,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);
       const s=fs.fstatSync(fd);
-      check(s.isFile()&&s.uid===uid&&s.nlink===1&&!(s.mode&(privateFile?0o077:0o022))&&
-        Number.isSafeInteger(s.size)&&s.size>0&&s.size<=131072,"INPUT_FILE_REQUIRES_REVIEW");
+      const gates={regularFile:s.isFile(),ownerMatches:s.uid===uid,singleLink:s.nlink===1,
+        acceptedPermissions:!(s.mode&(privateFile?0o077:0o022)),
+        nonemptyBoundedSize:Number.isSafeInteger(s.size)&&s.size>0&&s.size<=131072};
+      if(!Object.values(gates).every(Boolean))throw Object.assign(Error("STOP"),{
+        safeCode:"INPUT_FILE_REQUIRES_REVIEW",safeFacts:{input:privateFile?"PRIVATE_ENV":
+          relative==="scripts/offline/start.sh"?"STARTER":relative.endsWith("src/index.ts")?"API_SOURCE":"API_PACKAGE",
+          failedPredicates:Object.keys(gates).filter(k=>!gates[k])}});
       b=Buffer.alloc(s.size);let p=0;
       while(p<b.length){const n=fs.readSync(fd,b,p,b.length-p,p);check(n>0,"INPUT_CHANGED");p+=n;}
       check(same(s,fs.fstatSync(fd))&&same(s,fs.lstatSync(target)),"INPUT_CHANGED");
@@ -92,7 +97,8 @@ function prepareApiDiagnostic(deps={}) {
     for(const dir of env.PATH.split(":")){
       const target=path.join(dir,name);let real,s;
       try{real=fs.realpathSync(target);s=fs.statSync(real);}catch(e){if(e.code==="ENOENT")continue;throw e;}
-      const predicates={locationAccepted:/^\/opt\/homebrew\/(?:Cellar|bin|opt)\//.test(real),
+      const predicates={locationAccepted:/^\/opt\/homebrew\/(?:Cellar|bin|opt)\//.test(real)||
+          (name==="node"&&real===path.join(home,".hermes/node/bin/node")),
         regularFile:s.isFile(),ownerAccepted:[0,uid].includes(s.uid),
         notGroupOrOtherWritable:!(s.mode&0o022),anyExecutableBit:!!(s.mode&0o111)};
       if(!Object.values(predicates).every(Boolean))throw Object.assign(Error("STOP"),{
@@ -103,12 +109,25 @@ function prepareApiDiagnostic(deps={}) {
     throw Object.assign(Error("STOP"),{safeCode:"REQUIRED_EXISTING_EXECUTABLE_MISSING"});
   };
   const command=binary("node");
-  check(fs.realpathSync(deps.nodePath||process.execPath)===command,"DIAGNOSTIC_NODE_DIFFERS_FROM_CONFIGURED_NODE");
-  let args,branch,packageText;
+  const nodeBefore=fs.statSync(command);
+  const protectedParents=(target,boundary,component)=>{
+    let parent=boundary;
+    for(const part of ["",...path.relative(boundary,path.dirname(target)).split("/").filter(Boolean)]){
+      if(part)parent=path.join(parent,part);const s=fs.lstatSync(parent);
+      if(!s.isDirectory()||s.isSymbolicLink()||![0,uid].includes(s.uid)||(s.mode&0o022))
+        throw Object.assign(Error("STOP"),{safeCode:"EXECUTABLE_PARENT_REQUIRES_REVIEW",safeFacts:{
+          component,directory:parent===boundary?"BOUNDARY":path.relative(boundary,parent),
+          isDirectory:s.isDirectory(),symlink:s.isSymbolicLink(),ownerAccepted:[0,uid].includes(s.uid),
+          groupOrOtherWritable:!!(s.mode&0o022)}});
+    }
+  };
+  if(command===path.join(home,".hermes/node/bin/node"))protectedParents(command,home,"CONFIGURED_NODE");
+  let args,branch,packageText,sourceEntry,cli,cliBefore,runtimeBefore,cwd=root;
   if(env.SOVEREIGN_RUNTIME_ENTRYPOINT){
     check(env.SOVEREIGN_RUNTIME_ENTRYPOINT===root+"/artifacts/api-server/dist/index.mjs",
       "RUNTIME_ENTRYPOINT_OVERRIDE_REQUIRES_REVIEW");
-    const s=fs.lstatSync(env.SOVEREIGN_RUNTIME_ENTRYPOINT);
+    protectedParents(env.SOVEREIGN_RUNTIME_ENTRYPOINT,root,"COMPILED_ENTRY");
+    const s=fs.lstatSync(env.SOVEREIGN_RUNTIME_ENTRYPOINT);runtimeBefore=s;
     check(s.isFile()&&!s.isSymbolicLink()&&s.uid===uid&&s.size>0&&!(s.mode&0o022),"RUNTIME_ENTRYPOINT_REQUIRES_REVIEW");
     args=[env.SOVEREIGN_RUNTIME_ENTRYPOINT];branch="EXISTING_COMPILED_ENTRY";
   }else{
@@ -116,10 +135,15 @@ function prepareApiDiagnostic(deps={}) {
     const pkg=JSON.parse(packageText);
     check(pkg.name==="@workspace/api-server"&&pkg.scripts?.dev==="NODE_ENV=development tsx ./src/index.ts"&&
       !pkg.scripts.predev&&!pkg.scripts.postdev,"API_DEV_SCRIPT_REQUIRES_REVIEW");
-    const pnpm=binary("pnpm");
-    check(/\/(?:pnpm|pnpm@[^/]+)\/.*\/(?:pnpm\.cjs|pnpm\.js)$/.test(pnpm)&&!pnpm.includes("/corepack/"),
-      "EXISTING_NON_COREPACK_PNPM_REQUIRED");
-    args=[pnpm,"--filter","@workspace/api-server","run","dev"];branch="EXISTING_PNPM_DEV_SCRIPT";
+    sourceEntry=read("artifacts/api-server/src/index.ts");
+    cli=fs.realpathSync(path.join(root,"artifacts/api-server/node_modules/tsx/dist/cli.mjs"));
+    check(cli.startsWith(root+"/")&&cli.endsWith("/tsx/dist/cli.mjs"),"LOCAL_TSX_CLI_OUTSIDE_HUB");
+    protectedParents(cli,root,"LOCAL_TSX_CLI");
+    cliBefore=fs.lstatSync(cli);
+    check(cliBefore.isFile()&&!cliBefore.isSymbolicLink()&&[0,uid].includes(cliBefore.uid)&&
+      cliBefore.size>0&&!(cliBefore.mode&0o022),"LOCAL_TSX_CLI_METADATA_REQUIRES_REVIEW");
+    args=[cli,"./src/index.ts"];cwd=path.join(root,"artifacts/api-server");
+    env.NODE_ENV="development";branch="EXISTING_API_DEV_LEAF_WITHOUT_PNPM_OR_SHELL_WRAPPER";
   }
   const prior=run("/bin/launchctl",["print","gui/"+uid+"/com.guardianposse.api-server"]);
   check(!prior.error&&!prior.signal&&prior.status!==0,"LEGACY_API_JOB_MUST_REMAIN_UNLOADED");
@@ -147,7 +171,15 @@ function prepareApiDiagnostic(deps={}) {
     "API_LISTENER_PRESENT_OR_CHECK_UNAVAILABLE");
   const recheck=()=>{
     check(source===read("scripts/offline/start.sh")&&config===read(".env.offline",true)&&
-      (!packageText||packageText===read("artifacts/api-server/package.json")),"INPUTS_CHANGED");
+      (!packageText||packageText===read("artifacts/api-server/package.json"))&&
+      (!sourceEntry||sourceEntry===read("artifacts/api-server/src/index.ts")),"INPUTS_CHANGED");
+    check(binary("node")===command&&same(nodeBefore,fs.statSync(command)),"CONFIGURED_NODE_CHANGED");
+    if(command===path.join(home,".hermes/node/bin/node"))protectedParents(command,home,"CONFIGURED_NODE");
+    if(cli){protectedParents(cli,root,"LOCAL_TSX_CLI");
+      check(cli===fs.realpathSync(path.join(root,"artifacts/api-server/node_modules/tsx/dist/cli.mjs"))&&
+        same(cliBefore,fs.lstatSync(cli)),"LOCAL_TSX_CLI_CHANGED");}
+    if(runtimeBefore){protectedParents(env.SOVEREIGN_RUNTIME_ENTRYPOINT,root,"COMPILED_ENTRY");
+      check(same(runtimeBefore,fs.lstatSync(env.SOVEREIGN_RUNTIME_ENTRYPOINT)),"COMPILED_ENTRY_CHANGED");}
     const current=run("/bin/launchctl",["print","gui/"+uid+"/com.guardianposse.hub"]);
     check(!current.error&&!current.signal&&current.status===0&&typeof current.stdout==="string"&&
       Number(/^\tpid = (\d+)$/m.exec(current.stdout)?.[1])===pid&&
@@ -156,7 +188,7 @@ function prepareApiDiagnostic(deps={}) {
         .map(m=>m[1]).join("\0")===blocks.join("\0"),"HUB_JOB_CHANGED");
   };
   recheck();
-  return {home,uid,cwd:root,command,args,env,branch,recheck};
+  return {home,uid,cwd,command,args,env,branch,recheck};
 }
 
 function inspectDeclaredApiExecutables(deps={}) {
@@ -243,6 +275,7 @@ async function runBoundedApiDiagnostic(attemptId,deps={}) {
     const plan=(deps.prepare||prepareApiDiagnostic)(deps);
     out.branch=plan.branch;out.environmentBinding="DECLARED_JOB_AND_LITERAL_FILE_NOT_LIVE_PROCESS_ENVIRONMENT";
     out.sourceTrust="KNOWN_STARTER_ONLY_NOT_FULL_DEPENDENCY_ATTESTATION";
+    out.packageManagerInvoked=false;out.packageManagerStartupPathTested=false;
     out.stage="EXCLUSIVE_PORT_PROBE";
     await (deps.probe||(()=>new Promise((resolve,reject)=>{
       const server=require("node:net").createServer();

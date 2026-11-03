@@ -20,9 +20,14 @@ function fixture(t,options={}){
   fs.writeFileSync(config,options.config||"PORT=18080\nDATABASE_URL='postgresql://user:PRIVATE_SECRET@localhost:5432/LOCAL_DB'\n",{mode:0o600});
   const pkg=path.join(root,"artifacts/api-server/package.json");
   fs.writeFileSync(pkg,JSON.stringify({name:"@workspace/api-server",scripts:{dev:"NODE_ENV=development tsx ./src/index.ts"}}));
-  const io=Object.create(fs),node=options.scopedNode?path.join(home,"qualified-node/bin/node"):
+  fs.mkdirSync(path.join(root,"artifacts/api-server/src"),{mode:0o700});
+  fs.writeFileSync(path.join(root,"artifacts/api-server/src/index.ts"),"throw Error('TEST_SOURCE_NOT_EXECUTED');\n");
+  fs.mkdirSync(path.join(root,"artifacts/api-server/node_modules/tsx/dist"),{recursive:true,mode:0o700});
+  fs.writeFileSync(path.join(root,"artifacts/api-server/node_modules/tsx/dist/cli.mjs"),"throw Error('TEST_CLI_NOT_EXECUTED');\n");
+  const io=Object.create(fs),node=options.hermesNode?path.join(home,".hermes/node/bin/node"):
+    options.scopedNode?path.join(home,"qualified-node/bin/node"):
     "/opt/homebrew/Cellar/node/25.0.0/bin/node";
-  if(options.scopedNode){fs.mkdirSync(path.dirname(node),{recursive:true,mode:0o700});
+  if(options.scopedNode||options.hermesNode){fs.mkdirSync(path.dirname(node),{recursive:true,mode:0o700});
     fs.writeFileSync(node,"NOT_EXECUTED_BY_METADATA_TEST",{mode:0o755});}
   io.realpathSync=p=>p==="/opt/homebrew/bin/node"?node:p==="/opt/homebrew/bin/pnpm"?
     options.corepack?"/opt/homebrew/Cellar/corepack/1/bin/pnpm.cjs":"/opt/homebrew/Cellar/pnpm/10/libexec/lib/node_modules/pnpm/bin/pnpm.cjs":
@@ -56,22 +61,45 @@ test("literal env parser supports shell literals without executing expansion or 
     "A= command\n","A='x'#not-a-comment\n"])
     assert.throws(()=>parseDiagnosticEnv(input),e=>e.safeCode==="NON_LITERAL_OR_AMBIGUOUS_ENV_FILE");
 });
-test("preflight selects existing pnpm dev command and never prints configuration or source",t=>{
+test("preflight selects verified local API dev leaf without invoking pnpm or changing its configured Node",t=>{
   const f=fixture(t),r=f.run();
-  assert.equal(r.branch,"EXISTING_PNPM_DEV_SCRIPT");
-  assert.deepEqual(r.args.slice(1),["--filter","@workspace/api-server","run","dev"]);
+  assert.equal(r.branch,"EXISTING_API_DEV_LEAF_WITHOUT_PNPM_OR_SHELL_WRAPPER");
+  assert.equal(r.args[0],path.join(f.root,"artifacts/api-server/node_modules/tsx/dist/cli.mjs"));
+  assert.equal(r.args[1],"./src/index.ts");
+  assert.equal(r.cwd,path.join(f.root,"artifacts/api-server"));assert.equal(r.env.NODE_ENV,"development");
   assert.equal(r.env.SPIDERCLAW_LOCAL_COMMANDS,"1");
   assert.equal(f.calls.some(([tool,args])=>args.includes("install")||tool.includes("psql")),false);
   fs.appendFileSync(f.config,"NEW=private\n");assert.throws(()=>r.recheck(),e=>e.safeCode==="INPUTS_CHANGED");
 });
-test("preflight refuses changed starter, remote database, existing listener, existing API and Corepack",t=>{
+test("preflight refuses changed starter, remote database, existing listener and existing API",t=>{
   const a=fixture(t);fs.appendFileSync(path.join(a.root,"scripts/offline/start.sh"),"# changed\n");
   assert.throws(()=>a.run(),e=>e.safeCode==="INSTALLED_STARTER_CHANGED");
   const b=fixture(t,{config:"PORT=18080\nDATABASE_URL=postgresql://PRIVATE@remote.example:5432/db\n"});
   assert.throws(()=>b.run(),e=>e.safeCode==="DATABASE_NOT_EXPLICIT_LOCAL_POSTGRESQL");
   assert.throws(()=>fixture(t,{listener:true}).run(),e=>e.safeCode==="API_LISTENER_PRESENT_OR_CHECK_UNAVAILABLE");
   assert.throws(()=>fixture(t,{existingApi:true}).run(),e=>e.safeCode==="EXISTING_API_DIRECTORY_PROCESS");
-  assert.throws(()=>fixture(t,{corepack:true}).run(),e=>e.safeCode==="EXISTING_NON_COREPACK_PNPM_REQUIRED");
+  assert.equal(fixture(t,{corepack:true}).run().branch,"EXISTING_API_DEV_LEAF_WITHOUT_PNPM_OR_SHELL_WRAPPER");
+});
+test("verified Hermes Node is preserved even when the diagnostic reader uses another interpreter",t=>{
+  const f=fixture(t,{hermesNode:true});
+  f.deps.nodePath="/different/reader/node";
+  const r=f.run();
+  assert.equal(r.command,f.node);assert.equal(r.env.PATH,"/opt/homebrew/bin:/usr/bin:/bin");
+  assert.equal(r.env.NODE_ENV,"development");
+  assert.equal(r.args.some(s=>s.includes("pnpm")),false);
+  fs.chmodSync(f.node,0o777);
+  assert.throws(()=>f.run(),e=>e.safeFacts?.failedPredicates.includes("notGroupOrOtherWritable"));
+});
+test("writable Hermes parent, escaping tsx CLI and changed tsx CLI all stop before execution",t=>{
+  const a=fixture(t,{hermesNode:true});
+  fs.chmodSync(path.join(a.home,".hermes/node"),0o777);
+  assert.throws(()=>a.run(),e=>e.safeCode==="EXECUTABLE_PARENT_REQUIRES_REVIEW"&&e.safeFacts.component==="CONFIGURED_NODE");
+  const b=fixture(t),entry=path.join(b.root,"artifacts/api-server/node_modules/tsx/dist/cli.mjs");
+  fs.unlinkSync(entry);fs.symlinkSync("/private/outside-cli.mjs",entry);
+  assert.throws(()=>b.run(),e=>e.code==="ENOENT"||e.safeCode==="LOCAL_TSX_CLI_OUTSIDE_HUB");
+  const c=fixture(t),r=c.run();
+  fs.appendFileSync(path.join(c.root,"artifacts/api-server/node_modules/tsx/dist/cli.mjs"),"// changed\n");
+  assert.throws(()=>r.recheck(),e=>e.safeCode==="LOCAL_TSX_CLI_CHANGED");
 });
 test("unsafe source directory reports fixed metadata instead of relaxing the gate or revealing private paths",t=>{
   const f=fixture(t);fs.chmodSync(path.join(f.root,"artifacts"),0o777);
@@ -130,6 +158,18 @@ test("real long-running child reaches deadline and only its own group is stopped
   assert.equal(r.completionReason,"DIAGNOSTIC_DEADLINE");
   assert.equal(r.ownProcessGroupGone,true);assert.equal(r.status,"BOUNDED_API_DIAGNOSTIC_COMPLETE");
   assert.throws(()=>process.kill(-r.processGroupId,0),e=>e.code==="ESRCH");
+});
+test("real installed tsx CLI runs an isolated TypeScript fixture without pnpm or a database",async t=>{
+  const p=plan(t,""),cli=fs.realpathSync(path.join(__dirname,"../../artifacts/api-server/node_modules/tsx/dist/cli.mjs"));
+  fs.writeFileSync(path.join(p.home,"entry.ts"),'const keep: number = 1; console.error("Cannot find package PRIVATE_TSX_FIXTURE"); setInterval(()=>{},keep*100);\n');
+  p.args=[cli,"./entry.ts"];
+  const r=await runBoundedApiDiagnostic(id,{prepare:()=>p,probe:async()=>{},durationMs:5000});
+  assert.equal(r.completionReason,"DIAGNOSTIC_DEADLINE");
+  assert.equal(r.status,"BOUNDED_API_DIAGNOSTIC_COMPLETE");
+  assert.equal(r.ownProcessGroupGone,true);
+  assert.equal(r.packageManagerInvoked,false);
+  assert.ok(r.stderr.recognizedErrors.some(row=>row.category==="NODE_PACKAGE_NOT_FOUND"));
+  assert.doesNotMatch(JSON.stringify(r),/PRIVATE_TSX_FIXTURE/);
 });
 test("real noisy child retains no more than 32 KB and stops on the output bound",async t=>{
   const p=plan(t,'for(let i=0;i<400;i++)process.stdout.write("PRIVATE_PADDING".repeat(1000));setInterval(()=>{},100)');
