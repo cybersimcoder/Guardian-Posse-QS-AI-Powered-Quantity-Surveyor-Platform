@@ -27,7 +27,8 @@ function fixture(change = {}) {
     openSync(file, flags) {
       assert.ok(Object.hasOwn(contents, file)); opens.push(file);
       assert.ok(flags & fs.constants.O_NOFOLLOW); assert.ok(flags & fs.constants.O_NONBLOCK);
-      if (change.symlink || (change.stdoutMissing && file.endsWith("/guardianposse-hub.log"))) throw Error("PRIVATE_SENTINEL");
+      if (change.openCode || change.symlink || (change.stdoutMissing && file.endsWith("/guardianposse-hub.log")))
+        throw Object.assign(Error("PRIVATE_SENTINEL"), { code: change.openCode || (change.symlink ? "ELOOP" : "ENOENT") });
       return file;
     },
     fstatSync: file => stat(file),
@@ -90,6 +91,17 @@ test("empty tails and partial lines never imply health or return partial message
   assert.deepEqual(partial.recognizedErrors.map(r => r.category), ["DATABASE_URL_UNSET"]);
   assert.equal(partial.trailingPartialLineDiscarded, true);
   assert.doesNotMatch(JSON.stringify(partial), /PRIVATE_SENTINEL/);
+});
+test("open failures retain only allowlisted OS codes, never raw errors or arbitrary codes", () => {
+  for (const code of ["ENOENT","EACCES","EPERM","ELOOP","ENOTDIR","EMFILE","ENFILE","PRIVATE_SENTINEL","constructor"]) {
+    const f = fixture({ openCode: code }), out = collectBoundedHubStartupLogs(f.deps);
+    assert.equal(out.totalBytesRead, 0);
+    for (const row of out.logs) {
+      assert.equal(row.stage, "LOG_OPEN");
+      assert.equal(row.reason, ["PRIVATE_SENTINEL","constructor"].includes(code) ? "CHECK_UNAVAILABLE" : code);
+    }
+    assert.doesNotMatch(JSON.stringify(out), /PRIVATE_SENTINEL|constructor/);
+  }
 });
 test("unsupported hosts, failed service queries and unsafe temp directories stop before log reads", () => {
   for (const change of [{ failed: true }, { nonSticky: true }]) {

@@ -65,6 +65,8 @@ function collectBoundedHubStartupLogs(deps = {}) {
     totalBytesRead: 0, writesPerformed: false, databaseConnected: false, applicationCodeExecuted: false,
     envFilesRead: false, servicesChanged: false, restoreAuthorized: false };
   class Stop extends Error { constructor(reason) { super("STOP"); this.reason = reason; } }
+  const safeOsError = e => ["ENOENT","EACCES","EPERM","ELOOP","ENOTDIR","EMFILE","ENFILE"].includes(e?.code)
+    ? e.code : "CHECK_UNAVAILABLE";
   const check = (ok, reason) => { if (!ok) throw new Stop(reason); };
   const same = (a, b) => ["dev","ino","uid","mode","nlink","size","mtimeMs","ctimeMs"].every(k => a[k] === b[k]);
   let stage = "HOST";
@@ -125,7 +127,7 @@ function collectBoundedHubStartupLogs(deps = {}) {
           fileGroupOrOtherReadable: !!(before.mode & 0o044), ...classifyHubStartupTail(bytes, offset > 0) };
       } catch (e) {
         return { ...row, status: "LOG_CHECK_STOPPED", stage: logStage,
-          reason: e instanceof Stop ? e.reason : "CHECK_UNAVAILABLE",
+          reason: e instanceof Stop ? e.reason : safeOsError(e),
           classificationsWithheld: true, rawErrorsReturned: false, rawLogTextReturned: false };
       } finally { if (fd !== undefined) try { fs.closeSync(fd); } catch {} }
     });
@@ -135,7 +137,7 @@ function collectBoundedHubStartupLogs(deps = {}) {
     return out;
   } catch (e) {
     return { ...out, status: "HUB_LOG_CHECK_STOPPED", stage,
-      reason: e instanceof Stop ? e.reason : "CHECK_UNAVAILABLE",
+      reason: e instanceof Stop ? e.reason : safeOsError(e),
       rawErrorsReturned: false, rawLogTextReturned: false };
   }
 }

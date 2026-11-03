@@ -70,6 +70,9 @@ not establish that its displayed pathname remains accessible.
 **How to apply:** Use a bounded read-only lsof link-count check. Do not recreate
 the log, redirect descriptors, attach a debugger or restart the service merely
 to obtain logs; those changes require separately scoped approval.
+Preserve an allowlisted OS error category when withholding private exception
+text. A generic failure cannot distinguish a missing pathname from denied
+access and does not justify changing permissions.
 
 ## Native command delivery integrity
 
