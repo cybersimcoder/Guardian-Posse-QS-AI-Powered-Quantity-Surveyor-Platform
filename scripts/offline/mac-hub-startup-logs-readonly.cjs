@@ -10,6 +10,7 @@ function classifyHubStartupTail(bytes, startsMidFile) {
     ["DATABASE_URL_UNSET", /ERROR: DATABASE_URL is not set/],
     ["DATABASE_SOCKET_STALE", /PostgreSQL socket path stored in DATABASE_URL is stale/],
     ["DATABASE_UNREACHABLE", /ERROR: Cannot reach (?:the database|PostgreSQL)/],
+    ["DATABASE_USERNAME_UNSPECIFIED", /no PostgreSQL user name specified in startup packet/],
     ["DATABASE_AUTHENTICATION_FAILURE", /password authentication failed for user/],
     ["DATABASE_RELATION_MISSING", /\b42P01\b|relation [^\r\n]{0,500} does not exist/],
     ["DATABASE_COLUMN_MISSING", /\b42703\b|column [^\r\n]{0,500} does not exist/],

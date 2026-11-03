@@ -171,3 +171,19 @@ attempt still requires new execution approval; logging changes do not reset it.
 Once capture is verified, inspect the retained output locally before requesting
 another execution. An unfamiliar error is a log-review problem, not authority
 to repeat the startup or upload private raw logs.
+
+Check PostgreSQL username fallback semantics before changing database credentials
+in response to a failure from a deliberately isolated diagnostic environment.
+
+**Why:** The reviewed Node pg driver uses URL/config user, then PGUSER, then its
+USER-based default. LOGNAME alone does not supply that default. The earlier
+read-only native database probe explicitly used the OS account when the URL
+omitted a username; that probe can succeed while an isolated Node environment
+has no username. This is a demonstrated diagnostic risk, not proof of the normal
+Hub's live environment or of its final exit cause.
+
+**How to apply:** Inspect presence and precedence without printing values or
+connecting. Preserve explicit database identities, never borrow cloud secrets
+or the entire interactive environment, and obtain approval before another
+startup. Do not repair roles/passwords merely to compensate for a probe's
+missing OS identity.
