@@ -73,6 +73,7 @@ import type {
   CrmDeal,
   CrmDealInput,
   CrmDealUpdate,
+  CrmOpportunityInput,
   CrmPipelineStage,
   CrmProjectContractKeyInput,
   CrmProjectContractKeyWorkspace,
@@ -8349,6 +8350,86 @@ export function useGetWhiteLabelWorkspaceTelemetry<TData = Awaited<ReturnType<ty
 
 
 
+
+export const getCreateCrmContactOpportunityUrl = (id: number,) => {
+
+
+
+
+  return `/api/crm/contacts/${id}/opportunities`
+}
+
+/**
+ * Creates a governed CRM deal and linked activity atomically. Requires a qualified, proposal, negotiation or previously won contact. Editing and closing continue through the existing deal authorization flow.
+ * @summary Create a sales opportunity for a qualified contact
+ */
+export const createCrmContactOpportunity = async (id: number,
+    crmOpportunityInput: CrmOpportunityInput, options?: Parameters<typeof customFetch>[1]): Promise<CrmDeal> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CrmDeal>(getCreateCrmContactOpportunityUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(crmOpportunityInput)
+  }
+);}
+
+
+
+
+
+export const getCreateCrmContactOpportunityMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCrmContactOpportunity>>, TError,CreateCrmContactOpportunityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCrmContactOpportunity>>, TError,CreateCrmContactOpportunityMutationVariables, TContext> => {
+
+const mutationKey = ['createCrmContactOpportunity'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCrmContactOpportunity>>, CreateCrmContactOpportunityMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createCrmContactOpportunity(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCrmContactOpportunityMutationResult = NonNullable<Awaited<ReturnType<typeof createCrmContactOpportunity>>>
+    export type CreateCrmContactOpportunityMutationBody = BodyType<CrmOpportunityInput>
+    export type CreateCrmContactOpportunityMutationError = ErrorType<void>
+    export type CreateCrmContactOpportunityMutationVariables = {id: number;data: BodyType<CrmOpportunityInput>}
+
+    /**
+ * @summary Create a sales opportunity for a qualified contact
+ */
+export const useCreateCrmContactOpportunity = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCrmContactOpportunity>>, TError,CreateCrmContactOpportunityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCrmContactOpportunity>>,
+        TError,
+        CreateCrmContactOpportunityMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCrmContactOpportunityMutationOptions(options));
+    }
 
 export const getListCrmContactAssigneesUrl = () => {
 

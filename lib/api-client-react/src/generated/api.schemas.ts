@@ -4110,6 +4110,37 @@ export interface CrmDeal {
   updatedAt: string;
 }
 
+export type CrmOpportunityInputStage = typeof CrmOpportunityInputStage[keyof typeof CrmOpportunityInputStage];
+
+
+export const CrmOpportunityInputStage = {
+  qualified: 'qualified',
+  proposal: 'proposal',
+  negotiation: 'negotiation',
+} as const;
+
+export interface CrmOpportunityInput {
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  title: string;
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  value: number;
+  stage?: CrmOpportunityInputStage;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  probability?: number;
+  closeDate: string;
+  /** @maxLength 20000 */
+  description?: string;
+}
+
 export type CrmDealInputStage = typeof CrmDealInputStage[keyof typeof CrmDealInputStage];
 
 

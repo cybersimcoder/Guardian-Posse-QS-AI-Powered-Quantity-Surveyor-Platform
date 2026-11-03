@@ -133,6 +133,8 @@ export * from './crmDealStage';
 export * from './crmDealUpdate';
 export * from './crmDealUpdateCmmcRequired';
 export * from './crmDealUpdateStage';
+export * from './crmOpportunityInput';
+export * from './crmOpportunityInputStage';
 export * from './crmPipelineStage';
 export * from './crmProjectContractKeyInput';
 export * from './crmProjectContractKeyWorkspace';

@@ -25,3 +25,14 @@ qualification for the capability card on 2026-11-02.
 **How to apply:** Keep local inference and cloud-AI independence explicit.
 Do not substitute unverified air-gap or zero-egress claims for this positioning,
 or imply that source availability proves target deployment acceptance.
+
+The capability card's service classification is **NAICS 541511 — Custom Computer
+Programming Services**.
+
+**Why:** On 2026-11-03 the operator confirmed replacing the BUILT-explanation
+footnote with this classification while removing the capability numbers and
+BUILT badges.
+
+**How to apply:** Keep this classification associated with the custom application
+development offering. The requested marketing classification does not establish
+an independently verified business registration or certification.

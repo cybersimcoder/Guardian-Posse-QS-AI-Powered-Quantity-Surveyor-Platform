@@ -28,6 +28,7 @@ import { verifyCrmAuditChain } from "../lib/crmAuditIntegrity.js";
 import { crmContactUpdateInput, crmContactSearchInput, crmContactSearchWhere } from "../services/crmContactInput.js";
 import { crmActivityInput, crmActivityQuery } from "../services/crmActivityInput.js";
 import { CRM_CONTACT_ASSIGNEES, crmContactAssigneeInput } from "../services/crmContactAssignees.js";
+import { crmOpportunityInput, opportunityEligibleStages } from "../services/crmOpportunityInput.js";
 import {
   appendCrmAuditLog as appendAuditLog,
   appendCrmAuditLogInTransaction as appendAuditLogInTransaction,
@@ -97,6 +98,48 @@ async function mintCrtaReceipt(action: string, payload: object): Promise<{ hash:
 
 crmRouter.get("/contact-assignees", (_req, res) => {
   res.json(CRM_CONTACT_ASSIGNEES);
+});
+
+crmRouter.post("/contacts/:id/opportunities", async (req, res) => {
+  const contactId = Number(req.params.id);
+  if (!Number.isSafeInteger(contactId) || contactId <= 0 || contactId > 2147483647)
+    return res.status(400).json({ error: "Invalid contact ID." });
+  const input = crmOpportunityInput.safeParse(req.body);
+  if (!input.success) return res.status(400).json({ error: "Enter a title, nonnegative amount, open sales stage, probability from 0 to 100, and a valid expected close date." });
+  const actor = getUserEmail(req);
+  if (!actor) return res.status(401).json({ error: "Sign in before creating an opportunity." });
+  try {
+    const result = await db.transaction(async tx => {
+      const [contact] = await tx.select().from(crmContacts).where(eq(crmContacts.id, contactId)).for("share");
+      if (!contact) return { error: "Contact not found.", status: 404 } as const;
+      if (!opportunityEligibleStages.has(contact.stage))
+        return { error: "Qualify this contact before creating an opportunity.", status: 409 } as const;
+      const fields = { ...input.data, contactId };
+      const receipt = await mintCrtaReceipt("deal.created", fields);
+      const [deal] = await tx.insert(crmDeals).values({
+        ...fields, ownerEmail: actor, omegaScore: computeOmegaScore({ stage: fields.stage }),
+        crtaReceiptHash: receipt.hash,
+      }).returning();
+      await appendAuditLogInTransaction(tx, "deal.created", "deal", deal.id, fields, actor);
+      const activityFields = {
+        contactId, dealId: deal.id, type: "note", subject: `Opportunity created: ${deal.title}`,
+        body: `Stage: ${deal.stage}\nAmount: ${deal.value}\nProbability: ${deal.probability}%\nExpected close: ${deal.closeDate}`,
+      };
+      const activityReceipt = await mintCrtaReceipt("activity.logged", activityFields);
+      const [activity] = await tx.insert(crmActivities).values({
+        ...activityFields, crtaReceiptHash: activityReceipt.hash, govRndCoSig: activityReceipt.govCoSig,
+      }).returning();
+      await appendAuditLogInTransaction(tx, "activity.logged", "activity", activity.id, {
+        contactId, dealId: deal.id, type: activity.type, subject: activity.subject,
+      }, actor);
+      return { opportunity: { ...deal, contactName: `${contact.firstName} ${contact.lastName}` }, status: 201 } as const;
+    });
+    if (result.status !== 201) return res.status(result.status).json({ error: result.error });
+    return res.status(201).json(result.opportunity);
+  } catch {
+    console.error("[CRM] opportunity transaction failed");
+    return res.status(500).json({ error: "The opportunity could not be saved." });
+  }
 });
 
 crmRouter.get("/contacts", async (req, res) => {

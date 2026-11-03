@@ -2354,6 +2354,37 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
   # ── CRM: Contacts ────────────────────────────────────────────────────────────
+  /crm/contacts/{id}/opportunities:
+    post:
+      operationId: createCrmContactOpportunity
+      tags: [crm]
+      summary: Create a sales opportunity for a qualified contact
+      description: Creates a governed CRM deal and linked activity atomically. Requires a qualified, proposal, negotiation or previously won contact. Editing and closing continue through the existing deal authorization flow.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrmOpportunityInput"
+      responses:
+        "201":
+          description: Persisted sales opportunity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmDeal"
+        "409":
+          description: Contact is not qualified
+        "400":
+          description: Invalid opportunity fields
+        "404":
+          description: Contact not found
+
   /crm/contact-assignees:
     get:
       operationId: listCrmContactAssignees
@@ -8526,6 +8557,35 @@ components:
         - probability
         - createdAt
         - updatedAt
+
+    CrmOpportunityInput:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 300
+        value:
+          type: number
+          minimum: 0
+          maximum: 1000000000000
+        stage:
+          type: string
+          enum: [qualified, proposal, negotiation]
+          default: qualified
+        probability:
+          type: number
+          minimum: 0
+          maximum: 100
+          default: 50
+        closeDate:
+          type: string
+          format: date
+        description:
+          type: string
+          maxLength: 20000
+      required: [title, value, closeDate]
 
     CrmDealInput:
       type: object

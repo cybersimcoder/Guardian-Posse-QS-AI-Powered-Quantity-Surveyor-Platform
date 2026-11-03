@@ -11,6 +11,7 @@ import { StageBadge } from "@/components/ui/StageBadge";
 import { CrtaReceipt } from "@/components/ui/CrtaReceipt";
 import { GovRndCoSig } from "@/components/ui/GovRndCoSig";
 import { Button } from "@/components/ui/button";
+import { EditOpportunityButton } from "@/components/ContactOpportunityButton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Briefcase, Calendar, Activity as ActivityIcon, Users } from "lucide-react";
@@ -44,6 +45,7 @@ export default function DealDetail() {
 
   return (
     <div className="space-y-6 h-full flex flex-col">
+      <div className="flex justify-end"><EditOpportunityButton deal={deal} /></div>
       {/* Header Profile */}
       <div className="flex flex-col sm:flex-row gap-6 items-start justify-between flex-shrink-0">
         <div className="flex flex-col sm:flex-row gap-4 items-start min-w-0 w-full">

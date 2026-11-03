@@ -93,7 +93,7 @@ describe("contact drill-down", () => {
   it("keeps the profile visible and labels failed related reads", async () => {
     setup(undefined, 200, true);
     expect(await screen.findByRole("heading", { name: "Alice Example" })).toBeInTheDocument();
-    expect(await screen.findByText("Unable to load linked deals.")).toBeInTheDocument();
+    expect(await screen.findByText("Unable to load linked opportunities.")).toBeInTheDocument();
     expect(await screen.findByText("Unable to load contact activity.")).toBeInTheDocument();
     expect(screen.queryByText("NO AUDIT EVENTS DETECTED")).not.toBeInTheDocument();
   });

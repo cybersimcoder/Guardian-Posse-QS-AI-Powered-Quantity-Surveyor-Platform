@@ -21,6 +21,7 @@ import { crmFetch } from "@/lib/crm-api";
 import { Button } from "@/components/ui/button";
 import EditContactButton from "@/components/EditContactButton";
 import LogContactEventButton from "@/components/LogContactEventButton";
+import ContactOpportunityButton from "@/components/ContactOpportunityButton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -443,15 +444,14 @@ export default function ContactDetail() {
           <Card className="bg-card/30 border-border/50 rounded-none flex-1 flex flex-col">
             <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-border/50">
               <CardTitle className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
-                Active Operations
+                Opportunities
               </CardTitle>
-              <Button variant="outline" size="sm" className="h-6 text-xs font-mono rounded-none">ADD</Button>
             </CardHeader>
             <CardContent className="p-0 flex-1 overflow-y-auto">
               {dealsLoading ? (
                 <div className="p-4 text-center font-mono text-xs text-primary animate-pulse">SCANNING...</div>
               ) : dealsError ? (
-                <div role="alert" className="p-4 text-sm text-red-400">Unable to load linked deals.</div>
+                <div role="alert" className="p-4 text-sm text-red-400">Unable to load linked opportunities.</div>
               ) : deals?.length === 0 ? (
                 <div className="p-4 text-center font-mono text-xs text-muted-foreground border-b border-border/50 border-dashed m-4">NO LINKED OPERATIONS</div>
               ) : (
@@ -481,9 +481,14 @@ export default function ContactDetail() {
               <CardTitle className="text-xs font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-2">
                 <ActivityIcon className="w-3 h-3" /> Cryptographic Audit Trail
               </CardTitle>
-              <LogContactEventButton key={contact.id} contactId={contact.id}
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <ContactOpportunityButton key={`opportunity-${contact.id}`} contactId={contact.id}
+                  contactName={`${contact.firstName} ${contact.lastName}`} contactStage={contact.stage}
+                  onSaved={() => setHistoryPage({ contactId, page: 0 })} />
+                <LogContactEventButton key={contact.id} contactId={contact.id}
                 contactName={`${contact.firstName} ${contact.lastName}`}
                 onSaved={() => setHistoryPage({ contactId, page: 0 })} />
+              </div>
             </CardHeader>
             <CardContent className="p-0 flex-1 overflow-y-auto">
               {activitiesLoading ? (
@@ -536,6 +541,7 @@ export default function ContactDetail() {
                           <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/30">
                             <CrtaReceipt hash={activity.crtaReceiptHash} />
                             <GovRndCoSig signature={activity.govRndCoSig} />
+                            {activity.dealId && <Link href={`/deals/${activity.dealId}`} className="text-xs text-primary hover:underline">Open opportunity</Link>}
                           </div>
                         </div>
                       </div>

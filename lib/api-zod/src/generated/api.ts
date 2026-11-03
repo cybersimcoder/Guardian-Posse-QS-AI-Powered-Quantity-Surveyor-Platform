@@ -3310,6 +3310,55 @@ export const GetWhiteLabelWorkspaceTelemetryResponse = zod.object({
 
 
 /**
+ * Creates a governed CRM deal and linked activity atomically. Requires a qualified, proposal, negotiation or previously won contact. Editing and closing continue through the existing deal authorization flow.
+ * @summary Create a sales opportunity for a qualified contact
+ */
+export const CreateCrmContactOpportunityParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const createCrmContactOpportunityBodyTitleMax = 300;
+
+export const createCrmContactOpportunityBodyValueMin = 0;
+export const createCrmContactOpportunityBodyValueMax = 1000000000000;
+
+export const createCrmContactOpportunityBodyStageDefault = `qualified`;
+export const createCrmContactOpportunityBodyProbabilityDefault = 50;
+export const createCrmContactOpportunityBodyProbabilityMin = 0;
+export const createCrmContactOpportunityBodyProbabilityMax = 100;
+
+export const createCrmContactOpportunityBodyDescriptionMax = 20000;
+
+
+
+export const CreateCrmContactOpportunityBody = zod.object({
+  "title": zod.string().min(1).max(createCrmContactOpportunityBodyTitleMax),
+  "value": zod.number().min(createCrmContactOpportunityBodyValueMin).max(createCrmContactOpportunityBodyValueMax),
+  "stage": zod.enum(['qualified', 'proposal', 'negotiation']).default(createCrmContactOpportunityBodyStageDefault),
+  "probability": zod.number().min(createCrmContactOpportunityBodyProbabilityMin).max(createCrmContactOpportunityBodyProbabilityMax).default(createCrmContactOpportunityBodyProbabilityDefault),
+  "closeDate": zod.date(),
+  "description": zod.string().max(createCrmContactOpportunityBodyDescriptionMax).optional()
+})
+
+export const CreateCrmContactOpportunityResponse = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "contactId": zod.int(),
+  "contactName": zod.string().nullish(),
+  "value": zod.number(),
+  "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
+  "omegaScore": zod.number(),
+  "probability": zod.number(),
+  "cmmcRequired": zod.union([zod.literal('none'),zod.literal('l1'),zod.literal('l2'),zod.literal('l3'),zod.literal(null)]).nullish(),
+  "closeDate": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "crtaReceiptHash": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
  * Authenticated shared-workspace roster. Assignment does not change access or grant permissions.
  * @summary List configured admins available for contact assignment
  */
