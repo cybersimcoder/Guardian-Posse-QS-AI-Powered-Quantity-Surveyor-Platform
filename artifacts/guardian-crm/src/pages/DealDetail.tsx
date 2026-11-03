@@ -1,8 +1,12 @@
-import { useRoute, Link } from "wouter";
+import { useRoute, Link, useLocation, useSearch } from "wouter";
+import { useEffect } from "react";
+import { parseJourneyContext } from "@/lib/journey";
 import { 
   useGetCrmDeal,
   useListCrmActivities,
-  useUpdateCrmDeal
+  useUpdateCrmDeal,
+  getGetCrmDealQueryKey,
+  getListCrmActivitiesQueryKey,
 } from "@workspace/api-client-react";
 import { formatCurrency } from "@/lib/utils";
 import { OmegaScore } from "@/components/ui/OmegaScore";
@@ -12,6 +16,7 @@ import { CrtaReceipt } from "@/components/ui/CrtaReceipt";
 import { GovRndCoSig } from "@/components/ui/GovRndCoSig";
 import { Button } from "@/components/ui/button";
 import { EditOpportunityButton } from "@/components/ContactOpportunityButton";
+import { JourneyLinks } from "@/components/ContactJourney";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Briefcase, Calendar, Activity as ActivityIcon, Users } from "lucide-react";
@@ -21,15 +26,26 @@ export default function DealDetail() {
   const dealId = params?.id ? parseInt(params.id, 10) : 0;
 
   const { data: deal, isLoading: dealLoading } = useGetCrmDeal(dealId, { 
-    query: { queryKey: [], enabled: !!dealId } 
+    query: { queryKey: getGetCrmDealQueryKey(dealId), enabled: !!dealId }
   });
   
   const { data: activities, isLoading: activitiesLoading } = useListCrmActivities(
     { dealId }, 
-    { query: { queryKey: [], enabled: !!dealId } }
+    { query: { queryKey: getListCrmActivitiesQueryKey({ dealId }), enabled: !!dealId } }
   );
 
   const updateDeal = useUpdateCrmDeal();
+  const search = useSearch();
+  const [location, navigate] = useLocation();
+  const loadedContactId = deal && deal.id === dealId ? deal.contactId : null;
+
+  // Sync verified deal context into the URL so the sidebar hands it off.
+  useEffect(() => {
+    if (!loadedContactId) return;
+    const ctx = parseJourneyContext(search);
+    if (ctx.contactId === loadedContactId && ctx.dealId === dealId) return;
+    navigate(`${location}?contactId=${loadedContactId}&dealId=${dealId}`, { replace: true });
+  }, [loadedContactId, dealId, search, location, navigate]);
 
   if (dealLoading || !deal) {
     return (
@@ -45,7 +61,10 @@ export default function DealDetail() {
 
   return (
     <div className="space-y-6 h-full flex flex-col">
-      <div className="flex justify-end"><EditOpportunityButton deal={deal} /></div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {deal.contactId ? <JourneyLinks contactId={deal.contactId} dealId={deal.id} compact /> : <span />}
+        <EditOpportunityButton deal={deal} />
+      </div>
       {/* Header Profile */}
       <div className="flex flex-col sm:flex-row gap-6 items-start justify-between flex-shrink-0">
         <div className="flex flex-col sm:flex-row gap-4 items-start min-w-0 w-full">

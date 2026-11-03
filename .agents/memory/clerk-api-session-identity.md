@@ -72,3 +72,15 @@ failure, and an anonymous browser check cannot verify the signed-in page.
 **How to apply:** Include the real destination in a route-level regression with
 the endpoint's unavailable, selection-required, and populated response states.
 Separate a repaired rendering error from proof that the user's live session works.
+
+Cloud lead administration must accept the CRM's server-signed, Clerk-subject-bound
+API session as well as the SDK's verified session. It must still resolve that
+subject's live verified primary email against the canonical admin allowlist.
+Legacy, platform and local email claims never establish a cloud administrator.
+
+**Why:** Requiring only a raw SDK session at a downstream endpoint rejected the
+CRM's successful exchange with a 401 even though the browser was signed in.
+
+**How to apply:** Reuse the verified subject preserved by the exchange, not an
+email/header join or a local admin flag. Keep offline identity and source-owned
+cloud administration separate, and fail closed when live verification fails.

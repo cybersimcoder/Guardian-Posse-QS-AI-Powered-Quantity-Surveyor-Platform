@@ -29,6 +29,7 @@ import { crmContactUpdateInput, crmContactSearchInput, crmContactSearchWhere } f
 import { crmActivityInput, crmActivityQuery } from "../services/crmActivityInput.js";
 import { CRM_CONTACT_ASSIGNEES, crmContactAssigneeInput } from "../services/crmContactAssignees.js";
 import { crmOpportunityInput, opportunityEligibleStages } from "../services/crmOpportunityInput.js";
+import { CrmJourneyError, crmJourneyId, resolveMeetingRelationship } from "../services/crmJourneyRelationships.js";
 import {
   appendCrmAuditLog as appendAuditLog,
   appendCrmAuditLogInTransaction as appendAuditLogInTransaction,
@@ -946,7 +947,11 @@ const meetingObjectStorage = new ObjectStorageService();
 /** List all meetings, joined with contact/deal names */
 crmRouter.get("/meetings", async (req, res) => {
   try {
-    const rows = await db.select().from(crmMeetings).orderBy(desc(crmMeetings.heldAt)).limit(500);
+    const conditions = [
+      req.query.contactId !== undefined ? eq(crmMeetings.contactId, crmJourneyId(req.query.contactId)) : undefined,
+      req.query.dealId !== undefined ? eq(crmMeetings.dealId, crmJourneyId(req.query.dealId)) : undefined,
+    ];
+    const rows = await db.select().from(crmMeetings).where(and(...conditions)).orderBy(desc(crmMeetings.heldAt)).limit(500);
     const cIds = [...new Set(rows.map(r => r.contactId).filter(Boolean) as number[])];
     const dIds = [...new Set(rows.map(r => r.dealId).filter(Boolean) as number[])];
     const [contacts, deals] = await Promise.all([
@@ -964,6 +969,7 @@ crmRouter.get("/meetings", async (req, res) => {
       dealTitle: r.dealId ? dMap[r.dealId] ?? null : null,
     })));
   } catch (err) {
+    if (err instanceof CrmJourneyError) return res.status(err.status).json({ error: err.message });
     console.error("[CRM] GET /meetings error:", err);
     res.status(500).json({ error: "Internal server error" });
   }
@@ -976,14 +982,14 @@ crmRouter.post("/meetings", async (req, res) => {
             attendees, location, notes, outcome, followUpRequired } = req.body;
     if (!title || !heldAt) return res.status(400).json({ error: "title and heldAt required" });
 
-    const { hash } = await mintCrtaReceipt("meeting.created", { title, meetingType, heldAt });
     const row = await db.transaction(async tx => {
+      const relationship = await resolveMeetingRelationship(tx, { contactId, dealId });
+      const { hash } = await mintCrtaReceipt("meeting.created", { title, meetingType, heldAt, ...relationship });
       const [created] = await tx.insert(crmMeetings).values({
         title, meetingType: meetingType ?? "meeting",
         heldAt: new Date(heldAt),
         durationMinutes: durationMinutes ?? null,
-        contactId: contactId ?? null,
-        dealId: dealId ?? null,
+        ...relationship,
         workOrderId: workOrderId ?? null,
         attendees: attendees ?? null,
         location: location ?? null,
@@ -997,13 +1003,14 @@ crmRouter.post("/meetings", async (req, res) => {
         "meeting.created",
         "meeting",
         created.id,
-        { title, meetingType, heldAt },
+        { title, meetingType, heldAt, ...relationship },
         getUserEmail(req) ?? "unknown",
       );
       return created;
     });
     res.status(201).json(row);
   } catch (err) {
+    if (err instanceof CrmJourneyError) return res.status(err.status).json({ error: err.message });
     console.error("[CRM] POST /meetings error:", err);
     res.status(500).json({ error: "Internal server error" });
   }

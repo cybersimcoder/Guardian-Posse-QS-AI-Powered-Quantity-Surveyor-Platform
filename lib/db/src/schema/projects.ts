@@ -2,6 +2,7 @@ import { pgTable, integer, text, timestamp, doublePrecision, boolean, date, json
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
+import { crmContacts } from "./crm";
 
 export const usersTable = pgTable("users", {
   id: text("id").primaryKey(),
@@ -336,9 +337,10 @@ export const leadsTable = pgTable("leads", {
   magnetDownloaded: text("magnet_downloaded"),
   trialStartedAt: timestamp("trial_started_at"),
   contractValue: integer("contract_value"),
+  crmContactId: integer("crm_contact_id").references(() => crmContacts.id),
 });
 
-export const insertLeadSchema = createInsertSchema(leadsTable).omit({ id: true, createdAt: true });
+export const insertLeadSchema = createInsertSchema(leadsTable).omit({ id: true, createdAt: true, crmContactId: true });
 export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type Lead = typeof leadsTable.$inferSelect;
 

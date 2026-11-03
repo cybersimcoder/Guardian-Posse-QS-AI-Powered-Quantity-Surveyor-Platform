@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { getListCrmContactsQueryKey } from "@workspace/api-client-react";
+import ContactJourney, { JourneyLinks, authScope } from "@/components/ContactJourney";
 
 function getApiBase() {
   return (import.meta.env.VITE_API_BASE as string) ?? "";
@@ -27,6 +29,7 @@ type Lead = {
   role: string | null;
   createdAt: string;
   contractValue: number | null;
+  crmContactId?: number | null;
 };
 
 type Stage = "new" | "qualified" | "proposal" | "won" | "lost";
@@ -69,11 +72,19 @@ const SOURCE_COLORS: Record<string, string> = {
 };
 
 const CONTRACT_LS_KEY = "gqs-bd-pipeline";
-function loadContracts(scope: string): ContractState {
+// Only authenticated per-Clerk-identity caches are read or written. Platform /
+// signed-out sessions rely on DB values plus in-memory state; legacy shared
+// entries ("platform", unscoped) are left untouched and never consumed.
+export function isPersistableScope(scope: string): boolean {
+  return /^clerk:.+/.test(scope);
+}
+export function loadContracts(scope: string): ContractState {
+  if (!isPersistableScope(scope)) return {};
   try { return JSON.parse(localStorage.getItem(`${CONTRACT_LS_KEY}:${scope}`) ?? "{}"); }
   catch { return {}; }
 }
-function saveContracts(scope: string, c: ContractState) {
+export function saveContracts(scope: string, c: ContractState) {
+  if (!isPersistableScope(scope)) return;
   try { localStorage.setItem(`${CONTRACT_LS_KEY}:${scope}`, JSON.stringify(c)); } catch {}
 }
 
@@ -130,7 +141,8 @@ export default function LeadPipeline() {
 
 function LeadPipelineImpl({ token, authSubject, cacheScope }: { token: string | null; authSubject: string | null; cacheScope: string }) {
   const qc = useQueryClient();
-  const leadsQueryKey = ["/api/leads", "protected", authSubject] as const;
+  const sessionScope = authScope(useGpAuthState());
+  const leadsQueryKey = ["/api/leads", "protected", authSubject, sessionScope] as const;
 
   // Contract values: optimistic localStorage cache, synced from DB on load, persisted to DB on change.
   const [contracts, setContracts] = useState<ContractState>(() => loadContracts(cacheScope));
@@ -141,6 +153,7 @@ function LeadPipelineImpl({ token, authSubject, cacheScope }: { token: string | 
 
   const [promoteResult, setPromoteResult] = useState<{ name: string | null; alreadyExisted: boolean } | null>(null);
   const [promotingId, setPromotingId] = useState<number | null>(null);
+  const [promoteErrors, setPromoteErrors] = useState<Record<number, string>>({});
 
   // ── Fetch leads using Clerk session token ────────────────────────────────
   const { data: leads = [], isLoading, isError, error } = useQuery<Lead[]>({
@@ -232,20 +245,31 @@ function LeadPipelineImpl({ token, authSubject, cacheScope }: { token: string | 
   // ── Promote mutation ────────────────────────────────────────────────────
   async function promote(lead: Lead) {
     setPromotingId(lead.id);
+    setPromoteErrors(e => { const n = { ...e }; delete n[lead.id]; return n; });
     try {
       const res = await fetch(`${API_BASE}/api/leads/${lead.id}/promote`, {
         method: "POST",
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       });
-      if (!res.ok) throw new Error("Promote failed");
-      const json = await res.json();
-      setPromoteResult({ name: lead.name, alreadyExisted: json.alreadyExisted });
-      // Update lead as qualified in local cache
+      const json = await res.json().catch(() => ({})) as { contact?: { id?: number }; alreadyExisted?: boolean; error?: string };
+      if (!res.ok) {
+        throw new Error(res.status === 409
+          ? (json.error ?? "More than one CRM contact uses this email. Resolve the duplicate in Contacts before linking.")
+          : (json.error ?? `Promotion failed (HTTP ${res.status}).`));
+      }
+      const contactId = json.contact?.id;
+      if (typeof contactId !== "number") throw new Error("Promotion response did not include a contact.");
+      if (lead.crmContactId && lead.crmContactId !== contactId) {
+        throw new Error(`This lead is already linked to contact #${lead.crmContactId}; the server returned #${contactId}. Not overriding the existing link.`);
+      }
+      setPromoteResult({ name: lead.name, alreadyExisted: Boolean(json.alreadyExisted) });
       qc.setQueryData<Lead[]>(leadsQueryKey, (old = []) =>
-        old.map(l => l.id === lead.id ? { ...l, isQualified: true, followupStage: "qualified" } : l)
+        old.map(l => l.id === lead.id ? { ...l, isQualified: true, followupStage: "qualified", crmContactId: contactId } : l)
       );
+      void qc.invalidateQueries({ queryKey: getListCrmContactsQueryKey() });
+      void qc.invalidateQueries({ queryKey: [`/api/crm/contacts/${contactId}`] });
     } catch (err) {
-      console.error("[promote]", err);
+      setPromoteErrors(e => ({ ...e, [lead.id]: err instanceof Error ? err.message : "Promotion failed." }));
     } finally {
       setPromotingId(null);
     }
@@ -286,7 +310,7 @@ function LeadPipelineImpl({ token, authSubject, cacheScope }: { token: string | 
   }, [leads, contracts]);
 
   useEffect(() => {
-    if (leads.length === 0) return;
+    if (leads.length === 0 || !isPersistableScope(cacheScope)) return;
     try {
       localStorage.setItem(`gqs-bd-analytics:${cacheScope}`, JSON.stringify({
         pipelineValue: analytics.pipelineValue, wonRevenue: analytics.wonRevenue,
@@ -332,6 +356,8 @@ function LeadPipelineImpl({ token, authSubject, cacheScope }: { token: string | 
           )}
         </div>
       </div>
+
+      <ContactJourney here="/leads" title="Linked contact journey" />
 
       {/* ── KPIs ─────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -534,7 +560,14 @@ function LeadPipelineImpl({ token, authSubject, cacheScope }: { token: string | 
 
                         {/* Promote to CRM */}
                         <td className="px-6 py-3">
-                          {lead.isQualified ? (
+                          {lead.crmContactId ? (
+                            <div className="space-y-1" data-testid={`lead-linked-${lead.id}`}>
+                              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-mono">
+                                <CheckCircle2 className="w-3 h-3" /> Linked #{lead.crmContactId}
+                              </span>
+                              <JourneyLinks compact contactId={lead.crmContactId} exclude="/leads" />
+                            </div>
+                          ) : lead.isQualified ? (
                             <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-mono">
                               <CheckCircle2 className="w-3 h-3" /> In CRM
                             </span>
@@ -548,6 +581,15 @@ function LeadPipelineImpl({ token, authSubject, cacheScope }: { token: string | 
                               {isPromoting ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserPlus className="w-3 h-3" />}
                               Promote
                             </button>
+                          )}
+                          {lead.isQualified && !lead.crmContactId && (
+                            <button onClick={() => promote(lead)} disabled={isPromoting} data-testid={`button-link-lead-${lead.id}`}
+                              className="mt-1 block text-[10px] font-mono text-primary underline disabled:opacity-50">
+                              {isPromoting ? "Linking…" : "Link CRM contact"}
+                            </button>
+                          )}
+                          {promoteErrors[lead.id] && (
+                            <p role="alert" data-testid={`status-promote-error-${lead.id}`} className="mt-1 max-w-[220px] text-[10px] text-red-400">{promoteErrors[lead.id]}</p>
                           )}
                         </td>
 

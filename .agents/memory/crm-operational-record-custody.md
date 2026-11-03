@@ -86,3 +86,18 @@ booking was actually held.
 read freshness explicit. Any future durable import needs its own deduplication,
 update, deletion and audit contract; do not silently turn the read-only view
 into an importer.
+
+## Contact journey continuity
+
+Lead Pipeline, Meetings and Sales AI must retain the same selected contact and
+opportunity context through finalized deals. Conversion links records; it must
+not silently replace the contact, duplicate history, or turn meetings into deals.
+Opportunity won/lost outcomes remain per opportunity, not an assertion that every
+opportunity for that contact is finalized.
+
+**Why:** On 2026-11-03 the operator clarified that the CRM tracks “leads to
+finalized deals” and needs contacts to traverse these menu items with continuity.
+
+**How to apply:** Keep durable source-to-contact links and explicit URL handoffs.
+Validate contact/opportunity pairs against stored records. Preserve prior source
+records and contact details, and reject ambiguous identity matches for review.

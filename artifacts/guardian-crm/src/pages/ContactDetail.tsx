@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import EditContactButton from "@/components/EditContactButton";
 import LogContactEventButton from "@/components/LogContactEventButton";
 import ContactOpportunityButton from "@/components/ContactOpportunityButton";
+import { JourneyLinks } from "@/components/ContactJourney";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -336,6 +337,7 @@ export default function ContactDetail() {
         <Link href="/contacts" className="text-sm text-primary hover:underline">Back to contacts</Link>
         <EditContactButton key={contact.id} contact={contact} />
       </div>
+      <JourneyLinks contactId={contact.id} compact />
       <div className="text-sm text-muted-foreground">
         Assigned to: <span className="text-foreground">{contact.assignedTo || "Unassigned"}</span>
       </div>
@@ -457,7 +459,7 @@ export default function ContactDetail() {
               ) : (
                 <div className="divide-y divide-border/50">
                   {deals?.map(deal => (
-                    <Link key={deal.id} href={`/deals/${deal.id}`} className="block p-4 hover:bg-sidebar-accent/30 transition-colors group">
+                    <Link key={deal.id} href={`/deals/${deal.id}?contactId=${contactId}&dealId=${deal.id}`} className="block p-4 hover:bg-sidebar-accent/30 transition-colors group">
                       <div className="flex justify-between items-start mb-1">
                         <span className="font-medium text-sm group-hover:text-primary transition-colors">{deal.title}</span>
                         <div className="font-mono text-sm">{formatCurrency(deal.value)}</div>
@@ -541,7 +543,7 @@ export default function ContactDetail() {
                           <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/30">
                             <CrtaReceipt hash={activity.crtaReceiptHash} />
                             <GovRndCoSig signature={activity.govRndCoSig} />
-                            {activity.dealId && <Link href={`/deals/${activity.dealId}`} className="text-xs text-primary hover:underline">Open opportunity</Link>}
+                            {activity.dealId && <Link href={`/deals/${activity.dealId}?contactId=${contactId}&dealId=${activity.dealId}`} className="text-xs text-primary hover:underline">Open opportunity</Link>}
                           </div>
                         </div>
                       </div>

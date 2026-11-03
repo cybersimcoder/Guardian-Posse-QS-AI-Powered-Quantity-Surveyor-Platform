@@ -1,7 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { render as rtlRender, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setClerkAuthMode } from "@/lib/gp-auth";
+import { setClerkAuthMode, getGpSessionToken } from "@/lib/gp-auth";
+import { setCrmSessionTokenProvider } from "@workspace/api-client-react";
+setCrmSessionTokenProvider(getGpSessionToken);
 import MeetingLog from "../MeetingLog";
+const render = (ui: React.ReactNode) => rtlRender(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
 
 afterEach(() => {
   localStorage.clear();
@@ -40,7 +44,7 @@ describe("MeetingLog authenticated records", () => {
 
     expect(await screen.findByTestId("row-meeting-17")).toBeInTheDocument();
     expect(screen.getByText("Renewal Planning")).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls.filter(([u]) => new URL(String(u), window.location.origin).pathname === "/api/crm/meetings")).toHaveLength(1);
     for (const [, request] of fetchMock.mock.calls as unknown as Array<[RequestInfo | URL, RequestInit]>) {
       expect(new Headers(request?.headers).get("authorization")).toBe("Bearer meeting-list-session");
     }

@@ -11,8 +11,8 @@
  *   POST  /api/leads/:id/promote    — convert a lead into a CRM contact
  *
  * All routes require:
- *   1. A valid Clerk session (Bearer token from useAuth().getToken())
- *   2. The caller's email to be on the admin allowlist (@workspace/admin-emails)
+ *   1. A verified Clerk subject, from the SDK or a server-signed Clerk exchange
+ *   2. Its live verified primary email on the admin allowlist (@workspace/admin-emails)
  *
  * The x-admin-key public routes in leads.ts are preserved for scripts/Zapier.
  */
@@ -22,17 +22,28 @@ import { clerkClient } from "@clerk/express";
 import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { db, leadsTable } from "@workspace/db";
-import { crmContacts } from "@workspace/db";
+import { verifyToken } from "../middleware/security.js";
+import { isOfflineIdentityMode } from "../lib/offlineIdentityMode.js";
+import { promoteCrmLead } from "../services/crmLeadPromotion.js";
+import { CrmJourneyError, crmJourneyId } from "../services/crmJourneyRelationships.js";
 import { eq, desc } from "drizzle-orm";
 
 const router = Router();
 
 // ── Clerk admin gate ──────────────────────────────────────────────────────────
-// Validates the Clerk session JWT and verifies the caller's email is on the
+// Validates the Clerk-bound session and verifies the live primary email is on the
 // admin allowlist (@workspace/admin-emails). Any signed-in Clerk user who is
 // NOT an admin receives 403 — they cannot read PII lead data or mutate records.
 async function requireClerkAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const { userId } = getAuth(req as any);
+  if (isOfflineIdentityMode()) {
+    res.status(403).json({ error: "Cloud lead administration requires a verified cloud administrator." });
+    return;
+  }
+  const bearer = req.headers.authorization?.startsWith("Bearer ") ? req.headers.authorization.slice(7) : null;
+  // Only source-bound, server-signed Clerk exchanges carry verifiedClerkUserId.
+  // Local/platform/legacy email claims never substitute for a cloud identity.
+  const exchanged = bearer ? verifyToken(bearer) : null;
+  const userId = exchanged?.verifiedClerkUserId ?? getAuth(req as any).userId;
   if (!userId) {
     res.status(401).json({ error: "Authentication required. Please sign in." });
     return;
@@ -40,9 +51,9 @@ async function requireClerkAdmin(req: Request, res: Response, next: NextFunction
   try {
     const user = await clerkClient.users.getUser(userId);
     const primaryId = user.primaryEmailAddressId;
-    const primary = user.emailAddresses.find((e) => e.id === primaryId) ?? user.emailAddresses[0];
+    const primary = user.emailAddresses.find((e) => e.id === primaryId);
     const email = primary?.emailAddress ?? null;
-    if (!isAdminEmail(email)) {
+    if (primary?.verification?.status !== "verified" || !isAdminEmail(email)) {
       res.status(403).json({ error: "Admin access required." });
       return;
     }
@@ -127,72 +138,11 @@ router.patch("/leads/:id", requireClerkAdmin, async (req, res) => {
 
 // ── POST /api/leads/:id/promote — lead → CRM contact ────────────────────────
 router.post("/leads/:id/promote", requireClerkAdmin, async (req, res) => {
-  const id = Number(req.params.id);
-  if (!Number.isFinite(id) || id <= 0) {
-    return res.status(400).json({ error: "Invalid lead id" });
-  }
-
   try {
-    const [lead] = await db
-      .select()
-      .from(leadsTable)
-      .where(eq(leadsTable.id, id))
-      .limit(1);
-
-    if (!lead) return res.status(404).json({ error: "Lead not found" });
-
-    // Check if a CRM contact already exists with this email
-    if (lead.email) {
-      const [existing] = await db
-        .select()
-        .from(crmContacts)
-        .where(eq(crmContacts.email, lead.email))
-        .limit(1);
-
-      if (existing) {
-        // Mark lead as qualified even though a CRM contact already existed
-        await db
-          .update(leadsTable)
-          .set({ isQualified: true, followupStage: "qualified" })
-          .where(eq(leadsTable.id, id));
-        return res.json({ contact: existing, alreadyExisted: true });
-      }
-    }
-
-    // Split name into first / last
-    const nameParts = (lead.name ?? "").trim().split(/\s+/).filter(Boolean);
-    const firstName = nameParts[0] || "Unknown";
-    const lastName = nameParts.slice(1).join(" ") || "";
-
-    // Build notes from available lead data
-    const noteParts: string[] = [`Lead source: ${lead.source}`];
-    if (lead.role)     noteParts.push(`Role: ${lead.role}`);
-    if (lead.howFound) noteParts.push(`How found: ${lead.howFound}`);
-    if (lead.message)  noteParts.push(`\nMessage:\n${lead.message}`);
-    const notes = noteParts.join("\n");
-
-    const [contact] = await db
-      .insert(crmContacts)
-      .values({
-        firstName,
-        lastName,
-        email: lead.email ?? undefined,
-        company: lead.company ?? undefined,
-        stage: "prospect",
-        notes,
-        omegaScore: 0.5,
-        tags: [],
-      })
-      .returning();
-
-    // Mark lead as qualified so it stops appearing in the unqualified bucket
-    await db
-      .update(leadsTable)
-      .set({ isQualified: true, followupStage: "qualified" })
-      .where(eq(leadsTable.id, id));
-
-    return res.status(201).json({ contact, alreadyExisted: false });
+    const result = await promoteCrmLead(crmJourneyId(req.params.id), (req as any).clerkUserEmail);
+    return res.status(result.status).json({ contact: result.contact, alreadyExisted: result.alreadyExisted });
   } catch (err) {
+    if (err instanceof CrmJourneyError) return res.status(err.status).json({ error: err.message });
     console.error("[leadsAdmin] promote error:", err);
     return res.status(500).json({ error: "Failed to promote lead to CRM contact" });
   }

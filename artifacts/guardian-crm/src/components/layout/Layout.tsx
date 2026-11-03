@@ -1,4 +1,15 @@
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
+import { journeyHref, parseJourneyContext } from "@/lib/journey";
+
+const JOURNEY_ROUTES = new Set(["/leads", "/meetings", "/sales-ai", "/brief"]);
+
+/** Journey context from the URL: query string, or inferred from /contacts/:id. */
+export function navJourneyContext(location: string, search: string) {
+  const ctx = parseJourneyContext(search);
+  if (ctx.contactId) return ctx;
+  const m = /^\/contacts\/(\d+)\/?$/.exec(location);
+  return m ? { contactId: Number(m[1]), dealId: null } : ctx;
+}
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
@@ -82,6 +93,8 @@ const navigationGroups = [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const search = useSearch();
+  const journeyCtx = navJourneyContext(location, search);
   const [open, setOpen] = useState(false);
 
   // Close sheet on navigation
@@ -133,7 +146,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 return (
                   <Link
                     key={item.href}
-                    href={item.href}
+                    href={JOURNEY_ROUTES.has(item.href) ? journeyHref(item.href, journeyCtx) : item.href}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
                       "flex items-start gap-3 px-3 py-2 text-sm font-medium transition-colors border",
