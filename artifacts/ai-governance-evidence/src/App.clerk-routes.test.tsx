@@ -163,6 +163,11 @@ describe('configured Clerk routes', () => {
     const { default: App } = await import('./App');
     render(<App />);
     expect(screen.getByText('Waiting for a verified API session for your signed-in account.')).toBeTruthy();
+    const diagnostics = screen.getByTestId('session-handoff-diagnostics').textContent ?? '';
+    expect(diagnostics).toContain('handoff-D1');
+    expect(diagnostics).toContain('identity-reconciliation-deferred');
+    expect(diagnostics).not.toContain(userId);
+    expect(diagnostics).not.toContain('clerk-sdk-session-credential');
     expect(fetchMock).not.toHaveBeenCalled();
     clerkState.initialListenerUser = undefined;
     clerkState.sdkUser = { id: userId };

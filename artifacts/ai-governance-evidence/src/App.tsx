@@ -12,6 +12,8 @@ import { ShieldCheck } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import SignInModal from '@/components/SignInModal';
+import { SessionHandoffDiagnostics } from '@/components/SessionHandoffDiagnostics';
+import { observeHandoff } from '@/lib/sessionHandoffDiagnostics';
 import { clerkProxyUrlForEnvironment, ClerkExchangeError, SessionStorageError, clerkExchangeFailureMessage, clearToken, decodeTokenPayload, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken, tokenSecondsUntilExpiry } from '@/lib/auth';
 import { getApiBase } from '@/lib/api';
 
@@ -239,8 +241,9 @@ function ClerkSignUpPage() {
   );
 }
 
-function CompletionStatus({ clerkSubject, clerkLoaded = true, clerkMode = false, signOut }: {
+function CompletionStatus({ clerkSubject, clerkSdkSubject, clerkLoaded = true, clerkMode = false, signOut }: {
   clerkSubject?: string;
+  clerkSdkSubject?: string;
   clerkLoaded?: boolean;
   clerkMode?: boolean;
   signOut?: () => void;
@@ -335,14 +338,16 @@ function CompletionStatus({ clerkSubject, clerkLoaded = true, clerkMode = false,
         else clearToken();
         setLocation('/', { replace: true });
       }} className="rounded border border-border px-4 py-2 text-sm">Sign out</button>
+      {clerkMode && <SessionHandoffDiagnostics loaded={clerkLoaded} subject={clerkSubject} sdkSubject={clerkSdkSubject} />}
     </main>
   );
 }
 
 function ClerkCompletionPage() {
   const { user, isLoaded } = useUser();
-  const { signOut } = useClerk();
-  return <CompletionStatus clerkSubject={user?.id} clerkLoaded={isLoaded} clerkMode signOut={() => {
+  const clerk = useClerk();
+  const { signOut } = clerk;
+  return <CompletionStatus clerkSubject={user?.id} clerkSdkSubject={clerk.user?.id} clerkLoaded={isLoaded} clerkMode signOut={() => {
     clearToken({ requestClerkSignOut: false });
     void signOut({ redirectUrl: basePath || '/' });
   }} />;
@@ -534,7 +539,10 @@ function ClerkAuthLifecycle() {
   }, [addListener, queryClient]);
 
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!isLoaded) {
+      observeHandoff('waiting-for-clerk');
+      return;
+    }
     const userId = user?.id ?? null;
     // SDK notifications can precede React's useUser render. Never overwrite
     // the newer SDK identity with a stale hook value while reconciling.
@@ -544,7 +552,10 @@ function ClerkAuthLifecycle() {
       // emission during SDK loading). Resolve disagreement with Clerk's live
       // resource, never permanently latch on an old notification or trust a
       // stale React render over a newer SDK account.
-      if ((clerkRef.current.user?.id ?? null) !== userId) return;
+      if ((clerkRef.current.user?.id ?? null) !== userId) {
+        observeHandoff('identity-reconciliation-deferred');
+        return;
+      }
       observedClerkUserIdRef.current = userId;
       previousUserIdRef.current = userId;
     }
@@ -565,6 +576,7 @@ function ClerkAuthLifecycle() {
     previousExchangeUserIdRef.current = userId;
 
     if (!userId) {
+      observeHandoff('signed-out');
       clerkSessionTokenRef.current = null;
       return;
     }
@@ -595,6 +607,7 @@ function ClerkAuthLifecycle() {
         return;
       }
       exchangeInFlight = true;
+      observeHandoff('requesting-clerk-credential');
       retriesStopped = false;
       const requestGeneration = ++exchangeGenerationRef.current;
       const requestController = new AbortController();
@@ -622,6 +635,7 @@ function ClerkAuthLifecycle() {
         clerkSessionTokenRef.current = token;
         clearClerkSessionFailure(userId);
         setToken(token);
+        observeHandoff('session-stored');
         automaticRetryCount = 0;
         retryNotBefore = 0;
       } catch (error) {
@@ -640,6 +654,7 @@ function ClerkAuthLifecycle() {
             retryNotBefore = Math.max(retryNotBefore, Date.now() + retryAfterMs);
           }
           if (retryable && automaticRetryCount < MAX_CLERK_AUTO_RETRIES) {
+            observeHandoff('retry-scheduled');
             retainClerkSessionFailure(userId, status === 408
               ? 'The sign-in request timed out. Retrying automatically; you can also sign out and try again.'
               : 'The API session is temporarily unavailable. Retrying automatically.');
@@ -653,6 +668,7 @@ function ClerkAuthLifecycle() {
               ? Math.max(CLERK_RETRY_DELAY_MS, retryNotBefore - Date.now())
               : CLERK_RETRY_DELAY_MS);
           } else {
+            observeHandoff('exchange-failed');
             retriesStopped = true;
             const message = clerkExchangeFailureMessage(error);
             retainClerkSessionFailure(userId, message);
@@ -738,6 +754,7 @@ function ClerkAuthLifecycle() {
     void exchangeSession();
     return () => {
       active = false;
+      if (exchangeAbortControllerRef.current) observeHandoff('exchange-cancelled');
       exchangeGenerationRef.current += 1;
       exchangeAbortControllerRef.current?.abort();
       exchangeAbortControllerRef.current = null;

@@ -4,6 +4,8 @@
  * so any component that cares (e.g. useIsAdmin) can re-probe without polling.
  */
 
+import { observeHandoff } from './sessionHandoffDiagnostics';
+
 const KEY = 'gp_session_token';
 const LEGACY_KEY = 'gp_token';
 
@@ -155,12 +157,14 @@ export async function exchangeClerkSession(
       const credential = getClerkToken ? await getClerkToken() : null;
       if (controller.signal.aborted) throw new DOMException('Session request cancelled.', 'AbortError');
       if (getClerkToken && !credential) throw new ClerkExchangeError(503, 'clerk_token_unavailable');
+      observeHandoff('requesting-api-session');
       const response = await fetch(`${apiBase}/api/auth/clerk-exchange`, {
         method: 'POST',
         credentials: 'same-origin',
         signal: controller.signal,
         ...(credential ? { headers: { Authorization: `Bearer ${credential}` } } : {}),
       });
+      observeHandoff('api-response', response.status);
       const result = await response.json().catch(() => {
         throw new ClerkExchangeError(response.status >= 400 ? response.status : 502, 'clerk_exchange_invalid_response');
       }) as { token?: string; error?: string; retryAfterMs?: unknown };
