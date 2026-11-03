@@ -211,3 +211,7 @@ instructions without checking the terminal state did not resolve the confusion.
 **How to apply:** Give window-labeled steps, do not count displayed command text
 as execution evidence, and do not request more startup attempts for a viewer or
 handoff problem.
+If a Replit-only command generator is run on the Mac and reports its module
+missing, supply the complete self-contained Mac command directly. Do not
+diagnose that handoff error as Hub damage, change directories speculatively,
+or copy new diagnostic modules into the protected installation.
