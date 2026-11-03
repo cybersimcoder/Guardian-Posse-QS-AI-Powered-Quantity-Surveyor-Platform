@@ -113,5 +113,76 @@ function nativeCommand() {
   return '/usr/bin/env -i HOME="$HOME" PATH="/opt/homebrew/bin:/usr/bin:/bin" /opt/homebrew/bin/node --input-type=commonjs <<\'GP_PROCESS_DEPENDENCY_CHECK\'\n' +
     inspectHubProcessesAndDependencies.toString() + '\nconsole.log(JSON.stringify(inspectHubProcessesAndDependencies(), null, 2));\nGP_PROCESS_DEPENDENCY_CHECK\n';
 }
-module.exports = { inspectHubProcessesAndDependencies, nativeCommand };
+function inspectHubListenerOwnership(deps = {}) {
+  const path = require("node:path"), home = deps.home || require("node:os").homedir();
+  const uid = deps.uid ?? process.getuid?.(), root = path.join(home, "GuardianPosseHub");
+  const execute = deps.execute || require("node:child_process").spawnSync;
+  const out = { status: "READ_ONLY_HUB_PROCESS_AND_LISTENER_OWNERSHIP", filesWritten: false,
+    servicesChanged: false, configRead: false, logsRead: false, databaseConnected: false,
+    applicationRequestsMade: false, processArgumentsRead: false, processEnvironmentRead: false };
+  const check = (ok, code) => { if (!ok) throw Object.assign(new Error("STOP"), { safeCode: code }); };
+  const run = (tool, args, allowEmpty = false) => {
+    const r = execute(tool, args, { env: { HOME: home, PATH: "/usr/bin:/bin", LANG: "C", LC_ALL: "C" },
+      timeout: 4000, maxBuffer: 524288, encoding: "utf8", stdio: ["ignore","pipe","pipe"] });
+    if (allowEmpty && !r.error && !r.signal && r.status === 1 && r.stdout === "" && r.stderr === "") return null;
+    check(!r.error && !r.signal && r.status === 0 && typeof r.stdout === "string", "PROCESS_METADATA_UNAVAILABLE");
+    return r.stdout;
+  };
+  const currentPid = () => {
+    const rows = run("/bin/launchctl", ["list"]).split(/\r?\n/).map(s => s.trim().split(/\s+/))
+      .filter(a => a.length === 3 && a[2] === "com.guardianposse.hub" && /^\d+$/.test(a[0]));
+    check(rows.length === 1 && Number.isSafeInteger(Number(rows[0][0])) && Number(rows[0][0]) > 0, "CURRENT_HUB_PID_UNAVAILABLE");
+    return Number(rows[0][0]);
+  };
+  try {
+    check((deps.platform || process.platform) === "darwin" && Number.isInteger(uid) && uid > 0 &&
+      path.isAbsolute(home) && home !== "/" && !/[\x00-\x1f\x7f]/.test(home), "NATIVE_MAC_USER_REQUIRED");
+    const pid = currentPid(), text = run("/bin/ps", ["-axo","pid=,ppid=,uid="]);
+    check(text.split(/\r?\n/).length <= 8192, "PROCESS_TABLE_BOUND_EXCEEDED");
+    const rows = text.split(/\r?\n/).map(s => /^\s*(\d+)\s+(\d+)\s+(\d+)\s*$/.exec(s)).filter(Boolean)
+      .filter(m => Number(m[3]) === uid).map(m => ({ pid: Number(m[1]), parent: Number(m[2]) }));
+    check(rows.some(r => r.pid === pid), "HUB_PROCESS_NOT_IN_SNAPSHOT");
+    const selected = new Set([pid]);
+    for (let depth = 0; depth < 8; depth++) {
+      const parents = new Set(selected);
+      for (const row of rows) if (parents.has(row.parent)) selected.add(row.pid);
+      check(selected.size <= 64, "HUB_CHILD_BOUND_EXCEEDED");
+    }
+    check(!rows.some(r => selected.has(r.parent) && !selected.has(r.pid)), "HUB_DEPTH_BOUND_EXCEEDED");
+    const cwd = run("/usr/sbin/lsof", ["-a","-p",[...selected].join(","),"-d","cwd","-Fpn"]);
+    const observed = new Map(); let active = null;
+    for (const line of cwd.split(/\r?\n/)) {
+      if (/^p\d+$/.test(line)) active = selected.has(Number(line.slice(1))) ? Number(line.slice(1)) : null;
+      else if (active !== null && line.startsWith("n")) {
+        if (!observed.has(active)) observed.set(active, []);
+        observed.get(active).push(line.slice(1));
+      }
+    }
+    const apps = ["api-server","guardian-qs","guardianposse-grid","verified-legal-ai","ai-governance-evidence",
+      "forward-plan-engine","guardian-crm","sovereign-wl-composer","kojie-talent-scout","kojie-tools","lsoa-desktop-agent"];
+    const classify = names => !names || names.length !== 1 ? "UNAVAILABLE_OR_AMBIGUOUS" :
+      names[0] === root ? "HUB_ROOT" : names[0] === path.join(root,"lib/nucleus-sdk") ? "NUCLEUS_SDK" :
+      apps.find(app => names[0] === path.join(root,"artifacts",app)) || "OTHER_DIRECTORY_WITHHELD";
+    out.hubPid = pid;
+    out.processes = [...selected].map(pid => ({ pid, workingDirectory: classify(observed.get(pid)) }));
+    out.listeners = [8080,18080].map(port => {
+      try {
+        const text = run("/usr/sbin/lsof", ["-nP","-iTCP:" + port,"-sTCP:LISTEN","-Fp"], true);
+        const pids = text === null ? [] : [...new Set(text.split(/\r?\n/).filter(s => /^p\d+$/.test(s)).map(s => Number(s.slice(1))))];
+        return { port, status: pids.length ? "LISTENER_OWNERS_OBSERVED" : "NO_MATCH_REPORTED_NOT_HEALTH_PROOF",
+          owners: pids.map(pid => ({ pid, inHubSnapshot: selected.has(pid), workingDirectory: classify(observed.get(pid)) })) };
+      } catch { return { port, status: "LISTENER_QUERY_UNAVAILABLE" }; }
+    });
+    out.hubPidStableDuringProbe = currentPid() === pid;
+    out.observationScope = "SEPARATE_NON_ATOMIC_PROCESS_AND_SOCKET_SNAPSHOTS";
+    out.noApiDirectoryMatchDoesNotProveNoApiProcess = true;
+    return out;
+  } catch (e) { return { ...out, status: "PROCESS_OWNERSHIP_CHECK_STOPPED",
+    reason: e?.safeCode || "CHECK_UNAVAILABLE" }; }
+}
+function ownershipCommand() {
+  return '/usr/bin/env -i HOME="$HOME" PATH="/opt/homebrew/bin:/usr/bin:/bin" /opt/homebrew/bin/node --input-type=commonjs <<\'GP_HUB_LISTENER_OWNERSHIP\'\n' +
+    inspectHubListenerOwnership.toString() + '\nconsole.log(JSON.stringify(inspectHubListenerOwnership(), null, 2));\nGP_HUB_LISTENER_OWNERSHIP\n';
+}
+module.exports = { inspectHubProcessesAndDependencies, nativeCommand, inspectHubListenerOwnership, ownershipCommand };
 if (require.main === module) console.log(JSON.stringify(inspectHubProcessesAndDependencies(), null, 2));

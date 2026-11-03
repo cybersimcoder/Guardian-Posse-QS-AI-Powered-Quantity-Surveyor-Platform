@@ -1,7 +1,8 @@
 "use strict";
 const { test } = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os"), vm = require("node:vm");
-const { inspectHubProcessesAndDependencies, nativeCommand } = require("./mac-hub-process-dependencies-readonly.cjs");
+const { inspectHubProcessesAndDependencies, nativeCommand, inspectHubListenerOwnership, ownershipCommand } =
+  require("./mac-hub-process-dependencies-readonly.cjs");
 function fixture(t, options = {}) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "gp-process-dep-"));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
@@ -94,4 +95,52 @@ test("exact delivered command is self-contained and refuses unsupported hosts", 
   assert.equal(r.processProbe.reason, "NATIVE_MAC_USER_REQUIRED");
   assert.equal(r.dependencyProbe.reason, "NATIVE_MAC_USER_REQUIRED");
   assert.doesNotMatch(command, /base64|gunzip|execSync|eval\(/);
+});
+function ownershipFixture(options = {}) {
+  const uid = 501, home = "/synthetic", calls = [], root = home + "/GuardianPosseHub";
+  const execute = (tool, args) => {
+    calls.push({ tool, args });
+    if (tool === "/bin/launchctl") return { status: 0, stdout: "790 0 com.guardianposse.hub\n" };
+    if (tool === "/bin/ps") {
+      assert.deepEqual(args, ["-axo","pid=,ppid=,uid="]);
+      const children = Array.from({ length: options.tooMany ? 65 : 30 },
+        (_, i) => `${900+i} 790 ${uid}\n`).join("");
+      return { status: 0, stdout: "790 1 501\n" + children };
+    }
+    assert.equal(tool, "/usr/sbin/lsof");
+    if (args.includes("cwd")) return { status: 0, stdout:
+      "p790\nn" + root + "\np929\nn" + root + "/artifacts/api-server\np928\nnPRIVATE_UNKNOWN_DIRECTORY\n" };
+    if (options.listenerFailure) return { status: 1, stdout: "", stderr: "PRIVATE_RAW_ERROR" };
+    if (args.includes("-iTCP:18080")) return { status: 1, stdout: "", stderr: "" };
+    return { status: 0, stdout: "p929\np555\n" };
+  };
+  return { calls, deps: { uid, home, execute, platform: "darwin" } };
+}
+test("batch ownership query includes API child beyond the old per-process cwd limit", () => {
+  const f = ownershipFixture(), r = inspectHubListenerOwnership(f.deps);
+  assert.equal(r.processes.length, 31);
+  assert.equal(r.processes.find(p => p.pid === 929).workingDirectory, "api-server");
+  assert.equal(r.listeners[0].owners[0].inHubSnapshot, true);
+  assert.equal(r.listeners[0].owners[1].inHubSnapshot, false);
+  assert.equal(r.listeners[1].status, "NO_MATCH_REPORTED_NOT_HEALTH_PROOF");
+  assert.equal(r.hubPidStableDuringProbe, true);
+  assert.equal(f.calls.filter(c => c.args.includes("cwd")).length, 1);
+  assert.doesNotMatch(JSON.stringify(r), /PRIVATE_|synthetic/);
+});
+test("listener errors are not mistaken for confirmed absence", () => {
+  const r = inspectHubListenerOwnership(ownershipFixture({ listenerFailure: true }).deps);
+  assert.ok(r.listeners.every(row => row.status === "LISTENER_QUERY_UNAVAILABLE"));
+  assert.doesNotMatch(JSON.stringify(r), /PRIVATE_RAW_ERROR/);
+});
+test("ownership probe refuses an oversized child set before batch query", () => {
+  const f = ownershipFixture({ tooMany: true }), r = inspectHubListenerOwnership(f.deps);
+  assert.equal(r.reason, "HUB_CHILD_BOUND_EXCEEDED");
+  assert.equal(f.calls.some(c => c.tool === "/usr/sbin/lsof"), false);
+});
+test("exact batch ownership delivery refuses unsupported hosts without commands", () => {
+  const command = ownershipCommand(), logs = [];
+  const script = command.slice(command.indexOf("\n") + 1, command.lastIndexOf("GP_HUB_LISTENER_OWNERSHIP"));
+  new vm.Script(script);
+  vm.runInNewContext(script, { require, process, console: { log: v => logs.push(v) } });
+  assert.equal(JSON.parse(logs[0]).reason, "NATIVE_MAC_USER_REQUIRED");
 });
