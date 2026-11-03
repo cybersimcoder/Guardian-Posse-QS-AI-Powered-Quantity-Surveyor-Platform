@@ -63,8 +63,9 @@ the descriptor's link count before repeating reads through alternate path names.
 Treat an unlinked-open file as a hypothesis until link-count evidence confirms it.
 
 **Why:** The Mac supervisor retained log descriptors while reads through both
-the configured `/tmp` name and lsof's `/private/tmp` name failed. An open
-descriptor does not establish that its displayed pathname remains accessible.
+the configured `/tmp` name and lsof's `/private/tmp` name failed. A subsequent
+link-count check confirmed both files had zero links. An open descriptor does
+not establish that its displayed pathname remains accessible.
 
 **How to apply:** Use a bounded read-only lsof link-count check. Do not recreate
 the log, redirect descriptors, attach a debugger or restart the service merely
