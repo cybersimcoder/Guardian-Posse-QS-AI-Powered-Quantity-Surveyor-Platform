@@ -101,3 +101,19 @@ finalized deals” and needs contacts to traverse these menu items with continui
 **How to apply:** Keep durable source-to-contact links and explicit URL handoffs.
 Validate contact/opportunity pairs against stored records. Preserve prior source
 records and contact details, and reject ambiguous identity matches for review.
+
+## Conversation-based lead priority
+
+Use A/B/C as an operator-reviewed lead priority informed by conversations,
+separate from the contact's sales stage and individual opportunity outcomes.
+A high-priority channel partner, adviser or introduction source is not
+automatically a qualified buyer.
+
+**Why:** On 2026-11-03 the operator stated, “We are strategizing as A, B, or C
+leads based on conversations,” and supplied an ETEBA outreach strategy as
+potential contact metadata.
+
+**How to apply:** Retain the priority rationale, relationship type and source.
+Keep proposed outreach separate from completed activity. Campaign exclusions
+do not authorize contact deletion, and draft email claims require review
+before reuse or sending.
