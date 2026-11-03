@@ -73,6 +73,11 @@ to obtain logs; those changes require separately scoped approval.
 Preserve an allowlisted OS error category when withholding private exception
 text. A generic failure cannot distinguish a missing pathname from denied
 access and does not justify changing permissions.
+Once missing paths and zero-link regular descriptors are confirmed for a
+stable Hub PID, stop pathname retries. This establishes lost log accessibility,
+not the cause of an API outage or database damage. Closing the last descriptor
+can discard the remaining unlinked log contents; include that consequence in
+any later restart approval.
 
 ## Native command delivery integrity
 
