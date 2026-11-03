@@ -26,6 +26,7 @@ import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
 import { authorizeCrmDealMutation } from "../services/crmDealAuthorization.js";
 import { verifyCrmAuditChain } from "../lib/crmAuditIntegrity.js";
 import { crmContactUpdateInput, crmContactSearchInput, crmContactSearchWhere } from "../services/crmContactInput.js";
+import { crmActivityInput, crmActivityQuery } from "../services/crmActivityInput.js";
 import {
   appendCrmAuditLog as appendAuditLog,
   appendCrmAuditLogInTransaction as appendAuditLogInTransaction,
@@ -405,16 +406,16 @@ crmRouter.delete("/deals/:id", async (req, res) => {
 // ── Activities ────────────────────────────────────────────────────────────────
 
 crmRouter.get("/activities", async (req, res) => {
+  const parsed = crmActivityQuery.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid event history filters or page." });
   try {
-    const { contactId, dealId, limit } = req.query as Record<string, string>;
+    const { contactId, dealId, limit = 50, offset = 0 } = parsed.data;
     const conditions: ReturnType<typeof eq>[] = [];
-    if (contactId) conditions.push(eq(crmActivities.contactId, parseInt(contactId)));
-    if (dealId) conditions.push(eq(crmActivities.dealId, parseInt(dealId)));
+    if (contactId) conditions.push(eq(crmActivities.contactId, contactId));
+    if (dealId) conditions.push(eq(crmActivities.dealId, dealId));
 
-    const query = db.select().from(crmActivities).orderBy(desc(crmActivities.createdAt));
-    const rows = conditions.length > 0
-      ? await query.where(and(...conditions)).limit(limit ? parseInt(limit) : 50)
-      : await query.limit(limit ? parseInt(limit) : 50);
+    const rows = await db.select().from(crmActivities).where(and(...conditions))
+      .orderBy(desc(crmActivities.createdAt), desc(crmActivities.id)).limit(limit).offset(offset);
 
     res.json(rows);
   } catch (err) {
@@ -423,12 +424,27 @@ crmRouter.get("/activities", async (req, res) => {
 });
 
 crmRouter.post("/activities", async (req, res) => {
+  const parsed = crmActivityInput.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Check the event type, subject (required, up to 300 characters), details and outcome. Only editable event fields are accepted." });
   try {
-    const { contactId, dealId, type, subject, body, outcome } = req.body;
-    const { hash, govCoSig } = await mintCrtaReceipt("activity.logged", { contactId, dealId, type, subject });
+    const { contactId, dealId, type, subject, body, outcome } = parsed.data;
 
     const actor = getUserEmail(req) ?? "unknown";
     const activity = await db.transaction(async tx => {
+      if (contactId) {
+        const [contact] = await tx.select({ id: crmContacts.id }).from(crmContacts).where(eq(crmContacts.id, contactId));
+        if (!contact) return { error: "Contact not found.", status: 404 } as const;
+      }
+      if (dealId) {
+        const [deal] = await tx.select({ contactId: crmDeals.contactId }).from(crmDeals).where(eq(crmDeals.id, dealId));
+        if (!deal) return { error: "Deal not found.", status: 404 } as const;
+        if (contactId && deal.contactId !== contactId)
+          return { error: "The deal belongs to a different contact.", status: 409 } as const;
+      }
+      const { hash, govCoSig } = await mintCrtaReceipt("activity.logged", {
+        contactId: contactId ?? null, dealId: dealId ?? null, type, subject,
+        body: body ?? null, outcome: outcome ?? null,
+      });
       const [created] = await tx.insert(crmActivities).values({
         contactId: contactId ?? null,
         dealId: dealId ?? null,
@@ -439,9 +455,12 @@ crmRouter.post("/activities", async (req, res) => {
         crtaReceiptHash: hash,
         govRndCoSig: govCoSig,
       }).returning();
-      await appendAuditLogInTransaction(tx, "activity.logged", "activity", created.id, { type, subject }, actor);
+      await appendAuditLogInTransaction(tx, "activity.logged", "activity", created.id, {
+        contactId: contactId ?? null, dealId: dealId ?? null, type, subject,
+      }, actor);
       return created;
     });
+    if ("error" in activity) return res.status(activity.status).json({ error: activity.error });
     res.status(201).json(activity);
   } catch (err) {
     console.error("[CRM] POST /activities error:", err);

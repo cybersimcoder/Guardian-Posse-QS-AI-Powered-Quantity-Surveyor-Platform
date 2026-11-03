@@ -3617,10 +3617,19 @@ export const DeleteCrmDealResponse = zod.void()
 /**
  * @summary List activities
  */
+export const listCrmActivitiesQueryLimitDefault = 50;
+export const listCrmActivitiesQueryLimitMax = 500;
+
+export const listCrmActivitiesQueryOffsetDefault = 0;
+export const listCrmActivitiesQueryOffsetMin = 0;
+
+
+
 export const ListCrmActivitiesQueryParams = zod.object({
   "contactId": zod.coerce.number().int().optional(),
   "dealId": zod.coerce.number().int().optional(),
-  "limit": zod.coerce.number().int().optional()
+  "limit": zod.coerce.number().int().min(1).max(listCrmActivitiesQueryLimitMax).default(listCrmActivitiesQueryLimitDefault),
+  "offset": zod.coerce.number().int().min(listCrmActivitiesQueryOffsetMin).default(listCrmActivitiesQueryOffsetDefault)
 })
 
 export const ListCrmActivitiesResponseItem = zod.object({
@@ -3641,13 +3650,21 @@ export const ListCrmActivitiesResponse = zod.array(ListCrmActivitiesResponseItem
 /**
  * @summary Log an activity
  */
+export const createCrmActivityBodySubjectMax = 300;
+
+export const createCrmActivityBodyBodyMax = 20000;
+
+export const createCrmActivityBodyOutcomeMax = 2000;
+
+
+
 export const CreateCrmActivityBody = zod.object({
   "contactId": zod.int().optional(),
   "dealId": zod.int().optional(),
   "type": zod.enum(['call', 'email', 'meeting', 'note', 'proposal', 'demo', 'follow_up']),
-  "subject": zod.string(),
-  "body": zod.string().optional(),
-  "outcome": zod.string().optional()
+  "subject": zod.string().min(1).max(createCrmActivityBodySubjectMax),
+  "body": zod.string().max(createCrmActivityBodyBodyMax).optional(),
+  "outcome": zod.string().max(createCrmActivityBodyOutcomeMax).optional()
 })
 
 export const CreateCrmActivityResponse = zod.object({

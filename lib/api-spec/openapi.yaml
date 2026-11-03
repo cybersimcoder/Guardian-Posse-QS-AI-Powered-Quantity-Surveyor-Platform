@@ -2611,6 +2611,15 @@ paths:
           in: query
           schema:
             type: integer
+            minimum: 1
+            maximum: 500
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
       responses:
         "200":
           description: List of activities
@@ -8579,6 +8588,7 @@ components:
 
     CrmActivityInput:
       type: object
+      additionalProperties: false
       properties:
         contactId:
           type: integer
@@ -8589,10 +8599,14 @@ components:
           enum: [call, email, meeting, note, proposal, demo, follow_up]
         subject:
           type: string
+          minLength: 1
+          maxLength: 300
         body:
           type: string
+          maxLength: 20000
         outcome:
           type: string
+          maxLength: 2000
       required:
         - type
         - subject

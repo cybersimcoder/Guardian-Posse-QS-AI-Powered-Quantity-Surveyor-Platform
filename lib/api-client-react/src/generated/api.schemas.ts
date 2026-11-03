@@ -4216,8 +4216,14 @@ export interface CrmActivityInput {
   contactId?: number;
   dealId?: number;
   type: CrmActivityInputType;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   subject: string;
+  /** @maxLength 20000 */
   body?: string;
+  /** @maxLength 2000 */
   outcome?: string;
 }
 
@@ -6522,7 +6528,15 @@ contactId?: number;
 export type ListCrmActivitiesParams = {
 contactId?: number;
 dealId?: number;
+/**
+ * @minimum 1
+ * @maximum 500
+ */
 limit?: number;
+/**
+ * @minimum 0
+ */
+offset?: number;
 };
 
 export type GetCrmAuditTrailParams = {

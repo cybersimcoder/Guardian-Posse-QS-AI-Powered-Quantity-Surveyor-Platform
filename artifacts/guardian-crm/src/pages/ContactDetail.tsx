@@ -20,6 +20,7 @@ import { GovRndCoSig } from "@/components/ui/GovRndCoSig";
 import { crmFetch } from "@/lib/crm-api";
 import { Button } from "@/components/ui/button";
 import EditContactButton from "@/components/EditContactButton";
+import LogContactEventButton from "@/components/LogContactEventButton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -287,9 +288,13 @@ export default function ContactDetail() {
     { query: { queryKey: getListCrmDealsQueryKey({ contactId }), enabled: validId } }
   );
   
-  const { data: activities, isLoading: activitiesLoading, isError: activitiesError } = useListCrmActivities(
-    { contactId }, 
-    { query: { queryKey: getListCrmActivitiesQueryKey({ contactId }), enabled: validId } }
+  const [historyPage, setHistoryPage] = useState({ contactId: 0, page: 0 });
+  const page = historyPage.contactId === contactId ? historyPage.page : 0;
+  const historyParams = { contactId, limit: 50, offset: page * 50 };
+  const { data: activities, isLoading: activitiesLoading, isError: activitiesError, isFetching: activitiesFetching, refetch: refetchActivities } = useListCrmActivities(
+    historyParams,
+    { query: { queryKey: getListCrmActivitiesQueryKey(historyParams), enabled: validId,
+      staleTime: 15000, refetchInterval: 30000 } }
   );
 
   const updateContact = useUpdateCrmContact();
@@ -473,16 +478,21 @@ export default function ContactDetail() {
               <CardTitle className="text-xs font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-2">
                 <ActivityIcon className="w-3 h-3" /> Cryptographic Audit Trail
               </CardTitle>
-              <Button variant="outline" size="sm" className="h-6 text-xs font-mono rounded-none">LOG EVENT</Button>
+              <LogContactEventButton key={contact.id} contactId={contact.id}
+                contactName={`${contact.firstName} ${contact.lastName}`}
+                onSaved={() => setHistoryPage({ contactId, page: 0 })} />
             </CardHeader>
             <CardContent className="p-0 flex-1 overflow-y-auto">
               {activitiesLoading ? (
                 <div className="p-4 text-center font-mono text-xs text-primary animate-pulse">RETRIEVING LEDGER...</div>
               ) : activitiesError ? (
-                <div role="alert" className="p-4 text-sm text-red-400">Unable to load contact activity.</div>
+                <div role="alert" className="p-4 text-sm text-red-400">
+                  Unable to load contact activity.{" "}
+                  <Button variant="outline" size="sm" onClick={() => void refetchActivities()}>Retry event history</Button>
+                </div>
               ) : activities?.length === 0 ? (
                 <div className="p-8 text-center font-mono text-sm text-muted-foreground border border-dashed border-border/50 m-4">
-                  NO AUDIT EVENTS DETECTED
+                  {page ? "NO EARLIER EVENTS ON THIS PAGE" : "NO AUDIT EVENTS DETECTED"}
                 </div>
               ) : (
                 <div className="relative p-6">
@@ -530,6 +540,13 @@ export default function ContactDetail() {
                   </div>
                 </div>
               )}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 p-4">
+                <Button variant="outline" size="sm" disabled={page === 0 || activitiesFetching}
+                  onClick={() => setHistoryPage({ contactId, page: page - 1 })}>Newer events</Button>
+                <span className="text-xs text-muted-foreground">History page {page + 1}</span>
+                <Button variant="outline" size="sm" disabled={activitiesFetching || activitiesError || (activities?.length ?? 0) < 50}
+                  onClick={() => setHistoryPage({ contactId, page: page + 1 })}>Older events</Button>
+              </div>
             </CardContent>
           </Card>
         </div>
