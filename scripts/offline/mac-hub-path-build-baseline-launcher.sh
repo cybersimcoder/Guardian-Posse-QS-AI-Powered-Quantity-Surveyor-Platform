@@ -14,7 +14,7 @@ try{
   }
   check([fs.fstatSync(fd),fs.lstatSync(file)].every(s=>
     ["dev","ino","uid","mode","nlink","size","mtimeMs","ctimeMs"].every(k=>s[k]===before[k])));
-  check(crypto.createHash("sha256").update(bytes).digest("hex")==="0557b1864eb8a4d34017688df35c296c8b181c1f784b5d32cb655b778cb94799");
+  check(crypto.createHash("sha256").update(bytes).digest("hex")==="0b8079be5539ea41324dbe6785bab9e4356f939c16154e8c40bb0606e791f1b6");
   fs.closeSync(fd);fd=undefined;
   stage="READ_ONLY_BASELINE";
   const localModule={exports:{}};

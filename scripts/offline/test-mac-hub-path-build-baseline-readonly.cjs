@@ -9,7 +9,9 @@ function fixture(t, change = {}) {
   fs.mkdirSync(path.join(home, "Builds"));
   for (const root of [path.join(home, "GuardianPosseHub"), path.join(home, "Builds/GuardianPosseHub-old")]) {
     fs.mkdirSync(root, { mode: 0o700 });
-    fs.writeFileSync(path.join(root, "start.sh"), "public launcher\n");
+    fs.mkdirSync(path.join(root, "scripts/offline"), { recursive: true });
+    fs.writeFileSync(path.join(root, "scripts/offline/start.sh"), "public launcher\n");
+    fs.writeFileSync(path.join(root, "scripts/offline/start-hub-full.sh"), "public full-Hub launcher\n");
     fs.writeFileSync(path.join(root, "package.json"), '{"private":true}\n');
     fs.writeFileSync(path.join(root, ".env.offline"), "NEVER_READ_CREDENTIAL");
   }
@@ -20,7 +22,7 @@ function fixture(t, change = {}) {
   const io = Object.create(fs);
   io.openSync = (file, flags) => {
     opened.push(file);
-    assert.match(path.basename(file), /^(?:start\.sh|package\.json|mac-hub-path-build-baseline-readonly\.cjs)$/);
+    assert.match(path.basename(file), /^(?:start\.sh|start-hub-full\.sh|package\.json|mac-hub-path-build-baseline-readonly\.cjs)$/);
     return fs.openSync(file, flags);
   };
   io.lstatSync = file => {
@@ -61,6 +63,8 @@ test("maps distinct builds, moved loaded paths, listener PIDs and working direct
   const f = fixture(t), out = collectNativeBaseline(f.deps);
   assert.equal(out.backupFoldersSkipped, 1);
   assert.equal(out.folders.find(r => r.location === "$HOME/GuardianPosseHub").head, "a".repeat(40));
+  assert.equal(out.folders[0].startScript.status, "OBSERVED");
+  assert.equal(out.folders[0].fullHubStartScript.status, "OBSERVED");
   assert.equal(out.folders.find(r => r.location.endsWith("-old")).head, "b".repeat(40));
   assert.equal(out.folders.find(r => r.location.endsWith("-link")).sourceInspection, "SKIPPED_UNSAFE_OR_NON_DIRECTORY");
   assert.equal(out.services[0].fields["working directory"].location, "$HOME/Builds/GuardianPosseHub-old");

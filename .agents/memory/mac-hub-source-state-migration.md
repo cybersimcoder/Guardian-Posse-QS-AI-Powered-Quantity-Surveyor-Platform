@@ -215,6 +215,19 @@ recovery against the uniquely identified local Hub instance. Never point a
 candidate at the live database or infer that "local" authorizes backup, restore
 or schema changes.
 
+Native installation baselining demonstrated separate registered Hub, API,
+desktop-agent and Ollama user agents. Do not infer API availability from the
+Hub supervisor's presence, or infer two active Hub builds from retained folders.
+
+**Why:** Independent launch-agent definitions can use different Node symlink
+paths while the Hub supervisor remains bound to the intended installation.
+Different symlink names alone do not establish different Node binaries.
+
+**How to apply:** Inspect the failed component's loaded definition, candidate
+script arguments and resolved executable identity before proposing cutover.
+Distinguish loader modules from application entrypoints. A missing root-level
+start.sh says nothing about the actual scripts/offline startup paths.
+
 Existing working-Hub accounts are expected. The operator clarified that their
 historical sign-in used Clerk/SSO, not the offline/platform email-password flow.
 Do not treat an empty `platform_users` table or setup-status response as evidence

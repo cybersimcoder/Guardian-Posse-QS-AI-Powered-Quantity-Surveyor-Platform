@@ -57,7 +57,8 @@ function collectNativeBaseline(deps = {}) {
           const g = run("/usr/bin/git", ["--no-pager", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-C", root, "rev-parse", "--show-toplevel", "HEAD"]);
           const lines = g.text.trim().split(/\r?\n/);
           row.head = g.ok && lines.length === 2 && lines[0] === root && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(lines[1]) ? lines[1] : "NOT_VERIFIED";
-          row.startScript = fingerprint(path.join(root, "start.sh"));
+          row.startScript = fingerprint(path.join(root, "scripts/offline/start.sh"));
+          row.fullHubStartScript = fingerprint(path.join(root, "scripts/offline/start-hub-full.sh"));
           row.packageManifest = fingerprint(path.join(root, "package.json"));
           row.apiBuildEntrypoint = metadata(path.join(root, "artifacts/api-server/dist/index.mjs"));
         } else row.sourceInspection = "SKIPPED_UNSAFE_OR_NON_DIRECTORY";
