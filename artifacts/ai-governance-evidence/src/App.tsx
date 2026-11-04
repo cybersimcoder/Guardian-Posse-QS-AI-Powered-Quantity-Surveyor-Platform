@@ -77,6 +77,9 @@ const clerkPubKey = !deviceOperator && hasClerkProviderConfig(configuredClerkKey
 const clerkProxyUrl = clerkProxyUrlForEnvironment(import.meta.env.DEV, import.meta.env.VITE_CLERK_PROXY_URL);
 const MAX_CLERK_AUTO_RETRIES = 3;
 const CLERK_RETRY_DELAY_MS = 5_000;
+// Browsers clamp larger setTimeout delays to ~1 ms. API sessions last 30 days,
+// so a long expiry needs bounded checkpoints, not one overflowing timer.
+const MAX_SESSION_REFRESH_TIMER_MS = 2_147_483_647;
 let clerkSessionFailure: { userId: string; message: string } | null = null;
 
 function clearClerkSessionFailure(userId?: string) {
@@ -704,10 +707,12 @@ function ClerkAuthLifecycle() {
         void exchangeSession();
         return;
       }
-      refreshTimer = window.setTimeout(
-        () => { void exchangeSession(); },
-        Math.max(0, (secondsUntilExpiry - 60) * 1000),
-      );
+      const refreshWaitMs = Math.max(0, (secondsUntilExpiry - 60) * 1000);
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = undefined;
+        if (refreshWaitMs > MAX_SESSION_REFRESH_TIMER_MS) scheduleRefresh();
+        else void exchangeSession();
+      }, Math.min(refreshWaitMs, MAX_SESSION_REFRESH_TIMER_MS));
     };
 
     const handleAuthChanged = () => {

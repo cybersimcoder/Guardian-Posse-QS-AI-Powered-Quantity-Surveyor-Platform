@@ -3,6 +3,19 @@ name: Clerk API-session identity continuity
 description: Preserve the verified Clerk subject through an established API-session exchange without changing subscription or trial identity namespaces.
 ---
 
+Validate session renewal against the server's actual token lifetime and the
+browser's native timer range, not just short-lived test tokens or virtual timers.
+
+**Why:** Browser delays above the signed 32-bit millisecond limit are clamped
+to an almost-immediate callback. Long valid sessions can repeatedly clear and
+renew themselves even though every provider and API exchange succeeds; fake
+timers do not necessarily reproduce that limit.
+
+**How to apply:** Use bounded renewal checkpoints and test browser-style delay
+clamping, session retention, and eventual renewal near expiry. Preserve server
+verification and account-change cancellation rather than shortening authority
+checks or bypassing the gate.
+
 Identity transitions must invalidate and re-arm exchanges independently of the final rendered subject.
 
 **Why:** React can batch an account disappearing and returning into an unchanged final subject.

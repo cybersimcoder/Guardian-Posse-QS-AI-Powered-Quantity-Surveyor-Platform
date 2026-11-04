@@ -108,11 +108,11 @@ afterEach(() => {
   vi.resetModules();
 });
 
-function tokenForUser(userId: string): string {
+function tokenForUser(userId: string, lifetimeSeconds = 3_600): string {
   const payload = btoa(JSON.stringify({
     source: 'clerk',
     clerkUserId: userId,
-    exp: Math.floor(Date.now() / 1000) + 3_600,
+    exp: Math.floor(Date.now() / 1000) + lifetimeSeconds,
   })).replace(/=/g, '');
   return `header.${payload}.signature`;
 }
@@ -311,6 +311,41 @@ describe('configured Clerk routes', () => {
     expect(localStorage.getItem('gp_session_token')).toBeNull();
     expect(screen.queryByTestId('dashboard-content')).toBeNull();
   }, 15_000);
+
+  it('keeps the actual 30-day API session when the browser clamps overflowing timers', async () => {
+    const userId = 'user_long_lived_session';
+    clerkState.user = { id: userId };
+    window.history.replaceState({}, '', '/ai-governance-evidence/dashboard');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    vi.setSystemTime(new Date('2026-11-04T00:00:00.000Z'));
+    const nativeTimer = window.setTimeout;
+    const timers = vi.spyOn(window, 'setTimeout').mockImplementation((handler, delay, ...args) =>
+      Reflect.apply(nativeTimer, window, [handler, Number(delay) > 2_147_483_647 ? 1 : delay, ...args]));
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true, status: 200, json: async () => ({ token: tokenForUser(userId, 30 * 86_400) }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      render(<App />);
+      await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(clerkState.getToken).toHaveBeenCalledTimes(1);
+      expect(localStorage.getItem('gp_session_token')).toBe(tokenForUser(userId, 30 * 86_400));
+      expect(timers.mock.calls.every(([, delay]) => Number(delay) <= 2_147_483_647)).toBe(true);
+
+      // A capped timer is a checkpoint, not permission to renew a still-fresh
+      // session. Renew only when the original expiry is actually approaching.
+      await act(async () => { await vi.advanceTimersByTimeAsync(2_147_483_647 - 100); });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      // JWT expiry is second-granular; allow the checkpoint's fractional second.
+      await act(async () => { await vi.advanceTimersByTimeAsync((30 * 86_400 - 60) * 1000 - 2_147_483_647 + 1000); });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      timers.mockRestore();
+    }
+  }, 20_000);
 
   it('requests a fresh SDK credential on initial handoff and explicit retry', async () => {
     clerkState.user = { id: 'fresh_credential_actor' };
