@@ -274,14 +274,18 @@ theorem crta_extension_unique:
   shows "v = w"
 proof -
   let ?n = "length xs"
+  have npos: "0 < ?n" using ne by auto
+  have bound: "?n - 1 < length (xs @ [v]) - 1" using npos by simp
+  have bound': "?n - 1 < length (xs @ [w]) - 1" using npos by simp
+  have successor: "?n - 1 + 1 = ?n" using npos by arith
+  have stepv: "(xs @ [v]) ! (?n - 1 + 1) = (xs @ [v]) ! (?n - 1) + 1"
+    using gfv bound unfolding crta_gap_free_def by blast
+  have stepw: "(xs @ [w]) ! (?n - 1 + 1) = (xs @ [w]) ! (?n - 1) + 1"
+    using gfw bound' unfolding crta_gap_free_def by blast
   have hv: "(xs @ [v]) ! ?n = (xs @ [v]) ! (?n - 1) + 1"
-    using gfv ne
-    unfolding crta_gap_free_def
-    by (auto simp: nth_append)
+    using stepv successor by simp
   have hw: "(xs @ [w]) ! ?n = (xs @ [w]) ! (?n - 1) + 1"
-    using gfw ne
-    unfolding crta_gap_free_def
-    by (auto simp: nth_append)
+    using stepw successor by simp
   have ev: "(xs @ [v]) ! ?n = v" by (simp add: nth_append)
   have ew: "(xs @ [w]) ! ?n = w" by (simp add: nth_append)
   have ep: "(xs @ [v]) ! (?n - 1) = xs ! (?n - 1)"

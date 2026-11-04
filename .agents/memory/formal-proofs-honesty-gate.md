@@ -44,7 +44,7 @@ Run via the `proofs` workflow (`restart_workflow("proofs")`), then WAIT for it t
 **How to apply:** adding a new honesty-critical theory means adding it to BOTH the `LegalVerify_Compliance` session in `formal/ROOT` AND the `HONESTY_THEORIES` list in the script. Keep `formal/compliance-manifest.json` `isabelle.honestySession`/`honestyBuild` in sync. Any new symbol typed into code must be ASCII `\<...>` notation.
 
 ## Isabelle machine-check PROVENANCE — who may honestly say "machine-checked in Isabelle/HOL"
-Historical kernel-check provenance is not derivable from the current source alone. The mandatory kernel build WAS actually run while Isabelle was installed globally. All six original honesty theories were created on/before 2026-06-23; Isabelle was removed from the Nix env on 2026-06-24. An isolated Isabelle2024 recheck on 2026-11-04 also completed the legal-compliance and VeriGate-trust sessions; that observation does not extend to the RTOS, PCM, research, or attestation-algebra sessions.
+Historical kernel-check provenance is not derivable from the current source alone. The mandatory kernel build WAS actually run while Isabelle was installed globally. All six original honesty theories were created on/before 2026-06-23; Isabelle was removed from the Nix env on 2026-06-24. On 2026-11-04, an isolated Isabelle2024 build completed all four selected sessions: legal compliance, VeriGate trust, GP_RTOS properties and PCM compositions. The offline evaluation entrypoint also completed the selected kernel and SMT gates end-to-end. Proof-step repairs did not weaken theorem statements or add assumptions. This observation excludes the research and attestation-algebra sessions and does not qualify hardware or all patent claims.
 - **QUALIFY (say "machine-checked in Isabelle/HOL 2025, sorry-free"):** the 6 gated honesty theories — LCRA_Properties, Calibration_Properties, Compliance_Bundle_Properties (#11), Assurance_Case_Properties (#12), Calibration_Certification, VTS_Properties (#06). They were kernel-built green while Isabelle was present and their proof BODIES are frozen since (only comment edits after). Patent copy for these legitimately says machine-checked; scope it to the collision-resistance/idealization stated in each locale (proves structural binding, NOT SHA-256 hardness), and keep the "Isabelle later removed for 8 GiB deploy limit; not re-runnable in-env but source re-verifiable" note.
 - **DO NOT relabel:** AttestationAlgebra_Properties (#28) was created 2026-07-01, AFTER Isabelle's removal → NEVER kernel-checked → stays "machine-checked by SMT (Z3) only". LeapA/LeapB carry deliberate `sorry` → never "machine-checked".
 - **Why this matters:** a prior session over-softened #11 to "not kernel-checked / pending independent kernel confirmation" on the mistaken assumption it was never kernel-run. It WAS. Do not re-soften #11 (or the other 5) back to "never kernel-checked". The honest residual gap is an INDEPENDENT (third-party) re-check, not the existence of a kernel check.
@@ -100,3 +100,17 @@ verification or an approved production release.
 validate redirects, do not forward credentials to redirected hosts, and verify
 size and digest before extraction. Keep draft archive integrity, supported
 native architecture, publisher authenticity, and installed acceptance distinct.
+
+The recovered Linux archive digest was independently matched against the
+publisher's archived HTTPS distribution index on 2026-11-04. That index also
+supplied the distinct macOS and ARM Linux archive metadata. This is
+publisher-HTTPS checksum provenance, not detached-signature verification.
+
+**Why:** The index was accessible while both full and bounded ranged native
+archive transfers terminated before completion in this environment. Successful
+metadata retrieval therefore cannot stand in for possession of verified bytes.
+
+**How to apply:** Require the complete archive's exact length and digest,
+preserve failed preparation as NOT_READY, and keep physical Mac/Pi execution
+and hardware-root evidence separate. Never infer delivery from a URL, HTTP
+header, partial archive, or a successful simulated downloader test.

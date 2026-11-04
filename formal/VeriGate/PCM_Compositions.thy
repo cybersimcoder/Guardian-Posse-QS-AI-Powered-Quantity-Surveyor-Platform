@@ -296,8 +296,9 @@ definition tau_eff :: "real \<Rightarrow> real \<Rightarrow> real \<Rightarrow> 
 theorem pcm_xii_tau_eff_nonneg:
   assumes "0 \<le> (\<tau>_base::real)" "0 < (\<theta>::real)" "0 \<le> w"
   shows "0 \<le> tau_eff \<tau>_base w \<theta>"
+  using assms(1)
   unfolding tau_eff_def
-  by (simp add: mult_nonneg_nonneg)
+  by (intro mult_nonneg_nonneg) auto
 
 (*
    PCM-XII.2  TAU_EFF ANTITONE

@@ -423,6 +423,25 @@ and physical Pi 2 execution/cancellation **NOT VERIFIED**.
 ## WI-FORMAL-01 — Run the required Isabelle kernel gate
 
 Use a separately verified, platform-appropriate **Isabelle2024** installation.
+Prepare the official archived distribution on a connected preparation machine:
+
+```bash
+node scripts/offline/prepare-isabelle-toolchain.mjs --target darwin-arm64
+node scripts/offline/prepare-isabelle-toolchain.mjs --target darwin-arm64 --download
+node scripts/offline/prepare-isabelle-toolchain.mjs --target linux-arm64 --download
+```
+
+The first command is a read-only plan. The download commands explicitly stage
+the distinct Mac and ARM Linux archives under `.local/toolchains/downloads/`.
+Use `darwin-x64` only for an intended Intel Mac. Before a disconnected transfer,
+retain the source/release pin and archive preparation output; on the receiving
+machine, use `--verify` instead of `--download` to recheck the copied bytes
+without network fallback. `--directory` selects an absolute staging directory.
+No archive is automatically extracted or installed. Publisher-HTTPS checksums
+are pinned; detached publisher/release signatures and physical-target execution
+remain separate, unverified gates. Follow the publisher's extraction guidance
+only after the approved release and exact archive have been accepted.
+
 Set `ISABELLE_BIN` to its actual executable path, then run from the source root:
 
 ```bash
@@ -449,6 +468,17 @@ delivery. A matching archive digest is not publisher-signature verification;
 kernel success proves only the modeled statements, not secure boot, hardware
 key custody, Pi 2 containment, or production acceptance. Retain any failed gate
 as **NOT_READY** pending repair and a fresh successful check.
+
+For physical Mac/Pi acceptance, the signed printed authority checklist must
+identify the exact target, action and approved release. Inventory the hardware
+root actually available; do not presume a TPM, fused key or secure-boot state.
+Require operator-witnessed boot-chain verification, protected signing-key
+custody, native execution of the exact release, reboot/recovery behavior and
+negative enforcement checks within that approved scope. Retain device-bound,
+fresh evidence and independently trusted public-key bindings. A catalog entry,
+archive checksum, process heartbeat or unsigned evaluation record satisfies
+none of those hardware gates. Do not re-enroll Pi 2, change its firewall or
+start an active assessment merely to complete proof preparation.
 
 ## WI-RTOS-00 — Build and package a source-only Mac candidate
 

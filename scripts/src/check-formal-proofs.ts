@@ -32,7 +32,8 @@
  * source audit runs continuously so a `sorry` can never creep in unnoticed.
  */
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { stageIsabelleSources } from "./isabelle-source-staging.js";
@@ -243,7 +244,20 @@ async function runIsabelleBuild(): Promise<{ ok: boolean; output: string }> {
     const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}\n${result.error?.message ?? ""}`.trim();
     // Even on a zero exit, a `sorry` shows up as a skipped/oracle proof.
     const tainted = /Skipped proofs|oracle|contains unfinished/i.test(output);
-    return { ok: result.status === 0 && !result.signal && !result.error && !tainted, output };
+    const ok = result.status === 0 && !result.signal && !result.error && !tainted;
+    const recordDir = dirname(staged.inputManifestPath);
+    const sha256 = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
+    writeFileSync(join(recordDir, "kernel-build.log"), output, { flag: "wx", mode: 0o600 });
+    writeFileSync(join(recordDir, "kernel-result.json"), JSON.stringify({
+      schema: "gp.isabelle.kernel-result.v1", verdict: ok ? "KERNEL_PASS" : "KERNEL_FAIL",
+      sessions: SESSIONS, executable: ISABELLE_BIN, hostPlatform: process.platform, hostArch: process.arch,
+      exitCode: result.status, signal: result.signal, taintedOutput: tainted,
+      inputManifestSha256: sha256(readFileSync(staged.inputManifestPath)), buildLogSha256: sha256(output),
+      signature: "UNSIGNED", hardwareAcceptance: "NOT_VERIFIED", productionReadiness: "NOT_ASSERTED",
+      scope: "Selected modeled statements only. Not all patent claims, cryptographic hardness, native device qualification or hardware-rooted enforcement.",
+    }, null, 2) + "\n", { flag: "wx", mode: 0o600 });
+    console.log(`   Kernel result record: ${join(recordDir, "kernel-result.json")}`);
+    return { ok, output };
   } catch (e) {
     const err = e as { stdout?: string; stderr?: string };
     return { ok: false, output: `${err.stdout ?? ""}\n${err.stderr ?? ""}\n${e instanceof Error ? e.message : "Kernel build failed"}`.trim() };
