@@ -3,6 +3,12 @@ name: Governance report approval boundary
 description: Truthfulness rules for generated SSP, SAP, SAR, POA&M, cATO, and insurance packages.
 ---
 
+Super-admin status qualifies a human as an approver. Reuse the existing GP document set intended for local retention rather than asking customers to invent a new roster or provide a new template set.
+
+**Why:** The user explicitly confirmed that anyone with super-admin status is an approver and requested a seamless path from the already-created documents into governance.
+
+**How to apply:** Discover projects and qualified approvers from server authority. Show project names and IDs without manual ID lookup. Selecting another person never impersonates their approval. Preserve historical document bytes; newer professional layouts must not retroactively change retained revision hashes. Do not describe existing GP formats as externally production-qualified without separate evidence.
+
 Generated governance reports must use only operator-supplied or independently retrieved evidence. Empty fields remain explicit limitations; templates and plans never count as implementation proof. Durable workspaces keep mutable drafts separate from immutable revision snapshots, append-only review/import events, and exact-byte deterministic export hashes.
 
 **Why:** Professional formatting can make incomplete or sample content look authoritative. cATO and insurance packages are especially sensitive because a generated document cannot grant authorization, certification, underwriting approval, or coverage.

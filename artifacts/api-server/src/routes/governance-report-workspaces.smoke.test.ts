@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { governanceReportWorkspaceIntegrity } from "./governance-report-workspaces.js";
+import { ACTIVE_FRAMEWORKS, buildPrintableComplianceReport, type PrintableReportInput } from "@workspace/governance-documents";
 
 /*
  * These are deliberately database-free contract tests.  The route's database
@@ -15,6 +16,33 @@ const routeSource = fs.readFileSync(
 );
 
 describe("governance report workspace contract", () => {
+  it.each(["SSP", "SAP", "SAR", "POA&M", "cATO Package", "Insurance Package"] as const)(
+    "retains the existing professional %s format with exact reproducible bytes",
+    reportType => {
+      const input: PrintableReportInput = {
+        reportType, organization: "Test organization", system: "Test system", boundary: "Declared test boundary",
+        owner: "Owner", preparer: "Preparer", classification: "Unclassified",
+        reportingPeriod: "2026-11", frameworks: [ACTIVE_FRAMEWORKS[0]], findings: [],
+        approvalState: "DRAFT", generatedAt: "2026-11-03T12:00:00.000Z",
+        approvalName: "designated@example.test",
+      };
+      const snapshot = { ...input, documentLayout: "governance-printable-v1",
+        templateSet: "GP retained reports", projectId: 42, projectName: "Authorized test project",
+        approverEmail: "designated@example.test" };
+      const html = governanceReportWorkspaceIntegrity.renderHtml(snapshot);
+      expect(html).toBe(buildPrintableComplianceReport(input));
+      expect(html).toContain("<h2>Document Control</h2>");
+      expect(html).toContain("<h2>Human Approval and Signatures</h2>");
+      expect(html).not.toContain("<pre>");
+      expect(governanceReportWorkspaceIntegrity.sha256(html)).toBe(
+        governanceReportWorkspaceIntegrity.sha256(governanceReportWorkspaceIntegrity.renderHtml(snapshot)));
+    },
+  );
+  it("rejects incomplete professional input instead of persisting a blank report", () => {
+    expect(() => governanceReportWorkspaceIntegrity.renderHtml({
+      documentLayout: "governance-printable-v1", reportType: "SSP",
+    })).toThrow(/required document fields/);
+  });
   it("creates from verified identity and always starts DRAFT", () => {
     expect(routeSource).toContain("ownerEmail: owner(req)");
     expect(routeSource).toContain('approvalState: "DRAFT"');
@@ -56,11 +84,12 @@ describe("governance report workspace contract", () => {
     expect(routeSource).toContain('error: "revision_hash_mismatch"');
   });
 
-  it("gates APPROVED on admin, attestation, date, and a saved revision", () => {
-    expect(routeSource).toContain('v.status === "APPROVED" && (!isAdmin(req) || !v.explicitHumanAttestation || !v.approvalDate)');
+  it("gates APPROVED on the signed-in super admin, attestation, date, and a saved revision", () => {
+    expect(routeSource).toContain('v.status === "APPROVED" && (!canApproveAs(req, v.approverEmail) || !v.explicitHumanAttestation || !v.approvalDate)');
     expect(routeSource).toContain('v.status === "APPROVED" && workspace.latestRevision < 1');
     expect(routeSource).toContain('decision: v.status');
     expect(routeSource).toContain("status: result.decision");
+    expect(routeSource).toContain('error: "saved_approver_mismatch"');
   });
 
   it("only records unsupported posture as NOT_CONNECTED and rejects supplied bad hashes", () => {

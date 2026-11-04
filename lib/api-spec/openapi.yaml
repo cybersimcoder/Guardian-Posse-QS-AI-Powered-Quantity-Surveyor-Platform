@@ -48,6 +48,16 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /governance-context:
+    get:
+      operationId: getGovernanceContext
+      tags: [governance]
+      responses:
+        "200":
+          description: Authorized projects and current server-qualified super-admin approvers.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GovernanceContext" }
   /compliance-foundation/pilots:
     post:
       operationId: createAssessmentPilot
@@ -5945,6 +5955,29 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    GovernanceContext:
+      type: object
+      required: [projects, approvers, actorEmail, canApprove, templateSet]
+      properties:
+        projects:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: { type: integer }
+              name: { type: string }
+        approvers:
+          type: array
+          items:
+            type: object
+            required: [email, label]
+            properties:
+              email: { type: string }
+              label: { type: string }
+        actorEmail: { type: string }
+        canApprove: { type: boolean }
+        templateSet: { type: string }
     AssessmentPilotInput:
       type: object
       additionalProperties: false
@@ -7733,6 +7766,7 @@ components:
       properties:
         projectId: { type: integer, minimum: 1 }
         proposalId: { type: string, minLength: 1, maxLength: 120 }
+        approverEmail: { type: string, format: email }
     GuardianGovernorExecutionInput:
       type: object
       additionalProperties: false
@@ -8838,6 +8872,7 @@ components:
       type: object
       required: [status, rationale]
       properties:
+        approverEmail: { type: string, format: email }
         status:
           type: string
           enum: [REQUEST_CHANGES, REVIEWED, APPROVED, REJECTED]

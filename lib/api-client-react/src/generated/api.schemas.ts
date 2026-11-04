@@ -5,6 +5,24 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type GovernanceContextProjectsItem = {
+  id: number;
+  name: string;
+};
+
+export type GovernanceContextApproversItem = {
+  email: string;
+  label: string;
+};
+
+export interface GovernanceContext {
+  projects: GovernanceContextProjectsItem[];
+  approvers: GovernanceContextApproversItem[];
+  actorEmail: string;
+  canApprove: boolean;
+  templateSet: string;
+}
+
 export interface AssessmentPilotInput {
   /** @minimum 1 */
   projectId: number;
@@ -2879,6 +2897,7 @@ export interface GuardianGovernorApprovalInput {
      * @maxLength 120
      */
   proposalId: string;
+  approverEmail?: string;
 }
 
 export interface GuardianGovernorExecutionInput {
@@ -4202,6 +4221,7 @@ export const GovernanceReportReviewInputStatus = {
 } as const;
 
 export type GovernanceReportReviewInput = unknown & {
+  approverEmail?: string;
   status: GovernanceReportReviewInputStatus;
   /** @minLength 1 */
   rationale: string;

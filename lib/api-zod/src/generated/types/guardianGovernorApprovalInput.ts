@@ -14,4 +14,5 @@ export interface GuardianGovernorApprovalInput {
      * @maxLength 120
      */
   proposalId: string;
+  approverEmail?: string;
 }

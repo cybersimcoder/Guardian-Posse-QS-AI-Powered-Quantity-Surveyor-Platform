@@ -216,6 +216,14 @@ vi.mock("drizzle-orm", () => ({
   isNull: memory.isNull, gt: memory.gt, sql: memory.sql,
 }));
 
+// These fixtures represent project owners who also hold super-admin approval
+// authority. Real session qualification is tested in governance-approvers.test.
+vi.mock("../lib/governance-approvers.js", () => ({
+  canApproveAs: (req: any, selected?: string) =>
+    ["owner@example.test", "admin@example.test"].includes(req.verifiedEmail) &&
+    (!selected || selected === req.verifiedEmail),
+  isSuperAdminEmail: (email: string) => ["owner@example.test", "admin@example.test"].includes(email),
+}));
 vi.mock("../middleware/security.js", () => ({
   requireAuth: (req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (req.headers["x-test-auth"] !== "yes") return res.status(401).json({ ok: false, error: "Unauthorized" });

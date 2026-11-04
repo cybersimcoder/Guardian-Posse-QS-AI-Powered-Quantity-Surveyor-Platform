@@ -12,6 +12,7 @@
 - [Patent preparation and evidence](patent-preparation-index.md) — filing-status claims, numbering, DOCX title boundaries, drawing legibility and scoped PDF regeneration.
 - [FPE-HARVEST-Pi governed demo boundary](fpe-harvest-pi-governed-demo.md) — demo controls are human-approved simulated state only; only fresh enrolled Ed25519 nodes qualify; evidence stays sanitized and advisory.
 - [Engineering hazards](engineering-hazards-index.md) — runtime/dependency quirks, PDF layout, source validation, Git filters, database serialization and structured AI output.
+- [JSON calendar dates](json-calendar-date-validation.md) — generated Date validators can reject valid JSON date strings; normalize strictly and test the HTTP boundary.
 - [Release and source promotion](release-engineering-index.md) — dependency upgrades, Git access, exact installer bytes, signatures and native qualification.
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
 - [Historical GP family notes](family-notes-index.md) — topic pointers for Hub, Pi, RTOS, governance, codec, evidence, and security family decisions.

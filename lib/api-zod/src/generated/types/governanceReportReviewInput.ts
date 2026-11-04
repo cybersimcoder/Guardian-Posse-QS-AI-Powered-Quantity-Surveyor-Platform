@@ -8,6 +8,7 @@
 import type { GovernanceReportReviewInputStatus } from './governanceReportReviewInputStatus';
 
 export type GovernanceReportReviewInput = unknown & {
+  approverEmail?: string;
   status: GovernanceReportReviewInputStatus;
   /** @minLength 1 */
   rationale: string;

@@ -11,6 +11,12 @@ const adapterHarness = vi.hoisted(() => ({
   delegate: null as null | ((toolId: string, action: string, payload: unknown) => Promise<unknown>),
 }));
 
+vi.mock("../lib/governance-approvers.js", () => ({
+  canApproveAs: (req: any, selected?: string) =>
+    ["owner@example.test", "admin@example.test"].includes(req.verifiedEmail) &&
+    (!selected || selected === req.verifiedEmail),
+  isSuperAdminEmail: (email: string) => ["owner@example.test", "admin@example.test"].includes(email),
+}));
 vi.mock("../middleware/security.js", () => ({
   requireAuth: (req: any, res: any, next: any) => {
     if (req.headers["x-test-auth"] !== "yes") return res.status(401).json({ ok: false });

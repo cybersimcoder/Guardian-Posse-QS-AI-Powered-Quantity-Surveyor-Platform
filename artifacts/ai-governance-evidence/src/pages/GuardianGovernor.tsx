@@ -4,6 +4,8 @@ import {
   ShieldCheck, Database, Key, CheckCircle2, AlertTriangle, Lock, Plus, Link as LinkIcon, RefreshCw, Eye, X, Activity, Play, Check, ShieldAlert, Download, FileJson, FileText, CheckSquare, Clock
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useGovernanceContext, useGovernanceProjectScope, approvalEligibility, defaultApprover } from '@/lib/governanceContext';
+import { GovernanceProjectSelect, ApproverSelect } from '@/components/governance/GovernanceScopeControls';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TaskScopePolicyFields, TaskResourcePolicySummary } from '@/components/governor/TaskScopePolicyFields';
 
@@ -28,8 +30,17 @@ import {
 export default function GuardianGovernor() {
   const { user } = useUser();
   const authUserId = user?.id ?? null;
-  const [projectIdInput, setProjectIdInput] = useState<string>('');
-  const [projectId, setProjectId] = useState<number | null>(null);
+  const govCtx = useGovernanceContext();
+  const projectScope = useGovernanceProjectScope('governor', govCtx.data, govCtx.scope);
+  const projectId = projectScope.projectId;
+  const [approverEmail, setApproverEmail] = useState('');
+  useEffect(() => { setApproverEmail(defaultApprover(govCtx.data)); }, [govCtx.data?.actorEmail, govCtx.data?.canApprove, govCtx.scope]); // eslint-disable-line react-hooks/exhaustive-deps
+  const approval = approvalEligibility(govCtx.data, approverEmail);
+  const projectSelect = (
+    <GovernanceProjectSelect ctx={govCtx.data} isLoading={govCtx.isLoading} isError={govCtx.isError}
+      signedIn={govCtx.scope !== 'anonymous'} onRetry={() => void govCtx.refetch()}
+      projectId={projectId} onSelect={projectScope.select} restoredDenied={projectScope.restoredDenied} />
+  );
 
   const { data: agentsData, isLoading: agentsLoading } = useGuardianAgents(projectId!);
   const { data: toolsData, isLoading: toolsLoading } = useGuardianTools(projectId!);
@@ -265,9 +276,9 @@ export default function GuardianGovernor() {
     activeProposalScopeValid;
 
   const handleApprove = async () => {
-    if (!projectId || !activeProposal || !activeProposalExecutable || isLeaseExpired) return;
+    if (!projectId || !activeProposal || !activeProposalExecutable || isLeaseExpired || !approval.allowed) return;
     try {
-      const res = await approveAction.mutateAsync({ projectId, proposalId: activeProposal.proposalId });
+      const res = await approveAction.mutateAsync({ projectId, proposalId: activeProposal.proposalId, approverEmail });
       const updatedProposal = res?.proposal || res?.approval?.proposal;
       if (updatedProposal) {
         setActiveProposalState(prev => prev?.proposalId === updatedProposal.proposalId ? { ...prev, ...updatedProposal } : prev);
@@ -311,29 +322,9 @@ export default function GuardianGovernor() {
           <ShieldCheck className="w-8 h-8 text-primary mx-auto" />
           <div>
             <h2 className="text-xl font-bold tracking-tight">AI Governor Console</h2>
-            <p className="text-sm text-muted-foreground mt-2">Enter a Project ID to access governance rules, limits, and runtime verification.</p>
+            <p className="text-sm text-muted-foreground mt-2">Choose an authorized project to access governance rules, limits, and runtime verification.</p>
           </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const val = parseInt(projectIdInput, 10);
-              if (!isNaN(val) && val > 0) setProjectId(val);
-            }}
-            className="flex gap-2 pt-2"
-          >
-            <input
-              type="number"
-              placeholder="Project ID"
-              className="flex-1 px-3 py-2 text-sm rounded bg-background border border-border/50 outline-none"
-              value={projectIdInput}
-              onChange={e => setProjectIdInput(e.target.value)}
-              min="1"
-              required
-            />
-            <button type="submit" className="px-4 py-2 bg-primary text-primary-foreground text-sm font-semibold rounded hover:bg-primary/90 transition-colors">
-              Access
-            </button>
-          </form>
+          <div className="text-left">{projectSelect}</div>
         </div>
       </div>
     );
@@ -357,16 +348,7 @@ export default function GuardianGovernor() {
           </div>
           
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                setProjectIdInput('');
-                setProjectId(null);
-              }}
-              data-testid="switch-project"
-              className="px-3 py-2 rounded-lg bg-card border border-border hover:bg-muted/50 transition-colors text-sm font-semibold"
-            >
-              Switch Project
-            </button>
+            <div className="min-w-[240px]" data-testid="switch-project">{projectSelect}</div>
             <button
               onClick={() => exportEvidence.mutate({ projectId })}
               disabled={exportEvidence.isPending}
@@ -540,9 +522,13 @@ export default function GuardianGovernor() {
                               : <>Policy v{activeProposal.policyVersion} mandates explicit approval for <strong className="text-foreground">{activeProposal.agentId} · {activeProposal.toolId}/{activeProposal.action}</strong>. Confirm this payload hash matches your intent: <strong className="font-mono text-foreground">{activeProposal.payloadHash.substring(0, 16)}...</strong>.</>}
                          </p>
                           {!activeProposalScopeValid && <p className="text-xs text-red-400">The actor, tool scope, or active policy no longer matches this proposal.</p>}
+                         <div className="space-y-1" data-testid="governor-approver">
+                           <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Approver (qualified super admin)</div>
+                           <ApproverSelect ctx={govCtx.data} value={approverEmail} onChange={setApproverEmail} />
+                         </div>
                          <button 
                            onClick={handleApprove}
-                            disabled={approveAction.isPending || isLeaseExpired || !activeProposalScopeValid}
+                            disabled={approveAction.isPending || isLeaseExpired || !activeProposalScopeValid || !approval.allowed}
                            className={`w-full py-2 text-white text-sm font-semibold rounded-md transition-colors ${
                              isLeaseExpired 
                                ? 'bg-red-500/50 cursor-not-allowed opacity-50' 

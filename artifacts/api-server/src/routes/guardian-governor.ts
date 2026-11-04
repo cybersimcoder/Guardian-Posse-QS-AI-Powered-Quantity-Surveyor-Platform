@@ -12,6 +12,7 @@ import { requireAuth, getUserEmail, isAdmin } from "../middleware/security.js";
 import { appendTransition, appendGovernorReceipt, canonical, evaluateWithTx, safeAdapter, sha256, GovernorPolicyDeniedError, GovernorTaskScopeDeniedError, GovernorEngineeringMathDeniedError, validateAdapterInput } from "../lib/guardian-governor.js";
 import { taskResourceRulesSchema } from "../lib/guardian-task-scope.js";
 import { engineeringMathRulesSchema } from "../lib/guardian-engineering-math.js";
+import { canApproveAs, isSuperAdminEmail } from "../lib/governance-approvers.js";
 
 const router = Router();
 /**
@@ -246,17 +247,22 @@ router.post("/proposals", async (req, res): Promise<void> => {
 router.get("/proposals", async (req, res): Promise<void> => {
   const parsed = scope.safeParse(req.query); if (!parsed.success) { invalid(res, parsed.error); return; }
   try {
-    const [proposals, approvals] = await Promise.all([
+    const [proposals, approvals, receipts] = await Promise.all([
       db.select().from(guardianProposalsTable).where(eq(guardianProposalsTable.projectId, parsed.data.projectId)),
       db.select().from(guardianApprovalsTable).where(eq(guardianApprovalsTable.projectId, parsed.data.projectId)),
+      db.select({ id: guardianGovernorReceiptsTable.id, actor: guardianGovernorReceiptsTable.actor })
+        .from(guardianGovernorReceiptsTable).where(eq(guardianGovernorReceiptsTable.projectId, parsed.data.projectId)),
     ]);
-    res.json({ ok: true, proposals: proposals.map((proposal) => ({ ...proposal, approvalGranted: approvals.some((approval) => approval.proposalId === proposal.proposalId && approval.agentId === proposal.agentId && approval.toolId === proposal.toolId && approval.action === proposal.action && approval.payloadHash === proposal.payloadHash && approval.policyVersion === proposal.policyVersion && approval.policyDigest === proposal.policyDigest) })) });
+    res.json({ ok: true, proposals: proposals.map((proposal) => ({ ...proposal, approvalGranted: approvals.some((approval) => approval.proposalId === proposal.proposalId && approval.agentId === proposal.agentId && approval.toolId === proposal.toolId && approval.action === proposal.action && approval.payloadHash === proposal.payloadHash && approval.policyVersion === proposal.policyVersion && approval.policyDigest === proposal.policyDigest && receipts.some(receipt => receipt.id === approval.receiptId && isSuperAdminEmail(receipt.actor))) })) });
   }
   catch (error) { req.log.error(error, "guardian proposal listing failed"); res.status(503).json({ ok: false, error: "listing unavailable" }); }
 });
 
 router.post("/approvals", async (req, res): Promise<void> => {
-  const parsed = z.object({ projectId, proposalId: id }).strict().safeParse(req.body); if (!parsed.success) { invalid(res, parsed.error); return; }
+  const parsed = z.object({ projectId, proposalId: id, approverEmail: z.string().email().optional() }).strict().safeParse(req.body); if (!parsed.success) { invalid(res, parsed.error); return; }
+  if (!canApproveAs(req, parsed.data.approverEmail)) {
+    res.status(403).json({ ok: false, error: "selected_super_admin_must_sign_in" }); return;
+  }
   try {
     const result = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(${parsed.data.projectId})`);
@@ -270,6 +276,8 @@ router.post("/approvals", async (req, res): Promise<void> => {
       if (!current || current.payloadHash !== proposal.payloadHash || current.policy.version !== proposal.policyVersion || current.policy.digest !== proposal.policyDigest) return rejectLifecycle(tx, req, "approval", proposal, proposal.proposalId, "authority_changed", { state: "invalidated", status: 409 });
       const [existing] = await tx.select().from(guardianApprovalsTable).where(and(eq(guardianApprovalsTable.projectId, proposal.projectId), eq(guardianApprovalsTable.proposalId, proposal.proposalId)));
       if (existing) {
+        const [receipt] = await tx.select().from(guardianGovernorReceiptsTable).where(eq(guardianGovernorReceiptsTable.id, existing.receiptId));
+        if (!receipt || !isSuperAdminEmail(receipt.actor)) return rejectLifecycle(tx, req, "approval", proposal, proposal.proposalId, "approver_authority_changed", { state: "invalidated", status: 409 });
         if (existing.agentId !== proposal.agentId || existing.toolId !== proposal.toolId || existing.action !== proposal.action || existing.payloadHash !== proposal.payloadHash || existing.policyDigest !== proposal.policyDigest || existing.policyVersion !== proposal.policyVersion) return rejectLifecycle(tx, req, "approval", proposal, proposal.proposalId, "approval_binding_mismatch", { status: 409 });
         return { approval: existing, refreshed: proposal.leaseExpiresAt, replayed: true };
       }
@@ -306,6 +314,12 @@ router.post("/execute", async (req, res): Promise<void> => {
       }
       const [approval] = locked.approvalRequired ? await tx.select().from(guardianApprovalsTable).where(and(eq(guardianApprovalsTable.projectId, locked.projectId), eq(guardianApprovalsTable.proposalId, locked.proposalId), eq(guardianApprovalsTable.agentId, locked.agentId), eq(guardianApprovalsTable.toolId, locked.toolId), eq(guardianApprovalsTable.action, locked.action), eq(guardianApprovalsTable.payloadHash, locked.payloadHash), eq(guardianApprovalsTable.policyVersion, locked.policyVersion), eq(guardianApprovalsTable.policyDigest, locked.policyDigest))) : [true];
       if (!approval) return rejectLifecycle(tx, req, "execution", locked, locked.proposalId, "approval_required");
+      if (typeof approval === "object") {
+        const [approvalReceipt] = await tx.select().from(guardianGovernorReceiptsTable).where(eq(guardianGovernorReceiptsTable.id, approval.receiptId));
+        if (!approvalReceipt || !isSuperAdminEmail(approvalReceipt.actor)) {
+          return rejectLifecycle(tx, req, "execution", locked, locked.proposalId, "approver_authority_changed", { state: "invalidated", status: 409 });
+        }
+      }
       const [claimed] = await tx.update(guardianProposalsTable).set({ state: "executing", executingAt: new Date() }).where(and(eq(guardianProposalsTable.id, locked.id), eq(guardianProposalsTable.state, "pending"))).returning();
       if (!claimed) return rejectLifecycle(tx, req, "execution", locked, locked.proposalId, "claim_unavailable", { status: 409 });
       // Keep the project lock through these bounded, no-side-effect adapters.

@@ -22,6 +22,9 @@
   ],
   "references": [
     {
+      "path": "../../lib/governance-documents"
+    },
+    {
       "path": "../../lib/db"
     },
     {

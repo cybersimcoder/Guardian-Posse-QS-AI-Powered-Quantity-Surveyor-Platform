@@ -21,6 +21,9 @@ import {
   getExportGovernanceReportWorkspaceQueryKey
 } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useGovernanceContext, useGovernanceProjectScope, approvalEligibility, defaultApprover } from '@/lib/governanceContext';
+import { GovernanceProjectSelect, ApproverSelect } from '@/components/governance/GovernanceScopeControls';
+import { buildRevisionSnapshot, savedApproverMatches, TEMPLATE_SET_NOTE } from '@/lib/reportRevisionSnapshot';
 
 type GrokDraftResponse = {
   provider: "perplexity";
@@ -236,6 +239,11 @@ export default function ReportStudio() {
   const isSignedIn = !!token;
 
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string | null>(null);
+  const govCtx = useGovernanceContext();
+  const projectScope = useGovernanceProjectScope('report-studio', govCtx.data, govCtx.scope);
+  const [approverEmail, setApproverEmail] = useState('');
+  const [legacyApprovalName, setLegacyApprovalName] = useState<string | null>(null);
+  const approval = approvalEligibility(govCtx.data, approverEmail);
 
   useEffect(() => {
     const w = new URLSearchParams(window.location.search).get('workspace');
@@ -310,13 +318,16 @@ export default function ReportStudio() {
         approvalState: activeWorkspaceDetail.approvalState as ApprovalState,
         documentId: docInput.documentId || "",
         generatedAt: docInput.generatedAt || new Date().toISOString(),
-        approvalName: docInput.approvalName || "",
+        approvalName: docInput.approverEmail ? (docInput.approvalName || "") : "",
         approvalDate: docInput.approvalDate || "",
         explicitHumanAttestation: docInput.explicitHumanAttestation || false,
         findings: (activeWorkspaceDetail.findings as unknown as ReportFinding[]) || [],
         evidenceProvenance: (activeWorkspaceDetail.evidenceReferences as any[] || []).map(ref => ref.name || ""),
         details: docInput.details || getDefaultDetails(activeWorkspaceDetail.reportType as ReportType)
       });
+      // Legacy free-text approver names are kept visible as historical/unverified, never trusted.
+      setLegacyApprovalName(!docInput.approverEmail && docInput.approvalName ? String(docInput.approvalName) : null);
+      setApproverEmail(typeof docInput.approverEmail === 'string' ? docInput.approverEmail : defaultApprover(govCtx.data));
     }
   }, [activeWorkspaceDetail]);
 
@@ -329,6 +340,21 @@ export default function ReportStudio() {
   const [isImporting, setIsImporting] = useState(false);
 
   // Review state
+  useEffect(() => {
+    if (!approverEmail) setApproverEmail(defaultApprover(govCtx.data));
+  }, [govCtx.data?.actorEmail, govCtx.data?.canApprove]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setApproverEmail(''); setLegacyApprovalName(null); }, [govCtx.scope]);
+
+  const selectApprover = (email: string) => {
+    setApproverEmail(email);
+    // approvalName stores the authoritative email (server matches it exactly at approval).
+    setFormData(prev => ({ ...prev, approvalName: email ? email.trim().toLowerCase() : "" }));
+  };
+
+  const latestRevision = (activeWorkspaceDetail as any)?.latestRevision ?? null;
+  const savedApproverReady = savedApproverMatches(latestRevision, govCtx.data?.actorEmail);
+  const approveReviewReady = approval.allowed && savedApproverReady;
+
   const [reviewStatus, setReviewStatus] = useState<GovernanceReportReviewStatus>("REVIEWED");
   const [reviewRationale, setReviewRationale] = useState("");
   const [reviewAttestation, setReviewAttestation] = useState(false);
@@ -439,6 +465,10 @@ export default function ReportStudio() {
     }
 
     if (formData.approvalState === "APPROVED") {
+      if (!approval.allowed) {
+        setError(`APPROVED is not available: ${approval.reason}`);
+        return false;
+      }
       if (!formData.approvalName || !formData.approvalDate || !formData.explicitHumanAttestation) {
         setError("APPROVED reports require an Approval Name, Approval Date, and Explicit Human Attestation.");
         return false;
@@ -496,6 +526,8 @@ export default function ReportStudio() {
         classification: formData.classification,
         reportingPeriod: formData.reportingPeriod,
         approvalName: formData.approvalName,
+        ...(approverEmail ? { approverEmail } : {}),
+        ...(projectScope.project ? { projectId: projectScope.project.id, projectName: projectScope.project.name } : {}),
         approvalDate: formData.approvalDate,
         details: formData.details,
         frameworks: formData.frameworks,
@@ -533,14 +565,28 @@ export default function ReportStudio() {
     if (compiledCmmc) { setError(LOCKED_MSG); return; }
     if (!activeWorkspaceId || !validate()) return;
     try {
-      await createRevision.mutateAsync({ workspaceId: activeWorkspaceId, data: { inputSnapshot: { ...formData } } });
+      const built = buildRevisionSnapshot({ ...formData }, {
+        project: projectScope.project, templateSet: govCtx.data?.templateSet ?? 'gp-existing-professional-formats',
+        approverEmail, capturedAt: new Date().toISOString(),
+      });
+      if (!built.ok) { setError(built.error); return; }
+      await createRevision.mutateAsync({ workspaceId: activeWorkspaceId, data: { inputSnapshot: built.snapshot as any } });
       refetchWorkspace();
+      refetchWorkspaces();
     } catch (e: any) {
       setError(e.message || "Failed to create revision");
     }
   };
 
   const handleAddReview = async () => {
+    if (reviewStatus === "APPROVED" && !approval.allowed) {
+      setError(`APPROVED review is not available: ${approval.reason}`);
+      return;
+    }
+    if (reviewStatus === "APPROVED" && !savedApproverReady) {
+      setError("APPROVED requires that the latest saved revision names you as approver. Select yourself and freeze a new DRAFT revision first, then approve that revision.");
+      return;
+    }
     if (reviewStatus === "APPROVED" && (!reviewAttestation || !formData.approvalName || !formData.approvalDate)) {
       setError("APPROVED reviews require checking the attestation box and ensuring Approval Name and Date are filled out.");
       return;
@@ -552,6 +598,7 @@ export default function ReportStudio() {
         data: {
           status: reviewStatus as any,
           rationale: reviewRationale,
+          ...(approverEmail ? { approverEmail } : {}),
           ...(reviewStatus === "APPROVED" ? {
             explicitHumanAttestation: reviewAttestation,
             approvalDate: formData.approvalDate || new Date().toISOString().split('T')[0]
@@ -563,7 +610,10 @@ export default function ReportStudio() {
       refetchWorkspace();
       refetchWorkspaces();
     } catch (e: any) {
-      setError(e.message || "Failed to add review (may require admin for APPROVED)");
+      const msg = String(e?.message ?? '');
+      setError(/saved_approver_mismatch/.test(msg) || e?.status === 409
+        ? "The server rejected approval: the latest saved revision does not name you as approver. Select yourself, freeze a new DRAFT revision, then approve it."
+        : msg || "Failed to add review (may require admin for APPROVED)");
     }
   };
 
@@ -836,6 +886,14 @@ export default function ReportStudio() {
               <p className="text-sm text-muted-foreground mt-2 max-w-2xl">
                 Generate static, self-contained HTML evidence packages for review. No claims of authorization, certification, or underwriting are made automatically.
               </p>
+              <p data-testid="text-template-set" className="text-[11px] text-muted-foreground mt-1">{TEMPLATE_SET_NOTE} Frozen revisions are always DRAFT; approval is a separate signed-in review.</p>
+              {isSignedIn && (
+                <div className="mt-3 max-w-sm" data-testid="report-project-scope">
+                  <GovernanceProjectSelect ctx={govCtx.data} isLoading={govCtx.isLoading} isError={govCtx.isError}
+                    signedIn={govCtx.scope !== 'anonymous'} onRetry={() => void govCtx.refetch()}
+                    projectId={projectScope.projectId} onSelect={projectScope.select} restoredDenied={projectScope.restoredDenied} />
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
@@ -897,7 +955,7 @@ export default function ReportStudio() {
                     disabled={!!activeWorkspaceId}
                     className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground disabled:opacity-50"
                   >
-                    {APPROVAL_STATES.map(st => <option key={st} value={st}>{st}</option>)}
+                    {APPROVAL_STATES.map(st => <option key={st} value={st} disabled={st === 'APPROVED' && !approval.allowed}>{st}</option>)}
                   </select>
                   {!!activeWorkspaceId && <p className="text-[10px] text-muted-foreground">Managed by server reviews.</p>}
                 </div>
@@ -952,7 +1010,7 @@ export default function ReportStudio() {
                 </div>
                 <div className="space-y-1.5">
                   <label className={`text-xs font-semibold uppercase ${formData.approvalState === 'APPROVED' ? 'text-destructive' : 'text-muted-foreground'}`}>Approval Name {formData.approvalState === 'APPROVED' ? '*' : '(Optional)'}</label>
-                  <input type="text" value={formData.approvalName} onChange={e => updateField('approvalName', e.target.value)} placeholder="Name of formal approver" className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground" />
+                  <ApproverSelect ctx={govCtx.data} value={approverEmail} onChange={selectApprover} legacyName={legacyApprovalName} />
                 </div>
                 <div className="space-y-1.5">
                   <label className={`text-xs font-semibold uppercase ${formData.approvalState === 'APPROVED' ? 'text-destructive' : 'text-muted-foreground'}`}>Approval Date {formData.approvalState === 'APPROVED' ? '*' : '(Optional)'}</label>
@@ -1212,8 +1270,17 @@ export default function ReportStudio() {
                       >
                         <option value="REQUEST_CHANGES">Request Changes</option>
                         <option value="REVIEWED">Reviewed</option>
-                        <option value="APPROVED">Approved</option>
+                        <option value="APPROVED" disabled={!approveReviewReady}>Approved</option>
                       </select>
+                      {approval.allowed && !savedApproverReady && (
+                        <div data-testid="approve-prerequisite" className="text-[10px] text-amber-500 border border-amber-500/30 bg-amber-500/5 rounded-md p-2 space-y-1.5">
+                          <p>To approve, the latest saved revision must name you ({govCtx.data?.actorEmail}) as approver. Older revisions are not changed.</p>
+                          <button type="button" data-testid="button-freeze-for-approval" onClick={() => void handleCreateRevision()} disabled={compiledCmmc || createRevision.isPending}
+                            className="underline disabled:opacity-50">Freeze a new DRAFT revision with me as approver</button>
+                          <p>Approval is then a separate review you submit on that revision.</p>
+                        </div>
+                      )}
+                      {approveReviewReady && <p data-testid="approve-ready" className="text-[10px] text-emerald-500">Latest revision #{latestRevision?.number} names you as approver.</p>}
                       <textarea
                         value={reviewRationale} onChange={e => setReviewRationale(e.target.value)}
                         placeholder="Rationale / Notes" rows={2}

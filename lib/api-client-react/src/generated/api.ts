@@ -155,6 +155,7 @@ import type {
   GetScoutVaultCandidates200,
   GetScoutVaultCandidatesParams,
   GetWhiteLabelWorkspaceTelemetryParams,
+  GovernanceContext,
   GovernanceReportDocumentInput,
   GovernanceReportPostureImport,
   GovernanceReportPostureImportInput,
@@ -346,6 +347,77 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetGovernanceContextUrl = () => {
+
+
+
+
+  return `/api/governance-context`
+}
+
+export const getGovernanceContext = async ( options?: Parameters<typeof customFetch>[1]): Promise<GovernanceContext> => {
+
+  return customFetch<GovernanceContext>(getGetGovernanceContextUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGovernanceContextQueryKey = () => {
+    return [
+    `/api/governance-context`
+    ] as const;
+    }
+
+
+export const getGetGovernanceContextQueryOptions = <TData = Awaited<ReturnType<typeof getGovernanceContext>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGovernanceContext>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGovernanceContextQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGovernanceContext>>> = ({ signal }) => getGovernanceContext({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGovernanceContext>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetGovernanceContextQueryResult = NonNullable<Awaited<ReturnType<typeof getGovernanceContext>>>
+export type GetGovernanceContextQueryError = ErrorType<unknown>
+
+
+
+export function useGetGovernanceContext<TData = Awaited<ReturnType<typeof getGovernanceContext>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGovernanceContext>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetGovernanceContextQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getCreateAssessmentPilotUrl = () => {
 

@@ -8,6 +8,21 @@
 import * as zod from 'zod';
 
 
+export const GetGovernanceContextResponse = zod.object({
+  "projects": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string()
+})),
+  "approvers": zod.array(zod.object({
+  "email": zod.string(),
+  "label": zod.string()
+})),
+  "actorEmail": zod.string(),
+  "canApprove": zod.boolean(),
+  "templateSet": zod.string()
+})
+
+
 
 export const createAssessmentPilotBodySystemNameMax = 200;
 
@@ -7543,6 +7558,7 @@ export const CreateGovernanceReportReviewParams = zod.object({
 
 
 export const CreateGovernanceReportReviewBody = zod.unknown().and(zod.object({
+  "approverEmail": zod.email().optional(),
   "status": zod.enum(['REQUEST_CHANGES', 'REVIEWED', 'APPROVED', 'REJECTED']),
   "rationale": zod.string().min(1),
   "explicitHumanAttestation": zod.boolean().optional(),
@@ -8987,7 +9003,8 @@ export const approveGuardianGovernorProposalBodyProposalIdMax = 120;
 
 export const ApproveGuardianGovernorProposalBody = zod.object({
   "projectId": zod.int().min(1),
-  "proposalId": zod.string().min(1).max(approveGuardianGovernorProposalBodyProposalIdMax)
+  "proposalId": zod.string().min(1).max(approveGuardianGovernorProposalBodyProposalIdMax),
+  "approverEmail": zod.email().optional()
 })
 
 export const ApproveGuardianGovernorProposalResponse = zod.object({

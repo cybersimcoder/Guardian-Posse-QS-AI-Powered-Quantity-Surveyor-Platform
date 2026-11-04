@@ -228,6 +228,7 @@ import operationalConvergenceRouter from "./operational-convergence.js";
 import { governedLearningRouter } from "./governed-learning.js";
 import governedTrainingRouter from "./governed-training.js";
 import { governanceReportWorkspacesRouter } from "./governance-report-workspaces.js";
+import { governanceContextRouter } from "./governance-context.js";
 import { geospatialGovernanceProtectedRouter, geospatialGovernancePublicRouter } from "./geospatial-governance.js";
 import guardianConnectionFabricRouter from "./guardian-connection-fabric.js";
 import { agentActivityPublicRouter, agentActivityRouter } from "./agent-activity-ledger.js";
@@ -611,6 +612,7 @@ protectedRouter.use(requireAuth);
 protectedRouter.use(agentActivityRouter);
 // Immutable, owner-scoped governance report workspaces.
 protectedRouter.use(governanceReportWorkspacesRouter);
+protectedRouter.use(governanceContextRouter);
 protectedRouter.use(geospatialGovernanceProtectedRouter);
 // Customer-scoped install planning and AI provider secrets. This is mounted
 // behind the verified-auth wall: provider configuration never accepts headers
