@@ -12,3 +12,18 @@ Enterprise AI governance records only actions observed through a controlled gate
 Treat every actual execution attempt as a distinct run. A validated client operation UUID may correlate retries, but it must not suppress or merge executions that really occurred.
 
 Coverage health separates all-time invocation/fault/integrity facts from selected-range event metrics. Preserve scope-required and not-observed as different states, and latch recorder faults until explicitly acknowledged.
+
+## Project and file governance scope
+
+The product goal is evidence-backed AI governance for any authorized project
+or individual file, not only projects eligible for a pilot-specific CMMC
+self-assessment.
+
+**Why:** On 2026-11-03 the operator requested evidence collection scoped to
+"any project or file created" as a step toward true AI governance.
+
+**How to apply:** Keep generic project/file governance separate from optional
+framework assessments. External folders, repositories and applications still
+require explicit source enrollment and access authorization; this goal does
+not authorize broad filesystem observation or imply visibility into prior
+creation events or hidden vendor activity.
