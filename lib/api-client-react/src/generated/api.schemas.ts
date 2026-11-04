@@ -3913,7 +3913,51 @@ export const CrmContactCmmcPosture = {
   l3: 'l3',
 } as const;
 
+export type CrmLeadStrategyPriority = typeof CrmLeadStrategyPriority[keyof typeof CrmLeadStrategyPriority];
+
+
+export const CrmLeadStrategyPriority = {
+  A: 'A',
+  B: 'B',
+  C: 'C',
+  unrated: 'unrated',
+} as const;
+
+export type CrmLeadStrategyRelationshipType = typeof CrmLeadStrategyRelationshipType[keyof typeof CrmLeadStrategyRelationshipType];
+
+
+export const CrmLeadStrategyRelationshipType = {
+  unclassified: 'unclassified',
+  buyer: 'buyer',
+  channel_partner: 'channel_partner',
+  technical_champion: 'technical_champion',
+  adviser: 'adviser',
+  guidance_contact: 'guidance_contact',
+  other: 'other',
+} as const;
+
+export interface CrmLeadStrategy {
+  priority: CrmLeadStrategyPriority;
+  /** @maxLength 12000 */
+  priorityRationale: string;
+  relationshipType: CrmLeadStrategyRelationshipType;
+  /** @maxLength 12000 */
+  engagementStrategy: string;
+  /** @maxLength 12000 */
+  followUpPlan: string;
+  /** @maxLength 12000 */
+  companyCoordinationNotes: string;
+  /**
+     * @maxItems 50
+     * @items.maxLength 2000
+     */
+  verificationFlags: string[];
+  /** @maxLength 3000 */
+  source: string;
+}
+
 export interface CrmContact {
+  leadStrategy?: CrmLeadStrategy | null;
   /**
      * Assigned admin email, or null for Unassigned. Does not control access.
      * @nullable
@@ -3945,6 +3989,69 @@ export interface CrmContact {
   crtaReceiptHash?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export type CrmStrategyReviewEntryDisposition = typeof CrmStrategyReviewEntryDisposition[keyof typeof CrmStrategyReviewEntryDisposition];
+
+
+export const CrmStrategyReviewEntryDisposition = {
+  included: 'included',
+  excluded: 'excluded',
+} as const;
+
+export type CrmStrategyReviewEntryMatchStatus = typeof CrmStrategyReviewEntryMatchStatus[keyof typeof CrmStrategyReviewEntryMatchStatus];
+
+
+export const CrmStrategyReviewEntryMatchStatus = {
+  matched: 'matched',
+  suggested: 'suggested',
+  ambiguous: 'ambiguous',
+  unmatched: 'unmatched',
+} as const;
+
+export interface CrmStrategyReviewEntry {
+  id: string;
+  /** @nullable */
+  rank: number | null;
+  name: string;
+  company: string;
+  title: string;
+  /** @nullable */
+  email: string | null;
+  disposition: CrmStrategyReviewEntryDisposition;
+  exclusionReason: string;
+  proposedStrategy: CrmLeadStrategy;
+  matchStatus: CrmStrategyReviewEntryMatchStatus;
+  candidates: CrmContact[];
+}
+
+export type CrmStrategyImportReviewMode = typeof CrmStrategyImportReviewMode[keyof typeof CrmStrategyImportReviewMode];
+
+
+export const CrmStrategyImportReviewMode = {
+  review_only: 'review_only',
+} as const;
+
+export type CrmStrategyImportReviewSummary = {
+  total: number;
+  A: number;
+  B: number;
+  C: number;
+  excluded: number;
+  matched: number;
+  suggested: number;
+  ambiguous: number;
+  unmatched: number;
+};
+
+export interface CrmStrategyImportReview {
+  sourceId: string;
+  sourceName: string;
+  sourceSha256: string;
+  preparedAt: string;
+  mode: CrmStrategyImportReviewMode;
+  summary: CrmStrategyImportReviewSummary;
+  rows: CrmStrategyReviewEntry[];
 }
 
 export type CrmContactImportResultMode = typeof CrmContactImportResultMode[keyof typeof CrmContactImportResultMode];
@@ -4012,6 +4119,7 @@ export const CrmContactInputCmmcPosture = {
 } as const;
 
 export interface CrmContactInput {
+  leadStrategy?: CrmLeadStrategy | null;
   /** @nullable */
   assignedTo?: string | null;
   firstName: string;
@@ -4049,6 +4157,7 @@ export const CrmContactUpdateCmmcPosture = {
 } as const;
 
 export interface CrmContactUpdate {
+  leadStrategy?: CrmLeadStrategy | null;
   /** @nullable */
   assignedTo?: string | null;
   firstName?: string;

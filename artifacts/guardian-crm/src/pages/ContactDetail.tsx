@@ -23,6 +23,7 @@ import EditContactButton from "@/components/EditContactButton";
 import LogContactEventButton from "@/components/LogContactEventButton";
 import ContactOpportunityButton from "@/components/ContactOpportunityButton";
 import { JourneyLinks } from "@/components/ContactJourney";
+import { LeadStrategyPanel } from "@/components/LeadStrategy";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -439,6 +440,8 @@ export default function ContactDetail() {
               </CardContent>
             </Card>
           )}
+
+          <LeadStrategyPanel key={`strategy-${contact.id}`} contact={contact} />
 
           {/* GP Compliance Scan Panel */}
           <GpComplianceScanPanel contactId={contactId} />

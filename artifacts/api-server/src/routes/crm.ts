@@ -10,6 +10,8 @@ import { crmClientsRouter } from "./crm-clients.js";
 import { offlineRecruitingRouter } from "./crm-offline-recruiting.js";
 import { crmCalendlyRouter } from "./crm-calendly.js";
 import { crmContactImportRouter } from "./crm-contact-import.js";
+import { crmStrategyReviewRouter } from "./crm-strategy-review.js";
+import { crmLeadStrategyInput } from "../services/crmLeadStrategy.js";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage";
 import { ensureCanCharge, chargeCredits, QuotaExceededError } from "../lib/hunterQuota.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
@@ -39,6 +41,7 @@ export const crmRouter = Router();
 // CRM resources use the existing shared-workspace model. Authenticate the
 // entire CRM surface without assigning or backfilling ownership on legacy rows.
 crmRouter.use(requireAuth);
+crmRouter.use(crmStrategyReviewRouter);
 crmRouter.use(crmContactImportRouter);
 crmRouter.use("/calendly", crmCalendlyRouter);
 crmRouter.use("/offline-recruiting", offlineRecruitingRouter);
@@ -163,6 +166,8 @@ crmRouter.get("/contacts", async (req, res) => {
 crmRouter.post("/contacts", async (req, res) => {
   const assignment = crmContactAssigneeInput.safeParse(req.body.assignedTo);
   if (!assignment.success) return res.status(400).json({ error: "Choose a configured admin or Unassigned." });
+  const strategy = crmLeadStrategyInput.nullable().optional().safeParse(req.body.leadStrategy);
+  if (!strategy.success) return res.status(400).json({ error: "Invalid lead strategy metadata." });
   try {
     const { firstName, lastName, email, phone, company, title, stage, cmmcPosture, tags, notes } = req.body;
     const omegaScore = computeOmegaScore({ stage: stage ?? "prospect", cmmcPosture });
@@ -183,6 +188,7 @@ crmRouter.post("/contacts", async (req, res) => {
         cmmcPosture: cmmcPosture ?? "none",
         tags: tags ?? [],
         notes: notes ?? null,
+        leadStrategy: strategy.data ?? null,
         crtaReceiptHash: hash,
       }).returning();
       await appendAuditLogInTransaction(tx, "contact.created", "contact", created.id, {

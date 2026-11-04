@@ -48,6 +48,22 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /crm/strategy-import-review/eteba-2026:
+    get:
+      operationId: getCrmStrategyImportReview
+      tags: [crm]
+      summary: Read-only ETEBA strategy proposal and live contact match review
+      responses:
+        "200":
+          description: Proposed metadata only; no contacts changed or outreach sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmStrategyImportReview"
+        "401":
+          description: Sign in required
+        "404":
+          description: Source not prepared in this environment
   /convention/trips/{id}/sync-contacts:
     post:
       operationId: syncConventionContacts
@@ -8357,6 +8373,10 @@ components:
     CrmContact:
       type: object
       properties:
+        leadStrategy:
+          anyOf:
+            - $ref: "#/components/schemas/CrmLeadStrategy"
+            - type: "null"
         assignedTo:
           type: ["string", "null"]
           description: Assigned admin email, or null for Unassigned. Does not control access.
@@ -8406,6 +8426,75 @@ components:
         - createdAt
         - updatedAt
 
+    CrmLeadStrategy:
+      type: object
+      additionalProperties: false
+      required: [priority, priorityRationale, relationshipType, engagementStrategy, followUpPlan, companyCoordinationNotes, verificationFlags, source]
+      properties:
+        priority:
+          type: string
+          enum: [A, B, C, unrated]
+        priorityRationale: { type: string, maxLength: 12000 }
+        relationshipType:
+          type: string
+          enum: [unclassified, buyer, channel_partner, technical_champion, adviser, guidance_contact, other]
+        engagementStrategy: { type: string, maxLength: 12000 }
+        followUpPlan: { type: string, maxLength: 12000 }
+        companyCoordinationNotes: { type: string, maxLength: 12000 }
+        verificationFlags:
+          type: array
+          maxItems: 50
+          items: { type: string, maxLength: 2000 }
+        source: { type: string, maxLength: 3000 }
+
+    CrmStrategyReviewEntry:
+      type: object
+      required: [id, rank, name, company, title, email, disposition, exclusionReason, proposedStrategy, matchStatus, candidates]
+      properties:
+        id: { type: string }
+        rank: { type: [integer, "null"] }
+        name: { type: string }
+        company: { type: string }
+        title: { type: string }
+        email: { type: [string, "null"] }
+        disposition:
+          type: string
+          enum: [included, excluded]
+        exclusionReason: { type: string }
+        proposedStrategy: { $ref: "#/components/schemas/CrmLeadStrategy" }
+        matchStatus:
+          type: string
+          enum: [matched, suggested, ambiguous, unmatched]
+        candidates:
+          type: array
+          items: { $ref: "#/components/schemas/CrmContact" }
+
+    CrmStrategyImportReview:
+      type: object
+      required: [sourceId, sourceName, sourceSha256, preparedAt, mode, summary, rows]
+      properties:
+        sourceId: { type: string }
+        sourceName: { type: string }
+        sourceSha256: { type: string }
+        preparedAt: { type: string }
+        mode: { type: string, enum: [review_only] }
+        summary:
+          type: object
+          required: [total, A, B, C, excluded, matched, suggested, ambiguous, unmatched]
+          properties:
+            total: { type: integer }
+            A: { type: integer }
+            B: { type: integer }
+            C: { type: integer }
+            excluded: { type: integer }
+            matched: { type: integer }
+            suggested: { type: integer }
+            ambiguous: { type: integer }
+            unmatched: { type: integer }
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/CrmStrategyReviewEntry" }
+
     CrmContactImportResult:
       type: object
       required: [mode, rows, summary]
@@ -8452,6 +8541,10 @@ components:
     CrmContactInput:
       type: object
       properties:
+        leadStrategy:
+          anyOf:
+            - $ref: "#/components/schemas/CrmLeadStrategy"
+            - type: "null"
         assignedTo:
           type: ["string", "null"]
         firstName:
@@ -8487,6 +8580,10 @@ components:
       additionalProperties: false
       minProperties: 1
       properties:
+        leadStrategy:
+          anyOf:
+            - $ref: "#/components/schemas/CrmLeadStrategy"
+            - type: "null"
         assignedTo:
           type: ["string", "null"]
         firstName:

@@ -426,6 +426,9 @@ export default function SalesAi() {
         <div className="max-w-5xl mx-auto space-y-2">
           <p className="text-xs font-mono text-muted-foreground">Live contact bridge: real CRM contacts, opportunities and logged meetings. The AI brief link opens the working brief generator.</p>
           <ContactJourney here="/sales-ai" title="Live contact bridge" />
+          <Link href="/strategy-import-review" data-testid="link-sales-strategy-review" className="inline-flex items-center gap-2 text-sm text-primary hover:underline">
+            Review prepared contact strategy import (read-only) <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </section>
 

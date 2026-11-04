@@ -7,8 +7,10 @@
  */
 import type { CrmContactCmmcPosture } from './crmContactCmmcPosture';
 import type { CrmContactStage } from './crmContactStage';
+import type { CrmLeadStrategy } from './crmLeadStrategy';
 
 export interface CrmContact {
+  leadStrategy?: CrmLeadStrategy | null;
   /**
      * Assigned admin email, or null for Unassigned. Does not control access.
      * @nullable

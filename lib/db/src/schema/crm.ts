@@ -14,9 +14,19 @@ export const crmContacts = pgTable("crm_contacts", {
   cmmcPosture: text("cmmc_posture").default("none"),
   tags: jsonb("tags").notNull().default([]),
   notes: text("notes"),
+  leadStrategy: jsonb("lead_strategy"),
   crtaReceiptHash: text("crta_receipt_hash"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Private structured proposals only; preparing a source never mutates contacts.
+export const crmStrategySources = pgTable("crm_strategy_sources", {
+  id: text("id").primaryKey(),
+  sourceName: text("source_name").notNull(),
+  sourceSha256: text("source_sha256").notNull(),
+  entries: jsonb("entries").notNull(),
+  preparedAt: timestamp("prepared_at").notNull().defaultNow(),
 });
 
 export const crmDeals = pgTable("crm_deals", {

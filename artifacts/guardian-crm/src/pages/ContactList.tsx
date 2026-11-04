@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import ContactImportDialog from "@/components/ContactImportDialog";
 import ContactAssigneeSelect from "@/components/ContactAssigneeSelect";
+import { PriorityBadge, priorityOf, PRIORITIES } from "@/components/LeadStrategy";
 
 // ── Create Contact Modal ──────────────────────────────────────────────────────
 
@@ -131,7 +132,9 @@ export default function ContactList() {
   };
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
-  const { data: contacts, isLoading, isError, refetch, isFetching } = useListCrmContacts(filters);
+  const priority = params.get("priority") ?? "";
+  const { data: allContacts, isLoading, isError, refetch, isFetching } = useListCrmContacts(filters);
+  const contacts = priority ? allContacts?.filter(c => priorityOf(c) === priority) : allContacts;
 
   return (
     <div className="space-y-6 h-full flex flex-col">
@@ -146,6 +149,9 @@ export default function ContactList() {
           <Button variant="outline" className="font-mono rounded-none w-full sm:w-auto h-11 sm:h-9" onClick={() => setShowImport(true)} data-testid="button-open-import">
             IMPORT CSV
           </Button>
+          <Link href="/strategy-import-review" className="inline-flex items-center justify-center border border-border px-3 font-mono text-sm h-11 sm:h-9 hover:border-primary hover:text-primary" data-testid="link-strategy-review">
+            STRATEGY IMPORT REVIEW
+          </Link>
           <Button className="font-mono rounded-none w-full sm:w-auto h-11 sm:h-9" onClick={() => setShowCreate(true)}>
             INITIALIZE CONTACT
           </Button>
@@ -163,7 +169,7 @@ export default function ContactList() {
           onChange={(e) => filter("search", e.target.value)}
         />
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div>
           <label htmlFor="filter-stage" className="text-xs font-mono">Stage filter</label>
           <select id="filter-stage" className="w-full border border-border bg-background p-2 text-sm" value={filters.stage ?? ""} onChange={e => filter("stage", e.target.value)}>
@@ -179,6 +185,13 @@ export default function ContactList() {
           </select>
         </div>
         <div>
+          <label htmlFor="filter-priority" className="text-xs font-mono">Strategy priority</label>
+          <select id="filter-priority" data-testid="select-filter-priority" className="w-full border border-border bg-background p-2 text-sm" value={priority} onChange={e => filter("priority", e.target.value)}>
+            <option value="">All priorities</option>
+            {PRIORITIES.map(p => <option key={p} value={p}>{p === "unrated" ? "Unrated" : `Tier ${p}`}</option>)}
+          </select>
+        </div>
+        <div>
           <label htmlFor="filter-company" className="text-xs font-mono">Company filter</label>
           <Input id="filter-company" placeholder="Any company" value={filters.company ?? ""} onChange={e => filter("company", e.target.value)} />
         </div>
@@ -189,7 +202,7 @@ export default function ContactList() {
       </div>
       <div className="flex items-center justify-between gap-3 text-sm">
         <span role="status">{isError ? "Contact search unavailable." : isFetching ? "Searching contacts…" : `${contacts?.length ?? 0} contacts found`}</span>
-        <Button variant="outline" onClick={() => setParams(new URLSearchParams(), { replace: true })} disabled={!Object.values(filters).some(Boolean)}>Clear filters</Button>
+        <Button variant="outline" onClick={() => setParams(new URLSearchParams(), { replace: true })} disabled={!priority && !Object.values(filters).some(Boolean)}>Clear filters</Button>
       </div>
       {isError && <div role="alert" className="text-sm text-red-400">
         Unable to load contacts. Your filters have been retained.{" "}
@@ -202,6 +215,7 @@ export default function ContactList() {
             <TableRow className="border-border/50 hover:bg-transparent">
               <TableHead className="font-mono text-xs text-muted-foreground uppercase">Identity</TableHead>
               <TableHead className="font-mono text-xs text-muted-foreground uppercase">Organization</TableHead>
+              <TableHead className="font-mono text-xs text-muted-foreground uppercase">Priority</TableHead>
               <TableHead className="font-mono text-xs text-muted-foreground uppercase">Status</TableHead>
               <TableHead className="font-mono text-xs text-muted-foreground uppercase">Compliance</TableHead>
               <TableHead className="font-mono text-xs text-muted-foreground uppercase text-right">Ω Score</TableHead>
@@ -209,16 +223,16 @@ export default function ContactList() {
           </TableHeader>
           <TableBody>
             {isError ? (
-              <TableRow><TableCell colSpan={5}>Contact results could not be loaded.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={6}>Contact results could not be loaded.</TableCell></TableRow>
             ) : isLoading ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center font-mono text-primary animate-pulse">
+                <TableCell colSpan={6} className="h-24 text-center font-mono text-primary animate-pulse">
                   SCANNING REGISTRY...
                 </TableCell>
               </TableRow>
             ) : contacts?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center font-mono text-muted-foreground border-dashed">
+                <TableCell colSpan={6} className="h-24 text-center font-mono text-muted-foreground border-dashed">
                   NO ENTITIES FOUND
                 </TableCell>
               </TableRow>
@@ -236,6 +250,9 @@ export default function ContactList() {
                   <TableCell>
                     <div className="text-sm">{contact.company || "-"}</div>
                     <div className="text-xs text-muted-foreground">{contact.title}</div>
+                  </TableCell>
+                  <TableCell>
+                    <PriorityBadge priority={priorityOf(contact)} testId={`text-priority-${contact.id}`} />
                   </TableCell>
                   <TableCell>
                     <StageBadge stage={contact.stage} />

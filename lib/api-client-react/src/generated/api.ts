@@ -77,6 +77,7 @@ import type {
   CrmPipelineStage,
   CrmProjectContractKeyInput,
   CrmProjectContractKeyWorkspace,
+  CrmStrategyImportReview,
   DcglRegulatoryRun,
   DcglRegulatoryRunInput,
   DcglRegulatoryRunList,
@@ -317,6 +318,83 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetCrmStrategyImportReviewUrl = () => {
+
+
+
+
+  return `/api/crm/strategy-import-review/eteba-2026`
+}
+
+/**
+ * @summary Read-only ETEBA strategy proposal and live contact match review
+ */
+export const getCrmStrategyImportReview = async ( options?: Parameters<typeof customFetch>[1]): Promise<CrmStrategyImportReview> => {
+
+  return customFetch<CrmStrategyImportReview>(getGetCrmStrategyImportReviewUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCrmStrategyImportReviewQueryKey = () => {
+    return [
+    `/api/crm/strategy-import-review/eteba-2026`
+    ] as const;
+    }
+
+
+export const getGetCrmStrategyImportReviewQueryOptions = <TData = Awaited<ReturnType<typeof getCrmStrategyImportReview>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCrmStrategyImportReview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCrmStrategyImportReviewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCrmStrategyImportReview>>> = ({ signal }) => getCrmStrategyImportReview({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCrmStrategyImportReview>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCrmStrategyImportReviewQueryResult = NonNullable<Awaited<ReturnType<typeof getCrmStrategyImportReview>>>
+export type GetCrmStrategyImportReviewQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read-only ETEBA strategy proposal and live contact match review
+ */
+
+export function useGetCrmStrategyImportReview<TData = Awaited<ReturnType<typeof getCrmStrategyImportReview>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCrmStrategyImportReview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCrmStrategyImportReviewQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getSyncConventionContactsUrl = (id: string,) => {
 

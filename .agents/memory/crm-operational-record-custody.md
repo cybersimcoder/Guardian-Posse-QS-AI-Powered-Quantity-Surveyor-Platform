@@ -117,3 +117,18 @@ potential contact metadata.
 Keep proposed outreach separate from completed activity. Campaign exclusions
 do not authorize contact deletion, and draft email claims require review
 before reuse or sending.
+
+Source strategy proposals need a separate contact-match review before applying
+them. Exact email equality is a match signal, not proof of identity; name-only
+results remain suggestions, and multiple candidates must remain unresolved.
+Unclear or multiple source email addresses must remain visible for review rather
+than silently choosing or inventing a deliverable address.
+
+**Why:** The supplied outreach document mixes proposed assessments, uncertain
+card transcription, shared company contacts and draft messages. Treating that
+material as completed conversations or verified buying authority would corrupt
+operational history.
+
+**How to apply:** Preserve source provenance and uncertainty, show current versus
+proposed strategy, and keep preparation read-only for contacts. No automatic
+qualification, task due dates, exclusions-as-deletions or email dispatch.

@@ -9,6 +9,108 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Read-only ETEBA strategy proposal and live contact match review
+ */
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyPriorityRationaleMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyEngagementStrategyMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyFollowUpPlanMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyCompanyCoordinationNotesMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyVerificationFlagsItemMax = 2000;
+
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyVerificationFlagsMax = 50;
+
+export const getCrmStrategyImportReviewResponseRowsItemProposedStrategySourceMax = 3000;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneVerificationFlagsMax = 50;
+
+export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneSourceMax = 3000;
+
+
+
+export const GetCrmStrategyImportReviewResponse = zod.object({
+  "sourceId": zod.string(),
+  "sourceName": zod.string(),
+  "sourceSha256": zod.string(),
+  "preparedAt": zod.string(),
+  "mode": zod.enum(['review_only']),
+  "summary": zod.object({
+  "total": zod.int(),
+  "A": zod.int(),
+  "B": zod.int(),
+  "C": zod.int(),
+  "excluded": zod.int(),
+  "matched": zod.int(),
+  "suggested": zod.int(),
+  "ambiguous": zod.int(),
+  "unmatched": zod.int()
+}),
+  "rows": zod.array(zod.object({
+  "id": zod.string(),
+  "rank": zod.int().nullable(),
+  "name": zod.string(),
+  "company": zod.string(),
+  "title": zod.string(),
+  "email": zod.string().nullable(),
+  "disposition": zod.enum(['included', 'excluded']),
+  "exclusionReason": zod.string(),
+  "proposedStrategy": zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(getCrmStrategyImportReviewResponseRowsItemProposedStrategyPriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(getCrmStrategyImportReviewResponseRowsItemProposedStrategyEngagementStrategyMax),
+  "followUpPlan": zod.string().max(getCrmStrategyImportReviewResponseRowsItemProposedStrategyFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(getCrmStrategyImportReviewResponseRowsItemProposedStrategyCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(getCrmStrategyImportReviewResponseRowsItemProposedStrategyVerificationFlagsItemMax)).max(getCrmStrategyImportReviewResponseRowsItemProposedStrategyVerificationFlagsMax),
+  "source": zod.string().max(getCrmStrategyImportReviewResponseRowsItemProposedStrategySourceMax)
+}),
+  "matchStatus": zod.enum(['matched', 'suggested', 'ambiguous', 'unmatched']),
+  "candidates": zod.array(zod.object({
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneVerificationFlagsItemMax)).max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
+  "id": zod.int(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
+  "omegaScore": zod.number().describe('Truth Algorithm Omega score 0.0–1.0'),
+  "cmmcPosture": zod.union([zod.literal('none'),zod.literal('l1'),zod.literal('l2'),zod.literal('l3'),zod.literal(null)]).nullish(),
+  "tags": zod.array(zod.string()),
+  "notes": zod.string().nullish(),
+  "crtaReceiptHash": zod.string().nullish().describe('SHA256 CRTA receipt hash for last action'),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+}))
+})
+
+
+/**
  * Authenticated, atomic and retry-safe reconciliation of at most 1000 retained interactions. Preserves existing CRM fields and convention history; ambiguous identity matches require review. Does not imply verified identity or completed outreach.
  * @summary Sync named saved convention attendees into the shared CRM
  */
@@ -3377,7 +3479,33 @@ export const ListCrmContactsQueryParams = zod.object({
   "tag": zod.coerce.string().optional()
 })
 
+export const listCrmContactsResponseLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const listCrmContactsResponseLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const listCrmContactsResponseLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const listCrmContactsResponseLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const listCrmContactsResponseLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const listCrmContactsResponseLeadStrategyOneVerificationFlagsMax = 50;
+
+export const listCrmContactsResponseLeadStrategyOneSourceMax = 3000;
+
+
+
 export const ListCrmContactsResponseItem = zod.object({
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(listCrmContactsResponseLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(listCrmContactsResponseLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(listCrmContactsResponseLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(listCrmContactsResponseLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(listCrmContactsResponseLeadStrategyOneVerificationFlagsItemMax)).max(listCrmContactsResponseLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(listCrmContactsResponseLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
   "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
   "id": zod.int(),
   "firstName": zod.string(),
@@ -3401,7 +3529,33 @@ export const ListCrmContactsResponse = zod.array(ListCrmContactsResponseItem)
 /**
  * @summary Create a new CRM contact
  */
+export const createCrmContactBodyLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const createCrmContactBodyLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const createCrmContactBodyLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const createCrmContactBodyLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const createCrmContactBodyLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const createCrmContactBodyLeadStrategyOneVerificationFlagsMax = 50;
+
+export const createCrmContactBodyLeadStrategyOneSourceMax = 3000;
+
+
+
 export const CreateCrmContactBody = zod.object({
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(createCrmContactBodyLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(createCrmContactBodyLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(createCrmContactBodyLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(createCrmContactBodyLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(createCrmContactBodyLeadStrategyOneVerificationFlagsItemMax)).max(createCrmContactBodyLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(createCrmContactBodyLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
   "assignedTo": zod.string().nullish(),
   "firstName": zod.string(),
   "lastName": zod.string(),
@@ -3415,7 +3569,33 @@ export const CreateCrmContactBody = zod.object({
   "notes": zod.string().optional()
 })
 
+export const createCrmContactResponseLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const createCrmContactResponseLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const createCrmContactResponseLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const createCrmContactResponseLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const createCrmContactResponseLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const createCrmContactResponseLeadStrategyOneVerificationFlagsMax = 50;
+
+export const createCrmContactResponseLeadStrategyOneSourceMax = 3000;
+
+
+
 export const CreateCrmContactResponse = zod.object({
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(createCrmContactResponseLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(createCrmContactResponseLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(createCrmContactResponseLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(createCrmContactResponseLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(createCrmContactResponseLeadStrategyOneVerificationFlagsItemMax)).max(createCrmContactResponseLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(createCrmContactResponseLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
   "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
   "id": zod.int(),
   "firstName": zod.string(),
@@ -3476,7 +3656,33 @@ export const GetCrmContactParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const getCrmContactResponseLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const getCrmContactResponseLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const getCrmContactResponseLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const getCrmContactResponseLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const getCrmContactResponseLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const getCrmContactResponseLeadStrategyOneVerificationFlagsMax = 50;
+
+export const getCrmContactResponseLeadStrategyOneSourceMax = 3000;
+
+
+
 export const GetCrmContactResponse = zod.object({
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(getCrmContactResponseLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(getCrmContactResponseLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(getCrmContactResponseLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(getCrmContactResponseLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(getCrmContactResponseLeadStrategyOneVerificationFlagsItemMax)).max(getCrmContactResponseLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(getCrmContactResponseLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
   "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
   "id": zod.int(),
   "firstName": zod.string(),
@@ -3503,7 +3709,33 @@ export const UpdateCrmContactParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const updateCrmContactBodyLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const updateCrmContactBodyLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const updateCrmContactBodyLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const updateCrmContactBodyLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const updateCrmContactBodyLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const updateCrmContactBodyLeadStrategyOneVerificationFlagsMax = 50;
+
+export const updateCrmContactBodyLeadStrategyOneSourceMax = 3000;
+
+
+
 export const UpdateCrmContactBody = zod.object({
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(updateCrmContactBodyLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(updateCrmContactBodyLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(updateCrmContactBodyLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(updateCrmContactBodyLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(updateCrmContactBodyLeadStrategyOneVerificationFlagsItemMax)).max(updateCrmContactBodyLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(updateCrmContactBodyLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
   "assignedTo": zod.string().nullish(),
   "firstName": zod.string().optional(),
   "lastName": zod.string().optional(),
@@ -3517,7 +3749,33 @@ export const UpdateCrmContactBody = zod.object({
   "notes": zod.string().optional()
 })
 
+export const updateCrmContactResponseLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const updateCrmContactResponseLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const updateCrmContactResponseLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const updateCrmContactResponseLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const updateCrmContactResponseLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const updateCrmContactResponseLeadStrategyOneVerificationFlagsMax = 50;
+
+export const updateCrmContactResponseLeadStrategyOneSourceMax = 3000;
+
+
+
 export const UpdateCrmContactResponse = zod.object({
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(updateCrmContactResponseLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(updateCrmContactResponseLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(updateCrmContactResponseLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(updateCrmContactResponseLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(updateCrmContactResponseLeadStrategyOneVerificationFlagsItemMax)).max(updateCrmContactResponseLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(updateCrmContactResponseLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
   "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
   "id": zod.int(),
   "firstName": zod.string(),
