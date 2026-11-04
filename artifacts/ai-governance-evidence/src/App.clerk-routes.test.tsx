@@ -164,7 +164,7 @@ describe('configured Clerk routes', () => {
     expect(screen.getByTestId('auth-protected-ready')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Finishing sign-in…' })).toBeNull();
     expect(window.location.pathname).toBe('/ai-governance-evidence/dashboard');
-    expect(screen.getByTestId('session-handoff-diagnostics').textContent).toContain('"protectedGate": "ready"');
+    expect(screen.queryByTestId('session-handoff-diagnostics')).toBeNull();
   }, 15_000);
 
   it('starts the handoff when Clerk has advanced beyond the initial listener snapshot', async () => {
@@ -256,16 +256,14 @@ describe('configured Clerk routes', () => {
       finish({ ok: true, status: 200, json: async () => ({ token: tokenForUser(userId) }) });
     });
     expect(await screen.findByTestId('auth-protected-ready')).toBeTruthy();
-    expect(screen.getByTestId('session-handoff-diagnostics')).toBe(panel);
-    expect(panel.textContent).toContain('"page": "dashboard"');
-    expect(panel.textContent).toContain('"protectedGate": "ready"');
+    expect(screen.queryByTestId('session-handoff-diagnostics')).toBeNull();
     const { clearToken } = await import('./lib/auth');
     act(() => clearToken({ requestClerkSignOut: false }));
-    await waitFor(() => expect(panel.textContent).toContain('"protectedGate": "waiting"'));
+    await waitFor(() => expect(screen.getByTestId('session-handoff-diagnostics').textContent).toContain('"protectedGate": "waiting"'));
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
-    expect(screen.getByTestId('session-handoff-diagnostics')).toBe(panel);
-    expect(panel.textContent).toContain('session-cleared');
-    expect(panel.textContent).not.toContain(userId);
+    const restoredPanel = screen.getByTestId('session-handoff-diagnostics');
+    expect(restoredPanel.textContent).toContain('session-cleared');
+    expect(restoredPanel.textContent).not.toContain(userId);
   }, 15_000);
 
   it('recovers when Clerk clears and restores the same account during an in-flight exchange', async () => {

@@ -16,6 +16,10 @@ clamping, session retention, and eventual renewal near expiry. Preserve server
 verification and account-change cancellation rather than shortening authority
 checks or bypassing the gate.
 
+The user confirmed that preview sign-in worked after bounded renewal was
+introduced on 2026-11-03. This confirms that browser recovery, not that a
+published build or every account/session was independently verified.
+
 Identity transitions must invalidate and re-arm exchanges independently of the final rendered subject.
 
 **Why:** React can batch an account disappearing and returning into an unchanged final subject.

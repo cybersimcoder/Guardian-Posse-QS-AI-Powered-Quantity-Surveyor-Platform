@@ -43,6 +43,11 @@ export function SessionHandoffDiagnostics({ loaded, subject, sdkSubject, page }:
     storedSessionMatchesAccount: Boolean(subject && claims?.source === 'clerk' && claims.clerkUserId === subject),
     history: state.history,
   };
+  // Public tool pages do not mount ProtectedRoute, so its gate may say
+  // "not-mounted" even after a successful handoff. Use the matching, fresh
+  // session only to hide diagnostics; this never grants application access.
+  if (report.clerkLoaded && report.sdkMatchesHook &&
+      report.storedSessionFresh && report.storedSessionMatchesAccount) return null;
   return (
     <details open={state.protectedGate !== 'ready'} className="w-full max-w-md rounded border border-border p-3 text-left text-xs text-muted-foreground">
       <summary className="cursor-pointer font-semibold">Sign-in diagnostics D2</summary>
