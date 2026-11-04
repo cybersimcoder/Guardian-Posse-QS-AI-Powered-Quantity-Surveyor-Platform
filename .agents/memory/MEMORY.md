@@ -21,7 +21,7 @@
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
 - [SpiderClaw first-boot governance gate](spiderclaw-firstboot-governance-gate.md) — extract verified bundle before schema; poll readiness boundedly; allow tar `./` root but reject traversal.
 - [Admin action OTP gate](admin-action-otp-gate.md) — per-action email OTP on destructive ops; `_adm_:email` key namespace; `requireActionToken(action)` middleware.
-- [Formal proofs honesty gate](formal-proofs-honesty-gate.md) — Isabelle removed from nix; proofs:check PROOFS_ALLOW_MISSING_ISABELLE=1 → source-audit-only PASS.
+- [Formal proofs honesty gate](formal-proofs-honesty-gate.md) — isolate toolchains from deploy; kernel skips never count; model proofs do not establish hardware-rooted enforcement.
 - [SMT machine-check + non-vacuity gate](smt-machine-check-trust-monoid.md) — Z3 checks arithmetic core ONLY; canonical phrase "arithmetic core machine-checked by SMT (Z3)".
 - [Verifier hashes public surface + signing chain](verifier-hashes-surface.md) — canonical sha256 at /legal-verify/verifier-hashes; signing key must NOT be a Replit env var; gen:verifier-assets + gen:verifier-signature both needed after edits.
 - [Enclave FIPS + hash-chain posture honesty](enclave-fips-audit-posture.md) — chain single-writer; anchor as sound as store (WORM); SBOM is source not image; skip≠pass.

@@ -190,9 +190,9 @@ theorem crta_nth_eq_head_plus:
   assumes "i < length xs"
   shows "xs ! i = xs ! 0 + i"
 proof -
-  have "0 \<le> i" by simp
+  have zero: "0 \<le> i" by simp
   have "xs ! i = xs ! 0 + (i - 0)"
-    using crta_step_induct[OF assms(1) _ assms(3)] by simp
+    using crta_step_induct[OF assms(1) zero assms(3)] by simp
   then show ?thesis by simp
 qed
 
@@ -237,10 +237,12 @@ proof -
     show "?ext ! (i + 1) = ?ext ! i + 1"
     proof (cases "i < ?n - 1")
       case True
+      have ilt: "i < ?n" using True by arith
+      have isuc: "i + 1 < ?n" using True by arith
       have h1: "?ext ! i = xs ! i"
-        using True assms(2) by (simp add: nth_append)
+        using ilt by (simp add: nth_append)
       have h2: "?ext ! (i + 1) = xs ! (i + 1)"
-        using True by (simp add: nth_append)
+        using isuc by (simp add: nth_append)
       show ?thesis
         using h1 h2 assms(1) True
         unfolding crta_gap_free_def by auto

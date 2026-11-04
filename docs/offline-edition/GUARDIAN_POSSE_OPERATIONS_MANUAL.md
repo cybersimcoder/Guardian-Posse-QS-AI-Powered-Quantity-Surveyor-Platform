@@ -420,6 +420,36 @@ its complete current required-check set on the approved head.
 isolation error. A green source gate leaves native Mac signing/service acceptance
 and physical Pi 2 execution/cancellation **NOT VERIFIED**.
 
+## WI-FORMAL-01 — Run the required Isabelle kernel gate
+
+Use a separately verified, platform-appropriate **Isabelle2024** installation.
+Set `ISABELLE_BIN` to its actual executable path, then run from the source root:
+
+```bash
+"${ISABELLE_BIN:?Set ISABELLE_BIN to the verified Isabelle2024 executable}" version
+pnpm --filter @workspace/scripts run proofs:kernel
+pnpm --filter @workspace/scripts run proofs:smt
+```
+
+The kernel gate audits ten theories and builds the LegalVerify, VeriGate trust,
+GP_RTOS and PCM composition sessions. It creates an isolated build layout with
+unchanged theory bytes, preserves an unsigned input-hash record under
+`.local/isabelle-evaluations/`, and rejects changed inputs. The research sessions
+with intentional unfinished proofs are outside this gate.
+
+The installer’s `--with-isabelle` option requires this pre-staged runtime and
+successful kernel and SMT checks. Missing tools, the wrong Isabelle version or
+failed proofs stop installation acceptance. It does not invoke the legacy
+toolchain downloader or substitute a source-only result. Strict-offline use
+requires all toolchain components and package dependencies already available.
+
+Keep these large toolchains and evaluation outputs out of published application
+images and checkpoints. A Linux workspace run does not qualify macOS or ARM Pi
+delivery. A matching archive digest is not publisher-signature verification;
+kernel success proves only the modeled statements, not secure boot, hardware
+key custody, Pi 2 containment, or production acceptance. Retain any failed gate
+as **NOT_READY** pending repair and a fresh successful check.
+
 ## WI-RTOS-00 — Build and package a source-only Mac candidate
 
 **Host:** authorized Apple Silicon Mac, as the regular release operator.

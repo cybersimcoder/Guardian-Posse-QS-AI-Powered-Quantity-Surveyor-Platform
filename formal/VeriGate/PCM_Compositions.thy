@@ -140,15 +140,14 @@ theorem pcm_x_threshold_antitone:
 proof -
   have ht1: "0 \<le> \<Delta>t1 / \<tau>"
     using assms(4) assms(2) by (simp add: divide_nonneg_pos less_imp_le)
+  have tau_nonneg: "0 \<le> \<tau>" using assms(2) by simp
   have hle: "\<Delta>t1 / \<tau> \<le> \<Delta>t2 / \<tau>"
-    using divide_right_mono[OF assms(5) (less_imp_le assms(2))] .
+    using divide_right_mono[OF assms(5) tau_nonneg] .
   have hkww: "kww (\<Delta>t2 / \<tau>) \<beta> \<le> kww (\<Delta>t1 / \<tau>) \<beta>"
     using pcm_x_kww_antitone[OF assms(3) ht1 hle] .
   show ?thesis
     unfolding norm_threshold_def
-    apply (rule mult_left_mono)
-    \<cdot> exact hkww
-    \<cdot> linarith [assms(1)]
+    by (rule mult_left_mono[OF hkww less_imp_le[OF assms(1)]])
 qed
 
 

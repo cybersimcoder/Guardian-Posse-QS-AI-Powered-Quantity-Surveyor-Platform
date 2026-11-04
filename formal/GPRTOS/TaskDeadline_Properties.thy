@@ -143,7 +143,7 @@ theorem on_time_not_overrun:
 theorem task_on_time_or_overrun:
   "task_on_time t \<or> task_overrun t"
   unfolding task_on_time_def task_overrun_def
-  by (cases t) simp
+  by (cases t) (simp add: le_less_linear)
 
 
 (* ═══════════════════════════════════════════════════════
@@ -213,6 +213,6 @@ theorem epoch_safe_cons_iff:
 *)
 theorem epoch_safe_append_iff:
   "epoch_safe (ts @ ts') \<longleftrightarrow> epoch_safe ts \<and> epoch_safe ts'"
-  unfolding epoch_safe_def by simp
+  unfolding epoch_safe_def by auto
 
 end

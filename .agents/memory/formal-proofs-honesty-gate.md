@@ -24,7 +24,7 @@ Isabelle (~1.5–2 GB) was the dominant contributor to the >8 GiB deploy-image f
 - The kernel build's default remains **fail-closed** (missing toolchain = error, NOT silent pass) — a first code review REJECTED a silent skip, and that default is preserved in the code.
 - The project's `proofs:check` now exports **`PROOFS_ALLOW_MISSING_ISABELLE=1`**, which downgrades the absent-Isabelle case to **PASS (source-audit only)** while LOUDLY printing that the kernel check was SKIPPED — it never reports the proofs as machine-checked when they weren't. The strict default still applies to anyone running the raw script without the flag.
 - **Why honest:** the public claims (Certification.tsx etc.) say the `.thy` files are "sorry-free" and "machine-checkable by any standard Isabelle/HOL installation" — claims about the published artifacts, not about running Isabelle in prod. Removing the toolchain from the env does not falsify them. The source audit still runs continuously so a `sorry` can't creep in.
-- To machine-check in this env again: reinstall Isabelle (package-management `installSystemDependencies(["isabelle"])`) — but that re-bloats the deploy image, so do it transiently/locally, not as a committed dep.
+- For renewed kernel checks, prefer a separately verified build-only toolchain staged outside published images and checkpoints. Do not restore Isabelle as a global deployment dependency merely to run proofs.
 
 ## In-code math symbols MUST be ASCII `\<...>` notation, not literal Unicode
 The biggest trap: literal Unicode math symbols in **code** (types/terms — ⇒ ≤ ⟹ ∧ ∈ ≥ ≠ ∀ ∃ ↔) fail the batch build's lexer with "Inner lexical error at ⇒". Convert every in-code symbol to pure-ASCII bracket notation (`\<Rightarrow>`, `\<le>`, `\<Longrightarrow>`, `\<and>`, `\<in>`, `\<ge>`, `\<noteq>`, `\<forall>`, `\<exists>`, `\<longleftrightarrow>` — note U+2194 ↔ has NO HOL operator, use `\<longleftrightarrow>`). Comments (box-art, Greek, em-dash) can stay Unicode — they're comment-safe. This is NOT a locale issue (env overrides don't fix it; JVM defaults UTF-8 under JEP 400) — only ASCII conversion works.
@@ -44,7 +44,59 @@ Run via the `proofs` workflow (`restart_workflow("proofs")`), then WAIT for it t
 **How to apply:** adding a new honesty-critical theory means adding it to BOTH the `LegalVerify_Compliance` session in `formal/ROOT` AND the `HONESTY_THEORIES` list in the script. Keep `formal/compliance-manifest.json` `isabelle.honestySession`/`honestyBuild` in sync. Any new symbol typed into code must be ASCII `\<...>` notation.
 
 ## Isabelle machine-check PROVENANCE — who may honestly say "machine-checked in Isabelle/HOL"
-This is NOT derivable from the current codebase (Isabelle is gone; the gate is source-audit-only), so it is recorded here as durable fact. The mandatory kernel build (§ above) WAS actually run — it surfaced and fixed latent proof bugs — while Isabelle was still installed. Timeline: all 6 honesty theories were created on/before 2026-06-23; Isabelle was removed from the Nix env on 2026-06-24.
+Historical kernel-check provenance is not derivable from the current source alone. The mandatory kernel build WAS actually run while Isabelle was installed globally. All six original honesty theories were created on/before 2026-06-23; Isabelle was removed from the Nix env on 2026-06-24. An isolated Isabelle2024 recheck on 2026-11-04 also completed the legal-compliance and VeriGate-trust sessions; that observation does not extend to the RTOS, PCM, research, or attestation-algebra sessions.
 - **QUALIFY (say "machine-checked in Isabelle/HOL 2025, sorry-free"):** the 6 gated honesty theories — LCRA_Properties, Calibration_Properties, Compliance_Bundle_Properties (#11), Assurance_Case_Properties (#12), Calibration_Certification, VTS_Properties (#06). They were kernel-built green while Isabelle was present and their proof BODIES are frozen since (only comment edits after). Patent copy for these legitimately says machine-checked; scope it to the collision-resistance/idealization stated in each locale (proves structural binding, NOT SHA-256 hardness), and keep the "Isabelle later removed for 8 GiB deploy limit; not re-runnable in-env but source re-verifiable" note.
 - **DO NOT relabel:** AttestationAlgebra_Properties (#28) was created 2026-07-01, AFTER Isabelle's removal → NEVER kernel-checked → stays "machine-checked by SMT (Z3) only". LeapA/LeapB carry deliberate `sorry` → never "machine-checked".
 - **Why this matters:** a prior session over-softened #11 to "not kernel-checked / pending independent kernel confirmation" on the mistaken assumption it was never kernel-run. It WAS. Do not re-soften #11 (or the other 5) back to "never kernel-checked". The honest residual gap is an INDEPENDENT (third-party) re-check, not the existence of a kernel check.
+
+## Repeatable installation and hardware evidence
+
+The user requires repeatable hardware-rooted governance and a secured Pi 2.
+Treat that as an installation-acceptance requirement, not as a consequence of
+formal model proofs. Preserve the working Hub and independent Pi identities.
+
+**Why:** Kernel checking proves modeled statements, not secure boot, measured
+execution, private-key custody, live containment, or trustworthy target state.
+A source-only pass also cannot demonstrate that an untested proof actually
+closes. Never weaken theorem statements or introduce assumptions solely to
+obtain a green installation result.
+
+**How to apply:** Keep verified platform-specific proof toolchains separate
+from published application images. Require actual kernel results when the
+operator requests full verification, and retain a visible failure otherwise.
+Qualify Mac/ARM hardware independently; an x86_64 Linux check is not their
+acceptance. Preserve patent packets and disclosure records when repairing
+executable proof tooling.
+
+## Isabelle session directories and child-process cleanup
+
+Isabelle2024 requires unique declared session directories, even when a build
+selects only some sessions. Merely pointing a new session at theories in
+another session's directory also fails the parser. A separate evaluation copy
+may normalize directory ownership while preserving theory bytes and recording
+the exact source inputs.
+
+**Why:** Initial recovery failed before any proof ran because several
+sessions shared a directory. Moving only the session declaration exposed an
+implicit-directory-use error instead. These are parser/layout failures, not
+failed logical statements.
+
+**How to apply:** Use explicit, byte-verified evaluation staging rather than
+rewriting disclosure records. Run the Isabelle process manager in its own
+process group: otherwise cleanup can terminate the calling shell/checker and
+leave only a partial log, without a recorded verdict. Missing final output is
+unknown, never success.
+
+## Draft archive provenance
+
+An authorized GitHub draft release may appear in authenticated release
+listings but return 404 through the published-tag endpoint.
+
+**Why:** Archive recovery encountered exactly this difference. Digest matching
+established consistency with that draft asset, not publisher-signature
+verification or an approved production release.
+
+**How to apply:** Retrieve authorized draft assets through the asset API,
+validate redirects, do not forward credentials to redirected hosts, and verify
+size and digest before extraction. Keep draft archive integrity, supported
+native architecture, publisher authenticity, and installed acceptance distinct.
