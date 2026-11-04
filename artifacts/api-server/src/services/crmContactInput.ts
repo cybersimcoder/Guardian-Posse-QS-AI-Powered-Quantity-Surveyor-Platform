@@ -3,6 +3,7 @@ import { and, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { crmContacts } from "@workspace/db";
 import { crmContactAssigneeInput } from "./crmContactAssignees.js";
 import { crmLeadStrategyInput } from "./crmLeadStrategy.js";
+import { crmTagsInput } from "./crmTags.js";
 
 const stages = ["prospect", "qualified", "proposal", "negotiation", "closed_won", "closed_lost"] as const;
 const postures = ["none", "l1", "l2", "l3"] as const;
@@ -18,7 +19,7 @@ export const crmContactUpdateInput = z.object({
   title: optionalText(1000),
   stage: z.enum(stages).optional(),
   cmmcPosture: z.enum(postures).optional(),
-  tags: z.array(z.string().trim().min(1).max(200)).max(50).transform(tags => [...new Set(tags)]).optional(),
+  tags: crmTagsInput.optional(),
   notes: z.string().max(100000).transform(value => value || null).optional(),
   leadStrategy: crmLeadStrategyInput.nullable().optional(),
 }).strict().refine(value => Object.keys(value).length > 0, "Supply at least one editable field");

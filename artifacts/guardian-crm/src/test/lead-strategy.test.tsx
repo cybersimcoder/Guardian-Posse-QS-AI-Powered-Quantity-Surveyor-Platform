@@ -12,6 +12,8 @@ vi.mock("@/components/ContactAssigneeSelect", () => ({ default: () => null }));
 vi.mock("@workspace/api-client-react", () => ({
   useUpdateCrmContact: () => ({ mutate: h.mutate, isPending: false }),
   useCreateCrmContact: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useListCrmTags: () => ({ data: [] }),
+  getListCrmTagsQueryKey: () => ["tags"],
   useListCrmContacts: () => h.list(),
   useGetCrmStrategyImportReview: () => h.review(),
   useApplyCrmLeadStrategy: () => ({ mutate: h.mutate, isPending: false }),

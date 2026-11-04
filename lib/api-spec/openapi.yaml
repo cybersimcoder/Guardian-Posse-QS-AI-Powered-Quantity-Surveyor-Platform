@@ -48,6 +48,39 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /crm/tags:
+    get:
+      operationId: listCrmTags
+      tags: [crm]
+      responses:
+        "200":
+          description: Existing reusable tags from the shared CRM contact registry, including clients.
+          content:
+            application/json:
+              schema: { type: array, items: { type: string } }
+  /convention/interactions/{id}/contact:
+    get:
+      operationId: getConventionContact
+      tags: [crm]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Authenticated read of the linked shared contact or a match requiring explicit linking.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConventionContactLink" }
+    post:
+      operationId: linkConventionContact
+      tags: [crm]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Explicitly linked contact. Ambiguous matches are never merged.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConventionContactLink" }
   /crm/sales-ai/runs:
     get:
       operationId: listCrmSalesAiRuns
@@ -5740,6 +5773,15 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    ConventionContactLink:
+      type: object
+      required: [status, contact]
+      properties:
+        status: { type: string, enum: [linked, matched, unlinked, needs_review] }
+        contact:
+          oneOf:
+            - { $ref: "#/components/schemas/CrmContact" }
+            - { type: "null" }
     CrmSalesAiPreviewInput:
       type: object
       required: [contactId]

@@ -29,7 +29,10 @@ import { createId } from "@paralleldrive/cuid2";
 import crypto from "crypto";
 import { ETEBA_TRIP, etebaCorrection } from "../services/etebaConference.js";
 import { getUserEmail, requireAuth } from "../middleware/security.js";
-import { syncConventionContact } from "../services/conventionCrmContact.js";
+import { syncConventionContact, resolveConventionContact } from "../services/conventionCrmContact.js";
+import { CONVENTION_CONTACT_LINK_DDL } from "../services/conventionContactLinkSchema.js";
+import { crmTagsInput } from "../services/crmTags.js";
+import { z } from "zod/v4";
 
 const router = Router();
 
@@ -128,6 +131,7 @@ async function tablesExist(): Promise<boolean> {
 }
 
 async function ensureTables(): Promise<void> {
+  await db.execute(sql.raw(CONVENTION_CONTACT_LINK_DDL));
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS convention_trips (
       id TEXT PRIMARY KEY,
@@ -266,6 +270,44 @@ router.get("/trips/:id", async (req, res) => {
 });
 
 // ── Interaction log ───────────────────────────────────────────────────────────
+router.get("/interactions/:id/contact", requireAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const interactionId = req.params.id;
+  if (typeof interactionId !== "string" || !interactionId || interactionId.length > 200)
+    return res.status(400).json({ error: "Invalid convention entry ID." });
+  try {
+    await ensureTables();
+    const [interaction] = await db.select().from(conventionInteractions).where(eq(conventionInteractions.id, interactionId));
+    if (!interaction) return res.status(404).json({ error: "Convention entry not found." });
+    return res.json(await resolveConventionContact(db, interaction));
+  } catch {
+    return res.status(503).json({ error: "The shared contact could not be loaded. No link or tags were changed." });
+  }
+});
+router.post("/interactions/:id/contact", requireAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const interactionId = req.params.id;
+  if (typeof interactionId !== "string" || !interactionId || interactionId.length > 200)
+    return res.status(400).json({ error: "Invalid convention entry ID." });
+  const actor = getUserEmail(req);
+  if (!actor) return res.status(401).json({ error: "Sign in before linking a contact." });
+  try {
+    await ensureTables();
+    const result = await db.transaction(async tx => {
+      const [interaction] = await tx.select().from(conventionInteractions).where(eq(conventionInteractions.id, interactionId));
+      if (!interaction) return null;
+      const [trip] = await tx.select().from(conventionTrips).where(eq(conventionTrips.id, interaction.tripId));
+      if (!trip) return null;
+      await syncConventionContact(tx, interaction, trip.name, actor);
+      return resolveConventionContact(tx, interaction);
+    });
+    if (!result) return res.status(404).json({ error: "Convention entry or trip not found." });
+    if (result.status !== "linked") return res.status(409).json({ error: "A unique named contact could not be linked. Review this entry before changing tags.", ...result });
+    return res.json(result);
+  } catch {
+    return res.status(503).json({ error: "The contact link could not be saved. No partial link was committed." });
+  }
+});
 router.get("/trips/:id/interactions", async (req, res) => {
   try {
     await ensureTables();
@@ -284,6 +326,8 @@ router.get("/trips/:id/interactions", async (req, res) => {
 router.post("/trips/:id/interactions", requireAuth, async (req, res) => {
   const tripId = req.params.id;
   if (typeof tripId !== "string") return res.status(400).json({ error: "Invalid trip ID" });
+  const tagInput = crmTagsInput.optional().safeParse(req.body.tags);
+  if (!tagInput.success) return res.status(400).json({ error: "Choose up to 50 nonblank tags, each at most 200 characters." });
   const {
     interactionType = "contact",
     attendeeName,
@@ -378,7 +422,7 @@ router.post("/trips/:id/interactions", requireAuth, async (req, res) => {
       } as NewConventionInteraction)
       .returning();
 
-    const crmContact = await syncConventionContact(tx, interaction, trip.name, actor);
+    const crmContact = await syncConventionContact(tx, interaction, trip.name, actor, tagInput.data);
     return { interaction, crmContact, chainPosition, crtaReceiptHash, prevHash };
     });
     return res.json({
@@ -390,6 +434,7 @@ router.post("/trips/:id/interactions", requireAuth, async (req, res) => {
       chain: { position: result.chainPosition, hash: result.crtaReceiptHash, prevHash: result.prevHash },
     });
   } catch (err: any) {
+    if (err instanceof z.ZodError) return res.status(400).json({ error: "The combined contact tags exceed the 50-tag limit. No interaction or contact changes were saved." });
     return res.status(500).json({ error: "The interaction and Contacts update could not be saved. Neither change was committed. Please retry." });
   }
 });

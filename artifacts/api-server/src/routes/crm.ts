@@ -33,6 +33,7 @@ import { crmContactUpdateInput, crmContactSearchInput, crmContactSearchWhere } f
 import { crmActivityInput, crmActivityQuery } from "../services/crmActivityInput.js";
 import { CRM_CONTACT_ASSIGNEES, crmContactAssigneeInput } from "../services/crmContactAssignees.js";
 import { crmOpportunityInput, opportunityEligibleStages } from "../services/crmOpportunityInput.js";
+import { normalizeCrmTags, crmTagsInput } from "../services/crmTags.js";
 import { CrmJourneyError, crmJourneyId, resolveMeetingRelationship } from "../services/crmJourneyRelationships.js";
 import {
   appendCrmAuditLog as appendAuditLog,
@@ -108,6 +109,24 @@ crmRouter.get("/contact-assignees", (_req, res) => {
   res.json(CRM_CONTACT_ASSIGNEES);
 });
 
+crmRouter.get("/tags", async (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const result = await db.execute(sql`
+      SELECT DISTINCT btrim(tag.value) AS value FROM crm_contacts
+      CROSS JOIN LATERAL jsonb_array_elements_text(
+        CASE WHEN jsonb_typeof(tags) = 'array' THEN tags ELSE '[]'::jsonb END
+      ) AS tag(value)
+      WHERE length(btrim(tag.value)) BETWEEN 1 AND 200
+      ORDER BY value
+    `);
+    const tags = normalizeCrmTags(result.rows.map(row => String(row.value)));
+    return res.json(tags.sort((a, b) => a.localeCompare(b)));
+  } catch {
+    return res.status(503).json({ error: "Saved tags could not be loaded. Existing tags have not been changed." });
+  }
+});
+
 crmRouter.post("/contacts/:id/opportunities", async (req, res) => {
   const contactId = Number(req.params.id);
   if (!Number.isSafeInteger(contactId) || contactId <= 0 || contactId > 2147483647)
@@ -168,6 +187,8 @@ crmRouter.get("/contacts", async (req, res) => {
 });
 
 crmRouter.post("/contacts", async (req, res) => {
+  const tagInput = crmTagsInput.optional().safeParse(req.body.tags);
+  if (!tagInput.success) return res.status(400).json({ error: "Choose up to 50 nonblank tags, each at most 200 characters." });
   const assignment = crmContactAssigneeInput.safeParse(req.body.assignedTo);
   if (!assignment.success) return res.status(400).json({ error: "Choose a configured admin or Unassigned." });
   const strategy = crmLeadStrategyInput.nullable().optional().safeParse(req.body.leadStrategy);
@@ -190,7 +211,7 @@ crmRouter.post("/contacts", async (req, res) => {
         stage: stage ?? "prospect",
         omegaScore,
         cmmcPosture: cmmcPosture ?? "none",
-        tags: tags ?? [],
+        tags: tagInput.data ?? [],
         notes: notes ?? null,
         leadStrategy: strategy.data ?? null,
         crtaReceiptHash: hash,

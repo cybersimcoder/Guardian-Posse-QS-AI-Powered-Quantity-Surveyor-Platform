@@ -5,6 +5,7 @@ import {
   type CrmContact, type CrmContactUpdate,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
+import CrmTagInput from "@/components/tags/CrmTagInput";
 import ContactAssigneeSelect from "@/components/ContactAssigneeSelect";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
@@ -29,6 +30,7 @@ function EditDialog({ contact, onClose, onSaved }: {
   const [initial] = useState(() => initialForm(contact));
   const [form, setForm] = useState(initial);
   const [error, setError] = useState("");
+  const tagList = form.tags ? form.tags.split("\n") : [];
   const field = (key: keyof typeof form, value: string) => setForm(previous => ({ ...previous, [key]: value }));
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -93,10 +95,7 @@ function EditDialog({ contact, onClose, onSaved }: {
                 </select>
               </div>
             </div>
-            <div className="space-y-1">
-              <label htmlFor="edit-tags" className="text-sm">Tags (one per line)</label>
-              <textarea id="edit-tags" className={inputClass} rows={3} value={form.tags} onChange={e => field("tags", e.target.value)} />
-            </div>
+            <CrmTagInput id="edit-tags" label="Tags" value={tagList} onChange={next => field("tags", next.join("\n"))} disabled={update.isPending} />
             <div className="space-y-1">
               <label htmlFor="edit-notes" className="text-sm">Notes</label>
               <textarea id="edit-notes" className={inputClass} rows={5} maxLength={100000} value={form.notes} onChange={e => field("notes", e.target.value)} />

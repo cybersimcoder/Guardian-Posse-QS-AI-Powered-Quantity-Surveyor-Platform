@@ -14,6 +14,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getListCrmContactsQueryKey } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { crmFetch } from "@/lib/crm-api";
+import CrmTagInput from "@/components/tags/CrmTagInput";
+import ConventionContactDetails from "@/components/tags/ConventionContactDetails";
 import {
   MapPin, Calendar, Zap, Users, Star, Shield, Activity,
   ChevronRight, Loader2, Plus, CheckCircle2, Hash,
@@ -228,6 +230,7 @@ function InteractionCard({ r }: { r: Interaction }) {
               Demo shown: <span className="text-cyan-400/60">{r.demoPageShown}</span>
             </div>
           )}
+          <ConventionContactDetails interactionId={r.id} />
         </div>
       )}
     </div>
@@ -255,6 +258,7 @@ function LogModal({
     demoPageShown: "/doe-demo",
     notes: "",
   });
+  const [tags, setTags] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<LogResult | null>(null);
 
@@ -272,7 +276,7 @@ function LogModal({
       const res = await crmFetch(`${API()}/trips/${tripId}/interactions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, interestAreas: form.interestAreas.join(",") }),
+        body: JSON.stringify({ ...form, interestAreas: form.interestAreas.join(","), ...(tags.length ? { tags } : {}) }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Failed");
@@ -402,6 +406,12 @@ function LogModal({
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Shared CRM contact tags (separate from interest areas) */}
+            <div className="rounded-lg border border-white/10 bg-white/[0.02] p-3">
+              <CrmTagInput id="conference-tags" label="CRM contact tags (optional)" value={tags} onChange={setTags} disabled={loading}
+                hint="Applied to the shared CRM contact on save, not to this event receipt or its interest areas." />
             </div>
 
             {/* Demo page */}

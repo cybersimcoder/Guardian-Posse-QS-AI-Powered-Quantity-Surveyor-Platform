@@ -11,6 +11,7 @@ import { Search, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import ContactImportDialog from "@/components/ContactImportDialog";
+import CrmTagInput from "@/components/tags/CrmTagInput";
 import ContactAssigneeSelect from "@/components/ContactAssigneeSelect";
 import { PriorityBadge, priorityOf, PRIORITIES } from "@/components/LeadStrategy";
 
@@ -37,6 +38,7 @@ function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (ope
     cmmcPosture: "none", notes: "",
     assignedTo: "",
   });
+  const [tags, setTags] = useState<string[]>([]);
   const [err, setErr] = useState("");
 
   function set(k: string, v: string) { setForm(f => ({ ...f, [k]: v })); }
@@ -46,7 +48,7 @@ function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (ope
     if (!form.firstName.trim() || !form.lastName.trim()) { setErr("First and last name required."); return; }
     setErr("");
     try {
-      await mutateAsync({ data: form as CrmContactInput });
+      await mutateAsync({ data: { ...form, ...(tags.length ? { tags } : {}) } as CrmContactInput });
       await qc.invalidateQueries();
       onOpenChange(false);
     } catch {
@@ -96,6 +98,8 @@ function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (ope
             {field("f-notes", "Notes", (
               <textarea id="f-notes" className={inp + " resize-none h-20 sm:h-16"} value={form.notes} onChange={e => set("notes", e.target.value)} placeholder="Meeting context, source, notes…" />
             ))}
+
+            <CrmTagInput id="f-tags" label="Tags" value={tags} onChange={setTags} disabled={isPending} />
 
             {err && <p className="text-xs text-red-400 font-mono">{err}</p>}
 

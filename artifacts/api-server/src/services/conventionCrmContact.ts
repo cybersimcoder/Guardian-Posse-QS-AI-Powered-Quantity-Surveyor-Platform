@@ -1,6 +1,7 @@
-import { crmContacts } from "@workspace/db/schema";
+import { crmContacts, conventionContactLinks } from "@workspace/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { appendCrmAuditLogInTransaction } from "./crmAuditLog.js";
+import { crmTagsInput, normalizeCrmTags } from "./crmTags.js";
 
 type Attendee = {
   id: string; attendeeName?: string | null; attendeeOrg?: string | null;
@@ -31,16 +32,50 @@ export function matchConventionContact(input: Attendee, contacts: Contact[]) {
   return { status: "matched" as const, contact: names[0] ?? emails[0] };
 }
 
-/** Called inside the interaction transaction; no deletes or historical rewrites. */
-export async function syncConventionContact(tx: any, input: Attendee, tripName: string, actor: string) {
-  await tx.execute(sql`SELECT pg_advisory_xact_lock(${CONVENTION_CRM_LOCK})`);
+export async function resolveConventionContact(tx: any, input: Attendee) {
+  const [binding] = await tx.select().from(conventionContactLinks).where(eq(conventionContactLinks.interactionId, input.id));
   const contacts: Contact[] = await tx.select().from(crmContacts);
-  const match = matchConventionContact(input, contacts);
-  if (match.status !== "matched") return { status: match.status, contactId: null };
-  const existing = match.contact;
+  if (binding) {
+    const contact = contacts.find(c => c.id === binding.contactId);
+    return { status: contact ? "linked" : "needs_review", contact: contact ?? null } as const;
+  }
   const marker = `[Convention interaction: ${input.id}]`;
-  if (existing?.notes?.includes(marker))
+  const historical = contacts.filter(c => c.notes?.includes(marker));
+  if (historical.length > 1) return { status: "needs_review", contact: null } as const;
+  if (historical.length === 1) return { status: "linked", contact: historical[0] } as const;
+  const match = matchConventionContact(input, contacts);
+  if (match.status === "needs_review") return { status: "needs_review", contact: null } as const;
+  return { status: match.status === "matched" && match.contact ? "matched" : "unlinked",
+    contact: match.status === "matched" ? match.contact ?? null : null } as const;
+}
+
+async function bindContact(tx: any, input: Attendee, contactId: number, actor: string) {
+  const inserted = await tx.insert(conventionContactLinks).values({ interactionId: input.id, contactId })
+    .onConflictDoNothing().returning();
+  if (inserted.length) await appendCrmAuditLogInTransaction(tx, "contact.convention-linked", "contact", contactId,
+    { interactionId: input.id }, actor);
+}
+
+/** Called inside the interaction transaction; no deletes or historical rewrites. */
+export async function syncConventionContact(tx: any, input: Attendee, tripName: string, actor: string, requestedTags?: string[]) {
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(${CONVENTION_CRM_LOCK})`);
+  const resolved = await resolveConventionContact(tx, input);
+  if (resolved.status === "needs_review") return { status: "needs_review", contactId: null };
+  if (!input.attendeeName?.trim() && !resolved.contact) return { status: "skipped", contactId: null };
+  let existing = resolved.contact ?? undefined;
+  if (existing) {
+    const [current] = await tx.select().from(crmContacts).where(eq(crmContacts.id, existing.id)).for("update");
+    if (!current) return { status: "needs_review", contactId: null };
+    existing = current;
+  }
+  const marker = `[Convention interaction: ${input.id}]`;
+  const hasMarker = existing?.notes?.includes(marker);
+  const oldTags = (Array.isArray(existing?.tags) ? existing.tags : []) as string[];
+  const tags = requestedTags === undefined ? undefined : crmTagsInput.parse(normalizeCrmTags([...oldTags, ...requestedTags]));
+  if (existing && hasMarker && (tags === undefined || JSON.stringify(tags) === JSON.stringify(oldTags))) {
+    await bindContact(tx, input, existing.id, actor);
     return { status: "unchanged", contactId: existing.id };
+  }
   const sourceNote = [marker, `Event: ${tripName}`, input.attendeeName,
     input.attendeeOrg && `Organization: ${input.attendeeOrg}`,
     input.attendeeRole && `Role: ${input.attendeeRole}`,
@@ -52,7 +87,8 @@ export async function syncConventionContact(tx: any, input: Attendee, tripName: 
     title: existing?.title || input.attendeeRole?.trim() || null,
     email: existing?.email || input.attendeeEmail?.trim() || null,
     phone: existing?.phone || input.attendeePhone?.trim() || null,
-    notes: [existing?.notes, sourceNote].filter(Boolean).join("\n\n"),
+    notes: hasMarker ? existing!.notes : [existing?.notes, sourceNote].filter(Boolean).join("\n\n"),
+    ...(tags === undefined ? {} : { tags }),
     updatedAt: new Date(),
   };
   let contactId = existing?.id;
@@ -62,10 +98,11 @@ export async function syncConventionContact(tx: any, input: Attendee, tripName: 
     const [firstName, ...surname] = input.attendeeName!.trim().split(/\s+/);
     const [created] = await tx.insert(crmContacts).values({
       ...fields, firstName, lastName: surname.join(" "), stage: "prospect",
-      tags: ["Convention contact"], crtaReceiptHash: null,
+      tags: crmTagsInput.parse(normalizeCrmTags(requestedTags ?? ["Convention contact"])), crtaReceiptHash: null,
     }).returning({ id: crmContacts.id });
     contactId = created.id;
   }
+  await bindContact(tx, input, contactId!, actor);
   await appendCrmAuditLogInTransaction(tx, "contact.convention-synced", "contact", contactId!,
     { interactionId: input.id, operation: existing ? "updated" : "created" }, actor);
   return { status: existing ? "updated" : "created", contactId };

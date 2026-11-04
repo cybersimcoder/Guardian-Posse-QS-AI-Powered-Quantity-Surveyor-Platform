@@ -5,6 +5,126 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type ConventionContactLinkStatus = typeof ConventionContactLinkStatus[keyof typeof ConventionContactLinkStatus];
+
+
+export const ConventionContactLinkStatus = {
+  linked: 'linked',
+  matched: 'matched',
+  unlinked: 'unlinked',
+  needs_review: 'needs_review',
+} as const;
+
+export type CrmLeadStrategyPriority = typeof CrmLeadStrategyPriority[keyof typeof CrmLeadStrategyPriority];
+
+
+export const CrmLeadStrategyPriority = {
+  A: 'A',
+  B: 'B',
+  C: 'C',
+  unrated: 'unrated',
+} as const;
+
+export type CrmLeadStrategyRelationshipType = typeof CrmLeadStrategyRelationshipType[keyof typeof CrmLeadStrategyRelationshipType];
+
+
+export const CrmLeadStrategyRelationshipType = {
+  unclassified: 'unclassified',
+  buyer: 'buyer',
+  channel_partner: 'channel_partner',
+  technical_champion: 'technical_champion',
+  adviser: 'adviser',
+  guidance_contact: 'guidance_contact',
+  other: 'other',
+} as const;
+
+export interface CrmLeadStrategy {
+  priority: CrmLeadStrategyPriority;
+  /** @maxLength 12000 */
+  priorityRationale: string;
+  relationshipType: CrmLeadStrategyRelationshipType;
+  /** @maxLength 12000 */
+  engagementStrategy: string;
+  /** @maxLength 12000 */
+  followUpPlan: string;
+  /** @maxLength 12000 */
+  companyCoordinationNotes: string;
+  /**
+     * @maxItems 50
+     * @items.maxLength 2000
+     */
+  verificationFlags: string[];
+  /** @maxLength 3000 */
+  source: string;
+}
+
+export type CrmContactStage = typeof CrmContactStage[keyof typeof CrmContactStage];
+
+
+export const CrmContactStage = {
+  prospect: 'prospect',
+  qualified: 'qualified',
+  proposal: 'proposal',
+  negotiation: 'negotiation',
+  closed_won: 'closed_won',
+  closed_lost: 'closed_lost',
+} as const;
+
+/**
+ * @nullable
+ */
+export type CrmContactCmmcPosture = typeof CrmContactCmmcPosture[keyof typeof CrmContactCmmcPosture] | null;
+
+
+export const CrmContactCmmcPosture = {
+  none: 'none',
+  l1: 'l1',
+  l2: 'l2',
+  l3: 'l3',
+} as const;
+
+export interface CrmContact {
+  /** Present on review targets; checksum of current contact snapshot, not a signature */
+  strategyVersion?: string;
+  leadStrategy?: CrmLeadStrategy | null;
+  /**
+     * Assigned admin email, or null for Unassigned. Does not control access.
+     * @nullable
+     */
+  assignedTo?: string | null;
+  id: number;
+  firstName: string;
+  lastName: string;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  company?: string | null;
+  /** @nullable */
+  title?: string | null;
+  stage: CrmContactStage;
+  /** Truth Algorithm Omega score 0.0–1.0 */
+  omegaScore: number;
+  /** @nullable */
+  cmmcPosture?: CrmContactCmmcPosture;
+  tags: string[];
+  /** @nullable */
+  notes?: string | null;
+  /**
+     * SHA256 CRTA receipt hash for last action
+     * @nullable
+     */
+  crtaReceiptHash?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ConventionContactLink {
+  status: ConventionContactLinkStatus;
+  contact: CrmContact | null;
+}
+
 export interface CrmSalesAiPreviewInput {
   /** @minimum 1 */
   contactId: number;
@@ -3947,111 +4067,6 @@ export interface WhiteLabelWorkspaceTelemetry {
   sources: WhiteLabelWorkspaceSource[];
   events: WhiteLabelWorkspaceEvent[];
   errors: WhiteLabelWorkspaceTelemetryErrorsItem[];
-}
-
-export type CrmContactStage = typeof CrmContactStage[keyof typeof CrmContactStage];
-
-
-export const CrmContactStage = {
-  prospect: 'prospect',
-  qualified: 'qualified',
-  proposal: 'proposal',
-  negotiation: 'negotiation',
-  closed_won: 'closed_won',
-  closed_lost: 'closed_lost',
-} as const;
-
-/**
- * @nullable
- */
-export type CrmContactCmmcPosture = typeof CrmContactCmmcPosture[keyof typeof CrmContactCmmcPosture] | null;
-
-
-export const CrmContactCmmcPosture = {
-  none: 'none',
-  l1: 'l1',
-  l2: 'l2',
-  l3: 'l3',
-} as const;
-
-export type CrmLeadStrategyPriority = typeof CrmLeadStrategyPriority[keyof typeof CrmLeadStrategyPriority];
-
-
-export const CrmLeadStrategyPriority = {
-  A: 'A',
-  B: 'B',
-  C: 'C',
-  unrated: 'unrated',
-} as const;
-
-export type CrmLeadStrategyRelationshipType = typeof CrmLeadStrategyRelationshipType[keyof typeof CrmLeadStrategyRelationshipType];
-
-
-export const CrmLeadStrategyRelationshipType = {
-  unclassified: 'unclassified',
-  buyer: 'buyer',
-  channel_partner: 'channel_partner',
-  technical_champion: 'technical_champion',
-  adviser: 'adviser',
-  guidance_contact: 'guidance_contact',
-  other: 'other',
-} as const;
-
-export interface CrmLeadStrategy {
-  priority: CrmLeadStrategyPriority;
-  /** @maxLength 12000 */
-  priorityRationale: string;
-  relationshipType: CrmLeadStrategyRelationshipType;
-  /** @maxLength 12000 */
-  engagementStrategy: string;
-  /** @maxLength 12000 */
-  followUpPlan: string;
-  /** @maxLength 12000 */
-  companyCoordinationNotes: string;
-  /**
-     * @maxItems 50
-     * @items.maxLength 2000
-     */
-  verificationFlags: string[];
-  /** @maxLength 3000 */
-  source: string;
-}
-
-export interface CrmContact {
-  /** Present on review targets; checksum of current contact snapshot, not a signature */
-  strategyVersion?: string;
-  leadStrategy?: CrmLeadStrategy | null;
-  /**
-     * Assigned admin email, or null for Unassigned. Does not control access.
-     * @nullable
-     */
-  assignedTo?: string | null;
-  id: number;
-  firstName: string;
-  lastName: string;
-  /** @nullable */
-  email?: string | null;
-  /** @nullable */
-  phone?: string | null;
-  /** @nullable */
-  company?: string | null;
-  /** @nullable */
-  title?: string | null;
-  stage: CrmContactStage;
-  /** Truth Algorithm Omega score 0.0–1.0 */
-  omegaScore: number;
-  /** @nullable */
-  cmmcPosture?: CrmContactCmmcPosture;
-  tags: string[];
-  /** @nullable */
-  notes?: string | null;
-  /**
-     * SHA256 CRTA receipt hash for last action
-     * @nullable
-     */
-  crtaReceiptHash?: string | null;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export type CrmStrategyReviewEntryDisposition = typeof CrmStrategyReviewEntryDisposition[keyof typeof CrmStrategyReviewEntryDisposition];

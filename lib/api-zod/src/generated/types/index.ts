@@ -71,6 +71,8 @@ export * from './companyWebsiteBriefSectionKey';
 export * from './companyWebsiteBriefSectionStatus';
 export * from './companyWebsiteBriefVersion';
 export * from './confirmCandidatePocketImport200';
+export * from './conventionContactLink';
+export * from './conventionContactLinkStatus';
 export * from './createBoqItemRequest';
 export * from './createClaimRequest';
 export * from './createMacHubNetworkDraftBody';

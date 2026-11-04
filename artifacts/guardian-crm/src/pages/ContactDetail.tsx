@@ -19,6 +19,7 @@ import { CrtaReceipt } from "@/components/ui/CrtaReceipt";
 import { GovRndCoSig } from "@/components/ui/GovRndCoSig";
 import { crmFetch } from "@/lib/crm-api";
 import { Button } from "@/components/ui/button";
+import ContactTagsEditor from "@/components/tags/ContactTagsEditor";
 import EditContactButton from "@/components/EditContactButton";
 import LogContactEventButton from "@/components/LogContactEventButton";
 import ContactOpportunityButton from "@/components/ContactOpportunityButton";
@@ -412,24 +413,16 @@ export default function ContactDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 overflow-hidden">
         {/* Left Column: Details & Deals */}
         <div className="lg:col-span-1 flex flex-col gap-6 overflow-y-auto pr-2">
-          {contact.tags.length > 0 && (
-            <Card className="bg-card/30 border-border/50 rounded-none">
-              <CardHeader className="py-3 px-4">
-                <CardTitle className="text-xs font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                  <Tag className="w-3 h-3" /> Classification Tags
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-4 pb-4">
-                <div className="flex flex-wrap gap-2">
-                  {contact.tags.map(tag => (
-                    <span key={tag} className="px-2 py-0.5 border border-border bg-muted/50 text-xs font-mono text-muted-foreground uppercase">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
+          <Card className="bg-card/30 border-border/50 rounded-none" data-testid="card-contact-tags">
+            <CardHeader className="py-3 px-4">
+              <CardTitle className="text-xs font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                <Tag className="w-3 h-3" /> Classification Tags
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-4">
+              <ContactTagsEditor contactId={contact.id} label="Tags" />
+            </CardContent>
+          </Card>
 
           {contact.notes && (
             <Card className="bg-card/30 border-border/50 rounded-none">

@@ -8,6 +8,118 @@
 import * as zod from 'zod';
 
 
+export const ListCrmTagsResponseItem = zod.string()
+export const ListCrmTagsResponse = zod.array(ListCrmTagsResponseItem)
+
+
+export const GetConventionContactParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getConventionContactResponseContactOneLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const getConventionContactResponseContactOneLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const getConventionContactResponseContactOneLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const getConventionContactResponseContactOneLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const getConventionContactResponseContactOneLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const getConventionContactResponseContactOneLeadStrategyOneVerificationFlagsMax = 50;
+
+export const getConventionContactResponseContactOneLeadStrategyOneSourceMax = 3000;
+
+
+
+export const GetConventionContactResponse = zod.object({
+  "status": zod.enum(['linked', 'matched', 'unlinked', 'needs_review']),
+  "contact": zod.union([zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(getConventionContactResponseContactOneLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(getConventionContactResponseContactOneLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(getConventionContactResponseContactOneLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(getConventionContactResponseContactOneLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(getConventionContactResponseContactOneLeadStrategyOneVerificationFlagsItemMax)).max(getConventionContactResponseContactOneLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(getConventionContactResponseContactOneLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
+  "id": zod.int(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
+  "omegaScore": zod.number().describe('Truth Algorithm Omega score 0.0–1.0'),
+  "cmmcPosture": zod.union([zod.literal('none'),zod.literal('l1'),zod.literal('l2'),zod.literal('l3'),zod.literal(null)]).nullish(),
+  "tags": zod.array(zod.string()),
+  "notes": zod.string().nullish(),
+  "crtaReceiptHash": zod.string().nullish().describe('SHA256 CRTA receipt hash for last action'),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}),zod.null()])
+})
+
+
+export const LinkConventionContactParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const linkConventionContactResponseContactOneLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const linkConventionContactResponseContactOneLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const linkConventionContactResponseContactOneLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const linkConventionContactResponseContactOneLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const linkConventionContactResponseContactOneLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const linkConventionContactResponseContactOneLeadStrategyOneVerificationFlagsMax = 50;
+
+export const linkConventionContactResponseContactOneLeadStrategyOneSourceMax = 3000;
+
+
+
+export const LinkConventionContactResponse = zod.object({
+  "status": zod.enum(['linked', 'matched', 'unlinked', 'needs_review']),
+  "contact": zod.union([zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(linkConventionContactResponseContactOneLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(linkConventionContactResponseContactOneLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(linkConventionContactResponseContactOneLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(linkConventionContactResponseContactOneLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(linkConventionContactResponseContactOneLeadStrategyOneVerificationFlagsItemMax)).max(linkConventionContactResponseContactOneLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(linkConventionContactResponseContactOneLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
+  "id": zod.int(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
+  "omegaScore": zod.number().describe('Truth Algorithm Omega score 0.0–1.0'),
+  "cmmcPosture": zod.union([zod.literal('none'),zod.literal('l1'),zod.literal('l2'),zod.literal('l3'),zod.literal(null)]).nullish(),
+  "tags": zod.array(zod.string()),
+  "notes": zod.string().nullish(),
+  "crtaReceiptHash": zod.string().nullish().describe('SHA256 CRTA receipt hash for last action'),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}),zod.null()])
+})
+
+
 
 
 

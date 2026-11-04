@@ -48,6 +48,7 @@ import type {
   CnSummaryInput,
   CnUsage,
   ConfirmCandidatePocketImport200,
+  ConventionContactLink,
   CreateBoqItemRequest,
   CreateClaimRequest,
   CreateMacHubNetworkDraftBody,
@@ -333,6 +334,214 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListCrmTagsUrl = () => {
+
+
+
+
+  return `/api/crm/tags`
+}
+
+export const listCrmTags = async ( options?: Parameters<typeof customFetch>[1]): Promise<string[]> => {
+
+  return customFetch<string[]>(getListCrmTagsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCrmTagsQueryKey = () => {
+    return [
+    `/api/crm/tags`
+    ] as const;
+    }
+
+
+export const getListCrmTagsQueryOptions = <TData = Awaited<ReturnType<typeof listCrmTags>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCrmTags>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCrmTagsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCrmTags>>> = ({ signal }) => listCrmTags({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCrmTags>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCrmTagsQueryResult = NonNullable<Awaited<ReturnType<typeof listCrmTags>>>
+export type ListCrmTagsQueryError = ErrorType<unknown>
+
+
+
+export function useListCrmTags<TData = Awaited<ReturnType<typeof listCrmTags>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCrmTags>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCrmTagsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetConventionContactUrl = (id: string,) => {
+
+
+
+
+  return `/api/convention/interactions/${id}/contact`
+}
+
+export const getConventionContact = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ConventionContactLink> => {
+
+  return customFetch<ConventionContactLink>(getGetConventionContactUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetConventionContactQueryKey = (id: string,) => {
+    return [
+    `/api/convention/interactions/${id}/contact`
+    ] as const;
+    }
+
+
+export const getGetConventionContactQueryOptions = <TData = Awaited<ReturnType<typeof getConventionContact>>, TError = ErrorType<unknown>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getConventionContact>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetConventionContactQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getConventionContact>>> = ({ signal }) => getConventionContact(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConventionContact>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetConventionContactQueryResult = NonNullable<Awaited<ReturnType<typeof getConventionContact>>>
+export type GetConventionContactQueryError = ErrorType<unknown>
+
+
+
+export function useGetConventionContact<TData = Awaited<ReturnType<typeof getConventionContact>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getConventionContact>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetConventionContactQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getLinkConventionContactUrl = (id: string,) => {
+
+
+
+
+  return `/api/convention/interactions/${id}/contact`
+}
+
+export const linkConventionContact = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ConventionContactLink> => {
+
+  return customFetch<ConventionContactLink>(getLinkConventionContactUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getLinkConventionContactMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkConventionContact>>, TError,LinkConventionContactMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof linkConventionContact>>, TError,LinkConventionContactMutationVariables, TContext> => {
+
+const mutationKey = ['linkConventionContact'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof linkConventionContact>>, LinkConventionContactMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  linkConventionContact(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LinkConventionContactMutationResult = NonNullable<Awaited<ReturnType<typeof linkConventionContact>>>
+
+    export type LinkConventionContactMutationError = ErrorType<unknown>
+    export type LinkConventionContactMutationVariables = {id: string}
+
+    export const useLinkConventionContact = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkConventionContact>>, TError,LinkConventionContactMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof linkConventionContact>>,
+        TError,
+        LinkConventionContactMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLinkConventionContactMutationOptions(options));
+    }
 
 export const getListCrmSalesAiRunsUrl = (params: ListCrmSalesAiRunsParams,) => {
   const normalizedParams = new URLSearchParams();
