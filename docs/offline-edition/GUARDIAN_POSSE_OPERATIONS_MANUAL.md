@@ -420,6 +420,112 @@ its complete current required-check set on the approved head.
 isolation error. A green source gate leaves native Mac signing/service acceptance
 and physical Pi 2 execution/cancellation **NOT VERIFIED**.
 
+## WI-MAC-HW-01 — Observe the existing Mac without changing it
+
+Use the current reviewed source candidate on the actual Mac Hub. Do not replace
+the working installation merely to obtain a clean checkout or run this check.
+From that source root, with the already selected compatible Node:
+
+```bash
+node scripts/offline/collect-mac-hub-security.mjs --include-hardware-observations true
+```
+
+For a private, new report file, add `--output` followed by an operator-selected
+unused filename. The collector writes with mode 0600 and refuses to overwrite.
+Do not add `sudo` when a status query is unavailable; retain UNKNOWN instead.
+Exit 20 means the configuration/power baseline was not fully observed as
+passing; it is not permission to repair the Mac. Exit zero is also not hardware
+or production acceptance.
+
+Hardware observations are opt-in. Only conventional model identifiers and
+reported Apple-silicon/T2 family labels are retained; raw profiler output,
+serial numbers, UUIDs and private keys are not retained. Each native query is
+bounded. The collector never installs, restarts, reboots, reads Keychain private
+material, scans the LAN or changes security/network settings.
+
+These are unattested observations. SIP, FileVault, Gatekeeper and a reported
+chip family do not prove secure boot, an owner-bound identity or protected
+signing-key custody. Those fields remain UNVERIFIED and hardware acceptance
+remains NOT_READY until independently reviewed target evidence exists. Keep
+the separately signed release, exact executable bytes and authorized negative
+tests in the later acceptance record. Pi 2 is outside this Mac-only step.
+
+If the maintained collector has not yet been transferred and source-verified
+on the Mac, gather only these built-in observations first:
+
+```bash
+/usr/bin/sw_vers -productVersion
+/usr/bin/uname -m
+/usr/sbin/sysctl -n hw.model
+/usr/sbin/sysctl -n hw.optional.arm64
+/usr/bin/csrutil status
+/usr/bin/fdesetup status
+/usr/sbin/spctl --status
+```
+
+Do not treat these pasted status lines as a signed hardware attestation. No
+Recovery-mode, boot-policy, credential or firewall changes belong in this step.
+
+## WI-FORMAL-01 — Run the required Isabelle kernel gate
+
+Use a separately verified, platform-appropriate **Isabelle2024** installation.
+Prepare the official archived distribution on a connected preparation machine:
+
+```bash
+node scripts/offline/prepare-isabelle-toolchain.mjs --target darwin-arm64
+node scripts/offline/prepare-isabelle-toolchain.mjs --target darwin-arm64 --download
+node scripts/offline/prepare-isabelle-toolchain.mjs --target linux-arm64 --download
+```
+
+The first command is a read-only plan. The download commands explicitly stage
+the distinct Mac and ARM Linux archives under `.local/toolchains/downloads/`.
+Use `darwin-x64` only for an intended Intel Mac. Before a disconnected transfer,
+retain the source/release pin and archive preparation output; on the receiving
+machine, use `--verify` instead of `--download` to recheck the copied bytes
+without network fallback. `--directory` selects an absolute staging directory.
+No archive is automatically extracted or installed. Publisher-HTTPS checksums
+are pinned; detached publisher/release signatures and physical-target execution
+remain separate, unverified gates. Follow the publisher's extraction guidance
+only after the approved release and exact archive have been accepted.
+
+Set `ISABELLE_BIN` to its actual executable path, then run from the source root:
+
+```bash
+"${ISABELLE_BIN:?Set ISABELLE_BIN to the verified Isabelle2024 executable}" version
+pnpm --filter @workspace/scripts run proofs:kernel
+pnpm --filter @workspace/scripts run proofs:smt
+```
+
+The kernel gate audits ten theories and builds the LegalVerify, VeriGate trust,
+GP_RTOS and PCM composition sessions. It creates an isolated build layout with
+unchanged theory bytes, preserves an unsigned input-hash record under
+`.local/isabelle-evaluations/`, and rejects changed inputs. The research sessions
+with intentional unfinished proofs are outside this gate.
+
+The installer’s `--with-isabelle` option requires this pre-staged runtime and
+successful kernel and SMT checks. Missing tools, the wrong Isabelle version or
+failed proofs stop installation acceptance. It does not invoke the legacy
+toolchain downloader or substitute a source-only result. Strict-offline use
+requires all toolchain components and package dependencies already available.
+
+Keep these large toolchains and evaluation outputs out of published application
+images and checkpoints. A Linux workspace run does not qualify macOS or ARM Pi
+delivery. A matching archive digest is not publisher-signature verification;
+kernel success proves only the modeled statements, not secure boot, hardware
+key custody, Pi 2 containment, or production acceptance. Retain any failed gate
+as **NOT_READY** pending repair and a fresh successful check.
+
+For physical Mac/Pi acceptance, the signed printed authority checklist must
+identify the exact target, action and approved release. Inventory the hardware
+root actually available; do not presume a TPM, fused key or secure-boot state.
+Require operator-witnessed boot-chain verification, protected signing-key
+custody, native execution of the exact release, reboot/recovery behavior and
+negative enforcement checks within that approved scope. Retain device-bound,
+fresh evidence and independently trusted public-key bindings. A catalog entry,
+archive checksum, process heartbeat or unsigned evaluation record satisfies
+none of those hardware gates. Do not re-enroll Pi 2, change its firewall or
+start an active assessment merely to complete proof preparation.
+
 ## WI-RTOS-00 — Build and package a source-only Mac candidate
 
 **Host:** authorized Apple Silicon Mac, as the regular release operator.

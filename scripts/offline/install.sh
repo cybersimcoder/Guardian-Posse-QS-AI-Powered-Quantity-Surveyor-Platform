@@ -818,23 +818,29 @@ pnpm --filter @workspace/db run push
 echo
 
 # ---------------------------------------------------------------------------
-# 7. Isabelle formal verification — always runs a lightweight source-audit
-#    check; --with-isabelle requires a complete pre-staged Isabelle2024
-#    toolchain and cached proof dependencies. No implicit network acquisition.
+# 7. Isabelle formal verification — --with-isabelle requires a pre-staged,
+#    platform-appropriate Isabelle2024 and the four-session strict kernel gate.
+#    Do not invoke the legacy download harness with unqualified default hashes.
 # ---------------------------------------------------------------------------
 bold "7. Isabelle formal verification"
-HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
-
-if [ "$WITH_ISABELLE" = 1 ] && [ ! -f "$HARNESS" ]; then
-  die "Required Isabelle harness is missing."
-elif [ "$WITH_ISABELLE" = 1 ]; then
-  info "Running required Isabelle evaluation with cached dependencies (--with-isabelle)"
-  GP_STRICT_OFFLINE="$STRICT_OFFLINE" bash "$HARNESS" ||
-    die "Required Isabelle verification failed; no fully verified installation is established."
+if [ "$WITH_ISABELLE" = 1 ]; then
+  if ! command -v "${ISABELLE_BIN:-isabelle}" >/dev/null 2>&1; then
+    warn "Required Isabelle2024 is unavailable. Pre-stage a verified toolchain for this target and set ISABELLE_BIN to its executable."
+    warn "No automatic download or source-only substitution is permitted for --with-isabelle."
+    exit 1
+  fi
+  info "Running required Isabelle2024 kernel checks: LegalVerify, VeriGate, GP_RTOS and PCM."
+  COREPACK_ENABLE_NETWORK=0 npm_config_offline=true \
+    pnpm --filter @workspace/scripts run proofs:kernel &&
+    COREPACK_ENABLE_NETWORK=0 npm_config_offline=true \
+    pnpm --filter @workspace/scripts run proofs:smt || {
+    warn "Required verification failed; installation is not accepted."
+    exit 1
+  }
+  info "Kernel gate passed for the modeled properties; hardware enforcement and release acceptance remain separate."
 else
   info "Running lightweight source-audit + SMT check (pass --with-isabelle for full Isabelle)"
-  # The full installation harness requires associative arrays (Bash 4+).
-  # Default macOS Bash 3.2 must not enter it for a lightweight source check.
+  # Never enter the legacy toolchain downloader for a lightweight source check.
   if pnpm --filter @workspace/scripts run proofs:check &&
      pnpm --filter @workspace/scripts run proofs:smt; then
     info "Source audit and arithmetic SMT checks completed; this is not a full Isabelle proof or a signed CRTA certificate."
