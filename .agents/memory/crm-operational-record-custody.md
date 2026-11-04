@@ -133,6 +133,21 @@ operational history.
 proposed strategy, and keep preparation read-only for contacts. No automatic
 qualification, task due dates, exclusions-as-deletions or email dispatch.
 
+## Approved external Sales AI
+
+Use real AI with explicit operator approval, not a local template presented as
+AI execution. Consent is for the exact displayed source snapshot and one
+provider attempt; it is not blanket permission for private notes, changed
+records, retries, enrichment, or outreach.
+
+**Why:** On 2026-11-03 the operator explicitly chose “Real AI with approval”
+for the live CRM governance example.
+
+**How to apply:** Preserve preview-before-send, account-bound history and
+source-change checks. A human read-through records review of a draft, not
+compliance approval or dispatch authority. An interrupted provider attempt
+stays unresolved rather than being automatically repeated.
+
 ## Reviewed strategy application and reminder authority
 
 Applying source strategy is a separate explicit approval: select the target,

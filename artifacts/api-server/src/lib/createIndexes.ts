@@ -9,6 +9,7 @@
  */
 
 import { pool } from "@workspace/db";
+import { CRM_SALES_AI_DDL } from "../services/crmSalesAiSchema.js";
 import { PCM4_AUTHORITY_DDL } from "../services/pcm4CodebookAuthority.js";
 import { setOTComplyProjectBindingSchemaReady } from "./otcomplyProjectBindingSchema.js";
 import { GOVERNANCE_OBSERVER_TABLES } from "../services/governanceObserverSchema.js";
@@ -576,6 +577,8 @@ const TABLES: { name: string; ddl: string }[] = [
     )`,
   },
   // ── CRM Work Orders & Change Orders ──────────────────────────────────────
+  { name: "crm_sales_ai_runs", ddl: CRM_SALES_AI_DDL },
+  { name: "crm_sales_ai_runs_owner_contact_idx", ddl: "CREATE INDEX IF NOT EXISTS crm_sales_ai_runs_owner_contact_idx ON crm_sales_ai_runs(owner_key, contact_id, id DESC)" },
   {
     name: "crm_work_orders",
     ddl: `CREATE TABLE IF NOT EXISTS crm_work_orders (

@@ -5,6 +5,67 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface CrmSalesAiPreviewInput {
+  /** @minimum 1 */
+  contactId: number;
+  /** @minimum 1 */
+  dealId?: number;
+}
+
+export interface CrmSalesAiApprovalInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  inputHash: string;
+  approveExternalProcessing: true;
+  confirmNoRestrictedData: true;
+}
+
+export interface CrmSalesAiReviewInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  outputHash: string;
+  attestReviewed: true;
+}
+
+export type CrmSalesAiRunStatus = typeof CrmSalesAiRunStatus[keyof typeof CrmSalesAiRunStatus];
+
+
+export const CrmSalesAiRunStatus = {
+  preview: 'preview',
+  running: 'running',
+  completed: 'completed',
+  failed: 'failed',
+} as const;
+
+export interface CrmSalesAiRun {
+  id: number;
+  contactId: number;
+  /** @nullable */
+  dealId: number | null;
+  status: CrmSalesAiRunStatus;
+  sourceJson: string;
+  requestJson: string;
+  inputHash: string;
+  /** @nullable */
+  outputJson: string | null;
+  /** @nullable */
+  outputHash: string | null;
+  model: string;
+  provider: string;
+  createdAt: string;
+  /** @nullable */
+  approvedAt: string | null;
+  /** @nullable */
+  approvedBy: string | null;
+  /** @nullable */
+  completedAt: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  reviewedBy: string | null;
+  checksumValid: boolean;
+  /** @nullable */
+  error: string | null;
+}
+
 export type CrmContactsCsvInputMode = typeof CrmContactsCsvInputMode[keyof typeof CrmContactsCsvInputMode];
 
 
@@ -6404,6 +6465,17 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ListCrmSalesAiRunsParams = {
+/**
+ * @minimum 1
+ */
+contactId: number;
+/**
+ * @minimum 1
+ */
+dealId?: number;
+};
 
 export type ListCrmFollowUpsParams = {
 contactId?: number;

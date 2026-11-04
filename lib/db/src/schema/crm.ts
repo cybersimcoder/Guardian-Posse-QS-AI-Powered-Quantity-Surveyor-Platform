@@ -1,5 +1,27 @@
 import { pgTable, serial, text, integer, real, timestamp, jsonb, boolean } from "drizzle-orm/pg-core";
 
+export const crmSalesAiRuns = pgTable("crm_sales_ai_runs", {
+  id: serial("id").primaryKey(),
+  ownerKey: text("owner_key").notNull(),
+  contactId: integer("contact_id").notNull(),
+  dealId: integer("deal_id"),
+  status: text("status").notNull().default("preview"),
+  source: jsonb("source").notNull(),
+  sourceHash: text("source_hash").notNull(),
+  requestJson: text("request_json").notNull(),
+  inputHash: text("input_hash").notNull(),
+  outputJson: text("output_json"),
+  outputHash: text("output_hash"),
+  model: text("model").notNull(),
+  approvedBy: text("approved_by"),
+  approvedAt: timestamp("approved_at", { withTimezone: true }),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  reviewedBy: text("reviewed_by"),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  error: text("error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const crmContacts = pgTable("crm_contacts", {
   id: serial("id").primaryKey(),
   firstName: text("first_name").notNull(),

@@ -8,6 +8,148 @@
 import * as zod from 'zod';
 
 
+
+
+
+
+export const ListCrmSalesAiRunsQueryParams = zod.object({
+  "contactId": zod.coerce.number().int().min(1),
+  "dealId": zod.coerce.number().int().min(1).optional()
+})
+
+export const ListCrmSalesAiRunsResponseItem = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "dealId": zod.int().nullable(),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed']),
+  "sourceJson": zod.string(),
+  "requestJson": zod.string(),
+  "inputHash": zod.string(),
+  "outputJson": zod.string().nullable(),
+  "outputHash": zod.string().nullable(),
+  "model": zod.string(),
+  "provider": zod.string(),
+  "createdAt": zod.string(),
+  "approvedAt": zod.string().nullable(),
+  "approvedBy": zod.string().nullable(),
+  "completedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "reviewedBy": zod.string().nullable(),
+  "checksumValid": zod.boolean(),
+  "error": zod.string().nullable()
+})
+export const ListCrmSalesAiRunsResponse = zod.array(ListCrmSalesAiRunsResponseItem)
+
+
+
+
+
+
+export const PreviewCrmSalesAiRunBody = zod.object({
+  "contactId": zod.int().min(1),
+  "dealId": zod.int().min(1).optional()
+})
+
+export const PreviewCrmSalesAiRunResponse = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "dealId": zod.int().nullable(),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed']),
+  "sourceJson": zod.string(),
+  "requestJson": zod.string(),
+  "inputHash": zod.string(),
+  "outputJson": zod.string().nullable(),
+  "outputHash": zod.string().nullable(),
+  "model": zod.string(),
+  "provider": zod.string(),
+  "createdAt": zod.string(),
+  "approvedAt": zod.string().nullable(),
+  "approvedBy": zod.string().nullable(),
+  "completedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "reviewedBy": zod.string().nullable(),
+  "checksumValid": zod.boolean(),
+  "error": zod.string().nullable()
+})
+
+
+
+
+
+export const GenerateCrmSalesAiRunParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const generateCrmSalesAiRunBodyInputHashRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const GenerateCrmSalesAiRunBody = zod.object({
+  "inputHash": zod.string().regex(generateCrmSalesAiRunBodyInputHashRegExp),
+  "approveExternalProcessing": zod.literal(true),
+  "confirmNoRestrictedData": zod.literal(true)
+})
+
+export const GenerateCrmSalesAiRunResponse = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "dealId": zod.int().nullable(),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed']),
+  "sourceJson": zod.string(),
+  "requestJson": zod.string(),
+  "inputHash": zod.string(),
+  "outputJson": zod.string().nullable(),
+  "outputHash": zod.string().nullable(),
+  "model": zod.string(),
+  "provider": zod.string(),
+  "createdAt": zod.string(),
+  "approvedAt": zod.string().nullable(),
+  "approvedBy": zod.string().nullable(),
+  "completedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "reviewedBy": zod.string().nullable(),
+  "checksumValid": zod.boolean(),
+  "error": zod.string().nullable()
+})
+
+
+
+
+
+export const ReviewCrmSalesAiRunParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const reviewCrmSalesAiRunBodyOutputHashRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const ReviewCrmSalesAiRunBody = zod.object({
+  "outputHash": zod.string().regex(reviewCrmSalesAiRunBodyOutputHashRegExp),
+  "attestReviewed": zod.literal(true)
+})
+
+export const ReviewCrmSalesAiRunResponse = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "dealId": zod.int().nullable(),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed']),
+  "sourceJson": zod.string(),
+  "requestJson": zod.string(),
+  "inputHash": zod.string(),
+  "outputJson": zod.string().nullable(),
+  "outputHash": zod.string().nullable(),
+  "model": zod.string(),
+  "provider": zod.string(),
+  "createdAt": zod.string(),
+  "approvedAt": zod.string().nullable(),
+  "approvedBy": zod.string().nullable(),
+  "completedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "reviewedBy": zod.string().nullable(),
+  "checksumValid": zod.boolean(),
+  "error": zod.string().nullable()
+})
+
+
 /**
  * @summary Apply explicitly approved fields to a version-bound target
  */
