@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "ec9725cf3e3d54dd698f57f1e1cc6202acb640a2",
+  "workspaceCommit": "a1ca5433c2b44a8412f3527c752cc31314bf8b96",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "7de2d334531fc2c59c22f3147158279998fe047cc6df50fced6b6abf6102ec3e",
+  "inventorySha256": "9b09b773a66bcf6700df10017c9f19a2fa82b9b7a22c7b0f8a5e7ab74297b04d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1704,13 +1704,13 @@
       "path": "artifacts/api-server/src/data/sovereign-package-manifest.json",
       "mode": "100644",
       "bytes": 58454,
-      "sha256": "258f7a6b67306229d9449e092b3f32b9c9538d5cb9ccb17da0831fd4d412eea1"
+      "sha256": "dea3030034bdb246d3b755e1c7055611d203c430431c8b8ac98a6c131305b3d7"
     },
     {
       "path": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
       "mode": "100644",
-      "bytes": 56489,
-      "sha256": "09679c4e92e8bb56e87a56d6777c0909287781aadb83f59b4936307539dd5af1"
+      "bytes": 57075,
+      "sha256": "5313aa062b9276333afaa4142cce4b4e9a1a67c80000d660d604daac4b66284e"
     },
     {
       "path": "artifacts/api-server/src/emailService.ts",
@@ -4461,6 +4461,18 @@
       "sha256": "9d421c594a1ec167b0cee367f2b91cff7a5eb3eb6aebae94b9b3beecd99bcc53"
     },
     {
+      "path": "artifacts/api-server/src/routes/crm-contact-import.integration.test.ts",
+      "mode": "100644",
+      "bytes": 4795,
+      "sha256": "173365803ac181e59864173df9aa77260f74d0d1625a1bf3b1953b078fc81cda"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/crm-contact-import.ts",
+      "mode": "100644",
+      "bytes": 2991,
+      "sha256": "9be461ea64966a437fa585b338645966599c5b943f563ebf74531dddfe6b9d3e"
+    },
+    {
       "path": "artifacts/api-server/src/routes/crm-offline-recruiting.ts",
       "mode": "100644",
       "bytes": 3010,
@@ -4475,8 +4487,8 @@
     {
       "path": "artifacts/api-server/src/routes/crm.ts",
       "mode": "100644",
-      "bytes": 92204,
-      "sha256": "9c0430ad5331b9d110426ab77af8aa076c9635ba8eda9dac1f7f65a9a9f39e49"
+      "bytes": 92309,
+      "sha256": "466466aa21b2ab0d8474a5b3bdc667ddd8979f3175d228cceecede5fae4885e9"
     },
     {
       "path": "artifacts/api-server/src/routes/crmTranscriptDownload.smoke.test.ts",
@@ -9843,6 +9855,18 @@
       "sha256": "7cabc11227819ff34b17e767a9d7971aa56da3dd6b3c077b57df847f6f918271"
     },
     {
+      "path": "artifacts/api-server/src/services/crmContactImport.test.ts",
+      "mode": "100644",
+      "bytes": 3549,
+      "sha256": "13fe405a90ac6f25c1a69532193f89782364bf26385083b2dabc458922afef2b"
+    },
+    {
+      "path": "artifacts/api-server/src/services/crmContactImport.ts",
+      "mode": "100644",
+      "bytes": 7369,
+      "sha256": "f6ac368a00c2ca6fcc9c217ebe30bd81433c5ff9b23b7a44bc19a43d4ce829a5"
+    },
+    {
       "path": "artifacts/api-server/src/services/crmDealAuthorization.test.ts",
       "mode": "100644",
       "bytes": 769,
@@ -14457,6 +14481,12 @@
       "sha256": "e47ccf70107df0abfce452bdf1430c123ccd51742794d6e8ae542d154718f240"
     },
     {
+      "path": "artifacts/guardian-crm/src/components/__tests__/ContactImportDialog.test.tsx",
+      "mode": "100644",
+      "bytes": 5463,
+      "sha256": "ed4244c32d81e894341e8518795714f3c78c0027cc80ed327edfe15a8d3561cd"
+    },
+    {
       "path": "artifacts/guardian-crm/src/components/__tests__/CrmDataRoute.test.tsx",
       "mode": "100644",
       "bytes": 6437,
@@ -14473,6 +14503,12 @@
       "mode": "100644",
       "bytes": 2066,
       "sha256": "369a3ceb880eff0ea62541bdc8b0d5e6667a767eedfc41a45315cd907191aa61"
+    },
+    {
+      "path": "artifacts/guardian-crm/src/components/ContactImportDialog.tsx",
+      "mode": "100644",
+      "bytes": 9720,
+      "sha256": "862a0583a6343fc7486f668c33341fd23a66523b07281c1b7f409f700f1c70f3"
     },
     {
       "path": "artifacts/guardian-crm/src/components/CrmDataRoute.tsx",
@@ -15305,8 +15341,8 @@
     {
       "path": "artifacts/guardian-crm/src/pages/ContactList.tsx",
       "mode": "100644",
-      "bytes": 10506,
-      "sha256": "384cd7dbe7a1d965e8348a8894de675b203e93c54b87aa02d90f2ceaee035711"
+      "bytes": 11015,
+      "sha256": "15cbc3b189ee49d85e2b0d0dc6deb2efe2636f286571ecc94b36b68fe920e0ca"
     },
     {
       "path": "artifacts/guardian-crm/src/pages/ConventionHub.tsx",
@@ -23046,7 +23082,7 @@
       "path": "artifacts/guardianposse-grid/src/data/oscalExport.generated.json",
       "mode": "100644",
       "bytes": 266,
-      "sha256": "60ad33513f8ae49d0865eed4d2f3436db05622d9cd16b5046dc76b0120970db8"
+      "sha256": "10a14a8aa561e220d71e9643eed6967f27d94e3726607d3ca6f978b33764583c"
     },
     {
       "path": "artifacts/guardianposse-grid/src/data/pcmAdapter.ts",
@@ -23100,7 +23136,7 @@
       "path": "artifacts/guardianposse-grid/src/data/whitepaperSource.generated.json",
       "mode": "100644",
       "bytes": 132,
-      "sha256": "fae9114ee9fa161b1bad168daf34abdf76ba6b9385a9bf6f083e454f7f989d18"
+      "sha256": "f15400f1a9a19d720d792bc064e7615832436afd512fc393fa65abc8f44561f6"
     },
     {
       "path": "artifacts/guardianposse-grid/src/hooks/use-active-vertical.ts",
@@ -37635,6 +37671,12 @@
       "sha256": "e6292dcdd6aeebe3527f490f253bdac48918c3e1060be36eedb736e7c7e8a4c0"
     },
     {
+      "path": "docs/offline-edition/HUB_INTEGRATION_REVIEW.md",
+      "mode": "100644",
+      "bytes": 4740,
+      "sha256": "3faaf99e2301fd15a5ee7b1c71573486c23a76e7f7d5aa0bbd21b618e87940fc"
+    },
+    {
       "path": "docs/offline-edition/LSOA_GOVERNANCE_CORPUS.md",
       "mode": "100644",
       "bytes": 6203,
@@ -38171,14 +38213,14 @@
     {
       "path": "lib/api-client-react/src/generated/api.schemas.ts",
       "mode": "100644",
-      "bytes": 173356,
-      "sha256": "2c49958146ee5034bdeae62c72d005271f4eea3f62da080ca5eb402e9d594d22"
+      "bytes": 174733,
+      "sha256": "c532b6ae9ac51e6d5b0a79180c20d7035b9f224d3703dfce7947cd9991c08347"
     },
     {
       "path": "lib/api-client-react/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 636433,
-      "sha256": "12b2b38b6f3acf06a93e653335052318cb96c89aa53d17631f4a0267e50a71f9"
+      "bytes": 639643,
+      "sha256": "252d1034327e26ab092980522b2cc96bfa4c630b6b14eaaba11cdf9257a9aee7"
     },
     {
       "path": "lib/api-client-react/src/index.ts",
@@ -38225,8 +38267,8 @@
     {
       "path": "lib/api-spec/openapi.yaml",
       "mode": "100644",
-      "bytes": 376345,
-      "sha256": "7c0356e80bf29bdc89e64b0e9a1f2f82c49d6fc83a4f4d0c035d9cc7d44d425a"
+      "bytes": 378728,
+      "sha256": "405c4643c76f87db7f5afaf4c2396bcd370e034deefd6fe87110ef06857c1e4d"
     },
     {
       "path": "lib/api-spec/orval.config.ts",
@@ -38249,8 +38291,8 @@
     {
       "path": "lib/api-zod/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 292591,
-      "sha256": "a5630b446b709cb3175a1c3c104abba41b762627bf7dab5f82c0a5f418404721"
+      "bytes": 293589,
+      "sha256": "de1a00c373d1e886f8a2dcf1a6965c2c21c7c8e956256f1710a947060a50cd59"
     },
     {
       "path": "lib/api-zod/src/generated/types/agentResult.ts",
@@ -38863,6 +38905,48 @@
       "mode": "100644",
       "bytes": 399,
       "sha256": "ae73121a6c2bcad2b1fee3dc0e2bc9eaeffe7db1cd780e5a4ab4be0112ce127f"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/crmContactImportInput.ts",
+      "mode": "100644",
+      "bytes": 363,
+      "sha256": "1af1ced94d8a448e86e736898c5a1f957ad4ede005f1a1bc5c04be72645c44b0"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/crmContactImportInputMode.ts",
+      "mode": "100644",
+      "bytes": 377,
+      "sha256": "10ba75def5398ca9b2f2f63c098a27fcb0501d52655a3cf2289f7157137400cf"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/crmContactImportResult.ts",
+      "mode": "100644",
+      "bytes": 582,
+      "sha256": "4589445157fdc98b3a2e379c7bbf9113f0c9a98425665d1af731aaeafb27e7da"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/crmContactImportResultMode.ts",
+      "mode": "100644",
+      "bytes": 381,
+      "sha256": "b77bf05f228995752a13238881885938ca35d7855703f60f89604ab4afb22666"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/crmContactImportResultRowsItem.ts",
+      "mode": "100644",
+      "bytes": 470,
+      "sha256": "28cf8afc9f19c3e1295df0ea530a8daa7dbe117b0e019802fd69ad4d9108157d"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/crmContactImportResultRowsItemStatus.ts",
+      "mode": "100644",
+      "bytes": 469,
+      "sha256": "e7d61eb97547012848201ee7316f3990d444ab0b5cce88b18ed5aae17fdc608e"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/crmContactImportResultSummary.ts",
+      "mode": "100644",
+      "bytes": 308,
+      "sha256": "7e9fa0e02aa6c0b3125e74f4e96c976a9749f584a755ff44746c4703a66e0068"
     },
     {
       "path": "lib/api-zod/src/generated/types/crmContactInput.ts",
@@ -40325,8 +40409,8 @@
     {
       "path": "lib/api-zod/src/generated/types/index.ts",
       "mode": "100644",
-      "bytes": 32671,
-      "sha256": "d6a8767cc6fffe0c1bf392bc173e08743b7fdf3e0bab545cf889970b57eb33fe"
+      "bytes": 33000,
+      "sha256": "d2a92622c1e9faaa869695b871990db10697002f1f3f1b2e7a25e05cf6ee1de6"
     },
     {
       "path": "lib/api-zod/src/generated/types/intakeRecruitingReceivedApplication200.ts",
@@ -44205,6 +44289,12 @@
       "sha256": "01a08005f051364de9144193a4192090628857c336c9b0f4e1bb7ca3ab8ae285"
     },
     {
+      "path": "native/gp-rtos-harness/include/gp_native_admission.h",
+      "mode": "100644",
+      "bytes": 215,
+      "sha256": "c4137dcda451b307ba14948f23eab17ce771a8e2bffa41daa36072224b63ded5"
+    },
+    {
       "path": "native/gp-rtos-harness/include/gp_nc2.h",
       "mode": "100644",
       "bytes": 2595,
@@ -44237,14 +44327,20 @@
     {
       "path": "native/gp-rtos-harness/service/gp_rtos_service.c",
       "mode": "100644",
-      "bytes": 4921,
-      "sha256": "e2911ae7a710c7de389b0d870d3558dac40a66632ec8a6471f5c8c3cff337fe1"
+      "bytes": 5993,
+      "sha256": "98b2186a492d0af99cdae1cdc01c0182572866a1e06617592c7a889bc943afe8"
     },
     {
       "path": "native/gp-rtos-harness/src/gp_crta.c",
       "mode": "100644",
       "bytes": 11470,
       "sha256": "c3b08e9d9c551169b7e82206813a9272f328c6919dc689a5fd8d52f1a5938f34"
+    },
+    {
+      "path": "native/gp-rtos-harness/src/gp_native_admission.c",
+      "mode": "100644",
+      "bytes": 4758,
+      "sha256": "1ef4e5a06f877df966976f62665abfc5d8160809e51e1fb937f0f4fb35b086bb"
     },
     {
       "path": "native/gp-rtos-harness/src/gp_nc2.c",
@@ -45219,6 +45315,12 @@
       "sha256": "abbebd7ba81edfb33b22151ddaa3cd8217077cf27cb068e89e4124edbf21f25d"
     },
     {
+      "path": "scripts/marketing/build-capability-card.py",
+      "mode": "100644",
+      "bytes": 1534,
+      "sha256": "0f55bb32e0b6f7f1fcbd1514d49ff4583e88d878976e7f764c84ffde0ffa0964"
+    },
+    {
       "path": "scripts/migrate-cn-tables.mts",
       "mode": "100644",
       "bytes": 1594,
@@ -45713,8 +45815,8 @@
     {
       "path": "scripts/offline/gp-rtos-bridge-process.mjs",
       "mode": "100644",
-      "bytes": 3602,
-      "sha256": "958059856e9da4d9f0b66af0d5ad5ee4c5099cf426ec0b472fe467ce77f377c9"
+      "bytes": 4128,
+      "sha256": "814afb8606da09060a2be6a7f48da95213ddfd65b31a90bbb1a280b264423bda"
     },
     {
       "path": "scripts/offline/gp-rtos-bridge-projection.mjs",
@@ -46071,6 +46173,48 @@
       "sha256": "c891ee58fc8473fb1a5e49fb184fcf2dbd611ff88914fd2ee15b875e28f72f40"
     },
     {
+      "path": "scripts/offline/mac-hub-api-component-log-readonly.cjs",
+      "mode": "100644",
+      "bytes": 7294,
+      "sha256": "7f40528e91f8a2a11c6d6337ba8572142a8526beee44bd5c28772150ad5d72bc"
+    },
+    {
+      "path": "scripts/offline/mac-hub-api-database-identity-readonly.cjs",
+      "mode": "100644",
+      "bytes": 2448,
+      "sha256": "ceca03eaa62c07a7307bbecd8895231c6ced3c833ad298470ffad3e672b09fd8"
+    },
+    {
+      "path": "scripts/offline/mac-hub-api-launch-metadata-launcher.sh",
+      "mode": "100644",
+      "bytes": 1658,
+      "sha256": "2a256a8ee2f3c7de05284a8886d84773b485687b53ba9a040d85513b957789d4"
+    },
+    {
+      "path": "scripts/offline/mac-hub-api-launch-metadata-readonly.cjs",
+      "mode": "100644",
+      "bytes": 4046,
+      "sha256": "ec5c9f5cb1015ab34ad6b139c5595d9a68f31e73e45b378c78fc63046a003713"
+    },
+    {
+      "path": "scripts/offline/mac-hub-api-log-tail-launcher.sh",
+      "mode": "100644",
+      "bytes": 1641,
+      "sha256": "4a58db6bb02a58b5a3c5ee726da95a4bdc1f7d868c56a556b6aee605a1ee1263"
+    },
+    {
+      "path": "scripts/offline/mac-hub-api-log-tail-readonly.cjs",
+      "mode": "100644",
+      "bytes": 5969,
+      "sha256": "fd0c85a3e7006f5947f1e0ca6bbb5c9d7f202504443c02ff4ea6262fa9ceaf35"
+    },
+    {
+      "path": "scripts/offline/mac-hub-api-private-output.cjs",
+      "mode": "100644",
+      "bytes": 5173,
+      "sha256": "eb3677a84d373d2b4219fa4cff39129a28e6874c5577d2cc8e12ca9dae32d666"
+    },
+    {
       "path": "scripts/offline/mac-hub-archive-review.cjs",
       "mode": "100644",
       "bytes": 14403,
@@ -46095,6 +46239,12 @@
       "sha256": "e46bda3c2484326311ba710ae88557e708fa7e4c51c92104e9a04b994835bd1d"
     },
     {
+      "path": "scripts/offline/mac-hub-bounded-api-diagnostic.cjs",
+      "mode": "100644",
+      "bytes": 31987,
+      "sha256": "4732989802de079e95b8b8879a4c261d8c7acc6c22483806fea98907cdd394e3"
+    },
+    {
       "path": "scripts/offline/MAC-HUB-CODEBOOK-PUBLICATION.md",
       "mode": "100644",
       "bytes": 6420,
@@ -46113,10 +46263,46 @@
       "sha256": "65e409952438ea4a2824fe885fbfe5cc51c554063098f0cb44ffb6d2c8eb121f"
     },
     {
+      "path": "scripts/offline/mac-hub-crm-relation-readonly.cjs",
+      "mode": "100644",
+      "bytes": 4905,
+      "sha256": "f309d68b9a9d9c6ae1d606ab5a698bf8d4214d7fbcb7d04a63d4ad3e946794d8"
+    },
+    {
+      "path": "scripts/offline/mac-hub-executable-catalog-launcher.sh",
+      "mode": "100644",
+      "bytes": 1473,
+      "sha256": "4f6db90df1cce99e20aad626be2f1c9d12575f69f2cb9fd2242ab78fd6f9d1a5"
+    },
+    {
+      "path": "scripts/offline/mac-hub-executable-catalog-metadata.cjs",
+      "mode": "100644",
+      "bytes": 8891,
+      "sha256": "aa5839bc9b2b347d98222a0d66c3bf31ab309862838c5f9f47f4f1b54fc508fc"
+    },
+    {
+      "path": "scripts/offline/mac-hub-executable-catalog-native.cjs",
+      "mode": "100644",
+      "bytes": 16467,
+      "sha256": "a6fd4ddc4c644ac8380367b2b6d39d19f8ab6b1220483c05a4f8c41265f241e7"
+    },
+    {
+      "path": "scripts/offline/mac-hub-existing-recovery-readonly.cjs",
+      "mode": "100644",
+      "bytes": 11174,
+      "sha256": "ba569bdcb8051385ae1061dfefce7057414a35620602f35b0e10f181a0b7f217"
+    },
+    {
       "path": "scripts/offline/mac-hub-field-build-recovery.md",
       "mode": "100644",
       "bytes": 5972,
       "sha256": "69ac938436870fcbee11f860804aab416a2861c45d83411c4640a6fe1df61e97"
+    },
+    {
+      "path": "scripts/offline/mac-hub-gateway-port-readonly.cjs",
+      "mode": "100644",
+      "bytes": 14099,
+      "sha256": "369bab2ad69c1e6ccc643e9da503135d57c51015b9ae1762c4795fdd8133d584"
     },
     {
       "path": "scripts/offline/mac-hub-governance-native-build.md",
@@ -46161,10 +46347,34 @@
       "sha256": "a24893f9da1961d1a889fb50f3e1f375d350e861359fd78133905f959bea2ee6"
     },
     {
+      "path": "scripts/offline/mac-hub-log-availability-readonly.cjs",
+      "mode": "100644",
+      "bytes": 4917,
+      "sha256": "40c64e5f28f7a55b1c455898da4aa07947fc7f8165dac684809d7bfd62aae195"
+    },
+    {
       "path": "scripts/offline/mac-hub-nucleus-launcher-repair.md",
       "mode": "100644",
       "bytes": 1733,
       "sha256": "128c56e058e96e757b5ba2f0f7cb68e318feeb7112aa9c8f64330dbc34d7b2a4"
+    },
+    {
+      "path": "scripts/offline/mac-hub-package-mode-repair.cjs",
+      "mode": "100644",
+      "bytes": 4568,
+      "sha256": "1dd92bdb4975a32716577d93a51cadd97b79a79d7ba90163e61a64e2f12af00a"
+    },
+    {
+      "path": "scripts/offline/mac-hub-path-build-baseline-launcher.sh",
+      "mode": "100644",
+      "bytes": 1655,
+      "sha256": "e9964f672440510555d10a8d1bd32c68c6d24817f4cba20237c1e77a544dfaf5"
+    },
+    {
+      "path": "scripts/offline/mac-hub-path-build-baseline-readonly.cjs",
+      "mode": "100644",
+      "bytes": 7607,
+      "sha256": "0b8079be5539ea41324dbe6785bab9e4356f939c16154e8c40bb0606e791f1b6"
     },
     {
       "path": "scripts/offline/mac-hub-pg16-tool-discovery.cjs",
@@ -46177,6 +46387,12 @@
       "mode": "100644",
       "bytes": 15595,
       "sha256": "3ec3491c658e71fc373df23beefe708f659dce128d874dc9b280bf9f6f00e789"
+    },
+    {
+      "path": "scripts/offline/mac-hub-process-dependencies-readonly.cjs",
+      "mode": "100644",
+      "bytes": 15247,
+      "sha256": "932cb262c6023945788adaded939b502090fc9954ca890d7bed12a55eaf2af15"
     },
     {
       "path": "scripts/offline/mac-hub-recovery-catalog.cjs",
@@ -46215,10 +46431,40 @@
       "sha256": "bb9f2527c2a286133f4e094718691ff0ef552cdc5120fd43c9d0fbd6b11d4875"
     },
     {
+      "path": "scripts/offline/mac-hub-startup-logs-launcher.sh",
+      "mode": "100644",
+      "bytes": 1649,
+      "sha256": "5c2c4a17e9a1eafedf6f08443f5f644107bd02569055fb558d1dfd9202f31a95"
+    },
+    {
+      "path": "scripts/offline/mac-hub-startup-logs-readonly.cjs",
+      "mode": "100644",
+      "bytes": 9935,
+      "sha256": "995a119ce07c3ae5183ebe8500109fa31a2862693635bcc4ee7ed6ce986ec1af"
+    },
+    {
+      "path": "scripts/offline/mac-hub-startup-path-review-readonly.cjs",
+      "mode": "100644",
+      "bytes": 7924,
+      "sha256": "c4e3ed9c45abc8df726b50e0644f00855a3fe1e2638e15fe3d50fc770ee3617f"
+    },
+    {
       "path": "scripts/offline/MAC-HUB-STATE-MIGRATION.md",
       "mode": "100644",
       "bytes": 5233,
       "sha256": "a82f37e5c898cdceae15d01e9a2a0b32ddb5fb92b8eeed16dc4921be2f6a1718"
+    },
+    {
+      "path": "scripts/offline/mac-hub-supervisor-source-readonly.cjs",
+      "mode": "100644",
+      "bytes": 4413,
+      "sha256": "a1e6a7ccd30d306b080ee3c5cd866ca659b5d9fb6d557a46234c02715c6cf48d"
+    },
+    {
+      "path": "scripts/offline/mac-hub-two-directory-permissions.cjs",
+      "mode": "100644",
+      "bytes": 4025,
+      "sha256": "502f3b89d6b5ffb80deeba1a849d7ce6efbb9122769f6ceddb3ec55a3fdba655"
     },
     {
       "path": "scripts/offline/mac-installation-preflight-readonly.cjs",
@@ -46507,6 +46753,54 @@
       "mode": "100755",
       "bytes": 2395,
       "sha256": "ef79a596bb5fe7aaea1292058fdba9a0068543bc6e93017f215212fc778e6bc8"
+    },
+    {
+      "path": "scripts/offline/native-admission/build.mjs",
+      "mode": "100644",
+      "bytes": 2783,
+      "sha256": "850b02c140b0cc77be1c52e522a7dc9af394c5b5b4e20f247d07dc0c1caecebe"
+    },
+    {
+      "path": "scripts/offline/native-admission/checklist.mjs",
+      "mode": "100644",
+      "bytes": 3306,
+      "sha256": "177897e72afb8f78d47fd246ed980f948e74f6cf53df2354720c70f8394a81eb"
+    },
+    {
+      "path": "scripts/offline/native-admission/cli.mjs",
+      "mode": "100644",
+      "bytes": 7317,
+      "sha256": "2fd841e707d3b72aaa3a5d2fcb3b3cfb87c31edb71ccdffd65baa73bbecccd40"
+    },
+    {
+      "path": "scripts/offline/native-admission/common.mjs",
+      "mode": "100644",
+      "bytes": 3713,
+      "sha256": "bb62cbb3adf3127f8c888740d19d085935bd710076fee7fff0391366d4051329"
+    },
+    {
+      "path": "scripts/offline/native-admission/native-admission.test.mjs",
+      "mode": "100644",
+      "bytes": 18938,
+      "sha256": "cf839fd1ce74a04439e9122409e12bfcbf59df216ae520b04951f47542f86c12"
+    },
+    {
+      "path": "scripts/offline/native-admission/pcm.mjs",
+      "mode": "100644",
+      "bytes": 16897,
+      "sha256": "726839359973c1a59682debcadd63b44a2ebd7bfc23b6ad5ea73d168d2f5f459"
+    },
+    {
+      "path": "scripts/offline/native-admission/receiver.mjs",
+      "mode": "100644",
+      "bytes": 7997,
+      "sha256": "02cf58aaa806e135ff734aa44088293db9b057143ef4ded4f495e45b6d08125a"
+    },
+    {
+      "path": "scripts/offline/native-admission/transport.mjs",
+      "mode": "100644",
+      "bytes": 1902,
+      "sha256": "cea757a07a1278781f6bd4ec49f1599847aa325c4dc54b69c800ad9a194a1cf5"
     },
     {
       "path": "scripts/offline/offline-authentication-repair.md",
@@ -47177,8 +47471,8 @@
     {
       "path": "scripts/offline/test-install-env.sh",
       "mode": "100644",
-      "bytes": 23881,
-      "sha256": "29fcd7fa15493259694fa0132267e390c91860a20dd202bf87eaa6df08b47a29"
+      "bytes": 25495,
+      "sha256": "8e0c112bd13fce880da2fdcae316c45c15244ca4c4b270bb493e3d665f962255"
     },
     {
       "path": "scripts/offline/test-install-forward-plan-engine.sh",
@@ -47219,8 +47513,8 @@
     {
       "path": "scripts/offline/test-install-mac-hub-env.sh",
       "mode": "100755",
-      "bytes": 14311,
-      "sha256": "358526978ce81374605d7f4c8951277846805822e59848073be812aca351d7a0"
+      "bytes": 16189,
+      "sha256": "379135aebc3d32e1e6ea5ef9714cc44652e9c16015da718fae9cb460c2b6aace"
     },
     {
       "path": "scripts/offline/test-install-mint-pi.sh",
@@ -47337,6 +47631,36 @@
       "sha256": "835819625477b0898c91fda14bca7afde9597ee909b202dd89cc19d086ad61ba"
     },
     {
+      "path": "scripts/offline/test-mac-hub-api-component-log-readonly.cjs",
+      "mode": "100644",
+      "bytes": 7825,
+      "sha256": "0c5ac64d75268e1021835af245bd3d3aa3c0e4d31b37938c6e786c931707550c"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-api-database-identity-readonly.cjs",
+      "mode": "100644",
+      "bytes": 4637,
+      "sha256": "39a98c3c0f64c220d14f737adbbc7ea41336ccf0dbe5044fbc27c95b77261c43"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-api-launch-metadata-readonly.cjs",
+      "mode": "100644",
+      "bytes": 5502,
+      "sha256": "6bfb2d1c0d20179c99fb3ac77254b1acfbd0714749114e8106c6d03b8188e770"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-api-log-tail-readonly.cjs",
+      "mode": "100644",
+      "bytes": 8431,
+      "sha256": "ed99e9312bae2a93ef5ab3051721a3e7d61de5edb0b120456f4f066e6fca04b8"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-api-private-output.cjs",
+      "mode": "100644",
+      "bytes": 5567,
+      "sha256": "cace2ae83369daa9b7d335bea06bf98d8f9703e825a7e689cacade7ad5e1df9d"
+    },
+    {
       "path": "scripts/offline/test-mac-hub-archive-review-pair.cjs",
       "mode": "100644",
       "bytes": 5173,
@@ -47373,6 +47697,12 @@
       "sha256": "d09bde89dbfeba955a41712fdf4adf310ea826d341ac479fed4c0e028248d207"
     },
     {
+      "path": "scripts/offline/test-mac-hub-bounded-api-diagnostic.cjs",
+      "mode": "100644",
+      "bytes": 27519,
+      "sha256": "990614f7af984344b27e32f3a41ae73b53a9b903b76bcbcc028770612fbf87b4"
+    },
+    {
       "path": "scripts/offline/test-mac-hub-codebook.mjs",
       "mode": "100644",
       "bytes": 7796,
@@ -47383,6 +47713,12 @@
       "mode": "100644",
       "bytes": 13380,
       "sha256": "4d68ae69b07f0240b9b3e3ff16bf94c8f9c4e652cd972899fe447c04c2e152bf"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-crm-relation-readonly.cjs",
+      "mode": "100644",
+      "bytes": 6296,
+      "sha256": "e4b04719dba4d745d61dfe9da8c8fb0db6689d2b3daa558fdc2c25a70a9d35fa"
     },
     {
       "path": "scripts/offline/test-mac-hub-document-store.sh",
@@ -47397,6 +47733,24 @@
       "sha256": "6525687671f2af8dba3eaafdff9c7de8b48e727d28aea0cf4a3d9d252f709424"
     },
     {
+      "path": "scripts/offline/test-mac-hub-executable-catalog-metadata.cjs",
+      "mode": "100644",
+      "bytes": 3512,
+      "sha256": "53221f99cf928bfc27bdac47fb8f42707fbcd5066250728de1f579c7010a806c"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-executable-catalog-native.cjs",
+      "mode": "100644",
+      "bytes": 8957,
+      "sha256": "571b5593f288beba7fa8874992907976eb1e4a492467f167e68489a72a15e79e"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-existing-recovery-readonly.cjs",
+      "mode": "100644",
+      "bytes": 7603,
+      "sha256": "f3c33b534b667699e7bfa87ec796e0ff80846d4265e064d12557abe5c8b14114"
+    },
+    {
       "path": "scripts/offline/test-mac-hub-four-file-snapshot.mjs",
       "mode": "100644",
       "bytes": 6416,
@@ -47407,6 +47761,12 @@
       "mode": "100644",
       "bytes": 4568,
       "sha256": "e2c64a521b9df08e1575bc7a5aa859329c65b6155cd35e0b9b30404cafc2dc13"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-gateway-port-readonly.cjs",
+      "mode": "100644",
+      "bytes": 9094,
+      "sha256": "bc55531339b6570bcc64b08d0445d60cd374070c5431e7dc6d792f7451c2122a"
     },
     {
       "path": "scripts/offline/test-mac-hub-live-preflight.mjs",
@@ -47425,6 +47785,24 @@
       "mode": "100644",
       "bytes": 5634,
       "sha256": "d85f4b225237490e028633bf642a98429069ebaa8a9c1f6a4393e7e32f09312e"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-log-availability-readonly.cjs",
+      "mode": "100644",
+      "bytes": 4640,
+      "sha256": "4a5668c71f7aad30ba342b42615719224be4d1688ef1e970afa94eebe4d26a8d"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-package-mode-repair.cjs",
+      "mode": "100644",
+      "bytes": 5893,
+      "sha256": "795dd1f1ec0d298c3d929788e4503791feedbbec012183abfd8494d5c0ee115b"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-path-build-baseline-readonly.cjs",
+      "mode": "100644",
+      "bytes": 9156,
+      "sha256": "26dd286f7392de8d34e2b112c3cc84f5b91f93de9b339d30978ce74d447c6636"
     },
     {
       "path": "scripts/offline/test-mac-hub-pg16-tool-discovery.cjs",
@@ -47449,6 +47827,12 @@
       "mode": "100644",
       "bytes": 4099,
       "sha256": "3e5c9eb02fe7d188e5b070a254b2c36d7821b8252b06c4898a27a873731e0e03"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-process-dependencies-readonly.cjs",
+      "mode": "100644",
+      "bytes": 10634,
+      "sha256": "21c91a46f5e1076480b712df29b9795211fa4c0306683094fae6a5b1337b27a2"
     },
     {
       "path": "scripts/offline/test-mac-hub-qualification.mjs",
@@ -47505,10 +47889,34 @@
       "sha256": "b504ed7de5a1754f3bb1e73a0844de80b7bb15dc29a5be373e3cdcc47d569d13"
     },
     {
+      "path": "scripts/offline/test-mac-hub-startup-logs-readonly.cjs",
+      "mode": "100644",
+      "bytes": 10327,
+      "sha256": "070d4bf254ce4583d0a79e6465f1165c644b999170f6ee945d943dc52a90bea8"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-startup-path-review-readonly.cjs",
+      "mode": "100644",
+      "bytes": 5821,
+      "sha256": "e0dc414c4ddbe6e471b0555e8e0a8195d2f78923af06a2fda585580fe4158b27"
+    },
+    {
       "path": "scripts/offline/test-mac-hub-strict-offline.sh",
       "mode": "100644",
       "bytes": 6775,
       "sha256": "87c85ea0986d000cad017da9473f1a878d6a7d56e9de08ba4c86219c09f1a16e"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-supervisor-source-readonly.cjs",
+      "mode": "100644",
+      "bytes": 4465,
+      "sha256": "da3264e36b14c5013cad39901322b769742c97eadfa1a24fc14a070c69d15c84"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-two-directory-permissions.cjs",
+      "mode": "100644",
+      "bytes": 4703,
+      "sha256": "332ce11cb3976b3c7896f04e2c035bbafba9762f6ed6d7c741adba8cf12fc769"
     },
     {
       "path": "scripts/offline/test-mac-hub-ui-repair.cjs",
@@ -47681,8 +48089,8 @@
     {
       "path": "scripts/offline/test-nucleus-bind-address.sh",
       "mode": "100755",
-      "bytes": 10712,
-      "sha256": "ea0decf2ffdc02a5c949a991d815e7390ded25c23767885a6f90438a6202852a"
+      "bytes": 11482,
+      "sha256": "30d02da3861253cb494f24c43782b7fe0694e155b691670796db057983071afe"
     },
     {
       "path": "scripts/offline/test-nucleus-optional-codebook.sh",
@@ -47931,6 +48339,12 @@
       "sha256": "2491a3be89d8c917832e1da5f0db2e3ee5ad20d01841c2754f56f366a01959b5"
     },
     {
+      "path": "scripts/offline/test-unload-legacy-api-agent.cjs",
+      "mode": "100644",
+      "bytes": 4010,
+      "sha256": "0c23d78b3cd0942e8e73bb3ae0e9283df082124f5dc1f41f4cc880b213ef042a"
+    },
+    {
       "path": "scripts/offline/test-usb-tamper-rejection.sh",
       "mode": "100755",
       "bytes": 27911,
@@ -47959,6 +48373,12 @@
       "mode": "100755",
       "bytes": 452,
       "sha256": "57080ffbf3c7a9d85a2d279ae58b6c2a80abbb849e62cebc9808efe13b47df40"
+    },
+    {
+      "path": "scripts/offline/unload-legacy-api-agent.sh",
+      "mode": "100644",
+      "bytes": 2246,
+      "sha256": "55e03d57aac0508e33e6b3ab1c488e78b592c5b8197a0f7fa03476e9432626a6"
     },
     {
       "path": "scripts/offline/update-checker.sh",
@@ -48197,8 +48617,8 @@
     {
       "path": "scripts/pi-telemetry/build-pi2-continuous-capture.py",
       "mode": "100644",
-      "bytes": 2534,
-      "sha256": "acf1dcb08f1914ea225e54c3c6a4b5fff45881070c5861e4875d926140eb483b"
+      "bytes": 2624,
+      "sha256": "8035931ecf4f16cc14bc03d72cda7b8d0da2b3fe2a737426beeaa2c5cd29b97a"
     },
     {
       "path": "scripts/pi-telemetry/build-pi2-macbook-capture.py",
@@ -48227,26 +48647,50 @@
     {
       "path": "scripts/pi-telemetry/continuous-capture/agent.py",
       "mode": "100644",
-      "bytes": 11939,
-      "sha256": "8f702ace1f31a0e3fee9da24ff3b3d62e859c1eff1931fc95ad0088c94ca1647"
+      "bytes": 13607,
+      "sha256": "a996773efe2638f2ec20d1a560080e5c30a9bca8066a6ba3e59c839c160d439e"
     },
     {
       "path": "scripts/pi-telemetry/continuous-capture/capture.py",
       "mode": "100644",
-      "bytes": 7881,
-      "sha256": "968fab9438d06fcdeb4934daefd9eed8547fc2f41a0c9157d73858438962a239"
+      "bytes": 8170,
+      "sha256": "e9c3be88669636a3e8b6c3ac9070ad198546575676f77c9c37572df9865a523b"
     },
     {
       "path": "scripts/pi-telemetry/continuous-capture/install.py",
       "mode": "100644",
-      "bytes": 12724,
-      "sha256": "8b38d24555fa230be0d36ce2391df8453ac8eed414362e3daf9f9a05fe37a24d"
+      "bytes": 12795,
+      "sha256": "253f592b5b583416bd73695425bd1f1c6986649574e93d5df3d1ea8affcc99d9"
+    },
+    {
+      "path": "scripts/pi-telemetry/continuous-capture/l2frames.py",
+      "mode": "100644",
+      "bytes": 8195,
+      "sha256": "2dc55bd9ad1095031d3b85c6fedc3f2a2334b23e6449c581c06a1ce4ea0aa057"
+    },
+    {
+      "path": "scripts/pi-telemetry/continuous-capture/l2inventory.py",
+      "mode": "100644",
+      "bytes": 9186,
+      "sha256": "781891aed6e78a4499219d5377ea8f79bb078c413b60e4dfef622c14dc615984"
+    },
+    {
+      "path": "scripts/pi-telemetry/continuous-capture/l2report.py",
+      "mode": "100644",
+      "bytes": 11673,
+      "sha256": "0c67c13b63e244d39ae9add909e150de2e6030d1c1f1a21a4bd5970209a554b4"
+    },
+    {
+      "path": "scripts/pi-telemetry/continuous-capture/l2scope.py",
+      "mode": "100644",
+      "bytes": 3439,
+      "sha256": "912699f992e474804faaea16ffb11e2a1846d2046269fdf174c482748dc469a9"
     },
     {
       "path": "scripts/pi-telemetry/continuous-capture/policy.py",
       "mode": "100644",
-      "bytes": 8335,
-      "sha256": "768ce2e1132a0f7fdd684b27155f5b373072c741efeaf653b3e86cf6b1aca5d9"
+      "bytes": 8985,
+      "sha256": "02d11116c26be4a426017da57cc87eac5f563732babd1deb7488025ff3556ac4"
     },
     {
       "path": "scripts/pi-telemetry/continuous-capture/README.md",
@@ -48581,8 +49025,8 @@
     {
       "path": "scripts/post-merge.sh",
       "mode": "100644",
-      "bytes": 27224,
-      "sha256": "2804256f4cc4f7bf4c71f911dfe8a7f5bc07fbc59a107c009b29a8ada8d2375b"
+      "bytes": 27537,
+      "sha256": "559b9c6cb6d63c10680bed96191fd30f59cd08fe985bf375c3b6e0a816b940bf"
     },
     {
       "path": "scripts/prepare-deploy-node-runtime.sh",
@@ -49544,5 +49988,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Mac source candidate packaging and optional external publisher signing reference; existing native process and non-admission preserved"
+  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
 }
