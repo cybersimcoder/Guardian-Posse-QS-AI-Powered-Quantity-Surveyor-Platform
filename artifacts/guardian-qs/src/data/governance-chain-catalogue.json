@@ -796,19 +796,6 @@
       "requiresContext": false
     },
     {
-      "id": "ai-governance-evidence:Collect",
-      "name": "Collect — AI Governance Evidence",
-      "path": "/ai-governance-evidence/collect",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "Collect",
-      "source": "artifacts/ai-governance-evidence/src/pages/Collect.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardianposse-grid:ColoradoRiver",
       "name": "Colorado River — Guardian Posse PCM^RTOS",
       "path": "/guardianposse-grid/colorado-river-chain",
