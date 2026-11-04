@@ -14,6 +14,7 @@ import {
   complianceCrossFrameworkMappingsTable, complianceAuditLineageTable, complianceExportLineageTable,
 } from "@workspace/db";
 import { requireAdmin, requireAuth } from "../middleware/security.js";
+import { CreateAssessmentPilotBody } from "@workspace/api-zod";
 import { appendComplianceAuditLineage } from "../services/complianceAuditLineage.js";
 import { buildRegulatoryEvidencePreflight } from "../services/regulatoryEvidencePreflight.js";
 import { refreshAcceptedProposalStatuses } from "../services/nuclearEvidenceBroker.js";
@@ -331,12 +332,50 @@ router.get("/compliance-foundation/frameworks/:frameworkKey/requirements", async
 });
 
 router.post("/compliance-foundation/pilots", async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
   try {
-    const b = body(req); await assertProject(req, Number(b.projectId));
-    if (typeof b.systemName !== "string" || typeof b.systemBoundary !== "string" || !b.systemName.trim() || !b.systemBoundary.trim()) throw new Error("system_name_and_boundary_required");
-    const [pilot] = await db.insert(nuclearPilotSystemsTable).values({ tenantId: tenant(b.projectId), projectId: b.projectId, systemName: b.systemName.trim(), systemBoundary: b.systemBoundary.trim(), createdBy: actor(req) }).returning();
-    await audit(b.projectId, req, "pilot.created", "pilot", String(pilot.id), pilot); res.status(201).json({ pilot, certification: false });
-  } catch (error) { fail(res, error); }
+    const parsed = CreateAssessmentPilotBody.safeParse(req.body);
+    if (!parsed.success || !parsed.data.systemName.trim() || !parsed.data.systemBoundary.trim()) {
+      res.status(400).json({ error: "Enter an authorized project, a system name (up to 200 characters), and an explicit boundary (up to 4000 characters)." }); return;
+    }
+    const b = parsed.data;
+    await assertProject(req, b.projectId);
+    const result = await db.transaction(async tx => {
+      const [project] = await tx.select().from(projectsTable).where(eq(projectsTable.id, b.projectId)).for("update");
+      if (!project || (!isAdmin(req) && project.ownerEmail !== actor(req))) {
+        throw Object.assign(new Error("project_access_denied"), { status: 403 });
+      }
+      const [existing] = await tx.select().from(nuclearPilotSystemsTable).where(and(
+        eq(nuclearPilotSystemsTable.projectId, b.projectId),
+        eq(nuclearPilotSystemsTable.tenantId, tenant(b.projectId)),
+      ));
+      if (existing) {
+        if (existing.active && existing.systemName === b.systemName.trim() && existing.systemBoundary === b.systemBoundary.trim()) {
+          return { pilot: existing, created: false };
+        }
+        throw Object.assign(new Error("This project already has an assessment pilot. Refresh and select the existing system; its boundary has not been overwritten."), {
+          status: 409, pilot: existing,
+        });
+      }
+      const [pilot] = await tx.insert(nuclearPilotSystemsTable).values({
+        tenantId: tenant(b.projectId), projectId: b.projectId, systemName: b.systemName.trim(),
+        systemBoundary: b.systemBoundary.trim(), createdBy: actor(req),
+      }).returning();
+      await appendComplianceAuditLineage(tx, {
+        tenantId: pilot.tenantId, eventType: "pilot.created", actorId: actor(req),
+        entityType: "pilot", entityId: String(pilot.id), payload: pilot,
+      });
+      return { pilot, created: true };
+    });
+    res.status(result.created ? 201 : 200).json({ pilot: result.pilot, certification: false });
+  } catch (error) {
+    if ((error as { status?: number }).status === 409) {
+      res.status(409).json({ error: (error as Error).message, pilot: (error as { pilot?: unknown }).pilot }); return;
+    }
+    const status = (error as { status?: number }).status;
+    if (status === 403 || status === 400) fail(res, error);
+    else res.status(503).json({ error: "Pilot creation could not be confirmed. Refresh before retrying; existing scope will not be overwritten." });
+  }
 });
 router.get("/compliance-foundation/pilots/:projectId", async (req, res) => {
   try { const projectId = Number(req.params.projectId); await assertProject(req, projectId); res.json({ pilots: await db.select().from(nuclearPilotSystemsTable).where(eq(nuclearPilotSystemsTable.projectId, projectId)) }); } catch (error) { fail(res, error); }

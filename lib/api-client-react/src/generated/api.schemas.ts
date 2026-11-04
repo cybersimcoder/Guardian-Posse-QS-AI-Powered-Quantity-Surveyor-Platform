@@ -5,6 +5,280 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface AssessmentPilotInput {
+  /** @minimum 1 */
+  projectId: number;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  systemName: string;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  systemBoundary: string;
+}
+
+export interface AssessmentPilot {
+  id: number;
+  projectId: number;
+  systemName: string;
+  systemBoundary: string;
+  active: boolean;
+}
+
+export interface AssessmentPilotResult {
+  pilot: AssessmentPilot;
+  certification: false;
+}
+
+export interface CybersecuritySourceLink {
+  controlId: string;
+  state: string;
+}
+
+export interface CybersecuritySourceArtifact {
+  id: string;
+  /** @nullable */
+  projectId: number | null;
+  filename: string;
+  sourceType: string;
+  sha256: string;
+  createdAt: string;
+  links: CybersecuritySourceLink[];
+}
+
+export interface CybersecuritySourcePoam {
+  id: number;
+  projectId: number;
+  pilotId: number;
+  controlId: string;
+  status: string;
+  issue: string;
+  owner: string;
+  /** @nullable */
+  dueDate: string | null;
+}
+
+export type CybersecuritySourcesSelection = {
+  /** @nullable */
+  projectId: number | null;
+  /** @nullable */
+  pilotId: number | null;
+};
+
+export type CybersecuritySourcesBaselineControls = typeof CybersecuritySourcesBaselineControls[keyof typeof CybersecuritySourcesBaselineControls];
+
+
+export const CybersecuritySourcesBaselineControls = {
+  NUMBER_110: 110,
+} as const;
+
+export interface PfSourceProject {
+  id: number;
+  title: string;
+}
+
+export interface CybersecuritySources {
+  projects: PfSourceProject[];
+  pilots: AssessmentPilot[];
+  selection: CybersecuritySourcesSelection;
+  artifacts: CybersecuritySourceArtifact[] | null;
+  poams: CybersecuritySourcePoam[] | null;
+  /** @nullable */
+  collectedControls: number | null;
+  baselineControls: CybersecuritySourcesBaselineControls;
+  sourceErrors: string[];
+  truncated: boolean;
+  limitations: string[];
+}
+
+export interface PfProjectInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  purpose: string;
+  /** @minimum 1 */
+  platformProjectId?: number;
+}
+
+export type PfFileInputAuthorized = typeof PfFileInputAuthorized[keyof typeof PfFileInputAuthorized];
+
+
+export const PfFileInputAuthorized = {
+  true: 'true',
+} as const;
+
+export interface PfFileInput {
+  file: Blob;
+  authorized: PfFileInputAuthorized;
+  projectId?: string;
+  assetId?: string;
+}
+
+export type PfVerificationInputAuthorized = typeof PfVerificationInputAuthorized[keyof typeof PfVerificationInputAuthorized];
+
+
+export const PfVerificationInputAuthorized = {
+  true: 'true',
+} as const;
+
+export interface PfVerificationInput {
+  file: Blob;
+  authorized: PfVerificationInputAuthorized;
+  versionId: string;
+}
+
+export type PfReviewInputDecision = typeof PfReviewInputDecision[keyof typeof PfReviewInputDecision];
+
+
+export const PfReviewInputDecision = {
+  reviewed: 'reviewed',
+  changes_requested: 'changes_requested',
+} as const;
+
+export interface PfReviewInput {
+  versionId: string;
+  decision: PfReviewInputDecision;
+  attestation: true;
+}
+
+export type PfVersionBasis = typeof PfVersionBasis[keyof typeof PfVersionBasis];
+
+
+export const PfVersionBasis = {
+  file_bytes: 'file_bytes',
+  registered_project_metadata: 'registered_project_metadata',
+  qs_project_metadata: 'qs_project_metadata',
+} as const;
+
+/**
+ * @nullable
+ */
+export type PfVersionProjectSnapshot = { [key: string]: unknown } | null;
+
+export interface PfVersion {
+  id: string;
+  number: number;
+  sha256: string;
+  byteSize: number;
+  basis: PfVersionBasis;
+  capturedAt: string;
+  /** @nullable */
+  projectSnapshot: PfVersionProjectSnapshot;
+}
+
+export type PfAssetKind = typeof PfAssetKind[keyof typeof PfAssetKind];
+
+
+export const PfAssetKind = {
+  project: 'project',
+  file: 'file',
+} as const;
+
+export type PfAssetSourceKind = typeof PfAssetSourceKind[keyof typeof PfAssetSourceKind];
+
+
+export const PfAssetSourceKind = {
+  registered_project: 'registered_project',
+  qs_project: 'qs_project',
+  file_capture: 'file_capture',
+} as const;
+
+export type PfAssetReviewState = typeof PfAssetReviewState[keyof typeof PfAssetReviewState];
+
+
+export const PfAssetReviewState = {
+  unreviewed: 'unreviewed',
+  reviewed: 'reviewed',
+  changes_requested: 'changes_requested',
+} as const;
+
+export interface PfAsset {
+  id: string;
+  kind: PfAssetKind;
+  title: string;
+  purpose: string;
+  /** @nullable */
+  projectId: string | null;
+  sourceKind: PfAssetSourceKind;
+  /** @nullable */
+  sourceId: number | null;
+  createdAt: string;
+  currentVersion: PfVersion | null;
+  reviewState: PfAssetReviewState;
+}
+
+export type PfEventType = typeof PfEventType[keyof typeof PfEventType];
+
+
+export const PfEventType = {
+  capture: 'capture',
+  owner_review: 'owner_review',
+  file_verification: 'file_verification',
+} as const;
+
+export type PfEventPreimage = { [key: string]: unknown };
+
+export interface PfEvent {
+  id: string;
+  sequence: number;
+  versionId: string;
+  type: PfEventType;
+  capturedAt: string;
+  previousHash: string;
+  hash: string;
+  preimage: PfEventPreimage;
+}
+
+export type PfDetailSchema = typeof PfDetailSchema[keyof typeof PfDetailSchema];
+
+
+export const PfDetailSchema = {
+  'gp-project-file-governance/v1': 'gp-project-file-governance/v1',
+} as const;
+
+export type PfDetailIntegrity = typeof PfDetailIntegrity[keyof typeof PfDetailIntegrity];
+
+
+export const PfDetailIntegrity = {
+  consistent: 'consistent',
+  mismatch: 'mismatch',
+} as const;
+
+export interface PfDetail {
+  schema: PfDetailSchema;
+  asset: PfAsset;
+  versions: PfVersion[];
+  events: PfEvent[];
+  integrity: PfDetailIntegrity;
+  limitations: string[];
+}
+
+export type PfRegisterSourceProjectStatus = typeof PfRegisterSourceProjectStatus[keyof typeof PfRegisterSourceProjectStatus];
+
+
+export const PfRegisterSourceProjectStatus = {
+  available: 'available',
+  unavailable: 'unavailable',
+  cloud_identity_required: 'cloud_identity_required',
+} as const;
+
+export interface PfRegister {
+  assets: PfAsset[];
+  sourceProjects: PfSourceProject[];
+  sourceProjectStatus: PfRegisterSourceProjectStatus;
+  truncated: boolean;
+  limitations: string[];
+}
+
 export type ConventionContactLinkStatus = typeof ConventionContactLinkStatus[keyof typeof ConventionContactLinkStatus];
 
 
@@ -6493,6 +6767,17 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type GetCybersecuritySourcesParams = {
+/**
+ * @minimum 1
+ */
+projectId?: number;
+/**
+ * @minimum 1
+ */
+pilotId?: number;
+};
 
 export type ListCrmSalesAiRunsParams = {
 /**

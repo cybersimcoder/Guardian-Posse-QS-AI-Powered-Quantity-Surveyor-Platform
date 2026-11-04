@@ -27,3 +27,12 @@ framework assessments. External folders, repositories and applications still
 require explicit source enrollment and access authorization; this goal does
 not authorize broad filesystem observation or imply visibility into prior
 creation events or hidden vendor activity.
+
+The operator selected **Guardian Posse projects and files first**, not external
+folders or repositories.
+
+**Why:** This was the explicit source-scope choice on 2026-11-03.
+
+**How to apply:** Keep initial evidence collection within authorized GP
+sources. Treat external-source enrollment and unattended creation/change
+observation as separately scoped extensions, not implied consent.

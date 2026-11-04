@@ -1713,6 +1713,10 @@ router.use(hnsRouter);
 // producing "Unauthorized — sign in to access ClaraNotes" on unrelated routes.
 // Guardian Posse AI Governor: project-scoped admin control plane.
 import guardianGovernorRouter from "./guardian-governor.js";
+import projectFileGovernanceRouter from "./project-file-governance.js";
+import cybersecuritySourcesRouter from "./cybersecurity-sources.js";
+protectedRouter.use("/otcomply/intelligence/cybersecurity-sources", cybersecuritySourcesRouter);
+protectedRouter.use("/project-file-governance", projectFileGovernanceRouter);
 protectedRouter.use("/guardian-governor", guardianGovernorRouter);
 router.use(protectedRouter);
 

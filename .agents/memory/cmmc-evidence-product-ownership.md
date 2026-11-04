@@ -8,3 +8,16 @@ AI Governance Evidence owns CMMC Level 2 collection, review, control linkage, re
 **Why:** Parallel CMMC hubs drifted apart and made it unclear which artifact held the authoritative evidence workflow. A single system of record keeps the uploaded evidence, review status, generated packages, and honesty boundaries aligned.
 
 **How to apply:** Add future CMMC evidence intake and assessor-package features to AI Governance Evidence. Keep legacy Guardian QS destinations as compatibility handoffs, and never treat an upload or generated document as automatic proof that a practice is MET.
+
+Pilot setup and authorized inventory must remain usable before a trustworthy
+assessment score is available. An empty selector needs an explicit setup or
+recovery action, not another instruction to select a nonexistent record.
+Cybersecurity sources means authorized stored artifacts and canonical pilot
+POA&Ms, not a global capture log or a documentation checklist.
+
+**Why:** The operator found the assessment blocked by an empty pilot selector
+and could not find artifacts or POA&Ms behind a legacy “0 of 110” display.
+
+**How to apply:** Keep setup independent of catalog scoring. Show source
+unavailability separately from a genuine empty inventory, and distinguish
+collection references from accepted assessment evidence.

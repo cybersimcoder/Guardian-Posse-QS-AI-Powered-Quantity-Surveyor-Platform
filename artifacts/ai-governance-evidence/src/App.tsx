@@ -19,6 +19,7 @@ import { getApiBase } from '@/lib/api';
 
 import Home from '@/pages/Home';
 import Dashboard from '@/pages/Dashboard';
+import ProjectGovernance from '@/pages/ProjectGovernance';
 import Registry from '@/pages/Registry';
 import Packages from '@/pages/Packages';
 import Verticals from '@/pages/Verticals';
@@ -81,6 +82,9 @@ const CLERK_RETRY_DELAY_MS = 5_000;
 // so a long expiry needs bounded checkpoints, not one overflowing timer.
 const MAX_SESSION_REFRESH_TIMER_MS = 2_147_483_647;
 let clerkSessionFailure: { userId: string; message: string } | null = null;
+// A cached bearer alone never proves a fresh browser handoff. Keep the live
+// verification across route mounts, but not across reloads or account changes.
+let activeVerifiedClerkToken: string | null = null;
 
 function clearClerkSessionFailure(userId?: string) {
   if (!clerkSessionFailure || (userId && clerkSessionFailure.userId !== userId)) return;
@@ -111,7 +115,8 @@ function ProtectedRoute({ component: Component, clerkSubject, clerkLoaded = true
   clerkLoaded?: boolean;
   clerkMode?: boolean;
 }) {
-  const [token, setToken] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(getToken);
+  const [verifiedClerkToken, setVerifiedClerkToken] = useState(() => activeVerifiedClerkToken);
   const [modalOpen, setModalOpen] = useState(false);
   const [, setLocation] = useLocation();
   const [exchangeError, setExchangeError] = useState<string | null>(() =>
@@ -124,9 +129,11 @@ function ProtectedRoute({ component: Component, clerkSubject, clerkLoaded = true
     const sync = () => {
       const currentToken = getToken();
       setToken(currentToken);
+      setVerifiedClerkToken(activeVerifiedClerkToken);
     };
     sync();
     window.addEventListener('gp-auth-changed', sync);
+    window.addEventListener('gp-auth-session-verified', sync);
     const handleError = (event: Event) => {
       const detail = (event as CustomEvent<{ userId?: string; message?: string }>).detail;
       if (!clerkSubject || detail?.userId !== clerkSubject) return;
@@ -144,6 +151,7 @@ function ProtectedRoute({ component: Component, clerkSubject, clerkLoaded = true
     window.addEventListener('gp-auth-changed', clearError);
     return () => {
       window.removeEventListener('gp-auth-changed', sync);
+      window.removeEventListener('gp-auth-session-verified', sync);
       window.removeEventListener('gp-auth-session-error', handleError);
       window.removeEventListener('gp-auth-session-status', sessionStatus);
       window.removeEventListener('gp-auth-changed', clearError);
@@ -159,7 +167,7 @@ function ProtectedRoute({ component: Component, clerkSubject, clerkLoaded = true
   const tokenClaims = token ? decodeTokenPayload(token) : null;
   const validToken = clerkLoaded && !!tokenClaims?.exp && tokenClaims.exp > Math.floor(Date.now() / 1000) &&
     (clerkSubject
-      ? tokenClaims.source === 'clerk' && tokenClaims.clerkUserId === clerkSubject
+      ? tokenClaims.source === 'clerk' && tokenClaims.clerkUserId === clerkSubject && token === verifiedClerkToken
       : !clerkMode || tokenClaims.source !== 'clerk');
   useEffect(() => {
     observeProtectedGate(validToken ? 'ready' : 'waiting');
@@ -626,6 +634,7 @@ function ClerkAuthLifecycle() {
         user?.id === userId;
       clearRefreshTimer();
       clerkSessionTokenRef.current = null;
+      activeVerifiedClerkToken = null;
       try {
         // Storage can be denied in an embedded/private browser. Keep cleanup
         // inside the bounded failure path, not before its try/finally.
@@ -640,6 +649,8 @@ function ClerkAuthLifecycle() {
           throw new ClerkExchangeError(403, 'clerk_subject_mismatch');
         }
         clerkSessionTokenRef.current = token;
+        activeVerifiedClerkToken = token;
+        window.dispatchEvent(new Event('gp-auth-session-verified'));
         clearClerkSessionFailure(userId);
         setToken(token);
         observeHandoff('session-stored');
@@ -865,11 +876,16 @@ function Router({ clerkMode = false }: { clerkMode?: boolean }) {
         <Route path="/dashboard">
           {() => <AuthRoute clerk={clerkMode} component={Dashboard} />}
         </Route>
+        <Route path="/project-governance">
+          {() => <AuthRoute clerk={clerkMode} component={ProjectGovernance} />}
+        </Route>
         <Route path="/registry" component={Registry} />
         <Route path="/packages" component={Packages} />
         <Route path="/verticals" component={Verticals} />
         <Route path="/primitives" component={Primitives} />
-        <Route path="/collect" component={Collect} />
+        <Route path="/collect">
+          {() => <AuthRoute clerk={clerkMode} component={Collect} />}
+        </Route>
         <Route path="/packs" component={RelayPacks} />
         <Route path="/evidence-collection-center" component={EvidenceCollectionCenter} />
         <Route path="/fedramp" component={FedRampEvidence} />

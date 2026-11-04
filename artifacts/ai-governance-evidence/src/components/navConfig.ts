@@ -4,6 +4,7 @@ export interface NavItem { label: string; href: string; hint?: string; external?
 export const PRIMARY_NAV: NavItem[] = [
   { label: 'Evidence collection', href: '/evidence-collection-center', hint: 'Collect and review provenance' },
   { label: 'AI Governor', href: '/ai-governor', hint: 'Explicit authority before action' },
+  { label: 'Project governance', href: '/project-governance', hint: 'Owner-scoped projects and file checksums' },
   { label: 'Cybersecurity sources', href: '/collect', hint: 'Inbound source feeds' },
   { label: 'Protected connections', href: '/evidence-collection-center?tab=connections', hint: 'Authenticated, sign-in required' },
 ];

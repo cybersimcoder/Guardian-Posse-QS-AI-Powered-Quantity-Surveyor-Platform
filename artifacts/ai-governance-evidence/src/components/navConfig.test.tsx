@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { PRIMARY_NAV, SUPPORT_NAV, allNavItems, FORBIDDEN_NAV_PATTERNS, isActivePath } from './navConfig';
 
 describe('navigation config', () => {
-  it('keeps the primary menu to four operational workflows', () => {
+  it('keeps the primary menu to five operational workflows', () => {
     expect(PRIMARY_NAV.map(i => i.href)).toEqual([
-      '/evidence-collection-center', '/ai-governor', '/collect', '/evidence-collection-center?tab=connections',
+      '/evidence-collection-center', '/ai-governor', '/project-governance', '/collect', '/evidence-collection-center?tab=connections',
     ]);
   });
   it('has no demo, simulation, lab or patent entrypoints', () => {

@@ -601,7 +601,37 @@ describe('configured Clerk routes', () => {
     expect(localStorage.getItem('gp_session_token')).toBe(currentSubjectToken);
   });
 
+  it('keeps the verified session ready on the first paint of another protected screen', async () => {
+    clerkState.user = { id: 'navigation_subject' };
+    const fetchMock = vi.fn(async (url: string) => url.endsWith('/api/auth/clerk-exchange')
+      ? { ok: true, status: 200, json: async () => ({ token: tokenForUser('navigation_subject') }) }
+      : { ok: false, status: 403, json: async () => ({ error: 'fixture unavailable' }) });
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/dashboard');
+    vi.resetModules();
+    const diagnostics = await import('./lib/sessionHandoffDiagnostics');
+    const gate = vi.spyOn(diagnostics, 'observeProtectedGate');
+    try {
+      const { default: App } = await import('./App');
+      render(<App />);
+      expect(await screen.findByTestId('auth-protected-ready')).toBeTruthy();
+      // Cross a public reference route so the protected gate genuinely
+      // unmounts. Two protected routes may reuse the same React instance.
+      act(() => window.history.pushState({}, '', '/ai-governance-evidence/registry'));
+      expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
+      gate.mockClear();
+      act(() => window.history.pushState({}, '', '/ai-governance-evidence/project-governance'));
+      expect(await screen.findByRole('heading', { name: /Project & file governance/i })).toBeTruthy();
+      const mountedStates = gate.mock.calls.map(call => call[0]).filter(state => state !== 'not-mounted');
+      expect(mountedStates.length).toBeGreaterThan(0);
+      expect(mountedStates.every(state => state === 'ready')).toBe(true);
+      expect(screen.queryByRole('heading', { name: 'Finishing sign-in…' })).toBeNull();
+      expect(fetchMock.mock.calls.filter(call => call[0].endsWith('/api/auth/clerk-exchange'))).toHaveLength(1);
+    } finally { gate.mockRestore(); }
+  });
+
   it('does not restart the exchange when Clerk returns a new user object for the same subject', async () => {
+    const exchangedToken = tokenForUser('same_clerk_subject');
     let resolveExchange!: (response: { ok: boolean; json: () => Promise<{ token: string }> }) => void;
     const exchangeResponse = new Promise<{ ok: boolean; json: () => Promise<{ token: string }> }>(resolve => {
       resolveExchange = resolve;
@@ -623,11 +653,11 @@ describe('configured Clerk routes', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      resolveExchange({ ok: true, json: async () => ({ token: tokenForUser('same_clerk_subject') }) });
+      resolveExchange({ ok: true, json: async () => ({ token: exchangedToken }) });
       await Promise.resolve();
       await Promise.resolve();
     });
-    expect(localStorage.getItem('gp_session_token')).toBe(tokenForUser('same_clerk_subject'));
+    expect(localStorage.getItem('gp_session_token')).toBe(exchangedToken);
   });
 
   it('shows the email sign-in fallback rather than a 404 when Clerk is not configured', async () => {

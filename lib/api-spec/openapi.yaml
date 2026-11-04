@@ -48,6 +48,149 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /compliance-foundation/pilots:
+    post:
+      operationId: createAssessmentPilot
+      tags: [assessment-workflow]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AssessmentPilotInput" }
+      responses:
+        "201":
+          description: Explicitly scoped assessment system; not accepted evidence.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssessmentPilotResult" }
+        "200":
+          description: Idempotent retry of the same active pilot; no boundary overwritten.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssessmentPilotResult" }
+  /otcomply/intelligence/cybersecurity-sources:
+    get:
+      operationId: getCybersecuritySources
+      tags: [assessment-workflow]
+      parameters:
+        - { name: projectId, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: pilotId, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Authorized live artifact inventory and canonical POAMs, independent of catalog scoring.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CybersecuritySources" }
+  /project-file-governance:
+    get:
+      operationId: getProjectFileGovernance
+      tags: [project-file-governance]
+      responses:
+        "200":
+          description: Owner-scoped register; no universal observation claim.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfRegister" }
+  /project-file-governance/projects:
+    post:
+      operationId: createGovernedProject
+      tags: [project-file-governance]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PfProjectInput" }
+      responses:
+        "201":
+          description: Project metadata observed, not a compliance determination.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
+  /project-file-governance/files:
+    post:
+      operationId: captureGovernedFile
+      tags: [project-file-governance]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/PfFileInput" }
+      responses:
+        "201":
+          description: Server-hashed file observation; uploaded bytes are not retained.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
+  /project-file-governance/assets/{assetId}:
+    parameters:
+      - { name: assetId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getGovernedAsset
+      tags: [project-file-governance]
+      responses:
+        "200":
+          description: Versions and checksum-linked events.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
+  /project-file-governance/assets/{assetId}/reviews:
+    parameters:
+      - { name: assetId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: reviewGovernedAsset
+      tags: [project-file-governance]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PfReviewInput" }
+      responses:
+        "200":
+          description: Explicit owner review of the current version; not independent approval.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
+  /project-file-governance/assets/{assetId}/verify:
+    parameters:
+      - { name: assetId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: verifyGovernedFile
+      tags: [project-file-governance]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/PfVerificationInput" }
+      responses:
+        "200":
+          description: Durable match or mismatch against an explicitly selected current version.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
+  /project-file-governance/assets/{assetId}/capture:
+    parameters:
+      - { name: assetId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: recaptureGovernedProject
+      tags: [project-file-governance]
+      responses:
+        "200":
+          description: Re-observe an authorized linked QS project; unchanged metadata is deduplicated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
+  /project-file-governance/assets/{assetId}/export:
+    parameters:
+      - { name: assetId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: exportGovernedAsset
+      tags: [project-file-governance]
+      responses:
+        "200":
+          description: Owner-bound JSON evidence manifest; no raw files, signatures or certification.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PfDetail" }
   /crm/tags:
     get:
       operationId: listCrmTags
@@ -5802,6 +5945,178 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    AssessmentPilotInput:
+      type: object
+      additionalProperties: false
+      required: [projectId, systemName, systemBoundary]
+      properties:
+        projectId: { type: integer, minimum: 1 }
+        systemName: { type: string, minLength: 1, maxLength: 200 }
+        systemBoundary: { type: string, minLength: 1, maxLength: 4000 }
+    AssessmentPilot:
+      type: object
+      required: [id, projectId, systemName, systemBoundary, active]
+      properties:
+        id: { type: integer }
+        projectId: { type: integer }
+        systemName: { type: string }
+        systemBoundary: { type: string }
+        active: { type: boolean }
+    AssessmentPilotResult:
+      type: object
+      required: [pilot, certification]
+      properties:
+        pilot: { $ref: "#/components/schemas/AssessmentPilot" }
+        certification: { type: boolean, enum: [false] }
+    CybersecuritySourceArtifact:
+      type: object
+      required: [id, projectId, filename, sourceType, sha256, createdAt, links]
+      properties:
+        id: { type: string }
+        projectId: { type: [integer, "null"] }
+        filename: { type: string }
+        sourceType: { type: string }
+        sha256: { type: string }
+        createdAt: { type: string }
+        links:
+          type: array
+          items: { $ref: "#/components/schemas/CybersecuritySourceLink" }
+    CybersecuritySourceLink:
+      type: object
+      required: [controlId, state]
+      properties:
+        controlId: { type: string }
+        state: { type: string }
+    CybersecuritySourcePoam:
+      type: object
+      required: [id, projectId, pilotId, controlId, status, issue, owner, dueDate]
+      properties:
+        id: { type: integer }
+        projectId: { type: integer }
+        pilotId: { type: integer }
+        controlId: { type: string }
+        status: { type: string }
+        issue: { type: string }
+        owner: { type: string }
+        dueDate: { type: [string, "null"] }
+    CybersecuritySources:
+      type: object
+      required: [projects, pilots, selection, artifacts, poams, collectedControls, baselineControls, sourceErrors, truncated, limitations]
+      properties:
+        projects: { type: array, items: { $ref: "#/components/schemas/PfSourceProject" } }
+        pilots: { type: array, items: { $ref: "#/components/schemas/AssessmentPilot" } }
+        selection:
+          type: object
+          required: [projectId, pilotId]
+          properties:
+            projectId: { type: [integer, "null"] }
+            pilotId: { type: [integer, "null"] }
+        artifacts:
+          oneOf:
+            - { type: array, items: { $ref: "#/components/schemas/CybersecuritySourceArtifact" } }
+            - { type: "null" }
+        poams:
+          oneOf:
+            - { type: array, items: { $ref: "#/components/schemas/CybersecuritySourcePoam" } }
+            - { type: "null" }
+        collectedControls: { type: [integer, "null"] }
+        baselineControls: { type: integer, enum: [110] }
+        sourceErrors: { type: array, items: { type: string } }
+        truncated: { type: boolean }
+        limitations: { type: array, items: { type: string } }
+    PfProjectInput:
+      type: object
+      additionalProperties: false
+      required: [title, purpose]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        purpose: { type: string, minLength: 1, maxLength: 1000 }
+        platformProjectId: { type: integer, minimum: 1 }
+    PfFileInput:
+      type: object
+      required: [file, authorized]
+      properties:
+        file: { type: string, format: binary }
+        authorized: { type: string, enum: ["true"] }
+        projectId: { type: string, format: uuid }
+        assetId: { type: string, format: uuid }
+    PfVerificationInput:
+      type: object
+      required: [file, authorized, versionId]
+      properties:
+        file: { type: string, format: binary }
+        authorized: { type: string, enum: ["true"] }
+        versionId: { type: string, format: uuid }
+    PfReviewInput:
+      type: object
+      additionalProperties: false
+      required: [versionId, decision, attestation]
+      properties:
+        versionId: { type: string, format: uuid }
+        decision: { type: string, enum: [reviewed, changes_requested] }
+        attestation: { type: boolean, enum: [true] }
+    PfVersion:
+      type: object
+      required: [id, number, sha256, byteSize, basis, capturedAt, projectSnapshot]
+      properties:
+        id: { type: string }
+        number: { type: integer }
+        sha256: { type: string }
+        byteSize: { type: integer }
+        basis: { type: string, enum: [file_bytes, registered_project_metadata, qs_project_metadata] }
+        capturedAt: { type: string }
+        projectSnapshot: { type: [object, "null"], additionalProperties: true }
+    PfAsset:
+      type: object
+      required: [id, kind, title, purpose, projectId, sourceKind, sourceId, createdAt, currentVersion, reviewState]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [project, file] }
+        title: { type: string }
+        purpose: { type: string }
+        projectId: { type: [string, "null"] }
+        sourceKind: { type: string, enum: [registered_project, qs_project, file_capture] }
+        sourceId: { type: [integer, "null"] }
+        createdAt: { type: string }
+        currentVersion: { oneOf: [{ $ref: "#/components/schemas/PfVersion" }, { type: "null" }] }
+        reviewState: { type: string, enum: [unreviewed, reviewed, changes_requested] }
+    PfEvent:
+      type: object
+      required: [id, sequence, versionId, type, capturedAt, previousHash, hash, preimage]
+      properties:
+        id: { type: string }
+        sequence: { type: integer }
+        versionId: { type: string }
+        type: { type: string, enum: [capture, owner_review, file_verification] }
+        capturedAt: { type: string }
+        previousHash: { type: string }
+        hash: { type: string }
+        preimage: { type: object, additionalProperties: true }
+    PfDetail:
+      type: object
+      required: [asset, versions, events, integrity, limitations, schema]
+      properties:
+        schema: { type: string, enum: [gp-project-file-governance/v1] }
+        asset: { $ref: "#/components/schemas/PfAsset" }
+        versions: { type: array, items: { $ref: "#/components/schemas/PfVersion" } }
+        events: { type: array, items: { $ref: "#/components/schemas/PfEvent" } }
+        integrity: { type: string, enum: [consistent, mismatch] }
+        limitations: { type: array, items: { type: string } }
+    PfSourceProject:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+    PfRegister:
+      type: object
+      required: [assets, sourceProjects, sourceProjectStatus, truncated, limitations]
+      properties:
+        assets: { type: array, items: { $ref: "#/components/schemas/PfAsset" } }
+        sourceProjects: { type: array, items: { $ref: "#/components/schemas/PfSourceProject" } }
+        sourceProjectStatus: { type: string, enum: [available, unavailable, cloud_identity_required] }
+        truncated: { type: boolean }
+        limitations: { type: array, items: { type: string } }
     ConventionContactLink:
       type: object
       required: [status, contact]

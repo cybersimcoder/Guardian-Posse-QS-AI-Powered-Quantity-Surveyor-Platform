@@ -11,6 +11,8 @@ import { buildPoamWorkbook, downloadPoamWorkbook, type PoamRow } from '@/lib/poa
 import { apiHeaders, getApiBase } from '@/lib/api';
 import { Link } from 'wouter';
 import { CatalogAuthorityRecovery } from '@/components/CatalogAuthorityRecovery';
+import { PilotSetupPanel } from '@/components/PilotSetupPanel';
+import { useSessionScope } from '@/lib/cyberSourcesApi';
 import { parsePostureResponse, type PostureData, type ControlFamily, type OpenPoam } from '@/lib/postureResponse';
 
 // ── Fetcher ───────────────────────────────────────────────────────────────────
@@ -326,10 +328,14 @@ export default function Dashboard() {
   const [poamExporting, setPoamExporting] = useState(false);
   const [projectId, setProjectId] = useState<number | null>(null);
   const [pilotId, setPilotId] = useState<number | null>(null);
+  const [showSetup, setShowSetup] = useState(false);
   const queryClient = useQueryClient();
   const isAdmin = useIsAdmin();
+  const scope = useSessionScope();
+  // Identity change: drop selection and any pending/expanded state.
+  useEffect(() => { setProjectId(null); setPilotId(null); setExpandedPoam(null); setShowSetup(false); }, [scope]);
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['otcomply-posture', projectId, pilotId],
+    queryKey: ['otcomply-posture', scope, projectId, pilotId],
     queryFn: () => fetchPosture(projectId, pilotId),
     staleTime: 5 * 60 * 1000,
   });
@@ -432,6 +438,9 @@ export default function Dashboard() {
               <p className="text-muted-foreground text-sm max-w-xl">
                 CMMC Level 2 evidence posture for a selected project and pilot. This is not certification; acceptance requires current, verified evidence and independent review.
               </p>
+              <Link href="/project-governance" data-testid="link-dashboard-project-governance" className="inline-flex items-center gap-1 mt-2 text-xs font-mono text-primary hover:underline">
+                Project &amp; file governance <ChevronRight className="w-3 h-3" />
+              </Link>
             </div>
             {data && (
               <div className="flex flex-wrap gap-2 w-full sm:w-auto">
@@ -446,6 +455,12 @@ export default function Dashboard() {
               </div>
             )}
             <div className="flex items-center gap-3">
+              {data && data.available.projects.length > 0 && (
+                <button data-testid="button-toggle-pilot-setup" onClick={() => setShowSetup(v => !v)}
+                  className="px-3 py-2 text-xs border border-primary/40 text-primary rounded hover:bg-primary/10 transition-all">
+                  {showSetup ? 'Close pilot setup' : 'New pilot'}
+                </button>
+              )}
               {data?.otcomply && (
                 <div className={`flex items-center gap-2 px-3 py-2 rounded border text-xs font-mono ${
                   data.otcomply.synced
@@ -481,6 +496,23 @@ export default function Dashboard() {
           <button onClick={() => refetch()} className="mt-4 px-4 py-2 text-sm bg-primary text-primary-foreground rounded hover:bg-primary/90">
             Retry
           </button>
+        </div>
+      )}
+
+      {data && (showSetup || data.available.projects.length === 0 || (projectId !== null && !data.available.pilots.some(p => p.projectId === projectId)) || (projectId === null && data.available.pilots.length === 0)) && (
+        <div className="max-w-6xl mx-auto px-4 pt-10">
+          <PilotSetupPanel
+            projects={data.available.projects}
+            pilots={data.available.pilots}
+            projectId={projectId}
+            onProjectChange={id => { setProjectId(id); setPilotId(null); }}
+            onSelectExisting={(proj, pil) => { setProjectId(proj); setPilotId(pil); setShowSetup(false); }}
+            onRecheck={() => { void queryClient.invalidateQueries({ queryKey: ['otcomply-posture'] }); }}
+            onCreated={async pilot => {
+              setProjectId(pilot.projectId); setPilotId(pilot.id); setShowSetup(false);
+              await queryClient.invalidateQueries({ queryKey: ['otcomply-posture'] });
+            }}
+          />
         </div>
       )}
 

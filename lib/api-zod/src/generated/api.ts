@@ -8,6 +8,491 @@
 import * as zod from 'zod';
 
 
+
+export const createAssessmentPilotBodySystemNameMax = 200;
+
+export const createAssessmentPilotBodySystemBoundaryMax = 4000;
+
+
+
+export const CreateAssessmentPilotBody = zod.object({
+  "projectId": zod.int().min(1),
+  "systemName": zod.string().min(1).max(createAssessmentPilotBodySystemNameMax),
+  "systemBoundary": zod.string().min(1).max(createAssessmentPilotBodySystemBoundaryMax)
+})
+
+export const CreateAssessmentPilotResponse = zod.object({
+  "pilot": zod.object({
+  "id": zod.int(),
+  "projectId": zod.int(),
+  "systemName": zod.string(),
+  "systemBoundary": zod.string(),
+  "active": zod.boolean()
+}),
+  "certification": zod.literal(false)
+})
+
+
+
+
+
+
+export const GetCybersecuritySourcesQueryParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1).optional(),
+  "pilotId": zod.coerce.number().int().min(1).optional()
+})
+
+export const GetCybersecuritySourcesResponse = zod.object({
+  "projects": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string()
+})),
+  "pilots": zod.array(zod.object({
+  "id": zod.int(),
+  "projectId": zod.int(),
+  "systemName": zod.string(),
+  "systemBoundary": zod.string(),
+  "active": zod.boolean()
+})),
+  "selection": zod.object({
+  "projectId": zod.int().nullable(),
+  "pilotId": zod.int().nullable()
+}),
+  "artifacts": zod.union([zod.array(zod.object({
+  "id": zod.string(),
+  "projectId": zod.int().nullable(),
+  "filename": zod.string(),
+  "sourceType": zod.string(),
+  "sha256": zod.string(),
+  "createdAt": zod.string(),
+  "links": zod.array(zod.object({
+  "controlId": zod.string(),
+  "state": zod.string()
+}))
+})),zod.null()]),
+  "poams": zod.union([zod.array(zod.object({
+  "id": zod.int(),
+  "projectId": zod.int(),
+  "pilotId": zod.int(),
+  "controlId": zod.string(),
+  "status": zod.string(),
+  "issue": zod.string(),
+  "owner": zod.string(),
+  "dueDate": zod.string().nullable()
+})),zod.null()]),
+  "collectedControls": zod.int().nullable(),
+  "baselineControls": zod.literal(110),
+  "sourceErrors": zod.array(zod.string()),
+  "truncated": zod.boolean(),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const GetProjectFileGovernanceResponse = zod.object({
+  "assets": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+})),
+  "sourceProjects": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string()
+})),
+  "sourceProjectStatus": zod.enum(['available', 'unavailable', 'cloud_identity_required']),
+  "truncated": zod.boolean(),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const createGovernedProjectBodyTitleMax = 200;
+
+export const createGovernedProjectBodyPurposeMax = 1000;
+
+
+
+
+export const CreateGovernedProjectBody = zod.object({
+  "title": zod.string().min(1).max(createGovernedProjectBodyTitleMax),
+  "purpose": zod.string().min(1).max(createGovernedProjectBodyPurposeMax),
+  "platformProjectId": zod.int().min(1).optional()
+})
+
+export const CreateGovernedProjectResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const CaptureGovernedFileBody = zod.object({
+  "file": zod.instanceof(File),
+  "authorized": zod.enum(['true']),
+  "projectId": zod.uuid().optional(),
+  "assetId": zod.uuid().optional()
+})
+
+export const CaptureGovernedFileResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const GetGovernedAssetParams = zod.object({
+  "assetId": zod.uuid()
+})
+
+export const GetGovernedAssetResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const ReviewGovernedAssetParams = zod.object({
+  "assetId": zod.uuid()
+})
+
+export const ReviewGovernedAssetBody = zod.object({
+  "versionId": zod.uuid(),
+  "decision": zod.enum(['reviewed', 'changes_requested']),
+  "attestation": zod.literal(true)
+})
+
+export const ReviewGovernedAssetResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const VerifyGovernedFileParams = zod.object({
+  "assetId": zod.uuid()
+})
+
+export const VerifyGovernedFileBody = zod.object({
+  "file": zod.instanceof(File),
+  "authorized": zod.enum(['true']),
+  "versionId": zod.uuid()
+})
+
+export const VerifyGovernedFileResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const RecaptureGovernedProjectParams = zod.object({
+  "assetId": zod.uuid()
+})
+
+export const RecaptureGovernedProjectResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const ExportGovernedAssetParams = zod.object({
+  "assetId": zod.uuid()
+})
+
+export const ExportGovernedAssetResponse = zod.object({
+  "schema": zod.enum(['gp-project-file-governance/v1']),
+  "asset": zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['project', 'file']),
+  "title": zod.string(),
+  "purpose": zod.string(),
+  "projectId": zod.string().nullable(),
+  "sourceKind": zod.enum(['registered_project', 'qs_project', 'file_capture']),
+  "sourceId": zod.int().nullable(),
+  "createdAt": zod.string(),
+  "currentVersion": zod.union([zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+}),zod.null()]),
+  "reviewState": zod.enum(['unreviewed', 'reviewed', 'changes_requested'])
+}),
+  "versions": zod.array(zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "sha256": zod.string(),
+  "byteSize": zod.int(),
+  "basis": zod.enum(['file_bytes', 'registered_project_metadata', 'qs_project_metadata']),
+  "capturedAt": zod.string(),
+  "projectSnapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "sequence": zod.int(),
+  "versionId": zod.string(),
+  "type": zod.enum(['capture', 'owner_review', 'file_verification']),
+  "capturedAt": zod.string(),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "preimage": zod.record(zod.string(), zod.unknown())
+})),
+  "integrity": zod.enum(['consistent', 'mismatch']),
+  "limitations": zod.array(zod.string())
+})
+
+
 export const ListCrmTagsResponseItem = zod.string()
 export const ListCrmTagsResponse = zod.array(ListCrmTagsResponseItem)
 
