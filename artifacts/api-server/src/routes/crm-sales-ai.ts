@@ -1,12 +1,12 @@
 import { Router, type Request } from "express";
 import { z } from "zod/v4";
-import { PreviewCrmSalesAiRunBody, GenerateCrmSalesAiRunBody, ReviewCrmSalesAiRunBody } from "@workspace/api-zod";
+import { PreviewCrmSalesAiRunBody, GenerateCrmSalesAiRunBody, ReviewCrmSalesAiRunBody, ResolveCrmSalesAiRunBody } from "@workspace/api-zod";
 import { requireAuth, verifyToken } from "../middleware/security.js";
-import { SalesAiError, previewSalesAi, generateSalesAi, listSalesAi, reviewSalesAi } from "../services/crmSalesAi.js";
+import { SalesAiError, previewSalesAi, generateSalesAi, listSalesAi, reviewSalesAi, resolveSalesAi, handoffSalesAi } from "../services/crmSalesAi.js";
 
 export const crmSalesAiRouter = Router();
 crmSalesAiRouter.use("/sales-ai", requireAuth);
-const idInput = z.coerce.number().int().positive();
+const idInput = z.coerce.number().int().positive().max(2147483647);
 const listInput = z.object({ contactId: idInput, dealId: idInput.optional() }).strict();
 function actor(req: Request) {
   const identity = verifyToken(req.headers.authorization?.slice(7) ?? "");
@@ -48,4 +48,13 @@ crmSalesAiRouter.post("/sales-ai/runs/:id/review", handle(async req => {
   const { owner, label } = actor(req);
   const body = ReviewCrmSalesAiRunBody.strict().parse(req.body);
   return reviewSalesAi(owner, label, idInput.parse(req.params.id), body.outputHash);
+}));
+crmSalesAiRouter.post("/sales-ai/runs/:id/resolve", handle(async req => {
+  const { owner, label } = actor(req);
+  const body = ResolveCrmSalesAiRunBody.strict().parse(req.body);
+  return resolveSalesAi(owner, label, idInput.parse(req.params.id), body.inputHash);
+}));
+crmSalesAiRouter.get("/sales-ai/runs/:id/handoff", handle(async req => {
+  const { owner } = actor(req);
+  return handoffSalesAi(owner, idInput.parse(req.params.id));
 }));

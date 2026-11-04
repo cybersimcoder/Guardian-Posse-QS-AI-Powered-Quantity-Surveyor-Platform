@@ -14,4 +14,5 @@ export const CrmSalesAiRunStatus = {
   running: 'running',
   completed: 'completed',
   failed: 'failed',
+  interrupted: 'interrupted',
 } as const;

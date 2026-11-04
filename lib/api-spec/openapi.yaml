@@ -142,6 +142,35 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CrmSalesAiRun" }
+  /crm/sales-ai/runs/{id}/resolve:
+    post:
+      operationId: resolveCrmSalesAiRun
+      tags: [crm]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmSalesAiResolutionInput" }
+      responses:
+        "200":
+          description: A stale attempt acknowledged as interrupted without invoking or retrying the provider. A late result may still be retained.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmSalesAiRun" }
+  /crm/sales-ai/runs/{id}/handoff:
+    get:
+      operationId: getCrmSalesAiHandoff
+      tags: [crm]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Account-bound exact request and reviewed draft in a checksummed JSON snapshot. Not a signature, approval to send, or dispatch.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmSalesAiHandoff" }
   /crm/strategy-import-review/eteba-2026/apply:
     post:
       operationId: applyCrmLeadStrategy
@@ -5811,7 +5840,7 @@ components:
         id: { type: integer }
         contactId: { type: integer }
         dealId: { type: [integer, "null"] }
-        status: { type: string, enum: [preview, running, completed, failed] }
+        status: { type: string, enum: [preview, running, completed, failed, interrupted] }
         sourceJson: { type: string }
         requestJson: { type: string }
         inputHash: { type: string }
@@ -5827,6 +5856,19 @@ components:
         reviewedBy: { type: [string, "null"] }
         checksumValid: { type: boolean }
         error: { type: [string, "null"] }
+    CrmSalesAiResolutionInput:
+      type: object
+      additionalProperties: false
+      required: [inputHash, attestOutcomeUnknown]
+      properties:
+        inputHash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        attestOutcomeUnknown: { type: boolean, enum: [true] }
+    CrmSalesAiHandoff:
+      type: object
+      required: [payloadJson, sha256]
+      properties:
+        payloadJson: { type: string }
+        sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
     CrmContactsCsvInput:
       type: object
       required: [csv, mode]

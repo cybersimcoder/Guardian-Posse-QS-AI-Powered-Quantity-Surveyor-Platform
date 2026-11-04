@@ -133,7 +133,7 @@ export const ListCrmSalesAiRunsResponseItem = zod.object({
   "id": zod.int(),
   "contactId": zod.int(),
   "dealId": zod.int().nullable(),
-  "status": zod.enum(['preview', 'running', 'completed', 'failed']),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed', 'interrupted']),
   "sourceJson": zod.string(),
   "requestJson": zod.string(),
   "inputHash": zod.string(),
@@ -166,7 +166,7 @@ export const PreviewCrmSalesAiRunResponse = zod.object({
   "id": zod.int(),
   "contactId": zod.int(),
   "dealId": zod.int().nullable(),
-  "status": zod.enum(['preview', 'running', 'completed', 'failed']),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed', 'interrupted']),
   "sourceJson": zod.string(),
   "requestJson": zod.string(),
   "inputHash": zod.string(),
@@ -205,7 +205,7 @@ export const GenerateCrmSalesAiRunResponse = zod.object({
   "id": zod.int(),
   "contactId": zod.int(),
   "dealId": zod.int().nullable(),
-  "status": zod.enum(['preview', 'running', 'completed', 'failed']),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed', 'interrupted']),
   "sourceJson": zod.string(),
   "requestJson": zod.string(),
   "inputHash": zod.string(),
@@ -243,7 +243,7 @@ export const ReviewCrmSalesAiRunResponse = zod.object({
   "id": zod.int(),
   "contactId": zod.int(),
   "dealId": zod.int().nullable(),
-  "status": zod.enum(['preview', 'running', 'completed', 'failed']),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed', 'interrupted']),
   "sourceJson": zod.string(),
   "requestJson": zod.string(),
   "inputHash": zod.string(),
@@ -259,6 +259,60 @@ export const ReviewCrmSalesAiRunResponse = zod.object({
   "reviewedBy": zod.string().nullable(),
   "checksumValid": zod.boolean(),
   "error": zod.string().nullable()
+})
+
+
+
+
+
+export const ResolveCrmSalesAiRunParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const resolveCrmSalesAiRunBodyInputHashRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const ResolveCrmSalesAiRunBody = zod.object({
+  "inputHash": zod.string().regex(resolveCrmSalesAiRunBodyInputHashRegExp),
+  "attestOutcomeUnknown": zod.literal(true)
+})
+
+export const ResolveCrmSalesAiRunResponse = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "dealId": zod.int().nullable(),
+  "status": zod.enum(['preview', 'running', 'completed', 'failed', 'interrupted']),
+  "sourceJson": zod.string(),
+  "requestJson": zod.string(),
+  "inputHash": zod.string(),
+  "outputJson": zod.string().nullable(),
+  "outputHash": zod.string().nullable(),
+  "model": zod.string(),
+  "provider": zod.string(),
+  "createdAt": zod.string(),
+  "approvedAt": zod.string().nullable(),
+  "approvedBy": zod.string().nullable(),
+  "completedAt": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "reviewedBy": zod.string().nullable(),
+  "checksumValid": zod.boolean(),
+  "error": zod.string().nullable()
+})
+
+
+
+
+
+export const GetCrmSalesAiHandoffParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const getCrmSalesAiHandoffResponseSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const GetCrmSalesAiHandoffResponse = zod.object({
+  "payloadJson": zod.string(),
+  "sha256": zod.string().regex(getCrmSalesAiHandoffResponseSha256RegExp)
 })
 
 

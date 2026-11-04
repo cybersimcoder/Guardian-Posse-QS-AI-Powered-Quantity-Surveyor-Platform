@@ -3,12 +3,13 @@ import { useLocation, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useListCrmSalesAiRuns, getListCrmSalesAiRunsQueryKey,
-  usePreviewCrmSalesAiRun, useGenerateCrmSalesAiRun, useReviewCrmSalesAiRun,
+  usePreviewCrmSalesAiRun, useGenerateCrmSalesAiRun, useReviewCrmSalesAiRun, useResolveCrmSalesAiRun,
   type CrmSalesAiRun,
 } from "@workspace/api-client-react";
 import { AlertCircle, Brain, RefreshCw, ShieldAlert } from "lucide-react";
 import { useGpAuthState } from "@/lib/gp-auth";
 import { relationshipError } from "@/lib/journey";
+import { SalesAiRecovery, SalesAiHandoff } from "./SalesAiRunActions";
 import {
   useJourneyContext, useJourneyContacts, useContactDeals, authScope,
 } from "@/components/ContactJourney";
@@ -57,7 +58,7 @@ function errStatus(e: unknown): number | null {
 }
 function errText(e: unknown, action: string): string {
   const s = errStatus(e);
-  if (s === 409) return `${action} rejected (HTTP 409): the preview is stale, expired or the CRM source changed. Create a new preview; nothing was retried automatically.`;
+  if (s === 409) return `${action} rejected (HTTP 409): the saved run, source or eligibility changed. Refresh retained history before deciding whether a new preview is needed; nothing was retried automatically.`;
   const msg = e instanceof Error ? e.message : "";
   return `${action} failed${s ? ` (HTTP ${s})` : ""}.${msg ? ` ${msg}` : ""} Nothing was retried automatically.`;
 }
@@ -67,6 +68,7 @@ const STATUS_TONE: Record<string, string> = {
   running: "text-primary border-primary/40",
   completed: "text-emerald-400 border-emerald-500/40",
   failed: "text-red-400 border-red-500/40",
+  interrupted: "text-amber-300 border-amber-400/40",
 };
 
 function Raw({ label, json, testId, open, exact }: { label: string; json: string | null; testId: string; open?: boolean; exact?: boolean }) {
@@ -118,6 +120,7 @@ export default function GovernedSalesAi() {
   const preview = usePreviewCrmSalesAiRun();
   const generate = useGenerateCrmSalesAiRun();
   const review = useReviewCrmSalesAiRun();
+  const resolve = useResolveCrmSalesAiRun();
 
   // Selection key: any change discards drafts and invalidates in-flight results.
   const selKey = `${scope}|${contactId ?? 0}|${dealId ?? 0}`;
@@ -128,7 +131,7 @@ export default function GovernedSalesAi() {
   const [noRestricted, setNoRestricted] = useState(false);
   const [attest, setAttest] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState<null | "preview" | "generate" | "review">(null);
+  const [pending, setPending] = useState<null | "preview" | "generate" | "review" | "resolve">(null);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; gen.current += 1; }; }, []);
@@ -156,7 +159,7 @@ export default function GovernedSalesAi() {
     for (const r of base) m.set(r.id, r);
     for (const r of Object.values(local.key === selKey ? local.runs : {})) {
       const prev = m.get(r.id);
-      const rank = { preview: 0, running: 1, completed: 2, failed: 2 };
+      const rank = { preview: 0, running: 1, completed: 3, failed: 2, interrupted: 2 };
       // Never let an older local preview hide a server-side running/finished
       // attempt after a lost HTTP response. Equal-stage history is authoritative.
       if (!prev || rank[r.status] > rank[prev.status] || (r.reviewedAt && !prev.reviewedAt)) m.set(r.id, r);
@@ -167,9 +170,9 @@ export default function GovernedSalesAi() {
   }, [ready, history.data, local, selKey, contactId, dealId]);
   const run = selectedId ? runs.find(r => r.id === selectedId) ?? null : null;
 
-  const busy = pending !== null || preview.isPending || generate.isPending || review.isPending;
+  const busy = pending !== null || preview.isPending || generate.isPending || review.isPending || resolve.isPending;
 
-  async function act<T extends CrmSalesAiRun>(kind: "preview" | "generate" | "review", fn: () => Promise<T>, label: string) {
+  async function act<T extends CrmSalesAiRun>(kind: "preview" | "generate" | "review" | "resolve", fn: () => Promise<T>, label: string) {
     if (busy || !ready) return;
     const myGen = gen.current;
     setPending(kind); setError(null);
@@ -203,6 +206,12 @@ export default function GovernedSalesAi() {
     if (!run || run.status !== "completed" || !attest || !run.outputHash || !HASH_RE.test(run.outputHash) || run.reviewedAt) return;
     const id = run.id, outputHash = run.outputHash;
     return act("review", () => review.mutateAsync({ id, data: { outputHash, attestReviewed: true } }), "Review");
+  };
+  const doResolve = () => {
+    if (!run || run.status !== "running" || !run.checksumValid || !HASH_RE.test(run.inputHash)) return;
+    return act("resolve", () => resolve.mutateAsync({ id: run.id, data: {
+      inputHash: run.inputHash, attestOutcomeUnknown: true,
+    } }), "Interruption acknowledgement");
   };
 
   const head = (
@@ -308,7 +317,9 @@ export default function GovernedSalesAi() {
                     </div>
                   )
                 ) : run.status === "running" ? (
-                  <p data-testid="status-ai-running" className="text-xs text-primary">Generation is unresolved. History is re-read every few seconds; it is never re-run from here.</p>
+                  <SalesAiRecovery key={`${scope}:${run.id}`} run={run} now={now} busy={busy} onResolve={() => void doResolve()} />
+                ) : run.status === "interrupted" ? (
+                  <p data-testid="status-ai-interrupted" className="text-xs text-amber-300">{run.error ?? "Closed as interrupted. Provider outcome and charges remain unknown; no generation was repeated."} Refresh history to check for a late retained result.</p>
                 ) : run.status === "failed" ? (
                   <p role="alert" data-testid="status-ai-failed" className="text-xs text-red-400">Run failed: {run.error ?? "no error detail recorded"}. Create a new preview to try again.</p>
                 ) : <p className="text-xs text-muted-foreground">Generated once.</p>}
@@ -348,6 +359,7 @@ export default function GovernedSalesAi() {
                       </button>
                     </div>
                   )}
+                  {run.reviewedAt && <SalesAiHandoff key={`${scope}:${run.id}`} run={run} disabled={busy} />}
                 </Step>
               )}
             </>

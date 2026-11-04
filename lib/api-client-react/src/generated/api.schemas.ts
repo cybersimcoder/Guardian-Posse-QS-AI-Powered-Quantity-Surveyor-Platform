@@ -153,6 +153,7 @@ export const CrmSalesAiRunStatus = {
   running: 'running',
   completed: 'completed',
   failed: 'failed',
+  interrupted: 'interrupted',
 } as const;
 
 export interface CrmSalesAiRun {
@@ -184,6 +185,18 @@ export interface CrmSalesAiRun {
   checksumValid: boolean;
   /** @nullable */
   error: string | null;
+}
+
+export interface CrmSalesAiResolutionInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  inputHash: string;
+  attestOutcomeUnknown: true;
+}
+
+export interface CrmSalesAiHandoff {
+  payloadJson: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  sha256: string;
 }
 
 export type CrmContactsCsvInputMode = typeof CrmContactsCsvInputMode[keyof typeof CrmContactsCsvInputMode];

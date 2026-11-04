@@ -85,7 +85,9 @@ import type {
   CrmProjectContractKeyInput,
   CrmProjectContractKeyWorkspace,
   CrmSalesAiApprovalInput,
+  CrmSalesAiHandoff,
   CrmSalesAiPreviewInput,
+  CrmSalesAiResolutionInput,
   CrmSalesAiReviewInput,
   CrmSalesAiRun,
   CrmStrategyApplication,
@@ -838,6 +840,150 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getReviewCrmSalesAiRunMutationOptions(options));
     }
+
+export const getResolveCrmSalesAiRunUrl = (id: number,) => {
+
+
+
+
+  return `/api/crm/sales-ai/runs/${id}/resolve`
+}
+
+export const resolveCrmSalesAiRun = async (id: number,
+    crmSalesAiResolutionInput: CrmSalesAiResolutionInput, options?: Parameters<typeof customFetch>[1]): Promise<CrmSalesAiRun> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CrmSalesAiRun>(getResolveCrmSalesAiRunUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(crmSalesAiResolutionInput)
+  }
+);}
+
+
+
+
+
+export const getResolveCrmSalesAiRunMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resolveCrmSalesAiRun>>, TError,ResolveCrmSalesAiRunMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resolveCrmSalesAiRun>>, TError,ResolveCrmSalesAiRunMutationVariables, TContext> => {
+
+const mutationKey = ['resolveCrmSalesAiRun'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resolveCrmSalesAiRun>>, ResolveCrmSalesAiRunMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  resolveCrmSalesAiRun(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResolveCrmSalesAiRunMutationResult = NonNullable<Awaited<ReturnType<typeof resolveCrmSalesAiRun>>>
+    export type ResolveCrmSalesAiRunMutationBody = BodyType<CrmSalesAiResolutionInput>
+    export type ResolveCrmSalesAiRunMutationError = ErrorType<unknown>
+    export type ResolveCrmSalesAiRunMutationVariables = {id: number;data: BodyType<CrmSalesAiResolutionInput>}
+
+    export const useResolveCrmSalesAiRun = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resolveCrmSalesAiRun>>, TError,ResolveCrmSalesAiRunMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resolveCrmSalesAiRun>>,
+        TError,
+        ResolveCrmSalesAiRunMutationVariables,
+        TContext
+      > => {
+      return useMutation(getResolveCrmSalesAiRunMutationOptions(options));
+    }
+
+export const getGetCrmSalesAiHandoffUrl = (id: number,) => {
+
+
+
+
+  return `/api/crm/sales-ai/runs/${id}/handoff`
+}
+
+export const getCrmSalesAiHandoff = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<CrmSalesAiHandoff> => {
+
+  return customFetch<CrmSalesAiHandoff>(getGetCrmSalesAiHandoffUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCrmSalesAiHandoffQueryKey = (id: number,) => {
+    return [
+    `/api/crm/sales-ai/runs/${id}/handoff`
+    ] as const;
+    }
+
+
+export const getGetCrmSalesAiHandoffQueryOptions = <TData = Awaited<ReturnType<typeof getCrmSalesAiHandoff>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCrmSalesAiHandoff>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCrmSalesAiHandoffQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCrmSalesAiHandoff>>> = ({ signal }) => getCrmSalesAiHandoff(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCrmSalesAiHandoff>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCrmSalesAiHandoffQueryResult = NonNullable<Awaited<ReturnType<typeof getCrmSalesAiHandoff>>>
+export type GetCrmSalesAiHandoffQueryError = ErrorType<unknown>
+
+
+
+export function useGetCrmSalesAiHandoff<TData = Awaited<ReturnType<typeof getCrmSalesAiHandoff>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCrmSalesAiHandoff>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCrmSalesAiHandoffQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getApplyCrmLeadStrategyUrl = () => {
 

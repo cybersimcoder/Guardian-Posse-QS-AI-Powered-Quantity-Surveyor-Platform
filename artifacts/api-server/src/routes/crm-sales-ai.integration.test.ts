@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import express from "express";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { db, pool, crmContacts, crmDeals, crmMeetings, crmSalesAiRuns } from "@workspace/db";
+import { db, pool, crmContacts, crmDeals, crmMeetings, crmSalesAiRuns, crmAuditLog } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { generateToken, generateClerkExchangeToken } from "../middleware/security.js";
 import { crmSalesAiRouter } from "./crm-sales-ai.js";
@@ -164,6 +164,99 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("approved CRM AI â
     expect((await approve(run)).status).toBe(409);
     expect(provider).toHaveBeenCalledTimes(1);
   });
+  it("requires authenticated owner, explicit acknowledgement, matching checksum and a stale attempt for closure", async () => {
+    const run = await preview();
+    const body = { inputHash: run.inputHash, attestOutcomeUnknown: true };
+    expect((await request(`/${run.id}/resolve`, body, null)).status).toBe(401);
+    expect((await request(`/${run.id}/resolve`, body, generateToken(ownerEmail, false))).status).toBe(404);
+    expect((await request(`/${run.id}/resolve`, { inputHash: run.inputHash })).status).toBe(400);
+    expect((await request(`/${run.id}/resolve`, body)).status).toBe(409);
+    await db.update(crmSalesAiRuns).set({ status: "running", approvedBy: ownerEmail, approvedAt: new Date() }).where(eq(crmSalesAiRuns.id, run.id));
+    expect((await request(`/${run.id}/resolve`, body)).status).toBe(409);
+    await db.update(crmSalesAiRuns).set({ approvedAt: new Date(Date.now() - 180000) }).where(eq(crmSalesAiRuns.id, run.id));
+    expect((await request(`/${run.id}/resolve`, { ...body, inputHash: "0".repeat(64) })).status).toBe(409);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it("closes an interrupted paid attempt idempotently without another provider call", async () => {
+    const run = await preview();
+    auditControl.failAt = auditControl.calls + 2;
+    expect((await approve(run)).status).toBe(503);
+    auditControl.failAt = 0;
+    await db.update(crmSalesAiRuns).set({ approvedAt: new Date(Date.now() - 180000) }).where(eq(crmSalesAiRuns.id, run.id));
+    const body = { inputHash: run.inputHash, attestOutcomeUnknown: true };
+    const responses = await Promise.all([request(`/${run.id}/resolve`, body), request(`/${run.id}/resolve`, body)]);
+    for (const response of responses) {
+      expect(response.status).toBe(200);
+      expect(response.body.status).toBe("interrupted");
+      expect(response.body.requestJson).toBe(run.requestJson);
+      expect(response.body.outputJson).toBeNull();
+      expect(response.body.completedAt).toBeNull();
+      expect(response.body.error).toContain("charges");
+    }
+    const entries = await db.select().from(crmAuditLog).where(eq(crmAuditLog.entityId, run.id));
+    expect(entries.filter(e => e.action === "sales_ai.interruption_acknowledged_no_retry")).toHaveLength(1);
+    expect((await approve(run)).status).toBe(409);
+    expect(provider).toHaveBeenCalledTimes(1);
+  });
+
+  it("rolls back closure if its audit cannot be retained", async () => {
+    const run = await preview();
+    await db.update(crmSalesAiRuns).set({ status: "running", approvedBy: ownerEmail, approvedAt: new Date(Date.now() - 180000) }).where(eq(crmSalesAiRuns.id, run.id));
+    auditControl.failAt = auditControl.calls + 1;
+    expect((await request(`/${run.id}/resolve`, { inputHash: run.inputHash, attestOutcomeUnknown: true })).status).toBe(503);
+    expect((await history()).body.find((r: any) => r.id === run.id).status).toBe("running");
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it("retains a late provider response after an interrupted-state acknowledgement", async () => {
+    const run = await preview();
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    provider.mockImplementationOnce(async () => {
+      await gate;
+      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(output) } }] }));
+    });
+    const result = approve(run);
+    try {
+      await vi.waitFor(() => expect(provider).toHaveBeenCalledTimes(1));
+      await db.update(crmSalesAiRuns).set({ approvedAt: new Date(Date.now() - 180000) }).where(eq(crmSalesAiRuns.id, run.id));
+      expect((await request(`/${run.id}/resolve`, { inputHash: run.inputHash, attestOutcomeUnknown: true })).body.status).toBe("interrupted");
+    } finally { release(); }
+    const completed = await result;
+    expect(completed.status).toBe(200);
+    expect(completed.body.status).toBe("completed");
+    expect(completed.body.error).toBeNull();
+    expect(completed.body.checksumValid).toBe(true);
+    expect(completed.body.reviewedAt).toBeNull();
+    expect(provider).toHaveBeenCalledTimes(1);
+  });
+
+  it("exports the exact approved request with its reviewed draft, not newer CRM data", async () => {
+    const run = await preview();
+    expect((await request(`/${run.id}/handoff`)).status).toBe(409);
+    const completed = (await approve(run)).body;
+    expect((await request(`/${run.id}/handoff`)).status).toBe(409);
+    await request(`/${run.id}/review`, { outputHash: completed.outputHash, attestReviewed: true });
+    await db.update(crmContacts).set({ title: "New title after approved generation" }).where(eq(crmContacts.id, contactId));
+    const exported = await request(`/${run.id}/handoff`);
+    expect(exported.status).toBe(200);
+    expect(salesAiHash(exported.body.payloadJson)).toBe(exported.body.sha256);
+    const payload = JSON.parse(exported.body.payloadJson);
+    expect(payload.run.requestJson).toBe(run.requestJson);
+    expect(payload.run.outputJson).toBe(completed.outputJson);
+    expect(payload.run.outputHash).toBe(completed.outputHash);
+    expect(payload.run.reviewedBy).toBe(ownerEmail);
+    expect(payload.run.requestJson).not.toContain("New title after approved generation");
+    expect(payload.authority).toContain("not compliance approval");
+    expect((await request(`/${run.id}/handoff`)).body).toEqual(exported.body);
+    expect(provider).toHaveBeenCalledTimes(1);
+    expect((await request(`/${run.id}/handoff`, undefined, null)).status).toBe(401);
+    expect((await request(`/${run.id}/handoff`, undefined, generateToken(ownerEmail, false))).status).toBe(404);
+    await db.update(crmSalesAiRuns).set({ outputJson: '{"changed":true}' }).where(eq(crmSalesAiRuns.id, run.id));
+    expect((await request(`/${run.id}/handoff`)).status).toBe(409);
+  });
+
   it("exposes checksum damage and blocks review rather than treating hashes as signatures", async () => {
     const run = await preview();
     const result = await approve(run);

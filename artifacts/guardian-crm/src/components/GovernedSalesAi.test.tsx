@@ -3,7 +3,7 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const h = vi.hoisted(() => ({
-  list: vi.fn(), preview: vi.fn(), generate: vi.fn(), review: vi.fn(), navigate: vi.fn(),
+  list: vi.fn(), preview: vi.fn(), generate: vi.fn(), review: vi.fn(), resolve: vi.fn(), handoff: vi.fn(), navigate: vi.fn(),
   ctx: { contactId: 1 as number | null, dealId: null as number | null },
   search: "", auth: { status: "ready", subject: "u1", token: "t", error: null, retryAt: null } as any,
 }));
@@ -21,6 +21,8 @@ vi.mock("@workspace/api-client-react", () => ({
   usePreviewCrmSalesAiRun: () => ({ mutateAsync: h.preview, isPending: false }),
   useGenerateCrmSalesAiRun: () => ({ mutateAsync: h.generate, isPending: false }),
   useReviewCrmSalesAiRun: () => ({ mutateAsync: h.review, isPending: false }),
+  useResolveCrmSalesAiRun: () => ({ mutateAsync: h.resolve, isPending: false }),
+  getCrmSalesAiHandoff: (...args: any[]) => h.handoff(...args),
 }));
 vi.mock("@/lib/journey", () => ({ relationshipError: () => null }));
 
@@ -38,6 +40,37 @@ beforeEach(() => {
 });
 
 describe("GovernedSalesAi", () => {
+  it("requires acknowledgement and a stale attempt before closing without generation", async () => {
+    h.search = "aiRun=7";
+    hist([mk({ status: "running", approvedAt: new Date().toISOString() })]);
+    const view = ui();
+    expect(screen.getByTestId("button-ai-resolve")).toBeDisabled();
+    hist([mk({ status: "running", approvedAt: new Date(Date.now() - 180000).toISOString() })]);
+    view.rerender(<QueryClientProvider client={new QueryClient()}><GovernedSalesAi /></QueryClientProvider>);
+    expect(screen.getByTestId("button-ai-resolve")).toBeDisabled();
+    fireEvent.click(screen.getByTestId("checkbox-ai-acknowledge-interruption"));
+    h.resolve.mockResolvedValueOnce(mk({ status: "interrupted", error: "Provider outcome and charges remain unknown." }));
+    fireEvent.click(screen.getByTestId("button-ai-resolve"));
+    await flush();
+    expect(h.resolve).toHaveBeenCalledWith({ id: 7, data: { inputHash: HA, attestOutcomeUnknown: true } });
+    expect(screen.getByTestId("status-ai-interrupted")).toHaveTextContent("unknown");
+    expect(h.generate).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("button-ai-generate")).toBeNull();
+  });
+
+  it("allows a late completion to replace the locally interrupted view", async () => {
+    h.search = "aiRun=7";
+    hist([mk({ status: "running", approvedAt: new Date(Date.now() - 180000).toISOString() })]);
+    h.resolve.mockResolvedValueOnce(mk({ status: "interrupted" }));
+    const view = ui();
+    fireEvent.click(screen.getByTestId("checkbox-ai-acknowledge-interruption"));
+    fireEvent.click(screen.getByTestId("button-ai-resolve"));
+    await flush();
+    hist([mk({ status: "completed", outputJson: '{"summary":"Late retained result"}', outputHash: HB })]);
+    view.rerender(<QueryClientProvider client={new QueryClient()}><GovernedSalesAi /></QueryClientProvider>);
+    expect(screen.getByTestId("text-ai-output-parsed")).toHaveTextContent("Late retained result");
+    expect(screen.queryByTestId("status-ai-interrupted")).toBeNull();
+  });
   it("holds without auth and never queries or mutates on render", () => {
     h.auth = { status: "loading", subject: null }; hist([]);
     ui();

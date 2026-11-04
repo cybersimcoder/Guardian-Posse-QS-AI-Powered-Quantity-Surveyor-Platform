@@ -154,7 +154,17 @@ for the live CRM governance example.
 **How to apply:** Preserve preview-before-send, account-bound history and
 source-change checks. A human read-through records review of a draft, not
 compliance approval or dispatch authority. An interrupted provider attempt
-stays unresolved rather than being automatically repeated.
+is never automatically repeated. Operator closure acknowledges an unknown
+remote outcome; it is not cancellation, proof of no charge, or permission to
+retry. Do not discard a late valid result solely because local tracking closed.
+
+**Why:** A network or persistence interruption can outlive a paid provider
+attempt. Treating local closure as remote cancellation would misstate billing
+and could discard a result already paid for.
+
+**How to apply:** Keep request approval and draft review distinct. A handoff
+preserves the exact historical approved request and reviewed output together,
+not refreshed CRM facts; its checksum is not a signature or send authority.
 
 ## Reviewed strategy application and reminder authority
 
