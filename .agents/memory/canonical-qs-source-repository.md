@@ -67,3 +67,15 @@ hash-pinned template for another probe; formatting-only drift can break delivery
 
 **How to apply:** Check maintained-function parity and all dependent pin tests
 together. New candidate hashes do not modify or attest historical Mac downloads.
+
+Preserve separately delivered evaluator interfaces during source reconciliation,
+even when the workspace no longer contains their implementation.
+
+**Why:** The live canonical repository retained an embedded standalone proof
+download and an explicit source-audit interface that were absent from the workspace
+version. Replacing only the visible installer would miss those consumers.
+
+**How to apply:** Trace download builders and retained runners before replacement.
+Keep explicit audit-only evaluation compatible while preventing it from downgrading
+an explicitly required kernel gate. Test both delivery interfaces against the
+reconciled checker; fixtures and Linux model results never establish Mac acceptance.
