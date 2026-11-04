@@ -25,7 +25,8 @@ export function collectSecurity({ platform = process.platform, uid = process.get
   observe("applicationFirewall", command("/usr/libexec/ApplicationFirewall/socketfilterfw", ["--getglobalstate"]),
     /Firewall is enabled.*State = [12]/, /Firewall is disabled.*State = 0/);
   observe("firewallStealth", command("/usr/libexec/ApplicationFirewall/socketfilterfw", ["--getstealthmode"]),
-    /Stealth mode enabled/, /Stealth mode disabled/);
+    /^(?:Stealth mode enabled|Firewall stealth mode is on)\.?\s*$/m,
+    /^(?:Stealth mode disabled|Firewall stealth mode is off)\.?\s*$/m);
   observe("systemIntegrityProtection", command("/usr/bin/csrutil", ["status"]),
     /^System Integrity Protection status: enabled\.\s*$/m,
     /^System Integrity Protection status: disabled\.\s*$/m);
