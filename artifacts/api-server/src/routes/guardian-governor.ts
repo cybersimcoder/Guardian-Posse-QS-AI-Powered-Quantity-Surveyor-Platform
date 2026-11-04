@@ -95,11 +95,25 @@ router.post("/agents", async (req, res): Promise<void> => {
   if (!parsed.success) { invalid(res, parsed.error); return; }
   try {
     if (JSON.stringify(parsed.data.metadata ?? {}).length > 20_000) { res.status(400).json({ ok: false, error: "metadata too large" }); return; }
-    const [row] = await db.transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(${parsed.data.projectId})`);
+      const [existing] = await tx.select().from(guardianAgentsTable).where(and(
+        eq(guardianAgentsTable.projectId, parsed.data.projectId), eq(guardianAgentsTable.agentId, parsed.data.agentId),
+      )).limit(1);
+      if (existing) {
+        if (existing.status !== "active") return { kind: "conflict" as const, reason: "agent_revoked_choose_new_identity" };
+        if (canonical(existing.metadata ?? null) !== canonical(parsed.data.metadata ?? null)) {
+          return { kind: "conflict" as const, reason: "agent_registration_scope_conflict" };
+        }
+        return { kind: "existing" as const, row: existing };
+      }
       const [created] = await tx.insert(guardianAgentsTable).values({ ...parsed.data, metadata: parsed.data.metadata ?? null }).returning();
       await appendGovernorReceipt(tx, { projectId: created.projectId, eventType: "agent.register", outcome: "requested", agentId: created.agentId, actor: actor(req), payloadHash: sha256(canonical(parsed.data)), detail: { agentId: created.agentId } });
-      return [created];
+      return { kind: "created" as const, row: created };
     });
+    if (result.kind === "conflict") { res.status(409).json({ ok: false, error: result.reason }); return; }
+    const row = result.row;
+    if (result.kind === "existing") { res.status(200).json({ ok: true, agent: row }); return; }
     await projectTransition(req, { projectId: row.projectId, proposalId: `register-agent:${row.id}`, agentId: row.agentId, toolId: "registry", action: "register", phase: "request", outcome: "requested", actor: actor(req), payloadHash: sha256(canonical(parsed.data)), policyDigest: "registration", policyVersion: 0 });
     res.status(201).json({ ok: true, agent: row });
   } catch (error) { req.log.error(error, "guardian agent registration failed"); res.status(503).json({ ok: false, error: "registration unavailable" }); }
@@ -135,11 +149,26 @@ router.post("/tools", async (req, res): Promise<void> => {
   const parsed = z.object({ ...scope.shape, toolId: id, actionScopes: z.array(id).max(100) }).strict().safeParse(req.body);
   if (!parsed.success) { invalid(res, parsed.error); return; }
   try {
-    const [row] = await db.transaction(async (tx) => {
-      const [created] = await tx.insert(guardianToolsTable).values(parsed.data).returning();
+    const scopes = [...new Set(parsed.data.actionScopes)].sort();
+    const result = await db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(${parsed.data.projectId})`);
+      const [existing] = await tx.select().from(guardianToolsTable).where(and(
+        eq(guardianToolsTable.projectId, parsed.data.projectId), eq(guardianToolsTable.toolId, parsed.data.toolId),
+      )).limit(1);
+      if (existing) {
+        if (existing.status !== "active") return { kind: "conflict" as const, reason: "tool_revoked_choose_another_scope" };
+        if (canonical([...new Set(existing.actionScopes)].sort()) !== canonical(scopes)) {
+          return { kind: "conflict" as const, reason: "tool_registration_scope_conflict" };
+        }
+        return { kind: "existing" as const, row: existing };
+      }
+      const [created] = await tx.insert(guardianToolsTable).values({ ...parsed.data, actionScopes: scopes }).returning();
       await appendGovernorReceipt(tx, { projectId: created.projectId, eventType: "tool.register", outcome: "requested", toolId: created.toolId, actor: actor(req), payloadHash: sha256(canonical(parsed.data)), detail: { toolId: created.toolId } });
-      return [created];
+      return { kind: "created" as const, row: created };
     });
+    if (result.kind === "conflict") { res.status(409).json({ ok: false, error: result.reason }); return; }
+    const row = result.row;
+    if (result.kind === "existing") { res.status(200).json({ ok: true, tool: row }); return; }
     await projectTransition(req, { projectId: row.projectId, proposalId: `register-tool:${row.id}`, agentId: "registry", toolId: row.toolId, action: "register", phase: "request", outcome: "requested", actor: actor(req), payloadHash: sha256(canonical(parsed.data)), policyDigest: "registration", policyVersion: 0 });
     res.status(201).json({ ok: true, tool: row });
   }

@@ -102,6 +102,17 @@ describe("ProjectGovernance page", () => {
     expect(screen.getByTestId("status-integrity").textContent).toContain("consistent");
   });
 
+  it("consolidates coverage into four action groups with deduplicated server limits in a disclosure", async () => {
+    state.register = { ...(state.register as object), limitations: ["Owner reviews are not independent.", "Owner reviews are not independent.", "Hash chains are unsigned."] };
+    setup();
+    const disclosure = await screen.findByTestId("coverage-technical-limits");
+    expect(screen.getAllByTestId("coverage-group")).toHaveLength(4);
+    expect(disclosure.querySelectorAll("li")).toHaveLength(2);
+    const text = screen.getByTestId("panel-coverage").textContent ?? "";
+    for (const claim of [/Nothing is observed automatically/, /AI involvement/, /unsigned and unanchored/, /independent review/, /compliance/, /Store the original yourself/]) expect(text).toMatch(claim);
+    expect(text).not.toMatch(/in progress|coming soon|underway/i);
+  });
+
   it("explains verified cloud session on 403", async () => {
     fetchMock.mockImplementation(async () => json({ error: "A verified cloud API session is required for this project/file register." }, 403));
     setup();

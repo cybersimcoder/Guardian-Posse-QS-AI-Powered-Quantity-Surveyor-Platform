@@ -41,6 +41,22 @@ export function UploadDisclosure({ checked, onChange, action }: { checked: boole
   );
 }
 
+/** Four actionable areas; meaning preserved from the server limitations (shown in full under a disclosure). */
+const COVERAGE_GROUPS = [
+  { title: 'Capture what you choose',
+    works: 'You register projects and upload files; the server records checksums at that moment. Linked Guardian QS project metadata can be captured and re-verified directly. Nothing is observed automatically.',
+    next: 'Register a project, then capture each file or link its QS project.' },
+  { title: 'Keep your originals',
+    works: 'File bytes are hashed in memory and discarded; names and metadata are kept.',
+    next: 'Store the original yourself and resubmit it to re-verify a MATCH.' },
+  { title: 'Review is your own attestation',
+    works: 'Owner review covers the current version and resets when a new version is captured. "Consistent" means stored checksums agree; it is unsigned and unanchored.',
+    next: 'Attest each version you checked; add independent review or signing elsewhere if required.' },
+  { title: 'What records do not establish',
+    works: 'Capture time is first observation, not creation time. AI involvement, compliance, correctness, certification, training consent, and enforced AI policy are not established.',
+    next: 'Cite these records as checksum history, alongside the evidence that covers those claims.' },
+];
+
 export default function ProjectGovernance() {
   const qc = useQueryClient();
   const [scope, setScope] = useState(sessionScope);
@@ -163,17 +179,24 @@ export default function ProjectGovernance() {
       </section>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <details className="bg-card border border-amber-700/30 rounded-lg p-4 text-xs text-muted-foreground" data-testid="panel-coverage">
-          <summary className="cursor-pointer font-semibold text-foreground flex items-center gap-2"><ShieldAlert className="w-4 h-4 text-amber-400" /> Coverage limits &mdash; read before relying on this register</summary>
-          <ul className="mt-3 space-y-1.5 list-disc pl-5">
-            <li>Capture is user-initiated. Nothing here automatically observes all your applications or files.</li>
-            <li>Only linked QS project metadata has a direct source adapter; everything else is what you upload.</li>
-            <li>AI provenance of files is unknown, and no creation history before first capture is reconstructed.</li>
-            <li>Integrity "consistent" means stored checksums are self-consistent. It is not a signature, external anchoring, proof of authorship, independent review, correctness, compliance, or an enforced AI policy.</li>
-            <li>Owner review is your own attestation of the current version; it becomes unreviewed when a new version is captured.</li>
-            {(register.data?.limitations ?? []).map(l => <li key={l}>{l}</li>)}
-          </ul>
-        </details>
+        <section className="bg-card border border-border rounded-lg p-4 text-xs" data-testid="panel-coverage" aria-label="What this register does">
+          <h2 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3"><ShieldAlert className="w-4 h-4 text-primary" /> What this register does, and your next step</h2>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {COVERAGE_GROUPS.map(g => (
+              <div key={g.title} className="rounded-md border border-border/60 p-3 space-y-1" data-testid="coverage-group">
+                <div className="font-semibold text-foreground">{g.title}</div>
+                <p className="text-muted-foreground">{g.works}</p>
+                <p><span className="text-primary font-semibold">Next:</span> {g.next}</p>
+              </div>
+            ))}
+          </div>
+          {(register.data?.limitations ?? []).length > 0 && (
+            <details className="mt-3 text-muted-foreground" data-testid="coverage-technical-limits">
+              <summary className="cursor-pointer">Technical limits reported by the server</summary>
+              <ul className="mt-2 space-y-1 list-disc pl-5">{[...new Set(register.data?.limitations ?? [])].map(l => <li key={l}>{l}</li>)}</ul>
+            </details>
+          )}
+        </section>
 
         <div className="grid lg:grid-cols-[22rem_1fr] gap-6">
           <aside className="space-y-6">
@@ -375,7 +398,7 @@ export default function ProjectGovernance() {
                           {typeof ev.preimage.decision === 'string' && <span className="text-foreground"> &middot; {ev.preimage.decision}</span>}
                         </li>))}</ol>
                     </div>
-                    {d.limitations.length > 0 && <ul className="text-[11px] text-muted-foreground list-disc pl-5">{d.limitations.map(l => <li key={l}>{l}</li>)}</ul>}
+                    {d.limitations.length > 0 && <details className="text-[11px] text-muted-foreground"><summary className="cursor-pointer">Technical limits for this record</summary><ul className="list-disc pl-5 mt-1">{[...new Set(d.limitations)].map(l => <li key={l}>{l}</li>)}</ul></details>}
                   </>
                 )}
               </section>

@@ -482,3 +482,20 @@ describe('GuardianGovernor approvals', () => {
     await waitFor(() => expect(approve).toHaveBeenCalledWith(expect.objectContaining({ projectId: 123, approverEmail: 'me@gp.test' })));
   });
 });
+
+describe('GuardianGovernor setup entry', () => {
+  it('leads with readiness when ready and offers guided setup without writes when no policy is active', async () => {
+    const { useCreateGuardianAgent } = await import('@/hooks/use-guardian-governor');
+    const create = vi.fn();
+    vi.mocked(useCreateGuardianAgent).mockReturnValue({ mutateAsync: create, isPending: false } as any);
+    const first = renderWithClient(<GuardianGovernor />);
+    expect(screen.getByTestId('governor-readiness-ready').textContent).toMatch(/Ready to propose under policy v1/);
+    first.unmount();
+    mockPolicyData.policies[0].enabled = false;
+    renderWithClient(<GuardianGovernor />);
+    fireEvent.click(screen.getByTestId('button-open-governor-setup'));
+    expect(await screen.findByTestId('governor-setup-dialog')).toBeDefined();
+    expect(screen.getByTestId('setup-project').textContent).toBe('Test Project #123');
+    expect(create).not.toHaveBeenCalled();
+  });
+});

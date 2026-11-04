@@ -3,6 +3,12 @@ name: AI Governor execution boundary
 description: Durable enforcement and evidence rules for the unified Guardian Posse AI Governor control plane.
 ---
 
+Customer-facing governance should lead with the capability that works and the next explicit action. Missing setup must have an understandable completion path, not just disabled selectors and warnings.
+
+**Why:** The user found the dense disclaimers untrustworthy and the empty console unusable, and asked for action-oriented wording plus an end-to-end setup experience.
+
+**How to apply:** Fix the underlying workflow where possible, consolidate repeated warnings without deleting their meaning, and never describe an unimplemented capability as actively in progress. Before replacing policy, disclose removed engineering/task constraints as well as changes to agents, tools, approvals, and payload bounds.
+
 AI Governor authorization binds the project, agent, tool/action, canonical payload hash, active policy version/digest, approval when required, and a server-issued expiring lease. Activation, revocation, approval, and execution use the same project transaction lock. Replaced or revoked authority permanently invalidates pending proposals.
 
 **Why:** Separate checks or unrelated locks allow revocation, policy replacement, expiry, or payload mutation to race execution. A successful state change without an atomic receipt also creates an evidence gap.
