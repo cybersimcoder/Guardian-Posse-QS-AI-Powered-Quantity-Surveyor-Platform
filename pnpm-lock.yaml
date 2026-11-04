@@ -1089,6 +1089,9 @@ importers:
       '@clerk/themes':
         specifier: ^2.4.57
         version: 2.4.57(react-dom@19.1.4(react@19.1.4))(react@19.1.4)
+      read-excel-file:
+        specifier: ^5.8.8
+        version: 5.8.8
     devDependencies:
       '@hookform/resolvers':
         specifier: ^3.10.0

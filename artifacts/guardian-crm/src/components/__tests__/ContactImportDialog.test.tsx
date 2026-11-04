@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
 
 const customFetch = vi.fn();
 vi.mock("@workspace/api-client-react", () => ({ customFetch: (...a: unknown[]) => customFetch(...a) }));
@@ -84,18 +85,83 @@ describe("ContactImportDialog", () => {
     expect(await screen.findByTestId("text-import-complete")).toBeInTheDocument();
   });
 
-  it("rejects non-CSV and resets stale preview on file change / reset", async () => {
+  it("rejects unsupported files and resets stale preview on file change / reset", async () => {
     setup();
     await pick();
     customFetch.mockResolvedValueOnce(preview);
     fireEvent.click(screen.getByTestId("button-import-preview"));
     await screen.findByTestId("status-import-2");
-    fireEvent.change(screen.getByTestId("input-import-file"), { target: { files: [new File(["x"], "book.xlsx")] } });
-    expect(await screen.findByTestId("text-import-error")).toHaveTextContent(/CSV/);
+    fireEvent.change(screen.getByTestId("input-import-file"), { target: { files: [new File(["x"], "book.xls")] } });
+    expect(await screen.findByTestId("text-import-error")).toHaveTextContent(/\.xlsx/);
     expect(screen.queryByTestId("status-import-2")).toBeNull();
     fireEvent.click(screen.getByTestId("button-import-reset"));
     expect(screen.queryByTestId("text-import-error")).toBeNull();
-    expect(screen.getByTestId("text-import-filename")).toHaveTextContent("SELECT CSV FILE");
+    expect(screen.getByTestId("text-import-filename")).toHaveTextContent("SELECT CSV OR EXCEL FILE");
     expect(screen.getByTestId("button-import-preview")).toBeDisabled();
+  });
+
+  it("reads a real Excel workbook, previews and confirms through the existing API", async () => {
+    const { inv } = setup();
+    const bytes = readFileSync("src/lib/__fixtures__/contacts.xlsx");
+    fireEvent.change(screen.getByTestId("input-import-file"), { target: { files: [new File([bytes], "contacts.xlsx")] } });
+    const select = await screen.findByTestId("select-import-sheet");
+    await waitFor(() => expect(screen.getByTestId("button-import-preview")).toBeEnabled());
+    expect(select).toHaveValue("Contacts");
+    expect(customFetch).not.toHaveBeenCalled();
+    customFetch.mockResolvedValueOnce(preview);
+    fireEvent.click(screen.getByTestId("button-import-preview"));
+    await screen.findByTestId("status-import-2");
+    expect(body(0).csv).toContain('"00123"');
+    expect(body(0).csv).toContain('"Needs ""review"",\ncall later"');
+    customFetch.mockResolvedValueOnce(imported);
+    fireEvent.click(screen.getByTestId("button-import-confirm"));
+    await screen.findByTestId("text-import-complete");
+    expect(body(1)).toEqual({ csv: body(0).csv, mode: "import" });
+    expect(inv).toHaveBeenCalled();
+  });
+
+  it("changing worksheets clears approval and previews only the selected sheet", async () => {
+    setup();
+    const bytes = readFileSync("src/lib/__fixtures__/contacts.xlsx");
+    fireEvent.change(screen.getByTestId("input-import-file"), { target: { files: [new File([bytes], "contacts.xlsx")] } });
+    const select = await screen.findByTestId("select-import-sheet");
+    await waitFor(() => expect(screen.getByTestId("button-import-preview")).toBeEnabled());
+    customFetch.mockResolvedValueOnce(preview);
+    fireEvent.click(screen.getByTestId("button-import-preview"));
+    await screen.findByTestId("status-import-2");
+    fireEvent.change(select, { target: { value: "Other" } });
+    expect(screen.getByTestId("button-import-confirm")).toBeDisabled();
+    expect(screen.queryByTestId("status-import-2")).toBeNull();
+    await waitFor(() => expect(screen.getByTestId("button-import-preview")).toBeEnabled());
+    customFetch.mockResolvedValueOnce(preview);
+    fireEvent.click(screen.getByTestId("button-import-preview"));
+    await screen.findByTestId("status-import-2");
+    expect(body(1).csv).toContain('"Second","Person"');
+    expect(body(1).csv).not.toContain('"00123"');
+  });
+
+  it("rejects corrupt Excel without sending anything", async () => {
+    setup();
+    fireEvent.change(screen.getByTestId("input-import-file"), { target: { files: [new File(["not an Excel archive"], "broken.xlsx")] } });
+    expect(await screen.findByTestId("text-import-error")).toHaveTextContent(/valid, unencrypted/);
+    expect(screen.getByTestId("button-import-preview")).toBeDisabled();
+    expect(customFetch).not.toHaveBeenCalled();
+  });
+
+  it("offers a CSV template download", () => {
+    setup();
+    const create = vi.fn(() => "blob:contact-template");
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      expect(this.download).toBe("guardian-crm-contacts-template.csv");
+    });
+    try {
+      fireEvent.click(screen.getByTestId("button-download-contact-template"));
+      expect(create).toHaveBeenCalledWith(expect.any(Blob));
+      expect(click).toHaveBeenCalledOnce();
+    } finally {
+      click.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 });

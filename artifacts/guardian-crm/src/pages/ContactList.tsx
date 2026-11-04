@@ -151,7 +151,7 @@ export default function ContactList() {
         </div>
         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
           <Button variant="outline" className="font-mono rounded-none w-full sm:w-auto h-11 sm:h-9" onClick={() => setShowImport(true)} data-testid="button-open-import">
-            IMPORT CSV
+            IMPORT EXCEL / CSV
           </Button>
           <Link href="/strategy-import-review" className="inline-flex items-center justify-center border border-border px-3 font-mono text-sm h-11 sm:h-9 hover:border-primary hover:text-primary" data-testid="link-strategy-review">
             STRATEGY IMPORT REVIEW
