@@ -26,7 +26,6 @@ import {
   Brain,
   Lock,
   Search,
-  GitBranch,
   Globe,
   FolderOpen,
   MapPin,
@@ -39,21 +38,12 @@ import { useState, useEffect } from "react";
 
 const dashboard = { name: "Dashboard", href: "/", icon: LayoutDashboard };
 
-// Follow the operating sequence: define what we intend to do, then carry it
-// out, and finally inspect the record. AI tools stay beside the human step
+// Follow the operating sequence: discover opportunities, carry out the work,
+// and finally inspect the record. AI tools stay beside the human step
 // they support rather than in a separate "AI" bucket.
 const navigationGroups = [
   {
     step: "01",
-    name: "Define the rules",
-    purpose: "Document standards and process",
-    items: [
-      { name: "CM Standards", href: "/cm-standards", icon: GitBranch },
-      { name: "CM Process Guide", href: "/cm-process", icon: FileText },
-    ],
-  },
-  {
-    step: "02",
     name: "Discover & qualify",
     purpose: "Find and understand opportunities",
     items: [
@@ -65,7 +55,7 @@ const navigationGroups = [
     ],
   },
   {
-    step: "03",
+    step: "02",
     name: "Execute & coordinate",
     purpose: "Do the work and manage operations",
     items: [
@@ -84,7 +74,7 @@ const navigationGroups = [
     ],
   },
   {
-    step: "04",
+    step: "03",
     name: "Review the record",
     purpose: "Compare activity with the plan",
     items: [

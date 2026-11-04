@@ -91,13 +91,12 @@ describe('Layout component responsive behavior', () => {
     expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects');
   });
 
-  it('orders every CRM route by use from defining the work to reviewing its record', () => {
+  it('orders visible CRM routes from discovering opportunities to reviewing the record', () => {
     renderLayout();
     const nav = screen.getByRole('navigation', { name: 'CRM workflow' });
 
     expect(Array.from(nav.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
       '/',
-      '/cm-standards', '/cm-process',
       '/convention', '/leads', '/contacts', '/candidates', '/clients',
       '/meetings', '/follow-ups', '/sales-ai', '/offline-recruiting', '/deals', '/pipeline', '/projects',
       '/doc-intelligence', '/work-orders',
@@ -106,10 +105,9 @@ describe('Layout component responsive behavior', () => {
       '/audit',
     ]);
     expect(Array.from(nav.querySelectorAll('h2'), heading => heading.textContent?.trim())).toEqual([
-      '01 Define the rules',
-      '02 Discover & qualify',
-      '03 Execute & coordinate',
-      '04 Review the record',
+      '01 Discover & qualify',
+      '02 Execute & coordinate',
+      '03 Review the record',
     ]);
     expect(nav).not.toHaveTextContent('AI-assisted meeting prep');
     expect(nav).toHaveTextContent('Governed sales-note intake');
@@ -118,17 +116,19 @@ describe('Layout component responsive behavior', () => {
 
   it('keeps GP Platform Sync but removes the screenshot links and Activities', async () => {
     renderLayout();
-    const removed = ['Agent Comms', 'Recruiting Moderation', 'Pi Node Status', 'SovereignPi Fleet', 'Activities'];
+    const removed = ['Agent Comms', 'Recruiting Moderation', 'Pi Node Status', 'SovereignPi Fleet', 'Activities', 'CM Standards', 'CM Process Guide'];
     for (const name of removed) {
       expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
     }
     expect(screen.getByRole('link', { name: 'GP Platform Sync' })).toHaveAttribute('href', '/platform-alignment');
     expect(screen.getByRole('link', { name: 'Audit Trail' })).toHaveAttribute('href', '/audit');
+    expect(screen.queryByRole('heading', { name: /define the rules/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /open navigation/i }));
     const dialog = await screen.findByRole('dialog', { name: /navigation menu/i });
     for (const name of removed) {
       expect(dialog.textContent).not.toContain(name);
     }
+    expect(dialog.textContent).not.toContain('Define the rules');
     expect(dialog.textContent).toContain('GP Platform Sync');
   });
 });
