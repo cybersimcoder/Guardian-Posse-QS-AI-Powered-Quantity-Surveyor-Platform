@@ -29,11 +29,20 @@ fs.appendFileSync(process.env.CALL_LOG,name+" "+process.argv.slice(3).join(" ")+
 console.log("PASS Finished hmac non-vacuity source-audit");
 if(process.env.FAIL_SCRIPT===name) process.exit(7);
 if(process.env.CHANGE_INPUT===name) fs.appendFileSync("formal/Fixture.thy"," changed");
+if(name==="check-formal-proofs.ts" && process.env.GP_PROOFS_PCM_RTOS==="1") {
+  const r=require("child_process").spawnSync(process.env.ISABELLE_BIN,
+    ["build","-j","1","-o","quick_and_dirty=false","-o","threads=1",
+      "LegalVerify_Compliance","VeriGate_Trust","GPRTOS_Properties","PCM_Compositions"],
+    {stdio:"inherit",env:process.env});
+  if(r.signal) process.kill(process.pid,r.signal);
+  process.exit(r.status??1);
+}
 `);
   fs.writeFileSync(path.join(root, "scripts/node_modules/z3-solver/package.json"),
     '{"name":"z3-solver","main":"index.js"}');
   fs.writeFileSync(path.join(root, "scripts/node_modules/z3-solver/index.js"), "");
-  for (const file of ["check-formal-proofs.ts", "check-smt-proofs.ts", "check-smt-bundle.ts"]) {
+  for (const file of ["check-formal-proofs.ts", "isabelle-process.ts",
+    "isabelle-source-staging.ts", "check-smt-proofs.ts", "check-smt-bundle.ts"]) {
     fs.writeFileSync(path.join(root, "scripts/src", file), "// fixture");
   }
   const binary = path.join(root, "isabelle");

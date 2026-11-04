@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c59270b00c12c3f2bed62072ee46991cbe33ea8b",
+  "workspaceCommit": "83dc9e3a22f8defb45ce5762f22675d224f7932e",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "447e81acb11f4ade8d233697836ccaf87767b9ee1a2d206262c8459366feecbd",
+  "inventorySha256": "b1c18b25cd59391dce76d4c7f924f711f9ef1c4b34c100753821ab0d807aa64d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -48929,14 +48929,14 @@
     {
       "path": "scripts/spiderclaw-pi/isabelle-harness.mjs",
       "mode": "100644",
-      "bytes": 12576,
-      "sha256": "3439ddb7247aa89a88b7af00900b93736a78bb8c2487fafc61622509f0a3bd1b"
+      "bytes": 12943,
+      "sha256": "0698d3e49261e1f6ac795c853d0ecac7c86a886cd98ecc5775988816df8cf86a"
     },
     {
       "path": "scripts/spiderclaw-pi/isabelle-harness.test.mjs",
       "mode": "100644",
-      "bytes": 13985,
-      "sha256": "4551ac1a4d3baa8b67065c49e1d5de15aeb711dcf042e3cf5d23d84eb4c97815"
+      "bytes": 14471,
+      "sha256": "b8817f0dc892c49ea249d30847b7238fe8120b6585d73cb49bb3e3c49bbd1f25"
     },
     {
       "path": "scripts/spiderclaw-pi/net-autoconfig.sh",
