@@ -2902,3 +2902,31 @@ mtime_ms = 1793740890931
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e9fd97fa-a6fa-4cea-9b26-a2c8e920e33c/ab210644-7805-4585-9c95-00a627e0e497"
 storage_version_token = "1793740916948337"
 content_type = "text/csv"
+
+[[outputs]]
+id = "VhRmVZCOkb50T4LF3zc0N"
+uri = "file://generated-artifacts/gp-enterprise-deployment/architecture-desktop.png"
+type = "image"
+title = "Guardian Posse — connected and air-gapped architecture"
+description = "Side-by-side proposed trust boundaries, desktop intelligence, Pi 1/Pi 2 roles and evidence custody. Not a live device-status display."
+logical_id = "6e2c42d4-42d7-495a-a091-5753e4cc1939"
+content_hash = "sha256:6ab389ceae984e20656ea97a7c32959922518ada48b17414c8865053e9f8bb72"
+size = 247911
+mtime_ms = 1793759605546
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6e2c42d4-42d7-495a-a091-5753e4cc1939/b58092d8-4abf-4d62-adae-3095deea10da"
+storage_version_token = "1793759665797338"
+content_type = "image/png"
+
+[[outputs]]
+id = "5f3o6kZN__Ndqpnq7ME6J"
+uri = "file://generated-artifacts/gp-enterprise-deployment/guardian-posse-deployment-brief.html"
+type = "html"
+title = "Guardian Posse — enterprise deployment and cost analysis"
+description = "Five deployment scenarios, interactive first-year cost comparison, three-year subtotals, enterprise AI terms, governance evidence flow, acceptance checks and official sources. GP suite and applicable local-model quotes remain additional."
+logical_id = "e90f154f-9d02-492a-a13e-50c7108e4f01"
+content_hash = "sha256:c191bddaefcf8a4422ffee8785fb6d0ab08c54e7294bb4209b20a25d220d6f81"
+size = 38751
+mtime_ms = 1793759470490
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e90f154f-9d02-492a-a13e-50c7108e4f01/4ea75d71-3111-4049-b3ad-ccbaa95bcceb"
+storage_version_token = "1793759666402668"
+content_type = "text/html"
