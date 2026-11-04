@@ -68,6 +68,49 @@ Pi 2 refuses unknown options and inline API keys. Use its protected key-file
 option or existing hidden prompt. This intentionally retires `--api-key=...`.
 Reinstallation requires a separately approved maintenance/recovery window.
 
+## Telemetry live-feed acceptance
+
+The `/pi-telemetry` page keeps connected and local identity scopes separate.
+The connected view uses an authenticated SSE feed with a 20-second startup
+deadline, a 45-second idle deadline, reconnect attempts, and owner-scoped packet
+history reloads after reconnect. Snapshot polling continues every 30 seconds.
+An open transport does not prove that a Pi is reporting or its receipts verify.
+
+On the installed Mac Hub, the platform-authenticated view reads only
+`/api/telemetry/hub-local/signed-fleet/mine`; it needs no cloud or Clerk
+connection. Reads run every 10 seconds, time out after 15 seconds and do not
+overlap. The session feed retains at most 50 distinct receipt observations,
+separated by owner and Hub identity. It samples the latest receipt per node:
+intermediate receipts may be absent, so it is not the complete audit journal.
+An outage marks current reporting unknown; retained observations are historical.
+
+Acceptance must be performed on the existing Hub and both existing Pis:
+
+1. Preserve their configured Hub address, role, keys and receipt journals.
+   Use the read-only runtime observers already listed in this handoff; do not
+   reinstall, re-enroll or issue a new identity simply to make a dashboard green.
+2. On the local Hub, sign in with the existing local identity and open
+   `/pi-telemetry`. Confirm the displayed Hub identity and intended owner scope.
+3. Observe separate fresh, Hub-accepted receipts for Sovereign Pi 1 and
+   pentesting Pi 2. Record the actual node/key IDs, receipt hashes, issue/receive/
+   verify times and signed roles. A label, ticket or shared-bearer heartbeat
+   alone cannot satisfy signed-receipt acceptance.
+4. With the local LAN retained and cloud access disconnected, observe new
+   receipt hashes from both Pis and refresh the page. The feed must continue
+   using the local database and identity. Do not infer strict-air-gap acceptance
+   merely from a disconnected cloud connection.
+5. In an approved observation window, stop or disconnect one sender. Its
+   previously retained entries must remain historical; reporting must age out
+   within the disclosed 150-second freshness window. Restore the existing
+   sender and confirm a new accepted receipt without duplicating its identity.
+6. For the connected view, interrupt only the browser transport and restore it.
+   Confirm history reloads and no receipt is counted twice in the visible feed.
+   An empty or inaccessible owner scope is unknown, never evidence of a healthy
+   fleet or permission to adopt another owner's records.
+
+Source tests and simulated streams qualify the implementation only. They do
+not establish live Mac/Pi reporting, network placement or installed enforcement.
+
 ## Connection contract
 
 For the **fleet agent**, supply the issuing Hub's reachable upstream base:

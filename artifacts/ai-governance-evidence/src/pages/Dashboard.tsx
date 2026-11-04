@@ -10,6 +10,7 @@ import {
 import { buildPoamWorkbook, downloadPoamWorkbook, type PoamRow } from '@/lib/poamXlsx';
 import { apiHeaders, getApiBase } from '@/lib/api';
 import { Link } from 'wouter';
+import { CatalogAuthorityRecovery } from '@/components/CatalogAuthorityRecovery';
 import { parsePostureResponse, type PostureData, type ControlFamily, type OpenPoam } from '@/lib/postureResponse';
 
 // ── Fetcher ───────────────────────────────────────────────────────────────────
@@ -488,6 +489,7 @@ export default function Dashboard() {
           <div className="bg-card border border-yellow-500/30 rounded-lg p-6">
             <h2 className="font-semibold text-foreground">Catalog authority unavailable</h2>
             <p className="mt-2 text-sm text-muted-foreground">{data.catalog.sourceAuthority.reason ?? 'No score is available until the official baseline is registered and re-verifiable.'}</p>
+            <CatalogAuthorityRecovery isAdmin={isAdmin === true} onReverified={() => queryClient.invalidateQueries({ queryKey: ['otcomply-posture'] })} />
             <p className="mt-2 text-xs text-muted-foreground">Phase II is suspended July 13 2026. Phase I self-assessment remains. This is not certification.</p>
           </div>
         </div>

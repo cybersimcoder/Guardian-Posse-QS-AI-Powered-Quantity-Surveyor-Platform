@@ -69,7 +69,7 @@ describe("signed Pi receipt retry reconciliation", () => {
     const response = await fetch(`${baseUrl}/api/telemetry/stream`, {
       headers: { "x-test-clerk-user": userId },
     });
-    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("cache-control")).toBe("private, no-store, no-transform");
     if (!response.body) throw new Error("SSE response body unavailable");
     const reader = response.body.getReader();
     const connected = await reader.read();

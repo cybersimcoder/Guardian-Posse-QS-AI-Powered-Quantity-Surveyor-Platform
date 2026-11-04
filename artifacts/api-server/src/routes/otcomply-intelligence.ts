@@ -60,7 +60,7 @@ import {
 import { eq, and as dbAnd, desc, isNull } from "drizzle-orm";
 import { getRun as getLegalVerifyRun } from "../services/legalVerifyLedger.js";
 import { refreshAcceptedProposalStatuses } from "../services/nuclearEvidenceBroker.js";
-import { CMMC_L2_REV2_FRAMEWORK_KEY, CMMC_L2_REV2_VERSION, isCmmcL2PostureAuthoritative, loadPilotComplianceRows } from "./compliance-foundation.js";
+import { CMMC_L2_REV2_FRAMEWORK_KEY, CMMC_L2_REV2_VERSION, isCmmcL2PostureAuthoritative, cmmcL2PostureAuthorityFailure, loadPilotComplianceRows } from "./compliance-foundation.js";
 import { CMMC_L2_REV2_CANONICAL_IDENTIFIERS } from "../services/cmmcL2SourceCustody.js";
 
 const router = Router();
@@ -1256,7 +1256,9 @@ router.get("/posture", requireAuth, async (req: Request, res: Response) => {
     const catalogAuthority = {
       authoritative: officialBaseline, current: officialBaseline,
       frameworkVersion: authoritativeVersion?.version ?? null, sourceUri: authoritativeVersion?.sourceUri ?? null,
-      reason: officialBaseline ? null : "The exact CMMC L2 Rev2 source-custody identity, two immutable NIST sources, approved 110-control catalog, and recent reverification are required.",
+      reason: officialBaseline ? null : authoritativeVersion
+        ? cmmcL2PostureAuthorityFailure(authoritativeVersion, authoritativeSources, authoritativeRequirements)
+        : "The official CMMC L2 Rev2 catalog has not been registered. Retain the fixed official sources and obtain authorized catalog approval.",
     };
     if (!officialBaseline) {
       res.json({
@@ -1264,8 +1266,7 @@ router.get("/posture", requireAuth, async (req: Request, res: Response) => {
         assessmentLabel: "Evidence-backed self-assessment", selection: { projectId, pilotId, selectionRequired: !pilot },
         available: { projects: projects.map(p => ({ id: p.id, name: p.name })), pilots },
         catalog: { framework: "CMMC Level 2 / NIST SP 800-171 Rev. 2", controlCount: null,
-          sourceAuthority: { ...catalogAuthority, authoritative: false, current: false,
-            reason: authoritativeVersion ? "The authoritative version does not contain the exact official 110 AVAILABLE requirements baseline." : catalogAuthority.reason } },
+          sourceAuthority: { ...catalogAuthority, authoritative: false, current: false } },
         boundary: pilot ? { systemName: pilot.systemName, systemBoundary: pilot.systemBoundary } : null,
         score: null, stateCounts: null, families: [], poams: { active: 0, overdue: 0, open: [], closedCount: 0 },
         readyForAssessment: false,

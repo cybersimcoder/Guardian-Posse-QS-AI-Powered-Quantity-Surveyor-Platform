@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { LocalHubFleetView } from "../LocalHubFleetView";
 vi.mock("../LocalLanDiscoveryPanel", () => ({
   LocalLanDiscoveryPanel: () => <section aria-label="Local discovery and registration review">Local discovery</section>,
@@ -17,14 +17,14 @@ function snapshot() {
       payload: { health: { cpuPct: 10 } } }] };
 }
 beforeEach(() => { auth.userId = "owner-a"; auth.isSignedIn = true; auth.apiSessionStatus = "ready"; });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 describe("existing local fleet-page data", () => {
   it("reads only the local owner-scoped API with authenticated headers", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot() });
     vi.stubGlobal("fetch", fetchMock);
     render(<LocalHubFleetView />);
     expect(await screen.findByText("reporting")).toBeTruthy();
-    expect(screen.getByText(/pi1-test/)).toBeTruthy();
+    expect(screen.getAllByText(/pi1-test/).length).toBeGreaterThan(0);
     expect(fetchMock).toHaveBeenCalledWith("/api-server/api/telemetry/hub-local/signed-fleet/mine", expect.objectContaining({
       headers: { Authorization: "Bearer test-session" },
     }));
@@ -57,6 +57,33 @@ describe("existing local fleet-page data", () => {
     expect(screen.getByRole("heading", { name: "Hub-received Pi fleet", level: 2 })).toBeTruthy();
     expect(screen.queryByText("Local discovery")).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+  it("refreshes the offline feed locally every ten seconds without duplicate observations", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot() });
+    vi.stubGlobal("fetch", fetchMock);
+    await act(async () => { render(<LocalHubFleetView />); });
+    expect(screen.getByRole("log").children).toHaveLength(1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole("log").children).toHaveLength(1);
+    expect(fetchMock.mock.calls.every(([url]) => String(url).startsWith("/api-server/api/telemetry/hub-local/"))).toBe(true);
+  });
+  it("times out a stalled local read and retries without overlapping requests", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn().mockImplementationOnce((_url, init) => new Promise((_resolve, reject) => {
+      init.signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+    })).mockResolvedValue({ ok: true, json: async () => snapshot() });
+    vi.stubGlobal("fetch", fetchMock);
+    await act(async () => { render(<LocalHubFleetView />); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+    expect(screen.getByRole("alert").textContent).toContain("timed out");
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByText("reporting")).toBeTruthy();
   });
   it("drops the prior account's nodes on account switch or logout", async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => snapshot() })

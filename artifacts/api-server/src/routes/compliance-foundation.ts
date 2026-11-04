@@ -90,10 +90,18 @@ export function isCmmcL2PostureAuthoritative(version: {
   version: string; sourceSha256: string | null;
 }, sources: Array<{ sourceKey: string; sourceUri: string; sha256: string; objectGeneration: string }>,
 requirements: Array<{ controlKey: string; catalogDepth: string }>, now = Date.now()): boolean {
-  return version.frameworkKey === CMMC_L2_REV2_FRAMEWORK_KEY && version.version === CMMC_L2_REV2_VERSION &&
+  return cmmcL2PostureAuthorityFailure(version, sources, requirements, now) === null;
+}
+
+export function cmmcL2PostureAuthorityFailure(
+  version: Parameters<typeof isCmmcL2PostureAuthoritative>[0],
+  sources: Parameters<typeof isCmmcL2PostureAuthoritative>[1],
+  requirements: Parameters<typeof isCmmcL2PostureAuthoritative>[2],
+  now = Date.now(),
+): string | null {
+  const catalogAndCustodyValid = version.frameworkKey === CMMC_L2_REV2_FRAMEWORK_KEY && version.version === CMMC_L2_REV2_VERSION &&
     version.publisher === CMMC_L2_REV2_PUBLISHER && version.sourceUri === CMMC_L2_REV2_ROOT_URI && version.availability === "AVAILABLE" &&
     version.authoritativeLocalSource && !!version.approvedAt &&
-    hasRecentCmmcReverification(version.lastReverifiedAt, now) &&
     sources.length === CMMC_L2_REV2_SOURCES.length &&
     requirements.length === CMMC_L2_REV2_CANONICAL_IDENTIFIERS.size && new Set(requirements.map(requirement => requirement.controlKey)).size === CMMC_L2_REV2_CANONICAL_IDENTIFIERS.size &&
     requirements.every(requirement => requirement.catalogDepth === "AVAILABLE" && CMMC_L2_REV2_CANONICAL_IDENTIFIERS.has(requirement.controlKey)) &&
@@ -101,6 +109,10 @@ requirements: Array<{ controlKey: string; catalogDepth: string }>, now = Date.no
     CMMC_L2_REV2_SOURCES.every(source => sources.some(stored =>
       stored.sourceKey === source.key && stored.sourceUri === source.uri &&
       /^[a-f0-9]{64}$/.test(stored.sha256) && /^[0-9]+$/.test(stored.objectGeneration)));
+  if (!catalogAndCustodyValid) return "The exact approved 110 AVAILABLE requirements baseline and both immutable official NIST source records must match the canonical source-custody identity.";
+  if (!hasRecentCmmcReverification(version.lastReverifiedAt, now))
+    return `Official source verification is expired or unavailable (last verified: ${version.lastReverifiedAt && Number.isFinite(version.lastReverifiedAt.getTime()) ? version.lastReverifiedAt.toISOString() : "never or invalid"}). The 110-control catalog and source records are present, but the retained source bytes must be re-verified within the 30-day freshness window before scoring.`;
+  return null;
 }
 
 async function assertProject(req: any, projectId: number) {

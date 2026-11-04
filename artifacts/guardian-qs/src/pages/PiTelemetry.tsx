@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { hubFetch } from "@/lib/hubToken";
+import { consumeTelemetryStream } from "@/lib/telemetryStream";
 import { GridPiBridge } from "@/components/GridPiBridge";
 import { LocalHubFleetView } from "@/components/LocalHubFleetView";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
@@ -153,9 +154,9 @@ function requestError(resource: string, error: unknown) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function PiTelemetry() {
-  const { authSource } = useAuth();
+  const { authSource, userId, apiSessionStatus } = useAuth();
   return <>
-    {authSource === "platform" ? <LocalHubFleetView title="Live Pi Health" /> : <CloudPiTelemetry />}
+    {authSource === "platform" ? <LocalHubFleetView title="Live Pi Health" /> : <CloudPiTelemetry key={`${userId}:${apiSessionStatus}`} />}
     <GridPiBridge />
   </>;
 }
@@ -242,57 +243,40 @@ function CloudPiTelemetry() {
       setSseStatus("connecting");
       setSseError(null);
       try {
-        const response = await hubFetch(`${api}/api/telemetry/stream`, {
-          credentials: "include",
+        await consumeTelemetryStream({
           signal: controller.signal,
-        }, userId);
-        if (!response.ok) throw new Error(`Telemetry stream HTTP ${response.status}`);
-        if (!response.body) throw new Error("Telemetry stream response has no event body");
-        setSseStatus("connected");
-        setStreamLastConnected(new Date().toISOString());
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        while (!controller.signal.aborted) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const events = buffer.split("\n\n");
-          buffer = events.pop() ?? "";
-          for (const event of events) {
-            const data = event
-              .split("\n")
-              .filter((line) => line.startsWith("data:"))
-              .map((line) => line.slice(5).trim())
-              .join("\n");
-            if (!data) continue;
-            try {
-              const msg = JSON.parse(data);
+          request: signal => hubFetch(`${api}/api/telemetry/stream`, { credentials: "include", signal }, userId),
+          onConnected: () => {
+            setSseStatus("connected");
+            setStreamLastConnected(new Date().toISOString());
+            void fetchNodes(); void fetchPackets();
+          },
+          onMessage: msg => {
               if (msg.type === "node-heartbeat") {
                 void fetchNodes();
-                continue;
+                return;
               }
-              if (msg.type !== "packet") continue;
+              if (msg.type !== "packet" || typeof msg.id !== "number" || typeof msg.nodeId !== "string" ||
+                  (typeof msg.epochSeq !== "number" && typeof msg.epochSeq !== "string") ||
+                  typeof msg.receivedAt !== "string" || !Number.isFinite(Date.parse(msg.receivedAt))) return;
+              const verification = msg.verification as { status?: string; reason?: string; keyId?: string; verifiedAt?: string } | undefined;
               const pkt: TelemetryPacket = {
                 id: msg.id,
                 node_id: msg.nodeId,
                 epoch_seq: msg.epochSeq,
-                payload: msg.payload ?? {},
-                crta_hash: msg.crtaHash ?? "",
-                verified: msg.verification?.status === "verified",
-                crypto_status: msg.verification?.status ?? "legacy",
-                crypto_error: msg.verification?.reason ?? null,
-                key_id: msg.verification?.keyId ?? null,
-                verified_at: msg.verification?.verifiedAt ?? null,
-                received_at: msg.receivedAt ?? new Date().toISOString(),
+                payload: msg.payload && typeof msg.payload === "object" && !Array.isArray(msg.payload) ? msg.payload as Record<string, unknown> : {},
+                crta_hash: typeof msg.crtaHash === "string" ? msg.crtaHash : "",
+                verified: verification?.status === "verified",
+                crypto_status: verification?.status === "verified" ? "verified" : verification?.status === "failed" ? "failed" : "legacy",
+                crypto_error: verification?.reason ?? null,
+                key_id: verification?.keyId ?? null,
+                verified_at: verification?.verifiedAt ?? null,
+                received_at: msg.receivedAt,
               };
-              setLivePackets(prev => [pkt, ...prev].slice(0, 50));
-              fetchNodes();
-            } catch { /* ignore malformed event */ }
-          }
-        }
-        if (!controller.signal.aborted) throw new Error("Telemetry stream ended unexpectedly");
+              setLivePackets(prev => [pkt, ...prev.filter(item => item.id !== pkt.id)].slice(0, 50));
+              void fetchNodes();
+          },
+        });
       } catch (error) {
         if (!controller.signal.aborted) {
           setSseStatus("disconnected");
@@ -308,7 +292,7 @@ function CloudPiTelemetry() {
       if (reconnectTimer !== undefined) window.clearTimeout(reconnectTimer);
       setSseStatus("disconnected");
     };
-  }, [api, apiSessionStatus, fetchNodes, isLoaded, isSignedIn, userId]);
+  }, [api, apiSessionStatus, fetchNodes, fetchPackets, isLoaded, isSignedIn, userId]);
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn || apiSessionStatus !== "ready") return;
@@ -402,9 +386,10 @@ function CloudPiTelemetry() {
     freshAt(pi2LastRead, now) && freshAt(pi2Data.capturedAt, now);
   const onlineCount = nodes.filter(n => effectiveNodeStatus(n, now, !nodeStatusKnown) === "online").length;
 
+  const visibleLivePackets = sseStatus === "connected" ? livePackets : [];
   const allStream = [
-    ...(sseStatus === "connected" ? livePackets : []),
-    ...currentPackets.filter(p => !livePackets.some(l => l.id === p.id)),
+    ...visibleLivePackets,
+    ...currentPackets.filter(p => !visibleLivePackets.some(l => l.id === p.id)),
   ].slice(0, 50);
 
   return (
@@ -807,6 +792,11 @@ function CloudPiTelemetry() {
         {/* ── STREAM TAB ── */}
         {activeTab === "stream" && (
           <div className="space-y-4">
+            <p className="text-xs text-slate-400" data-testid="telemetry-stream-health">
+              Transport: {sseStatus}. Packet history refreshes every 30 seconds and after reconnection.
+              {sseError && <span role="alert" className="ml-2 text-amber-300">{sseError}</span>}
+              {" "}A connected stream does not establish that a Pi is reporting or that its receipt is verified.
+            </p>
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-mono uppercase tracking-widest text-slate-400">
                 Live Telemetry Stream {sseStatus === "connected" && <span className="text-emerald-400 ml-2">● LIVE</span>}
