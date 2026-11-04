@@ -58,7 +58,7 @@ describe("owner-bound project and file governance", () => {
     const d = response.data;
     expect(d.integrity).toBe("consistent"); expect(d.asset.reviewState).toBe("unreviewed");
     expect(d.versions[0].sha256).toBe(pfHash(canonicalPf(d.versions[0].projectSnapshot)));
-    expect(d.events[0].preimage.aiInvolvement).toBe("unknown");
+    expect(d.events[0].preimage.aiInvolvement).toBe("not_inferred_from_register_capture");
     expect(d.events[0].hash).toBe(pfHash(canonicalPf(d.events[0].preimage)));
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(JSON.stringify(d)).not.toContain(ownerId);

@@ -6,6 +6,7 @@ import {
   MAX_UPLOAD_BYTES, captureFile, describeError, exportAsset, fetchDetail, fetchRegister, fmtBytes,
   pfKeys, recaptureProject, registerProject, reviewAsset, sessionScope, verifyFile,
 } from '@/lib/projectGovernanceApi';
+import { SourceChainPanel } from '@/components/governance/SourceChainPanel';
 
 const REFRESH_MS = 30_000;
 const input = 'w-full bg-background border border-border/60 rounded px-3 py-2 text-sm focus:outline-none focus:border-primary/60';
@@ -53,8 +54,8 @@ const COVERAGE_GROUPS = [
     works: 'Owner review covers the current version and resets when a new version is captured. "Consistent" means stored checksums agree; it is unsigned and unanchored.',
     next: 'Attest each version you checked; add independent review or signing elsewhere if required.' },
   { title: 'What records do not establish',
-    works: 'Capture time is first observation, not creation time. AI involvement, compliance, correctness, certification, training consent, and enforced AI policy are not established.',
-    next: 'Cite these records as checksum history, alongside the evidence that covers those claims.' },
+    works: 'Capture time is first observation, not creation time. GP-generated and OTComply-recorded sources are traced through retained source records; standalone uploads require your own source evidence. Per-record creator and AI use are shown only when recorded. Compliance, correctness, certification, training consent, and enforced AI policy are not established.',
+    next: 'Link the QS project to see its recorded source chain; cite these records as checksum history alongside evidence for other claims.' },
 ];
 
 export default function ProjectGovernance() {
@@ -143,6 +144,11 @@ export default function ProjectGovernance() {
   const verifyVersionId = current?.id ?? '';
   const verifications = (d?.events ?? []).filter(ev => ev.type === 'file_verification' && typeof ev.preimage.match === 'boolean');
   const latestVerification = [...verifications].sort((a, b) => b.sequence - a.sequence)[0];
+  const selAsset = d?.asset;
+  const parentProject = selAsset?.kind === 'file' && selAsset.projectId ? assets.find(a => a.id === selAsset.projectId && a.kind === 'project') : undefined;
+  const platformProjectId = selAsset?.kind === 'project' ? (selAsset.sourceKind === 'qs_project' ? selAsset.sourceId : null) : (parentProject?.sourceKind === 'qs_project' ? parentProject.sourceId : null);
+  // Only a FILE version's byte digest is a valid exact-match filter; never a project snapshot hash.
+  const fileDigest = selAsset?.kind === 'file' && current?.basis === 'file_bytes' ? current.sha256 : undefined;
   const latestCurrentVerification = latestVerification && latestVerification.versionId === current?.id ? latestVerification : undefined;
 
   async function doExport() {
@@ -313,7 +319,7 @@ export default function ProjectGovernance() {
                       <ReviewBadge state={d.asset.reviewState} />
                       <span className="px-2 py-1 rounded border border-border/60 text-muted-foreground">source: {d.asset.sourceKind.replace(/_/g, ' ')}</span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground">"Consistent" means the stored checksums agree with each other &mdash; not a signature, external anchor, authorship, correctness, or compliance claim.</p>
+                    <p className="text-[11px] text-muted-foreground">"Consistent" means the stored checksums agree with each other &mdash; not a signature, external anchor, correctness, or compliance claim. Authorship is traced only through the recorded source chain below.</p>
 
                     <div className="flex flex-wrap gap-2">
                       {d.asset.kind === 'project' && d.asset.sourceKind === 'qs_project' && (
@@ -398,6 +404,8 @@ export default function ProjectGovernance() {
                           {typeof ev.preimage.decision === 'string' && <span className="text-foreground"> &middot; {ev.preimage.decision}</span>}
                         </li>))}</ol>
                     </div>
+                    {platformProjectId ? <SourceChainPanel key={`${platformProjectId}:${fileDigest ?? ''}`} projectId={platformProjectId} sha256={fileDigest} fileLabel={fileDigest ? `${d.asset.title} v${current?.number}` : undefined} />
+                      : <p className="text-[11px] text-muted-foreground" data-testid="text-source-chain-unlinked">{d.asset.kind === 'file' ? 'Standalone or unlinked upload: no recorded GP or OTComply source chain applies. Keep separate source evidence for who created it and whether AI was used.' : 'Link a QS project to view its recorded GP and OTComply source chain.'}</p>}
                     {d.limitations.length > 0 && <details className="text-[11px] text-muted-foreground"><summary className="cursor-pointer">Technical limits for this record</summary><ul className="list-disc pl-5 mt-1">{[...new Set(d.limitations)].map(l => <li key={l}>{l}</li>)}</ul></details>}
                   </>
                 )}

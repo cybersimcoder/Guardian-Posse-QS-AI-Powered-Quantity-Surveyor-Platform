@@ -5,6 +5,79 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type GovernanceSourceChainStatus = typeof GovernanceSourceChainStatus[keyof typeof GovernanceSourceChainStatus];
+
+
+export const GovernanceSourceChainStatus = {
+  available: 'available',
+  partial: 'partial',
+  unavailable: 'unavailable',
+} as const;
+
+export type GovernanceSourceChainOtcomplyBinding = typeof GovernanceSourceChainOtcomplyBinding[keyof typeof GovernanceSourceChainOtcomplyBinding];
+
+
+export const GovernanceSourceChainOtcomplyBinding = {
+  configured: 'configured',
+  not_configured: 'not_configured',
+  unavailable: 'unavailable',
+} as const;
+
+export type GovernanceSourceRecordKind = typeof GovernanceSourceRecordKind[keyof typeof GovernanceSourceRecordKind];
+
+
+export const GovernanceSourceRecordKind = {
+  report_revision: 'report_revision',
+  evidence_artifact: 'evidence_artifact',
+  governor_receipt: 'governor_receipt',
+} as const;
+
+export type GovernanceSourceRecordOrigin = typeof GovernanceSourceRecordOrigin[keyof typeof GovernanceSourceRecordOrigin];
+
+
+export const GovernanceSourceRecordOrigin = {
+  gp_generated: 'gp_generated',
+  gp_recorded: 'gp_recorded',
+  otcomply_recorded: 'otcomply_recorded',
+  uploaded: 'uploaded',
+} as const;
+
+export type GovernanceSourceRecordCustody = typeof GovernanceSourceRecordCustody[keyof typeof GovernanceSourceRecordCustody];
+
+
+export const GovernanceSourceRecordCustody = {
+  gp_retained: 'gp_retained',
+  otcomply_handoff_recorded: 'otcomply_handoff_recorded',
+  handoff_unconfirmed: 'handoff_unconfirmed',
+  governor_recorded: 'governor_recorded',
+} as const;
+
+export interface GovernanceSourceRecord {
+  id: string;
+  kind: GovernanceSourceRecordKind;
+  source: string;
+  label: string;
+  sha256: string;
+  recordedAt: string;
+  recordedBy?: string;
+  sourceRecordId?: string;
+  revision?: number;
+  origin: GovernanceSourceRecordOrigin;
+  custody: GovernanceSourceRecordCustody;
+  deliveryStatus?: string;
+}
+
+export interface GovernanceSourceChain {
+  projectId: number;
+  projectName: string;
+  scope: string;
+  status: GovernanceSourceChainStatus;
+  truncated: boolean;
+  otcomplyBinding: GovernanceSourceChainOtcomplyBinding;
+  sourceErrors: string[];
+  items: GovernanceSourceRecord[];
+}
+
 export type GovernanceContextProjectsItem = {
   id: number;
   name: string;
@@ -6787,6 +6860,17 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type GetGovernanceProvenanceParams = {
+/**
+ * @minimum 1
+ */
+projectId: number;
+/**
+ * @pattern ^[a-fA-F0-9]{64}$
+ */
+sha256?: string;
+};
 
 export type GetCybersecuritySourcesParams = {
 /**

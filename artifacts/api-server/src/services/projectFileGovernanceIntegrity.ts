@@ -12,7 +12,7 @@ export const PF_LIMITATIONS = [
   "User-initiated capture only. This register does not automatically observe every Guardian Posse app, project, file change or AI action.",
   "Direct source coverage is limited to selected, owner-authorized Guardian QS project metadata. Other projects are owner-registered records.",
   "File bytes are hashed by the server in memory and discarded. The owner must retain the original and resubmit it for later comparison. File names and metadata are retained.",
-  "Capture time is first observation, not proof of original creation time. AI involvement and prior activity remain unknown.",
+  "Register capture time is observation time. GP-generated and OTComply source provenance can be traced through retained source records and exact document digests; standalone uploads need source records. Creator, creation time, and AI involvement are established only where the source records them.",
   "Owner reviews are not independent assessments. Hash chains are unsigned, unanchored consistency checks, not proof against a privileged database rewrite.",
   "No CMMC catalog is needed. Records do not establish compliance, correctness, certification, model training consent or enforced AI execution policy.",
 ];

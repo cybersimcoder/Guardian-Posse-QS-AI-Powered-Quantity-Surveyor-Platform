@@ -8,6 +8,40 @@
 import * as zod from 'zod';
 
 
+
+export const getGovernanceProvenanceQuerySha256RegExp = new RegExp('^[a-fA-F0-9]{64}$');
+
+
+export const GetGovernanceProvenanceQueryParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1),
+  "sha256": zod.coerce.string().regex(getGovernanceProvenanceQuerySha256RegExp).optional()
+})
+
+export const GetGovernanceProvenanceResponse = zod.object({
+  "projectId": zod.int(),
+  "projectName": zod.string(),
+  "scope": zod.string(),
+  "status": zod.enum(['available', 'partial', 'unavailable']),
+  "truncated": zod.boolean(),
+  "otcomplyBinding": zod.enum(['configured', 'not_configured', 'unavailable']),
+  "sourceErrors": zod.array(zod.string()),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['report_revision', 'evidence_artifact', 'governor_receipt']),
+  "source": zod.string(),
+  "label": zod.string(),
+  "sha256": zod.string(),
+  "recordedAt": zod.string(),
+  "recordedBy": zod.string().optional(),
+  "sourceRecordId": zod.string().optional(),
+  "revision": zod.int().optional(),
+  "origin": zod.enum(['gp_generated', 'gp_recorded', 'otcomply_recorded', 'uploaded']),
+  "custody": zod.enum(['gp_retained', 'otcomply_handoff_recorded', 'handoff_unconfirmed', 'governor_recorded']),
+  "deliveryStatus": zod.string().optional()
+}))
+})
+
+
 export const GetGovernanceContextResponse = zod.object({
   "projects": zod.array(zod.object({
   "id": zod.int(),

@@ -149,3 +149,5 @@
 - [Artifact namespace migration](artifact-namespace-migration.md) — preserve immutable registry IDs; stop the old managed listener before moving its directory.
 - [Full Hub source completeness](full-hub-source-completeness.md) — independently build every installed app; public generator inputs and root configuration belong in source exports.
 - [Printed authority checklist](printed-authority-checklist.md) — signed paper is the SOW human-authority record; machine seals enforce its exact scope, not another signature requirement.
+- [Document source provenance](document-source-provenance.md) — GP/OTComply records support known origin; do not blanket-classify tool-produced documents as unknown authorship.
+- [Frontend test contention](frontend-test-worker-contention.md) — bound worker fan-out under many running artifacts; distinguish import timeouts from failed assertions.

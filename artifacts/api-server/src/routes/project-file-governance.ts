@@ -86,7 +86,7 @@ async function capture(tx: Tx, asset: Asset, bytes: Buffer, basis: string, snaps
     byteSize: bytes.length, basis, capturedAt: new Date(), projectSnapshot: snapshot };
   await tx.insert(versions).values(version);
   await appendEvent(tx, asset, version.id, "capture", { sha256, byteSize: bytes.length, number: version.number, basis,
-    provenance: "first_observed_or_recaptured", aiInvolvement: "unknown" }, version.capturedAt);
+    provenance: "first_observed_or_recaptured", aiInvolvement: "not_inferred_from_register_capture" }, version.capturedAt);
 }
 async function sourceProject(tx: Tx | typeof db, req: Request, id: number) {
   const [project] = await tx.select({ id: projectsTable.id, title: projectsTable.name, status: projectsTable.status,

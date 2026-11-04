@@ -48,6 +48,30 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /governance/provenance:
+    get:
+      operationId: getGovernanceProvenance
+      tags: [governance]
+      parameters:
+        - in: query
+          name: projectId
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - in: query
+          name: sha256
+          schema: { type: string, pattern: "^[a-fA-F0-9]{64}$" }
+      responses:
+        "200":
+          description: Owner-scoped recorded source chain, not inferred authorship.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GovernanceSourceChain" }
+        "401":
+          description: Authentication required.
+        "403":
+          description: Verified cloud identity required.
+        "404":
+          description: Project unavailable.
   /governance-context:
     get:
       operationId: getGovernanceContext
@@ -5955,6 +5979,42 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    GovernanceSourceChain:
+      type: object
+      required: [projectId, projectName, status, items, sourceErrors, truncated, otcomplyBinding, scope]
+      properties:
+        projectId: { type: integer }
+        projectName: { type: string }
+        scope: { type: string }
+        status: { type: string, enum: [available, partial, unavailable] }
+        truncated: { type: boolean }
+        otcomplyBinding: { type: string, enum: [configured, not_configured, unavailable] }
+        sourceErrors:
+          type: array
+          items: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/GovernanceSourceRecord" }
+    GovernanceSourceRecord:
+      type: object
+      required: [id, kind, source, label, sha256, recordedAt, origin, custody]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [report_revision, evidence_artifact, governor_receipt] }
+        source: { type: string }
+        label: { type: string }
+        sha256: { type: string }
+        recordedAt: { type: string }
+        recordedBy: { type: string }
+        sourceRecordId: { type: string }
+        revision: { type: integer }
+        origin:
+          type: string
+          enum: [gp_generated, gp_recorded, otcomply_recorded, uploaded]
+        custody:
+          type: string
+          enum: [gp_retained, otcomply_handoff_recorded, handoff_unconfirmed, governor_recorded]
+        deliveryStatus: { type: string }
     GovernanceContext:
       type: object
       required: [projects, approvers, actorEmail, canApprove, templateSet]

@@ -139,6 +139,7 @@ import type {
   GetCrmAuditTrailParams,
   GetCrmCandidateRelationshipParams,
   GetCybersecuritySourcesParams,
+  GetGovernanceProvenanceParams,
   GetLocalGovernorEvidenceParams,
   GetLocalHubLearningCensus200,
   GetLocalHubLearningPacks200,
@@ -167,6 +168,7 @@ import type {
   GovernanceReportWorkspaceDetail,
   GovernanceReportWorkspaceInput,
   GovernanceReportWorkspaceUpdate,
+  GovernanceSourceChain,
   GrokDraftResult,
   GuardianGovernorApprovalEnvelope,
   GuardianGovernorApprovalInput,
@@ -347,6 +349,84 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetGovernanceProvenanceUrl = (params: GetGovernanceProvenanceParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/governance/provenance?${stringifiedParams}` : `/api/governance/provenance`
+}
+
+export const getGovernanceProvenance = async (params: GetGovernanceProvenanceParams, options?: Parameters<typeof customFetch>[1]): Promise<GovernanceSourceChain> => {
+
+  return customFetch<GovernanceSourceChain>(getGetGovernanceProvenanceUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGovernanceProvenanceQueryKey = (params?: GetGovernanceProvenanceParams,) => {
+    return [
+    `/api/governance/provenance`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetGovernanceProvenanceQueryOptions = <TData = Awaited<ReturnType<typeof getGovernanceProvenance>>, TError = ErrorType<void>>(params: GetGovernanceProvenanceParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGovernanceProvenance>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGovernanceProvenanceQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGovernanceProvenance>>> = ({ signal }) => getGovernanceProvenance(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGovernanceProvenance>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetGovernanceProvenanceQueryResult = NonNullable<Awaited<ReturnType<typeof getGovernanceProvenance>>>
+export type GetGovernanceProvenanceQueryError = ErrorType<void>
+
+
+
+export function useGetGovernanceProvenance<TData = Awaited<ReturnType<typeof getGovernanceProvenance>>, TError = ErrorType<void>>(
+ params: GetGovernanceProvenanceParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGovernanceProvenance>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetGovernanceProvenanceQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetGovernanceContextUrl = () => {
 

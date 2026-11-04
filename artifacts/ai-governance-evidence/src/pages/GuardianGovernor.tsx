@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GovernorSetupDialog } from '@/components/governor/GovernorSetupDialog';
 import { GovernorReadinessPanel } from '@/components/governor/GovernorReadinessPanel';
 import { assessReadiness, toolSpec } from '@/lib/governorSetup';
+import { SourceChainPanel } from '@/components/governance/SourceChainPanel';
 import { TaskScopePolicyFields, TaskResourcePolicySummary } from '@/components/governor/TaskScopePolicyFields';
 
 import {
@@ -425,6 +426,8 @@ export default function GuardianGovernor() {
             sourcesLoading={sourcesLoading} sourcesError={sourcesError} sourcesFetching={sourcesFetching}
             onRetrySources={retrySources} onReady={handleSetupReady} />
         )}
+
+        <SourceChainPanel key={projectId} projectId={projectId} />
 
         <Tabs defaultValue="runtime" className="w-full space-y-6">
           <TabsList className="bg-card/40 border border-border/50 p-1">

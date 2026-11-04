@@ -109,7 +109,7 @@ describe("ProjectGovernance page", () => {
     expect(screen.getAllByTestId("coverage-group")).toHaveLength(4);
     expect(disclosure.querySelectorAll("li")).toHaveLength(2);
     const text = screen.getByTestId("panel-coverage").textContent ?? "";
-    for (const claim of [/Nothing is observed automatically/, /AI involvement/, /unsigned and unanchored/, /independent review/, /compliance/, /Store the original yourself/]) expect(text).toMatch(claim);
+    for (const claim of [/Nothing is observed automatically/, /AI use are shown only when recorded/, /unsigned and unanchored/, /independent review/, /Compliance/, /Store the original yourself/]) expect(text).toMatch(claim);
     expect(text).not.toMatch(/in progress|coming soon|underway/i);
   });
 
