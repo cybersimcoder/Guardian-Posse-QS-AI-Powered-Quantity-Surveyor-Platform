@@ -38,7 +38,7 @@ describe("Pi enrollment boundary", () => {
     const fetchMock = setupRequests(403);
     const Page = (await import("../PiTelemetry")).default;
     render(<Page />);
-    fireEvent.click(screen.getByRole("button", { name: "Pi Enrollment" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Pi Enrollment" }));
     expect(screen.getByTestId("pi-enrollment-warning").textContent).toContain("deprecated");
     expect(screen.getByTestId("pi-enrollment-scope").textContent).toContain("no ticket issuance");
     expect(screen.getByText(/Confirm a Hub-verified enrolled-device signature/)).toBeTruthy();
@@ -58,7 +58,7 @@ describe("Pi enrollment boundary", () => {
     Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revokeObjectURL });
     const Page = (await import("../PiTelemetry")).default;
     render(<Page />);
-    fireEvent.click(screen.getByRole("button", { name: "Pi Enrollment" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Pi Enrollment" }));
     fireEvent.click(screen.getByTestId("button-download-pi-enrollment-kit"));
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("No enrollment or signature verification"));
     expect(createObjectURL).toHaveBeenCalled();

@@ -87,6 +87,7 @@ function effectiveNodeStatus(node: TelemetryNode, now: number, snapshotFailed: b
 }
 
 type TelemetryTab = "topology" | "stream" | "install" | "patents";
+const TELEMETRY_TABS = ["topology", "stream", "install", "patents"] as const;
 
 function initialTelemetryTab(): TelemetryTab {
   if (typeof window === "undefined") return "topology";
@@ -459,10 +460,24 @@ function CloudPiTelemetry() {
 
       {/* Tabs */}
       <div className="border-b border-white/10 px-6">
-        <div className="max-w-7xl mx-auto flex gap-0">
-          {(["topology", "stream", "install", "patents"] as const).map(tab => (
-            <button key={tab} onClick={() => setActiveTab(tab)}
-              className={`px-4 py-3 text-xs font-mono uppercase tracking-wider border-b-2 transition-all ${
+        <div role="tablist" aria-label="Pi telemetry views" className="max-w-7xl mx-auto flex gap-0 overflow-x-auto">
+          {TELEMETRY_TABS.map((tab, index) => (
+            <button key={tab} type="button" role="tab" id={`telemetry-tab-${tab}`}
+              aria-selected={activeTab === tab} aria-controls="telemetry-active-panel"
+              tabIndex={activeTab === tab ? 0 : -1}
+              onClick={() => setActiveTab(tab)}
+              onKeyDown={event => {
+                if (event.altKey || event.ctrlKey || event.metaKey) return;
+                const next = event.key === "ArrowRight" ? (index + 1) % TELEMETRY_TABS.length
+                  : event.key === "ArrowLeft" ? (index + TELEMETRY_TABS.length - 1) % TELEMETRY_TABS.length
+                  : event.key === "Home" ? 0 : event.key === "End" ? TELEMETRY_TABS.length - 1 : null;
+                if (next === null) return;
+                event.preventDefault();
+                const nextTab = TELEMETRY_TABS[next];
+                setActiveTab(nextTab);
+                document.getElementById(`telemetry-tab-${nextTab}`)?.focus();
+              }}
+              className={`shrink-0 whitespace-nowrap px-4 py-3 text-xs font-mono uppercase tracking-wider border-b-2 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
                 activeTab === tab
                   ? "border-primary text-primary"
                   : "border-transparent text-slate-500 hover:text-slate-300"
@@ -476,8 +491,11 @@ function CloudPiTelemetry() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-6 space-y-6">
+      <div id="telemetry-active-panel" role="tabpanel" aria-labelledby={`telemetry-tab-${activeTab}`}
+        tabIndex={0} className="max-w-7xl mx-auto px-6 py-6 space-y-6">
 
+        {activeTab === "topology" && (
+          <>
         <GlobalFleetPanel />
         <HubEdgeActivity enabled={isLoaded && isSignedIn && apiSessionStatus === "ready"} />
 
@@ -567,8 +585,6 @@ function CloudPiTelemetry() {
         </section>
 
         {/* ── TOPOLOGY TAB ── */}
-        {activeTab === "topology" && (
-          <>
             {/* Architecture diagram */}
             <div className="bg-[#0D1627]/60 border border-white/10 rounded-xl p-6">
               <h2 className="text-xs font-mono uppercase tracking-widest text-slate-400 mb-2">Configured Hub Telemetry Architecture</h2>
