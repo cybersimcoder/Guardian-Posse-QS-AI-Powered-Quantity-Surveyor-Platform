@@ -77,6 +77,7 @@ export function useContactDeals(contactId: number | null) {
     query: {
       queryKey: [...getListCrmDealsQueryKey(params), authScope(auth)],
       enabled: auth.status === "ready" && !!contactId, retry: 1,
+      staleTime: 30_000, refetchOnWindowFocus: true,
     },
   });
 }
@@ -84,7 +85,11 @@ export function useContactDeals(contactId: number | null) {
 export function useJourneyContacts() {
   const auth = useGpAuthState();
   return useListCrmContacts({}, {
-    query: { queryKey: [...getListCrmContactsQueryKey({}), authScope(auth)], enabled: auth.status === "ready", retry: 1 },
+    query: {
+      queryKey: [...getListCrmContactsQueryKey({}), authScope(auth)],
+      enabled: auth.status === "ready", retry: 1,
+      staleTime: 30_000, refetchOnWindowFocus: true,
+    },
   });
 }
 
@@ -157,7 +162,11 @@ export default function ContactJourney({ here, title = "Contact journey" }: { he
       {auth.status !== "ready" ? (
         <p className="text-xs font-mono text-muted-foreground">Waiting for an authenticated CRM session.</p>
       ) : contacts.isError ? (
-        <p role="alert" className="text-xs font-mono text-red-400 flex items-center gap-2"><AlertCircle className="w-3.5 h-3.5" /> Could not load contacts. <button className="underline" onClick={() => void contacts.refetch()}>Retry</button></p>
+        <p role="alert" className="text-xs font-mono text-red-400 flex items-center gap-2"><AlertCircle className="w-3.5 h-3.5" /> Could not load contacts{contacts.error && typeof contacts.error === "object" && "status" in contacts.error ? ` (HTTP ${contacts.error.status})` : ""}. <button className="underline" onClick={() => void contacts.refetch()}>Retry</button></p>
+      ) : contacts.isLoading ? (
+        <p className="text-xs font-mono text-muted-foreground">Loading live CRM contacts…</p>
+      ) : !contacts.data?.length ? (
+        <p className="text-xs text-muted-foreground">No contacts are saved in this CRM environment. <Link className="text-primary underline" href="/contacts">Open Contacts</Link> to add or import them.</p>
       ) : !contactId ? (
         <p className="text-xs text-muted-foreground">Pick a contact to follow them from lead to finalized opportunity. The selection is kept in the page link.</p>
       ) : contacts.isLoading ? (

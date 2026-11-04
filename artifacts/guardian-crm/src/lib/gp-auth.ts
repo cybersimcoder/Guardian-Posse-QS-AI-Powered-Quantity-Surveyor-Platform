@@ -10,6 +10,7 @@ export const GP_SESSION_TOKEN_KEY = "gp_session_token";
 const LEGACY_TOKEN_KEY = "gp_token";
 const MAX_EXCHANGE_ATTEMPTS = 3;
 const MAX_RETRY_DELAY_MS = 30_000;
+const MAX_BROWSER_TIMEOUT_MS = 2_147_483_647;
 export const CRM_IDENTITY_BOOTSTRAP_TIMEOUT_MS = 15_000;
 
 export type GpAuthStatus = "loading" | "ready" | "signed-out" | "error";
@@ -155,8 +156,20 @@ function markReady(token: string, subject: string) {
   publish({ status: "ready", subject, token, error: null, retryAt: null });
   const expiry = tokenExpiryMs(token);
   if (expiry != null) {
-    // Renew shortly before expiration so consumers never knowingly use an expired JWT.
-    expiryTimer = setTimeout(() => { void exchangeClerkSession(subject, true); }, Math.max(0, expiry - Date.now() - 30_000));
+    // A 30-day API session exceeds the browser's ~24.8-day timer limit.
+    // Long waits are checkpoints, not early exchanges of still-fresh tokens.
+    const sessionGeneration = generation;
+    const schedule = () => {
+      const remaining = Math.max(0, expiry - Date.now() - 30_000);
+      expiryTimer = setTimeout(() => {
+        expiryTimer = null;
+        if (generation !== sessionGeneration || !clerkMode || !clerkIdentityLoaded ||
+          state.status !== "ready" || state.subject !== subject || state.token !== token) return;
+        if (expiry - Date.now() - 30_000 > 0) schedule();
+        else void exchangeClerkSession(subject, true);
+      }, Math.min(remaining, MAX_BROWSER_TIMEOUT_MS));
+    };
+    schedule();
   }
 }
 

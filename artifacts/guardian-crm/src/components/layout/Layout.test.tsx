@@ -97,8 +97,8 @@ describe('Layout component responsive behavior', () => {
 
     expect(Array.from(nav.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
       '/',
-      '/convention', '/leads', '/contacts', '/candidates', '/clients',
-      '/meetings', '/follow-ups', '/sales-ai', '/offline-recruiting', '/deals', '/pipeline', '/projects',
+      '/convention', '/leads', '/contacts', '/clients',
+      '/meetings', '/sales-ai', '/deals', '/pipeline', '/projects',
       '/doc-intelligence', '/work-orders',
       '/communications', '/secure-comms',
       '/platform-alignment',
@@ -116,7 +116,7 @@ describe('Layout component responsive behavior', () => {
 
   it('keeps GP Platform Sync but removes the screenshot links and Activities', async () => {
     renderLayout();
-    const removed = ['Agent Comms', 'Recruiting Moderation', 'Pi Node Status', 'SovereignPi Fleet', 'Activities', 'CM Standards', 'CM Process Guide'];
+    const removed = ['Agent Comms', 'Recruiting Moderation', 'Pi Node Status', 'SovereignPi Fleet', 'Activities', 'CM Standards', 'CM Process Guide', 'Candidates', 'Follow-ups', 'Offline Recruiting'];
     for (const name of removed) {
       expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
     }

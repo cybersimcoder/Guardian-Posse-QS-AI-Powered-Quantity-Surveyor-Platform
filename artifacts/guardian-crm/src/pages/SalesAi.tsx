@@ -13,6 +13,7 @@ import {
 import { Link } from "wouter";
 import { SalesEnclaveIntake } from "@/components/cui/EnclaveOperations";
 import ContactJourney from "@/components/ContactJourney";
+import LiveSalesExample from "@/components/LiveSalesExample";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function djb2(s: string): number {
@@ -429,6 +430,7 @@ export default function SalesAi() {
           <Link href="/strategy-import-review" data-testid="link-sales-strategy-review" className="inline-flex items-center gap-2 text-sm text-primary hover:underline">
             Review prepared contact strategy import (read-only) <ArrowRight className="w-4 h-4" />
           </Link>
+          <LiveSalesExample />
         </div>
       </section>
 

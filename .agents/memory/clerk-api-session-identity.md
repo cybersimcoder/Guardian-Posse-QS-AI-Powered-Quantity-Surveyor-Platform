@@ -15,6 +15,9 @@ timers do not necessarily reproduce that limit.
 clamping, session retention, and eventual renewal near expiry. Preserve server
 verification and account-change cancellation rather than shortening authority
 checks or bypassing the gate.
+Qualify each app's session lifecycle independently: fixing one app does not
+establish safe timer behavior in sibling apps that exchange the same long-lived
+API credentials.
 
 The user confirmed that preview sign-in worked after bounded renewal was
 introduced on 2026-11-03. This confirms that browser recovery, not that a

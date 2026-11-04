@@ -20,7 +20,6 @@ import {
   ShieldCheck,
   ClipboardList,
   Mail,
-  FileText,
   Video,
   TrendingUp,
   Brain,
@@ -30,8 +29,6 @@ import {
   FolderOpen,
   MapPin,
   Menu,
-  UserCheck,
-  BellRing,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useState, useEffect } from "react";
@@ -50,7 +47,6 @@ const navigationGroups = [
       { name: "Convention Tracker", href: "/convention", icon: MapPin },
       { name: "Lead Pipeline", href: "/leads", icon: TrendingUp },
       { name: "Contacts", href: "/contacts", icon: Users },
-      { name: "Candidates", href: "/candidates", icon: UserCheck, description: "Bridged recruiting lifecycle" },
       { name: "Clients", href: "/clients", icon: Building2 },
     ],
   },
@@ -60,9 +56,7 @@ const navigationGroups = [
     purpose: "Do the work and manage operations",
     items: [
       { name: "Meetings", href: "/meetings", icon: Video },
-      { name: "Follow-ups", href: "/follow-ups", icon: BellRing, description: "In-app reminders from confirmed outreach" },
       { name: "Sales AI", href: "/sales-ai", icon: Brain, description: "Governed sales-note intake" },
-      { name: "Offline Recruiting", href: "/offline-recruiting", icon: FileText, description: "Local resume, match and draft review" },
       { name: "Deals", href: "/deals", icon: Briefcase },
       { name: "Pipeline", href: "/pipeline", icon: Kanban },
       { name: "Projects", href: "/projects", icon: FolderOpen },
