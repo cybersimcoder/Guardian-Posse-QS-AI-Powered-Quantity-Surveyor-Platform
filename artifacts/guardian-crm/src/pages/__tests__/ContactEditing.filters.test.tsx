@@ -85,7 +85,8 @@ describe("contact editor", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Edit contact" }));
     const editor = within(screen.getByRole("dialog"));
     expect(editor.getByLabelText("Phone")).toHaveValue("555-0100");
-    expect(editor.getByLabelText("Tags (one per line)")).toHaveValue("Convention contact\nReview, carefully");
+    expect(editor.getByRole("button", { name: "Remove tag Convention contact" })).toBeInTheDocument();
+    expect(editor.getByRole("button", { name: "Remove tag Review, carefully" })).toBeInTheDocument();
     fireEvent.change(editor.getByLabelText("First name"), { target: { value: "Alicia" } });
     fireEvent.change(editor.getByLabelText("Phone"), { target: { value: "555-0199" } });
     fireEvent.click(editor.getByRole("button", { name: "Save changes" }));
@@ -112,8 +113,9 @@ describe("contact editor", () => {
   it("clears optional fields and tags explicitly", async () => {
     const state = setup();
     fireEvent.click(await screen.findByRole("button", { name: "Edit contact" }));
-    for (const label of ["Email", "Phone", "Notes", "Tags (one per line)"])
+    for (const label of ["Email", "Phone", "Notes"])
       fireEvent.change(screen.getByLabelText(label), { target: { value: "" } });
+    fireEvent.click(within(screen.getByRole("dialog")).getByTestId("button-clear-tags"));
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(state.patches).toEqual([{ email: "", phone: "", notes: "", tags: [] }]));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -138,9 +140,15 @@ describe("contact editor", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Edit contact" }));
     for (const [label, value] of [
       ["Company", "Updated Utility"], ["Job title", "Director"], ["Email", "updated@example.test"],
-      ["Stage", "qualified"], ["CMMC posture", "l1"], ["Tags (one per line)", "New tag\nSecond tag"],
+      ["Stage", "qualified"], ["CMMC posture", "l1"],
       ["Notes", "Updated operator notes"],
     ]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    const editor = within(screen.getByRole("dialog"));
+    fireEvent.click(editor.getByTestId("button-clear-tags"));
+    for (const tag of ["New tag", "Second tag"]) {
+      fireEvent.change(editor.getByTestId("input-tag"), { target: { value: tag } });
+      fireEvent.keyDown(editor.getByTestId("input-tag"), { key: "Enter" });
+    }
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(state.patches[0]).toMatchObject({

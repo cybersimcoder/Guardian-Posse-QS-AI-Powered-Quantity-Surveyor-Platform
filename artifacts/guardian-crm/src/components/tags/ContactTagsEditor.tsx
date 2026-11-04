@@ -29,6 +29,7 @@ function Editor({ contactId, scope, label }: { contactId: number; scope: string;
 
   const serverTags = contact.data?.tags;
   const dirty = draft !== null && !same(draft, baseline.current);
+  const conflict = dirty && serverTags !== undefined && !same(serverTags, baseline.current);
   useEffect(() => {
     // Adopt background refreshes only when the operator has no edits in progress.
     if (!serverTags) return;
@@ -43,6 +44,7 @@ function Editor({ contactId, scope, label }: { contactId: number; scope: string;
     return <div role="alert" className="text-xs text-red-400 font-mono" data-testid="status-tags-error">Unable to load contact tags. <button type="button" className="underline" onClick={() => void contact.refetch()}>Retry</button></div>;
 
   const save = async () => {
+    if (conflict || update.isPending) return;
     setError(""); setSaved(false);
     try {
       const result = await update.mutateAsync({ id: contactId, data: { tags: draft } });
@@ -60,12 +62,15 @@ function Editor({ contactId, scope, label }: { contactId: number; scope: string;
       <CrmTagInput id={`contact-tags-${contactId}`} label={label} value={draft} disabled={update.isPending}
         onChange={next => { setDraft(next); setSaved(false); }} />
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => void save()} disabled={!dirty || update.isPending} data-testid="button-save-tags"
+        <button type="button" onClick={() => void save()} disabled={!dirty || conflict || update.isPending} data-testid="button-save-tags"
           className="inline-flex items-center gap-1 bg-primary text-primary-foreground px-2.5 py-1 text-xs font-mono uppercase disabled:opacity-40">
           {update.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}Save tags
         </button>
         {dirty && !update.isPending && (
-          <button type="button" onClick={() => { setDraft(baseline.current); setError(""); }} data-testid="button-discard-tags"
+          <button type="button" onClick={() => {
+            const latest = contact.data?.tags ?? baseline.current;
+            baseline.current = latest; setDraft(latest); setError("");
+          }} data-testid="button-discard-tags"
             className="inline-flex items-center gap-1 border border-border/60 px-2.5 py-1 text-xs font-mono uppercase text-muted-foreground hover:text-foreground">
             <Undo2 className="w-3 h-3" />Discard
           </button>
@@ -74,6 +79,7 @@ function Editor({ contactId, scope, label }: { contactId: number; scope: string;
         {saved && !dirty && <span role="status" className="text-[10px] font-mono text-emerald-400">Tags saved.</span>}
       </div>
       {error && <p role="alert" className="text-xs font-mono text-red-400" data-testid="text-tags-save-error">{error}</p>}
+      {conflict && <p role="alert" className="text-xs text-amber-300">Tags changed in another view or session. Discard to load the latest saved tags before editing again.</p>}
     </div>
   );
 }

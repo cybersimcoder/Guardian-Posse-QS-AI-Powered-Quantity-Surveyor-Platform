@@ -61,6 +61,14 @@ Convention Tracker update Contacts too.
 identity matches rather than silently merging, and distinguish preview/test
 results from actual hosted or Mac installation writes.
 
+Tag changes must support the existing production convention contacts as well
+as Contacts and Clients, without authorizing a bulk replacement of saved labels.
+Event interest areas remain source observations, not automatic CRM labels.
+
+**Why:** On 2026-11-03 the operator requested the same tag-selection, swapping,
+and creation abilities for all three views, especially already-entered
+production convention contacts.
+
 ## ETEBA admin sharing
 
 The ETEBA contacts must be shared among the CRM admins, not private to the

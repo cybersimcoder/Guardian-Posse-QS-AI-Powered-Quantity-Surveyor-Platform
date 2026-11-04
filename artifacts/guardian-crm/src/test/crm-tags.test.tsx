@@ -71,6 +71,20 @@ describe("CrmTagInput", () => {
 });
 
 describe("ContactTagsEditor", () => {
+  it("keeps an unsaved draft on refresh and reloads latest tags when discarded", async () => {
+    h.contact.mockReturnValue({ data: contact, isLoading: false, isError: false });
+    const view = wrap(<ContactTagsEditor contactId={7} />);
+    fireEvent.change(screen.getByTestId("input-tag"), { target: { value: "Draft" } });
+    fireEvent.keyDown(screen.getByTestId("input-tag"), { key: "Enter" });
+    h.contact.mockReturnValue({ data: { ...contact, tags: ["Changed elsewhere"] }, isLoading: false, isError: false });
+    view.rerender(<QueryClientProvider client={new QueryClient()}><ContactTagsEditor contactId={7} /></QueryClientProvider>);
+    expect(screen.getByText("Draft")).toBeTruthy();
+    expect((screen.getByTestId("button-save-tags") as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByTestId("button-discard-tags"));
+    expect(screen.getByText("Changed elsewhere")).toBeTruthy();
+    expect(screen.queryByText("Draft")).toBeNull();
+    expect(h.update).not.toHaveBeenCalled();
+  });
   it("saves only tags and keeps edits on failure", async () => {
     h.contact.mockReturnValue({ data: contact, isLoading: false, isError: false });
     h.update.mockRejectedValueOnce(new Error("x")).mockResolvedValueOnce({ ...contact, tags: ["CMMC", "VIP"] });

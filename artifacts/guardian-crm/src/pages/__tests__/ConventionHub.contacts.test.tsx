@@ -2,7 +2,10 @@ import { cleanup, fireEvent, render as rtlRender, screen, waitFor } from "@testi
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ConventionHub from "../ConventionHub";
-vi.mock("@/lib/gp-auth", () => ({ getGpSessionToken: () => "convention-test-session" }));
+vi.mock("@/lib/gp-auth", () => ({
+  getGpSessionToken: () => "convention-test-session",
+  useGpAuthState: () => ({ status: "ready", subject: "convention-test-user", token: "convention-test-session" }),
+}));
 const render = (ui: React.ReactNode) => rtlRender(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>,
 );
