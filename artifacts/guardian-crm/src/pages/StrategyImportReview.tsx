@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { StageBadge } from "@/components/ui/StageBadge";
 import { PriorityBadge, StrategyFields, priorityOf, relLabel, PRIORITIES, strategyDiff } from "@/components/LeadStrategy";
 import { Eye, Search, ChevronDown, ChevronUp, ShieldAlert } from "lucide-react";
+import { errStatus } from "@/lib/crm-review-helpers";
+import { StrategyApprovalForm } from "@/components/StrategyApprovalForm";
+import type { CrmContact } from "@workspace/api-client-react";
 
 const MATCH: Record<CrmStrategyReviewEntryMatchStatus, { label: string; hint: string; cls: string }> = {
   matched: { label: "Exact email match", hint: "Source email equals the CRM contact email.", cls: "border-emerald-500/50 text-emerald-400 bg-emerald-500/10" },
@@ -17,12 +20,10 @@ const MATCH: Record<CrmStrategyReviewEntryMatchStatus, { label: string; hint: st
   unmatched: { label: "No CRM match", hint: "No existing contact found. Nothing will be created.", cls: "border-border text-muted-foreground bg-muted/30" },
 };
 
-function errStatus(e: unknown): number | undefined {
-  return e && typeof e === "object" && "status" in e ? Number((e as { status: unknown }).status) : undefined;
-}
 
-function Row({ r }: { r: CrmStrategyReviewEntry }) {
+function Row({ r, contacts, sha }: { r: CrmStrategyReviewEntry; contacts: CrmContact[]; sha: string }) {
   const [open, setOpen] = useState(false);
+  const [approving, setApproving] = useState(false);
   const m = MATCH[r.matchStatus];
   const excluded = r.disposition === "excluded";
   return (
@@ -35,6 +36,7 @@ function Row({ r }: { r: CrmStrategyReviewEntry }) {
           <div className="text-xs text-muted-foreground">{[r.title, r.company].filter(Boolean).join(" at ")}{r.email ? ` · ${r.email}` : " · no confirmed source email"}</div>
         </div>
         {excluded && <span className="text-[10px] font-mono uppercase border border-border px-1.5 py-0.5" data-testid={`text-excluded-${r.id}`}>Excluded from plan</span>}
+        {r.appliedContactId != null && <span className="text-[10px] font-mono uppercase border border-emerald-500/50 text-emerald-400 px-1.5 py-0.5" data-testid={`status-applied-${r.id}`}>Applied</span>}
         <span className={`text-[10px] font-mono uppercase border px-1.5 py-0.5 ${m.cls}`} data-testid={`status-match-${r.id}`}>{m.label}</span>
         {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
       </button>
@@ -48,6 +50,17 @@ function Row({ r }: { r: CrmStrategyReviewEntry }) {
               </p>
             )}
             <StrategyFields s={r.proposedStrategy} />
+            <div className="mt-4 space-y-2">
+              {r.appliedContactId != null ? (
+                <p className="text-xs" data-testid={`text-applied-${r.id}`}>Applied to <Link href={`/contacts/${r.appliedContactId}`} className="text-primary hover:underline" data-testid={`link-applied-${r.id}`}>contact #{r.appliedContactId}</Link>. No further applies from this row.</p>
+              ) : excluded ? (
+                <p className="text-xs font-mono text-muted-foreground" data-testid={`text-apply-blocked-${r.id}`}>Excluded rows cannot be applied.</p>
+              ) : approving ? (
+                <StrategyApprovalForm row={r} contacts={contacts} sourceSha256={sha} />
+              ) : (
+                <Button variant="outline" size="sm" className="rounded-none font-mono h-7" onClick={() => setApproving(true)} data-testid={`button-open-approval-${r.id}`}>Review for approval</Button>
+              )}
+            </div>
           </section>
           <section>
             <h3 className="text-[10px] font-mono uppercase tracking-wider text-primary mb-1">CRM candidates ({r.candidates.length})</h3>
@@ -113,7 +126,7 @@ export default function StrategyImportReview() {
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2"><Eye className="w-5 h-5 text-primary" /> Strategy Import Review</h1>
-        <p className="text-sm text-muted-foreground font-mono">READ-ONLY PREPARATION · NOTHING IS APPLIED, CREATED OR SENT</p>
+        <p className="text-sm text-muted-foreground font-mono">REVIEW FIRST · APPLY ONLY BY EXPLICIT PER-ROW APPROVAL · NOTHING IS SENT</p>
       </div>
       <div className="flex gap-3 text-sm">
         <Link href="/contacts" className="text-primary hover:underline" data-testid="link-review-contacts">Contacts</Link>
@@ -148,7 +161,7 @@ export default function StrategyImportReview() {
       {header}
       <div className="border border-amber-500/40 bg-amber-500/5 p-3 text-xs flex gap-2" data-testid="notice-review-only">
         <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
-        <p>Mode: <b className="font-mono">{data.mode}</b>. Proposed strategies are drafts for operator review. No outreach has been completed, no due tasks are created, and excluded rows never delete contacts. Apply a strategy by opening a contact and saving it there.</p>
+        <p>Mode: <b className="font-mono">{data.mode}</b>. Loading this page changes nothing. Proposed strategies are drafts: no outreach has been completed, no reminders or due tasks are created, and excluded rows never delete contacts. A row is applied only when you choose the identity, tick the exact fields and confirm.</p>
       </div>
       <dl className="grid gap-2 text-xs font-mono border border-border/50 bg-card/30 p-3 sm:grid-cols-2" data-testid="panel-review-source">
         <div><dt className="text-muted-foreground uppercase">Source</dt><dd data-testid="text-source-name">{data.sourceName} <span className="text-muted-foreground">({data.sourceId})</span></dd></div>
@@ -183,7 +196,7 @@ export default function StrategyImportReview() {
       ) : rows.length === 0 ? (
         <div className="border border-dashed border-border/60 p-8 text-center font-mono text-sm text-muted-foreground" data-testid="text-review-no-match">No rows match these filters.</div>
       ) : (
-        <ul className="space-y-2">{rows.map(r => <Row key={r.id} r={r} />)}</ul>
+        <ul className="space-y-2">{rows.map(r => <Row key={r.id} r={r} contacts={data.contacts ?? []} sha={data.sourceSha256} />)}</ul>
       )}
     </div>
   );

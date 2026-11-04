@@ -29,6 +29,33 @@ export const crmStrategySources = pgTable("crm_strategy_sources", {
   preparedAt: timestamp("prepared_at").notNull().defaultNow(),
 });
 
+export const crmStrategyApplications = pgTable("crm_strategy_applications", {
+  id: text("id").primaryKey(),
+  sourceEntryKey: text("source_entry_key").notNull().unique(),
+  requestHash: text("request_hash").notNull(),
+  actor: text("actor").notNull(),
+  contactId: integer("contact_id").notNull().references(() => crmContacts.id),
+  result: jsonb("result").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const crmFollowUps = pgTable("crm_follow_ups", {
+  id: serial("id").primaryKey(),
+  requestKey: text("request_key").notNull().unique(),
+  requestHash: text("request_hash").notNull(),
+  actor: text("actor").notNull(),
+  contactId: integer("contact_id").notNull().references(() => crmContacts.id),
+  plan: jsonb("plan").notNull(),
+  dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+  sourceVersion: text("source_version").notNull(),
+  holdUntil: timestamp("hold_until", { withTimezone: true }),
+  replyAt: timestamp("reply_at", { withTimezone: true }),
+  replyNote: text("reply_note"),
+  status: text("status").notNull().default("open"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const crmDeals = pgTable("crm_deals", {
   id: serial("id").primaryKey(),
   // Immutable resource tenant/owner. New deals are assigned from the verified

@@ -152,6 +152,9 @@ export default function ContactList() {
           <Link href="/strategy-import-review" className="inline-flex items-center justify-center border border-border px-3 font-mono text-sm h-11 sm:h-9 hover:border-primary hover:text-primary" data-testid="link-strategy-review">
             STRATEGY IMPORT REVIEW
           </Link>
+          <Link href="/follow-ups" className="inline-flex items-center justify-center border border-border px-3 font-mono text-sm h-11 sm:h-9 hover:border-primary hover:text-primary" data-testid="link-follow-ups">
+            FOLLOW-UPS
+          </Link>
           <Button className="font-mono rounded-none w-full sm:w-auto h-11 sm:h-9" onClick={() => setShowCreate(true)}>
             INITIALIZE CONTACT
           </Button>

@@ -335,7 +335,10 @@ export default function ContactDetail() {
   return (
     <div className="space-y-6 h-full flex flex-col">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/contacts" className="text-sm text-primary hover:underline">Back to contacts</Link>
+        <div className="flex flex-wrap gap-4">
+          <Link href="/contacts" className="text-sm text-primary hover:underline">Back to contacts</Link>
+          <Link href={`/follow-ups?contactId=${contact.id}`} className="text-sm text-primary hover:underline" data-testid="link-contact-follow-ups">Follow-up reminders</Link>
+        </div>
         <EditContactButton key={contact.id} contact={contact} />
       </div>
       <JourneyLinks contactId={contact.id} compact />

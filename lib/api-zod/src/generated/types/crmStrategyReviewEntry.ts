@@ -11,6 +11,9 @@ import type { CrmStrategyReviewEntryDisposition } from './crmStrategyReviewEntry
 import type { CrmStrategyReviewEntryMatchStatus } from './crmStrategyReviewEntryMatchStatus';
 
 export interface CrmStrategyReviewEntry {
+  proposalVersion?: string;
+  /** @nullable */
+  appliedContactId?: number | null;
   id: string;
   /** @nullable */
   rank: number | null;

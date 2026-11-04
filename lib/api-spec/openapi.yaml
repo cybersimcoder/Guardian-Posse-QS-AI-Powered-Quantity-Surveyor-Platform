@@ -48,6 +48,117 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /crm/strategy-import-review/eteba-2026/apply:
+    post:
+      operationId: applyCrmLeadStrategy
+      tags: [crm]
+      summary: Apply explicitly approved fields to a version-bound target
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmStrategyApproval" }
+      responses:
+        "200":
+          description: Audited application or exact retry; no outreach sent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmStrategyApplication" }
+        "409": { description: "Stale review, excluded row, duplicate or already applied" }
+
+  /crm/follow-ups:
+    get:
+      operationId: listCrmFollowUps
+      tags: [crm]
+      summary: In-app reminders with live source and company-hold status; newest 500
+      parameters:
+        - in: query
+          name: contactId
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Reminder queue; no messages sent
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CrmFollowUp" }
+    post:
+      operationId: createCrmFollowUp
+      tags: [crm]
+      summary: Explicitly approve a previewed reminder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmFollowUpCreation" }
+      responses:
+        "201":
+          description: Saved reminder or exact retry
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmFollowUp" }
+        "409": { description: Preview changed or request key reused }
+
+  /crm/follow-ups/preview:
+    post:
+      operationId: previewCrmFollowUp
+      tags: [crm]
+      summary: Validate an actual operator-confirmed anchor and preview timing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmFollowUpPlan" }
+      responses:
+        "200":
+          description: Weekday-only timing, time zone, source change detector and company hold
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmFollowUpPreview" }
+
+  /crm/follow-ups/anchors:
+    get:
+      operationId: listCrmFollowUpAnchors
+      tags: [crm]
+      summary: Recorded email/call or past meeting candidates; occurrence still requires confirmation
+      parameters:
+        - in: query
+          name: contactId
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Eligible record references, not evidence of completed outreach by themselves
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CrmFollowUpAnchor" }
+
+  /crm/follow-ups/{id}:
+    patch:
+      operationId: updateCrmFollowUp
+      tags: [crm]
+      summary: Complete, cancel, reanchor or attest a company-lead reply using current version
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmFollowUpChange" }
+      responses:
+        "200":
+          description: Updated reminder and live effective status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmFollowUp" }
+        "409": { description: "Stale version, inactive reminder, blocked source or company hold" }
+
   /crm/strategy-import-review/eteba-2026:
     get:
       operationId: getCrmStrategyImportReview
@@ -8373,6 +8484,9 @@ components:
     CrmContact:
       type: object
       properties:
+        strategyVersion:
+          type: string
+          description: Present on review targets; checksum of current contact snapshot, not a signature
         leadStrategy:
           anyOf:
             - $ref: "#/components/schemas/CrmLeadStrategy"
@@ -8451,6 +8565,8 @@ components:
       type: object
       required: [id, rank, name, company, title, email, disposition, exclusionReason, proposedStrategy, matchStatus, candidates]
       properties:
+        proposalVersion: { type: string }
+        appliedContactId: { type: [integer, "null"] }
         id: { type: string }
         rank: { type: [integer, "null"] }
         name: { type: string }
@@ -8473,6 +8589,9 @@ components:
       type: object
       required: [sourceId, sourceName, sourceSha256, preparedAt, mode, summary, rows]
       properties:
+        contacts:
+          type: array
+          items: { $ref: "#/components/schemas/CrmContact" }
         sourceId: { type: string }
         sourceName: { type: string }
         sourceSha256: { type: string }
@@ -8494,6 +8613,171 @@ components:
         rows:
           type: array
           items: { $ref: "#/components/schemas/CrmStrategyReviewEntry" }
+
+    CrmStrategyApproval:
+      type: object
+      additionalProperties: false
+      required: [idempotencyKey, entryId, sourceSha256, proposalVersion, identityConfirmed, fields]
+      properties:
+        idempotencyKey: { type: string, format: uuid }
+        entryId: { type: string }
+        sourceSha256: { type: string }
+        proposalVersion: { type: string }
+        identityConfirmed: { type: boolean, enum: [true] }
+        fields:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            enum: [priority, priorityRationale, relationshipType, engagementStrategy, followUpPlan, companyCoordinationNotes, verificationFlags, source]
+        contactId: { type: integer }
+        expectedContactVersion: { type: string }
+        newContact:
+          type: object
+          required: [firstName, lastName, email, company, title]
+          properties:
+            firstName: { type: string }
+            lastName: { type: string }
+            email: { type: [string, "null"] }
+            company: { type: string }
+            title: { type: string }
+
+    CrmStrategyApplication:
+      type: object
+      required: [applicationId, contact, fields, createdContact, replayed]
+      properties:
+        applicationId: { type: string }
+        contact: { $ref: "#/components/schemas/CrmContact" }
+        fields:
+          type: array
+          items: { type: string }
+        createdContact: { type: boolean }
+        replayed: { type: boolean }
+
+    CrmFollowUpCompanyHold:
+      type: object
+      additionalProperties: false
+      required: [leadContactId, leadOutreachAt, confirmed]
+      properties:
+        leadContactId: { type: integer }
+        leadOutreachAt: { type: string }
+        confirmed:
+          type: boolean
+          enum: [true]
+          description: Human confirmation of shared company and actual lead outreach time
+
+    CrmFollowUpPlan:
+      type: object
+      additionalProperties: false
+      required: [contactId, title, notes, anchorType, anchorId, anchorAt, confirmed, delayBusinessDays, timezone, localTime, companyHold]
+      properties:
+        contactId: { type: integer }
+        title: { type: string, maxLength: 300 }
+        notes: { type: string, maxLength: 12000 }
+        anchorType:
+          type: string
+          enum: [activity, meeting, confirmed_start]
+        anchorId: { type: [integer, "null"] }
+        anchorAt:
+          type: string
+          description: Operator-confirmed actual occurrence/start, never a future booking
+        confirmed: { type: boolean, enum: [true] }
+        delayBusinessDays: { type: integer, minimum: 0, maximum: 60 }
+        timezone: { type: string }
+        localTime:
+          type: string
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+        companyHold:
+          anyOf:
+            - $ref: "#/components/schemas/CrmFollowUpCompanyHold"
+            - type: "null"
+
+    CrmFollowUpCreation:
+      type: object
+      additionalProperties: false
+      required: [contactId, title, notes, anchorType, anchorId, anchorAt, confirmed, delayBusinessDays, timezone, localTime, companyHold, idempotencyKey, previewVersion]
+      properties:
+        contactId: { type: integer }
+        title: { type: string, maxLength: 300 }
+        notes: { type: string, maxLength: 12000 }
+        anchorType:
+          type: string
+          enum: [activity, meeting, confirmed_start]
+        anchorId: { type: [integer, "null"] }
+        anchorAt: { type: string }
+        confirmed: { type: boolean, enum: [true] }
+        delayBusinessDays: { type: integer, minimum: 0, maximum: 60 }
+        timezone: { type: string }
+        localTime:
+          type: string
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+        companyHold:
+          anyOf:
+            - $ref: "#/components/schemas/CrmFollowUpCompanyHold"
+            - type: "null"
+        idempotencyKey: { type: string, format: uuid }
+        previewVersion: { type: string }
+
+    CrmFollowUpPreview:
+      type: object
+      required: [plan, dueAt, holdUntil, sourceVersion, calendar, previewVersion]
+      properties:
+        plan: { $ref: "#/components/schemas/CrmFollowUpPlan" }
+        dueAt: { type: string }
+        holdUntil: { type: [string, "null"] }
+        sourceVersion: { type: string }
+        calendar: { type: string, enum: [weekdays_only] }
+        previewVersion: { type: string }
+
+    CrmFollowUp:
+      type: object
+      required: [id, contactId, plan, dueAt, holdUntil, replyAt, replyNote, status, createdAt, updatedAt, version, effectiveStatus]
+      properties:
+        id: { type: integer }
+        contactId: { type: integer }
+        plan: { $ref: "#/components/schemas/CrmFollowUpPlan" }
+        dueAt: { type: string }
+        holdUntil: { type: [string, "null"] }
+        replyAt: { type: [string, "null"] }
+        replyNote: { type: [string, "null"] }
+        status:
+          type: string
+          enum: [open, completed, cancelled]
+        createdAt: { type: string }
+        updatedAt: { type: string }
+        version: { type: string }
+        effectiveStatus:
+          type: string
+          enum: [scheduled, due, held_company, blocked_source_changed, completed, cancelled]
+
+    CrmFollowUpChange:
+      type: object
+      additionalProperties: false
+      required: [action, expectedVersion]
+      properties:
+        action:
+          type: string
+          enum: [complete, cancel, reanchor, release_hold]
+        expectedVersion: { type: string }
+        plan: { $ref: "#/components/schemas/CrmFollowUpPlan" }
+        previewVersion:
+          type: string
+          description: Required for reanchor; binds the explicitly previewed replacement source and timing
+        replyAt: { type: string }
+        replyNote: { type: string }
+        replyConfirmed: { type: boolean, enum: [true] }
+
+    CrmFollowUpAnchor:
+      type: object
+      required: [id, type, label, recordedAt]
+      properties:
+        id: { type: integer }
+        type:
+          type: string
+          enum: [activity, meeting]
+        label: { type: string }
+        recordedAt: { type: string }
 
     CrmContactImportResult:
       type: object

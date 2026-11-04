@@ -10,6 +10,8 @@ import type { CrmContactStage } from './crmContactStage';
 import type { CrmLeadStrategy } from './crmLeadStrategy';
 
 export interface CrmContact {
+  /** Present on review targets; checksum of current contact snapshot, not a signature */
+  strategyVersion?: string;
   leadStrategy?: CrmLeadStrategy | null;
   /**
      * Assigned admin email, or null for Unassigned. Does not control access.

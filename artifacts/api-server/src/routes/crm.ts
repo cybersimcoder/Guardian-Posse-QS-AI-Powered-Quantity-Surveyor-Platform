@@ -11,6 +11,7 @@ import { offlineRecruitingRouter } from "./crm-offline-recruiting.js";
 import { crmCalendlyRouter } from "./crm-calendly.js";
 import { crmContactImportRouter } from "./crm-contact-import.js";
 import { crmStrategyReviewRouter } from "./crm-strategy-review.js";
+import { crmFollowUpsRouter } from "./crm-follow-ups.js";
 import { crmLeadStrategyInput } from "../services/crmLeadStrategy.js";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage";
 import { ensureCanCharge, chargeCredits, QuotaExceededError } from "../lib/hunterQuota.js";
@@ -42,6 +43,7 @@ export const crmRouter = Router();
 // entire CRM surface without assigning or backfilling ownership on legacy rows.
 crmRouter.use(requireAuth);
 crmRouter.use(crmStrategyReviewRouter);
+crmRouter.use(crmFollowUpsRouter);
 crmRouter.use(crmContactImportRouter);
 crmRouter.use("/calendly", crmCalendlyRouter);
 crmRouter.use("/offline-recruiting", offlineRecruitingRouter);

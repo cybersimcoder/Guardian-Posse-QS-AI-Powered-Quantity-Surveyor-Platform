@@ -30,6 +30,7 @@ import MeetingDetail from "@/pages/MeetingDetail";
 import LeadPipeline from "@/pages/LeadPipeline";
 import SalesAi from "@/pages/SalesAi";
 import StrategyImportReview from "@/pages/StrategyImportReview";
+import FollowUps from "@/pages/FollowUps";
 import RecruitingModeration from "@/pages/RecruitingModeration";
 import SecureCommsHub from "@/pages/SecureCommsHub";
 import DocIntelligenceBridge from "@/pages/DocIntelligenceBridge";
@@ -80,6 +81,7 @@ function Router() {
         <Route path="/cm-process" component={CMProcess} />
         <Route path="/leads"><CrmDataRoute component={LeadPipeline} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/sales-ai"><CrmDataRoute component={SalesAi} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/follow-ups"><CrmDataRoute component={FollowUps} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/strategy-import-review"><CrmDataRoute component={StrategyImportReview} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/recruiting-moderation"><CrmDataRoute component={RecruitingModeration} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/secure-comms"><CrmDataRoute component={SecureCommsHub} clerkAvailable={clerkAvailable} /></Route>

@@ -9,8 +9,392 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Apply explicitly approved fields to a version-bound target
+ */
+
+
+
+export const ApplyCrmLeadStrategyBody = zod.object({
+  "idempotencyKey": zod.uuid(),
+  "entryId": zod.string(),
+  "sourceSha256": zod.string(),
+  "proposalVersion": zod.string(),
+  "identityConfirmed": zod.literal(true),
+  "fields": zod.array(zod.enum(['priority', 'priorityRationale', 'relationshipType', 'engagementStrategy', 'followUpPlan', 'companyCoordinationNotes', 'verificationFlags', 'source'])).min(1),
+  "contactId": zod.int().optional(),
+  "expectedContactVersion": zod.string().optional(),
+  "newContact": zod.object({
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string().nullable(),
+  "company": zod.string(),
+  "title": zod.string()
+}).optional()
+})
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOneVerificationFlagsMax = 50;
+
+export const applyCrmLeadStrategyResponseContactLeadStrategyOneSourceMax = 3000;
+
+
+
+export const ApplyCrmLeadStrategyResponse = zod.object({
+  "applicationId": zod.string(),
+  "contact": zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(applyCrmLeadStrategyResponseContactLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(applyCrmLeadStrategyResponseContactLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(applyCrmLeadStrategyResponseContactLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(applyCrmLeadStrategyResponseContactLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(applyCrmLeadStrategyResponseContactLeadStrategyOneVerificationFlagsItemMax)).max(applyCrmLeadStrategyResponseContactLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(applyCrmLeadStrategyResponseContactLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
+  "id": zod.int(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
+  "omegaScore": zod.number().describe('Truth Algorithm Omega score 0.0–1.0'),
+  "cmmcPosture": zod.union([zod.literal('none'),zod.literal('l1'),zod.literal('l2'),zod.literal('l3'),zod.literal(null)]).nullish(),
+  "tags": zod.array(zod.string()),
+  "notes": zod.string().nullish(),
+  "crtaReceiptHash": zod.string().nullish().describe('SHA256 CRTA receipt hash for last action'),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}),
+  "fields": zod.array(zod.string()),
+  "createdContact": zod.boolean(),
+  "replayed": zod.boolean()
+})
+
+
+/**
+ * @summary In-app reminders with live source and company-hold status; newest 500
+ */
+export const ListCrmFollowUpsQueryParams = zod.object({
+  "contactId": zod.coerce.number().int().optional()
+})
+
+export const listCrmFollowUpsResponsePlanTitleMax = 300;
+
+export const listCrmFollowUpsResponsePlanNotesMax = 12000;
+
+export const listCrmFollowUpsResponsePlanDelayBusinessDaysMin = 0;
+export const listCrmFollowUpsResponsePlanDelayBusinessDaysMax = 60;
+
+export const listCrmFollowUpsResponsePlanLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const ListCrmFollowUpsResponseItem = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "plan": zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(listCrmFollowUpsResponsePlanTitleMax),
+  "notes": zod.string().max(listCrmFollowUpsResponsePlanNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string().describe('Operator-confirmed actual occurrence\/start, never a future booking'),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(listCrmFollowUpsResponsePlanDelayBusinessDaysMin).max(listCrmFollowUpsResponsePlanDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(listCrmFollowUpsResponsePlanLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()])
+}),
+  "dueAt": zod.string(),
+  "holdUntil": zod.string().nullable(),
+  "replyAt": zod.string().nullable(),
+  "replyNote": zod.string().nullable(),
+  "status": zod.enum(['open', 'completed', 'cancelled']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "version": zod.string(),
+  "effectiveStatus": zod.enum(['scheduled', 'due', 'held_company', 'blocked_source_changed', 'completed', 'cancelled'])
+})
+export const ListCrmFollowUpsResponse = zod.array(ListCrmFollowUpsResponseItem)
+
+
+/**
+ * @summary Explicitly approve a previewed reminder
+ */
+export const createCrmFollowUpBodyTitleMax = 300;
+
+export const createCrmFollowUpBodyNotesMax = 12000;
+
+export const createCrmFollowUpBodyDelayBusinessDaysMin = 0;
+export const createCrmFollowUpBodyDelayBusinessDaysMax = 60;
+
+export const createCrmFollowUpBodyLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const CreateCrmFollowUpBody = zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(createCrmFollowUpBodyTitleMax),
+  "notes": zod.string().max(createCrmFollowUpBodyNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string(),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(createCrmFollowUpBodyDelayBusinessDaysMin).max(createCrmFollowUpBodyDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(createCrmFollowUpBodyLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()]),
+  "idempotencyKey": zod.uuid(),
+  "previewVersion": zod.string()
+})
+
+export const createCrmFollowUpResponsePlanTitleMax = 300;
+
+export const createCrmFollowUpResponsePlanNotesMax = 12000;
+
+export const createCrmFollowUpResponsePlanDelayBusinessDaysMin = 0;
+export const createCrmFollowUpResponsePlanDelayBusinessDaysMax = 60;
+
+export const createCrmFollowUpResponsePlanLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const CreateCrmFollowUpResponse = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "plan": zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(createCrmFollowUpResponsePlanTitleMax),
+  "notes": zod.string().max(createCrmFollowUpResponsePlanNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string().describe('Operator-confirmed actual occurrence\/start, never a future booking'),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(createCrmFollowUpResponsePlanDelayBusinessDaysMin).max(createCrmFollowUpResponsePlanDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(createCrmFollowUpResponsePlanLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()])
+}),
+  "dueAt": zod.string(),
+  "holdUntil": zod.string().nullable(),
+  "replyAt": zod.string().nullable(),
+  "replyNote": zod.string().nullable(),
+  "status": zod.enum(['open', 'completed', 'cancelled']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "version": zod.string(),
+  "effectiveStatus": zod.enum(['scheduled', 'due', 'held_company', 'blocked_source_changed', 'completed', 'cancelled'])
+})
+
+
+/**
+ * @summary Validate an actual operator-confirmed anchor and preview timing
+ */
+export const previewCrmFollowUpBodyTitleMax = 300;
+
+export const previewCrmFollowUpBodyNotesMax = 12000;
+
+export const previewCrmFollowUpBodyDelayBusinessDaysMin = 0;
+export const previewCrmFollowUpBodyDelayBusinessDaysMax = 60;
+
+export const previewCrmFollowUpBodyLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const PreviewCrmFollowUpBody = zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(previewCrmFollowUpBodyTitleMax),
+  "notes": zod.string().max(previewCrmFollowUpBodyNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string().describe('Operator-confirmed actual occurrence\/start, never a future booking'),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(previewCrmFollowUpBodyDelayBusinessDaysMin).max(previewCrmFollowUpBodyDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(previewCrmFollowUpBodyLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()])
+})
+
+export const previewCrmFollowUpResponsePlanTitleMax = 300;
+
+export const previewCrmFollowUpResponsePlanNotesMax = 12000;
+
+export const previewCrmFollowUpResponsePlanDelayBusinessDaysMin = 0;
+export const previewCrmFollowUpResponsePlanDelayBusinessDaysMax = 60;
+
+export const previewCrmFollowUpResponsePlanLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const PreviewCrmFollowUpResponse = zod.object({
+  "plan": zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(previewCrmFollowUpResponsePlanTitleMax),
+  "notes": zod.string().max(previewCrmFollowUpResponsePlanNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string().describe('Operator-confirmed actual occurrence\/start, never a future booking'),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(previewCrmFollowUpResponsePlanDelayBusinessDaysMin).max(previewCrmFollowUpResponsePlanDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(previewCrmFollowUpResponsePlanLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()])
+}),
+  "dueAt": zod.string(),
+  "holdUntil": zod.string().nullable(),
+  "sourceVersion": zod.string(),
+  "calendar": zod.enum(['weekdays_only']),
+  "previewVersion": zod.string()
+})
+
+
+/**
+ * @summary Recorded email/call or past meeting candidates; occurrence still requires confirmation
+ */
+export const ListCrmFollowUpAnchorsQueryParams = zod.object({
+  "contactId": zod.coerce.number().int()
+})
+
+export const ListCrmFollowUpAnchorsResponseItem = zod.object({
+  "id": zod.int(),
+  "type": zod.enum(['activity', 'meeting']),
+  "label": zod.string(),
+  "recordedAt": zod.string()
+})
+export const ListCrmFollowUpAnchorsResponse = zod.array(ListCrmFollowUpAnchorsResponseItem)
+
+
+/**
+ * @summary Complete, cancel, reanchor or attest a company-lead reply using current version
+ */
+export const UpdateCrmFollowUpParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const updateCrmFollowUpBodyPlanTitleMax = 300;
+
+export const updateCrmFollowUpBodyPlanNotesMax = 12000;
+
+export const updateCrmFollowUpBodyPlanDelayBusinessDaysMin = 0;
+export const updateCrmFollowUpBodyPlanDelayBusinessDaysMax = 60;
+
+export const updateCrmFollowUpBodyPlanLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const UpdateCrmFollowUpBody = zod.object({
+  "action": zod.enum(['complete', 'cancel', 'reanchor', 'release_hold']),
+  "expectedVersion": zod.string(),
+  "plan": zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(updateCrmFollowUpBodyPlanTitleMax),
+  "notes": zod.string().max(updateCrmFollowUpBodyPlanNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string().describe('Operator-confirmed actual occurrence\/start, never a future booking'),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(updateCrmFollowUpBodyPlanDelayBusinessDaysMin).max(updateCrmFollowUpBodyPlanDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(updateCrmFollowUpBodyPlanLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()])
+}).optional(),
+  "previewVersion": zod.string().optional().describe('Required for reanchor; binds the explicitly previewed replacement source and timing'),
+  "replyAt": zod.string().optional(),
+  "replyNote": zod.string().optional(),
+  "replyConfirmed": zod.literal(true).optional()
+})
+
+export const updateCrmFollowUpResponsePlanTitleMax = 300;
+
+export const updateCrmFollowUpResponsePlanNotesMax = 12000;
+
+export const updateCrmFollowUpResponsePlanDelayBusinessDaysMin = 0;
+export const updateCrmFollowUpResponsePlanDelayBusinessDaysMax = 60;
+
+export const updateCrmFollowUpResponsePlanLocalTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+
+
+export const UpdateCrmFollowUpResponse = zod.object({
+  "id": zod.int(),
+  "contactId": zod.int(),
+  "plan": zod.object({
+  "contactId": zod.int(),
+  "title": zod.string().max(updateCrmFollowUpResponsePlanTitleMax),
+  "notes": zod.string().max(updateCrmFollowUpResponsePlanNotesMax),
+  "anchorType": zod.enum(['activity', 'meeting', 'confirmed_start']),
+  "anchorId": zod.int().nullable(),
+  "anchorAt": zod.string().describe('Operator-confirmed actual occurrence\/start, never a future booking'),
+  "confirmed": zod.literal(true),
+  "delayBusinessDays": zod.int().min(updateCrmFollowUpResponsePlanDelayBusinessDaysMin).max(updateCrmFollowUpResponsePlanDelayBusinessDaysMax),
+  "timezone": zod.string(),
+  "localTime": zod.string().regex(updateCrmFollowUpResponsePlanLocalTimeRegExp),
+  "companyHold": zod.union([zod.object({
+  "leadContactId": zod.int(),
+  "leadOutreachAt": zod.string(),
+  "confirmed": zod.literal(true).describe('Human confirmation of shared company and actual lead outreach time')
+}),zod.null()])
+}),
+  "dueAt": zod.string(),
+  "holdUntil": zod.string().nullable(),
+  "replyAt": zod.string().nullable(),
+  "replyNote": zod.string().nullable(),
+  "status": zod.enum(['open', 'completed', 'cancelled']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "version": zod.string(),
+  "effectiveStatus": zod.enum(['scheduled', 'due', 'held_company', 'blocked_source_changed', 'completed', 'cancelled'])
+})
+
+
+/**
  * @summary Read-only ETEBA strategy proposal and live contact match review
  */
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOnePriorityRationaleMax = 12000;
+
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneEngagementStrategyMax = 12000;
+
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneFollowUpPlanMax = 12000;
+
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneCompanyCoordinationNotesMax = 12000;
+
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneVerificationFlagsItemMax = 2000;
+
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneVerificationFlagsMax = 50;
+
+export const getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneSourceMax = 3000;
+
 export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyPriorityRationaleMax = 12000;
 
 export const getCrmStrategyImportReviewResponseRowsItemProposedStrategyEngagementStrategyMax = 12000;
@@ -42,6 +426,35 @@ export const getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrateg
 
 
 export const GetCrmStrategyImportReviewResponse = zod.object({
+  "contacts": zod.array(zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
+  "leadStrategy": zod.union([zod.object({
+  "priority": zod.enum(['A', 'B', 'C', 'unrated']),
+  "priorityRationale": zod.string().max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOnePriorityRationaleMax),
+  "relationshipType": zod.enum(['unclassified', 'buyer', 'channel_partner', 'technical_champion', 'adviser', 'guidance_contact', 'other']),
+  "engagementStrategy": zod.string().max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneEngagementStrategyMax),
+  "followUpPlan": zod.string().max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneFollowUpPlanMax),
+  "companyCoordinationNotes": zod.string().max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneCompanyCoordinationNotesMax),
+  "verificationFlags": zod.array(zod.string().max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneVerificationFlagsItemMax)).max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneVerificationFlagsMax),
+  "source": zod.string().max(getCrmStrategyImportReviewResponseContactsItemLeadStrategyOneSourceMax)
+}),zod.null()]).optional(),
+  "assignedTo": zod.string().nullish().describe('Assigned admin email, or null for Unassigned. Does not control access.'),
+  "id": zod.int(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "stage": zod.enum(['prospect', 'qualified', 'proposal', 'negotiation', 'closed_won', 'closed_lost']),
+  "omegaScore": zod.number().describe('Truth Algorithm Omega score 0.0–1.0'),
+  "cmmcPosture": zod.union([zod.literal('none'),zod.literal('l1'),zod.literal('l2'),zod.literal('l3'),zod.literal(null)]).nullish(),
+  "tags": zod.array(zod.string()),
+  "notes": zod.string().nullish(),
+  "crtaReceiptHash": zod.string().nullish().describe('SHA256 CRTA receipt hash for last action'),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})).optional(),
   "sourceId": zod.string(),
   "sourceName": zod.string(),
   "sourceSha256": zod.string(),
@@ -59,6 +472,8 @@ export const GetCrmStrategyImportReviewResponse = zod.object({
   "unmatched": zod.int()
 }),
   "rows": zod.array(zod.object({
+  "proposalVersion": zod.string().optional(),
+  "appliedContactId": zod.int().nullish(),
   "id": zod.string(),
   "rank": zod.int().nullable(),
   "name": zod.string(),
@@ -79,6 +494,7 @@ export const GetCrmStrategyImportReviewResponse = zod.object({
 }),
   "matchStatus": zod.enum(['matched', 'suggested', 'ambiguous', 'unmatched']),
   "candidates": zod.array(zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
   "leadStrategy": zod.union([zod.object({
   "priority": zod.enum(['A', 'B', 'C', 'unrated']),
   "priorityRationale": zod.string().max(getCrmStrategyImportReviewResponseRowsItemCandidatesItemLeadStrategyOnePriorityRationaleMax),
@@ -3496,6 +3912,7 @@ export const listCrmContactsResponseLeadStrategyOneSourceMax = 3000;
 
 
 export const ListCrmContactsResponseItem = zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
   "leadStrategy": zod.union([zod.object({
   "priority": zod.enum(['A', 'B', 'C', 'unrated']),
   "priorityRationale": zod.string().max(listCrmContactsResponseLeadStrategyOnePriorityRationaleMax),
@@ -3586,6 +4003,7 @@ export const createCrmContactResponseLeadStrategyOneSourceMax = 3000;
 
 
 export const CreateCrmContactResponse = zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
   "leadStrategy": zod.union([zod.object({
   "priority": zod.enum(['A', 'B', 'C', 'unrated']),
   "priorityRationale": zod.string().max(createCrmContactResponseLeadStrategyOnePriorityRationaleMax),
@@ -3673,6 +4091,7 @@ export const getCrmContactResponseLeadStrategyOneSourceMax = 3000;
 
 
 export const GetCrmContactResponse = zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
   "leadStrategy": zod.union([zod.object({
   "priority": zod.enum(['A', 'B', 'C', 'unrated']),
   "priorityRationale": zod.string().max(getCrmContactResponseLeadStrategyOnePriorityRationaleMax),
@@ -3766,6 +4185,7 @@ export const updateCrmContactResponseLeadStrategyOneSourceMax = 3000;
 
 
 export const UpdateCrmContactResponse = zod.object({
+  "strategyVersion": zod.string().optional().describe('Present on review targets; checksum of current contact snapshot, not a signature'),
   "leadStrategy": zod.union([zod.object({
   "priority": zod.enum(['A', 'B', 'C', 'unrated']),
   "priorityRationale": zod.string().max(updateCrmContactResponseLeadStrategyOnePriorityRationaleMax),

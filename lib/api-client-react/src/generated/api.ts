@@ -73,10 +73,18 @@ import type {
   CrmDeal,
   CrmDealInput,
   CrmDealUpdate,
+  CrmFollowUp,
+  CrmFollowUpAnchor,
+  CrmFollowUpChange,
+  CrmFollowUpCreation,
+  CrmFollowUpPlan,
+  CrmFollowUpPreview,
   CrmOpportunityInput,
   CrmPipelineStage,
   CrmProjectContractKeyInput,
   CrmProjectContractKeyWorkspace,
+  CrmStrategyApplication,
+  CrmStrategyApproval,
   CrmStrategyImportReview,
   DcglRegulatoryRun,
   DcglRegulatoryRunInput,
@@ -177,6 +185,8 @@ import type {
   ListCrmCandidatesParams,
   ListCrmContactsParams,
   ListCrmDealsParams,
+  ListCrmFollowUpAnchorsParams,
+  ListCrmFollowUpsParams,
   ListFpeActivitiesParams,
   ListGeospatialGovernanceEventsParams,
   ListGuardianGovernorProposalsParams,
@@ -318,6 +328,487 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getApplyCrmLeadStrategyUrl = () => {
+
+
+
+
+  return `/api/crm/strategy-import-review/eteba-2026/apply`
+}
+
+/**
+ * @summary Apply explicitly approved fields to a version-bound target
+ */
+export const applyCrmLeadStrategy = async (crmStrategyApproval: CrmStrategyApproval, options?: Parameters<typeof customFetch>[1]): Promise<CrmStrategyApplication> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CrmStrategyApplication>(getApplyCrmLeadStrategyUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(crmStrategyApproval)
+  }
+);}
+
+
+
+
+
+export const getApplyCrmLeadStrategyMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyCrmLeadStrategy>>, TError,ApplyCrmLeadStrategyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof applyCrmLeadStrategy>>, TError,ApplyCrmLeadStrategyMutationVariables, TContext> => {
+
+const mutationKey = ['applyCrmLeadStrategy'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applyCrmLeadStrategy>>, ApplyCrmLeadStrategyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  applyCrmLeadStrategy(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApplyCrmLeadStrategyMutationResult = NonNullable<Awaited<ReturnType<typeof applyCrmLeadStrategy>>>
+    export type ApplyCrmLeadStrategyMutationBody = BodyType<CrmStrategyApproval>
+    export type ApplyCrmLeadStrategyMutationError = ErrorType<void>
+    export type ApplyCrmLeadStrategyMutationVariables = {data: BodyType<CrmStrategyApproval>}
+
+    /**
+ * @summary Apply explicitly approved fields to a version-bound target
+ */
+export const useApplyCrmLeadStrategy = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyCrmLeadStrategy>>, TError,ApplyCrmLeadStrategyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof applyCrmLeadStrategy>>,
+        TError,
+        ApplyCrmLeadStrategyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApplyCrmLeadStrategyMutationOptions(options));
+    }
+
+export const getListCrmFollowUpsUrl = (params?: ListCrmFollowUpsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/follow-ups?${stringifiedParams}` : `/api/crm/follow-ups`
+}
+
+/**
+ * @summary In-app reminders with live source and company-hold status; newest 500
+ */
+export const listCrmFollowUps = async (params?: ListCrmFollowUpsParams, options?: Parameters<typeof customFetch>[1]): Promise<CrmFollowUp[]> => {
+
+  return customFetch<CrmFollowUp[]>(getListCrmFollowUpsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCrmFollowUpsQueryKey = (params?: ListCrmFollowUpsParams,) => {
+    return [
+    `/api/crm/follow-ups`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListCrmFollowUpsQueryOptions = <TData = Awaited<ReturnType<typeof listCrmFollowUps>>, TError = ErrorType<unknown>>(params?: ListCrmFollowUpsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCrmFollowUps>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCrmFollowUpsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCrmFollowUps>>> = ({ signal }) => listCrmFollowUps(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCrmFollowUps>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCrmFollowUpsQueryResult = NonNullable<Awaited<ReturnType<typeof listCrmFollowUps>>>
+export type ListCrmFollowUpsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary In-app reminders with live source and company-hold status; newest 500
+ */
+
+export function useListCrmFollowUps<TData = Awaited<ReturnType<typeof listCrmFollowUps>>, TError = ErrorType<unknown>>(
+ params?: ListCrmFollowUpsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCrmFollowUps>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCrmFollowUpsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateCrmFollowUpUrl = () => {
+
+
+
+
+  return `/api/crm/follow-ups`
+}
+
+/**
+ * @summary Explicitly approve a previewed reminder
+ */
+export const createCrmFollowUp = async (crmFollowUpCreation: CrmFollowUpCreation, options?: Parameters<typeof customFetch>[1]): Promise<CrmFollowUp> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CrmFollowUp>(getCreateCrmFollowUpUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(crmFollowUpCreation)
+  }
+);}
+
+
+
+
+
+export const getCreateCrmFollowUpMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCrmFollowUp>>, TError,CreateCrmFollowUpMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCrmFollowUp>>, TError,CreateCrmFollowUpMutationVariables, TContext> => {
+
+const mutationKey = ['createCrmFollowUp'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCrmFollowUp>>, CreateCrmFollowUpMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCrmFollowUp(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCrmFollowUpMutationResult = NonNullable<Awaited<ReturnType<typeof createCrmFollowUp>>>
+    export type CreateCrmFollowUpMutationBody = BodyType<CrmFollowUpCreation>
+    export type CreateCrmFollowUpMutationError = ErrorType<void>
+    export type CreateCrmFollowUpMutationVariables = {data: BodyType<CrmFollowUpCreation>}
+
+    /**
+ * @summary Explicitly approve a previewed reminder
+ */
+export const useCreateCrmFollowUp = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCrmFollowUp>>, TError,CreateCrmFollowUpMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCrmFollowUp>>,
+        TError,
+        CreateCrmFollowUpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCrmFollowUpMutationOptions(options));
+    }
+
+export const getPreviewCrmFollowUpUrl = () => {
+
+
+
+
+  return `/api/crm/follow-ups/preview`
+}
+
+/**
+ * @summary Validate an actual operator-confirmed anchor and preview timing
+ */
+export const previewCrmFollowUp = async (crmFollowUpPlan: CrmFollowUpPlan, options?: Parameters<typeof customFetch>[1]): Promise<CrmFollowUpPreview> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CrmFollowUpPreview>(getPreviewCrmFollowUpUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(crmFollowUpPlan)
+  }
+);}
+
+
+
+
+
+export const getPreviewCrmFollowUpMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewCrmFollowUp>>, TError,PreviewCrmFollowUpMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewCrmFollowUp>>, TError,PreviewCrmFollowUpMutationVariables, TContext> => {
+
+const mutationKey = ['previewCrmFollowUp'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewCrmFollowUp>>, PreviewCrmFollowUpMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  previewCrmFollowUp(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewCrmFollowUpMutationResult = NonNullable<Awaited<ReturnType<typeof previewCrmFollowUp>>>
+    export type PreviewCrmFollowUpMutationBody = BodyType<CrmFollowUpPlan>
+    export type PreviewCrmFollowUpMutationError = ErrorType<unknown>
+    export type PreviewCrmFollowUpMutationVariables = {data: BodyType<CrmFollowUpPlan>}
+
+    /**
+ * @summary Validate an actual operator-confirmed anchor and preview timing
+ */
+export const usePreviewCrmFollowUp = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewCrmFollowUp>>, TError,PreviewCrmFollowUpMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof previewCrmFollowUp>>,
+        TError,
+        PreviewCrmFollowUpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewCrmFollowUpMutationOptions(options));
+    }
+
+export const getListCrmFollowUpAnchorsUrl = (params: ListCrmFollowUpAnchorsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/follow-ups/anchors?${stringifiedParams}` : `/api/crm/follow-ups/anchors`
+}
+
+/**
+ * @summary Recorded email/call or past meeting candidates; occurrence still requires confirmation
+ */
+export const listCrmFollowUpAnchors = async (params: ListCrmFollowUpAnchorsParams, options?: Parameters<typeof customFetch>[1]): Promise<CrmFollowUpAnchor[]> => {
+
+  return customFetch<CrmFollowUpAnchor[]>(getListCrmFollowUpAnchorsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCrmFollowUpAnchorsQueryKey = (params?: ListCrmFollowUpAnchorsParams,) => {
+    return [
+    `/api/crm/follow-ups/anchors`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListCrmFollowUpAnchorsQueryOptions = <TData = Awaited<ReturnType<typeof listCrmFollowUpAnchors>>, TError = ErrorType<unknown>>(params: ListCrmFollowUpAnchorsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCrmFollowUpAnchors>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCrmFollowUpAnchorsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCrmFollowUpAnchors>>> = ({ signal }) => listCrmFollowUpAnchors(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCrmFollowUpAnchors>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCrmFollowUpAnchorsQueryResult = NonNullable<Awaited<ReturnType<typeof listCrmFollowUpAnchors>>>
+export type ListCrmFollowUpAnchorsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Recorded email/call or past meeting candidates; occurrence still requires confirmation
+ */
+
+export function useListCrmFollowUpAnchors<TData = Awaited<ReturnType<typeof listCrmFollowUpAnchors>>, TError = ErrorType<unknown>>(
+ params: ListCrmFollowUpAnchorsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCrmFollowUpAnchors>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCrmFollowUpAnchorsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateCrmFollowUpUrl = (id: number,) => {
+
+
+
+
+  return `/api/crm/follow-ups/${id}`
+}
+
+/**
+ * @summary Complete, cancel, reanchor or attest a company-lead reply using current version
+ */
+export const updateCrmFollowUp = async (id: number,
+    crmFollowUpChange: CrmFollowUpChange, options?: Parameters<typeof customFetch>[1]): Promise<CrmFollowUp> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CrmFollowUp>(getUpdateCrmFollowUpUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(crmFollowUpChange)
+  }
+);}
+
+
+
+
+
+export const getUpdateCrmFollowUpMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCrmFollowUp>>, TError,UpdateCrmFollowUpMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCrmFollowUp>>, TError,UpdateCrmFollowUpMutationVariables, TContext> => {
+
+const mutationKey = ['updateCrmFollowUp'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCrmFollowUp>>, UpdateCrmFollowUpMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateCrmFollowUp(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCrmFollowUpMutationResult = NonNullable<Awaited<ReturnType<typeof updateCrmFollowUp>>>
+    export type UpdateCrmFollowUpMutationBody = BodyType<CrmFollowUpChange>
+    export type UpdateCrmFollowUpMutationError = ErrorType<void>
+    export type UpdateCrmFollowUpMutationVariables = {id: number;data: BodyType<CrmFollowUpChange>}
+
+    /**
+ * @summary Complete, cancel, reanchor or attest a company-lead reply using current version
+ */
+export const useUpdateCrmFollowUp = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCrmFollowUp>>, TError,UpdateCrmFollowUpMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateCrmFollowUp>>,
+        TError,
+        UpdateCrmFollowUpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateCrmFollowUpMutationOptions(options));
+    }
 
 export const getGetCrmStrategyImportReviewUrl = () => {
 

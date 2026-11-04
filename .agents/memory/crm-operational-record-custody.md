@@ -132,3 +132,30 @@ operational history.
 **How to apply:** Preserve source provenance and uncertainty, show current versus
 proposed strategy, and keep preparation read-only for contacts. No automatic
 qualification, task due dates, exclusions-as-deletions or email dispatch.
+
+## Reviewed strategy application and reminder authority
+
+Applying source strategy is a separate explicit approval: select the target,
+confirm identity and choose fields. Background refresh must not silently replace
+the contact/source snapshot an operator reviewed. Repeated source-row approvals
+must not create additional people or overwrite a later operator edit.
+
+**Why:** A refreshed version number alone can make an old selection appear to
+approve new data. Lost responses can otherwise create duplicate contacts.
+
+**How to apply:** Freeze review baselines, reject stale versions, bind retries to
+the exact request, and retain the original source-to-contact application. New
+contacts start as prospects; metadata imports do not establish buyer qualification.
+
+Follow-up reminders are in-app prompts, not messages or proof that outreach
+occurred. Require an explicit past occurrence/start attestation; logging time is
+not proof of sent email. Changed/deleted sources require review or cancellation.
+Company holds require an explicitly confirmed contact relationship and actual
+lead outreach, not fuzzy company-name inference.
+
+**Why:** Source outreach plans and drafts contain relative timing but no confirmed
+execution or holiday calendar.
+
+**How to apply:** Preview dates in the selected time zone. Clearly label the
+weekday-only calendar (no assumed holiday exclusions), preserve cancelled and
+completed history, and never turn reminder completion into deal/outreach evidence.

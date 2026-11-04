@@ -99,7 +99,7 @@ describe('Layout component responsive behavior', () => {
       '/',
       '/cm-standards', '/cm-process',
       '/convention', '/leads', '/contacts', '/candidates', '/clients',
-      '/meetings', '/sales-ai', '/offline-recruiting', '/deals', '/pipeline', '/projects',
+      '/meetings', '/follow-ups', '/sales-ai', '/offline-recruiting', '/deals', '/pipeline', '/projects',
       '/doc-intelligence', '/work-orders',
       '/communications', '/secure-comms',
       '/platform-alignment',

@@ -5,11 +5,13 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+import type { CrmContact } from './crmContact';
 import type { CrmStrategyImportReviewMode } from './crmStrategyImportReviewMode';
 import type { CrmStrategyImportReviewSummary } from './crmStrategyImportReviewSummary';
 import type { CrmStrategyReviewEntry } from './crmStrategyReviewEntry';
 
 export interface CrmStrategyImportReview {
+  contacts?: CrmContact[];
   sourceId: string;
   sourceName: string;
   sourceSha256: string;

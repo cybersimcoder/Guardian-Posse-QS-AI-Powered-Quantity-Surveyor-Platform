@@ -14,6 +14,7 @@ vi.mock("@workspace/api-client-react", () => ({
   useCreateCrmContact: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useListCrmContacts: () => h.list(),
   useGetCrmStrategyImportReview: () => h.review(),
+  useApplyCrmLeadStrategy: () => ({ mutate: h.mutate, isPending: false }),
   getGetCrmContactQueryKey: (id: number) => ["contact", id],
   getListCrmContactsQueryKey: () => ["contacts"],
   getGetCrmStrategyImportReviewQueryKey: () => ["review"],

@@ -3957,6 +3957,8 @@ export interface CrmLeadStrategy {
 }
 
 export interface CrmContact {
+  /** Present on review targets; checksum of current contact snapshot, not a signature */
+  strategyVersion?: string;
   leadStrategy?: CrmLeadStrategy | null;
   /**
      * Assigned admin email, or null for Unassigned. Does not control access.
@@ -4010,6 +4012,9 @@ export const CrmStrategyReviewEntryMatchStatus = {
 } as const;
 
 export interface CrmStrategyReviewEntry {
+  proposalVersion?: string;
+  /** @nullable */
+  appliedContactId?: number | null;
   id: string;
   /** @nullable */
   rank: number | null;
@@ -4045,6 +4050,7 @@ export type CrmStrategyImportReviewSummary = {
 };
 
 export interface CrmStrategyImportReview {
+  contacts?: CrmContact[];
   sourceId: string;
   sourceName: string;
   sourceSha256: string;
@@ -4052,6 +4058,214 @@ export interface CrmStrategyImportReview {
   mode: CrmStrategyImportReviewMode;
   summary: CrmStrategyImportReviewSummary;
   rows: CrmStrategyReviewEntry[];
+}
+
+export type CrmStrategyApprovalFieldsItem = typeof CrmStrategyApprovalFieldsItem[keyof typeof CrmStrategyApprovalFieldsItem];
+
+
+export const CrmStrategyApprovalFieldsItem = {
+  priority: 'priority',
+  priorityRationale: 'priorityRationale',
+  relationshipType: 'relationshipType',
+  engagementStrategy: 'engagementStrategy',
+  followUpPlan: 'followUpPlan',
+  companyCoordinationNotes: 'companyCoordinationNotes',
+  verificationFlags: 'verificationFlags',
+  source: 'source',
+} as const;
+
+export type CrmStrategyApprovalNewContact = {
+  firstName: string;
+  lastName: string;
+  /** @nullable */
+  email: string | null;
+  company: string;
+  title: string;
+};
+
+export interface CrmStrategyApproval {
+  idempotencyKey: string;
+  entryId: string;
+  sourceSha256: string;
+  proposalVersion: string;
+  identityConfirmed: true;
+  /** @minItems 1 */
+  fields: CrmStrategyApprovalFieldsItem[];
+  contactId?: number;
+  expectedContactVersion?: string;
+  newContact?: CrmStrategyApprovalNewContact;
+}
+
+export interface CrmStrategyApplication {
+  applicationId: string;
+  contact: CrmContact;
+  fields: string[];
+  createdContact: boolean;
+  replayed: boolean;
+}
+
+export interface CrmFollowUpCompanyHold {
+  leadContactId: number;
+  leadOutreachAt: string;
+  /** Human confirmation of shared company and actual lead outreach time */
+  confirmed: true;
+}
+
+export type CrmFollowUpPlanAnchorType = typeof CrmFollowUpPlanAnchorType[keyof typeof CrmFollowUpPlanAnchorType];
+
+
+export const CrmFollowUpPlanAnchorType = {
+  activity: 'activity',
+  meeting: 'meeting',
+  confirmed_start: 'confirmed_start',
+} as const;
+
+export interface CrmFollowUpPlan {
+  contactId: number;
+  /** @maxLength 300 */
+  title: string;
+  /** @maxLength 12000 */
+  notes: string;
+  anchorType: CrmFollowUpPlanAnchorType;
+  /** @nullable */
+  anchorId: number | null;
+  /** Operator-confirmed actual occurrence/start, never a future booking */
+  anchorAt: string;
+  confirmed: true;
+  /**
+     * @minimum 0
+     * @maximum 60
+     */
+  delayBusinessDays: number;
+  timezone: string;
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  localTime: string;
+  companyHold: CrmFollowUpCompanyHold | null;
+}
+
+export type CrmFollowUpCreationAnchorType = typeof CrmFollowUpCreationAnchorType[keyof typeof CrmFollowUpCreationAnchorType];
+
+
+export const CrmFollowUpCreationAnchorType = {
+  activity: 'activity',
+  meeting: 'meeting',
+  confirmed_start: 'confirmed_start',
+} as const;
+
+export interface CrmFollowUpCreation {
+  contactId: number;
+  /** @maxLength 300 */
+  title: string;
+  /** @maxLength 12000 */
+  notes: string;
+  anchorType: CrmFollowUpCreationAnchorType;
+  /** @nullable */
+  anchorId: number | null;
+  anchorAt: string;
+  confirmed: true;
+  /**
+     * @minimum 0
+     * @maximum 60
+     */
+  delayBusinessDays: number;
+  timezone: string;
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  localTime: string;
+  companyHold: CrmFollowUpCompanyHold | null;
+  idempotencyKey: string;
+  previewVersion: string;
+}
+
+export type CrmFollowUpPreviewCalendar = typeof CrmFollowUpPreviewCalendar[keyof typeof CrmFollowUpPreviewCalendar];
+
+
+export const CrmFollowUpPreviewCalendar = {
+  weekdays_only: 'weekdays_only',
+} as const;
+
+export interface CrmFollowUpPreview {
+  plan: CrmFollowUpPlan;
+  dueAt: string;
+  /** @nullable */
+  holdUntil: string | null;
+  sourceVersion: string;
+  calendar: CrmFollowUpPreviewCalendar;
+  previewVersion: string;
+}
+
+export type CrmFollowUpStatus = typeof CrmFollowUpStatus[keyof typeof CrmFollowUpStatus];
+
+
+export const CrmFollowUpStatus = {
+  open: 'open',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const;
+
+export type CrmFollowUpEffectiveStatus = typeof CrmFollowUpEffectiveStatus[keyof typeof CrmFollowUpEffectiveStatus];
+
+
+export const CrmFollowUpEffectiveStatus = {
+  scheduled: 'scheduled',
+  due: 'due',
+  held_company: 'held_company',
+  blocked_source_changed: 'blocked_source_changed',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const;
+
+export interface CrmFollowUp {
+  id: number;
+  contactId: number;
+  plan: CrmFollowUpPlan;
+  dueAt: string;
+  /** @nullable */
+  holdUntil: string | null;
+  /** @nullable */
+  replyAt: string | null;
+  /** @nullable */
+  replyNote: string | null;
+  status: CrmFollowUpStatus;
+  createdAt: string;
+  updatedAt: string;
+  version: string;
+  effectiveStatus: CrmFollowUpEffectiveStatus;
+}
+
+export type CrmFollowUpChangeAction = typeof CrmFollowUpChangeAction[keyof typeof CrmFollowUpChangeAction];
+
+
+export const CrmFollowUpChangeAction = {
+  complete: 'complete',
+  cancel: 'cancel',
+  reanchor: 'reanchor',
+  release_hold: 'release_hold',
+} as const;
+
+export interface CrmFollowUpChange {
+  action: CrmFollowUpChangeAction;
+  expectedVersion: string;
+  plan?: CrmFollowUpPlan;
+  /** Required for reanchor; binds the explicitly previewed replacement source and timing */
+  previewVersion?: string;
+  replyAt?: string;
+  replyNote?: string;
+  replyConfirmed?: true;
+}
+
+export type CrmFollowUpAnchorType = typeof CrmFollowUpAnchorType[keyof typeof CrmFollowUpAnchorType];
+
+
+export const CrmFollowUpAnchorType = {
+  activity: 'activity',
+  meeting: 'meeting',
+} as const;
+
+export interface CrmFollowUpAnchor {
+  id: number;
+  type: CrmFollowUpAnchorType;
+  label: string;
+  recordedAt: string;
 }
 
 export type CrmContactImportResultMode = typeof CrmContactImportResultMode[keyof typeof CrmContactImportResultMode];
@@ -6190,6 +6404,14 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ListCrmFollowUpsParams = {
+contactId?: number;
+};
+
+export type ListCrmFollowUpAnchorsParams = {
+contactId: number;
+};
 
 export type SyncConventionContacts200Summary = {
   created: number;
