@@ -14,6 +14,10 @@ freshness. Unknown, failed and blocked checks cannot count as passes.
 
 ## Full twelve-frontend source preparation
 
+The current compilation-only handoff review and source-publication blocker are
+documented in [Twelve-frontend Mac rebuild](MAC_TWELVE_FRONTEND_REBUILD_HANDOFF.md).
+That review does not authorize a Mac command or service change.
+
 The full Mac Hub target includes twelve frontend build outputs, not just the
 Guardian QS dashboard. The isolated compiler already discovers every supported
 frontend. Full shared startup now includes all eleven siblings alongside

@@ -3014,3 +3014,17 @@ mtime_ms = 1793919672612
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c9558e71-afb9-4e58-a4ae-41b073bb903f/ea96b25d-caab-4482-9124-21647775bb1c"
 storage_version_token = "1793919701388700"
 content_type = "text/html"
+
+[[outputs]]
+id = "U1ApjLEQLJqvjlVq1zTeA"
+uri = "file://generated-artifacts/mac-hub/twelve-rebuild-handoff/review-report.html"
+type = "html"
+title = "Twelve-frontend Mac rebuild — handoff review"
+description = "Compilation-only scope for 12 frontends and 15 targets, verified source identities and scoped hashes. Explicitly blocked pending source publication; no executable Mac command, service change or cutover."
+logical_id = "78106d0e-08f8-45f9-9ffd-ddaf0cf5dae7"
+content_hash = "sha256:856cc07c73d640b9e5ac0a46e76a1150c148f7d6e55a8e0861be11c0716ffee4"
+size = 11797
+mtime_ms = 1793921577533
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/78106d0e-08f8-45f9-9ffd-ddaf0cf5dae7/8155c708-313d-4786-aa95-331050de6109"
+storage_version_token = "1793921595917320"
+content_type = "text/html"

@@ -112,3 +112,16 @@ deliberately disabling global Git configuration correctly detects as untracked.
 **How to apply:** Use the same Git configuration as the source gate. For local
 qualification, prefer a clean disposable checkout of the exact approved objects;
 do not relax the gate or clean the protected working installation to pass it.
+
+Do not release an executable Mac rebuild handoff until its exact reviewed source
+commit is retrievable from the canonical private repository.
+
+**Why:** A valid, tested workspace checkpoint was not available through the
+canonical commit API, while live master lacked the short-temporary-path fix
+used by the successful retained Mac build. Substituting master would repeat a
+known compiler failure rather than deliver the requested updated candidate.
+
+**How to apply:** Verify live source and scoped file identities, preserve newer
+remote safety changes during reconciliation, and keep the handoff explicitly
+blocked until source admission is complete. Preparing a handoff alone does not
+authorize pushing a review branch, merging master or running the Mac build.
