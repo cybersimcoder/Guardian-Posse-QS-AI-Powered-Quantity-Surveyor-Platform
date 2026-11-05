@@ -34,6 +34,20 @@ treating an output audit as full source coverage or runtime acceptance.
 receipts and source pin. Keep compiled-output and source-entry admission policies
 distinct, and report a precise failing path instead of declaring the build corrupt.
 
+Completeness checks must use the producer's declared output roots and distinguish
+file manifests from directory manifests. Count empty directories without
+declaring them unexpected files; never broaden the check into dependency trees
+or unrelated source/state directories.
+
+**Why:** The builder inventories regular output files, not empty directories.
+Inventing a directory manifest would create false refusals, while scanning
+dependencies would cross the operator-approved privacy and read-budget scope.
+
+**How to apply:** Refuse unexpected files, links and special entries within
+declared output roots, report precise relative paths, and preserve everything.
+State separately whether unchanged source payloads, source aliases, extra source
+files, dependency trees, signatures and live runtime were actually checked.
+
 ## Package-manager preflight refusals
 
 A version-check refusal is not a failed dependency installation. Preserve that

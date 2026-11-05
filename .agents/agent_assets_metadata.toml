@@ -2944,3 +2944,17 @@ mtime_ms = 1793916296206
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5d219fdb-ead7-4ca3-917b-f8cb7ce35f4f/72c634c9-57c1-4f45-810d-5ad6b5593008"
 storage_version_token = "1793916344764259"
 content_type = "text/html"
+
+[[outputs]]
+id = "1cXmKMtKQXvKU6CIra5Ic"
+uri = "file://generated-artifacts/mac-hub/postbuild-U8EL5U-completeness-readonly.html"
+type = "html"
+title = "Mac Hub — remaining read-only integrity checks"
+description = "Self-contained Copy-command guide for retained stage U8EL5U. Rehashes inventoried source files, verifies the approved source link and executable modes, and checks declared compiled-output folders for unlisted files. No writes, subprocesses, rebuilds or service changes."
+logical_id = "899defc6-c066-48e1-8ada-f018758f9858"
+content_hash = "sha256:4f8485f04d736cbe1fa4700ab7b44bad88bacbe588272e7cef6fad2ed77f9295"
+size = 30710
+mtime_ms = 1793917080217
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/899defc6-c066-48e1-8ada-f018758f9858/d9d62b81-6d99-4018-a064-07e656e0385b"
+storage_version_token = "1793917100606221"
+content_type = "text/html"

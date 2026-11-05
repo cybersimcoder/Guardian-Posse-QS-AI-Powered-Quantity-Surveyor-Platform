@@ -175,3 +175,108 @@ test("compiled compiler-cache names differ from tracked source admission", t => 
   f.receipt.sourceInventorySha256 = sha(bytes); f.save();
   assert.throws(() => collect(f.options), /FORBIDDEN_INVENTORY_PATH/);
 });
+function bindCompletion(f) {
+  const before = json(f.before), after = json(f.after);
+  f.write(f.stage, "source-inventory.json", before);
+  f.write(f.stage, "postbuild-source-inventory.json", after);
+  f.receipt.sourceInventorySha256 = sha(before);
+  f.receipt.postbuildSourceInventorySha256 = sha(after);
+  f.receipt.targets[0].id = "nucleus-sdk";
+  f.save();
+  Object.assign(f.binding, {
+    receiptSha256: sha(fs.readFileSync(path.join(f.stage, "build-receipt.json"))),
+    sourceInventorySha256: sha(before), postbuildSourceInventorySha256: sha(after),
+  });
+  return { ...f.options, verifyAllSource: true, scanUnlisted: true };
+}
+function unchangedSource(f, name, text, mode = "100644") {
+  const bytes = Buffer.from(text); f.write(f.source, name, bytes);
+  if (mode === "100755") fs.chmodSync(path.join(f.source, name), 0o700);
+  const row = { path: name, mode, bytes: bytes.length, sha256: sha(bytes) };
+  f.before.push({ ...row }); f.after.push({ ...row });
+}
+test("completion rehashes unchanged sources, checks modes and scans only declared outputs", t => {
+  const f = fixture(t);
+  unchangedSource(f, "src/unchanged.ts", "unchanged source\n");
+  unchangedSource(f, "scripts/check.sh", "#!/bin/sh\nexit 99\n", "100755");
+  f.write(f.source, "node_modules/unobserved-dependency/sentinel", "not inspected\n");
+  fs.mkdirSync(path.join(f.source, "lib/nucleus-sdk/dist/empty"), { mode: 0o700 });
+  if (process.getuid() === 0)
+    fs.chownSync(path.join(f.source, "lib/nucleus-sdk/dist/empty"), f.options.host.uid, process.getgid());
+  const options = bindCompletion(f), original = fs.readFileSync(path.join(f.stage, "build-receipt.json"));
+  const r = collect(options);
+  assert.equal(r.status, "SOURCE_AND_OUTPUT_COMPLETENESS_VERIFIED");
+  assert.equal(r.allSourcePayloadsRehashed, true); assert.equal(r.sourceRegularFilesRehashed, 4);
+  assert.equal(r.compiledOutputRootsScanned, 1); assert.equal(r.emptyCompiledDirectoriesObserved, 1);
+  assert.equal(r.unlistedFiles, "NONE_IN_DECLARED_COMPILED_OUTPUT_ROOTS");
+  assert.equal(r.dependencyTreesScanned, false); assert.equal(r.sourceUnlistedFiles, "NOT_SCANNED");
+  assert.equal(r.writesPerformed, false); assert.equal(r.subprocessesStarted, false);
+  assert.ok(fs.readFileSync(path.join(f.stage, "build-receipt.json")).equals(original));
+  f.write(f.source, "src/unchanged.ts", "changed-- source\n");
+  assert.throws(() => collect(options), e => e.inventoryPath === "src/unchanged.ts" && /INVENTORIED_FILE/.test(e.code));
+});
+test("completion catches executable-bit changes without changing source bytes", t => {
+  const f = fixture(t); unchangedSource(f, "scripts/check.sh", "test\n", "100755");
+  const options = bindCompletion(f); fs.chmodSync(path.join(f.source, "scripts/check.sh"), 0o600);
+  assert.throws(() => collect(options), e => e.code === "SOURCE_EXECUTABLE_MODE_CHANGED" &&
+    e.inventoryPath === "scripts/check.sh");
+});
+test("completion verifies the exact source link and rejects replacement links", t => {
+  const f = fixture(t), name = "artifacts/guardian-qs/public/kojie-tools";
+  unchangedSource(f, "artifacts/kojie-tools/public/.keep", "");
+  f.write(f.source, name, "temporary fixture"); fs.unlinkSync(path.join(f.source, name));
+  fs.symlinkSync("../../kojie-tools/public", path.join(f.source, name));
+  if (process.getuid() === 0) fs.lchownSync(path.join(f.source, name), f.options.host.uid, process.getgid());
+  const bytes = Buffer.from("../../kojie-tools/public");
+  const row = { path: name, mode: "120000", bytes: bytes.length, sha256: sha(bytes) };
+  f.before.push({ ...row }); f.after.push({ ...row });
+  const options = bindCompletion(f); assert.equal(collect(options).sourceLinksVerified, 1);
+  fs.unlinkSync(path.join(f.source, name)); fs.symlinkSync("/etc", path.join(f.source, name));
+  if (process.getuid() === 0) fs.lchownSync(path.join(f.source, name), f.options.host.uid, process.getgid());
+  assert.throws(() => collect(options), e => e.code === "SOURCE_LINK_TEXT_CHANGED" && e.inventoryPath === name);
+});
+test("completion reports extra compiled files and never follows extra output symlinks", t => {
+  let f = fixture(t), options = bindCompletion(f);
+  f.write(f.source, "lib/nucleus-sdk/dist/unexpected.js", "not executed\n");
+  assert.throws(() => collect(options), e => e.code === "UNLISTED_COMPILED_FILE" &&
+    e.inventoryPath === "lib/nucleus-sdk/dist/unexpected.js");
+  f = fixture(t); options = bindCompletion(f);
+  fs.symlinkSync("/etc", path.join(f.source, "lib/nucleus-sdk/dist/foreign"));
+  assert.throws(() => collect(options), e => e.code === "COMPILED_OUTPUT_LINK_FOUND" &&
+    e.inventoryPath === "lib/nucleus-sdk/dist/foreign");
+});
+test("completion requires external anchors and bounds traversal before returning verified", t => {
+  const f = fixture(t), options = bindCompletion(f);
+  assert.throws(() => collect({ ...options, entryBudget: 1 }), /COMPLETENESS_TRAVERSAL_BUDGET_REACHED/);
+  delete f.binding.receiptSha256;
+  assert.throws(() => collect(options), /COMPLETENESS_REQUIRES_EXTERNAL_BINDINGS/);
+  assert.throws(() => collect({ ...options, scanUnlisted: "yes" }), /INVALID_COMPLETENESS_OPTIONS/);
+});
+test("completion detects source changes after hashing but before output enumeration finishes", t => {
+  const f = fixture(t); unchangedSource(f, "src/stable.ts", "original\n");
+  const options = bindCompletion(f), original = fs.opendirSync;
+  fs.opendirSync = function(...args) {
+    f.write(f.source, "src/stable.ts", "changed during observation\n");
+    return original.apply(this, args);
+  };
+  try {
+    assert.throws(() => collect(options), e => e.code === "COMPLETENESS_OBSERVATION_CHANGED" &&
+      e.inventoryPath === "src/stable.ts");
+  } finally { fs.opendirSync = original; }
+});
+test("completion refuses forged output roots even with internally consistent receipt hashes", t => {
+  const f = fixture(t); bindCompletion(f);
+  f.receipt.targets = [{ id: "foreign", output: "../../private", status: "COMPILED_NOT_ACCEPTED" }];
+  f.save(); f.binding.receiptSha256 = sha(fs.readFileSync(path.join(f.stage, "build-receipt.json")));
+  assert.throws(() => collect({ ...f.options, scanUnlisted: true }), /UNAPPROVED_COMPILED_OUTPUT_ROOT/);
+});
+test("self-contained completion command and guide preserve exact scan limits", t => {
+  const f = fixture(t); bindCompletion(f);
+  const options = { verifyAllSource: true, scanUnlisted: true }, result = build(f.binding, options);
+  const marker = "GP_NUCLEUS_POSTBUILD_READONLY";
+  new Function(result.command.slice(result.command.indexOf("\n") + 1, result.command.lastIndexOf(marker)));
+  const html = render(f.binding, options);
+  assert.ok(html.includes("SOURCE_AND_OUTPUT_COMPLETENESS_VERIFIED"));
+  assert.ok(html.includes("Does not scan unlisted source files"));
+  assert.ok(html.includes("without following links"));
+});
