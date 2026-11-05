@@ -215,3 +215,14 @@ If a Replit-only command generator is run on the Mac and reports its module
 missing, supply the complete self-contained Mac command directly. Do not
 diagnose that handoff error as Hub damage, change directories speculatively,
 or copy new diagnostic modules into the protected installation.
+
+When the workspace reports that file uploads are unavailable, switch to pasted
+text rather than repeating Finder, extension-conversion or upload-picker steps.
+
+**Why:** A native code-review patch was successfully created, but attachment
+delivery was unavailable. A path or export-success message did not transfer the
+patch bytes, and changing its extension could not resolve that limitation.
+
+**How to apply:** Keep the private original intact, ask for credential-reviewed
+text via the Mac clipboard, and split large content into bounded parts if needed.
+Treat partial or redacted text as review material, not exact native-source proof.

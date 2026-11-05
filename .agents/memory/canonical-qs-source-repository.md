@@ -37,6 +37,19 @@ absent from that live baseline. A wholesale overlay could regress live safety.
 and relevant file differences. Keep source verification, documentation updates,
 source promotion and physical installation acceptance separately stated.
 
+For native field fixes, use a three-way review: the installed commit, its local
+edits, and the reviewed replacement. A byte difference from the replacement is
+not by itself a missing fix.
+
+**Why:** An older installed tree can differ because of subsequent repository
+improvements while its actual local repairs are already covered in the new
+source. Copying whole older files would discard those improvements.
+
+**How to apply:** Reconstruct supplied code patches against their stated old
+baseline, check the provided blob references, account for directory renames, and
+compare behavior before deciding to port anything. Preserve newer identity and
+transport boundaries; patch review is not native build or runtime acceptance.
+
 An attached/healthy GitHub connector can still supply no callable connection.
 Existing authenticated Git/GitHub CLI access is a separate verification route.
 
