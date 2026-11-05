@@ -25,6 +25,10 @@ contract before prescribing a repair to retained files.
 inspection found that the diagnostic's policy was stricter than the builder's.
 Changing the candidate merely to satisfy that mismatch could destroy valid
 retained evidence without identifying the actual failed path.
+A subsequent operator-returned read-only audit verified the inventoried outputs
+against previously returned metadata hashes without modifying the retained
+stage. This supports aligning the audit with the producer's contract, not
+treating an output audit as full source coverage or runtime acceptance.
 
 **How to apply:** Repair and test the diagnostic separately; preserve the stage,
 receipts and source pin. Keep compiled-output and source-entry admission policies
