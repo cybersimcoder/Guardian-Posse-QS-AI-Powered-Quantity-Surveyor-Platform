@@ -3,11 +3,12 @@
 function collect({ binding, home = process.env.HOME, host = {
   platform: process.platform, arch: process.arch, node: Number(process.versions.node.split(".")[0]),
   uid: process.getuid?.(),
-}, fs: io = require("node:fs"), execute = require("node:child_process").spawnSync } = {}) {
+}, metadataOnly = false, fs: io = require("node:fs"), execute = require("node:child_process").spawnSync } = {}) {
   const path = require("node:path"), crypto = require("node:crypto");
   const fail = code => { throw Object.assign(Error(code), { code }); };
   const sha = b => crypto.createHash("sha256").update(b).digest("hex");
   const hex = s => typeof s === "string" && /^[a-f0-9]{64}$/.test(s);
+  if (typeof metadataOnly !== "boolean") fail("INVALID_METADATA_ONLY_OPTION");
   if (!binding || !/^[a-f0-9]{40}$/.test(binding.sourceCommit || "") ||
       !/^GuardianPosseHub-build-[a-f0-9]{12}$/.test(binding.buildParentFolder || "") ||
       !/^GuardianPosseHub-isolated-build\.[A-Za-z0-9]+$/.test(binding.stageFolder || "") ||
@@ -61,7 +62,9 @@ function collect({ binding, home = process.env.HOME, host = {
     if (sha(bytes) !== expected) fail("PREFLIGHT_BOUND_HASH_MISMATCH");
     filesObserved.set(file, before); return bytes;
   }
-  const receipt = JSON.parse(read(stage, "build-receipt.json", 1024 * 1024, binding.receiptSha256));
+  let receipt, index, database, startup, dependencyNames;
+  if (!metadataOnly) {
+  receipt = JSON.parse(read(stage, "build-receipt.json", 1024 * 1024, binding.receiptSha256));
   if (receipt.schema !== "gp.mac-hub.isolated-build.v1" || receipt.stage !== stage ||
       receipt.sourceCommit !== binding.sourceCommit || receipt.status !== "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED" ||
       receipt.productionReady !== false || receipt.artifactCount !== binding.artifactCount ||
@@ -90,15 +93,16 @@ function collect({ binding, home = process.env.HOME, host = {
     if (bytes.length !== row.bytes) fail("PREFLIGHT_SOURCE_SIZE_CHANGED");
     return bytes.toString("utf8");
   }
-  const index = sourceText("artifacts/api-server/src/index.ts");
-  const database = sourceText("lib/db/src/index.ts");
-  const startup = sourceText("scripts/offline/start.sh");
+  index = sourceText("artifacts/api-server/src/index.ts");
+  database = sourceText("lib/db/src/index.ts");
+  startup = sourceText("scripts/offline/start.sh");
   const pkg = JSON.parse(sourceText("artifacts/api-server/package.json"));
   if (!pkg.dependencies || typeof pkg.dependencies !== "object" || Array.isArray(pkg.dependencies))
     fail("INVALID_API_DEPENDENCY_DECLARATIONS");
-  const dependencyNames = Object.keys(pkg.dependencies);
+  dependencyNames = Object.keys(pkg.dependencies);
   if (dependencyNames.length > 256 || dependencyNames.some(n => !/^(?:@[a-z0-9_.-]+\/)?[a-z0-9_.-]+$/.test(n)))
     fail("INVALID_API_DEPENDENCY_DECLARATIONS");
+  }
   function command(file, args, allowNoRecords = false) {
     budget(); commandsAttempted++;
     try {
@@ -113,16 +117,21 @@ function collect({ binding, home = process.env.HOME, host = {
   }
   const ps = command("/bin/ps", ["-U", String(host.uid), "-o", "pid=,ppid=,pgid=,uid=,comm="]);
   const processes = new Map(); let psValid = ps !== null && Boolean(ps.trim());
+  let processRows = 0, excludedReportedUidRows = 0;
   if (ps !== null) for (const line of ps.split("\n").filter(s => s.trim())) {
     const m = line.match(/^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(.+)$/);
-    if (!m || Number(m[4]) !== host.uid || processes.size >= 8192) { psValid = false; break; }
+    if (!m || ++processRows > 8192) { psValid = false; break; }
     const numeric = m.slice(1, 5).map(Number);
     if (numeric.some(n => !Number.isSafeInteger(n)) || numeric[0] < 1 || numeric[2] < 1) { psValid = false; break; }
+    // The selector may return rows whose reported UID differs. They supply no
+    // operator process metadata, but do not invalidate other well-formed rows.
+    if (numeric[3] !== host.uid) { excludedReportedUidRows++; continue; }
     const name = path.basename(m[5].trim());
     processes.set(numeric[0], { pid: numeric[0], parentPid: numeric[1], processGroup: numeric[2],
       executableClass: ["node", "pnpm", "nginx", "postgres", "ollama", "bash", "zsh", "sh", "launchd", "esbuild"]
         .includes(name) ? name : "OTHER" });
   }
+  if (!processes.size) psValid = false;
   function records(text, cwdOnly) {
     if (text === null) return null;
     const result = []; let pid, uid, fd;
@@ -163,17 +172,19 @@ function collect({ binding, home = process.env.HOME, host = {
     listeners.push({ pid: r.pid, port, owner: r.uid === host.uid ? "OPERATOR" : "OTHER_USER",
       binding: ["127.0.0.1", "[::1]"].includes(m[1]) ? "LOOPBACK" :
         ["*", "0.0.0.0", "[::]"].includes(m[1]) ? "WILDCARD" : "NON_LOOPBACK",
-      executableClass: psValid && processes.has(r.pid) ? processes.get(r.pid).executableClass : "NOT_CORRELATED" });
+      executableClass: psValid && r.uid === host.uid && processes.has(r.pid)
+        ? processes.get(r.pid).executableClass : "NOT_CORRELATED" });
   }
   for (const [file, stat] of filesObserved) {
     budget(); if (!same(stat, io.lstatSync(file))) fail("PREFLIGHT_FILE_CHANGED");
   }
   const complete = psValid && cwdValid && listenersValid;
-  return { schema: "gp.mac.runtime-preflight-readonly.v1",
+  return { schema: metadataOnly ? "gp.mac.runtime-metadata-recheck.v1" : "gp.mac.runtime-preflight-readonly.v1",
     status: complete ? "METADATA_OBSERVED_RUNTIME_LAUNCH_BLOCKED" : "PARTIAL_METADATA_RUNTIME_LAUNCH_BLOCKED",
     sourceCommit: binding.sourceCommit, stageFolder: binding.stageFolder,
-    boundMetadata: "EXTERNAL_HASHES_VERIFIED", sourceFilesRehashed: 4, bytesRead,
-    sourceObservations: {
+    boundMetadata: metadataOnly ? "PREVIOUS_OPERATOR_REPORT_NOT_RECHECKED" : "EXTERNAL_HASHES_VERIFIED",
+    sourceFilesRehashed: metadataOnly ? 0 : 4, candidateFileBodiesRead: !metadataOnly, bytesRead,
+    sourceObservations: metadataOnly ? { meaning: "PREVIOUS_OPERATOR_REPORT_NOT_RECHECKED" } : {
       wildcardBindLiteralPresent: /server\.listen\(port,\s*"0\.0\.0\.0"/.test(index),
       startupTasksInvocationPresent: /void runStartupTasks\(\)/.test(index),
       startupSchemaInitializerPresent: /ensurePiTelemetrySchema/.test(index),
@@ -181,13 +192,14 @@ function collect({ binding, home = process.env.HOME, host = {
       normalStartupLoadsOfflineEnvironment: /ENV_FILE=.*\.env\.offline/.test(startup),
       meaning: "PINNED_SOURCE_TEXT_OBSERVATIONS_NOT_ENFORCEMENT_OR_EXECUTION_PROOF",
     },
-    runtimeRequirements: { declaredApiDependencies: dependencyNames.length,
+    runtimeRequirements: metadataOnly ? { meaning: "PREVIOUS_OPERATOR_REPORT_NOT_RECHECKED" } : { declaredApiDependencies: dependencyNames.length,
       declaredCompiledTargetIds: receipt.targets.map(t => t.id),
       selectedNativeCapableDependencies: ["sharp", "canvas", "better-sqlite3", "@napi-rs/canvas", "onnxruntime-node"]
         .filter(n => dependencyNames.includes(n)),
       dependencyResolution: "NOT_ATTEMPTED", dependencyPayloadIntegrity: "NOT_VERIFIED",
       frontendAndApiRouting: "NOT_RUNTIME_VERIFIED", nativeCodecAndRtos: "NOT_BUILT_OR_ACCEPTED" },
     processObservation: { status: psValid && cwdValid ? "OBSERVED" : "UNKNOWN",
+      matchedProcessRows: processes.size, excludedReportedUidRows,
       associations: cwdValid ? associated : [], scope: "CURRENT_USER_CWD_ASSOCIATIONS_ONLY",
       historicalBuildTermination: "NOT_PROVEN", processArgumentsAndEnvironmentCollected: false },
     listenerObservation: { status: listenersValid ? "OBSERVED" : "UNKNOWN",

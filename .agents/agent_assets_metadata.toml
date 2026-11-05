@@ -2986,3 +2986,17 @@ mtime_ms = 1793918208761
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d2fdc81c-6680-40b2-9c24-c46c4599fd0e/7d55f7e6-ec39-4421-a925-fb8902581dc7"
 storage_version_token = "1793918227411157"
 content_type = "text/html"
+
+[[outputs]]
+id = "U6vEjqjnqjJ2fT-BA_81S"
+uri = "file://generated-artifacts/mac-hub/os-metadata-recheck-U8EL5U-readonly.html"
+type = "html"
+title = "Mac Hub — corrected OS metadata recheck"
+description = "Fresh process/listener metadata only. Counts and excludes well-formed rows reporting another UID, while retaining strict parsing and ownership checks. No candidate-file contents, repeated hashing, database contact, application startup or service changes."
+logical_id = "e714b762-bc59-4f72-b2e7-216d918275ec"
+content_hash = "sha256:7ac486b65c64e2e9be1c654538eed31ec9c467ad916b21746c9384c39f719879"
+size = 27389
+mtime_ms = 1793918524413
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e714b762-bc59-4f72-b2e7-216d918275ec/a30336a4-0b67-44c9-85f7-47ccf0ba95ff"
+storage_version_token = "1793918535963878"
+content_type = "text/html"

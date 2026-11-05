@@ -1,12 +1,12 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-function build(binding, { processOnly = false } = {}) {
+function build(binding, { processOnly = false, metadataOnly = false } = {}) {
   const code = fs.readFileSync(path.join(__dirname, "mac-runtime-preflight-readonly.cjs"), "utf8");
   const command = `env -u NODE_OPTIONS -u NODE_PATH node --input-type=commonjs <<'GP_MAC_RUNTIME_PREFLIGHT'\n` +
     `const observer={exports:{}};(function(require,module,exports){\n${code}\n})(require,observer,observer.exports);\n` +
-    `try{console.log(JSON.stringify(observer.exports.${processOnly ? "diagnoseProcessMetadata()" : `collect({binding:${JSON.stringify(binding)}})`}));}\n` +
-    `catch(e){console.log(JSON.stringify({schema:"${processOnly ? "gp.mac.process-metadata-diagnostic.v1" : "gp.mac.runtime-preflight-readonly.v1"}",status:"STOPPED",` +
+    `try{console.log(JSON.stringify(observer.exports.${processOnly ? "diagnoseProcessMetadata()" : `collect({binding:${JSON.stringify(binding)},metadataOnly:${JSON.stringify(metadataOnly)}})`}));}\n` +
+    `catch(e){console.log(JSON.stringify({schema:"${processOnly ? "gp.mac.process-metadata-diagnostic.v1" : metadataOnly ? "gp.mac.runtime-metadata-recheck.v1" : "gp.mac.runtime-preflight-readonly.v1"}",status:"STOPPED",` +
     `reason:typeof e.code==="string"&&/^[A-Z][A-Z0-9_]{0,99}$/.test(e.code)?e.code:"READ_ONLY_PREREQUISITE_OR_IO_FAILED",` +
     `applicationProcessesStarted:false,servicesChanged:false,writesRequested:false,productionReady:false}));process.exitCode=1;}\n` +
     `GP_MAC_RUNTIME_PREFLIGHT\n`;
@@ -67,4 +67,34 @@ All outcomes retain <code>productionReady: false</code>. This does not prove his
 <p>Complete-command checksum: <code>${sha256}</code>. Not a release signature.</p></section>
 <script>document.getElementById("copy").addEventListener("click",async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("status").textContent="Copied."}catch{e.focus();e.select();document.getElementById("status").textContent="Selected; use your system Copy shortcut."}});</script></html>`;
 }
-module.exports = { build, render, renderProcessDiagnostic };
+function renderMetadataRecheck(binding) {
+  const { command, sha256 } = build(binding, { metadataOnly: true });
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac Hub — corrected OS metadata recheck</title><style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:1000px;margin:32px auto;padding:0 24px;color:#172331;background:#f6f8fb}
+section{background:white;border:1px solid #ced8e2;border-radius:10px;padding:22px;margin:18px 0}code{overflow-wrap:anywhere}
+button{font:inherit;background:#14548c;color:white;border:0;border-radius:6px;padding:12px 18px}
+textarea{width:100%;box-sizing:border-box;height:350px;font:12px/1.5 monospace;padding:14px;margin-top:14px}</style>
+<h1>Corrected process/listener metadata recheck</h1>
+<p><strong>Read-only observation—not application startup.</strong> Run without sudo on the same Mac.</p>
+<section><h2>Exact scope</h2>
+<p>Previously verified candidate context: <code>${esc(binding.sourceCommit)}</code>, <code>${esc(binding.stageFolder)}</code>.</p>
+<ul><li>Runs the same three bounded OS utilities: ps once, lsof twice. Queries working-directory associations and visible TCP listeners.</li>
+<li>Validates every ps row. Well-formed rows reporting another UID are counted and excluded from operator metadata. Malformed rows, warnings, errors and timeouts still refuse correlation.</li>
+<li>Checks owned directory metadata, but reads no candidate file bodies or receipts. Does not repeat any source/output hashing. Earlier source bindings and runtime requirements remain explicitly NOT_RECHECKED, not newly verified.</li>
+<li>Returns only sanitized IDs/groups, executable classes, directory-scope labels and listener classifications. Never emits process arguments, environments, full paths, IP addresses or raw tool output.</li>
+<li>Five-second limit and 1 MiB output cap per tool, with a 30-second elapsed budget. No SQL, HTTP, package manager, keys, operational configuration, application startup or service changes.</li></ul>
+<p>Current UID-filtered process metadata is not human identity or execution authority. Directory associations do not prove code identity or historical termination. Visible sockets do not prove a port is free or reserved.</p></section>
+<section><h2>Copy and paste</h2><p>Paste the complete command into Mac Terminal. Return only its final JSON.</p>
+<button id="copy" type="button">Copy corrected metadata recheck</button><span id="status" role="status"></span>
+<textarea id="command" readonly spellcheck="false" aria-label="Corrected OS metadata recheck">${esc(command)}</textarea></section>
+<section><h2>Keep runtime blocked</h2>
+<p>Expected schema: <code>gp.mac.runtime-metadata-recheck.v1</code>. A completed collection reports
+<code>METADATA_OBSERVED_RUNTIME_LAUNCH_BLOCKED</code>; incomplete observations remain partial or STOPPED.</p>
+<p>Expect <code>sourceFilesRehashed: 0</code>, <code>candidateFileBodiesRead: false</code> and <code>bytesRead: 0</code>.
+The number of excluded UID rows is a fresh observation, not necessarily the two seen previously.</p>
+<p>Preserve the working Hub and retained build. Do not stop processes, free ports, rebuild, delete files or use sudo. All results retain <code>productionReady: false</code>.</p>
+<p>Complete-command checksum: <code>${sha256}</code>. Not a release signature.</p></section>
+<script>document.getElementById("copy").addEventListener("click",async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("status").textContent="Copied."}catch{e.focus();e.select();document.getElementById("status").textContent="Selected; use your system Copy shortcut."}});</script></html>`;
+}
+module.exports = { build, render, renderProcessDiagnostic, renderMetadataRecheck };

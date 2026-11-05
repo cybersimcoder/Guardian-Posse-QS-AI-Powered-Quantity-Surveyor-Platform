@@ -2,7 +2,7 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), crypto = require("node:crypto"), vm = require("node:vm");
 const { collect, diagnoseProcessMetadata } = require("./mac-runtime-preflight-readonly.cjs");
-const { build, render, renderProcessDiagnostic } = require("./render-mac-runtime-preflight-readonly.cjs");
+const { build, render, renderProcessDiagnostic, renderMetadataRecheck } = require("./render-mac-runtime-preflight-readonly.cjs");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 function fixture(t) {
   const home = fs.realpathSync(fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "runtime-preflight.")));
@@ -206,5 +206,62 @@ test("standalone process-only command never accesses candidate files or invokes 
   assert.equal(lines[0].candidateFilesRead, false); assert.ok(!JSON.stringify(lines).includes("PRIVATE"));
   const html = renderProcessDiagnostic();
   for (const text of ["exactly once", "Does not run lsof again", "without sudo", "does not relax it"])
+    assert.ok(html.includes(text));
+});
+test("mixed reported UIDs exclude only out-of-scope rows and retain operator correlation", t => {
+  const f = fixture(t);
+  f.output.ps += "300 1 300 0 /PRIVATE/other-uid\n301 1 301 0 /PRIVATE/other-uid\n";
+  const r = collect(f.options);
+  assert.equal(r.status, "METADATA_OBSERVED_RUNTIME_LAUNCH_BLOCKED");
+  assert.equal(r.processObservation.matchedProcessRows, 2);
+  assert.equal(r.processObservation.excludedReportedUidRows, 2);
+  assert.equal(r.processObservation.associations[0].executableClass, "node");
+  assert.equal(r.listenerObservation.listeners[0].executableClass, "node");
+  assert.ok(!JSON.stringify(r).includes("PRIVATE"));
+});
+test("invalid numeric or malformed rows remain failures even when outside requested UID", t => {
+  for (const line of ["300 1 0 0 /PRIVATE/invalid-group\n", "malformed PRIVATE row\n",
+    "99999999999999999999999 1 300 0 /PRIVATE/overflow\n"]) {
+    const f = fixture(t); f.output.ps += line;
+    const r = collect(f.options);
+    assert.equal(r.processObservation.status, "UNKNOWN");
+    assert.equal(r.listenerObservation.listeners[0].executableClass, "NOT_CORRELATED");
+    assert.equal(r.status, "PARTIAL_METADATA_RUNTIME_LAUNCH_BLOCKED");
+    assert.ok(!JSON.stringify(r).includes("PRIVATE"));
+  }
+});
+test("all rows excluded cannot produce successful operator process observation", t => {
+  const f = fixture(t); f.output.ps = "300 1 300 0 /PRIVATE/other\n";
+  const r = collect(f.options);
+  assert.equal(r.processObservation.status, "UNKNOWN"); assert.equal(r.processObservation.matchedProcessRows, 0);
+  assert.equal(r.processObservation.excludedReportedUidRows, 1);
+});
+test("listener executable correlation additionally requires matching listener owner UID", t => {
+  const f = fixture(t);
+  f.output.listeners = "p100\nu0\nf21\nn*:28080\n";
+  const r = collect(f.options);
+  assert.equal(r.listenerObservation.listeners[0].owner, "OTHER_USER");
+  assert.equal(r.listenerObservation.listeners[0].executableClass, "NOT_CORRELATED");
+});
+test("metadata-only recheck never opens candidate files or claims fresh source verification", t => {
+  const f = fixture(t);
+  f.write(path.join(f.stage, "build-receipt.json"), "intentionally invalid fixture: must not read");
+  const io = new Proxy(fs, { get(target, name) {
+    if (["openSync", "readSync", "readFileSync"].includes(name)) return () => { throw Error("UNEXPECTED_FILE_OPEN"); };
+    return Reflect.get(target, name);
+  } });
+  const r = collect({ ...f.options, metadataOnly: true, fs: io });
+  assert.equal(r.schema, "gp.mac.runtime-metadata-recheck.v1");
+  assert.equal(r.status, "METADATA_OBSERVED_RUNTIME_LAUNCH_BLOCKED");
+  assert.equal(r.sourceFilesRehashed, 0); assert.equal(r.candidateFileBodiesRead, false);
+  assert.equal(r.bytesRead, 0); assert.equal(r.boundMetadata, "PREVIOUS_OPERATOR_REPORT_NOT_RECHECKED");
+  assert.equal(r.sourceObservations.meaning, "PREVIOUS_OPERATOR_REPORT_NOT_RECHECKED");
+  assert.equal(r.runtimeRequirements.meaning, "PREVIOUS_OPERATOR_REPORT_NOT_RECHECKED");
+  assert.equal(f.calls.length, 3); assert.equal(r.productionReady, false);
+  const output = build(f.binding, { metadataOnly: true }), marker = "GP_MAC_RUNTIME_PREFLIGHT";
+  const body = output.command.slice(output.command.indexOf("\n") + 1, output.command.lastIndexOf(marker));
+  new vm.Script(body); assert.ok(body.includes("metadataOnly:true"));
+  const html = renderMetadataRecheck(f.binding);
+  for (const text of ["reads no candidate file bodies", "counted and excluded", "NOT_RECHECKED", "without sudo"])
     assert.ok(html.includes(text));
 });

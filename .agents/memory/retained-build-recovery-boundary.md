@@ -81,6 +81,20 @@ and retain the original fail-closed policy until target evidence identifies the
 actual compatibility issue. A later matching sample does not explain the older
 failure or independently prove historical process termination.
 
+Validate process-row structure before applying reported-UID scope filtering.
+Exclude and count well-formed nonmatching-UID rows rather than invalidating all
+matching operator rows; malformed rows must still make correlation unknown.
+
+**Why:** The native process query succeeded but included well-formed rows whose
+reported UID differed from the selector. A blanket all-rows UID requirement
+discarded otherwise valid operator metadata. The observation establishes the
+mismatch, not which accounts or privilege mechanism caused it.
+
+**How to apply:** Never classify an excluded row as an operator process. Require
+matching listener ownership as well as a process match before assigning an
+executable class. Recheck only fresh OS metadata, with passed file/source
+evidence explicitly marked not rechecked; no launch or stopping authority follows.
+
 ## Package-manager preflight refusals
 
 A version-check refusal is not a failed dependency installation. Preserve that
