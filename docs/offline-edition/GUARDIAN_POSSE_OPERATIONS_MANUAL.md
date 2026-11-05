@@ -1,6 +1,6 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 1.3 · **Issued:** 2026-11-04
+**Document:** GP-OPS-001 · **Revision:** 1.4 · **Issued:** 2026-11-04
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Start here — one manual, three levels
@@ -115,6 +115,13 @@ replace the Mac and Pi qualification steps below.
 
 **Fresh** means no working Hub services or state to adopt, not merely a new
 directory. An operational Mac must follow the migration branch.
+
+Plain `install.sh` on a Mac with retained Hub state stops rather than falling
+through to the generic installer. Explicit repair remains a separate maintenance
+path. A new clone or a successful source build does not prove that the browser's
+URL reaches that clone: confirm the active service root, gateway destination and
+delivered UI identity before accepting a visual update. Do not clear caches,
+restart services or replace a gateway on the assumption that it is the cause.
 
 For an existing Hub, inventory its actual listeners, launchd jobs, gateway,
 database, external custody, models, Nucleus credentials, receipts and Pi bindings.

@@ -51,13 +51,38 @@ test("retained Hub state is never inferred to be a fresh Mac installation", t =>
   for (const state of [".env.offline", "hub-info.env", ".guardian-posse", ".nucleus", ".spiderclaw"]) {
     const { root, entry } = fixture(t);
     writeFileSync(join(root, state), "retained fixture");
-    // An invalid option stops generic setup before host commands can run.
-    const out = spawnSync("bash", [entry, "--invalid-test-option"],
+    const out = spawnSync("bash", [entry],
       { encoding: "utf8", env: macEnvironment(root) });
     assert.equal(out.status, 1);
-    assert.match(out.stderr, /unknown option/);
+    assert.match(out.stderr, /Retained Mac Hub state detected/);
+    assert.match(out.stderr, /will not fall back to generic installation/);
+    assert.match(out.stderr, /approved --full-hub migration/);
     assert.doesNotMatch(out.stdout, /delegating/);
+    assert.doesNotMatch(out.stdout, /Installing|PostgreSQL|Ollama/);
+    assert.equal(readFileSync(join(root, state), "utf8"), "retained fixture");
   }
+});
+
+test("retained Mac state preserves explicit generic repair dispatch", t => {
+  const { root, entry } = fixture(t);
+  writeFileSync(join(root, ".env.offline"), "retained fixture");
+  // Invalid arguments stop before repair or host commands; only dispatch is exercised.
+  const out = spawnSync("bash", [entry, "--repair", "--invalid-test-option"],
+    { encoding: "utf8", env: macEnvironment(root) });
+  assert.equal(out.status, 1);
+  assert.match(out.stderr, /unknown option/);
+  assert.doesNotMatch(out.stderr, /Retained Mac Hub state detected/);
+  assert.doesNotMatch(out.stdout, /delegating/);
+  assert.equal(readFileSync(join(root, ".env.offline"), "utf8"), "retained fixture");
+});
+
+test("retained Mac state permits the explicit full-Hub selector without inferring freshness", t => {
+  const { root, entry } = fixture(t);
+  writeFileSync(join(root, ".env.offline"), "retained fixture");
+  const out = execFileSync("bash", [entry, "--full-hub", "--help"],
+    { encoding: "utf8", env: macEnvironment(root) });
+  assert.deepEqual(out.trim().split("\n").slice(1), ["--full-platforms", "--help"]);
+  assert.equal(readFileSync(join(root, ".env.offline"), "utf8"), "retained fixture");
 });
 
 test("full-Hub selector delegates once and preserves Mac options", t => {

@@ -158,6 +158,13 @@ fully unloaded and configured ports clear. Do not uninstall the old program.
 
 ### 4. Install once through the normal entry point
 
+On a Mac containing retained Hub state, plain `install.sh` stops instead of
+silently choosing the generic installer. Use the approved existing-Hub migration
+path below; explicit `--repair`/`--update-url` are separate maintenance actions.
+A new clone does not change the root served by an existing job or gateway.
+If the Hub still looks old, first identify the browser URL, active service root
+and delivered UI before deciding whether source, build or routing needs repair.
+
 **Proof mode is separate from the installation baseline.** `--production-baseline`
 selects the exact-source, all-application installation profile; it does not imply
 native Isabelle verification. If the approved release or site requires the full

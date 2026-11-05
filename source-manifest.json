@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "81bb8c12a6ad2c189af93fee31a4c2b9974dcb99",
+  "workspaceCommit": "9594a359056d3832594510fd39cd407b08bd48bd",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "442120067899d1196f32bffa76633c2118de9f9697390041d39f718d50f8c851",
+  "inventorySha256": "e4ab2153293c32ffb809d4e5f032395b4e74605947914cbcd0def7ec1defc7ae",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -37571,8 +37571,8 @@
     {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 60780,
-      "sha256": "75b478b21df268c5643df8f9f50cbb6390963c8192545262f0aa7ce494ef68fe"
+      "bytes": 61254,
+      "sha256": "d991233a65ab1c42cc9ea069b2502a15b25572d73c48afc34711c887d175acbf"
     },
     {
       "path": "docs/offline-edition/GITHUB_BASELINE_VERIFICATION.md",
@@ -37601,8 +37601,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 51751,
-      "sha256": "d94ffaa4d1958dcac9e4a7d7079a564f9b6a32299446bed87348eaee570c5431"
+      "bytes": 52228,
+      "sha256": "79075e6b05f6164c8d09fa4f9144e7179ddd3d2e85c6ca40f844021c78ff177d"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -45947,8 +45947,8 @@
     {
       "path": "scripts/offline/install.sh",
       "mode": "100755",
-      "bytes": 49325,
-      "sha256": "9097fda9019ebd485b6f952cb9d55ce8c003a85fc79d9279627382d342785b92"
+      "bytes": 49804,
+      "sha256": "476c04bd658e344625220d6fa83505ba20f1878131551c4471ec6b4b494527d4"
     },
     {
       "path": "scripts/offline/installation-receipt.mjs",
@@ -47057,8 +47057,8 @@
     {
       "path": "scripts/offline/test-full-hub-install-entrypoints.mjs",
       "mode": "100644",
-      "bytes": 7212,
-      "sha256": "52a42f8fbb5bd367da0542c95f231e255000e418b175bceff27c477343dda3d1"
+      "bytes": 8605,
+      "sha256": "4c3422d6380ccf676440193cab2f3ccbbe676f834f463501361065b67dc34f00"
     },
     {
       "path": "scripts/offline/test-full-hub-links.mjs",
