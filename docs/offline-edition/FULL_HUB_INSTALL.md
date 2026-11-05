@@ -506,7 +506,7 @@ than overwriting, renaming or deleting it automatically.
    Do not copy cloud credentials or run the installer while staging source.
 3. **Qualify the whole Hub.** Run the maintained source gates and native
    qualified-toolchain build. Production-baseline installation requires all
-   eleven Hub web platforms and overrides inherited `CORE_ONLY=1`. Missing
+   twelve Hub frontends (including the BFS reference deck) and overrides inherited `CORE_ONLY=1`. Missing
    source is an explicit stop, not permission to omit an Apps destination.
 4. **Verify the release and recovery.** Require independently trusted release
    signatures and the target architecture. Inventory the actual working Hub,

@@ -245,6 +245,44 @@ test("a temporary-path refusal retains a failure receipt before any package exec
   assert.equal(receipt.productionReady, false);
   assert.equal(f.git("status", "--porcelain"), "");
 });
+function fullFrontendFixture(t) {
+  const apps = products(path.resolve(__dirname, "../.."));
+  const extra = Object.fromEntries(apps.flatMap(app => [
+    [`artifacts/${app.dir}/package.json`, JSON.stringify({ name: app.name, scripts: { build: "vite build" } })],
+    [`artifacts/${app.dir}/vite.config.ts`, "// synthetic twelve-frontend fixture\n"],
+  ]));
+  return { ...fixture(t, extra), apps };
+}
+function fullFrontendRunner(apps, calls, failure) {
+  return syntheticRunner(calls, failure, options => {
+    const app = apps.find(row => options.step === `${row.dir}-build`);
+    if (!app) return;
+    const output = path.join(options.cwd, app.output, "index.html");
+    fs.mkdirSync(path.dirname(output), { recursive: true });
+    fs.writeFileSync(output, "<!doctype html><title>Synthetic fixture, not a Mac build</title>");
+  });
+}
+test("all twelve actual frontend identities compile in a synthetic fresh stage with fifteen targets", t => {
+  const f = fullFrontendFixture(t), calls = [];
+  const result = build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath,
+    run: fullFrontendRunner(f.apps, calls) });
+  assert.equal(result.frontendCount, 12); assert.equal(result.targets.length, 15);
+  assert.equal(result.status, "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED");
+  for (const app of f.apps) {
+    const step = calls.filter(row => row.step === `${app.dir}-build`);
+    assert.equal(step.length, 1, app.dir); assert.equal(step[0].env.BASE_PATH, app.basePath);
+    assert.equal(result.targets.find(row => row.id === app.dir).status, "COMPILED_NOT_ACCEPTED");
+  }
+  assert.equal(result.productionReady, false); assert.equal(result.applicationStart, "NOT_RUN");
+});
+test("a failed twelfth frontend cannot be reported as a completed full Hub build", t => {
+  const f = fullFrontendFixture(t), calls = [];
+  const result = build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath,
+    run: fullFrontendRunner(f.apps, calls, "bfs-recruiter-guide-reference-build") });
+  assert.equal(result.status, "NATIVE_BUILD_FAILED");
+  assert.equal(result.targets.find(row => row.id === "bfs-recruiter-guide-reference").status, "FAILED");
+  assert.equal(result.productionReady, false); assert.equal(result.applicationStart, "NOT_RUN");
+});
 test("wrong pnpm stops before dependency installation and retains failure receipt", t => {
   const f = fixture(t), calls = [];
   assert.throws(() => build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath,

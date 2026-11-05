@@ -103,6 +103,18 @@ make acceptance pass.
 
 ## Consolidate field lessons into recurring installation checks
 
+The MacBook full-Hub target explicitly includes all twelve frontend builds and
+their local serving paths, including the recruiter-guide reference deck—not
+only the Guardian QS dashboard.
+
+**Why:** The operator explicitly requested rebuilding with all twelve rather
+than one frontend. Dashboard-only compilation/repair is not that full-Hub scope.
+
+**How to apply:** Preserve explicit reduced-core modes for other deployments,
+but distinguish a twelve-output build from twelve served pages and accepted
+workflows. Preparing sources/tests does not authorize changing the working Mac,
+retained build, accounts, services or cutover.
+
 ## Primary Hub choices and installation discovery
 
 ## Daily production operation is separate from installation
