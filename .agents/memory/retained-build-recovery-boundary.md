@@ -89,6 +89,10 @@ matching operator rows; malformed rows must still make correlation unknown.
 reported UID differed from the selector. A blanket all-rows UID requirement
 discarded otherwise valid operator metadata. The observation establishes the
 mismatch, not which accounts or privilege mechanism caused it.
+The operator subsequently confirmed this filtering policy on Mac: both process
+and listener observations completed with nonmatching UID rows excluded and no
+candidate file-body reads. This validates metadata collection only, not live
+application health, complete process termination or launch containment.
 
 **How to apply:** Never classify an excluded row as an operator process. Require
 matching listener ownership as well as a process match before assigning an
