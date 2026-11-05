@@ -56,6 +56,10 @@ do not inherit arbitrary temporary paths or move occupied stages.
 entrypoints ran because tsx placed a Unix socket under a deeply nested stage.
 The shared failure was path length, not evidence that Node, pnpm, or either
 application's TypeScript needed replacement.
+The operator subsequently returned a completed Mac build with the short private
+temporary sibling and unchanged Node/pnpm versions; both previously failing
+targets compiled. This confirms the field workaround at compilation scope only,
+not runtime, installation, signatures, or production acceptance.
 
 **How to apply:** Check UTF-8 byte length, private ownership, and canonical paths,
 and test the actual compiler launcher. Workspace subprocess results establish
