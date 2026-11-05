@@ -15,6 +15,13 @@ function collect({ binding, home = process.env.HOME, host = {
       !Number.isSafeInteger(binding.targetCount) || binding.targetCount < 1 ||
       !Array.isArray(binding.timestampPreimages) || binding.timestampPreimages.length !== 2)
     fail("INVALID_POSTBUILD_BINDING");
+  if ((binding.buildParentFolder !== undefined &&
+      !/^GuardianPosseHub-build-[a-f0-9]{12}$/.test(binding.buildParentFolder)) ||
+      (binding.temporaryFolder !== undefined &&
+      (!binding.buildParentFolder || !/^gp-tmp\.[A-Za-z0-9]{6}$/.test(binding.temporaryFolder))) ||
+      ["receiptSha256", "sourceInventorySha256", "postbuildSourceInventorySha256"]
+        .some(key => binding[key] !== undefined && !hex(binding[key])))
+    fail("INVALID_POSTBUILD_BINDING");
   if (!Number.isSafeInteger(budgetBytes) || budgetBytes < 0 || budgetBytes > 2 * 1024 ** 3 ||
       !Number.isSafeInteger(budgetMs) || budgetMs < 0 || budgetMs > 120000) fail("INVALID_VERIFICATION_BUDGET");
   if (host.platform !== "darwin" || host.arch !== "arm64" || host.node < 22 ||
@@ -24,20 +31,24 @@ function collect({ binding, home = process.env.HOME, host = {
     if (!s.isDirectory() || s.isSymbolicLink() || s.uid !== host.uid) fail("UNSAFE_POSTBUILD_DIRECTORY");
   }
   dir(home); home = fs.realpathSync(home);
-  const stage = path.join(home, binding.stageFolder); dir(stage);
+  const parent = binding.buildParentFolder ? path.join(home, binding.buildParentFolder) : home;
+  dir(parent);
+  const stage = path.join(parent, binding.stageFolder); dir(stage);
   const source = path.join(stage, "source"); dir(source);
-  function safe(p) {
+  const launcher = "artifacts/api-server/node_modules/.bin/nucleus-field";
+  function safe(p, artifact = false) {
     if (typeof p !== "string" || p.length > 1024 || path.isAbsolute(p) || /[\\\x00-\x1f\x7f]/.test(p) ||
         p.split("/").some(s => !s || s === "." || s === "..")) fail("UNSAFE_INVENTORY_PATH");
     const parts = p.split("/"), name = parts.at(-1);
-    if (parts.some(s => [".git", "node_modules", ".ssh", ".aws", ".gnupg", ".guardianposse", ".gp-nucleus"].includes(s)) ||
+    if (parts.some(s => [".git", ".local", ".ssh", ".aws", ".gnupg", ".guardianposse", ".gp-nucleus"].includes(s)) ||
+        (parts.includes("node_modules") && !(artifact && p === launcher)) ||
         ((name === ".env" || name.startsWith(".env.")) && !/\.(example|sample|template)$/.test(name)) ||
-        /\.(keychain|key|p12|pfx|tsbuildinfo)$/i.test(name) ||
+        /\.(keychain|key|p12|pfx)$/i.test(name) || (!artifact && /\.tsbuildinfo$/i.test(name)) ||
         (/\.pem$/i.test(name) && !/(\.pub\.pem$|public)/i.test(name))) fail("FORBIDDEN_INVENTORY_PATH");
   }
   const start = Date.now(); let bytesRead = 0;
-  function open(root, relative, max) {
-    safe(relative); const parts = relative.split("/");
+  function open(root, relative, max, artifact = false) {
+    safe(relative, artifact); const parts = relative.split("/");
     for (let i = 0; i < parts.length; i++) dir(path.join(root, ...parts.slice(0, i)));
     const p = path.join(root, relative), before = fs.lstatSync(p);
     if (!before.isFile() || before.isSymbolicLink() || before.uid !== host.uid || before.size > max)
@@ -68,7 +79,10 @@ function collect({ binding, home = process.env.HOME, host = {
       f.finish(); return bytes;
     } finally { fs.closeSync(f.fd); }
   }
-  const receiptBytes = metadata("build-receipt.json", 1024 * 1024), receipt = JSON.parse(receiptBytes);
+  const receiptBytes = metadata("build-receipt.json", 1024 * 1024);
+  if (binding.receiptSha256 && sha(receiptBytes) !== binding.receiptSha256)
+    fail("BUILD_RECEIPT_HASH_MISMATCH");
+  const receipt = JSON.parse(receiptBytes);
   if (receipt.schema !== "gp.mac-hub.isolated-build.v1" || receipt.stage !== stage ||
       receipt.sourceCommit !== binding.sourceCommit || receipt.status !== "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED" ||
       receipt.productionReady !== false || receipt.originalSourceReverification !== "PASS" ||
@@ -76,21 +90,35 @@ function collect({ binding, home = process.env.HOME, host = {
       !Array.isArray(receipt.steps) || receipt.steps.length !== binding.stepCount || receipt.steps.some(s => s.status !== "PASS") ||
       !Array.isArray(receipt.targets) || receipt.targets.length !== binding.targetCount ||
       receipt.targets.some(t => t.status !== "COMPILED_NOT_ACCEPTED")) fail("SUCCESSFUL_BUILD_BINDING_MISMATCH");
+  if (binding.temporaryFolder) {
+    const temporary = path.join(parent, binding.temporaryFolder);
+    if (receipt.buildTemporaryDirectory !== temporary ||
+        receipt.temporaryDirectoryPolicy !== "PRIVATE_SHORT_SIBLING_RETAINED")
+      fail("TEMPORARY_DIRECTORY_BINDING_MISMATCH");
+    dir(temporary);
+    if ((fs.lstatSync(temporary).mode & 0o077) || fs.realpathSync(temporary) !== temporary ||
+        Buffer.byteLength(path.join(temporary, "tsx-4294967295/2147483647.pipe")) >= 104)
+      fail("UNSAFE_TEMPORARY_DIRECTORY");
+  }
   const artifactBytes = metadata("build-artifact-inventory.json"),
     beforeBytes = metadata("source-inventory.json"), afterBytes = metadata("postbuild-source-inventory.json");
   if (sha(artifactBytes) !== binding.artifactInventorySha256) fail("ARTIFACT_INVENTORY_HASH_MISMATCH");
   if (!hex(receipt.sourceInventorySha256) || sha(beforeBytes) !== receipt.sourceInventorySha256 ||
       !hex(receipt.postbuildSourceInventorySha256) || sha(afterBytes) !== receipt.postbuildSourceInventorySha256)
     fail("SOURCE_INVENTORY_HASH_MISMATCH");
+  if ((binding.sourceInventorySha256 && sha(beforeBytes) !== binding.sourceInventorySha256) ||
+      (binding.postbuildSourceInventorySha256 && sha(afterBytes) !== binding.postbuildSourceInventorySha256))
+    fail("EXTERNAL_SOURCE_INVENTORY_HASH_MISMATCH");
   function rows(bytes, sourceRows) {
     const a = JSON.parse(bytes), names = new Set();
     if (!Array.isArray(a) || !a.length || a.length > 100000) fail("INVALID_INVENTORY");
     for (const r of a) {
       if (!r || typeof r !== "object") fail("INVALID_INVENTORY");
-      safe(r.path);
+      safe(r.path, !sourceRows);
       if (names.has(r.path) || !hex(r.sha256) || !Number.isSafeInteger(r.bytes) || r.bytes < 0 ||
           (sourceRows && !["100644", "100755", "120000"].includes(r.mode))) fail("INVALID_INVENTORY");
-      if (!sourceRows && !/^(?:lib\/nucleus-sdk\/dist\/|artifacts\/[a-z0-9-]+\/dist\/|isolated-governance-monitor\/).+/.test(r.path))
+      if (!sourceRows && r.path !== launcher &&
+          !/^(?:lib\/nucleus-sdk\/dist\/|artifacts\/[a-z0-9-]+\/dist\/|isolated-governance-monitor\/).+/.test(r.path))
         fail("UNAPPROVED_ARTIFACT_ROOT");
       names.add(r.path);
     }
@@ -130,9 +158,11 @@ function collect({ binding, home = process.env.HOME, host = {
     originals.set(p.path, bytes);
   }
   const buffer = Buffer.alloc(65536);
-  function verify(row, capture = false) {
-    const f = open(source, row.path, capture ? 8192 : 512 * 1024 * 1024);
+  function verify(row, capture = false, artifact = false) {
+    const f = open(source, row.path, capture ? 8192 : 512 * 1024 * 1024, artifact);
     try {
+      if (artifact && row.path === launcher && (f.before.mode & 0o777) !== 0o700)
+        fail("SDK_LAUNCHER_MODE_CHANGED");
       if (f.before.size !== row.bytes) fail("INVENTORIED_FILE_SIZE_MISMATCH");
       const hash = crypto.createHash("sha256"), chunks = []; let offset = 0;
       while (offset < row.bytes) {
@@ -145,7 +175,10 @@ function collect({ binding, home = process.env.HOME, host = {
       return capture ? Buffer.concat(chunks) : null;
     } finally { fs.closeSync(f.fd); }
   }
-  for (const r of artifacts) verify(r);
+  for (const r of artifacts) {
+    try { verify(r, false, true); }
+    catch (e) { e.inventoryPath = r.path; throw e; }
+  }
   for (const c of changes) if (!guard.isGeneratedTimestampPath(c.path)) verify(nextByPath.get(c.path));
   let timestamps = 0;
   for (const [p, original] of originals) {
@@ -159,7 +192,11 @@ function collect({ binding, home = process.env.HOME, host = {
     if (!metadata(name).equals(original)) fail("POSTBUILD_METADATA_CHANGED");
   return { schema: "gp.mac-nucleus.postbuild-readonly.v1", status: "INVENTORIED_OUTPUTS_VERIFIED",
     sourceCommit: binding.sourceCommit, stageFolder: binding.stageFolder, artifactsVerified: artifacts.length,
-    artifactInventorySha256: binding.artifactInventorySha256, sourceInventoryMetadata: "LOCAL_RECEIPT_HASHES_VERIFIED",
+    ...(binding.buildParentFolder ? { buildParentFolder: binding.buildParentFolder } : {}),
+    receiptBinding: binding.receiptSha256 ? "OPERATOR_RETURNED_HASH_VERIFIED" : "LOCAL_RECEIPT_ONLY",
+    artifactInventorySha256: binding.artifactInventorySha256,
+    sourceInventoryMetadata: binding.sourceInventorySha256 && binding.postbuildSourceInventorySha256
+      ? "EXTERNAL_BINDINGS_AND_LOCAL_RECEIPT_HASHES_VERIFIED" : "LOCAL_RECEIPT_HASHES_VERIFIED",
     sourceInventoryRows: before.length, allSourcePayloadsRehashed: false, generatedChangesVerified: changes.length,
     timestampOnlyChangesVerified: timestamps, bytesRead, unlistedFiles: "NOT_SCANNED",
     originalReviewSource: "NOT_RECHECKED_RECEIPT_REPORTS_PASS", writesPerformed: false, subprocessesStarted: false,

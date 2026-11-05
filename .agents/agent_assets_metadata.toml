@@ -2930,3 +2930,17 @@ mtime_ms = 1793759470490
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e90f154f-9d02-492a-a13e-50c7108e4f01/4ea75d71-3111-4049-b3ad-ccbaa95bcceb"
 storage_version_token = "1793759666402668"
 content_type = "text/html"
+
+[[outputs]]
+id = "pFRyBqC-PsuGz4Ecm9PC-"
+uri = "file://generated-artifacts/mac-hub/postbuild-U8EL5U-readonly.html"
+type = "html"
+title = "Mac Hub — read-only build verification"
+description = "Self-contained operator guide with a Copy command button. Bound to the returned receipt and inventory hashes for stage U8EL5U; verifies 1,161 inventoried outputs without executing candidate code or changing the Mac."
+logical_id = "5d219fdb-ead7-4ca3-917b-f8cb7ce35f4f"
+content_hash = "sha256:5005c85319fb275a02f8450ab0ab8856d24568a11b1c4a0a5b16fc75fcfe4268"
+size = 23218
+mtime_ms = 1793916296206
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5d219fdb-ead7-4ca3-917b-f8cb7ce35f4f/72c634c9-57c1-4f45-810d-5ad6b5593008"
+storage_version_token = "1793916344764259"
+content_type = "text/html"

@@ -4,12 +4,16 @@ const fs = require("node:fs"), path = require("node:path"), os = require("node:o
 const { collect } = require("./mac-nucleus-postbuild-readonly.cjs");
 const { build, render } = require("./render-mac-nucleus-postbuild-readonly.cjs");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex"), json = v => Buffer.from(JSON.stringify(v) + "\n");
-function fixture(t) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "gp-postbuild-readonly-")), uid = process.getuid() || 1000;
+function fixture(t, { nested = false } = {}) {
+  const testParent = process.platform === "darwin" ? fs.realpathSync("/tmp") : os.tmpdir();
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(testParent, "p."))), uid = process.getuid() || 1000;
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   function own(p) { if (process.getuid() === 0) fs.chownSync(p, uid, process.getgid()); }
   own(home);
-  const folder = "GuardianPosseHub-isolated-build.fixture", stage = path.join(home, folder), source = path.join(stage, "source");
+  const buildParentFolder = "GuardianPosseHub-build-aaaaaaaaaaaa";
+  const parent = nested ? path.join(home, buildParentFolder) : home;
+  if (nested) { fs.mkdirSync(parent, { mode: 0o700 }); own(parent); }
+  const folder = "GuardianPosseHub-isolated-build.fixture", stage = path.join(parent, folder), source = path.join(stage, "source");
   function write(root, relative, b) {
     const p = path.join(root, relative); fs.mkdirSync(path.dirname(p), { recursive: true });
     for (let d = path.dirname(p); d.startsWith(home) && d !== home; d = path.dirname(d)) own(d);
@@ -31,12 +35,19 @@ function fixture(t) {
   const binding = { sourceCommit: "a".repeat(40), stageFolder: folder, artifactCount: 1,
     artifactInventorySha256: sha(a), stepCount: 1, targetCount: 1,
     timestampPreimages: paths.map((p, i) => ({ path: p, json: originals[i].toString() })) };
+  if (nested) Object.assign(binding, { buildParentFolder, temporaryFolder: "gp-tmp.abcdef" });
   const receipt = { schema: "gp.mac-hub.isolated-build.v1", stage, sourceCommit: binding.sourceCommit,
     status: "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED", productionReady: false, originalSourceReverification: "PASS",
     steps: [{ status: "PASS" }], targets: [{ status: "COMPILED_NOT_ACCEPTED" }],
     artifactCount: 1, artifactInventorySha256: sha(a), sourceInventorySha256: sha(b), postbuildSourceInventorySha256: sha(c),
     generatedSourceChanges: paths.map((p, i) => ({ path: p, beforeSha256: before[i].sha256, afterSha256: after[i].sha256,
       validation: "TIMESTAMP_ONLY_EXACT_PINNED_PREIMAGE" })) };
+  if (nested) {
+    const temporary = path.join(parent, binding.temporaryFolder);
+    fs.mkdirSync(temporary, { mode: 0o700 }); own(temporary);
+    Object.assign(receipt, { buildTemporaryDirectory: temporary,
+      temporaryDirectoryPolicy: "PRIVATE_SHORT_SIBLING_RETAINED" });
+  }
   const save = () => write(stage, "build-receipt.json", json(receipt));
   save(); write(stage, "build-artifact-inventory.json", a); write(stage, "source-inventory.json", b);
   write(stage, "postbuild-source-inventory.json", c);
@@ -106,4 +117,61 @@ test("self-contained command compiles and report preserves verification limits",
   const html = render(f.binding);
   assert.ok(html.includes("Does not rehash every unchanged source payload"));
   assert.ok(html.includes("not release signing")); assert.ok(html.includes("productionReady: false"));
+});
+test("nested stage verifies against operator-returned receipt and source digests", t => {
+  const f = fixture(t, { nested: true });
+  Object.assign(f.binding, {
+    receiptSha256: sha(fs.readFileSync(path.join(f.stage, "build-receipt.json"))),
+    sourceInventorySha256: f.receipt.sourceInventorySha256,
+    postbuildSourceInventorySha256: f.receipt.postbuildSourceInventorySha256,
+  });
+  const r = collect(f.options);
+  assert.equal(r.status, "INVENTORIED_OUTPUTS_VERIFIED");
+  assert.equal(r.buildParentFolder, f.binding.buildParentFolder);
+  assert.equal(r.receiptBinding, "OPERATOR_RETURNED_HASH_VERIFIED");
+  assert.ok(render(f.binding).includes("$HOME/" + f.binding.buildParentFolder + "/" + f.binding.stageFolder));
+  f.binding.receiptSha256 = "0".repeat(64);
+  assert.throws(() => collect(f.options), /BUILD_RECEIPT_HASH_MISMATCH/);
+  delete f.binding.receiptSha256;
+  f.binding.sourceInventorySha256 = "0".repeat(64);
+  assert.throws(() => collect(f.options), /EXTERNAL_SOURCE_INVENTORY_HASH_MISMATCH/);
+});
+test("nested temp binding and unapproved parents refuse without modifying receipt", t => {
+  const f = fixture(t, { nested: true }), bytes = fs.readFileSync(path.join(f.stage, "build-receipt.json"));
+  f.binding.buildParentFolder = "../elsewhere";
+  assert.throws(() => collect(f.options), /INVALID_POSTBUILD_BINDING/);
+  f.binding.buildParentFolder = "GuardianPosseHub-build-aaaaaaaaaaaa";
+  f.binding.temporaryFolder = "gp-tmp.zzzzzz";
+  assert.throws(() => collect(f.options), /TEMPORARY_DIRECTORY_BINDING_MISMATCH/);
+  assert.ok(fs.readFileSync(path.join(f.stage, "build-receipt.json")).equals(bytes));
+});
+function addArtifact(f, name, content, mode) {
+  const bytes = Buffer.from(content); f.write(f.source, name, bytes);
+  if (mode) fs.chmodSync(path.join(f.source, name), mode);
+  f.artifacts.push({ path: name, bytes: bytes.length, sha256: sha(bytes) });
+  const inventory = json(f.artifacts); f.write(f.stage, "build-artifact-inventory.json", inventory);
+  f.receipt.artifactCount = f.binding.artifactCount = f.artifacts.length;
+  f.receipt.artifactInventorySha256 = f.binding.artifactInventorySha256 = sha(inventory); f.save();
+}
+test("only the exact generated SDK launcher is admitted under node_modules", t => {
+  const f = fixture(t), launcher = "artifacts/api-server/node_modules/.bin/nucleus-field";
+  addArtifact(f, launcher, "#!/bin/sh\nexit 99\n", 0o700);
+  assert.equal(collect(f.options).artifactsVerified, 2);
+  fs.chmodSync(path.join(f.source, launcher), 0o600);
+  assert.throws(() => collect(f.options), /SDK_LAUNCHER_MODE_CHANGED/);
+  fs.chmodSync(path.join(f.source, launcher), 0o700);
+  fs.unlinkSync(path.join(f.source, launcher)); fs.symlinkSync("/etc/passwd", path.join(f.source, launcher));
+  assert.throws(() => collect(f.options), /UNSAFE_POSTBUILD_FILE/);
+  const other = fixture(t);
+  addArtifact(other, "artifacts/api-server/node_modules/.bin/other", "unapproved\n");
+  assert.throws(() => collect(other.options), /FORBIDDEN_INVENTORY_PATH/);
+});
+test("compiled compiler-cache names differ from tracked source admission", t => {
+  const f = fixture(t);
+  addArtifact(f, "lib/nucleus-sdk/dist/tsconfig.tsbuildinfo", "compiled metadata\n");
+  assert.equal(collect(f.options).artifactsVerified, 2);
+  f.before[0].path = "source.tsbuildinfo";
+  const bytes = json(f.before); f.write(f.stage, "source-inventory.json", bytes);
+  f.receipt.sourceInventorySha256 = sha(bytes); f.save();
+  assert.throws(() => collect(f.options), /FORBIDDEN_INVENTORY_PATH/);
 });
