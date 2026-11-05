@@ -9,6 +9,24 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const config = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
 const map = readServiceMap();
 
+// Metadata only: do not start a build, evaluate application modules or install.
+function assertQualifiedNode(manifest) {
+  assert.equal(manifest.engines?.node, "22.x", "Vercel must select the qualified Node 22 major");
+}
+test("root and all twelve frontend build roots pin the qualified Node 22 major", () => {
+  for (const directory of [".", ...Object.values(config.services).map(service => service.root)]) {
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, directory, "package.json"), "utf8"));
+    assertQualifiedNode(manifest);
+  }
+  const runner = fs.readFileSync(path.join(root, "scripts/vercel/build-service.mjs"), "utf8");
+  assert.match(runner, /assert\.equal\(process\.versions\.node\.split\("\."\)\[0\], "22"/);
+});
+for (const node of [undefined, "26.x", ">=22", "^22", ""]) {
+  test(`Node build metadata rejects an absent or unqualified engine: ${String(node)}`, () => {
+    assert.throws(() => assertQualifiedNode({ engines: { node } }), /qualified Node 22/);
+  });
+}
+
 test("only the twelve frontend services are active; no API or binding is implied", () => {
   assert.deepEqual(Object.keys(config.services).sort(), map.services.map(s => s.name).sort());
   assert.equal(config.services["api-server"], undefined);

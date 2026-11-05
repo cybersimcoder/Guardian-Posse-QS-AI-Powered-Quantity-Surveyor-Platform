@@ -1,6 +1,7 @@
 {
   "name": "workspace",
   "version": "0.0.0",
+  "engines": { "node": "22.x" },
   "license": "MIT",
   "scripts": {
     "check:grid-namespace": "node scripts/check-grid-namespace.mjs",

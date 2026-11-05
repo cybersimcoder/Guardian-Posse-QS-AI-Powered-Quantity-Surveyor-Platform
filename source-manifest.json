@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "a7ea10f3de27862f6c30d3c3848a60a2dfdcabe1",
+  "workspaceCommit": "598ddcbd294389533e31d9f363b53466e54fd30f",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "1641b894913c1f3955e078d25cf866c2efffa5ecdf52f336644340f0df1aabff",
+  "inventorySha256": "66a86c60bd8716c7f62b3838aa1859875d7d9eeac0235dd018d363b4cf322ddf",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -59,8 +59,8 @@
     {
       "path": "artifacts/ai-governance-evidence/package.json",
       "mode": "100644",
-      "bytes": 3102,
-      "sha256": "dbbd7448cf0ddb67817d11e84eb9a94d6ae240f7afdb0a12284840fc42a97b98"
+      "bytes": 3135,
+      "sha256": "a96c4d3c9229b4e379b8944dc93f0230ed70b7d7bda2a57bf90eeabe14a97e5d"
     },
     {
       "path": "artifacts/ai-governance-evidence/public/favicon.svg",
@@ -12647,8 +12647,8 @@
     {
       "path": "artifacts/autospec/package.json",
       "mode": "100644",
-      "bytes": 3228,
-      "sha256": "25f78c4a39949c469685f1ae41aaa68ed44e7477cdeae36e239d5f93e3535bb5"
+      "bytes": 3261,
+      "sha256": "fa150652f4d3b33f79b96e7f43393900e94e7401a2d285a756ca76160e8edad2"
     },
     {
       "path": "artifacts/autospec/public/favicon.svg",
@@ -13355,8 +13355,8 @@
     {
       "path": "artifacts/bfs-recruiter-guide-reference/package.json",
       "mode": "100644",
-      "bytes": 1327,
-      "sha256": "8fced762c5b3fc3d50c595d320807ab88a524cf66f51066c4826e2ce1122c19b"
+      "bytes": 1360,
+      "sha256": "973ddd7e2f8d66d5200ae2153f51f545682370be1f1efbb1b7e0f0891f9cf278"
     },
     {
       "path": "artifacts/bfs-recruiter-guide-reference/public/favicon.svg",
@@ -13679,8 +13679,8 @@
     {
       "path": "artifacts/forward-plan-engine/package.json",
       "mode": "100644",
-      "bytes": 2957,
-      "sha256": "bf1392c3176df6250ba01cfadf1048016e12c020a8a166615fbd5a12be1ed64d"
+      "bytes": 2990,
+      "sha256": "441af8a9e72cce193046cdf7fbcc240465c031170cacc2ed6180dc2ea16f8874"
     },
     {
       "path": "artifacts/forward-plan-engine/public/favicon.svg",
@@ -14489,8 +14489,8 @@
     {
       "path": "artifacts/guardian-crm/package.json",
       "mode": "100644",
-      "bytes": 3008,
-      "sha256": "5fa70452be70698c6cbac92ea2eb23ee2e1204d2f5a13cabc0496b0d554d27d3"
+      "bytes": 3041,
+      "sha256": "d70778a13d85d308c3d5766f26f38fb02fd2465c5e98de9cc2936c8ef7741036"
     },
     {
       "path": "artifacts/guardian-crm/public/favicon.svg",
@@ -15605,8 +15605,8 @@
     {
       "path": "artifacts/guardian-qs/package.json",
       "mode": "100644",
-      "bytes": 4719,
-      "sha256": "baf60733e251e3dd84afd76897bf9a83357f585aba1f4561e3f3026d2b676d04"
+      "bytes": 4752,
+      "sha256": "a8c73018e6ac5d79382a3c0a36a1e1bc1864566d67cd78b31a2fac45b3044e0e"
     },
     {
       "path": "artifacts/guardian-qs/public/brown-federal-mark.svg",
@@ -22115,8 +22115,8 @@
     {
       "path": "artifacts/guardianposse-grid/package.json",
       "mode": "100644",
-      "bytes": 4188,
-      "sha256": "b67f7605c754a936ed6a3e4fd310db4696e0863784d7c930e6dff50a94d5fdb7"
+      "bytes": 4221,
+      "sha256": "b877ecdec3586482ed41695e619f5572f5b8e426cc540dbd4da81caed5215f2e"
     },
     {
       "path": "artifacts/guardianposse-grid/public/bridge/VeriGate-Bridge-Integration-Whitepaper.md",
@@ -27833,8 +27833,8 @@
     {
       "path": "artifacts/kojie-talent-scout/package.json",
       "mode": "100644",
-      "bytes": 3220,
-      "sha256": "1d650b04d658f64c3b8b8c31cf3604217f5db18b0f3944d0f942ec9221bd4748"
+      "bytes": 3253,
+      "sha256": "49675174dbcc52758596299c288082c9d27ea3919805825c742e6c836a57cf76"
     },
     {
       "path": "artifacts/kojie-talent-scout/public/brown-federal-mark.svg",
@@ -29141,8 +29141,8 @@
     {
       "path": "artifacts/kojie-tools/package.json",
       "mode": "100644",
-      "bytes": 3848,
-      "sha256": "242a985873b93537917374cd22357f843cc0f05adf867784939f816d5843e46f"
+      "bytes": 3881,
+      "sha256": "0700dcb82a859e50a04dd1dbe998d1215fac2dd1c8ca0d15f8c8f1fc0e488522"
     },
     {
       "path": "artifacts/kojie-tools/public/blog-4-20ma-loop.jpg",
@@ -35015,8 +35015,8 @@
     {
       "path": "artifacts/lsoa-desktop-agent/package.json",
       "mode": "100644",
-      "bytes": 2742,
-      "sha256": "5ede2f822c4633936938a33034ac680bd2b0b7ec4430a9c7b5eaf05a867e992c"
+      "bytes": 2775,
+      "sha256": "0b56ecc5f235627be05a8b395cc58037187e4dff72e05e566b9a3562d9b9aadf"
     },
     {
       "path": "artifacts/lsoa-desktop-agent/public/favicon.svg",
@@ -35459,8 +35459,8 @@
     {
       "path": "artifacts/sovereign-wl-composer/package.json",
       "mode": "100644",
-      "bytes": 3265,
-      "sha256": "3f4157870235f2cea77ac6b36ab955db363d60ca986417d00c2faeddae4ce31d"
+      "bytes": 3298,
+      "sha256": "a66d4e6ae9fedc811350bc6bd1a3c28eec2084f34f7c15ecab7559de40b2e38e"
     },
     {
       "path": "artifacts/sovereign-wl-composer/public/brown-federal-services-logo.png",
@@ -36209,8 +36209,8 @@
     {
       "path": "artifacts/verified-legal-ai/package.json",
       "mode": "100644",
-      "bytes": 3229,
-      "sha256": "97f62048e6b73d901b8850fded15082e616c0028ddc38f5e4e47b1f6b0cad826"
+      "bytes": 3262,
+      "sha256": "a506d69821a45f8e1614aa1657e711505d48fb843b3b3fadca92e3eeeb79e700"
     },
     {
       "path": "artifacts/verified-legal-ai/public/favicon.svg",
@@ -44669,8 +44669,8 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 7803,
-      "sha256": "d46822260c1672b9a6ac130f2a8c48f772a3c660bb06056545569bf677cc7f2f"
+      "bytes": 7836,
+      "sha256": "f2d736e04c1e6668448e012198ecf423b464b6584118c80d0c4b421dec6b4231"
     },
     {
       "path": "pnpm-lock.yaml",
@@ -49535,8 +49535,8 @@
     {
       "path": "scripts/vercel/topology.test.mjs",
       "mode": "100644",
-      "bytes": 6237,
-      "sha256": "a21adb297eec201858f1448b157b8b17f7cdbe4660b9b3ecb3cfe83d92e542b0"
+      "bytes": 7234,
+      "sha256": "a9ff1c5751f8db55ef4d0507f57315b7fa5c09c7432edf8acc905e754b817288"
     },
     {
       "path": "scripts/wup/auto-sync-on-connect.sh",
@@ -49712,5 +49712,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Unpublished staged candidate: preserved prior multi-app and Governor repairs plus isolated ESM import-boundary, v2 complete runtime-artifact binding and fixture-environment restoration repairs; restricted local verification only, not current-master CI, release, runtime or production acceptance"
+  "changeScope": "PR 55 candidate with preserved multi-app and default-off Governor changes plus Node 22 engine pins for root and twelve frontend services; static topology checks only for this correction, not Vercel deployment, real SQL, native, release or production acceptance"
 }
