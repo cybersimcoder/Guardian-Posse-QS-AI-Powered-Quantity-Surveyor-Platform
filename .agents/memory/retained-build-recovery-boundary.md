@@ -44,3 +44,20 @@ broaden scope without establishing the cached manager's compatibility.
 explicit CLI using the existing Node, retain the normal runtime version gate,
 and keep nested product scripts on that same manager. Never rewrite historical
 phase evidence or silently replace the global package manager.
+
+## Compiler IPC path limits
+
+Keep the complete temporary IPC pathname within the target OS's byte limit,
+including generated UID/PID components and the terminating NUL. Use an owned,
+private, short directory inside the approved build parent and record its scope;
+do not inherit arbitrary temporary paths or move occupied stages.
+
+**Why:** Two otherwise typechecked Mac targets failed before their build
+entrypoints ran because tsx placed a Unix socket under a deeply nested stage.
+The shared failure was path length, not evidence that Node, pnpm, or either
+application's TypeScript needed replacement.
+
+**How to apply:** Check UTF-8 byte length, private ownership, and canonical paths,
+and test the actual compiler launcher. Workspace subprocess results establish
+regression coverage only; qualify the corrected pinned source separately on Mac.
+Preserve existing output and historical receipts while doing so.

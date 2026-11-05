@@ -3,9 +3,10 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os");
 const { execFileSync } = require("node:child_process");
 const { inspectSource, stageSource, products } = require("./mac-isolated-build-source.cjs");
-const { build, childEnvironment, outputInventory, main } = require("./build-isolated-mac-hub.cjs");
+const { build, childEnvironment, createBuildTemporaryDirectory, outputInventory, main } = require("./build-isolated-mac-hub.cjs");
 function fixture(t, extra = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-isolated-build-test-"));
+  const testParent = process.platform === "darwin" ? fs.realpathSync("/tmp") : os.tmpdir();
+  const root = fs.mkdtempSync(path.join(testParent, "gp-isolated-build-test-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const home = path.join(root, "home"), source = path.join(root, "checkout");
   fs.mkdirSync(home); fs.mkdirSync(source);
@@ -193,10 +194,56 @@ test("full synthetic run compiles every discovered product with canonical base p
   assert.equal(calls.find(c => c.step === "kojie-talent-scout-build").env.BASE_PATH, "/talent-scout/");
   assert.ok(calls.every(c => c.cwd === path.join(r.stage, "source")));
   assert.ok(calls.every(c => c.env.PATH.startsWith(path.join(r.stage, "build-tools") + path.delimiter)));
+  assert.equal(path.dirname(r.buildTemporaryDirectory), fs.realpathSync(f.home));
+  assert.equal(fs.statSync(r.buildTemporaryDirectory).mode & 0o777, 0o700);
+  assert.equal(r.temporaryDirectoryPolicy, "PRIVATE_SHORT_SIBLING_RETAINED");
+  assert.ok(calls.every(c => c.env.TMPDIR === r.buildTemporaryDirectory));
+  assert.ok(Buffer.byteLength(path.join(r.buildTemporaryDirectory, "tsx-4294967295/2147483647.pipe")) < 104);
   assert.ok(fs.readFileSync(path.join(r.stage, "build-tools/pnpm"), "utf8").includes(process.execPath));
   assert.equal(fs.statSync(path.join(r.stage, "build-tools/pnpm")).mode & 0o777, 0o700);
   assert.equal(f.git("status", "--porcelain"), "");
   assert.ok(fs.existsSync(path.join(r.stage, "build-artifact-inventory.json")));
+});
+test("real tsx runs with a short private TMPDIR despite a long stage path", t => {
+  const f = fixture(t), temporary = createBuildTemporaryDirectory(f.home);
+  const stage = path.join(f.home, "GuardianPosseHub-isolated-build." + "x".repeat(50));
+  assert.ok(Buffer.byteLength(path.join(stage, "build-tmp/tsx-501/31950.pipe")) >= 104);
+  const probe = path.join(f.root, "socket-probe.ts");
+  fs.writeFileSync(probe, 'const value: string = "TSX_SHORT_TMP_OK"; console.log(value);\n');
+  const env = { ...childEnvironment(stage), TMPDIR: temporary };
+  const output = execFileSync(process.execPath, [require.resolve("tsx/cli"), "--no-cache", probe], {
+    cwd: f.root, env, encoding: "utf8", timeout: 30000,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  assert.equal(output.trim(), "TSX_SHORT_TMP_OK");
+});
+test("temporary allocation refuses long UTF-8 parents without creating a sibling", t => {
+  const f = fixture(t), home = path.join(f.home, "é".repeat(35));
+  fs.mkdirSync(home, { mode: 0o700 });
+  assert.throws(() => createBuildTemporaryDirectory(home), /too long/);
+  assert.deepEqual(fs.readdirSync(home), []);
+});
+test("temporary allocation rejects linked and group-writable parents", t => {
+  const f = fixture(t), alias = path.join(f.root, "linked-home");
+  fs.symlinkSync(f.home, alias);
+  assert.throws(() => createBuildTemporaryDirectory(alias), /invalid operator directory/);
+  fs.chmodSync(f.home, 0o770);
+  assert.throws(() => createBuildTemporaryDirectory(f.home), /writable build temporary parent/);
+  assert.deepEqual(fs.readdirSync(f.home), []);
+});
+test("a temporary-path refusal retains a failure receipt before any package execution", t => {
+  const f = fixture(t), home = path.join(f.home, "long-parent-".repeat(8)), calls = [];
+  fs.mkdirSync(home, { mode: 0o700 });
+  let caught;
+  try { build({ snapshot: f.snapshot(), home, pnpm: process.execPath, run: syntheticRunner(calls) }); }
+  catch (error) { caught = error; }
+  assert.match(caught.message, /too long/);
+  assert.equal(calls.length, 0);
+  const receipt = JSON.parse(fs.readFileSync(path.join(caught.stage, "build-receipt.json")));
+  assert.equal(receipt.status, "NATIVE_BUILD_FAILED");
+  assert.equal(receipt.dependenciesInstalled, undefined);
+  assert.equal(receipt.productionReady, false);
+  assert.equal(f.git("status", "--porcelain"), "");
 });
 test("wrong pnpm stops before dependency installation and retains failure receipt", t => {
   const f = fixture(t), calls = [];
