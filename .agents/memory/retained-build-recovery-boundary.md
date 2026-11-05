@@ -99,6 +99,20 @@ matching listener ownership as well as a process match before assigning an
 executable class. Recheck only fresh OS metadata, with passed file/source
 evidence explicitly marked not rechecked; no launch or stopping authority follows.
 
+Containment source preparation uses exact-preimage overlays, not edits to live
+artifact entry points or retained native builds. Until the native adapter is
+qualified, an acceptance request must refuse before application imports rather
+than interpreting flags, model checks or receipt fields as native authority.
+
+**Why:** The approved work was source preparation and disposable fixture testing,
+not activation. Applying guards to served workspace entry points could trigger
+hot reload; altering retained source would invalidate previously verified bytes.
+No kernel/browser qualification was available to justify an enabled test lane.
+
+**How to apply:** Keep overlays unapplied for review, preserve normal-profile
+bodies and all existing services, and report source preparation separately from
+a new built candidate, native enforcement and runtime acceptance.
+
 ## Package-manager preflight refusals
 
 A version-check refusal is not a failed dependency installation. Preserve that

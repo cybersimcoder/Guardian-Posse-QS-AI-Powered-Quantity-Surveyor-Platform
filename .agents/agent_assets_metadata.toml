@@ -3000,3 +3000,17 @@ mtime_ms = 1793918524413
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e714b762-bc59-4f72-b2e7-216d918275ec/a30336a4-0b67-44c9-85f7-47ccf0ba95ff"
 storage_version_token = "1793918535963878"
 content_type = "text/html"
+
+[[outputs]]
+id = "11AN_ixXIWI9wLe43cjQK"
+uri = "file://generated-artifacts/mac-hub/containment-source-preparation/review-report.html"
+type = "html"
+title = "Mac containment — source preparation review"
+description = "Review of 28 unapplied source-overlay files and 72 passing focused tests. Includes scope controls, refusal guards, sandbox-policy intent and explicit remaining blockers. No native launch commands; not a qualified release."
+logical_id = "c9558e71-afb9-4e58-a4ae-41b073bb903f"
+content_hash = "sha256:87c68e792a300589770dad6f1b2965b5fc3500fabecd2ebb076d1b5ce2ee9fd1"
+size = 7586
+mtime_ms = 1793919672612
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c9558e71-afb9-4e58-a4ae-41b073bb903f/ea96b25d-caab-4482-9124-21647775bb1c"
+storage_version_token = "1793919701388700"
+content_type = "text/html"
