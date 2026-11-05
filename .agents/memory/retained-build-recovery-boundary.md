@@ -29,3 +29,18 @@ retained evidence without identifying the actual failed path.
 **How to apply:** Repair and test the diagnostic separately; preserve the stage,
 receipts and source pin. Keep compiled-output and source-entry admission policies
 distinct, and report a precise failing path instead of declaring the build corrupt.
+
+## Package-manager preflight refusals
+
+A version-check refusal is not a failed dependency installation. Preserve that
+receipt and use a separately recorded fresh attempt rather than forcing the
+install-only resume protocol.
+
+**Why:** The PATH-selected manager can be incompatible while the required version
+already exists in the operator's cache. Changing global tools or Node would
+broaden scope without establishing the cached manager's compatibility.
+
+**How to apply:** Treat cached package metadata as a candidate only. Select its
+explicit CLI using the existing Node, retain the normal runtime version gate,
+and keep nested product scripts on that same manager. Never rewrite historical
+phase evidence or silently replace the global package manager.
