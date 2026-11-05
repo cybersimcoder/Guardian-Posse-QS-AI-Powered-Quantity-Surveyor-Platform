@@ -1,0 +1,47 @@
+"use strict";
+const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function build(binding) {
+  const code = fs.readFileSync(path.join(__dirname, "mac-runtime-preflight-readonly.cjs"), "utf8");
+  const command = `env -u NODE_OPTIONS -u NODE_PATH node --input-type=commonjs <<'GP_MAC_RUNTIME_PREFLIGHT'\n` +
+    `const observer={exports:{}};(function(require,module,exports){\n${code}\n})(require,observer,observer.exports);\n` +
+    `try{console.log(JSON.stringify(observer.exports.collect({binding:${JSON.stringify(binding)}})));}\n` +
+    `catch(e){console.log(JSON.stringify({schema:"gp.mac.runtime-preflight-readonly.v1",status:"STOPPED",` +
+    `reason:typeof e.code==="string"&&/^[A-Z][A-Z0-9_]{0,99}$/.test(e.code)?e.code:"READ_ONLY_PREREQUISITE_OR_IO_FAILED",` +
+    `applicationProcessesStarted:false,servicesChanged:false,writesRequested:false,productionReady:false}));process.exitCode=1;}\n` +
+    `GP_MAC_RUNTIME_PREFLIGHT\n`;
+  return { command, sha256: crypto.createHash("sha256").update(command).digest("hex") };
+}
+function render(binding) {
+  const { command, sha256 } = build(binding);
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac Hub — read-only runtime preflight</title><style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:32px auto;padding:0 24px;background:#f6f8fb;color:#172331}
+section{padding:22px;background:white;border:1px solid #ced8e2;border-radius:10px;margin:18px 0}
+.warning{border-left:5px solid #aa6400;background:#fff3da;padding:16px}code{overflow-wrap:anywhere}
+button{font:inherit;background:#14548c;color:white;border:0;border-radius:6px;padding:12px 18px;cursor:pointer}
+textarea{box-sizing:border-box;width:100%;height:390px;font:12px/1.5 monospace;padding:14px;margin-top:14px}</style>
+<h1>Mac Hub: read-only runtime preflight</h1>
+<p class="warning"><strong>Observation only—not a launch command.</strong> Run without sudo on the physical Apple Silicon Mac using the existing Node 22+.
+No installation, compilation, application startup, SQL, HTTP requests, key access, operational-config reads or service changes.</p>
+<section><h2>Bound candidate</h2>
+<p>Commit: <code>${esc(binding.sourceCommit)}</code><br>Stage: <code>$HOME/${esc(binding.buildParentFolder)}/${esc(binding.stageFolder)}</code></p>
+<ul><li>Checks three small metadata inventories/receipts against previously returned hashes. Rehashes only four pinned source files: API startup, database library, normal startup script and API package manifest. Does not repeat the full source/output audit.</li>
+<li>Runs exactly three bounded OS metadata commands: <code>/bin/ps</code> once and <code>/usr/sbin/lsof</code> twice. These are subprocesses; no candidate application or package-manager code is executed.</li>
+<li>Inspects current-user process IDs/groups/executable classes and working-directory associations with the retained stage, its short temporary sibling and the conventional working-Hub path.</li>
+<li>Lists visible TCP listeners by PID, port, owner category and loopback/wildcard classification. Does not emit IP addresses, full executable paths, process arguments, environments or raw tool output.</li>
+<li>The metadata utilities receive a minimal environment without operational secrets and use the stock macOS metadata interface. Tool errors, permission warnings, timeouts, malformed records or truncated output produce UNKNOWN—not a fallback, elevated-permission retry or an availability claim.</li>
+<li>Reads at most 32 MiB, with a 30-second elapsed budget and a five-second timeout per OS command. Files are opened read-only without following symlinks and checked for changes.</li></ul>
+<p>Source-text observations and dependency declarations are not enforcement or dependency-payload verification. No browser/API routing test is performed. Current working directories do not prove historical build-process termination; visible listeners do not prove port availability or service identity.</p></section>
+<section><h2>Copy and paste</h2><p>Copy the complete command into Mac Terminal. Return only the final sanitized JSON—not operational files or logs.</p>
+<button id="copy" type="button">Copy read-only runtime preflight</button><span id="status" role="status"></span>
+<textarea id="command" readonly spellcheck="false" aria-label="Complete runtime preflight command">${esc(command)}</textarea></section>
+<section><h2>Interpret the result</h2>
+<p><code>METADATA_OBSERVED_RUNTIME_LAUNCH_BLOCKED</code> means metadata collection succeeded, not that launch is safe.
+<code>PARTIAL_METADATA_RUNTIME_LAUNCH_BLOCKED</code> means at least one OS observation is incomplete.
+<code>STOPPED</code> means a prerequisite, binding or I/O check refused.</p>
+<p>All results retain <code>productionReady: false</code>. Preserve the stage and working Hub. Do not kill processes, free ports, rebuild, delete files or start a service to bypass a result.</p>
+<p>Checksum of the complete command: <code>${sha256}</code>. This is an unsigned observation, not a release signature.</p></section>
+<script>document.getElementById("copy").addEventListener("click",async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("status").textContent="Copied."}catch{e.focus();e.select();document.getElementById("status").textContent="Selected; use your system Copy shortcut."}});</script></html>`;
+}
+module.exports = { build, render };

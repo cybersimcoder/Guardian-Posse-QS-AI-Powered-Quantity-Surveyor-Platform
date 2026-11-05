@@ -2958,3 +2958,17 @@ mtime_ms = 1793917080217
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/899defc6-c066-48e1-8ada-f018758f9858/d9d62b81-6d99-4018-a064-07e656e0385b"
 storage_version_token = "1793917100606221"
 content_type = "text/html"
+
+[[outputs]]
+id = "wESqQ3kdl2K9ijUVcyGdR"
+uri = "file://generated-artifacts/mac-hub/runtime-preflight-U8EL5U-readonly.html"
+type = "html"
+title = "Mac Hub — read-only runtime preflight"
+description = "Self-contained Copy-command guide for the verified U8EL5U candidate. Observes process-directory associations and visible TCP listeners, checks four bound source files, and reports unresolved runtime-isolation requirements. No application startup, database contact or service changes."
+logical_id = "8fe90c45-2f17-4c61-9019-8c7cb6d2fe53"
+content_hash = "sha256:78737172d5378c5b0ad8fe32b46ab730ea81b7072bfa9debf4ee88c79ce2a20f"
+size = 22385
+mtime_ms = 1793917964269
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8fe90c45-2f17-4c61-9019-8c7cb6d2fe53/5c6062e7-434a-45f1-b8bd-3d1c37d9573e"
+storage_version_token = "1793918004747515"
+content_type = "text/html"

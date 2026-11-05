@@ -52,6 +52,20 @@ declared output roots, report precise relative paths, and preserve everything.
 State separately whether unchanged source payloads, source aliases, extra source
 files, dependency trees, signatures and live runtime were actually checked.
 
+Read-only runtime preflights must remain metadata observations, not implicit
+launch authorization. Avoid process arguments and environment dumps; use
+sanitized process IDs/groups, executable classes and bounded directory
+associations instead.
+
+**Why:** Process arguments and environments can expose credentials. Current
+working-directory associations and visible listeners cannot establish service
+identity, historical build termination, complete port availability or effective
+isolation, even when every observation command succeeds.
+
+**How to apply:** Report incomplete OS observations as unknown, preserve the
+working installation and retained stage, and require separate approval plus
+qualified containment before executing any candidate application.
+
 ## Package-manager preflight refusals
 
 A version-check refusal is not a failed dependency installation. Preserve that
