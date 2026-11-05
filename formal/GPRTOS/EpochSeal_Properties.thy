@@ -155,7 +155,7 @@ theorem sovereignty_valid_extend:
 theorem sovereignty_valid_append_iff:
   "sovereignty_valid (seals @ seals') \<longleftrightarrow>
    sovereignty_valid seals \<and> sovereignty_valid seals'"
-  unfolding sovereignty_valid_def by simp
+  unfolding sovereignty_valid_def by auto
 
 
 (* ═══════════════════════════════════════════════════════

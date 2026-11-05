@@ -158,6 +158,21 @@ fully unloaded and configured ports clear. Do not uninstall the old program.
 
 ### 4. Install once through the normal entry point
 
+**Proof mode is separate from the installation baseline.** `--production-baseline`
+selects the exact-source, all-application installation profile; it does not imply
+native Isabelle verification. If the approved release or site requires the full
+kernel gate, first follow **WI-FORMAL-01** in
+[`GUARDIAN_POSSE_OPERATIONS_MANUAL.md`](GUARDIAN_POSSE_OPERATIONS_MANUAL.md),
+then add `--with-isabelle` to the applicable command below. A verified native
+Isabelle2024 executable must already be available through `ISABELLE_BIN`.
+Required four-session kernel or SMT failure stops acceptance; the installer
+never downloads Isabelle, including in `--strict-offline` mode.
+
+Without `--with-isabelle`, the installed lightweight evaluator explicitly runs
+the ten-theory source audit and SMT without invoking an available Isabelle:
+`bash scripts/spiderclaw-pi/install-isabelle-harness.sh --skip-proofs --offline`.
+This is not kernel verification, release acceptance or hardware qualification.
+
 These are **mutating installation commands**, not dry runs. Online installation
 can provision prerequisites, change schema/configuration and register/start
 services. Read the numbered SOP below and approve native macOS prompts.

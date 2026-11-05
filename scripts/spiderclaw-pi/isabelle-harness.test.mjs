@@ -29,11 +29,20 @@ fs.appendFileSync(process.env.CALL_LOG,name+" "+process.argv.slice(3).join(" ")+
 console.log("PASS Finished hmac non-vacuity source-audit");
 if(process.env.FAIL_SCRIPT===name) process.exit(7);
 if(process.env.CHANGE_INPUT===name) fs.appendFileSync("formal/Fixture.thy"," changed");
+if(name==="check-formal-proofs.ts" && process.env.GP_PROOFS_PCM_RTOS==="1") {
+  const r=require("child_process").spawnSync(process.env.ISABELLE_BIN,
+    ["build","-j","1","-o","quick_and_dirty=false","-o","threads=1",
+      "LegalVerify_Compliance","VeriGate_Trust","GPRTOS_Properties","PCM_Compositions"],
+    {stdio:"inherit",env:process.env});
+  if(r.signal) process.kill(process.pid,r.signal);
+  process.exit(r.status??1);
+}
 `);
   fs.writeFileSync(path.join(root, "scripts/node_modules/z3-solver/package.json"),
     '{"name":"z3-solver","main":"index.js"}');
   fs.writeFileSync(path.join(root, "scripts/node_modules/z3-solver/index.js"), "");
-  for (const file of ["check-formal-proofs.ts", "check-smt-proofs.ts", "check-smt-bundle.ts"]) {
+  for (const file of ["check-formal-proofs.ts", "isabelle-process.ts",
+    "isabelle-source-staging.ts", "check-smt-proofs.ts", "check-smt-bundle.ts"]) {
     fs.writeFileSync(path.join(root, "scripts/src", file), "// fixture");
   }
   const binary = path.join(root, "isabelle");
@@ -213,26 +222,41 @@ for (const installer of ["install.sh", "install-mac-hub.sh"]) {
     const f = fixture();
     const repository = path.resolve(path.dirname(runner), "../..");
     const source = fs.readFileSync(path.join(repository, "scripts/offline", installer), "utf8");
-    const start = source.indexOf('HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"');
+    const start = installer === "install.sh"
+      ? source.indexOf("# 7. Isabelle formal verification")
+      : source.indexOf('HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"');
     const end = installer === "install.sh" ? source.indexOf("\necho\n", start) : source.indexOf("\n# ── 8b.", start);
     assert(start > 0 && end > start);
     const section = source.slice(start, end);
     fs.mkdirSync(path.join(f.root, "scripts/spiderclaw-pi"), { recursive: true });
     fs.writeFileSync(path.join(f.root, "scripts/spiderclaw-pi/install-isabelle-harness.sh"),
       '#!/bin/bash\nprintf "%s" "$GP_STRICT_OFFLINE" > "$CALL_LOG"\nexit "${FIXTURE_EXIT:-0}"\n');
+    const bin = path.join(f.root, "bin");
+    fs.mkdirSync(bin);
+    fs.writeFileSync(path.join(bin, "pnpm"),
+      '#!/bin/bash\nprintf "%s\\n" "$*" >> "$CALL_LOG"\nexit "${FIXTURE_EXIT:-0}"\n', { mode: 0o700 });
     const program = `set -euo pipefail
-info(){ :; }; warn(){ :; }; step(){ :; }; die(){ exit 1; }
+info(){ :; }; warn(){ :; }; step(){ :; }; bold(){ :; }; die(){ exit 1; }
 REPO_ROOT="$FIXTURE_ROOT"; STRICT_OFFLINE=1; WITH_ISABELLE="$REQUESTED"
 ${section}`;
     const execute = (requested, exit) => spawnSync("bash", ["-c", program], {
       encoding: "utf8",
-      env: { ...f.env, FIXTURE_ROOT: f.root, REQUESTED: requested, FIXTURE_EXIT: exit },
+      env: { ...f.env, PATH: `${bin}:${f.env.PATH}`, FIXTURE_ROOT: f.root,
+        REQUESTED: requested, FIXTURE_EXIT: exit },
     });
     assert.equal(execute("1", "0").status, 0);
-    assert.equal(fs.readFileSync(f.env.CALL_LOG, "utf8"), "1");
+    const requiredLog = fs.readFileSync(f.env.CALL_LOG, "utf8");
+    if (installer === "install.sh") {
+      assert.match(requiredLog, /proofs:kernel/);
+      assert.match(requiredLog, /proofs:smt/);
+    } else assert.equal(requiredLog, "1");
     fs.unlinkSync(f.env.CALL_LOG);
     assert.equal(execute("0", "0").status, 0);
-    assert(!fs.existsSync(f.env.CALL_LOG));
+    const optionalLog = fs.readFileSync(f.env.CALL_LOG, "utf8");
+    if (installer === "install.sh") {
+      assert.match(optionalLog, /proofs:check/);
+      assert.doesNotMatch(optionalLog, /proofs:kernel/);
+    } else assert.equal(optionalLog, "1");
     assert.equal(execute("1", "8").status, 1);
   });
 }

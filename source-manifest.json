@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "ec9725cf3e3d54dd698f57f1e1cc6202acb640a2",
+  "workspaceCommit": "81bb8c12a6ad2c189af93fee31a4c2b9974dcb99",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "7de2d334531fc2c59c22f3147158279998fe047cc6df50fced6b6abf6102ec3e",
+  "inventorySha256": "442120067899d1196f32bffa76633c2118de9f9697390041d39f718d50f8c851",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -37571,8 +37571,8 @@
     {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 59801,
-      "sha256": "dbd70dbcb27f1ae21fc765cb4e58be9805f62c3c6588a088839894518e4feecf"
+      "bytes": 60780,
+      "sha256": "75b478b21df268c5643df8f9f50cbb6390963c8192545262f0aa7ce494ef68fe"
     },
     {
       "path": "docs/offline-edition/GITHUB_BASELINE_VERIFICATION.md",
@@ -37601,8 +37601,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 45415,
-      "sha256": "0385c02140a1b6e4733d6af315ffc0e0f2c1cbba5e17a86515135577ac2d5ff7"
+      "bytes": 51751,
+      "sha256": "d94ffaa4d1958dcac9e4a7d7079a564f9b6a32299446bed87348eaee570c5431"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -37854,19 +37854,19 @@
       "path": "formal/GPRTOS/EpochSeal_Properties.thy",
       "mode": "100644",
       "bytes": 9328,
-      "sha256": "97b8b006445a631ced0caf7115edeaa1217965db41e897142902d19527ccd876"
+      "sha256": "29cf48fd9066c81c14993217d30b122e10ffd3f250e74c41ddd0e8544be04007"
     },
     {
       "path": "formal/GPRTOS/RtosChain_Properties.thy",
       "mode": "100644",
-      "bytes": 10659,
-      "sha256": "f272f086ed753f51cca4853d58f3dfa161580ee07fa704a479e81f1bae69dd59"
+      "bytes": 11144,
+      "sha256": "c738b1be14b205f67897544569719937bc1a4aa7c302a079a2bf168e4255390d"
     },
     {
       "path": "formal/GPRTOS/TaskDeadline_Properties.thy",
       "mode": "100644",
-      "bytes": 9258,
-      "sha256": "c8a00c0ec5dbfc125a320a6004b01cf47105c5b098b7de9f56e6e751dae0648b"
+      "bytes": 9280,
+      "sha256": "b9720c326214afefe89967774d551b4b08284ce187e6d6d850cb72deb33074d0"
     },
     {
       "path": "formal/LeapA/NeurPac_Convergence.thy",
@@ -38081,8 +38081,8 @@
     {
       "path": "formal/VeriGate/PCM_Compositions.thy",
       "mode": "100644",
-      "bytes": 14256,
-      "sha256": "7f34f48c3066825785d0265b8ca7e5dc1b0dae9dbb8d3473bb0b2c0f9ff939d6"
+      "bytes": 14297,
+      "sha256": "b0f456c9dfff608c4a8b319a63100b7b570dc4ab596e000fc26ee0204afc88a8"
     },
     {
       "path": "formal/VeriGate/SessionBoundary_Properties.thy",
@@ -45473,8 +45473,8 @@
     {
       "path": "scripts/offline/collect-mac-hub-security.mjs",
       "mode": "100644",
-      "bytes": 5125,
-      "sha256": "f9bef4ca34cde09dec36be40fe58b7cbf8a34e78765ce41794a8b2653c16cc73"
+      "bytes": 7203,
+      "sha256": "f3a068fbb876f5e7ae1e4e63aafe001d75d8b05678c23e3540d74c6419e5590f"
     },
     {
       "path": "scripts/offline/collect-mac-pcm-status.mjs",
@@ -45875,8 +45875,8 @@
     {
       "path": "scripts/offline/install-mac-hub.sh",
       "mode": "100755",
-      "bytes": 82618,
-      "sha256": "3c7ac037723642eec8984afec2dbcc971f1b6315c1bb0d147b7ccd26b7d7aba3"
+      "bytes": 82745,
+      "sha256": "f01f5e7e77ee243efe2764db9cfd07e9b53b8804c2bccb5d2ebac1174cee2874"
     },
     {
       "path": "scripts/offline/install-mint-pi-telemetry.sh",
@@ -45947,8 +45947,8 @@
     {
       "path": "scripts/offline/install.sh",
       "mode": "100755",
-      "bytes": 48890,
-      "sha256": "2983e7058750d07887146f47f8b5aed7aad36945d0a325d5ef7f8703d1a7d27c"
+      "bytes": 49325,
+      "sha256": "9097fda9019ebd485b6f952cb9d55ce8c003a85fc79d9279627382d342785b92"
     },
     {
       "path": "scripts/offline/installation-receipt.mjs",
@@ -46573,6 +46573,12 @@
       "mode": "100644",
       "bytes": 21552,
       "sha256": "755eed4f9636be1109166890e53f79830bc386579086c1a83641feffcc116cfa"
+    },
+    {
+      "path": "scripts/offline/prepare-isabelle-toolchain.mjs",
+      "mode": "100644",
+      "bytes": 6947,
+      "sha256": "53f346f3359284a0dfa650f769690f297bef55e32db65002674515c17fdeb04a"
     },
     {
       "path": "scripts/offline/prepare-mac-hub-automatic-verification-review.mjs",
@@ -47271,6 +47277,18 @@
       "sha256": "571d8df00ba2ef4011f3087a1bda7956c9242fa17c8efc87a93a067ffbfb1ea9"
     },
     {
+      "path": "scripts/offline/test-isabelle-native-preparation.mjs",
+      "mode": "100644",
+      "bytes": 10476,
+      "sha256": "8d236ff8abe3f9f4f49d917aa3d0439b2daf51f3ce6910f12d392c0bf59e36b5"
+    },
+    {
+      "path": "scripts/offline/test-isabelle-required-gate.mjs",
+      "mode": "100644",
+      "bytes": 3465,
+      "sha256": "37cee830fac754b4e03814b324c2bbcaddc3e56cc0a5d519de2997eb2d118d28"
+    },
+    {
       "path": "scripts/offline/test-isolated-builder-pnpm-options.cjs",
       "mode": "100644",
       "bytes": 6239,
@@ -47279,8 +47297,8 @@
     {
       "path": "scripts/offline/test-live-branch-install-guide.mjs",
       "mode": "100644",
-      "bytes": 6148,
-      "sha256": "d5f5119af201c93ab174755ae58565e9f7dc58b0a3d93fab9ba49491d9a90bb6"
+      "bytes": 6936,
+      "sha256": "6788cbd18e55fd9388f35b0fb3eeb2ed7f1e1a49b06e240d473607d99a546cb9"
     },
     {
       "path": "scripts/offline/test-local-hub-auth.cjs",
@@ -47333,8 +47351,8 @@
     {
       "path": "scripts/offline/test-mac-hub-all-in-one.mjs",
       "mode": "100644",
-      "bytes": 5203,
-      "sha256": "835819625477b0898c91fda14bca7afde9597ee909b202dd89cc19d086ad61ba"
+      "bytes": 6660,
+      "sha256": "8181b11a433afd98388baf140f54b9c248813ff513c22f9c732a6f9e53308496"
     },
     {
       "path": "scripts/offline/test-mac-hub-archive-review-pair.cjs",
@@ -47407,6 +47425,12 @@
       "mode": "100644",
       "bytes": 4568,
       "sha256": "e2c64a521b9df08e1575bc7a5aa859329c65b6155cd35e0b9b30404cafc2dc13"
+    },
+    {
+      "path": "scripts/offline/test-mac-hub-hardware-observations.mjs",
+      "mode": "100644",
+      "bytes": 4038,
+      "sha256": "c658dca912fb1ce037c75bc74c344203558556ba38628afc137a4902017b2980"
     },
     {
       "path": "scripts/offline/test-mac-hub-live-preflight.mjs",
@@ -48113,8 +48137,8 @@
     {
       "path": "scripts/package.json",
       "mode": "100644",
-      "bytes": 1349,
-      "sha256": "1c7af924b6294d703c709fc3b9dba3e98477fb724fb95aef5dab76f93b27e040"
+      "bytes": 1459,
+      "sha256": "ce39deab36d0d89cf0ee8e7e995b1547787a65139d586235eb91003acf150552"
     },
     {
       "path": "scripts/pcm4-ceremony-kit/ceremony.mjs",
@@ -48881,8 +48905,8 @@
     {
       "path": "scripts/spiderclaw-pi/install-isabelle-harness.sh",
       "mode": "100644",
-      "bytes": 428,
-      "sha256": "2f075a219c02734c68f1454d038d4198d1d0229be1a602c56ad5a126b1979084"
+      "bytes": 2922,
+      "sha256": "70daff76bc67e67bebe3cb691ab2d115b34bfa9a16a12835600f9887dc843d7d"
     },
     {
       "path": "scripts/spiderclaw-pi/install-pentest-pi.sh",
@@ -48899,20 +48923,20 @@
     {
       "path": "scripts/spiderclaw-pi/install.sh",
       "mode": "100644",
-      "bytes": 35856,
-      "sha256": "5c6d797788fd1a36dc4e897097a781f130b718f0b26185e2ffad67254cdbde91"
+      "bytes": 35963,
+      "sha256": "e2dc054c976111631629e643a8df46025e5efd8dde07c9b28e29015b8f15eda0"
     },
     {
       "path": "scripts/spiderclaw-pi/isabelle-harness.mjs",
       "mode": "100644",
-      "bytes": 12576,
-      "sha256": "3439ddb7247aa89a88b7af00900b93736a78bb8c2487fafc61622509f0a3bd1b"
+      "bytes": 12943,
+      "sha256": "0698d3e49261e1f6ac795c853d0ecac7c86a886cd98ecc5775988816df8cf86a"
     },
     {
       "path": "scripts/spiderclaw-pi/isabelle-harness.test.mjs",
       "mode": "100644",
-      "bytes": 13237,
-      "sha256": "46221844399d37844fc701127a52355d2e0eb14f3d258ea1d643cfd9f65a7ace"
+      "bytes": 14471,
+      "sha256": "b8817f0dc892c49ea249d30847b7238fe8120b6585d73cb49bb3e3c49bbd1f25"
     },
     {
       "path": "scripts/spiderclaw-pi/net-autoconfig.sh",
@@ -49013,8 +49037,8 @@
     {
       "path": "scripts/spiderclaw-pi/smoke-test.sh",
       "mode": "100755",
-      "bytes": 29454,
-      "sha256": "4817e1555c4034a2b687c5ae149e0a6ab44e4be6f584b0a00fcaa267dd9cbc4e"
+      "bytes": 29443,
+      "sha256": "c3fbd03d2d1f88fdbadc6f594cf6933e26eb7e7c649f6fba209d0224ee34d50d"
     },
     {
       "path": "scripts/spiderclaw-pi/sovereignpi-standalone.sh",
@@ -49181,8 +49205,8 @@
     {
       "path": "scripts/src/check-formal-proofs.ts",
       "mode": "100644",
-      "bytes": 12850,
-      "sha256": "a5d5d68c37801b9e2e99873d3f4b9fcfdedf6f21df463f54a0d3b7e25dda795d"
+      "bytes": 14965,
+      "sha256": "d17aa4412415f2659d5fd58e076adfd1825cb317da97339832439579b575e712"
     },
     {
       "path": "scripts/src/check-smt-bundle.ts",
@@ -49207,6 +49231,30 @@
       "mode": "100644",
       "bytes": 46,
       "sha256": "9a865c3de9900891e697e1ee8632dd565ce69bd7cb6b610e48b26bc0ee9e81e9"
+    },
+    {
+      "path": "scripts/src/isabelle-kernel-gate.test.ts",
+      "mode": "100644",
+      "bytes": 4210,
+      "sha256": "29d35a6da9abb9f36c944b00f16fd6d5dedab91a6b88132d160d25377560056b"
+    },
+    {
+      "path": "scripts/src/isabelle-process.ts",
+      "mode": "100644",
+      "bytes": 2461,
+      "sha256": "fc8a81e078ff904edecc5e4b7b5ff187cf159a4a67afa2794404d04bcc9cd9b5"
+    },
+    {
+      "path": "scripts/src/isabelle-source-staging.test.ts",
+      "mode": "100644",
+      "bytes": 2318,
+      "sha256": "e616323e9ceaadb2f2d1541de643977dc7b769c147e42b88c64522ec3d2ad205"
+    },
+    {
+      "path": "scripts/src/isabelle-source-staging.ts",
+      "mode": "100644",
+      "bytes": 3468,
+      "sha256": "f392649aa040125025ab47accd253e0eb07bfd4408514d1472b23d840e0d4a30"
     },
     {
       "path": "scripts/src/lwqp-verify-checkpoint.ts",
@@ -49544,5 +49592,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Mac source candidate packaging and optional external publisher signing reference; existing native process and non-admission preserved"
+  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
 }

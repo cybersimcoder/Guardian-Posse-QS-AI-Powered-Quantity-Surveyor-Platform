@@ -28,7 +28,8 @@
 #    --skip-model        Skip model pull (if already pulled outside this script)
 #    --strict-offline    Require local prerequisites and install dependencies
 #                        from the local pnpm store without network access
-#    --with-isabelle     Run full Isabelle formal-proof verification after setup
+#    --with-isabelle     Require pre-staged Isabelle2024 kernel + SMT verification;
+#                        failure stops acceptance; never downloads the toolchain
 #    --update-url        Re-detect DATABASE_URL and update .env.offline, then exit
 #    --repair            Alias for --update-url
 #    --remove-autostart  Remove the hub launchd service and exit
@@ -1221,18 +1222,19 @@ fi
 # ── 8. Formal verification (optional) ─────────────────────────────────────────
 HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
 if [ "$WITH_ISABELLE" = 1 ] && [ ! -f "$HARNESS" ]; then
-  die "Required Isabelle harness is missing."
+  warn "Required Isabelle evaluation entrypoint is missing; installation is not accepted."
+  exit 1
 elif [ -f "$HARNESS" ]; then
   step "8. Formal verification (Isabelle)"
   if [ "$WITH_ISABELLE" = 1 ]; then
-    info "Running required Isabelle evaluation with cached dependencies..."
-    GP_STRICT_OFFLINE="$STRICT_OFFLINE" bash "$HARNESS" ||
-      die "Required Isabelle verification failed; no fully verified installation is established."
-  elif [ "$STRICT_OFFLINE" = 1 ]; then
-    info "Skipping optional Isabelle harness in strict offline mode; use --with-isabelle with pre-staged dependencies."
+    info "Running required pre-staged Isabelle2024 kernel and SMT checks (no provisioning)."
+    GP_STRICT_OFFLINE="$STRICT_OFFLINE" GP_SOURCE_ROOT="$REPO_ROOT" bash "$HARNESS" --offline || {
+      warn "Required Isabelle verification failed; installation is not accepted."
+      exit 1
+    }
   else
     info "Running lightweight source-audit + SMT check..."
-    bash "$HARNESS" --skip-proofs || warn "Source-audit check failed — see /tmp/gp-proofs.log"
+    GP_STRICT_OFFLINE="$STRICT_OFFLINE" GP_SOURCE_ROOT="$REPO_ROOT" bash "$HARNESS" --skip-proofs --offline || warn "Lightweight evaluation failed; proof readiness remains unverified."
   fi
 fi
 
