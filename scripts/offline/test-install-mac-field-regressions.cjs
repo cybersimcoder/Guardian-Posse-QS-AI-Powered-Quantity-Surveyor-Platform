@@ -13,9 +13,9 @@ function fixture(t, guardExit = 0) {
   const bin = path.join(dir, "bin"), offline = path.join(dir, "scripts/offline");
   fs.mkdirSync(bin, { recursive: true });
   fs.mkdirSync(offline, { recursive: true });
-  // These guard tests exercise the retained generic installation path.
-  // Fresh Mac dispatch is covered by test-full-hub-install-entrypoints.mjs;
-  // an incomplete fresh fixture must not be mistaken for a configured Hub.
+  // Retained state must refuse plain installation. Tests of later generic-path
+  // safeguards explicitly select the existing --skip-start generic option.
+  // Fresh Mac dispatch is covered by test-full-hub-install-entrypoints.mjs.
   fs.mkdirSync(path.join(dir, ".guardian-posse"));
   function command(name, text) {
     const file = path.join(bin, name);
@@ -37,23 +37,37 @@ function fixture(t, guardExit = 0) {
   return { dir, offline, env };
 }
 
-test("occupied Mac listeners stop installation before env/schema/dependency changes", t => {
+test("explicit generic install stops on occupied Mac listeners before env/schema/dependency changes", t => {
   const f = fixture(t, 1);
-  const run = spawnSync("/bin/bash", [path.join(f.offline, "install.sh"), "--port", "18080"], { env: f.env, encoding: "utf8" });
+  const run = spawnSync("/bin/bash", [path.join(f.offline, "install.sh"), "--skip-start", "--port", "18080"], { env: f.env, encoding: "utf8" });
   assert.notEqual(run.status, 0);
   assert.match(run.stderr, /occupied Hub listeners remain untouched; install stopped/);
   assert.match(fs.readFileSync(path.join(f.dir, "preflight-args"), "utf8"), /--api-port\n18080/);
   assert.equal(fs.existsSync(path.join(f.dir, ".env.offline")), false);
   assert.equal(fs.existsSync(path.join(f.dir, "MUTATED")), false);
 });
-test("strict-offline missing Homebrew stops before configuration changes or network provisioning", t => {
+test("explicit generic strict-offline install stops on missing Homebrew before configuration changes or network provisioning", t => {
   const f = fixture(t);
-  const run = spawnSync("/bin/bash", [path.join(f.offline, "install.sh"), "--strict-offline"], { env: f.env, encoding: "utf8" });
+  const run = spawnSync("/bin/bash", [path.join(f.offline, "install.sh"), "--skip-start", "--strict-offline"], { env: f.env, encoding: "utf8" });
   assert.notEqual(run.status, 0);
   assert.match(run.stderr, /OFFLINE_CACHE_MISSING: Homebrew/);
   assert.match(fs.readFileSync(path.join(f.dir, "preflight-args"), "utf8"), /--api-port\n18080/);
   assert.equal(fs.existsSync(path.join(f.dir, ".env.offline")), false);
 });
+for (const args of [["--port", "18080"], ["--strict-offline"]]) {
+  test(`plain retained Mac install refuses before generic preflight (${args.join(" ")})`, t => {
+    const f = fixture(t);
+    const run = spawnSync("/bin/bash", [path.join(f.offline, "install.sh"), ...args], {
+      env: f.env, encoding: "utf8",
+    });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /Retained Mac Hub state detected/);
+    assert.doesNotMatch(run.stdout + run.stderr, /Full Mac Hub: delegating/);
+    for (const file of ["preflight-args", ".env.offline", "MUTATED"]) {
+      assert.equal(fs.existsSync(path.join(f.dir, file)), false, `${file} must remain absent`);
+    }
+  });
+}
 test("non-admin Mac USB watcher refuses before chmod or launchd writes", t => {
   const f = fixture(t);
   const run = spawnSync("/bin/bash", [path.join(f.offline, "install-usb-watcher.sh")], { env: f.env, encoding: "utf8" });

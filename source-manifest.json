@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "9594a359056d3832594510fd39cd407b08bd48bd",
+  "workspaceCommit": "37173a702fd55a19a8debc55c9577efa46eecc3a",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "e4ab2153293c32ffb809d4e5f032395b4e74605947914cbcd0def7ec1defc7ae",
+  "inventorySha256": "669272129c3056149b195fe175883f2279ece320f5eb951945aa84a431fdfeda",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -44597,8 +44597,8 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 7485,
-      "sha256": "38ced23e232f127903b128d9360a6cc3f7fcd184ac9216e2a73a0e475f7ebb83"
+      "bytes": 7734,
+      "sha256": "912bf271c7b0611393f0501d7bd67b9514292ea18353821711f025ea754538d2"
     },
     {
       "path": "pnpm-lock.yaml",
@@ -47219,8 +47219,8 @@
     {
       "path": "scripts/offline/test-install-mac-field-regressions.cjs",
       "mode": "100644",
-      "bytes": 4261,
-      "sha256": "6912923425bcafaff03552f745052c963f8d78abb120da3ec3da59311f098c59"
+      "bytes": 5024,
+      "sha256": "4bc0d409b1d5e56ebc01bef90fe7f43f173d66a408fe241d76a755e08fb210e8"
     },
     {
       "path": "scripts/offline/test-install-mac-hub-env.sh",
@@ -49359,6 +49359,12 @@
       "sha256": "4f130537cf383de1d6ac945836bd8cd1884fbe3d1b2a6ccbfffcf91bce5e24fb"
     },
     {
+      "path": "scripts/test-nucleus-sdk-build-order.cjs",
+      "mode": "100644",
+      "bytes": 5574,
+      "sha256": "25edd6837f1ebb0867a57738a8c12996082401ef7df04c87bd0812671e82ce4f"
+    },
+    {
       "path": "scripts/test-oscal-full-doc-drift.sh",
       "mode": "100755",
       "bytes": 5884,
@@ -49592,5 +49598,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
+  "changeScope": "Local hosted-build repair based on 37173a702fd55a19a8debc55c9577efa46eecc3a; tracked eligible worktree source includes the new build-order regression; generated build-output changes are excluded; not a release signature, cloud deployment or production acceptance"
 }
