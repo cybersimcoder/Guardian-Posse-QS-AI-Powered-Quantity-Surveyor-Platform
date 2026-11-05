@@ -79,3 +79,13 @@ version. Replacing only the visible installer would miss those consumers.
 Keep explicit audit-only evaluation compatible while preventing it from downgrading
 an explicitly required kernel gate. Test both delivery interfaces against the
 reconciled checker; fixtures and Linux model results never establish Mac acceptance.
+
+Validate installer dispatch using the operator's actual arguments inside safe
+fixtures, especially the plain no-option invocation.
+
+**Why:** An invalid-option sentinel can stop parsing before default dispatch ever
+runs, masking an unintended fallthrough while appearing to prove safe behavior.
+
+**How to apply:** Substitute host effects with fixtures, then exercise the real
+default, explicit repair and explicit migration selections separately. Do not
+treat a parser failure as evidence that the default installation path is safe.
