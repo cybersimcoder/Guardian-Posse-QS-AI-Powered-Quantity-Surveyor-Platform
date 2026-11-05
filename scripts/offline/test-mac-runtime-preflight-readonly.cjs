@@ -1,8 +1,8 @@
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), crypto = require("node:crypto"), vm = require("node:vm");
-const { collect } = require("./mac-runtime-preflight-readonly.cjs");
-const { build, render } = require("./render-mac-runtime-preflight-readonly.cjs");
+const { collect, diagnoseProcessMetadata } = require("./mac-runtime-preflight-readonly.cjs");
+const { build, render, renderProcessDiagnostic } = require("./render-mac-runtime-preflight-readonly.cjs");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 function fixture(t) {
   const home = fs.realpathSync(fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "runtime-preflight.")));
@@ -145,5 +145,66 @@ test("standalone command embeds maintained collector and wrong host performs no 
   assert.ok(body.includes(fs.readFileSync(path.join(__dirname, "mac-runtime-preflight-readonly.cjs"), "utf8")));
   const html = render(f.binding);
   for (const text of ["exactly three", "without sudo", "UNKNOWN", "process arguments", "not a release signature"])
+    assert.ok(html.includes(text));
+});
+test("process-only diagnostic classifies strict-parser refusals without disclosing rows", t => {
+  const f = fixture(t); let calls = 0;
+  const uid = f.options.host.uid;
+  const stdout = [`1 0 1 ${uid} /PRIVATE/ok`, `2 1 0 ${uid} /PRIVATE/zero`,
+    `3 1 -1 ${uid} /PRIVATE/negative`, "4 1 4 0 /PRIVATE/uid", `5 1 5 ${uid}`,
+    "PRIVATE malformed row"].join("\n");
+  const r = diagnoseProcessMetadata({ host: f.options.host, execute(file, args, options) {
+    calls++; assert.equal(file, "/bin/ps"); assert.equal(options.timeout, 5000);
+    assert.equal(options.shell, false); assert.ok(args.includes("pid=,ppid=,pgid=,uid=,comm="));
+    return { status: 0, signal: null, stdout, stderr: "" };
+  } });
+  assert.equal(calls, 1); assert.equal(r.status, "PS_PARSER_REJECTION_CLASSIFIED");
+  assert.equal(r.counts.nonblankRows, 6); assert.equal(r.counts.originalParserAcceptedRows, 1);
+  assert.equal(r.counts.zeroProcessGroup, 1); assert.equal(r.counts.negativeProcessGroup, 1);
+  assert.equal(r.counts.differentReportedUid, 1); assert.equal(r.counts.missingExecutableText, 1);
+  assert.equal(r.counts.numericPrefixUnrecognized, 1);
+  assert.ok(!JSON.stringify(r).includes("PRIVATE")); assert.equal(r.candidateFilesRead, false);
+});
+test("process-only diagnostic distinguishes tool failures from parse failures and suppresses errors", t => {
+  const f = fixture(t);
+  const cases = [
+    [{ status: 1, stdout: "", stderr: "ps: pgid: keyword not found PRIVATE" }, "UNSUPPORTED_FIELD_OR_OPTION"],
+    [{ status: null, stdout: "", stderr: "", signal: "SIGTERM" }, "SIGNALLED_OR_TIMEOUT"],
+    [{ status: null, stdout: "", stderr: "", error: Error("PRIVATE") }, "SPAWN_ERROR_OR_LIMIT"],
+    [{ status: 0, stdout: "", stderr: "PRIVATE warning" }, "NONZERO_WARNING_OR_INVALID_OUTPUT"],
+    [null, "INVALID_TOOL_RESPONSE"],
+  ];
+  for (const [response, failureClass] of cases) {
+    const r = diagnoseProcessMetadata({ host: f.options.host, execute: () => response });
+    assert.equal(r.status, "PS_COMMAND_FAILED"); assert.equal(r.failureClass, failureClass);
+    assert.equal(r.counts.nonblankRows, 0); assert.ok(!JSON.stringify(r).includes("PRIVATE"));
+  }
+  const thrown = diagnoseProcessMetadata({ host: f.options.host, execute() { throw Error("PRIVATE"); } });
+  assert.equal(thrown.failureClass, "EXECUTION_THROWN"); assert.ok(!JSON.stringify(thrown).includes("PRIVATE"));
+});
+test("matching or empty fresh process samples do not claim to explain the earlier failure", t => {
+  const f = fixture(t);
+  for (const [stdout, status] of [[f.output.ps, "PS_SAMPLE_MATCHES_ORIGINAL_PARSER"], ["", "PS_SAMPLE_EMPTY"]]) {
+    const r = diagnoseProcessMetadata({ host: f.options.host,
+      execute: () => ({ status: 0, stdout, stderr: "" }) });
+    assert.equal(r.status, status); assert.equal(r.productionReady, false);
+    assert.equal(r.candidateAuditRepeated, false);
+  }
+});
+test("standalone process-only command never accesses candidate files or invokes lsof", () => {
+  const r = build(null, { processOnly: true }), marker = "GP_MAC_RUNTIME_PREFLIGHT";
+  const body = r.command.slice(r.command.indexOf("\n") + 1, r.command.lastIndexOf(marker));
+  const lines = []; let calls = 0;
+  vm.runInNewContext(body, { Buffer, Date, process: { platform: "darwin", arch: "arm64",
+    versions: { node: "26.10.0" }, getuid: () => 501 }, console: { log: s => lines.push(JSON.parse(s)) },
+    require(name) {
+      assert.equal(name, "node:child_process");
+      return { spawnSync(file) { calls++; assert.equal(file, "/bin/ps");
+        return { status: 0, stdout: "1 0 1 501 /PRIVATE/path\n", stderr: "" }; } };
+    } });
+  assert.equal(calls, 1); assert.equal(lines[0].status, "PS_SAMPLE_MATCHES_ORIGINAL_PARSER");
+  assert.equal(lines[0].candidateFilesRead, false); assert.ok(!JSON.stringify(lines).includes("PRIVATE"));
+  const html = renderProcessDiagnostic();
+  for (const text of ["exactly once", "Does not run lsof again", "without sudo", "does not relax it"])
     assert.ok(html.includes(text));
 });

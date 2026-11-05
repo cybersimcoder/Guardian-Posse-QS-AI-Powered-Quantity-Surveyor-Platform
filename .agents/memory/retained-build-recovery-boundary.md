@@ -66,6 +66,21 @@ isolation, even when every observation command succeeds.
 working installation and retained stage, and require separate approval plus
 qualified containment before executing any candidate application.
 
+If only process correlation fails while bound source and listener observations
+succeed, diagnose the failed metadata query separately using sanitized outcome
+and aggregate parser counts. Do not repeat passed byte audits or repair the
+candidate merely to obtain a complete diagnostic report.
+
+**Why:** A native preflight returned valid source bindings and listener metadata
+but unknown process correlation. The original report did not distinguish a tool
+failure from a parser refusal; that uncertainty is not evidence of damaged build
+files or permission to stop working services.
+
+**How to apply:** Preserve the existing results, expose no raw process output,
+and retain the original fail-closed policy until target evidence identifies the
+actual compatibility issue. A later matching sample does not explain the older
+failure or independently prove historical process termination.
+
 ## Package-manager preflight refusals
 
 A version-check refusal is not a failed dependency installation. Preserve that

@@ -202,4 +202,64 @@ function collect({ binding, home = process.env.HOME, host = {
     servicesChanged: false, writesRequested: false, candidateCodeExecuted: false,
     buildAndPayloadAuditRepeated: false, runtimeAcceptance: "NOT_PERFORMED", productionReady: false };
 }
-module.exports = { collect };
+// Diagnose the original strict parser, without widening its acceptance policy.
+// Only aggregate counts are returned; no process IDs, paths or executable text.
+function diagnoseProcessMetadata({ host = { platform: process.platform, arch: process.arch,
+  node: Number(process.versions.node.split(".")[0]), uid: process.getuid?.() },
+execute = require("node:child_process").spawnSync } = {}) {
+  if (host.platform !== "darwin" || host.arch !== "arm64" || host.node < 22 ||
+      !Number.isInteger(host.uid) || host.uid <= 0)
+    throw Object.assign(Error("NATIVE_MAC_NODE22_USER_REQUIRED"), { code: "NATIVE_MAC_NODE22_USER_REQUIRED" });
+  const result = { schema: "gp.mac.process-metadata-diagnostic.v1", status: "PS_COMMAND_FAILED",
+    commandAttempts: 1, exitCode: null, signal: null, failureClass: null, stderrPresent: false,
+    counts: { nonblankRows: 0, originalParserAcceptedRows: 0, originalFormatMismatch: 0,
+      numericPrefixUnrecognized: 0, differentReportedUid: 0, zeroProcessGroup: 0,
+      negativeProcessGroup: 0, unsafeOrInvalidNumericFields: 0, missingExecutableText: 0 },
+    applicationProcessesStarted: false, candidateFilesRead: false, candidateAuditRepeated: false,
+    processArgumentsAndEnvironmentCollected: false, rawProcessMetadataEmitted: false,
+    databaseContacted: false, networkRequests: false, servicesChanged: false,
+    writesRequested: false, productionReady: false };
+  let response;
+  try {
+    response = execute("/bin/ps", ["-U", String(host.uid), "-o", "pid=,ppid=,pgid=,uid=,comm="],
+      { cwd: "/", encoding: "utf8", timeout: 5000, maxBuffer: 1024 * 1024,
+        env: { PATH: "/usr/bin:/bin:/usr/sbin:/sbin", LANG: "C", LC_ALL: "C", HOME: "/var/empty" },
+        stdio: ["ignore", "pipe", "pipe"], shell: false });
+  } catch { result.failureClass = "EXECUTION_THROWN"; return result; }
+  if (!response || typeof response !== "object") { result.failureClass = "INVALID_TOOL_RESPONSE"; return result; }
+  result.exitCode = Number.isInteger(response.status) && response.status >= 0 && response.status <= 255 ? response.status : null;
+  result.signal = ["SIGTERM", "SIGKILL", "SIGABRT", "SIGSEGV", "SIGINT"].includes(response.signal) ? response.signal : null;
+  result.stderrPresent = typeof response.stderr === "string" && Boolean(response.stderr.trim());
+  if (response.error || response.signal || response.status !== 0 || result.stderrPresent ||
+      typeof response.stdout !== "string" || typeof response.stderr !== "string" ||
+      Buffer.byteLength(response.stdout) > 1024 * 1024) {
+    result.failureClass = response.error ? "SPAWN_ERROR_OR_LIMIT" : response.signal ? "SIGNALLED_OR_TIMEOUT" :
+      /keyword not found|illegal keyword|unknown keyword|invalid keyword|illegal option|unknown option|illegal argument/i
+        .test(typeof response.stderr === "string" ? response.stderr : "") ? "UNSUPPORTED_FIELD_OR_OPTION" :
+        "NONZERO_WARNING_OR_INVALID_OUTPUT";
+    return result;
+  }
+  const counts = result.counts, lines = response.stdout.split("\n").filter(line => line.trim());
+  if (lines.length > 8192) { result.failureClass = "ROW_LIMIT"; return result; }
+  for (const line of lines) {
+    counts.nonblankRows++;
+    const original = line.match(/^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(.+)$/);
+    const prefix = line.match(/^\s*(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)(?:\s+(.*))?\s*$/);
+    if (!original) counts.originalFormatMismatch++;
+    if (!prefix) { counts.numericPrefixUnrecognized++; continue; }
+    const n = prefix.slice(1, 5).map(Number);
+    if (n.some(v => !Number.isSafeInteger(v)) || n[0] < 1 || n[1] < 0 || n[3] < 0)
+      counts.unsafeOrInvalidNumericFields++;
+    if (n[2] === 0) counts.zeroProcessGroup++;
+    if (n[2] < 0) counts.negativeProcessGroup++;
+    if (n[3] !== host.uid) counts.differentReportedUid++;
+    if (!prefix[5]?.trim()) counts.missingExecutableText++;
+    if (original && n.every(v => Number.isSafeInteger(v)) && n[0] >= 1 && n[2] >= 1 && n[3] === host.uid)
+      counts.originalParserAcceptedRows++;
+  }
+  result.status = !lines.length ? "PS_SAMPLE_EMPTY" :
+    counts.originalParserAcceptedRows === counts.nonblankRows ? "PS_SAMPLE_MATCHES_ORIGINAL_PARSER" :
+    "PS_PARSER_REJECTION_CLASSIFIED";
+  return result;
+}
+module.exports = { collect, diagnoseProcessMetadata };

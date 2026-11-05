@@ -1,12 +1,12 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-function build(binding) {
+function build(binding, { processOnly = false } = {}) {
   const code = fs.readFileSync(path.join(__dirname, "mac-runtime-preflight-readonly.cjs"), "utf8");
   const command = `env -u NODE_OPTIONS -u NODE_PATH node --input-type=commonjs <<'GP_MAC_RUNTIME_PREFLIGHT'\n` +
     `const observer={exports:{}};(function(require,module,exports){\n${code}\n})(require,observer,observer.exports);\n` +
-    `try{console.log(JSON.stringify(observer.exports.collect({binding:${JSON.stringify(binding)}})));}\n` +
-    `catch(e){console.log(JSON.stringify({schema:"gp.mac.runtime-preflight-readonly.v1",status:"STOPPED",` +
+    `try{console.log(JSON.stringify(observer.exports.${processOnly ? "diagnoseProcessMetadata()" : `collect({binding:${JSON.stringify(binding)}})`}));}\n` +
+    `catch(e){console.log(JSON.stringify({schema:"${processOnly ? "gp.mac.process-metadata-diagnostic.v1" : "gp.mac.runtime-preflight-readonly.v1"}",status:"STOPPED",` +
     `reason:typeof e.code==="string"&&/^[A-Z][A-Z0-9_]{0,99}$/.test(e.code)?e.code:"READ_ONLY_PREREQUISITE_OR_IO_FAILED",` +
     `applicationProcessesStarted:false,servicesChanged:false,writesRequested:false,productionReady:false}));process.exitCode=1;}\n` +
     `GP_MAC_RUNTIME_PREFLIGHT\n`;
@@ -44,4 +44,27 @@ No installation, compilation, application startup, SQL, HTTP requests, key acces
 <p>Checksum of the complete command: <code>${sha256}</code>. This is an unsigned observation, not a release signature.</p></section>
 <script>document.getElementById("copy").addEventListener("click",async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("status").textContent="Copied."}catch{e.focus();e.select();document.getElementById("status").textContent="Selected; use your system Copy shortcut."}});</script></html>`;
 }
-module.exports = { build, render };
+function renderProcessDiagnostic() {
+  const { command, sha256 } = build(null, { processOnly: true });
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac Hub — process collector diagnostic</title><style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:1000px;margin:32px auto;padding:0 24px;color:#172331;background:#f6f8fb}
+section{background:white;border:1px solid #ced8e2;border-radius:10px;padding:22px;margin:18px 0}code{overflow-wrap:anywhere}
+button{font:inherit;background:#14548c;color:white;border:0;border-radius:6px;padding:12px 18px}
+textarea{width:100%;box-sizing:border-box;height:350px;font:12px/1.5 monospace;padding:14px;margin-top:14px}</style>
+<h1>Diagnose the process collector only</h1>
+<p><strong>Read-only observation, not candidate execution.</strong> Run without sudo on the same Mac.</p>
+<section><h2>Scope</h2><ul>
+<li>Runs the original <code>/bin/ps</code> metadata query exactly once, with a five-second timeout and 1 MiB output limit.</li>
+<li>Returns only command outcome and aggregate parsing counts. Never prints process IDs, executable paths, command lines, environments, raw output or error text.</li>
+<li>Does not run lsof again, read candidate files, repeat passed integrity checks, contact the database or network, start applications, change services or repair anything.</li>
+<li>Classifies why the original parser refused; does not relax it or declare the missing correlation fixed. A matching fresh sample does not explain the earlier failure.</li></ul></section>
+<section><h2>Copy and paste</h2><p>Paste the complete command into Mac Terminal, then return only the final JSON.</p>
+<button id="copy" type="button">Copy process-only diagnostic</button><span id="status" role="status"></span>
+<textarea id="command" readonly spellcheck="false" aria-label="Complete process-only diagnostic">${esc(command)}</textarea></section>
+<section><h2>Preserve everything</h2><p>Do not stop processes, free ports, rebuild, delete anything or use sudo.
+All outcomes retain <code>productionReady: false</code>. This does not prove historical termination, runtime identity, port availability or isolation.</p>
+<p>Complete-command checksum: <code>${sha256}</code>. Not a release signature.</p></section>
+<script>document.getElementById("copy").addEventListener("click",async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("status").textContent="Copied."}catch{e.focus();e.select();document.getElementById("status").textContent="Selected; use your system Copy shortcut."}});</script></html>`;
+}
+module.exports = { build, render, renderProcessDiagnostic };

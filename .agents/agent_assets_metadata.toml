@@ -2972,3 +2972,17 @@ mtime_ms = 1793917964269
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8fe90c45-2f17-4c61-9019-8c7cb6d2fe53/5c6062e7-434a-45f1-b8bd-3d1c37d9573e"
 storage_version_token = "1793918004747515"
 content_type = "text/html"
+
+[[outputs]]
+id = "15CxBLCeqH9vGwwYTlF1x"
+uri = "file://generated-artifacts/mac-hub/process-metadata-diagnostic-readonly.html"
+type = "html"
+title = "Mac Hub — process-only collector diagnostic"
+description = "One bounded read-only ps query. Returns sanitized command outcome and aggregate parser counts only. No candidate-file reads, repeated byte audits, lsof scan, database access, application startup or service changes."
+logical_id = "d2fdc81c-6680-40b2-9c24-c46c4599fd0e"
+content_hash = "sha256:892be76f6a9fa0ba170161d0b271d11626fb07553b07e199d0a4e31bd4b15f36"
+size = 23633
+mtime_ms = 1793918208761
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d2fdc81c-6680-40b2-9c24-c46c4599fd0e/7d55f7e6-ec39-4421-a925-fb8902581dc7"
+storage_version_token = "1793918227411157"
+content_type = "text/html"
