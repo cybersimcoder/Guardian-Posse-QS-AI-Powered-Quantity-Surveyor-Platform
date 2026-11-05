@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,6 +49,23 @@ test("strict gate rejects a different Isabelle version", () => {
     assert.equal(result.status, 1);
     assert.match(result.stderr, /requires Isabelle2024/);
     assert.doesNotMatch(result.stdout, /PASSED/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+test("explicit audit does not invoke even an available Isabelle executable", () => {
+  const root = mkdtempSync(join(tmpdir(), "gp-isabelle-audit-"));
+  try {
+    const marker = join(root, "invoked");
+    const binary = join(root, "mock-isabelle");
+    writeFileSync(binary, '#!/bin/sh\ntouch "$AUDIT_MARKER"\necho Isabelle2024\n', { mode: 0o755 });
+    const result = spawnSync(process.execPath, ["--import", "tsx", checker,
+      "--include-rtos-pcm", "--source-audit-only"], {
+      encoding: "utf8", timeout: 30_000,
+      env: { ...process.env, ISABELLE_BIN: binary, AUDIT_MARKER: marker,
+        GP_PROOFS_PCM_RTOS: "0", PROOFS_ALLOW_MISSING_ISABELLE: "0" },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /PASSED \(source-audit only\)/);
+    assert.equal(existsSync(marker), false, "source audit must not probe or build with Isabelle");
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 test("strict gate propagates a kernel process failure", () => {

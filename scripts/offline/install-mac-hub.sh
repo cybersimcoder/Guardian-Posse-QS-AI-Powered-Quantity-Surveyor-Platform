@@ -28,7 +28,8 @@
 #    --skip-model        Skip model pull (if already pulled outside this script)
 #    --strict-offline    Require local prerequisites and install dependencies
 #                        from the local pnpm store without network access
-#    --with-isabelle     Run full Isabelle formal-proof verification after setup
+#    --with-isabelle     Require pre-staged Isabelle2024 kernel + SMT verification;
+#                        failure stops acceptance; never downloads the toolchain
 #    --update-url        Re-detect DATABASE_URL and update .env.offline, then exit
 #    --repair            Alias for --update-url
 #    --remove-autostart  Remove the hub launchd service and exit

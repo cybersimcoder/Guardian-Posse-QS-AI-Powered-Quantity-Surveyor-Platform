@@ -1,6 +1,6 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 1.2 · **Issued:** 2026-11-02
+**Document:** GP-OPS-001 · **Revision:** 1.3 · **Issued:** 2026-11-04
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Start here — one manual, three levels
@@ -212,6 +212,17 @@ Choose exactly one path:
 For a prepared disconnected target add `--strict-offline` to the applicable
 command. There is no implicit online fallback. The backup flag is an operator
 attestation, not a backup/restore operation.
+
+The installation profile and proof mode are separate. `--production-baseline`
+does not imply native kernel verification. When required by the approved release
+or site scope, complete **WI-FORMAL-01** preparation before installation and add
+`--with-isabelle` to the selected command. This requires pre-staged Isabelle2024
+and successful four-session kernel plus SMT checks; it never downloads the
+toolchain. For disconnected use, those assets must already be present.
+
+Without that option, the lightweight check explicitly audits all ten selected
+theory sources and runs SMT; it does not invoke Isabelle even if installed.
+That source-only result is not kernel verification or physical acceptance.
 
 The production-baseline profile requires all eleven Hub applications rather than
 silently accepting an inherited core-only setting. The following inventory is

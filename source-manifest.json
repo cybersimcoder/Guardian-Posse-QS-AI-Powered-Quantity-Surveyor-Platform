@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "83dc9e3a22f8defb45ce5762f22675d224f7932e",
+  "workspaceCommit": "81bb8c12a6ad2c189af93fee31a4c2b9974dcb99",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "b1c18b25cd59391dce76d4c7f924f711f9ef1c4b34c100753821ab0d807aa64d",
+  "inventorySha256": "442120067899d1196f32bffa76633c2118de9f9697390041d39f718d50f8c851",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -37571,8 +37571,8 @@
     {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 59801,
-      "sha256": "dbd70dbcb27f1ae21fc765cb4e58be9805f62c3c6588a088839894518e4feecf"
+      "bytes": 60780,
+      "sha256": "75b478b21df268c5643df8f9f50cbb6390963c8192545262f0aa7ce494ef68fe"
     },
     {
       "path": "docs/offline-edition/GITHUB_BASELINE_VERIFICATION.md",
@@ -37601,8 +37601,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 51053,
-      "sha256": "ccd99ee89dbef3e0c991585a165c52b3af3883ec10ee49245b14b7b291f3fe8b"
+      "bytes": 51751,
+      "sha256": "d94ffaa4d1958dcac9e4a7d7079a564f9b6a32299446bed87348eaee570c5431"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -45875,8 +45875,8 @@
     {
       "path": "scripts/offline/install-mac-hub.sh",
       "mode": "100755",
-      "bytes": 82661,
-      "sha256": "80a718978b6756bee1f724c0bc7e46537dbefb142893f9f321485306c939c474"
+      "bytes": 82745,
+      "sha256": "f01f5e7e77ee243efe2764db9cfd07e9b53b8804c2bccb5d2ebac1174cee2874"
     },
     {
       "path": "scripts/offline/install-mint-pi-telemetry.sh",
@@ -45947,8 +45947,8 @@
     {
       "path": "scripts/offline/install.sh",
       "mode": "100755",
-      "bytes": 49247,
-      "sha256": "c44a7406942259e64868c5c05e76f7a9e33a7c69508a89c814e4d3ea46a1ce8c"
+      "bytes": 49325,
+      "sha256": "9097fda9019ebd485b6f952cb9d55ce8c003a85fc79d9279627382d342785b92"
     },
     {
       "path": "scripts/offline/installation-receipt.mjs",
@@ -47279,14 +47279,14 @@
     {
       "path": "scripts/offline/test-isabelle-native-preparation.mjs",
       "mode": "100644",
-      "bytes": 9322,
-      "sha256": "f09e36620cae072b26350ea46e583562c41e7a984b8b5247921f5ffea90b54a9"
+      "bytes": 10476,
+      "sha256": "8d236ff8abe3f9f4f49d917aa3d0439b2daf51f3ce6910f12d392c0bf59e36b5"
     },
     {
       "path": "scripts/offline/test-isabelle-required-gate.mjs",
       "mode": "100644",
-      "bytes": 3104,
-      "sha256": "0e9bb8a351eb0897c98605376e26714150669a491d382c6fba9353321ddcde08"
+      "bytes": 3465,
+      "sha256": "37cee830fac754b4e03814b324c2bbcaddc3e56cc0a5d519de2997eb2d118d28"
     },
     {
       "path": "scripts/offline/test-isolated-builder-pnpm-options.cjs",
@@ -47297,8 +47297,8 @@
     {
       "path": "scripts/offline/test-live-branch-install-guide.mjs",
       "mode": "100644",
-      "bytes": 6148,
-      "sha256": "d5f5119af201c93ab174755ae58565e9f7dc58b0a3d93fab9ba49491d9a90bb6"
+      "bytes": 6936,
+      "sha256": "6788cbd18e55fd9388f35b0fb3eeb2ed7f1e1a49b06e240d473607d99a546cb9"
     },
     {
       "path": "scripts/offline/test-local-hub-auth.cjs",
@@ -48905,8 +48905,8 @@
     {
       "path": "scripts/spiderclaw-pi/install-isabelle-harness.sh",
       "mode": "100644",
-      "bytes": 2883,
-      "sha256": "6cfba328284190b4d8269ec807b1b95e57ce88f25349e5c1571d128ff706ee5a"
+      "bytes": 2922,
+      "sha256": "70daff76bc67e67bebe3cb691ab2d115b34bfa9a16a12835600f9887dc843d7d"
     },
     {
       "path": "scripts/spiderclaw-pi/install-pentest-pi.sh",
@@ -49235,8 +49235,8 @@
     {
       "path": "scripts/src/isabelle-kernel-gate.test.ts",
       "mode": "100644",
-      "bytes": 3242,
-      "sha256": "89188e379a1d43bdf1a27acdbcfe856ce473509a931616f5a534ca5503dc9f9a"
+      "bytes": 4210,
+      "sha256": "29d35a6da9abb9f36c944b00f16fd6d5dedab91a6b88132d160d25377560056b"
     },
     {
       "path": "scripts/src/isabelle-process.ts",

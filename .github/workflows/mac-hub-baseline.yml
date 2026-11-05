@@ -39,6 +39,8 @@ jobs:
         # Source fixtures only: this job is not Mac hardware acceptance.
       - name: Isabelle installation and explicit audit contracts
         run: |
+          python3 scripts/offline/test-operator-manual.py
+          python3 scripts/offline/build-operator-manual.py
           node --test scripts/offline/test-isabelle-required-gate.mjs scripts/offline/test-isabelle-native-preparation.mjs scripts/offline/test-mac-hub-hardware-observations.mjs scripts/spiderclaw-pi/isabelle-harness.test.mjs
           pnpm --filter @workspace/scripts exec tsx --test src/isabelle-kernel-gate.test.ts src/isabelle-source-staging.test.ts
           pnpm --filter @workspace/api-server exec vitest run src/lib/isabelleHarnessDownload.test.ts --maxWorkers=1 --minWorkers=1

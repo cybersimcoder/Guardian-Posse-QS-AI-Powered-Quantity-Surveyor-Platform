@@ -841,7 +841,7 @@ if [ "$WITH_ISABELLE" = 1 ]; then
 else
   info "Running lightweight source-audit + SMT check (pass --with-isabelle for full Isabelle)"
   # Never enter the legacy toolchain downloader for a lightweight source check.
-  if pnpm --filter @workspace/scripts run proofs:check &&
+  if pnpm --filter @workspace/scripts run proofs:check --include-rtos-pcm --source-audit-only &&
      pnpm --filter @workspace/scripts run proofs:smt; then
     info "Source audit and arithmetic SMT checks completed; this is not a full Isabelle proof or a signed CRTA certificate."
   else
@@ -1045,7 +1045,7 @@ bold "Setup complete."
 echo
 echo "Optional: run the full Isabelle formal verification at any time:"
 echo "  bash scripts/spiderclaw-pi/install-isabelle-harness.sh"
-echo "  pnpm --filter @workspace/scripts run proofs:check  # source audit, not full Isabelle"
+echo "  pnpm --filter @workspace/scripts run proofs:check --include-rtos-pcm --source-audit-only  # source audit, not full Isabelle"
 echo "  pnpm --filter @workspace/scripts run proofs:smt    # arithmetic SMT only"
 echo "  Full installation harness requires separately provisioned Bash 4+."
 echo
