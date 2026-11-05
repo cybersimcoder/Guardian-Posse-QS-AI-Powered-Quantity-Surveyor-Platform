@@ -1,6 +1,6 @@
 # Twelve-frontend Mac rebuild — handoff review
 
-**Status: BLOCKED_SOURCE_PUBLICATION. Preparation only; no Mac execution.**
+**Status: REVIEW_BRANCH_PUBLISHED_NOT_MAC_QUALIFIED. No Mac execution.**
 
 This is an engineering handoff review, not an installer or permission to run a
 build. The operator starting point remains the
@@ -19,35 +19,45 @@ Use the full inventory and acceptance boundaries in
   `9b78ec60a82cb97d0bc55bd3b5f2eebafe064a85`.
 - Previously built Mac source:
   `9a13ca0787b002ae3d96d820ef9bf08b664fbd06`.
+- Published private review branch: `review/mac-twelve-frontends-20261105`.
+- Published reconciled source:
+  `ccbab141b6e1101fefea2924ebe296e42d53d053`.
+- Verified published tree: `171e7555dcdb3b66550a389399c591a017aecf7a`.
 
-The observed live master still omits the BFS frontend from startup and lacks the
+The observed live master omits the BFS frontend from startup and lacks the
 short private compiler-temporary-directory fix used by the retained successful
 Mac build. The desired workspace revision was not available through the
-canonical repository's commit API during this preparation. A local checkpoint
-is not a downloadable, reviewed GitHub release.
+canonical repository's commit API during the initial handoff preparation.
+After separate authorization, the scoped changes were reconciled onto live
+master and published to the review branch above. GitHub ref/commit/tree
+readback matched the local candidate. Master was not changed.
 
-**Do not use live master or the unpublished workspace pin as a new Mac
-clone/build command. No executable Mac command is released by this handoff.**
+**Use the published reconciled source identity for further source review, not
+live master or the unpublished workspace checkpoint. No executable Mac command
+is released by this handoff, and the branch is not a signed release.**
 
-## Source admission needed before releasing the build command
+## Source review completed; execution handoff remains separate
 
-1. Recheck live master and its current protection/check requirements.
-2. Prepare a separate private review branch from that live baseline. Reconcile
-   the twelve-frontend change set and the previously proven short-temp compiler
-   fix. Preserve newer live installer/proof behavior; do not overlay the entire
-   workspace, restore removed uploads or copy unrelated application changes.
-3. Run the relevant source, build-fixture, startup, source-completeness,
-   port-collision and routing gates on the reconciled candidate. Prior workspace
-   tests are not results for a newly reconciled tree.
-4. Record the candidate's immutable commit/tree, exact file hashes and modes,
-   twelve frontend identities/base paths, and build/helper inputs. Verify that
-   this exact commit is available from the canonical private repository.
-5. Bind a newly generated staging/build handoff to that exact candidate. An
+1. Live master and its protection/check requirements were rechecked.
+2. A separate private review branch was prepared from that live baseline. The
+   twelve-frontend change set and the previously proven short-temp compiler
+   fix were reconciled without a wholesale workspace overlay. Newer live
+   installer/proof behavior and the controlled manual revision were preserved.
+   No uploads or unrelated application source were changed.
+3. The reconciled tree passed 159 maintained build-gate tests, 45 focused source
+   tests and 48 frontend tests, plus startup, full-platform preflight and port
+   checks. Test suites overlap; these counts are not an aggregate. They are
+   local source/fixture checks, not a complete hosted CI or Mac qualification.
+4. The immutable commit/tree, scoped hashes/modes and twelve frontend identities
+   are recorded in the updated downloadable source-review report. Required
+   hosted checks and release signatures remain independently scoped.
+5. A final staging/build command must be bound to that exact candidate and a
+   fresh approved destination before a separate Mac execution approval. An
    independently reviewed branch is distinct from merging protected master;
    neither permits physical Mac execution.
 
-No review branch, pull request, remote commit, merge or release was created by
-this handoff preparation. These are separate source-admission actions.
+Only the separately authorized private review branch and source commit were
+published. No pull request, merge, release or Mac action was performed.
 
 ## Proposed future compilation-only scope
 
@@ -96,8 +106,8 @@ not an invented authenticated workflow.
 
 ## Review completion
 
-The downloadable review records the observed source identities, scoped
-workspace hashes, expected targets and publication blocker. Hashes are
+The updated downloadable review records the published source identity, scoped
+candidate hashes, expected targets and remaining acceptance limits. Hashes are
 checksums, not signatures. It is not a signed release or a runnable Mac package.
 
 Only after source admission can a final handoff name the verified download

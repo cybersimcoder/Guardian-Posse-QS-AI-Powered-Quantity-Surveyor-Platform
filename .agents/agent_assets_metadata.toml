@@ -3028,3 +3028,17 @@ mtime_ms = 1793921577533
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/78106d0e-08f8-45f9-9ffd-ddaf0cf5dae7/8155c708-313d-4786-aa95-331050de6109"
 storage_version_token = "1793921595917320"
 content_type = "text/html"
+
+[[outputs]]
+id = "wCvPH28fpNRSJWWN7xB-L"
+uri = "file://generated-artifacts/mac-hub/twelve-review-ccbab141b6e1/source-review.html"
+type = "html"
+title = "Published twelve-frontend review source"
+description = "Verified private GitHub branch, exact commit/tree, 21-file inventory and candidate test results. Master unchanged; no Mac build, installation, merge or cutover."
+logical_id = "f581e006-eb58-4c83-9da5-c4f163c8e595"
+content_hash = "sha256:72582fb31d8af8d32339738ebd152251754593997b02da2e009957f13444fe27"
+size = 7284
+mtime_ms = 1793922287137
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f581e006-eb58-4c83-9da5-c4f163c8e595/1d9fb9d3-9d22-4ad5-9732-7125909892b1"
+storage_version_token = "1793922305471040"
+content_type = "text/html"

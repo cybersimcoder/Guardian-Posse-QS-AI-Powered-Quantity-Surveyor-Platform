@@ -32,6 +32,9 @@ feature does not establish that every workspace installer is newer than GitHub.
 **Why:** Live installer verification found stricter explicit-proof failure
 handling on GitHub while the workspace independently contained a CRM feature
 absent from that live baseline. A wholesale overlay could regress live safety.
+The twelve-frontend reconciliation also found older proof-environment and
+operator guidance in the otherwise newer workspace. Copying whole files would
+have discarded stricter canonical offline propagation and downgraded the manual.
 
 **How to apply:** Pin and inspect the actual branch, required check conclusions
 and relevant file differences. Keep source verification, documentation updates,
