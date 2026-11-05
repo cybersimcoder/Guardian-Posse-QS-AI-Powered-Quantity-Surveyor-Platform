@@ -23,6 +23,10 @@ changes or cutover. Neither this code nor its tests expands that authorization.
 | `attempt.cjs` | Exclusive, no-follow one-use attempt claim; preservation after uncertain persistence; separate exit/cleanup outcomes | Fixture-tested persistence/completion primitives, not a native launcher or process-group observer. |
 | `source-overlay.cjs` | Exact-preimage refusal overlays for API startup, database initialization and all twelve frontend Vite configurations | Pure preparation: no patches applied to the running workspace, original checkout or retained build. |
 | `cli.cjs` | Status-only entry; execution and override requests refuse | No application import, native sandbox invocation, database connection or launch functionality. |
+| `probe-fixtures.cjs` | Private Linux-only canaries, exact escape links, two freshly allocated test-owned loopback listeners and allowlisted operations | Development fixture machinery, not native confinement or arbitrary-target probing. |
+| `probe-child.cjs` | Bounded stdin/output protocol for synthetic child operations with a newly constructed minimal environment in the tests | Child exit does not prove independent process-group exit or inherited native confinement. Darwin invocation refuses. |
+| `probe-assessment.cjs` | Baseline/positive-control checks and per-operation classification; rejects missing, duplicate, bootstrap and alleged native evidence | Always a fixture model; even matching synthetic records grant no native authority. |
+| `probe-preparation.cjs` | Deny-default fixture policy intent and status; explicit refusal of native probe execution | No native runner, OS-denial observer or qualified runtime-library manifest is implemented. |
 
 Contract bytes use compact `JSON.stringify` serialization followed by one LF.
 The external approval digest must cover those exact bytes. Unknown fields,
@@ -95,6 +99,7 @@ Run in the development workspace, **not on the protected Mac installation**:
 
 ```sh
 node --test scripts/offline/test-mac-acceptance-preparation.cjs
+node --test scripts/offline/test-mac-containment-probe-preparation.cjs
 ```
 
 The suite uses temporary directories and short-lived synthetic Node helpers.
@@ -103,6 +108,51 @@ It covers exact approval bytes, dates, endpoints, effect refusal, environment
 exclusion, lookalike policy rejection, exclusive competing claims, uncertain
 persistence, symlink refusal, cleanup classification, source-overlay provenance,
 and actual ESM refusal before a disposable imported side effect.
+
+## Prepared probe sources: implementation and limits
+
+The separate probe suite runs only on Linux development fixtures. It creates
+private temporary canaries and two freshly allocated loopback listeners, then
+cleans up only those owned workspace resources. This cleanup is part of
+disposable fixture testing; it is not authority to remove native evidence,
+retained builds or operator files. Fixture child helpers use an allowlisted new
+environment, bounded input and lifetime, no shell and no operational imports.
+
+Eight operations cover permitted and outside-subtree read/write, two symlink
+escapes and permitted/outside-allowlist TCP endpoints. The latter listener is
+still a freshly created test resource, never a working service. No database
+protocol, browser, DNS request, public endpoint, LAN peer or Pi is exercised.
+Lease changes, link substitutions, hardlinked canaries, lookalike scope objects
+and attempts to add arbitrary destinations/commands refuse.
+
+**The real unsandboxed baseline must succeed at outside operations.** Its
+records deliberately fail the containment assessment. The tests additionally
+use labeled synthetic denials to check the model; those denials were not
+observed from a Mac kernel. Connection refusal, timeout, missing files and
+bootstrap failures cannot substitute for a denial. A failed positive control
+or baseline keeps the model inconclusive, and caller-supplied group-exit flags
+never become independently verified cleanup.
+
+Policy text grants metadata access within the disposable parent to inspect
+fixture identity; data access remains confined to the intended allowed subtree,
+source inputs and lease file. This is intent only: syntax, Node startup, actual
+system/runtime-library access, symlink enforcement and child inheritance require
+separate native qualification. No missing dependency is remedied by a broader
+permission grant.
+
+The status-only CLI also accepts `--probe-status`. `--run-probes`, including
+force/qualification-label combinations, refuses. The fixture factory and helper
+reject Darwin before filesystem/network effects. There is no hidden native
+entry: **a native runner and direct native evidence admission are not
+implemented in this preparation package**.
+
+Future native work requires a separately reviewed adapter and exact disposable
+scope with source/policy/tool identities, fresh owned targets, expiry,
+one-attempt disposition and verified cleanup ownership. Browser/helper,
+non-loopback, IPv6, UDP, DNS, independent group termination and Mac crash
+durability remain unqualified. Do not probe real services or sensitive paths
+even when denial is expected; failure of the proposed mechanism must not expose
+operational data or contact an unapproved endpoint.
 
 Source tests, source overlays, policy intent and generated hashes are not a new
 qualified release, signed native evidence, a replacement installation, hardware

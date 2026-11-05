@@ -1,6 +1,10 @@
 "use strict";
 const { nativeAdmissionStatus, refuseNativeExecution } = require("./profile.cjs");
 function main(args = process.argv.slice(2), output = s => process.stdout.write(s + "\n")) {
+  if (args.length === 1 && args[0] === "--probe-status") {
+    output(JSON.stringify(require("./probe-preparation.cjs").probePreparationStatus())); return 0;
+  }
+  if (args.includes("--run-probes")) require("./probe-preparation.cjs").refuseNativeProbeExecution();
   if (args.length === 1 && args[0] === "--status") {
     output(JSON.stringify({ schema: "gp.mac.acceptance-preparation.v1", ...nativeAdmissionStatus(),
       sourcePreparationOnly: true, databaseContacted: false, servicesChanged: false }));

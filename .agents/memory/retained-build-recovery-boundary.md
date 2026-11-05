@@ -113,6 +113,19 @@ No kernel/browser qualification was available to justify an enabled test lane.
 bodies and all existing services, and report source preparation separately from
 a new built candidate, native enforcement and runtime acceptance.
 
+Containment denial probes must target only synthetic canaries and test-owned
+endpoints, never operational files, credentials, databases, public DNS/Internet,
+office peers or Pis merely because denial is expected.
+
+**Why:** A mechanism being qualified may fail. A failed denial must not itself
+expose working data or contact an unauthorized service. Successful loopback
+checks cannot establish non-loopback, IPv6, UDP, DNS or browser confinement.
+
+**How to apply:** Require separately approved controlled targets for additional
+coverage; keep baseline and permitted-operation controls. Missing responses and
+application errors are not OS-denial evidence, and source fixtures never grant
+native authority or independent cleanup proof.
+
 ## Package-manager preflight refusals
 
 A version-check refusal is not a failed dependency installation. Preserve that
