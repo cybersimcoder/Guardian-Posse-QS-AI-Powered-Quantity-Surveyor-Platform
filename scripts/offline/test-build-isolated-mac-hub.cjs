@@ -3,9 +3,10 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os");
 const { execFileSync } = require("node:child_process");
 const { inspectSource, stageSource, products } = require("./mac-isolated-build-source.cjs");
-const { build, childEnvironment, outputInventory, main } = require("./build-isolated-mac-hub.cjs");
+const { build, childEnvironment, createBuildTemporaryDirectory, outputInventory, main } = require("./build-isolated-mac-hub.cjs");
 function fixture(t, extra = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-isolated-build-test-"));
+  const testParent = process.platform === "darwin" ? fs.realpathSync("/tmp") : os.tmpdir();
+  const root = fs.mkdtempSync(path.join(testParent, "gp-isolated-build-test-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const home = path.join(root, "home"), source = path.join(root, "checkout");
   fs.mkdirSync(home); fs.mkdirSync(source);
@@ -197,6 +198,68 @@ test("full synthetic run compiles every discovered product with canonical base p
   assert.equal(fs.statSync(path.join(r.stage, "build-tools/pnpm")).mode & 0o777, 0o700);
   assert.equal(f.git("status", "--porcelain"), "");
   assert.ok(fs.existsSync(path.join(r.stage, "build-artifact-inventory.json")));
+});
+test("private short compiler temporary sibling is recorded, not inherited, and retained", t => {
+  const f = fixture(t), calls = [];
+  const r = build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath, run: syntheticRunner(calls) });
+  assert.equal(path.dirname(r.buildTemporaryDirectory), fs.realpathSync(f.home));
+  assert.equal(fs.statSync(r.buildTemporaryDirectory).mode & 0o777, 0o700);
+  assert.equal(r.temporaryDirectoryPolicy, "PRIVATE_SHORT_SIBLING_RETAINED");
+  assert.ok(calls.every(c => c.env.TMPDIR === r.buildTemporaryDirectory));
+  const socket = path.join(r.buildTemporaryDirectory, "tsx-4294967295/2147483647.pipe");
+  assert.ok(Buffer.byteLength(socket, "utf8") < 104);
+  const receipt = JSON.parse(fs.readFileSync(path.join(r.stage, "build-receipt.json")));
+  assert.equal(receipt.buildTemporaryDirectory, r.buildTemporaryDirectory);
+});
+test("long UTF-8 and linked temporary parents refuse without allocating a sibling", t => {
+  const f = fixture(t), long = path.join(f.home, "é".repeat(50));
+  fs.mkdirSync(long, { mode: 0o700 });
+  const before = fs.readdirSync(long);
+  assert.throws(() => createBuildTemporaryDirectory(long), /too long/);
+  assert.deepEqual(fs.readdirSync(long), before);
+  const link = path.join(f.root, "linked-home"); fs.symlinkSync(f.home, link);
+  assert.throws(() => createBuildTemporaryDirectory(link), /operator directory/);
+  fs.chmodSync(f.home, 0o777);
+  assert.throws(() => createBuildTemporaryDirectory(f.home), /writable/);
+  fs.chmodSync(f.home, 0o700);
+});
+function fullFrontendFixture(t) {
+  const apps = products(path.resolve(__dirname, "../.."));
+  const extra = Object.fromEntries(apps.flatMap(app => [
+    [`artifacts/${app.dir}/package.json`, JSON.stringify({ name: app.name, scripts: { build: "vite build" } })],
+    [`artifacts/${app.dir}/vite.config.ts`, "// synthetic twelve-frontend fixture\n"],
+  ]));
+  return { ...fixture(t, extra), apps };
+}
+function fullFrontendRunner(apps, calls, failure) {
+  return syntheticRunner(calls, failure, options => {
+    const app = apps.find(row => options.step === `${row.dir}-build`);
+    if (!app) return;
+    const output = path.join(options.cwd, app.output, "index.html");
+    fs.mkdirSync(path.dirname(output), { recursive: true });
+    fs.writeFileSync(output, "<!doctype html><title>Synthetic fixture, not a Mac build</title>");
+  });
+}
+test("all twelve actual frontend identities compile in a synthetic fresh stage with fifteen targets", t => {
+  const f = fullFrontendFixture(t), calls = [];
+  const result = build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath,
+    run: fullFrontendRunner(f.apps, calls) });
+  assert.equal(result.frontendCount, 12); assert.equal(result.targets.length, 15);
+  assert.equal(result.status, "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED");
+  for (const app of f.apps) {
+    const step = calls.filter(row => row.step === `${app.dir}-build`);
+    assert.equal(step.length, 1, app.dir); assert.equal(step[0].env.BASE_PATH, app.basePath);
+    assert.equal(result.targets.find(row => row.id === app.dir).status, "COMPILED_NOT_ACCEPTED");
+  }
+  assert.equal(result.productionReady, false); assert.equal(result.applicationStart, "NOT_RUN");
+});
+test("a failed twelfth frontend cannot be reported as a completed full Hub build", t => {
+  const f = fullFrontendFixture(t), calls = [];
+  const result = build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath,
+    run: fullFrontendRunner(f.apps, calls, "bfs-recruiter-guide-reference-build") });
+  assert.equal(result.status, "NATIVE_BUILD_FAILED");
+  assert.equal(result.targets.find(row => row.id === "bfs-recruiter-guide-reference").status, "FAILED");
+  assert.equal(result.productionReady, false); assert.equal(result.applicationStart, "NOT_RUN");
 });
 test("wrong pnpm stops before dependency installation and retains failure receipt", t => {
   const f = fixture(t), calls = [];
