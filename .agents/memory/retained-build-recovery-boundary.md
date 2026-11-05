@@ -42,6 +42,10 @@ or unrelated source/state directories.
 **Why:** The builder inventories regular output files, not empty directories.
 Inventing a directory manifest would create false refusals, while scanning
 dependencies would cross the operator-approved privacy and read-budget scope.
+The operator returned a successful Mac completeness observation under this
+policy, including inventoried-source bytes, the approved link and executable
+modes, without stage writes. That confirmation does not cover extra source
+files, dependencies, signatures, process termination or live runtime behavior.
 
 **How to apply:** Refuse unexpected files, links and special entries within
 declared output roots, report precise relative paths, and preserve everything.
