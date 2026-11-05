@@ -1,0 +1,189 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "guardian-qs": {
+      "root": "artifacts/guardian-qs", "framework": "vite",
+      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+      "buildCommand": "node ../../scripts/vercel/build-service.mjs guardian-qs",
+      "outputDirectory": "dist/public",
+      "routes": [
+        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
+        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "handle": "filesystem" },
+        { "src": "^/assets(?:/.*)?$", "status": 404 },
+        { "src": "^/.*\\.[^/]+$", "status": 404 },
+        { "src": "^/(.*)$", "dest": "/index.html" }
+      ]
+    },
+    "guardianposse-grid": {
+      "root": "artifacts/guardianposse-grid", "framework": "vite",
+      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+      "buildCommand": "node ../../scripts/vercel/build-service.mjs guardianposse-grid",
+      "outputDirectory": "dist/public",
+      "routes": [
+        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
+        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "handle": "filesystem" },
+        { "src": "^/assets(?:/.*)?$", "status": 404 },
+        { "src": "^/.*\\.[^/]+$", "status": 404 },
+        { "src": "^/(.*)$", "dest": "/index.html" }
+      ]
+    },
+    "ai-governance-evidence": {
+      "root": "artifacts/ai-governance-evidence", "framework": "vite",
+      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+      "buildCommand": "node ../../scripts/vercel/build-service.mjs ai-governance-evidence",
+      "outputDirectory": "dist/public",
+      "routes": [
+        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
+        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "handle": "filesystem" },
+        { "src": "^/assets(?:/.*)?$", "status": 404 },
+        { "src": "^/.*\\.[^/]+$", "status": 404 },
+        { "src": "^/(.*)$", "dest": "/index.html" }
+      ]
+    },
+    "forward-plan-engine": {
+      "root": "artifacts/forward-plan-engine", "framework": "vite",
+      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+      "buildCommand": "node ../../scripts/vercel/build-service.mjs forward-plan-engine",
+      "outputDirectory": "dist/public",
+      "routes": [
+        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
+        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "handle": "filesystem" },
+        { "src": "^/assets(?:/.*)?$", "status": 404 },
+        { "src": "^/.*\\.[^/]+$", "status": 404 },
+        { "src": "^/(.*)$", "dest": "/index.html" }
+      ]
+    },
+    "sovereign-wl-composer": {
+      "root": "artifacts/sovereign-wl-composer", "framework": "vite",
+      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+      "buildCommand": "node ../../scripts/vercel/build-service.mjs sovereign-wl-composer",
+      "outputDirectory": "dist/public",
+      "routes": [
+        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
+        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "handle": "filesystem" },
+        { "src": "^/assets(?:/.*)?$", "status": 404 },
+        { "src": "^/.*\\.[^/]+$", "status": 404 },
+        { "src": "^/(.*)$", "dest": "/index.html" }
+      ]
+    },
+    "guardian-crm": {
+      "root": "artifacts/guardian-crm", "framework": "vite",
+      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+      "buildCommand": "node ../../scripts/vercel/build-service.mjs guardian-crm",
+      "outputDirectory": "dist/public",
+      "routes": [
+        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
+        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "handle": "filesystem" },
+        { "src": "^/assets(?:/.*)?$", "status": 404 },
+        { "src": "^/.*\\.[^/]+$", "status": 404 },
+        { "src": "^/(.*)$", "dest": "/index.html" }
+      ]
+    },
+    "verified-legal-ai": {
+      "root": "artifacts/verified-legal-ai", "framework": "vite",
+      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+      "buildCommand": "node ../../scripts/vercel/build-service.mjs verified-legal-ai",
+      "outputDirectory": "dist/public",
+      "routes": [
+        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
+        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "handle": "filesystem" },
+        { "src": "^/assets(?:/.*)?$", "status": 404 },
+        { "src": "^/.*\\.[^/]+$", "status": 404 },
+        { "src": "^/(.*)$", "dest": "/index.html" }
+      ]
+    },
+    "kojie-tools": {
+      "root": "artifacts/kojie-tools", "framework": "vite",
+      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+      "buildCommand": "node ../../scripts/vercel/build-service.mjs kojie-tools",
+      "outputDirectory": "dist/public",
+      "routes": [
+        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
+        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "handle": "filesystem" },
+        { "src": "^/assets(?:/.*)?$", "status": 404 },
+        { "src": "^/.*\\.[^/]+$", "status": 404 },
+        { "src": "^/(.*)$", "dest": "/index.html" }
+      ]
+    },
+    "kojie-talent-scout": {
+      "root": "artifacts/kojie-talent-scout", "framework": "vite",
+      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+      "buildCommand": "node ../../scripts/vercel/build-service.mjs kojie-talent-scout",
+      "outputDirectory": "dist/public",
+      "routes": [
+        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
+        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "handle": "filesystem" },
+        { "src": "^/assets(?:/.*)?$", "status": 404 },
+        { "src": "^/.*\\.[^/]+$", "status": 404 },
+        { "src": "^/(.*)$", "dest": "/index.html" }
+      ]
+    },
+    "lsoa-desktop-agent": {
+      "root": "artifacts/lsoa-desktop-agent", "framework": "vite",
+      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+      "buildCommand": "node ../../scripts/vercel/build-service.mjs lsoa-desktop-agent",
+      "outputDirectory": "dist/public",
+      "routes": [
+        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
+        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "handle": "filesystem" },
+        { "src": "^/assets(?:/.*)?$", "status": 404 },
+        { "src": "^/.*\\.[^/]+$", "status": 404 },
+        { "src": "^/(.*)$", "dest": "/index.html" }
+      ]
+    },
+    "autospec": {
+      "root": "artifacts/autospec", "framework": "vite",
+      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+      "buildCommand": "node ../../scripts/vercel/build-service.mjs autospec",
+      "outputDirectory": "dist/public",
+      "routes": [
+        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
+        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "handle": "filesystem" },
+        { "src": "^/assets(?:/.*)?$", "status": 404 },
+        { "src": "^/.*\\.[^/]+$", "status": 404 },
+        { "src": "^/(.*)$", "dest": "/index.html" }
+      ]
+    },
+    "bfs-recruiter-guide-reference": {
+      "root": "artifacts/bfs-recruiter-guide-reference", "framework": "vite",
+      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+      "buildCommand": "node ../../scripts/vercel/build-service.mjs bfs-recruiter-guide-reference",
+      "outputDirectory": "dist/public",
+      "routes": [
+        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
+        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "handle": "filesystem" },
+        { "src": "^/assets(?:/.*)?$", "status": 404 },
+        { "src": "^/.*\\.[^/]+$", "status": 404 },
+        { "src": "^/(.*)$", "dest": "/index.html" }
+      ]
+    }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": { "service": "guardian-qs", "path": "/api/:path*" } },
+    { "source": "/api-server/:path*", "destination": { "service": "guardian-qs", "path": "/api-server/:path*" } },
+    { "source": "/guardianposse-grid/:path*", "destination": { "service": "guardianposse-grid", "path": "/:path*" } },
+    { "source": "/ai-governance-evidence/:path*", "destination": { "service": "ai-governance-evidence", "path": "/:path*" } },
+    { "source": "/forward-plan-engine/:path*", "destination": { "service": "forward-plan-engine", "path": "/:path*" } },
+    { "source": "/sovereign-wl-composer/:path*", "destination": { "service": "sovereign-wl-composer", "path": "/:path*" } },
+    { "source": "/guardian-crm/:path*", "destination": { "service": "guardian-crm", "path": "/:path*" } },
+    { "source": "/verified-legal-ai/:path*", "destination": { "service": "verified-legal-ai", "path": "/:path*" } },
+    { "source": "/kojie-tools/:path*", "destination": { "service": "kojie-tools", "path": "/:path*" } },
+    { "source": "/talent-scout/:path*", "destination": { "service": "kojie-talent-scout", "path": "/:path*" } },
+    { "source": "/lsoa-desktop-agent/:path*", "destination": { "service": "lsoa-desktop-agent", "path": "/:path*" } },
+    { "source": "/autospec/:path*", "destination": { "service": "autospec", "path": "/:path*" } },
+    { "source": "/bfs-recruiter-guide-reference/:path*", "destination": { "service": "bfs-recruiter-guide-reference", "path": "/:path*" } },
+    { "source": "/:path*", "destination": { "service": "guardian-qs", "path": "/:path*" } }
+  ]
+}

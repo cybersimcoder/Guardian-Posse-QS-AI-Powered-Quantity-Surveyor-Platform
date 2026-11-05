@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "37173a702fd55a19a8debc55c9577efa46eecc3a",
+  "workspaceCommit": "a7ea10f3de27862f6c30d3c3848a60a2dfdcabe1",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "669272129c3056149b195fe175883f2279ece320f5eb951945aa84a431fdfeda",
+  "inventorySha256": "1641b894913c1f3955e078d25cf866c2efffa5ecdf52f336644340f0df1aabff",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1851,6 +1851,48 @@
       "sha256": "0a329f4681d177566c4b6c2f674ba46e25076684b86dffb72ee68710d2953f98"
     },
     {
+      "path": "artifacts/api-server/src/hosted/codec-artifact-binding.test.ts",
+      "mode": "100644",
+      "bytes": 8324,
+      "sha256": "4df113820a10475a322d94ddd237c4fb99a56777ec1c437e7fa65ec8f866700b"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/codec-artifact-binding.ts",
+      "mode": "100644",
+      "bytes": 7502,
+      "sha256": "4104a2e248804566096d40097496cb3436d1049f74621dba8b86171a3ee74268"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/governor-app.test.ts",
+      "mode": "100644",
+      "bytes": 32260,
+      "sha256": "954694d11b47584c7696dd3d1782f9b5da9d3e3a82070052bd6458ab95983e93"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/governor-app.ts",
+      "mode": "100644",
+      "bytes": 7093,
+      "sha256": "3822e83f5fc90ca1ad60035e2ddaed19ca9579f13addf1c5ae6d46d99888f89f"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/origin-policy.ts",
+      "mode": "100644",
+      "bytes": 842,
+      "sha256": "fe514612c9e8379c01e52ce81e0c7198518ef0f9bc49540d11b71a2af5f8edd8"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/vercel.test.ts",
+      "mode": "100644",
+      "bytes": 7075,
+      "sha256": "1b1de519d0476ce70a813128bf48f2d56274f008693ade44e1603cc6f1e2fb25"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/vercel.ts",
+      "mode": "100644",
+      "bytes": 3922,
+      "sha256": "d70dd477edd425c98457cc8d4459954498ad190bfe9bd43944c5a8558939c6f9"
+    },
+    {
       "path": "artifacts/api-server/src/index.ts",
       "mode": "100644",
       "bytes": 34710,
@@ -2291,8 +2333,8 @@
     {
       "path": "artifacts/api-server/src/lib/guardian-governor.ts",
       "mode": "100644",
-      "bytes": 13922,
-      "sha256": "d34ab77d22b7f4fa021659997efe3b25edb8e284b4612bd4ca71db8a09c1e108"
+      "bytes": 14502,
+      "sha256": "c092f4112f7103794ac44bf8a4fd3e986c4be435ca703fa2e83e7de07a242e70"
     },
     {
       "path": "artifacts/api-server/src/lib/guardian-task-scope.test.ts",
@@ -2341,6 +2383,18 @@
       "mode": "100644",
       "bytes": 55486,
       "sha256": "4be7058d03d6f1c4b1927c59adafccb730d2755868bbf6a0dc36ace8bd0cccc0"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/hosted-governor-evidence.test.ts",
+      "mode": "100644",
+      "bytes": 11639,
+      "sha256": "798aa63b19af516a0de1e4f748b0ac5bf5caec4859a59fae0384eb5faa654d84"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/hosted-governor-evidence.ts",
+      "mode": "100644",
+      "bytes": 13716,
+      "sha256": "a9c234c8a1f1cf16b2658f6806628130f08aa55d76b674f0e64688ca945af9c6"
     },
     {
       "path": "artifacts/api-server/src/lib/hunterQuota.smoke.test.ts",
@@ -2573,14 +2627,20 @@
     {
       "path": "artifacts/api-server/src/lib/nucleus-governed-probe.test.ts",
       "mode": "100644",
-      "bytes": 3224,
-      "sha256": "adae00dce5febd7642509d1026477b8574594fffc1f56ec168faa288f75017e5"
+      "bytes": 4741,
+      "sha256": "8bfce21d1c4e3753d2df402134ebfc6a2992ff97a7e0f36113e6946c6976c6a1"
     },
     {
       "path": "artifacts/api-server/src/lib/nucleus-governed-probe.ts",
       "mode": "100644",
-      "bytes": 2744,
-      "sha256": "47b9d0bc075ac96a1106a5a804509e2d3f67648803ce4de511d1889a7b1d87ed"
+      "bytes": 657,
+      "sha256": "69a76e6acc0c12aaae05c67127d4534dbe4cb0fd18d07f635ca757728ec9ed46"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/nucleus-probe-core.ts",
+      "mode": "100644",
+      "bytes": 2800,
+      "sha256": "bb7c1a337593c51a351d826ab1cd259e7a758bd5b4db115b3d27951f51d41e30"
     },
     {
       "path": "artifacts/api-server/src/lib/nucleusCompress.ts",
@@ -3773,8 +3833,8 @@
     {
       "path": "artifacts/api-server/src/routes/auth.ts",
       "mode": "100644",
-      "bytes": 23291,
-      "sha256": "e570a3afdfb15526fe13e6fd43b040f5dd577d4da560bd7f9782085c6a1e85fb"
+      "bytes": 21970,
+      "sha256": "77e997512497c99a7ef528be1d4618603adbbf24eec9d5b8af7097a64373642d"
     },
     {
       "path": "artifacts/api-server/src/routes/authentia-bridge.smoke.test.ts",
@@ -4183,6 +4243,18 @@
       "mode": "100644",
       "bytes": 36342,
       "sha256": "37e1fb98081feebb05fe050719f29c6aa54479923d501fa6dffa990b7d9b7afe"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/clerk-exchange.test.ts",
+      "mode": "100644",
+      "bytes": 3773,
+      "sha256": "adca13975f0ecbd99947f9622ef8f9e094e2ba7eb542da44b35580184629dd0f"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/clerk-exchange.ts",
+      "mode": "100644",
+      "bytes": 1538,
+      "sha256": "2249a6ef64dc9461293920c81d0d233330093eb19eff15948844fb46be01c41b"
     },
     {
       "path": "artifacts/api-server/src/routes/cm.governed.test.ts",
@@ -5435,8 +5507,8 @@
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.ts",
       "mode": "100644",
-      "bytes": 34667,
-      "sha256": "5bdfc1582c28e50b2cc60256ce7579d5e2f3ea671167870eceefa261ce854705"
+      "bytes": 39127,
+      "sha256": "5b8e4655ca7e725bddcefb0752091dffc2c5496cc46bf04d6b9532118c084e66"
     },
     {
       "path": "artifacts/api-server/src/routes/hak5-bbw.smoke.test.ts",
@@ -44597,8 +44669,8 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 7734,
-      "sha256": "912bf271c7b0611393f0501d7bd67b9514292ea18353821711f025ea754538d2"
+      "bytes": 7803,
+      "sha256": "d46822260c1672b9a6ac130f2a8c48f772a3c660bb06056545569bf677cc7f2f"
     },
     {
       "path": "pnpm-lock.yaml",
@@ -49425,6 +49497,48 @@
       "sha256": "439f2214dc21a77c5c38587fc3d0f64c523d7ad201ceed891a777db1c74f16fd"
     },
     {
+      "path": "scripts/vercel/build-governor.mjs",
+      "mode": "100644",
+      "bytes": 8399,
+      "sha256": "d23e1df131e7e73529b481d286b60a07d72b15c584de289e70317b91782940c9"
+    },
+    {
+      "path": "scripts/vercel/build-governor.test.mjs",
+      "mode": "100644",
+      "bytes": 7952,
+      "sha256": "777bceec9167c7359d5ffcb8c82331236ba1ff0d0c595713408a31473e812cc4"
+    },
+    {
+      "path": "scripts/vercel/build-service.mjs",
+      "mode": "100644",
+      "bytes": 6151,
+      "sha256": "23c4b6358d856800519cfef307a5da572eb54566fae3f5264c572cafb0c5f3a7"
+    },
+    {
+      "path": "scripts/vercel/build-service.test.mjs",
+      "mode": "100644",
+      "bytes": 5361,
+      "sha256": "7c6c935493baf8a2bcaae74d0967a6fa6f660639e8f0c75672615bb014d77e13"
+    },
+    {
+      "path": "scripts/vercel/governor-profile.test.mjs",
+      "mode": "100644",
+      "bytes": 4754,
+      "sha256": "b31bbe3b09c6be3f3085cf3c78549ddb863e3d77d301bb5ce9b22f21166a23b1"
+    },
+    {
+      "path": "scripts/vercel/service-map.json",
+      "mode": "100644",
+      "bytes": 1481,
+      "sha256": "ac55b8de876fe9b4981894b8e784ce89121864c7e07a8fa11da333bb85a4c5e6"
+    },
+    {
+      "path": "scripts/vercel/topology.test.mjs",
+      "mode": "100644",
+      "bytes": 6237,
+      "sha256": "a21adb297eec201858f1448b157b8b17f7cdbe4660b9b3ecb3cfe83d92e542b0"
+    },
+    {
       "path": "scripts/wup/auto-sync-on-connect.sh",
       "mode": "100755",
       "bytes": 4165,
@@ -49598,5 +49712,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Local hosted-build repair based on 37173a702fd55a19a8debc55c9577efa46eecc3a; tracked eligible worktree source includes the new build-order regression; generated build-output changes are excluded; not a release signature, cloud deployment or production acceptance"
+  "changeScope": "Unpublished staged candidate: preserved prior multi-app and Governor repairs plus isolated ESM import-boundary, v2 complete runtime-artifact binding and fixture-environment restoration repairs; restricted local verification only, not current-master CI, release, runtime or production acceptance"
 }

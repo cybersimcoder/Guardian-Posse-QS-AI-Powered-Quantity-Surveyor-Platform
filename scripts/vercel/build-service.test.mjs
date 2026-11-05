@@ -1,0 +1,117 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  readServiceMap, validateServiceMap, createBuildPlan, runBuildPlan,
+} from "./build-service.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const map = readServiceMap();
+
+for (const service of map.services) {
+  test(`${service.name}: isolated plan selects only this frontend after preparation`, () => {
+    const plan = createBuildPlan(service.name);
+    assert.equal(plan.prefix, service.prefix);
+    assert.equal(plan.output, `artifacts/${service.name}/dist/public`);
+    assert.deepEqual(plan.steps, [
+      { name: "shared-declarations", args: ["run", "typecheck:libs"] },
+      { name: "nucleus-sdk", args: ["--filter", "@guardian-posse/nucleus-sdk", "run", "build"] },
+      { name: "mac-software-safety", args: ["run", "test:mac-nucleus-build"] },
+      { name: "frontend-typecheck", args: ["--filter", `@workspace/${service.name}`, "run", "typecheck"] },
+      { name: "frontend-build", args: ["--filter", `@workspace/${service.name}`, "run", "build"] },
+    ]);
+    const calls = [];
+    const originalEnv = { PATH: "/test-only", NODE_ENV: "development", BASE_PATH: "/wrong/" };
+    runBuildPlan(plan, (command, args, options) => {
+      calls.push({ command, args, options });
+      return { status: 0 };
+    }, originalEnv);
+    assert.equal(calls.length, 5);
+    for (let i = 0; i < calls.length; i++) {
+      const call = calls[i];
+      assert.equal(call.command, "pnpm");
+      assert.deepEqual(call.args, plan.steps[i].args);
+      assert.equal(call.options.shell, false);
+      assert.equal(call.options.cwd, root);
+      assert.equal(call.options.env.BASE_PATH, service.prefix);
+      assert.equal(call.options.env.PORT, "5173");
+    }
+    assert.equal(calls[2].options.env.NODE_ENV, "test");
+    assert.equal(calls[4].options.env.NODE_ENV, "production");
+    assert.equal(originalEnv.BASE_PATH, "/wrong/");
+    assert.equal(originalEnv.NODE_ENV, "development");
+  });
+}
+
+for (const name of ["api-server", "../api-server", "guardian-qs; anything", "--filter", "", null]) {
+  test(`rejects a non-frontend selector ${JSON.stringify(name)} before a build can be planned`, () => {
+    assert.throws(() => createBuildPlan(name), assert.AssertionError);
+  });
+}
+
+for (let failureIndex = 0; failureIndex < 5; failureIndex++) {
+  for (const outcome of [{ status: 1 }, { status: null, signal: "SIGTERM" }, { error: new Error("fixture-only") }]) {
+    test(`failure at stage ${failureIndex} stops later launches (${outcome.signal || (outcome.error ? "spawn-error" : "exit")})`, () => {
+      let calls = 0;
+      assert.throws(() => runBuildPlan(createBuildPlan("autospec"), () => {
+        return calls++ === failureIndex ? outcome : { status: 0 };
+      }, {}), /build stopped/);
+      assert.equal(calls, failureIndex + 1);
+    });
+  }
+}
+
+for (const mutate of [
+  plan => { plan.output = "../outside"; },
+  plan => { plan.prefix = "/"; },
+  plan => { plan.steps[4].args = ["run", "dev"]; },
+  plan => { plan.steps.splice(2, 1); },
+  plan => { plan.steps.push({ name: "extra", args: ["install"] }); },
+]) {
+  test(`tampered plan is rejected without launching a child (${mutate.toString()})`, () => {
+    const plan = createBuildPlan("autospec");
+    mutate(plan);
+    let calls = 0;
+    assert.throws(() => runBuildPlan(plan, () => { calls++; return { status: 0 }; }, {}));
+    assert.equal(calls, 0);
+  });
+}
+
+for (const [name, mutate] of [
+  ["unknown frontend", m => { m.services[0].name = "api-server"; }],
+  ["duplicate frontend", m => { m.services[1] = { ...m.services[0] }; }],
+  ["wrong Talent Scout prefix", m => { m.services.find(s => s.name === "kojie-talent-scout").prefix = "/kojie-talent-scout/"; }],
+  ["missing frontend", m => { m.services.pop(); }],
+  ["root output", m => { m.frontendOutput = "."; }],
+  ["binding expansion", m => { m.bindings.push({ service: "api-server" }); }],
+  ["readiness promotion", m => { m.productionReady = true; }],
+  ["API enabled claim", m => { m.withheldServices[0].status = "READY"; }],
+  ["unknown top-level field", m => { m.command = "anything"; }],
+  ["unknown service field", m => { m.services[0].command = "anything"; }],
+  ["provenance drift", m => { m.sourceBaseline = "0".repeat(40); }],
+]) {
+  test(`service map rejects ${name} with an independent valid control`, () => {
+    validateServiceMap(structuredClone(map));
+    const changed = structuredClone(map);
+    mutate(changed);
+    assert.throws(() => validateServiceMap(changed));
+  });
+}
+
+test("import and plan definitions contain no API module import or package installation", () => {
+  const source = fs.readFileSync(path.join(root, "scripts/vercel/build-service.mjs"), "utf8");
+  const imports = [...source.matchAll(/^import .+ from "([^"]+)";$/gm)].map(match => match[1]);
+  assert.deepEqual(imports, [
+    "node:assert/strict", "node:fs", "node:path", "node:url", "node:child_process",
+  ]);
+  for (const service of map.services) {
+    for (const step of createBuildPlan(service.name).steps) {
+      assert.ok(!step.args.includes("install"));
+      assert.ok(!step.args.includes("dev"));
+      assert.ok(!step.args.includes("start"));
+      assert.ok(!step.args.includes("@workspace/api-server"));
+    }
+  }
+});

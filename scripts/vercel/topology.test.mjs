@@ -1,0 +1,132 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { readServiceMap } from "./build-service.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const config = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+const map = readServiceMap();
+
+test("only the twelve frontend services are active; no API or binding is implied", () => {
+  assert.deepEqual(Object.keys(config.services).sort(), map.services.map(s => s.name).sort());
+  assert.equal(config.services["api-server"], undefined);
+  assert.deepEqual(Object.keys(config).sort(), ["$schema", "rewrites", "services"]);
+  for (const key of ["framework", "buildCommand", "outputDirectory", "installCommand", "functions"]) {
+    assert.ok(!Object.hasOwn(config, key));
+  }
+});
+
+test("reserved API prefixes precede application routes and the root catch-all is last", () => {
+  assert.deepEqual(config.rewrites.slice(0, 2), [
+    { source: "/api/:path*", destination: { service: "guardian-qs", path: "/api/:path*" } },
+    { source: "/api-server/:path*", destination: { service: "guardian-qs", path: "/api-server/:path*" } },
+  ]);
+  assert.deepEqual(config.rewrites.at(-1), {
+    source: "/:path*", destination: { service: "guardian-qs", path: "/:path*" },
+  });
+  assert.equal(config.rewrites.length, 14);
+  assert.equal(new Set(config.rewrites.map(r => r.source)).size, 14);
+});
+
+for (const service of map.services) {
+  test(`${service.name}: build root, prefix mapping and static-only route boundary`, () => {
+    const actual = config.services[service.name];
+    assert.deepEqual(Object.keys(actual).sort(), [
+      "buildCommand", "framework", "installCommand", "outputDirectory", "root", "routes",
+    ]);
+    assert.equal(actual.root, `artifacts/${service.name}`);
+    assert.equal(actual.framework, "vite");
+    assert.equal(actual.outputDirectory, "dist/public");
+    assert.equal(actual.buildCommand, `node ../../scripts/vercel/build-service.mjs ${service.name}`);
+    assert.equal(actual.installCommand,
+      "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true");
+    if (service.prefix !== "/") {
+      const matches = config.rewrites.filter(r => r.destination.service === service.name);
+      assert.deepEqual(matches, [{
+        source: `${service.prefix}:path*`,
+        destination: { service: service.name, path: "/:path*" },
+      }]);
+    }
+    assert.equal(actual.routes.length, 6);
+    assert.deepEqual(actual.routes[0], {
+      src: "^/(?:api|api-server)(?:/.*)?$", status: 503,
+    });
+    assert.equal(actual.routes[1].status, 404);
+    assert.deepEqual(actual.routes[2], { handle: "filesystem" });
+    assert.deepEqual(actual.routes[3], { src: "^/assets(?:/.*)?$", status: 404 });
+    assert.deepEqual(actual.routes[4], { src: "^/.*\\.[^/]+$", status: 404 });
+    assert.deepEqual(actual.routes[5], { src: "^/(.*)$", dest: "/index.html" });
+    const deny = new RegExp(actual.routes[1].src);
+    for (const forbidden of [
+      "/.git/config", "/.env", "/.env.production", "/src/main.tsx",
+      "/scripts/run", "/node_modules/example", "/lib/internal",
+      "/formal/ROOT", "/package.json", "/source-manifest.json", "/vercel.json",
+      "/downloads/gp-rtos/install.kit", "/field-toolkit/stop.sh",
+    ]) assert.ok(deny.test(forbidden), `explicitly withheld path: ${forbidden}`);
+  });
+}
+
+// Documentary route-lookup model only. It does not emulate Vercel's full
+// router, URL decoding, authentication, deployment protection or HTTP runtime.
+function lookup(pathname) {
+  for (const rule of config.rewrites) {
+    const stem = rule.source.slice(0, -":path*".length);
+    const base = stem === "/" ? "" : stem.slice(0, -1);
+    if (base && pathname !== base && !pathname.startsWith(`${base}/`)) continue;
+    const suffix = pathname.slice(base.length).replace(/^\//, "");
+    return {
+      service: rule.destination.service,
+      path: rule.destination.path.replace(":path*", suffix),
+      originalPath: pathname,
+    };
+  }
+}
+
+for (const [pathname, expectedService, expectedLookup] of [
+  ["/", "guardian-qs", "/"],
+  ["/dashboard", "guardian-qs", "/dashboard"],
+  ["/guardianposse-grid", "guardianposse-grid", "/"],
+  ["/guardianposse-grid/pipeline", "guardianposse-grid", "/pipeline"],
+  ["/guardianposse-grid/assets/example.js", "guardianposse-grid", "/assets/example.js"],
+  ["/talent-scout/", "kojie-talent-scout", "/"],
+  ["/talent-scout/workspace", "kojie-talent-scout", "/workspace"],
+  ["/guardian-crm/accounts/123", "guardian-crm", "/accounts/123"],
+  ["/sovereign-wl-composer/workspace.html", "sovereign-wl-composer", "/workspace.html"],
+  ["/verified-legal-ai/demo", "verified-legal-ai", "/demo"],
+  ["/ai-governance-evidence/collect", "ai-governance-evidence", "/collect"],
+  ["/api", "guardian-qs", "/api/"],
+  ["/api/jobs/123", "guardian-qs", "/api/jobs/123"],
+  ["/api-server/api/jobs/123", "guardian-qs", "/api-server/api/jobs/123"],
+  ["/talent-scout-other", "guardian-qs", "/talent-scout-other"],
+  ["/guardian-crm-other/", "guardian-qs", "/guardian-crm-other/"],
+]) {
+  test(`documentary service lookup: ${pathname}`, () => {
+    assert.deepEqual(lookup(pathname), {
+      service: expectedService, path: expectedLookup, originalPath: pathname,
+    });
+  });
+}
+
+test("SPA fallback model does not turn missing assets or a withheld API into HTML success", () => {
+  const routes = config.services["guardian-qs"].routes;
+  function response(pathname, exists = false) {
+    for (const rule of routes) {
+      if (rule.handle === "filesystem") {
+        if (exists) return "file";
+      } else if (new RegExp(rule.src).test(pathname)) {
+        return rule.status || rule.dest;
+      }
+    }
+  }
+  assert.equal(response("/dashboard"), "/index.html");
+  assert.equal(response("/assets/present.js", true), "file");
+  for (const url of ["/assets/missing.js", "/assets/missing", "/missing.pdf", "/missing.css"]) {
+    assert.equal(response(url), 404);
+  }
+  for (const url of ["/api", "/api/jobs", "/api-server/api/jobs"]) {
+    assert.equal(response(url, true), 503);
+  }
+  assert.equal(response("/downloads/install.kit", true), 404);
+});
