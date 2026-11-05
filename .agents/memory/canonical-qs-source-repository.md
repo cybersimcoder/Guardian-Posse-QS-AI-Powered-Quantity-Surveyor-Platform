@@ -102,3 +102,13 @@ runs, masking an unintended fallthrough while appearing to prove safe behavior.
 **How to apply:** Substitute host effects with fixtures, then exercise the real
 default, explicit repair and explicit migration selections separately. Do not
 treat a parser failure as evidence that the default installation path is safe.
+
+Check source cleanliness under the qualifier's own Git configuration, not only
+the operator's normal `git status`.
+
+**Why:** Global ignore settings can hide generated caches that a qualifier
+deliberately disabling global Git configuration correctly detects as untracked.
+
+**How to apply:** Use the same Git configuration as the source gate. For local
+qualification, prefer a clean disposable checkout of the exact approved objects;
+do not relax the gate or clean the protected working installation to pass it.
