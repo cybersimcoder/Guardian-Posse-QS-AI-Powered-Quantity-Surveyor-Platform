@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "201fc95385f16df477ce09163b72d25cecf07847",
+  "workspaceCommit": "144fad4c65a9ab9fe832a5e60428af9228072f9b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "91c72c0e9c0f3d399f069df101e2a108e117e3529eb74ac51d95c97f8bb5b896",
+  "inventorySha256": "db722c3efb9c9f7e41e4de624eff05aff9d80e879fb90fb2dd200c8c0728c8d3",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -44681,8 +44681,8 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 7836,
-      "sha256": "f2d736e04c1e6668448e012198ecf423b464b6584118c80d0c4b421dec6b4231"
+      "bytes": 7872,
+      "sha256": "600b52dc97b96db1a2cdfd9ebbe42fab25ec987d9c2580be5e7aa81596d6da29"
     },
     {
       "path": "pnpm-lock.yaml",
@@ -49547,8 +49547,8 @@
     {
       "path": "scripts/vercel/topology.test.mjs",
       "mode": "100644",
-      "bytes": 7234,
-      "sha256": "a9ff1c5751f8db55ef4d0507f57315b7fa5c09c7432edf8acc905e754b817288"
+      "bytes": 8509,
+      "sha256": "12fccea31ab11259e89f329a8b2ba96902d8b1ac4b2b85cefd7a168967f3cd9d"
     },
     {
       "path": "scripts/wup/auto-sync-on-connect.sh",
@@ -49724,5 +49724,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "PR 55 candidate preserving multi-app, default-off Governor and Node 22 pins; six CI repair source files qualified by 25 isolated checks and one disposable PostgreSQL case with synthetic identity. Unsigned source inventory only; not full CI, real authentication, Vercel deployment, codec/native, release or production acceptance"
+  "changeScope": "Unpublished PR 55 follow-up candidate pinning pnpm 10.26.1 to match CI and parser fixtures, with static package-manager regression definitions. Unsigned source inventory only; verification remains external to this manifest. No dependency installation, deployment, authentication, codec/native, release or production acceptance is established"
 }

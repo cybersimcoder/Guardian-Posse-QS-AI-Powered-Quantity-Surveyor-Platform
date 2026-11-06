@@ -13,6 +13,26 @@ const map = readServiceMap();
 function assertQualifiedNode(manifest) {
   assert.equal(manifest.engines?.node, "22.x", "Vercel must select the qualified Node 22 major");
 }
+function assertQualifiedPnpm(manifest) {
+  assert.equal(manifest.packageManager, "pnpm@10.26.1",
+    "Vercel must select the qualified pnpm 10.26.1 release");
+}
+test("root package-manager pin agrees with CI and the real pnpm parser fixtures", () => {
+  assertQualifiedPnpm(JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")));
+  const workflow = fs.readFileSync(path.join(root, ".github/workflows/qs-source-sync.yml"), "utf8");
+  assert.match(workflow, /uses: pnpm\/action-setup@v4\s+with:\s+version: 10\.26\.1(?:\r?\n|$)/);
+  const fixtures = fs.readFileSync(path.join(root, "scripts/offline/test-isolated-builder-pnpm-options.cjs"), "utf8");
+  assert.match(fixtures, /packageManager:\s*"pnpm@10\.26\.1"/);
+  for (const service of Object.values(config.services)) {
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, service.root, "package.json"), "utf8"));
+    if (Object.hasOwn(manifest, "packageManager")) assertQualifiedPnpm(manifest);
+  }
+});
+for (const packageManager of [undefined, "pnpm@10", "pnpm@10.28.0", "npm@10.26.1", ""]) {
+  test(`package-manager metadata rejects an absent or different pin: ${String(packageManager)}`, () => {
+    assert.throws(() => assertQualifiedPnpm({ packageManager }), /qualified pnpm 10\.26\.1/);
+  });
+}
 test("root and all twelve frontend build roots pin the qualified Node 22 major", () => {
   for (const directory of [".", ...Object.values(config.services).map(service => service.root)]) {
     const manifest = JSON.parse(fs.readFileSync(path.join(root, directory, "package.json"), "utf8"));
