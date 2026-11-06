@@ -67,6 +67,16 @@ published. No pull request, merge, release or Mac action was performed.
 
 ## Prepared compilation supplement
 
+**Operator-returned refusal:** The prepared command returned
+`STOPPED / EXISTING_PRIVATE_PNPM_REQUIRED` on the Mac. This lookup precedes the
+builder's dependency installation and compilation. Do not rerun the combined
+source-staging command: its source destination may already be occupied.
+Preserve the staged checkout and all earlier builds. The refusal establishes
+that the expected retained-manager path could not be used, not that pnpm is
+absent from every location. A bounded read-only presence check is required
+before choosing and qualifying any alternative; do not install tools, activate
+Corepack, change PATH globally or move retained folders as a workaround.
+
 The downloadable HTML supplement is
 `generated-artifacts/mac-hub/twelve-compile-ccbab141b6e1/compilation-handoff.html`.
 Its companion manifest records 52 selected source hashes/modes, twelve frontend

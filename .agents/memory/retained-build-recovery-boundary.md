@@ -141,6 +141,21 @@ explicit CLI using the existing Node, retain the normal runtime version gate,
 and keep nested product scripts on that same manager. Never rewrite historical
 phase evidence or silently replace the global package manager.
 
+Verify the retained manager's current location on the target before creating a
+new source checkout; earlier successful builds do not establish present paths.
+
+**Why:** A source-staging/build handoff reached its tool preflight and refused
+the expected private-manager location. Fixture success had established command
+logic, not the retained tool's availability on that Mac. The source checkout
+could already exist although dependency installation and compilation had not
+started.
+
+**How to apply:** Gather bounded read-only metadata for explicit known locations
+without executing discovered tools. Cache package metadata is only a candidate,
+not inventory qualification. Preserve the staged source; a later build must
+reverify it and use a fresh build stage, not rerun source staging or interpret
+this refusal as compiler recovery or tool-installation authority.
+
 ## Compiler IPC path limits
 
 Keep the complete temporary IPC pathname within the target OS's byte limit,

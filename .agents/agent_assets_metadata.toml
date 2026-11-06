@@ -3056,3 +3056,17 @@ mtime_ms = 1793926640746
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6f5b76d3-f0db-474c-a88f-c1a00f8b39f0/da819bc7-4594-4a80-88e3-2c8a36871729"
 storage_version_token = "1793926808961806"
 content_type = "text/html"
+
+[[outputs]]
+id = "B8wc6ZenNIwSh8MJz4CFz"
+uri = "file://generated-artifacts/mac-hub/twelve-tool-presence-ccbab141b6e1/read-only-check.html"
+type = "html"
+title = "Read-only Mac build-tool check"
+description = "Copyable diagnostic for the pnpm-location refusal. Checks three explicit tool locations and the source-staging receipt without executing pnpm, downloading, building, writing files or changing services. Returns bounded JSON without personal paths."
+logical_id = "ba7253ff-2a09-42f2-852d-e7a6a31cde1e"
+content_hash = "sha256:bb8e0a335abd2a07e55a32b5f65579cb9c6ae8ad8fbbfd21c7b21df6c5ad8cd5"
+size = 6886
+mtime_ms = 1793927654451
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ba7253ff-2a09-42f2-852d-e7a6a31cde1e/f4be512a-bb0c-42b2-b548-1bdf9befde72"
+storage_version_token = "1793927665645054"
+content_type = "text/html"
