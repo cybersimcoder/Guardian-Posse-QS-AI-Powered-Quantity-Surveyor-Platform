@@ -72,6 +72,37 @@ review checkout was not rechecked during this observation. Signing, native
 runtime acceptance and independent build-process termination remain unverified;
 `productionReady` remains false. No further Mac action follows automatically.
 
+### Requested completeness checks: metadata bindings first
+
+The operator requested the two-step read-only completeness procedure. The first
+prepared supplement is
+`generated-artifacts/mac-hub/postbuild-v8Lsk5-binding-capture/metadata-capture.html`.
+Its command SHA-256 is
+`994fc7b8fd36d57ee9eae479d147903e9fa91a80b35b64d37b18abb526ee7893`.
+
+This first step reads only the receipt and three inventory metadata files,
+verifies their current local consistency against the already-returned output
+inventory identity, then rereads those same files before returning three
+digests: the receipt, original source inventory and postbuild source inventory.
+It reads no candidate source or compiled-output payloads and does not repeat
+the successful output-byte check. Its limits are 96 MiB and a 30-second budget
+checked during the observation.
+
+The maintained verifier's 25 source/delivery tests passed, including detection
+of metadata changed during capture, refusal of conflicting scope flags, a
+simulated native-default execution that permits only read-only opens of the
+four metadata files, and actual unsupported-host refusal. HTML command-byte
+roundtrip, copy and selection fallback also passed. No Mac execution has been
+performed by the Agent.
+
+The second, already-requested check will be bound only after the operator
+returns those metadata hashes. The maintained full checker can then rehash the
+inventoried source contents, verify the approved alias and executable modes,
+and enumerate declared compiled-output roots. No externally bound completeness
+command is issued with guessed hashes. Captured digests are current-observation
+bindings, not proof of historical build-time custody, signatures or permission
+to launch applications.
+
 ## Verified source identities
 
 - Canonical private repository:

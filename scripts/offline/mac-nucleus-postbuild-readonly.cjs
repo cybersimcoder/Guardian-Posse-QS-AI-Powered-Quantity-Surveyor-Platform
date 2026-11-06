@@ -4,7 +4,7 @@
 function collect({ binding, home = process.env.HOME, host = {
   platform: process.platform, arch: process.arch, node: Number(process.versions.node.split(".")[0]), uid: process.getuid?.(),
 }, budgetBytes = 2 * 1024 ** 3, budgetMs = 120000,
-verifyAllSource = false, scanUnlisted = false, entryBudget = 100000 } = {}) {
+verifyAllSource = false, scanUnlisted = false, captureBindingsOnly = false, entryBudget = 100000 } = {}) {
   const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
   const guard = require("./mac-generated-timestamp-guard.cjs");
   const fail = code => { throw Object.assign(Error(code), { code }); };
@@ -18,8 +18,11 @@ verifyAllSource = false, scanUnlisted = false, entryBudget = 100000 } = {}) {
       !Array.isArray(binding.timestampPreimages) || binding.timestampPreimages.length !== 2)
     fail("INVALID_POSTBUILD_BINDING");
   if (typeof verifyAllSource !== "boolean" || typeof scanUnlisted !== "boolean" ||
+      typeof captureBindingsOnly !== "boolean" ||
       !Number.isSafeInteger(entryBudget) || entryBudget < 1 || entryBudget > 100000)
     fail("INVALID_COMPLETENESS_OPTIONS");
+  if (captureBindingsOnly && (verifyAllSource || scanUnlisted))
+    fail("BINDING_CAPTURE_SCOPE_CONFLICT");
   if ((verifyAllSource || scanUnlisted) &&
       (!hex(binding.receiptSha256) || !hex(binding.sourceInventorySha256) ||
       !hex(binding.postbuildSourceInventorySha256)))
@@ -165,6 +168,30 @@ verifyAllSource = false, scanUnlisted = false, entryBudget = 100000 } = {}) {
         bytes.length > 8192 || bytes.length !== old.bytes || sha(bytes) !== old.sha256)
       fail("TIMESTAMP_PREIMAGE_BINDING_MISMATCH");
     originals.set(p.path, bytes);
+  }
+  if (captureBindingsOnly) {
+    // Capture only the four already-declared metadata files. Do not rehash
+    // previously verified output payloads or read any candidate source bodies.
+    for (const [name, original] of [["build-receipt.json", receiptBytes],
+      ["build-artifact-inventory.json", artifactBytes], ["source-inventory.json", beforeBytes],
+      ["postbuild-source-inventory.json", afterBytes]])
+      if (!metadata(name).equals(original)) fail("POSTBUILD_METADATA_CHANGED");
+    return {
+      schema: "gp.mac-nucleus.postbuild-bindings.v1", status: "POSTBUILD_METADATA_BINDINGS_CAPTURED",
+      sourceCommit: binding.sourceCommit, stageFolder: binding.stageFolder,
+      ...(binding.buildParentFolder ? { buildParentFolder: binding.buildParentFolder } : {}),
+      receiptSha256: sha(receiptBytes), sourceInventorySha256: sha(beforeBytes),
+      postbuildSourceInventorySha256: sha(afterBytes),
+      artifactInventorySha256: binding.artifactInventorySha256,
+      artifactCount: artifacts.length, stepCount: receipt.steps.length,
+      targetCount: receipt.targets.length, sourceInventoryRows: before.length,
+      metadataConsistency: "PASS", observation: "CURRENT_LOCAL_METADATA_HASHES_NOT_SIGNATURES",
+      bytesRead, sourcePayloadsRehashed: false, outputPayloadsRehashed: false,
+      unlistedFiles: "NOT_SCANNED", dependencyTreesScanned: false,
+      completenessVerification: "NOT_PERFORMED", writesPerformed: false,
+      subprocessesStarted: false, servicesRestarted: false,
+      signing: "NOT_VERIFIED", nativeRuntimeAcceptance: "NOT_VERIFIED", productionReady: false,
+    };
   }
   const buffer = Buffer.alloc(65536);
   const observedFiles = new Map();

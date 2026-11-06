@@ -330,3 +330,87 @@ test("actual output-only stdin command refuses unsupported host with one bounded
     assert.equal(report.subprocessesStarted, false);
   }
 });
+test("binding capture returns only current metadata hashes without reading source or output payloads", t => {
+  const f = fixture(t);
+  fs.unlinkSync(path.join(f.source, f.out));
+  for (const p of f.paths) fs.unlinkSync(path.join(f.source, p));
+  const receipt = fs.readFileSync(path.join(f.stage, "build-receipt.json"));
+  const result = collect({ ...f.options, captureBindingsOnly: true });
+  assert.equal(result.status, "POSTBUILD_METADATA_BINDINGS_CAPTURED");
+  assert.equal(result.receiptSha256, sha(receipt));
+  assert.equal(result.sourceInventorySha256, f.receipt.sourceInventorySha256);
+  assert.equal(result.postbuildSourceInventorySha256, f.receipt.postbuildSourceInventorySha256);
+  assert.equal(result.sourcePayloadsRehashed, false);
+  assert.equal(result.outputPayloadsRehashed, false);
+  assert.equal(result.completenessVerification, "NOT_PERFORMED");
+  assert.equal(result.writesPerformed, false);
+  assert.ok(fs.readFileSync(path.join(f.stage, "build-receipt.json")).equals(receipt));
+  assert.ok(!JSON.stringify(result).includes(f.home));
+});
+test("binding capture cannot be combined with broader checks or nonboolean scope flags", t => {
+  const f = fixture(t);
+  for (const options of [{ verifyAllSource: true }, { scanUnlisted: true }])
+    assert.throws(() => collect({ ...f.options, captureBindingsOnly: true, ...options }),
+      /BINDING_CAPTURE_SCOPE_CONFLICT/);
+  assert.throws(() => collect({ ...f.options, captureBindingsOnly: "yes" }),
+    /INVALID_COMPLETENESS_OPTIONS/);
+});
+test("binding capture refuses metadata changed between the initial read and final reread", t => {
+  const f = fixture(t), original = fs.openSync; let receipts = 0;
+  fs.openSync = function(p, ...args) {
+    if (p === path.join(f.stage, "build-receipt.json") && ++receipts === 2)
+      f.write(f.stage, "source-inventory.json", Buffer.concat([json(f.before), Buffer.from("\n")]));
+    return original.call(this, p, ...args);
+  };
+  try {
+    assert.throws(() => collect({ ...f.options, captureBindingsOnly: true }),
+      /POSTBUILD_METADATA_CHANGED/);
+  } finally { fs.openSync = original; }
+});
+test("actual metadata-capture delivery reads only four fixed metadata files with read-only descriptors", t => {
+  const f = fixture(t), output = [], opened = new Set();
+  const forbidden = new Set(["writeFileSync", "writeSync", "appendFileSync", "mkdirSync",
+    "renameSync", "unlinkSync", "rmSync", "chmodSync", "symlinkSync", "truncateSync",
+    "readFileSync", "readdirSync", "opendirSync", "readlinkSync"]);
+  const readonlyFs = new Proxy(fs, { get(target, key) {
+    if (forbidden.has(key)) return () => { throw Error("UNEXPECTED_IO"); };
+    if (key === "openSync") return (p, flags, ...rest) => {
+      assert.equal(path.dirname(p), f.stage);
+      assert.equal(flags & (fs.constants.O_WRONLY | fs.constants.O_RDWR |
+        fs.constants.O_CREAT | fs.constants.O_TRUNC), 0);
+      opened.add(path.basename(p));
+      return fs.openSync(p, flags, ...rest);
+    };
+    return target[key];
+  } });
+  const options = { captureBindingsOnly: true, budgetBytes: 96 * 1024 ** 2, budgetMs: 30000 };
+  const { command } = build(f.binding, options), marker = "GP_NUCLEUS_POSTBUILD_READONLY";
+  const js = command.slice(command.indexOf("\n") + 1, command.lastIndexOf(marker));
+  require("node:vm").runInNewContext(js, {
+    require: name => {
+      if (name === "node:fs") return readonlyFs;
+      assert.ok(["node:path", "node:crypto"].includes(name));
+      return require(name);
+    }, Buffer,
+    process: { env: { HOME: f.home }, platform: "darwin", arch: "arm64",
+      versions: { node: "22.23.1" }, getuid: () => f.options.host.uid },
+    console: { log: s => output.push(s) },
+  }, { timeout: 10000 });
+  assert.equal(output.length, 1);
+  const result = JSON.parse(output[0]);
+  assert.equal(result.status, "POSTBUILD_METADATA_BINDINGS_CAPTURED");
+  assert.equal(result.receiptSha256, sha(fs.readFileSync(path.join(f.stage, "build-receipt.json"))));
+  assert.deepEqual([...opened].sort(), ["build-receipt.json", "build-artifact-inventory.json",
+    "source-inventory.json", "postbuild-source-inventory.json"].sort());
+  assert.equal(result.subprocessesStarted, false);
+  const html = render(f.binding, options);
+  assert.ok(html.includes("first capture the metadata hashes"));
+  assert.ok(html.includes("does not itself perform that check"));
+  if (process.platform !== "darwin") {
+    const actual = require("node:child_process").spawnSync(process.execPath, ["--input-type=commonjs"], {
+      input: js, encoding: "utf8", timeout: 10000, env: { HOME: f.home, PATH: process.env.PATH },
+    });
+    assert.equal(actual.status, 1); assert.equal(actual.stderr, "");
+    assert.equal(JSON.parse(actual.stdout).reason, "NATIVE_MAC_NODE22_USER_REQUIRED");
+  }
+});
