@@ -59,7 +59,7 @@ function statusResponse(overrides: Record<string, unknown> = {}, now = Date.now(
   });
 }
 
-async function beginWizard(fetchMock: ReturnType<typeof vi.fn>) {
+async function beginWizard(fetchMock: ReturnType<typeof vi.fn<typeof fetch>>) {
   renderWizard(fetchMock);
   fireEvent.click(screen.getByText("Sovereign Pi"));
   fireEvent.click(screen.getByRole("button", { name: "Use new-install default · pi1-sovereign" }));
@@ -69,7 +69,7 @@ async function beginWizard(fetchMock: ReturnType<typeof vi.fn>) {
   await screen.findByText(/Checking signed fleet for pi1-sovereign/);
 }
 
-function renderWizard(fetchMock: ReturnType<typeof vi.fn>) {
+function renderWizard(fetchMock: ReturnType<typeof vi.fn<typeof fetch>>) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   render(
     <QueryClientProvider client={client}>

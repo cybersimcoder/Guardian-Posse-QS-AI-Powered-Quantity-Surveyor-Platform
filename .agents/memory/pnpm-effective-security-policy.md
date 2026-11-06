@@ -58,3 +58,15 @@ vulnerabilities that pnpm audit did not report, even with the same lockfile.
 after remediation. Preserve the existing gate and waiver policy; do not refresh
 the baseline merely to obtain a passing result. Distinguish dependency clearance
 from full-workspace test, release-integrity, and native-installation acceptance.
+
+Advisory output may show only one representative dependency path. Removing that
+path can expose another consumer of the same vulnerable locked version.
+
+**Why:** Scoped parent fixes initially left additional compiler, documentation
+and packaging consumers behind the audit's representative path.
+
+**How to apply:** Inventory every lockfile consumer of the affected version
+before selecting overrides; prefer compatible parent updates, preserve the
+release-age waiting period, and verify actual consumer resolutions and both
+advisory feeds after installation. Do not exempt a fresh release merely because
+it is newest when an older mature patched release exists.
