@@ -145,7 +145,11 @@ gates below are independently accepted.
    PCM acceptance; transfer seals are transient envelopes.
    For the actual native-data qualification, retain the same authorized local
    operator identity. Use the Nucleus panel's **Encode live Mac host telemetry**
-   one-shot action first. Native capture requires server-collected input and
+   one-shot action first. Bounded native capture accepts a verified local
+   operator, admin or superAdmin session, including the installation-local
+   operator; it does not grant administrator, human-approval or cloud authority.
+   Viewer, anonymous, forged, cookie-mixed, non-native and non-loopback
+   requests remain denied. Native capture requires server-collected input and
    explicit roundtrip verification; client-provided `data` is refused. Both
    configured field-service base URLs must be loopback with no embedded
    credentials, query, fragment or path, and proxy POST redirects are refused.

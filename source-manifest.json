@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "b88e5e1f6b1bbf1cf97fbe639dc6eab50dfe2b8f",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "1288d8d482a669b9da84b8f5990b8bb3ee6e3a92f18d2a01f6cd7d4aef63f5ba",
+  "inventorySha256": "32bffe759f2f2006950a7ce192e55eeab2bb344a179558b75813865e87ad21ad",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1637,8 +1637,8 @@
     {
       "path": "artifacts/api-server/src/app.offline-nucleus-auth.smoke.test.ts",
       "mode": "100644",
-      "bytes": 19764,
-      "sha256": "c2ce5eef13d2b9555e3b6e9c805fe94bd1ef3d6ac8384ed40b987045854944b0"
+      "bytes": 19812,
+      "sha256": "b4bf2efd5131a397c808d623e6274f45d341d7b06cdeb4159e37c93d7c9e3ec3"
     },
     {
       "path": "artifacts/api-server/src/app.platform-pi-auth.smoke.test.ts",
@@ -3185,8 +3185,8 @@
     {
       "path": "artifacts/api-server/src/middleware/offlineNucleusAuth.ts",
       "mode": "100644",
-      "bytes": 5282,
-      "sha256": "9f07d44f355b2fa2b91aa697efb5d7d2247d7e80dfb2bd6b22379a706d6b5851"
+      "bytes": 6313,
+      "sha256": "eac3752e932929647a6edbcf77ea49543068e24fed87b034dc5ef3f217f26e35"
     },
     {
       "path": "artifacts/api-server/src/middleware/piOperatorAdmin.ts",
@@ -6459,6 +6459,12 @@
       "sha256": "0c59cd029a3881fbc3a04b0e0511ae64a6c81ed2ffc268f43591bd0a760885b0"
     },
     {
+      "path": "artifacts/api-server/src/routes/nucleus-proxy.operator-capture.test.ts",
+      "mode": "100644",
+      "bytes": 6359,
+      "sha256": "637f795b77223aa44f114ca5149f9891503dd30a4ba6f0e91331337980af5f75"
+    },
+    {
       "path": "artifacts/api-server/src/routes/nucleus-proxy.smoke.test.ts",
       "mode": "100644",
       "bytes": 1900,
@@ -6467,8 +6473,8 @@
     {
       "path": "artifacts/api-server/src/routes/nucleus-proxy.ts",
       "mode": "100644",
-      "bytes": 26558,
-      "sha256": "ec1b051db582836128eaeacc39271a7141e51dc5a0855233c21ac2c206482f7d"
+      "bytes": 26345,
+      "sha256": "493ff8184b7c6f70c5aad462ff7cb7394c7ec3208d532bbfef8348f1316c9b47"
     },
     {
       "path": "artifacts/api-server/src/routes/nudat.smoke.test.ts",
@@ -46301,8 +46307,8 @@
     {
       "path": "scripts/offline/mac-nucleus-production-installation.md",
       "mode": "100644",
-      "bytes": 14567,
-      "sha256": "c8da7b6ed77589c298dd1deb081190a4d105dec203bdd5408e48e41b6732a264"
+      "bytes": 14870,
+      "sha256": "8e23b2d71433a22428b6eb48d38d8706ecc485483c268c307aa593a90c24d3af"
     },
     {
       "path": "scripts/offline/mac-nucleus-publisher-readonly.cjs",
@@ -46679,8 +46685,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 4028,
-      "sha256": "612291cb6aa8e4a545ff3fd62451c05483c2c1498c7144a336ca6bd2e88a2363"
+      "bytes": 4082,
+      "sha256": "c175e9a5492e2ad973f6871829a607a7784da923d297c1b70f2663891edcefaf"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",
@@ -48947,8 +48953,8 @@
     {
       "path": "scripts/spiderclaw-pi/isabelle-harness.test.mjs",
       "mode": "100644",
-      "bytes": 14471,
-      "sha256": "b8817f0dc892c49ea249d30847b7238fe8120b6585d73cb49bb3e3c49bbd1f25"
+      "bytes": 15829,
+      "sha256": "8549886bf1067c4b49b3484ce81d057a984e45b5e7e2b8d67bf5faed0cf9835e"
     },
     {
       "path": "scripts/spiderclaw-pi/net-autoconfig.sh",

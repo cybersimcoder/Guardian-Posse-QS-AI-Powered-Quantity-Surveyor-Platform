@@ -59,6 +59,30 @@ function isNativeLocalRequest(req: Request): boolean {
     verifyPlatformToken(authorization.slice(7)) !== null;
 }
 
+/** Bounded native capture is an operator action, not a human approval or an
+ * administrator grant. The route still enforces server input and roundtrip
+ * verification, loopback field destinations and no embedded fallback.
+ */
+export function requireNativeNucleusCaptureAccess(req: Request, res: Response, next: NextFunction): void {
+  if (!isNativeGovernanceReadHost(process.platform, process.arch, req.socket?.remoteAddress, req.ip)) {
+    res.status(409).json({ ok: false, error: "native_mac_loopback_required" });
+    return;
+  }
+  if (req.headers.cookie) {
+    res.status(401).json({ ok: false, error: "platform_cookie_isolation_required" });
+    return;
+  }
+  requirePlatformAuth(req, res, () => {
+    const role = (req as Request & { platformRole?: string }).platformRole;
+    if (!role || !["operator", "admin", "superAdmin"].includes(role)) {
+      res.status(403).json({ ok: false, error: "platform_operator_required" });
+      return;
+    }
+    res.setHeader("Cache-Control", "private, no-store");
+    next();
+  });
+}
+
 export function requireNucleusCodecAccess(req: Request, res: Response, next: NextFunction): void {
   if (isOfflineIdentityMode() || !process.env.CLERK_SECRET_KEY ||
       (isOfflineNucleusCodecPath(req.method, req.originalUrl) ||
