@@ -105,6 +105,10 @@ runs, masking an unintended fallthrough while appearing to prove safe behavior.
 **How to apply:** Substitute host effects with fixtures, then exercise the real
 default, explicit repair and explicit migration selections separately. Do not
 treat a parser failure as evidence that the default installation path is safe.
+Use a fixture-only tripwire after the maintained dispatcher so a missing guard
+fails safely instead of entering real host setup; verify an unfixed baseline as
+a negative control. Checkout-marker checks must not be described as machine-wide
+Hub discovery or proof that an apparently clean checkout is a fresh computer.
 
 Check source cleanliness under the qualifier's own Git configuration, not only
 the operator's normal `git status`.
