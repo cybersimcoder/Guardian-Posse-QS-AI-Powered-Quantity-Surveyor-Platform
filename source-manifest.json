@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "37173a702fd55a19a8debc55c9577efa46eecc3a",
+  "workspaceCommit": "97d4bc4132696d21eb0a3c420f6c5b39ed6cc625",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "abebca4dee362b9eff50c41aaf4aab47efaacb1faf18f308c1065bc1702117c1",
+  "inventorySha256": "bb40484018de0ac732d3ebfcbe01df65547d7ef005efee6a5f6e500b35c136e4",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -47315,8 +47315,8 @@
     {
       "path": "scripts/offline/test-install-mac-field-regressions.cjs",
       "mode": "100644",
-      "bytes": 4261,
-      "sha256": "6912923425bcafaff03552f745052c963f8d78abb120da3ec3da59311f098c59"
+      "bytes": 4577,
+      "sha256": "6b30d53ec66d31351015a95c35ff2a48256dd5808449ef0d89d84357f16423ab"
     },
     {
       "path": "scripts/offline/test-install-mac-hub-env.sh",
