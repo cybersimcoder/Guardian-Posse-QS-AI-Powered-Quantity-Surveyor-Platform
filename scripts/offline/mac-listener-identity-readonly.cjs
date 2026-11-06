@@ -1,6 +1,36 @@
 "use strict";
 // OS metadata only. Never read configuration or execute the observed program.
 const path = require("node:path"), { spawnSync } = require("node:child_process");
+const EXECUTABLE_CLASSES = ["nginx", "node", "postgres", "ollama", "bash", "zsh", "sh", "launchd"];
+const executableClass = name => EXECUTABLE_CLASSES.includes(path.basename(name))
+  ? path.basename(name) : "OTHER";
+function fileMetadata(text, pid, uid, home) {
+  if (typeof text !== "string") return null;
+  const fields = text.trim().split(/\r?\n/);
+  if (fields[0] !== "p" + pid || fields[1] !== "u" + uid) return null;
+  let cwd, count = 0;
+  const classes = new Set();
+  for (let i = 2; i < fields.length; i += 2) {
+    const fd = fields[i], name = fields[i + 1];
+    if (!["fcwd", "ftxt"].includes(fd) || typeof name !== "string" || !name.startsWith("n/") ||
+        /[\x00-\x1f\x7f]/.test(name) || ++count > 256) return null;
+    const location = name.slice(1);
+    if (fd === "fcwd") {
+      if (cwd !== undefined) return null;
+      const hub = path.join(home, "GuardianPosseHub");
+      cwd = location === hub ? "CONVENTIONAL_HUB_ROOT" :
+        location.startsWith(hub + "/") ? "CONVENTIONAL_HUB_SUBDIRECTORY" :
+        location === "/" ? "FILESYSTEM_ROOT" : "OTHER_LOCATION";
+    } else {
+      const kind = executableClass(location);
+      if (kind !== "OTHER") classes.add(kind);
+    }
+  }
+  if (!count) return null;
+  return { workingDirectoryAssociation: cwd || "NOT_OBSERVED",
+    textMappingNameClasses: [...classes].sort(),
+    textMappingBasis: "OS_REPORTED_FILENAME_MATCH_NOT_EXECUTABLE_OR_BINARY_ATTESTATION" };
+}
 function parseListeners(text) {
   const rows = []; let row;
   for (const line of text.trim().split(/\r?\n/).filter(Boolean)) {
@@ -20,7 +50,8 @@ function collect(deps = {}) {
   const host = deps.host || { platform: process.platform, arch: process.arch,
     uid: process.getuid?.(), node: Number(process.versions.node.split(".")[0]) };
   const result = { schema: "gp.mac.listener-identity-readonly.v1", status: "NOT_READY",
-    observation: "NOT_COMPLETED", port: 8080, writesPerformed: false,
+    observation: "NOT_COMPLETED", identificationMethod: "COMM_PLUS_SCOPED_CWD_AND_TEXT_MAPPING_NAMES",
+    port: 8080, writesPerformed: false,
     applicationCodeExecuted: false, configBodiesRead: false,
     processArgumentsAndEnvironmentCollected: false, rawProcessMetadataEmitted: false,
     servicesChanged: false, databaseQueries: false, httpRequests: false, piContact: false,
@@ -69,23 +100,29 @@ function collect(deps = {}) {
       entry.reason = ps.reason || "PROCESS_IDENTITY_NOT_CORRELATED"; continue;
     }
     const name = path.basename(m[4].trim());
-    entry.executableClass = ["nginx", "node", "postgres", "ollama", "bash", "zsh", "sh", "launchd"].includes(name)
-      ? name : "OTHER";
+    entry.executableClass = executableClass(name);
+    entry.executableClassBasis = "OS_COMM_EXACT_BASENAME_ONLY";
     entry.parentIsLaunchd = Number(m[2]) === 1;
     entry.processMetadata = "OS_COMM_OBSERVED_NOT_BINARY_OR_SERVICE_ATTESTATION";
     const cwd = probe("/usr/sbin/lsof", ["-nP", "-a", "-p", String(row.pid),
-      "-u", String(host.uid), "-d", "cwd", "-F", "pufn"]);
-    // One process, one owner and one cwd record; no raw path is returned.
-    const fields = cwd.text?.trim().split(/\r?\n/);
-    if (!fields || fields.length !== 4 || fields[0] !== "p" + row.pid ||
-        fields[1] !== "u" + host.uid || fields[2] !== "fcwd" || !fields[3].startsWith("n/") ||
-        /[\x00-\x1f\x7f]/.test(fields[3])) {
-      entry.cwdReason = cwd.reason || "CWD_RECORD_NOT_CORRELATED"; continue;
+      "-u", String(host.uid), "-d", "cwd,txt", "-F", "pufn"]);
+    // Selected process only. Text mappings may include libraries: name matches
+    // are supporting classifications, never executable identity or attestation.
+    const metadata = fileMetadata(cwd.text, row.pid, host.uid, home);
+    if (!metadata) {
+      entry.cwdReason = cwd.reason || "FILE_METADATA_NOT_CORRELATED"; continue;
     }
-    const location = fields[3].slice(1), hub = path.join(home, "GuardianPosseHub");
-    entry.workingDirectoryAssociation = location === hub ? "CONVENTIONAL_HUB_ROOT" :
-      location.startsWith(hub + "/") ? "CONVENTIONAL_HUB_SUBDIRECTORY" :
-      location === "/" ? "FILESYSTEM_ROOT" : "OTHER_LOCATION";
+    Object.assign(entry, metadata);
+    if (entry.executableClass === "OTHER" && metadata.textMappingNameClasses.length === 1) {
+      entry.executableClass = metadata.textMappingNameClasses[0];
+      entry.executableClassBasis = "SINGLE_ALLOWLISTED_TEXT_MAPPING_FILENAME_NOT_ATTESTATION";
+    } else if (metadata.textMappingNameClasses.length > 1 ||
+        (entry.executableClass !== "OTHER" && metadata.textMappingNameClasses.length === 1 &&
+         metadata.textMappingNameClasses[0] !== entry.executableClass)) {
+      entry.classificationConflict = true;
+      entry.executableClass = "AMBIGUOUS";
+      entry.executableClassBasis = "CONFLICTING_METADATA_NOT_IDENTITY";
+    }
   }
   const final = probe("/usr/sbin/lsof", listenerArgs, true);
   const after = final.text === undefined ? null : parseListeners(final.text);
@@ -97,5 +134,5 @@ function collect(deps = {}) {
   result.correlationLimits = "NON_ATOMIC_SNAPSHOTS_PID_REUSE_AND_BINARY_IDENTITY_NOT_EXCLUDED";
   return result;
 }
-module.exports = { collect, parseListeners };
+module.exports = { collect, parseListeners, fileMetadata };
 if (require.main === module) { console.log(JSON.stringify(collect())); process.exitCode = 20; }

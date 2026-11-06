@@ -223,6 +223,26 @@ change any host state. Process metadata is non-atomic correlation, not binary
 attestation, loaded-source identity, launchd-job identity or nginx-upstream proof.
 No Mac execution of this newly prepared check is implied by workspace tests.
 
+The operator subsequently returned a completed listener-identity observation:
+two operator-owned records, both comm classes OTHER and cwd associations
+OTHER_LOCATION, with an unchanged listener PID/owner set. One reported parent
+PID 1; this establishes neither their mutual relationship nor a launchd job.
+No service, executable binary, loaded source or upstream was identified.
+
+The operator then approved refinement of this same observer. Its combined
+cwd/text-mapping query stays limited to the selected operator-owned listeners,
+returns only allowlisted filename classifications and explicitly records their
+tentative basis. Multiple or contradictory classes remain AMBIGUOUS; unrecognized
+names remain OTHER. Text mappings may include libraries and are not executable
+attestation. The command count and time/output budgets are unchanged.
+The replacement supplement is
+`generated-artifacts/mac-hub/listener-identity/listener-identity-refined.html`;
+run this replacement only, not both commands. Workspace verification passed
+34 focused checks including title-like comm fixtures, ambiguous mapping
+refusals, delivery integrity, copy/fallback and unsupported-host refusal.
+This refined check has not yet been observed on the Mac; no host change is
+authorized or claimed.
+
 ### Returned installation preflight: metadata observed, installation not approved
 
 The operator returned `READ_ONLY_METADATA_COLLECTION_COMPLETED` and `NOT_READY`.

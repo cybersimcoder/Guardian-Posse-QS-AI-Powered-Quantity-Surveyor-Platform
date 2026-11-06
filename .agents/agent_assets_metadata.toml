@@ -3168,3 +3168,17 @@ mtime_ms = 1793976079709
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b4c64f5c-1074-4345-8c40-97779999f680/5202be00-1577-40b7-9b22-2ee372c10497"
 storage_version_token = "1793976085218155"
 content_type = "text/html"
+
+[[outputs]]
+id = "hO8WlXA0zc6QrcuDumdiJ"
+uri = "file://generated-artifacts/mac-hub/listener-identity/listener-identity-refined.html"
+type = "html"
+title = "Mac — refined read-only 8080 listener check"
+description = "Replacement command with sanitized text-mapping filename classifications. No file-content reads, service changes, application launches or repeated build audit."
+logical_id = "25624928-4fae-45b3-b428-dbb98d006b4d"
+content_hash = "sha256:dc52f37b696fa5441db183abd6bd906348dcdbe38a0490e1e2606e9d355e533e"
+size = 16435
+mtime_ms = 1793976264128
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/25624928-4fae-45b3-b428-dbb98d006b4d/c34b86b1-4e1b-42af-9889-cf28fa7af33b"
+storage_version_token = "1793976268256900"
+content_type = "text/html"

@@ -93,6 +93,20 @@ isolation, even when every observation command succeeds.
 working installation and retained stage, and require separate approval plus
 qualified containment before executing any candidate application.
 
+Treat an unrecognized process-name classification as a diagnostic limitation,
+not evidence of an unknown or malicious executable. Supporting text-mapping
+filename matches remain tentative, never binary or service attestation.
+
+**Why:** Native listener observations completed with operator-owned records but
+an exact-name allowlist could not classify their reported command names.
+Broadening into argument, environment or configuration dumps would disclose more
+than needed. OS text mappings may include libraries as well as executables.
+
+**How to apply:** Refine only the selected listener metadata, return sanitized
+classes and their basis, keep ambiguous matches explicit, and preserve separate
+source, supervisor and upstream identity gaps. Do not escalate into repeated broad
+audits or host changes merely because a sanitized classifier returns OTHER.
+
 A coarse working-directory admission refusal is not evidence that a verified
 candidate is corrupt or that permissions should be repaired.
 

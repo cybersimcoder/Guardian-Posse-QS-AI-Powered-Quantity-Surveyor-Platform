@@ -1,7 +1,7 @@
 "use strict";
 const { test } = require("node:test"), assert = require("node:assert/strict");
 const vm = require("node:vm"), { spawnSync } = require("node:child_process");
-const { collect, parseListeners } = require("./mac-listener-identity-readonly.cjs");
+const { collect, parseListeners, fileMetadata } = require("./mac-listener-identity-readonly.cjs");
 const { build, render } = require("./render-mac-listener-identity-readonly.cjs");
 function fixture(options = {}) {
   const calls = [], host = { platform: "darwin", arch: "arm64", uid: 501, node: 26 };
@@ -27,8 +27,8 @@ function fixture(options = {}) {
         options.changed && scans === 2 ? "p456\nu501\nf5\n" :
         options.initial || "p123\nu501\nf4\nf5\n" };
     }
-    assert.deepEqual(Array.from(args), ["-nP", "-a", "-p", "123", "-u", "501", "-d", "cwd", "-F", "pufn"]);
-    return { status: 0, stderr: "", stdout: options.cwd || "p123\nu501\nfcwd\nn/native/home/GuardianPosseHub/artifacts/api-server\n" };
+    assert.deepEqual(Array.from(args), ["-nP", "-a", "-p", "123", "-u", "501", "-d", "cwd,txt", "-F", "pufn"]);
+    return { status: 0, stderr: "", stdout: options.cwd || "p123\nu501\nfcwd\nn/native/home/GuardianPosseHub/artifacts/api-server\nftxt\nn/opt/homebrew/bin/nginx\nftxt\nn/private/PRIVATE_LIBRARY.dylib\n" };
   };
   return { calls, host, deps: { execute, home: "/native/home", host, now: () => now } };
 }
@@ -73,8 +73,42 @@ test("process and cwd correlation failures are not identity evidence; unknown ex
   assert.equal(r.listeners[0].workingDirectoryAssociation, "OTHER_LOCATION");
   assert.equal(JSON.stringify(r).includes("SECRET"), false);
   for (const cwd of ["p999\nu501\nfcwd\nn/", "p123\nu0\nfcwd\nn/", "p123\nu501\nf4\nn/"]) {
-    assert.equal(collect(fixture({ cwd }).deps).listeners[0].cwdReason, "CWD_RECORD_NOT_CORRELATED");
+    assert.equal(collect(fixture({ cwd }).deps).listeners[0].cwdReason, "FILE_METADATA_NOT_CORRELATED");
   }
+});
+test("title-like comm values are classified through mapped-file names without returning the title or paths", () => {
+  const f = fixture({ ps: "123 1 501 nginx: master process PRIVATE_TITLE" }), r = collect(f.deps);
+  assert.equal(r.listeners[0].executableClass, "nginx");
+  assert.equal(r.listeners[0].executableClassBasis, "SINGLE_ALLOWLISTED_TEXT_MAPPING_FILENAME_NOT_ATTESTATION");
+  assert.deepEqual(r.listeners[0].textMappingNameClasses, ["nginx"]);
+  assert.equal(f.calls.length, 4); // Combined cwd/text selection adds no subprocesses.
+  for (const privateText of ["PRIVATE", "/opt", "/private", "master process"])
+    assert.equal(JSON.stringify(r).includes(privateText), false);
+});
+test("text mapping parser rejects mixed identities, malformed, oversized and duplicate cwd metadata", () => {
+  const prefix = "p123\nu501\n";
+  for (const text of [prefix + "ftxt\n", prefix + "f4\nn/private/nginx\n",
+    prefix + "ftxt\nn/private/nginx\np999\nu501\n",
+    prefix + "fcwd\nn/\nfcwd\nn/\n",
+    prefix + Array(257).fill("ftxt\nn/private/nginx\n").join(""),
+    prefix + "ftxt\nn/private/\u0000SECRET\n"]) assert.equal(fileMetadata(text, 123, 501, "/native/home"), null);
+  assert.equal(fileMetadata("p123\nu0\nftxt\nn/nginx", 123, 501, "/native/home"), null);
+});
+test("ambiguous mapping classes and contradictory comm stay ambiguous; unrelated library names never imply identity", () => {
+  const prefix = "p123\nu501\nfcwd\nn/\n";
+  for (const options of [
+    { ps: "123 1 501 PRIVATE_TITLE", cwd: prefix + "ftxt\nn/bin/node\nftxt\nn/bin/nginx\n" },
+    { ps: "123 1 501 /bin/nginx", cwd: prefix + "ftxt\nn/bin/node\n" },
+  ]) {
+    const r = collect(fixture(options).deps);
+    assert.equal(r.listeners[0].executableClass, "AMBIGUOUS");
+    assert.equal(r.listeners[0].classificationConflict, true);
+  }
+  const r = collect(fixture({ ps: "123 1 501 PRIVATE_TITLE",
+    cwd: prefix + "ftxt\nn/private/libnginx.dylib\nftxt\nn/private/node.dylib\n" }).deps);
+  assert.equal(r.listeners[0].executableClass, "OTHER");
+  assert.deepEqual(r.listeners[0].textMappingNameClasses, []);
+  assert.equal(r.runtimeSourceIdentity, "NOT_VERIFIED");
 });
 test("unsupported hosts and invalid home stop before subprocesses", () => {
   for (const patch of [{ platform: "linux" }, { arch: "x64" }, { uid: 0 }, { node: 20 }]) {
@@ -85,7 +119,7 @@ test("unsupported hosts and invalid home stop before subprocesses", () => {
   assert.equal(f.calls.length, 0);
 });
 test("self-contained delivery uses only OS metadata modules and refuses checksum corruption before probes", () => {
-  const f = fixture(), b = build(), messages = [];
+  const f = fixture({ ps: "123 1 501 nginx: master process PRIVATE_TITLE" }), b = build(), messages = [];
   const process = { platform: "darwin", arch: "arm64", getuid: () => 501,
     versions: { node: "26.10.0" }, env: { HOME: "/native/home" } };
   const context = { Buffer, process, console: { log: s => messages.push(s) }, require: name => {
@@ -95,6 +129,9 @@ test("self-contained delivery uses only OS metadata modules and refuses checksum
   vm.runInNewContext(b.script, context);
   assert.equal(messages.length, 1); assert.equal(process.exitCode, 20);
   assert.equal(JSON.parse(messages[0]).listeners[0].executableClass, "nginx");
+  assert.equal(JSON.parse(messages[0]).listeners[0].executableClassBasis,
+    "SINGLE_ALLOWLISTED_TEXT_MAPPING_FILENAME_NOT_ATTESTATION");
+  assert.equal(messages[0].includes("PRIVATE"), false);
   assert.throws(() => vm.runInNewContext(b.script.replace(b.digest, "0".repeat(64)), { ...context }),
     /checksum mismatch/);
   assert.equal(f.calls.length, 4);
