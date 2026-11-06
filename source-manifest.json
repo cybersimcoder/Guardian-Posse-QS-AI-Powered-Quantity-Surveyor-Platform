@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "b88e5e1f6b1bbf1cf97fbe639dc6eab50dfe2b8f",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "0b56ba568c78960c86d158f40ee3947ce2da899877c7c8b819f4a61c83b392e6",
+  "inventorySha256": "32bffe759f2f2006950a7ce192e55eeab2bb344a179558b75813865e87ad21ad",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -48953,8 +48953,8 @@
     {
       "path": "scripts/spiderclaw-pi/isabelle-harness.test.mjs",
       "mode": "100644",
-      "bytes": 14471,
-      "sha256": "b8817f0dc892c49ea249d30847b7238fe8120b6585d73cb49bb3e3c49bbd1f25"
+      "bytes": 15829,
+      "sha256": "8549886bf1067c4b49b3484ce81d057a984e45b5e7e2b8d67bf5faed0cf9835e"
     },
     {
       "path": "scripts/spiderclaw-pi/net-autoconfig.sh",
