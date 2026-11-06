@@ -3126,3 +3126,17 @@ mtime_ms = 1793930900475
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4afb9155-8597-426c-be01-d661b64d13bd/46ef7260-09d6-4598-b445-270fbfe3792b"
 storage_version_token = "1793930937372682"
 content_type = "text/html"
+
+[[outputs]]
+id = "ToLQTN1irlNYiTnmvl5Mf"
+uri = "file://generated-artifacts/mac-hub/install-preflight-v8Lsk5/installation-preflight.html"
+type = "html"
+title = "Local installation preflight — read only"
+description = "Bound to verified build v8Lsk5 and your returned metadata hashes. Checks build metadata, conventional Hub folder permissions, disk space, FileVault, Git identity and reference-port listeners. No installation, database connection, application startup or service changes. Includes the complete copyable command."
+logical_id = "755bf1bf-2c03-44ad-951e-caefc8556c07"
+content_hash = "sha256:39d85c179e55a640d1693439935e514e6004e5ba190d3f069e4858774f0b5513"
+size = 53270
+mtime_ms = 1793931762875
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/755bf1bf-2c03-44ad-951e-caefc8556c07/84abf9d3-6f9d-49cc-8ccc-fab0814b54a3"
+storage_version_token = "1793931813271030"
+content_type = "text/html"

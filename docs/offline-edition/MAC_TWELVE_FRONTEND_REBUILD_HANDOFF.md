@@ -151,6 +151,33 @@ signatures. Preserve the completed stage and receipts. No installation, runtime
 launch, cutover, cleanup, source promotion or further Mac action is authorized
 by this result.
 
+### Subsequently approved: prepare read-only installation preflight
+
+The operator separately approved preparation of a read-only installation
+preflight, not installation or application startup. The supplement is
+`generated-artifacts/mac-hub/install-preflight-v8Lsk5/installation-preflight.html`.
+Its complete-command SHA-256 is
+`7f978b58c6ba847ee093521f779e3752c47e549dc169582e0812eb05b4f1e858`.
+It carries the maintained observers in memory, binds this candidate's exact
+source/stage and four operator-returned metadata hashes, and preserves the
+passed source/output audit as a prior observation rather than repeating it.
+
+The check then observes fixed conventional-Hub/review-folder metadata, private
+configuration permissions without contents, free space, FileVault, bounded Git
+identity and reference-port listener metadata for 8080/18080. It starts only
+the read-only OS utilities; there are no SQL/HTTP requests, backups/restores,
+package-manager calls, candidate-code execution, service changes or writes.
+The conventional working root is not discovered runtime identity, the two
+reference ports do not cover all frontend ports, and recovery acceptance stays
+unknown. The result deliberately remains `NOT_READY`; it cannot authorize
+installation, identity adoption, migration, cutover or release.
+
+The focused preflight/postbuild/release-gate tests passed 43 checks, including
+actual self-contained delivery with simulated native defaults and only four
+metadata files opened read-only. Copy/delivery checks are recorded alongside
+the generated supplement. No Mac execution was performed by the Agent; an
+operator-returned native preflight observation is still required.
+
 ## Verified source identities
 
 - Canonical private repository:

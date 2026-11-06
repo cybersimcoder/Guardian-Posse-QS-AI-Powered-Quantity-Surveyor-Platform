@@ -54,13 +54,15 @@ declared output roots, report precise relative paths, and preserve everything.
 State separately whether unchanged source payloads, source aliases, extra source
 files, dependency trees, signatures and live runtime were actually checked.
 
-Bind each postbuild observation to the current operator-returned stage and
-inventory identity, even when its output and target counts match an earlier
-successful build.
+Bind each retained-build or installation-preflight observation to the current
+operator-returned stage and inventory identity, even when its output and target
+counts match an earlier successful build.
 
 **Why:** Different retained builds can report identical counts while having
 different source pins, metadata preimages and output hashes. Reusing older
 bindings would test the wrong evidence.
+An observer's historical master reference is not approval to replace the
+operator's independently reviewed candidate or update the working checkout.
 The operator also returned successful inventoried-output verification for a
 newly rebuilt candidate using its own source-pin metadata preimages, with
 unchanged source bodies and unlisted files explicitly left outside the result.

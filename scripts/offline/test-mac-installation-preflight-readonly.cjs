@@ -151,3 +151,137 @@ test("relay-path diagnostic distinguishes extra field codes and stderr without r
   assert.equal(cloud.calls.length, 0);
   assert.equal(cloud.inspected.length, 0);
 });
+test("candidate context replaces historical reference and stage without claiming installed identity", () => {
+  const f = fixture(), candidateContext = { sourceCommit: "c".repeat(40),
+    stageFolder: "GuardianPosseHub-isolated-build.Fixture1" };
+  const r = collect({ ...f.deps, candidateContext });
+  assert.equal(r.sourceReference, candidateContext.sourceCommit);
+  assert.equal(r.workingCheckoutMatchesSourceReference, "DIFFERENT_PRESERVE");
+  assert.equal(r.preservedLocations[candidateContext.stageFolder], "OBSERVED");
+  assert.equal(Object.hasOwn(r.preservedLocations, "GuardianPosseHub-isolated-build.P9N64Y"), false);
+  assert.match(r.sourceReferenceMeaning, /NOT_INSTALLED_RUNTIME_OR_LIVE_MASTER/);
+  assert.equal(r.databaseRecovery, "NOT_QUERIED_OR_ACCEPTED_BY_THIS_CHECK");
+  assert.match(r.listenerScope, /NOT_ALL_APPLICATION_PORTS/);
+});
+test("invalid candidate context refuses before filesystem and OS observations", () => {
+  for (const candidateContext of [null, {}, { sourceCommit: "c".repeat(40), stageFolder: "../other" }]) {
+    const f = fixture();
+    assert.throws(() => collect({ ...f.deps, candidateContext }), /INVALID_PREFLIGHT_CANDIDATE_CONTEXT/);
+    assert.equal(f.calls.length, 0); assert.equal(f.inspected.length, 0);
+  }
+  assert.throws(() => build({ candidateBinding: { sourceCommit: "c".repeat(40),
+    stageFolder: "GuardianPosseHub-isolated-build.Fixture1" } }), /INVALID_INSTALLATION_PREFLIGHT_BINDING/);
+});
+function candidateFixture(t) {
+  const crypto = require("node:crypto"), sha = b => crypto.createHash("sha256").update(b).digest("hex");
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(require("node:os").tmpdir(), "gp-preflight-fixture-")));
+  const uid = process.getuid() || 501, stageFolder = "GuardianPosseHub-isolated-build.Fixture1";
+  const stage = path.join(home, stageFolder), source = path.join(stage, "source");
+  fs.mkdirSync(source, { recursive: true, mode: 0o700 });
+  fs.mkdirSync(path.join(home, "GuardianPosseHub"), { mode: 0o700 });
+  fs.writeFileSync(path.join(home, "GuardianPosseHub", ".env.offline"), "PRIVATE_CONFIGURATION_SENTINEL", { mode: 0o600 });
+  const timestampPreimages = [
+    { path: "artifacts/guardianposse-grid/src/data/oscalExport.generated.json", json: '{"generatedAt":"2026-10-25T02:41:43Z"}\n' },
+    { path: "artifacts/guardianposse-grid/src/data/whitepaperSource.generated.json", json: '{"generatedAt":"2026-10-25T02:41:44Z"}\n' },
+  ];
+  const inventory = Buffer.from(JSON.stringify(timestampPreimages.map(p => ({
+    path: p.path, mode: "100644", bytes: Buffer.byteLength(p.json), sha256: sha(p.json),
+  }))));
+  const artifacts = Buffer.from(JSON.stringify([{ path: "lib/nucleus-sdk/dist/index.js", bytes: 1, sha256: "0".repeat(64) }]));
+  const binding = { sourceCommit: "c".repeat(40), stageFolder, artifactInventorySha256: sha(artifacts),
+    artifactCount: 1, stepCount: 1, targetCount: 1, sourceInventorySha256: sha(inventory),
+    postbuildSourceInventorySha256: sha(inventory), timestampPreimages };
+  const receipt = Buffer.from(JSON.stringify({ schema: "gp.mac-hub.isolated-build.v1", stage,
+    sourceCommit: binding.sourceCommit, status: "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED",
+    productionReady: false, originalSourceReverification: "PASS",
+    artifactCount: 1, artifactInventorySha256: binding.artifactInventorySha256,
+    sourceInventorySha256: sha(inventory), postbuildSourceInventorySha256: sha(inventory),
+    steps: [{ status: "PASS" }], targets: [{ id: "nucleus-sdk", status: "COMPILED_NOT_ACCEPTED" }],
+    generatedSourceChanges: [] }));
+  binding.receiptSha256 = sha(receipt);
+  const metadata = new Map([["build-receipt.json", receipt], ["build-artifact-inventory.json", artifacts],
+    ["source-inventory.json", inventory], ["postbuild-source-inventory.json", inventory]]);
+  for (const [name, bytes] of metadata) fs.writeFileSync(path.join(stage, name), bytes, { mode: 0o600 });
+  if (process.getuid() === 0) for (const p of [home, stage, source, path.join(home, "GuardianPosseHub"),
+    path.join(home, "GuardianPosseHub", ".env.offline"), ...[...metadata.keys()].map(n => path.join(stage, n))])
+    fs.chownSync(p, uid, process.getgid());
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  return { home, stage, uid, binding, metadata };
+}
+function runCandidate(f, script = build({ candidateBinding: f.binding }).script) {
+  const messages = [], calls = [], opened = new Set();
+  const forbidden = new Set(["readFileSync", "readdirSync", "opendirSync", "readlinkSync",
+    "writeFileSync", "writeSync", "appendFileSync", "mkdirSync", "renameSync", "unlinkSync",
+    "rmSync", "chmodSync", "chownSync", "symlinkSync", "truncateSync"]);
+  const io = new Proxy(fs, { get(target, key) {
+    if (forbidden.has(key)) return () => { throw Error("UNEXPECTED_PRIVATE_READ_OR_WRITE"); };
+    if (key === "openSync") return (p, flags, ...rest) => {
+      assert.equal(path.dirname(p), f.stage);
+      assert.ok(f.metadata.has(path.basename(p)));
+      assert.equal(flags & (fs.constants.O_WRONLY | fs.constants.O_RDWR |
+        fs.constants.O_CREAT | fs.constants.O_TRUNC), 0);
+      opened.add(path.basename(p)); return fs.openSync(p, flags, ...rest);
+    };
+    return target[key];
+  } });
+  const execute = (file, args, options) => {
+    calls.push({ file, args, options });
+    assert.ok(["/usr/bin/git", "/usr/bin/fdesetup", "/usr/sbin/lsof"].includes(file));
+    assert.equal(options.env.DATABASE_URL, undefined);
+    if (file === "/usr/bin/git") return { status: 0,
+      stdout: args.includes("--show-toplevel") ? path.join(f.home, "GuardianPosseHub") : SOURCE_REFERENCE };
+    if (file === "/usr/bin/fdesetup") return { status: 0, stdout: "FileVault is On." };
+    return { status: 1, stdout: "", stderr: "" };
+  };
+  const process = { env: { HOME: f.home }, platform: "darwin", arch: "arm64",
+    versions: { node: "22.23.1" }, getuid: () => f.uid };
+  vm.runInNewContext(script, { Buffer, process,
+    require: name => name === "node:fs" ? io : name === "node:child_process" ? { spawnSync: execute } : require(name),
+    console: { log: s => messages.push(s), error: s => messages.push(s) },
+  }, { timeout: 10000 });
+  assert.equal(messages.length, 1);
+  return { report: JSON.parse(messages[0]), process, calls, opened };
+}
+test("bound self-contained preflight reads only four metadata files, preserves all bytes and starts only OS observations", t => {
+  const f = candidateFixture(t), r = runCandidate(f);
+  assert.equal(r.report.status, "NOT_READY"); assert.equal(r.process.exitCode, 20);
+  assert.equal(r.report.sourceReference, f.binding.sourceCommit);
+  assert.equal(r.report.candidateMetadata.status, "POSTBUILD_METADATA_BINDINGS_CAPTURED");
+  assert.equal(r.report.candidateMetadata.receiptSha256, f.binding.receiptSha256);
+  assert.equal(r.report.candidateMetadata.sourcePayloadsRehashed, false);
+  assert.equal(r.report.candidateMetadata.outputPayloadsRehashed, false);
+  assert.equal(r.report.candidatePayloadAudit, "PREVIOUS_OPERATOR_RETURNED_COMPLETENESS_NOT_REPEATED");
+  assert.equal(r.report.applicationConfigurationBodiesRead, false);
+  assert.equal(r.report.databaseQueries, false); assert.equal(r.report.writesPerformed, false);
+  assert.equal(r.calls.length, 5);
+  assert.deepEqual([...r.opened].sort(), [...f.metadata.keys()].sort());
+  for (const [name, bytes] of f.metadata) assert.ok(fs.readFileSync(path.join(f.stage, name)).equals(bytes));
+  assert.equal(fs.readFileSync(path.join(f.home, "GuardianPosseHub", ".env.offline"), "utf8"),
+    "PRIVATE_CONFIGURATION_SENTINEL");
+  assert.equal(JSON.stringify(r.report).includes(f.home), false);
+  assert.equal(JSON.stringify(r.report).includes("PRIVATE_CONFIGURATION_SENTINEL"), false);
+  const html = render({ candidateBinding: f.binding });
+  assert.ok(html.includes(f.binding.sourceCommit)); assert.ok(html.includes(f.binding.stageFolder));
+  assert.equal(html.includes("GuardianPosseHub-isolated-build.P9N64Y"), false);
+  assert.ok(html.includes("not all twelve frontend ports"));
+});
+test("changed receipt or dependency checksum refuses before OS observations", t => {
+  const f = candidateFixture(t);
+  const helper = require("node:crypto").createHash("sha256")
+    .update(fs.readFileSync(path.join(__dirname, "mac-generated-timestamp-guard.cjs"))).digest("hex");
+  const changedDelivery = build({ candidateBinding: f.binding }).script.replace(helper, "0".repeat(64));
+  const damaged = runCandidate(f, changedDelivery);
+  assert.equal(damaged.report.status, "STOPPED"); assert.equal(damaged.calls.length, 0);
+  fs.appendFileSync(path.join(f.stage, "build-receipt.json"), "\n");
+  const changed = runCandidate(f);
+  assert.equal(changed.report.reason, "BUILD_RECEIPT_HASH_MISMATCH");
+  assert.equal(changed.process.exitCode, 21); assert.equal(changed.calls.length, 0);
+});
+test("bound pasted command refuses the real unsupported host before native probes", {
+  skip: process.platform === "darwin" }, t => {
+  const f = candidateFixture(t), delivered = build({ candidateBinding: f.binding });
+  const r = spawnSync("/bin/bash", ["-c", delivered.command], { encoding: "utf8", timeout: 10000 });
+  assert.equal(r.status, 21); assert.equal(r.stderr, "");
+  assert.equal(r.stdout.trim().split("\n").length, 1);
+  assert.equal(JSON.parse(r.stdout).reason, "NATIVE_MAC_NODE22_USER_REQUIRED");
+});
