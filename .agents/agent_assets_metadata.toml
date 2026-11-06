@@ -3210,3 +3210,17 @@ mtime_ms = 1793992959076
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/03b23f23-dbe0-4428-ab62-b23547ecdb3d/84c60f70-eaa0-4851-8aac-226c7f3c4ece"
 storage_version_token = "1793992964688354"
 content_type = "text/html"
+
+[[outputs]]
+id = "EagMTHhBjNwxavZW7mwWR"
+uri = "file://generated-artifacts/github-source-baseline-2026-11-06/baseline.html"
+type = "html"
+title = "GitHub source baseline and cleanup record"
+description = "Pinned master commit and annotated source tag, completed PR qualification, four-session Isabelle result, dependency closures, remaining PRs and explicit deployment/hardware limits."
+logical_id = "39e112d4-ec1d-4e59-948f-cb09480f36ea"
+content_hash = "sha256:6a83947a86797ea2c5117a12103df4868db88e9b2f6c5c37b2f7dac0683958e3"
+size = 17834
+mtime_ms = 1793994659443
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/39e112d4-ec1d-4e59-948f-cb09480f36ea/73fcf4ce-bd51-49cd-8bc1-84367f63b26c"
+storage_version_token = "1793994678075320"
+content_type = "text/html"

@@ -142,3 +142,30 @@ destination narrowly to its exact commit/tree/branch, verify transitive plan
 helpers before importing source, and test the actual copied command through
 mocked native success and unsupported-host refusal. An embedded adapter is not
 a hosted CI pass, release signature or permission to execute on the Mac.
+
+Refresh dependent byte bindings when promoting scoped source, including after
+merging a newer master into the review branch. Regenerate the defense binding
+before the full source inventory, and stage newly admitted source files before
+enumerating the inventory.
+
+**Why:** Focused software tests can pass while canonical qualification correctly
+rejects stale defense and source manifests. The full inventory also binds the
+defense manifest, so regenerating them in the opposite order leaves drift.
+
+**How to apply:** Use the maintained manifest generators on the exact isolated
+review checkout, then run their check modes. Preserve unsigned/non-ready status;
+refreshing hashes is not a test result, release signature or native acceptance.
+Verify the actual publishing checkout separately: refreshing a review branch
+does not repair the workspace snapshot that publishing builds. Keep both
+bindings accurate without copying unrelated source between the two trees.
+
+If the high-level GitHub CLI log command returns a jobs-endpoint 404, try the
+unpaginated jobs API and the individual job-log API before diagnosing lost access.
+
+**Why:** The CLI log helper failed through the workspace proxy while authenticated
+direct jobs and job-log API reads succeeded for the same private repository.
+
+**How to apply:** Capture job logs with the CLI's explicit escape-sequence opt-in,
+strip terminal control sequences before displaying bounded failure excerpts, and
+keep credentials inside the existing helper. A helper-route failure is not proof
+that the repository, run or authorization is absent.
