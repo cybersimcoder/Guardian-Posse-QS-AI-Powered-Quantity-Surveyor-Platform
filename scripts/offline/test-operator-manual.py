@@ -25,7 +25,7 @@ class OperatorManualTests(unittest.TestCase):
                       "WI-NUC-01", "WI-NUC-02", "WI-PI2-01", "WI-PI2-02", "WI-PI2-03"]:
             self.assertIn(value, self.text)
         self.assertNotRegex(self.text, r"\{\{[A-Z_]+\}\}")
-        self.assertEqual(len(re.findall(r"^\| [a-z][a-z-]+ \| \d+ \|", self.text, re.M)), 11)
+        self.assertEqual(len(re.findall(r"^\| [a-z][a-z-]+ \| \d+ \|", self.text, re.M)), 12)
 
     def test_shell_syntax_without_executing_commands(self):
         blocks = re.findall(r"^```(?:sh|bash)\n(.*?)^```", self.text, re.M | re.S)

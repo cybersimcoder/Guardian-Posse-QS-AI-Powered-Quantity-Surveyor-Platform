@@ -1,204 +1,47 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "guardian-qs": {
-      "root": "artifacts/guardian-qs", "framework": "vite",
-      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
-      "buildCommand": "node ../../scripts/vercel/build-service.mjs guardian-qs",
-      "outputDirectory": "dist/public",
-      "routes": [
-        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
-        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
-        { "handle": "filesystem" },
-        { "src": "^/assets(?:/.*)?$", "status": 404 },
-        { "src": "^/.*\\.[^/]+$", "status": 404 },
-        { "src": "^/(.*)$", "dest": "/index.html" }
-      ]
+  "framework": null,
+  "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+  "buildCommand": "node scripts/vercel/build-static-site.mjs --build",
+  "outputDirectory": "dist/vercel-static/public",
+  "routes": [
+    {
+      "src": "^/(?:(?:guardianposse-grid|ai-governance-evidence|forward-plan-engine|sovereign-wl-composer|guardian-crm|verified-legal-ai|kojie-tools|talent-scout|lsoa-desktop-agent|autospec|bfs-recruiter-guide-reference)/)?(?:api|api-server)(?:/.*)?$",
+      "status": 503
     },
-    "guardianposse-grid": {
-      "root": "artifacts/guardianposse-grid", "framework": "vite",
-      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
-      "buildCommand": "node ../../scripts/vercel/build-service.mjs guardianposse-grid",
-      "outputDirectory": "dist/public",
-      "routes": [
-        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
-        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
-        { "src": "^/assets/([A-Za-z0-9_-]+\\.[A-Za-z0-9._-]+)$", "dest": "/assets/$1" },
-        { "src": "^/favicon\\.svg$", "dest": "/favicon.svg" },
-        { "handle": "filesystem" },
-        { "src": "^/assets(?:/.*)?$", "status": 404 },
-        { "src": "^/.*\\.[^/]+$", "status": 404 },
-        { "src": "^/(.*)$", "dest": "/index.html" }
-      ]
+    {
+      "src": "^/(?:(?:guardianposse-grid|ai-governance-evidence|forward-plan-engine|sovereign-wl-composer|guardian-crm|verified-legal-ai|kojie-tools|talent-scout|lsoa-desktop-agent|autospec|bfs-recruiter-guide-reference)/)?(?:\\.env[^/]*|\\.git|src|scripts|lib|formal|node_modules|downloads|field-toolkit|packets|testbed|oscal|bridge|maintenance|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$",
+      "status": 404
     },
-    "ai-governance-evidence": {
-      "root": "artifacts/ai-governance-evidence", "framework": "vite",
-      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
-      "buildCommand": "node ../../scripts/vercel/build-service.mjs ai-governance-evidence",
-      "outputDirectory": "dist/public",
-      "routes": [
-        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
-        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
-        { "src": "^/assets/([A-Za-z0-9_-]+\\.[A-Za-z0-9._-]+)$", "dest": "/assets/$1" },
-        { "src": "^/favicon\\.svg$", "dest": "/favicon.svg" },
-        { "handle": "filesystem" },
-        { "src": "^/assets(?:/.*)?$", "status": 404 },
-        { "src": "^/.*\\.[^/]+$", "status": 404 },
-        { "src": "^/(.*)$", "dest": "/index.html" }
-      ]
+    { "src": "^/.*(?:%2[eEfF]|%5[cC]|%25|%00|\\\\).*$", "status": 404 },
+    { "src": "^/guardianposse-grid$", "dest": "/guardianposse-grid/index.html" },
+    { "src": "^/ai-governance-evidence$", "dest": "/ai-governance-evidence/index.html" },
+    { "src": "^/forward-plan-engine$", "dest": "/forward-plan-engine/index.html" },
+    { "src": "^/sovereign-wl-composer$", "dest": "/sovereign-wl-composer/index.html" },
+    { "src": "^/guardian-crm$", "dest": "/guardian-crm/index.html" },
+    { "src": "^/verified-legal-ai$", "dest": "/verified-legal-ai/index.html" },
+    { "src": "^/kojie-tools$", "dest": "/kojie-tools/index.html" },
+    { "src": "^/talent-scout$", "dest": "/talent-scout/index.html" },
+    { "src": "^/lsoa-desktop-agent$", "dest": "/lsoa-desktop-agent/index.html" },
+    { "src": "^/autospec$", "dest": "/autospec/index.html" },
+    { "src": "^/bfs-recruiter-guide-reference$", "dest": "/bfs-recruiter-guide-reference/index.html" },
+    { "handle": "filesystem" },
+    {
+      "src": "^/(?:(?:guardianposse-grid|ai-governance-evidence|forward-plan-engine|sovereign-wl-composer|guardian-crm|verified-legal-ai|kojie-tools|talent-scout|lsoa-desktop-agent|autospec|bfs-recruiter-guide-reference)/)?assets(?:/.*)?$",
+      "status": 404
     },
-    "forward-plan-engine": {
-      "root": "artifacts/forward-plan-engine", "framework": "vite",
-      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
-      "buildCommand": "node ../../scripts/vercel/build-service.mjs forward-plan-engine",
-      "outputDirectory": "dist/public",
-      "routes": [
-        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
-        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
-        { "src": "^/assets/([A-Za-z0-9_-]+\\.[A-Za-z0-9._-]+)$", "dest": "/assets/$1" },
-        { "src": "^/favicon\\.svg$", "dest": "/favicon.svg" },
-        { "handle": "filesystem" },
-        { "src": "^/assets(?:/.*)?$", "status": 404 },
-        { "src": "^/.*\\.[^/]+$", "status": 404 },
-        { "src": "^/(.*)$", "dest": "/index.html" }
-      ]
-    },
-    "sovereign-wl-composer": {
-      "root": "artifacts/sovereign-wl-composer", "framework": "vite",
-      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
-      "buildCommand": "node ../../scripts/vercel/build-service.mjs sovereign-wl-composer",
-      "outputDirectory": "dist/public",
-      "routes": [
-        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
-        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
-        { "handle": "filesystem" },
-        { "src": "^/assets(?:/.*)?$", "status": 404 },
-        { "src": "^/.*\\.[^/]+$", "status": 404 },
-        { "src": "^/(.*)$", "dest": "/index.html" }
-      ]
-    },
-    "guardian-crm": {
-      "root": "artifacts/guardian-crm", "framework": "vite",
-      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
-      "buildCommand": "node ../../scripts/vercel/build-service.mjs guardian-crm",
-      "outputDirectory": "dist/public",
-      "routes": [
-        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
-        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
-        { "handle": "filesystem" },
-        { "src": "^/assets(?:/.*)?$", "status": 404 },
-        { "src": "^/.*\\.[^/]+$", "status": 404 },
-        { "src": "^/(.*)$", "dest": "/index.html" }
-      ]
-    },
-    "verified-legal-ai": {
-      "root": "artifacts/verified-legal-ai", "framework": "vite",
-      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
-      "buildCommand": "node ../../scripts/vercel/build-service.mjs verified-legal-ai",
-      "outputDirectory": "dist/public",
-      "routes": [
-        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
-        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
-        { "handle": "filesystem" },
-        { "src": "^/assets(?:/.*)?$", "status": 404 },
-        { "src": "^/.*\\.[^/]+$", "status": 404 },
-        { "src": "^/(.*)$", "dest": "/index.html" }
-      ]
-    },
-    "kojie-tools": {
-      "root": "artifacts/kojie-tools", "framework": "vite",
-      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
-      "buildCommand": "node ../../scripts/vercel/build-service.mjs kojie-tools",
-      "outputDirectory": "dist/public",
-      "routes": [
-        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
-        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
-        { "handle": "filesystem" },
-        { "src": "^/assets(?:/.*)?$", "status": 404 },
-        { "src": "^/.*\\.[^/]+$", "status": 404 },
-        { "src": "^/(.*)$", "dest": "/index.html" }
-      ]
-    },
-    "kojie-talent-scout": {
-      "root": "artifacts/kojie-talent-scout", "framework": "vite",
-      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
-      "buildCommand": "node ../../scripts/vercel/build-service.mjs kojie-talent-scout",
-      "outputDirectory": "dist/public",
-      "routes": [
-        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
-        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
-        { "handle": "filesystem" },
-        { "src": "^/assets(?:/.*)?$", "status": 404 },
-        { "src": "^/.*\\.[^/]+$", "status": 404 },
-        { "src": "^/(.*)$", "dest": "/index.html" }
-      ]
-    },
-    "lsoa-desktop-agent": {
-      "root": "artifacts/lsoa-desktop-agent", "framework": "vite",
-      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
-      "buildCommand": "node ../../scripts/vercel/build-service.mjs lsoa-desktop-agent",
-      "outputDirectory": "dist/public",
-      "routes": [
-        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
-        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
-        { "handle": "filesystem" },
-        { "src": "^/assets(?:/.*)?$", "status": 404 },
-        { "src": "^/.*\\.[^/]+$", "status": 404 },
-        { "src": "^/(.*)$", "dest": "/index.html" }
-      ]
-    },
-    "autospec": {
-      "root": "artifacts/autospec", "framework": "vite",
-      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
-      "buildCommand": "node ../../scripts/vercel/build-service.mjs autospec",
-      "outputDirectory": "dist/public",
-      "routes": [
-        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
-        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
-        { "handle": "filesystem" },
-        { "src": "^/assets(?:/.*)?$", "status": 404 },
-        { "src": "^/.*\\.[^/]+$", "status": 404 },
-        { "src": "^/(.*)$", "dest": "/index.html" }
-      ]
-    },
-    "bfs-recruiter-guide-reference": {
-      "root": "artifacts/bfs-recruiter-guide-reference", "framework": "vite",
-      "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
-      "buildCommand": "node ../../scripts/vercel/build-service.mjs bfs-recruiter-guide-reference",
-      "outputDirectory": "dist/public",
-      "routes": [
-        { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
-        { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
-        { "handle": "filesystem" },
-        { "src": "^/assets(?:/.*)?$", "status": 404 },
-        { "src": "^/.*\\.[^/]+$", "status": 404 },
-        { "src": "^/(.*)$", "dest": "/index.html" }
-      ]
-    }
-  },
-  "rewrites": [
-    { "source": "/api/:path*", "destination": { "service": "guardian-qs", "path": "/api/:path*" } },
-    { "source": "/api-server/:path*", "destination": { "service": "guardian-qs", "path": "/api-server/:path*" } },
-    { "source": "/guardianposse-grid", "destination": { "service": "guardianposse-grid", "path": "/index.html" } },
-    { "source": "/guardianposse-grid/", "destination": { "service": "guardianposse-grid", "path": "/index.html" } },
-    { "source": "/guardianposse-grid/:path*", "destination": { "service": "guardianposse-grid", "path": "/:path*" } },
-    { "source": "/ai-governance-evidence", "destination": { "service": "ai-governance-evidence", "path": "/index.html" } },
-    { "source": "/ai-governance-evidence/", "destination": { "service": "ai-governance-evidence", "path": "/index.html" } },
-    { "source": "/ai-governance-evidence/:path*", "destination": { "service": "ai-governance-evidence", "path": "/:path*" } },
-    { "source": "/forward-plan-engine", "destination": { "service": "forward-plan-engine", "path": "/index.html" } },
-    { "source": "/forward-plan-engine/", "destination": { "service": "forward-plan-engine", "path": "/index.html" } },
-    { "source": "/forward-plan-engine/:path*", "destination": { "service": "forward-plan-engine", "path": "/:path*" } },
-    { "source": "/sovereign-wl-composer/:path*", "destination": { "service": "sovereign-wl-composer", "path": "/:path*" } },
-    { "source": "/guardian-crm", "destination": { "service": "guardian-crm", "path": "/index.html" } },
-    { "source": "/guardian-crm/", "destination": { "service": "guardian-crm", "path": "/index.html" } },
-    { "source": "/guardian-crm/:path*", "destination": { "service": "guardian-crm", "path": "/:path*" } },
-    { "source": "/verified-legal-ai/:path*", "destination": { "service": "verified-legal-ai", "path": "/:path*" } },
-    { "source": "/kojie-tools/:path*", "destination": { "service": "kojie-tools", "path": "/:path*" } },
-    { "source": "/talent-scout/:path*", "destination": { "service": "kojie-talent-scout", "path": "/:path*" } },
-    { "source": "/lsoa-desktop-agent/:path*", "destination": { "service": "lsoa-desktop-agent", "path": "/:path*" } },
-    { "source": "/autospec/:path*", "destination": { "service": "autospec", "path": "/:path*" } },
-    { "source": "/bfs-recruiter-guide-reference/:path*", "destination": { "service": "bfs-recruiter-guide-reference", "path": "/:path*" } },
-    { "source": "/", "destination": { "service": "guardian-qs", "path": "/index.html" } },
-    { "source": "/:path*", "destination": { "service": "guardian-qs", "path": "/:path*" } }
+    { "src": "^/.*\\.[^/]+$", "status": 404 },
+    { "src": "^/guardianposse-grid(?:/.*)?$", "dest": "/guardianposse-grid/index.html" },
+    { "src": "^/ai-governance-evidence(?:/.*)?$", "dest": "/ai-governance-evidence/index.html" },
+    { "src": "^/forward-plan-engine(?:/.*)?$", "dest": "/forward-plan-engine/index.html" },
+    { "src": "^/sovereign-wl-composer(?:/.*)?$", "dest": "/sovereign-wl-composer/index.html" },
+    { "src": "^/guardian-crm(?:/.*)?$", "dest": "/guardian-crm/index.html" },
+    { "src": "^/verified-legal-ai(?:/.*)?$", "dest": "/verified-legal-ai/index.html" },
+    { "src": "^/kojie-tools(?:/.*)?$", "dest": "/kojie-tools/index.html" },
+    { "src": "^/talent-scout(?:/.*)?$", "dest": "/talent-scout/index.html" },
+    { "src": "^/lsoa-desktop-agent(?:/.*)?$", "dest": "/lsoa-desktop-agent/index.html" },
+    { "src": "^/autospec(?:/.*)?$", "dest": "/autospec/index.html" },
+    { "src": "^/bfs-recruiter-guide-reference(?:/.*)?$", "dest": "/bfs-recruiter-guide-reference/index.html" },
+    { "src": "^/(.*)$", "dest": "/index.html" }
   ]
 }

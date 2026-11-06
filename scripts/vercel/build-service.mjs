@@ -112,8 +112,14 @@ export function runBuildPlan(plan, runner = spawnSync, environment = process.env
     // UI safety tests must use React's test build, even if the surrounding
     // cloud build process uses NODE_ENV=production. Only this child is changed.
     const stepEnv = { ...env };
+    // Do not forward inherited preloads, loader flags or heap overrides.
+    // The fixed frontend heap is not a process/RSS limit or capacity proof.
+    delete stepEnv.NODE_OPTIONS;
     if (step.name === "mac-software-safety") stepEnv.NODE_ENV = "test";
-    if (step.name === "frontend-build") stepEnv.NODE_ENV = "production";
+    if (step.name === "frontend-build") {
+      stepEnv.NODE_ENV = "production";
+      stepEnv.NODE_OPTIONS = "--max-old-space-size=4096";
+    }
     const result = runner("pnpm", step.args, {
       cwd: ROOT, env: stepEnv, shell: false, stdio: "inherit",
     });

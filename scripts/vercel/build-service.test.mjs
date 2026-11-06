@@ -37,11 +37,60 @@ for (const service of map.services) {
       assert.equal(call.options.cwd, root);
       assert.equal(call.options.env.BASE_PATH, service.prefix);
       assert.equal(call.options.env.PORT, "5173");
+      if (i === 4) {
+        assert.equal(call.options.env.NODE_OPTIONS, "--max-old-space-size=4096");
+      } else {
+        assert.ok(!Object.hasOwn(call.options.env, "NODE_OPTIONS"));
+      }
     }
     assert.equal(calls[2].options.env.NODE_ENV, "test");
     assert.equal(calls[4].options.env.NODE_ENV, "production");
     assert.equal(originalEnv.BASE_PATH, "/wrong/");
     assert.equal(originalEnv.NODE_ENV, "development");
+  });
+}
+
+for (const inheritedOptions of [
+  undefined,
+  "",
+  "--max-old-space-size=2048",
+  "--max-old-space-size=8192",
+  "--require=/fixture-only/unapproved-preload.cjs --max-old-space-size=8192",
+]) {
+  test(`fixed frontend heap does not propagate inherited Node options (${JSON.stringify(inheritedOptions)})`, () => {
+    const environment = {
+      PATH: "/test-only",
+      NODE_ENV: "development",
+      BASE_PATH: "/not-the-selected-app/",
+      PORT: "9999",
+      PRESERVE_FIXTURE_ONLY: "unchanged",
+    };
+    if (inheritedOptions !== undefined) environment.NODE_OPTIONS = inheritedOptions;
+    const before = { ...environment };
+    const calls = [];
+    // Fake capture only: no command, preload, package or frontend is evaluated.
+    runBuildPlan(createBuildPlan("autospec"), (command, args, options) => {
+      calls.push({ command, args, options });
+      return { status: 0 };
+    }, environment);
+    assert.equal(calls.length, 5);
+    for (let i = 0; i < calls.length; i++) {
+      assert.equal(calls[i].command, "pnpm");
+      assert.equal(calls[i].options.shell, false);
+      assert.equal(calls[i].options.env.PATH, before.PATH);
+      assert.equal(calls[i].options.env.PRESERVE_FIXTURE_ONLY, "unchanged");
+      assert.equal(calls[i].options.env.BASE_PATH, "/autospec/");
+      assert.equal(calls[i].options.env.PORT, "5173");
+      if (i === 4) {
+        assert.equal(calls[i].options.env.NODE_OPTIONS, "--max-old-space-size=4096");
+      } else {
+        assert.ok(!Object.hasOwn(calls[i].options.env, "NODE_OPTIONS"));
+      }
+    }
+    assert.equal(calls[0].options.env.NODE_ENV, "development");
+    assert.equal(calls[2].options.env.NODE_ENV, "test");
+    assert.equal(calls[4].options.env.NODE_ENV, "production");
+    assert.deepEqual(environment, before);
   });
 }
 

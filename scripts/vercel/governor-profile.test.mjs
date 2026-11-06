@@ -57,9 +57,19 @@ test("legacy exchange registration shares the extracted handler", () => {
 });
 test("configuration does not activate the API service or add bindings", () => {
   const vercel = JSON.parse(read("vercel.json"));
-  assert.equal(Object.keys(vercel.services).length, 12);
-  assert.equal(vercel.services["api-server"], undefined);
-  assert.ok(!Object.values(vercel.services).some(service => service.bindings?.length));
+  for (const key of ["services", "functions", "bindings", "rewrites"]) {
+    assert.equal(Object.hasOwn(vercel, key), false);
+  }
+  assert.equal(vercel.framework, null);
+  assert.equal(vercel.outputDirectory, "dist/vercel-static/public");
+  assert.equal(vercel.buildCommand, "node scripts/vercel/build-static-site.mjs --build");
+  assert.equal(vercel.routes[0].status, 503);
+  for (const pathname of ["/api", "/api/jobs", "/api-server/jobs",
+    "/guardian-crm/api/jobs", "/guardianposse-grid/api-server/jobs"]) {
+    assert.ok(new RegExp(vercel.routes[0].src).test(pathname));
+  }
+  assert.ok(vercel.routes.every(route => !Object.hasOwn(route, "middlewarePath") &&
+    (!route.dest || route.dest.startsWith("/") && !route.dest.startsWith("//"))));
   assert.equal(read("scripts/vercel/service-map.json").includes("BLOCKED_PENDING_REQUEST_GRAPH_QUALIFICATION"), true);
 });
 test("hosted entry verifies the packaged artifact before importing the application", () => {

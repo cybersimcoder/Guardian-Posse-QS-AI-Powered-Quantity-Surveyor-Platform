@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 export const hubApps = [
   ["guardian-qs", 5173, "/"],
   ["forward-plan-engine", 5174, "/forward-plan-engine/"],
+  ["bfs-recruiter-guide-reference", 5175, "/bfs-recruiter-guide-reference/"],
   ["guardianposse-grid", 5176, "/guardianposse-grid/"],
   ["guardian-crm", 5177, "/guardian-crm/"],
   ["verified-legal-ai", 5178, "/verified-legal-ai/"],

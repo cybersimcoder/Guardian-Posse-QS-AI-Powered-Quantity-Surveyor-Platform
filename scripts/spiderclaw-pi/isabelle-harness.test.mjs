@@ -10,6 +10,9 @@ import { fileURLToPath } from "node:url";
 
 const runner = fileURLToPath(new URL("./isabelle-harness.mjs", import.meta.url));
 const directories = [];
+// Synthetic acquisition contracts must not depend on the runner's real free
+// space. Keep the production 8 GiB gate and test its rejection boundary below.
+const sufficientSpaceFixture = 'import fs from "node:fs"; fs.statfsSync=()=>({bavail:8n*1024n**3n,bsize:1n});';
 afterEach(() => { for (const dir of directories.splice(0)) fs.rmSync(dir, { recursive: true, force: true }); });
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "isabelle-contract-test-"));
@@ -161,10 +164,10 @@ test("archive integrity is checked even when the toolchain already exists", () =
 test("download dry-run validates official URL without touching the destination", () => {
   const f = fixture(); const destination = path.join(f.root, "asset.tar.gz");
   const stub = path.join(f.root, "space-stub.mjs");
-  fs.writeFileSync(stub, `import fs from "node:fs";
-fs.statfsSync=()=>({bavail:16n*1024n**3n,bsize:1n});
-globalThis.fetch=()=>{fs.writeFileSync(process.env.CALL_LOG,"unexpected network");throw Error("unexpected fetch");};`);
-  const vars = { NODE_OPTIONS: `--import=${stub}`, ISABELLE_TARBALL: destination, ISABELLE_SHA256: "a".repeat(64),
+  fs.writeFileSync(stub, sufficientSpaceFixture +
+    '\nglobalThis.fetch=()=>{fs.writeFileSync(process.env.CALL_LOG,"unexpected network");throw Error("unexpected fetch");};');
+  const vars = { NODE_OPTIONS: `--import=${stub}`,
+    ISABELLE_TARBALL: destination, ISABELLE_SHA256: "a".repeat(64),
     ISABELLE_URL: "https://isabelle.in.tum.de/website-Isabelle2024/dist/Isabelle2024_macos.tar.gz" };
   const valid = run(f, ["--fetch-toolchain", "--dry-run"], vars);
   assert.equal(valid.status, 0, valid.stderr || String(valid.error || valid.signal || ""));
@@ -193,9 +196,7 @@ test("fresh runs never reuse prior run logs", () => {
 test("verified acquisition publishes only matching bytes and removes failed partials", () => {
   const f = fixture();
   const stub = path.join(f.root, "fetch-stub.mjs");
-  fs.writeFileSync(stub, `import fs from "node:fs";
-fs.statfsSync=()=>({bavail:16n*1024n**3n,bsize:1n});
-globalThis.fetch=async()=>new Response("synthetic distribution bytes");`);
+  fs.writeFileSync(stub, sufficientSpaceFixture + '\nglobalThis.fetch=async()=>new Response("synthetic distribution bytes");');
   const destination = path.join(f.root, "download.tar.gz");
   const vars = {
     NODE_OPTIONS: `--import=${stub}`,
@@ -231,6 +232,22 @@ globalThis.fetch=()=>{fs.writeFileSync(process.env.CALL_LOG,"unexpected network"
     ISABELLE_SHA256: "a".repeat(64),
   }).status, 1);
   assert(!fs.existsSync(f.env.CALL_LOG));
+});
+test("one byte below the 8 GiB boundary still rejects acquisition before fetch", () => {
+  const f = fixture();
+  const stub = path.join(f.root, "space-boundary-stub.mjs");
+  fs.writeFileSync(stub, `import fs from "node:fs";
+fs.statfsSync=()=>({bavail:8n*1024n**3n-1n,bsize:1n});
+globalThis.fetch=()=>{fs.writeFileSync(process.env.CALL_LOG,"unexpected network");throw Error("unexpected fetch");};`);
+  const result = run(f, ["--fetch-toolchain"], {
+    NODE_OPTIONS: `--import=${stub}`, ISABELLE_TARBALL: path.join(f.root, "new.tar.gz"),
+    ISABELLE_URL: "https://isabelle.in.tum.de/dist/Isabelle2024_macos.tar.gz",
+    ISABELLE_SHA256: "a".repeat(64),
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /at least 8 GiB free/);
+  assert(!fs.existsSync(f.env.CALL_LOG));
+  assert(!fs.existsSync(path.join(f.root, "new.tar.gz")));
 });
 for (const installer of ["install.sh", "install-mac-hub.sh"]) {
   test(`${installer}: strict offline honors explicitly requested verification and propagates failure`, () => {
