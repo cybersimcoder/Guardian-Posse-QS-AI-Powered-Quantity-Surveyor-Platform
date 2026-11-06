@@ -95,13 +95,37 @@ four metadata files, and actual unsupported-host refusal. HTML command-byte
 roundtrip, copy and selection fallback also passed. No Mac execution has been
 performed by the Agent.
 
-The second, already-requested check will be bound only after the operator
-returns those metadata hashes. The maintained full checker can then rehash the
-inventoried source contents, verify the approved alias and executable modes,
-and enumerate declared compiled-output roots. No externally bound completeness
-command is issued with guessed hashes. Captured digests are current-observation
-bindings, not proof of historical build-time custody, signatures or permission
-to launch applications.
+The operator returned `POSTBUILD_METADATA_BINDINGS_CAPTURED` for the expected
+source, stage, 1,161 outputs, 32 steps and fifteen targets, with metadata
+consistency `PASS` and 10,212 source inventory rows. The capture reports
+8,567,148 bytes read, no source/output payload rehashing, no writes, no
+subprocesses and no service changes. Its returned hashes are:
+
+- Receipt: `a58a7ae59100f8903fd6ca1247e044149bd5a66f636b93acfd234701fed35075`.
+- Original source inventory: `d1f59154d4fe7a6d3e2d6fb151aab0a6fd4d4e98cb598ad6acdbd494080352bd`.
+- Postbuild source inventory: `1c8f9410138f9e1e0c5e6eb9a8f52f4e40d072fd9ae542b9ea41583076112c41`.
+
+The second, already-requested checker is now prepared with those exact hashes:
+`generated-artifacts/mac-hub/postbuild-v8Lsk5-completeness-readonly/completeness-handoff.html`.
+Its command SHA-256 is
+`c85f94993e8bc899a9c1f0023686f0750febfcfb9a5b92480397b8112f2a77c9`.
+The maintained verifier's 26 tests passed, including self-contained completeness
+execution with simulated native defaults, read-only file descriptors and no
+candidate-code imports. The delivered HTML's command bytes, copy/fallback and
+actual unsupported-host refusal were also checked.
+
+The full command rehashes inventoried source contents, verifies the approved
+alias and executable modes, and enumerates only declared compiled-output roots.
+It does not enumerate dependencies, caches or unlisted source files outside
+those roots. Empty directories are counted rather than treated as extra files;
+unexpected files and links cause refusal, never deletion. The bounds remain
+2 GiB, a 120-second budget checked during observation, 100,000 output entries
+and depth 64.
+
+This command has not been executed on the Mac by the Agent. No completeness
+result has been returned yet. Captured digests are current-observation bindings,
+not proof of historical build-time custody, signatures or permission to launch
+applications.
 
 ## Verified source identities
 

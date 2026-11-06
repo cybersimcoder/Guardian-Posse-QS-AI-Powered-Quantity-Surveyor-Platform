@@ -71,6 +71,9 @@ If a completed output check omits hashes needed for broader verification,
 capture only the missing metadata rather than repeating passed payload reads.
 Those later hashes bind the next observation; they do not retroactively prove
 historical build-time custody or turn local receipts into signatures.
+The operator confirmed that the metadata-only capture works without rehashing
+source/output payloads. Its returned digests supply the subsequent check's
+inputs, not a completeness or runtime-acceptance result by themselves.
 
 Read-only runtime preflights must remain metadata observations, not implicit
 launch authorization. Avoid process arguments and environment dumps; use

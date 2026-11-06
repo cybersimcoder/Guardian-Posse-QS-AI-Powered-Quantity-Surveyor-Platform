@@ -414,3 +414,44 @@ test("actual metadata-capture delivery reads only four fixed metadata files with
     assert.equal(JSON.parse(actual.stdout).reason, "NATIVE_MAC_NODE22_USER_REQUIRED");
   }
 });
+test("actual completeness delivery verifies bound sources and output roots without candidate imports or writes", t => {
+  const f = fixture(t), output = [];
+  unchangedSource(f, "src/stable.ts", "stable source\n");
+  unchangedSource(f, "scripts/check.sh", "#!/bin/sh\nexit 99\n", "100755");
+  bindCompletion(f);
+  const forbidden = new Set(["writeFileSync", "writeSync", "appendFileSync", "mkdirSync",
+    "renameSync", "unlinkSync", "rmSync", "chmodSync", "symlinkSync", "truncateSync"]);
+  const readonlyFs = new Proxy(fs, { get(target, key) {
+    if (forbidden.has(key)) return () => { throw Error("UNEXPECTED_WRITE"); };
+    if (key === "openSync") return (p, flags, ...rest) => {
+      assert.equal(flags & (fs.constants.O_WRONLY | fs.constants.O_RDWR |
+        fs.constants.O_CREAT | fs.constants.O_TRUNC), 0);
+      return fs.openSync(p, flags, ...rest);
+    };
+    return target[key];
+  } });
+  const { command } = build(f.binding, { verifyAllSource: true, scanUnlisted: true });
+  const marker = "GP_NUCLEUS_POSTBUILD_READONLY";
+  require("node:vm").runInNewContext(
+    command.slice(command.indexOf("\n") + 1, command.lastIndexOf(marker)), {
+      require: name => {
+        if (name === "node:fs") return readonlyFs;
+        assert.ok(["node:path", "node:crypto"].includes(name), `Unexpected import: ${name}`);
+        return require(name);
+      }, Buffer,
+      process: { env: { HOME: f.home }, platform: "darwin", arch: "arm64",
+        versions: { node: "22.23.1" }, getuid: () => f.options.host.uid },
+      console: { log: s => output.push(s) },
+    }, { timeout: 10000 });
+  assert.equal(output.length, 1);
+  const result = JSON.parse(output[0]);
+  assert.equal(result.status, "SOURCE_AND_OUTPUT_COMPLETENESS_VERIFIED");
+  assert.equal(result.receiptBinding, "OPERATOR_RETURNED_HASH_VERIFIED");
+  assert.equal(result.allSourcePayloadsRehashed, true);
+  assert.equal(result.sourceRegularFilesRehashed, 4);
+  assert.equal(result.compiledOutputRootsScanned, 1);
+  assert.equal(result.unlistedFiles, "NONE_IN_DECLARED_COMPILED_OUTPUT_ROOTS");
+  assert.equal(result.writesPerformed, false);
+  assert.equal(result.subprocessesStarted, false);
+  assert.equal(result.productionReady, false);
+});

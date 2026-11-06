@@ -3112,3 +3112,17 @@ mtime_ms = 1793930592191
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/04151284-e65e-456b-8691-f809aa074e7e/a009ad04-45da-450c-b0a8-d1eadb906c54"
 storage_version_token = "1793930645108918"
 content_type = "text/html"
+
+[[outputs]]
+id = "iSmoJgc0XcJmYLKggzh12"
+uri = "file://generated-artifacts/mac-hub/postbuild-v8Lsk5-completeness-readonly/completeness-handoff.html"
+type = "html"
+title = "Read-only source and output completeness check"
+description = "Bound to your returned receipt and source-inventory hashes for retained build v8Lsk5. Rehashes inventoried source files and scans declared compiled-output folders. No writes, rebuilds, application launches, dependency scans or service changes. Prepared and tested; not executed on the Mac."
+logical_id = "4afb9155-8597-426c-be01-d661b64d13bd"
+content_hash = "sha256:f8c612ec099f6f0f049ae75c99fe38bc6856daad340450601abca3bba295b82a"
+size = 32534
+mtime_ms = 1793930900475
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4afb9155-8597-426c-be01-d661b64d13bd/46ef7260-09d6-4598-b445-270fbfe3792b"
+storage_version_token = "1793930937372682"
+content_type = "text/html"
