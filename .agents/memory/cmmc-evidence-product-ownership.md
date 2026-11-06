@@ -21,3 +21,15 @@ and could not find artifacts or POA&Ms behind a legacy “0 of 110” display.
 **How to apply:** Keep setup independent of catalog scoring. Show source
 unavailability separately from a genuine empty inventory, and distinguish
 collection references from accepted assessment evidence.
+
+The operator requires automated evidence gathering and document creation, and
+wants VeriGate to operate across both encoder and decoder. An honest UNKNOWN or
+NOT_READY label alone is not completion of that operational work.
+
+**Why:** The operator reported an empty evidence workflow and explicitly asked
+for automation rather than more status indications.
+
+**How to apply:** Deliver usable collection, retained records, scoped review
+and generated documentation as connected workflows. Qualify the actual codec
+endpoints separately; never replace missing collection with manufactured MET
+counts or describe an API-host observation as an installed Mac/Pi observation.

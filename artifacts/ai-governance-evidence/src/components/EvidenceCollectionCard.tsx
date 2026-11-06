@@ -17,6 +17,7 @@ import { useState, useRef, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getApiBase, apiHeaders } from '@/lib/api';
 import { CMMC_L2_PRACTICES } from '@/lib/cmmcL2Practices';
+import { cmmcInventoryDraft } from '@/lib/cmmcInventoryDraft';
 import { Badge } from '@/components/ui/badge';
 import {
   Upload, FileText, CheckCircle2, AlertCircle, Clock, Download, Search,
@@ -600,16 +601,58 @@ export function EvidenceCollectionCard({
   const [errorMsg, setErrorMsg]                 = useState<string | null>(null);
   const [downloadErrors, setDownloadErrors]     = useState<Map<string | number, string>>(new Map());
   const [bindingSaving, setBindingSaving] = useState(false);
+  const [collectingHost, setCollectingHost] = useState(false);
+  const [draftingInventory, setDraftingInventory] = useState(false);
+
+  async function collectHostEvidence() {
+    if (!selectedProject) { setErrorMsg('Select an authorized project before collecting evidence.'); return; }
+    setCollectingHost(true); setErrorMsg(null); setSuccessMsg(null);
+    try {
+      const response = await fetch(`${getApiBase()}/api/cmmc-hub/evidence/collect-host`, {
+        method: 'POST', headers: { ...apiHeaders(), 'Content-Type': 'application/json' },
+        credentials: 'include', body: JSON.stringify({ projectId: Number(selectedProject) }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? `Host collection failed (${response.status}).`);
+      if (!Array.isArray(result.artifacts) || !result.runId) throw new Error('Collector did not confirm retained evidence.');
+      await qc.invalidateQueries({ queryKey: ['evidence-artifacts'] });
+      setSuccessMsg(`${result.artifacts.length} API-host observations retained for project ${selectedProject} for review. This does not collect from a remote Mac/Pi or satisfy controls.`);
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : 'Host collection failed; retention is not confirmed.');
+    } finally { setCollectingHost(false); }
+  }
+
+  async function downloadInventoryDraft() {
+    if (!selectedProject) { setErrorMsg('Select an authorized project before generating documentation.'); return; }
+    setDraftingInventory(true); setErrorMsg(null); setSuccessMsg(null);
+    try {
+      // Fetch the whole selected project, independent of the current control filter.
+      const response = await fetch(`${getApiBase()}/api/cmmc-hub/evidence/artifacts?projectId=${encodeURIComponent(selectedProject)}`, {
+        headers: apiHeaders(), credentials: 'include',
+      });
+      if (!response.ok) throw new Error(`Evidence source unavailable (${response.status}); no document was generated.`);
+      const result = await response.json();
+      if (!Array.isArray(result.artifacts)) throw new Error('Invalid evidence inventory; no document was generated.');
+      const draft = cmmcInventoryDraft(selectedProject, selectedProjectName, result.artifacts, new Date().toISOString());
+      const url = URL.createObjectURL(new Blob([draft], { type: 'text/markdown;charset=utf-8' }));
+      const anchor = document.createElement('a');
+      anchor.href = url; anchor.download = `cmmc-evidence-inventory-${selectedProject}.md`; anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+      setSuccessMsg('Evidence inventory draft generated from current retained records. This is not an SSP, assessment or verified mitigation report.');
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : 'Evidence documentation failed.');
+    } finally { setDraftingInventory(false); }
+  }
 
   // ── Projects ─────────────────────────────────────────────────────────────
-  const { data: projectsData } = useQuery<{ projects: Project[] }>({
+  const { data: projectsData, isError: projectsUnavailable } = useQuery<{ projects: Project[] }>({
     queryKey: ['projects'],
     queryFn: async () => {
       const r = await fetch(`${getApiBase()}/api/projects`, {
         headers: apiHeaders(),
         credentials: 'include',
       });
-      if (!r.ok) return { projects: [] };
+      if (!r.ok) throw new Error(`Project source unavailable (${r.status}).`);
       return r.json();
     },
     retry: false,
@@ -912,7 +955,7 @@ export function EvidenceCollectionCard({
         </div>
         <div>
           <h3 className="font-bold text-sm tracking-wide text-foreground">Evidence Collection, Intake &amp; Ledger</h3>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">Strict Cryptographic Receipt Chain</p>
+          <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">Retained artifacts · Source provenance and review state</p>
         </div>
         {summary && (
           <div className="ml-auto flex items-center gap-3 text-[11px] font-medium bg-background border border-border/50 rounded-md px-3 py-1.5 shadow-sm">
@@ -962,6 +1005,23 @@ export function EvidenceCollectionCard({
       </div>
 
       {/* ── Feedback messages ── */}
+      <div className="mx-4 my-3 rounded-lg border border-border p-3 space-y-2">
+        <p className="text-xs text-muted-foreground">Select a project below. Automated host collection performs bounded read-only checks on this API host and retains observations as suggested evidence. It does not inspect remote devices.</p>
+        {projectsUnavailable && <p role="alert" className="text-xs text-red-300">Project source unavailable. Collection and documentation require a verified project; an unavailable source is not an empty inventory. <button type="button" onClick={() => qc.invalidateQueries({ queryKey: ['projects'] })}>Retry projects</button></p>}
+        {!projectsUnavailable && projectsData && projects.length === 0 && (
+          <p className="text-xs text-amber-300">No accessible projects were returned. Set up or join an authorized project in your project workspace, then retry here. No evidence can be attributed to an unspecified project. <button type="button" onClick={() => qc.invalidateQueries({ queryKey: ['projects'] })}>Retry projects</button></p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={collectHostEvidence} disabled={!selectedProject || collectingHost}
+            className="rounded border border-border px-3 py-2 text-xs disabled:opacity-50">
+            {collectingHost ? 'Collecting API-host evidence…' : 'Collect API-host evidence'}
+          </button>
+          <button type="button" onClick={downloadInventoryDraft} disabled={!selectedProject || draftingInventory}
+            className="rounded border border-border px-3 py-2 text-xs disabled:opacity-50">
+            {draftingInventory ? 'Generating draft…' : 'Generate evidence inventory draft'}
+          </button>
+        </div>
+      </div>
       {errorMsg && (
         <div
           role="alert"
