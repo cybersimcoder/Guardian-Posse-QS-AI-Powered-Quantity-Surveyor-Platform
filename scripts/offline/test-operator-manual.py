@@ -25,7 +25,7 @@ class OperatorManualTests(unittest.TestCase):
                       "WI-NUC-01", "WI-NUC-02", "WI-PI2-01", "WI-PI2-02", "WI-PI2-03"]:
             self.assertIn(value, self.text)
         self.assertNotRegex(self.text, r"\{\{[A-Z_]+\}\}")
-        self.assertEqual(len(re.findall(r"^\| [a-z][a-z-]+ \| \d+ \|", self.text, re.M)), 11)
+        self.assertEqual(len(re.findall(r"^\| [a-z][a-z-]+ \| \d+ \|", self.text, re.M)), 12)
 
     def test_shell_syntax_without_executing_commands(self):
         blocks = re.findall(r"^```(?:sh|bash)\n(.*?)^```", self.text, re.M | re.S)
@@ -40,6 +40,27 @@ class OperatorManualTests(unittest.TestCase):
         self.assertEqual(self.text.count(stage), 1)
         self.assertIn("--no-checkout", stage)
         self.assertIn("--detach", stage)
+
+    def test_preservation_plan_is_embedded_and_is_not_execution_authority(self):
+        plan = (manual.ROOT / manual.PRESERVATION_PLAN).read_text()
+        for value in ["PLAN_PREPARED", "INSTALLATION_NOT_AUTHORIZED",
+                      "ccbab141b6e1101fefea2924ebe296e42d53d053",
+                      "GuardianPosseHub-isolated-build.v8Lsk5",
+                      "Do not chmod/chown", "Do not start a new API",
+                      "Code-directory reversal is insufficient",
+                      "No listener was", "native RTOS", "SpiderClaw",
+                      "Sovereign Pi 1", "existing-Mac appendix"]:
+            self.assertIn(value, plan)
+        self.assertNotIn("```", plan)  # Plan contains no executable command blocks.
+        self.assertIn("## Existing-Mac preservation-first installation and rollback plan", self.text)
+        self.assertEqual(self.text.count("## 6. Immediate disposition".replace("##", "###", 1)), 1)
+        for digest in [
+            "a58a7ae59100f8903fd6ca1247e044149bd5a66f636b93acfd234701fed35075",
+            "d1f59154d4fe7a6d3e2d6fb151aab0a6fd4d4e98cb598ad6acdbd494080352bd",
+            "1c8f9410138f9e1e0c5e6eb9a8f52f4e40d072fd9ae542b9ea41583076112c41",
+            "b4b8ad32905b4b1916302edb7212a09c6719da8ed724cd2375184666b5c15945",
+        ]:
+            self.assertEqual(plan.count(digest), 1)
 
     def test_daily_sop_included_not_replaced_by_installation(self):
         for value in ["## 1. Site card", "## 4. Daily system checks", "## 8. End of shift"]:

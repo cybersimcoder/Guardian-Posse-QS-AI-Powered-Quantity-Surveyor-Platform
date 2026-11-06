@@ -1,6 +1,6 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 1.2 · **Issued:** 2026-11-02
+**Document:** GP-OPS-001 · **Revision:** 1.3 · **Issued:** 2026-11-06
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Start here — one manual, three levels
@@ -39,6 +39,13 @@ delivered and qualified. A passing harness must not be substituted for it.
 Run Mac commands on the assigned Mac and Pi commands on the assigned Pi.
 No installation, scan, enrollment, key creation or service change was performed
 by producing this document.
+
+**Existing working Mac under the preservation-first review:** read the
+[site-specific plan](MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md) before any
+Part I commands. The portable manual includes it in
+[the existing-Mac appendix](#appendix-existing-mac-preservation-first-plan).
+Only plan preparation is currently authorized; the command examples elsewhere
+in this manual do not grant installation, database, stop/start or cutover authority.
 
 # Part I — Installation & commissioning
 
@@ -960,6 +967,10 @@ requested action, public authority reference, start/end time, exact exit/status,
 sanitized error, terminal outcome and reviewer. Retain original evidence privately.
 Use Part II's fault procedure and the approved recovery plan; no generic wipe,
 key reset, unrestricted shell or reinstall command is authorized here.
+
+# Appendix — Existing-Mac preservation-first plan
+
+{{MAC_PRESERVATION_PLAN}}
 
 # Document control and supporting references
 

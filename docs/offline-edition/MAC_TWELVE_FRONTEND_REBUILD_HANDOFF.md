@@ -243,6 +243,23 @@ refusals, delivery integrity, copy/fallback and unsupported-host refusal.
 This refined check has not yet been observed on the Mac; no host change is
 authorized or claimed.
 
+### Returned refined listener report and preservation-first plan
+
+The operator subsequently returned the refined observation. Both selected
+operator-owned listener records reported a single allowlisted nginx text-mapping
+filename; the PID/owner set remained unchanged through six probes. This supports
+preserving 8080 as the existing gateway port, not treating it as free for a new
+API. It does not establish binary attestation, a master/worker relationship,
+loaded source, supervising job or gateway upstream. No host mutation was reported.
+
+The operator approved preparation of the
+[preservation-first installation and rollback plan](MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md).
+It is included in the Operations Manual's existing-Mac appendix and separates
+historical verified-build evidence from future runtime/recovery, delivery,
+permission, schema, activation and acceptance gates. It issues no executable
+commands and grants no installation, database, backup/restore, stop/start,
+configuration-read, cleanup or cutover authority.
+
 ### Returned installation preflight: metadata observed, installation not approved
 
 The operator returned `READ_ONLY_METADATA_COLLECTION_COMPLETED` and `NOT_READY`.

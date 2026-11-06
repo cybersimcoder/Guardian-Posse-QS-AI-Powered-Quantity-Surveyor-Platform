@@ -2865,14 +2865,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Guardian Posse — Single Operator Manual"
-description = "Revision 1.2 adds source-only Mac candidate preparation, packaging and the optional publisher-signing integration. Existing signing authority is preserved; draft PR 50 is not an approved installation release."
+title = "Updated Guardian Posse Operations Manual"
+description = "Single operator starting point, now including the preservation-first plan as an appendix and the maintained twelve-frontend inventory. Existing command examples still require separate action approval."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:29b3a597b25231f16470afe55d728eeb5f40ad17946767396a3ce8df8a019879"
-size = 491543
-mtime_ms = 1793655827906
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/2159c8be-ce13-4752-b095-76cf8846344c"
-storage_version_token = "1793655858870984"
+content_hash = "sha256:da185649fcc4cae1c3669b1c421abe42ec088fad3c3191e2dc5f3f5b02086aba"
+size = 519061
+mtime_ms = 1793976579352
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/0916c43e-6679-44cc-8eab-b16ed0c55ced"
+storage_version_token = "1793976641294951"
 content_type = "text/html"
 
 [[outputs]]
@@ -3181,4 +3181,18 @@ size = 16435
 mtime_ms = 1793976264128
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/25624928-4fae-45b3-b428-dbb98d006b4d/c34b86b1-4e1b-42af-9889-cf28fa7af33b"
 storage_version_token = "1793976268256900"
+content_type = "text/html"
+
+[[outputs]]
+id = "CpFu05YzuWaqjYeMNRNcH"
+uri = "file://generated-artifacts/mac-hub/preservation-first-plan/preservation-first-plan.html"
+type = "html"
+title = "Mac — preservation-first installation and rollback plan"
+description = "Plan-only supplement with eight gated steps, protected baseline, rollback branches and evidence checklist. No executable commands or Mac changes authorized."
+logical_id = "4144cb1d-7b11-4d58-8229-a430ce4afaf5"
+content_hash = "sha256:fbea9ff9c458ac0e6219f1c2da453e9e6244d589a21fcfd6259336db41bfc42b"
+size = 21072
+mtime_ms = 1793976621708
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4144cb1d-7b11-4d58-8229-a430ce4afaf5/32844ba2-ea07-433b-8a21-324e76661273"
+storage_version_token = "1793976640386226"
 content_type = "text/html"

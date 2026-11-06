@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MASTER = "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md"
 INSTALL = "docs/offline-edition/FULL_HUB_INSTALL.md"
 DAILY = "docs/offline-edition/DAILY_OPERATOR_SOP.md"
+PRESERVATION_PLAN = "docs/offline-edition/MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md"
 APPS = "scripts/offline/check-full-hub-links.mjs"
 LOGO = "artifacts/guardian-qs/public/guardian-posse-logo.png"
 OUT = ROOT / "generated-artifacts/guardian-posse-operator-manual"
@@ -29,7 +30,7 @@ def assemble():
         daily, flags=re.M,
     )
     apps = re.findall(r'\["([^"]+)", (\d+), "([^"]+)"\]', (ROOT / APPS).read_text())
-    if len(apps) != 11:
+    if len(apps) != 12 or len({app[0] for app in apps}) != 12:
         raise ValueError("Review changed Hub application inventory before issuing manual")
     inventory = "\n".join([
         "| Delivered application | Checker default port | Base path |",
@@ -40,6 +41,11 @@ def assemble():
         "{{SOURCE_STAGING_BLOCK}}": staging[0],
         "{{DAILY_OPERATIONS}}": daily,
         "{{HUB_APPLICATION_INVENTORY}}": inventory,
+        "{{MAC_PRESERVATION_PLAN}}": re.sub(
+            r"^(#{1,6}) (.*)$",
+            lambda m: "#" * min(len(m[1]) + 1, 6) + " " + m[2],
+            (ROOT / PRESERVATION_PLAN).read_text(), flags=re.M,
+        ),
     }.items():
         if source.count(marker) != 1:
             raise ValueError(f"Expected one assembly marker: {marker}")
@@ -151,7 +157,7 @@ def build():
     markdown = assemble()
     body, toc = render(markdown)
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
-    inputs = [MASTER, INSTALL, DAILY, APPS, LOGO, "scripts/offline/build-operator-manual.py"]
+    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, APPS, LOGO, "scripts/offline/build-operator-manual.py"]
     hashes = [(p, hashlib.sha256((ROOT / p).read_bytes()).hexdigest()) for p in inputs]
     links = "".join(
         f'<a class="level-{level}" href="#{anchor}">{html.escape(title)}</a>'
