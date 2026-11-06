@@ -76,7 +76,7 @@ async function _sha256(msg: string): Promise<string> {
  * CMMC SC.3.177 (PQC cryptographic mechanisms for data protection).
  */
 
-export type PqcAlgorithm = "ML-DSA-44" | "ML-DSA-65" | "ML-DSA-87" | "SLH-DSA-128f" | "ML-KEM-768";
+export type PqcAlgorithm = "ML-DSA-44" | "ML-DSA-65" | "ML-DSA-87" | "SLH-DSA-128f" | "ML-KEM-768" | "ML-KEM-1024";
 
 export interface KrtInput {
   siteId: string;
@@ -104,13 +104,24 @@ export interface KrtReceipt {
   gapSeconds: number;
   isAtomicRotation: boolean;
   isCnsa2Algorithm: boolean;
+  isNistStandardized: boolean;
   issuedAt: string;
   prevKrtTag: string;
   krtTag: string;
   theorems: { id: string; verdict: "PASS" | "FAIL"; note: string }[];
 }
 
-const CNSA2_ALGORITHMS: PqcAlgorithm[] = ["ML-DSA-44","ML-DSA-65","ML-DSA-87","SLH-DSA-128f","ML-KEM-768"];
+const NIST_ALGORITHMS: readonly PqcAlgorithm[] = ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87", "SLH-DSA-128f", "ML-KEM-768", "ML-KEM-1024"];
+// Parameter-set classification only, not module validation or deployment
+// conformance. NSA CSfC selections, 2026-06-30: ML-DSA-87 / ML-KEM-1024.
+export function classifyPqcAlgorithm(algorithm: string) {
+  return {
+    isNistStandardized: NIST_ALGORITHMS.includes(algorithm as PqcAlgorithm),
+    isCnsa2Algorithm: algorithm === "ML-DSA-87" || algorithm === "ML-KEM-1024",
+    moduleValidated: false as const,
+    deploymentConformanceVerified: false as const,
+  };
+}
 
 export async function issueKrtReceipt(key: string, input: KrtInput): Promise<KrtReceipt> {
   const issuedAt = new Date().toISOString();
@@ -118,7 +129,7 @@ export async function issueKrtReceipt(key: string, input: KrtInput): Promise<Krt
   const provisionedMs = new Date(input.newKeyProvisionedAt).getTime();
   const gapSeconds    = Math.round((provisionedMs - revokedMs) / 1000);
   const isAtomicRotation = gapSeconds <= 60;
-  const isCnsa2Algorithm = CNSA2_ALGORITHMS.includes(input.newKeyAlgorithm);
+  const { isCnsa2Algorithm, isNistStandardized } = classifyPqcAlgorithm(input.newKeyAlgorithm);
 
   const krtTag = await _hmac(key,
     `${input.siteId}|${input.oldKeyId}|${input.oldKeyLastPrvTag}|${input.oldKeyRevokedAt}|${input.newKeyId}|${input.newKeyAlgorithm}|${input.newKeyFingerprint}|${input.newKeyProvisionedAt}|${input.rotationPerformedBy}|${issuedAt}|${input.prevKrtTag}`
@@ -132,10 +143,10 @@ export async function issueKrtReceipt(key: string, input: KrtInput): Promise<Krt
     oldKeyRevokedAt: input.oldKeyRevokedAt, newKeyId: input.newKeyId,
     newKeyAlgorithm: input.newKeyAlgorithm, newKeyFingerprint: input.newKeyFingerprint,
     newKeyProvisionedAt: input.newKeyProvisionedAt, rotationPerformedBy: input.rotationPerformedBy,
-    gapSeconds, isAtomicRotation, isCnsa2Algorithm, issuedAt, prevKrtTag: input.prevKrtTag, krtTag,
+    gapSeconds, isAtomicRotation, isCnsa2Algorithm, isNistStandardized, issuedAt, prevKrtTag: input.prevKrtTag, krtTag,
     theorems: [
       { id: "KRT.1", verdict: "PASS",                                         note: `oldKeyLastPrvTag="${input.oldKeyLastPrvTag}" — last valid PRV-CR under old key committed; old key boundary sealed` },
-      { id: "KRT.2", verdict: isCnsa2Algorithm ? "PASS" : "FAIL",             note: isCnsa2Algorithm ? `newKeyAlgorithm="${input.newKeyAlgorithm}" — NSA CNSA 2.0 approved algorithm` : `NON-CNSA2 ALGORITHM: "${input.newKeyAlgorithm}" not in approved set` },
+      { id: "KRT.2", verdict: isCnsa2Algorithm ? "PASS" : "FAIL",             note: isCnsa2Algorithm ? `newKeyAlgorithm="${input.newKeyAlgorithm}" — parameter set matches reviewed CNSA 2.0 profile; module validation and deployment conformance NOT established` : `newKeyAlgorithm="${input.newKeyAlgorithm}" — ${isNistStandardized ? "NIST-standardized, but" : "unknown algorithm;"} not a reviewed CNSA 2.0 parameter set` },
       { id: "KRT.3", verdict: altDualKeyTag !== krtTag ? (isAtomicRotation ? "PASS" : "FAIL") : "FAIL", note: isAtomicRotation ? `gapSeconds=${gapSeconds} — atomic rotation, no dual-key window` : `DUAL-KEY WINDOW: gapSeconds=${gapSeconds} — old and new keys simultaneously valid for ${Math.round(gapSeconds/60)}m` },
       { id: "KRT.4", verdict: "PASS",                                         note: `newKeyFingerprint="${input.newKeyFingerprint}" — new PQC key committed` },
       { id: "KRT.5", verdict: "PASS",                                         note: "chain bound to prevKrtTag" },
@@ -373,6 +384,8 @@ export interface PqvReceipt {
   expectedAlgorithm: PqcAlgorithm;
   signatureHash: string;
   verificationPassed: boolean;
+  evidenceKind: "synthetic";
+  simulationPassed: boolean;
   algorithmMatch: boolean;
   krtReceiptTag: string;
   issuedAt: string;
@@ -384,13 +397,14 @@ export interface PqvReceipt {
 export async function issuePqvReceipt(key: string, input: PqvInput): Promise<PqvReceipt> {
   const issuedAt = new Date().toISOString();
   const algorithmMatch = input.algorithmUsed === input.expectedAlgorithm;
-  // ML-DSA-65 simulated via HMAC-SHA-384 proxy in browser environment
+  // Structural HMAC-SHA-256 simulation, not an ML-DSA signature operation.
   const simulatedSignature = await _hmac(
     `${input.newKeyFingerprint}:ML-DSA-65-SIM`,
     `CHALLENGE:${input.challengeNonce}|SITE:${input.siteId}|KEY:${input.newKeyFingerprint}`
   );
   const signatureHash = await _sha256(simulatedSignature);
-  const verificationPassed = algorithmMatch;
+  const simulationPassed = algorithmMatch;
+  const verificationPassed = false;
 
   const pqvTag = await _hmac(key,
     `${input.siteId}|${input.challengeNonce}|${input.newKeyFingerprint}|${input.algorithmUsed}|${signatureHash}|${verificationPassed}|${input.krtReceiptTag}|${issuedAt}|${input.prevPqvTag}`
@@ -403,12 +417,13 @@ export async function issuePqvReceipt(key: string, input: PqvInput): Promise<Pqv
     siteId: input.siteId, challengeNonce: input.challengeNonce,
     newKeyFingerprint: input.newKeyFingerprint, algorithmUsed: input.algorithmUsed,
     expectedAlgorithm: input.expectedAlgorithm, signatureHash, verificationPassed, algorithmMatch,
+    evidenceKind: "synthetic", simulationPassed,
     krtReceiptTag: input.krtReceiptTag, issuedAt, prevPqvTag: input.prevPqvTag, pqvTag,
     theorems: [
       { id: "PQV.1", verdict: altReplayTag !== pqvTag ? "PASS" : "FAIL",   note: `challengeNonce="${input.challengeNonce}" — nonce-bound; replay of old valid response diverges tag` },
       { id: "PQV.2", verdict: "PASS",                                       note: `newKeyFingerprint="${input.newKeyFingerprint}" — signing key bound; wrong key diverges tag` },
       { id: "PQV.3", verdict: algorithmMatch ? "PASS" : "FAIL",            note: algorithmMatch ? `algorithmUsed="${input.algorithmUsed}" matches expected` : `ALGORITHM MISMATCH: used="${input.algorithmUsed}" ≠ expected="${input.expectedAlgorithm}"` },
-      { id: "PQV.4", verdict: verificationPassed ? "PASS" : "FAIL",        note: verificationPassed ? `ML-DSA-65 verification passed (browser: HMAC-SHA-384 structural proxy)` : `VERIFICATION FAILED: PQC key non-functional — site cannot verify PQC signatures` },
+      { id: "PQV.4", verdict: "FAIL", note: "NOT VERIFIED: synthetic HMAC-SHA-256 simulation; no ML-DSA signature or live site key was verified. This is not a finding that the site key is broken." },
       { id: "PQV.5", verdict: "PASS",                                       note: "chain bound to prevPqvTag" },
     ],
   };

@@ -37,7 +37,7 @@ function ReceiptCard({ label, tag, flagged, children }: { label: string; tag: st
 
 type PqScenario = "clean_migration" | "dual_key_window" | "epoch_gap" | "fleet_straggler";
 const PQ_SCENARIOS: Record<PqScenario, { label: string; color: string; desc: string }> = {
-  clean_migration:  { label: "Clean PQC migration",          color: "border-primary/40 text-primary",       desc: "All 4 receipts pass — atomic key rotation, clean epoch transition, fleet fully migrated, PQC key functional" },
+  clean_migration:  { label: "Structural migration example", color: "border-primary/40 text-primary", desc: "Synthetic scenario only. ML-DSA-65 is NIST-standardized, not a CNSA 2.0 profile match; no live PQC signature is verified." },
   dual_key_window:  { label: "Dual-key window (overlap)",    color: "border-red-500/40 text-red-400",       desc: "KRT.3 + EPO.4 fail — old HMAC key not revoked before new ML-DSA key provisioned (5-min overlap window)" },
   epoch_gap:        { label: "Epoch gap (no coverage)",      color: "border-orange-500/40 text-orange-400", desc: "EPO.3 fails — old epoch ended before new epoch started, leaving a 2-hour gap with no valid algorithm epoch" },
   fleet_straggler:  { label: "Fleet straggler past deadline", color: "border-violet-500/40 text-violet-400", desc: "ALG.3 fails — Site 4 still running HMAC-SHA-256 after the CNSA 2.0 migration deadline (2026-01-01)" },
@@ -185,7 +185,7 @@ function LiveDemo() {
               <div>Challenge nonce: <span className="text-primary">{result.pqv.challengeNonce.slice(0,32)}</span></div>
               <div>Algorithm: <span className={result.pqv.algorithmMatch ? "text-primary" : "text-red-400 font-bold"}>{result.pqv.algorithmUsed}</span></div>
               <div>Signature: <span className="text-primary">{result.pqv.signatureHash}</span></div>
-              <div>Verification: <span className={result.pqv.verificationPassed ? "text-primary font-bold" : "text-red-400 font-bold"}>{result.pqv.verificationPassed ? "PASS — ML-DSA-65 key functional" : "FAIL — PQC key non-operational"}</span></div>
+              <div>Verification: <span className="text-amber-400 font-bold">NOT VERIFIED — synthetic HMAC simulation, not an ML-DSA or live-key check</span></div>
               <div className="text-[8px] text-muted-foreground/60 italic mt-1">Browser: ML-DSA-65 simulated via HMAC-SHA-384 structural proxy (real deployment requires PQC library)</div>
             </div>
             {result.pqv.theorems.map(t => <ThBadge key={t.id} {...t} />)}
@@ -198,10 +198,10 @@ function LiveDemo() {
 
 const CHAIN_STEPS = [
   { code: "PRV-CR",  fam: "FAM-NP",    color: "text-rose-400 border-rose-500/40 bg-rose-500/5",          q: "Old HMAC-SHA-256 key — provisioned via PRV-CR at deployment time (anchor)", maps: "From FAM-NP" },
-  { code: "KRT-CR",  fam: "PCM-CLXI",  color: "text-amber-400 border-amber-500/40 bg-amber-500/5",       q: "Atomic key rotation — old key revoked, ML-DSA-65 key provisioned, CNSA 2.0 algorithm verified", maps: "#266 · NSA CNSA 2.0 · NIST FIPS 204" },
+  { code: "KRT-CR",  fam: "PCM-CLXI",  color: "text-amber-400 border-amber-500/40 bg-amber-500/5",       q: "Synthetic rotation metadata — NIST status and CNSA parameter-set classification are separate; no live rotation is proven", maps: "#266 · NSA CNSA 2.0 · NIST FIPS 204" },
   { code: "EPO-CR",  fam: "PCM-CLXII", color: "text-emerald-400 border-emerald-500/40 bg-emerald-500/5", q: "Epoch transition — HMAC→ML-DSA-65 boundary committed, no gap and no overlap verified", maps: "#267 · NIST SP 800-57 §8 · NSA CNSA 2.0 §3" },
   { code: "ALG-CR",  fam: "PCM-CLXIII",color: "text-sky-400 border-sky-500/40 bg-sky-500/5",             q: "Fleet migration check — all sites' KRT-CR hash, sites still on legacy algorithm past deadline flagged", maps: "#268 · NSA CNSA 2.0 §4 · DoD CMMC L3 SC.3.177" },
-  { code: "PQV-CR",  fam: "PCM-CLXIV", color: "text-violet-400 border-violet-500/40 bg-violet-500/5",    q: "PQC operational verification — challenge-response proves ML-DSA key is functional at each site", maps: "#269 · NIST FIPS 204 §9 · NSA CNSA 2.0 §5" },
+  { code: "PQV-CR",  fam: "PCM-CLXIV", color: "text-violet-400 border-violet-500/40 bg-violet-500/5",    q: "Synthetic challenge metadata only — this browser simulation does not verify an ML-DSA signature or live site key", maps: "#269 · NIST FIPS 204 §9 · NSA CNSA 2.0 §5" },
 ];
 
 const INNOVATIONS = [
@@ -243,7 +243,7 @@ export default function PqcMigrationEvidence() {
             Post-Quantum Migration<br /><span className="text-primary">Evidence</span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed italic font-serif">
-            NSA CNSA 2.0 mandates ML-DSA-65 by 2030 across national security systems. FAM-PQ provides the receipts that prove the Nucleus fleet migrated correctly — atomic key rotation, clean epoch transition, fleet-wide completion, and live PQC operational verification.
+            NIST-standardized algorithms and CNSA 2.0 profile approval are separate. The reviewed NSA profile selects ML-DSA-87 and ML-KEM-1024. These synthetic HMAC examples illustrate migration metadata; they do not prove a live fleet migration, key custody, module validation or current operational PQC verification.
           </p>
         </div>
         <section className="mb-14">
@@ -263,7 +263,7 @@ export default function PqcMigrationEvidence() {
               ))}
             </div>
             <div className="mt-5 border-t border-border/40 pt-4">
-              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed"><span className="text-amber-400 font-bold">Regulatory deadline:</span> NSA CNSA 2.0 requires ML-DSA for software signing in national security systems by 2025 (already past). DoD CMMC L3 SC.3.177 mandates PQC cryptographic mechanisms. NRC 10 CFR 73.54 applies to all digital I&amp;C systems at nuclear power plants. NERC CIP-005-7 is expected to add PQC key management requirements in the next revision cycle.</p>
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed"><span className="text-amber-400 font-bold">Profile scope:</span> Apply the current authoritative NSA or NIST requirements for the actual system and use case. Synthetic fixture dates are not regulatory deadlines. CMMC, NRC and NERC references do not by themselves establish a PQC mandate or a compliance determination.</p>
             </div>
           </div>
         </section>
@@ -290,7 +290,7 @@ export default function PqcMigrationEvidence() {
             </div>
           </section>
           <section>
-            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — WebCrypto HMAC-SHA-256</p>
+            <p role="note" className="text-sm text-amber-300 mb-4">Synthetic historical demo — WebCrypto HMAC-SHA-256, not live ML-DSA verification or production evidence. Fixed fixture dates are not a freshness check.</p>
             <LiveDemo />
           </section>
         </div>

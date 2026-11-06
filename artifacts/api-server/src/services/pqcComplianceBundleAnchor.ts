@@ -21,11 +21,62 @@ export interface PqcbAnchor {
 
 export type PqcbAnchorStatus = "no-anchor" | "intact" | "tail-truncated" | "rewritten" | "indeterminate";
 
+export interface PqcbFreshnessPolicy {
+  /** Explicit operator-selected observation window; no implicit compliance TTL. */
+  maxAgeMs?: number;
+  nowMs?: number;
+}
+
+export interface PqcbAnchorFreshness {
+  status: "fresh" | "stale" | "missing" | "invalid" | "policy-unconfigured" | "indeterminate";
+  satisfiesPolicy: boolean;
+  checkedAt: string;
+  anchoredAt: string | null;
+  ageMs: number | null;
+  maxAgeMs: number | null;
+  reason: string;
+}
+
 export interface PqcbAnchorVerification {
   status: PqcbAnchorStatus;
   reason: string;
   anchor: PqcbAnchor | null;
   current: { count: number; headTag: string | null; truncated: boolean };
+  freshness: PqcbAnchorFreshness;
+}
+
+export function evaluatePqcbAnchorFreshness(
+  anchor: PqcbAnchor | null,
+  policy: PqcbFreshnessPolicy = {},
+): PqcbAnchorFreshness {
+  const nowMs = policy.nowMs ?? Date.now();
+  const nowDate = new Date(nowMs);
+  const base = {
+    satisfiesPolicy: false,
+    checkedAt: Number.isFinite(nowDate.getTime()) ? nowDate.toISOString() : "",
+    anchoredAt: anchor?.anchoredAt ?? null,
+    ageMs: null,
+    maxAgeMs: policy.maxAgeMs ?? null,
+  };
+  if (!anchor) return { ...base, status: "missing", reason: "No external observation exists." };
+  const anchoredMs = Date.parse(anchor.anchoredAt);
+  if (!Number.isFinite(nowDate.getTime()) || !Number.isFinite(anchoredMs) || anchoredMs > nowMs) {
+    return { ...base, status: "invalid", reason: "Invalid or future-dated anchor observation time." };
+  }
+  const ageMs = nowMs - anchoredMs;
+  if (policy.maxAgeMs === undefined) {
+    return { ...base, ageMs, status: "policy-unconfigured", reason: "No maximum observation age was selected; intact history is not a freshness verdict." };
+  }
+  if (!Number.isSafeInteger(policy.maxAgeMs) || policy.maxAgeMs <= 0) {
+    return { ...base, ageMs, status: "invalid", reason: "Maximum observation age must be a positive safe integer in milliseconds." };
+  }
+  const fresh = ageMs <= policy.maxAgeMs;
+  return {
+    ...base, ageMs, status: fresh ? "fresh" : "stale", satisfiesPolicy: fresh,
+    reason: fresh
+      ? "Anchor observation is within the selected age window; signer authority, deployment binding and storage immutability remain separate checks."
+      : "Anchor observation exceeds the selected age window; historical integrity does not establish current operational evidence.",
+  };
 }
 
 export function pqcbAnchorDir(): string {
@@ -42,18 +93,25 @@ function anchorFile(dir: string): string {
 export function comparePqcbAnchor(
   anchor: PqcbAnchor | null,
   state: PqcbChainState,
+  policy: PqcbFreshnessPolicy = {},
 ): PqcbAnchorVerification {
   const current = { count: state.count, headTag: state.headTag, truncated: state.truncated };
+  const observedFreshness = evaluatePqcbAnchorFreshness(anchor, policy);
+  const indeterminateFreshness: PqcbAnchorFreshness = {
+    ...observedFreshness, status: "indeterminate", satisfiesPolicy: false,
+    reason: "History integrity is not established; a recent timestamp cannot establish current evidence.",
+  };
   if (state.truncated) {
     return {
       status: "indeterminate",
       reason: "PQCB history exceeded the read cap; the external anchor cannot be evaluated from a partial history",
       anchor,
       current,
+      freshness: indeterminateFreshness,
     };
   }
   if (!anchor) {
-    return { status: "no-anchor", reason: "no external PQCB head anchor exists", anchor: null, current };
+    return { status: "no-anchor", reason: "no external PQCB head anchor exists", anchor: null, current, freshness: observedFreshness };
   }
   if (state.count < anchor.count) {
     return {
@@ -61,6 +119,7 @@ export function comparePqcbAnchor(
       reason: `PQCB chain is shorter than its anchor (now ${state.count} < anchored ${anchor.count})`,
       anchor,
       current,
+      freshness: indeterminateFreshness,
     };
   }
   if (!state.tags.includes(anchor.headTag)) {
@@ -69,6 +128,7 @@ export function comparePqcbAnchor(
       reason: "the externally anchored PQCB head is no longer present in current history",
       anchor,
       current,
+      freshness: indeterminateFreshness,
     };
   }
   return {
@@ -76,6 +136,7 @@ export function comparePqcbAnchor(
     reason: `PQCB chain contains the anchored head and is not shorter (${state.count} >= ${anchor.count})`,
     anchor,
     current,
+    freshness: observedFreshness,
   };
 }
 
@@ -123,7 +184,10 @@ export async function writePqcbAnchor(dir = pqcbAnchorDir()): Promise<PqcbAnchor
   return anchor;
 }
 
-export async function verifyPqcbAnchor(dir = pqcbAnchorDir()): Promise<PqcbAnchorVerification> {
+export async function verifyPqcbAnchor(
+  dir = pqcbAnchorDir(),
+  policy: PqcbFreshnessPolicy = {},
+): Promise<PqcbAnchorVerification> {
   const { verification, state } = await loadVerifiedPqcbSnapshot();
   if (!verification.valid) {
     return {
@@ -131,7 +195,12 @@ export async function verifyPqcbAnchor(dir = pqcbAnchorDir()): Promise<PqcbAncho
       reason: `PQCB chain is not valid, so its external anchor cannot be trusted: ${verification.reason}`,
       anchor: readLatestPqcbAnchor(dir),
       current: { count: state.count, headTag: state.headTag, truncated: state.truncated },
+      freshness: {
+        ...evaluatePqcbAnchorFreshness(readLatestPqcbAnchor(dir), policy),
+        status: "indeterminate", satisfiesPolicy: false,
+        reason: "PQCB history verification failed; observation time alone is not current evidence.",
+      },
     };
   }
-  return comparePqcbAnchor(readLatestPqcbAnchor(dir), state);
+  return comparePqcbAnchor(readLatestPqcbAnchor(dir), state, policy);
 }

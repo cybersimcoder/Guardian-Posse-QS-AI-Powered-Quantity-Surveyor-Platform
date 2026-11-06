@@ -1,6 +1,6 @@
 /**
  * FAM-PQE Project Enclave — GP-#1756–#1765
- * Post-Quantum Cryptography protection layer for project data.
+ * Project cryptographic metadata and receipt controls, not verified data protection.
  * ML-KEM-768 (FIPS 203) · ML-DSA-65 (FIPS 204) · AES-256-GCM (SP 800-111)
  * SpiderClaw compliance posture · PCM^RTOS channel · Active SIEM
  */
@@ -15,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { PqcEvidenceFreshness } from "@/components/PqcEvidenceFreshness";
 
 const API = () => getApiBase();
 
@@ -275,7 +276,7 @@ export default function ProjectEnclave() {
                     ? "border-amber-500/40 bg-amber-500/10 text-amber-400"
                     : "border-border/40 bg-border/10 text-muted-foreground/60"
                 }`}>
-                  {s?.sealed ? "⬤ SEALED" : s?.initialized ? "⬤ KEYS LIVE" : "○ NOT INITIALIZED"}
+                  {s?.sealed ? "METADATA SEALED" : s?.initialized ? "PUBLIC KEYS RECORDED" : "NOT INITIALIZED"}
                 </span>
                 {s?.piAutoSealed && (
                   <span
@@ -332,17 +333,25 @@ export default function ProjectEnclave() {
         </div>
       </div>
 
+      <p role="note" className="rounded border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+        Metadata-only controls. HMAC receipts and sealed flags do not verify ML-DSA signatures,
+        encrypted asset bytes, live command dispatch or CNSA 2.0 conformance.
+        Public-key initialization is not operational readiness. Historical receipts are unchanged.
+      </p>
+
+      <PqcEvidenceFreshness />
+
       {/* ── 4 status tiles ──────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatusTile
           label="Key State"
-          value={s?.initialized ? (s.sealed ? "SEALED" : "LIVE") : "NONE"}
+          value={s?.initialized ? "RECORDED" : "NONE"}
           icon={Key}
           color={s?.sealed ? "bg-violet-500/10 text-violet-400" : s?.initialized ? "bg-amber-500/10 text-amber-400" : "bg-border/20 text-muted-foreground/50"}
           sub={s?.keyId ?? "Run INIT KEYS to begin"}
         />
         <StatusTile
-          label="Sealed Assets"
+          label="Metadata Records"
           value={String(totalAssets)}
           icon={HardDrive}
           color="bg-cyan-500/10 text-cyan-400"
@@ -357,10 +366,10 @@ export default function ProjectEnclave() {
         />
         <StatusTile
           label="PCM^RTOS Channel"
-          value="ML-KEM-768"
+          value="NOT VERIFIED"
           icon={Radio}
           color="bg-primary/10 text-primary"
-          sub={s?.pcmRtosChannel ?? "AES-256-GCM · CNSA 2.0"}
+          sub="Live channel encryption not verified"
         />
       </div>
 
@@ -408,7 +417,7 @@ export default function ProjectEnclave() {
                 </div>
                 <div className="p-2.5 rounded-lg bg-background/50 border border-border/30">
                   <div className="text-[8px] font-mono text-muted-foreground/50 mb-1 uppercase tracking-wider">Suite Compliance</div>
-                  <div className="text-[10px] font-mono text-violet-400">CNSA 2.0 · CNSSP-15</div>
+                  <div className="text-[10px] font-mono text-amber-400">NIST algorithms · CNSA conformance not established</div>
                 </div>
               </div>
             ) : (
@@ -569,7 +578,7 @@ export default function ProjectEnclave() {
                 <Network className="w-3.5 h-3.5 text-primary" />
               </div>
               <div>
-                <div className="text-[9px] font-mono uppercase tracking-[0.15em] text-primary">C2 Dispatch</div>
+                <div className="text-[9px] font-mono uppercase tracking-[0.15em] text-primary">C2 Intent Record</div>
                 <div className="text-[8px] text-muted-foreground/50 font-mono">PQC2-CR · GP-#1762</div>
               </div>
             </div>
@@ -597,7 +606,7 @@ export default function ProjectEnclave() {
               id="c2-command"
               value={c2Command}
               onChange={e => setC2Command(e.target.value)}
-              placeholder="Enter C2 command (will be SHA-384 hashed + ML-DSA-65 signed)…"
+              placeholder="Record intent as SHA-384 hash + HMAC receipt; not ML-DSA signed or dispatched"
               className="w-full min-h-[88px] text-sm font-mono bg-background/50 border border-border/30 rounded-lg p-3 text-foreground placeholder:text-muted-foreground/50 resize-y focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             />
             <div className="flex items-center gap-2 mt-2">
@@ -613,7 +622,7 @@ export default function ProjectEnclave() {
               <Button
                 onClick={dispatchC2}
                 disabled={!!busy || !c2Command.trim() || !s?.initialized}
-                aria-label="Dispatch C2 Command"
+                aria-label="Record C2 intent without dispatch"
                 className="bg-primary hover:bg-primary/90 text-primary-foreground font-mono text-sm tracking-wide min-h-[44px] min-w-[44px]"
               >
                 {busy === "c2-dispatch" ? <RefreshCw className="w-5 h-5 animate-spin" aria-hidden="true" /> : <ArrowRight className="w-5 h-5" aria-hidden="true" />}
@@ -666,7 +675,7 @@ export default function ProjectEnclave() {
               {[
                 { label: "Codec",         value: "PCM^RTOS (GP-NP-63)" },
                 { label: "KEM Handshake", value: "ML-KEM-768 ephemeral" },
-                { label: "Data cipher",   value: "AES-256-GCM · CNSA 2.0" },
+                { label: "Asset encryption", value: "NOT VERIFIED by these metadata controls" },
                 { label: "Hash chain",    value: "SHA-384 · FIPS 205 anchor" },
                 { label: "IP Protection", value: "IPGR-CR custody chain" },
               ].map(r => (
@@ -718,7 +727,7 @@ export default function ProjectEnclave() {
               color: "text-amber-400", border: "border-amber-500/20",
             },
             {
-              step: "02", label: "Seal + Anchor", desc: "ML-DSA-65 signs the full asset manifest. SHA-384 hash chain anchors photo batches. PQCE-CR seals the enclave.",
+              step: "02", label: "Record Metadata Seal", desc: "HMAC authenticates a metadata/count manifest. This does not sign asset bytes with ML-DSA or verify their encryption. Photo hash records remain separate.",
               color: "text-violet-400", border: "border-violet-500/20",
             },
             {

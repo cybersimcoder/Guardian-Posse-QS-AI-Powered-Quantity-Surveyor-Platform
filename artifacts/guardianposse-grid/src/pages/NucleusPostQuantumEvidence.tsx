@@ -119,12 +119,17 @@ function PqEvidenceDemo() {
 
   return (
     <div className="rounded-xl border border-border/40 bg-card/50 p-6 space-y-4">
+      <p role="note" className="rounded border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+        Synthetic historical demonstration — not live PQC evidence. These fixed scenarios use a
+        demonstration HMAC key, not an ML-DSA signature or production observation. Scenario dates,
+        rotation flags and seals do not establish current freshness, signer authority or CNSA 2.0 conformance.
+      </p>
       <div className="flex items-center gap-3 flex-wrap">
         <span className="text-xs font-mono text-muted-foreground">Scenario:</span>
         {(["pq_compliant", "overdue_key_and_deprecated_algo"] as const).map(s => (
           <button key={s} onClick={() => setScenario(s)}
             className={`px-3 py-1 rounded text-xs font-mono border transition-colors ${scenario === s ? "bg-primary text-primary-foreground border-primary" : "border-border/40 text-muted-foreground hover:border-primary/50"}`}>
-            {s === "pq_compliant" ? "PQ compliant (ML-DSA-65)" : "Overdue key + deprecated ECDSA/RSA"}
+            {s === "pq_compliant" ? "Synthetic normal scenario" : "Synthetic overdue-key scenario"}
           </button>
         ))}
         <button onClick={run} disabled={running}

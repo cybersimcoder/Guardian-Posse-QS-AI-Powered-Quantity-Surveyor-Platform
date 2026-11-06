@@ -44,3 +44,15 @@ it is old.
 **How to apply:** Bind freshness conclusions to the actual evidence store and
 observation time, applicable age policy, source/build identity and trusted signer
 status. Keep missing operational evidence explicit and preserve historical bytes.
+
+Do not invent a compliance freshness window when none has been adopted. An
+operator-selected observation window can answer a read-only age question, but
+does not adopt policy, certify readiness or authorize writing a newer anchor.
+
+**Why:** The source correction was authorized without an approved operational
+maximum age or permission to create production evidence. An arbitrary default
+could silently turn a diagnostic check into an unsupported compliance approval.
+
+**How to apply:** Keep an unconfigured window explicit. Label user-selected
+windows as observation criteria and require separate authority for policy
+adoption, key changes, live qualification and new production receipts.

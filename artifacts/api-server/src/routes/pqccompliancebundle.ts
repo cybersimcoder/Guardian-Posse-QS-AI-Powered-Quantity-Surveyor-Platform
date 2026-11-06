@@ -23,6 +23,12 @@ import {
 
 const router: IRouter = Router();
 
+// A caller must select an observation-age policy. Omitting it intentionally
+// returns policy-unconfigured, never an implicit fresh/ready verdict.
+const AnchorAgeQuery = z.object({
+  maxAnchorAgeSeconds: z.coerce.number().int().positive().max(31_536_000).optional(),
+});
+
 const PqcbSchema = z.object({
   modelId: z.string().min(1),
   cbChainHead: z.string().length(64, "Must be a 64-char sha256 hex string"),
@@ -48,10 +54,14 @@ router.post("/", requireAdmin, async (req, res) => {
 });
 
 // GET /api/pqc-compliance-bundle/chain
-router.get("/chain", requireAdmin, async (_req, res) => {
+router.get("/chain", requireAdmin, async (req, res) => {
+  const parsed = AnchorAgeQuery.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid anchor-age policy", issues: parsed.error.issues });
   const chain = await getPqcbChain(100);
   const verification = await loadAndVerifyPqcbChain();
-  const anchor = await verifyPqcbAnchor();
+  const anchor = await verifyPqcbAnchor(undefined, {
+    maxAgeMs: parsed.data.maxAnchorAgeSeconds === undefined ? undefined : parsed.data.maxAnchorAgeSeconds * 1000,
+  });
   return res.json({ chain, count: chain.length, verification, anchor });
 });
 
@@ -67,8 +77,12 @@ router.post("/chain/anchor", requireAdmin, async (_req, res) => {
   }
 });
 
-router.get("/chain/anchor", requireAdmin, async (_req, res) => {
-  return res.json(await verifyPqcbAnchor());
+router.get("/chain/anchor", requireAdmin, async (req, res) => {
+  const parsed = AnchorAgeQuery.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid anchor-age policy", issues: parsed.error.issues });
+  return res.json(await verifyPqcbAnchor(undefined, {
+    maxAgeMs: parsed.data.maxAnchorAgeSeconds === undefined ? undefined : parsed.data.maxAnchorAgeSeconds * 1000,
+  }));
 });
 
 // POST /api/pqc-compliance-bundle/verify
