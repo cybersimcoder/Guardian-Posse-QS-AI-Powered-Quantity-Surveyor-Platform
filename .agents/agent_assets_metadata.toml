@@ -3140,3 +3140,17 @@ mtime_ms = 1793931762875
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/755bf1bf-2c03-44ad-951e-caefc8556c07/84abf9d3-6f9d-49cc-8ccc-fab0814b54a3"
 storage_version_token = "1793931813271030"
 content_type = "text/html"
+
+[[outputs]]
+id = "MWXKy1C4O6IeSBI_E0t_I"
+uri = "file://generated-artifacts/mac-hub/ownership-diagnostic/ownership-check.html"
+type = "html"
+title = "Mac — focused read-only ownership check"
+description = "Numbered instructions and a copyable self-contained command for folder refusal reasons and sanitized 8080/18080 listener observations. No installation, repairs, launches or repeated build audit."
+logical_id = "0759084b-2a8f-410c-8db3-c7850a4f0c3e"
+content_hash = "sha256:f35bd59df432e288a50a73100cbf6e0a257bd101b2332e4a793831b8051ade56"
+size = 12454
+mtime_ms = 1793975733349
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0759084b-2a8f-410c-8db3-c7850a4f0c3e/b8e9efaf-9809-453b-bb23-af6cb521372d"
+storage_version_token = "1793975739090576"
+content_type = "text/html"
