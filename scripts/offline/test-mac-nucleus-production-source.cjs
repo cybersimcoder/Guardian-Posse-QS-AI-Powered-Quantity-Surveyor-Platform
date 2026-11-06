@@ -25,6 +25,14 @@ test("installer keeps dependency hooks off and gates credential/schema activatio
 });
 test("real pnpm resolves an API-only compiler CLI without a root binary or enabled hooks", t => {
   const os = require("node:os"), { spawnSync } = require("node:child_process");
+  // Actions installs pnpm inside node_modules/.bin. Resolve that host tool
+  // before removing package binary directories from the fixture's PATH.
+  const lookup = spawnSync("/bin/sh", ["-c", "command -v pnpm"], {
+    env: { PATH: process.env.PATH }, encoding: "utf8", timeout: 30000,
+  });
+  assert.equal(lookup.status, 0, lookup.error?.code || lookup.stderr);
+  const pnpm = lookup.stdout.trim();
+  assert.ok(path.isAbsolute(pnpm), "pnpm must resolve to an absolute host tool");
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "gp-api-compiler-scope-"));
   t.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
   const api = path.join(temporary, "artifacts/api-server");
@@ -42,12 +50,12 @@ test("real pnpm resolves an API-only compiler CLI without a root binary or enabl
     NPM_CONFIG_IGNORE_PNPMFILE: "true", npm_config_ignore_pnpmfile: "true",
     NPM_CONFIG_IGNORE_SCRIPTS: "true",
   };
-  const run = args => spawnSync("pnpm", ["--config.ignore-pnpmfile=true", ...args],
+  const run = args => spawnSync(pnpm, ["--config.ignore-pnpmfile=true", ...args],
     { cwd: temporary, env, encoding: "utf8", timeout: 30000 });
   const unscoped = run(["exec", "esbuild", "--version"]);
   assert.notEqual(unscoped.status, 0, "The fixture must not have a root or global esbuild");
   const scoped = run(["--filter", "@workspace/api-server", "exec", "esbuild", "--version"]);
-  assert.equal(scoped.status, 0, scoped.stdout + scoped.stderr);
+  assert.equal(scoped.status, 0, scoped.error?.code || scoped.stdout + scoped.stderr);
   assert.equal(scoped.stdout.trim(), "API_SCOPED_ESBUILD_FIXTURE");
 });
 test("Sovereign release includes the customer legal frontend before inventory generation", () => {
