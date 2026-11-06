@@ -567,3 +567,19 @@ separately approved native unload must first bind the loaded job's process owner
 working directory and complete command to the retained definition, recheck for
 changes, and target only the named Hub/tray jobs. Preserve definitions and state;
 job unload alone does not establish that all child listeners have exited.
+
+## Inventory preflight before maintenance downtime
+
+Verify the candidate's complete source inventory as well as its Git pin before
+stopping an existing Hub. A clean exact Git checkout does not establish that its
+committed delivery manifest agrees with the committed files.
+
+**Why:** An installation handoff passed Git provenance but stopped after Hub
+shutdown because the published manifest described older instruction-file bytes.
+The guard correctly refused before migration; the ordering caused avoidable
+downtime.
+
+**How to apply:** Check both gates on the exact delivered candidate while the
+old Hub remains available. Correct stale inventories in a separately reviewed
+candidate, retain historical source and build evidence, and never delete the
+manifest, relax verification or patch the physical checkout to proceed.
