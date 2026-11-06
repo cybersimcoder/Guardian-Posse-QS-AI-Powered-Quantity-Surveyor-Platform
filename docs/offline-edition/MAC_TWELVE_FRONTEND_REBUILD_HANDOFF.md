@@ -176,7 +176,43 @@ The focused preflight/postbuild/release-gate tests passed 43 checks, including
 actual self-contained delivery with simulated native defaults and only four
 metadata files opened read-only. Copy/delivery checks are recorded alongside
 the generated supplement. No Mac execution was performed by the Agent; an
-operator-returned native preflight observation is still required.
+operator-returned native preflight observation was subsequently supplied.
+
+### Returned installation preflight: metadata observed, installation not approved
+
+The operator returned `READ_ONLY_METADATA_COLLECTION_COMPLETED` and `NOT_READY`.
+All four candidate metadata hashes, the source/stage and inventory counts match
+the issued binding. No source/output payload audit was repeated. The report
+records no writes, application-code execution, package-manager invocation,
+configuration-body access, credential disclosure, SQL/HTTP requests, Pi contact,
+service changes or build/resume attempts.
+
+All eight explicit metadata checks report `OBSERVED`, including Apple Silicon
+normal-user context, Node 26.10.0, the conventional working Hub, private config
+metadata, exact Git checkout root, minimum disk space and FileVault-on status.
+Reported available space is 1,625 GiB.
+
+The conventional working checkout reports
+`66c163fe0898bf34fc20f5e7a13d394c2d1ff248`, different from the candidate, and must
+be preserved. This is checkout identity, not proof of the loaded runtime's
+identity. Ten reference application directories report `UNSAFE`, the old
+`guardianposse-grid` directory reports `MISSING`, and the API directory reports
+`OBSERVED`. `UNSAFE` combines type, symlink, ownership and writable-mode
+refusals; it does not identify the cause or prove corruption. These observations
+concern the conventional working checkout, not missing candidate build outputs.
+
+Reference port 8080 remains `UNKNOWN`; no listener was observed on 18080.
+Neither observation identifies a service, proves a port free/reserved or covers
+all candidate application ports. The missing conventional recovery folder is
+not evidence that no backup exists elsewhere. Database targets, backup/restore
+acceptance, complete service ownership and executable-schema review were not
+inspected by this check.
+
+The report's generic unverified-gates list is not a new set of executed test
+failures and does not invalidate the earlier cached-manager qualification or
+source/output completeness result. Clarify the specific directory-admission
+and listener uncertainties before an installation plan; do not repeat passed
+builds, reset source, repair permissions, stop services or infer cutover authority.
 
 ## Verified source identities
 

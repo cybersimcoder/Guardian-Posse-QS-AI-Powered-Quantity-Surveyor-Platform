@@ -93,6 +93,21 @@ isolation, even when every observation command succeeds.
 working installation and retained stage, and require separate approval plus
 qualified containment before executing any candidate application.
 
+A coarse working-directory admission refusal is not evidence that a verified
+candidate is corrupt or that permissions should be repaired.
+
+**Why:** The operator's installation preflight matched the retained candidate's
+metadata bindings while rejecting multiple conventional working-checkout
+directories and leaving one listener profile unknown. The observer did not
+distinguish directory types, ownership and writable modes, nor did it identify
+the loaded runtime. Its generic unverified-gates list was not a newly executed
+failure of previously completed toolchain or payload checks.
+
+**How to apply:** Keep prior passing evidence, distinguish working-checkout
+metadata from candidate outputs, and clarify only the failing metadata scope.
+Do not infer missing backups from one missing conventional folder or authorize
+chmod/chown, source resets, rebuilds or service changes from these labels.
+
 If only process correlation fails while bound source and listener observations
 succeed, diagnose the failed metadata query separately using sanitized outcome
 and aggregate parser counts. Do not repeat passed byte audits or repair the
