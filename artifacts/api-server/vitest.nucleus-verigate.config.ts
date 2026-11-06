@@ -5,6 +5,8 @@ export default defineConfig({
     environment: "node",
     include: [
       "src/services/verigateNucleusExchange.test.ts",
+      "src/services/verigateNucleusOperational.test.ts",
+      "src/routes/verigate-nucleus-operator.test.ts",
       "src/services/pcmRoundTripSandbox.test.ts",
       "scripts/nucleus-verigate-exercise.test.ts",
     ],

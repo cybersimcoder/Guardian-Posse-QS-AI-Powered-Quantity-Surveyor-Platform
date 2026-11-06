@@ -15,8 +15,10 @@ import { NucleusExchangeStore } from "./verigateNucleusStore.js";
 
 export type SourceTrust = {
   workspace: string; source: string; keyId: string; publicKey: KeyObject;
+  keyHistory?: (keyId: string, issuedAt: number) => KeyObject;
 };
-export type ReceiverTrust = { receiver: string; keyId: string; publicKey: KeyObject };
+export type ReceiverTrust = { receiver: string; keyId: string; publicKey: KeyObject;
+  keyHistory?: (keyId: string, issuedAt: number) => KeyObject };
 export type RetainedAcceptance = { envelope: DeliveryEnvelope; ack: ReceiverAck };
 const scopeOf = (envelope: DeliveryEnvelope) =>
   JSON.stringify([envelope.body.workspace, envelope.body.source, envelope.body.evidence.job.id]);
@@ -37,18 +39,21 @@ async function bounded<T>(operation: (signal: AbortSignal) => Promise<T>, timeou
 
 function verifySource(envelope: DeliveryEnvelope, trust: SourceTrust) {
   const body = envelope.body;
-  if (body.workspace !== trust.workspace || body.source !== trust.source || body.keyId !== trust.keyId)
+  if (body.workspace !== trust.workspace || body.source !== trust.source ||
+      (!trust.keyHistory && body.keyId !== trust.keyId))
     throw Error("source_not_enrolled_for_workspace");
-  verifyBody(body, envelope.signature, trust.publicKey);
+  verifyBody(body, envelope.signature, trust.keyHistory
+    ? trust.keyHistory(body.keyId, body.createdAt) : trust.publicKey);
 }
 function verifyAck(envelope: DeliveryEnvelope, value: unknown, trust: ReceiverTrust) {
   const ack = parseBounded(value, ackSchema), b = ack.body;
-  if (b.receiver !== trust.receiver || b.keyId !== trust.keyId ||
+  if (b.receiver !== trust.receiver || (!trust.keyHistory && b.keyId !== trust.keyId) ||
       b.workspace !== envelope.body.workspace || b.source !== envelope.body.source ||
       b.deliveryDigest !== hash(envelope) || b.jobId !== envelope.body.evidence.job.id ||
       b.receiptDigest !== hash(envelope.body.evidence.receipt) ||
       b.receivedAt < envelope.body.createdAt) throw Error("ack_binding_mismatch");
-  verifyBody(b, ack.signature, trust.publicKey);
+  verifyBody(b, ack.signature, trust.keyHistory
+    ? trust.keyHistory(b.keyId, b.receivedAt) : trust.publicKey);
   return ack;
 }
 
@@ -57,7 +62,8 @@ export class VeriGateNucleusReceiver {
   #store: NucleusExchangeStore;
   constructor(directory: string, private readonly source: SourceTrust,
     private readonly receiver: string, private readonly signer: Signer,
-    private readonly receiverPublicKey: KeyObject, private readonly readExpected: EvidenceReader) {
+    private readonly receiverPublicKey: KeyObject, private readonly readExpected: EvidenceReader,
+    private readonly receiverKeyHistory?: ReceiverTrust["keyHistory"]) {
     this.#store = new NucleusExchangeStore(directory);
   }
   close() { this.#store.close(); }
@@ -89,6 +95,7 @@ export class VeriGateNucleusReceiver {
         // Exact retries, including after restart/expiry, return the original acknowledgement.
         return verifyAck(envelope, JSON.parse(prior.ack), {
           receiver: this.receiver, keyId: this.signer.id, publicKey: this.receiverPublicKey,
+          keyHistory: this.receiverKeyHistory,
         });
       }
       if (!Number.isSafeInteger(now) || envelope.body.createdAt > now ||
@@ -104,6 +111,7 @@ export class VeriGateNucleusReceiver {
       const ack = ackSchema.parse({ body, signature: signBody(body, this.signer.key) });
       verifyAck(envelope, ack, {
         receiver: this.receiver, keyId: this.signer.id, publicKey: this.receiverPublicKey,
+        keyHistory: this.receiverKeyHistory,
       });
       this.#store.insert(scope, JSON.stringify(envelope), JSON.stringify(ack));
       return ack;
@@ -119,6 +127,7 @@ export class VeriGateNucleusReceiver {
     await this.#verify(envelope);
     const ack = verifyAck(envelope, JSON.parse(row.ack), {
       receiver: this.receiver, keyId: this.signer.id, publicKey: this.receiverPublicKey,
+      keyHistory: this.receiverKeyHistory,
     });
     return { envelope, ack };
   }
@@ -134,6 +143,16 @@ export class NucleusVeriGateOutbox {
     this.#store = new NucleusExchangeStore(directory);
   }
   close() { this.#store.close(); }
+  /** Local replay capability only; callers must not publish this reconstructible record. */
+  retained(jobId: string): DeliveryEnvelope | null {
+    const scope = JSON.stringify([this.source.workspace, this.source.source, jobId]);
+    const row = this.#store.read(scope);
+    if (!row) return null;
+    const envelope = parseBounded(JSON.parse(row.envelope), envelopeSchema);
+    verifySource(envelope, this.source);
+    if (scopeOf(envelope) !== scope) throw Error("retained_scope_mismatch");
+    return envelope;
+  }
   enqueue(value: unknown, now = Date.now()): DeliveryEnvelope {
     const evidence = parseBounded(value, transferSchema);
     verifyRoundTrip(evidence.job, evidence.approval, evidence.admissionDigest, evidence.receipt);
