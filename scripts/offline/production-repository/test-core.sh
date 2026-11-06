@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 node --test artifacts/api-server/scripts/runtime-import-contract.test.mjs scripts/test-stage-api-production-runtime.mjs
 node --test scripts/spiderclaw-pi/isabelle-harness.test.mjs
+node --test scripts/offline/api-component/controller.test.mjs scripts/offline/api-component/native.test.mjs scripts/offline/api-component/protocol.test.mjs
 pnpm --filter @workspace/api-server exec vitest run src/lib/isabelleHarnessDownload.test.ts
 pnpm --filter @workspace/guardian-qs exec vitest run \
   src/lib/command-menu-access.test.ts \
