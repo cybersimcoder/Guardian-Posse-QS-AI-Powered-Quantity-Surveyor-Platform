@@ -330,12 +330,12 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
           expect(body.activeCodebook).toBeNull();
         }
       }
-      const deniedCapture = await fetch(`${base}/api/nucleus/encode`, {
+      const invalidOperatorCapture = await fetch(`${base}/api/nucleus/encode`, {
         method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
         body: JSON.stringify({ source: "native-host-telemetry" }),
       });
-      expect(deniedCapture.status).toBe(403);
-      expect(await deniedCapture.json()).toMatchObject({ error: "platform_super_admin_required" });
+      expect(invalidOperatorCapture.status).toBe(400);
+      expect(await invalidOperatorCapture.json()).toMatchObject({ error: "native_capture_requires_server_input_and_roundtrip" });
       const capture = await fetch(`${base}/api/nucleus/encode`, {
         method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${nativeToken}` },
         body: JSON.stringify({ source: "native-host-telemetry", verifyRoundtrip: true }),

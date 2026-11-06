@@ -55,6 +55,7 @@ bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
   src/middlewares/clerkProxyMiddleware.test.ts \
   src/routes/nucleus-proxy.auth.integration.test.ts \
   src/routes/nucleus-proxy.native-egress.test.ts \
+  src/routes/nucleus-proxy.operator-capture.test.ts \
   src/routes/guardian-governor.postgres.integration.test.ts \
   src/services/nucleusFailureReports.test.ts
 # Telemetry setup and CRM failure isolation are also mandatory source gates.
