@@ -3,15 +3,20 @@ name: Filesystem-bound test fixtures
 description: Temporary-directory placement affects native acquisition guards and ancestor asset discovery tests.
 ---
 
-Place acquisition fixtures on a filesystem that satisfies the real free-space
-guard. Do not disable that guard merely to make a synthetic download test pass.
+Make synthetic acquisition contracts independent of the runner's actual free
+space using explicit child-process filesystem observations. Pair sufficient-space
+fixtures with rejection immediately below the real threshold; never change the
+production guard or report synthetic acquisition as native toolchain evidence.
 
 **Why:** The retained evaluator requires 8 GiB available before acquisition.
-The environment's temporary filesystem can have less space than the workspace,
-so synthetic-byte tests can fail before their mocked fetch is reached.
+Temporary filesystems and CI workers can have less available space, making
+synthetic-byte fetch contracts fail before reaching their intended assertions.
+Changing temporary-directory placement alone does not make CI capacity stable.
 
-**How to apply:** Use ignored workspace-local temporary storage for those
-space-dependent tests, retaining all checksum, no-clobber and offline assertions.
+**How to apply:** Confine mocked capacity to synthetic test-process preloads,
+retain checksum, no-clobber and offline assertions, and verify low-space refusal
+before any fetch. Real acquisition/integration checks must use actual capacity;
+ignored workspace-local temporary storage can satisfy their real prerequisites.
 
 Keep asset-discovery fixtures outside a real checkout when testing automatic
 ancestor search, or explicitly bind the fixture's configured root.

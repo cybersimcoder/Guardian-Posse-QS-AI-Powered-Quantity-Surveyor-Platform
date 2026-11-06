@@ -30,6 +30,19 @@ and drained output with a bounded watchdog. Confirm the process group is gone
 before calling a result stopped; preserve UNKNOWN if termination is unverified.
 This runtime observation is not an independent OS access observer.
 
+Treat component-control preparation and its initial native introduction as
+separate authority scopes. API-only restart approval never authorizes replacing
+the shared Hub supervisor or retroactively adopting an unmanaged legacy child.
+
+**Why:** An existing API can share a parent with field services while lacking
+any component handoff channel. Killing it and launching another process does
+not preserve that parent's lifecycle ownership, environment or recovery contract.
+
+**How to apply:** Keep legacy installations unchanged until a separately scoped
+transition is approved and qualified. Only an already-installed controller may
+exercise its bounded component handoff. Preserve the previous launch lane;
+source-to-compiled changes require their own qualification, not a restart label.
+
 Treat a live isolated-build worker adopted by PID 1, alongside a RUNNING
 receipt, as supervision-unverified rather than a supervised build still progressing.
 

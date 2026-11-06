@@ -5,6 +5,22 @@ description: Durable trust and crash-recovery rules for signed Nucleus field rec
 
 Production Nucleus field evidence requires administrator-enrolled Ed25519 public keys, retained historical credential records, and separate monotonic heartbeat and receipt streams. A sequence retry is safe only when it exactly matches the previously accepted signed event; altered sequence reuse must fail.
 
+## Requested Pi 1 encoder placement
+
+The user wants the production encoder on Sovereign Pi 1 whenever it is active,
+with a complete encoder/decoder round trip and compression remaining available.
+This is a requested product requirement, not evidence of installed placement.
+
+**Why:** The user explicitly requested Pi 1 encoder placement and continuous
+compression availability rather than treating an API-host example as the
+production device path.
+
+**How to apply:** Preserve Pi 1's existing identity and distinguish actual
+encoder execution, exact restoration, receiver acceptance and availability.
+Clarify whether the input originates on Pi 1 or is approved to leave the Hub
+before transferring raw Hub payloads. Any alternate compression path must be
+explicitly identified, never represented as a verified Pi 1 round trip.
+
 Use the existing Mac Hub as the first hosted Nucleus publisher, not a cloud process presented as Mac/Pi telemetry.
 
 **Why:** The operator explicitly selected the existing Mac Hub for the real signed feed. Its local owner and hosted account are distinct; the Pi-specific owner-binding proof does not establish a Mac binding.
