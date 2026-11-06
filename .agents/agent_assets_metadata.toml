@@ -3238,3 +3238,17 @@ mtime_ms = 1793996484756
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9d1abaea-1a8b-4622-93ac-dcb3422e999c/93331684-75c1-4290-ac2e-ad9f0d687fac"
 storage_version_token = "1793996522382898"
 content_type = "text/html"
+
+[[outputs]]
+id = "YWJqSxoJN4-ul17OOgmEn"
+uri = "file://.local/reviews/kev-regulatory-logic-20261106/report.html"
+type = "html"
+title = "KEV applicability and regulation-to-action logic review"
+description = "Source-bound review with vulnerability counts, nine reproduced logic gaps, mitigation options and regulatory references. No application or patent changes."
+logical_id = "76dc1040-973d-4011-98c6-97d7d9a1fa7a"
+content_hash = "sha256:0da82486e00e8c3fde1332df9556d34e5337a72c48346374ccc3130c601fdff7"
+size = 20049
+mtime_ms = 1793998539777
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/76dc1040-973d-4011-98c6-97d7d9a1fa7a/4a69e34d-bae3-4de2-ad56-017a3384fe7a"
+storage_version_token = "1793998608307348"
+content_type = "text/html"

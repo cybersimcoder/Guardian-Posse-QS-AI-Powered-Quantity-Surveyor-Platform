@@ -23,3 +23,17 @@ requests and honest unknown remote outcomes. Preserve explicit human approval
 for host/network changes, independently approved trust anchors and separate
 source-versus-installed acceptance. This requirement does not authorize global
 exception swallowing, security-gate bypasses or copying private identities.
+
+For KEV reporting, catalogue entries, installed-version matches, reachable
+exposures and independently retested mitigations are separate populations. An
+empty inventory or scan history means UNKNOWN, not zero affected systems or
+compliance. Framework crosswalks propose review targets, not MET conclusions.
+
+**Why:** The operator uses KEV/PQC intake to understand Guardian Posse's own
+exposure and requested an existing-mechanism logic review before penetration
+testing. Counts without a defined population can misstate both risk and readiness.
+
+**How to apply:** Report the inventory/scan coverage and observation store with
+each count; keep dependency-advisory, catalogue and installed-system results
+separate. A generated receipt, approved patch or recorded dispatch cannot replace
+an actual terminal result and accepted post-action evidence.
