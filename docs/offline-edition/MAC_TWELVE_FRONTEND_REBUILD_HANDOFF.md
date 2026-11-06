@@ -1,6 +1,7 @@
 # Twelve-frontend Mac rebuild — handoff review
 
-**Status: MAC_COMPILATION_REPORTED_COMPLETE_NOT_ACCEPTED. No runtime activation.**
+**Status: MAC_COMPILATION_AND_RETAINED_SOURCE_OUTPUT_VERIFICATION_REPORTED_COMPLETE.
+No runtime activation or production acceptance.**
 
 This is an engineering handoff review, not an installer or permission to run a
 build. The operator starting point remains the
@@ -122,10 +123,33 @@ unexpected files and links cause refusal, never deletion. The bounds remain
 2 GiB, a 120-second budget checked during observation, 100,000 output entries
 and depth 64.
 
-This command has not been executed on the Mac by the Agent. No completeness
-result has been returned yet. Captured digests are current-observation bindings,
-not proof of historical build-time custody, signatures or permission to launch
-applications.
+The operator returned `SOURCE_AND_OUTPUT_COMPLETENESS_VERIFIED` for the exact
+source, retained stage and output-inventory hash above. The result reports:
+
+- All 1,161 inventoried artifacts verified.
+- All 10,211 inventoried regular source files rehashed, plus one approved alias
+  verified, accounting for all 10,212 source inventory rows.
+- Receipt binding `OPERATOR_RETURNED_HASH_VERIFIED` and source metadata
+  `EXTERNAL_BINDINGS_AND_LOCAL_RECEIPT_HASHES_VERIFIED`.
+- Six generated changes verified, including two timestamp-only changes.
+- Fifteen declared compiled-output roots and 1,219 entries scanned, with
+  `NONE_IN_DECLARED_COMPILED_OUTPUT_ROOTS` for unlisted files.
+- Zero empty compiled directories observed; 428,206,705 bytes read.
+- No writes, subprocesses or service restarts.
+
+This completes the requested compilation and retained-inventory completeness
+milestone as reported by the operator. The Agent has not directly accessed or
+executed commands on the physical Mac. Source payload checks compare against
+the bound postbuild inventory; the original review checkout was not rechecked
+during this observation. Dependency trees, caches and unlisted source files
+outside declared compiled-output roots were not scanned.
+
+Signing, native runtime acceptance and independent build-process termination
+remain unverified, and `productionReady` remains false. Captured digests are
+current-observation bindings, not proof of historical build-time custody or
+signatures. Preserve the completed stage and receipts. No installation, runtime
+launch, cutover, cleanup, source promotion or further Mac action is authorized
+by this result.
 
 ## Verified source identities
 
