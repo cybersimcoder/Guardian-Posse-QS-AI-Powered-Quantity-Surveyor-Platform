@@ -58,12 +58,17 @@ async function inspectLocalFrontend(send) {
   ];
   const observed = {};
   for (const [id, url] of modules) {
-    let reader;
+    let reader, response;
     try {
-      const response = await send(url, { method: "GET", redirect: "error", credentials: "omit",
+      response = await send(url, { method: "GET", redirect: "error", credentials: "omit",
         headers: { Accept: "application/javascript, text/javascript" }, signal: AbortSignal.timeout(5000) });
       if (response.status !== 200 || !/^(application|text)\/javascript\b/i.test(response.headers.get("content-type") ?? "")) {
-        await response.body?.cancel(); observed[id] = { status: "SOURCE_UNAVAILABLE" }; continue;
+        const type = (response.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+        await response.body?.cancel();
+        observed[id] = { status: "SOURCE_UNAVAILABLE", httpStatus: response.status,
+          responseType: ["text/html", "application/json", "text/javascript", "application/javascript"].includes(type) ? type : "OTHER_OR_MISSING",
+          reason: response.status === 200 ? "NOT_JAVASCRIPT" : "HTTP_NOT_OK" };
+        continue;
       }
       reader = response.body.getReader();
       const chunks = []; let size = 0;
@@ -79,7 +84,11 @@ async function inspectLocalFrontend(send) {
         usesVerifiedLocalHook: source.includes("useLocalHubSession"),
         hasStrictSourceGuard: /auth\.authSource\s*!==\s*["']platform["']/.test(source),
         hasCompatibilityGuard: source.includes("hasNucleusLocalSession") };
-    } catch { observed[id] = { status: "SOURCE_UNAVAILABLE" }; }
+    } catch (error) {
+      observed[id] = { status: "SOURCE_UNAVAILABLE", httpStatus: response?.status ?? null,
+        reason: error?.message === "SOURCE_LIMIT" ? "SOURCE_LIMIT" :
+          response ? "SOURCE_READ_FAILED" : "REQUEST_FAILED" };
+    }
     finally { if (reader) { await reader.cancel().catch(() => {}); reader.releaseLock(); } }
   }
   const mismatch = observed.provider?.status === "PUBLIC_MODULE_OBSERVED" &&

@@ -49,6 +49,26 @@ test("missing frontend source does not invent an authentication diagnosis", asyn
   const result = await collect({ host, inspectFrontend: true, fetchImpl: async () => new Response("login", { status: 401 }) });
   assert.equal(result.frontendSessionContract.status, "REVIEW_SOURCE_MARKERS");
   assert.equal(result.frontendSessionContract.modules.provider.status, "SOURCE_UNAVAILABLE");
+  assert.equal(result.frontendSessionContract.modules.provider.httpStatus, 401);
+  assert.equal(result.frontendSessionContract.modules.provider.reason, "HTTP_NOT_OK");
+});
+test("frontend HTML fallback, missing source and connection failure remain distinguishable", async () => {
+  for (const [send, expected] of [
+    [async () => new Response("<html>PRIVATE_BODY</html>", { headers: { "content-type": "text/html" } }),
+      { httpStatus: 200, responseType: "text/html", reason: "NOT_JAVASCRIPT" }],
+    [async () => new Response("PRIVATE_BODY", { status: 404 }),
+      { httpStatus: 404, responseType: "OTHER_OR_MISSING", reason: "HTTP_NOT_OK" }],
+    [async () => { throw Error("PRIVATE_CONNECTION_DETAILS"); },
+      { httpStatus: null, reason: "REQUEST_FAILED" }],
+  ]) {
+    const result = await collect({ host, inspectFrontend: true, fetchImpl: send });
+    assert.equal(result.frontendSessionContract.status, "REVIEW_SOURCE_MARKERS");
+    const observed = result.frontendSessionContract.modules.provider;
+    for (const [key, value] of Object.entries(expected)) assert.equal(observed[key], value);
+    assert.ok(!JSON.stringify(result).includes("PRIVATE_"));
+    assert.equal(result.sessionAuthorityVerified, undefined);
+    assert.equal(result.productionReady, false);
+  }
 });
 test("copyable observer parses and disclosures preserve the old pin and activation boundary", () => {
   const { command } = build(), marker = "GP_NUCLEUS_RUNTIME_READONLY";
