@@ -3196,3 +3196,17 @@ mtime_ms = 1793976621708
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4144cb1d-7b11-4d58-8229-a430ce4afaf5/32844ba2-ea07-433b-8a21-324e76661273"
 storage_version_token = "1793976640386226"
 content_type = "text/html"
+
+[[outputs]]
+id = "C8bMxh6FqQ13obS5wrbRV"
+uri = "file://generated-artifacts/isabelle-2026-11-06/verification.html"
+type = "html"
+title = "Isabelle2024 — fresh kernel verification"
+description = "PASS for four selected sessions, with the retained build log, input hashes, repeat command and explicit limits on patent and hardware claims."
+logical_id = "03b23f23-dbe0-4428-ab62-b23547ecdb3d"
+content_hash = "sha256:edd5e02f7c1ee36711405442377d75ff4c97b5aa922df801057f60443955907e"
+size = 12007
+mtime_ms = 1793992959076
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/03b23f23-dbe0-4428-ab62-b23547ecdb3d/84c60f70-eaa0-4851-8aac-226c7f3c4ece"
+storage_version_token = "1793992964688354"
+content_type = "text/html"
