@@ -1,12 +1,38 @@
 # Twelve-frontend Mac rebuild — handoff review
 
-**Status: REVIEW_BRANCH_PUBLISHED_NOT_MAC_QUALIFIED. No Mac execution.**
+**Status: MAC_COMPILATION_REPORTED_COMPLETE_NOT_ACCEPTED. No runtime activation.**
 
 This is an engineering handoff review, not an installer or permission to run a
 build. The operator starting point remains the
 [Guardian Posse Operations Manual](GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
 Use the full inventory and acceptance boundaries in
 [First-party Hub runtime acceptance](HUB_FIRST_PARTY_RUNTIME_ACCEPTANCE.md).
+
+## Latest operator-returned compilation result
+
+The operator returned `NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED` for source
+`ccbab141b6e1101fefea2924ebe296e42d53d053`, with retained stage
+`$HOME/GuardianPosseHub-isolated-build.v8Lsk5`.
+All 32 reported steps passed. All fifteen expected targets, including the twelve
+frontends, report `COMPILED_NOT_ACCEPTED`; their identities match the pinned
+handoff. Frozen dependency installation and original-source reverification
+passed. The cached manager reports 1,068 files verified and post-build
+reverification `PASS`.
+
+The result reports 1,161 inventoried output files and inventory SHA-256
+`b4b8ad32905b4b1916302edb7212a09c6719da8ed724cd2375184666b5c15945`.
+This document records an operator-returned summary, not an independent
+readback or recomputation of those output bytes.
+
+`NOT_ACCEPTED` is the expected compilation-only disposition, not a compiler
+failure. Signing, native acceptance and independent build-process termination
+remain unverified. Runtime start, database access and state migration were not
+requested; the summary reports no service restart and `productionReady: false`.
+Preserve both the staged source and completed build. Do not infer installation,
+launch, cutover, cleanup or release authority from this result.
+
+The preparation history below predates that returned Mac result. No physical
+Mac actions were executed by the Agent.
 
 ## Verified source identities
 

@@ -162,6 +162,10 @@ Corepack or installing a new manager.
 
 **Why:** Reusing the operator's existing exact version avoids unnecessary
 global-tool changes, but version metadata alone supplies no byte integrity.
+Operator-returned Mac results subsequently reported completed compilation using
+this explicitly selected cache with pre/post inventory checks and no manager
+replacement. This supports build compatibility only, not independently verified
+outputs, signed release, process termination or runtime acceptance.
 
 **How to apply:** Require explicit location selection rather than silent
 fallback, verify every executable package input before use and recheck afterward,
