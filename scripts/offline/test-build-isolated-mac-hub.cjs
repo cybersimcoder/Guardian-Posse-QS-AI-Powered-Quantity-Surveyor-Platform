@@ -112,8 +112,17 @@ test("exact pin, clean source and Mac case collisions are enforced", t => {
   fs.writeFileSync(path.join(f.source, "untracked"), "x");
   assert.throws(f.snapshot, /not clean/);
   fs.unlinkSync(path.join(f.source, "untracked"));
-  fs.writeFileSync(path.join(f.source, "Case"), "a"); fs.writeFileSync(path.join(f.source, "case"), "b");
-  f.git("add", "."); f.git("commit", "-qm", "Synthetic collision");
+  // Materialize identical bytes so the fixture is also clean on case-insensitive
+  // APFS. Add both names explicitly to Git's index rather than assuming the
+  // filesystem can create two distinct files.
+  fs.writeFileSync(path.join(f.source, "Case"), "a");
+  fs.writeFileSync(path.join(f.source, "case"), "a");
+  f.git("-c", "core.ignorecase=false", "add", "--", "Case");
+  const blob = f.git("rev-parse", ":Case");
+  f.git("update-index", "--add", "--cacheinfo", "100644", blob, "case");
+  f.git("commit", "-qm", "Synthetic collision");
+  const names = f.git("ls-tree", "--name-only", "HEAD").split("\n");
+  assert.ok(names.includes("Case") && names.includes("case"));
   assert.throws(() => inspectSource(f.source, f.git("rev-parse", "HEAD"), f.home), /collision/);
 });
 test("hidden index flags and working Hub destinations are refused", t => {

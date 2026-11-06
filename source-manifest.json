@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "ccbab141b6e1101fefea2924ebe296e42d53d053",
+  "workspaceCommit": "107465b4e943ce97117a353f3ac950426faf5a19",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "2f590777a948c140f90274d1908d7f655c221080d796358333afb4a4a1f96cfa",
+  "inventorySha256": "9ec1fff051001d515a86d0326e3b50095ddee79fb0907ee4ed833f63e21222d4",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -45881,8 +45881,8 @@
     {
       "path": "scripts/offline/install-mac-hub.sh",
       "mode": "100755",
-      "bytes": 82802,
-      "sha256": "e44b939e7c53769c4536b52950befacf23310633119ca84f6bf9bde144a36f10"
+      "bytes": 83019,
+      "sha256": "67255f149a8bdceff8248b9e41a173fbf94a38d022d3ec0bfaab3d9b387685f3"
     },
     {
       "path": "scripts/offline/install-mint-pi-telemetry.sh",
@@ -46985,8 +46985,8 @@
     {
       "path": "scripts/offline/test-build-isolated-mac-hub.cjs",
       "mode": "100644",
-      "bytes": 20677,
-      "sha256": "b194ebf68a76c9604690d3e750b0f194ec0fb8b122a91cac8926f4bcaf0fa929"
+      "bytes": 21176,
+      "sha256": "192bbeb84cbe7b1c95f62b86f9b74aeee1062db524645b22c21fe1abb8465812"
     },
     {
       "path": "scripts/offline/test-build-mac-owner-native-command.cjs",
@@ -47603,14 +47603,14 @@
     {
       "path": "scripts/offline/test-mac-nucleus-postbuild-readonly.cjs",
       "mode": "100644",
-      "bytes": 8332,
-      "sha256": "c80c2b0f6cb7f15bab78715d3379c4f5f440dfab3f82d6b41c67fc3af6f1f7e7"
+      "bytes": 8946,
+      "sha256": "c63224744f12083f6625820f1445b1178fedcb4a53982b831544a4e1916a27d7"
     },
     {
       "path": "scripts/offline/test-mac-nucleus-production-source.cjs",
       "mode": "100644",
-      "bytes": 3487,
-      "sha256": "acb7d0e22f4de838d0f43f82181ebf6ac8481352df5cb5a773fce163b2ead6f9"
+      "bytes": 5575,
+      "sha256": "d5b42d67a320394bd409ba254d557afac42cc28c9c2a8dffa8d294ac1d10ee9e"
     },
     {
       "path": "scripts/offline/test-mac-nucleus-publisher-readonly.cjs",
@@ -47867,8 +47867,8 @@
     {
       "path": "scripts/offline/test-repair-retained-nucleus-launcher.cjs",
       "mode": "100644",
-      "bytes": 7223,
-      "sha256": "22214786b4f2e8d1338277cee1c44aec196cb48418714b6916b7fc054aa58c19"
+      "bytes": 7927,
+      "sha256": "5597564169337c70a62aeffb69331c44087f61f496c8331dafca2e8c1cb7fa54"
     },
     {
       "path": "scripts/offline/test-repair-staged-nucleus-launcher.cjs",
@@ -49603,6 +49603,6 @@
     "retainedPcmAcceptance": "NOT_VERIFIED",
     "productionReady": false
   },
-  "parentGitHubCommit": "ccbab141b6e1101fefea2924ebe296e42d53d053",
-  "changeScope": "Inventory-only correction against the unchanged twelve-frontend source candidate; no application, installer, verifier or release-acceptance changes"
+  "parentGitHubCommit": "107465b4e943ce97117a353f3ac950426faf5a19",
+  "changeScope": "Resolve the declared API compiler CLI and correct Mac temporary-path and case-collision test fixtures; retain all runtime verification and acceptance gates"
 }

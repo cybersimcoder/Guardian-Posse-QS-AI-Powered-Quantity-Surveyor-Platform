@@ -930,7 +930,9 @@ else
 fi
 # Do not blanket-approve dependency hooks. Delivered platform binaries must
 # already be usable; a missing binary stops before credentials/schema/activation.
-pnpm exec esbuild --version ||
+# esbuild belongs to the API package, not the workspace root. Resolve its
+# declared CLI without depending on hoisting, inherited PATH or dependency hooks.
+pnpm --config.ignore-pnpmfile=true --filter @workspace/api-server exec esbuild --version ||
   die "Qualified native esbuild binary is unavailable. Preserve this attempt; do not enable all dependency hooks."
 if [ "$SOURCE_CANDIDATE_BUILD" = 1 ]; then
   pnpm run build:sovereign-source ||
