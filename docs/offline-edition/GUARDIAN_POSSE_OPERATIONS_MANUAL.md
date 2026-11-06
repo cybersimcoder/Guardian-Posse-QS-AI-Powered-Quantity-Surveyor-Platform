@@ -22,7 +22,7 @@ source or a working installation while consolidating documentation.
 | Part III — Work instructions | Perform one bounded action with exact code and evidence | Specifically authorized operator | Only when that action is required |
 
 **Scope:** MacBook Pro decoder Hub, or the same installation family on Mac mini /
-Mac Studio; all eleven delivered Hub web applications; local models; Nucleus;
+Mac Studio; all twelve delivered Hub frontends, including the BFS reference deck; local models; Nucleus;
 integrated SpiderClaw; hosted GP_RTOS harness; desktop-agent workflow; existing
 Sovereign Pi 1 and pentesting/HaK5 Pi 2. An additional C2 Edge host, standalone
 SpiderClaw Pi, replacement OS or other catalogue product needs its own approved
@@ -224,7 +224,7 @@ Without that option, the lightweight check explicitly audits all ten selected
 theory sources and runs SMT; it does not invoke Isabelle even if installed.
 That source-only result is not kernel verification or physical acceptance.
 
-The production-baseline profile requires all eleven Hub applications rather than
+The production-baseline profile requires all twelve Hub frontends rather than
 silently accepting an inherited core-only setting. The following inventory is
 generated from the maintained transport checker, not a separate hand-typed list.
 Ports are checker defaults: record actual commissioned configuration and
@@ -322,7 +322,7 @@ Run the transport check from **WI-HUB-01**, then independently witness:
 
 | Capability group | Required evidence |
 |---|---|
-| API, database and eleven apps | Actual listeners, correct local identity, protected-action denial, representative save/reload |
+| API, database and twelve frontends | Actual listeners, correct applicable local identity, protected-action denial, representative save/reload |
 | Local AI | Approved model identity, offline inference, unavailable-model behavior and no unapproved cloud fallback |
 | Nucleus | Distinct retained keys, approved enrollment, roundtrip, accepted signed receipts and continuity |
 | SpiderClaw / governance | Actual installed supervision, supported action adapters, bounded approval and terminal outcomes |
@@ -398,7 +398,7 @@ node "${GP_SOURCE_ROOT:?Installed root required}/scripts/offline/check-full-hub-
   --guardian-port "${GP_GUARDIAN_PORT:?Commissioned UI port required}"
 ```
 
-**Expected:** individual results for API and eleven applications. AUTH_REQUIRED
+**Expected:** individual results for API and twelve frontends. AUTH_REQUIRED
 means a protected destination, not accepted user access. HTTP_AVAILABLE is
 transport only. The checker uses its listed defaults for other apps; custom
 listeners require separately reconciled checks.
