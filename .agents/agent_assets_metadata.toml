@@ -3084,3 +3084,17 @@ mtime_ms = 1793928291802
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b8cffcd6-1305-48eb-9446-d6aeb6742b80/2fb189fa-7609-41d4-b12d-949a3641887d"
 storage_version_token = "1793928365577704"
 content_type = "text/html"
+
+[[outputs]]
+id = "eX9eJToE4DscvOTCzKv45"
+uri = "file://generated-artifacts/mac-hub/postbuild-v8Lsk5-output-readonly/verification-handoff.html"
+type = "html"
+title = "Read-only verification for the completed Mac build"
+description = "Copyable command bound to stage v8Lsk5, the exact source commit and reported inventory checksum. Checks all 1,161 inventoried output files without rebuilding, launching applications, writing files or changing services. Prepared and tested; not executed on the Mac."
+logical_id = "a3abb0de-7d76-485d-8fc8-d777f7685fed"
+content_hash = "sha256:0d948dae29858f5386212af073173f8522f3bbbb81f4c72f4b1bbede49c7c15f"
+size = 29651
+mtime_ms = 1793930045682
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a3abb0de-7d76-485d-8fc8-d777f7685fed/25fc3778-d23b-4e17-9426-5cddde32a299"
+storage_version_token = "1793930072650539"
+content_type = "text/html"

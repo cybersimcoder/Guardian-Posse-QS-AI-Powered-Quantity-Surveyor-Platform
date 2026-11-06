@@ -52,6 +52,19 @@ declared output roots, report precise relative paths, and preserve everything.
 State separately whether unchanged source payloads, source aliases, extra source
 files, dependency trees, signatures and live runtime were actually checked.
 
+Bind each postbuild observation to the current operator-returned stage and
+inventory identity, even when its output and target counts match an earlier
+successful build.
+
+**Why:** Different retained builds can report identical counts while having
+different source pins, metadata preimages and output hashes. Reusing older
+bindings would test the wrong evidence.
+
+**How to apply:** Derive preimages from the exact current source pin and bind
+only hashes actually returned for that stage. Unknown receipt/source-inventory
+anchors stay unknown; an output-inventory check may use locally consistent
+metadata without claiming externally anchored receipt or full-source verification.
+
 Read-only runtime preflights must remain metadata observations, not implicit
 launch authorization. Avoid process arguments and environment dumps; use
 sanitized process IDs/groups, executable classes and bounded directory

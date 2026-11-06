@@ -280,3 +280,53 @@ test("self-contained completion command and guide preserve exact scan limits", t
   assert.ok(html.includes("Does not scan unlisted source files"));
   assert.ok(html.includes("without following links"));
 });
+test("actual output-only delivery uses native defaults and read-only file descriptors without source imports", t => {
+  const f = fixture(t), output = [];
+  const forbidden = new Set(["writeFileSync", "writeSync", "appendFileSync", "mkdirSync",
+    "renameSync", "unlinkSync", "rmSync", "chmodSync", "symlinkSync", "truncateSync"]);
+  const readonlyFs = new Proxy(fs, { get(target, key) {
+    if (forbidden.has(key)) return () => { throw Error("UNEXPECTED_WRITE"); };
+    if (key === "openSync") return (p, flags, ...rest) => {
+      assert.equal(flags & (fs.constants.O_WRONLY | fs.constants.O_RDWR |
+        fs.constants.O_CREAT | fs.constants.O_TRUNC), 0);
+      return fs.openSync(p, flags, ...rest);
+    };
+    return target[key];
+  } });
+  const { command } = build(f.binding), marker = "GP_NUCLEUS_POSTBUILD_READONLY";
+  const js = command.slice(command.indexOf("\n") + 1, command.lastIndexOf(marker));
+  require("node:vm").runInNewContext(js, {
+    require: name => {
+      if (name === "node:fs") return readonlyFs;
+      assert.ok(["node:path", "node:crypto"].includes(name), `Unexpected import: ${name}`);
+      return require(name);
+    },
+    Buffer,
+    process: { env: { HOME: f.home }, platform: "darwin", arch: "arm64",
+      versions: { node: "22.23.1" }, getuid: () => f.options.host.uid },
+    console: { log: s => output.push(s) },
+  }, { timeout: 10000 });
+  assert.equal(output.length, 1);
+  const result = JSON.parse(output[0]);
+  assert.equal(result.status, "INVENTORIED_OUTPUTS_VERIFIED");
+  assert.equal(result.artifactsVerified, 1);
+  assert.equal(result.writesPerformed, false);
+  assert.equal(result.subprocessesStarted, false);
+  assert.equal(result.productionReady, false);
+});
+test("actual output-only stdin command refuses unsupported host with one bounded result", t => {
+  const f = fixture(t), { command } = build(f.binding), marker = "GP_NUCLEUS_POSTBUILD_READONLY";
+  const js = command.slice(command.indexOf("\n") + 1, command.lastIndexOf(marker));
+  if (process.platform !== "darwin") {
+    const result = require("node:child_process").spawnSync(process.execPath, ["--input-type=commonjs"], {
+      input: js, encoding: "utf8", timeout: 10000, env: { HOME: f.home, PATH: process.env.PATH },
+    });
+    assert.equal(result.status, 1); assert.equal(result.stderr, "");
+    const lines = result.stdout.trim().split("\n");
+    assert.equal(lines.length, 1);
+    const report = JSON.parse(lines[0]);
+    assert.equal(report.reason, "NATIVE_MAC_NODE22_USER_REQUIRED");
+    assert.equal(report.writesPerformed, false);
+    assert.equal(report.subprocessesStarted, false);
+  }
+});

@@ -34,6 +34,30 @@ launch, cutover, cleanup or release authority from this result.
 The preparation history below predates that returned Mac result. No physical
 Mac actions were executed by the Agent.
 
+### Prepared read-only output check
+
+The output-only supplement is
+`generated-artifacts/mac-hub/postbuild-v8Lsk5-output-readonly/verification-handoff.html`.
+It binds the exact current stage, source commit, 32 steps, fifteen targets,
+1,161 output files and operator-returned inventory hash above. The two generated
+metadata preimages come from this source commit, not the earlier build.
+Its command SHA-256 is
+`b5895bc59e9480a96cdb126b8cce73fb24d83db88508893ce8ad0a1854489836`.
+
+It checks the inventory hash, inventoried output bytes, local receipt/source
+inventory consistency and reviewed generated-file changes. It does not invent
+external receipt or source-inventory hashes that the operator has not returned.
+Receipt binding remains local-only. It does not rehash every unchanged source
+file, enumerate unlisted outputs, inspect dependencies/caches or observe
+processes, services or devices.
+
+The maintained verifier's 21 source/delivery tests passed, including the actual
+embedded command with simulated native defaults and write-denying filesystem
+checks, plus unsupported-host refusal. HTML command roundtrip, clipboard and
+selection fallback passed. Preparation is complete; this check has not yet
+been run on the Mac. `INVENTORIED_OUTPUTS_VERIFIED` would be byte correspondence
+only, not signing, source completeness, installation or runtime acceptance.
+
 ## Verified source identities
 
 - Canonical private repository:
