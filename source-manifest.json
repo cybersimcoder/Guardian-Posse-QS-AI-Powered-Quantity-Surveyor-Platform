@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "b88e5e1f6b1bbf1cf97fbe639dc6eab50dfe2b8f",
+  "workspaceCommit": "24fbd16d37432eb8e87e8df3b91d4a599ca7e186",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "768aa4cc3e37534e7ed741cb1c816815b94436e33288ef6f4162b9565296c49a",
+  "inventorySha256": "8f39eae7cb417c7a214064247128937885424bf3d72c688698d2b7c052f96c5d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2713,6 +2713,18 @@
       "mode": "100644",
       "bytes": 6632,
       "sha256": "e3135900e0c64867bc6db17fc7392ff2047d6bee74a5ba00f0eee8ef9ed4c335"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/piNucleusTelemetry.test.ts",
+      "mode": "100644",
+      "bytes": 3225,
+      "sha256": "a8bf2eb4a02c219e63cfe569bf671ba1409d90a868588ec523ca1ad43db8ee71"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/piNucleusTelemetry.ts",
+      "mode": "100644",
+      "bytes": 2965,
+      "sha256": "c80367eef154b07978dace24ddf7b19b696b7e5abe9709852abffd44f6d28e79"
     },
     {
       "path": "artifacts/api-server/src/lib/piTelemetrySchema.test.ts",
@@ -7079,8 +7091,8 @@
     {
       "path": "artifacts/api-server/src/routes/pi-telemetry.ts",
       "mode": "100644",
-      "bytes": 128685,
-      "sha256": "99fbcd06790ea0a42aa71987ad337e1e74e99475f7eff593dd2f8f35afab3dac"
+      "bytes": 129631,
+      "sha256": "1198380be8a563b2ed63ae4095daf12de8523b7f8feffc87864833df8a53a2ad"
     },
     {
       "path": "artifacts/api-server/src/routes/pi-upgrades-status.smoke.test.ts",
@@ -7209,6 +7221,12 @@
       "sha256": "4405f1c0ff1724ffacef939cbfb8487b917d11aa2d06ef70740858b1f1cb57fe"
     },
     {
+      "path": "artifacts/api-server/src/routes/platform-auth.lifecycle.test.ts",
+      "mode": "100644",
+      "bytes": 6030,
+      "sha256": "b259ebcf6cb22e3abb39927345e0e1f3ffccb23dda9b13d16efa286f3fa1534f"
+    },
+    {
       "path": "artifacts/api-server/src/routes/platform-auth.smoke.test.ts",
       "mode": "100644",
       "bytes": 270,
@@ -7217,8 +7235,8 @@
     {
       "path": "artifacts/api-server/src/routes/platform-auth.ts",
       "mode": "100644",
-      "bytes": 19210,
-      "sha256": "3d1478072dd87b2017df1171af34ecb70387a27ad57533ed7f8291c3e45333cd"
+      "bytes": 20031,
+      "sha256": "9a2a3d6cf7011860b64af46bffa53446fdc2fd448016f696897c97701cdaedb1"
     },
     {
       "path": "artifacts/api-server/src/routes/platform-hub-evidence.test.ts",
@@ -15941,8 +15959,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/LocalAccountRecovery.test.tsx",
       "mode": "100644",
-      "bytes": 4831,
-      "sha256": "c9b16955e3e4e5b5164709454e8fcb2ec439e8942c84db72f1157c9578f1676c"
+      "bytes": 9879,
+      "sha256": "6083951f3d6fbe48715bda6a145313d85ea4fd04d4f145547ce49ffefe5739e1"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/LocalHubAccountPanel.test.tsx",
@@ -15953,8 +15971,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/LocalHubFleetView.test.tsx",
       "mode": "100644",
-      "bytes": 4443,
-      "sha256": "c80f2cd1d665e59dfc2c5ba6661876ec7676fda6335a3b56d5be9ccf7539a8cd"
+      "bytes": 5217,
+      "sha256": "27b3cdb366827d95dfcb5a1bcbf59ec6aaaa10f182e3c3d34d438d3885b952a0"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/LocalLanDiscoveryPanel.test.tsx",
@@ -16691,8 +16709,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/LocalHubFleetView.tsx",
       "mode": "100644",
-      "bytes": 6369,
-      "sha256": "760b8a210fece7f6144abeb7b479468b497659fd86727875745240c2f9dd3abf"
+      "bytes": 6963,
+      "sha256": "e77c87dfac5d06f5315096525ef1f15124c835320c98bee46f1e95813d0d4473"
     },
     {
       "path": "artifacts/guardian-qs/src/components/LocalHubOperatorSession.test.tsx",
@@ -37548,7 +37566,7 @@
       "path": "docs/defense/qualification-manifest.json",
       "mode": "100644",
       "bytes": 4002,
-      "sha256": "64eef7e8ccc6a02cfc06da2112858ea5d007c7753959b5b3f2cb1593abc22e00"
+      "sha256": "3b305c2f702e83f88d03fe32f32574a6bcfa378270481b3fefe1d0eefad5afa1"
     },
     {
       "path": "docs/field-toolkit/verigate-howto.md",
@@ -38201,8 +38219,8 @@
     {
       "path": "lib/api-client-react/src/local-account-recovery.ts",
       "mode": "100644",
-      "bytes": 3507,
-      "sha256": "502e6d2643ee513a0612cadab3e3c47347e42db4d8b833124dd9b5fe18a3280b"
+      "bytes": 8391,
+      "sha256": "2a7055020e17c810650f136b7f59a1e55e1e6cb7edbcf37636c8e93a070613db"
     },
     {
       "path": "lib/api-client-react/src/local-operator-gate.ts",
@@ -38213,8 +38231,8 @@
     {
       "path": "lib/api-client-react/src/local-operator.ts",
       "mode": "100644",
-      "bytes": 17082,
-      "sha256": "8bb2721760f9792bf5210431252a5ffe0540e7838244ef4ced895ed672947d71"
+      "bytes": 19510,
+      "sha256": "ae79805250c9578fc5606e501384696c04b0d71ae85e20c17950ce1b94300add"
     },
     {
       "path": "lib/api-client-react/src/nucleus-bandwidth.ts",
@@ -43373,8 +43391,8 @@
     {
       "path": "lib/nucleus-sdk/src/index.ts",
       "mode": "100644",
-      "bytes": 2968,
-      "sha256": "64cc95253eaa69cb7f94cd4d95e4062e55048343093fb6e6318ffb170745b5e7"
+      "bytes": 3036,
+      "sha256": "c992afe2bce9adfced347799f1f39ef676db58c9739844590e761e1071516f9f"
     },
     {
       "path": "lib/nucleus-sdk/src/nc2Binary.ts",
@@ -48437,14 +48455,20 @@
     {
       "path": "scripts/pi-telemetry/pi-fleet-agent.mjs",
       "mode": "100755",
-      "bytes": 63365,
-      "sha256": "07cb22aefa6dc297d0ffb715b4611a0469afa2df86416be8fb57c56829b203c6"
+      "bytes": 68142,
+      "sha256": "7c578fa58c7e4da51d2dae6d7c32b0e2222619eb75520e79b601f5d0e9ebfc92"
     },
     {
       "path": "scripts/pi-telemetry/pi-home-passive-collector.mjs",
       "mode": "100644",
       "bytes": 9432,
       "sha256": "1a99d6c878f2106898816aa8b35272bed18e36f5b044b6af40d18f17d48658f0"
+    },
+    {
+      "path": "scripts/pi-telemetry/pi1-nucleus-telemetry.md",
+      "mode": "100644",
+      "bytes": 4543,
+      "sha256": "efaec949faf670addaaab31072f52b3105b99e6547a45122de989b79b122e18a"
     },
     {
       "path": "scripts/pi-telemetry/PI1-STARTUP-VERIGATE.md",
@@ -48545,8 +48569,8 @@
     {
       "path": "scripts/pi-telemetry/test-pi-fleet-agent-persistence.mjs",
       "mode": "100644",
-      "bytes": 17758,
-      "sha256": "4d50c4aae07dc2c16fe5009dcdaaa6d2b1d8fb9de260c5f85f8ab7ab0657451b"
+      "bytes": 21070,
+      "sha256": "e013b7aa435a23e9bb863f29daa8bf45e2198ff1faa977e7fc60432ac3a05188"
     },
     {
       "path": "scripts/pi-telemetry/test-pi-fleet-home-id.mjs",
