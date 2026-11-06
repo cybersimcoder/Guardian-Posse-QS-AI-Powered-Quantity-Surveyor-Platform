@@ -10,7 +10,7 @@ test("automated production builds retain the Mac/Nucleus regression gate", () =>
     "test-mac-installation-preflight-readonly.cjs",
     "test-repair-retained-nucleus-launcher.cjs",
     "test-mac-generated-timestamp-guard.cjs", "test-mac-nucleus-source-stage.cjs",
-    "test-mac-nucleus-native-build.cjs", "test-mac-nucleus-release-gate.cjs"])
+    "test-mac-nucleus-native-build.cjs", "test-verify-cached-pnpm.cjs", "test-mac-nucleus-release-gate.cjs"])
     assert.ok(pkg.scripts["test:mac-nucleus-build"].includes("scripts/offline/" + name), name);
   assert.ok(pkg.scripts["test:mac-nucleus-build"].includes("vitest run src/components/NucleusCodecPanel.test.tsx"));
   const ref = path.join(root, ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md");

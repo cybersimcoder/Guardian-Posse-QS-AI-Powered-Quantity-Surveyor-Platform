@@ -156,6 +156,20 @@ not inventory qualification. Preserve the staged source; a later build must
 reverify it and use a fresh build stage, not rerun source staging or interpret
 this refusal as compiler recovery or tool-installation authority.
 
+An explicitly selected existing cache can be qualified against a complete
+inventory derived from the already-pinned package archive, without activating
+Corepack or installing a new manager.
+
+**Why:** Reusing the operator's existing exact version avoids unnecessary
+global-tool changes, but version metadata alone supplies no byte integrity.
+
+**How to apply:** Require explicit location selection rather than silent
+fallback, verify every executable package input before use and recheck afterward,
+and narrowly describe any excluded non-executed metadata. Treat those as
+point-in-time checks, not publisher signatures, exclusive custody or protection
+against hostile concurrent cache changes. Keep any snapshot/custody hardening
+separate from a source-only compilation handoff.
+
 ## Compiler IPC path limits
 
 Keep the complete temporary IPC pathname within the target OS's byte limit,

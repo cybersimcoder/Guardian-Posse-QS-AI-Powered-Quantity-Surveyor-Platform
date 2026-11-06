@@ -3070,3 +3070,17 @@ mtime_ms = 1793927654451
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ba7253ff-2a09-42f2-852d-e7a6a31cde1e/f4be512a-bb0c-42b2-b548-1bdf9befde72"
 storage_version_token = "1793927665645054"
 content_type = "text/html"
+
+[[outputs]]
+id = "YsxqxoKL8hle0SlTTlm0m"
+uri = "file://generated-artifacts/mac-hub/twelve-cached-pnpm-ccbab141b6e1/compilation-handoff.html"
+type = "html"
+title = "Compile staged Mac Hub with verified cached pnpm"
+description = "Replacement compilation-only command. Rechecks the existing source and 1,068 cached pnpm files, then uses a fresh build stage. No source staging, tool installation, Corepack activation or service changes. Prepared and tested; not executed on the Mac."
+logical_id = "b8cffcd6-1305-48eb-9446-d6aeb6742b80"
+content_hash = "sha256:e67fea6aaf704c07c5566856281454cd1248a8865e1bc1924890a3d422b33e06"
+size = 110683
+mtime_ms = 1793928291802
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b8cffcd6-1305-48eb-9446-d6aeb6742b80/2fb189fa-7609-41d4-b12d-949a3641887d"
+storage_version_token = "1793928365577704"
+content_type = "text/html"

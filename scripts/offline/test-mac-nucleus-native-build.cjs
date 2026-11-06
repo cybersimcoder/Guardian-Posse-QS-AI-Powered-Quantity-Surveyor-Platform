@@ -209,3 +209,28 @@ test("actual delivered twelve-frontend stdin bundle stages then builds through m
   assert.equal(fakeProcess.exitCode, undefined);
   assert.ok(!output.join("\n").includes("do-not-forward"));
 });
+test("explicit cached-manager build uses staged source, checks cache before and after, and never falls back", t => {
+  const f = fixture(t, TWELVE_REVIEW.folder), checks = [];
+  f.manifest.managerSelection = "verified-home-corepack-10.26.1";
+  f.manifest.cachedManagerInventoryGzipBase64 = "synthetic-reference";
+  f.report.frontendCount = 12;
+  f.report.targets = Array.from({ length: 15 }, (_, i) => ({ id: `target-${i}`, status: "COMPILED_NOT_ACCEPTED" }));
+  const entry = path.join(f.home, ".cache/node/corepack/v1/pnpm/10.26.1/bin/pnpm.cjs");
+  f.verifyManager = args => {
+    checks.push(args); return { entry, filesVerified: 1068 };
+  };
+  const result = nativeBuild(f);
+  assert.equal(checks.length, 2); assert.equal(checks[0].inventoryGzipBase64, "synthetic-reference");
+  assert.equal(f.calls[0].at(-1), entry);
+  assert.equal(result.cachedManagerReverification, "PASS");
+  assert.equal(result.packageManagerSource, "VERIFIED_HOME_COREPACK_CACHE");
+  f.calls.length = 0;
+  f.verifyManager = () => { throw Error("CACHED_PNPM_FILE_MISMATCH"); };
+  assert.throws(() => nativeBuild(f), /CACHED_PNPM_FILE_MISMATCH/);
+  assert.equal(f.calls.length, 0);
+  assert.throws(() => build(f.manifest, { stageFirst: true }), /already-staged/);
+  const { command } = build(f.manifest);
+  assert.ok(command.includes("building.exports.nativeBuild("));
+  assert.ok(!command.includes("building.exports.stageAndBuild("));
+  assert.ok(render(f.manifest).includes("Do not rerun source staging"));
+});

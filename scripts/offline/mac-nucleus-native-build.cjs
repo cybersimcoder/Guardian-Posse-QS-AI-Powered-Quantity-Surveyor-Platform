@@ -1,12 +1,16 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const { validate, reviewFolder, stageSource, TWELVE_REVIEW } = require("./mac-nucleus-source-stage.cjs");
+const { verifyCachedPnpm } = require("./verify-cached-pnpm.cjs");
 function nativeBuild({ manifest, home = process.env.HOME, host = {
   platform: process.platform, arch: process.arch, node: Number(process.versions.node.split(".")[0]),
   uid: process.getuid?.(),
-}, inspect, invoke }) {
+}, inspect, invoke, verifyManager = verifyCachedPnpm }) {
   validate(manifest);
   const fail = code => { throw Object.assign(Error(code), { code }); };
+  const cached = manifest.managerSelection === "verified-home-corepack-10.26.1";
+  if (manifest.managerSelection !== undefined && !cached) fail("INVALID_MANAGER_SELECTION");
+  if (cached && reviewFolder(manifest) !== TWELVE_REVIEW.folder) fail("INVALID_MANAGER_SELECTION");
   if (host.platform !== "darwin" || host.arch !== "arm64" || host.node < 22 ||
       !Number.isInteger(host.uid) || host.uid === 0)
     fail("NATIVE_MAC_NODE22_USER_REQUIRED");
@@ -36,7 +40,13 @@ function nativeBuild({ manifest, home = process.env.HOME, host = {
   inspect ||= require(path.join(source, inspectorPath)).inspectSource;
   inspect(source, manifest.reviewCommit, home);
 
-  // Reuse the previously prepared private manager; no Corepack fallback/upgrade.
+  let pnpm, cacheVerification;
+  if (cached) {
+    cacheVerification = verifyManager({ home, uid: host.uid,
+      inventoryGzipBase64: manifest.cachedManagerInventoryGzipBase64 });
+    pnpm = cacheVerification.entry;
+  } else {
+  // Reuse the previously prepared private manager; no automatic cache fallback.
   const toolRoot = path.join(home, "GuardianPosseHub-governance-stage-pnpm10", "private-pnpm-10.26.1");
   let rootStat;
   try { rootStat = fs.lstatSync(toolRoot); } catch { fail("EXISTING_PRIVATE_PNPM_REQUIRED"); }
@@ -58,7 +68,8 @@ function nativeBuild({ manifest, home = process.env.HOME, host = {
   if (!names.has("package/bin/pnpm.cjs") || !names.has("package/package.json")) fail("PNPM_ENTRY_NOT_IN_INVENTORY");
   const pkg = JSON.parse(regular(toolRoot, "package/package.json"));
   if (pkg.name !== "pnpm" || pkg.version !== "10.26.1") fail("PNPM_VERSION_MISMATCH");
-  const pnpm = path.join(toolRoot, "package/bin/pnpm.cjs");
+  pnpm = path.join(toolRoot, "package/bin/pnpm.cjs");
+  }
   invoke ||= require(path.join(source, "scripts/offline/build-isolated-mac-hub.cjs")).main;
   function validStage(p) {
     if (typeof p !== "string" || path.dirname(p) !== home ||
@@ -87,6 +98,8 @@ function nativeBuild({ manifest, home = process.env.HOME, host = {
     for (const key of Object.keys(process.env)) delete process.env[key];
     Object.assign(process.env, saved);
   }
+  if (cached) verifyManager({ home, uid: host.uid,
+    inventoryGzipBase64: manifest.cachedManagerInventoryGzipBase64 });
   if (report.schema !== "gp.mac-hub.isolated-build.v1" || report.sourceCommit !== manifest.reviewCommit ||
       !["NATIVE_BUILD_FAILED", "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED"].includes(report.status) ||
       report.productionReady !== false || !validStage(report.stage)) fail("INVALID_NATIVE_BUILD_REPORT");
@@ -104,6 +117,9 @@ function nativeBuild({ manifest, home = process.env.HOME, host = {
     targets: (report.targets || []).map(t => ({ id: safeId(t.id), status: ["FAILED", "COMPILED_NOT_ACCEPTED"].includes(t.status) ? t.status : "UNKNOWN" })),
     artifactCount: Number.isSafeInteger(report.artifactCount) ? report.artifactCount : null,
     frontendCount: Number.isSafeInteger(report.frontendCount) ? report.frontendCount : null,
+    packageManagerSource: cached ? "VERIFIED_HOME_COREPACK_CACHE" : "RETAINED_INVENTORIED_MANAGER",
+    cachedManagerFilesVerified: cacheVerification?.filesVerified ?? null,
+    cachedManagerReverification: cached ? "PASS" : "NOT_APPLICABLE",
     artifactInventorySha256: /^[a-f0-9]{64}$/.test(report.artifactInventorySha256 || "") ? report.artifactInventorySha256 : null,
     signing: "NOT_PERFORMED_OR_VERIFIED", nativeAcceptance: "NOT_VERIFIED",
     buildProcessTermination: "NOT_INDEPENDENTLY_VERIFIED",

@@ -65,7 +65,44 @@ and the branch is not a signed release.**
 Only the separately authorized private review branch and source commit were
 published. No pull request, merge, release or Mac action was performed.
 
-## Prepared compilation supplement
+## Current compilation supplement: verified existing Corepack cache
+
+The operator's read-only result reports the staged-source receipt matches the
+intended pin, the historical private-manager folder is missing, and the home
+Corepack cache contains pnpm 10.26.1 metadata plus a CLI. Presence is not full
+tool qualification.
+
+Use the replacement supplement:
+`generated-artifacts/mac-hub/twelve-cached-pnpm-ccbab141b6e1/compilation-handoff.html`.
+It does not stage or fetch source again. Its command SHA-256 is
+`304c3ce2009ba7a6824cd363ca44fc5e4dd40b2b21f885200b433b7d6fdb3b81`.
+The published build-source commit/tree remain unchanged.
+
+The command explicitly selects
+`$HOME/.cache/node/corepack/v1/pnpm/10.26.1/bin/pnpm.cjs`; there is no automatic
+location search or fallback. Before invoking that CLI it checks the entire
+1,068-file payload against an inventory derived from the archive whose SHA-256
+is already pinned in the published recovery source. Changed, missing, additional,
+linked, foreign-owned and group/world-writable inputs fail closed. Only the
+root, regular, non-executed `.corepack` metadata marker is excluded from that
+inventory; the verifier does not read or trust it.
+
+All tool files are checked again after the build. These are point-in-time
+hash checks, not signatures or protection against concurrent same-user writes.
+No manager is installed, Corepack is not invoked, and the existing cache is
+not intentionally modified. The published builder creates only a fresh
+isolated build stage and compiler-temp sibling for this attempt; normal locked
+dependency downloads remain permitted within that build procedure.
+
+The maintained Node source/delivery gate passed 191 tests with no failures or
+skips. Additional disposable workspace checks verified the real official tool
+payload, direct CLI version and a real frozen offline install with suppressed
+hooks. The actual delivered bundle was checked through simulated Mac execution
+with real cached-file verification and mocked compilation; HTML copy/fallback
+and unsupported-host refusal also passed. None of these checks is a physical
+Mac build, a complete hosted CI result or native acceptance.
+
+## Historical private-manager supplement: do not rerun
 
 **Operator-returned refusal:** The prepared command returned
 `STOPPED / EXISTING_PRIVATE_PNPM_REQUIRED` on the Mac. This lookup precedes the
