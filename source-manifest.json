@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "f18f7fce253cc244656d8a6d3d041157cb4a0adb",
+  "workspaceCommit": "24fbd16d37432eb8e87e8df3b91d4a599ca7e186",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "0e7a78cd89de627cddcbda870739cabd67249e683416751617ebb74aad03a4f0",
+  "inventorySha256": "8f39eae7cb417c7a214064247128937885424bf3d72c688698d2b7c052f96c5d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -45273,6 +45273,66 @@
       "sha256": "1defff71ee476b5be0589a5de0521e3330a45b584d3552849865c84d231df8f4"
     },
     {
+      "path": "scripts/offline/api-component-control.mjs",
+      "mode": "100644",
+      "bytes": 4966,
+      "sha256": "fb2b80edbca0653875061b5020471029be0a6780a864cc9d0287f805fe10266a"
+    },
+    {
+      "path": "scripts/offline/api-component-supervisor.mjs",
+      "mode": "100644",
+      "bytes": 1050,
+      "sha256": "eef2f843057a854865cc80afcfbcbafb19db6d6838905b676aae41c1bbb8af71"
+    },
+    {
+      "path": "scripts/offline/api-component/controller.mjs",
+      "mode": "100644",
+      "bytes": 6069,
+      "sha256": "3bf4d76e977449175254e63860968212023e86d83943ef454df8320ac4fc537c"
+    },
+    {
+      "path": "scripts/offline/api-component/controller.test.mjs",
+      "mode": "100644",
+      "bytes": 9394,
+      "sha256": "37880d698bf152d62aefa48df0ae65b266619c96b396638848263d9868a96859"
+    },
+    {
+      "path": "scripts/offline/api-component/native.mjs",
+      "mode": "100644",
+      "bytes": 9443,
+      "sha256": "b3d0125f3bc365c04f9c5e4db61ff83ef0e5a51090e67e3ae3cc256e6baf8b47"
+    },
+    {
+      "path": "scripts/offline/api-component/native.test.mjs",
+      "mode": "100644",
+      "bytes": 8869,
+      "sha256": "ba2abe356e4b86c438db79a39f86d02f722503985202a4d17b17dfbe17fa77a1"
+    },
+    {
+      "path": "scripts/offline/api-component/protocol.mjs",
+      "mode": "100644",
+      "bytes": 1865,
+      "sha256": "20b249c194f882ed63ab1f3d4958773848bb69472b3fd1e3319209cf29beabb4"
+    },
+    {
+      "path": "scripts/offline/api-component/protocol.test.mjs",
+      "mode": "100644",
+      "bytes": 2950,
+      "sha256": "75ef97f28f9b16f73ae38357f4f31cafceafd44f297f64b1ef830ae2d1aafb8e"
+    },
+    {
+      "path": "scripts/offline/api-component/README.md",
+      "mode": "100644",
+      "bytes": 4998,
+      "sha256": "a980e38635ece85acaaeb1c6a2ded65f0426dab0854cc135b836c21160c03f63"
+    },
+    {
+      "path": "scripts/offline/api-component/server.mjs",
+      "mode": "100644",
+      "bytes": 4258,
+      "sha256": "ae9f59265432d5f28c873d65aa87c0c17c049c4f184b1dc55c8bf8d59bedf2c6"
+    },
+    {
       "path": "scripts/offline/apply-mac-hub-ui-repair.cjs",
       "mode": "100644",
       "bytes": 12617,
@@ -46325,8 +46385,8 @@
     {
       "path": "scripts/offline/mac-nucleus-production-installation.md",
       "mode": "100644",
-      "bytes": 14870,
-      "sha256": "8e23b2d71433a22428b6eb48d38d8706ecc485483c268c307aa593a90c24d3af"
+      "bytes": 15163,
+      "sha256": "478cac36a7053d37aac9d166f2aef984a3d8ab1f1396091023e394a0a72505b6"
     },
     {
       "path": "scripts/offline/mac-nucleus-publisher-readonly.cjs",
@@ -46703,8 +46763,8 @@
     {
       "path": "scripts/offline/production-repository/test-core.sh",
       "mode": "100644",
-      "bytes": 4082,
-      "sha256": "c175e9a5492e2ad973f6871829a607a7784da923d297c1b70f2663891edcefaf"
+      "bytes": 4238,
+      "sha256": "2ea020b16ba17b8659ff1c8b429362d1596d769db1273a9561b678fcacc739b8"
     },
     {
       "path": "scripts/offline/production-repository/verify-source.mjs",
@@ -46985,8 +47045,8 @@
     {
       "path": "scripts/offline/start.sh",
       "mode": "100755",
-      "bytes": 46906,
-      "sha256": "e39cc40dba22c6cedbea67fb2bef1611ad1bcaf9a98a874f701044d5a223e8b6"
+      "bytes": 47395,
+      "sha256": "d682838d0fb52ec441794f05113a7b8b7bff95a53568b44cada9e0d15847fdf9"
     },
     {
       "path": "scripts/offline/stop.sh",
