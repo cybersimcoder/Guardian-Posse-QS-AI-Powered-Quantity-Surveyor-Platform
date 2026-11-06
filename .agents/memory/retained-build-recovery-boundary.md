@@ -59,6 +59,9 @@ successful build.
 **Why:** Different retained builds can report identical counts while having
 different source pins, metadata preimages and output hashes. Reusing older
 bindings would test the wrong evidence.
+The operator also returned successful inventoried-output verification for a
+newly rebuilt candidate using its own source-pin metadata preimages, with
+unchanged source bodies and unlisted files explicitly left outside the result.
 
 **How to apply:** Derive preimages from the exact current source pin and bind
 only hashes actually returned for that stage. Unknown receipt/source-inventory

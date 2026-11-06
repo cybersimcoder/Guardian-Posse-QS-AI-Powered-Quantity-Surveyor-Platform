@@ -19,10 +19,11 @@ handoff. Frozen dependency installation and original-source reverification
 passed. The cached manager reports 1,068 files verified and post-build
 reverification `PASS`.
 
-The result reports 1,161 inventoried output files and inventory SHA-256
+The compilation result reports 1,161 inventoried output files and inventory SHA-256
 `b4b8ad32905b4b1916302edb7212a09c6719da8ed724cd2375184666b5c15945`.
-This document records an operator-returned summary, not an independent
-readback or recomputation of those output bytes.
+The subsequent operator-returned read-only result reports successful readback
+of all those inventoried files against the bound hash. The Agent has not
+directly accessed the physical Mac.
 
 `NOT_ACCEPTED` is the expected compilation-only disposition, not a compiler
 failure. Signing, native acceptance and independent build-process termination
@@ -34,7 +35,7 @@ launch, cutover, cleanup or release authority from this result.
 The preparation history below predates that returned Mac result. No physical
 Mac actions were executed by the Agent.
 
-### Prepared read-only output check
+### Completed operator-returned read-only output check
 
 The output-only supplement is
 `generated-artifacts/mac-hub/postbuild-v8Lsk5-output-readonly/verification-handoff.html`.
@@ -54,9 +55,22 @@ processes, services or devices.
 The maintained verifier's 21 source/delivery tests passed, including the actual
 embedded command with simulated native defaults and write-denying filesystem
 checks, plus unsupported-host refusal. HTML command roundtrip, clipboard and
-selection fallback passed. Preparation is complete; this check has not yet
-been run on the Mac. `INVENTORIED_OUTPUTS_VERIFIED` would be byte correspondence
+selection fallback passed.
+
+The operator subsequently returned `INVENTORIED_OUTPUTS_VERIFIED` for this
+exact source, stage and inventory hash, with 1,161 artifacts verified, six
+generated changes verified, and two timestamp-only changes verified.
+The check reports 122,820,660 bytes read, no writes, no subprocesses and no
+service restarts. This establishes the reported inventoried-byte correspondence
 only, not signing, source completeness, installation or runtime acceptance.
+
+Receipt binding remains `LOCAL_RECEIPT_ONLY`; source inventory metadata reports
+`LOCAL_RECEIPT_HASHES_VERIFIED` for 10,212 rows. Unchanged source bodies were
+not rehashed, source aliases were not checked, unlisted output/source files
+were not scanned, and dependency trees were not inspected. The original
+review checkout was not rechecked during this observation. Signing, native
+runtime acceptance and independent build-process termination remain unverified;
+`productionReady` remains false. No further Mac action follows automatically.
 
 ## Verified source identities
 
@@ -83,9 +97,9 @@ master and published to the review branch above. GitHub ref/commit/tree
 readback matched the local candidate. Master was not changed.
 
 **Use the published reconciled source identity, not live master or the
-unpublished workspace checkpoint. The compilation-only command is now prepared
-as a separate downloadable supplement. It has not been executed on the Mac,
-and the branch is not a signed release.**
+unpublished workspace checkpoint. The operator has returned completion and
+inventoried-output verification for the cached-manager supplement described
+above. The branch is not a signed release.**
 
 ## Source review completed; execution handoff remains separate
 
