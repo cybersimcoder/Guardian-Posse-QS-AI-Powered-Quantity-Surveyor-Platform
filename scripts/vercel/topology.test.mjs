@@ -64,8 +64,8 @@ test("reserved API prefixes precede application routes and the root catch-all is
   assert.deepEqual(config.rewrites.at(-1), {
     source: "/:path*", destination: { service: "guardian-qs", path: "/:path*" },
   });
-  assert.equal(config.rewrites.length, 21);
-  assert.equal(new Set(config.rewrites.map(r => r.source)).size, 21);
+  assert.equal(config.rewrites.length, 23);
+  assert.equal(new Set(config.rewrites.map(r => r.source)).size, 23);
 });
 
 function assertRootEntry(rewrites) {
@@ -101,8 +101,15 @@ test("root entry contract rejects shadowing by the generic catch-all", () => {
 });
 
 const explicitSiblingEntries = new Set([
+  "guardianposse-grid", "ai-governance-evidence", "forward-plan-engine", "guardian-crm",
+]);
+const explicitStaticServices = new Set([
   "guardianposse-grid", "ai-governance-evidence", "forward-plan-engine",
 ]);
+const staticFileMappings = [
+  { src: "^/assets/([A-Za-z0-9_-]+\\.[A-Za-z0-9._-]+)$", dest: "/assets/$1" },
+  { src: "^/favicon\\.svg$", dest: "/favicon.svg" },
+];
 function siblingEntryRules(service) {
   return [service.prefix.slice(0, -1), service.prefix].map(source => ({
     source, destination: { service: service.name, path: "/index.html" },
@@ -183,15 +190,20 @@ for (const service of map.services) {
         destination: { service: service.name, path: "/:path*" },
       }]);
     }
-    assert.equal(actual.routes.length, 6);
+    const hasStaticMappings = explicitStaticServices.has(service.name);
+    assert.equal(actual.routes.length, hasStaticMappings ? 8 : 6);
     assert.deepEqual(actual.routes[0], {
       src: "^/(?:api|api-server)(?:/.*)?$", status: 503,
     });
     assert.equal(actual.routes[1].status, 404);
-    assert.deepEqual(actual.routes[2], { handle: "filesystem" });
-    assert.deepEqual(actual.routes[3], { src: "^/assets(?:/.*)?$", status: 404 });
-    assert.deepEqual(actual.routes[4], { src: "^/.*\\.[^/]+$", status: 404 });
-    assert.deepEqual(actual.routes[5], { src: "^/(.*)$", dest: "/index.html" });
+    if (hasStaticMappings) assert.deepEqual(actual.routes.slice(2, 4), staticFileMappings);
+    const tail = actual.routes.slice(hasStaticMappings ? 4 : 2);
+    assert.deepEqual(tail, [
+      { handle: "filesystem" },
+      { src: "^/assets(?:/.*)?$", status: 404 },
+      { src: "^/.*\\.[^/]+$", status: 404 },
+      { src: "^/(.*)$", dest: "/index.html" },
+    ]);
     const deny = new RegExp(actual.routes[1].src);
     for (const forbidden of [
       "/.git/config", "/.env", "/.env.production", "/src/main.tsx",
@@ -236,6 +248,8 @@ for (const [pathname, expectedService, expectedLookup] of [
   ["/ai-governance-evidence/", "ai-governance-evidence", "/index.html"],
   ["/forward-plan-engine", "forward-plan-engine", "/index.html"],
   ["/forward-plan-engine/", "forward-plan-engine", "/index.html"],
+  ["/guardian-crm", "guardian-crm", "/index.html"],
+  ["/guardian-crm/", "guardian-crm", "/index.html"],
   ["/guardianposse-grid/pipeline", "guardianposse-grid", "/pipeline"],
   ["/guardianposse-grid/assets/example.js", "guardianposse-grid", "/assets/example.js"],
   ["/talent-scout/", "kojie-talent-scout", "/"],
@@ -266,6 +280,63 @@ test("documentary root lookup preserves the browser path rather than redirecting
     assert.notEqual(lookup(path).path, "/index.html", "reserved API is never the root HTML entry");
   }
 });
+
+// Source-contract model only: a direct static destination terminates selection.
+// The local existence set below is synthetic, not a Vercel filesystem emulator.
+function staticSelection(routes, pathname, exists) {
+  for (const rule of routes) {
+    if (rule.handle === "filesystem") {
+      if (exists.has(pathname)) return { kind: "file", path: pathname };
+      continue;
+    }
+    const pattern = new RegExp(rule.src);
+    if (!pattern.test(pathname)) continue;
+    if (rule.status) return { kind: "status", status: rule.status };
+    const destination = pathname.replace(pattern, rule.dest);
+    return exists.has(destination)
+      ? { kind: "file", path: destination }
+      : { kind: "status", status: 404 };
+  }
+}
+for (const service of map.services.filter(item => explicitStaticServices.has(item.name))) {
+  test(`${service.name}: direct asset and favicon mappings select only service-local files`, () => {
+    const routes = config.services[service.name].routes;
+    assert.deepEqual(routes.slice(2, 4), staticFileMappings);
+    const exists = new Set(["/assets/index-example.js", "/assets/index-example.css", "/favicon.svg"]);
+    for (const file of exists) {
+      const selected = lookup(service.prefix.slice(0, -1) + file);
+      assert.equal(selected.service, service.name);
+      assert.equal(selected.path, file);
+      assert.deepEqual(staticSelection(routes, selected.path, exists), { kind: "file", path: file });
+    }
+  });
+  test(`${service.name}: static selection never substitutes HTML for a missing asset`, () => {
+    const routes = config.services[service.name].routes;
+    const exists = new Set(["/index.html"]);
+    for (const pathname of ["/assets/absent.js", "/assets/absent.css", "/favicon.svg", "/assets/no-extension"]) {
+      assert.deepEqual(staticSelection(routes, pathname, exists), { kind: "status", status: 404 });
+    }
+  });
+  test(`${service.name}: static mapping rejects traversal, nested and nonliteral asset paths`, () => {
+    const pattern = new RegExp(staticFileMappings[0].src);
+    for (const pathname of ["/assets/../src/main.tsx", "/assets/%2e%2e/main.js",
+      "/assets/.env", "/assets/nested/chunk.js", "/assets/a.js/extra", "/assets//a.js"]) {
+      assert.equal(pattern.test(pathname), false);
+    }
+    // Literal source matching only; normalization/URL decoding requires deployed tests.
+  });
+  test(`${service.name}: static candidate preserves API/source denials and deep-link selection`, () => {
+    const routes = config.services[service.name].routes;
+    const exists = new Set(["/index.html", "/api/jobs", "/src/main.tsx", "/downloads/install.kit"]);
+    for (const pathname of ["/api", "/api/jobs", "/api-server/jobs"]) {
+      assert.deepEqual(staticSelection(routes, pathname, exists), { kind: "status", status: 503 });
+    }
+    for (const pathname of ["/src/main.tsx", "/downloads/install.kit", "/.env", "/vercel.json"]) {
+      assert.deepEqual(staticSelection(routes, pathname, exists), { kind: "status", status: 404 });
+    }
+    assert.deepEqual(staticSelection(routes, "/workspace", exists), { kind: "file", path: "/index.html" });
+  });
+}
 
 test("SPA fallback model does not turn missing assets or a withheld API into HTML success", () => {
   const routes = config.services["guardian-qs"].routes;

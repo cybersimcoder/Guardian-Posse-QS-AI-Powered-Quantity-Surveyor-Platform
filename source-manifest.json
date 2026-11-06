@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "be19a7e53212856ed3edd31f001cb5ed799d728e",
+  "workspaceCommit": "a2d1479ded1b37310d83eeb50c7c0234966fc827",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "8d60fc0d95be81a2d09f64f4d21d4b68b99b7b900d814425e28bdac0c34705fb",
+  "inventorySha256": "9cff0dadd1d50aeac3888765c7e607e74f442b9c270fcf7a1e85ec4214f04f8b",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -49547,8 +49547,8 @@
     {
       "path": "scripts/vercel/topology.test.mjs",
       "mode": "100644",
-      "bytes": 14368,
-      "sha256": "955a1ec54241454598a42507f81c15a4fa0a85c66e0aecbf2f6e649449b8aea6"
+      "bytes": 18042,
+      "sha256": "765191b562d452f7aeecebeba6eb54ed5af322d30e43f68eb43aec1674359103"
     },
     {
       "path": "scripts/wup/auto-sync-on-connect.sh",
@@ -49724,5 +49724,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Unpublished PR 55 sibling-entry routing candidate: explicit slash and no-slash entry lookups to index.html for guardianposse-grid, ai-governance-evidence and forward-plan-engine, with documentary topology regression definitions. Unsigned eligible-source inventory only; deployment configuration is fingerprinted separately under the existing export policy. No deployed sibling routing, authentication, worker, proof, release or production acceptance is established"
+  "changeScope": "Unpublished PR 55 static-asset routing candidate for guardianposse-grid, ai-governance-evidence and forward-plan-engine, plus guardian-crm entry routes and documentary source-contract definitions. Unsigned eligible-source inventory only; deployment configuration is fingerprinted separately under the existing export policy. Retained local output inspection does not establish current deployed asset identity or HTTP serving. No deployed routing, authentication, worker, proof, release or production acceptance is established"
 }

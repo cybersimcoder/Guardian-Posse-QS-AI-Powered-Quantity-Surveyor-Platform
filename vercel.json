@@ -23,6 +23,8 @@
       "routes": [
         { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
         { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "src": "^/assets/([A-Za-z0-9_-]+\\.[A-Za-z0-9._-]+)$", "dest": "/assets/$1" },
+        { "src": "^/favicon\\.svg$", "dest": "/favicon.svg" },
         { "handle": "filesystem" },
         { "src": "^/assets(?:/.*)?$", "status": 404 },
         { "src": "^/.*\\.[^/]+$", "status": 404 },
@@ -37,6 +39,8 @@
       "routes": [
         { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
         { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "src": "^/assets/([A-Za-z0-9_-]+\\.[A-Za-z0-9._-]+)$", "dest": "/assets/$1" },
+        { "src": "^/favicon\\.svg$", "dest": "/favicon.svg" },
         { "handle": "filesystem" },
         { "src": "^/assets(?:/.*)?$", "status": 404 },
         { "src": "^/.*\\.[^/]+$", "status": 404 },
@@ -51,6 +55,8 @@
       "routes": [
         { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
         { "src": "^/(?:\\.git|\\.env[^/]*|src|scripts|lib|formal|node_modules|downloads|field-toolkit|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$", "status": 404 },
+        { "src": "^/assets/([A-Za-z0-9_-]+\\.[A-Za-z0-9._-]+)$", "dest": "/assets/$1" },
+        { "src": "^/favicon\\.svg$", "dest": "/favicon.svg" },
         { "handle": "filesystem" },
         { "src": "^/assets(?:/.*)?$", "status": 404 },
         { "src": "^/.*\\.[^/]+$", "status": 404 },
@@ -183,6 +189,8 @@
     { "source": "/forward-plan-engine/", "destination": { "service": "forward-plan-engine", "path": "/index.html" } },
     { "source": "/forward-plan-engine/:path*", "destination": { "service": "forward-plan-engine", "path": "/:path*" } },
     { "source": "/sovereign-wl-composer/:path*", "destination": { "service": "sovereign-wl-composer", "path": "/:path*" } },
+    { "source": "/guardian-crm", "destination": { "service": "guardian-crm", "path": "/index.html" } },
+    { "source": "/guardian-crm/", "destination": { "service": "guardian-crm", "path": "/index.html" } },
     { "source": "/guardian-crm/:path*", "destination": { "service": "guardian-crm", "path": "/:path*" } },
     { "source": "/verified-legal-ai/:path*", "destination": { "service": "verified-legal-ai", "path": "/:path*" } },
     { "source": "/kojie-tools/:path*", "destination": { "service": "kojie-tools", "path": "/:path*" } },
