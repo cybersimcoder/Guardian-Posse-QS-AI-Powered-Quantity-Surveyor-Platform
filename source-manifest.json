@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "d3c7345f5c8b1166f2b1dc875cd8f632ea6b987b",
+  "workspaceCommit": "be19a7e53212856ed3edd31f001cb5ed799d728e",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "caa0a21223e1b65b91a1a3e86bd51438cbb476c41de55f5ec15d775fd6b04606",
+  "inventorySha256": "8d60fc0d95be81a2d09f64f4d21d4b68b99b7b900d814425e28bdac0c34705fb",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -49547,8 +49547,8 @@
     {
       "path": "scripts/vercel/topology.test.mjs",
       "mode": "100644",
-      "bytes": 10838,
-      "sha256": "d064270084b52f2182d7e61dfc8498ebea2f8ae351f613970f35f928c9c743ed"
+      "bytes": 14368,
+      "sha256": "955a1ec54241454598a42507f81c15a4fa0a85c66e0aecbf2f6e649449b8aea6"
     },
     {
       "path": "scripts/wup/auto-sync-on-connect.sh",
@@ -49724,5 +49724,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Unpublished PR 55 root-entry routing candidate: explicit Guardian QS root lookup to index.html and documentary topology regression definitions. Unsigned eligible-source inventory only; deployment configuration is fingerprinted separately under the existing export policy. No successful deployed routing, authentication, worker, proof, release or production acceptance is established"
+  "changeScope": "Unpublished PR 55 sibling-entry routing candidate: explicit slash and no-slash entry lookups to index.html for guardianposse-grid, ai-governance-evidence and forward-plan-engine, with documentary topology regression definitions. Unsigned eligible-source inventory only; deployment configuration is fingerprinted separately under the existing export policy. No deployed sibling routing, authentication, worker, proof, release or production acceptance is established"
 }

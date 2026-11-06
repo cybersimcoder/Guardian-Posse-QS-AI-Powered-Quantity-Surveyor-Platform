@@ -64,8 +64,8 @@ test("reserved API prefixes precede application routes and the root catch-all is
   assert.deepEqual(config.rewrites.at(-1), {
     source: "/:path*", destination: { service: "guardian-qs", path: "/:path*" },
   });
-  assert.equal(config.rewrites.length, 15);
-  assert.equal(new Set(config.rewrites.map(r => r.source)).size, 15);
+  assert.equal(config.rewrites.length, 21);
+  assert.equal(new Set(config.rewrites.map(r => r.source)).size, 21);
 });
 
 function assertRootEntry(rewrites) {
@@ -100,6 +100,69 @@ test("root entry contract rejects shadowing by the generic catch-all", () => {
   ]), /exact root entry must precede/);
 });
 
+const explicitSiblingEntries = new Set([
+  "guardianposse-grid", "ai-governance-evidence", "forward-plan-engine",
+]);
+function siblingEntryRules(service) {
+  return [service.prefix.slice(0, -1), service.prefix].map(source => ({
+    source, destination: { service: service.name, path: "/index.html" },
+  }));
+}
+function assertSiblingEntries(rewrites, service) {
+  const expected = siblingEntryRules(service);
+  const actual = rewrites.filter(rule => expected.some(entry => entry.source === rule.source));
+  assert.deepEqual(actual, expected, "both sibling entry forms must select their own index.html");
+  const wildcard = rewrites.findIndex(rule => rule.source === `${service.prefix}:path*`);
+  const catchAll = rewrites.findIndex(rule => rule.source === "/:path*");
+  assert.ok(wildcard >= 0 && catchAll > wildcard &&
+    actual.every(entry => rewrites.indexOf(entry) < wildcard),
+  "sibling entry forms must precede their wildcard and the root catch-all");
+}
+for (const service of map.services.filter(item => explicitSiblingEntries.has(item.name))) {
+  test(`${service.name}: both exact entry forms select the HTML asset first`, () => {
+    assertSiblingEntries(config.rewrites, service);
+  });
+  test(`${service.name}: entry contract rejects either missing slash variant`, () => {
+    for (const entry of siblingEntryRules(service)) {
+      assert.throws(() => assertSiblingEntries(
+        config.rewrites.filter(rule => rule.source !== entry.source), service),
+      /both sibling entry forms/);
+    }
+  });
+  test(`${service.name}: entry contract rejects implicit, cross-app and backend targets`, () => {
+    for (const entry of siblingEntryRules(service)) {
+      for (const destination of [
+        { service: service.name, path: "/" },
+        { service: "guardian-qs", path: "/index.html" },
+        { service: "api-server", path: "/index.html" },
+      ]) {
+        assert.throws(() => assertSiblingEntries(config.rewrites.map(rule =>
+          rule.source === entry.source ? { ...rule, destination } : rule), service),
+        /both sibling entry forms/);
+      }
+    }
+  });
+  test(`${service.name}: entry contract rejects wildcard shadowing`, () => {
+    const entries = siblingEntryRules(service);
+    const actual = config.rewrites.filter(rule => entries.some(entry => entry.source === rule.source));
+    assert.throws(() => assertSiblingEntries([
+      ...config.rewrites.filter(rule => !actual.includes(rule)), ...actual,
+    ], service), /must precede/);
+  });
+  test(`${service.name}: documentary asset, deep and reserved lookups remain unchanged`, () => {
+    for (const suffix of ["assets/example.js", "pipeline", "collect", "api/jobs", "src/main.tsx"]) {
+      const pathname = service.prefix + suffix;
+      assert.deepEqual(lookup(pathname), {
+        service: service.name, path: "/" + suffix, originalPath: pathname,
+      });
+    }
+    assert.deepEqual(lookup(service.prefix.slice(0, -1) + "-other/"), {
+      service: "guardian-qs", path: service.prefix.slice(0, -1) + "-other/",
+      originalPath: service.prefix.slice(0, -1) + "-other/",
+    });
+  });
+}
+
 for (const service of map.services) {
   test(`${service.name}: build root, prefix mapping and static-only route boundary`, () => {
     const actual = config.services[service.name];
@@ -114,7 +177,8 @@ for (const service of map.services) {
       "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true");
     if (service.prefix !== "/") {
       const matches = config.rewrites.filter(r => r.destination.service === service.name);
-      assert.deepEqual(matches, [{
+      assert.deepEqual(matches, [
+        ...(explicitSiblingEntries.has(service.name) ? siblingEntryRules(service) : []), {
         source: `${service.prefix}:path*`,
         destination: { service: service.name, path: "/:path*" },
       }]);
@@ -166,7 +230,12 @@ for (const [pathname, expectedService, expectedLookup] of [
   ["/", "guardian-qs", "/index.html"],
   ["/index.html", "guardian-qs", "/index.html"],
   ["/dashboard", "guardian-qs", "/dashboard"],
-  ["/guardianposse-grid", "guardianposse-grid", "/"],
+  ["/guardianposse-grid", "guardianposse-grid", "/index.html"],
+  ["/guardianposse-grid/", "guardianposse-grid", "/index.html"],
+  ["/ai-governance-evidence", "ai-governance-evidence", "/index.html"],
+  ["/ai-governance-evidence/", "ai-governance-evidence", "/index.html"],
+  ["/forward-plan-engine", "forward-plan-engine", "/index.html"],
+  ["/forward-plan-engine/", "forward-plan-engine", "/index.html"],
   ["/guardianposse-grid/pipeline", "guardianposse-grid", "/pipeline"],
   ["/guardianposse-grid/assets/example.js", "guardianposse-grid", "/assets/example.js"],
   ["/talent-scout/", "kojie-talent-scout", "/"],
