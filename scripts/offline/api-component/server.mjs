@@ -77,7 +77,8 @@ export async function serve(options) {
   try {
     record({ phase: "STARTING", generation: 0 });
     await controller.initialize();
-    record({ phase: "READY", generation: controller.generation });
+    record({ phase: "READY", generation: controller.generation,
+      current: controller.current, identity: controller.child.identity });
   } catch {
     console.error("API_COMPONENT_START_NOT_VERIFIED");
     // Keep the controller and any owned API group visible for diagnosis.

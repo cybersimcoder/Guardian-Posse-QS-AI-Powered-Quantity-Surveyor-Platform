@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "b88e5e1f6b1bbf1cf97fbe639dc6eab50dfe2b8f",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "ec06364448e764818c7b2fca2b32b5469c33b39b7c8946acd37a8c9b60f93fbe",
+  "inventorySha256": "768aa4cc3e37534e7ed741cb1c816815b94436e33288ef6f4162b9565296c49a",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -45311,8 +45311,8 @@
     {
       "path": "scripts/offline/api-component/server.mjs",
       "mode": "100644",
-      "bytes": 4186,
-      "sha256": "cf87597f14ea72362fc06168941c270fc68f2b95bc6db78d8b240d99609b1779"
+      "bytes": 4258,
+      "sha256": "ae9f59265432d5f28c873d65aa87c0c17c049c4f184b1dc55c8bf8d59bedf2c6"
     },
     {
       "path": "scripts/offline/apply-mac-hub-ui-repair.cjs",
