@@ -583,3 +583,20 @@ downtime.
 old Hub remains available. Correct stale inventories in a separately reviewed
 candidate, retain historical source and build evidence, and never delete the
 manifest, relax verification or patch the physical checkout to proceed.
+
+## Resume after state migration
+
+Once state migration has completed and installation has updated the destination
+configuration, preserve that destination and resume installation there rather
+than blindly repeating migration from the old Hub.
+
+**Why:** A dependency-tool lookup failure occurred after successful state copy
+and managed configuration updates. Repeating the original migration could
+conflict with the destination's now-intentionally-changed state.
+
+**How to apply:** Check the completed receipt and absence of a migration blocker,
+retain the exact source pin and dependency hooks-off policy, and review the
+installer's ordinary rerun behavior before omitting migration flags. In
+particular, refuse a resume that would reset custom codebook or SpiderClaw
+custody paths. Keep tool-lookup adjustments process-scoped; do not change global
+links or patch verified source merely to expose an already installed compiler.
