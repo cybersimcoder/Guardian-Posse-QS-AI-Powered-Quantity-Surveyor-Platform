@@ -3154,3 +3154,17 @@ mtime_ms = 1793975733349
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0759084b-2a8f-410c-8db3-c7850a4f0c3e/b8e9efaf-9809-453b-bb23-af6cb521372d"
 storage_version_token = "1793975739090576"
 content_type = "text/html"
+
+[[outputs]]
+id = "l294Q5TzTKT7Pha8N0sqg"
+uri = "file://generated-artifacts/mac-hub/listener-identity/listener-identity.html"
+type = "html"
+title = "Mac — read-only 8080 listener identity"
+description = "Numbered instructions and a self-contained copyable command. Observes executable class and coarse working-directory association without arguments, environments, configuration reads or service changes."
+logical_id = "b4c64f5c-1074-4345-8c40-97779999f680"
+content_hash = "sha256:8df8523ad26c5936bb7c5fb8520edbfa6e501b38e8b44b2462945a31e9446e17"
+size = 13405
+mtime_ms = 1793976079709
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b4c64f5c-1074-4345-8c40-97779999f680/5202be00-1577-40b7-9b22-2ee372c10497"
+storage_version_token = "1793976085218155"
+content_type = "text/html"

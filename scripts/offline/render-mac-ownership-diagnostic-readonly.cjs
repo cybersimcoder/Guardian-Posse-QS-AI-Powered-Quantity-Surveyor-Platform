@@ -2,8 +2,9 @@
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const sha = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 const escape = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-function build() {
-  const bytes = fs.readFileSync(path.join(__dirname, "mac-relay-path-diagnostic-readonly.cjs"));
+function build({ runtimeIdentity = false } = {}) {
+  const bytes = fs.readFileSync(path.join(__dirname, runtimeIdentity
+    ? "mac-listener-identity-readonly.cjs" : "mac-relay-path-diagnostic-readonly.cjs"));
   const digest = sha(bytes);
   const script = `const bytes=Buffer.from('${bytes.toString("base64")}','base64');
 if(require('node:crypto').createHash('sha256').update(bytes).digest('hex')!=='${digest}')
@@ -12,7 +13,8 @@ const item={exports:{}};
 new Function('require','module','exports',bytes.toString('utf8'))(require,item,item.exports);
 try{console.log(JSON.stringify(item.exports.collect()));process.exitCode=20;}
 catch{console.log(JSON.stringify({status:'STOPPED',reason:'OBSERVATION_FAILED',writesPerformed:false,productionReady:false}));process.exitCode=21;}`;
-  const command = `/usr/bin/env -u NODE_OPTIONS -u NODE_PATH node --input-type=commonjs <<'GP_MAC_OWNERSHIP_CHECK'\n${script}\nGP_MAC_OWNERSHIP_CHECK\n`;
+  const marker = runtimeIdentity ? "GP_MAC_LISTENER_IDENTITY" : "GP_MAC_OWNERSHIP_CHECK";
+  const command = `/usr/bin/env -u NODE_OPTIONS -u NODE_PATH node --input-type=commonjs <<'${marker}'\n${script}\n${marker}\n`;
   return { script, command, digest, commandSha256: sha(command) };
 }
 function render() {
