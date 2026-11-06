@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, lstatSync, readlinkSync, readdirSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -22,19 +22,61 @@ function fixture(t, withDelegate = true) {
   return { root, scripts, entry };
 }
 
-function macEnvironment(root) {
+function hostEnvironment(root, platform = "Darwin") {
   const bin = join(root, "bin");
   mkdirSync(bin);
-  writeFileSync(join(bin, "uname"), "#!/bin/sh\nprintf 'Darwin\\n'\n", { mode: 0o755 });
+  writeFileSync(join(bin, "uname"), `#!/bin/sh\nprintf '${platform}\\n'\n`, { mode: 0o755 });
   return { ...process.env, PATH: `${bin}:${process.env.PATH}` };
 }
-test("plain install on a fresh Mac selects every Hub platform with no special flag", t => {
-  const { root, entry } = fixture(t);
-  const out = execFileSync("bash", [entry, "--port", "18080", "--strict-offline"],
-    { encoding: "utf8", env: macEnvironment(root) });
-  assert.deepEqual(out.trim().split("\n").slice(1),
-    ["--full-platforms", "--port", "18080", "--strict-offline"]);
-});
+const macEnvironment = root => hostEnvironment(root);
+
+// Exercise the maintained dispatcher with real arguments, but never permit a
+// regression to enter generic host setup. This fixture-only tripwire is after
+// dispatch, not an invalid parser argument that could mask the missing guard.
+function dispatchFixture(t, withDelegate = true) {
+  const f = fixture(t, withDelegate);
+  const boundary = "# FULL_HUB_DISPATCH_END\n";
+  const source = readFileSync(f.entry, "utf8");
+  assert.equal(source.split(boundary).length, 2);
+  writeFileSync(f.entry, source.replace(boundary,
+    `${boundary}printf '%s\\n' 'GENERIC_DISPATCH_REACHED'\nexit 73\n`));
+  return f;
+}
+
+const retainedStates = [".env.offline", "hub-info.env", ".guardian-posse", ".nucleus", ".spiderclaw"];
+function addRetainedState(root, state, kind) {
+  const marker = join(root, state);
+  const target = join(root, "retained-target");
+  if (kind === "file") writeFileSync(marker, "retained fixture");
+  else if (kind === "directory") {
+    mkdirSync(marker);
+    writeFileSync(join(marker, "retained.txt"), "retained fixture");
+  } else {
+    if (kind === "symlink") writeFileSync(target, "retained target");
+    symlinkSync(target, marker);
+  }
+  return () => {
+    const stat = lstatSync(marker);
+    return {
+      mode: stat.mode,
+      inode: stat.ino,
+      value: stat.isSymbolicLink() ? readlinkSync(marker)
+        : stat.isDirectory() ? readdirSync(marker).map(name => [name, readFileSync(join(marker, name), "utf8")])
+        : readFileSync(marker, "utf8"),
+      target: kind === "symlink" ? readFileSync(target, "utf8") : undefined,
+    };
+  };
+}
+
+for (const args of [[], ["--port", "18080", "--strict-offline"]]) {
+  test(`fresh Mac delegates once with actual arguments ${JSON.stringify(args)}`, t => {
+    const { root, entry } = dispatchFixture(t);
+    const out = execFileSync("bash", [entry, ...args],
+      { encoding: "utf8", env: macEnvironment(root), timeout: 5000 });
+    assert.deepEqual(out.trim().split("\n").slice(1), ["--full-platforms", ...args]);
+    assert.doesNotMatch(out, /GENERIC_DISPATCH_REACHED/);
+  });
+}
 test("fresh Mac help remains read-only and does not delegate", t => {
   const { root, entry } = fixture(t);
   const out = execFileSync("bash", [entry, "--help"],
@@ -47,43 +89,77 @@ test("plain fresh Mac install refuses an incomplete delegate instead of generic 
   assert.equal(out.status, 1);
   assert.match(out.stderr, /complete source checkout/);
 });
-test("retained Hub state is never inferred to be a fresh Mac installation", t => {
-  for (const state of [".env.offline", "hub-info.env", ".guardian-posse", ".nucleus", ".spiderclaw"]) {
-    const { root, entry } = fixture(t);
-    writeFileSync(join(root, state), "retained fixture");
-    const out = spawnSync("bash", [entry],
-      { encoding: "utf8", env: macEnvironment(root) });
-    assert.equal(out.status, 1);
-    assert.match(out.stderr, /Retained Mac Hub state detected/);
-    assert.match(out.stderr, /will not fall back to generic installation/);
-    assert.match(out.stderr, /approved --full-hub migration/);
-    assert.doesNotMatch(out.stdout, /delegating/);
-    assert.doesNotMatch(out.stdout, /Installing|PostgreSQL|Ollama/);
-    assert.equal(readFileSync(join(root, state), "utf8"), "retained fixture");
+for (const state of retainedStates) {
+  for (const kind of ["file", "directory", "symlink", "dangling-symlink"]) {
+    for (const args of [[], ["--port", "18080"], ["--strict-offline"]]) {
+      test(`retained ${state} ${kind} refuses actual default dispatch ${JSON.stringify(args)}`, t => {
+        const { root, entry } = dispatchFixture(t);
+        const snapshot = addRetainedState(root, state, kind);
+        const before = snapshot();
+        const out = spawnSync("bash", [entry, ...args],
+          { encoding: "utf8", env: macEnvironment(root), timeout: 5000 });
+        assert.equal(out.error, undefined);
+        assert.equal(out.status, 1);
+        assert.match(out.stderr, /Retained Mac Hub state detected in this checkout/);
+        assert.match(out.stderr, /will not fall back to generic installation/);
+        assert.match(out.stderr, /approved --full-hub migration/);
+        assert.doesNotMatch(out.stdout, /GENERIC_DISPATCH_REACHED|delegating|Installing|PostgreSQL|Ollama/);
+        assert.deepEqual(snapshot(), before);
+      });
+    }
   }
+}
+
+for (const flag of ["--repair", "--update-url"]) {
+  test(`retained Mac routes actual ${flag} to the existing generic maintenance boundary`, t => {
+    const { root, entry } = dispatchFixture(t);
+    const snapshot = addRetainedState(root, ".env.offline", "file"), before = snapshot();
+    const out = spawnSync("bash", [entry, flag],
+      { encoding: "utf8", env: macEnvironment(root), timeout: 5000 });
+    assert.equal(out.error, undefined);
+    assert.equal(out.status, 73);
+    assert.match(out.stdout, /GENERIC_DISPATCH_REACHED/);
+    assert.doesNotMatch(out.stderr, /Retained Mac Hub state detected/);
+    assert.doesNotMatch(out.stdout, /delegating/);
+    assert.deepEqual(snapshot(), before);
+  });
+}
+
+test("retained Mac help remains read-only with real arguments", t => {
+  const { root, entry } = fixture(t);
+  const snapshot = addRetainedState(root, ".env.offline", "file"), before = snapshot();
+  const out = execFileSync("bash", [entry, "--help"],
+    { encoding: "utf8", env: macEnvironment(root), timeout: 5000 });
+  assert.match(out, /--repair/);
+  assert.doesNotMatch(out, /delegating/);
+  assert.deepEqual(snapshot(), before);
 });
 
-test("retained Mac state preserves explicit generic repair dispatch", t => {
-  const { root, entry } = fixture(t);
-  writeFileSync(join(root, ".env.offline"), "retained fixture");
-  // Invalid arguments stop before repair or host commands; only dispatch is exercised.
-  const out = spawnSync("bash", [entry, "--repair", "--invalid-test-option"],
-    { encoding: "utf8", env: macEnvironment(root) });
-  assert.equal(out.status, 1);
-  assert.match(out.stderr, /unknown option/);
+test("retained Linux checkout retains generic dispatch rather than the Mac refusal", t => {
+  const { root, entry } = dispatchFixture(t);
+  const snapshot = addRetainedState(root, ".env.offline", "file"), before = snapshot();
+  const out = spawnSync("bash", [entry],
+    { encoding: "utf8", env: hostEnvironment(root, "Linux"), timeout: 5000 });
+  assert.equal(out.error, undefined);
+  assert.equal(out.status, 73);
+  assert.match(out.stdout, /GENERIC_DISPATCH_REACHED/);
   assert.doesNotMatch(out.stderr, /Retained Mac Hub state detected/);
-  assert.doesNotMatch(out.stdout, /delegating/);
-  assert.equal(readFileSync(join(root, ".env.offline"), "utf8"), "retained fixture");
+  assert.deepEqual(snapshot(), before);
 });
 
-test("retained Mac state permits the explicit full-Hub selector without inferring freshness", t => {
-  const { root, entry } = fixture(t);
-  writeFileSync(join(root, ".env.offline"), "retained fixture");
-  const out = execFileSync("bash", [entry, "--full-hub", "--help"],
-    { encoding: "utf8", env: macEnvironment(root) });
-  assert.deepEqual(out.trim().split("\n").slice(1), ["--full-platforms", "--help"]);
-  assert.equal(readFileSync(join(root, ".env.offline"), "utf8"), "retained fixture");
-});
+for (const selector of ["--full-hub", "--full-platforms"]) {
+  for (const suffix of [[], ["--help"]]) {
+    test(`retained Mac permits explicit delegation ${selector} ${suffix.join(" ")} without inferring freshness`, t => {
+      const { root, entry } = dispatchFixture(t);
+      const snapshot = addRetainedState(root, ".env.offline", "file"), before = snapshot();
+      const out = execFileSync("bash", [entry, selector, ...suffix],
+        { encoding: "utf8", env: macEnvironment(root), timeout: 5000 });
+      assert.deepEqual(out.trim().split("\n").slice(1), ["--full-platforms", ...suffix]);
+      assert.doesNotMatch(out, /GENERIC_DISPATCH_REACHED/);
+      assert.deepEqual(snapshot(), before);
+    });
+  }
+}
 
 test("full-Hub selector delegates once and preserves Mac options", t => {
   const { entry } = fixture(t);

@@ -158,9 +158,14 @@ fully unloaded and configured ports clear. Do not uninstall the old program.
 
 ### 4. Install once through the normal entry point
 
-On a Mac containing retained Hub state, plain `install.sh` stops instead of
-silently choosing the generic installer. Use the approved existing-Hub migration
-path below; explicit `--repair`/`--update-url` are separate maintenance actions.
+On macOS, retained Hub markers in the selected checkout make plain `install.sh`
+stop instead of silently choosing the generic installer. The checked markers are
+`.env.offline`, `hub-info.env`, `.guardian-posse`, `.nucleus`, and `.spiderclaw`;
+files, directories, and links (including dangling links) count as retained state.
+This check is not computer-wide discovery: absence of these markers does not
+prove the Mac has no other working Hub. Use the approved existing-Hub migration
+path below; explicit `--repair`/`--update-url` retain their maintenance dispatch
+and are not a substitute for migration approval.
 A new clone does not change the root served by an existing job or gateway.
 If the Hub still looks old, first identify the browser URL, active service root
 and delivered UI before deciding whether source, build or routing needs repair.
@@ -495,6 +500,17 @@ The release build and its integrity gate remain required for actual release
 media. Starting the source candidate does not establish signatures, Mac
 notarization, native acceptance or recovered Pi owner bindings.
 
+For separate build-only qualification, the isolated Mac builder keeps its source
+and outputs in the private stage but allocates a short, owned mode-0700 temporary
+sibling inside the approved build parent. It records that path in the build
+receipt and retains it; it does not inherit the operator's `TMPDIR`. This avoids
+`tsx` IPC socket paths exceeding macOS's 104-byte Unix-socket pathname bound.
+An overlong approved parent is an explicit refusal, not permission to use shared
+temporary storage, move an occupied stage or change global tools. Preserve failed
+receipts and completed outputs. Compiler-phase failures cannot use the
+dependency-install-only resume procedure, and a corrected workspace helper does
+not update an already pinned Mac source checkout.
+
 Clone the reviewed runnable canonical `master` into a new unoccupied Home folder only **after**
 its source promotion is verified. A metadata-only bootstrap `main` is not a
 runnable installer; a review branch being staged does
@@ -517,7 +533,7 @@ than overwriting, renaming or deleting it automatically.
    Do not copy cloud credentials or run the installer while staging source.
 3. **Qualify the whole Hub.** Run the maintained source gates and native
    qualified-toolchain build. Production-baseline installation requires all
-   eleven Hub web platforms and overrides inherited `CORE_ONLY=1`. Missing
+   twelve Hub frontends (including the BFS reference deck) and overrides inherited `CORE_ONLY=1`. Missing
    source is an explicit stop, not permission to omit an Apps destination.
 4. **Verify the release and recovery.** Require independently trusted release
    signatures and the target architecture. Inventory the actual working Hub,

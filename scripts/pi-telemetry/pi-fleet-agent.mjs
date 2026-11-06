@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import * as piTelemetryOS from "node:os";
 /**
  * Signed GP Pi telemetry agent.  The private key and pending receipts never
  * leave the node; retries replay the exact receipt bytes accepted by signing.
@@ -762,6 +763,62 @@ async function acquireSendLock() {
     }
   }
 }
+/** NC2-LZ77-v2 binary wire encoder. Drift-tested against the SDK implementation.
+ * Runs in the source agent, never in a Hub proxy or browser. Small/incompressible
+ * inputs retain an explicit raw-passthrough strategy; savings may be negative.
+ */
+export function encodePiTelemetryBytes(src) {
+  if (!Buffer.isBuffer(src) || !src.length || src.length > 262144) throw Error("pi_telemetry_input_bound");
+  const head = new Int32Array(65536).fill(-1), chain = new Int32Array(src.length).fill(-1), out = [];
+  const index = i => (((src[i] * 2654435761) ^ (src[i+1] * 2246822519) ^ (src[i+2] * 3266489917)) >>> 0) & 65535;
+  let i = 0;
+  while (i < src.length) {
+    let length = 0, offset = 0;
+    if (i + 2 < src.length) {
+      const h = index(i); let pos = head[h], hops = 0;
+      while (pos >= 0 && i-pos <= 32768 && hops++ < 32) {
+        let n = 0;
+        while (n < Math.min(255, src.length-i) && src[pos+n] === src[i+n]) n++;
+        if (n > length) { length = n; offset = i-pos; }
+        pos = chain[pos];
+      }
+      chain[i] = head[h]; head[h] = i;
+    }
+    if (length >= 3) {
+      out.push(254, offset >> 8, offset & 255, length);
+      for (let k=1; k<length && i+k+2<src.length; k++) {
+        const h = index(i+k); chain[i+k] = head[h]; head[h] = i+k;
+      }
+      i += length;
+    } else {
+      if (src[i] === 254) out.push(254, 0, 0); else out.push(src[i]);
+      i++;
+    }
+  }
+  return out.length >= src.length ? { strategy: "raw-passthrough", bytes: Buffer.from(src) }
+    : { strategy: "packed", bytes: Buffer.from(out) };
+}
+
+export function compressPiOwnTelemetry(payload) {
+  if (payload.role !== "sovereign") throw Error("sovereign_pi_telemetry_required");
+  // Survey/instrument data is not host telemetry and retains its separate
+  // existing approval/custody path. Never substitute Mac or caller-supplied data.
+  const { calculatorMeasurements, ...ownTelemetry } = payload;
+  const input = Buffer.from(canonicalJson(ownTelemetry), "utf8");
+  const encoded = encodePiTelemetryBytes(input);
+  return {
+    role: payload.role, label: payload.label, health: payload.health,
+    ...(calculatorMeasurements ? { calculatorMeasurements } : {}),
+    nucleusTelemetry: {
+      schema: "gp.pi1.telemetry.nc2.v1", profile: "nc2-lz77-v2-binary",
+      encoder: "source-node", strategy: encoded.strategy, originalBytes: input.length,
+      originalSha256: crypto.createHash("sha256").update(input).digest("hex"),
+      encodedSha256: crypto.createHash("sha256").update(encoded.bytes).digest("hex"),
+      packed: encoded.bytes.toString("base64"),
+    },
+  };
+}
+
 function makeReceipt(c, id, state, payload) {
   const r = { formatVersion: 1, nodeId: c.nodeId, keyId: c.keyId, algorithm: "Ed25519",
     epochSeq: state.epochSeq + 1, issuedAt: new Date().toISOString(), payload,
@@ -781,6 +838,7 @@ async function sendOnceWithLock(payload) {
   const c = cfg(), id = identity(); if (!c.enrolled || !c.keyId) throw new Error("agent is not enrolled");
   safeDir(spool);
   const state = fs.existsSync(stateFile) ? JSON.parse(readProtected(stateFile)) : { epochSeq: 0, receiptHash: "GENESIS" };
+  const ownObservation = payload === undefined;
   payload ??= { role: c.role, label: c.label, health: "ok",
     networkGovernance: networkGovernanceObservation,
     ...(c.homeId ? { homeId: c.homeId } : {}),
@@ -788,6 +846,16 @@ async function sendOnceWithLock(payload) {
       ...(c.includeHostDiagnostics === true ? readHostDiagnostics() : { hostDiagnosticsStatus: "disabled" }),
       ...pendingMarssimSurvey(state.lastSurveyDigest),
     } : {}) };
+  if (ownObservation && c.role === "sovereign") {
+    if (process.platform !== "linux") throw Error("pi1_linux_source_required_no_mac_payload_forwarding");
+    payload.sourceNodeObservation = {
+      schema: "gp.pi1.agent-host-observation.v1",
+      source: "agent-host-os-observation", observedAt: new Date().toISOString(),
+      platform: process.platform, arch: process.arch,
+      uptimeSeconds: piTelemetryOS.uptime(), loadAverage: piTelemetryOS.loadavg(),
+      totalMemoryBytes: piTelemetryOS.totalmem(), freeMemoryBytes: piTelemetryOS.freemem(),
+    };
+  }
   // Replays send the exact bytes fsynced before the first network attempt.
   const queued = fs.readdirSync(spool).filter(name => /^\d+\.json$/.test(name)).sort()[0];
   let file;
@@ -804,7 +872,10 @@ async function sendOnceWithLock(payload) {
     }
   } else {
     assertSpoolCapacity(spool);
-    receipt = makeReceipt(c, id, state, payload);
+    // Compress every new Pi 1 self-observation before signing. Existing queued
+    // bytes replay unchanged. Pi 2 and explicit callers retain their own paths.
+    receipt = makeReceipt(c, id, state, ownObservation && c.role === "sovereign"
+      ? compressPiOwnTelemetry(payload) : payload);
     receiptBytes = `${JSON.stringify(receipt)}\n`;
     assertSpoolCapacity(spool, Buffer.byteLength(receiptBytes));
     file = path.join(spool, `${String(receipt.epochSeq).padStart(20, "0")}.json`);
@@ -825,12 +896,30 @@ async function sendOnceWithLock(payload) {
         !Number.isFinite(issuedAt) || !Number.isFinite(verifiedAt)) {
       throw new Error("server did not confirm this signed receipt");
     }
+    const compression = receipt.payload.nucleusTelemetry;
+    if (compression && (result.receipt?.nucleusCompression?.status !== "verified-lossless" ||
+        result.receipt.nucleusCompression.profile !== compression.profile ||
+        result.receipt.nucleusCompression.encoderNodeId !== receipt.nodeId ||
+        result.receipt.nucleusCompression.originalSha256 !== compression.originalSha256 ||
+        result.receipt.nucleusCompression.restoredSha256 !== compression.originalSha256 ||
+        result.receipt.nucleusCompression.decoderPlatform !== "darwin" ||
+        result.receipt.nucleusCompression.decoderArch !== "arm64")) {
+      throw new Error("Mac Hub did not confirm exact restoration of this Pi 1 telemetry");
+    }
     const hash = verification.receiptHash;
     atomic(stateFile, JSON.stringify({
       epochSeq: receipt.epochSeq,
       receiptHash: hash,
       lastSurveyDigest: receipt.payload.calculatorMeasurements?.source?.sha256 ?? state.lastSurveyDigest ?? null,
       lastAcceptedHeartbeat: {
+        // Retain only bounded fields constructed here, not arbitrary Hub text.
+        nucleusCompression: compression ? {
+          status: "verified-lossless", profile: compression.profile,
+          encoderNodeId: receipt.nodeId, originalSha256: compression.originalSha256,
+          restoredSha256: compression.originalSha256, originalBytes: compression.originalBytes,
+          decoderPlatform: "darwin", decoderArch: "arm64",
+          evidenceScope: "Hub-reported-restoration-not-independent-hardware-attestation-or-governance-acceptance",
+        } : null,
         nodeId: receipt.nodeId,
         keyId: receipt.keyId,
         issuedAt: receipt.issuedAt,
