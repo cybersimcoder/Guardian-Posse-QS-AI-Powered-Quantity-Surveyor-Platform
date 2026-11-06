@@ -2,7 +2,7 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os"), crypto = require("node:crypto");
 const { nativeBuild, stageAndBuild } = require("./mac-nucleus-native-build.cjs");
-const { REPOSITORY, BUILDER, INSPECTOR } = require("./mac-nucleus-source-stage.cjs");
+const { REPOSITORY, BUILDER, INSPECTOR, TWELVE_REVIEW, TWELVE_PLAN_INPUTS } = require("./mac-nucleus-source-stage.cjs");
 const { build, render } = require("./build-mac-nucleus-native-build-command.cjs");
 const hash = b => crypto.createHash("sha256").update(b).digest("hex");
 function fixture(t, reviewFolder = "GuardianPosseHub-codec-review") {
@@ -22,6 +22,14 @@ function fixture(t, reviewFolder = "GuardianPosseHub-codec-review") {
     reviewCommit: "a".repeat(40), reviewTree: "b".repeat(40),
     files: [BUILDER, INSPECTOR].map(p => ({ path: p, mode: "100644", sha256: hash(bytes) })) };
   for (const f of manifest.files) write(source, f.path, bytes);
+  if (reviewFolder === TWELVE_REVIEW.folder) {
+    Object.assign(manifest, { reviewCommit: TWELVE_REVIEW.commit,
+      reviewTree: TWELVE_REVIEW.tree, reviewBranch: TWELVE_REVIEW.branch });
+    for (const p of TWELVE_PLAN_INPUTS.filter(p => !manifest.files.some(f => f.path === p))) {
+      manifest.files.push({ path: p, mode: "100644", sha256: hash(bytes) });
+      write(source, p, bytes);
+    }
+  }
   const tools = path.join(home, "GuardianPosseHub-governance-stage-pnpm10/private-pnpm-10.26.1");
   const cli = Buffer.from("// synthetic CLI; never executed\n"), pkg = Buffer.from(JSON.stringify({ name: "pnpm", version: "10.26.1" }));
   write(tools, "package/bin/pnpm.cjs", cli); write(tools, "package/package.json", pkg);
@@ -137,4 +145,67 @@ test("combined command binds the new folder, remains self-contained and never si
     assert.equal(stopped.reason, "NATIVE_MAC_NODE22_USER_REQUIRED");
     assert.equal(stopped.productionReady, false);
   }
+});
+test("twelve-frontend completion requires twelve frontends and fifteen compiled targets", t => {
+  const f = fixture(t, TWELVE_REVIEW.folder);
+  f.report.frontendCount = 12;
+  f.report.targets = Array.from({ length: 15 }, (_, i) => ({ id: `target-${i}`, status: "COMPILED_NOT_ACCEPTED" }));
+  assert.equal(nativeBuild(f).frontendCount, 12);
+  for (const count of [undefined, 11, 13]) {
+    f.report.frontendCount = count;
+    assert.throws(() => nativeBuild(f), /INCOMPLETE_TWELVE_FRONTEND_BUILD/);
+  }
+  f.report.frontendCount = 12;
+  f.report.targets[0].status = "FAILED";
+  assert.throws(() => nativeBuild(f), /INCOMPLETE_TWELVE_FRONTEND_BUILD/);
+  f.report.status = "NATIVE_BUILD_FAILED";
+  assert.equal(nativeBuild(f).status, "NATIVE_BUILD_FAILED");
+});
+test("actual delivered twelve-frontend stdin bundle stages then builds through mocked native effects", t => {
+  const f = fixture(t, TWELVE_REVIEW.folder), calls = [], output = [];
+  fs.rmSync(f.source, { recursive: true });
+  t.mock.method(fs, "statfsSync", () => ({ bavail: 20 * 1024 ** 3, bsize: 1 }));
+  f.report.frontendCount = 12;
+  f.report.targets = Array.from({ length: 15 }, (_, i) => ({ id: `target-${i}`, status: "COMPILED_NOT_ACCEPTED" }));
+  const fakeProcess = { platform: "darwin", arch: "arm64", versions: { node: "22.23.1" },
+    getuid: () => f.host.uid, execPath: process.execPath, umask() {},
+    env: { HOME: f.home, PATH: process.env.PATH, GP_SYNTHETIC_DELIVERY_SECRET: "do-not-forward" } };
+  const spawnSync = (cmd, args) => {
+    let stdout = "";
+    if (cmd !== "git") {
+      calls.push("plan");
+      stdout = JSON.stringify({ status: "PLAN_ONLY", sourceCommit: f.manifest.reviewCommit,
+        products: Array.from({ length: 12 }, (_, i) => ({
+          dir: i ? `synthetic-${i}` : "bfs-recruiter-guide-reference",
+          basePath: i ? `/synthetic-${i}/` : "/bfs-recruiter-guide-reference/" })),
+        writes: false, packageManagerInvoked: false, productionReady: false });
+    } else if (args.includes("ls-remote")) {
+      calls.push("preflight");
+      stdout = `${TWELVE_REVIEW.commit}\trefs/heads/${TWELVE_REVIEW.branch}\n`;
+    } else if (args.includes("init")) fs.mkdirSync(path.join(f.source, ".git"));
+    else if (args.includes("checkout")) {
+      for (const row of f.manifest.files) f.write(f.source, row.path, Buffer.from("synthetic source\n"));
+    } else if (args.includes("rev-parse")) stdout = args.at(-1) === "HEAD" ? TWELVE_REVIEW.commit : TWELVE_REVIEW.tree;
+    return { status: 0, stdout: Buffer.from(stdout) };
+  };
+  const controlledRequire = name => {
+    if (name === "node:child_process") return { spawnSync };
+    if (name === path.join(f.source, INSPECTOR)) return { inspectSource: f.inspect };
+    if (name === path.join(f.source, BUILDER)) return { main: args => {
+      calls.push("compile"); assert.ok(args.includes("--build"));
+      assert.equal(fakeProcess.env.GP_SYNTHETIC_DELIVERY_SECRET, undefined);
+      return f.report;
+    } };
+    return require(name);
+  };
+  const { command } = build(f.manifest, { stageFirst: true });
+  const js = command.slice(command.indexOf("\n") + 1, command.lastIndexOf("GP_NUCLEUS_ISOLATED_BUILD"));
+  require("node:vm").runInNewContext(js, { require: controlledRequire, process: fakeProcess,
+    console: { log: s => output.push(s) } }, { timeout: 10000 });
+  assert.deepEqual(calls, ["preflight", "plan", "compile"]);
+  const result = JSON.parse(output.at(-1));
+  assert.equal(result.frontendCount, 12); assert.equal(result.targets.length, 15);
+  assert.equal(result.productionReady, false); assert.equal(result.runtimeStart, "NOT_REQUESTED");
+  assert.equal(fakeProcess.exitCode, undefined);
+  assert.ok(!output.join("\n").includes("do-not-forward"));
 });

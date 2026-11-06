@@ -1,6 +1,6 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
-const { validate, reviewFolder, stageSource } = require("./mac-nucleus-source-stage.cjs");
+const { validate, reviewFolder, stageSource, TWELVE_REVIEW } = require("./mac-nucleus-source-stage.cjs");
 function nativeBuild({ manifest, home = process.env.HOME, host = {
   platform: process.platform, arch: process.arch, node: Number(process.versions.node.split(".")[0]),
   uid: process.getuid?.(),
@@ -90,6 +90,11 @@ function nativeBuild({ manifest, home = process.env.HOME, host = {
   if (report.schema !== "gp.mac-hub.isolated-build.v1" || report.sourceCommit !== manifest.reviewCommit ||
       !["NATIVE_BUILD_FAILED", "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED"].includes(report.status) ||
       report.productionReady !== false || !validStage(report.stage)) fail("INVALID_NATIVE_BUILD_REPORT");
+  if (reviewFolder(manifest) === TWELVE_REVIEW.folder &&
+      report.status === "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED" &&
+      (report.frontendCount !== 12 || report.targets?.length !== 15 ||
+       report.targets.some(t => t.status !== "COMPILED_NOT_ACCEPTED")))
+    fail("INCOMPLETE_TWELVE_FRONTEND_BUILD");
   const safeId = s => typeof s === "string" && /^[A-Za-z0-9_-]{1,100}$/.test(s) ? s : "UNCLASSIFIED";
   return { schema: "gp.mac-nucleus.native-build-summary.v1", status: report.status,
     sourceCommit: report.sourceCommit, stageFolder: path.basename(report.stage),
@@ -98,6 +103,7 @@ function nativeBuild({ manifest, home = process.env.HOME, host = {
     steps: (report.steps || []).map(s => ({ id: safeId(s.id), status: ["PASS", "FAILED", "RUNNING"].includes(s.status) ? s.status : "UNKNOWN" })),
     targets: (report.targets || []).map(t => ({ id: safeId(t.id), status: ["FAILED", "COMPILED_NOT_ACCEPTED"].includes(t.status) ? t.status : "UNKNOWN" })),
     artifactCount: Number.isSafeInteger(report.artifactCount) ? report.artifactCount : null,
+    frontendCount: Number.isSafeInteger(report.frontendCount) ? report.frontendCount : null,
     artifactInventorySha256: /^[a-f0-9]{64}$/.test(report.artifactInventorySha256 || "") ? report.artifactInventorySha256 : null,
     signing: "NOT_PERFORMED_OR_VERIFIED", nativeAcceptance: "NOT_VERIFIED",
     buildProcessTermination: "NOT_INDEPENDENTLY_VERIFIED",
@@ -106,7 +112,7 @@ function nativeBuild({ manifest, home = process.env.HOME, host = {
 }
 function stageAndBuild({ manifest, home = process.env.HOME, stage = stageSource, compile = nativeBuild }) {
   validate(manifest);
-  if (reviewFolder(manifest) !== "GuardianPosseHub-codec-buildfix-review")
+  if (!["GuardianPosseHub-codec-buildfix-review", TWELVE_REVIEW.folder].includes(reviewFolder(manifest)))
     throw Object.assign(Error("BUILD_FIX_FOLDER_REQUIRED"), { code: "BUILD_FIX_FOLDER_REQUIRED" });
   const staged = stage({ manifest, home });
   if (staged.status !== "SOURCE_STAGED_PLAN_ONLY" || staged.sourceCommit !== manifest.reviewCommit ||

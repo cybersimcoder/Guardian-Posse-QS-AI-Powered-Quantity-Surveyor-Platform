@@ -32,9 +32,10 @@ After separate authorization, the scoped changes were reconciled onto live
 master and published to the review branch above. GitHub ref/commit/tree
 readback matched the local candidate. Master was not changed.
 
-**Use the published reconciled source identity for further source review, not
-live master or the unpublished workspace checkpoint. No executable Mac command
-is released by this handoff, and the branch is not a signed release.**
+**Use the published reconciled source identity, not live master or the
+unpublished workspace checkpoint. The compilation-only command is now prepared
+as a separate downloadable supplement. It has not been executed on the Mac,
+and the branch is not a signed release.**
 
 ## Source review completed; execution handoff remains separate
 
@@ -51,13 +52,46 @@ is released by this handoff, and the branch is not a signed release.**
 4. The immutable commit/tree, scoped hashes/modes and twelve frontend identities
    are recorded in the updated downloadable source-review report. Required
    hosted checks and release signatures remain independently scoped.
-5. A final staging/build command must be bound to that exact candidate and a
-   fresh approved destination before a separate Mac execution approval. An
+5. The prepared staging/build command is bound to that exact candidate and
+   `$HOME/GuardianPosseHub-twelve-ccbab141b6e1-review`, created exclusively.
+   Its maintained delivery adapter permits only the exact commit/tree/branch
+   for this destination and pins transitive plan helpers before source imports.
+   The adapter is embedded separately; it is not falsely attributed to the
+   published build-source commit, and it does not patch the downloaded builder.
+   An
    independently reviewed branch is distinct from merging protected master;
    neither permits physical Mac execution.
 
 Only the separately authorized private review branch and source commit were
 published. No pull request, merge, release or Mac action was performed.
+
+## Prepared compilation supplement
+
+The downloadable HTML supplement is
+`generated-artifacts/mac-hub/twelve-compile-ccbab141b6e1/compilation-handoff.html`.
+Its companion manifest records 52 selected source hashes/modes, twelve frontend
+identities, the fifteen expected build targets, and separate delivery-adapter
+and command hashes. The full tracked source is inspected before compilation.
+The command checksum is
+`ad493f9f91ea590f48d3b7544d7d5201316fa7cb58118fb0803391837399683b`.
+These checksums are not signatures.
+
+The maintained build-source gate plus delivery regressions passed 187 Node
+tests with no failures or skips. Tests include occupied files/directories/links,
+wrong source identity and missing helpers, source-plan completeness, guarded
+target counts, environment filtering and the actual self-contained delivery
+through simulated native effects. The copied HTML command was also checked
+for unsupported-host refusal without source staging or Mac execution.
+These are source/fixture results, not native execution or hosted CI acceptance.
+
+The supplement includes the numbered operator procedure and configuration
+evidence checklist. It reuses existing Node and inventoried private pnpm
+10.26.1, permits locked dependency downloads only within the new build process,
+and does not provision global tools or request any installation, application
+start, schema migration, state migration, supervisor or device action.
+Explicit repository build scripts run without a network sandbox. Preserve
+partial source/build stages on refusal or failure; do not delete or reinterpret
+them to bypass the gates.
 
 ## Proposed future compilation-only scope
 

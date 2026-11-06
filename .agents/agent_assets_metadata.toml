@@ -3042,3 +3042,17 @@ mtime_ms = 1793922287137
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f581e006-eb58-4c83-9da5-c4f163c8e595/1d9fb9d3-9d22-4ad5-9732-7125909892b1"
 storage_version_token = "1793922305471040"
 content_type = "text/html"
+
+[[outputs]]
+id = "PEsIIpTrO_5oJkMA9HUus"
+uri = "file://generated-artifacts/mac-hub/twelve-compile-ccbab141b6e1/compilation-handoff.html"
+type = "html"
+title = "Final Mac Hub compilation-only handoff"
+description = "Copyable command pinned to ccbab141b6e1101fefea2924ebe296e42d53d053. Fresh isolated source/build destinations; twelve frontends and fifteen expected targets. Includes prerequisites, numbered procedure and evidence checklist. Prepared and fixture-tested; not executed on the Mac."
+logical_id = "6f5b76d3-f0db-474c-a88f-c1a00f8b39f0"
+content_hash = "sha256:832fdd1c5c4a773494ac9b6dffd90deef7a73a38a00ff75076def8814d59a30f"
+size = 44141
+mtime_ms = 1793926640746
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6f5b76d3-f0db-474c-a88f-c1a00f8b39f0/da819bc7-4594-4a80-88e3-2c8a36871729"
+storage_version_token = "1793926808961806"
+content_type = "text/html"

@@ -5,6 +5,17 @@ const { spawnSync } = require("node:child_process");
 const REPOSITORY = "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git";
 const BUILDER = "scripts/offline/build-isolated-mac-hub.cjs";
 const INSPECTOR = "scripts/offline/mac-isolated-build-source.cjs";
+// Delivery adapter only: the downloaded build source remains at this exact pin.
+const TWELVE_REVIEW = Object.freeze({
+  folder: "GuardianPosseHub-twelve-ccbab141b6e1-review",
+  commit: "ccbab141b6e1101fefea2924ebe296e42d53d053",
+  tree: "171e7555dcdb3b66550a389399c591a017aecf7a",
+  branch: "review/mac-twelve-frontends-20261105",
+});
+const TWELVE_PLAN_INPUTS = Object.freeze([BUILDER, INSPECTOR,
+  "scripts/offline/mac-generated-timestamp-guard.cjs",
+  "scripts/offline/ensure-staged-nucleus-launcher.cjs",
+  "scripts/offline/write-launcher-exclusively.cjs"]);
 const NETWORK_REVIEW_FOLDERS = [
   "GuardianPosseHub-network-nucleus-review",
   "GuardianPosseHub-network-nucleus-retry-review",
@@ -46,7 +57,8 @@ const stop = code => { throw Object.assign(new Error(code), { code }); };
 function reviewFolder(manifest) {
   const name = manifest?.reviewFolder ?? "GuardianPosseHub-codec-review";
   if (!["GuardianPosseHub-codec-review", "GuardianPosseHub-codec-buildfix-review",
-    "GuardianPosseHub-codec-finalfix-review", ...OWNER_REVIEW_FOLDERS, ...NETWORK_REVIEW_FOLDERS].includes(name))
+    "GuardianPosseHub-codec-finalfix-review", TWELVE_REVIEW.folder,
+    ...OWNER_REVIEW_FOLDERS, ...NETWORK_REVIEW_FOLDERS].includes(name))
     stop("UNAPPROVED_REVIEW_FOLDER");
   return name;
 }
@@ -71,6 +83,10 @@ function validate(manifest) {
     names.add(f.path);
   }
   if (!names.has(BUILDER) || !names.has(INSPECTOR)) stop("UNPINNED_PLAN_CODE");
+  if (reviewFolder(manifest) === TWELVE_REVIEW.folder &&
+      (manifest.reviewCommit !== TWELVE_REVIEW.commit || manifest.reviewTree !== TWELVE_REVIEW.tree ||
+       manifest.reviewBranch !== TWELVE_REVIEW.branch ||
+       TWELVE_PLAN_INPUTS.some(file => !names.has(file)))) stop("INVALID_TWELVE_REVIEW_BINDING");
   if (NETWORK_REVIEW_FOLDERS.includes(reviewFolder(manifest)) &&
       NETWORK_SOURCE_FILES.some(file => !names.has(file))) stop("UNPINNED_NETWORK_SOURCE");
   if (OWNER_REVIEW_FOLDERS.includes(reviewFolder(manifest)) &&
@@ -172,6 +188,12 @@ function stageSource({ manifest, home = process.env.HOME, host = {
   if (plan.status !== "PLAN_ONLY" || plan.sourceCommit !== manifest.reviewCommit ||
       plan.writes !== false || plan.packageManagerInvoked !== false ||
       plan.productionReady !== false) stop("INVALID_PLAN_RESULT");
+  if (reviewFolder(manifest) === TWELVE_REVIEW.folder &&
+      (!Array.isArray(plan.products) || plan.products.length !== 12 ||
+       new Set(plan.products.map(p => p.dir)).size !== 12 ||
+       !plan.products.some(p => p.dir === "bfs-recruiter-guide-reference" &&
+         p.basePath === "/bfs-recruiter-guide-reference/")))
+    stop("INVALID_TWELVE_FRONTEND_PLAN");
   const receipt = { schema: "gp.mac-nucleus.source-stage.v1", status: "SOURCE_STAGED_PLAN_ONLY",
     sourceCommit: manifest.reviewCommit, sourceTree: manifest.reviewTree,
     selectedSourceHashesVerified: manifest.files.length, stagingFolder: "$HOME/" + reviewFolder(manifest),
@@ -185,4 +207,5 @@ function stageSource({ manifest, home = process.env.HOME, host = {
   return receipt;
 }
 module.exports = { stageSource, validate, reviewFolder, REPOSITORY, BUILDER, INSPECTOR,
+  TWELVE_REVIEW, TWELVE_PLAN_INPUTS,
   NETWORK_SOURCE_FILES, NETWORK_REVIEW_FOLDERS, OWNER_REVIEW_FOLDER, OWNER_REVIEW_FOLDERS, OWNER_SOURCE_FILES };

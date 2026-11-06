@@ -128,3 +128,17 @@ known compiler failure rather than deliver the requested updated candidate.
 remote safety changes during reconciliation, and keep the handoff explicitly
 blocked until source admission is complete. Preparing a handoff alone does not
 authorize pushing a review branch, merging master or running the Mac build.
+
+Keep a delivered staging adapter's provenance distinct from the immutable
+downloaded build-source pin.
+
+**Why:** A published build candidate can predate a newly approved isolated
+destination in the delivery tooling. Preserving the reviewed source pin avoids
+moving its branch solely for a delivery-path change, but embedded updated
+tooling must not be attributed to that older published tree.
+
+**How to apply:** Record both adapter and build-source identities. Bind a new
+destination narrowly to its exact commit/tree/branch, verify transitive plan
+helpers before importing source, and test the actual copied command through
+mocked native success and unsupported-host refusal. An embedded adapter is not
+a hosted CI pass, release signature or permission to execute on the Mac.

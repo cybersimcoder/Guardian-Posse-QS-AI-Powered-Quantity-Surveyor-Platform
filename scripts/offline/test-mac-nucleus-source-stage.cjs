@@ -2,7 +2,8 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), crypto = require("node:crypto");
 const { stageSource, REPOSITORY, BUILDER, INSPECTOR, validate, NETWORK_SOURCE_FILES,
-  NETWORK_REVIEW_FOLDERS, OWNER_REVIEW_FOLDER, OWNER_REVIEW_FOLDERS, OWNER_SOURCE_FILES } = require("./mac-nucleus-source-stage.cjs");
+  NETWORK_REVIEW_FOLDERS, OWNER_REVIEW_FOLDER, OWNER_REVIEW_FOLDERS, OWNER_SOURCE_FILES,
+  TWELVE_REVIEW, TWELVE_PLAN_INPUTS } = require("./mac-nucleus-source-stage.cjs");
 const { build, render } = require("./build-mac-nucleus-source-stage-command.cjs");
 function fixture(t, modify = {}) {
   // Synthetic Mac capacity must not inherit the cloud /tmp filesystem size.
@@ -23,10 +24,19 @@ function fixture(t, modify = {}) {
       ...(OWNER_REVIEW_FOLDERS.includes(modify.reviewFolder) ? OWNER_SOURCE_FILES : [])].map(p => ({
       path: p, mode: "100644", sha256: crypto.createHash("sha256").update(bytes).digest("hex") })) };
   const calls = [], destination = path.join(home, manifest.reviewFolder ?? "GuardianPosseHub-codec-review");
+  if (manifest.reviewFolder === TWELVE_REVIEW.folder) {
+    Object.assign(manifest, { reviewCommit: TWELVE_REVIEW.commit,
+      reviewTree: TWELVE_REVIEW.tree, reviewBranch: TWELVE_REVIEW.branch });
+    for (const p of TWELVE_PLAN_INPUTS.filter(p => !manifest.files.some(f => f.path === p)))
+      manifest.files.push({ path: p, mode: "100644", sha256: crypto.createHash("sha256").update(bytes).digest("hex") });
+  }
   const host = { platform: "darwin", architecture: "arm64", nodeMajor: 22, uid };
   const execute = (cmd, args, opts) => {
     calls.push({ cmd, args: [...args], opts });
     if (cmd !== "git") return JSON.stringify({ status: "PLAN_ONLY", sourceCommit: manifest.reviewCommit,
+      ...(manifest.reviewFolder === TWELVE_REVIEW.folder ? { products: Array.from({ length: 12 },
+        (_, i) => ({ dir: i ? `synthetic-${i}` : "bfs-recruiter-guide-reference",
+          basePath: i ? `/synthetic-${i}/` : "/bfs-recruiter-guide-reference/" })) } : {}),
       writes: false, packageManagerInvoked: false, productionReady: false, ...modify.plan });
     if (args.includes("--name-only")) return modify.filters || "credential.helper\nfilter.lfs.smudge\nfilter.lfs.process\nfilter.lfs.required\n";
     if (args.includes("ls-remote")) {
@@ -80,6 +90,39 @@ test("occupied directories, files and dangling links stop before Git or cleanup"
     else fs.symlinkSync(path.join(f.home, "absent"), f.destination);
     assert.throws(() => stageSource(f), /REVIEW_FOLDER_OCCUPIED/);
     assert.equal(f.calls.length, 0); assert.ok(fs.lstatSync(f.destination));
+  }
+});
+test("twelve-frontend delivery stages only its fixed source binding and refuses occupied destinations", t => {
+  const f = fixture(t, { reviewFolder: TWELVE_REVIEW.folder });
+  assert.equal(stageSource(f).sourceAccessPreflight, "PASS");
+  assert.equal(f.calls.find(c => c.args.includes("fetch")).args.at(-1), TWELVE_REVIEW.commit);
+  for (const kind of ["directory", "file", "link"]) {
+    const g = fixture(t, { reviewFolder: TWELVE_REVIEW.folder });
+    if (kind === "directory") fs.mkdirSync(g.destination);
+    else if (kind === "file") fs.writeFileSync(g.destination, "KEEP");
+    else fs.symlinkSync(path.join(g.home, "absent"), g.destination);
+    assert.throws(() => stageSource(g), /REVIEW_FOLDER_OCCUPIED/);
+    assert.equal(g.calls.length, 0); assert.ok(fs.lstatSync(g.destination));
+  }
+});
+test("twelve-frontend delivery rejects another commit, tree, branch or missing transitive plan helper", t => {
+  for (const [field, value] of [["reviewCommit", "a".repeat(40)],
+    ["reviewTree", "b".repeat(40)], ["reviewBranch", "review/another"]]) {
+    const f = fixture(t, { reviewFolder: TWELVE_REVIEW.folder });
+    f.manifest[field] = value;
+    assert.throws(() => stageSource(f), /INVALID_TWELVE_REVIEW_BINDING/);
+    assert.equal(f.calls.length, 0);
+  }
+  const f = fixture(t, { reviewFolder: TWELVE_REVIEW.folder });
+  f.manifest.files = f.manifest.files.filter(r => !r.path.endsWith("write-launcher-exclusively.cjs"));
+  assert.throws(() => validate(f.manifest), /INVALID_TWELVE_REVIEW_BINDING/);
+});
+test("twelve-frontend source plan must include twelve distinct frontends and the BFS base path", t => {
+  for (const products of [undefined, [], Array.from({ length: 12 }, () => ({
+    dir: "duplicate", basePath: "/duplicate/" }))]) {
+    const f = fixture(t, { reviewFolder: TWELVE_REVIEW.folder, plan: { products } });
+    assert.throws(() => stageSource(f), /INVALID_TWELVE_FRONTEND_PLAN/);
+    assert.ok(!fs.existsSync(path.join(f.destination, ".git", "gp-source-staging.json")));
   }
 });
 test("wrong host/toolchain/root and invalid credential URLs cannot create a source folder", t => {
