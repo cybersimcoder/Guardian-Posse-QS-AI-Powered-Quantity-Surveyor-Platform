@@ -43,6 +43,7 @@ export * from './cmmcDocumentationInputFindingsItem';
 export * from './cmmcDocumentationInputImplementationsItem';
 export * from './cmmcDocumentationInputZoContribution';
 export * from './cmmcDocumentationInputZoContributionRecommendationsItem';
+export * from './cmmcInventorySnapshotRequest';
 export * from './cnAppealInput';
 export * from './cnAuditEntry';
 export * from './cnAuditEntryAction';

@@ -3252,3 +3252,31 @@ mtime_ms = 1793998539777
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/76dc1040-973d-4011-98c6-97d7d9a1fa7a/4a69e34d-bae3-4de2-ad56-017a3384fe7a"
 storage_version_token = "1793998608307348"
 content_type = "text/html"
+
+[[outputs]]
+id = "LXMOx_nrkmspYKaZ1tCOp"
+uri = "file://generated-artifacts/mac-hub-session-check-20261106.html"
+type = "html"
+title = "Mac Hub session check — read only"
+description = "Open this guide on the Mac and copy its bounded diagnostic command. It changes no accounts, services, configuration or files and exports no tokens."
+logical_id = "fa743c09-b33d-41ec-97bb-4d27d1494558"
+content_hash = "sha256:2f4199ed3a6788522410d99cc15b9ab8814a86bfd633f8e200e78913835ee4fc"
+size = 9930
+mtime_ms = 1794005693132
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fa743c09-b33d-41ec-97bb-4d27d1494558/c3f75d81-d9b4-41ad-9b9a-6367f862e3ae"
+storage_version_token = "1794005802227275"
+content_type = "text/html"
+
+[[outputs]]
+id = "f5BAec22kk8Emd4jvsn-s"
+uri = "file://generated-artifacts/gp-mac-cmmc-readonly-evaluation-20261106.zip"
+type = "unspecified"
+title = "Local CMMC evaluation candidate"
+description = "Unsigned, unapproved-for-admission evaluation bundle: exact GP source pack, checksums, local-only runner and review instructions. No model run, training, installation or hardware acceptance has occurred."
+logical_id = "84d8b08a-5172-45b5-9121-4cefd2d82323"
+content_hash = "sha256:9810224d75b9ff63ee682c2736e5e8bd60fa1a084846b0e5ea6b081c845d738d"
+size = 22022
+mtime_ms = 1794005693654
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/84d8b08a-5172-45b5-9121-4cefd2d82323/075623bd-7bcb-4900-bd44-3d26e073eb33"
+storage_version_token = "1794005803022413"
+content_type = "application/octet-stream"

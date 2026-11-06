@@ -7246,6 +7246,20 @@ export const ExportFpeProjectResponse = zod.unknown()
 
 
 /**
+ * @summary Retain a local owner-project evidence inventory and immutable revision
+ */
+export const createRetainedCmmcInventoryBodyProjectIdMax = 9007199254740991;
+
+
+
+export const CreateRetainedCmmcInventoryBody = zod.object({
+  "projectId": zod.int().min(1).max(createRetainedCmmcInventoryBodyProjectIdMax)
+})
+
+export const CreateRetainedCmmcInventoryResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
  * @summary Prepare a local, metadata-only Zo review packet without sending it
  */
 export const prepareCmmcDocumentationPacketBodyOrganizationMax = 160;
@@ -7394,7 +7408,7 @@ export const listGovernanceReportWorkspacesResponseLatestRevisionOneHtmlSha256Re
 export const ListGovernanceReportWorkspacesResponseItem = zod.object({
   "id": zod.string(),
   "title": zod.string(),
-  "reportType": zod.enum(['SSP', 'SAP', 'SAR', 'POA&M', 'cATO Package', 'Insurance Package']),
+  "reportType": zod.enum(['SSP', 'SAP', 'SAR', 'POA&M', 'cATO Package', 'Insurance Package', 'Evidence Inventory']),
   "approvalState": zod.enum(['DRAFT', 'REVIEWED', 'APPROVED']),
   "documentInput": zod.record(zod.string(), zod.unknown()),
   "findings": zod.array(zod.record(zod.string(), zod.unknown())),
@@ -7434,7 +7448,7 @@ export const createGovernanceReportWorkspaceResponseLatestRevisionOneHtmlSha256R
 export const CreateGovernanceReportWorkspaceResponse = zod.object({
   "id": zod.string(),
   "title": zod.string(),
-  "reportType": zod.enum(['SSP', 'SAP', 'SAR', 'POA&M', 'cATO Package', 'Insurance Package']),
+  "reportType": zod.enum(['SSP', 'SAP', 'SAR', 'POA&M', 'cATO Package', 'Insurance Package', 'Evidence Inventory']),
   "approvalState": zod.enum(['DRAFT', 'REVIEWED', 'APPROVED']),
   "documentInput": zod.record(zod.string(), zod.unknown()),
   "findings": zod.array(zod.record(zod.string(), zod.unknown())),
@@ -7470,7 +7484,7 @@ export const getGovernanceReportWorkspaceResponseTwoPostureImportsItemPayloadSha
 export const GetGovernanceReportWorkspaceResponse = zod.object({
   "id": zod.string(),
   "title": zod.string(),
-  "reportType": zod.enum(['SSP', 'SAP', 'SAR', 'POA&M', 'cATO Package', 'Insurance Package']),
+  "reportType": zod.enum(['SSP', 'SAP', 'SAR', 'POA&M', 'cATO Package', 'Insurance Package', 'Evidence Inventory']),
   "approvalState": zod.enum(['DRAFT', 'REVIEWED', 'APPROVED']),
   "documentInput": zod.record(zod.string(), zod.unknown()),
   "findings": zod.array(zod.record(zod.string(), zod.unknown())),
@@ -7539,7 +7553,7 @@ export const updateGovernanceReportWorkspaceResponseLatestRevisionOneHtmlSha256R
 export const UpdateGovernanceReportWorkspaceResponse = zod.object({
   "id": zod.string(),
   "title": zod.string(),
-  "reportType": zod.enum(['SSP', 'SAP', 'SAR', 'POA&M', 'cATO Package', 'Insurance Package']),
+  "reportType": zod.enum(['SSP', 'SAP', 'SAR', 'POA&M', 'cATO Package', 'Insurance Package', 'Evidence Inventory']),
   "approvalState": zod.enum(['DRAFT', 'REVIEWED', 'APPROVED']),
   "documentInput": zod.record(zod.string(), zod.unknown()),
   "findings": zod.array(zod.record(zod.string(), zod.unknown())),

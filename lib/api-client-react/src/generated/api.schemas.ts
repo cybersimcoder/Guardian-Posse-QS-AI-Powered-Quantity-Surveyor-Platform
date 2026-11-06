@@ -4116,6 +4116,14 @@ export interface CmmcDocumentationInput {
   zoContribution?: CmmcDocumentationInputZoContribution;
 }
 
+export interface CmmcInventorySnapshotRequest {
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  projectId: number;
+}
+
 export interface GovernanceReportDocumentInput { [key: string]: unknown }
 
 export interface GovernanceReportFinding { [key: string]: unknown }
@@ -4134,6 +4142,7 @@ export const GovernanceReportWorkspaceReportType = {
   'POA&M': 'POA&M',
   cATO_Package: 'cATO Package',
   Insurance_Package: 'Insurance Package',
+  Evidence_Inventory: 'Evidence Inventory',
 } as const;
 
 export type GovernanceReportWorkspaceApprovalState = typeof GovernanceReportWorkspaceApprovalState[keyof typeof GovernanceReportWorkspaceApprovalState];

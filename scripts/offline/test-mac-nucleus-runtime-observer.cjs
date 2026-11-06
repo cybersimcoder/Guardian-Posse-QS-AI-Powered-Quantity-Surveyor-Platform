@@ -30,6 +30,26 @@ test("wrong host stops before network observation", async () => {
   await assert.rejects(collect({ host: { ...host, platform: "linux" }, fetchImpl: () => { calls++; } }), /NATIVE_MAC/);
   assert.equal(calls, 0);
 });
+test("frontend inspection recognizes a legacy provider/capture contract mismatch without exporting source or credentials", async () => {
+  const calls = [];
+  const result = await collect({ host, inspectFrontend: true, fetchImpl: async (url, options) => {
+    calls.push(url); assert.equal(options.credentials, "omit"); assert.equal(options.method, "GET");
+    if (url.includes("/src/")) return new Response(url.includes("authContext")
+      ? 'useLocalHubSession(); const privateFixture="DO_NOT_EXPORT";'
+      : 'if (auth.authSource !== "platform") throw Error("blocked");',
+    { headers: { "content-type": "application/javascript" } });
+    return new Response("{}", { headers: { "content-type": "application/json" } });
+  } });
+  assert.equal(calls.length, 6);
+  assert.equal(result.frontendSessionContract.status, "LEGACY_PROVIDER_MARKER_MISMATCH_OBSERVED");
+  assert.equal(result.frontendSessionContract.sessionAuthorityVerified, false);
+  assert.ok(!JSON.stringify(result).includes("DO_NOT_EXPORT"));
+});
+test("missing frontend source does not invent an authentication diagnosis", async () => {
+  const result = await collect({ host, inspectFrontend: true, fetchImpl: async () => new Response("login", { status: 401 }) });
+  assert.equal(result.frontendSessionContract.status, "REVIEW_SOURCE_MARKERS");
+  assert.equal(result.frontendSessionContract.modules.provider.status, "SOURCE_UNAVAILABLE");
+});
 test("copyable observer parses and disclosures preserve the old pin and activation boundary", () => {
   const { command } = build(), marker = "GP_NUCLEUS_RUNTIME_READONLY";
   new Function(command.slice(command.indexOf("\n") + 1, command.lastIndexOf(marker)));

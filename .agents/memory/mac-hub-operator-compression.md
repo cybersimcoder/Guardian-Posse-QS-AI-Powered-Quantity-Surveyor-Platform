@@ -167,6 +167,9 @@ Do not push to GitHub on the operator's behalf without new explicit approval.
 An older working native Hub can have functional local-account login while its
 shared frontend authentication context still reports signed out. Successful
 health/API probes do not prove that a new operator view can use that account.
+The operator also supplied a verified installation-operator account page while
+the capture panel rejected its session. Check served frontend contract parity,
+not just the presence of local account controls, before changing identity mode.
 
 **Why:** Equipment-first governance preparation encountered this compatibility
 gap in the installed baseline. Replacing the shared provider or upgrading the

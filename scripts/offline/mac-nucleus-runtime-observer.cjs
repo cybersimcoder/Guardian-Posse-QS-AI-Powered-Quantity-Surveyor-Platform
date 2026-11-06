@@ -1,7 +1,8 @@
 "use strict";
 // A bounded loopback GET observation. Does not capture or encode host telemetry.
 async function collect({ host = { platform: process.platform, arch: process.arch,
-  node: Number(process.versions.node.split(".")[0]), uid: process.getuid?.() }, fetchImpl = fetch } = {}) {
+  node: Number(process.versions.node.split(".")[0]), uid: process.getuid?.() }, fetchImpl = fetch,
+  inspectFrontend = false } = {}) {
   if (host.platform !== "darwin" || host.arch !== "arm64" || host.node < 22 || !Number.isInteger(host.uid) || host.uid <= 0)
     throw Object.assign(Error("NATIVE_MAC_NODE22_USER_REQUIRED"), { code: "NATIVE_MAC_NODE22_USER_REQUIRED" });
   const routes = [
@@ -39,7 +40,9 @@ async function collect({ host = { platform: process.platform, arch: process.arch
       if (reader) { await reader.cancel().catch(() => {}); reader.releaseLock(); }
     }
   }
-  return { schema: "gp.mac-nucleus.runtime-observation.v1",
+  const frontendSessionContract = inspectFrontend
+    ? await inspectLocalFrontend(fetchImpl) : { status: "NOT_REQUESTED" };
+  return { schema: "gp.mac-nucleus.runtime-observation.v1", frontendSessionContract,
     status: observations.some(o => o.observation === "JSON_STATUS_OBSERVED")
       ? "RUNTIME_ROUTES_OBSERVED_NOT_FLOW_PROOF" : "NO_CODEC_ROUTE_OBSERVED",
     observations, candidateRuntimeBinding: "NOT_VERIFIED", hostTelemetryCaptured: false,
@@ -47,5 +50,44 @@ async function collect({ host = { platform: process.platform, arch: process.arch
     localFilesWritten: false, subprocessesStarted: false, servicesRestarted: false,
     databaseAccess: "NOT_REQUESTED", keysAccessed: false, mirroringEnabled: false,
     signing: "NOT_VERIFIED", productionReady: false };
+}
+async function inspectLocalFrontend(send) {
+  const modules = [
+    ["provider", "http://127.0.0.1:5173/src/lib/authContext.tsx"],
+    ["capture", "http://127.0.0.1:5173/src/components/NucleusCodecPanel.tsx"],
+  ];
+  const observed = {};
+  for (const [id, url] of modules) {
+    let reader;
+    try {
+      const response = await send(url, { method: "GET", redirect: "error", credentials: "omit",
+        headers: { Accept: "application/javascript, text/javascript" }, signal: AbortSignal.timeout(5000) });
+      if (response.status !== 200 || !/^(application|text)\/javascript\b/i.test(response.headers.get("content-type") ?? "")) {
+        await response.body?.cancel(); observed[id] = { status: "SOURCE_UNAVAILABLE" }; continue;
+      }
+      reader = response.body.getReader();
+      const chunks = []; let size = 0;
+      for (;;) {
+        const part = await reader.read(); if (part.done) break;
+        size += part.value.byteLength; if (size > 524288) throw Error("SOURCE_LIMIT");
+        chunks.push(Buffer.from(part.value));
+      }
+      const source = Buffer.concat(chunks).toString("utf8");
+      observed[id] = { status: "PUBLIC_MODULE_OBSERVED",
+        sourceSha256: require("node:crypto").createHash("sha256").update(source).digest("hex"),
+        declaresLocalSource: /["']?authSource["']?\s*:\s*["']platform["']/.test(source),
+        usesVerifiedLocalHook: source.includes("useLocalHubSession"),
+        hasStrictSourceGuard: /auth\.authSource\s*!==\s*["']platform["']/.test(source),
+        hasCompatibilityGuard: source.includes("hasNucleusLocalSession") };
+    } catch { observed[id] = { status: "SOURCE_UNAVAILABLE" }; }
+    finally { if (reader) { await reader.cancel().catch(() => {}); reader.releaseLock(); } }
+  }
+  const mismatch = observed.provider?.status === "PUBLIC_MODULE_OBSERVED" &&
+    observed.capture?.status === "PUBLIC_MODULE_OBSERVED" &&
+    observed.provider.usesVerifiedLocalHook && !observed.provider.declaresLocalSource &&
+    observed.capture.hasStrictSourceGuard;
+  return { status: mismatch ? "LEGACY_PROVIDER_MARKER_MISMATCH_OBSERVED" : "REVIEW_SOURCE_MARKERS",
+    modules: observed, sessionAuthorityVerified: false,
+    meaning: "Public source fingerprints only; not proof of browser-loaded code, token validity or installed release acceptance" };
 }
 module.exports = { collect };

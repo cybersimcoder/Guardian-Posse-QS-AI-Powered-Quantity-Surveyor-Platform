@@ -18,6 +18,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getApiBase, apiHeaders } from '@/lib/api';
 import { CMMC_L2_PRACTICES } from '@/lib/cmmcL2Practices';
 import { cmmcInventoryDraft } from '@/lib/cmmcInventoryDraft';
+import { RetainedCmmcInventory } from './RetainedCmmcInventory';
 import { Badge } from '@/components/ui/badge';
 import {
   Upload, FileText, CheckCircle2, AlertCircle, Clock, Download, Search,
@@ -1020,6 +1021,7 @@ export function EvidenceCollectionCard({
             className="rounded border border-border px-3 py-2 text-xs disabled:opacity-50">
             {draftingInventory ? 'Generating draft…' : 'Generate evidence inventory draft'}
           </button>
+          <RetainedCmmcInventory projectId={selectedProject} />
         </div>
       </div>
       {errorMsg && (

@@ -11,6 +11,7 @@ import {
   governanceReportWorkspacesTable,
   cmmcEvidenceArtifactsTable,
   cmmcEvidenceLinksTable,
+  projectsTable,
 } from "@workspace/db";
 import {
   CreateGovernanceReportPostureImportBody,
@@ -20,6 +21,7 @@ import {
   GetGovernanceReportWorkspaceParams,
   UpdateGovernanceReportWorkspaceBody,
   CreateCmmcDocumentationBody,
+  CreateRetainedCmmcInventoryBody,
   type CmmcDocumentationInput,
 } from "@workspace/api-zod";
 import {
@@ -36,6 +38,7 @@ import {
   compileCmmcDocuments, documentationSources, DocumentationError,
   renderCmmcDocument,
 } from "../services/cmmcCollaborativeDocuments.js";
+import { captureCmmcInventory, renderCmmcInventory } from "../services/cmmcInventorySnapshot.js";
 
 const REPORT_TYPES = new Set(["SSP", "SAP", "SAR", "POA&M", "cATO Package", "Insurance Package"]);
 const SUPPORTED_POSTURE_FRAMEWORKS = new Set(["NIST CSF 2.0", "NIST SP 800-53", "ISO 27001:2022", "SOC 2 Type II", "CMMC L2", "FedRAMP", "PCI DSS v4", "HIPAA", "GDPR", "NERC CIP", "IEC 62443", "DISA STIG", "CMMC Level 1", "NIST AI RMF", "NIST SP 800-171 Rev 3", "IEC 62443-3-3"]);
@@ -54,7 +57,12 @@ function canonicalJson(value: unknown): string {
 function sha256(value: string): string {
   return crypto.createHash("sha256").update(value, "utf8").digest("hex");
 }
+function isRetainedInventory(value: unknown): boolean {
+  return !!value && typeof value === "object" &&
+    (value as Record<string, unknown>).documentLayout === "cmmc-inventory-v1";
+}
 function renderHtml(snapshot: Record<string, unknown>): string {
+  if (snapshot.documentLayout === "cmmc-inventory-v1") return renderCmmcInventory(snapshot);
   if (snapshot.documentLayout === "governance-printable-v1") {
     if (typeof snapshot.reportType !== "string" || !REPORT_TYPES.has(snapshot.reportType)) {
       throw new ReportValidationError("Select an existing GP report format.");
@@ -300,6 +308,43 @@ governanceReportWorkspacesRouter.post("/governance-report-workspaces/cmmc-collab
   } catch (error) { documentationFailure(req, res, error); }
 });
 
+governanceReportWorkspacesRouter.post("/governance-report-workspaces/cmmc-inventory", async (req, res) => {
+  if (!localDocumentationAccess(req, res)) return;
+  const parsed = CreateRetainedCmmcInventoryBody.strict().safeParse(req.body);
+  if (!parsed.success) return invalid(res, parsed.error);
+  try {
+    const result = await db.transaction(async tx => {
+      const [project] = await tx.select({ id: projectsTable.id }).from(projectsTable).where(and(
+        eq(projectsTable.id, parsed.data.projectId), eq(projectsTable.ownerEmail, owner(req)),
+      )).limit(1).for("share");
+      if (!project) throw new DocumentationError(404, "An owned local project is required; no inventory was saved");
+      const artifacts = await tx.select().from(cmmcEvidenceArtifactsTable).where(and(
+        eq(cmmcEvidenceArtifactsTable.ownerEmail, owner(req)),
+        eq(cmmcEvidenceArtifactsTable.projectId, parsed.data.projectId),
+      )).orderBy(asc(cmmcEvidenceArtifactsTable.id)).limit(1001).for("share");
+      if (artifacts.length > 1000) throw new DocumentationError(422, "Inventory too large; no partial draft was saved");
+      const mappings = artifacts.length ? await tx.select().from(cmmcEvidenceLinksTable)
+        .where(inArray(cmmcEvidenceLinksTable.artifactId, artifacts.map(a => a.id)))
+        .orderBy(asc(cmmcEvidenceLinksTable.id)).limit(10001).for("share") : [];
+      const snapshot = captureCmmcInventory(parsed.data.projectId, owner(req), artifacts, mappings, new Date().toISOString());
+      const id = crypto.randomUUID();
+      const htmlSha256 = sha256(renderHtml(snapshot));
+      await tx.insert(governanceReportWorkspacesTable).values({
+        id, ownerEmail: owner(req), title: snapshot.title, reportType: snapshot.reportType,
+        documentInput: snapshot, findings: [], evidenceReferences: [],
+        approvalState: "DRAFT", latestRevision: 1,
+      });
+      await tx.insert(governanceReportRevisionsTable).values({
+        id: crypto.randomUUID(), workspaceId: id, revisionNumber: 1,
+        inputSnapshot: snapshot, htmlSha256, createdBy: owner(req),
+      });
+      return { id, title: snapshot.title, status: "DRAFT", sourceSnapshotSha256: snapshot.sourceSnapshotSha256,
+        htmlSha256, artifactCount: artifacts.length, scope: "local-owner-project" };
+    }, { isolationLevel: "repeatable read" });
+    res.status(201).json(result);
+  } catch (error) { documentationFailure(req, res, error); }
+});
+
 governanceReportWorkspacesRouter.post("/governance-report-workspaces/cmmc-collaboration", async (req, res) => {
   if (!localDocumentationAccess(req, res)) return;
   const parsed = CreateCmmcDocumentationBody.strict().safeParse(req.body);
@@ -366,6 +411,8 @@ governanceReportWorkspacesRouter.post("/governance-report-workspaces", async (re
   const parsed = CreateGovernanceReportWorkspaceBody.safeParse(req.body);
   if (!parsed.success) return invalid(res, parsed.error);
   const v = parsed.data;
+  if (isRetainedInventory(v.documentInput))
+    return res.status(409).json({ error: "Use the server-owned CMMC inventory capture endpoint." });
   const row = (await db.insert(governanceReportWorkspacesTable).values({
     id: crypto.randomUUID(), ownerEmail: owner(req), title: v.title, reportType: v.reportType,
     approvalState: "DRAFT", documentInput: v.documentInput, findings: v.findings, evidenceReferences: v.evidenceReferences,
@@ -440,6 +487,8 @@ governanceReportWorkspacesRouter.patch("/governance-report-workspaces/:workspace
   // A non-admin user can never use the admin read exception to modify a workspace.
   const existing = (await db.select().from(governanceReportWorkspacesTable).where(and(eq(governanceReportWorkspacesTable.id, params.data.workspaceId), eq(governanceReportWorkspacesTable.ownerEmail, owner(req)))).limit(1))[0];
   if (!existing) return res.status(404).json({ error: "not_found" });
+  if (isRetainedInventory(existing.documentInput) || isRetainedInventory(body.data.documentInput))
+    return res.status(409).json({ error: "Retained inventories are frozen; capture a new inventory instead." });
   const row = (await db.update(governanceReportWorkspacesTable).set({ ...body.data, updatedAt: new Date() }).where(eq(governanceReportWorkspacesTable.id, existing.id)).returning())[0];
   res.json(await responseWorkspace(row));
 });
@@ -448,6 +497,8 @@ governanceReportWorkspacesRouter.post("/governance-report-workspaces/:workspaceI
   const params = GetGovernanceReportWorkspaceParams.safeParse(req.params);
   const body = CreateGovernanceReportRevisionBody.safeParse(req.body);
   if (!params.success || !body.success) return invalid(res, !params.success ? params.error : body.error);
+  if (isRetainedInventory(body.data.inputSnapshot))
+    return res.status(409).json({ error: "Client-supplied retained inventories are not allowed." });
   // Never change the renderer or bytes of an already retained revision.
   const inputSnapshot = body.data.inputSnapshot.documentLayout === "governance-printable-v1"
     ? { ...body.data.inputSnapshot, approvalState: "DRAFT", explicitHumanAttestation: false,
@@ -465,6 +516,7 @@ governanceReportWorkspacesRouter.post("/governance-report-workspaces/:workspaceI
     const locked = await tx.execute(sql`select id from governance_report_workspaces where id = ${params.data.workspaceId} and owner_email = ${owner(req)} for update`);
     if (!locked.rows.length) return null;
     const workspace = (await tx.select().from(governanceReportWorkspacesTable).where(eq(governanceReportWorkspacesTable.id, params.data.workspaceId)).limit(1))[0];
+    if (isRetainedInventory(workspace.documentInput)) return { reservedInventory: true };
     const revisionNumber = workspace.latestRevision + 1;
     const html = renderHtml(inputSnapshot);
     const revision = (await tx.insert(governanceReportRevisionsTable).values({ id: crypto.randomUUID(), workspaceId: workspace.id, revisionNumber, inputSnapshot, htmlSha256: sha256(html), createdBy: owner(req) }).returning())[0];
@@ -472,6 +524,8 @@ governanceReportWorkspacesRouter.post("/governance-report-workspaces/:workspaceI
     return revision;
   });
   if (!result) return res.status(404).json({ error: "not_found" });
+  if ("reservedInventory" in result)
+    return res.status(409).json({ error: "Retained inventories are frozen; capture a new inventory instead." });
   res.status(201).json({ number: result.revisionNumber, inputSnapshot: result.inputSnapshot, htmlSha256: result.htmlSha256, createdBy: result.createdBy, createdAt: result.createdAt });
 });
 
@@ -573,7 +627,12 @@ governanceReportWorkspacesRouter.get("/governance-report-workspaces/:workspaceId
   if (workspace.latestRevision < 1) return res.status(409).json({ error: "latest_revision_required" });
   const revision = (await db.select().from(governanceReportRevisionsTable).where(and(eq(governanceReportRevisionsTable.workspaceId, workspace.id), eq(governanceReportRevisionsTable.revisionNumber, workspace.latestRevision))).limit(1))[0];
   if (!revision) return res.status(500).json({ error: "revision_integrity_failure" });
-  const html = renderHtml(revision.inputSnapshot as Record<string, unknown>);
-  if (sha256(html) !== revision.htmlSha256) return res.status(409).json({ error: "revision_hash_mismatch" });
-  res.type("text/html").send(html);
+  try {
+    const html = renderHtml(revision.inputSnapshot as Record<string, unknown>);
+    if (sha256(html) !== revision.htmlSha256) return res.status(409).json({ error: "revision_hash_mismatch" });
+    res.type("text/html").send(html);
+  } catch (error) {
+    if (error instanceof DocumentationError) return res.status(error.status).json({ error: error.message });
+    throw error;
+  }
 });
