@@ -109,6 +109,10 @@ Use a fixture-only tripwire after the maintained dispatcher so a missing guard
 fails safely instead of entering real host setup; verify an unfixed baseline as
 a negative control. Checkout-marker checks must not be described as machine-wide
 Hub discovery or proof that an apparently clean checkout is a fresh computer.
+When an earlier refusal is added, fixtures for deeper generic-path guards must
+explicitly select that path and still assert the intended refusal phase and
+absence of mutation. Accepting any nonzero exit would falsely credit the deeper
+listener or offline-prerequisite guard without reaching it.
 
 Check source cleanliness under the qualifier's own Git configuration, not only
 the operator's normal `git status`.

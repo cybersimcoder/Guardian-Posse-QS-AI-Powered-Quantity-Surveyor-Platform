@@ -30,3 +30,17 @@ first v2 transition and then have the altered snapshot honestly checkpointed.
 mark legacy signatures unverified. Never describe a v1-to-v2 transition as
 end-to-end historical PQC verification. Create or compare external anchors only
 from the same fully verified history snapshot.
+
+Treat cryptographic validity, current signer authority, anchor integrity and
+operational freshness as separate conclusions. A fresh test run is not a fresh
+production receipt, and an intact historical anchor is not a recent observation.
+Do not refresh demonstration dates to satisfy an operational evidence request.
+
+**Why:** Requalification can establish that software still behaves correctly
+without witnessing an installed signing identity, current production history or
+external checkpoint. Conversely, an old signature is not invalid merely because
+it is old.
+
+**How to apply:** Bind freshness conclusions to the actual evidence store and
+observation time, applicable age policy, source/build identity and trusted signer
+status. Keep missing operational evidence explicit and preserve historical bytes.

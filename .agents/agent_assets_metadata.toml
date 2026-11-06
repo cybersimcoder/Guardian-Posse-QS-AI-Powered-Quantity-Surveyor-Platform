@@ -3224,3 +3224,17 @@ mtime_ms = 1793994659443
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/39e112d4-ec1d-4e59-948f-cb09480f36ea/73fcf4ce-bd51-49cd-8bc1-84367f63b26c"
 storage_version_token = "1793994678075320"
 content_type = "text/html"
+
+[[outputs]]
+id = "VlSraFziN2xikd4xUIZi9"
+uri = "file://.local/reviews/pqc-logic-check-20261106/report.html"
+type = "html"
+title = "PQC logic and evidence review — November 6, 2026"
+description = "Fresh test results, read-only production receipt counts, reproduced logic gaps, standards references and recommended corrections. Overall assessment: AMBER."
+logical_id = "9d1abaea-1a8b-4622-93ac-dcb3422e999c"
+content_hash = "sha256:96325aa0f5eab4d2adb05a3614fe90095efc132dd09a9ebf2c61d9a6cb7e4805"
+size = 8503
+mtime_ms = 1793996484756
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9d1abaea-1a8b-4622-93ac-dcb3422e999c/93331684-75c1-4290-ac2e-ad9f0d687fac"
+storage_version_token = "1793996522382898"
+content_type = "text/html"
