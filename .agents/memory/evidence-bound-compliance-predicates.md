@@ -17,3 +17,15 @@ require a reviewer distinct from the creator; issue the review binding only afte
 same owner-scoped governance run has a verified terminal and evidence projection; bind
 all observations, review digests, scope, and governance facts into the append-only
 predicate receipt. Keep offline verification structural and explicitly non-certifying.
+
+A legacy vulnerability workflow without finding/action-bound independent retest
+verification must keep closure blocked, rather than accepting a note or an
+unrelated accepted predicate as remediation evidence.
+
+**Why:** Existing access-control observations are not flaw-remediation proof.
+Reusing an otherwise valid accepted observation with the wrong control or asset
+would create a false mitigation conclusion.
+
+**How to apply:** Preserve historical labels, distinguish requests from executed
+effects, and require a correctly scoped retained post-action verification path
+before enabling qualified closure. Keep UNKNOWN coverage separate from counts.

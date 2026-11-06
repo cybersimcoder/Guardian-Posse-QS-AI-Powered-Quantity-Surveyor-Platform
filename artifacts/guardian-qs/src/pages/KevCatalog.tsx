@@ -62,7 +62,7 @@ function ControlRow({ cveId }: { cveId: string }) {
   return (
     <div className="py-3 space-y-3">
       <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-2">
-        Compliance Control Mappings — CVEA-CR chain
+        Candidate control suggestions — not a compliance determination
       </div>
       {order.map(sev => {
         const items = bySeverity[sev];
@@ -99,11 +99,11 @@ function KevRow({ item }: { item: KevItem }) {
     // Bridge KEV review as threat-intel evidence (EVBR-CR GP-#1458, inbound)
     if (nowOpen) {
       void bridgeEvidence({
-        controlId:    "SI.L2-3.11.1",
+        controlId:    "SI.L2-3.14.3",
         artifact:     `${item.cve_id}: ${item.vuln_name.slice(0, 100)}`,
         artifactType: "note",
         author:       "CISA KEV Catalog",
-        note:         `KEV review: ${item.cve_id} — ${item.vendor_project}/${item.product}. Ransomware: ${item.known_ransomware}. Due: ${item.due_date ?? "N/A"}`,
+        note:         `Catalogue review only: ${item.cve_id} — ${item.vendor_project}/${item.product}. Ransomware: ${item.known_ransomware}. Source due date: ${item.due_date ?? "N/A"}. No asset match, completed scan, delivery confirmation or mitigation established.`,
         source:       "kev-catalog",
         sourcePage:   "kev-catalog",
       });
@@ -221,10 +221,9 @@ export default function KevCatalog() {
             CISA KEV Catalog
           </h1>
           <p className="text-muted-foreground max-w-2xl leading-relaxed">
-            Every CISA Known Exploited Vulnerability — automatically ingested, mapped to
-            CMMC L2, FedRAMP, IEC 62443, and NIST 800-53 controls, and sealed with a
-            <span className="text-primary font-semibold"> CVEA-CR receipt chain</span>.
-            Auto-drafts POA&amp;M entries for your nuclear D&amp;D projects.
+             Imported global threat intelligence with candidate CMMC Level 2, FedRAMP
+             and NIST control suggestions. Catalogue counts are not affected-system counts.
+             Installed versions, exposure, applicable obligations and mitigation evidence require separate review.
           </p>
         </div>
 
@@ -250,7 +249,7 @@ export default function KevCatalog() {
               { label: "Total KEVs",         value: stats.total.toLocaleString(),            color: "text-foreground",   icon: Shield },
               { label: "Added This Week",    value: `+${stats.recent_7d}`,                   color: "text-red-400",      icon: TrendingUp },
               { label: "Ransomware-Linked",  value: stats.ransomware.toLocaleString(),        color: "text-orange-400",   icon: Skull },
-              { label: "Critical Controls",  value: stats.critical_controls.toLocaleString(), color: "text-[#FFB800]",   icon: AlertTriangle },
+              { label: "Legacy Control Flags", value: stats.critical_controls.toLocaleString(), color: "text-[#FFB800]", icon: AlertTriangle },
             ].map(s => (
               <div key={s.label} className="rounded-2xl border border-border/50 bg-card/60 p-4">
                 <s.icon className={`w-4 h-4 mb-2 ${s.color}`} />
@@ -282,7 +281,7 @@ export default function KevCatalog() {
                   <th className="px-4 py-3 text-left text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground hidden sm:table-cell">Vendor · Product</th>
                   <th className="px-4 py-3 text-left text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground">Vulnerability</th>
                   <th className="px-4 py-3 text-left text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground hidden md:table-cell">Added</th>
-                  <th className="px-4 py-3 text-left text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground hidden lg:table-cell">Due Date</th>
+<th className="px-4 py-3 text-left text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground hidden lg:table-cell">Source Due Date</th>
                 </tr>
               </thead>
               <tbody>
@@ -382,7 +381,8 @@ export default function KevCatalog() {
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Any KEV can be instantly drafted as a Plan of Action &amp; Milestones entry in your guardian-qs project.
                 The draft includes the CVE description, all mapped controls, required action, and a
-                <span className="text-primary"> CVEA-CR cryptographic receipt</span> proving when you were notified.
+                <span className="text-primary"> unsigned content checksum</span>.
+                It does not prove notification delivery, affected software or mitigation.
                 Open a project → Cybersecurity tab to draft.
               </p>
             </div>
@@ -395,7 +395,7 @@ export default function KevCatalog() {
             <FileText className="w-5 h-5 text-primary mb-2" />
             <div className="font-semibold text-foreground mb-1">Living Compliance Scorecard</div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Share a signed, live compliance posture URL with auditors. Score updates as KEVs hit your controls.
+              Review an illustrative scorecard. Catalogue mappings and scores do not establish regulatory compliance or verified mitigation.
             </p>
             <div className="text-xs font-mono text-primary mt-3 group-hover:translate-x-0.5 transition-transform">
               Share posture →

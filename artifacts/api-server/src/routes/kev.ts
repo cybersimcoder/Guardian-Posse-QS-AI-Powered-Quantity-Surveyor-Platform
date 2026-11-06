@@ -1,14 +1,26 @@
 import { Router } from "express";
 import { pool } from "@workspace/db";
-import { ingestCisaKev, getKevStats, draftPoam, getNuclearThreatFeed } from "../services/kevService.js";
+import { ingestCisaKev, getKevStats, draftPoam, getNuclearThreatFeed, getKevControls } from "../services/kevService.js";
+import { requireAuth, requireAdmin, getUserEmail } from "../middleware/security.js";
 
 const router = Router();
+
+async function projectAccess(req: any, res: any, next: any) {
+  const id = Number(req.body?.projectId ?? req.params.projectId);
+  if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ error: "invalid_project_id" });
+  try {
+    const r = await pool.query("SELECT owner_email FROM projects WHERE id=$1", [id]);
+    if (!r.rows[0] || (req.verifiedIsAdmin !== true && r.rows[0].owner_email !== getUserEmail(req)))
+      return res.status(403).json({ error: "project_access_denied" });
+    next();
+  } catch { res.status(503).json({ error: "project_authority_unavailable" }); }
+}
 
 // GET /api/kev/stats — dashboard badge counts (public)
 router.get("/stats", async (_req, res) => {
   try {
     const stats = await getKevStats();
-    res.json(stats);
+    res.json({ ...stats, scope: "global-catalogue-not-affected-assets", applicability: "unknown" });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -46,23 +58,16 @@ router.get("/catalog", async (req, res) => {
 
 // GET /api/kev/catalog/:cveId/controls — control mappings for one CVE (public)
 router.get("/catalog/:cveId/controls", async (req, res) => {
-  const client = await pool.connect();
   try {
-    const rows = await client.query(
-      `SELECT framework, control_id, control_name, severity
-       FROM kev_control_map WHERE cve_id = $1 ORDER BY severity, framework`,
-      [req.params.cveId]
-    );
-    res.json({ controls: rows.rows });
+    const controls = await getKevControls(req.params.cveId);
+    res.json({ controls, assessment: "candidate-crosswalk-not-compliance", version: "reviewed-cmmc-l2-2026-11", source: "current-catalogue-description" });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
-  } finally {
-    client.release();
   }
 });
 
 // POST /api/kev/ingest — re-ingest CISA KEV (admin webhook / cron)
-router.post("/ingest", async (_req, res) => {
+router.post("/ingest", requireAuth, requireAdmin, async (_req, res) => {
   try {
     const result = await ingestCisaKev();
     res.json({ ok: true, ...result });
@@ -72,26 +77,27 @@ router.post("/ingest", async (_req, res) => {
 });
 
 // POST /api/kev/poam/draft — auto-draft a POA&M entry for a project
-router.post("/poam/draft", async (req, res) => {
+router.post("/poam/draft", requireAuth, projectAccess, async (req, res) => {
   const { projectId, cveId } = req.body ?? {};
-  if (!projectId || !cveId) return res.status(400).json({ error: "projectId and cveId required" });
+  if (!projectId || typeof cveId !== "string" || !/^CVE-\d{4}-\d{4,}$/i.test(cveId))
+    return res.status(400).json({ error: "valid projectId and cveId required" });
   try {
-    const draft = await draftPoam(parseInt(String(projectId)), String(cveId));
-    res.json({ ok: true, ...draft });
+    const draft = await draftPoam(Number(projectId), cveId.toUpperCase());
+    res.json({ ok: true, ...draft, receipt_kind: "unsigned-content-checksum", notificationDeliveryVerified: false, mitigationVerified: false });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
 });
 
 // GET /api/kev/poam/:projectId — list POA&M drafts for a project
-router.get("/poam/:projectId", async (req, res) => {
+router.get("/poam/:projectId", requireAuth, projectAccess, async (req, res) => {
   const client = await pool.connect();
   try {
     const rows = await client.query(
       `SELECT * FROM kev_poam_drafts WHERE project_id = $1 ORDER BY created_at DESC`,
       [req.params.projectId]
     );
-    res.json({ items: rows.rows });
+    res.json({ items: rows.rows, receipt_kind: "unsigned-content-checksum", deadline_basis: "source-guidance-not-adopted-policy", mitigationVerified: false, notificationDeliveryVerified: false });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   } finally {

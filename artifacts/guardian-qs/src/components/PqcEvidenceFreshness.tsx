@@ -29,7 +29,7 @@ export function PqcEvidenceFreshness() {
     setError(null);
     try {
       const response = await fetch(
-        `${getApiBase()}/pqc-compliance-bundle/chain/anchor?maxAnchorAgeSeconds=${Number(hours) * 3600}`,
+        `${getApiBase()}/api/pqc-compliance-bundle/chain/anchor?maxAnchorAgeSeconds=${Number(hours) * 3600}`,
         { headers: apiHeaders() },
       );
       if (!response.ok) throw new Error(response.status === 403

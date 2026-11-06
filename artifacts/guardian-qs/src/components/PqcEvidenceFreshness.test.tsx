@@ -2,7 +2,8 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { PqcEvidenceFreshness } from "./PqcEvidenceFreshness";
-vi.mock("@/lib/api", () => ({ getApiBase: () => "/api", apiHeaders: () => ({ "X-Fixture": "test" }) }));
+// getApiBase is an artifact prefix, not the /api endpoint prefix.
+vi.mock("@/lib/api", () => ({ getApiBase: () => "", apiHeaders: () => ({ "X-Fixture": "test" }) }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("Read-only PQCB freshness controls", () => {
