@@ -160,11 +160,20 @@ test("archive integrity is checked even when the toolchain already exists", () =
 });
 test("download dry-run validates official URL without touching the destination", () => {
   const f = fixture(); const destination = path.join(f.root, "asset.tar.gz");
-  const vars = { ISABELLE_TARBALL: destination, ISABELLE_SHA256: "a".repeat(64),
+  const stub = path.join(f.root, "space-stub.mjs");
+  fs.writeFileSync(stub, `import fs from "node:fs";
+fs.statfsSync=()=>({bavail:16n*1024n**3n,bsize:1n});
+globalThis.fetch=()=>{fs.writeFileSync(process.env.CALL_LOG,"unexpected network");throw Error("unexpected fetch");};`);
+  const vars = { NODE_OPTIONS: `--import=${stub}`, ISABELLE_TARBALL: destination, ISABELLE_SHA256: "a".repeat(64),
     ISABELLE_URL: "https://isabelle.in.tum.de/website-Isabelle2024/dist/Isabelle2024_macos.tar.gz" };
-  assert.equal(run(f, ["--fetch-toolchain", "--dry-run"], vars).status, 0);
+  const valid = run(f, ["--fetch-toolchain", "--dry-run"], vars);
+  assert.equal(valid.status, 0, valid.stderr || String(valid.error || valid.signal || ""));
   assert(!fs.existsSync(destination));
-  assert.equal(run(f, ["--fetch-toolchain", "--dry-run"], { ...vars, ISABELLE_URL: "https://example.org/Isabelle2024_macos.tar.gz" }).status, 1);
+  const invalid = run(f, ["--fetch-toolchain", "--dry-run"], { ...vars, ISABELLE_URL: "https://example.org/Isabelle2024_macos.tar.gz" });
+  assert.equal(invalid.status, 1, invalid.stderr || String(invalid.error || invalid.signal || ""));
+  assert.match(invalid.stderr, /official HTTPS Isabelle2024 distribution URL/);
+  assert(!fs.existsSync(destination));
+  assert(!fs.existsSync(f.env.CALL_LOG));
 });
 test("unknown and contradictory options fail", () => {
   const f = fixture();
@@ -184,7 +193,9 @@ test("fresh runs never reuse prior run logs", () => {
 test("verified acquisition publishes only matching bytes and removes failed partials", () => {
   const f = fixture();
   const stub = path.join(f.root, "fetch-stub.mjs");
-  fs.writeFileSync(stub, 'globalThis.fetch=async()=>new Response("synthetic distribution bytes");');
+  fs.writeFileSync(stub, `import fs from "node:fs";
+fs.statfsSync=()=>({bavail:16n*1024n**3n,bsize:1n});
+globalThis.fetch=async()=>new Response("synthetic distribution bytes");`);
   const destination = path.join(f.root, "download.tar.gz");
   const vars = {
     NODE_OPTIONS: `--import=${stub}`,
@@ -192,12 +203,16 @@ test("verified acquisition publishes only matching bytes and removes failed part
     ISABELLE_TARBALL: destination,
     ISABELLE_SHA256: crypto.createHash("sha256").update("synthetic distribution bytes").digest("hex"),
   };
-  assert.equal(run(f, ["--fetch-toolchain"], vars).status, 0);
+  const valid = run(f, ["--fetch-toolchain"], vars);
+  assert.equal(valid.status, 0, valid.stderr || String(valid.error || valid.signal || ""));
   assert.equal(fs.readFileSync(destination, "utf8"), "synthetic distribution bytes");
   fs.unlinkSync(destination);
-  assert.equal(run(f, ["--fetch-toolchain"], { ...vars, ISABELLE_SHA256: "0".repeat(64) }).status, 1);
+  const invalid = run(f, ["--fetch-toolchain"], { ...vars, ISABELLE_SHA256: "0".repeat(64) });
+  assert.equal(invalid.status, 1, invalid.stderr || String(invalid.error || invalid.signal || ""));
+  assert.match(invalid.stderr, /Toolchain archive SHA-256 mismatch/);
   assert(!fs.existsSync(destination));
   assert(!fs.readdirSync(f.root).some((name) => name.includes(".partial-")));
+  assert(!fs.existsSync(f.env.CALL_LOG));
 });
 test("strict offline environment rejects acquisition even without the CLI flag", () => {
   const f = fixture();

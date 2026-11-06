@@ -43,11 +43,11 @@ class LazyWindowStore implements Store {
 async function productionDependencies(configuration: Pick<HostedGovernorConfiguration, "origins">, binding: VerifiedCodecBinding): Promise<Dependencies> {
   assertVerifiedCodecBinding(binding);
   const [clerk, security, exchange, governor] = await Promise.all([
-    import("@clerk/express"), import("../middleware/security.js"),
+    import("../lib/hostedClerkMiddleware.js"), import("../middleware/security.js"),
     import("../routes/clerk-exchange.js"), import("../routes/guardian-governor.js"),
   ]);
   return {
-    decorate: clerk.clerkMiddleware({ authorizedParties: [...configuration.origins] }),
+    decorate: clerk.createHostedClerkMiddleware(configuration.origins),
     guardLocalOperator: security.guardLocalOperatorToken,
     exchange: exchange.clerkExchange, governor: governor.createGuardianGovernorRouter(binding),
   };

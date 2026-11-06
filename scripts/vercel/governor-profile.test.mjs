@@ -26,12 +26,25 @@ test("production composition uses only the four audited dependency roots", () =>
   const source = read(`${base}hosted/governor-app.ts`);
   const dynamic = [...source.matchAll(/import\("([^"]+)"\)/g)].map(match => match[1]);
   assert.deepEqual(dynamic.sort(), [
-    "@clerk/express", "../middleware/security.js",
+    "../lib/hostedClerkMiddleware.js", "../middleware/security.js",
     "../routes/clerk-exchange.js", "../routes/guardian-governor.js",
   ].sort());
   assert.doesNotMatch(source, /(?:from|import\()\s*["'].*(?:\/app|\/index|\/auth)\.js/);
   assert.doesNotMatch(source, /\b(?:setInterval|setTimeout|spawn|execFile|mkdirSync|writeFileSync)\s*\(/);
   assert.match(source, /trust proxy", false/);
+});
+test("hosted decoration uses a narrow offline-aware factory without session SDK reads", () => {
+  const factory = read(`${base}lib/hostedClerkMiddleware.ts`);
+  assert.deepEqual(factory.match(/^import .*$/gm), [
+    'import { clerkMiddleware } from "@clerk/express";',
+    'import { isOfflineIdentityMode } from "./offlineIdentityMode.js";',
+  ]);
+  assert.doesNotMatch(factory, /\bgetAuth\b|import\s*\(|\brequire\s*\(/);
+  assert.match(factory, /if \(isOfflineIdentityMode\(\)\) throw new Error\("hosted_governor_offline_identity_mode"\)/);
+  assert.match(factory, /return clerkMiddleware\(\{ authorizedParties: \[\.\.\.origins\] \}\)/);
+  assert.ok(factory.indexOf("if (isOfflineIdentityMode())") < factory.indexOf("return clerkMiddleware("));
+  const app = read(`${base}hosted/governor-app.ts`);
+  assert.match(app, /decorate: clerk\.createHostedClerkMiddleware\(configuration\.origins\)/);
 });
 test("legacy exchange registration shares the extracted handler", () => {
   const legacy = read(`${base}routes/auth.ts`);

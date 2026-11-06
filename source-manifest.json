@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "598ddcbd294389533e31d9f363b53466e54fd30f",
+  "workspaceCommit": "201fc95385f16df477ce09163b72d25cecf07847",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "66a86c60bd8716c7f62b3838aa1859875d7d9eeac0235dd018d363b4cf322ddf",
+  "inventorySha256": "91c72c0e9c0f3d399f069df101e2a108e117e3529eb74ac51d95c97f8bb5b896",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1871,8 +1871,8 @@
     {
       "path": "artifacts/api-server/src/hosted/governor-app.ts",
       "mode": "100644",
-      "bytes": 7093,
-      "sha256": "3822e83f5fc90ca1ad60035e2ddaed19ca9579f13addf1c5ae6d46d99888f89f"
+      "bytes": 7094,
+      "sha256": "4f86f5187540eb1ec862de348e8a14353a540f1423fccffb4ad3f7828a31b2ae"
     },
     {
       "path": "artifacts/api-server/src/hosted/origin-policy.ts",
@@ -2395,6 +2395,18 @@
       "mode": "100644",
       "bytes": 13716,
       "sha256": "a9c234c8a1f1cf16b2658f6806628130f08aa55d76b674f0e64688ca945af9c6"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/hostedClerkMiddleware.test.ts",
+      "mode": "100644",
+      "bytes": 2331,
+      "sha256": "22295ee3b07125cb4f3c8ff7e0e956b5735a97fcbee6717e151f50d9808600b2"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/hostedClerkMiddleware.ts",
+      "mode": "100644",
+      "bytes": 581,
+      "sha256": "54c9f1c5f8e7509a4595643f2f5988a78f4e016f3548dbf2e3b95e275088a22e"
     },
     {
       "path": "artifacts/api-server/src/lib/hunterQuota.smoke.test.ts",
@@ -5489,8 +5501,8 @@
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.postgres.integration.test.ts",
       "mode": "100644",
-      "bytes": 45673,
-      "sha256": "8b95b0d93d8d2738f422ed09d78e4a4be4f72cbabd16072aeb6fe68bdb08c382"
+      "bytes": 45684,
+      "sha256": "1ae7a7c0a9beb247276078793bf5b4a10e7c440358b0a5940b1251b46170deeb"
     },
     {
       "path": "artifacts/api-server/src/routes/guardian-governor.README.md",
@@ -49007,8 +49019,8 @@
     {
       "path": "scripts/spiderclaw-pi/isabelle-harness.test.mjs",
       "mode": "100644",
-      "bytes": 14471,
-      "sha256": "b8817f0dc892c49ea249d30847b7238fe8120b6585d73cb49bb3e3c49bbd1f25"
+      "bytes": 15482,
+      "sha256": "b0c5062d992741347a6b9ba1d107da28083d78e464cfa4d9546bfb1e73cb3ab3"
     },
     {
       "path": "scripts/spiderclaw-pi/net-autoconfig.sh",
@@ -49523,8 +49535,8 @@
     {
       "path": "scripts/vercel/governor-profile.test.mjs",
       "mode": "100644",
-      "bytes": 4754,
-      "sha256": "b31bbe3b09c6be3f3085cf3c78549ddb863e3d77d301bb5ce9b22f21166a23b1"
+      "bytes": 5669,
+      "sha256": "caae4f1179c3fb1371c5fe77e188616011751fc4910d0304eb213cc760a1e114"
     },
     {
       "path": "scripts/vercel/service-map.json",
@@ -49712,5 +49724,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "PR 55 candidate with preserved multi-app and default-off Governor changes plus Node 22 engine pins for root and twelve frontend services; static topology checks only for this correction, not Vercel deployment, real SQL, native, release or production acceptance"
+  "changeScope": "PR 55 candidate preserving multi-app, default-off Governor and Node 22 pins; six CI repair source files qualified by 25 isolated checks and one disposable PostgreSQL case with synthetic identity. Unsigned source inventory only; not full CI, real authentication, Vercel deployment, codec/native, release or production acceptance"
 }
