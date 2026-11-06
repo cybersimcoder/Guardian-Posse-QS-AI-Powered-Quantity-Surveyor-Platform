@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "144fad4c65a9ab9fe832a5e60428af9228072f9b",
+  "workspaceCommit": "d3c7345f5c8b1166f2b1dc875cd8f632ea6b987b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "db722c3efb9c9f7e41e4de624eff05aff9d80e879fb90fb2dd200c8c0728c8d3",
+  "inventorySha256": "caa0a21223e1b65b91a1a3e86bd51438cbb476c41de55f5ec15d775fd6b04606",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -49547,8 +49547,8 @@
     {
       "path": "scripts/vercel/topology.test.mjs",
       "mode": "100644",
-      "bytes": 8509,
-      "sha256": "12fccea31ab11259e89f329a8b2ba96902d8b1ac4b2b85cefd7a168967f3cd9d"
+      "bytes": 10838,
+      "sha256": "d064270084b52f2182d7e61dfc8498ebea2f8ae351f613970f35f928c9c743ed"
     },
     {
       "path": "scripts/wup/auto-sync-on-connect.sh",
@@ -49724,5 +49724,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "e4201fa3f50bb65dfe03fc175e49bb843d6d2a2b",
-  "changeScope": "Unpublished PR 55 follow-up candidate pinning pnpm 10.26.1 to match CI and parser fixtures, with static package-manager regression definitions. Unsigned source inventory only; verification remains external to this manifest. No dependency installation, deployment, authentication, codec/native, release or production acceptance is established"
+  "changeScope": "Unpublished PR 55 root-entry routing candidate: explicit Guardian QS root lookup to index.html and documentary topology regression definitions. Unsigned eligible-source inventory only; deployment configuration is fingerprinted separately under the existing export policy. No successful deployed routing, authentication, worker, proof, release or production acceptance is established"
 }

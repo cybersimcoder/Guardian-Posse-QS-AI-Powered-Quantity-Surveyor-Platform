@@ -64,8 +64,40 @@ test("reserved API prefixes precede application routes and the root catch-all is
   assert.deepEqual(config.rewrites.at(-1), {
     source: "/:path*", destination: { service: "guardian-qs", path: "/:path*" },
   });
-  assert.equal(config.rewrites.length, 14);
-  assert.equal(new Set(config.rewrites.map(r => r.source)).size, 14);
+  assert.equal(config.rewrites.length, 15);
+  assert.equal(new Set(config.rewrites.map(r => r.source)).size, 15);
+});
+
+function assertRootEntry(rewrites) {
+  const entries = rewrites.filter(rule => rule.source === "/");
+  assert.deepEqual(entries, [{
+    source: "/", destination: { service: "guardian-qs", path: "/index.html" },
+  }], "exact root entry must select Guardian QS index.html");
+  assert.ok(rewrites.indexOf(entries[0]) < rewrites.findIndex(rule => rule.source === "/:path*"),
+    "exact root entry must precede the generic catch-all");
+}
+test("exact root entry selects the known HTML asset before the generic catch-all", () => {
+  assertRootEntry(config.rewrites);
+});
+test("root entry contract rejects the previous implicit root lookup", () => {
+  assert.throws(() => assertRootEntry(config.rewrites.filter(rule => rule.source !== "/")),
+    /exact root entry must select/);
+});
+for (const [label, destination] of [
+  ["implicit directory", { service: "guardian-qs", path: "/" }],
+  ["sibling frontend", { service: "guardianposse-grid", path: "/index.html" }],
+  ["withheld backend", { service: "api-server", path: "/index.html" }],
+]) {
+  test(`root entry contract rejects ${label}`, () => {
+    const mutated = config.rewrites.map(rule => rule.source === "/" ? { ...rule, destination } : rule);
+    assert.throws(() => assertRootEntry(mutated), /exact root entry must select/);
+  });
+}
+test("root entry contract rejects shadowing by the generic catch-all", () => {
+  const rootRule = config.rewrites.find(rule => rule.source === "/");
+  assert.throws(() => assertRootEntry([
+    ...config.rewrites.filter(rule => rule.source !== "/"), rootRule,
+  ]), /exact root entry must precede/);
 });
 
 for (const service of map.services) {
@@ -110,6 +142,14 @@ for (const service of map.services) {
 // router, URL decoding, authentication, deployment protection or HTTP runtime.
 function lookup(pathname) {
   for (const rule of config.rewrites) {
+    if (!rule.source.endsWith(":path*")) {
+      if (pathname === rule.source) return {
+        service: rule.destination.service,
+        path: rule.destination.path,
+        originalPath: pathname,
+      };
+      continue;
+    }
     const stem = rule.source.slice(0, -":path*".length);
     const base = stem === "/" ? "" : stem.slice(0, -1);
     if (base && pathname !== base && !pathname.startsWith(`${base}/`)) continue;
@@ -123,7 +163,8 @@ function lookup(pathname) {
 }
 
 for (const [pathname, expectedService, expectedLookup] of [
-  ["/", "guardian-qs", "/"],
+  ["/", "guardian-qs", "/index.html"],
+  ["/index.html", "guardian-qs", "/index.html"],
   ["/dashboard", "guardian-qs", "/dashboard"],
   ["/guardianposse-grid", "guardianposse-grid", "/"],
   ["/guardianposse-grid/pipeline", "guardianposse-grid", "/pipeline"],
@@ -146,6 +187,16 @@ for (const [pathname, expectedService, expectedLookup] of [
     });
   });
 }
+
+test("documentary root lookup preserves the browser path rather than redirecting to index.html", () => {
+  assert.deepEqual(lookup("/"), {
+    service: "guardian-qs", path: "/index.html", originalPath: "/",
+  });
+  assert.equal(Object.hasOwn(config, "redirects"), false);
+  for (const path of ["/api", "/api/jobs", "/api-server/api/jobs"]) {
+    assert.notEqual(lookup(path).path, "/index.html", "reserved API is never the root HTML entry");
+  }
+});
 
 test("SPA fallback model does not turn missing assets or a withheld API into HTML success", () => {
   const routes = config.services["guardian-qs"].routes;

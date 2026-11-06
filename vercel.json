@@ -184,6 +184,7 @@
     { "source": "/lsoa-desktop-agent/:path*", "destination": { "service": "lsoa-desktop-agent", "path": "/:path*" } },
     { "source": "/autospec/:path*", "destination": { "service": "autospec", "path": "/:path*" } },
     { "source": "/bfs-recruiter-guide-reference/:path*", "destination": { "service": "bfs-recruiter-guide-reference", "path": "/:path*" } },
+    { "source": "/", "destination": { "service": "guardian-qs", "path": "/index.html" } },
     { "source": "/:path*", "destination": { "service": "guardian-qs", "path": "/:path*" } }
   ]
 }
