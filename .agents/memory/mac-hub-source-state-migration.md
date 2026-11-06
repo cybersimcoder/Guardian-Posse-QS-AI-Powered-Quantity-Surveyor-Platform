@@ -551,3 +551,19 @@ those errors as runtime failures would invite unnecessary service changes.
 copyable block. When returned output is accidentally executed, clarify the
 distinction and repeat only the intended read-only command; do not reinstall or
 restart services to repair a paste error.
+
+## Legacy service shutdown compatibility
+
+Do not rewrite an older installed LaunchAgent merely to satisfy a newer shutdown
+controller's required logging-wrapper format. Matching service labels, working
+directories and entry paths establish configuration correspondence only.
+
+**Why:** The older Mac service definitions referenced the intended Hub entry
+paths without the wrapper required by the new controller, so its preview refused
+before shutdown. That compatibility refusal did not establish a broken runtime.
+
+**How to apply:** Keep preview refusal separate from shutdown failure. Any
+separately approved native unload must first bind the loaded job's process owner,
+working directory and complete command to the retained definition, recheck for
+changes, and target only the named Hub/tray jobs. Preserve definitions and state;
+job unload alone does not establish that all child listeners have exited.
