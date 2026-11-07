@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "a2fc760d3f6d1e1273032c7436c7d5a70fe4e134",
+  "workspaceCommit": "fc4af745e5ceae9ee9cbda12ef2eb6aad29a9e10",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "e3ac2c354e21edf3b26c40fe54f06699db7e3d3f1c59b515c4791898edeaf2b1",
+  "inventorySha256": "a0c2efaf47a0f2e6ff571c98a1c4177f3763f7fc91f071dc32700297ce1d2395",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -16835,14 +16835,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/NucleusCodecPanel.test.tsx",
       "mode": "100644",
-      "bytes": 18610,
-      "sha256": "0d96e053c5f21b89bbbe0172ba1774f00f016626834983e437008b111881f548"
+      "bytes": 19600,
+      "sha256": "e8941da887c6d2eb01e33c8da0aa27d0a1a779b5c69a6abe3ccf99a0b64ba3d2"
     },
     {
       "path": "artifacts/guardian-qs/src/components/NucleusCodecPanel.tsx",
       "mode": "100644",
-      "bytes": 32905,
-      "sha256": "e66ecfdd720fd9cc6e9d2eeb88646741d4e1e0043237ef28409ed7fcf33dd73c"
+      "bytes": 33002,
+      "sha256": "80bfc2baf7eab51f2c64cd58418603ea408d4b4377f774c2287dbdd0efec1eaa"
     },
     {
       "path": "artifacts/guardian-qs/src/components/NucleusFailureReports.test.tsx",
@@ -18295,6 +18295,18 @@
       "mode": "100644",
       "bytes": 2189,
       "sha256": "2a8388487659a1117db3364f09b3995761826793acb96654eb3b80d7f875e074"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/nucleusLocalSession.test.ts",
+      "mode": "100644",
+      "bytes": 1450,
+      "sha256": "4ea4da11aee8b202bbe662960e6649604405be7df4427fd95c7051effccacd63"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/nucleusLocalSession.ts",
+      "mode": "100644",
+      "bytes": 684,
+      "sha256": "12d2607daf78daf36db1a13360b1bdc36ec048a5f474911ab255abf751e94797"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/print-report.ts",
