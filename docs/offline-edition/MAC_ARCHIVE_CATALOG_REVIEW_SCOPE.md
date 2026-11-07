@@ -141,3 +141,28 @@ This scope can strengthen metadata evidence; it does not promise complete call
 resolution, installed-code provenance, archive/live equivalence or full
 executable-schema approval. Those gaps remain explicit before any separately
 authorized isolated restore and recovery acceptance.
+
+## 7. Prepared implementation and remaining execution gates
+
+The maintained preparation is split into local archive mapping, the exact public
+SQL template, private-result summarization, a one-session native driver and a
+bounded subprocess runner. `render-mac-hub-scoped-catalog.cjs` publishes both the
+SQL manifest and source-module checksums in a self-contained review page.
+
+Preparation defaults to `PREPARATION_ONLY_NOT_ARMED`. Without separate explicit
+execution approval it refuses before reading connection configuration or opening
+a database connection. A directory name is not an approved configuration file:
+no `.env` filename is guessed or appended. Exact config-file and loopback-address
+bindings remain prerequisites for a subsequently approved handoff.
+
+Preparation tests use synthetic catalog rows, mocked filesystem/client access
+and in-memory process streams only. They do not open a database or qualify SQL
+execution on the installed server. Real PostgreSQL 15.18 SQL qualification and
+real-process cancellation coverage remain explicit verification gaps; no passing
+mock may be labeled a witnessed Mac catalog run.
+
+Preparation uses a side-effect-free literal target parser, not the legacy
+preflight entrypoint. Library imports must produce no output, configuration
+read or subprocess work; a CLI's fallback stdin entry condition can otherwise
+run before the new helper's approval gate. Import-purity checks are part of
+the preparation test suite.

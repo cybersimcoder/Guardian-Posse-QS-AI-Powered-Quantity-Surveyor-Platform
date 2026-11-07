@@ -16,6 +16,12 @@ contract before loading their dependencies. Test the actual stdin execution
 path, including unsupported-host refusal, and require exactly one sanitized
 result with no premature configuration or native-command access.
 
+Prefer a pure parser/module when an existing native CLI has no safe library
+contract; a caller's approval guard cannot contain effects triggered by imports.
+Include direct `node -e` and stdin loading in the import-purity check, with
+subprocess access denied and no unexpected stdout/stderr. Do not patch a frozen
+approved source stage merely to make the legacy entrypoint importable.
+
 Test the normal OS-default path in addition to dependency-injected fixtures,
 and exercise the successful diagnostic path through the delivered loader.
 

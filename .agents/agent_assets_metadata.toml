@@ -3336,3 +3336,17 @@ mtime_ms = 1794081168201
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0e9eec86-13f8-4d9d-9b1c-359ee613f043/8013d771-a8b0-43c5-ba28-46b7d64d71fd"
 storage_version_token = "1794081198900280"
 content_type = "text/html"
+
+[[outputs]]
+id = "TnOMyAuJbhZPhvYgQngN8"
+uri = "file://generated-artifacts/native-preflight/mac-hub-scoped-catalog-preparation-not-armed.html"
+type = "html"
+title = "Prepared Catalog Helper — NOT ARMED"
+description = "Exact SQL manifest, helper checksums and visible disabled command. Preparation only: no connection, credential read or query. Exact configuration-file binding and separate execution approval are still required."
+logical_id = "90398180-b718-45f3-bb2d-ee559af9d993"
+content_hash = "sha256:298ce5c3af81075a55266def4dfe9c39a309f797d8e5c692197d8eae0dcd17b4"
+size = 100154
+mtime_ms = 1794082086629
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/90398180-b718-45f3-bb2d-ee559af9d993/39c7133f-5162-433d-a7eb-06ffe9e8d80c"
+storage_version_token = "1794082109028103"
+content_type = "text/html"
