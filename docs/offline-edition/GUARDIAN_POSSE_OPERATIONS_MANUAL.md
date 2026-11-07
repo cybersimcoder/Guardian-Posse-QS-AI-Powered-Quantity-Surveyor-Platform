@@ -742,6 +742,70 @@ Do not bootstrap a proposed LaunchAgent.
 **Stop:** missing release, signature/trust mismatch, occupied root or unqualified
 Hub adapter. No production-install command is established by this instruction.
 
+## WI-RTOS-03 — Prepare the Mac Hub for public timing qualification
+
+**Host:** the installed Apple Silicon Mac Hub, selected as the first timing
+target. **Authority:** preparation only; neither this selection nor publication
+approval authorizes execution, installation, key creation or service changes.
+**Current disposition:** BLOCKED for physical timing acceptance until the
+requirements below have been witnessed. No real timing submission is supplied
+by this procedure.
+
+1. Preserve the working Hub, its commissioned API port, existing credentials and
+   service configuration. Use WI-RTOS-01 inspection on the Mac with the verified
+   installed source. If catalog access is required, first run
+   `bash scripts/qualification/scoped-catalog-preflight.sh` on the review host.
+   That isolated regression gate does not inspect or authorize the Mac.
+2. Record the intended measurement boundary and declared deadline before the
+   run. For the existing hosted POSIX harness use `hosted_posix`, not
+   `target_native`. Identify the exact binary SHA-256, approved policy SHA-256,
+   owner/workspace/project and destination environment. A local smoke build is
+   not a signed release; WI-RTOS-01 removes its temporary executable and does
+   not enroll a timing source.
+3. Obtain an independently signed, unexpired publication approval binding those
+   exact fields and the node's existing authorized Ed25519 public key.
+   Independently verify the authority's public-key fingerprint. Node and
+   authority keys must differ. Retain private signing material on its authorized
+   host; never paste it into chat or transfer it to the publication API.
+   The database operator installs the public approval using the procedure in
+   `scripts/qualification/public-telemetry-followups.md`.
+4. Before execution, require a reviewed on-Mac timing producer connected to the
+   existing scoped execution authorization path. It must measure the declared
+   boundary using a monotonic process clock, retain actual completed/failed/
+   timeout outcomes, bind the measured executable and policy, and sign the
+   strict `RtosTimingSubmission` contract. The existing smoke checker and Hub
+   bridge receipts are **not** that producer. Do not infer elapsed duration from
+   two wall-clock receipt timestamps or invent a duration from five successful
+   roundtrips. Missing producer or missing execution authority means stop.
+5. Only after those gates, perform the separately authorized on-Mac run. Retain
+   the original signed measurement locally and submit it within five minutes to
+   the verified destination's `/api/public/landing-telemetry/rtos-timing` route.
+   Confirm the published build actually exposes that contract before sending;
+   never substitute a development URL or assume an HTML response is success.
+   Do not regenerate a run ID to bypass replay rejection. A lost response
+   requires receiver-side reconciliation, not a second invented run.
+6. Witness receiver acceptance and the sanitized public RTOS event. Retain the
+   admitted receipt with its source approval and authority verification
+   material. Report the actual result, including a declared-budget miss,
+   failure, timeout, rejected submission or unavailable receiver. Never change
+   the deadline after seeing the result to turn a miss into a pass.
+
+**Configuration-management evidence checklist**
+
+- [ ] Physical Mac identity/architecture and commissioned API origin observed.
+- [ ] Exact retained executable, measured boundary, deadline and policy recorded.
+- [ ] Owner/workspace/project/environment bindings independently reviewed.
+- [ ] Publication authority fingerprint and distinct node public key verified.
+- [ ] Current signed approval installed; revocation/expiry checked before run.
+- [ ] Timing producer reviewed and separate execution authorization retained.
+- [ ] Real monotonic measurement and original signature retained on the Mac.
+- [ ] Receiver admission and matching sanitized public event witnessed.
+
+**Acceptance limit:** these steps can establish approved-source reported timing
+for the stated boundary. They do not attest a hardware clock, establish WCET,
+qualify bare-metal scheduling, prove continuous launchd operation or certify
+production readiness. A verified signature is not proof of those properties.
+
 ## WI-NUC-01 — Verify retained public credential bindings without creating keys
 
 **Host:** Mac Hub. **Authority:** local read-only credential inspection.

@@ -18,6 +18,14 @@ only; schema setup and expiry cleanup run outside it.
 
 ## Timing admission
 
+The first selected physical target is the installed Mac Hub. Follow
+**WI-RTOS-03** in
+`docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md` for the ordered
+preparation and evidence checklist. Selection is not execution authorization.
+The existing native smoke checker does not emit a signed timing submission;
+physical acceptance remains blocked until a reviewed timing producer and the
+independent approval are available. Do not convert smoke results into timing.
+
 `POST /api/public/landing-telemetry/rtos-timing` accepts a signed measurement from
 an already admitted source. It does not enroll keys or authorize execution.
 Intake is globally capped at 30 requests per minute, independently of proxy/IP headers.
