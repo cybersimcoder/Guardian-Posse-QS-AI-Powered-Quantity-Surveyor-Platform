@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "e5872c32b35ea03158c1b23d8aaa3335d2897405",
+  "workspaceCommit": "e8e437c2c21cb5c4aa94b668ae5308ab877132a4",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "34967b942a26700c993ccdfe47cd530c817b3281eb8c1093052afe8965ee3778",
+  "inventorySha256": "9e2628ea315ae02c130aaed11eda483deeaf745153b5247ef65407b575bc2fc0",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -15789,6 +15789,12 @@
       "sha256": "ef1d20a687a3d46ec82b374a78ecfe744461c5a0bfa0797fb413bf9fbcaf70be"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/__tests__/AccountEmailSettings.test.tsx",
+      "mode": "100644",
+      "bytes": 3361,
+      "sha256": "1a12e5c95faf8a1d8adee73207b3e3d4baedb1e39bddab10d8ba7ea91de83d7e"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/__tests__/ActiveBridgesCard.smoke.test.tsx",
       "mode": "100644",
       "bytes": 532,
@@ -16371,6 +16377,12 @@
       "sha256": "1560d04b8486031bd8820744da3db07a4ebe813a936564a2bd318b9e97d41956"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/AccountEmailSettings.tsx",
+      "mode": "100644",
+      "bytes": 2078,
+      "sha256": "8382e79431c13f1b1fc596797b4a36e13d0fdaf03dd824039ac00bf1d36e5dfe"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/ActiveBridgesCard.tsx",
       "mode": "100644",
       "bytes": 10210,
@@ -16751,8 +16763,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/layout/GlobalNav.tsx",
       "mode": "100644",
-      "bytes": 41938,
-      "sha256": "5990ba53693850f0ed9353d4f0a100c2de7193efcfb2e7bbb3c3b8aafcf35128"
+      "bytes": 42102,
+      "sha256": "7f256038545b26b8427636ff389c840b595173a26471b9ee8c4cc0c9cde91d41"
     },
     {
       "path": "artifacts/guardian-qs/src/components/layout/MobileCalcSheet.tsx",
@@ -17787,6 +17799,12 @@
       "sha256": "3b8d9b954dc98fc366ef536769d1b99ca1fd4550e408fb414553841b6e6d7721"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/__tests__/authContext.account-settings.test.tsx",
+      "mode": "100644",
+      "bytes": 3282,
+      "sha256": "8559b02f67f47b9bc74e9b59f45dcea7017f9cc9bcf2071f8c2f72182a12ab89"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/__tests__/authContext.smoke.test.ts",
       "mode": "100644",
       "bytes": 249,
@@ -18029,8 +18047,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/authContext.tsx",
       "mode": "100644",
-      "bytes": 5154,
-      "sha256": "c05378313ede05ec45b5b0cda634aa29f3901bf147fd9fa8700b29128b5615d1"
+      "bytes": 5384,
+      "sha256": "0650206444158bc719b7152ee5f7ce7024b3156a9e2d2e76c26978d3ca3a4546"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/bridgeFilters.ts",
@@ -20999,8 +21017,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/LocalHubAccess.tsx",
       "mode": "100644",
-      "bytes": 1384,
-      "sha256": "e1bf5b8d496dec969f43280ef13fe71c45bada178919d24c43a8e195299cc35a"
+      "bytes": 1642,
+      "sha256": "41ab4f9de6a20d517ae22c0f36116a25212285f716973c111ed59d57a03aa36e"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/LogAggPage.tsx",
