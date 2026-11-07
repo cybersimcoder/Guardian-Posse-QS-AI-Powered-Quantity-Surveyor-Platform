@@ -109,6 +109,13 @@ any later restart approval.
 
 ## Native command delivery integrity
 
+Mac source-staging handoffs must not depend exclusively on an HTML copy control
+to expose the runnable command.
+**Why:** The operator received a handoff but reported having no command to run.
+**How to apply:** When requested, provide the exact tested readable command in
+chat, with its archive prerequisite and scope. Keep binary payloads in the
+verified download rather than manually transcribing compressed data.
+
 Do not manually transcribe long compressed or base64 command payloads into chat.
 Prefer readable commands or an exact-byte delivery path, and include fixed,
 sanitized failure-stage labels without returning raw exceptions.
