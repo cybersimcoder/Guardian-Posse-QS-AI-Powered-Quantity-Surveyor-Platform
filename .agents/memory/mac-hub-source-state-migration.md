@@ -347,6 +347,17 @@ until an actual isolated restore is verified. Preserve partial files on failure.
 Do not upload schema contents or treat checksums, listings, filesystem encryption
 or operator-declared sync exclusions as signed recovery or enforcement evidence.
 
+Treat schema-review diagnostic counts as analyzer-dependent observations, not
+distinct executable dependencies, archive defects or proof of byte drift.
+
+**Why:** A native review returned inflated expression/call-like totals while
+all retained-file hashes still matched. Matching helpers and successful source
+tests did not establish that the diagnostic's extraction boundaries were correct.
+
+**How to apply:** Require bounded, non-overlapping expression extraction and
+separate identity/type-modifier accounting; retain unknown semantics. Compare
+independently verified archive bindings, not changing analyzer totals, for drift.
+
 A diagnostic's `backupCreated: false` describes that invocation, not the absence
 of earlier retained backups. Check existing source-bound receipts before
 proposing another database export.

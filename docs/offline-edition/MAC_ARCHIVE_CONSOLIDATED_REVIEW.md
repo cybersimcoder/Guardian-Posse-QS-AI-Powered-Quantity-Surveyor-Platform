@@ -52,6 +52,15 @@ not establish OIDs, overloads, ownership, argument types, installed code or
 execution context. Known session-setting identifiers do not approve their
 values or effects.
 
+Generated expressions must be bounded to their own parentheses, never the
+remainder of a table. Identity clauses are a separate inventory class, not
+generated-expression/default counts. Table declarations and numeric cast type
+modifiers are not function calls; their dependencies still require semantic
+review. Unsupported extraction boundaries remain explicit. Historical totals
+from overlapping scans must not be interpreted as actual function counts or
+archive defects. Compare independently bound file hashes, not changed analyzer
+totals, when assessing whether retained bytes changed.
+
 Routine classifications preserve the existing restrictive policy. A simple
 unqualified timestamp call remains unresolved; neither routine bodies nor the
 live database are rewritten to make a test pass. Full executable-schema and

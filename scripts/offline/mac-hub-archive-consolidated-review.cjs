@@ -53,17 +53,113 @@ function expressionEnd(t, at, stopWords = []) {
   }
   return t.length;
 }
+function generatedAs(t, i) {
+  if (!word(t[i], "GENERATED")) return -1;
+  if (word(t[i + 1], "ALWAYS") && word(t[i + 2], "AS")) return i + 2;
+  if (word(t[i + 1], "BY") && word(t[i + 2], "DEFAULT") && word(t[i + 3], "AS")) return i + 3;
+  return -1;
+}
+function tableElements(t) {
+  let at = word(t[1], "UNLOGGED") ? 3 : 2;
+  if (word(t[at], "IF") && word(t[at + 1], "NOT") && word(t[at + 2], "EXISTS")) at += 3;
+  at = afterName(t, at);
+  const end = endParen(t, at);
+  if (at < 0 || end < 0) return null;
+  const parts = [];
+  let start = at + 1;
+  while (start < end) {
+    const stop = expressionEnd(t, start);
+    if (stop > end || stop === start) return null;
+    parts.push(t.slice(start, stop));
+    start = stop + 1;
+  }
+  return parts;
+}
+// Extract only bounded expression spans. Declaration/type tokens, identity
+// options and the remainder of a table are never rescanned as expressions.
+function expressionSpans(t, { table = false, defaults = true, generated = true } = {}) {
+  const parts = table ? tableElements(t) : [t];
+  const out = { spans: [], identities: 0, unsupported: 0 };
+  if (!parts) { out.unsupported++; return out; }
+  for (const p of parts) {
+    const tableConstraint = table && ["CONSTRAINT", "CHECK", "PRIMARY", "UNIQUE", "FOREIGN", "EXCLUDE"]
+      .some(v => word(p[0], v));
+    for (let i = 0; i < p.length; i++) {
+      if (word(p[i], "CHECK") && symbol(p[i + 1], "(")) {
+        const end = endParen(p, i + 1);
+        if (end < 0) { out.unsupported++; break; }
+        out.spans.push({ kind: "CHECK_CONSTRAINT", tokens: p.slice(i + 2, end) });
+        i = end; continue;
+      }
+      const as = generated && !tableConstraint ? generatedAs(p, i) : -1;
+      if (generated && !tableConstraint && word(p[i], "GENERATED") && as < 0 &&
+        (word(p[i + 1], "ALWAYS") || word(p[i + 1], "BY"))) {
+        out.unsupported++; break;
+      }
+      if (as >= 0) {
+        if (word(p[as + 1], "IDENTITY")) {
+          out.identities++;
+          i = as + 1;
+          if (symbol(p[i + 1], "(")) {
+            const end = endParen(p, i + 1);
+            if (end < 0) { out.unsupported++; break; }
+            i = end;
+          }
+        } else if (symbol(p[as + 1], "(")) {
+          const end = endParen(p, as + 1);
+          if (end < 0) { out.unsupported++; break; }
+          out.spans.push({ kind: "GENERATED_COLUMN_EXPRESSION", tokens: p.slice(as + 2, end) });
+          if (!word(p[end + 1], "STORED") && !word(p[end + 1], "VIRTUAL")) out.unsupported++;
+          i = end;
+        } else { out.unsupported++; break; }
+        continue;
+      }
+      if (defaults && !tableConstraint && i > 0 && word(p[i], "DEFAULT") &&
+        !(table && word(p[i - 1], "SET"))) {
+        const end = expressionEnd(p, i + 1,
+          ["NOT", "NULL", "CONSTRAINT", "CHECK", "PRIMARY", "UNIQUE", "REFERENCES", "COLLATE", "GENERATED"]);
+        if (end <= i + 1) out.unsupported++;
+        else out.spans.push({ kind: "COLUMN_DEFAULT", tokens: p.slice(i + 1, end) });
+        i = Math.max(i, end - 1); continue;
+      }
+      if (symbol(p[i], "(")) {
+        const end = endParen(p, i);
+        if (end < 0) { out.unsupported++; break; }
+        i = end;
+      }
+    }
+  }
+  return out;
+}
 function callInventory(t) {
   const counts = { explicitPgCatalogKnownName: 0, unqualifiedKnownName: 0,
     otherQualifiedName: 0, otherUnqualifiedName: 0 };
-  const publicNames = {};
+  const publicNames = {}, parentheses = [];
+  let castTypeModifierSites = 0;
   for (let i = 0; i < t.length; i++) {
+    if (symbol(t[i], "(")) parentheses.push(i);
+    if (symbol(t[i], ")")) parentheses.pop();
     if (!id(t[i]) || symbol(t[i - 1], ".")) continue;
     let last = i;
     while (symbol(t[last + 1], ".") && id(t[last + 2])) last += 2;
     if (!symbol(t[last + 1], "(")) continue;
     const qualified = last !== i;
     if (!qualified && t[i].kind === "word" && SYNTAX.has(t[i].value.toUpperCase())) continue;
+    let typeStart = i;
+    if (word(t[i], "VARYING") && (word(t[i - 1], "CHARACTER") || word(t[i - 1], "BIT")) ||
+      word(t[i], "PRECISION") && word(t[i - 1], "DOUBLE")) typeStart--;
+    const castContext = symbol(t[typeStart - 2], ":") && symbol(t[typeStart - 1], ":") ||
+      word(t[typeStart - 1], "AS") && word(t[parentheses.at(-1) - 1], "CAST");
+    if (castContext) {
+      // Type modifiers can have dependencies too; exclude their numeric
+      // parameters from function-name counting, not from semantic review.
+      const end = endParen(t, last + 1);
+      const parameters = end >= 0 ? t.slice(last + 2, end) : [];
+      if (end >= 0 && parameters.length && parameters.every(v =>
+        v.kind === "symbol" && /^[0-9,+-]$/.test(v.value))) {
+        castTypeModifierSites++; i = end; continue;
+      }
+    }
     const fn = name(t[last]), known = BUILTINS.has(fn);
     const category = qualified ? last === i + 2 && name(t[i]) === "pg_catalog" && known
       ? "explicitPgCatalogKnownName" : "otherQualifiedName"
@@ -72,7 +168,7 @@ function callInventory(t) {
     if (known) publicNames[fn] = (publicNames[fn] || 0) + 1;
     i = last;
   }
-  return { counts, publicNames };
+  return { counts, publicNames, castTypeModifierSites };
 }
 function analyze(text) {
   const parsed = review.statements(text), classes = {}, expressionClasses = {};
@@ -83,7 +179,8 @@ function analyze(text) {
   const counts = { enumTypes: 0, enumLabels: 0, otherTypes: 0, extensions: 0,
     otherExtensions: 0, tables: 0, sequences: 0, indexes: 0, simpleColumnIndexes: 0,
     nonSimpleIndexKeyLists: 0, indexPredicates: 0, defaults: 0, generatedExpressions: 0,
-    checks: 0, primaryOrUniqueConstraints: 0, foreignKeys: 0, otherConstraints: 0,
+    checks: 0, identityClauses: 0, unsupportedExpressionBoundaries: 0,
+    primaryOrUniqueConstraints: 0, foreignKeys: 0, otherConstraints: 0,
     ownershipStatements: 0, grantRevokeStatements: 0, routineBodies: 0,
     unknownSessionSettings: 0, unclassifiedStatements: 0, expressions: 0 };
   const settings = {}, extensions = {}, siteCountsByArea = {};
@@ -100,6 +197,8 @@ function analyze(text) {
   const expression = (tokens, kind, s, ordinal) => {
     counts.expressions++; bump(expressionClasses, kind);
     const scan = callInventory(tokens);
+    if (scan.castTypeModifierSites) featureCounts.castTypeModifierSites =
+      (featureCounts.castTypeModifierSites || 0) + scan.castTypeModifierSites;
     for (const key of Object.keys(calls)) calls[key] += scan.counts[key];
     for (const [key, n] of Object.entries(scan.publicNames)) publicCalls[key] = (publicCalls[key] || 0) + n;
     if (tokens.some((v, i) => symbol(v, ":") && symbol(tokens[i + 1], ":"))) bump(featureCounts, "expressionCasts");
@@ -174,6 +273,9 @@ function analyze(text) {
     else if (alter && word(t[t.length - 3], "OWNER") && word(t[t.length - 2], "TO") &&
       id(t[t.length - 1])) { kind = "ALTER_OWNER"; counts.ownershipStatements++; }
     else if (alter && word(t[1], "SEQUENCE") && has("OWNED")) kind = "ALTER_SEQUENCE_OWNED_BY";
+    else if (alter && word(t[1], "TABLE") && has("COLUMN") &&
+      t.some((v, i) => generatedAs(t, i) >= 0 && word(t[generatedAs(t, i) + 1], "IDENTITY")))
+      kind = "ALTER_COLUMN_IDENTITY";
     else if (alter && word(t[1], "TABLE") && has("DEFAULT") && has("COLUMN")) kind = "ALTER_COLUMN_DEFAULT";
     else if (alter && word(t[1], "TABLE") && has("CONSTRAINT") && has("ADD")) {
       if (has("CHECK")) kind = "ADD_CHECK_CONSTRAINT";
@@ -193,22 +295,19 @@ function analyze(text) {
     else if (word(t[0], "GRANT") || word(t[0], "REVOKE")) {
       kind = "GRANT_OR_REVOKE"; counts.grantRevokeStatements++; queue(s, ordinal, "AUTHORIZATION_METADATA");
     }
-    if (kind === "CREATE_TABLE" || kind === "ALTER_COLUMN_DEFAULT" || kind.startsWith("ADD_")) {
-      for (let i = 0; i < t.length; i++) {
-        if (word(t[i], "DEFAULT")) {
-          counts.defaults++;
-          expression(t.slice(i + 1, expressionEnd(t, i + 1,
-            ["NOT", "NULL", "CONSTRAINT", "CHECK", "PRIMARY", "UNIQUE", "REFERENCES", "COLLATE", "GENERATED"])),
-          "COLUMN_DEFAULT", s, ordinal);
-        }
-        if (word(t[i], "CHECK") && symbol(t[i + 1], "(")) {
-          counts.checks++; const end = endParen(t, i + 1);
-          expression(end > i ? t.slice(i + 2, end) : t.slice(i + 1), "CHECK_CONSTRAINT", s, ordinal);
-        }
-        if (word(t[i], "GENERATED")) {
-          counts.generatedExpressions++;
-          expression(t.slice(i + 1), "GENERATED_COLUMN_CLAUSE", s, ordinal);
-        }
+    if (["CREATE_TABLE", "ALTER_COLUMN_DEFAULT", "ALTER_COLUMN_IDENTITY", "ADD_CHECK_CONSTRAINT", "ADD_OTHER_CONSTRAINT"].includes(kind)) {
+      const extracted = expressionSpans(t, { table: kind === "CREATE_TABLE",
+        defaults: kind === "CREATE_TABLE" || kind === "ALTER_COLUMN_DEFAULT",
+        generated: kind === "CREATE_TABLE" || kind === "ALTER_COLUMN_IDENTITY" });
+      counts.identityClauses += extracted.identities;
+      counts.unsupportedExpressionBoundaries += extracted.unsupported;
+      if (extracted.identities) queue(s, ordinal, "IDENTITY_SEQUENCE_CONFIGURATION_AND_DEPENDENCIES");
+      if (extracted.unsupported) queue(s, ordinal, "EXPRESSION_BOUNDARY_UNSUPPORTED");
+      for (const span of extracted.spans) {
+        if (span.kind === "COLUMN_DEFAULT") counts.defaults++;
+        else if (span.kind === "CHECK_CONSTRAINT") counts.checks++;
+        else if (span.kind === "GENERATED_COLUMN_EXPRESSION") counts.generatedExpressions++;
+        expression(span.tokens, span.kind, s, ordinal);
       }
     }
     if (kind === "UNCLASSIFIED") { counts.unclassifiedStatements++; queue(s, ordinal, "STATEMENT_UNCLASSIFIED"); }
@@ -217,6 +316,7 @@ function analyze(text) {
   const routines = routinePolicy.analyze(text);
   return { status: "CONSOLIDATED_STRUCTURAL_INVENTORY_OBSERVED",
     scope: "LEXICAL_SHAPES_AND_CALL_SITES_NOT_SQL_SEMANTICS_OR_ENVIRONMENTAL_VERIFICATION",
+    countingBasis: "BOUNDED_EXPRESSION_SPANS_CALL_LIKE_MATCHES_NOT_RESOLVED_OR_DISTINCT_FUNCTIONS",
     statementCount: parsed.statements.length, accountedStatementCount: Object.values(classes).reduce((a, b) => a + b, 0),
     statementClasses: classes, objectAndExpressionCounts: counts, expressionClasses,
     publicExtensionIdentifiers: extensions, publicSessionSettingNames: settings,
@@ -235,4 +335,4 @@ function analyze(text) {
     databaseAccess: "NONE", sqlExecuted: false, localFilesWritten: false,
     restoreApproval: "NOT_GRANTED", acceptedRecovery: "NOT_VERIFIED" };
 }
-module.exports = { analyze, callInventory, enumShape, expressionEnd, endParen };
+module.exports = { analyze, callInventory, enumShape, expressionEnd, endParen, expressionSpans };
