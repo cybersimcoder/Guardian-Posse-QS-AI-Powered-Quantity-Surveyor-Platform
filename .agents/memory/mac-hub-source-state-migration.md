@@ -122,6 +122,19 @@ A launchd plist's working directory is supervisor configuration, not evidence
 that the API listener executes from that checkout. Terminal working directory
 also has no bearing on which process answers a localhost HTTP probe.
 
+Conventional Hub folder names are not an exhaustive runtime inventory. If a
+listener does not match those folders, inspect its actual working directory
+before choosing an update target. A Git root found there must also belong to
+the application: nginx can report the Homebrew repository, not Hub source.
+
+**Why:** Native observations found API, frontend and codec listeners sharing a
+separately staged installation candidate while older conventional Hub checkouts
+still existed. The nginx listener independently reported Homebrew's Git identity.
+
+**How to apply:** Preserve every retained checkout, bind the update to the
+observed application source, and keep gateway ownership separate. An unmatched
+folder label is a diagnostic limitation, not evidence of a broken runtime.
+
 **Why:** A Mac reported healthy dashboard/API responses and a configured older
 Hub supervisor while the operator reported starting the API from fresh source.
 Those observations cannot establish one active source identity without listener
@@ -170,7 +183,8 @@ allowed pinned source preparation without reusing an occupied fresh-Hub
 destination. Successful source staging does not approve that folder for runtime
 activation or establish the installed Hub's identity.
 
-The protected working installation is `$HOME/GuardianPosseHub`.
+The original state-bearing `$HOME/GuardianPosseHub` remains protected; this
+path is not a permanent assertion of which installation is currently running.
 The operator temporarily moved it under `$HOME/Builds`, where native process
 observations found it while the loaded launchd configuration still named the
 Home location. The operator then returned it to the Home location; native
