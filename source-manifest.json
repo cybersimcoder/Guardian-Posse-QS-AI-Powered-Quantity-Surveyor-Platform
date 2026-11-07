@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "85d72c4b8423b95504ed29c1ca97921c9b890f00",
+  "workspaceCommit": "fc4af745e5ceae9ee9cbda12ef2eb6aad29a9e10",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "dc9c94b069f35e0e3ace8dc541168ba8928c58ac1e97958df7a768c74e4a81dd",
+  "inventorySha256": "a0c2efaf47a0f2e6ff571c98a1c4177f3763f7fc91f071dc32700297ce1d2395",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -37607,8 +37607,8 @@
     {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 61574,
-      "sha256": "036a88ad9130b8e41a3558b1ec942cd40294a2abfea8f35ec02146b7365f072f"
+      "bytes": 62422,
+      "sha256": "4760e87ac452e681d0e8213d57698c33d543b4d1706a109bffd27429834c6b3d"
     },
     {
       "path": "docs/offline-edition/GITHUB_BASELINE_VERIFICATION.md",
@@ -37637,8 +37637,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 51788,
-      "sha256": "e09ff35a579805a4ca2afdbf4722225f44aabdc0cc9d42d9cd3a9290d2a0fc93"
+      "bytes": 52546,
+      "sha256": "db920da0f9c21078119551f12f754eb7c6ad129f2b8554c0d74a9420653ab883"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -45311,14 +45311,14 @@
     {
       "path": "scripts/offline/api-component/native.mjs",
       "mode": "100644",
-      "bytes": 9443,
-      "sha256": "b3d0125f3bc365c04f9c5e4db61ff83ef0e5a51090e67e3ae3cc256e6baf8b47"
+      "bytes": 9735,
+      "sha256": "7d614fef9aa46d056e55346d8126a722949462c45ae891602ced32bdc83c99e7"
     },
     {
       "path": "scripts/offline/api-component/native.test.mjs",
       "mode": "100644",
-      "bytes": 8869,
-      "sha256": "ba2abe356e4b86c438db79a39f86d02f722503985202a4d17b17dfbe17fa77a1"
+      "bytes": 9948,
+      "sha256": "086bb85b3ca762970706a6a3c14b929c688f6c825e0df887afe93a12536f2bf5"
     },
     {
       "path": "scripts/offline/api-component/protocol.mjs",
@@ -46049,8 +46049,8 @@
     {
       "path": "scripts/offline/install.sh",
       "mode": "100755",
-      "bytes": 49325,
-      "sha256": "9097fda9019ebd485b6f952cb9d55ce8c003a85fc79d9279627382d342785b92"
+      "bytes": 49882,
+      "sha256": "38e9521d9950fa739ab2b8b8a7a9c98c00d98c76772908f5d053059eacb8e6dc"
     },
     {
       "path": "scripts/offline/installation-receipt.mjs",
@@ -47081,8 +47081,8 @@
     {
       "path": "scripts/offline/test-build-isolated-mac-hub.cjs",
       "mode": "100644",
-      "bytes": 21176,
-      "sha256": "192bbeb84cbe7b1c95f62b86f9b74aeee1062db524645b22c21fe1abb8465812"
+      "bytes": 23932,
+      "sha256": "4eda449640bfa0bf0d8169ae10a7f9ffc74793c92455d92c5d33356bed2a3718"
     },
     {
       "path": "scripts/offline/test-build-mac-owner-native-command.cjs",
@@ -47159,8 +47159,8 @@
     {
       "path": "scripts/offline/test-full-hub-install-entrypoints.mjs",
       "mode": "100644",
-      "bytes": 7212,
-      "sha256": "52a42f8fbb5bd367da0542c95f231e255000e418b175bceff27c477343dda3d1"
+      "bytes": 11902,
+      "sha256": "2cafef0840736172265464939e68823abecf60a0e8cf2eb12163869c2915f509"
     },
     {
       "path": "scripts/offline/test-full-hub-links.mjs",
@@ -47327,8 +47327,8 @@
     {
       "path": "scripts/offline/test-install-mac-field-regressions.cjs",
       "mode": "100644",
-      "bytes": 4261,
-      "sha256": "6912923425bcafaff03552f745052c963f8d78abb120da3ec3da59311f098c59"
+      "bytes": 4577,
+      "sha256": "6b30d53ec66d31351015a95c35ff2a48256dd5808449ef0d89d84357f16423ab"
     },
     {
       "path": "scripts/offline/test-install-mac-hub-env.sh",
