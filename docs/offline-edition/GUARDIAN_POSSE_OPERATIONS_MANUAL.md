@@ -794,6 +794,20 @@ been witnessed on the Mac. No real timing submission is supplied in this manual.
 
 ### Producer preflight and separately authorized run
 
+If the installed checkout lacks the producer, use the separately prepared
+**Mac Timing Source Staging Handoff** only after approving source staging.
+It carries five reviewed JavaScript modules, this assembled manual and the
+timing-admission notes. Its pinned archive is extracted only into a new private
+`~/GP-RTOS-Timing-Review.*` folder; it never updates the installed checkout.
+The staging check verifies source hashes and dependency closure without importing
+application modules, accessing bridge credentials or launching a worker.
+Checksums identify the delivered workspace snapshot; they are not publisher
+signatures, a verified upstream commit or permission to activate it.
+Keep failed stages for review. Recovery is to leave the new folder unused;
+do not delete, reset, relink or restart anything in the working installation.
+Source staging does not supply the missing signed executable, bridge
+configuration, node enrollment, execution ticket or publication approval.
+
 The administrator supplies existing absolute paths and independently verified
 pins; the producer does not generate keys, issue tickets, enroll sources, install
 services or upload anything. Its `loadBridge` gate requires an ARM64 Mac,

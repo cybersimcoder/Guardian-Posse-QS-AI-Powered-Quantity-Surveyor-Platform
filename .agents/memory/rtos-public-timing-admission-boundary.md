@@ -36,3 +36,13 @@ report signing and upload outside that interval, retain local evidence before
 exposing an API-ready report, and withhold publication when process termination
 or executable identity is uncertain. A retained local report is not receiver
 admission, and an expired publication approval never authorizes a rerun.
+
+When the installed Mac checkout lacks the producer, prepare isolated source-only
+review media rather than patching the running installation or constructing
+missing bridge identity/state just to pass inspection.
+**Why:** Physical inspection found running legacy Hub processes but no producer
+in the checked source candidates and no bridge state at the expected location.
+Those observations do not authorize adoption of the legacy runtime.
+**How to apply:** Separate handoff preparation, source staging, bridge enrollment
+and execution approvals. Label narrow workspace snapshots honestly: exact-byte
+checksums are not publisher signatures or independently verified upstream source.
