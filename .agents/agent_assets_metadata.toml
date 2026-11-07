@@ -3350,3 +3350,17 @@ mtime_ms = 1794082086629
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/90398180-b718-45f3-bb2d-ee559af9d993/39c7133f-5162-433d-a7eb-06ffe9e8d80c"
 storage_version_token = "1794082109028103"
 content_type = "text/html"
+
+[[outputs]]
+id = "94RckxdoGe10Pj4Pj5Uq_"
+uri = "file://generated-artifacts/native-preflight/mac-hub-filename-inspection-preparation-not-armed.html"
+type = "html"
+title = "Filename Inspection — NOT ARMED"
+description = "Prepared review sheet with the exact disabled command, checksums and numbered instructions. Limited to 64 immediate entries at the supplied location. No Mac inspection or database access performed."
+logical_id = "c5140ff2-d59b-4999-b5c9-e40c06671173"
+content_hash = "sha256:ce859d46269fc2fb7b164c4e295d3c8cba633482eeaed4ce90a5aa4abdd94c7e"
+size = 9019
+mtime_ms = 1794085876534
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c5140ff2-d59b-4999-b5c9-e40c06671173/cf733432-549b-4bc2-bf8f-71c3ac2e1c7c"
+storage_version_token = "1794085887561609"
+content_type = "text/html"

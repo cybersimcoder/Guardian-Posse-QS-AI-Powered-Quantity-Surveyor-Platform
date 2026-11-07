@@ -166,3 +166,31 @@ preflight entrypoint. Library imports must produce no output, configuration
 read or subprocess work; a CLI's fallback stdin entry condition can otherwise
 run before the new helper's approval gate. Import-purity checks are part of
 the preparation test suite.
+
+## 8. Separately approved filename-only location inspection
+
+When the operator does not know the exact configuration-file path, preparation
+of `scripts/offline/mac-hub-filename-inspection.py` is a separate step, not
+catalog-session approval. Its delivered command stays disabled. Do not execute
+it until a new filename-inspection approval and existing Python 3.8+ interpreter
+availability are confirmed. No interpreter installation, developer-tool prompt,
+or provisioning is authorized.
+
+1. Use only the previously supplied `$HOME/GuardianPosseHub` location. This is
+   not a claim that it is the active runtime or contains a configuration file.
+2. Enumerate at most 64 immediate entries using an opened directory descriptor.
+   Return only names and file types to the operator's local terminal.
+3. Stop for a missing/non-directory/symlink location, denied access, changed
+   directory binding or a 65th entry. Never search another location or return
+   a partial listing on failure. Child symlinks are labeled, not followed;
+   child directories are not entered.
+4. Open no regular files, read no settings or environment-file contents,
+   connect to no database, and write or change nothing on the Mac. Ordinary
+   directory access times may update.
+5. Keep the complete filename listing local. Return only the operator-selected
+   existing configuration-file path relative to home, or a fixed STOP reason.
+   No filename is selected automatically or inferred from a folder name.
+
+The source and delivered disabled stdin command have synthetic workspace
+tests, not witnessed Mac execution qualification. This inspection does not arm
+the catalog helper or grant restore, activation, service or Pi authority.
