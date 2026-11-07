@@ -2332,19 +2332,6 @@
       "requiresContext": false
     },
     {
-      "id": "ai-governance-evidence:Nist800171Evidence",
-      "name": "Nist800171 Evidence — AI Governance Evidence",
-      "path": "/ai-governance-evidence/nist-800-171",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "Nist800171Evidence",
-      "source": "artifacts/ai-governance-evidence/src/pages/Nist800171Evidence.tsx",
-      "category": "governance",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardianposse-grid:NuclearCap",
       "name": "Nuclear Cap — Guardian Posse PCM^RTOS",
       "path": "/guardianposse-grid/nuclear-cap",

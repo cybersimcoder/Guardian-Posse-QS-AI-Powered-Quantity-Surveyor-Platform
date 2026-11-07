@@ -30,6 +30,19 @@ and drained output with a bounded watchdog. Confirm the process group is gone
 before calling a result stopped; preserve UNKNOWN if termination is unverified.
 This runtime observation is not an independent OS access observer.
 
+Cold process-group qualification must distinguish stable identity from volatile
+scheduler observations and enumeration order.
+
+**Why:** A real isolated-child CI check intermittently rejected an unchanged
+group when consecutive OS observations differed only in running/sleeping state.
+Other branches passing the same check did not establish that the comparison was
+correct; a deterministic synthetic state transition reproduced the defect.
+
+**How to apply:** Preserve last-moment identity, ownership and membership
+verification, but do not equate scheduler state or row order with identity.
+Require both an unchanged-identity positive case and changed-identity/membership
+negative cases rather than retrying CI until a race disappears.
+
 Treat component-control preparation and its initial native introduction as
 separate authority scopes. API-only restart approval never authorizes replacing
 the shared Hub supervisor or retroactively adopting an unmanaged legacy child.

@@ -28,6 +28,8 @@ that process changes; do not treat earlier source approval as physical acceptanc
 
 Compare source histories in both directions before promotion. A newer workspace
 feature does not establish that every workspace installer is newer than GitHub.
+A passing workspace build also does not qualify a narrower PR against a different
+canonical baseline.
 
 **Why:** Live installer verification found stricter explicit-proof failure
 handling on GitHub while the workspace independently contained a CRM feature
@@ -35,10 +37,26 @@ absent from that live baseline. A wholesale overlay could regress live safety.
 The twelve-frontend reconciliation also found older proof-environment and
 operator guidance in the otherwise newer workspace. Copying whole files would
 have discarded stricter canonical offline propagation and downgraded the manual.
+Whole-file feature transfers have also referenced shared reporting and approval
+modules not admitted to the canonical baseline.
 
 **How to apply:** Pin and inspect the actual branch, required check conclusions
 and relevant file differences. Keep source verification, documentation updates,
 source promotion and physical installation acceptance separately stated.
+Qualify scoped PRs using their own generated contracts and declared dependencies;
+do not pull unrelated workspace features merely to resolve copied imports.
+
+An immediate PR metadata readback after a successful push can temporarily show
+the previous head and its completed checks.
+
+**Why:** The authoritative Git ref advanced, but the first PR query still returned
+the old commit. A later read agreed with the ref and exposed fresh pending CI.
+
+**How to apply:** Pin the intended commit. Allow bounded settlement only for the
+known head just replaced by that operation, verify the actual branch ref, and
+wait until metadata and checks belong to the new head. Never count old-head
+success, treat an unknown head as propagation delay, or retry an unexplained
+remote-ref change.
 
 For native field fixes, use a three-way review: the installed commit, its local
 edits, and the reviewed replacement. A byte difference from the replacement is

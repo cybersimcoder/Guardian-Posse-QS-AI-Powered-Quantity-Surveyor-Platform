@@ -15,6 +15,7 @@
  */
 
 import { useState, useMemo, useEffect } from "react";
+import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -248,7 +249,7 @@ export function SavedCmmcDocuments() {
   return (
     <div className="space-y-3" data-testid="saved-cmmc-documents">
       <div className="rounded-xl border border-white/10 bg-black/10 p-4 text-xs text-white/55 leading-relaxed">
-        Saved CMMC Level 2 SSP and POA&amp;M drafts compiled from retained Hub evidence. Drafts need human review; they are not an assessment result or certification. Generate new ones in the local Hub in the <a className="underline text-emerald-300" href="/report-studio">Report Studio</a>.
+        Saved CMMC Level 2 SSP and POA&amp;M drafts compiled from retained Hub evidence. Drafts need human review; they are not an assessment result or certification. Generate new ones in the local Hub in the <Link className="underline text-emerald-300" href="/report-studio">Report Studio</Link>.
       </div>
       {state === "loading" && <div className="text-xs text-white/40">Loading saved documents...</div>}
       {state === "failed" && <div className="rounded border border-red-400/20 bg-red-400/5 px-3 py-2 text-xs text-red-200">{msg} <button className="underline" onClick={() => void load()}>Retry</button></div>}
@@ -256,7 +257,7 @@ export function SavedCmmcDocuments() {
       {docs.map(d => (
         <div key={d.id} className="rounded-xl border border-white/10 bg-black/10 p-3 flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1"><div className="text-sm text-white/85 truncate">{d.title}</div><div className="text-[10px] font-mono text-white/35">{d.reportType} · {d.approvalState ?? "DRAFT"} · {d.id}</div></div>
-          <a className="text-xs underline text-emerald-300" href={`/report-studio?workspace=${encodeURIComponent(d.id)}`}>Open</a>
+          <Link className="text-xs underline text-emerald-300" href={`/report-studio?workspace=${encodeURIComponent(d.id)}`}>Open</Link>
           <button className="text-xs underline text-white/70" onClick={() => void get(`/api/governance-report-workspaces/${encodeURIComponent(d.id)}/export`, `${d.reportType.replace(/\W+/g, "_")}_${d.id}.html`, "text/html")}>Verified HTML</button>
           <button className="text-xs underline text-white/70" onClick={() => void get(`/api/governance-report-workspaces/${encodeURIComponent(d.id)}/cmmc-evidence-index`, `cmmc-evidence-index-${d.id}.json`, "application/json")}>Evidence index</button>
         </div>
