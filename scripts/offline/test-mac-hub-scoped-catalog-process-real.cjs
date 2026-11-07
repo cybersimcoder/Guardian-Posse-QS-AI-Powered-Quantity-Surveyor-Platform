@@ -28,7 +28,7 @@ process.stdin.on("data",buf=>{
   identify();
  }
  if(identified&&received.includes("CATALOG")){
-  if(mode==="descendant")return;
+  if(mode==="descendant"||mode==="catalog-stall")return;
   if(mode==="stdout-overflow")return process.stdout.write("X".repeat(1048577));
   if(mode==="stderr-overflow")return process.stderr.write("X".repeat(65537));
   if(mode==="null-result")return process.stdout.write("null\\n");
@@ -97,6 +97,7 @@ test("real identity refusal sends no catalog request",async t=>{
 });
 for(const [mode,code]of [
   ["stall","SCOPED_QUERY_DEADLINE"],["ignore-term","SCOPED_QUERY_DEADLINE"],
+  ["catalog-stall","SCOPED_QUERY_DEADLINE"],
   ["stdout-overflow","SCOPED_QUERY_OUTPUT_LIMIT"],["stderr-overflow","SCOPED_QUERY_STDERR_LIMIT"],
   ["null-result","SCOPED_QUERY_RESULT_UNRECOGNIZED"],
   ["premature-close","SCOPED_QUERY_CHILD_EXIT_UNVERIFIED"],["lost-close","SCOPED_QUERY_DEADLINE"],

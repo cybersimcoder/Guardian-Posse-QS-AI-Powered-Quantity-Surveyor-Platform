@@ -9,7 +9,7 @@ import * as zod from 'zod';
 
 
 /**
- * @summary Live public metadata from this API process, never tenant payloads
+ * @summary Shared durable public metadata window, with process-local runtime measurements
  */
 export const GetLandingTelemetryResponse = zod.object({
   "schemaVersion": zod.string(),
@@ -51,6 +51,50 @@ export const GetLandingTelemetryResponse = zod.object({
   "assurance": zod.string()
 })
 })
+
+
+/**
+ * @summary Admit a signed measurement from an independently approved source, never grant execution authority
+ */
+export const submitRtosTimingBodySignatureRegExp = new RegExp('^[A-Za-z0-9+/]{86}==$');
+export const submitRtosTimingBodyMeasurementSourceIdRegExp = new RegExp('^[A-Za-z0-9_-]{1,80}$');
+export const submitRtosTimingBodyMeasurementOwnerIdRegExp = new RegExp('^[A-Za-z0-9_-]{1,80}$');
+export const submitRtosTimingBodyMeasurementWorkspaceIdRegExp = new RegExp('^[A-Za-z0-9_-]{1,80}$');
+export const submitRtosTimingBodyMeasurementProjectIdRegExp = new RegExp('^[A-Za-z0-9_-]{1,80}$');
+export const submitRtosTimingBodyMeasurementBinarySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitRtosTimingBodyMeasurementPolicySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitRtosTimingBodyMeasurementApprovalSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitRtosTimingBodyMeasurementDurationMsMin = 0;
+export const submitRtosTimingBodyMeasurementDurationMsMax = 300000;
+
+export const submitRtosTimingBodyMeasurementDeadlineMsExclusiveMin = 0;
+export const submitRtosTimingBodyMeasurementDeadlineMsMax = 60000;
+
+
+
+export const SubmitRtosTimingBody = zod.object({
+  "signature": zod.string().regex(submitRtosTimingBodySignatureRegExp),
+  "measurement": zod.object({
+  "schema": zod.enum(['gp.rtos.timing.measurement.v1']),
+  "environment": zod.enum(['sandbox', 'platform']),
+  "sourceId": zod.string().regex(submitRtosTimingBodyMeasurementSourceIdRegExp),
+  "ownerId": zod.string().regex(submitRtosTimingBodyMeasurementOwnerIdRegExp),
+  "workspaceId": zod.string().regex(submitRtosTimingBodyMeasurementWorkspaceIdRegExp),
+  "projectId": zod.string().regex(submitRtosTimingBodyMeasurementProjectIdRegExp),
+  "runId": zod.uuid(),
+  "binarySha256": zod.string().regex(submitRtosTimingBodyMeasurementBinarySha256RegExp),
+  "policySha256": zod.string().regex(submitRtosTimingBodyMeasurementPolicySha256RegExp),
+  "approvalSha256": zod.string().regex(submitRtosTimingBodyMeasurementApprovalSha256RegExp),
+  "scope": zod.enum(['hosted_posix', 'target_native']),
+  "clock": zod.enum(['monotonic_process_elapsed']),
+  "observedAt": zod.date(),
+  "durationMs": zod.number().min(submitRtosTimingBodyMeasurementDurationMsMin).max(submitRtosTimingBodyMeasurementDurationMsMax),
+  "deadlineMs": zod.number().gt(submitRtosTimingBodyMeasurementDeadlineMsExclusiveMin).max(submitRtosTimingBodyMeasurementDeadlineMsMax),
+  "outcome": zod.enum(['completed', 'failed', 'timeout'])
+})
+})
+
+export const SubmitRtosTimingResponse = zod.void()
 
 
 

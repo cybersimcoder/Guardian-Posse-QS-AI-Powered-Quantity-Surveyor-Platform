@@ -427,6 +427,13 @@ async function runStartupTasks() {
     const { initializeCalcGuardAuditTable } = await import("./services/calcPromptGuard.js");
     await initializeCalcGuardAuditTable();
   });
+  await step("publicTelemetryStore", async () => {
+    const { pool } = await import("@workspace/db");
+    const { initializePublicTelemetryStore } = await import("./services/landingTelemetryStore.js");
+    await initializePublicTelemetryStore(pool);
+    const { initializeRtosTimingSchema } = await import("./services/rtosTimingAdmission.js");
+    await initializeRtosTimingSchema(pool);
+  });
   await step("hydrateKnowledgeBank", async () => {
     const { hydrateKnowledgeBank } = await import("./routes/documents.js");
     await hydrateKnowledgeBank();

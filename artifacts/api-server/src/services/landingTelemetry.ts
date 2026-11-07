@@ -3,7 +3,7 @@ import type { LandingTelemetry, LandingTelemetryEvent } from "@workspace/api-zod
 
 // Public by construction: no tenant queries, identifiers, payloads, hostnames,
 // addresses, signing material or raw receipt hashes enter this observation store.
-// It is an ephemeral API-process window, not the durable governance ledger.
+// Publication continuity is independent of the private governance ledger.
 const startedAt = new Date().toISOString();
 const WINDOW_MS = 15 * 60_000;
 const MAX_EVENTS = 128;
@@ -12,13 +12,24 @@ const events: LandingTelemetryEvent[] = [];
 const lastSeen = new Map<string, string>();
 let observedEvents = 0;
 const POLICY_ID = "gp.public-metadata-only.v1";
+let publicEventSink: ((event: LandingTelemetryEvent) => void) | undefined;
+export function setPublicEventSink(sink: (event: LandingTelemetryEvent) => void) {
+  publicEventSink = sink;
+  for (const event of events) sink(event);
+}
 
-function append(event: Omit<LandingTelemetryEvent, "id" | "occurredAt">): void {
-  const occurredAt = new Date().toISOString();
-  events.push({ id: randomUUID(), occurredAt, ...event });
+function append(event: Omit<LandingTelemetryEvent, "id" | "occurredAt"> | LandingTelemetryEvent, needsPersistence = true): void {
+  const occurredAt = "occurredAt" in event ? event.occurredAt : new Date().toISOString();
+  const observation = { id: "id" in event ? event.id : randomUUID(), occurredAt, ...event };
+  events.push(observation);
   if (events.length > MAX_EVENTS) events.splice(0, events.length - MAX_EVENTS);
   lastSeen.set(event.kind, occurredAt);
   observedEvents = Math.min(Number.MAX_SAFE_INTEGER, observedEvents + 1);
+  if (needsPersistence) publicEventSink?.(observation);
+}
+/** Internal post-commit notification; admission has already persisted this ID. */
+export function retainCommittedTimingObservation(event: LandingTelemetryEvent) {
+  append(event, false);
 }
 
 /** Receives only transport facts, never req/res objects or request bodies. */
@@ -81,9 +92,9 @@ export function canonicalPublicTelemetry(value: unknown): string {
   return JSON.stringify(value);
 }
 
-export function landingTelemetrySnapshot(now = new Date()): LandingTelemetry {
+export function landingTelemetrySnapshot(now = new Date(), published?: LandingTelemetryEvent[]): LandingTelemetry {
   const current = now.getTime();
-  const recent = events.filter(event => {
+  const recent = (published ?? events).filter(event => {
     const age = current - Date.parse(event.occurredAt);
     return age >= 0 && age <= WINDOW_MS;
   });
@@ -93,7 +104,7 @@ export function landingTelemetrySnapshot(now = new Date()): LandingTelemetry {
     ["governance", "AI governance & compliance evidence",
       "Post-commit Governor receipt observations; no customer payloads, certification or inferred compliance"],
     ["rtos", "Bounded RTOS receipt scope",
-      "Recorded task-context receipts; qualified bounded timing and target-hardware evidence are not asserted"],
+      "Task-context receipts and admitted signed timing reports; each event states its scope. No inferred WCET or hardware-clock qualification"],
   ] as const;
   const projection = {
     policyId: POLICY_ID,
@@ -106,14 +117,18 @@ export function landingTelemetrySnapshot(now = new Date()): LandingTelemetry {
     schemaVersion: "gp.public-telemetry.v1",
     generatedAt: now.toISOString(), startedAt, refreshAfterMs: 5000, windowSeconds: WINDOW_MS / 1000,
     environment: process.env.NODE_ENV === "development" ? "Sandbox API host" : "Platform API host",
-    scope: "Live metadata-only observations from this API process since startup. No customer content, identities or remote-device attestation are published.",
+    scope: published
+      ? "Approved metadata from the shared durable 15-minute publication window. Runtime figures are from this API process. No customer content, identities or remote-device attestation are published."
+      : "Live metadata-only observations from this API process since startup; durable publication continuity is unavailable. No customer content, identities or remote-device attestation are published.",
     runtime: {
       uptimeSeconds: Math.floor(process.uptime()),
       memoryMiB: Math.round(process.memoryUsage().rss / 1024 / 1024),
       observedEvents,
     },
     sources: definitions.map(([id, label, scope]) => {
-      const lastObservedAt = lastSeen.get(id) ?? null;
+      const lastObservedAt = published
+        ? recent.filter(event => event.kind === id).at(-1)?.occurredAt ?? null
+        : lastSeen.get(id) ?? null;
       const age = lastObservedAt ? current - Date.parse(lastObservedAt) : null;
       return { id, label, scope, count: recent.filter(event => event.kind === id).length,
         lastObservedAt,

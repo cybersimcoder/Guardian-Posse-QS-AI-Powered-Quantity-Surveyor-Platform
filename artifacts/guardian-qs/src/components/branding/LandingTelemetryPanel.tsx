@@ -81,7 +81,7 @@ export function LandingTelemetryPanel() {
       <header className="relative flex flex-wrap items-center justify-between gap-2 border-b border-[#00E5FF]/15 px-4 py-2.5 sm:px-5">
         <div className="min-w-0">
           <h2 id="landing-telemetry-title" className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#7cf0ff]">
-            Observed now · this API process
+            Observed now · platform event window
           </h2>
           <p className="text-[11px] text-slate-300">
             HTTP poll every {seconds}s{data ? <> · {data.environment} · snapshot {ago(data.generatedAt, now)}</> : null}
@@ -175,7 +175,7 @@ function RuntimeStrip({ data, now }: { data: LandingTelemetry; now: number }) {
     <dl data-testid="telemetry-runtime" className="mx-3 grid grid-cols-2 gap-x-4 gap-y-1 rounded-lg border border-[#00E5FF]/10 bg-[#071a2b] px-3 py-2 font-mono text-[11px] sm:mx-4 sm:grid-cols-4">
       <div><dt className="text-slate-400">Process up</dt><dd className="tabular-nums text-slate-100">{uptime(r.uptimeSeconds)}</dd></div>
       <div><dt className="text-slate-400">Memory</dt><dd className="tabular-nums text-slate-100">{r.memoryMiB.toFixed(1)} MiB</dd></div>
-      <div><dt className="text-slate-400">Observations</dt><dd className="tabular-nums text-slate-100">{r.observedEvents}</dd></div>
+      <div><dt className="text-slate-400">Process events</dt><dd className="tabular-nums text-slate-100">{r.observedEvents}</dd></div>
       <div><dt className="text-slate-400">Started</dt><dd className="tabular-nums text-slate-100">{ago(data.startedAt, now)}</dd></div>
     </dl>
   );

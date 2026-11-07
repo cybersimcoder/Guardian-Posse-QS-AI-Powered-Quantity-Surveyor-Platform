@@ -289,6 +289,7 @@ import type {
   RegisterPhotoRequest,
   RegulationsReference,
   ReviewLocalHubLearningCandidate200,
+  RtosTimingSubmission,
   RunLocalHubLearningTrial201,
   ScoutCsvBatch,
   ScoutCsvBatchResult,
@@ -361,7 +362,7 @@ export const getGetLandingTelemetryUrl = () => {
 }
 
 /**
- * @summary Live public metadata from this API process, never tenant payloads
+ * @summary Shared durable public metadata window, with process-local runtime measurements
  */
 export const getLandingTelemetry = async ( options?: Parameters<typeof customFetch>[1]): Promise<LandingTelemetry> => {
 
@@ -385,7 +386,7 @@ export const getGetLandingTelemetryQueryKey = () => {
     }
 
 
-export const getGetLandingTelemetryQueryOptions = <TData = Awaited<ReturnType<typeof getLandingTelemetry>>, TError = ErrorType<ErrorEnvelope>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLandingTelemetry>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetLandingTelemetryQueryOptions = <TData = Awaited<ReturnType<typeof getLandingTelemetry>>, TError = ErrorType<ErrorEnvelope | void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLandingTelemetry>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -404,14 +405,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetLandingTelemetryQueryResult = NonNullable<Awaited<ReturnType<typeof getLandingTelemetry>>>
-export type GetLandingTelemetryQueryError = ErrorType<ErrorEnvelope>
+export type GetLandingTelemetryQueryError = ErrorType<ErrorEnvelope | void>
 
 
 /**
- * @summary Live public metadata from this API process, never tenant payloads
+ * @summary Shared durable public metadata window, with process-local runtime measurements
  */
 
-export function useGetLandingTelemetry<TData = Awaited<ReturnType<typeof getLandingTelemetry>>, TError = ErrorType<ErrorEnvelope>>(
+export function useGetLandingTelemetry<TData = Awaited<ReturnType<typeof getLandingTelemetry>>, TError = ErrorType<ErrorEnvelope | void>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLandingTelemetry>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -428,6 +429,84 @@ export function useGetLandingTelemetry<TData = Awaited<ReturnType<typeof getLand
 
 
 
+
+export const getSubmitRtosTimingUrl = () => {
+
+
+
+
+  return `/api/public/landing-telemetry/rtos-timing`
+}
+
+/**
+ * @summary Admit a signed measurement from an independently approved source, never grant execution authority
+ */
+export const submitRtosTiming = async (rtosTimingSubmission: RtosTimingSubmission, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<void>(getSubmitRtosTimingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rtosTimingSubmission)
+  }
+);}
+
+
+
+
+
+export const getSubmitRtosTimingMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitRtosTiming>>, TError,SubmitRtosTimingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitRtosTiming>>, TError,SubmitRtosTimingMutationVariables, TContext> => {
+
+const mutationKey = ['submitRtosTiming'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitRtosTiming>>, SubmitRtosTimingMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitRtosTiming(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitRtosTimingMutationResult = NonNullable<Awaited<ReturnType<typeof submitRtosTiming>>>
+    export type SubmitRtosTimingMutationBody = BodyType<RtosTimingSubmission>
+    export type SubmitRtosTimingMutationError = ErrorType<void>
+    export type SubmitRtosTimingMutationVariables = {data: BodyType<RtosTimingSubmission>}
+
+    /**
+ * @summary Admit a signed measurement from an independently approved source, never grant execution authority
+ */
+export const useSubmitRtosTiming = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitRtosTiming>>, TError,SubmitRtosTimingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitRtosTiming>>,
+        TError,
+        SubmitRtosTimingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitRtosTimingMutationOptions(options));
+    }
 
 export const getGetGovernanceProvenanceUrl = (params: GetGovernanceProvenanceParams,) => {
   const normalizedParams = new URLSearchParams();

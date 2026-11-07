@@ -53,7 +53,7 @@ paths:
       operationId: getLandingTelemetry
       tags: [telemetry]
       security: []
-      summary: Live public metadata from this API process, never tenant payloads
+      summary: Shared durable public metadata window, with process-local runtime measurements
       responses:
         "400":
           description: This public projection accepts no query parameters.
@@ -61,11 +61,37 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorEnvelope" }
         "200":
-          description: Bounded process-local observation window with explicit provenance and a snapshot checksum, not a signature or compliance determination.
+          description: Bounded publication window with explicit provenance and an unsigned snapshot checksum.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/LandingTelemetry"
+        "503":
+          description: Publication persistence is pending or unavailable.
+  /public/landing-telemetry/rtos-timing:
+    post:
+      operationId: submitRtosTiming
+      tags: [telemetry]
+      security: []
+      summary: Admit a signed measurement from an independently approved source, never grant execution authority
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RtosTimingSubmission" }
+      responses:
+        "201":
+          description: Signature and source approval verified; measurement retained and sanitized publication committed.
+        "400":
+          description: Invalid measurement.
+        "403":
+          description: Signature, freshness, binding or source admission rejected.
+        "409":
+          description: Measurement already received.
+        "429":
+          description: Admission rate limit.
+        "503":
+          description: Admission persistence unavailable.
   /governance/provenance:
     get:
       operationId: getGovernanceProvenance
@@ -6015,6 +6041,35 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    RtosTimingSubmission:
+      type: object
+      additionalProperties: false
+      required: [measurement, signature]
+      properties:
+        signature: { type: string, pattern: "^[A-Za-z0-9+/]{86}==$" }
+        measurement:
+          $ref: "#/components/schemas/RtosTimingMeasurement"
+    RtosTimingMeasurement:
+      type: object
+      additionalProperties: false
+      required: [schema, environment, sourceId, ownerId, workspaceId, projectId, runId, binarySha256, policySha256, approvalSha256, scope, clock, observedAt, durationMs, deadlineMs, outcome]
+      properties:
+        schema: { type: string, enum: [gp.rtos.timing.measurement.v1] }
+        environment: { type: string, enum: [sandbox, platform] }
+        sourceId: { type: string, pattern: "^[A-Za-z0-9_-]{1,80}$" }
+        ownerId: { type: string, pattern: "^[A-Za-z0-9_-]{1,80}$" }
+        workspaceId: { type: string, pattern: "^[A-Za-z0-9_-]{1,80}$" }
+        projectId: { type: string, pattern: "^[A-Za-z0-9_-]{1,80}$" }
+        runId: { type: string, format: uuid }
+        binarySha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        policySha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        approvalSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        scope: { type: string, enum: [hosted_posix, target_native] }
+        clock: { type: string, enum: [monotonic_process_elapsed] }
+        observedAt: { type: string, format: date-time }
+        durationMs: { type: number, minimum: 0, maximum: 300000 }
+        deadlineMs: { type: number, exclusiveMinimum: 0, maximum: 60000 }
+        outcome: { type: string, enum: [completed, failed, timeout] }
     LandingTelemetry:
       type: object
       required: [schemaVersion, generatedAt, startedAt, refreshAfterMs, windowSeconds, environment, scope, runtime, sources, events, projection]

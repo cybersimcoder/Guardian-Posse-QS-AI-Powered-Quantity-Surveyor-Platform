@@ -5,6 +5,85 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type RtosTimingMeasurementSchema = typeof RtosTimingMeasurementSchema[keyof typeof RtosTimingMeasurementSchema];
+
+
+export const RtosTimingMeasurementSchema = {
+  gprtostimingmeasurementv1: 'gp.rtos.timing.measurement.v1',
+} as const;
+
+export type RtosTimingMeasurementEnvironment = typeof RtosTimingMeasurementEnvironment[keyof typeof RtosTimingMeasurementEnvironment];
+
+
+export const RtosTimingMeasurementEnvironment = {
+  sandbox: 'sandbox',
+  platform: 'platform',
+} as const;
+
+export type RtosTimingMeasurementScope = typeof RtosTimingMeasurementScope[keyof typeof RtosTimingMeasurementScope];
+
+
+export const RtosTimingMeasurementScope = {
+  hosted_posix: 'hosted_posix',
+  target_native: 'target_native',
+} as const;
+
+export type RtosTimingMeasurementClock = typeof RtosTimingMeasurementClock[keyof typeof RtosTimingMeasurementClock];
+
+
+export const RtosTimingMeasurementClock = {
+  monotonic_process_elapsed: 'monotonic_process_elapsed',
+} as const;
+
+export type RtosTimingMeasurementOutcome = typeof RtosTimingMeasurementOutcome[keyof typeof RtosTimingMeasurementOutcome];
+
+
+export const RtosTimingMeasurementOutcome = {
+  completed: 'completed',
+  failed: 'failed',
+  timeout: 'timeout',
+} as const;
+
+export interface RtosTimingMeasurement {
+  schema: RtosTimingMeasurementSchema;
+  environment: RtosTimingMeasurementEnvironment;
+  /** @pattern ^[A-Za-z0-9_-]{1,80}$ */
+  sourceId: string;
+  /** @pattern ^[A-Za-z0-9_-]{1,80}$ */
+  ownerId: string;
+  /** @pattern ^[A-Za-z0-9_-]{1,80}$ */
+  workspaceId: string;
+  /** @pattern ^[A-Za-z0-9_-]{1,80}$ */
+  projectId: string;
+  runId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  binarySha256: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  policySha256: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  approvalSha256: string;
+  scope: RtosTimingMeasurementScope;
+  clock: RtosTimingMeasurementClock;
+  observedAt: string;
+  /**
+     * @minimum 0
+     * @maximum 300000
+     */
+  durationMs: number;
+  /**
+     * @maximum 60000
+     * @exclusiveMinimum 0
+     */
+  deadlineMs: number;
+  outcome: RtosTimingMeasurementOutcome;
+}
+
+export interface RtosTimingSubmission {
+  /** @pattern ^[A-Za-z0-9+/]{86}==$ */
+  signature: string;
+  measurement: RtosTimingMeasurement;
+}
+
 export interface LandingTelemetryRuntime {
   uptimeSeconds: number;
   memoryMiB: number;

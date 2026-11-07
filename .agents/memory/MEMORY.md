@@ -118,6 +118,7 @@
 - [Guardian Posse SDVOSB status provenance](guardian-posse-sdvosb-status.md) — user confirmed current certified/verified SDVOSB status; no independent certification record was inspected.
 - [BFS co-brand and recruiting scope](bfs-cobrand-recruiting-scope.md) — guide reference deleted; preserve approved artwork, recruiting-only navigation and explicit customer logo changes.
 - [Public landing telemetry](public-landing-telemetry-boundary.md) — real public metadata only; retain source/freshness and distinguish HTTP signals, committed receipts, task context and unsigned checksums.
+- [Public RTOS timing admission](rtos-public-timing-admission-boundary.md) — independently approved signed reports are not clock attestation, WCET qualification or execution authority.
 - [Evidence package snapshots](evidence-package-snapshot-boundary.md) — full-content owner-bound checksums preserve source gaps and never imply signatures or compliance.
 - [Native Overwatch authority](native-overwatch-authority-boundary.md) — shared skills and passive observations do not grant containment authority or prove trusted C2 coordination.
 - [Port preflight parity](port-preflight-configuration-parity.md) — diagnostics and startup must resolve the same literal configuration; failed probes and missing LAN evidence stay unknown.
