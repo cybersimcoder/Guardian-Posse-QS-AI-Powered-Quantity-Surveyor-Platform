@@ -319,6 +319,21 @@ Neither matching client versions nor an empty destination removes those risks.
 preconditions are observed. Catalog risk screening is not archive review;
 unsupported objects or uncertain external effects stop restoration.
 
+State-preserving Hub database archives and their private schema-review material
+must retain database ownership and grant metadata. Suppressing ownership or
+privileges for an isolated restore is a separate, reviewed execution choice.
+Cluster role definitions, application files and signing keys are separate
+recovery scopes, not implied by a per-database archive.
+
+**Why:** The operator requires the working identities and local state to survive
+the Hub update. A data-only or permission-suppressed test restore cannot establish
+that the original authorization configuration is recoverable.
+
+**How to apply:** Preserve this metadata in the retained archive and full local
+schema extraction, disclose omitted recovery scopes, and review owner/grant
+effects before authorizing any restore. Never change the live roles or grants
+to make a qualification test pass.
+
 Split backup creation from executable archive approval and isolated restore.
 A readable archive and extracted schema establish review material, not recovery.
 
