@@ -32,6 +32,7 @@ import type {
   CatalogRuntimeReadiness,
   CheckOTComplyReadObservationBody,
   CmmcDocumentationInput,
+  CmmcInventorySnapshotRequest,
   CnAppealInput,
   CnAuditEntry,
   CnCase,
@@ -14990,6 +14991,84 @@ export const useExportFpeProject = <TError = ErrorType<ErrorEnvelope>,
         TContext
       > => {
       return useMutation(getExportFpeProjectMutationOptions(options));
+    }
+
+export const getCreateRetainedCmmcInventoryUrl = () => {
+
+
+
+
+  return `/api/governance-report-workspaces/cmmc-inventory`
+}
+
+/**
+ * @summary Retain a local owner-project evidence inventory and immutable revision
+ */
+export const createRetainedCmmcInventory = async (cmmcInventorySnapshotRequest: CmmcInventorySnapshotRequest, options?: Parameters<typeof customFetch>[1]): Promise<GovernanceReportDocumentInput> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GovernanceReportDocumentInput>(getCreateRetainedCmmcInventoryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(cmmcInventorySnapshotRequest)
+  }
+);}
+
+
+
+
+
+export const getCreateRetainedCmmcInventoryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRetainedCmmcInventory>>, TError,CreateRetainedCmmcInventoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRetainedCmmcInventory>>, TError,CreateRetainedCmmcInventoryMutationVariables, TContext> => {
+
+const mutationKey = ['createRetainedCmmcInventory'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRetainedCmmcInventory>>, CreateRetainedCmmcInventoryMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRetainedCmmcInventory(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRetainedCmmcInventoryMutationResult = NonNullable<Awaited<ReturnType<typeof createRetainedCmmcInventory>>>
+    export type CreateRetainedCmmcInventoryMutationBody = BodyType<CmmcInventorySnapshotRequest>
+    export type CreateRetainedCmmcInventoryMutationError = ErrorType<void>
+    export type CreateRetainedCmmcInventoryMutationVariables = {data: BodyType<CmmcInventorySnapshotRequest>}
+
+    /**
+ * @summary Retain a local owner-project evidence inventory and immutable revision
+ */
+export const useCreateRetainedCmmcInventory = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRetainedCmmcInventory>>, TError,CreateRetainedCmmcInventoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createRetainedCmmcInventory>>,
+        TError,
+        CreateRetainedCmmcInventoryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateRetainedCmmcInventoryMutationOptions(options));
     }
 
 export const getPrepareCmmcDocumentationPacketUrl = () => {
