@@ -48,6 +48,24 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /public/landing-telemetry:
+    get:
+      operationId: getLandingTelemetry
+      tags: [telemetry]
+      security: []
+      summary: Live public metadata from this API process, never tenant payloads
+      responses:
+        "400":
+          description: This public projection accepts no query parameters.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+        "200":
+          description: Bounded process-local observation window with explicit provenance and a snapshot checksum, not a signature or compliance determination.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LandingTelemetry"
   /governance/provenance:
     get:
       operationId: getGovernanceProvenance
@@ -5997,6 +6015,66 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    LandingTelemetry:
+      type: object
+      required: [schemaVersion, generatedAt, startedAt, refreshAfterMs, windowSeconds, environment, scope, runtime, sources, events, projection]
+      properties:
+        schemaVersion: { type: string }
+        generatedAt: { type: string }
+        startedAt: { type: string }
+        refreshAfterMs: { type: integer }
+        windowSeconds: { type: integer }
+        environment: { type: string }
+        scope: { type: string }
+        runtime:
+          $ref: "#/components/schemas/LandingTelemetryRuntime"
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/LandingTelemetrySource" }
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/LandingTelemetryEvent" }
+        projection:
+          $ref: "#/components/schemas/LandingTelemetryProjection"
+    LandingTelemetryRuntime:
+      type: object
+      required: [uptimeSeconds, memoryMiB, observedEvents]
+      properties:
+        uptimeSeconds: { type: number }
+        memoryMiB: { type: number }
+        observedEvents: { type: integer }
+    LandingTelemetrySource:
+      type: object
+      required: [id, label, state, count, lastObservedAt, scope]
+      properties:
+        id: { type: string, enum: [cybersecurity, governance, rtos] }
+        label: { type: string }
+        state: { type: string, enum: [awaiting_events, active, stale] }
+        count: { type: integer }
+        lastObservedAt: { type: ["string", "null"] }
+        scope: { type: string }
+    LandingTelemetryEvent:
+      type: object
+      required: [id, kind, occurredAt, label, policy, decision, receipt, assurance]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [cybersecurity, governance, rtos] }
+        occurredAt: { type: string }
+        label: { type: string }
+        policy: { type: string }
+        decision: { type: string }
+        receipt: { type: string }
+        assurance: { type: string }
+    LandingTelemetryProjection:
+      type: object
+      required: [policyId, policy, decision, receiptKind, digest, assurance]
+      properties:
+        policyId: { type: string }
+        policy: { type: string }
+        decision: { type: string }
+        receiptKind: { type: string }
+        digest: { type: string }
+        assurance: { type: string }
     GovernanceSourceChain:
       type: object
       required: [projectId, projectName, status, items, sourceErrors, truncated, otcomplyBinding, scope]

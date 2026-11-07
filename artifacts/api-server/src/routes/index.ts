@@ -235,8 +235,12 @@ import { agentActivityPublicRouter, agentActivityRouter } from "./agent-activity
 import mintLayer3SupportRouter from "./mint-layer3-support.js";
 import lsoaModelPreparationVerifyRouter from "./lsoa-model-preparation-verify.js";
 import { pi2EvidenceRouter } from "./pi2-evidence.js";
+import landingTelemetryRouter from "./landing-telemetry.js";
 
 const router: IRouter = Router();
+// Exact public projection before catch-all child guards and audit DB writes.
+// Existing telemetry, Governor and RTOS mutation authorization is untouched.
+router.use(landingTelemetryRouter);
 // Static Overwatch metadata must precede every root-mounted child guard, not
 // just protectedRouter. Host observations and /agent operations retain their
 // own authentication, local activation, and ownership gates in this router.

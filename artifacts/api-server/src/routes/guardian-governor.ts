@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { observePublicGovernorTransition } from "../services/landingTelemetry.js";
 import { z } from "zod";
 import { and, eq, max, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -86,7 +87,11 @@ async function rejectLifecycle(tx: any, req: any, eventType: string, proposal: P
 }
 /** Legacy feed projection cannot undo a committed primary Governor receipt. */
 async function projectTransition(req: any, args: Parameters<typeof appendTransition>[0]) {
-  try { return await appendTransition(args); }
+  try {
+    const committed = await appendTransition(args);
+    observePublicGovernorTransition(args.outcome);
+    return committed;
+  }
   catch (error) { req.log.error(error, "guardian legacy projection unavailable; primary receipt committed"); return null; }
 }
 

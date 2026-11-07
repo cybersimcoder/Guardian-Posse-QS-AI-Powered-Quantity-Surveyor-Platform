@@ -189,6 +189,7 @@ import type {
   ImportFpeFileBody,
   IntakeRecruitingReceivedApplication200,
   IntakeRecruitingReceivedApplicationBody,
+  LandingTelemetry,
   LinkRecruitingHistoricalPipelineResume200,
   LinkRecruitingHistoricalPipelineResumeBody,
   LinkRecruitingResumeCandidate200,
@@ -350,6 +351,83 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetLandingTelemetryUrl = () => {
+
+
+
+
+  return `/api/public/landing-telemetry`
+}
+
+/**
+ * @summary Live public metadata from this API process, never tenant payloads
+ */
+export const getLandingTelemetry = async ( options?: Parameters<typeof customFetch>[1]): Promise<LandingTelemetry> => {
+
+  return customFetch<LandingTelemetry>(getGetLandingTelemetryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLandingTelemetryQueryKey = () => {
+    return [
+    `/api/public/landing-telemetry`
+    ] as const;
+    }
+
+
+export const getGetLandingTelemetryQueryOptions = <TData = Awaited<ReturnType<typeof getLandingTelemetry>>, TError = ErrorType<ErrorEnvelope>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLandingTelemetry>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLandingTelemetryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLandingTelemetry>>> = ({ signal }) => getLandingTelemetry({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLandingTelemetry>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLandingTelemetryQueryResult = NonNullable<Awaited<ReturnType<typeof getLandingTelemetry>>>
+export type GetLandingTelemetryQueryError = ErrorType<ErrorEnvelope>
+
+
+/**
+ * @summary Live public metadata from this API process, never tenant payloads
+ */
+
+export function useGetLandingTelemetry<TData = Awaited<ReturnType<typeof getLandingTelemetry>>, TError = ErrorType<ErrorEnvelope>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLandingTelemetry>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLandingTelemetryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetGovernanceProvenanceUrl = (params: GetGovernanceProvenanceParams,) => {
   const normalizedParams = new URLSearchParams();

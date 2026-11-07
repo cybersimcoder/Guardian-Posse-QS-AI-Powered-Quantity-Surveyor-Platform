@@ -8,3 +8,13 @@ Bound frontend test worker parallelism when many managed application workflows a
 **Why:** Default suite fan-out exhausted shared resources and caused otherwise passing module-import smoke tests to exceed their timeout. The identical affected files passed with two workers, without changing assertions or application code.
 
 **How to apply:** Inspect failures before changing code. For import-time resource contention, use a bounded worker count such as `--maxWorkers=2` and a realistic import timeout. Preserve assertion failures and separately disclose any unresolved hanging suite; a successful narrower run is not an all-tests pass.
+
+Scoped typechecks must retain the application's ambient type context.
+
+**Why:** Moving a temporary validation config outside its application changes
+type-library discovery and can produce false missing-Node or ImportMeta errors.
+Those are validation-context problems, not evidence of a product regression.
+
+**How to apply:** Preserve the app's type resolution and Vite ambient declarations,
+rebuild generated library declarations before leaf checks, and distinguish a
+passing changed-component check from a full-app typecheck that exceeded its budget.

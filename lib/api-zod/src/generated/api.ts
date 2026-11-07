@@ -8,6 +8,51 @@
 import * as zod from 'zod';
 
 
+/**
+ * @summary Live public metadata from this API process, never tenant payloads
+ */
+export const GetLandingTelemetryResponse = zod.object({
+  "schemaVersion": zod.string(),
+  "generatedAt": zod.string(),
+  "startedAt": zod.string(),
+  "refreshAfterMs": zod.int(),
+  "windowSeconds": zod.int(),
+  "environment": zod.string(),
+  "scope": zod.string(),
+  "runtime": zod.object({
+  "uptimeSeconds": zod.number(),
+  "memoryMiB": zod.number(),
+  "observedEvents": zod.int()
+}),
+  "sources": zod.array(zod.object({
+  "id": zod.enum(['cybersecurity', 'governance', 'rtos']),
+  "label": zod.string(),
+  "state": zod.enum(['awaiting_events', 'active', 'stale']),
+  "count": zod.int(),
+  "lastObservedAt": zod.string().nullable(),
+  "scope": zod.string()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['cybersecurity', 'governance', 'rtos']),
+  "occurredAt": zod.string(),
+  "label": zod.string(),
+  "policy": zod.string(),
+  "decision": zod.string(),
+  "receipt": zod.string(),
+  "assurance": zod.string()
+})),
+  "projection": zod.object({
+  "policyId": zod.string(),
+  "policy": zod.string(),
+  "decision": zod.string(),
+  "receiptKind": zod.string(),
+  "digest": zod.string(),
+  "assurance": zod.string()
+})
+})
+
+
 
 export const getGovernanceProvenanceQuerySha256RegExp = new RegExp('^[a-fA-F0-9]{64}$');
 

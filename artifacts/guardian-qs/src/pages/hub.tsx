@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import SiteMeta from "@/components/SiteMeta";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
-import { PcmGovernanceSchematic } from "@/components/branding/PcmGovernanceSchematic";
+import { LandingTelemetryPanel } from "@/components/branding/LandingTelemetryPanel";
 import { SoftwareFlowGraphic } from "@/components/branding/SoftwareFlowGraphic";
 import DonateButton from "@/components/DonateButton";
 import { useAuth } from "@/lib/authContext";
@@ -1224,7 +1224,7 @@ export default function Hub() {
       </div>
       <SiteMeta
         title="Guardian Posse™ — Critical Infrastructure AI Governance"
-        description="Guardian Posse: AI Governance and AI Cybersecurity. Multi-agent verification, receipt-chained evidence, and customer workspaces. Readiness is stated per product."
+        description="AI governance and AI compliance, with evidence captured. Guardian Posse shows what was observed, decided and retained: verification, receipt-chained evidence, and customer workspaces. Readiness is stated per product."
         canonical="https://kojie.works/"
       />
 
@@ -1245,7 +1245,8 @@ export default function Hub() {
           <div className="absolute bottom-0 right-0 w-[400px] h-[220px] rounded-full bg-primary/6 blur-3xl" />
         </div>
 
-        <div className="relative mx-auto max-w-5xl px-5 sm:px-8 pt-8 sm:pt-12 pb-9 sm:pb-8">
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-8 sm:pt-10 pb-8 lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-10">
+          <div className="lg:pt-2">
           {/* ── Main stack: GP on top / BFS AI on bottom ── */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -1278,9 +1279,9 @@ export default function Hub() {
                 />
               </div>
             </div>
-            <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-foreground leading-[1.04] max-w-3xl">
-              AI governance and AI cybersecurity, with the{" "}
-              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>evidence</span> kept.
+            <h1 className="text-4xl sm:text-6xl lg:text-[3.4rem] font-bold tracking-tight text-foreground leading-[1.04] max-w-3xl">
+              AI governance and AI compliance, with{" "}
+              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>evidence</span> captured.
             </h1>
           </motion.div>
 
@@ -1308,10 +1309,11 @@ export default function Hub() {
               Contact us <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
           </motion.div>
+          </div>
 
-        </div>
-        <div className="relative mx-auto max-w-5xl px-5 sm:px-8 pb-6 sm:pb-8">
-          <PcmGovernanceSchematic />
+          <div className="relative mt-8 lg:mt-0">
+            <LandingTelemetryPanel />
+          </div>
         </div>
       </section>
 

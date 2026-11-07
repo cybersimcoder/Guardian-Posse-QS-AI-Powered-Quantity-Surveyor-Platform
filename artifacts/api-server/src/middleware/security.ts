@@ -5,6 +5,7 @@ import { isAdminEmail, isSuperAdminEmail } from "@workspace/admin-emails";
 import { validMacOwnerClaims } from "../lib/macOwnerAccess.js";
 import jwt from "jsonwebtoken";
 import { validLocalOperatorClaims, isLocalOperatorRequest } from "../lib/localOperatorAccess.js";
+import { observePublicBoundary } from "../services/landingTelemetry.js";
 
 const JWT_SECRET = process.env.SESSION_SECRET ?? null;
 const TOKEN_EXPIRY = "30d";
@@ -468,6 +469,7 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
   res.on("finish", () => {
     const latencyMs = Date.now() - start;
     const path = req.path;
+    observePublicBoundary(req.method, path, res.statusCode);
 
     if (path === "/health" || path === "/api/health") return;
 
