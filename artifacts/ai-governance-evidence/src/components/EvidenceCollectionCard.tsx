@@ -17,6 +17,7 @@ import { useState, useRef, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getApiBase, apiHeaders } from '@/lib/api';
 import { CMMC_L2_PRACTICES } from '@/lib/cmmcL2Practices';
+import { RetainedCmmcInventory } from './RetainedCmmcInventory';
 import { Badge } from '@/components/ui/badge';
 import {
   Upload, FileText, CheckCircle2, AlertCircle, Clock, Download, Search,
@@ -962,6 +963,9 @@ export function EvidenceCollectionCard({
       </div>
 
       {/* ── Feedback messages ── */}
+      <div className="mx-4 my-3 rounded-lg border border-border p-3">
+        <RetainedCmmcInventory projectId={selectedProject} />
+      </div>
       {errorMsg && (
         <div
           role="alert"

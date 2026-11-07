@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "fc4af745e5ceae9ee9cbda12ef2eb6aad29a9e10",
+  "workspaceCommit": "2b5b8ca3f64c9f92663620ec0368bf957d9520c2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "a0c2efaf47a0f2e6ff571c98a1c4177f3763f7fc91f071dc32700297ce1d2395",
+  "inventorySha256": "cda082a62c12b834dd0dbac26bce2bfe94188c6fd2f867a12472791a7b7d56f9",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -113,8 +113,8 @@
     {
       "path": "artifacts/ai-governance-evidence/src/components/EvidenceCollectionCard.tsx",
       "mode": "100644",
-      "bytes": 66105,
-      "sha256": "b0f0123c3b112df445ac4abfb671d17142572d12e2c69d212308e7ed2677d626"
+      "bytes": 66315,
+      "sha256": "2451cab9438d0be5712d114cf86f06839f43048c3b314e0448643b8633ec73ee"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/EvidenceCollectionWorkspace.test.tsx",
@@ -175,6 +175,18 @@
       "mode": "100644",
       "bytes": 6085,
       "sha256": "4caf679cddb512d17d429f871f9a4a002a2fd7b8b195d23371011e83b55fa1cc"
+    },
+    {
+      "path": "artifacts/ai-governance-evidence/src/components/RetainedCmmcInventory.test.tsx",
+      "mode": "100644",
+      "bytes": 4372,
+      "sha256": "f15c6a19f4c4c0fb82c218121f0ad1dc10c7ae218c225e0fbe6e18f54584874f"
+    },
+    {
+      "path": "artifacts/ai-governance-evidence/src/components/RetainedCmmcInventory.tsx",
+      "mode": "100644",
+      "bytes": 4618,
+      "sha256": "e639bdc8d1f5fbaec9df0361eeda9845488dd90eb4ed1e73fdd4edbe83e0ae8f"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/SignInModal.test.tsx",
@@ -4223,8 +4235,8 @@
     {
       "path": "artifacts/api-server/src/routes/cmmc-collaboration.integration.test.ts",
       "mode": "100644",
-      "bytes": 8307,
-      "sha256": "4f32f4daf95fa16fa8d214ab08e2f7ec587f80f236eb527b396affa47481b443"
+      "bytes": 13005,
+      "sha256": "0b5ff91298293bb34a3270009dfe35bc227580782a0b1b2aca3bb0e3a4c174c4"
     },
     {
       "path": "artifacts/api-server/src/routes/cmmc-evidence-hub.governed-training.test.ts",
@@ -5255,8 +5267,8 @@
     {
       "path": "artifacts/api-server/src/routes/governance-report-workspaces.ts",
       "mode": "100644",
-      "bytes": 31610,
-      "sha256": "351ba1c4bb5a7b603f1482f356adbab7f66f2e3e1928381bbd96efb1b4c7641e"
+      "bytes": 35373,
+      "sha256": "568680a4fe45448eec69de768c17a3ec8d3c3f004354f01d19399d4603cacdd9"
     },
     {
       "path": "artifacts/api-server/src/routes/governed-learning.local.test.ts",
@@ -9769,6 +9781,18 @@
       "mode": "100644",
       "bytes": 6034,
       "sha256": "263747fec11f34fcab1af96312cedde3f3c788e6d256725c65f2bb09243725f4"
+    },
+    {
+      "path": "artifacts/api-server/src/services/cmmcInventorySnapshot.test.ts",
+      "mode": "100644",
+      "bytes": 2523,
+      "sha256": "05230c37522d608dec0e564b1eb30208aac6a3a32e4a1ff3ff6248d1f12b03e2"
+    },
+    {
+      "path": "artifacts/api-server/src/services/cmmcInventorySnapshot.ts",
+      "mode": "100644",
+      "bytes": 4678,
+      "sha256": "4c29c8d0520df6fa69be156325e5c179128e7c42d154ca57a9b68395f7060155"
     },
     {
       "path": "artifacts/api-server/src/services/cmmcL2SourceCustody.test.ts",
@@ -38213,14 +38237,14 @@
     {
       "path": "lib/api-client-react/src/generated/api.schemas.ts",
       "mode": "100644",
-      "bytes": 173356,
-      "sha256": "2c49958146ee5034bdeae62c72d005271f4eea3f62da080ca5eb402e9d594d22"
+      "bytes": 173537,
+      "sha256": "d3bbcea9408aca9c75388154294e7c7801f79f00ee2dd649025eec53451f57f3"
     },
     {
       "path": "lib/api-client-react/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 636433,
-      "sha256": "12b2b38b6f3acf06a93e653335052318cb96c89aa53d17631f4a0267e50a71f9"
+      "bytes": 639692,
+      "sha256": "3db90d6e42e4b34c2f9ad35ad2b1f1b02712b6caffe9bfdfd8315c003645834a"
     },
     {
       "path": "lib/api-client-react/src/index.ts",
@@ -38267,8 +38291,8 @@
     {
       "path": "lib/api-spec/openapi.yaml",
       "mode": "100644",
-      "bytes": 376345,
-      "sha256": "7c0356e80bf29bdc89e64b0e9a1f2f82c49d6fc83a4f4d0c035d9cc7d44d425a"
+      "bytes": 377319,
+      "sha256": "e28a114054587194c7fff78ca706ccab152a8f37c55224a04988448b8db9e548"
     },
     {
       "path": "lib/api-spec/orval.config.ts",
@@ -38291,8 +38315,8 @@
     {
       "path": "lib/api-zod/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 292591,
-      "sha256": "a5630b446b709cb3175a1c3c104abba41b762627bf7dab5f82c0a5f418404721"
+      "bytes": 293088,
+      "sha256": "5567488fe23abef9d6cf3d57839d897d8c35274ada4552ee8fa8633a9380f56f"
     },
     {
       "path": "lib/api-zod/src/generated/types/agentResult.ts",
@@ -38497,6 +38521,12 @@
       "mode": "100644",
       "bytes": 333,
       "sha256": "b5abeb0b435c5e7c28383a764cd37573cdd032e4f8e4fb771d64ea08a6f0d36d"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/cmmcInventorySnapshotRequest.ts",
+      "mode": "100644",
+      "bytes": 300,
+      "sha256": "89ebc75e3157bb4eba0e6e2532bd71c03625580cbc870db6a2ea0c2153c6a3f2"
     },
     {
       "path": "lib/api-zod/src/generated/types/cnAppealInput.ts",
@@ -40097,8 +40127,8 @@
     {
       "path": "lib/api-zod/src/generated/types/governanceReportWorkspaceReportType.ts",
       "mode": "100644",
-      "bytes": 511,
-      "sha256": "c4a99d04a1bd01962c2e984be51f9fce4bd6136e7e735dc84bcd24c5953e0263"
+      "bytes": 555,
+      "sha256": "05d388cbc4b405bbe89762dacb4149330d580a2cfe590f14a3314cd09ef69549"
     },
     {
       "path": "lib/api-zod/src/generated/types/governanceReportWorkspaceUpdate.ts",
@@ -40367,8 +40397,8 @@
     {
       "path": "lib/api-zod/src/generated/types/index.ts",
       "mode": "100644",
-      "bytes": 32671,
-      "sha256": "d6a8767cc6fffe0c1bf392bc173e08743b7fdf3e0bab545cf889970b57eb33fe"
+      "bytes": 32719,
+      "sha256": "68d44a2fde3e979b7d4927fa26139bda46a85b7a001841ce2590fba65e0e5b1d"
     },
     {
       "path": "lib/api-zod/src/generated/types/intakeRecruitingReceivedApplication200.ts",
