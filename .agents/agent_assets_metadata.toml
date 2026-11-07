@@ -3308,3 +3308,17 @@ mtime_ms = 1794079704453
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/654da24a-59da-4f64-9aad-c5dd6958af0d/d956f231-b402-4532-a7ec-66ed8b6bb1db"
 storage_version_token = "1794079708283406"
 content_type = "text/html"
+
+[[outputs]]
+id = "YXgD399ahr8txHs15qXQw"
+uri = "file://generated-artifacts/native-preflight/mac-hub-targeted-archive-review.html"
+type = "html"
+title = "Mac Hub — Targeted Archive-Only Review"
+description = "Visible copyable command for the same three retained files. Groups remaining call-like matches and index shapes; checks prior-count alignment. No database connection, SQL execution, Mac file writes or restore."
+logical_id = "6e3f2ca4-7541-456b-8aa0-94f06a59d930"
+content_hash = "sha256:778141d2023e84cb50489d2413d9c6b8d245550349882e4ea5e4551ca0b6b1f1"
+size = 50802
+mtime_ms = 1794080162945
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6e3f2ca4-7541-456b-8aa0-94f06a59d930/dc818bd9-7e43-431e-a4fc-9060cf7916c7"
+storage_version_token = "1794080170749590"
+content_type = "text/html"

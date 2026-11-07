@@ -61,6 +61,36 @@ from overlapping scans must not be interpreted as actual function counts or
 archive defects. Compare independently bound file hashes, not changed analyzer
 totals, when assessing whether retained bytes changed.
 
+## Targeted archive-only continuation
+
+After the corrected inventory is observed, the same renderer accepts
+`targetedExpectation: { priorAnalysisSha256, counts }` alongside the verified
+relative source path. Use only the previously returned source checksum and
+inventory counters; keep these conversation-specific inputs in generated
+handoff data, not tracked source.
+
+The bundled targeted analyzer groups remaining non-allowlisted call-like
+occurrences as hardcoded public spelling candidates, SQL-word/type-conversion
+candidates, or opaque private/unlisted groups. Private keys remain in memory:
+group ordinals are per-run positions, not object identities or hashes.
+Expression observers reuse the corrected extraction and call scan; every count
+must align internally and with the previously observed inventory or stop.
+
+Non-simple index key rows distinguish column-like/expression-like keys,
+public operator-class spelling candidates, private/unlisted operator classes,
+collation clauses, parameter clauses and unknown suffixes. Partial-index
+predicates are grouped by overlapping public token features only, never
+evaluated. Samples and omissions stay bounded and explicit.
+
+The targeted run returns a single-line sanitized JSON result with
+`TARGETED_ARCHIVE_REVIEW_OBSERVED` or `STOPPED`. It uses the same three exact
+retained files, verifies their hashes before and after analysis, and never
+connects to PostgreSQL, executes SQL, writes Mac files, patches the verified
+stage, restarts services or touches a Pi. Public spellings and matching counts
+do not establish live catalog identity, signatures, safe dependencies or restore
+approval. Full executable-schema/environment review and separately authorized
+restore testing remain required.
+
 Routine classifications preserve the existing restrictive policy. A simple
 unqualified timestamp call remains unresolved; neither routine bodies nor the
 live database are rewritten to make a test pass. Full executable-schema and

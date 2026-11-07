@@ -131,7 +131,7 @@ function expressionSpans(t, { table = false, defaults = true, generated = true }
   }
   return out;
 }
-function callInventory(t) {
+function callInventory(t, onCall) {
   const counts = { explicitPgCatalogKnownName: 0, unqualifiedKnownName: 0,
     otherQualifiedName: 0, otherUnqualifiedName: 0 };
   const publicNames = {}, parentheses = [];
@@ -166,11 +166,12 @@ function callInventory(t) {
       : known ? "unqualifiedKnownName" : "otherUnqualifiedName";
     counts[category]++;
     if (known) publicNames[fn] = (publicNames[fn] || 0) + 1;
+    if (onCall) onCall({ index: i, last, fn, qualified, category });
     i = last;
   }
   return { counts, publicNames, castTypeModifierSites };
 }
-function analyze(text) {
+function analyze(text, { onExpression, onIndex } = {}) {
   const parsed = review.statements(text), classes = {}, expressionClasses = {};
   const featureCounts = {}, sites = [], calls = {
     explicitPgCatalogKnownName: 0, unqualifiedKnownName: 0,
@@ -197,6 +198,8 @@ function analyze(text) {
   const expression = (tokens, kind, s, ordinal) => {
     counts.expressions++; bump(expressionClasses, kind);
     const scan = callInventory(tokens);
+    if (onExpression) onExpression({ tokens, kind, statementOrdinal: ordinal,
+      startLine: s.startLine, endLine: s.endLine, scan });
     if (scan.castTypeModifierSites) featureCounts.castTypeModifierSites =
       (featureCounts.castTypeModifierSites || 0) + scan.castTypeModifierSites;
     for (const key of Object.keys(calls)) calls[key] += scan.counts[key];
@@ -248,6 +251,11 @@ function analyze(text) {
         ? t.slice(start + 1, end) : t, "INDEX_KEYS_OR_OPERATOR_CLASSES", s, ordinal); }
       const where = find("WHERE");
       if (where >= 0) { counts.indexPredicates++; expression(t.slice(where + 1), "INDEX_PREDICATE", s, ordinal); }
+      if (onIndex) onIndex({ statementOrdinal: ordinal, indexOrdinal: counts.indexes,
+        startLine: s.startLine, endLine: s.endLine, tokens: t,
+        keyTokens: start >= 0 && end > start ? t.slice(start + 1, end) : null,
+        simpleKeyList: simple, predicateTokens: where >= 0 ? t.slice(where + 1) : null,
+        methodToken: using >= 0 ? t[using + 1] : null });
       if (using >= 0) {
         const method = id(t[using + 1]) ? name(t[using + 1]) : null;
         bump(featureCounts, ["btree", "gin", "gist", "hash", "spgist", "brin"].includes(method)
@@ -261,11 +269,14 @@ function analyze(text) {
       kind = "CREATE_ROUTINE"; counts.routineBodies++;
       const as = find("AS"), body = as >= 0 ? t[as + 1] : null;
       if (body && ["body", "string"].includes(body.kind)) {
+        let inner;
         try {
-          const inner = review.statements(body.value).statements.flatMap(x => x.tokens);
+          inner = review.statements(body.value).statements.flatMap(x => x.tokens);
+        } catch { bump(featureCounts, "routineBodyLexicallyUnsupported"); queue(s, ordinal, "ROUTINE_BODY_UNSUPPORTED"); }
+        if (inner) {
           expression(inner, "ROUTINE_BODY_CALL_SITES", s, ordinal);
           if (inner.some(v => word(v, "EXECUTE") || word(v, "PERFORM"))) bump(featureCounts, "routineExecuteOrPerform");
-        } catch { bump(featureCounts, "routineBodyLexicallyUnsupported"); queue(s, ordinal, "ROUTINE_BODY_UNSUPPORTED"); }
+        }
       } else queue(s, ordinal, "ROUTINE_BODY_UNSUPPORTED");
     } else if (create && (word(t[1], "TRIGGER") || word(t[1], "CONSTRAINT") && word(t[2], "TRIGGER"))) {
       kind = "CREATE_TRIGGER"; queue(s, ordinal, "TRIGGER_TIMING_EVENTS_TABLE_AND_EXECUTION_CONTEXT");
