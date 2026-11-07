@@ -2865,14 +2865,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Guardian Posse Operator Manual"
-description = "Updated to exclude the deleted BFS Guide from installation, startup and readiness checks. Physical Mac acceptance remains separate."
+title = "Mac timing qualification — updated operator manual"
+description = "See WI-RTOS-03 for producer preflight, the separately authorized run, retained evidence and receiver acceptance checks. No physical acceptance is implied."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:d885cb4f1430599bf495e9ff3cedb7a29a22a80ff04750f1860da89867bf2691"
-size = 522183
-mtime_ms = 1794089754498
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/5b56342f-616e-41e3-a295-df64b74df1a2"
-storage_version_token = "1794089931813311"
+content_hash = "sha256:1b391fdc0a42c54b335d96a1d0b831afb29939317febddd968226f2ca084d966"
+size = 531500
+mtime_ms = 1794094986542
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/bf7dbecd-14ec-4b38-b92c-58f198ccb496"
+storage_version_token = "1794095021789943"
 content_type = "text/html"
 
 [[outputs]]

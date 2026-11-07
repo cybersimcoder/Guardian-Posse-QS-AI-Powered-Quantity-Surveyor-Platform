@@ -24,3 +24,15 @@ The operator selected the installed Mac Hub as the first physical timing target.
 authorize execution or qualify that device.
 **How to apply:** Prepare the Mac path first, preserve its working installation,
 and require separate scoped execution approval before an on-device timing run.
+
+For the Mac producer, the measured boundary is the complete governed job
+lifecycle, including ticket validation, worker spawn/roundtrip, cleanup and
+durable terminal/outbox journaling. It is not isolated kernel execution latency.
+**Why:** Reusing the existing ticket executor preserves its authority, replay
+and process-custody gates; timing only a retrospectively observed receipt pair
+would not establish a monotonic duration.
+**How to apply:** Bind this boundary in the approved policy before a run. Keep
+report signing and upload outside that interval, retain local evidence before
+exposing an API-ready report, and withhold publication when process termination
+or executable identity is uncertain. A retained local report is not receiver
+admission, and an expired publication approval never authorizes a rerun.

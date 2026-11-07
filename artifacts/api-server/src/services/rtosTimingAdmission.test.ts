@@ -7,6 +7,24 @@ import {
 } from "./rtosTimingAdmission.js";
 
 describe("RTOS signed timing admission, never hardware qualification", () => {
+  it("accepts the Mac producer's exact signed JSON contract without timestamp coercion", async () => {
+    const modulePath = new URL("../../../../scripts/offline/gp-rtos-timing-contract.mjs", import.meta.url).href;
+    const producer = await import(modulePath);
+    const f = timingFixture();
+    const submission = producer.signMeasurement(f.approval, f.node.privateKey, {
+      runId: f.measurement.runId, observedAt: f.measurement.observedAt,
+      durationMs: 2.75, outcome: "completed",
+    });
+    expect(producer.approvalDigest(f.approval)).toBe(timingApprovalDigest(f.approval));
+    expect(verifyTimingSubmission(JSON.parse(JSON.stringify(submission)), f.approval).measurement)
+      .toEqual(submission.measurement);
+    for (const outcome of ["failed", "timeout"]) {
+      const report = producer.signMeasurement(f.approval, f.node.privateKey, {
+        runId: f.measurement.runId, observedAt: f.measurement.observedAt, durationMs: 200, outcome,
+      });
+      expect(verifyTimingSubmission(report, f.approval).measurement.outcome).toBe(outcome);
+    }
+  });
   it("accepts actual JSON ISO timestamps without mutating the signed preimage", () => {
     const f = timingFixture();
     expect(validateTimingApproval(f.approval, f.authorityPem, publicKeyId(f.authorityPem))).toEqual(f.approval);

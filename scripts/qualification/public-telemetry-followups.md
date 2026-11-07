@@ -22,9 +22,13 @@ The first selected physical target is the installed Mac Hub. Follow
 **WI-RTOS-03** in
 `docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md` for the ordered
 preparation and evidence checklist. Selection is not execution authorization.
-The existing native smoke checker does not emit a signed timing submission;
-physical acceptance remains blocked until a reviewed timing producer and the
-independent approval are available. Do not convert smoke results into timing.
+The timing producer is
+`scripts/offline/gp-rtos-mac-timing-producer.mjs`; it reuses the existing
+Mac bridge's signed execution-ticket path and emits local signed JSON only.
+It measures the full governed job lifecycle including journaling, not isolated
+kernel latency. The native smoke checker does not emit this report.
+Physical acceptance still requires the actual Mac run, independent source
+approval and receiver admission. Do not convert old smoke results into timing.
 
 `POST /api/public/landing-telemetry/rtos-timing` accepts a signed measurement from
 an already admitted source. It does not enroll keys or authorize execution.

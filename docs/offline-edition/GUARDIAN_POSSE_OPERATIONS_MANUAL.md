@@ -747,9 +747,9 @@ Hub adapter. No production-install command is established by this instruction.
 **Host:** the installed Apple Silicon Mac Hub, selected as the first timing
 target. **Authority:** preparation only; neither this selection nor publication
 approval authorizes execution, installation, key creation or service changes.
-**Current disposition:** BLOCKED for physical timing acceptance until the
-requirements below have been witnessed. No real timing submission is supplied
-by this procedure.
+**Current disposition:** timing producer implemented and software-tested;
+physical timing acceptance remains BLOCKED until the requirements below have
+been witnessed on the Mac. No real timing submission is supplied in this manual.
 
 1. Preserve the working Hub, its commissioned API port, existing credentials and
    service configuration. Use WI-RTOS-01 inspection on the Mac with the verified
@@ -773,8 +773,10 @@ by this procedure.
    existing scoped execution authorization path. It must measure the declared
    boundary using a monotonic process clock, retain actual completed/failed/
    timeout outcomes, bind the measured executable and policy, and sign the
-   strict `RtosTimingSubmission` contract. The existing smoke checker and Hub
-   bridge receipts are **not** that producer. Do not infer elapsed duration from
+   strict `RtosTimingSubmission` contract. Use
+   `scripts/offline/gp-rtos-mac-timing-producer.mjs`, described below.
+   The existing smoke checker and old Hub bridge receipts cannot retrospectively
+   supply a measurement. Do not infer elapsed duration from
    two wall-clock receipt timestamps or invent a duration from five successful
    roundtrips. Missing producer or missing execution authority means stop.
 5. Only after those gates, perform the separately authorized on-Mac run. Retain
@@ -789,6 +791,70 @@ by this procedure.
    material. Report the actual result, including a declared-budget miss,
    failure, timeout, rejected submission or unavailable receiver. Never change
    the deadline after seeing the result to turn a miss into a pass.
+
+### Producer preflight and separately authorized run
+
+The administrator supplies existing absolute paths and independently verified
+pins; the producer does not generate keys, issue tickets, enroll sources, install
+services or upload anything. Its `loadBridge` gate requires an ARM64 Mac,
+the approved Apple-signed/Gatekeeper-assessed executable, pinned private bridge
+configuration, existing distinct authority/node/release identities and private
+state directory. An unsigned WI-RTOS-01 smoke binary cannot pass this gate.
+Do not install or replace the working Hub to bypass a failed check.
+
+The measured policy boundary must be approved as
+**governed-job-lifecycle-including-validation-spawn-roundtrip-and-durable-journaling**:
+from entering the existing ticket executor until it returns its retained
+terminal/outbox pair. The duration includes execution-ticket checks, lock/state
+checks, worker spawn, NC2 roundtrip, bounded cleanup and journaling overhead.
+Publication preflight, intent creation, timing-report signing and upload are
+outside the interval. This is not isolated kernel latency or a periodic-task
+scheduling measurement. The source ID must equal the bridge node ID.
+
+Inspect without executing a worker or changing state:
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Verified source root required}" &&
+  node scripts/offline/gp-rtos-mac-timing-producer.mjs inspect \
+    --config "${GP_RTOS_BRIDGE_CONFIG:?Existing private absolute config path required}" \
+    --config-sha256 "${GP_RTOS_BRIDGE_CONFIG_SHA256:?Independent config pin required}" \
+    --publication-approval "${GP_TIMING_APPROVAL:?Signed public approval path required}" \
+    --publication-authority-key "${GP_TIMING_AUTHORITY_PUBLIC_KEY:?Pinned public PEM path required}" \
+    --publication-authority-sha256 "${GP_TIMING_AUTHORITY_SHA256:?Independent SPKI pin required}")
+```
+
+After explicit approval of this particular execution, run once with its existing
+signed execution ticket and exact private input file:
+
+```sh
+(cd "${GP_SOURCE_ROOT:?Verified source root required}" &&
+  node scripts/offline/gp-rtos-mac-timing-producer.mjs run \
+    --config "${GP_RTOS_BRIDGE_CONFIG:?Existing private absolute config path required}" \
+    --config-sha256 "${GP_RTOS_BRIDGE_CONFIG_SHA256:?Independent config pin required}" \
+    --publication-approval "${GP_TIMING_APPROVAL:?Signed public approval path required}" \
+    --publication-authority-key "${GP_TIMING_AUTHORITY_PUBLIC_KEY:?Pinned public PEM path required}" \
+    --publication-authority-sha256 "${GP_TIMING_AUTHORITY_SHA256:?Independent SPKI pin required}" \
+    --ticket "${GP_RTOS_EXECUTION_TICKET:?Existing exact-job signed ticket path required}" \
+    --input "${GP_RTOS_EXECUTION_INPUT:?Approved private exact-input path required}")
+```
+
+The producer retains no-clobber private files under the existing bridge state
+root's `timing/<run UUID>/`: intent, local verification evidence and the exact
+API-ready `submission.json`. Keep the original bridge job receipts as well.
+Intent and terminal evidence are retained on failure; no automatic rerun,
+stale-lock removal, PID adoption or recovery measurement is attempted. An intent
+without a submission is a gap requiring review, not a result to synthesize.
+Changed identity, unverifiable process termination or approval expiry during
+the run prevents report creation. Receiver-side revocation and replay checks
+remain authoritative; a local file cannot establish the receiver's latest
+approval sequence.
+
+Exit status `0` means a local completed measurement within its declared budget;
+`2` means a retained failure, timeout or budget miss; `1` means blocked or report
+creation failed. None means receiver admission or physical production acceptance.
+The summary identifies the exact submission/evidence files. Only the
+`submission.json` body goes to the timing endpoint, not the evidence wrapper or
+raw input. Do not share private evidence or keys in chat.
 
 **Configuration-management evidence checklist**
 
