@@ -3280,3 +3280,17 @@ mtime_ms = 1794005693654
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/84d8b08a-5172-45b5-9121-4cefd2d82323/075623bd-7bcb-4900-bd44-3d26e073eb33"
 storage_version_token = "1794005803022413"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "sz3w1LABOAHb2-6Bimj2Z"
+uri = "file://generated-artifacts/native-preflight/mac-hub-consolidated-readonly-review.html"
+type = "html"
+title = "Mac Hub — Consolidated Read-Only Archive Review"
+description = "Self-contained operator instructions with the full visible, copyable Mac command. Bound to your retained backup; no restore or database connection."
+logical_id = "d9ace516-f49b-4136-87b2-240c26c55bca"
+content_hash = "sha256:0bf48cf5e09cbf70ec219014c2b1af0b40772c6d14805f946cad29f8998e96f7"
+size = 27686
+mtime_ms = 1794024401302
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d9ace516-f49b-4136-87b2-240c26c55bca/f8004121-a9d3-473b-b6a7-6c2dfa868577"
+storage_version_token = "1794024451976302"
+content_type = "text/html"

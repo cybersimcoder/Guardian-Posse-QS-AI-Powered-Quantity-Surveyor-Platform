@@ -1,0 +1,60 @@
+# Mac archive consolidated read-only review
+
+Continue from Part I, I-04 of the Guardian Posse Operations Manual. This is a
+targeted recovery-review work instruction, not an installation/startup stack.
+
+## Operator SOP
+
+1. Retain the successful private database archive, listing and full schema
+   extraction. Never create another export merely to repeat an inventory.
+2. Bind review to the exact reported directory, three file sizes and hashes.
+   Supply the actual verified source-stage path relative to the operator's home;
+   the renderer refuses missing, absolute, traversing or shell-expanded paths.
+3. Generate a self-contained handoff using
+   `render-mac-hub-consolidated-review.cjs`:
+   `render(binding, { sourceRelativePath })`. Keep conversation-specific bindings
+   and generated handoffs outside tracked source.
+4. On the existing Apple Silicon Mac, use the qualified existing Node 22 or
+   newer as the service owner. Inspect/copy the complete visible command from
+   the handoff. Do not use sudo, install tools, patch the verified source stage,
+   change services, create a test database or touch the Pis.
+5. Return only the complete sanitized JSON. Keep all SQL, archives, record
+   contents, private identifiers and raw database errors on the Mac.
+6. Preserve `NOT_VERIFIED` recovery and the separate restore-approval gate.
+   Stop on access, hash or lexical-format mismatches; do not repair files or
+   weaken checks to proceed.
+
+## Configuration-management evidence checklist
+
+- Exact retained archive/listing/schema binding and current reader-helper hashes.
+- Generated command checksum and bundled analysis-source checksum; neither is
+  a signature or hardware/runtime attestation.
+- Owner/private access, no granting ACLs, no symlinks, single-link files, stable
+  identities and all three hashes checked before and after local analysis.
+- Every lexical statement counted once in a primary class, including an explicit
+  unclassified bucket; sample totals and omitted counts visible.
+- Separate findings for types, extensions, defaults, generated/check
+  expressions, constraints, indexes/predicates, call sites, session and
+  owner/privilege statements. Unknown identifiers/literals remain private.
+- No PostgreSQL connection, retained-SQL execution, archive modification,
+  new backup, test database, service restart or source activation.
+- No semantic, dependency, search-path, cast/operator, extension-code or
+  environment assurance inferred from a recognized lexical shape.
+
+## Limits and interpretation
+
+This tool is deliberately not a PostgreSQL parser, SQL safety certifier or
+automatic restore gate. Expression call scanning can conservatively include
+type modifiers or other call-like syntax. Counts describe the bounded lexical
+inventory; line-range samples direct further private review, not automatic
+acceptance. Recognized public names, including explicitly qualified names, do
+not establish OIDs, overloads, ownership, argument types, installed code or
+execution context. Known session-setting identifiers do not approve their
+values or effects.
+
+Routine classifications preserve the existing restrictive policy. A simple
+unqualified timestamp call remains unresolved; neither routine bodies nor the
+live database are rewritten to make a test pass. Full executable-schema and
+environment review must finish before separately authorizing a controlled
+restore. Database roles, application files and signing keys remain separate
+recovery scopes from a per-database archive.

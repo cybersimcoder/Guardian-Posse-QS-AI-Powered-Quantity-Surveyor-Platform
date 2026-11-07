@@ -128,6 +128,10 @@ database, external custody, models, Nucleus credentials, receipts and Pi binding
 Retain an approved consistent database backup and witness an isolated restore.
 File migration does not back up PostgreSQL.
 
+For a retained archive whose executable schema still requires private review,
+use the targeted [Mac archive consolidated read-only review](MAC_ARCHIVE_CONSOLIDATED_REVIEW.md)
+work instruction. Its lexical inventory never grants restore or recovery approval.
+
 Preview from the newly verified source:
 
 ```sh
