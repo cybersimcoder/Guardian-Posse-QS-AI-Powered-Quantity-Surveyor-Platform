@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "2b5b8ca3f64c9f92663620ec0368bf957d9520c2",
+  "workspaceCommit": "da083d37d0d7541df4082667a7fd3b047f59c7fd",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "cda082a62c12b834dd0dbac26bce2bfe94188c6fd2f867a12472791a7b7d56f9",
+  "inventorySha256": "82d3cfd437b597a2adaad7e26b2b3838ae7b88294980fd4e944d6faa7b68a9e1",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -45585,6 +45585,12 @@
       "sha256": "8b74df1f03ce4d6766746aa67e2cb57a2c0d324fdd320763ca1bd1f0cd642673"
     },
     {
+      "path": "scripts/offline/cmmc-knowledge-pilot.mjs",
+      "mode": "100644",
+      "bytes": 11909,
+      "sha256": "d68a0012f45ed28339289322d6c2b76626e711a46f778b78b3fd1e08ff851a6a"
+    },
+    {
       "path": "scripts/offline/collect-hub-pi1-operations.mjs",
       "mode": "100644",
       "bytes": 14357,
@@ -46701,6 +46707,12 @@
       "sha256": "8d838697f4db69da0adbbd3322a0ce27a7e63cc0cf73e57f6cfb5ad9cf3a6192"
     },
     {
+      "path": "scripts/offline/prepare-cmmc-knowledge-pilot.ts",
+      "mode": "100644",
+      "bytes": 4801,
+      "sha256": "c13a14dc8efff5901d77782716f45291eb2062de5ab0e5de69df7c2278e5f6bb"
+    },
+    {
       "path": "scripts/offline/prepare-discipline-model.sh",
       "mode": "100644",
       "bytes": 21552,
@@ -47149,6 +47161,12 @@
       "mode": "100644",
       "bytes": 2370,
       "sha256": "781d97fa256f7d3bc4ea22c2c8bde2e8c232caf050a6167d84903f6f2a3be2c0"
+    },
+    {
+      "path": "scripts/offline/test-cmmc-knowledge-pilot.mjs",
+      "mode": "100644",
+      "bytes": 5820,
+      "sha256": "ebfc33c8fbe1e32604174f23456e0c6279b57edb2d84b692527280d479ec960f"
     },
     {
       "path": "scripts/offline/test-collect-mac-pcm-status.mjs",
