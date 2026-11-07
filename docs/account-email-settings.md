@@ -81,3 +81,39 @@ Do not put authentic configuration into source, test fixtures, PR descriptions,
 build output logs or downloadable evidence. A frontend instance key must only
 be used in the intended SDK configuration, not displayed as diagnostic output.
 Keep the current unified preview and its protections unchanged.
+
+## Branch-scoped Vercel preview guard
+
+The unified launcher normally inherits its environment across twelve apps.
+Do not set a shared `VITE_CLERK_PUBLISHABLE_KEY` to enable this acceptance
+page. The guarded alternative is default-off:
+
+- `GP_QS_PREVIEW_HOSTED_ACCOUNT=1` opts in.
+- `GP_QS_PREVIEW_CLERK_PUBLISHABLE_KEY` supplies the intended development
+  instance frontend key, only through secure Vercel configuration.
+- Both inputs must be scoped to Preview and branch
+  `feat/self-service-signin-email-20261107`. The launcher also checks
+  `VERCEL_ENV=preview` and that exact `VERCEL_GIT_COMMIT_REF`.
+
+The launcher removes both scoped inputs from every child environment.
+Only the `guardian-qs` frontend-build child receives their mapped SDK input
+and `VITE_GP_AUTH_MODE=clerk`, `VITE_GP_CLERK_TRANSPORT=direct`. Preparation,
+typechecks, safety tests and sibling app builds do not receive the scoped
+key. Existing unrelated child settings are retained. This is a child-process
+environment boundary, not isolation from the cloud build host itself.
+
+Opt-in rejects missing or malformed development-instance input, another
+branch/environment, a global Clerk frontend key, incompatible identity or
+transport selection, or a nonblank Clerk proxy. A key supplied without an
+enabled flag also fails closed. Explicit `0` or an absent flag with no scoped
+key preserves existing configuration. Errors never include configuration
+values. Shape validation does not verify instance ownership, permitted origins,
+provider availability or successful authentication. Audit frontend dotenv
+configuration before deployment as well; this guard controls inherited process
+inputs, not arbitrary Vite plugins or environment files.
+
+Implementing or testing the guard does not authorize Vercel configuration,
+publication, rebuilding, production changes, or any provider/account action.
+Those remain separate approvals. CI may still perform its existing install
+and build work after a separately approved push. Protected APIs remain 503;
+no database, worker or Governor capability is enabled.

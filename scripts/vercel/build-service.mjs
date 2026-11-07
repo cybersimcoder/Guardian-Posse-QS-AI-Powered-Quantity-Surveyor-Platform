@@ -93,17 +93,48 @@ function assertOutputBoundary(plan) {
   }
 }
 
+function previewAccountEnvironment(environment) {
+  const env = { ...environment };
+  const enabled = env.GP_QS_PREVIEW_HOSTED_ACCOUNT;
+  const key = env.GP_QS_PREVIEW_CLERK_PUBLISHABLE_KEY;
+  // Scoped inputs never reach preparation, tests or sibling frontend children.
+  delete env.GP_QS_PREVIEW_HOSTED_ACCOUNT;
+  delete env.GP_QS_PREVIEW_CLERK_PUBLISHABLE_KEY;
+  const refuse = () => {
+    throw new Error("Scoped hosted-account preview configuration refused");
+  };
+  if (enabled === undefined || enabled === "0") {
+    if (key !== undefined) refuse();
+    return { env };
+  }
+  if (enabled !== "1" || env.VERCEL_ENV !== "preview" ||
+      env.VERCEL_GIT_COMMIT_REF !== "feat/self-service-signin-email-20261107") refuse();
+  if (typeof key !== "string" || !/^pk_test_[A-Za-z0-9+/]+={0,2}$/.test(key)) refuse();
+  const encoded = key.slice("pk_test_".length);
+  const decoded = Buffer.from(encoded, "base64");
+  // Development-instance frontend configuration only; never echo rejected data.
+  if (decoded.toString("base64").replace(/=+$/, "") !== encoded.replace(/=+$/, "") ||
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*\.clerk\.accounts\.dev\$$/.test(decoded.toString("utf8"))) refuse();
+  if ((env.VITE_GP_AUTH_MODE !== undefined && env.VITE_GP_AUTH_MODE !== "clerk") ||
+      (env.VITE_GP_CLERK_TRANSPORT !== undefined && env.VITE_GP_CLERK_TRANSPORT !== "direct") ||
+      env.VITE_CLERK_PUBLISHABLE_KEY !== undefined ||
+      env.VITE_CLERK_PROXY_URL?.trim()) refuse();
+  return { env, key };
+}
+
 export function runBuildPlan(plan, runner = spawnSync, environment = process.env) {
   // A caller cannot replace a validated plan with shell text, another output,
   // API startup or an extra operation.
   assert.deepEqual(plan, createBuildPlan(plan.service));
   assert.equal(process.versions.node.split(".")[0], "22",
     "only the selected Node 22 build major is qualified for this slice");
+  // Validate before any child launches; the original caller environment is unchanged.
+  const preview = previewAccountEnvironment(environment);
   assertOutputBoundary(plan);
   assert.ok(fs.existsSync(path.join(ROOT, "node_modules/.modules.yaml")),
     "existing frozen workspace dependencies are required; this command never installs");
   const env = {
-    ...environment,
+    ...preview.env,
     BASE_PATH: plan.prefix,
     // Compile-time compatibility input only. No listener is opened.
     PORT: "5173",
@@ -119,6 +150,11 @@ export function runBuildPlan(plan, runner = spawnSync, environment = process.env
     if (step.name === "frontend-build") {
       stepEnv.NODE_ENV = "production";
       stepEnv.NODE_OPTIONS = "--max-old-space-size=4096";
+      if (plan.service === "guardian-qs" && preview.key) {
+        stepEnv.VITE_GP_AUTH_MODE = "clerk";
+        stepEnv.VITE_GP_CLERK_TRANSPORT = "direct";
+        stepEnv.VITE_CLERK_PUBLISHABLE_KEY = preview.key;
+      }
     }
     const result = runner("pnpm", step.args, {
       cwd: ROOT, env: stepEnv, shell: false, stdio: "inherit",
