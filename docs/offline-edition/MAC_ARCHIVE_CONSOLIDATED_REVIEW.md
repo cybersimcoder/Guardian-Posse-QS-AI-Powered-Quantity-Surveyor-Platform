@@ -91,6 +91,10 @@ do not establish live catalog identity, signatures, safe dependencies or restore
 approval. Full executable-schema/environment review and separately authorized
 restore testing remain required.
 
+For the proposed next authority boundary, see the
+[bounded catalog-review scope](MAC_ARCHIVE_CATALOG_REVIEW_SCOPE.md).
+Preparing or reading that scope does not authorize a database connection.
+
 Routine classifications preserve the existing restrictive policy. A simple
 unqualified timestamp call remains unresolved; neither routine bodies nor the
 live database are rewritten to make a test pass. Full executable-schema and

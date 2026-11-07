@@ -3322,3 +3322,17 @@ mtime_ms = 1794080162945
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6e3f2ca4-7541-456b-8aa0-94f06a59d930/dc818bd9-7e43-431e-a4fc-9060cf7916c7"
 storage_version_token = "1794080170749590"
 content_type = "text/html"
+
+[[outputs]]
+id = "xhvDWBSWydi5DcZYbTZlJ"
+uri = "file://generated-artifacts/native-preflight/mac-hub-proposed-catalog-review-scope.html"
+type = "html"
+title = "Mac Hub — Proposed Catalog-Review Scope"
+description = "Review-only proposal with numbered SOP, allowed metadata, privacy limits, resource caps and stop conditions. No launch command; no database connection or query has been made."
+logical_id = "0e9eec86-13f8-4d9d-9b1c-359ee613f043"
+content_hash = "sha256:00e12c142e9902724bba8b5471ceb33d1484d83e21f86bf66dfba148a7b4bc2c"
+size = 11385
+mtime_ms = 1794081168201
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0e9eec86-13f8-4d9d-9b1c-359ee613f043/8013d771-a8b0-43c5-ba28-46b7d64d71fd"
+storage_version_token = "1794081198900280"
+content_type = "text/html"
