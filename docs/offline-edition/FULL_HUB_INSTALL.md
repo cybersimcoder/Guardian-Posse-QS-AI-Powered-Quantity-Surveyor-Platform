@@ -158,9 +158,14 @@ fully unloaded and configured ports clear. Do not uninstall the old program.
 
 ### 4. Install once through the normal entry point
 
-On a Mac containing retained Hub state, plain `install.sh` stops instead of
-silently choosing the generic installer. Use the approved existing-Hub migration
-path below; explicit `--repair`/`--update-url` are separate maintenance actions.
+On macOS, retained Hub markers in the selected checkout make plain `install.sh`
+stop instead of silently choosing the generic installer. The checked markers are
+`.env.offline`, `hub-info.env`, `.guardian-posse`, `.nucleus`, and `.spiderclaw`;
+files, directories, and links (including dangling links) count as retained state.
+This check is not computer-wide discovery: absence of these markers does not
+prove the Mac has no other working Hub. Use the approved existing-Hub migration
+path below; explicit `--repair`/`--update-url` retain their maintenance dispatch
+and are not a substitute for migration approval.
 A new clone does not change the root served by an existing job or gateway.
 If the Hub still looks old, first identify the browser URL, active service root
 and delivered UI before deciding whether source, build or routing needs repair.

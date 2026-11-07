@@ -30,6 +30,7 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
       - name: Source inventory and export policy
         run: |
+          node --test scripts/offline/test-cmmc-knowledge-pilot.mjs
           node --test scripts/offline/production-repository/export-source.test.mjs scripts/offline/production-repository/verify-source.test.mjs scripts/offline/production-repository/build-inventory.test.mjs scripts/offline/production-repository/release-workflow.test.mjs scripts/offline/production-repository/refresh-source-inventory.test.mjs
           node scripts/offline/production-repository/verify-source.mjs .
       - name: Shared declarations

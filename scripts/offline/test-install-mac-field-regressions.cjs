@@ -13,9 +13,10 @@ function fixture(t, guardExit = 0) {
   const bin = path.join(dir, "bin"), offline = path.join(dir, "scripts/offline");
   fs.mkdirSync(bin, { recursive: true });
   fs.mkdirSync(offline, { recursive: true });
-  // Retained state must refuse plain installation. Tests of later generic-path
-  // safeguards explicitly select the existing --skip-start generic option.
-  // Fresh Mac dispatch is covered by test-full-hub-install-entrypoints.mjs.
+  // These tests explicitly select the existing generic path with --skip-start
+  // so they reach its listener and prerequisite guards. Plain retained-Mac
+  // dispatch must refuse earlier; the cases below and the independent
+  // test-full-hub-install-entrypoints.mjs cover that separate boundary.
   fs.mkdirSync(path.join(dir, ".guardian-posse"));
   function command(name, text) {
     const file = path.join(bin, name);
@@ -42,6 +43,7 @@ test("explicit generic install stops on occupied Mac listeners before env/schema
   const run = spawnSync("/bin/bash", [path.join(f.offline, "install.sh"), "--skip-start", "--port", "18080"], { env: f.env, encoding: "utf8" });
   assert.notEqual(run.status, 0);
   assert.match(run.stderr, /occupied Hub listeners remain untouched; install stopped/);
+  assert.doesNotMatch(run.stderr, /Retained Mac Hub state detected/);
   assert.match(fs.readFileSync(path.join(f.dir, "preflight-args"), "utf8"), /--api-port\n18080/);
   assert.equal(fs.existsSync(path.join(f.dir, ".env.offline")), false);
   assert.equal(fs.existsSync(path.join(f.dir, "MUTATED")), false);
@@ -51,8 +53,10 @@ test("explicit generic strict-offline install stops on missing Homebrew before c
   const run = spawnSync("/bin/bash", [path.join(f.offline, "install.sh"), "--skip-start", "--strict-offline"], { env: f.env, encoding: "utf8" });
   assert.notEqual(run.status, 0);
   assert.match(run.stderr, /OFFLINE_CACHE_MISSING: Homebrew/);
+  assert.doesNotMatch(run.stderr, /Retained Mac Hub state detected/);
   assert.match(fs.readFileSync(path.join(f.dir, "preflight-args"), "utf8"), /--api-port\n18080/);
   assert.equal(fs.existsSync(path.join(f.dir, ".env.offline")), false);
+  assert.equal(fs.existsSync(path.join(f.dir, "MUTATED")), false);
 });
 for (const args of [["--port", "18080"], ["--strict-offline"]]) {
   test(`plain retained Mac install refuses before generic preflight (${args.join(" ")})`, t => {

@@ -83,6 +83,29 @@ test("group change just before signalling is denied", async () => {
     rows: () => ++reads === 1 ? [identity] : [identity, { ...identity, pid: 9000002 }] }), /GROUP_CHANGED/);
   assert.equal(signals, 0);
 });
+test("scheduler state and enumeration order changes preserve verified group identity", async () => {
+  const uid = process.getuid(), birth = "fixture";
+  const identity = { pid: 9000001, pgid: 9000001, birth, uid, state: "R" };
+  const helper = { ...identity, pid: 9000002, state: "Sl" };
+  let reads = 0;
+  const signals = [];
+  await stopGroup({ identity }, {
+    rows: () => ++reads === 1 ? [identity, helper] :
+      reads === 2 ? [{ ...helper, state: "R" }, { ...identity, state: "Sl" }] : [],
+    signal: (...args) => signals.push(args),
+  });
+  assert.deepEqual(signals, [[-identity.pid, "SIGTERM"]]);
+});
+test("last-moment birth changes still refuse all signalling", async () => {
+  const uid = process.getuid(), birth = "fixture";
+  const identity = { pid: 9000001, pgid: 9000001, birth, uid, state: "S" };
+  let reads = 0, signals = 0;
+  await assert.rejects(stopGroup({ identity }, {
+    rows: () => ++reads === 1 ? [identity] : [{ ...identity, birth: "reused" }],
+    signal: () => signals++,
+  }), /API_GROUP_CHANGED_BEFORE_SIGNAL/);
+  assert.equal(signals, 0);
+});
 test("an unobserved leaderless group is not adopted through a reused numeric group ID", async () => {
   const uid = process.getuid(), birth = "original";
   const identity = { pid: 9000001, pgid: 9000001, birth, uid, state: "S" };

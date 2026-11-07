@@ -124,7 +124,12 @@ export async function stopGroup(child, { rows = processRows, signal = process.ki
   if (child.identity.pid === process.pid || child.identity.pgid !== child.identity.pid)
     fail("API_GROUP_ISOLATION_NOT_VERIFIED");
   const check = members(child.identity.pid, rows());
-  if (JSON.stringify(group) !== JSON.stringify(check)) fail("API_GROUP_CHANGED_BEFORE_SIGNAL");
+  // Scheduling state and ps enumeration order are not process identity.
+  // Still reject every PID, group, owner or birth change before signalling.
+  const identities = rows => rows.map(row =>
+    JSON.stringify([row.pid, row.pgid, row.uid, row.birth])).sort();
+  if (JSON.stringify(identities(group)) !== JSON.stringify(identities(check)))
+    fail("API_GROUP_CHANGED_BEFORE_SIGNAL");
   signal(-child.identity.pid, "SIGTERM");
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
