@@ -6,7 +6,8 @@ import {
   CheckCircle2, AlertTriangle, BookOpen, Zap, ShieldAlert
 } from "lucide-react";
 import { getApiBase, apiHeaders } from "@/lib/api";
-import { useAuth } from "@/lib/authContext";
+import { useAuth, isOfflineMode } from "@/lib/authContext";
+import { hasNucleusLocalSession } from "@/lib/nucleusLocalSession";
 import { useNucleusOperation } from "@/hooks/useNucleusOperation";
 import { NucleusLiveRuns } from "./NucleusLiveRuns";
 import { NucleusFailureReports } from "./NucleusFailureReports";
@@ -178,7 +179,7 @@ export function NucleusCodecPanel() {
     let serverReport: unknown;
 
     try {
-      if (live && auth.authSource !== "platform")
+      if (live && !hasNucleusLocalSession(auth, isOfflineMode))
         throw new Error("Live Mac capture requires a verified local Hub session.");
       const token = await operation.wait(pending, Promise.resolve(auth.getApiToken?.()));
       if (!token) throw new Error("A signed-in API session is required.");
