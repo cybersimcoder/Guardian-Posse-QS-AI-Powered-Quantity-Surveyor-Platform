@@ -3,6 +3,9 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ReportStudio, { GrokDraftAssistPanel, POSTURE_HUB_BY_FRAMEWORK } from './ReportStudio';
 import { getApiBase } from '@/lib/api';
+import { Link, Router } from 'wouter';
+import { memoryLocation } from 'wouter/memory-location';
+import { getGetGovernanceReportWorkspaceQueryKey } from '@workspace/api-client-react';
 
 afterEach(() => {
   cleanup();
@@ -11,6 +14,23 @@ afterEach(() => {
 });
 
 describe('ReportStudio', () => {
+  it('selects the linked workspace when an in-app link changes only the query', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const location = memoryLocation({ path: '/ai-governance-evidence/report-studio?workspace=first' });
+    render(<QueryClientProvider client={queryClient}>
+      <Router base="/ai-governance-evidence" hook={location.hook}>
+        <Link href="/report-studio?workspace=second">Open second draft</Link>
+        <ReportStudio />
+      </Router>
+    </QueryClientProvider>);
+    await waitFor(() => expect(queryClient.getQueryCache().find({
+      queryKey: getGetGovernanceReportWorkspaceQueryKey('first'), exact: true,
+    })).toBeDefined());
+    fireEvent.click(screen.getByRole('link', { name: 'Open second draft' }));
+    await waitFor(() => expect(queryClient.getQueryCache().find({
+      queryKey: getGetGovernanceReportWorkspaceQueryKey('second'), exact: true,
+    })).toBeDefined());
+  });
   it('renders without crashing', () => {
 
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "da083d37d0d7541df4082667a7fd3b047f59c7fd",
+  "workspaceCommit": "2bbab9330b0cd2e9146777eb03ff4a82499c610a",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "82d3cfd437b597a2adaad7e26b2b3838ae7b88294980fd4e944d6faa7b68a9e1",
+  "inventorySha256": "46349986a17e073c52d3b3d59c9434b8917940fceda30d31513028d901f25d08",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -917,14 +917,14 @@
     {
       "path": "artifacts/ai-governance-evidence/src/pages/CmmcZoDocumentation.test.tsx",
       "mode": "100644",
-      "bytes": 7887,
-      "sha256": "17b0ccba4a1c3113b74323ceccd361c577218a8301d6fd3985bf6c076d8d7081"
+      "bytes": 8113,
+      "sha256": "9314ae49a7338ee3fd81fb22263943f0397477d6c1c8dc2fcb8dc6a3bcb7cd29"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/CmmcZoDocumentation.tsx",
       "mode": "100644",
-      "bytes": 24966,
-      "sha256": "846123689b6fa658994d247939d80b5c950b41a23aa3c052ad3213b78670dd05"
+      "bytes": 25009,
+      "sha256": "c1ad88a39cc706495d521ef50f5bf857b8efed70de9f6cfe9ddab3cc12df5520"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/Collect.test.tsx",
@@ -983,14 +983,14 @@
     {
       "path": "artifacts/ai-governance-evidence/src/pages/EvidenceCollectionCenter.cmmc.test.tsx",
       "mode": "100644",
-      "bytes": 2473,
-      "sha256": "ee4ebea7dcf24bc614f544163c2cf900bf95140edb8a21ab3426ed2631dc6ad4"
+      "bytes": 4239,
+      "sha256": "decbc06c85eb23df982c80489dbbec54689f19b7eb6e55d28350fa9ac259ccf6"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/EvidenceCollectionCenter.tsx",
       "mode": "100644",
-      "bytes": 95194,
-      "sha256": "d131c4005deef33a2870257b53b6ecd374aa85cc26aad4e34fa07e4a77b730cb"
+      "bytes": 95237,
+      "sha256": "2a29f9a7626c7f3c73e00365c2309234d809ee0c1fe53ab742c9109e4a0e3b0d"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/EvidenceHubCenter.tsx",
@@ -1211,14 +1211,14 @@
     {
       "path": "artifacts/ai-governance-evidence/src/pages/ReportStudio.test.tsx",
       "mode": "100644",
-      "bytes": 5241,
-      "sha256": "8fced0f4ed4eed1de9b505cfa6dc4cf0b0de15dfa3a5af0b443fb961d149d056"
+      "bytes": 6406,
+      "sha256": "77652dcda0a4e473aedc1e34cec431d7d576f1ebf3aa7184f02735e841c820e8"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/ReportStudio.tsx",
       "mode": "100644",
-      "bytes": 73608,
-      "sha256": "dfd30b9d9f39d09d06d6e858373f995e17d0392d06b838b53e6e5585e1715227"
+      "bytes": 73664,
+      "sha256": "148b3ebbc72e6896cf91742665f359c171aea2805f36d0551d38c5f39f9790b1"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/Soc2Evidence.tsx",
