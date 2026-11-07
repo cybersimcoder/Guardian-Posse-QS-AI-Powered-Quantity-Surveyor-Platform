@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "24fbd16d37432eb8e87e8df3b91d4a599ca7e186",
+  "workspaceCommit": "97d4bc4132696d21eb0a3c420f6c5b39ed6cc625",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "8f39eae7cb417c7a214064247128937885424bf3d72c688698d2b7c052f96c5d",
+  "inventorySha256": "bb40484018de0ac732d3ebfcbe01df65547d7ef005efee6a5f6e500b35c136e4",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -37595,8 +37595,8 @@
     {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 61574,
-      "sha256": "036a88ad9130b8e41a3558b1ec942cd40294a2abfea8f35ec02146b7365f072f"
+      "bytes": 62422,
+      "sha256": "4760e87ac452e681d0e8213d57698c33d543b4d1706a109bffd27429834c6b3d"
     },
     {
       "path": "docs/offline-edition/GITHUB_BASELINE_VERIFICATION.md",
@@ -37625,8 +37625,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 51788,
-      "sha256": "e09ff35a579805a4ca2afdbf4722225f44aabdc0cc9d42d9cd3a9290d2a0fc93"
+      "bytes": 52546,
+      "sha256": "db920da0f9c21078119551f12f754eb7c6ad129f2b8554c0d74a9420653ab883"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -46037,8 +46037,8 @@
     {
       "path": "scripts/offline/install.sh",
       "mode": "100755",
-      "bytes": 49325,
-      "sha256": "9097fda9019ebd485b6f952cb9d55ce8c003a85fc79d9279627382d342785b92"
+      "bytes": 49882,
+      "sha256": "38e9521d9950fa739ab2b8b8a7a9c98c00d98c76772908f5d053059eacb8e6dc"
     },
     {
       "path": "scripts/offline/installation-receipt.mjs",
@@ -47147,8 +47147,8 @@
     {
       "path": "scripts/offline/test-full-hub-install-entrypoints.mjs",
       "mode": "100644",
-      "bytes": 7212,
-      "sha256": "52a42f8fbb5bd367da0542c95f231e255000e418b175bceff27c477343dda3d1"
+      "bytes": 11902,
+      "sha256": "2cafef0840736172265464939e68823abecf60a0e8cf2eb12163869c2915f509"
     },
     {
       "path": "scripts/offline/test-full-hub-links.mjs",
@@ -47315,8 +47315,8 @@
     {
       "path": "scripts/offline/test-install-mac-field-regressions.cjs",
       "mode": "100644",
-      "bytes": 4261,
-      "sha256": "6912923425bcafaff03552f745052c963f8d78abb120da3ec3da59311f098c59"
+      "bytes": 4577,
+      "sha256": "6b30d53ec66d31351015a95c35ff2a48256dd5808449ef0d89d84357f16423ab"
     },
     {
       "path": "scripts/offline/test-install-mac-hub-env.sh",
