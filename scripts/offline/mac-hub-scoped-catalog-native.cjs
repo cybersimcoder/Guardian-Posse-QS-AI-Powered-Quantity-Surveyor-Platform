@@ -97,6 +97,14 @@ async function collect(options={},deps={}){
     const target=targetParser.parse(config.bytes.toString("utf8"),deps.macUser||os.userInfo().username);
     if(target.port!==5432||target.host!=="localhost"&&target.host!==options.approvedAddress)stop("SCOPED_CONFIG_ENDPOINT_MISMATCH");
     phase="CLIENT_METADATA";const tool=client(io,execute,uid);
+    // libpq warns for /dev/null as a password file. Use a verified absent,
+    // root-level parent instead; never permit a real passfile or HOME fallback.
+    try{
+      io.lstatSync("/nonexistent");
+      stop("SCOPED_CLIENT_ISOLATION_PATH_UNVERIFIED");
+    }catch(e){
+      if(e.code!=="ENOENT")stop("SCOPED_CLIENT_ISOLATION_PATH_UNVERIFIED");
+    }
     phase="RETAINED_ARCHIVE_BINDING";let bound;
     const read=deps.readArchive||archive.collect;
     const readOptions={binding:options.binding,references:REFERENCES,home,fs:io,execute,
@@ -106,7 +114,8 @@ async function collect(options={},deps={}){
     const env={HOME:"/nonexistent",PATH:"/usr/bin:/bin",LANG:"C",LC_ALL:"C",
       PGHOST:target.host,PGHOSTADDR:options.approvedAddress,PGPORT:"5432",PGDATABASE:target.database,PGUSER:target.user,
       ...(target.password?{PGPASSWORD:target.password}:{}),PGSSLMODE:target.sslmode,PGGSSENCMODE:"disable",
-      PGPASSFILE:"/dev/null",PGSERVICEFILE:"/dev/null",PGSYSCONFDIR:"/nonexistent",PGCONNECT_TIMEOUT:"5",
+      PGPASSFILE:"/nonexistent/gp-catalog-disabled",PGSERVICEFILE:"/nonexistent/gp-catalog-disabled",
+      PGSYSCONFDIR:"/nonexistent",PGCONNECT_TIMEOUT:"5",
       PGAPPNAME:"gp-scoped-catalog-review",
       PGOPTIONS:"-c default_transaction_read_only=on -c statement_timeout=5000 -c lock_timeout=1000"};
     phase="APPROVED_CATALOG_SESSION";connectionAttempted=true;

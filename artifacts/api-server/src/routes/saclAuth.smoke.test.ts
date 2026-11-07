@@ -2,8 +2,9 @@
  * SACL auth-boundary smoke test
  *
  * Verifies:
- *   1. Read-only routes (status, reports, metrics, intelligence) are accessible
- *      without any credentials — consistent with the FPE dashboard pattern.
+ *   1. The standalone router does not apply the command's machine-key guard to
+ *      read-only routes. This does not bypass or qualify the protected parent
+ *      mount used by the application.
  *   2. Mutating routes (synthesize, command) require a SACL admin credential.
  *   3. Command dispatch rejects commands outside the allowed set.
  *   4. POST /api/agentic/report rejects unauthenticated calls.
@@ -33,10 +34,12 @@ vi.mock("@workspace/db", () => {
 // sacl.ts lazily imports pg; we intercept it so no real DB is needed.
 vi.mock("pg", () => ({
   default: {
-    Pool: vi.fn().mockImplementation(() => ({
-      query: vi.fn().mockResolvedValue({ rows: [] }),
-      on: vi.fn(),
-    })),
+    Pool: vi.fn().mockImplementation(function () {
+      return {
+        query: vi.fn().mockResolvedValue({ rows: [] }),
+        on: vi.fn(),
+      };
+    }),
   },
 }));
 
@@ -47,6 +50,9 @@ let server: http.Server;
 let base: string;
 
 beforeAll(async () => {
+  // Never forward synthetic test commands through an inherited live relay.
+  vi.stubEnv("GP_RELAY_ID", "");
+  vi.stubEnv("GP_RELAY_JWT_SECRET", "test-sacl-relay-signing-only");
   const app = express();
   app.use(express.json());
   app.use(saclRouter);
@@ -57,9 +63,14 @@ beforeAll(async () => {
   base = `http://127.0.0.1:${port}`;
 });
 
-afterAll(() => new Promise<void>((resolve, reject) =>
-  server.close((err) => (err ? reject(err) : resolve()))
-));
+afterAll(async () => {
+  try {
+    await new Promise<void>((resolve, reject) =>
+      server.close((err) => (err ? reject(err) : resolve())));
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
 
 async function api(
   method: "GET" | "POST",

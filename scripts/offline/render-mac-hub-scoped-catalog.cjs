@@ -76,7 +76,7 @@ No database connection was made to prepare this page. Do not run the legacy cata
 <section><h2>2. Configuration-management evidence</h2>
 <p>SQL manifest SHA-256: <code>${b.sqlManifestSha256}</code>. This hashes the public identity SQL and catalog template, not private bound SQL or credentials. Checksums are not signatures.</p>
 <pre>${escape(JSON.stringify(b.moduleSha256,null,2))}</pre>
-<p>Connection limits: 5-second connect and statement timeouts; 1-second lock timeout; 30-second query-process deadline. Raw output ≤1 MiB; sanitized output ≤32 KiB. Catalog/server execution has not been qualified by the preparation-only tests.</p></section>
+<p>Connection limits: 5-second connect and statement timeouts; 1-second lock timeout; 30-second query-process deadline. Raw output ≤1 MiB; sanitized output ≤32 KiB. Separate Linux PostgreSQL 15.18 fixture and real-process tests exist; this page is not evidence of execution on the installed Mac server. The command remains unarmed.</p></section>
 <section><h2>3. Exact SQL manifest</h2>
 <p>The single <code>__LOCAL_BINDING_HEX__</code> marker is replaced on the Mac with hexadecimal UTF-8 JSON containing locally extracted object metadata and original schema positions. No SQL or credentials are interpolated. The bound private SQL and its digest are not returned.</p>
 <pre>${escape(sql.IDENTITY_SQL+"\n"+sql.CATALOG_TEMPLATE)}</pre></section>

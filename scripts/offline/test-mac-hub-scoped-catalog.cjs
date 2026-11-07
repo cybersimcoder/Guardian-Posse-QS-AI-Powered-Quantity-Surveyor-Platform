@@ -149,6 +149,7 @@ function nativeFixture(){
   isDirectory:()=>dir,isFile:()=>!dir,isSymbolicLink:()=>false});
  let opens=0,queries=0,reads=0;
  const io={realpathSync:p=>p.startsWith("/opt/")?bin:home,lstatSync:p=>{
+  if(p==="/nonexistent")throw Object.assign(Error("synthetic absence"),{code:"ENOENT"});
   const s=stat(p!==configFile&&p!==bin,p===configFile);
   if(p.startsWith(home))s.uid=501;return s;
  },openSync:()=>{opens++;return 12;},readFileSync:()=>Buffer.from(cfg),fstatSync:()=>stat(false,true),closeSync:()=>{}};
@@ -157,7 +158,8 @@ function nativeFixture(){
    tool==="/usr/bin/file"?"Mach-O 64-bit executable arm64\n":"psql (PostgreSQL) 15.18\n"}),
  readArchive:opts=>{reads++;opts.schemaPolicy?.(SCHEMA);return {reportedArtifactHashesMatch:true};},
  runSession:async opts=>{
-  queries++;assert.equal(opts.env.PGPASSWORD,"SYNTHETIC_ONLY");assert.equal(opts.env.PGPASSFILE,"/dev/null");
+  queries++;assert.equal(opts.env.PGPASSWORD,"SYNTHETIC_ONLY");
+  assert.equal(opts.env.PGPASSFILE,"/nonexistent/gp-catalog-disabled");
   assert(!Object.keys(opts.env).includes("ADMIN_KEY"));
   const v=identity();opts.acceptIdentity(v);assert(opts.querySql(v).includes("ROLLBACK;"));
   return {identity:v,catalog:result(mapping.build(SCHEMA))};
@@ -194,6 +196,13 @@ test("a changed config after a synthetic query prevents final success",async()=>
  assert.equal(r.status,"STOPPED");assert.equal(r.reason,"SCOPED_CONFIG_CHANGED");
  assert.equal(r.databaseConnectionAttempted,true);assert.equal(r.restoreExecuted,false);
  assert(!JSON.stringify(r).includes("SYNTHETIC_ONLY"));
+});
+test("a present libpq isolation path refuses before a database attempt",async()=>{
+ const f=nativeFixture(),original=f.deps.fs.lstatSync;
+ f.deps.fs.lstatSync=p=>p==="/nonexistent"?{}:original(p);
+ const r=await native.collect(f.options,f.deps);
+ assert.equal(r.reason,"SCOPED_CLIENT_ISOLATION_PATH_UNVERIFIED");
+ assert.equal(r.databaseConnectionAttempted,false);assert.equal(f.counts().queries,0);
 });
 test("prepared command compiles and cannot connect, even if accidentally run",()=>{
  const b=renderer.build({binding:BINDING,sourceRelativePath:"approved/source",runtimeRelativePath:"runtime"});

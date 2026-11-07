@@ -3364,3 +3364,17 @@ mtime_ms = 1794085876534
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c5140ff2-d59b-4999-b5c9-e40c06671173/cf733432-549b-4bc2-bf8f-71c3ac2e1c7c"
 storage_version_token = "1794085887561609"
 content_type = "text/html"
+
+[[outputs]]
+id = "-rgaIV-6aSC25Ke-Ym-cJ"
+uri = "file://generated-artifacts/offline-hub-rehearsal-b13SCl/Offline-Hub-Verification-Report.html"
+type = "html"
+title = "Offline Hub verification report"
+description = "Unsigned Linux rehearsal: twelve builds, API/UI regressions, BFS reference blocker and remaining physical Mac acceptance gates."
+logical_id = "ed38d2c7-7fff-4eb1-bdb0-4a1f52dd558e"
+content_hash = "sha256:1880202576a2855e18e4e75027ff1f8d5157b9ef73e3880edcc183a3a976e780"
+size = 5848
+mtime_ms = 1794088895651
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ed38d2c7-7fff-4eb1-bdb0-4a1f52dd558e/8e406818-9189-45b5-ac3e-1ebbb1ca9f19"
+storage_version_token = "1794088896622042"
+content_type = "text/html"

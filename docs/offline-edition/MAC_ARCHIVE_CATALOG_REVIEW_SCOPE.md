@@ -156,10 +156,36 @@ no `.env` filename is guessed or appended. Exact config-file and loopback-addres
 bindings remain prerequisites for a subsequently approved handoff.
 
 Preparation tests use synthetic catalog rows, mocked filesystem/client access
-and in-memory process streams only. They do not open a database or qualify SQL
-execution on the installed server. Real PostgreSQL 15.18 SQL qualification and
-real-process cancellation coverage remain explicit verification gaps; no passing
-mock may be labeled a witnessed Mac catalog run.
+and in-memory process streams. Separately, the Linux sandbox now executes the
+exact SQL on a disposable PostgreSQL 15.18 cluster and tests real owned
+subprocess cancellation. Neither is execution on the installed Mac server;
+no mock, Linux fixture or workspace process result may be labeled a witnessed
+Mac catalog run.
+
+Reproduce the isolated qualification from the workspace, never on the Mac:
+
+1. `pnpm prepare:catalog-fixture` builds the official checksum-verified 15.18
+   source under the ignored generated-artifacts directory, without installing
+   system tools, replacing PATH entries or starting a database.
+2. `pnpm test:catalog-baseline` requires those exact binaries. Its Linux-only
+   integration suite creates a temporary owned cluster with TCP disabled and
+   a private Unix socket. It never reads an application connection URL or
+   contacts an existing cluster. The cluster is stopped and removed afterward.
+3. Keep SQL fixture evidence distinct from target qualification: cases cover
+   routine/trigger binding, private-output sanitization, missing targets,
+   denied catalog permissions, read-only write refusal and actual overload,
+   schema and role sentinels. They do not execute retained archive SQL.
+4. Real subprocess tests use Node stand-ins, not psql: identity refusal, stalled
+   clients, ignored SIGTERM, held descendant pipes, lost/premature close events,
+   oversized stdout/stderr and null-result refusal. They verify disappearance
+   of each owned test group; they do not independently witness the Mac OS.
+
+The reviewed wire format uses a final built-in JSONB cast for single-line JSON,
+numeric casts for returned metadata OIDs and quoted JSON-record field names.
+The native driver requires its isolation parent to be absent, rather than using
+`/dev/null` as a passfile and accepting libpq warnings. Unknown stderr is still
+a failure; no warning blanket-ignore, credential-file fallback or second
+connection was introduced.
 
 Preparation uses a side-effect-free literal target parser, not the legacy
 preflight entrypoint. Library imports must produce no output, configuration

@@ -20,7 +20,7 @@ WITH RECURSIVE input AS (
 ), wanted AS (
  SELECT x.* FROM input,pg_catalog.jsonb_to_recordset(data->'targets')
  AS x(ordinal pg_catalog.int4,kind pg_catalog.text,schema pg_catalog.text,name pg_catalog.text,parent pg_catalog.text,
- routineSchema pg_catalog.text,routineName pg_catalog.text)
+ "routineSchema" pg_catalog.text,"routineName" pg_catalog.text)
  LIMIT 10001
 ), namespaces AS (
  SELECT w.*,n.oid AS ns FROM wanted w LEFT JOIN pg_catalog.pg_namespace n ON n.nspname=w.schema
@@ -132,7 +132,7 @@ SELECT pg_catalog.json_build_object(
  'candidates',COALESCE((SELECT pg_catalog.json_agg(pg_catalog.json_build_object(
    'name',name,'catalog',catalog_namespace,'originalPath',original_path,'executable',executable,
    'volatility',provolatile,'definer',prosecdef,'configured',configured,'extensionMember',extension_member,
-   'argumentTypes',args,'returnType',prorettype,'language',lanname)) FROM candidate_rows),'[]'::pg_catalog.json),
+    'argumentTypes',args::pg_catalog.int8[],'returnType',prorettype::pg_catalog.int8,'language',lanname)) FROM candidate_rows),'[]'::pg_catalog.json),
  'edges',COALESCE((SELECT pg_catalog.json_agg(x) FROM (
    SELECT kind,CASE refclassid WHEN 'pg_catalog.pg_proc'::pg_catalog.regclass THEN 'ROUTINE'
    WHEN 'pg_catalog.pg_operator'::pg_catalog.regclass THEN 'OPERATOR'
@@ -185,11 +185,11 @@ SELECT pg_catalog.json_build_object(
    JOIN pg_catalog.pg_language l ON l.oid=p.prolang),'[]'::pg_catalog.json),
  'triggerFlags',COALESCE((SELECT pg_catalog.json_agg(pg_catalog.json_build_object('ordinal',m.ordinal,
    'type',t.tgtype,'enabled',t.tgenabled,'hasWhen',t.tgqual IS NOT NULL,
-   'targetMatchesArchiveRoutine',EXISTS(SELECT 1 FROM wanted w JOIN pg_catalog.pg_namespace n ON n.nspname=w.routineSchema
-     JOIN pg_catalog.pg_proc p ON p.pronamespace=n.oid AND p.proname=w.routineName AND p.pronargs=0 AND p.prokind='f'
+    'targetMatchesArchiveRoutine',EXISTS(SELECT 1 FROM wanted w JOIN pg_catalog.pg_namespace n ON n.nspname=w."routineSchema"
+      JOIN pg_catalog.pg_proc p ON p.pronamespace=n.oid AND p.proname=w."routineName" AND p.pronargs=0 AND p.prokind='f'
      WHERE w.ordinal=m.ordinal AND p.oid=t.tgfoid)))
    FROM matched m JOIN pg_catalog.pg_trigger t ON t.oid=m.objid AND m.kind='TRIGGER'),'[]'::pg_catalog.json)
-);
+ )::pg_catalog.jsonb;
 ROLLBACK;\n`;
 const manifestSha256=()=>crypto.createHash("sha256").update(IDENTITY_SQL+"\n"+CATALOG_TEMPLATE).digest("hex");
 function bind(targets,originalSchemas){

@@ -117,6 +117,21 @@ retained build, accounts, services or cutover.
 
 ## Primary Hub choices and installation discovery
 
+## Sandbox parity precedes Apple signing
+
+Qualify the full twelve-frontend offline installation against the working
+sandbox before Apple signing. The operator reports all twelve frontends working
+and plans to obtain an Apple Developer account after verification.
+
+**Why:** On 2026-11-07 the operator explicitly selected unsigned verification
+first, signing afterward. Private Unix sockets isolate fixture databases but do
+not establish an effective air gap or Mac runtime acceptance.
+
+**How to apply:** Preserve the working frontends and physical Mac. Use isolated
+source/build and database rehearsals, disclose cache-assisted versus cold
+offline preparation, and keep functional, physical-network and signed-release
+gates separate. Do not activate signing or change Pi authority during rehearsal.
+
 ## Daily production operation is separate from installation
 
 The daily operator SOP assumes an installed, commissioned customer white-label

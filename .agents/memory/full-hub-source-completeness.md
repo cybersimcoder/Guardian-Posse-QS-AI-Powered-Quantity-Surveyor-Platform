@@ -67,3 +67,16 @@ not satisfy the complete ecosystem requirement.
 Identify the actual sandbox before treating the cloud workspace as that target,
 and require platform-specific operational evidence before claiming Windows or
 Mac acceptance.
+
+Discover the existing dependency store with its nonsecret XDG/tool configuration
+before constructing the credential-free build environment; then pass the chosen
+store explicitly. Keep package-manager discovery independent of `which`.
+
+**Why:** This Linux sandbox lacked `which`, and its pnpm store followed
+`XDG_DATA_HOME` rather than the detached build HOME. A clean environment otherwise
+selected a nonexistent store even though all required cached packages were present.
+
+**How to apply:** Verify the selected manager version, freeze dependency resolution,
+disable hooks and downloads, and retain the zero-download result. Cache-assisted
+Linux success does not qualify the Mac's architecture-specific packages or a
+cold disconnected target; use the same-Mac preparation and acceptance gates.

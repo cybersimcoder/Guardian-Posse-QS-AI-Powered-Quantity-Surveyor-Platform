@@ -405,6 +405,44 @@ listeners require separately reconciled checks.
 **Stop:** wrong identity, failed required app, redirect or unexpected listener.
 Do not reinstall or free ports.
 
+## WI-HUB-02 — Rehearse offline source builds before signing
+
+**Host:** Linux review sandbox, never the working Mac. **Authority:** isolated
+source builds and disposable test databases only; no installation or activation.
+
+1. Run `node --test scripts/offline/test-rehearse-full-hub-offline-build.mjs`.
+2. Run `node scripts/offline/rehearse-full-hub-offline-build.mjs`. This copies
+   build inputs into a new private ignored staging directory, reuses the existing
+   qualified pnpm 10.26.1 and cached dependency store, requires a frozen offline
+   install with hooks disabled, and builds the SDK plus all twelve frontends in
+   local/loopback mode. It does not replace the sandbox's frontend outputs.
+3. Preserve the report and per-app byte inventories. A missing cached package,
+   source input, required frontend or changed workspace input is a failure.
+   Do not rerun with downloads enabled merely to obtain a passing offline result.
+4. Separately run `pnpm test:catalog-baseline` with the prepared Linux 15.18
+   fixture. Full API regression tests also create their own disposable cluster
+   and private Unix socket; select the exact fixture binaries on the review
+   runner when qualifying against 15.18. Neither test uses the Mac database.
+5. Compare source inventories, declared native build settings, packaged runtime
+   files, schema/bootstrap behavior and representative create/save/reload,
+   account/role denial, model-unavailable and restart/recovery workflows.
+   Source/build or transport success alone does not complete this step.
+6. Freeze the reviewed unsigned candidate only after its software checks pass.
+   Signing/notarization follow when the release authority's Apple account is
+   ready. Re-inventory and reverify the resulting signed deliverables; signatures
+   do not make an untested workflow pass.
+
+**Expected:** twelve independent frontend build results and explicit remaining
+gates. This is cache-assisted Linux compilation, not a cold disconnected Mac
+installation, physical WAN-disconnection test, customer-source export or native
+runtime acceptance. Standard Node network calls are blocked during the build;
+this is not OS-level zero-egress enforcement or a hostile-code sandbox.
+Keep browser cloud dependencies and unsupported local adapters visible.
+
+**Stop:** any failed step, wrong source/tool identity, missing cached dependency
+or changed source. Preserve the failed stage. Do not alter existing Mac state,
+customer databases, Nucleus keys or Pi roles to make a sandbox test pass.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

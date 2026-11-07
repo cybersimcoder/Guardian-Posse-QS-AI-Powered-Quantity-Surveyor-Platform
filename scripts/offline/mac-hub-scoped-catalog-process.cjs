@@ -58,7 +58,7 @@ function run({tool,env,identitySql,acceptIdentity,querySql,spawnChild=spawn,dead
             try{child.stdin.end(querySql(v));}
             catch{abort("SCOPED_QUERY_BINDING_FAILED");}
           }
-        }else if(lineCount===2&&v.phase==="catalog")catalog=v;
+        }else if(lineCount===2&&v?.phase==="catalog")catalog=v;
         else abort("SCOPED_QUERY_RESULT_UNRECOGNIZED");
       }
     });
