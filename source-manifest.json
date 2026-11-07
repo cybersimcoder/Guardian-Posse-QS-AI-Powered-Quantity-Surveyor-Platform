@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "97d4bc4132696d21eb0a3c420f6c5b39ed6cc625",
+  "workspaceCommit": "a2fc760d3f6d1e1273032c7436c7d5a70fe4e134",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "bb40484018de0ac732d3ebfcbe01df65547d7ef005efee6a5f6e500b35c136e4",
+  "inventorySha256": "e3ac2c354e21edf3b26c40fe54f06699db7e3d3f1c59b515c4791898edeaf2b1",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -45299,14 +45299,14 @@
     {
       "path": "scripts/offline/api-component/native.mjs",
       "mode": "100644",
-      "bytes": 9443,
-      "sha256": "b3d0125f3bc365c04f9c5e4db61ff83ef0e5a51090e67e3ae3cc256e6baf8b47"
+      "bytes": 9735,
+      "sha256": "7d614fef9aa46d056e55346d8126a722949462c45ae891602ced32bdc83c99e7"
     },
     {
       "path": "scripts/offline/api-component/native.test.mjs",
       "mode": "100644",
-      "bytes": 8869,
-      "sha256": "ba2abe356e4b86c438db79a39f86d02f722503985202a4d17b17dfbe17fa77a1"
+      "bytes": 9948,
+      "sha256": "086bb85b3ca762970706a6a3c14b929c688f6c825e0df887afe93a12536f2bf5"
     },
     {
       "path": "scripts/offline/api-component/protocol.mjs",
@@ -47069,8 +47069,8 @@
     {
       "path": "scripts/offline/test-build-isolated-mac-hub.cjs",
       "mode": "100644",
-      "bytes": 21176,
-      "sha256": "192bbeb84cbe7b1c95f62b86f9b74aeee1062db524645b22c21fe1abb8465812"
+      "bytes": 23932,
+      "sha256": "4eda449640bfa0bf0d8169ae10a7f9ffc74793c92455d92c5d33356bed2a3718"
     },
     {
       "path": "scripts/offline/test-build-mac-owner-native-command.cjs",
