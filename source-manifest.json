@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "e8e437c2c21cb5c4aa94b668ae5308ab877132a4",
+  "workspaceCommit": "59a37a3c0290cd2825e58a62fc0e1f46c55aef62",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "9e2628ea315ae02c130aaed11eda483deeaf745153b5247ef65407b575bc2fc0",
+  "inventorySha256": "a775d4a8c55f29981e0dfbaa56e7f419c7b2f0f5ee09a662e505ca18f8f3fe8f",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -15785,8 +15785,8 @@
     {
       "path": "artifacts/guardian-qs/src/App.tsx",
       "mode": "100644",
-      "bytes": 66465,
-      "sha256": "ef1d20a687a3d46ec82b374a78ecfe744461c5a0bfa0797fb413bf9fbcaf70be"
+      "bytes": 67425,
+      "sha256": "8a598cf35d4bd6e4b6b8c138052cd740e847c4a0a76aedbeb8417874c5b5c95b"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/AccountEmailSettings.test.tsx",
@@ -18219,6 +18219,18 @@
       "sha256": "a9a0c31c7b22599dd1a5f6371ce722a5712e5a1fab1cff95ca7ed7c7035fa161"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/hosted-clerk-config.test.ts",
+      "mode": "100644",
+      "bytes": 3041,
+      "sha256": "53c0f22c951944ba2cc5c2eedf946b1f4bd262c2a14db9e4a6a69cb9639f5cb7"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/hosted-clerk-config.ts",
+      "mode": "100644",
+      "bytes": 1260,
+      "sha256": "f36f55880fb5b8bad62df2f63e4b3564ecd5b1b65a5070f3b48e5bc0c10badba"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/hub-auth-mode.test.ts",
       "mode": "100644",
       "bytes": 1772,
@@ -19129,6 +19141,12 @@
       "mode": "100644",
       "bytes": 2023,
       "sha256": "a0c44ce7270cc510f7ccb3b4161a8f020c6b1b965db4ab7731d8bfdb80b2f53a"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/pages/__tests__/HostedEmailAccount.test.tsx",
+      "mode": "100644",
+      "bytes": 5457,
+      "sha256": "c5d20faa40f6d69da7b6c3eead82b5a0e65f7cd01af61b232d614a5af21d1ef9"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/hub.simplified.test.ts",
@@ -20869,6 +20887,18 @@
       "mode": "100644",
       "bytes": 62784,
       "sha256": "922a7b98c4727e54a6bec7c44e0170d3a6a8fc366804a213e88391731ac7b3c1"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/pages/HostedEmailAccount.css",
+      "mode": "100644",
+      "bytes": 405,
+      "sha256": "71a73fb6e4e0766ac8450b9dc646c9eb792382b18dd65c6fbd8fe72003af1bba"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/pages/HostedEmailAccount.tsx",
+      "mode": "100644",
+      "bytes": 1742,
+      "sha256": "a57a6b953301ff52d0137a4f95ef79d3b53a0124e1da36892c82dbf76776aa25"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/hub.tsx",

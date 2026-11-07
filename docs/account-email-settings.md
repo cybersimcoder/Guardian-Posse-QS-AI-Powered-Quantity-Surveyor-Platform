@@ -47,3 +47,37 @@ mount-preserving sign-in links and generic error handling. They do not prove
 that a live instance permits an email change or that a real address was changed.
 Live acceptance requires the account owner to complete the provider's flow in
 an authorized, configured hosted application.
+
+## Frontend-only acceptance entry point
+
+`/account/email` is an identity-only route outside the subscription gate and
+application AuthProvider. It renders Clerk's own SignIn or UserProfile UI.
+It performs no application token exchange, subscription check, API query,
+database operation or worker startup. Hash routing keeps the provider's nested
+screens inside this route. Local builds show an unavailable notice instead of
+evaluating Clerk hooks. Hosted initialization failure does not fall back to a
+local identity on this route.
+
+The default `managed` transport retains existing host-derived key and proxy
+behavior. The opt-in `VITE_GP_CLERK_TRANSPORT=direct` instead uses the configured
+instance key unchanged. A direct/proxy conflict or unknown transport fails
+closed with a generic configuration error; it never prints a key or exception.
+Native/local identity selection remains unchanged.
+
+For a separately approved, private Guardian QS acceptance build only:
+
+- Select `VITE_GP_AUTH_MODE=clerk` and `VITE_GP_CLERK_TRANSPORT=direct`.
+- Supply `VITE_CLERK_PUBLISHABLE_KEY` only through the secure secret flow and
+  validate that it belongs to the intended connected instance before building.
+- Omit `VITE_CLERK_PROXY_URL`; API routes remain unavailable.
+- Scope these inputs to this single frontend child. Do not change shared
+  environment settings or broadcast them to all twelve applications.
+- Confirm the instance type and allowed frontend origin. Development account
+  acceptance is not production authentication readiness.
+- Let the account owner complete Google sign-in. Do not automate sign-in,
+  verification delivery, email updates, password recovery or role changes.
+
+Do not put authentic configuration into source, test fixtures, PR descriptions,
+build output logs or downloadable evidence. A frontend instance key must only
+be used in the intended SDK configuration, not displayed as diagnostic output.
+Keep the current unified preview and its protections unchanged.

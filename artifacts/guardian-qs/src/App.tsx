@@ -13,6 +13,8 @@ import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscript
 import { AuthProvider } from "@/lib/authContext";
 import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
+import { resolveHostedClerkConfig } from "@/lib/hosted-clerk-config";
+import HostedEmailAccount from "@/pages/HostedEmailAccount";
 import GovernanceLegacyRedirect, { legacyGovernanceDestination } from "@/components/GovernanceLegacyRedirect";
 import LocalHubAccess from "@/pages/LocalHubAccess";
 import { logNav, getApiBase, apiHeaders } from "@/lib/api";
@@ -329,18 +331,15 @@ const queryClient = new QueryClient({
 });
 
 const configuredClerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
-const clerkPubKey = !hubAuth.local && configuredClerkPubKey
-  ? publishableKeyFromHost(window.location.hostname, configuredClerkPubKey)
-  : undefined;
-
-// Replit-managed Clerk talks directly to its development FAPI in preview.
-// The managed production build supplies /api/__clerk, where the API server's
-// production-only proxy is active. Some workspaces expose that managed value
-// to Vite dev as well, so explicitly ignore it in development rather than
-// sending Clerk JS to a proxy endpoint that intentionally no-ops there.
-const clerkProxyUrl = import.meta.env.DEV
-  ? undefined
-  : import.meta.env.VITE_CLERK_PROXY_URL;
+const hostedClerk = resolveHostedClerkConfig({
+  local: hubAuth.local,
+  key: configuredClerkPubKey,
+  transport: import.meta.env.VITE_GP_CLERK_TRANSPORT,
+  proxyUrl: import.meta.env.VITE_CLERK_PROXY_URL,
+  development: import.meta.env.DEV,
+}, key => publishableKeyFromHost(window.location.hostname, key));
+const clerkPubKey = hostedClerk.publishableKey;
+const clerkProxyUrl = hostedClerk.proxyUrl;
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -748,6 +747,7 @@ function ContextualOllamaBanner() {
   const [location] = useLocation();
   const normalized = normalizedAppPath(location);
   if (
+    normalized === "/account/email" ||
     normalized === "/brown-federal-demo" ||
     normalized === "/brown-federal-workspace" ||
     isBrownFederalAuthFlow()
@@ -1085,6 +1085,14 @@ function Router() {
   const normalized = _raw.startsWith("/guardian-qs/") || _raw === "/guardian-qs"
     ? _raw.slice("/guardian-qs".length) || "/"
     : _raw;
+  // Identity self-service is separate from subscriptions and application APIs.
+  // Never render Clerk hooks in a local build.
+  if (normalized === "/account/email") {
+    return isOfflineMode ? <main className="p-8" role="alert">
+      <h1>Hosted email settings are unavailable</h1>
+      <p>Configure hosted sign-in before managing a cloud email. Local Hub accounts remain separate.</p>
+    </main> : <HostedEmailAccount />;
+  }
   const governanceDestination = legacyGovernanceDestination(normalized);
   if (governanceDestination) return <GovernanceLegacyRedirect destination={governanceDestination} />;
 
@@ -1163,7 +1171,17 @@ class ClerkErrorBoundary extends React.Component<
     console.warn("[guardian-qs] Clerk init error — falling back to public mode", err);
   }
   render() {
-    if (this.state.failed) return <OfflineApp />;
+    if (this.state.failed) {
+      // A failed cloud account page must not become a local-account fallback.
+      if (normalizedAppPath(window.location.pathname) === "/account/email") {
+        return <main className="p-8" role="alert">
+          <h1>Hosted sign-in is unavailable</h1>
+          <p>No local account or application permission has been granted. Restore hosted authentication before retrying.</p>
+          <button onClick={() => window.location.reload()}>Retry hosted sign-in</button>
+        </main>;
+      }
+      return <OfflineApp />;
+    }
     return this.props.children;
   }
 }
@@ -1236,8 +1254,9 @@ function OfflineApp() {
 }
 
 function App() {
-  if (hubAuth.error) return <main className="p-8" role="alert">
-    <h1>Application login needs configuration</h1><p>{hubAuth.error}</p>
+  const authenticationError = hubAuth.error || hostedClerk.error;
+  if (authenticationError) return <main className="p-8" role="alert">
+    <h1>Application login needs configuration</h1><p>{authenticationError}</p>
     <p>No unauthenticated access has been granted. Retry after configuration is restored.</p>
     <button onClick={() => window.location.reload()}>Retry</button>
   </main>;
