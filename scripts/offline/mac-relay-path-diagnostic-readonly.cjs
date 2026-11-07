@@ -3,8 +3,7 @@ const fs = require("node:fs"), path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const PRODUCTS = ["guardian-qs", "api-server", "guardianposse-grid", "ai-governance-evidence",
   "guardian-crm", "kojie-talent-scout", "kojie-tools", "forward-plan-engine",
-  "verified-legal-ai", "sovereign-wl-composer", "lsoa-desktop-agent",
-  "bfs-recruiter-guide-reference"];
+  "verified-legal-ai", "sovereign-wl-composer", "lsoa-desktop-agent"];
 
 function listenerReasons(r, lines, uid) {
   const reasons = [];

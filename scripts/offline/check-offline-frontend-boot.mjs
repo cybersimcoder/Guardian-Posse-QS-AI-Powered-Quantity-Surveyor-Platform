@@ -5,6 +5,7 @@ import path from "node:path";
 import http from "node:http";
 import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
+import {hubApps} from "./check-full-hub-links.mjs";
 const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../..");
 
 export async function check(records){
@@ -12,8 +13,9 @@ export async function check(records){
   const generated=path.join(repo,"generated-artifacts")+path.sep;
   if(!records.startsWith(generated)||fs.realpathSync(records)!==records)throw Error("INVALID_REHEARSAL_RECORDS");
   const build=JSON.parse(fs.readFileSync(path.join(records,"report.json")));
-  if(build.status!=="TWELVE_FRONTEND_OFFLINE_BUILDS_COMPLETED_NOT_ACCEPTED"||build.frontends.length!==12)
-    throw Error("TWELVE_COMPLETED_BUILDS_REQUIRED");
+  if(build.status!=="FRONTEND_OFFLINE_BUILDS_COMPLETED_NOT_ACCEPTED"||
+    JSON.stringify(build.frontends.map(app=>app.id).sort())!==JSON.stringify(hubApps.map(([id])=>id).sort()))
+    throw Error("CURRENT_FRONTEND_INVENTORY_BUILDS_REQUIRED");
   const require=createRequire(import.meta.url);
   const playwright=require(require.resolve("playwright",{paths:[repo,path.join(repo,"node_modules/.pnpm")]}));
   let chromium;

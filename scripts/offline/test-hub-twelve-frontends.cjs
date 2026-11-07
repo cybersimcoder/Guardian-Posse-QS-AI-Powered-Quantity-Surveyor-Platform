@@ -14,14 +14,15 @@ const read = name => fs.readFileSync(path.join(root, name), "utf8");
 const start = read("scripts/offline/start.sh");
 const siblings = [...start.matchAll(/^\s+"([\w-]+):(\d+):(\/[^"]+\/)"$/gm)]
   .map(([, dir, port, basePath]) => ({ dir, port: Number(port), basePath }));
-test("the builder and full startup cover exactly the same twelve frontends", () => {
+test("the builder and full startup cover the same eleven active frontends", () => {
   const built = products(root);
   const served = ["guardian-qs", ...siblings.map(p => p.dir)];
-  assert.equal(built.length, 12); assert.equal(served.length, 12);
-  assert.equal(new Set(served).size, 12);
+  assert.equal(built.length, 11); assert.equal(served.length, 11);
+  assert.equal(new Set(served).size, 11);
+  assert.ok(!served.includes("bfs-recruiter-guide-reference"));
   assert.deepEqual([...served].sort(), built.map(p => p.dir).sort());
   assert.deepEqual([5173, ...siblings.map(p => p.port)].sort((a, b) => a - b),
-    Array.from({ length: 12 }, (_, i) => 5173 + i));
+    Array.from({ length: 12 }, (_, i) => 5173 + i).filter(port => port !== 5175));
   for (const product of built) {
     const pkg = JSON.parse(read(`artifacts/${product.dir}/package.json`));
     assert.ok(pkg.scripts.build && pkg.scripts.serve, product.dir);
@@ -29,12 +30,12 @@ test("the builder and full startup cover exactly the same twelve frontends", () 
       assert.equal(siblings.find(p => p.dir === product.dir).basePath, product.basePath);
   }
 });
-test("all eleven siblings have collision checks, local routing, readiness and operator URLs", () => {
+test("all ten siblings have collision checks, local routing, readiness and operator URLs", () => {
   const collisions = read("scripts/offline/check-hub-port-collisions.sh");
   const installer = read("scripts/offline/install-mac-hub.sh");
   const resolver = read("artifacts/guardian-qs/src/lib/hubUrl.ts");
   const web = installer.match(/WEB_SURFACES=\(([\s\S]*?)\n\)/)[1];
-  assert.equal([...web.matchAll(/"http:\/\/localhost:/g)].length, 12);
+  assert.equal([...web.matchAll(/"http:\/\/localhost:/g)].length, 11);
   for (const { dir, port, basePath } of siblings) {
     assert.ok(collisions.includes(`"${dir}:${port}"`), `collision check: ${dir}`);
     assert.ok(web.includes(`"http://localhost:${port}${basePath}"`), `readiness: ${dir}`);
@@ -51,11 +52,11 @@ test("full startup remains the default and core-only stays an explicit reduced m
   assert.ok(start.includes("(CORE_ONLY=1: sibling applications are not started;"));
   assert.ok(!start.includes("export CORE_ONLY=0"), "do not silently overwrite operator configuration");
 });
-test("transport inventory and source completeness guard also require all twelve", async () => {
+test("transport inventory and source completeness guard agree on current applications", async () => {
   const { hubApps } = await import("./check-full-hub-links.mjs");
   assert.deepEqual(hubApps.map(([id]) => id).sort(), products(root).map(p => p.dir).sort());
   const helper = read("scripts/offline/lib/hub-platform-sources.sh");
   const names = helper.match(/local apps=\(([\s\S]*?)\n\s*\)/)[1].trim().split(/\s+/);
   assert.deepEqual(names.sort(), hubApps.map(([id]) => id).sort());
-  assert.ok(helper.includes("FULL_PLATFORM_SOURCE_PRESENT 12"));
+  assert.ok(helper.includes('FULL_PLATFORM_SOURCE_PRESENT ${#apps[@]}'));
 });

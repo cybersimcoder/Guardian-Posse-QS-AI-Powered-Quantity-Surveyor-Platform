@@ -12,22 +12,21 @@ source tests, or signed operator statements with an enforced runtime control.
 Each claim needs an exact target, source identity, test, observation, scope and
 freshness. Unknown, failed and blocked checks cannot count as passes.
 
-## Full twelve-frontend source preparation
+## Full active-frontend source preparation
 
 The current compilation-only handoff review and source-publication blocker are
 documented in [Twelve-frontend Mac rebuild](MAC_TWELVE_FRONTEND_REBUILD_HANDOFF.md).
 That review does not authorize a Mac command or service change.
 
-The full Mac Hub target includes twelve frontend build outputs, not just the
+The full Mac Hub target includes eleven active frontend build outputs, not just the
 Guardian QS dashboard. The isolated compiler already discovers every supported
-frontend. Full shared startup now includes all eleven siblings alongside
+frontend. Full shared startup now includes all ten siblings alongside
 Guardian QS, including the BFS reference deck.
 
 | Frontend | Default local port | Base path |
 | --- | --- | --- |
 | Guardian QS | 5173 (configurable `GUARDIAN_PORT`) | `/` |
 | Forward Plan Engine | 5174 | `/forward-plan-engine/` |
-| BFS Recruiter Guide reference | 5175 | `/bfs-recruiter-guide-reference/` |
 | Guardian Posse Grid | 5176 | `/guardianposse-grid/` |
 | Guardian CRM | 5177 | `/guardian-crm/` |
 | Verified Legal AI | 5178 | `/verified-legal-ai/` |
@@ -38,7 +37,7 @@ Guardian QS, including the BFS reference deck.
 | LSOA product page | 5183 | `/lsoa-desktop-agent/` |
 | AutoSpec | 5184 | `/autospec/` |
 
-`CORE_ONLY=1` deliberately skips the eleven siblings; unset/`0` selects full
+`CORE_ONLY=1` deliberately skips the ten siblings; unset/`0` selects full
 startup. Do not silently overwrite an operator's existing configuration.
 Whether the working Mac currently uses reduced mode has not been established.
 Collision checks must cover every selected port before startup, including
@@ -56,12 +55,12 @@ retained stage or call it the new candidate.
 The regression gates are `test-hub-twelve-frontends.cjs`,
 `test-build-isolated-mac-hub.cjs`, `test-hub-start-contract.mjs`,
 `test-check-hub-port-collisions.sh` and the Hub URL resolver tests. They check
-source/build/startup/readiness/routing parity and synthetic all-twelve compiler
+source/build/startup/readiness/routing parity and synthetic active-frontend compiler
 outcomes without starting the Hub, PostgreSQL or a browser. Synthetic compiler
-outputs are not twelve real Mac builds. A failed frontend cannot be hidden by
+outputs are not eleven real Mac builds. A failed frontend cannot be hidden by
 later successful targets.
 
-Actual Mac qualification still requires all twelve output inventories,
+Actual Mac qualification still requires all eleven active output inventories,
 selected-port ownership, local page/asset delivery and applicable authenticated
 workflow/denial evidence. HTTP page readiness is not full workflow acceptance.
 Do not change authentication or infer shared owner authority to make a frontend

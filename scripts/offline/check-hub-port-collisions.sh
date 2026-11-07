@@ -105,7 +105,6 @@ declare -a SERVICES=(
 if [[ "$CORE_ONLY" != "1" ]]; then
   SERVICES+=(
     "forward-plan-engine:5174"
-    "bfs-recruiter-guide-reference:5175"
     "guardianposse-grid:5176"
     "guardian-crm:5177"
     "verified-legal-ai:5178"

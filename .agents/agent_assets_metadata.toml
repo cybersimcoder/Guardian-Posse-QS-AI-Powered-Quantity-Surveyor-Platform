@@ -2865,14 +2865,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Updated Guardian Posse Operations Manual"
-description = "Single operator starting point, now including the preservation-first plan as an appendix and the maintained twelve-frontend inventory. Existing command examples still require separate action approval."
+title = "Guardian Posse Operator Manual"
+description = "Updated to exclude the deleted BFS Guide from installation, startup and readiness checks. Physical Mac acceptance remains separate."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:da185649fcc4cae1c3669b1c421abe42ec088fad3c3191e2dc5f3f5b02086aba"
-size = 519061
-mtime_ms = 1793976579352
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/0916c43e-6679-44cc-8eab-b16ed0c55ced"
-storage_version_token = "1793976641294951"
+content_hash = "sha256:d885cb4f1430599bf495e9ff3cedb7a29a22a80ff04750f1860da89867bf2691"
+size = 522183
+mtime_ms = 1794089754498
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/5b56342f-616e-41e3-a295-df64b74df1a2"
+storage_version_token = "1794089931813311"
 content_type = "text/html"
 
 [[outputs]]

@@ -6,7 +6,6 @@ const INPUTS = Object.freeze({
   "lib/db/src/index.ts": "7225cb882b04cdaadc16f9774c2a1d57b38b508e7da204813161d6bb1439ac29",
   "artifacts/ai-governance-evidence/vite.config.ts": "04355a2878bea5ef823194ac1458dd77c03f09af96af429a8508a6ab937547f8",
   "artifacts/autospec/vite.config.ts": "ca46ac7cff8ec7ef283cacb1131a56e27416a7f6c065d9d080b8c330be21ae18",
-  "artifacts/bfs-recruiter-guide-reference/vite.config.ts": "4b434f8c5c63b9034852c7d0bbb908f24b7a5cc0fd2615d40d563f619e0af97d",
   "artifacts/forward-plan-engine/vite.config.ts": "4f7c94d802c4f2d5f5c92e051ac99f5701d62d518a8cb412b9ae094879e0a4f7",
   "artifacts/guardian-crm/vite.config.ts": "51bf274ad0697b292f45c630ebd1061f62013882bd386bf0a65daffe7afb4d13",
   "artifacts/guardian-qs/vite.config.ts": "c64a61b2848e1a87e818683015ffc754f41e22436ef6ca2b689b273f8aa753fb",

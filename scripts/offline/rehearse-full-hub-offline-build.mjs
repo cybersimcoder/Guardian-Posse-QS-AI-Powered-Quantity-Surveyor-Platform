@@ -167,7 +167,7 @@ export function run({repo=REPO}={}){
       if(sha(bytes)!==row.sha256)throw Error("WORKSPACE_SOURCE_CHANGED_DURING_REHEARSAL");
     }
     report.workspaceSourceRecheck="PASS";
-    report.status="TWELVE_FRONTEND_OFFLINE_BUILDS_COMPLETED_NOT_ACCEPTED";
+    report.status="FRONTEND_OFFLINE_BUILDS_COMPLETED_NOT_ACCEPTED";
   }catch(error){
     report.status="BLOCKED";report.failedStep=step;
     report.reason=/^[A-Z_]+$/.test(error.message)?error.message:"REHEARSAL_UNAVAILABLE";

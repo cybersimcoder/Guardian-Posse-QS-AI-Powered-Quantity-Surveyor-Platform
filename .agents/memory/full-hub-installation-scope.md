@@ -119,9 +119,10 @@ retained build, accounts, services or cutover.
 
 ## Sandbox parity precedes Apple signing
 
-Qualify the full twelve-frontend offline installation against the working
+Qualify the full active-frontend offline installation against the working
 sandbox before Apple signing. The operator reports all twelve frontends working
-and plans to obtain an Apple Developer account after verification.
+and plans to obtain an Apple Developer account after verification. That report
+preceded the explicit retirement of the BFS Guide reference.
 
 **Why:** On 2026-11-07 the operator explicitly selected unsigned verification
 first, signing afterward. Private Unix sockets isolate fixture databases but do

@@ -116,7 +116,7 @@
 - [MINT home-network product boundary](mint-home-network-product-boundary.md) — first Pi 5 candidate stays pilot-only until signed release and clean-hardware qualification gates pass.
 - [Perplexity Computer authorization boundary](perplexity-computer-authorization-boundary.md) — Agent API credentials do not grant Computer MCP access; require separate user OAuth before automated handoff.
 - [Guardian Posse SDVOSB status provenance](guardian-posse-sdvosb-status.md) — user confirmed current certified/verified SDVOSB status; no independent certification record was inspected.
-- [BFS co-brand and recruiting scope](bfs-cobrand-recruiting-scope.md) — use supplied artwork at approved placements; keep Talent navigation recruiting-only and customer logo changes explicit.
+- [BFS co-brand and recruiting scope](bfs-cobrand-recruiting-scope.md) — guide reference deleted; preserve approved artwork, recruiting-only navigation and explicit customer logo changes.
 - [Evidence package snapshots](evidence-package-snapshot-boundary.md) — full-content owner-bound checksums preserve source gaps and never imply signatures or compliance.
 - [Native Overwatch authority](native-overwatch-authority-boundary.md) — shared skills and passive observations do not grant containment authority or prove trusted C2 coordination.
 - [Port preflight parity](port-preflight-configuration-parity.md) — diagnostics and startup must resolve the same literal configuration; failed probes and missing LAN evidence stay unknown.

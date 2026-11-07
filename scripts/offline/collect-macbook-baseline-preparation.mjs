@@ -26,7 +26,6 @@ export const TOOLS = [
   ["verified-legal-ai", "Verified Legal AI", "/verified-legal-ai/"],
   ["sovereign-wl-composer", "White-label Composer", "/sovereign-wl-composer/"],
   ["lsoa-desktop-agent", "LSOA product page (not native Electron)", "/lsoa-desktop-agent/"],
-  ["bfs-recruiter-guide-reference", "BFS reference deck", "/bfs-recruiter-guide-reference/"],
   ["autospec", "AutoSpec source (registration needs verification)", null],
 ];
 const sha = value => crypto.createHash("sha256").update(value).digest("hex");

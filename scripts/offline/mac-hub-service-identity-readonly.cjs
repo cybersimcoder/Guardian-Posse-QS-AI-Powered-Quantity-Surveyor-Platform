@@ -51,7 +51,7 @@ function location(text, pid, home, folder) {
   const parts = relative.split(path.sep);
   const at = parts.lastIndexOf("artifacts");
   const apps = ["api-server", "ai-governance-evidence", "guardianposse-grid", "autospec",
-    "bfs-recruiter-guide-reference", "forward-plan-engine", "guardian-crm", "guardian-qs",
+    "forward-plan-engine", "guardian-crm", "guardian-qs",
     "kojie-talent-scout", "kojie-tools", "lsoa-desktop-agent", "sovereign-wl-composer",
     "verified-legal-ai"];
   const application = at >= 0 && apps.includes(parts[at + 1]) ? parts[at + 1] : "UNKNOWN";

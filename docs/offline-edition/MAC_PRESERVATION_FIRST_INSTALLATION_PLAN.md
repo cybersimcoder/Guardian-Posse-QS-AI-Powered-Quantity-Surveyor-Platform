@@ -16,8 +16,9 @@ The proposed work is an **existing-Hub migration**, not a fresh installation.
 An empty proposed destination on a working Mac does not make it a fresh Mac.
 Move from the verified compilation candidate toward a separately accepted native
 installation without overwriting the working checkout or disturbing unrelated
-products. All twelve delivered frontends and the fifteen compiled targets remain
-in the acceptance scope; compilation is not application acceptance.
+products. All eleven active frontends remain in the current acceptance scope.
+The historical twelve-frontend/fifteen-target receipt below is preserved, not
+rewritten after the BFS Guide's deletion. Compilation is not application acceptance.
 
 Preserve the working checkout, every occupied listener and supervisor,
 PostgreSQL and application records, local models, Nucleus identities/codebooks,
@@ -144,7 +145,7 @@ Review effective access, custody expectations and preservation implications
 before proposing a narrowly scoped repair, if any. The missing conventional
 Grid directory is not permission to copy over the working installation.
 
-Bind API, all twelve frontends, models, local agent and required SpiderClaw
+Bind API, all eleven active frontends, models, local agent and required SpiderClaw
 listeners to an explicit port/service map. Preserve nginx's occupied 8080 and
 existing configured ports. A proposed parallel candidate needs separate
 authority plus proven separation of writers, jobs, ports and state; an unused
@@ -193,8 +194,8 @@ records under approved test identities; never reset or overwrite real CRM or
 recruiting history to prove save/reload.
 
 Exercise each required frontend's applicable workflow, authentication/denial
-paths and retained data; treat the BFS deck as a reference frontend, not an
-invented authenticated workflow. Confirm models and offline/replay behavior,
+paths and retained data. The deleted BFS guide is not delivered or required;
+do not restore it from a historical source pin. Confirm models and offline/replay behavior,
 native Nucleus encode/decode with exact-byte recovery and retained PCM/governance
 evidence, integrated SpiderClaw supervision/degraded behavior, desktop-agent
 custody, and the applicable governance adapters and reviewed compliance mappings.

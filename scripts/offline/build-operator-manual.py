@@ -30,7 +30,7 @@ def assemble():
         daily, flags=re.M,
     )
     apps = re.findall(r'\["([^"]+)", (\d+), "([^"]+)"\]', (ROOT / APPS).read_text())
-    if len(apps) != 12 or len({app[0] for app in apps}) != 12:
+    if len(apps) != 11 or len({app[0] for app in apps}) != 11:
         raise ValueError("Review changed Hub application inventory before issuing manual")
     inventory = "\n".join([
         "| Delivered application | Checker default port | Base path |",

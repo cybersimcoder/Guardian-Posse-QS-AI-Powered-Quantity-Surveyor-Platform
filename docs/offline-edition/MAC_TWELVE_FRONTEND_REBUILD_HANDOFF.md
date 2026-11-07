@@ -1,5 +1,9 @@
 # Twelve-frontend Mac rebuild — handoff review
 
+**Historical record only:** the BFS Guide was subsequently deleted by operator
+instruction and is excluded from current installations. Preserve the original
+receipt counts below; do not reuse this historical app inventory for a new release.
+
 **Status: MAC_COMPILATION_AND_RETAINED_SOURCE_OUTPUT_VERIFICATION_REPORTED_COMPLETE.
 No runtime activation or production acceptance.**
 

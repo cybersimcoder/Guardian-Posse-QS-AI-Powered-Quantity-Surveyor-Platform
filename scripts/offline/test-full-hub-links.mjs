@@ -13,7 +13,7 @@ test("covers the full native launcher catalogue without claiming acceptance", as
   const startup = fs.readFileSync(new URL("./start.sh", import.meta.url), "utf8");
   for (const [id, port, path] of hubApps.slice(1)) assert.ok(startup.includes(`${id}:${port}:${path}`));
   const report = await checkFullHubLinks({ request: async url => response(200, url) });
-  assert.equal(report.links.length, 13);
+  assert.equal(report.links.length, hubApps.length + 1);
   assert.equal(report.transportStatus, "PASS");
   assert.equal(report.installationStatus, "NOT_READY");
   assert.equal(report.workflowAcceptance, "NOT_VERIFIED");
