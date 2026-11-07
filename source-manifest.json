@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "7884abecea4df8e815883a3486e5c510876da280",
+  "workspaceCommit": "83daf7fa2d62677d439cb84288ff097f1324337e",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "8f8ec8649f801c0b487af958078d337bec1fab3bd92346af21b6b44ed65c89df",
+  "inventorySha256": "ff8ed78fa220cf287618cde3f370f9673fe9e8c5d694f4ec3757ea994e20f8ad",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -977,14 +977,14 @@
     {
       "path": "artifacts/ai-governance-evidence/src/pages/EvidenceCollectionCenter.cmmc.test.tsx",
       "mode": "100644",
-      "bytes": 2473,
-      "sha256": "ee4ebea7dcf24bc614f544163c2cf900bf95140edb8a21ab3426ed2631dc6ad4"
+      "bytes": 5006,
+      "sha256": "29121066a6ccfc6ccae09d2b45f8df789f7050bfe906162e45e26f9c370fbcff"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/EvidenceCollectionCenter.tsx",
       "mode": "100644",
-      "bytes": 95194,
-      "sha256": "d131c4005deef33a2870257b53b6ecd374aa85cc26aad4e34fa07e4a77b730cb"
+      "bytes": 95237,
+      "sha256": "2a29f9a7626c7f3c73e00365c2309234d809ee0c1fe53ab742c9109e4a0e3b0d"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/EvidenceHubCenter.tsx",
@@ -49850,5 +49850,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "107465b4e943ce97117a353f3ac950426faf5a19",
-  "changeScope": "Private uncommitted integration of PR #55 head 7884abecea4df8e815883a3486e5c510876da280 with master 85d72c4b8423b95504ed29c1ca97921c9b890f00, preserving eight unified-static source changes and defining a frontend-only 4096 MiB V8 heap policy. Unsigned tracked-eligible source inventory only; excluded binaries and deployment configuration require separate fingerprints. The retained parentGitHubCommit field is historical provenance, not either actual private merge parent. No source-test, complete-build, HTTP/Vercel routing, authentication, database, Governor, native-worker, proof, signature, release or production acceptance is established."
+  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
 }
