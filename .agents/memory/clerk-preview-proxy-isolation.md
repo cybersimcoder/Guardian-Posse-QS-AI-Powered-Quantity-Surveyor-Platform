@@ -26,6 +26,20 @@ Validate the actual provider script and environment endpoints; secret presence,
 passing type checks, and HTTP 200 from the application do not establish that
 Clerk's domain is activated or that a human can sign in.
 
+Check public DNS and the workspace's actual network destination independently
+when an external Clerk hostname still returns an old hosting provider's 404.
+
+**Why:** Public CNAME records matched Clerk's instance-reported targets while
+the workspace resolver still reached the previous Vercel address. Direct,
+TLS-verified checks against the newly resolved Clerk addresses separately
+exposed an HTTPS handshake failure; DNS correctness alone was not readiness.
+
+**How to apply:** Obtain required CNAME targets from the actual external Clerk
+instance, compare public answers, and verify HTTPS without disabling certificate
+checks. A temporary curl address override is diagnostic only, never an app
+configuration or certificate workaround. Do not rewrite already-correct DNS
+or remove CAA records that already permit Clerk's certificate issuers.
+
 **Why:** The CRM session gate was reported stuck verifying again. An exchange
 timeout cannot help while the SDK has not yet supplied an identity and no
 exchange has started.
