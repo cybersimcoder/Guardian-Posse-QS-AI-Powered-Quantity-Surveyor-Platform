@@ -2865,14 +2865,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Mac timing qualification — updated operator manual"
-description = "See WI-RTOS-03 for producer preflight, the separately authorized run, retained evidence and receiver acceptance checks. No physical acceptance is implied."
+title = "Operator manual — isolated RTOS commissioning preparation"
+description = "WI-RTOS-04 contains the release/authority checklist, requirements record and ordered acceptance gates. Preparation only; no credentials created, service installed or timing job run."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:1b391fdc0a42c54b335d96a1d0b831afb29939317febddd968226f2ca084d966"
-size = 531500
-mtime_ms = 1794094986542
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/bf7dbecd-14ec-4b38-b92c-58f198ccb496"
-storage_version_token = "1794095021789943"
+content_hash = "sha256:34e2a5fbf3da9af5ca99e8aa36c7853dafd0c3f8c6916a9f5f2427fab1944392"
+size = 541490
+mtime_ms = 1794097299344
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/ed28f37c-8650-4ac9-8bdc-f651408281ee"
+storage_version_token = "1794097353598912"
 content_type = "text/html"
 
 [[outputs]]

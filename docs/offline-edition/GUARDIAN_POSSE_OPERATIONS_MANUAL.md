@@ -886,6 +886,135 @@ for the stated boundary. They do not attest a hardware clock, establish WCET,
 qualify bare-metal scheduling, prove continuous launchd operation or certify
 production readiness. A verified signature is not proof of those properties.
 
+## WI-RTOS-04 — Prepare commissioning of an isolated Mac bridge
+
+**Host:** existing Apple Silicon Mac Hub. **Scope:** commissioning preparation
+only, following WI-RTOS-03 source staging. **Disposition:** PREPARED / BLOCKED
+FOR EXECUTION. This instruction does not authorize key creation, enrollment,
+candidate execution, installation, launchd registration, network changes or
+replacement of the working Hub. There is no commissioning command to run yet.
+
+The operator reported successful isolated seven-file source staging, with
+`applicationImported`, `workerExecuted` and `credentialsRead` all false.
+The expected bridge state parent was not found, configuration location and
+approved pin remain unknown, and a bounded search found no matching RTOS launch
+files. These observations do not prove that a manually managed bridge is absent.
+Preserve the existing Hub, its credentials and every retained review stage.
+
+### 1. Collect the release package before proposing installation
+
+Require the actual ARM64 Mac worker archive and its detached publisher
+signature, independently pinned Ed25519 publisher public key/SPKI fingerprint,
+approved Apple Developer ID Application Team ID and the exact signed-binary
+SHA-256. Record the source commit represented by the candidate manifest and
+its independently reviewed provenance. The source-only archive already staged
+is **not** this worker archive and contains no native executable.
+
+Use WI-RTOS-00 when a candidate still needs to be built/signed/packaged.
+Do not rebuild merely to guess which existing binary was approved. Retain the
+working toolchain and SDK selection; never transfer an Apple signing identity
+or release signing private key into this workspace.
+
+WI-RTOS-02 describes verification without activating the bridge. Its
+`--dry-run` uses temporary verification files and native signature/Gatekeeper
+checks; it is not a zero-filesystem-write command. Its separate `--stage` mode
+executes the signed candidate's self-test, so staging that binary requires
+explicit execution approval. Source staging does not authorize either step.
+
+### 2. Assign authority roles without fabricating credentials
+
+| Role | Required evidence and custody |
+|---|---|
+| Release publisher | Independently pinned Ed25519 archive signer; private key stays with the approved publisher |
+| Apple signing authority | Approved Developer ID Application Team ID and accepted exact ARM64 executable; not a runtime job approval |
+| Native-action issuer | Qualified owner/workspace/project issuer mapping and pinned Ed25519 public key for exact short-lived `nc2.roundtrip` tickets |
+| Receipt-signing node | Separately approved node identity, enrolled public-key pin and locally controlled matching signing key |
+| Timing-publication authority | Independently pinned issuer and signed source approval; must be distinct from the reporting node |
+| Receiver operator | Verifies environment and installs the independently approved public timing source on the intended receiver |
+
+The bridge enforces distinct Ed25519 publisher, action-authority and node key
+IDs. Publication approval is a separate role, not execution authority.
+Do not infer qualification from a Hub login, enrollment token, API key, running
+Node process, product registration or existing web approval button. The live
+native-action issuer/key mapping still requires qualification; the source
+ticket contract alone does not provide it.
+
+If any credential or issuer is missing, record **NOT PROVIDED**. Creating a new
+identity, generating keys or connecting an issuer needs separately scoped
+approval and an approved custody procedure. Never silently borrow an existing
+Nucleus, Pi, cloud or release credential for another role.
+
+### 3. Bind the first evaluation and configuration
+
+Before a configuration can be approved, identify the actual owner, workspace,
+project and proposed node, the approved policy digest, signed worker digest,
+synthetic evaluation input and declared deadline. Use the existing hosted POSIX
+scope and the full governed-job-lifecycle boundary in WI-RTOS-03.
+Do not choose a deadline after observing results.
+
+The runtime configuration contract is the exact field table in
+`GP_RTOS_MAC_HUB_BRIDGE_PROTOCOL.md`. It requires owner-only private configuration,
+an independently approved exact-file SHA-256 and the canonical state root:
+
+`$HOME/Library/Application Support/GuardianPosse/GP_RTOS/bridge/<nodeId>`
+
+The node ID must be supplied by the identity approval, not invented to fill this
+path. Do not create this directory during preparation. Its later commissioning
+must refuse occupied paths, redirected paths, conflicting identities and
+unreconciled jobs; it must not adopt the existing Hub merely because it runs
+under the same user. Keep the candidate binary and source outside the live tree.
+The bridge opens no listener, so preparation introduces no new network port.
+
+Review exact configuration bytes with the responsible authority before pinning
+them. Computing a file's hash is not independent approval. Existing unknown
+pins cannot be replaced by a newly computed hash to make inspection pass.
+
+### 4. Prepare separate publication and run approvals
+
+Choose the receiver environment explicitly; do not default an evaluation to the
+live platform. Obtain its signed timing-source approval, authority public key
+and independently obtained SPKI pin. Bind node/source, ownership, worker, policy,
+hosted scope and declared deadline exactly. The receiver operator must install
+the approval and verify current revocation/sequence state before a live run.
+The source ID must match the bridge node ID.
+
+An independently signed publication approval may last at most seven days.
+A native-action ticket is different: it names one exact input and job and
+expires no more than 30 seconds after issuance. Do not pre-issue execution
+tickets while commissioning is still blocked. No timing measurement, run UUID,
+receipt, completion or receiver acknowledgement is manufactured by preparation.
+
+### 5. Record the acceptance gates in order
+
+- [ ] Signed worker archive, signature, publisher pin and Apple Team ID supplied.
+- [ ] Exact candidate verification separately authorized and witnessed on Mac.
+- [ ] Owner/project action issuer and distinct node custody independently approved.
+- [ ] Configuration bytes, policy, input bounds and measured boundary reviewed.
+- [ ] New isolated state/candidate placement separately authorized; no existing state adopted.
+- [ ] Exact configuration pin approved independently; read-only bridge inspection passes.
+- [ ] Receiver environment and current signed publication approval verified.
+- [ ] One exact job explicitly authorized, measured and terminated with local evidence.
+- [ ] Original signed report admitted and sanitized event read back from the receiver.
+
+These gates are sequential; do not check later boxes by inferring success from
+source staging or a running service. Continuous service registration, restart/
+reboot behavior and ongoing supervision require additional target acceptance;
+the first one-shot result does not establish them. Any future launchd use must
+review the existing candidate label and refuse occupied service identities,
+not introduce a competing startup stack.
+
+The machine-readable preparation record is
+`docs/offline-edition/GP_RTOS_MAC_COMMISSIONING_REQUEST.json`. It deliberately
+has a **different schema** from executable bridge configuration and leaves
+unknowns null. It is a requirements record, not a runtime input or approval.
+No private-key bytes or live credentials belong in this shared record.
+
+**Recovery:** retain preparation documents and isolated source stage. Until a
+separately authorized installation occurs, leave the working Hub unchanged.
+Do not release locks, kill historical PIDs, reset keys, delete failed evidence
+or run an installer as a recovery shortcut. No readiness or certification is
+asserted by this preparation.
+
 ## WI-NUC-01 — Verify retained public credential bindings without creating keys
 
 **Host:** Mac Hub. **Authority:** local read-only credential inspection.

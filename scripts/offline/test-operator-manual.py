@@ -92,6 +92,37 @@ class OperatorManualTests(unittest.TestCase):
         self.assertIn("test-sign-gp-rtos-mac-candidate.py", gate)
         self.assertNotRegex(gate, r"install-gp-rtos-mac-service.sh --(?:stage|activate)")
 
+    def test_commissioning_is_requirements_only_and_matches_the_runtime_contract(self):
+        record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_COMMISSIONING_REQUEST.json").read_text())
+        self.assertEqual(record["schema"], "gp.rtos.mac.commissioning-requirements.v1")
+        self.assertNotEqual(record["schema"], "gp.rtos.mac.bridge-config.v1")
+        for name in ["installationApproved", "keyCreationApproved", "enrollmentApproved",
+                     "executionApproved", "publicationApproved", "productionReady",
+                     "runtimeConfigGenerationPermitted", "automaticRetryPermitted"]:
+            self.assertIs(record[name], False)
+        runtime = (manual.ROOT / "scripts/offline/gp-rtos-mac-hub-bridge.mjs").read_text()
+        declared = re.search(r"const CONFIG_FIELDS = \[(.*?)\];", runtime, re.S)[1]
+        fields = re.findall(r'"([^"]+)"', declared)
+        self.assertEqual(record["configuration"]["requiredRuntimeFields"], fields)
+        for section, field in [
+            ("release", "nativeWorkerArchive"), ("release", "approvedAppleTeamId"),
+            ("binding", "ownerId"), ("binding", "nodeId"), ("binding", "environment"),
+            ("binding", "declaredDeadlineMs"),
+            ("nativeAuthority", "ownerProjectIssuerQualificationEvidence"),
+            ("configuration", "approvedConfigPath"),
+            ("configuration", "independentlyApprovedExactFileSha256"),
+            ("timingPublication", "signedApprovalFile"),
+        ]:
+            self.assertIsNone(record[section][field])
+        self.assertIs(record["observations"]["globalBridgeAbsenceEstablished"], False)
+        self.assertIs(record["nodeCustody"]["privateKeyMaterialPermittedInRecord"], False)
+        self.assertIn("## WI-RTOS-04", self.text)
+        self.assertIn("Its separate `--stage` mode", self.text)
+        self.assertIn("executes the signed candidate's self-test", self.text)
+        self.assertIn("No timing measurement, run UUID", self.text)
+        self.assertIn("source-only archive already staged", self.text)
+        self.assertIn("no commissioning command to run yet", self.text)
+
     def test_portable_render_and_anchor_integrity(self):
         body, toc = manual.render(self.text)
         ids = re.findall(r' id="([^"]+)"', body)
