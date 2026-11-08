@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "ba7ceece3474ac012763d814136ca776fe260788",
+  "workspaceCommit": "5b5bb650a0949218fbf49e2ed4ea1ddbfeb4fc8d",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "5668fdcac24654c66d3c90a2815af608052240c6e1fa96fefc8d50c70e886eea",
+  "inventorySha256": "014b094cfac98ad29056cf3c3c1d6c43e4982898f421cda98dca4be85084879b",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -15845,8 +15845,8 @@
     {
       "path": "artifacts/guardian-qs/src/App.tsx",
       "mode": "100644",
-      "bytes": 68138,
-      "sha256": "6a2d9547fa8eb7b888abb6a182bcd41eb7d9d451383346f879835639ba48fa3e"
+      "bytes": 68440,
+      "sha256": "4027edf6dfb1dd1a38218c683e150712a11d98362ce7861d238166548f4e082d"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/AccountEmailSettings.test.tsx",
@@ -18477,6 +18477,18 @@
       "sha256": "ebfcb5ca9b9714c2e5e7cff83da3953e16f071640b56b5dae4d4cc685b1c9d33"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/multi-app-production-config.test.mjs",
+      "mode": "100644",
+      "bytes": 5386,
+      "sha256": "4522183724399c24e7ba4a6028d31baf53c0914875d1c71ca01a8479c1d1d446"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/multi-app-production-config.ts",
+      "mode": "100644",
+      "bytes": 2539,
+      "sha256": "879052f6f4482746955c16bfbe8c380770d6b5fdda9f13d26cfda771537df4fe"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/nuclear-dd-skills.ts",
       "mode": "100644",
       "bytes": 11847,
@@ -18749,8 +18761,8 @@
     {
       "path": "artifacts/guardian-qs/src/main.tsx",
       "mode": "100644",
-      "bytes": 1961,
-      "sha256": "ba0eeff62232f12f3b8a4b55d5b9a01e02ee004878f00e9a4b640fa33c4c6c65"
+      "bytes": 2103,
+      "sha256": "f3176fad7bb8d13a2cface0a3b51e09115967437dc31b4b3725f483ab386e15a"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/about-content.smoke.test.tsx",
@@ -49859,14 +49871,14 @@
     {
       "path": "scripts/vercel/build-service.mjs",
       "mode": "100644",
-      "bytes": 8554,
-      "sha256": "df8cfb0352efcc044d7c9e6ee3f336a21bd6c59a50c2eca713ff389db2640334"
+      "bytes": 8834,
+      "sha256": "f74a862c2f8e0a297dfc128020a635d8503d840c02c73629c29289860a6b1ec0"
     },
     {
       "path": "scripts/vercel/build-service.test.mjs",
       "mode": "100644",
-      "bytes": 12258,
-      "sha256": "2b2c514e2da5c686474c0c6ff6a943108f901a51a255e1d12b9bd6f06674dd6c"
+      "bytes": 12296,
+      "sha256": "c062d20038a6df2ba1b112c4fc331958823a8342cfbbbb019cbaa7609929d168"
     },
     {
       "path": "scripts/vercel/build-static-site.mjs",
@@ -49901,8 +49913,8 @@
     {
       "path": "scripts/vercel/customer-production-env.test.mjs",
       "mode": "100644",
-      "bytes": 4841,
-      "sha256": "dc2bfa834f3b53f7c0aa273268b1cdd4e43792b0149074522bbbcf0ab0eea843"
+      "bytes": 4917,
+      "sha256": "7acc6ea07023b6d37d18ee7b9e37e29f806cd32ecf194bb1ca3dfc282f1cb0c0"
     },
     {
       "path": "scripts/vercel/customer-publication-policy.json",
@@ -49945,6 +49957,18 @@
       "mode": "100644",
       "bytes": 6319,
       "sha256": "4cc68befd971c8bef3019e86d842f8d6b5142db69c1b60137ce5b9b48fc6d615"
+    },
+    {
+      "path": "scripts/vercel/multi-app-production-env.mjs",
+      "mode": "100644",
+      "bytes": 2468,
+      "sha256": "1a504fcfe47328dcd87d72e577fcf5ba7c1f3494d1298eee321286aac3972304"
+    },
+    {
+      "path": "scripts/vercel/multi-app-production-env.test.mjs",
+      "mode": "100644",
+      "bytes": 7666,
+      "sha256": "1abb7f885035bcfe087c5034b05ab8c97457395cc1eb3da57fca38eda8ed4c06"
     },
     {
       "path": "scripts/vercel/profiles/customer-static.v1.json",

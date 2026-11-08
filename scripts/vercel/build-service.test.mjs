@@ -251,6 +251,7 @@ test("import and plan definitions contain no API module import or package instal
   assert.deepEqual(imports, [
     "node:assert/strict", "node:fs", "node:path", "node:url", "node:child_process",
     "./customer-production-env.mjs",
+    "./multi-app-production-env.mjs",
   ]);
   const production = fs.readFileSync(path.join(root, "scripts/vercel/customer-production-env.mjs"), "utf8");
   assert.doesNotMatch(production, /\bimport\s*(?:\(|[{*])|\bfrom\s+["']|\bprocess\.env\b/);

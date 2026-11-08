@@ -14,6 +14,7 @@ import { AuthProvider } from "@/lib/authContext";
 import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
 import { resolveHostedClerkConfig } from "@/lib/hosted-clerk-config";
+import { resolveMultiAppProductionConfig } from "@/lib/multi-app-production-config";
 import HostedEmailAccount from "@/pages/HostedEmailAccount";
 import GovernanceLegacyRedirect, { legacyGovernanceDestination } from "@/components/GovernanceLegacyRedirect";
 import LocalHubAccess from "@/pages/LocalHubAccess";
@@ -332,7 +333,10 @@ const queryClient = new QueryClient({
 });
 
 const configuredClerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
-const hostedClerk = resolveHostedClerkConfig({
+const multiAppProduction = resolveMultiAppProductionConfig(import.meta.env, window.location.origin);
+const hostedClerk = multiAppProduction.error ? {
+  error: multiAppProduction.error, publishableKey: undefined, proxyUrl: undefined,
+} : resolveHostedClerkConfig({
   local: hubAuth.local,
   key: configuredClerkPubKey,
   transport: import.meta.env.VITE_GP_CLERK_TRANSPORT,

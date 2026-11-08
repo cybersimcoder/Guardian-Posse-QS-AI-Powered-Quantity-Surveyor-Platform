@@ -29,8 +29,10 @@ import { initPostHog } from "./lib/analytics";
 // Elk Creek fixture instead of hitting the JWT-protected backend.
 // A real customer workspace must never answer API requests with demo fixtures.
 // Invalid customer selectors also stay free of demo/analytics startup effects.
-if (import.meta.env.VITE_GP_CUSTOMER_WORKSPACE === undefined ||
-    import.meta.env.VITE_GP_CUSTOMER_WORKSPACE === "0") {
+if ((import.meta.env.VITE_GP_CUSTOMER_WORKSPACE === undefined ||
+     import.meta.env.VITE_GP_CUSTOMER_WORKSPACE === "0") &&
+    (import.meta.env.VITE_GP_MULTI_APP_PRODUCTION_AUTH === undefined ||
+     import.meta.env.VITE_GP_MULTI_APP_PRODUCTION_AUTH === "0")) {
   installDemoFetchInterceptor();
   initPostHog();
 }

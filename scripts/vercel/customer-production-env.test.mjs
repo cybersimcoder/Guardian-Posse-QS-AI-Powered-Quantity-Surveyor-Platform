@@ -71,8 +71,9 @@ test("backend inputs are removed even when frontend production profile is disabl
 });
 test("customer production frontend never installs demo or analytics startup", () => {
   const main = readFileSync(new URL("../../artifacts/guardian-qs/src/main.tsx", import.meta.url), "utf8");
-  assert.match(main, /if \(import\.meta\.env\.VITE_GP_CUSTOMER_WORKSPACE === undefined \|\|/);
-  assert.match(main, /VITE_GP_CUSTOMER_WORKSPACE === "0"\) \{\s*installDemoFetchInterceptor\(\);\s*initPostHog\(\);/);
+  assert.match(main, /if \(\(import\.meta\.env\.VITE_GP_CUSTOMER_WORKSPACE === undefined \|\|/);
+  assert.match(main, /VITE_GP_CUSTOMER_WORKSPACE === "0"\) &&/);
+  assert.match(main, /VITE_GP_MULTI_APP_PRODUCTION_AUTH === "0"\)\) \{\s*installDemoFetchInterceptor\(\);\s*initPostHog\(\);/);
 });
 test("customer mode has a separate provider boundary and is default-off", () => {
   const app = readFileSync(new URL("../../artifacts/guardian-qs/src/App.tsx", import.meta.url), "utf8");
