@@ -12,7 +12,6 @@ import { ShieldCheck } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import SignInModal from '@/components/SignInModal';
-import { SessionHandoffDiagnostics } from '@/components/SessionHandoffDiagnostics';
 import { observeHandoff, observeProtectedGate } from '@/lib/sessionHandoffDiagnostics';
 import { clerkProxyUrlForEnvironment, ClerkExchangeError, SessionStorageError, clerkExchangeFailureMessage, clearToken, decodeTokenPayload, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken, tokenSecondsUntilExpiry } from '@/lib/auth';
 import { getApiBase } from '@/lib/api';
@@ -819,21 +818,6 @@ const clerkAppearance = {
   },
 };
 
-/** Keep observations mounted while callback and protected routes replace each other. */
-function ClerkHandoffMonitor() {
-  const { user, isLoaded } = useUser();
-  const clerk = useClerk();
-  const [location] = useLocation();
-  if (!user?.id) return null;
-  const page = location === '/auth/complete' ? 'completion'
-    : location === '/dashboard' ? 'dashboard' : 'other';
-  return (
-    <aside aria-label="Sign-in diagnostics" className="fixed bottom-3 right-3 left-3 z-[70] ml-auto max-w-md rounded bg-card shadow-xl">
-      <SessionHandoffDiagnostics loaded={isLoaded} subject={user.id} sdkSubject={clerk.user?.id} page={page} />
-    </aside>
-  );
-}
-
 function ClerkRoutes() {
   const [, setLocation] = useLocation();
   return (
@@ -860,7 +844,6 @@ function ClerkRoutes() {
         <Route path="/sign-up/*?" component={ClerkSignUpPage} />
         <Route><Router clerkMode /></Route>
       </Switch>
-      <ClerkHandoffMonitor />
       <Toaster />
     </ClerkProvider>
   );

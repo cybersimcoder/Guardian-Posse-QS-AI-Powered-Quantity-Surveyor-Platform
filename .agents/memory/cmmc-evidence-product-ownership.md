@@ -56,3 +56,13 @@ logged-in user, in preparation for Tailscale/SSH access to bounded RTOS receipts
 pilot choices, collection drafts or cached evidence into another scope.
 Treat Tailscale/SSH as transport only; connection availability does not verify
 receipt signatures, freshness, project ownership or RTOS timing qualification.
+
+Keep the evidence interface free of development banners and visible sign-in
+debug panels. Preserve actionable authentication errors and retry controls.
+
+**Why:** The operator explicitly requested their removal after the development
+sign-in screen displayed diagnostics during an API outage.
+
+**How to apply:** Keep internal test observations separate from rendered UI.
+Verify the actual session-exchange endpoint; a signed-out page rendering does
+not establish that the authenticated handoff can reach the shared API.

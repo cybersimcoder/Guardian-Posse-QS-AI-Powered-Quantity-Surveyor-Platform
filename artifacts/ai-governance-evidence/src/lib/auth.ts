@@ -44,7 +44,7 @@ export function clerkExchangeFailureMessage(error: unknown): string {
     if (error.message === 'clerk_token_unavailable')
       return 'Clerk could not supply an active session credential. Sign out and sign in again.';
     if (error.message === 'clerk_exchange_invalid_response')
-      return 'The session endpoint returned an unexpected response. Reload the preview and retry.';
+      return `The API session service returned an unexpected response (HTTP ${error.status}). This is not a password rejection. Wait briefly, then retry the session.`;
     if (error.message === 'clerk_subject_mismatch')
       return 'The returned session did not match your signed-in account. Sign out and sign in again.';
     if (error.message === 'backend_temporarily_unavailable' || error.status === 500)

@@ -203,8 +203,9 @@ describe('configured Clerk routes', () => {
     const { default: App } = await import('./App');
     render(<App />);
     expect(screen.getByText('Waiting for a verified API session for your signed-in account.')).toBeTruthy();
-    const diagnostics = screen.getByTestId('session-handoff-diagnostics').textContent ?? '';
-    expect(diagnostics).toContain('handoff-D2');
+    const { readHandoffDiagnostics } = await import('./lib/sessionHandoffDiagnostics');
+    const diagnostics = JSON.stringify(readHandoffDiagnostics());
+    expect(screen.queryByTestId('session-handoff-diagnostics')).toBeNull();
     expect(diagnostics).toContain('identity-reconciliation-deferred');
     expect(diagnostics).not.toContain(userId);
     expect(diagnostics).not.toContain('clerk-sdk-session-credential');
@@ -239,7 +240,7 @@ describe('configured Clerk routes', () => {
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
   }, 15_000);
 
-  it('keeps diagnostics across completion navigation and subsequent protected session loss', async () => {
+  it('retains internal handoff observations without displaying debug panels during session loss', async () => {
     const userId = 'navigation_diagnostic_actor';
     clerkState.user = { id: userId };
     let finish!: (response: unknown) => void;
@@ -251,7 +252,8 @@ describe('configured Clerk routes', () => {
     const { default: App } = await import('./App');
     render(<App />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const panel = screen.getByTestId('session-handoff-diagnostics');
+    const { readHandoffDiagnostics } = await import('./lib/sessionHandoffDiagnostics');
+    expect(screen.queryByTestId('session-handoff-diagnostics')).toBeNull();
     await act(async () => {
       finish({ ok: true, status: 200, json: async () => ({ token: tokenForUser(userId) }) });
     });
@@ -259,11 +261,11 @@ describe('configured Clerk routes', () => {
     expect(screen.queryByTestId('session-handoff-diagnostics')).toBeNull();
     const { clearToken } = await import('./lib/auth');
     act(() => clearToken({ requestClerkSignOut: false }));
-    await waitFor(() => expect(screen.getByTestId('session-handoff-diagnostics').textContent).toContain('"protectedGate": "waiting"'));
+    await waitFor(() => expect(readHandoffDiagnostics().protectedGate).toBe('waiting'));
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
-    const restoredPanel = screen.getByTestId('session-handoff-diagnostics');
-    expect(restoredPanel.textContent).toContain('session-cleared');
-    expect(restoredPanel.textContent).not.toContain(userId);
+    expect(screen.queryByTestId('session-handoff-diagnostics')).toBeNull();
+    expect(JSON.stringify(readHandoffDiagnostics())).toContain('session-cleared');
+    expect(JSON.stringify(readHandoffDiagnostics())).not.toContain(userId);
   }, 15_000);
 
   it('recovers when Clerk clears and restores the same account during an in-flight exchange', async () => {

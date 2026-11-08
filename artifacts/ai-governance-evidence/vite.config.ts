@@ -19,24 +19,6 @@ const basePath = process.env.BASE_PATH ?? '/ai-governance-evidence/';
 export default defineConfig({
   base: basePath,
   plugins: [
-    {
-      name: 'artifact-scoped-dev-banner',
-      enforce: 'pre',
-      configureServer(server) {
-        server.middlewares.use((request, _response, next) => {
-          const banner = '/@replit/vite-plugin-dev-banner/banner-script.js';
-          if (request.url === `${basePath.replace(/\/$/, '')}${banner}`) request.url = banner;
-          next();
-        });
-      },
-      transformIndexHtml: {
-        order: 'post',
-        handler: html => html.replace(
-          'src="/@replit/vite-plugin-dev-banner/banner-script.js"',
-          `src="${basePath.replace(/\/$/, '')}/@replit/vite-plugin-dev-banner/banner-script.js"`,
-        ),
-      },
-    },
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
@@ -47,9 +29,6 @@ export default defineConfig({
             m.cartographer({
               root: path.resolve(import.meta.dirname, '..'),
             }),
-          ),
-          await import('@replit/vite-plugin-dev-banner').then((m) =>
-            m.devBanner(),
           ),
         ]
       : []),
