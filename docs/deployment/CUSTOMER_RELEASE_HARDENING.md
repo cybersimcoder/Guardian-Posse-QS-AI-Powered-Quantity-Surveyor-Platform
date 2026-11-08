@@ -3,6 +3,10 @@
 Status: SOURCE_AND_MOCKED_TESTS_ONLY. No build, function, deployment, account
 configuration or publication is established by these source changes.
 
+The later default-off platform/package candidate is described in
+CUSTOMER_VERCEL_WIRING.md. It supersedes the earlier absence of a platform shim
+below, but does not establish hosted transport custody or activate any route.
+
 ## Unchanged platform
 
 The active vercel.json, existing build-production.mjs, unified twelve-app build,

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "340536973482b99b998b432470659d614d51152d",
+  "workspaceCommit": "ba7ceece3474ac012763d814136ca776fe260788",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "98a1fc06b1c229c2d87fff44455c9bc8ce9a4070f7afe2615746ee3fc7b5763e",
+  "inventorySha256": "5668fdcac24654c66d3c90a2815af608052240c6e1fa96fefc8d50c70e886eea",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1697,8 +1697,8 @@
     {
       "path": "artifacts/api-server/src/customer/customer-ingress.mjs",
       "mode": "100644",
-      "bytes": 9569,
-      "sha256": "9728603a4191ac776bc8cc1d0e18b72974176bc5e712796609c223d2f22bb205"
+      "bytes": 9648,
+      "sha256": "ae0c675d86ff4daaa080d2967f39737f15ffc27a8fa412349ae2928515a96a5a"
     },
     {
       "path": "artifacts/api-server/src/customer/customer-ingress.test.mjs",
@@ -1717,6 +1717,18 @@
       "mode": "100644",
       "bytes": 4724,
       "sha256": "cc1a68a70d4c17caca98155c9b890756c05d3a6bfd7b2f36700bfe74de43b152"
+    },
+    {
+      "path": "artifacts/api-server/src/customer/customer-vercel.mjs",
+      "mode": "100644",
+      "bytes": 3614,
+      "sha256": "848fdfc8d32889e345f1047d6194045fd3489e3210b49636bbf942e71196b44a"
+    },
+    {
+      "path": "artifacts/api-server/src/customer/customer-vercel.test.mjs",
+      "mode": "100644",
+      "bytes": 7360,
+      "sha256": "86e9622320d8ecdb425188275f4b087f5dc6d60065960cd6462961eaa733d711"
     },
     {
       "path": "artifacts/api-server/src/data/authentiaad-corpus.ts",
@@ -49821,6 +49833,12 @@
       "sha256": "439f2214dc21a77c5c38587fc3d0f64c523d7ad201ceed891a777db1c74f16fd"
     },
     {
+      "path": "scripts/vercel/build-customer-deployment.mjs",
+      "mode": "100644",
+      "bytes": 4974,
+      "sha256": "337ba5a0b4ffa7c35b01c255f4b63d179e78aaef7cfb353e39ac6d427042e1d7"
+    },
+    {
       "path": "scripts/vercel/build-customer-release.mjs",
       "mode": "100644",
       "bytes": 2976,
@@ -49861,6 +49879,18 @@
       "mode": "100644",
       "bytes": 32471,
       "sha256": "c984835e73d3978e18a70d78712165ba77e24f5ab8b5b864bd9096da2b219abd"
+    },
+    {
+      "path": "scripts/vercel/customer-function-package.mjs",
+      "mode": "100644",
+      "bytes": 5418,
+      "sha256": "3a3829272250d311e3833ef459d322db8f73c4cf8431834f7e5c654081c2f3e8"
+    },
+    {
+      "path": "scripts/vercel/customer-function-package.test.mjs",
+      "mode": "100644",
+      "bytes": 9620,
+      "sha256": "25e890e7354337cf801d1c6eef8fe50c5889cd5809337bcee4811c37690a05b7"
     },
     {
       "path": "scripts/vercel/customer-production-env.mjs",
@@ -50120,5 +50150,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "107465b4e943ce97117a353f3ac950426faf5a19",
-  "changeScope": "Customer-release source preparation and profile-aware deployment verification; active multi-app configuration unchanged"
+  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
 }

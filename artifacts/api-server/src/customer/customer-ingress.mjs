@@ -129,7 +129,8 @@ function send(response, status, bytes) {
 }
 /** Dormant Node stream bridge, NOT a Vercel function.
  * verifyTransport must come from separately qualified platform custody, never a
- * forwarded-header boolean. Tests inject it; no hosted implementation exists.
+ * forwarded-header boolean. customer-vercel.mjs supplies a default-off platform
+ * candidate; its real hosted custody still requires separate qualification.
  */
 export function createCustomerNodeIngress({
   enabled = false, origin, handler, verifyTransport, timeoutMs = 6000,
