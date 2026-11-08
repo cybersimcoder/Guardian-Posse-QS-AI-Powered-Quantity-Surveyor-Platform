@@ -253,6 +253,7 @@ import type {
   ObserverPossessionState,
   ObserverRevisionPage,
   ObserverRevisionSource,
+  OfficeGovernanceDemoRun,
   PentestPiAiReviewInput,
   PfDetail,
   PfFileInput,
@@ -352,6 +353,78 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getRunOfficeGovernanceDemoUrl = () => {
+
+
+
+
+  return `/api/public/office-governance-demo`
+}
+
+/**
+ * @summary Run three fixed synthetic file-access cases; no customer files or production authority
+ */
+export const runOfficeGovernanceDemo = async ( options?: Parameters<typeof customFetch>[1]): Promise<OfficeGovernanceDemoRun> => {
+
+  return customFetch<OfficeGovernanceDemoRun>(getRunOfficeGovernanceDemoUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRunOfficeGovernanceDemoMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runOfficeGovernanceDemo>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runOfficeGovernanceDemo>>, TError,void, TContext> => {
+
+const mutationKey = ['runOfficeGovernanceDemo'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runOfficeGovernanceDemo>>, void> = () => {
+
+
+          return  runOfficeGovernanceDemo(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunOfficeGovernanceDemoMutationResult = NonNullable<Awaited<ReturnType<typeof runOfficeGovernanceDemo>>>
+
+    export type RunOfficeGovernanceDemoMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Run three fixed synthetic file-access cases; no customer files or production authority
+ */
+export const useRunOfficeGovernanceDemo = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runOfficeGovernanceDemo>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof runOfficeGovernanceDemo>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRunOfficeGovernanceDemoMutationOptions(options));
+    }
 
 export const getGetLandingTelemetryUrl = () => {
 

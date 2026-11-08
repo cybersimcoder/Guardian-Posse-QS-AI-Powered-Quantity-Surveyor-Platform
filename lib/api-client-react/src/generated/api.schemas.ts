@@ -5,6 +5,49 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type OfficeGovernanceDemoReceiptCaseId = typeof OfficeGovernanceDemoReceiptCaseId[keyof typeof OfficeGovernanceDemoReceiptCaseId];
+
+
+export const OfficeGovernanceDemoReceiptCaseId = {
+  allowed: 'allowed',
+  denied: 'denied',
+  expired: 'expired',
+} as const;
+
+export type OfficeGovernanceDemoReceiptDecision = typeof OfficeGovernanceDemoReceiptDecision[keyof typeof OfficeGovernanceDemoReceiptDecision];
+
+
+export const OfficeGovernanceDemoReceiptDecision = {
+  allowed: 'allowed',
+  denied: 'denied',
+  expired: 'expired',
+} as const;
+
+export interface OfficeGovernanceDemoReceipt {
+  caseId: OfficeGovernanceDemoReceiptCaseId;
+  decision: OfficeGovernanceDemoReceiptDecision;
+  reason: string;
+  resourceId: string;
+  bytesRead: number;
+  gateOpenCalls: number;
+  payloadJson: string;
+  signatureBase64: string;
+  receiptHash: string;
+  predecessorHash: string;
+}
+
+export interface OfficeGovernanceDemoRun {
+  schema: string;
+  runId: string;
+  createdAt: string;
+  mode: string;
+  publicKeySpkiBase64: string;
+  keyFingerprint: string;
+  signingTrust: string;
+  executionScope: string;
+  receipts: OfficeGovernanceDemoReceipt[];
+}
+
 export type RtosTimingMeasurementSchema = typeof RtosTimingMeasurementSchema[keyof typeof RtosTimingMeasurementSchema];
 
 

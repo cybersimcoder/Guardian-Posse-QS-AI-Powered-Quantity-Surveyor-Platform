@@ -184,6 +184,7 @@ import Documents from "@/pages/documents";
 import Settings from "@/pages/settings";
 import Legal from "@/pages/legal";
 import About from "@/pages/about";
+import OfficeGovernanceDemo from "@/pages/office-governance-demo";
 import Team from "@/pages/team";
 import Family from "@/pages/family";
 import Trust from "@/pages/trust";
@@ -1114,6 +1115,7 @@ function Router() {
   if (normalized === "/about") return <PublicShell><About /></PublicShell>;
   if (normalized === "/team") return <PublicShell><Team /></PublicShell>;
   if (normalized === "/family") return <PublicShell><Family /></PublicShell>;
+  if (normalized === "/office-governance-demo") return <PublicShell><OfficeGovernanceDemo /></PublicShell>;
   if (normalized === "/trust") return <PublicShell><Trust /></PublicShell>;
   if (normalized === "/partners/nls") return <PublicShell><NLSPartner /></PublicShell>;
   if (normalized === "/partners/brown-ai") return <PublicShell><BrownAiPartner /></PublicShell>;

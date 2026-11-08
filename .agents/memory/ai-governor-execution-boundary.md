@@ -9,6 +9,19 @@ Customer-facing governance should lead with the capability that works and the ne
 
 **How to apply:** Fix the underlying workflow where possible, consolidate repeated warnings without deleting their meaning, and never describe an unimplemented capability as actively in progress. Before replacing policy, disclose removed engineering/task constraints as well as changes to agents, tools, approvals, and payload bounds.
 
+The user requires a repeatable office-agent demonstration of one allowed action,
+one denied or expired action, and a verifiable signed receipt, then an explicit
+mapping to utility historian exports or engineering files.
+
+**Why:** The user called this demonstration imperative and critical. A policy
+label, hash-only event, or simulated success is insufficient evidence of access.
+
+**How to apply:** Exercise the actual bounded access path using synthetic files,
+show blocked attempts and verifiable signatures, and identify the signing trust.
+Keep per-run demo keys and same-process instrumentation distinct from enrolled
+authority, independent OS observation, installed Mac/Pi acceptance and a live
+utility integration. Do not add equipment control merely to demonstrate files.
+
 AI Governor authorization binds the project, agent, tool/action, canonical payload hash, active policy version/digest, approval when required, and a server-issued expiring lease. Activation, revocation, approval, and execution use the same project transaction lock. Replaced or revoked authority permanently invalidates pending proposals.
 
 **Why:** Separate checks or unrelated locks allow revocation, policy replacement, expiry, or payload mutation to race execution. A successful state change without an atomic receipt also creates an evidence gap.

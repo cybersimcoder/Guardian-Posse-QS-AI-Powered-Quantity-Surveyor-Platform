@@ -48,6 +48,24 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /public/office-governance-demo:
+    post:
+      operationId: runOfficeGovernanceDemo
+      tags: [telemetry]
+      security: []
+      summary: Run three fixed synthetic file-access cases; no customer files or production authority
+      responses:
+        "200":
+          description: Fresh isolated execution with Ed25519-signed receipts and a per-run demo public key
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficeGovernanceDemoRun" }
+        "400":
+          description: This fixed demonstration accepts no input
+        "429":
+          description: Demonstration concurrency or rate limit reached
+        "503":
+          description: Demonstration execution unavailable; no successful result is fabricated
   /public/landing-telemetry:
     get:
       operationId: getLandingTelemetry
@@ -6041,6 +6059,35 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    OfficeGovernanceDemoReceipt:
+      type: object
+      required: [caseId, decision, reason, resourceId, bytesRead, gateOpenCalls, payloadJson, signatureBase64, receiptHash, predecessorHash]
+      properties:
+        caseId: { type: string, enum: [allowed, denied, expired] }
+        decision: { type: string, enum: [allowed, denied, expired] }
+        reason: { type: string }
+        resourceId: { type: string }
+        bytesRead: { type: integer }
+        gateOpenCalls: { type: integer }
+        payloadJson: { type: string }
+        signatureBase64: { type: string }
+        receiptHash: { type: string }
+        predecessorHash: { type: string }
+    OfficeGovernanceDemoRun:
+      type: object
+      required: [schema, runId, createdAt, mode, publicKeySpkiBase64, keyFingerprint, signingTrust, executionScope, receipts]
+      properties:
+        schema: { type: string }
+        runId: { type: string }
+        createdAt: { type: string }
+        mode: { type: string }
+        publicKeySpkiBase64: { type: string }
+        keyFingerprint: { type: string }
+        signingTrust: { type: string }
+        executionScope: { type: string }
+        receipts:
+          type: array
+          items: { $ref: "#/components/schemas/OfficeGovernanceDemoReceipt" }
     RtosTimingSubmission:
       type: object
       additionalProperties: false
