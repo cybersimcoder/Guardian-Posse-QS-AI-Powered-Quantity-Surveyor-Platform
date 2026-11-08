@@ -1280,8 +1280,8 @@ export default function Hub() {
               </div>
             </div>
             <h1 className="text-4xl sm:text-6xl lg:text-[3.4rem] font-bold tracking-tight text-foreground leading-[1.04] max-w-3xl">
-              AI governance and AI compliance, with{" "}
-              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>evidence</span> captured.
+              Radiological survey data <span aria-hidden="true">&rarr;</span> traceable analysis <span aria-hidden="true">&rarr;</span>{" "}
+              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>evidence</span> ready for review.
             </h1>
           </motion.div>
 
@@ -1289,23 +1289,33 @@ export default function Hub() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.22 }}
-            className="text-lg text-muted-foreground max-w-2xl mb-8 leading-relaxed"
+            className="text-lg text-muted-foreground max-w-2xl mb-3 leading-relaxed"
           >
-            Govern AI actions, retain their evidence and review cybersecurity signals in one connected workspace.
+            Custom application development for nuclear-industry teams. Inspect one bounded survey workflow: what was measured, what AI reviewed and what cryptography actually verifies.
           </motion.p>
+          <p className="text-xs font-mono uppercase tracking-widest text-secondary mb-8" data-testid="hero-demo-qualifier">
+            Demonstration on a fixed reference dataset. Not a regulatory release or site approval.
+          </p>
 
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.38 }}
-            className="flex flex-wrap items-center justify-between gap-4"
+            className="flex flex-wrap items-center gap-3"
           >
+            <a
+              href="/radiological-survey-demo"
+              data-testid="hero-radiological-demo"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Open the survey-to-evidence demo <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
             <a
               href={CALENDLY_URL}
               target="_blank"
               rel="noopener noreferrer"
               data-testid="hero-contact-us"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-foreground font-semibold text-sm hover:bg-foreground/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Contact us <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>

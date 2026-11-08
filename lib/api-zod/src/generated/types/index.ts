@@ -645,6 +645,8 @@ export * from './questionStatus';
 export * from './radiationMeasurement';
 export * from './radiationMeasurementMeasurementType';
 export * from './radiationMeasurementScanOrSample';
+export * from './radiologicalDemoRun';
+export * from './radiologicalDemoTrust';
 export * from './readCandidatePocketImport200';
 export * from './readStaffedEmployee200';
 export * from './recruiterReadiness';

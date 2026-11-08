@@ -5,6 +5,21 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface RadiologicalDemoTrust {
+  keyFingerprint: string;
+  publicKeySpkiBase64: string;
+  scope: string;
+}
+
+export interface RadiologicalDemoRun {
+  runId: string;
+  payloadJson: string;
+  payloadHash: string;
+  signatureBase64: string;
+  keyFingerprint: string;
+  publicKeySpkiBase64: string;
+}
+
 export type OfficeGovernanceEvidenceExportReceiptIndex = typeof OfficeGovernanceEvidenceExportReceiptIndex[keyof typeof OfficeGovernanceEvidenceExportReceiptIndex];
 
 

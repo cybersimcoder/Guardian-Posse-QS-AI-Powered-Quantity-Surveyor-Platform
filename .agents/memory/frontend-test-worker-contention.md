@@ -18,3 +18,11 @@ Those are validation-context problems, not evidence of a product regression.
 **How to apply:** Preserve the app's type resolution and Vite ambient declarations,
 rebuild generated library declarations before leaf checks, and distinguish a
 passing changed-component check from a full-app typecheck that exceeded its budget.
+
+Do not carry worker flags forward blindly across test-runner major versions.
+
+**Why:** An older minimum-worker flag was removed in Vitest 4 and failed before
+any tests ran, even though bounded maximum-worker execution was still supported.
+
+**How to apply:** Use the installed runner's help for version-specific flags.
+An unknown-option error is not a failed assertion or a reason to change product code.

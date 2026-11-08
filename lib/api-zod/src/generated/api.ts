@@ -9,6 +9,29 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Obtain the current process-scoped demonstration verification key separately from a run
+ */
+export const GetRadiologicalDemoTrustResponse = zod.object({
+  "keyFingerprint": zod.string(),
+  "publicKeySpkiBase64": zod.string(),
+  "scope": zod.string()
+})
+
+
+/**
+ * @summary Execute or replay the fixed reference survey workflow; accepts no caller inputs
+ */
+export const RunRadiologicalDemoResponse = zod.object({
+  "runId": zod.string(),
+  "payloadJson": zod.string(),
+  "payloadHash": zod.string(),
+  "signatureBase64": zod.string(),
+  "keyFingerprint": zod.string(),
+  "publicKeySpkiBase64": zod.string()
+})
+
+
+/**
  * @summary Verify an existing synthetic evidence packet and return an HTTP attachment without persistence
  */
 export const exportOfficeGovernanceEvidenceBodyBundleJsonMax = 131072;

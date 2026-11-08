@@ -33,3 +33,28 @@ labels makes operational evidence harder to distinguish from supporting text.
 **How to apply:** Keep collection, independent review, restricted custody and
 protected connections prominent. Preserve records and useful routes; remove
 synthetic entrypoints from operational navigation rather than deleting history.
+
+Public radiological demonstrations are fixed-reference sandboxes, not customer
+ingestion or release approval. Their process-scoped signing keys are demo
+verification anchors only; an embedded public key cannot establish its own
+identity. Offline verification requires a separately obtained fingerprint.
+
+**Why:** An end-to-end demo can demonstrate real AI execution, source binding and
+signature checks without establishing instrument calibration, independent
+sampling, site-basis approval or production signer enrollment.
+
+**How to apply:** Preserve uploaded-versus-synthetic provenance, recorded-review
+timestamps, pending human review and explicit no-release status. Source-ID
+existence validates citation identity, not the truth of the AI observation.
+Keep bounded public fixture retrieval distinct from OS/customer-file enforcement.
+
+Constrain AI citation identifiers to the exact accepted source-record IDs in a
+structured output schema, and still validate them after generation.
+
+**Why:** Prompt-only reviews produced plausible location IDs and other references
+that were not the retained worksheet-record identifiers. Increasing output bounds
+did not solve the source-binding error.
+
+**How to apply:** Keep location labels distinct from unique source-row identity.
+Reject unknown citations; never silently drop, rewrite or invent citations to
+make a review appear verified.

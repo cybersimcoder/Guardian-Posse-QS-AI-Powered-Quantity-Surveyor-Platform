@@ -48,6 +48,31 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /public/radiological-demo/trust:
+    get:
+      operationId: getRadiologicalDemoTrust
+      security: []
+      summary: Obtain the current process-scoped demonstration verification key separately from a run
+      responses:
+        "200":
+          description: Public demonstration signing key, not production identity
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RadiologicalDemoTrust" }
+  /public/radiological-demo/run:
+    post:
+      operationId: runRadiologicalDemo
+      security: []
+      summary: Execute or replay the fixed reference survey workflow; accepts no caller inputs
+      responses:
+        "200":
+          description: Signed reference workflow with actual recorded AI review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RadiologicalDemoRun" }
+        "400": { description: Caller inputs are not accepted }
+        "429": { description: Reference workflow is busy or cooling down }
+        "503": { description: AI review or evidence construction failed; no fabricated success }
   /public/office-governance-demo/download:
     post:
       operationId: exportOfficeGovernanceEvidence
@@ -6077,6 +6102,23 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    RadiologicalDemoTrust:
+      type: object
+      required: [keyFingerprint, publicKeySpkiBase64, scope]
+      properties:
+        keyFingerprint: { type: string }
+        publicKeySpkiBase64: { type: string }
+        scope: { type: string }
+    RadiologicalDemoRun:
+      type: object
+      required: [runId, payloadJson, payloadHash, signatureBase64, keyFingerprint, publicKeySpkiBase64]
+      properties:
+        runId: { type: string }
+        payloadJson: { type: string }
+        payloadHash: { type: string }
+        signatureBase64: { type: string }
+        keyFingerprint: { type: string }
+        publicKeySpkiBase64: { type: string }
     OfficeGovernanceEvidenceExport:
       type: object
       additionalProperties: false

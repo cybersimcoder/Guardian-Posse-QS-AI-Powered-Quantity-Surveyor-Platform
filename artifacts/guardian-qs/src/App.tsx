@@ -185,6 +185,7 @@ import Settings from "@/pages/settings";
 import Legal from "@/pages/legal";
 import About from "@/pages/about";
 import OfficeGovernanceDemo from "@/pages/office-governance-demo";
+import RadiologicalSurveyDemo from "@/pages/radiological-survey-demo";
 import Team from "@/pages/team";
 import Family from "@/pages/family";
 import Trust from "@/pages/trust";
@@ -1116,6 +1117,7 @@ function Router() {
   if (normalized === "/team") return <PublicShell><Team /></PublicShell>;
   if (normalized === "/family") return <PublicShell><Family /></PublicShell>;
   if (normalized === "/office-governance-demo") return <PublicShell><OfficeGovernanceDemo /></PublicShell>;
+  if (normalized === "/radiological-survey-demo") return <PublicShell><RadiologicalSurveyDemo /></PublicShell>;
   if (normalized === "/trust") return <PublicShell><Trust /></PublicShell>;
   if (normalized === "/partners/nls") return <PublicShell><NLSPartner /></PublicShell>;
   if (normalized === "/partners/brown-ai") return <PublicShell><BrownAiPartner /></PublicShell>;
@@ -1171,8 +1173,30 @@ class ClerkErrorBoundary extends React.Component<
 }
 
 function ClerkProviderWithRoutes() {
-  const [, setLocation] = useLocation();
+  const [currentLocation, setLocation] = useLocation();
   const brownFederalAuth = isBrownFederalAuthFlow();
+
+  // The existing root landing document is public, too. Keep the marketing CTA
+  // available without initializing identity; Router preserves domain redirects.
+  // Private workspace paths still pass through Clerk and the existing gate.
+  if (normalizedAppPath(currentLocation) === "/") {
+    return <QueryClientProvider client={queryClient}><TooltipProvider>
+      <Router /><Toaster />
+    </TooltipProvider></QueryClientProvider>;
+  }
+
+  // Intentional fixed-reference public demo: renders without Clerk so it stays
+  // available when authentication services are unavailable. No gated route is affected.
+  if (normalizedAppPath(currentLocation) === "/radiological-survey-demo") {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <PublicShell><RadiologicalSurveyDemo /></PublicShell>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+  }
 
   return (
     <ClerkProvider

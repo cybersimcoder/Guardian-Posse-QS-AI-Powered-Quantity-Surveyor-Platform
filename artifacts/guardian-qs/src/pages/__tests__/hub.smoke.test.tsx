@@ -266,7 +266,7 @@ describe("Hub homepage — smoke", () => {
     render(<HubHarness />);
     const hero = screen.getByTestId("landing-hero");
     expect(within(hero).getByRole("heading", { level: 1 }).textContent)
-      .toBe("AI governance and AI compliance, with evidence captured.");
+      .toBe("Radiological survey data → traceable analysis → evidence ready for review.");
     const panel = screen.getByTestId("landing-telemetry");
     expect(hero.contains(panel)).toBe(true);
     expect(screen.getByTestId("landing-pcm-layer").contains(panel)).toBe(false);

@@ -276,6 +276,8 @@ import type {
   ProjectStats,
   Question,
   RadiationMeasurement,
+  RadiologicalDemoRun,
+  RadiologicalDemoTrust,
   ReadCandidatePocketImport200,
   ReadStaffedEmployee200,
   RecruiterReadiness,
@@ -354,6 +356,155 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetRadiologicalDemoTrustUrl = () => {
+
+
+
+
+  return `/api/public/radiological-demo/trust`
+}
+
+/**
+ * @summary Obtain the current process-scoped demonstration verification key separately from a run
+ */
+export const getRadiologicalDemoTrust = async ( options?: Parameters<typeof customFetch>[1]): Promise<RadiologicalDemoTrust> => {
+
+  return customFetch<RadiologicalDemoTrust>(getGetRadiologicalDemoTrustUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRadiologicalDemoTrustQueryKey = () => {
+    return [
+    `/api/public/radiological-demo/trust`
+    ] as const;
+    }
+
+
+export const getGetRadiologicalDemoTrustQueryOptions = <TData = Awaited<ReturnType<typeof getRadiologicalDemoTrust>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRadiologicalDemoTrust>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRadiologicalDemoTrustQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRadiologicalDemoTrust>>> = ({ signal }) => getRadiologicalDemoTrust({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRadiologicalDemoTrust>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRadiologicalDemoTrustQueryResult = NonNullable<Awaited<ReturnType<typeof getRadiologicalDemoTrust>>>
+export type GetRadiologicalDemoTrustQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Obtain the current process-scoped demonstration verification key separately from a run
+ */
+
+export function useGetRadiologicalDemoTrust<TData = Awaited<ReturnType<typeof getRadiologicalDemoTrust>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRadiologicalDemoTrust>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRadiologicalDemoTrustQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRunRadiologicalDemoUrl = () => {
+
+
+
+
+  return `/api/public/radiological-demo/run`
+}
+
+/**
+ * @summary Execute or replay the fixed reference survey workflow; accepts no caller inputs
+ */
+export const runRadiologicalDemo = async ( options?: Parameters<typeof customFetch>[1]): Promise<RadiologicalDemoRun> => {
+
+  return customFetch<RadiologicalDemoRun>(getRunRadiologicalDemoUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRunRadiologicalDemoMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runRadiologicalDemo>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runRadiologicalDemo>>, TError,void, TContext> => {
+
+const mutationKey = ['runRadiologicalDemo'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runRadiologicalDemo>>, void> = () => {
+
+
+          return  runRadiologicalDemo(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunRadiologicalDemoMutationResult = NonNullable<Awaited<ReturnType<typeof runRadiologicalDemo>>>
+
+    export type RunRadiologicalDemoMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Execute or replay the fixed reference survey workflow; accepts no caller inputs
+ */
+export const useRunRadiologicalDemo = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runRadiologicalDemo>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof runRadiologicalDemo>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRunRadiologicalDemoMutationOptions(options));
+    }
 
 export const getExportOfficeGovernanceEvidenceUrl = () => {
 
