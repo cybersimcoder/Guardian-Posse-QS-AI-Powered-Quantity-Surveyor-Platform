@@ -135,6 +135,8 @@ arrived intact as `application/octet-stream`.
 status. For a temporary development transfer, preserve the compressed bytes
 under a neutral binary suffix and save them locally with the intended archive
 name. Do not change the approved checksum to accommodate transformed bytes.
+The operator confirmed that this direct, checksum-pinned transfer succeeded on
+the physical Mac. That confirms delivery only, not staging or target qualification.
 
 Do not manually transcribe long compressed or base64 command payloads into chat.
 Prefer readable commands or an exact-byte delivery path, and include fixed,
