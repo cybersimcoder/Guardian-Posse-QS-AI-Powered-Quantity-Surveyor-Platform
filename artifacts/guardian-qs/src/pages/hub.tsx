@@ -19,6 +19,8 @@ import { PiEdgeAIModal } from "@/components/PiEdgeAIModal";
 import { SecureLawInfraModal } from "@/components/SecureLawInfraModal";
 import GpStackModal from "@/components/GpStackModal";
 import AiGovernanceMap from "@/components/AiGovernanceMap";
+import { EcosystemDirectory } from "@/components/home/EcosystemDirectory";
+import { StartHere } from "@/components/home/StartHere";
 import { getApiBase } from "@/lib/api";
 import { resolveHubUrl } from "@/lib/hubUrl";
 import {
@@ -1279,6 +1281,9 @@ export default function Hub() {
                 />
               </div>
             </div>
+            <p data-testid="hero-ecosystem-positioning" className="mb-4 text-xs font-mono uppercase tracking-widest text-primary">
+              Guardian Posse Ecosystem · AI Governance · AI Compliance
+            </p>
             <h1 className="text-4xl sm:text-6xl lg:text-[3.4rem] font-bold tracking-tight text-foreground leading-[1.04] max-w-3xl">
               Radiological survey data <span aria-hidden="true">&rarr;</span> traceable analysis <span aria-hidden="true">&rarr;</span>{" "}
               <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>evidence</span> ready for review.
@@ -1291,7 +1296,7 @@ export default function Hub() {
             transition={{ duration: 0.5, delay: 0.22 }}
             className="text-lg text-muted-foreground max-w-2xl mb-3 leading-relaxed"
           >
-            Custom application development for nuclear-industry teams. Inspect one bounded survey workflow: what was measured, what AI reviewed and what cryptography actually verifies.
+            Custom application development for AI governance and AI compliance. Start with a nuclear-industry example: inspect what was measured, what AI reviewed and what the cryptographic checks actually verify.
           </motion.p>
           <p className="text-xs font-mono uppercase tracking-widest text-secondary mb-8" data-testid="hero-demo-qualifier">
             Demonstration on a fixed reference dataset. Not a regulatory release or site approval.
@@ -1335,22 +1340,24 @@ export default function Hub() {
         </div>
       </section>
 
-      {/* Pillars: only AI Governance and AI Cybersecurity stay on the default home. */}
+      <StartHere onBrowse={() => setShowLibrary(true)} />
+
+      {/* Customer outcomes: AI governance, compliance evidence and cybersecurity. */}
       <SoftwareFlowGraphic />
 
       <section className="relative z-[1] border-b border-border/40" data-testid="home-pillars">
         <div className="mx-auto max-w-5xl px-5 sm:px-8 py-12 grid md:grid-cols-2 gap-6">
           <div className="rounded-xl border border-cyan-400/30 bg-[#111c33] shadow-lg shadow-black/30 p-7">
             <h2 className="text-2xl font-display font-bold mb-2">AI Governance</h2>
-            <p className="text-sm text-foreground/75 leading-relaxed mb-5">Policy checks, explicit approval and retained receipts for governed actions. Open the evidence workspace to collect and review their provenance.</p>
+            <p className="text-sm text-foreground/75 leading-relaxed mb-5">Policy checks, explicit human approval and retained receipts for AI-assisted actions. The evidence workspace is where you collect them and review where each one came from. The AI Governer button explains the sign-in step before anything opens.</p>
             <div className="flex flex-wrap gap-3">
               <a href={resolveHubUrl("/ai-governance-evidence/")} data-testid="link-ai-governance-evidence" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90">AI Governance Evidence <ArrowRight className="w-4 h-4" /></a>
               <button type="button" onClick={() => setGovModalOpen(true)} data-testid="button-open-ai-governer" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-cyan-500/40 text-cyan-300 text-sm font-semibold hover:bg-cyan-500/10">Launch AI Governer</button>
             </div>
           </div>
           <div className="rounded-xl border border-cyan-400/30 bg-[#111c33] shadow-lg shadow-black/30 p-7">
-            <h2 className="text-2xl font-display font-bold mb-2">AI Cybersecurity</h2>
-            <p className="text-sm text-foreground/75 leading-relaxed mb-5">Document audit, scope-bound testing, and evidence collection on customer-owned infrastructure. Readiness is stated per product.</p>
+            <h2 className="text-2xl font-display font-bold mb-2">AI Compliance and Cybersecurity</h2>
+            <p className="text-sm text-foreground/75 leading-relaxed mb-5">Upload security documents for an AI-assisted review you then check yourself, or see the full portfolio with licensing and readiness stated per product. Governance Telemetry opens a demonstration page.</p>
             <div className="flex flex-wrap gap-3">
               <a href="/cyber-doc-upload" data-testid="link-cyber-doc-upload" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-sm font-semibold hover:bg-emerald-500/20">Cybersecurity Document Audit</a>
               <a href="/products" data-testid="link-product-catalogue" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border/50 text-muted-foreground text-sm font-semibold hover:text-foreground">Product catalogue</a>
@@ -1368,60 +1375,22 @@ export default function Hub() {
         </div></div>
       </section>
 
+      <div id="next-section" />
       {showLibrary && (
-        <section data-testid="home-full-library" className="relative z-[1] border-b border-border/40">
-          <div className="mx-auto max-w-5xl px-5 sm:px-8 py-10"><div data-testid="home-library-surface" className="space-y-8 rounded-xl border border-border bg-[#0f172a] p-5 sm:p-7 shadow-lg shadow-black/30 [&_a]:text-slate-100 [&_h2]:text-slate-300">
-            <div>
-              <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Platform navigation</h2>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                {[
-                  { label: "Guardian QS platform", href: "/dashboard" },
-                  { label: "MARSSIM", href: "/kojie-tools/marssim-software" },
-                  { label: "Calculator bundle", href: "/kojie-tools/" },
-                  { label: "Cybersecurity Document Audit", href: "/cyber-doc-upload" },
-                  { label: "VeriGate", href: "/guardianposse-grid/verigate", id: "hub-product-guardian-posse-verigate" },
-                  { label: "SpiderClaw Standalone", href: "/guardianposse-grid/spiderclaw-standalone" },
-                  { label: "Pen Testing Pi", href: "/guardianposse-grid/pen-testing-pi" },
-                  { label: "Edge Control Center", href: "/sovereign-hub" },
-                  { label: "Full Hub installation", href: "/full-hub-install" },
-                  { label: "Verified Legal AI", href: "/verified-legal-ai/" },
-                  { label: "Guardian CRM", href: "/guardian-crm/" },
-                  { label: "Forward Plan Engine", href: "/forward-plan-engine/" },
-                  { label: "Talent Scout", href: "/talent-scout/" },
-                  { label: "Desktop Agent", href: "/lsoa-desktop-agent/" },
-                ].map((l) => (
-                  <a key={l.href} href={resolveHubUrl(l.href)} data-testid={l.id ?? `link-tool-${l.href.replace(/\W+/g, "-")}`} className="rounded-lg border border-border bg-[#162036] px-3 py-2 text-sm text-foreground hover:border-cyan-500/50 hover:text-cyan-300">
-                    {l.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div>
-              <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Interactive tools</h2>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { label: "Governance flow simulator", fn: () => setShowGovernanceFlow(true) },
-                  { label: "Pi governance", fn: () => setShowPiGov(true) },
-                  { label: "Pi Edge AI", fn: () => setShowPiEdgeAI(true) },
-                  { label: "Drone swarm", fn: () => setShowDroneSwarm(true) },
-                  { label: "Data center", fn: () => setShowDataCenter(true) },
-                  { label: "Data center mesh", fn: () => setShowDcMesh(true) },
-                  { label: "Secure law infrastructure", fn: () => setShowSLI(true) },
-                  { label: "LINAC PSA", fn: () => setLinacPsaOpen(true) },
-                  { label: "Brown Federal Services", fn: () => setBfsModalOpen(true) },
-                  ...(isAdmin ? [{ label: "Installer", fn: () => setInstallerModalOpen(true) }] : []),
-                ].map((b) => (
-                  <button key={b.label} type="button" onClick={b.fn} className="rounded-lg border border-border bg-[#162036] px-3 py-2 text-sm text-foreground hover:border-cyan-500/50 hover:text-cyan-300">
-                    {b.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-cyan-300 hover:underline">
-              <CalendarDays className="h-4 w-4" /> Book a 30-minute call
-            </a>
-          </div></div>
-        </section>
+        <EcosystemDirectory
+          simulations={[
+            { label: "Governance flow simulator", description: "Explore an illustrated policy-to-review workflow.", onOpen: () => setShowGovernanceFlow(true) },
+            { label: "Pi governance", description: "Explore how Raspberry Pi devices fit into a governed system.", onOpen: () => setShowPiGov(true) },
+            { label: "Pi Edge AI", description: "Explore the edge AI concept and its stated device boundaries.", onOpen: () => setShowPiEdgeAI(true) },
+            { label: "Drone swarm", description: "Open the coordinated-drone governance illustration.", onOpen: () => setShowDroneSwarm(true) },
+            { label: "Data center", description: "Open the data-center governance walkthrough.", onOpen: () => setShowDataCenter(true) },
+            { label: "Data center mesh", description: "Explore governance across interconnected data centers.", onOpen: () => setShowDcMesh(true) },
+            { label: "Secure law infrastructure", description: "Explore the legal-infrastructure concept and its stated scope.", onOpen: () => setShowSLI(true) },
+            { label: "LINAC PSA", description: "Open the linear-accelerator screening calculator.", onOpen: () => setLinacPsaOpen(true) },
+            { label: "Brown Federal Services", description: "Read the partner overview and open the partner website.", onOpen: () => setBfsModalOpen(true) },
+            ...(isAdmin ? [{ label: "Installer", description: "View and copy installation instructions; no command runs automatically.", onOpen: () => setInstallerModalOpen(true) }] : []),
+          ]}
+        />
       )}
 
       {/* ── AI Governer modal ── */}

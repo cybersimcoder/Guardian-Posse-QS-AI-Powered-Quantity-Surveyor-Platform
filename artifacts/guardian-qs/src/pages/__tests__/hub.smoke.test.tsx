@@ -139,6 +139,7 @@ vi.mock("@workspace/admin-emails", () => ({
 // Import Hub AFTER all vi.mock() calls so mocks are in place before the
 // module is evaluated.
 import Hub from "../hub";
+import { DESTINATION_GROUPS, destinationTestId } from "../../components/home/ecosystemData";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const queryClients: QueryClient[] = [];
@@ -159,6 +160,38 @@ afterEach(() => {
 });
 
 describe("Hub homepage — smoke", () => {
+  it("explains every ecosystem destination and retains the existing routes", () => {
+    render(<HubHarness />);
+    expect(screen.getByTestId("hero-ecosystem-positioning").textContent).toContain("AI Governance · AI Compliance");
+    expect(screen.getByRole("heading", { name: "AI Compliance and Cybersecurity" })).toBeTruthy();
+    for (const destination of DESTINATION_GROUPS.flatMap(group => group.items)) {
+      const link = screen.getByTestId(destinationTestId(destination));
+      expect(link.getAttribute("href")).toBe(destination.href);
+      expect(link.textContent).toContain(destination.purpose);
+      expect(link.textContent).toContain(destination.opens);
+      expect(document.getElementById(link.getAttribute("aria-describedby")!)).toBeTruthy();
+    }
+    expect(screen.getByTestId("link-tool--guardianposse-grid-pi-fleet").getAttribute("href")).toBe("/guardianposse-grid/pi-fleet");
+    expect(screen.getByTestId("link-add-a-pi").getAttribute("href")).toBe("/guardianposse-grid/pi-fleet");
+  });
+  it("reopens the directory when Browse applications follows a collapsed directory", () => {
+    render(<HubHarness />);
+    fireEvent.click(screen.getByTestId("button-toggle-library"));
+    expect(screen.queryByTestId("home-full-library")).toBeNull();
+    fireEvent.click(screen.getByTestId("link-start-browse"));
+    expect(screen.getByTestId("home-full-library")).toBeTruthy();
+    expect(document.getElementById("next-section")).toBeTruthy();
+    expect(screen.getByTestId("link-start-radiological-demo").getAttribute("href")).toBe("/radiological-survey-demo");
+    expect(screen.getByTestId("link-start-calendly").getAttribute("href")).toBe("https://calendly.com/guardianposse/30min");
+  });
+  it("keeps partner information separate from claims of simulated execution", () => {
+    render(<HubHarness />);
+    const partner = screen.getByRole("button", { name: "Brown Federal Services" });
+    expect(partner.textContent).toContain("partner overview");
+    fireEvent.click(partner);
+    expect(screen.getByRole("link", { name: /brownfederalservices.com/i }).getAttribute("href"))
+      .toBe("https://brownfederalservices.com");
+  });
   it(
     "renders without throwing and contains at least one h1 heading",
     () => {

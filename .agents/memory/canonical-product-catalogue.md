@@ -30,15 +30,20 @@ The operator explicitly reaffirmed that **Add a Pi** and other actionable setup/
 
 **How to apply:** Preserve direct buttons and live modals. Keep PCM Chain, Trust, Nucleus and About in the compact menu, without the Verified AI / Math promotional strip.
 
-The visible ecosystem brand is now **AI Governance and AI Cybersecurity**.
+The primary customer message is **AI Governance and AI Compliance**.
+Cybersecurity remains part of the ecosystem, rather than replacing compliance
+in the lead positioning. Explain each product link's purpose and what opens;
+keep the radiological survey demonstration as a concrete workflow proof point,
+not the sole identity of the broader ecosystem.
 Operational entry pages should lead to working workflows in those pillars;
 theoretical breadth, invention counts and local-only previews do not belong
 in the primary production experience. Preserve commercial inventory and
 critical links, modals, data and routes while retiring isolated informational
 page implementations and keeping old bookmarks usable where practical.
 
-**Why:** The operator explicitly wants a smaller, distinct ecosystem rather
-than a growing collection of theory pages, without losing operational history.
+**Why:** The operator explicitly requested a pleasant, informative first-page
+ecosystem experience that forms a clear AI-governance and AI-compliance customer
+message, without losing working products or operational history.
 
 **How to apply:** Default landing and catalogue views to the focused
 governance/security workflows. Do not delete stored product or customer data
