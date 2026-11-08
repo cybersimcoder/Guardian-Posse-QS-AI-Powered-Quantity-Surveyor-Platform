@@ -278,3 +278,25 @@ No network, SSH, receipt access, private-key access or service restart occurs.
 ```sh
 node --test scripts/rtos-receipt-collector/cleanup-collector-keys.test.mjs
 ```
+
+## Read-only historical signing-format inspection
+
+`inspect-receipt-signing.mjs` is a self-contained function for separately
+approved local Mac execution, not a collector or remote command. Pin the
+previously observed host, account, exact file stamp, length and SHA256; changed
+bytes or an unfamiliar schema stop inspection. It opens only the scoped receipt
+and the standard public host-identity file, with no directory/key/sidecar search.
+Raw receipt contents remain local; only fixed classifications and counts return.
+
+The known harness format has HMAC-SHA-256 tags, not an asymmetric signature.
+The inspector tests those tags using only the public all-zero demo constant.
+Even all matching tags do not establish a trusted signer, independent execution,
+chain continuity, authenticated summary/header fields or WCET. Nonmatching tags
+do not prove tampering or use of a production key. No secret-key verification
+or detached-signature inspection is performed. Do not use a release-signing
+public key to pretend to verify these HMAC tags, and do not sign historical
+bytes now as a substitute for contemporaneous execution evidence.
+
+```sh
+node --test scripts/rtos-receipt-collector/inspect-receipt-signing.test.mjs
+```

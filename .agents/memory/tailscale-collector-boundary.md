@@ -140,3 +140,14 @@ workaround; this observation does not qualify other attributes or OS versions.
 comparison across the candidate copy, edit and publication. Stop if the native
 copy fails to retain it; never print the value. Distinguish content-only recovery
 copies from complete metadata backups, and keep unknown attributes fail-closed.
+
+Keep historical receipt inspection separate from retroactive signing.
+
+**Why:** Reproducing HMAC tags with a public demo key establishes neither an
+independent signer nor the authenticity of an execution. A package signature or
+a newly signed statement cannot retrospectively supply either property.
+
+**How to apply:** Inspect only explicitly scoped historical bytes. Report public
+demo-key matches as such; do not seek secret keys, infer a production key from a
+nonmatch, assume absent sidecars, or upgrade HMAC results to asymmetric signature
+verification, whole-document authentication or hardware timing qualification.
