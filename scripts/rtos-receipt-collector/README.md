@@ -259,15 +259,20 @@ Duplicates and ambiguous target rules stop without replacing the file.
 
 The function checks the Mac/account, file ownership/link/mode safety and uses a
 cooperative lock; do not run another key editor concurrently. macOS ACL/extended
-attribute inspectors run with a clean bounded environment. Custom ACLs or file
-xattrs stop the operation rather than silently losing security metadata during
-replacement. Inspectors are stubbed in Linux fixtures, not Mac-qualified.
+attribute inspectors run with a clean bounded environment. Custom ACLs or
+unknown xattrs stop the operation. The known `com.apple.provenance` attribute is
+allowed only with native macOS `cp -c -p -n` into a private staging directory and
+local byte-for-byte attribute comparison before/after editing, before publication,
+and after publication. Native copying alone is never assumed to preserve it.
+Values remain on the Mac and are never reported. Inspectors/copy behavior are
+stubbed in Linux fixtures, not Mac-qualified.
 
 A complete private-mode local backup is fsynced before atomic replacement, and
 the replacement preserves owner/group/mode. An observed concurrent change stops
 publication. Noncooperating writers cannot be fully serialized by this lock.
 Existing/stale locks require review, never automatic deletion. A post-commit
 failure explicitly reports `cleanupCommitted`; never restore a backup blindly.
+The backup retains original file contents only, not a complete metadata snapshot.
 No network, SSH, receipt access, private-key access or service restart occurs.
 
 ```sh

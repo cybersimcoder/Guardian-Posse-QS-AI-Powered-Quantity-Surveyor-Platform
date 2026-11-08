@@ -5,7 +5,7 @@ export function cleanupCollectorKeys(c) {
   let original, temporary, backup, lockHeld = false, committed = false, backupComplete = false;
   const dir = c.home + "/.ssh", keyFile = dir + "/authorized_keys";
   const lock = dir + "/.gp-collector-cleanup.lock";
-  let tempPath, backupPath;
+  let tempPath, backupPath, stageDir;
   let report, failure;
   const stamp = s => [s.dev, s.ino, s.size, s.mtimeNs, s.ctimeNs].map(String).join(":");
   const hash = b => crypto.createHash("sha256").update(b).digest("hex");
@@ -58,11 +58,20 @@ export function cleanupCollectorKeys(c) {
     if (!before.isFile() || before.nlink !== 1n || before.uid !== BigInt(process.getuid()) ||
         (before.mode & 0o7022n) !== 0n || before.size > 1048576n) throw Error("unsafe_authorized_keys");
     // Atomic replacement must not silently discard custom macOS access metadata.
-    const inspectOptions = { maxBuffer: 16384, timeout: 5000, env: { PATH: "/usr/bin:/bin", LC_ALL: "C" } };
+    const inspectOptions = { maxBuffer: 65536, timeout: 5000, stdio: "pipe", env: { PATH: "/usr/bin:/bin", LC_ALL: "C" } };
     const acl = execFileSync("/bin/ls", ["-lde", dir, keyFile], inspectOptions).toString();
     if (/^\s*\d+:/m.test(acl)) throw Error("custom_acl_requires_manual_review");
-    if (execFileSync("/usr/bin/xattr", [keyFile], inspectOptions).toString().trim())
-      throw Error("extended_attributes_require_manual_review");
+    const attributes = file => {
+      const names = execFileSync("/usr/bin/xattr", [file], inspectOptions).toString().trim().split(/\r?\n/).filter(Boolean).sort();
+      if (names.some(name => name !== "com.apple.provenance"))
+        throw Error("extended_attributes_require_manual_review");
+      return JSON.stringify(names.map(name => {
+        const hex = execFileSync("/usr/bin/xattr", ["-px", name, file], inspectOptions).toString().replace(/\s/g, "");
+        if (!/^(?:[a-fA-F0-9]{2})*$/.test(hex)) throw Error("protected_attribute_read_failed");
+        return [name, hex.toLowerCase()];
+      }));
+    };
+    const originalAttributes = attributes(keyFile);
     const old = read(original, before.size);
     if (stamp(fs.fstatSync(original, { bigint: true })) !== stamp(before) ||
         stamp(fs.lstatSync(keyFile, { bigint: true })) !== stamp(before))
@@ -87,12 +96,36 @@ export function cleanupCollectorKeys(c) {
     }
     const filtered = Buffer.from(kept.join(""), "latin1");
     const id = Date.now() + "-" + crypto.randomBytes(6).toString("hex");
-    tempPath = dir + "/.authorized_keys.gp-cleanup-" + id;
-    temporary = fs.openSync(tempPath, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600);
-    fs.writeFileSync(temporary, filtered);
-    fs.fchownSync(temporary, Number(before.uid), Number(before.gid));
-    fs.fchmodSync(temporary, Number(before.mode & 0o777n));
+    stageDir = fs.mkdtempSync(dir + "/.gp-collector-cleanup-stage-"); fs.chmodSync(stageDir, 0o700);
+    tempPath = stageDir + "/candidate";
+    if (originalAttributes !== "[]") {
+      try { execFileSync("/bin/cp", ["-c", "-p", "-n", keyFile, tempPath], inspectOptions); }
+      catch { throw Error("native_metadata_copy_failed"); }
+      temporary = fs.openSync(tempPath, fs.constants.O_RDWR | fs.constants.O_NOFOLLOW);
+      const copied = fs.fstatSync(temporary, { bigint: true });
+      if (!copied.isFile() || copied.nlink !== 1n || copied.size !== before.size ||
+          copied.uid !== before.uid || copied.gid !== before.gid ||
+          (copied.mode & 0o777n) !== (before.mode & 0o777n) ||
+          hash(read(temporary, copied.size)) !== hash(old) || attributes(tempPath) !== originalAttributes)
+        throw Error("protected_metadata_not_preserved_in_copy");
+    } else {
+      temporary = fs.openSync(tempPath, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600);
+    }
+    // The copy may contain old data; write positionally, then remove its tail.
+    let written = 0;
+    while (written < filtered.length) {
+      const count = fs.writeSync(temporary, filtered, written, filtered.length - written, written);
+      if (!count) throw Error("candidate_write_incomplete");
+      written += count;
+    }
+    fs.ftruncateSync(temporary, filtered.length);
+    if (originalAttributes === "[]") {
+      fs.fchownSync(temporary, Number(before.uid), Number(before.gid));
+      fs.fchmodSync(temporary, Number(before.mode & 0o777n));
+    }
     fs.fsyncSync(temporary);
+    if (attributes(tempPath) !== originalAttributes)
+      throw Error("protected_metadata_changed_in_candidate");
     backupPath = keyFile + ".gp-collector-backup-" + id;
     backup = fs.openSync(backupPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600);
     fs.writeFileSync(backup, old); fs.fchmodSync(backup, 0o600); fs.fsyncSync(backup); backupComplete = true;
@@ -100,18 +133,19 @@ export function cleanupCollectorKeys(c) {
     if (currentDir.dev !== directory.dev || currentDir.ino !== directory.ino ||
         stamp(fs.lstatSync(keyFile, { bigint: true })) !== stamp(before) ||
         stamp(fs.fstatSync(original, { bigint: true })) !== stamp(before) ||
-        hash(read(original, before.size)) !== hash(old))
+        hash(read(original, before.size)) !== hash(old) || attributes(keyFile) !== originalAttributes)
       throw Error("authorized_keys_changed_before_replacement");
     fs.renameSync(tempPath, keyFile); committed = true; tempPath = undefined;
     const saved = fs.lstatSync(keyFile, { bigint: true }), replacement = fs.fstatSync(temporary, { bigint: true });
     if (saved.dev !== replacement.dev || saved.ino !== replacement.ino ||
         saved.uid !== before.uid || saved.gid !== before.gid ||
         (saved.mode & 0o777n) !== (before.mode & 0o777n) ||
-        hash(read(temporary, saved.size)) !== hash(filtered))
+        hash(read(temporary, saved.size)) !== hash(filtered) || attributes(keyFile) !== originalAttributes)
       throw Error("replacement_changed_review_backup");
     report = { cleaned: true, removedEntries: removed,
       removedPerCollectorKey: counts, otherEntryBytesPreserved: true,
       ownerGroupAndModePreserved: true, backupFile: backupPath, backupComplete,
+      protectedAttributesPreserved: true, attributeValuesDisclosed: false, backupIsContentOnly: true,
       receiptContentsRead: false, sshAttempted: false, servicesRestarted: false };
   } catch (error) {
     failure = { stopped: true,
@@ -121,7 +155,8 @@ export function cleanupCollectorKeys(c) {
   } finally {
     try {
       for (const fd of [original, temporary, backup]) if (fd !== undefined) fs.closeSync(fd);
-      if (tempPath && temporary !== undefined) fs.unlinkSync(tempPath);
+      if (tempPath && stageDir && fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
+      if (stageDir) fs.rmdirSync(stageDir);
       if (lockHeld) fs.rmdirSync(lock);
     } catch {
       failure = failure || { stopped: true, error: "local_handle_cleanup_failed",

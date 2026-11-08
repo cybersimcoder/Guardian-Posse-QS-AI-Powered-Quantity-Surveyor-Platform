@@ -21,8 +21,8 @@ async function fixture(fn) {
     const c = { account: os.userInfo().username, home: root, hostFingerprint, keyBlobs: keys };
     const source = cleanupCollectorKeys.toString().replace('process.platform !== "darwin"', 'false')
       .replace('/etc/ssh/ssh_host_ed25519_key.pub', hostFile);
-    const run = async ({ acl = '', attrs = '', prelude = '' } = {}) => {
-      const stub = `require("node:child_process").execFileSync=(p,a,o)=>{if(o.env?.LC_ALL!=="C"||Object.keys(o.env).length!==2)throw Error("unclean_inspection_environment");if(p==="/bin/ls")return Buffer.from(${JSON.stringify(acl)});if(p==="/usr/bin/xattr")return Buffer.from(${JSON.stringify(attrs)});throw Error("unexpected_external_command")};`;
+    const run = async ({ acl = '', attrs = '', prelude = '', clonePreserves = true, changedAfterWrite = false } = {}) => {
+      const stub = `const mockFs=require("node:fs"),mockAttrs=new Map([[${JSON.stringify(keyFile)},${JSON.stringify(attrs)}]]);let copiedCandidate;require("node:child_process").execFileSync=(p,a,o)=>{if(o.env?.LC_ALL!=="C"||Object.keys(o.env).length!==2||o.stdio!=="pipe")throw Error("unclean_inspection_environment");if(p==="/bin/ls")return Buffer.from(${JSON.stringify(acl)});if(p==="/bin/cp"){mockFs.copyFileSync(a[3],a[4],mockFs.constants.COPYFILE_EXCL);mockFs.chmodSync(a[4],mockFs.statSync(a[3]).mode&0o777);copiedCandidate=a[4];mockAttrs.set(a[4],${clonePreserves}?(mockAttrs.get(a[3])||""):"");return Buffer.alloc(0)}if(p==="/usr/bin/xattr"){if(a[0]==="-px")return Buffer.from(${changedAfterWrite}&&a[2]===copiedCandidate&&mockFs.statSync(a[2]).size!==mockFs.statSync(${JSON.stringify(keyFile)}).size?"aabb":"01020304");return Buffer.from(mockAttrs.get(a[0])||"")}throw Error("unexpected_external_command")};`;
       return exec(process.execPath, ['--input-type=commonjs', '-e',
         `${stub}${prelude}(${source})(${JSON.stringify(c)});`], { env: { ...process.env, HOME: root } })
         .then(r => ({ code: 0, ...r }), e => ({ code: e.code, stdout: e.stdout, stderr: e.stderr }));
@@ -124,4 +124,42 @@ test('post-commit verification failure reports replacement truthfully and preser
   assert.equal(await fs.readFile(report.backupFile, 'utf8'), old);
   assert.equal(await fs.readFile(keyFile, 'utf8'), other);
   assert.equal(r.stdout, '');
+}));
+test('provenance is compared locally across a metadata-preserving copy and edit', () => fixture(async ({ keyFile, run }) => {
+  const other = 'ssh-ed25519 b3RoZXI= keep-me\n';
+  const old = collector(keys[0]) + collector(keys[1]) + other;
+  await fs.writeFile(keyFile, old, { mode: 0o600 });
+  const r = await run({ attrs: 'com.apple.provenance\n' });
+  assert.equal(r.code, 0, r.stderr);
+  const report = JSON.parse(r.stdout);
+  assert.equal(report.removedEntries, 2);
+  assert.equal(report.protectedAttributesPreserved, true);
+  assert.equal(report.attributeValuesDisclosed, false);
+  assert.equal(report.backupIsContentOnly, true);
+  assert.equal(await fs.readFile(keyFile, 'utf8'), other);
+  assert.equal(await fs.readFile(report.backupFile, 'utf8'), old);
+  assert.doesNotMatch(r.stdout + r.stderr, /01020304/);
+}));
+test('a copy that loses provenance stops before replacing the source', () => fixture(async ({ keyFile, root, run }) => {
+  const old = collector(keys[0]) + collector(keys[1]);
+  await fs.writeFile(keyFile, old, { mode: 0o600 });
+  const r = await run({ attrs: 'com.apple.provenance\n', clonePreserves: false });
+  assert.notEqual(r.code, 0);
+  const report = JSON.parse(r.stderr);
+  assert.equal(report.cleanupCommitted, false);
+  assert.equal(report.backupComplete, false);
+  assert.match(report.error, /protected_metadata_not_preserved_in_copy/);
+  assert.equal(await fs.readFile(keyFile, 'utf8'), old);
+  assert.deepEqual(await fs.readdir(`${root}/.ssh`), ['authorized_keys']);
+}));
+test('provenance changing while editing the copy stops before replacing the source', () => fixture(async ({ keyFile, run }) => {
+  const old = collector(keys[0]) + collector(keys[1]);
+  await fs.writeFile(keyFile, old, { mode: 0o600 });
+  const r = await run({ attrs: 'com.apple.provenance\n', changedAfterWrite: true });
+  assert.notEqual(r.code, 0);
+  const report = JSON.parse(r.stderr);
+  assert.equal(report.cleanupCommitted, false);
+  assert.equal(report.error, 'protected_metadata_changed_in_candidate');
+  assert.equal(await fs.readFile(keyFile, 'utf8'), old);
+  assert.doesNotMatch(r.stdout + r.stderr, /01020304|aabb/);
 }));

@@ -125,3 +125,14 @@ extended attributes, and a cooperative lock cannot exclude every other editor.
 preserve owner/group/mode, and refuse custom access metadata unless it is
 explicitly preserved. Detect observed concurrent changes, require key editors
 to be quiescent, and distinguish a post-commit error from an untouched file.
+
+Mac-created key files can carry `com.apple.provenance`; do not delete it merely
+to pass a cleanup preflight.
+
+**Why:** Blanket attribute rejection can block cleanup, but assuming that native
+copy tools preserve protected metadata would weaken the same safety boundary.
+
+**How to apply:** Allow only explicitly recognized metadata with local exact-value
+comparison across the candidate copy, edit and publication. Stop if the native
+copy fails to retain it; never print the value. Distinguish content-only recovery
+copies from complete metadata backups, and keep unknown attributes fail-closed.
