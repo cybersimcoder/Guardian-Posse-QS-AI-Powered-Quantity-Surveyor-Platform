@@ -36,3 +36,16 @@ BUILT badges.
 **How to apply:** Keep this classification associated with the custom application
 development offering. The requested marketing classification does not establish
 an independently verified business registration or certification.
+
+Prioritize one complete, independently testable nuclear-customer workflow over
+showcasing the technology catalogue: operational data → AI-assisted analysis →
+cryptographic verification → an audit-ready deliverable.
+
+**Why:** The operator reported feedback that the site communicates technical
+ambition without clear direction or benchmarks, and named this workflow as the
+next milestone.
+
+**How to apply:** Lead branding with the customer outcome and a bounded workflow.
+Define an agreed reference dataset, review criteria and measurable benchmarks;
+distinguish measured results from targets. Cryptographic integrity verification
+does not establish analytical accuracy, regulatory acceptance or certification.
