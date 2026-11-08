@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "2bbab9330b0cd2e9146777eb03ff4a82499c610a",
+  "workspaceCommit": "7d52d99d9a44adf00c8589905401a1e99e875d34",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "46349986a17e073c52d3b3d59c9434b8917940fceda30d31513028d901f25d08",
+  "inventorySha256": "527e3d9ace7c5f486e1f030e65b82041af37f95a6eb43b28208c3839fbb504b0",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -45407,8 +45407,8 @@
     {
       "path": "scripts/offline/build-gp-rtos-mac-candidate.sh",
       "mode": "100644",
-      "bytes": 3191,
-      "sha256": "d3524c33b19695c9cc6b69f237f1c0c5d7efdf86eaccd0094d0bc4861361af53"
+      "bytes": 3447,
+      "sha256": "363210df919a5f11f1ebc50c7e21c7acb9440c43585abb75e17defd6dc6abe6e"
     },
     {
       "path": "scripts/offline/build-hub-governance-monitor.mjs",
@@ -47241,6 +47241,12 @@
       "sha256": "44abcc4042cce01d8d977c08abe14688a46e543c2b2f34a1d12e781d702b179c"
     },
     {
+      "path": "scripts/offline/test-gp-rtos-mac-fresh-build.py",
+      "mode": "100644",
+      "bytes": 4707,
+      "sha256": "23047b82776625bdd7fd33dbb6262d101d0a83841ce57914f3695475c4f6f24f"
+    },
+    {
       "path": "scripts/offline/test-gp-rtos-mac-hub-bridge.mjs",
       "mode": "100644",
       "bytes": 18867,
@@ -47843,8 +47849,8 @@
     {
       "path": "scripts/offline/test-native-capability-source.sh",
       "mode": "100644",
-      "bytes": 1457,
-      "sha256": "9c5361c965ceddc4134da5f9c36a29e1c10b3d74fe5d4aa18baf0218847ee696"
+      "bytes": 1513,
+      "sha256": "8b5a5675e9594f987837561a586a55efbf917a53c8a78b69ac444332bf2c9427"
     },
     {
       "path": "scripts/offline/test-network-address.sh",
@@ -49754,5 +49760,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "107465b4e943ce97117a353f3ac950426faf5a19",
-  "changeScope": "Merged master source candidate, installation safeguards and dedicated production relay read protocol"
+  "changeScope": "Scoped Mac fresh-source-build fix and regression gate; no native execution or release acceptance"
 }
