@@ -730,6 +730,79 @@ The builder uses the selected Mac SDK and isolated archived source, not the
 working Hub tree. Keep its original manifest as build evidence. A successful
 build has not produced a trusted release.
 
+#### Single invocation after explicit directory/build/self-test approval
+
+This pin-specific command is only for the separately authorized evaluation
+described above. Run once, in one Mac Terminal. It creates only the three approved
+directories if missing, refuses symlinks/unsafe existing directories, never
+chmods an existing path, and stops if the candidate output is occupied.
+The existing `GuardianPosse` parent must already be safe; missing ancestors
+outside the three approved directories are not implicitly created.
+The builder compiles and runs its unsigned synthetic `--once` self-test.
+It is not a production job, signing step or installation.
+
+```sh
+/usr/bin/env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/bash <<'GP_RTOS_APPROVED_BUILD'
+set -euo pipefail
+umask 077
+export LC_ALL=C
+[[ "$(/usr/bin/uname -s)" = Darwin && "$(/usr/bin/uname -m)" = arm64 ]] ||
+  { printf '%s\n' 'STOP: native ARM64 macOS required.' >&2; exit 1; }
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+export GIT_NO_REPLACE_OBJECTS=1 GIT_OPTIONAL_LOCKS=0
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null
+export GIT_CONFIG_KEY_1=core.fsmonitor GIT_CONFIG_VALUE_1=false
+pin="7d52d99d9a44adf00c8589905401a1e99e875d34"
+root="$HOME/GP-RTOS-Native-Source-Review-7d52d99d9a44"
+output="$HOME/Library/Application Support/GuardianPosse/GP_RTOS/builds/candidate-7d52d99d9a44"
+/bin/bash "$root/scripts/offline/verify-mac-hub-source-pin.sh" "$root" "$pin"
+/usr/bin/python3 -I -S -B <<'GP_RTOS_APPROVED_DIRECTORIES'
+import os, stat
+from pathlib import Path
+home = Path.home()
+base = home / "Library/Application Support/GuardianPosse/GP_RTOS"
+directories = (base, base / "builds", base / "packages")
+output = base / "builds/candidate-7d52d99d9a44"
+def stop():
+    raise SystemExit("STOP: directory safety or new-output check failed; no permission repair authorized.")
+for ancestor in reversed((base.parent, *base.parent.parents)):
+    try:
+        info = ancestor.lstat()
+    except OSError:
+        stop()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid not in (0, os.getuid()) or info.st_mode & 0o022:
+        stop()
+if os.path.lexists(output):
+    stop()
+missing = []
+for directory in directories:
+    if os.path.lexists(directory):
+        info = directory.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
+            stop()
+        if not os.access(directory, os.W_OK | os.X_OK):
+            stop()
+    else:
+        missing.append(directory)
+for directory in missing:
+    directory.mkdir(mode=0o700)
+    print("CREATED_PRIVATE_DIRECTORY:", directory)
+print("APPROVED_DIRECTORY_PREREQUISITES_VERIFIED")
+GP_RTOS_APPROVED_DIRECTORIES
+TMPDIR=/tmp/ /bin/bash "$root/scripts/offline/build-gp-rtos-mac-candidate.sh" \
+  --expected-commit "$pin" --output "$output"
+printf '\n%s\n' 'UNSIGNED_CANDIDATE_BUILD_RETURNED_SUCCESS — NOT_READY; no installation or enrollment.'
+/bin/cat "$output/candidate-manifest.txt"
+GP_RTOS_APPROVED_BUILD
+```
+
+On error, leave created directories and any candidate intact and report the
+Terminal output. Do not rerun, delete, repair permissions or start the candidate.
+Even on success, ignore the builder's legacy suggestion to edit the build
+manifest: preserve that original evidence; the packager writes a separate
+post-signing manifest.
+
 Only the authorized release signer may sign this executable using the existing
 approved Developer ID identity:
 
