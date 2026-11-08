@@ -9,6 +9,42 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Verify an existing synthetic evidence packet and return an HTTP attachment without persistence
+ */
+export const exportOfficeGovernanceEvidenceBodyBundleJsonMax = 131072;
+
+
+
+export const ExportOfficeGovernanceEvidenceBody = zod.object({
+  "bundleJson": zod.string().max(exportOfficeGovernanceEvidenceBodyBundleJsonMax),
+  "receiptIndex": zod.enum(['0', '1', '2']).optional()
+})
+
+export const ExportOfficeGovernanceEvidenceResponse = zod.object({
+  "schema": zod.string(),
+  "runId": zod.string(),
+  "createdAt": zod.string(),
+  "mode": zod.string(),
+  "publicKeySpkiBase64": zod.string(),
+  "keyFingerprint": zod.string(),
+  "signingTrust": zod.string(),
+  "executionScope": zod.string(),
+  "receipts": zod.array(zod.object({
+  "caseId": zod.enum(['allowed', 'denied', 'expired']),
+  "decision": zod.enum(['allowed', 'denied', 'expired']),
+  "reason": zod.string(),
+  "resourceId": zod.string(),
+  "bytesRead": zod.int(),
+  "gateOpenCalls": zod.int(),
+  "payloadJson": zod.string(),
+  "signatureBase64": zod.string(),
+  "receiptHash": zod.string(),
+  "predecessorHash": zod.string()
+}))
+})
+
+
+/**
  * @summary Run three fixed synthetic file-access cases; no customer files or production authority
  */
 export const RunOfficeGovernanceDemoResponse = zod.object({

@@ -36,7 +36,7 @@ export function retainCommittedTimingObservation(event: LandingTelemetryEvent) {
 export function observePublicBoundary(method: string, path: string, status: number): void {
   if (!["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"].includes(method) ||
       !Number.isInteger(status) || status < 200 || status > 599) return;
-  const clean = path.replace(/^\/api(?=\/)/, "");
+  const clean = path.split(/[?#]/, 1)[0].replace(/^\/(?:api-server\/)?api(?=\/)/, "");
   if (!/^\/(?:auth|agentic|desktop\/agent|pi-telemetry|guardian-governor|enclave)(?:\/|$)/.test(clean)) return;
   // Health and our publication requests cannot manufacture security activity.
   if (/(?:^|\/)(?:health|healthz|status|heartbeat-status)(?:\/|$)/.test(clean)) return;
@@ -49,6 +49,18 @@ export function observePublicBoundary(method: string, path: string, status: numb
     decision: `HTTP ${status}`,
     receipt: "Process observation retained in this live window",
     assurance: "Observed HTTP response, not an attack verdict or proof of device identity",
+  });
+}
+
+/** Completed scripted fixture operations, explicitly NOT production authority. */
+export function observePublicOfficeOutcome(outcome: string): void {
+  if (!["allowed", "denied", "expired"].includes(outcome)) return;
+  append({
+    kind: "governance", label: `Synthetic office file request ${outcome}`,
+    policy: "Demo-only task, resource and approval-window gate",
+    decision: outcome.toUpperCase(),
+    receipt: "Ed25519-signed demo outcome created",
+    assurance: "Actual synthetic-file gate outcome; ephemeral demo key, not a production Governor ledger receipt or device identity",
   });
 }
 
@@ -102,7 +114,7 @@ export function landingTelemetrySnapshot(now = new Date(), published?: LandingTe
     ["cybersecurity", "Cybersecurity signals",
       "Allowlisted API-boundary response observations; no network packet contents or attack attribution"],
     ["governance", "AI governance & compliance evidence",
-      "Post-commit Governor receipt observations; no customer payloads, certification or inferred compliance"],
+      "Committed Governor receipts and explicitly labeled synthetic office outcomes; no customer payloads or inferred compliance"],
     ["rtos", "Bounded RTOS receipt scope",
       "Task-context receipts and admitted signed timing reports; each event states its scope. No inferred WCET or hardware-clock qualification"],
   ] as const;

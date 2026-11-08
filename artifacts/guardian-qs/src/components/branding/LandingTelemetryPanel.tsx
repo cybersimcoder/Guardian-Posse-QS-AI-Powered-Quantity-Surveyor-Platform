@@ -96,6 +96,12 @@ export function LandingTelemetryPanel() {
           {linkCopy.label}
         </div>
       </header>
+      <div className="border-b border-[#00E5FF]/15 px-4 py-3 text-xs text-slate-300 sm:px-5">
+        <a className="font-semibold text-[#7cf0ff] underline" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/office-governance-demo`}>
+          Run the governed office test
+        </a>
+        {" "}to publish real allowed, denied and expired synthetic-file outcomes here. This panel shows this environment's API observations—not a Mac/Pi fleet connection. RTOS stays empty until an actual qualifying receipt arrives.
+      </div>
 
       {link === "offline" && (
         <div data-testid="telemetry-error" className="flex flex-wrap items-center justify-between gap-3 border-b border-red-400/25 bg-red-950/30 px-4 py-2.5 text-xs text-red-100 sm:px-5">

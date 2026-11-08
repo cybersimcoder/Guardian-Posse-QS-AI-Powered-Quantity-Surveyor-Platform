@@ -8,6 +8,7 @@ vi.mock("@workspace/api-client-react", () => ({
   useRunOfficeGovernanceDemo: () => ({ mutateAsync: mocks.run, isPending: false }),
 }));
 vi.mock("@/lib/office-demo-verifier", () => ({ verifyOfficeDemoRun: (...args: unknown[]) => mocks.verify(...args) }));
+vi.mock("@/lib/api", () => ({ getApiBase: () => "/api-server" }));
 const storageKey = "gp.office-governance-demo.last-run.v1";
 const packet = {
   schema: "gp.office-demo.run.v1", runId: "component-test-only", createdAt: "2026-11-08T00:00:00Z",
@@ -72,19 +73,25 @@ describe("office demonstration presentation and state", () => {
     expect(sessionStorage.getItem(storageKey)).toBeNull();
   });
   it("downloads the complete evidence and individual receipts", async () => {
-    const create = vi.fn(() => "blob:office-test");
-    const oldCreate = URL.createObjectURL;
-    const oldRevoke = URL.revokeObjectURL;
-    URL.createObjectURL = create; URL.revokeObjectURL = vi.fn();
-    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const requests: { action: string; body: FormData; attached: boolean; target: string }[] = [];
+    const submit = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(function(this: HTMLFormElement) {
+      requests.push({ action: this.action, body: new FormData(this), attached: document.body.contains(this), target: this.target });
+    });
     try {
       render(<OfficeGovernanceDemo />);
       fireEvent.click(screen.getByTestId("button-run-demo"));
       await screen.findByTestId("card-receipt-allowed");
       fireEvent.click(screen.getByTestId("button-download-bundle"));
       fireEvent.click(screen.getByTestId("button-download-0"));
-      expect(create).toHaveBeenCalledTimes(2);
-      expect(click).toHaveBeenCalledTimes(2);
-    } finally { click.mockRestore(); URL.createObjectURL = oldCreate; URL.revokeObjectURL = oldRevoke; }
+      expect(requests).toHaveLength(2);
+      expect(requests.every(r => r.attached && r.target === "_blank")).toBe(true);
+      expect(requests[0].action).toContain("/api-server/api/public/office-governance-demo/download");
+      expect(JSON.parse(String(requests[0].body.get("bundleJson")))).toEqual(packet);
+      expect(requests[1].body.get("receiptIndex")).toBe("0");
+      expect(screen.getByRole("textbox", { name: "Complete evidence JSON", hidden: true })).toBeTruthy();
+    } finally {
+      submit.mockRestore();
+      document.querySelectorAll('form[action$="/office-governance-demo/download"]').forEach(form => form.remove());
+    }
   });
 });

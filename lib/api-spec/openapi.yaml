@@ -48,6 +48,24 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /public/office-governance-demo/download:
+    post:
+      operationId: exportOfficeGovernanceEvidence
+      security: []
+      summary: Verify an existing synthetic evidence packet and return an HTTP attachment without persistence
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { $ref: "#/components/schemas/OfficeGovernanceEvidenceExport" }
+      responses:
+        "200":
+          description: JSON attachment preserving the signed packet and verification context
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficeGovernanceDemoRun" }
+        "400":
+          description: Malformed or unverifiable evidence packet
   /public/office-governance-demo:
     post:
       operationId: runOfficeGovernanceDemo
@@ -6059,6 +6077,13 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    OfficeGovernanceEvidenceExport:
+      type: object
+      additionalProperties: false
+      required: [bundleJson]
+      properties:
+        bundleJson: { type: string, maxLength: 131072 }
+        receiptIndex: { type: string, enum: ["0", "1", "2"] }
     OfficeGovernanceDemoReceipt:
       type: object
       required: [caseId, decision, reason, resourceId, bytesRead, gateOpenCalls, payloadJson, signatureBase64, receiptHash, predecessorHash]

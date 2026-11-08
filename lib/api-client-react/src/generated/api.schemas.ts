@@ -5,6 +5,21 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type OfficeGovernanceEvidenceExportReceiptIndex = typeof OfficeGovernanceEvidenceExportReceiptIndex[keyof typeof OfficeGovernanceEvidenceExportReceiptIndex];
+
+
+export const OfficeGovernanceEvidenceExportReceiptIndex = {
+  NUMBER_0: '0',
+  NUMBER_1: '1',
+  NUMBER_2: '2',
+} as const;
+
+export interface OfficeGovernanceEvidenceExport {
+  /** @maxLength 131072 */
+  bundleJson: string;
+  receiptIndex?: OfficeGovernanceEvidenceExportReceiptIndex;
+}
+
 export type OfficeGovernanceDemoReceiptCaseId = typeof OfficeGovernanceDemoReceiptCaseId[keyof typeof OfficeGovernanceDemoReceiptCaseId];
 
 

@@ -3406,3 +3406,17 @@ mtime_ms = 1794096262869
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a7314633-937f-4aeb-8e15-c031971494f7/ff855510-e793-4c0f-bb15-323e1a02fa98"
 storage_version_token = "1794096330026092"
 content_type = "text/html"
+
+[[outputs]]
+id = "mmNMkNHwO5ETqT7VEjRTW"
+uri = "file://generated-artifacts/office-feed-verification/office-demo-signed-evidence.json"
+type = "unspecified"
+title = "Verified office demo evidence"
+description = "Actual downloaded JSON for the allowed, denied and expired synthetic-file requests. All three Ed25519 signatures verified under this run's demo key; not production device identity."
+logical_id = "8929eb25-7bfa-4332-b8e5-d859848ec269"
+content_hash = "sha256:9740719f074b82f85f1ab70a46b1b9b204dca3f3a21575d7e921c3a7e5da6d4e"
+size = 7791
+mtime_ms = 1794103742877
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8929eb25-7bfa-4332-b8e5-d859848ec269/feb09208-439d-4a8c-98eb-e70bb06164b5"
+storage_version_token = "1794103778068680"
+content_type = "application/octet-stream"

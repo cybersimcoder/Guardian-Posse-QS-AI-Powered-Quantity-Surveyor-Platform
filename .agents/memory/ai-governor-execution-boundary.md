@@ -94,6 +94,18 @@ fallback. Do not expand unattended reads into remediation, policy activation,
 tool dispatch, installation or service changes. Preserve separately scoped
 native-action approvals without treating them as blanket automation approval.
 
+Evidence delivery is part of the demonstration's acceptance, not just evidence
+generation. A clicked download control is not proof that the user's browser saved
+a usable file.
+
+**Why:** The operator reported the office evidence download failing twice.
+
+**How to apply:** Check attachment headers, retrieve the exact exported bytes,
+and run the independent verifier against that saved file. Provide an accessible
+outside-preview delivery or copyable complete packet when iframe/browser saving
+is restricted. Describe server-side retrieval separately from an observed save
+on the operator's machine.
+
 The user prioritizes engineering-math AI Governor enforcement and wants GP
 connections to exchange useful data only when correctly connected and protected.
 

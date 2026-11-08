@@ -576,6 +576,8 @@ export * from './officeGovernanceDemoReceipt';
 export * from './officeGovernanceDemoReceiptCaseId';
 export * from './officeGovernanceDemoReceiptDecision';
 export * from './officeGovernanceDemoRun';
+export * from './officeGovernanceEvidenceExport';
+export * from './officeGovernanceEvidenceExportReceiptIndex';
 export * from './oTComplyReadObservationEnvelope';
 export * from './oTComplyReadObservationEnvelopeObservation';
 export * from './oTComplyReadObservationEnvelopeOutboundBoundary';

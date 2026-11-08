@@ -3,6 +3,7 @@ import { useRunOfficeGovernanceDemo } from "@workspace/api-client-react";
 import type { OfficeGovernanceDemoRun, OfficeGovernanceDemoReceipt } from "@workspace/api-client-react";
 import { ShieldCheck, ShieldX, Clock, Download, Play, RefreshCw, FileJson, AlertTriangle, CheckCircle2, XCircle, KeyRound, Factory, Building2 } from "lucide-react";
 import { verifyOfficeDemoRun, type RunVerification } from "@/lib/office-demo-verifier";
+import { downloadOfficeEvidence } from "@/lib/office-evidence-download";
 
 const STORAGE_KEY = "gp.office-governance-demo.last-run.v1";
 
@@ -35,14 +36,6 @@ function errorMessage(err: unknown): { text: string; rateLimited: boolean } {
   if (status === 429) return { text: "The demonstration service is busy or cooling down. Wait five seconds, then retry.", rateLimited: true };
   if (status) return { text: `The demonstration service returned HTTP ${status}. No result is shown.`, rateLimited: false };
   return { text: err instanceof Error ? err.message : "The demonstration could not be reached.", rateLimited: false };
-}
-
-function download(name: string, data: unknown) {
-  const blob = new Blob([typeof data === "string" ? data : JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function Mono({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -162,7 +155,7 @@ export default function OfficeGovernanceDemo() {
                   className="inline-flex items-center gap-2 rounded-md border border-primary/50 px-4 py-3 text-sm font-semibold text-primary hover:bg-primary/10 disabled:opacity-60">
                   <KeyRound className="h-4 w-4" /> {verifying ? "Verifying" : "Verify independently"}
                 </button>
-                <button onClick={() => download(`office-demo-${run.runId}.json`, run)} data-testid="button-download-run"
+                <button onClick={() => downloadOfficeEvidence(run)} data-testid="button-download-run"
                   className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-3 text-sm font-semibold text-slate-200 hover:border-primary/50">
                   <Download className="h-4 w-4" /> Complete JSON
                 </button>
@@ -248,10 +241,16 @@ export default function OfficeGovernanceDemo() {
               <div className="flex flex-wrap gap-2 mt-3">
                 <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/office-demo-verifier.mjs`} download="office-demo-verifier.mjs" data-testid="link-offline-verifier"
                   className="text-xs rounded border border-primary/50 px-2.5 py-1.5 text-primary hover:bg-primary/10 inline-flex items-center gap-1"><Download className="h-3 w-3" /> office-demo-verifier.mjs</a>
-                <button onClick={() => download(`office-demo-${run.runId}.json`, run)} data-testid="button-download-bundle"
+                <button onClick={() => downloadOfficeEvidence(run)} data-testid="button-download-bundle"
                   className="text-xs rounded border border-border px-2.5 py-1.5 text-slate-200 hover:border-primary/50 inline-flex items-center gap-1"><Download className="h-3 w-3" /> office-demo-{run.runId}.json</button>
               </div>
               <pre className="mt-3 rounded bg-background p-3 text-[0.7rem] font-mono whitespace-pre-wrap break-all text-slate-200" data-testid="text-offline-command">node office-demo-verifier.mjs office-demo-{run.runId}.json {run.keyFingerprint.replace(/^sha256:/i, "")}</pre>
+              <p className="mt-3 text-xs text-slate-300">Evidence downloads use an HTTP attachment in a new tab. If the preview or browser blocks saving, copy the complete JSON below and save it with the filename above.</p>
+              <details className="mt-3">
+                <summary className="cursor-pointer text-primary">Copyable complete evidence JSON</summary>
+                <textarea aria-label="Complete evidence JSON" readOnly value={JSON.stringify(run, null, 2)}
+                  onFocus={event => event.currentTarget.select()} className="mt-2 w-full h-48 bg-background border border-border rounded p-3 font-mono text-xs" />
+              </details>
             </div>
 
             {/* Receipts */}
@@ -291,7 +290,7 @@ export default function OfficeGovernanceDemo() {
                         className="text-xs rounded border border-border px-2.5 py-1.5 text-slate-200 hover:border-primary/50">
                         {openRaw === i ? "Hide signed payload" : "View signed payload"}
                       </button>
-                      <button onClick={() => download(`office-demo-${run.runId}-${i + 1}-${r.caseId}.json`, r)} data-testid={`button-download-${i}`}
+                      <button onClick={() => downloadOfficeEvidence(run, i)} data-testid={`button-download-${i}`}
                         className="text-xs rounded border border-border px-2.5 py-1.5 text-slate-200 hover:border-primary/50 inline-flex items-center gap-1">
                         <Download className="h-3 w-3" /> Receipt
                       </button>

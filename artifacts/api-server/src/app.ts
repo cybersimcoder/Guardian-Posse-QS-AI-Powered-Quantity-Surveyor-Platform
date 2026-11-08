@@ -31,8 +31,10 @@ import { getPiBundle, resetPiBundleCache } from "./routes/kojie-hub.js";
 import { guardianFabricManifest } from "./lib/guardianFabric.js";
 import { isAllowedCorsOrigin } from "./lib/corsOrigin.js";
 import { mountFullHubDelivery } from "./routes/full-hub-delivery.js";
+import { publicTelemetryBoundary } from "./middleware/publicTelemetryBoundary.js";
 
 const app: Express = express();
+app.use(publicTelemetryBoundary);
 
 // Public discovery is informational only. Trust is explicitly out-of-band;
 // this unsigned manifest must never be treated as a key bootstrap.

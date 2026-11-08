@@ -254,6 +254,7 @@ import type {
   ObserverRevisionPage,
   ObserverRevisionSource,
   OfficeGovernanceDemoRun,
+  OfficeGovernanceEvidenceExport,
   PentestPiAiReviewInput,
   PfDetail,
   PfFileInput,
@@ -353,6 +354,89 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getExportOfficeGovernanceEvidenceUrl = () => {
+
+
+
+
+  return `/api/public/office-governance-demo/download`
+}
+
+/**
+ * @summary Verify an existing synthetic evidence packet and return an HTTP attachment without persistence
+ */
+export const exportOfficeGovernanceEvidence = async (officeGovernanceEvidenceExport: OfficeGovernanceEvidenceExport, options?: Parameters<typeof customFetch>[1]): Promise<OfficeGovernanceDemoRun> => {
+    const formUrlEncoded = new URLSearchParams();
+formUrlEncoded.append(`bundleJson`, officeGovernanceEvidenceExport.bundleJson);
+if(officeGovernanceEvidenceExport.receiptIndex !== undefined) {
+ formUrlEncoded.append(`receiptIndex`, officeGovernanceEvidenceExport.receiptIndex);
+ }
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<OfficeGovernanceDemoRun>(getExportOfficeGovernanceEvidenceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...getHeaders(options?.headers) },
+    body: formUrlEncoded
+  }
+);}
+
+
+
+
+
+export const getExportOfficeGovernanceEvidenceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof exportOfficeGovernanceEvidence>>, TError,ExportOfficeGovernanceEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof exportOfficeGovernanceEvidence>>, TError,ExportOfficeGovernanceEvidenceMutationVariables, TContext> => {
+
+const mutationKey = ['exportOfficeGovernanceEvidence'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof exportOfficeGovernanceEvidence>>, ExportOfficeGovernanceEvidenceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  exportOfficeGovernanceEvidence(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExportOfficeGovernanceEvidenceMutationResult = NonNullable<Awaited<ReturnType<typeof exportOfficeGovernanceEvidence>>>
+    export type ExportOfficeGovernanceEvidenceMutationBody = BodyType<OfficeGovernanceEvidenceExport>
+    export type ExportOfficeGovernanceEvidenceMutationError = ErrorType<void>
+    export type ExportOfficeGovernanceEvidenceMutationVariables = {data: BodyType<OfficeGovernanceEvidenceExport>}
+
+    /**
+ * @summary Verify an existing synthetic evidence packet and return an HTTP attachment without persistence
+ */
+export const useExportOfficeGovernanceEvidence = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof exportOfficeGovernanceEvidence>>, TError,ExportOfficeGovernanceEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof exportOfficeGovernanceEvidence>>,
+        TError,
+        ExportOfficeGovernanceEvidenceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExportOfficeGovernanceEvidenceMutationOptions(options));
+    }
 
 export const getRunOfficeGovernanceDemoUrl = () => {
 
