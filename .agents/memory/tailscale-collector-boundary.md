@@ -131,6 +131,10 @@ to pass a cleanup preflight.
 
 **Why:** Blanket attribute rejection can block cleanup, but assuming that native
 copy tools preserve protected metadata would weaken the same safety boundary.
+Operator-side execution confirmed that a native-copy candidate can retain
+provenance through editing and atomic replacement when exact-value checks pass.
+Attribute deletion or a non-atomic in-place rewrite is therefore not the default
+workaround; this observation does not qualify other attributes or OS versions.
 
 **How to apply:** Allow only explicitly recognized metadata with local exact-value
 comparison across the candidate copy, edit and publication. Stop if the native
