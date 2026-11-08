@@ -146,6 +146,9 @@ Keep historical receipt inspection separate from retroactive signing.
 **Why:** Reproducing HMAC tags with a public demo key establishes neither an
 independent signer nor the authenticity of an execution. A package signature or
 a newly signed statement cannot retrospectively supply either property.
+Operator-local inspection of the previously observed historical Mac receipt
+matched every retained tag against the public demo key. This is an observed
+authenticity limitation, not evidence that the reported execution never occurred.
 
 **How to apply:** Inspect only explicitly scoped historical bytes. Report public
 demo-key matches as such; do not seek secret keys, infer a production key from a
