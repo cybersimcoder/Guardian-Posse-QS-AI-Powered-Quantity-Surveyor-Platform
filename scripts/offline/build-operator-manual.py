@@ -13,7 +13,13 @@ DAILY = "docs/offline-edition/DAILY_OPERATOR_SOP.md"
 PRESERVATION_PLAN = "docs/offline-edition/MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md"
 APPS = "scripts/offline/check-full-hub-links.mjs"
 LOGO = "artifacts/guardian-qs/public/guardian-posse-logo.png"
+RTOS_APPROVAL = "scripts/offline/collect-gp-rtos-mac-approval.py"
 OUT = ROOT / "generated-artifacts/guardian-posse-operator-manual"
+
+def approval_export_block():
+    return ("```sh\n/usr/bin/python3 -I -S -B <<'GP_RTOS_APPROVAL_EXPORT'\n"
+            + (ROOT / RTOS_APPROVAL).read_text()
+            + "GP_RTOS_APPROVAL_EXPORT\n```")
 
 
 def assemble():
@@ -41,6 +47,7 @@ def assemble():
         "{{SOURCE_STAGING_BLOCK}}": staging[0],
         "{{DAILY_OPERATIONS}}": daily,
         "{{HUB_APPLICATION_INVENTORY}}": inventory,
+        "{{RTOS_APPROVAL_EXPORT_BLOCK}}": approval_export_block(),
         "{{MAC_PRESERVATION_PLAN}}": re.sub(
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 1, 6) + " " + m[2],
@@ -157,7 +164,7 @@ def build():
     markdown = assemble()
     body, toc = render(markdown)
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
-    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, APPS, LOGO, "scripts/offline/build-operator-manual.py"]
+    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, APPS, LOGO, RTOS_APPROVAL, "scripts/offline/build-operator-manual.py"]
     hashes = [(p, hashlib.sha256((ROOT / p).read_bytes()).hexdigest()) for p in inputs]
     links = "".join(
         f'<a class="level-{level}" href="#{anchor}">{html.escape(title)}</a>'

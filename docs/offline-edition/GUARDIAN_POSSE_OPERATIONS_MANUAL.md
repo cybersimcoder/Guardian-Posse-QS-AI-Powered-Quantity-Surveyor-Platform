@@ -685,6 +685,34 @@ Keep the earlier seven-file timing-source stage unchanged. This handoff pins the
 canonical source, not the newer workspace worker bytes; do not overlay workspace
 files or attribute their tests to the pinned canonical revision.
 
+### One-command Mac approval-information export
+
+Run this information collector on the Mac to print a JSON approval packet in
+Terminal. No newly added script needs to be installed in the pinned checkout.
+It reads only the named source and directory metadata plus native tool-location
+queries. It never imports application code, compiles, executes the worker,
+creates directories, changes permissions, reads credential files, uploads, signs
+or grants approval. It prints no raw Git changes, native errors, remote URLs,
+environment files, serial numbers or private-key paths.
+
+The packet includes the source pin/tree, build-input status and index visibility,
+SDK/compiler locations, numeric operator UID, directory ownership/modes,
+available disk bytes, proposed new build output, bounded proposed actions and
+explicitly null release/commissioning references. Missing or failed observations
+remain MISSING/UNKNOWN; they are not repaired. A compiler location is not a
+compiler execution test. Local observations are unattested, and null references
+mean not provided to this collector, not proven absent from the machine.
+Human approval, approved signer pins and project authority cannot be inferred
+from filesystem inspection. The command does not test release signatures,
+node custody, a live approval issuer or receiver admission.
+
+{{RTOS_APPROVAL_EXPORT_BLOCK}}
+
+Paste the JSON output for review; do not treat printed command text as a result.
+No report file is created. Any future signing/configuration/private-key evidence
+stays with its authorized custodian. This packet is information for approval,
+not a production qualification or an execution ticket.
+
 ### Future build command — only after the recorded approvals
 
 Set `GP_RTOS_BUILD_ROOT` to a new direct child of the dedicated builds parent.

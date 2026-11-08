@@ -178,6 +178,18 @@ to broaden a repair to recursive permission changes.
 to harden directories does not extend to file modes; do not consume the API
 attempt merely to discover another metadata gate.
 
+For Mac approval handoffs, supply one self-contained, readable command collecting
+the currently knowable prerequisites together rather than issuing a sequence of
+partial diagnostic commands.
+
+**Why:** The operator explicitly requested one Mac command providing all required
+approval information after separate SDK, source and directory checks.
+
+**How to apply:** Consolidate scoped observations and outstanding references in
+one packet. External signer approvals, owner/project authority and custody
+references remain explicitly unknown unless separately supplied. Do not read
+credentials or treat a complete-looking packet as permission to execute.
+
 For direct Node execution of a package-manager CLI, distinguish the declared
 package symlink from the resolved executable and its protected parent chain.
 

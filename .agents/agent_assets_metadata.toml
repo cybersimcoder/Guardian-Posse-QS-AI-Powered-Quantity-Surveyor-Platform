@@ -2865,14 +2865,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Operator Manual — pinned RTOS source-transfer preparation"
-description = "Includes the verified canonical source pin, proposed isolated destination, copyable source-only staging command, and separate build/execution approval gates. No Mac staging has occurred."
+title = "Operator Manual — one-command Mac approval information"
+description = "Includes a self-contained read-only command that prints source, toolchain, directory and outstanding approval-reference information without installing anything or executing the worker."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:f15f016aecc8978383ce315b1e0c5968812289f8f24808c94c82c0e14f892eba"
-size = 548886
-mtime_ms = 1794099220232
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/feb7578c-4b50-4b61-b382-72b4273a9571"
-storage_version_token = "1794099254929765"
+content_hash = "sha256:d03f069daa8a6009c8a177500b130da0b50605f880093672b8b4c51fb42d6c61"
+size = 561183
+mtime_ms = 1794099806876
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/38d63717-d500-4b6e-aecc-2df762626e25"
+storage_version_token = "1794099851627382"
 content_type = "text/html"
 
 [[outputs]]
