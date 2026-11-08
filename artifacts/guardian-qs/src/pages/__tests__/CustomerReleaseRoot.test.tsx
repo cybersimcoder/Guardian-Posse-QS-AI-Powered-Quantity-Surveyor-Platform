@@ -25,7 +25,7 @@ describe("isolated customer root with mocked provider component", () => {
     ["VITE_CLERK_PUBLISHABLE_KEY", "pk_test_synthetic"],
     ["VITE_GP_CUSTOMER_ORIGIN", "http://customer.example"],
     ["VITE_GP_CUSTOMER_ORIGIN", "https://customer.example/path"],
-  ]) it(`refuses ${name} conflict without mounting authentication`, () => {
+  ] as const) it(`refuses ${name} conflict without mounting authentication`, () => {
     render(<CustomerReleaseRoot input={{ ...input, [name]: value }} origin={origin} />);
     expect(screen.getByRole("alert")).toBeTruthy();
     expect(mounted).not.toHaveBeenCalled();

@@ -6,7 +6,7 @@
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
   "workspaceCommit": "340536973482b99b998b432470659d614d51152d",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "70e23393b7fa954557d3f22f05cdf0de4d332c136f9c0aa5b913802277b13b03",
+  "inventorySha256": "98a1fc06b1c229c2d87fff44455c9bc8ce9a4070f7afe2615746ee3fc7b5763e",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -19001,8 +19001,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/CustomerReleaseRoot.test.tsx",
       "mode": "100644",
-      "bytes": 2383,
-      "sha256": "b4b1ce3b1c2a33f3becaec4f75922df7804bb13d5f8297e0488a86ff3550c13c"
+      "bytes": 2392,
+      "sha256": "3b78fbacbf9439e9c74ac2dd7d724cb88431f9c931ad772203e77ec5e1512c12"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/CustomerWorkspace.test.tsx",
