@@ -57,6 +57,15 @@ pilot choices, collection drafts or cached evidence into another scope.
 Treat Tailscale/SSH as transport only; connection availability does not verify
 receipt signatures, freshness, project ownership or RTOS timing qualification.
 
+The initial Tailscale/SSH RTOS receipt source is the existing MacBook Pro,
+not a Mac mini or Pi.
+
+**Why:** The operator explicitly selected the MacBook Pro for this connection.
+
+**How to apply:** Preserve its working native installation. Establish a bounded
+transport and receipt-reading scope before collection; tailnet API access is
+not SSH authority or proof of receiver network membership.
+
 Keep the evidence interface free of development banners and visible sign-in
 debug panels. Preserve actionable authentication errors and retry controls.
 
