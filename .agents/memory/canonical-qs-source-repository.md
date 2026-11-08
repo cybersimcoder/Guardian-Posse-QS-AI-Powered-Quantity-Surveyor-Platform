@@ -58,6 +58,17 @@ wait until metadata and checks belong to the new head. Never count old-head
 success, treat an unknown head as propagation delay, or retry an unexplained
 remote-ref change.
 
+Inspect both check runs and combined commit statuses before describing a PR as
+fully green. Keep source qualification and external deployment outcomes distinct.
+
+**Why:** All protected source check runs can succeed while a separate legacy
+Vercel commit status fails, leaving GitHub's mergeability state `unstable`.
+Check-run success alone does not establish deployment success.
+
+**How to apply:** Verify the live required-check contract and exact head, inspect
+the additional status, disclose any deployment failure, and respect the user's
+scoped merge permission. Never bypass protection or silently weaken a gate.
+
 For native field fixes, use a three-way review: the installed commit, its local
 edits, and the reviewed replacement. A byte difference from the replacement is
 not by itself a missing fix.
