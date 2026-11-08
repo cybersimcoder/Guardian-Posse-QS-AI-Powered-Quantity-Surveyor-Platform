@@ -12,13 +12,23 @@ recommendation to move the domain. A Vercel error response does not authorize a
 hosting migration.
 
 **How to apply:** Preserve Vercel website DNS and external Clerk ownership.
-The user requires working SSO rather than isolated account stores, and later
-requested returning the hosted Replit apps to Replit-account sign-in instead
-of continuing the Clerk satellite setup. No completed migration is implied.
-Preserve Vercel hosting and existing identity-owned data. Explicitly distinguish
-Replit-account OAuth from Replit-managed Clerk before any cutover.
+The user requires working SSO and, after explicit clarification, selected
+Replit-managed Clerk for hosted Replit apps rather than Replit-account OAuth
+or the separate Vercel Clerk instance. Preserve Vercel hosting and existing
+identity-owned data; do not continue satellite registration by default.
+Replit-managed Clerk has distinct development and production user stores;
+its users do not automatically share the external Vercel Clerk identity.
 Shared identity must not merge application ownership or weaken authorization;
 offline Hub access cannot depend on a live cloud login.
+
+**Why:** Confusing Replit-account login, Replit-managed Clerk and external
+Clerk led to incompatible live credentials in Preview. The user explicitly
+selected managed Clerk when these choices were explained.
+
+**How to apply:** Use the supported managed provisioning flow, not a new
+Clerk CLI application or manual key restoration. Managed development-key
+warnings are expected in Preview. Treat a rendered sign-in form separately
+from a completed user session, existing-record access, and production acceptance.
 
 Platform artifacts, including CRM, must not pass the managed Clerk proxy URL to development previews, even if that value is present in the Vite environment. Development loads Clerk directly; production continues to use the configured same-origin `/api/__clerk` proxy. Resolve the publishable key from the browser hostname so multi-domain builds receive the correct key.
 
