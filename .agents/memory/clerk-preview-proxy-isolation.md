@@ -40,6 +40,18 @@ checks. A temporary curl address override is diagnostic only, never an app
 configuration or certificate workaround. Do not rewrite already-correct DNS
 or remove CAA records that already permit Clerk's certificate issuers.
 
+External production Clerk credentials remain restricted to their configured
+domain; a working HTTPS endpoint does not authorize a Replit preview origin.
+
+**Why:** After certificate deployment, the Clerk browser script loaded with
+verified TLS, but the environment endpoint accepted guardianposse.ai and
+rejected the actual development preview origin with `origin_invalid`.
+
+**How to apply:** Distinguish certificate readiness from origin admission.
+Use matched development-instance credentials for Preview and matched
+production-instance credentials for the registered live domain. Never weaken
+origin checks or infer a successful human sign-in from an environment response.
+
 **Why:** The CRM session gate was reported stuck verifying again. An exchange
 timeout cannot help while the SDK has not yet supplied an identity and no
 exchange has started.
