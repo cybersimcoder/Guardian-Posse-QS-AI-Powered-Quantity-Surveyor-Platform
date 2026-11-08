@@ -113,3 +113,15 @@ coarse timestamps while changing inode or other pinned metadata.
 **How to apply:** Carry the confirmed full metadata stamp into renewed installer
 checks before appending a key, and bind new session scopes to the new collector
 address plus the independently confirmed original target node.
+
+Cleanup authority is the reviewed public-key identities, not a comment, hostname
+or substring occurring inside another key's command.
+
+**Why:** Removing collector access must preserve unrelated entries and their
+access controls. Atomic replacement can otherwise silently drop macOS ACLs or
+extended attributes, and a cooperative lock cannot exclude every other editor.
+
+**How to apply:** Match actual key fields, keep a protected local recovery copy,
+preserve owner/group/mode, and refuse custom access metadata unless it is
+explicitly preserved. Detect observed concurrent changes, require key editors
+to be quiescent, and distinguish a post-commit error from an untouched file.

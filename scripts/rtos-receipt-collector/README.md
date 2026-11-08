@@ -248,3 +248,28 @@ receipt authorization, collector session or key lifetime is renewed by this fix.
 ```sh
 node --test scripts/rtos-receipt-collector/receipt-metadata-diagnostic.test.mjs
 ```
+
+## Operator-reviewed collector-key cleanup
+
+`cleanup-collector-keys.mjs` exports a self-contained function for manual local
+Mac execution. It identifies only the two separately reviewed Ed25519 public-key
+blobs in actual key fields, never by comments or occurrences in command strings.
+Unrelated entries retain their exact bytes, including CRLF/non-UTF8 data.
+Duplicates and ambiguous target rules stop without replacing the file.
+
+The function checks the Mac/account, file ownership/link/mode safety and uses a
+cooperative lock; do not run another key editor concurrently. macOS ACL/extended
+attribute inspectors run with a clean bounded environment. Custom ACLs or file
+xattrs stop the operation rather than silently losing security metadata during
+replacement. Inspectors are stubbed in Linux fixtures, not Mac-qualified.
+
+A complete private-mode local backup is fsynced before atomic replacement, and
+the replacement preserves owner/group/mode. An observed concurrent change stops
+publication. Noncooperating writers cannot be fully serialized by this lock.
+Existing/stale locks require review, never automatic deletion. A post-commit
+failure explicitly reports `cleanupCommitted`; never restore a backup blindly.
+No network, SSH, receipt access, private-key access or service restart occurs.
+
+```sh
+node --test scripts/rtos-receipt-collector/cleanup-collector-keys.test.mjs
+```
