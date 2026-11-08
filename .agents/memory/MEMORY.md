@@ -156,3 +156,4 @@
 - [Filesystem-bound test fixtures](filesystem-bound-test-fixtures.md) — free-space guards and ancestor asset discovery make temporary-directory placement part of test isolation.
 - [Catalog wire qualification](scoped-catalog-wire-qualification.md) — exact-version server fixtures catch JSON framing, metadata type and libpq-isolation differences missed by mocks.
 - [Tailscale policy concurrency](tailscale-policy-concurrency.md) — retain provider-side conditional writes; a rejected weak ETag never justifies an unconditional policy replacement.
+- [Temporary Tailscale collector](tailscale-collector-boundary.md) — enrollment is not SSH authority; memory-only state, real credential pipes and a separate process lifetime bound the client.

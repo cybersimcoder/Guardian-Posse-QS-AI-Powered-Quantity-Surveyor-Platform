@@ -270,3 +270,29 @@ patch bytes, and changing its extension could not resolve that limitation.
 **How to apply:** Keep the private original intact, ask for credential-reviewed
 text via the Mac clipboard, and split large content into bounded parts if needed.
 Treat partial or redacted text as review material, not exact native-source proof.
+
+## Host-key diagnostic failures are not absence
+
+Do not use a failed prerequisite command to conclude that a host-key file is
+missing. Avoid assuming GNU executable locations on macOS.
+
+**Why:** A pasted check invoked the nonexistent `/usr/bin/test` on the Mac and
+then incorrectly printed that all private host keys were absent. The check
+never established their existence or absence.
+
+**How to apply:** Prefer the actual read-only operation and report its failure
+as unavailable, retaining the original error. Public host-key fingerprints can
+be derived by OpenSSH from existing private keys without copying or displaying
+private material. Never generate replacement host keys on the strength of a
+failed existence check. A launchd listener on port 22 proves a listening socket,
+not a completed SSH handshake or verified host identity.
+
+A successful server-config command with no extracted host-key paths is still
+UNKNOWN, not evidence of a custom path or permission to create defaults.
+Sandbox fixtures must cover empty responses; qualify the native version and
+actual output shape before interpreting the result.
+
+New native OpenSSH releases can change option capitalization and add standard
+host-key algorithms. Match the actual reported configuration precisely, and
+keep recognition of an existing/default path separate from authorization to
+generate that algorithm's key. A passing synthetic dump is not native acceptance.
