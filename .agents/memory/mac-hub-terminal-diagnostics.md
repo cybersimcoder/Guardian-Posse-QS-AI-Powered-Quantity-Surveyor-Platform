@@ -125,6 +125,17 @@ downloaded handoff HTML as data, verifies the externally pinned archive hash and
 refuses to overwrite a different existing file. Recovery must not execute HTML
 scripts or start staging/application effects.
 
+Local-file recovery is not a transfer mechanism when the operator never
+received the handoff HTML. Provide a directly tested network transfer instead.
+**Why:** A file chooser repeated the missing-file dependency rather than solving
+it. Also, a preview `/@fs/` request for a `.tar.gz` returned HTTP 200 with the
+decompressed tar bytes, whereas the same bytes served with a `.bin` suffix
+arrived intact as `application/octet-stream`.
+**How to apply:** Verify the full actual HTTPS response checksum, not just its
+status. For a temporary development transfer, preserve the compressed bytes
+under a neutral binary suffix and save them locally with the intended archive
+name. Do not change the approved checksum to accommodate transformed bytes.
+
 Do not manually transcribe long compressed or base64 command payloads into chat.
 Prefer readable commands or an exact-byte delivery path, and include fixed,
 sanitized failure-stage labels without returning raw exceptions.
