@@ -49,3 +49,13 @@ next milestone.
 Define an agreed reference dataset, review criteria and measurable benchmarks;
 distinguish measured results from targets. Cryptographic integrity verification
 does not establish analytical accuracy, regulatory acceptance or certification.
+
+The operator selected **radiological survey results** as the operational data
+for this first nuclear-customer workflow.
+
+**Why:** This was the explicit choice when selecting the lead customer example.
+
+**How to apply:** Anchor the first evidence story in survey inputs, source-linked
+analysis, independently testable integrity and a review-ready deliverable.
+Do not imply calibration, approved site criteria or radiological release
+authority from a signature or an unreviewed screening comparison.
