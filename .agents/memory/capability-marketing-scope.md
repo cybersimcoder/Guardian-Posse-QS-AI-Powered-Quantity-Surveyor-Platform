@@ -59,3 +59,14 @@ for this first nuclear-customer workflow.
 analysis, independently testable integrity and a review-ready deliverable.
 Do not imply calibration, approved site criteria or radiological release
 authority from a signature or an unreviewed screening comparison.
+
+Generated data is explicitly authorized for this demonstration. Reuse earlier
+uploaded MARSSIM material where suitable, but keep its actual provenance separate
+from newly generated QA cases.
+
+**Why:** The operator said they have no new survey dataset, asked to create demo
+data, and reiterated that the demonstration should be described as a demo.
+
+**How to apply:** Do not make new operational data a prerequisite for this demo.
+Label synthetic measurements and challenges explicitly; do not relabel older
+uploaded values as generated, or schedule records as radiological observations.

@@ -3420,3 +3420,31 @@ mtime_ms = 1794103742877
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8929eb25-7bfa-4332-b8e5-d859848ec269/feb09208-439d-4a8c-98eb-e70bb06164b5"
 storage_version_token = "1794103778068680"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "ezLev1qaNHViZJ8D4KqQC"
+uri = "file://generated-artifacts/radiological-survey-demo.zip"
+type = "unspecified"
+title = "Radiological Survey Demo — Data and Benchmarks"
+description = "Curated uploaded reference CSVs, separately generated QA challenges, provenance, expected results, overview and standalone Node verifier. Demo/reference only; checksums are not digital signatures. Manifest SHA-256: 0e4438e1e2b8864aa2127a1e2119f9fc8ebee55d74b5d21f6cbacf89dd5c4eae"
+logical_id = "a75af8c8-699e-4c8b-8e4d-eaf20e8ff9e0"
+content_hash = "sha256:a626ee16b586302d58337d8e792ed16337160fa5c4819f10170be9454a6657de"
+size = 11045
+mtime_ms = 1794106739355
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a75af8c8-699e-4c8b-8e4d-eaf20e8ff9e0/33b3e479-5468-4957-9ba4-055daf47149b"
+storage_version_token = "1794106773279637"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "L9oO8kNfTJ50JWszp8noU"
+uri = "file://generated-artifacts/radiological-survey-demo/overview.html"
+type = "html"
+title = "Radiological Survey Demo — Customer Overview"
+description = "Self-contained, printable overview of the survey-to-evidence milestone, recovered inputs, measured regression benchmarks and explicit limits. It does not claim completed AI review, signing or regulatory approval."
+logical_id = "b290650c-4d51-4306-985b-606a82003f0c"
+content_hash = "sha256:0868bbee120b61d8b8255e2f8689d692a787c9a2575dc9985945b55008f9bc93"
+size = 3674
+mtime_ms = 1794106729027
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b290650c-4d51-4306-985b-606a82003f0c/7d960664-e6ca-46fe-bc55-c81130b60872"
+storage_version_token = "1794106774260095"
+content_type = "text/html"
