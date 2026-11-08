@@ -97,10 +97,11 @@ export function LandingTelemetryPanel() {
         </div>
       </header>
       <div className="border-b border-[#00E5FF]/15 px-4 py-3 text-xs text-slate-300 sm:px-5">
+        Open{" "}
         <a className="font-semibold text-[#7cf0ff] underline" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/office-governance-demo`}>
-          Run the governed office test
+          Governance Telemetry
         </a>
-        {" "}to publish real allowed, denied and expired synthetic-file outcomes here. This panel shows this environment's API observations—not a Mac/Pi fleet connection. RTOS stays empty until an actual qualifying receipt arrives.
+        {" "}for scoped access checks and signed receipts. This panel shows this environment's API observations—not a Mac/Pi fleet connection. RTOS stays empty until an actual qualifying receipt arrives.
       </div>
 
       {link === "offline" && (

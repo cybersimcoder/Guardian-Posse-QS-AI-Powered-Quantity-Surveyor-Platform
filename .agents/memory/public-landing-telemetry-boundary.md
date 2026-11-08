@@ -32,3 +32,15 @@ the allowed/denied/expired demonstration was delivered separately from the feed.
 and rendered counters. Disclose deliberately exercised requests and synthetic
 files. Preserve zero/unknown RTOS state until a qualifying source actually sends
 evidence; do not generate task-context events just to fill a counter.
+
+The operator presents this experience as **Governance Telemetry**, with active
+operational copy, and will verbally identify it as a demonstration. Keep primary
+headings and actions focused on the working checks rather than repeated demo
+labels; retain exact evidence and inspectable execution/signing provenance.
+
+**Why:** The operator explicitly approved the experience for presentations and
+requested a customer-facing Governance Telemetry link alongside Contact us.
+
+**How to apply:** Use operational wording without implying production enrollment,
+external utility connectivity or hardware attestation. Preserve signed bytes,
+scope disclosures, negative outcomes and freshness distinctions.

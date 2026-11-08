@@ -254,6 +254,13 @@ describe("Hub homepage — smoke", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
+  it("places Governance Telemetry alongside Contact us and links the registered page", () => {
+    render(<HubHarness />);
+    const link = screen.getByTestId("hero-governance-telemetry");
+    expect(link.textContent).toContain("Governance Telemetry");
+    expect(link.getAttribute("href")).toBe("/office-governance-demo");
+    expect(link.parentElement).toBe(screen.getByTestId("hero-contact-us").parentElement);
+  });
 
   it("shows the live telemetry surface in the opener with the exact headline", async () => {
     render(<HubHarness />);

@@ -1298,6 +1298,7 @@ export default function Hub() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.38 }}
+            className="flex flex-wrap items-center justify-between gap-4"
           >
             <a
               href={CALENDLY_URL}
@@ -1307,6 +1308,13 @@ export default function Hub() {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Contact us <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a
+              href="/office-governance-demo"
+              data-testid="hero-governance-telemetry"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary/60 text-primary font-semibold text-sm hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Governance Telemetry <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
           </motion.div>
           </div>
@@ -1336,7 +1344,7 @@ export default function Hub() {
             <div className="flex flex-wrap gap-3">
               <a href="/cyber-doc-upload" data-testid="link-cyber-doc-upload" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-sm font-semibold hover:bg-emerald-500/20">Cybersecurity Document Audit</a>
               <a href="/products" data-testid="link-product-catalogue" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border/50 text-muted-foreground text-sm font-semibold hover:text-foreground">Product catalogue</a>
-              <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/office-governance-demo`} data-testid="link-office-governance-demo" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/40 text-primary text-sm font-semibold hover:bg-primary/10">Governed file access demo</a>
+              <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/office-governance-demo`} data-testid="link-office-governance-demo" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/40 text-primary text-sm font-semibold hover:bg-primary/10">Governance Telemetry</a>
             </div>
           </div>
         </div>

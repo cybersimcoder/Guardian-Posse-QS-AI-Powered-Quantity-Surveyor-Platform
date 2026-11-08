@@ -33,9 +33,9 @@ const CASE_META: Record<string, { label: string; icon: typeof ShieldCheck; tone:
 
 function errorMessage(err: unknown): { text: string; rateLimited: boolean } {
   const status = (err as { status?: number } | null)?.status;
-  if (status === 429) return { text: "The demonstration service is busy or cooling down. Wait five seconds, then retry.", rateLimited: true };
-  if (status) return { text: `The demonstration service returned HTTP ${status}. No result is shown.`, rateLimited: false };
-  return { text: err instanceof Error ? err.message : "The demonstration could not be reached.", rateLimited: false };
+  if (status === 429) return { text: "The governance service is busy or cooling down. Wait five seconds, then retry.", rateLimited: true };
+  if (status) return { text: `The governance service returned HTTP ${status}. No result is shown.`, rateLimited: false };
+  return { text: err instanceof Error ? err.message : "The governance service could not be reached.", rateLimited: false };
 }
 
 function Mono({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -53,10 +53,10 @@ export default function OfficeGovernanceDemo() {
   const runToken = useRef(0);
 
   useEffect(() => {
-    document.title = "Governed AI File Access Demo | Guardian Posse";
+    document.title = "Governance Telemetry | Guardian Posse";
     let meta = document.querySelector('meta[name="description"]');
     if (!meta) { meta = document.createElement("meta"); meta.setAttribute("name", "description"); document.head.appendChild(meta); }
-    meta.setAttribute("content", "Run three real synthetic file-access cases: allowed, denied and expired. Inspect and independently verify each signed receipt in your browser.");
+    meta.setAttribute("content", "Observe governed file access: allowed, denied and expired requests. Inspect policy decisions and independently verify signed receipts in your browser.");
   }, []);
 
   const verify = useCallback(async (r: OfficeGovernanceDemoRun) => {
@@ -82,13 +82,13 @@ export default function OfficeGovernanceDemo() {
           setRun(parsed); setRetained(true); setVerification(v);
         } else {
           try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* storage unavailable */ }
-          setError({ text: "The retained run could not be verified. Run a fresh demonstration.", rateLimited: false });
+          setError({ text: "The retained run could not be verified. Run a fresh access check.", rateLimited: false });
         }
       });
     } catch {
       try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* storage unavailable */ }
       setVerifying(false);
-      setError({ text: "The retained run could not be restored. Run a fresh demonstration.", rateLimited: false });
+      setError({ text: "The retained run could not be restored. Run a fresh access check.", rateLimited: false });
     }
     return () => { disposed = true; };
   }, []);
@@ -116,38 +116,42 @@ export default function OfficeGovernanceDemo() {
         {/* Header */}
         <header className="grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-end border-b border-border/60 pb-10">
           <div>
-            <p className="text-xs font-semibold tracking-[0.18em] uppercase text-secondary mb-4">Synthetic demonstration</p>
+            <p className="text-xs font-semibold tracking-[0.18em] uppercase text-secondary mb-4">Governance Telemetry</p>
             <h1 className="text-3xl md:text-5xl font-semibold leading-[1.05]">
-              An AI assistant asks for three files.<br />
+              Every request checked.<br />
               <span className="text-primary">The gate decides. You check the receipts.</span>
             </h1>
             <p className="mt-5 text-base text-slate-300 max-w-xl leading-relaxed">
-              Each run executes real file reads against isolated synthetic files on our server. One is allowed, one is
-              outside scope, one is past its window. Every outcome is signed, chained, and verifiable in this browser
-              without trusting our display.
+              Submit scoped file-access requests. Watch the gate authorize approved access, deny out-of-scope
+              requests and enforce approval windows. Inspect each signed, chained outcome and verify its
+              integrity directly in your browser.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-card p-5 text-sm space-y-2">
-            <p className="font-semibold text-foreground">What this is not</p>
+            <p className="font-semibold text-foreground">Request → policy → decision → receipt</p>
             <ul className="space-y-1.5 text-slate-300 list-disc pl-4">
-              <li>No AI model is called. The requests are scripted.</li>
-              <li>No customer files. No utility connector, historian write, engineering change or equipment control.</li>
-              <li>The signing key is created per run. It is not an enrolled production identity.</li>
+              <li>Bind access to the agent, task and approved resource.</li>
+              <li>Enforce scope and authorization time windows.</li>
+              <li>Verify signed outcomes and receipt-chain integrity.</li>
             </ul>
+            <details className="pt-2 text-xs text-slate-400" data-testid="details-execution-scope">
+              <summary className="cursor-pointer text-primary">Execution scope and signing provenance</summary>
+              <p className="mt-2">Requests are scripted against isolated synthetic server files; no AI model or external utility system is connected. Each run uses an ephemeral signing key, not an enrolled production or hardware identity.</p>
+            </details>
           </div>
         </header>
 
         {/* Run control */}
         <section className="py-10 flex flex-col md:flex-row md:items-center gap-5 justify-between" aria-live="polite">
           <div>
-            <h2 className="text-xl font-semibold">Run the gate</h2>
-            <p className="text-sm text-slate-400 mt-1">Grant: project demo-office, agent office-assistant-demo, task office-summary, tool office.document.inspect, action read.</p>
+            <h2 className="text-xl font-semibold">Governed access checks</h2>
+            <p className="text-sm text-slate-400 mt-1">Approved task: office summary · Resource: team memo · Action: read.</p>
           </div>
           <div className="flex gap-3 flex-wrap">
             <button onClick={start} disabled={pending} data-testid="button-run-demo"
               className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
               {pending ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-              {pending ? "Running three cases" : run ? "Run a fresh demonstration" : "Run demonstration"}
+              {pending ? "Checking access" : run ? "Run fresh access checks" : "Run access checks"}
             </button>
             {run && (
               <>
@@ -206,12 +210,12 @@ export default function OfficeGovernanceDemo() {
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold">
                     {verifying || !verification ? "Verifying in your browser" :
-                      verification.ok ? "All 3 receipts verified against the demo key" :
+                      verification.ok ? "All 3 receipts verified against the run's signing key" :
                       verification.unsupported ? "Not verified: this browser lacks Ed25519 support" : "Verification failed"}
                   </p>
                   {verification?.error && <p className="text-sm text-slate-300 mt-1">{verification.error}</p>}
                   <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-                    A valid result proves these receipts were signed by this run's demo key and were not changed. It does not prove
+                    A valid result proves these receipts were signed by this run's key and were not changed. It does not prove
                     external trust, a root of trust, hardware attestation, or acceptance by a Mac or Pi Hub.
                   </p>
                   {verification && verification.runChecks.length > 0 && (
@@ -225,7 +229,9 @@ export default function OfficeGovernanceDemo() {
                   )}
                 </div>
               </div>
-              <dl className="mt-4 grid gap-x-6 gap-y-2 text-xs md:grid-cols-2 border-t border-border/50 pt-4">
+              <details className="mt-4 border-t border-border/50 pt-4">
+              <summary className="cursor-pointer text-sm text-primary">Receipt identity, execution scope and signing provenance</summary>
+              <dl className="mt-3 grid gap-x-6 gap-y-2 text-xs md:grid-cols-2">
                 <div><dt className="text-slate-400">Run</dt><dd><Mono>{run.runId}</Mono></dd></div>
                 <div><dt className="text-slate-400">Created</dt><dd><Mono>{run.createdAt}</Mono></dd></div>
                 <div><dt className="text-slate-400">Key fingerprint (SHA-256 of SPKI)</dt><dd><Mono>{run.keyFingerprint}</Mono></dd></div>
@@ -233,6 +239,7 @@ export default function OfficeGovernanceDemo() {
                 <div><dt className="text-slate-400">Signing trust</dt><dd className="text-slate-200">{run.signingTrust}</dd></div>
                 <div><dt className="text-slate-400">Execution scope</dt><dd className="text-slate-200">{run.executionScope}</dd></div>
               </dl>
+              </details>
             </div>
 
             <div className="mb-8 rounded-lg border border-border bg-card p-5 text-sm" data-testid="panel-offline-verifier">
@@ -240,11 +247,14 @@ export default function OfficeGovernanceDemo() {
               <p className="text-slate-400 text-xs mt-1">Download the bundle and the dependency-free verifier. You pin the expected key fingerprint yourself; the verifier does not establish who issued the key.</p>
               <div className="flex flex-wrap gap-2 mt-3">
                 <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/office-demo-verifier.mjs`} download="office-demo-verifier.mjs" data-testid="link-offline-verifier"
-                  className="text-xs rounded border border-primary/50 px-2.5 py-1.5 text-primary hover:bg-primary/10 inline-flex items-center gap-1"><Download className="h-3 w-3" /> office-demo-verifier.mjs</a>
+                  className="text-xs rounded border border-primary/50 px-2.5 py-1.5 text-primary hover:bg-primary/10 inline-flex items-center gap-1"><Download className="h-3 w-3" /> Offline verifier</a>
                 <button onClick={() => downloadOfficeEvidence(run)} data-testid="button-download-bundle"
-                  className="text-xs rounded border border-border px-2.5 py-1.5 text-slate-200 hover:border-primary/50 inline-flex items-center gap-1"><Download className="h-3 w-3" /> office-demo-{run.runId}.json</button>
+                  className="text-xs rounded border border-border px-2.5 py-1.5 text-slate-200 hover:border-primary/50 inline-flex items-center gap-1"><Download className="h-3 w-3" /> Signed evidence JSON</button>
               </div>
-              <pre className="mt-3 rounded bg-background p-3 text-[0.7rem] font-mono whitespace-pre-wrap break-all text-slate-200" data-testid="text-offline-command">node office-demo-verifier.mjs office-demo-{run.runId}.json {run.keyFingerprint.replace(/^sha256:/i, "")}</pre>
+              <details className="mt-3">
+                <summary className="cursor-pointer text-primary">Offline verification command and filenames</summary>
+                <pre className="mt-3 rounded bg-background p-3 text-[0.7rem] font-mono whitespace-pre-wrap break-all text-slate-200" data-testid="text-offline-command">node office-demo-verifier.mjs office-demo-{run.runId}.json {run.keyFingerprint.replace(/^sha256:/i, "")}</pre>
+              </details>
               <p className="mt-3 text-xs text-slate-300">Evidence downloads use an HTTP attachment in a new tab. If the preview or browser blocks saving, copy the complete JSON below and save it with the filename above.</p>
               <details className="mt-3">
                 <summary className="cursor-pointer text-primary">Copyable complete evidence JSON</summary>
@@ -331,7 +341,7 @@ export default function OfficeGovernanceDemo() {
             <h2 className="text-xl font-semibold mb-3">The same pattern for utilities</h2>
             <div className="overflow-hidden rounded-lg border border-border text-sm">
               <div className="grid grid-cols-2 bg-card text-xs font-semibold text-slate-300">
-                <div className="px-3 py-2 flex items-center gap-1.5"><Building2 className="h-3.5 w-3.5" /> Office demo</div>
+                <div className="px-3 py-2 flex items-center gap-1.5"><Building2 className="h-3.5 w-3.5" /> Office workflow</div>
                 <div className="px-3 py-2 flex items-center gap-1.5 border-l border-border"><Factory className="h-3.5 w-3.5" /> Utility equivalent</div>
               </div>
               {[
@@ -346,7 +356,7 @@ export default function OfficeGovernanceDemo() {
                 </div>
               ))}
             </div>
-            <p className="text-xs text-slate-400 mt-3">Illustrative mapping only. This page connects to no utility system.</p>
+            <p className="text-xs text-slate-400 mt-3">Apply the same actor, task, resource and approval-window pattern to utility workflows. External-system connections require separately approved adapters.</p>
           </div>
         </section>
       </div>

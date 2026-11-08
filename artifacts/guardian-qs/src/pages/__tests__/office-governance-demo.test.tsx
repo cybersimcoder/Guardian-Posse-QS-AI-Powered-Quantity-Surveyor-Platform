@@ -25,6 +25,14 @@ const verification = { ok: true, unsupported: false, verifiedAt: packet.createdA
   receipts: packet.receipts.map((r, index) => ({ index, caseId: r.caseId, ok: true, checks: [], payload: JSON.parse(r.payloadJson) })) };
 
 describe("office demonstration presentation and state", () => {
+  it("uses operational wording while preserving inspectable execution scope", () => {
+    render(<OfficeGovernanceDemo />);
+    expect(screen.getByText("Governance Telemetry")).toBeTruthy();
+    expect(screen.getByTestId("button-run-demo").textContent).toBe("Run access checks");
+    expect(screen.queryByText("Synthetic demonstration")).toBeNull();
+    expect(screen.getByTestId("details-execution-scope").textContent).toContain("isolated synthetic server files");
+    expect(document.title).toBe("Governance Telemetry | Guardian Posse");
+  });
   beforeEach(() => {
     cleanup(); sessionStorage.clear(); vi.clearAllMocks();
     mocks.run.mockResolvedValue(packet); mocks.verify.mockResolvedValue(verification);
