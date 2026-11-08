@@ -48,5 +48,15 @@
   "existingMacCheckoutsModified": false,
   "retainedTimingSourceStageModified": false,
   "liveMasterDriftAction": "STOP_WITHOUT_SUBSTITUTING_ANOTHER_COMMIT",
+  "reportedNativeAttempt": {
+    "basis": "operator-returned-terminal-output-not-independent-attestation",
+    "sourcePinVerification": "PASSED",
+    "threeApprovedDirectoriesCreated": true,
+    "makeReported": "Nothing to be done for service",
+    "architectureGate": "FAILED_NON_MACH_O",
+    "workerSelfTest": "NOT_REACHED",
+    "candidatePublication": "NOT_REACHED",
+    "retry": "BLOCKED_PENDING_REVIEWED_CANONICAL_FIX_AND_NEW_EXECUTION_APPROVAL"
+  },
   "limitation": "Scoped source presence and CI readback are not complete engineering review, signing approval, reproducibility evidence, or physical Mac qualification."
 }

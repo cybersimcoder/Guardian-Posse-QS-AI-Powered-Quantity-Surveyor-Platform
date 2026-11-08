@@ -34,11 +34,14 @@ TMP="$(/usr/bin/mktemp -d "${TMPDIR:-/tmp/}gp-rtos-mac-candidate.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 /usr/bin/git -C "$ROOT" archive "$REV" native/gp-rtos-harness native/vendor/freertos-kernel |
   /usr/bin/tar -xf - -C "$TMP"
+# Git archives can contain tracked Linux build products with source-identical
+# timestamps. Never let make reuse them: compile into a new directory outside
+# the archived native tree. No retained checkout or historical output is cleaned.
 # No app credentials, signing authority, build hooks, or working Hub tree.
 /usr/bin/env -i HOME="$TMP" PATH=/usr/bin:/bin:/usr/sbin:/sbin SDKROOT="$SDK" \
   /usr/bin/make -C "$TMP/native/gp-rtos-harness" \
-  CC="/usr/bin/xcrun --sdk macosx clang" service
-BIN="$TMP/native/gp-rtos-harness/build/gp_rtos_service"
+  BUILD="$TMP/mac-source-build" CC="/usr/bin/xcrun --sdk macosx clang" service
+BIN="$TMP/mac-source-build/gp_rtos_service"
 [[ "$(/usr/bin/lipo -archs "$BIN")" == arm64 ]] || die "binary is not ARM64-only"
 # A self-test is not a governance or Hub-adapter acceptance.
 "$BIN" --once >"$TMP/check.json" || die "host self-test failed"

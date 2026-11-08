@@ -105,6 +105,7 @@ class ApprovalInformationTests(unittest.TestCase):
             self.assertNotIn("do-not-echo-secret", text)
             self.assertNotIn("private-file-must-not-echo", text)
             self.assertFalse(result["productionReady"])
+            self.assertIn("ARCHIVED_FOREIGN_BINARY", result["knownPinnedBuilderIssue"])
             self.assertEqual(result["authority"], "NOT_GRANTED_BY_THIS_REPORT")
             self.assertTrue(all(value is None for value in result["futureReleaseReferencesNotProvided"].values()))
             return result, calls

@@ -23,6 +23,7 @@ def collect(home=None):
         "host": {"os": platform.system(), "architecture": platform.machine(), "uid": os.getuid()},
         "authority": "NOT_GRANTED_BY_THIS_REPORT",
         "productionReady": False,
+        "knownPinnedBuilderIssue": "ARCHIVED_FOREIGN_BINARY_CAN_SKIP_COMPILATION; retry requires canonical fix and new execution approval",
         "notPerformed": ["build", "workerExecution", "keyCreation", "signing",
                          "enrollment", "installation", "repair", "networkUpload"],
     }

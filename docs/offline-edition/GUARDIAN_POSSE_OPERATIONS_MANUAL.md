@@ -732,6 +732,15 @@ build has not produced a trusted release.
 
 #### Single invocation after explicit directory/build/self-test approval
 
+**WITHDRAWN FOR RETRY at pin `7d52d99d9a44adf00c8589905401a1e99e875d34`:**
+the reported Mac attempt passed source verification and created the approved
+directories, but make reused a tracked non-Mach-O artifact and the architecture
+gate stopped the build before the worker self-test. Do not rerun the command
+below, delete tracked build products or patch the retained checkout.
+The corrected builder must first be admitted as a separately reviewed canonical
+source revision; a workspace correction is not installed on the Mac and the
+consumed build/self-test approval does not authorize another attempt.
+
 This pin-specific command is only for the separately authorized evaluation
 described above. Run once, in one Mac Terminal. It creates only the three approved
 directories if missing, refuses symlinks/unsafe existing directories, never
@@ -802,6 +811,12 @@ Terminal output. Do not rerun, delete, repair permissions or start the candidate
 Even on success, ignore the builder's legacy suggestion to edit the build
 manifest: preserve that original evidence; the packager writes a separate
 post-signing manifest.
+
+**Fresh compilation requirement:** the corrected builder uses a new
+`mac-source-build` directory outside the archived native tree, so tracked Linux
+outputs and matching Git-archive timestamps cannot make the target up-to-date.
+The source gate includes a stale-foreign-binary regression with a negative
+control. These are software fixtures, not a new physical Mac build or acceptance.
 
 Only the authorized release signer may sign this executable using the existing
 approved Developer ID identity:
