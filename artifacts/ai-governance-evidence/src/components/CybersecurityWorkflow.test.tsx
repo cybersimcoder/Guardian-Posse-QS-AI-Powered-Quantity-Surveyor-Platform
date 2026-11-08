@@ -83,6 +83,29 @@ const inventory = (over: Record<string, unknown> = {}) => ({
 });
 
 describe("CybersecuritySourcesPanel", () => {
+  it("follows the dashboard project without a second selector and discards prior-project records", async () => {
+    const fetchMock = vi.fn(async (url: string) => json(200, inventory({
+      selection: { projectId: url.includes("projectId=8") ? 8 : 7, pilotId: null },
+      artifacts: [{ id: url.includes("projectId=8") ? "other" : "first", projectId: url.includes("projectId=8") ? 8 : 7,
+        filename: url.includes("projectId=8") ? "second-project.log" : "first-project.log",
+        sourceType: "collector", sha256: "a".repeat(64), createdAt: "2026-01-03T00:00:00Z",
+        links: [{ controlId: "AC.L1-3.1.1", state: "suggested" }] }],
+      poams: [], collectedControls: 1,
+    })));
+    vi.stubGlobal("fetch", fetchMock);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const view = (projectId: number) => <QueryClientProvider client={qc}><CybersecuritySourcesPanel selection={{ projectId, pilotId: null }} /></QueryClientProvider>;
+    const { rerender } = render(view(7));
+    await screen.findByText("first-project.log");
+    expect(screen.queryByTestId("select-source-project")).toBeNull();
+    expect(screen.getByTestId("text-collection-coverage").textContent).toContain("1 / 110");
+    expect(screen.getByTestId("text-collection-coverage").textContent).toContain("1 retained artifacts");
+    rerender(view(8));
+    expect(screen.queryByText("first-project.log")).toBeNull();
+    await screen.findByText("second-project.log");
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("projectId=8"), expect.anything());
+  });
+
   it("requires an explicit project, then shows scoped artifacts, POAMs and collection coverage", async () => {
     const fetchMock = vi.fn(async (url: string) => url.includes("projectId=7")
       ? json(200, inventory({ selection: { projectId: 7, pilotId: null }, collectedControls: 2,

@@ -12,6 +12,9 @@ import { apiHeaders, getApiBase } from '@/lib/api';
 import { Link } from 'wouter';
 import { CatalogAuthorityRecovery } from '@/components/CatalogAuthorityRecovery';
 import { PilotSetupPanel } from '@/components/PilotSetupPanel';
+import { CybersecuritySourcesPanel } from '@/components/CybersecuritySourcesPanel';
+import { SourceChainPanel } from '@/components/governance/SourceChainPanel';
+import { ProjectHostEvidenceCollector } from '@/components/ProjectHostEvidenceCollector';
 import { useSessionScope } from '@/lib/cyberSourcesApi';
 import { parsePostureResponse, type PostureData, type ControlFamily, type OpenPoam } from '@/lib/postureResponse';
 
@@ -329,6 +332,7 @@ export default function Dashboard() {
   const [projectId, setProjectId] = useState<number | null>(null);
   const [pilotId, setPilotId] = useState<number | null>(null);
   const [showSetup, setShowSetup] = useState(false);
+  const [sourceRefresh, setSourceRefresh] = useState(0);
   const queryClient = useQueryClient();
   const isAdmin = useIsAdmin();
   const scope = useSessionScope();
@@ -337,8 +341,15 @@ export default function Dashboard() {
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['otcomply-posture', scope, projectId, pilotId],
     queryFn: () => fetchPosture(projectId, pilotId),
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    refetchInterval: 30_000,
   });
+  // A single active pilot is unambiguous; never silently choose among boundaries.
+  useEffect(() => {
+    if (projectId === null || pilotId !== null || data?.selection.projectId !== projectId) return;
+    const active = data.available.pilots.filter(p => p.projectId === projectId && p.active);
+    if (active.length === 1) setPilotId(active[0].id);
+  }, [data, projectId, pilotId]);
 
   /** Export live POAM data in the official 6-sheet auditor template format */
   const handlePoamExport = async () => {
@@ -472,7 +483,7 @@ export default function Dashboard() {
                 </div>
               )}
               <button
-                onClick={() => refetch()}
+                onClick={() => { void refetch(); setSourceRefresh(value => value + 1); }}
                 className="flex items-center gap-1.5 px-3 py-2 text-xs text-muted-foreground border border-border/50 rounded hover:bg-muted/40 transition-all"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Refresh
@@ -496,6 +507,22 @@ export default function Dashboard() {
           <button onClick={() => refetch()} className="mt-4 px-4 py-2 text-sm bg-primary text-primary-foreground rounded hover:bg-primary/90">
             Retry
           </button>
+        </div>
+      )}
+
+      {projectId !== null && (
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-4" data-testid="dashboard-project-evidence">
+          <div>
+            <h2 className="text-xl font-bold">Project evidence and recorded activity</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Project #{projectId} · Shared Guardian QS project identity, with separate evidence and assessment records.
+              Retained artifacts, control links, report revisions and Governor receipts below are real stored records.
+              They do not automatically satisfy the 110 controls. Device telemetry appears only when retained and linked to this project.
+            </p>
+          </div>
+          <CybersecuritySourcesPanel selection={{ projectId, pilotId }} refreshSignal={sourceRefresh} />
+          <ProjectHostEvidenceCollector key={`collector:${scope}:${projectId}`} projectId={projectId} onCollected={() => setSourceRefresh(value => value + 1)} />
+          <SourceChainPanel key={`provenance:${scope}:${projectId}`} projectId={projectId} refreshSignal={sourceRefresh} />
         </div>
       )}
 

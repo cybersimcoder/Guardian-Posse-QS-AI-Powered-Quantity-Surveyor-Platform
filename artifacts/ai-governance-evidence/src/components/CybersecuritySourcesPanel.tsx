@@ -7,14 +7,18 @@ import { cyberKeys, describeSourceError, fetchCyberSources, SOURCES_POLL_MS, use
 interface Props {
   /** Bump to force a canonical refresh (e.g. after Quick Capture). */
   refreshSignal?: number;
+  /** Dashboard owns the scope; never maintain a second independent selector. */
+  selection?: { projectId: number; pilotId: number | null };
 }
 
 function shortHash(h: string) { return h.length > 12 ? `${h.slice(0, 12)}...` : h; }
 
-export function CybersecuritySourcesPanel({ refreshSignal = 0 }: Props) {
+export function CybersecuritySourcesPanel({ refreshSignal = 0, selection }: Props) {
   const scope = useSessionScope();
-  const [projectId, setProjectId] = useState<number | null>(null);
-  const [pilotId, setPilotId] = useState<number | null>(null);
+  const [localProjectId, setProjectId] = useState<number | null>(null);
+  const [localPilotId, setPilotId] = useState<number | null>(null);
+  const projectId = selection ? selection.projectId : localProjectId;
+  const pilotId = selection ? selection.pilotId : localPilotId;
 
   // Identity change clears selection; pending results are keyed by scope and discarded.
   useEffect(() => { setProjectId(null); setPilotId(null); }, [scope]);
@@ -51,13 +55,14 @@ export function CybersecuritySourcesPanel({ refreshSignal = 0 }: Props) {
         <Database className="w-4 h-4 text-primary shrink-0" />
         <span className="text-sm font-semibold">Cybersecurity sources</span>
         <span className="text-[10px] font-mono text-muted-foreground">authorized inventory</span>
+        {q.dataUpdatedAt > 0 && <span className="text-[10px] text-muted-foreground">Last read {new Date(q.dataUpdatedAt).toLocaleTimeString()} · refreshes every 30s</span>}
         <button data-testid="button-refresh-sources" onClick={() => void q.refetch()} title="Refresh inventory"
           className="ml-auto p-1.5 text-muted-foreground border border-border/50 rounded hover:bg-muted/40 transition-all">
           <RefreshCw className={`w-3.5 h-3.5 ${q.isFetching ? 'animate-spin' : ''}`} />
         </button>
       </header>
 
-      <div className="px-3 py-2 border-b border-border/20 flex flex-wrap gap-2">
+      {!selection && <div className="px-3 py-2 border-b border-border/20 flex flex-wrap gap-2">
         <select aria-label="Source project" data-testid="select-source-project" value={projectId ?? ''}
           onChange={e => { setProjectId(e.target.value ? Number(e.target.value) : null); setPilotId(null); }}
           className="flex-1 min-w-[140px] px-2 py-1.5 text-xs bg-white/5 border border-border/30 rounded focus:outline-none">
@@ -70,7 +75,7 @@ export function CybersecuritySourcesPanel({ refreshSignal = 0 }: Props) {
           <option value="">All pilots in project</option>
           {pilots.map(p => <option key={p.id} value={p.id}>{p.systemName}{p.active ? '' : ' (inactive)'}</option>)}
         </select>
-      </div>
+      </div>}
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4 text-sm">
         {q.isLoading && (
@@ -108,6 +113,10 @@ export function CybersecuritySourcesPanel({ refreshSignal = 0 }: Props) {
               </p>
               <p className="text-[11px] text-muted-foreground mt-1">
                 Controls with at least one linked collected artifact. Collection is not assessment and is not certification.
+              </p>
+              <p className="text-xs text-muted-foreground mt-2">
+                {scoped.artifacts === null ? 'Artifact count unavailable' : `${scoped.artifacts.length}${scoped.truncated ? '+' : ''} retained artifacts`}
+                {' · '}{scoped.poams === null ? 'POA&M count unavailable' : `${scoped.poams.length}${scoped.truncated ? '+' : ''} POA&M records`}
               </p>
             </div>
 

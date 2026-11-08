@@ -31,7 +31,7 @@ function selectedResponse() {
 }
 
 function respond(body: unknown, status = 200) {
-  return { ok: status >= 200 && status < 300, status, json: async () => body };
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
 const clients: QueryClient[] = [];
@@ -79,10 +79,53 @@ describe('real dashboard posture response states', () => {
     expect(screen.queryByText('OTComply Synced')).toBeNull();
   });
 
+  it('shows real project artifacts before a pilot or authoritative assessment catalog exists', async () => {
+    localStorage.setItem('gp_session_token', 'test-only-api-session');
+    vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+      if (input.includes('admin-probe')) return respond({}, 403);
+      if (input.includes('cybersecurity-sources')) return respond({
+        projects: [{ id: 1, title: 'Test project' }], pilots: [],
+        selection: { projectId: 1, pilotId: null },
+        artifacts: [{ id: 'real-a', projectId: 1, filename: 'retained-observation.json', sourceType: 'collector',
+          sha256: 'a'.repeat(64), createdAt: '2026-11-08T00:00:00Z',
+          links: [{ controlId: 'AC.L1-3.1.1', state: 'suggested' }] }],
+        poams: [], collectedControls: 1, baselineControls: 110, sourceErrors: [], truncated: false, limitations: [],
+      });
+      if (input.includes('governance/provenance')) return respond({
+        projectId: 1, projectName: 'Test project', items: [], status: 'available',
+        otcomplyBinding: 'not_configured', sourceErrors: [], truncated: false,
+      });
+      return respond({
+        ...selectionResponse(), available: { projects: [{ id: 1, name: 'Test project' }], pilots: [] },
+        selection: { projectId: input.includes('projectId=1') ? 1 : null, pilotId: null, selectionRequired: true },
+        score: null, stateCounts: null,
+        catalog: { sourceAuthority: { authoritative: false, current: false, reason: 'Catalog not registered.' } },
+      });
+    }));
+    mount();
+    await screen.findByRole('combobox', { name: 'Project' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Project' }), { target: { value: '1' } });
+    expect(await screen.findByText('retained-observation.json')).toBeTruthy();
+    expect(screen.getByTestId('text-collection-coverage').textContent).toContain('1 / 110');
+    expect(screen.queryByText('Accepted evidence posture')).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Source project' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Collect for selected project' }).hasAttribute('disabled')).toBe(true);
+  });
+
   it('loads a selected project/pilot with the request scope and retained authorization', async () => {
     localStorage.setItem('gp_session_token', 'test-only-api-session');
     const fetchMock = vi.fn(async (input: string) => {
       if (input.includes('admin-probe')) return respond({}, 403);
+      if (input.includes('cybersecurity-sources')) return respond({
+        projects: [{ id: 1, title: 'Test project' }], pilots: [],
+        selection: { projectId: 1, pilotId: input.includes('pilotId=7') ? 7 : null },
+        artifacts: [], poams: [], collectedControls: 0, baselineControls: 110,
+        sourceErrors: [], truncated: false, limitations: [],
+      });
+      if (input.includes('governance/provenance')) return respond({
+        projectId: 1, projectName: 'Test project', items: [], status: 'available',
+        otcomplyBinding: 'not_configured', sourceErrors: [], truncated: false,
+      });
       const url = new URL(input, 'https://example.test');
       if (url.searchParams.get('pilotId') === '7') return respond(selectedResponse());
       const response = selectionResponse();
@@ -93,8 +136,7 @@ describe('real dashboard posture response states', () => {
     mount();
     await screen.findByText('Select a project and pilot');
     fireEvent.change(screen.getByRole('combobox', { name: 'Project' }), { target: { value: '1' } });
-    await waitFor(() => expect(screen.getByRole('option', { name: 'Test pilot' })).toBeTruthy());
-    fireEvent.change(screen.getByRole('combobox', { name: 'Pilot' }), { target: { value: '7' } });
+    // The sole active pilot is selected automatically after the project loads.
     expect(await screen.findByText('Accepted evidence posture')).toBeTruthy();
     expect(screen.getByText('OTComply Synced')).toBeTruthy();
     expect(screen.queryByText('Select a project and pilot')).toBeNull();

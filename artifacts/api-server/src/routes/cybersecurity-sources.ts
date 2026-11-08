@@ -8,7 +8,7 @@ import {
 } from "@workspace/db";
 import type { CybersecuritySources } from "@workspace/api-zod";
 import { getUserEmail, requireAuth } from "../middleware/security.js";
-import { CMMC_L2_REV2_CANONICAL_IDENTIFIERS } from "../services/cmmcL2SourceCustody.js";
+import { collectedCmmcControls } from "../services/cmmcCollectionCoverage.js";
 
 const router = Router();
 const LIMIT = 1000;
@@ -82,10 +82,7 @@ router.get("/", requireAuth, async (req, res) => {
         result.artifacts = inventory.artifacts;
         result.truncated = inventory.truncated;
         if (!inventory.truncated) {
-          const controls = inventory.artifacts.flatMap(a => a.links.filter(l => l.state !== "rejected")
-            .map(l => l.controlId.replace(/^[A-Z]{2}\.L2-/, "")))
-            .filter(id => CMMC_L2_REV2_CANONICAL_IDENTIFIERS.has(id));
-          result.collectedControls = new Set(controls).size;
+          result.collectedControls = collectedCmmcControls(inventory.artifacts.flatMap(a => a.links));
         }
       } catch { result.sourceErrors.push("Artifact inventory is unavailable. Retry; this does not mean there are zero artifacts."); }
       try {

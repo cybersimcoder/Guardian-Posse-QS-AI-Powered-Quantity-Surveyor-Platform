@@ -33,3 +33,14 @@ for automation rather than more status indications.
 and generated documentation as connected workflows. Qualify the actual codec
 endpoints separately; never replace missing collection with manufactured MET
 counts or describe an API-host observation as an installed Mac/Pi observation.
+
+Project selection must expose actual retained project activity and collection
+coverage even before pilot assessment is available. Sharing the Guardian QS
+project list is not itself evidence integration.
+
+**Why:** The operator reported selectable QS projects with no visible telemetry
+behind the 0–110 control display and requested real data on selection.
+
+**How to apply:** Keep inventory, governance records, and assessment bound to the
+same selected project. Separate collection references from accepted controls;
+never guess which project owns unassigned historical artifacts.

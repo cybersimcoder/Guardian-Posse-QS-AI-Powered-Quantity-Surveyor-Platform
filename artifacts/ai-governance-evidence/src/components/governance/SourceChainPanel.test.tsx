@@ -80,7 +80,10 @@ describe('SourceChainPanel', () => {
     expect(screen.queryByTestId('row-source-g1')).toBeNull();
     const digest = 'b'.repeat(64);
     rerender(<SourceChainPanel projectId={7} sha256={digest} />);
-    expect(hook).toHaveBeenLastCalledWith({ projectId: 7, sha256: digest }, expect.objectContaining({ query: expect.objectContaining({ queryKey: ['/api/governance/provenance', { projectId: 7, sha256: digest }] }) }));
+    expect(hook).toHaveBeenLastCalledWith({ projectId: 7, sha256: digest }, expect.objectContaining({ query: expect.objectContaining({
+      queryKey: ['/api/governance/provenance', { projectId: 7, sha256: digest }, 'anonymous'],
+      enabled: false, refetchInterval: 30_000,
+    }) }));
   });
 });
 

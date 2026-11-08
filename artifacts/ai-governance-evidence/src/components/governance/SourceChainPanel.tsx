@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { Link } from 'wouter';
+import { useSessionScope } from '@/lib/cyberSourcesApi';
 import { AlertTriangle, FileText, GitBranch, RefreshCw } from 'lucide-react';
 import { useGetGovernanceProvenance, getGetGovernanceProvenanceQueryKey } from '@workspace/api-client-react';
 import type { GovernanceSourceRecord } from '@workspace/api-client-react';
@@ -21,9 +23,15 @@ const KIND: Record<GovernanceSourceRecord['kind'], string> = {
 const short = (h: string) => (h.length > 20 ? `${h.slice(0, 12)}…${h.slice(-6)}` : h);
 
 /** Read-only, owner/project-scoped recorded source chain. Never writes. */
-export function SourceChainPanel({ projectId, sha256, fileLabel }: { projectId: number; sha256?: string; fileLabel?: string }) {
+export function SourceChainPanel({ projectId, sha256, fileLabel, refreshSignal = 0 }: { projectId: number; sha256?: string; fileLabel?: string; refreshSignal?: number }) {
+  const scope = useSessionScope();
   const params = sha256 ? { projectId, sha256 } : { projectId };
-  const q = useGetGovernanceProvenance(params, { query: { queryKey: getGetGovernanceProvenanceQueryKey(params), retry: false } });
+  const q = useGetGovernanceProvenance(params, { query: {
+    queryKey: [...getGetGovernanceProvenanceQueryKey(params), scope], retry: false,
+    enabled: scope !== 'anonymous', staleTime: 0, refetchInterval: 30_000,
+  } });
+  const { refetch } = q;
+  useEffect(() => { if (refreshSignal > 0) void refetch(); }, [refreshSignal, refetch]);
   // Never show prior items while a new scope is pending or after a failed fetch.
   const chain = !q.isError && !q.isLoading && q.data && q.data.projectId === projectId ? q.data : undefined;
   const items = (chain?.items ?? []).filter(r => !sha256 || r.sha256 === sha256);
