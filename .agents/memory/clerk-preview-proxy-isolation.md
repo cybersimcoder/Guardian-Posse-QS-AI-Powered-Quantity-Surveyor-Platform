@@ -12,9 +12,11 @@ recommendation to move the domain. A Vercel error response does not authorize a
 hosting migration.
 
 **How to apply:** Preserve Vercel website DNS and external Clerk ownership.
-Investigate authentication for the actual Replit application domains separately;
-do not assume a shared Clerk instance or cross-domain session arrangement is
-already configured or authorized.
+The user explicitly requires the Replit apps to share the Vercel app's Clerk
+accounts and sign-in. Investigate supported satellite-domain session sharing for
+the actual production domains; this requirement does not establish that the
+necessary Clerk domain registrations or primary-app redirects already exist.
+Shared identity must not merge application ownership or weaken authorization.
 
 Platform artifacts, including CRM, must not pass the managed Clerk proxy URL to development previews, even if that value is present in the Vite environment. Development loads Clerk directly; production continues to use the configured same-origin `/api/__clerk` proxy. Resolve the publishable key from the browser hostname so multi-domain builds receive the correct key.
 
