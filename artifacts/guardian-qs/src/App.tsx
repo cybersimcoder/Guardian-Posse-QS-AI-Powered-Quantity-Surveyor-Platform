@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
+import { ClerkProvider, SignIn, SignUp, Show, useAuth as useClerkAuth, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
@@ -15,6 +15,7 @@ import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
 import { resolveHostedClerkConfig } from "@/lib/hosted-clerk-config";
 import { resolveMultiAppProductionConfig } from "@/lib/multi-app-production-config";
+import { getHostedSubscriptionStatus } from "@/lib/hosted-read-client";
 import HostedEmailAccount from "@/pages/HostedEmailAccount";
 import GovernanceLegacyRedirect, { legacyGovernanceDestination } from "@/components/GovernanceLegacyRedirect";
 import LocalHubAccess from "@/pages/LocalHubAccess";
@@ -675,27 +676,27 @@ function SubscriptionPending({
 function ClerkGate({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
   const { signOut } = useClerk();
+  const { getToken } = useClerkAuth();
   const [location] = useLocation();
 
   const API_BASE = getApiBase();
 
-  const { data: subData, isLoading: subLoading } = useQuery({
-    queryKey: ["subscription-status", user?.primaryEmailAddress?.emailAddress],
+  const { data: subData, isLoading: subLoading, isError: subError, refetch: retryAccess } = useQuery({
+    queryKey: ["subscription-status", user?.id, user?.primaryEmailAddress?.emailAddress],
     enabled: !!user && isLoaded,
     queryFn: async () => {
       const email = user!.primaryEmailAddress?.emailAddress ?? "";
       if (isAdminEmail(email)) return { active: true, isAdmin: true };
-      const res = await fetch(
-        `${API_BASE}/api/stripe/subscription-status?email=${encodeURIComponent(email)}`,
-        { credentials: "include" },
-      );
-      if (!res.ok) return { active: false, isAdmin: false };
-      return res.json() as Promise<{ active: boolean; trialActive?: boolean; isAdmin?: boolean }>;
+      return getHostedSubscriptionStatus({ apiBase: API_BASE, email, getToken });
     },
     staleTime: 60_000,
   });
 
-  if (!isLoaded || subLoading) return null;
+  if (!isLoaded || subLoading) return (
+    <div className="min-h-screen flex items-center justify-center px-6">
+      <p role="status">Checking your sign-in and application access…</p>
+    </div>
+  );
 
   if (!user) {
     const dest = location && location !== "/" && location !== "/sign-in"
@@ -705,6 +706,12 @@ function ClerkGate({ children }: { children: React.ReactNode }) {
   }
 
   const email = user.primaryEmailAddress?.emailAddress ?? "";
+  if (subError && !isAdminEmail(email)) return (
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-6">
+      <p role="alert">Application access could not be verified. This does not mean your subscription is inactive.</p>
+      <button type="button" onClick={() => { void retryAccess(); }}>Retry access check</button>
+    </div>
+  );
   const hasAccess = isAdminEmail(email) || subData?.active || subData?.trialActive;
 
   if (!hasAccess) {

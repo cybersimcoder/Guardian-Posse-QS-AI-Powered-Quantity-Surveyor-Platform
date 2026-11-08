@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "5b5bb650a0949218fbf49e2ed4ea1ddbfeb4fc8d",
+  "workspaceCommit": "a6613976d45e00b0baf298e82d27f9f5428adc7e",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "014b094cfac98ad29056cf3c3c1d6c43e4982898f421cda98dca4be85084879b",
+  "inventorySha256": "779842256e3375e59a4c0445403d61fe3a3a51f7578c5c44e07cc9dba9866550",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1945,6 +1945,48 @@
       "mode": "100644",
       "bytes": 842,
       "sha256": "fe514612c9e8379c01e52ce81e0c7198518ef0f9bc49540d11b71a2af5f8edd8"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/read-api/app.mjs",
+      "mode": "100644",
+      "bytes": 5115,
+      "sha256": "6732594a3ca8e27b7137c68740991e695189bdc6b2db8218fa0745fcc1c80232"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/read-api/node-adapter.mjs",
+      "mode": "100644",
+      "bytes": 11021,
+      "sha256": "5abbb15ca7ebb905c3984d18b0acd06ab69b27aaa75a992eef22d1a93214dc9b"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/read-api/node-adapter.test.mjs",
+      "mode": "100644",
+      "bytes": 19821,
+      "sha256": "ac48d4cc83065f0ff27cfbe6fdc895a14200850eb2c524b6d18a0122a2b60d3f"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/read-api/read-api.test.mjs",
+      "mode": "100644",
+      "bytes": 21940,
+      "sha256": "eada2aed0c3631378b77571697a1b1c3a00b2e6ef216709add0cf135002a8a16"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/read-api/repository.mjs",
+      "mode": "100644",
+      "bytes": 4420,
+      "sha256": "02b2668df1c1a1f6f07d2c820b7bded51d5c95a1bce56c28f4b5335bb7d9536f"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/read-api/runtime.mjs",
+      "mode": "100644",
+      "bytes": 7944,
+      "sha256": "00399d42a289b1a3b8506f04f470ebb8ad48b62639e7375d608d3f130593988b"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/read-api/subscription-expiry.test.mjs",
+      "mode": "100644",
+      "bytes": 6102,
+      "sha256": "77fd4c0efb5f507640bc6a9281a77d8d47fa781e983a0424c5f545fbc87a374a"
     },
     {
       "path": "artifacts/api-server/src/hosted/vercel.test.ts",
@@ -15845,8 +15887,8 @@
     {
       "path": "artifacts/guardian-qs/src/App.tsx",
       "mode": "100644",
-      "bytes": 68440,
-      "sha256": "4027edf6dfb1dd1a38218c683e150712a11d98362ce7861d238166548f4e082d"
+      "bytes": 68911,
+      "sha256": "822eeace34dcff0b6cb29242d51181b1aa8f0c5d6c09a0c7389ebeee9cb75cdb"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/AccountEmailSettings.test.tsx",
@@ -17697,10 +17739,16 @@
       "sha256": "995cc5d9456a964c0a39fa8f4d86e2403bfa22b273d12028c0e1a19e52b457a1"
     },
     {
+      "path": "artifacts/guardian-qs/src/hooks/use-guardian-fabric.read-api.test.mjs",
+      "mode": "100644",
+      "bytes": 3371,
+      "sha256": "5bb818de5c78eceb1c1a2d2c95f910219043fc17e21ba3be45c445fe30ad67c6"
+    },
+    {
       "path": "artifacts/guardian-qs/src/hooks/use-guardian-fabric.ts",
       "mode": "100644",
-      "bytes": 11979,
-      "sha256": "3c7f10c3e9f5820b47616b753042c59f0b4f5f098dbb253c406d9fbab3a04136"
+      "bytes": 12358,
+      "sha256": "d2bcaa6dcd74ff55e7adaca975c027a1d5c2d8e629c1369edd1a33f240676e85"
     },
     {
       "path": "artifacts/guardian-qs/src/hooks/use-hub-governance-telemetry.test.tsx",
@@ -18313,6 +18361,18 @@
       "mode": "100644",
       "bytes": 1260,
       "sha256": "f36f55880fb5b8bad62df2f63e4b3564ecd5b1b65a5070f3b48e5bc0c10badba"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/hosted-read-client.test.mjs",
+      "mode": "100644",
+      "bytes": 2409,
+      "sha256": "e0e395bfff05688bc5c038a09c198295188d7bc8cdd6eea8f3f1d2f2d36ef0f7"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/hosted-read-client.ts",
+      "mode": "100644",
+      "bytes": 1608,
+      "sha256": "104e54e6a3f0934a115ec1f0f02e84d52c6082655d580903fb9ecef4ee245446"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/hub-auth-mode.test.ts",

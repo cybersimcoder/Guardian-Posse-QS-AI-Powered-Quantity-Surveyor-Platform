@@ -1,12 +1,17 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
 
 export function useGetProjects() {
+  const auth = useAuth();
   return useQuery({
-    queryKey: ["projects"],
+    queryKey: ["projects", auth.authSource, auth.userId],
+    enabled: auth.isLoaded && auth.isSignedIn && !!auth.userId && auth.apiSessionStatus === "ready",
     queryFn: async () => {
+      const token = await auth.getApiToken?.();
+      if (!token) throw new Error("Your verified application session is unavailable.");
       const res = await fetch(`${getApiBase()}/api/projects`, {
-        headers: apiHeaders(),
+        headers: { ...apiHeaders(), Authorization: `Bearer ${token}` },
         credentials: "include",
       });
       if (!res.ok) throw new Error("Failed to fetch projects");
