@@ -20,6 +20,35 @@ class OperatorManualTests(unittest.TestCase):
     def setUpClass(cls):
         cls.text = manual.assemble()
 
+    def test_fresh_signed_timing_handoff_preserves_unqualified_and_unapproved_states(self):
+        record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_COMMISSIONING_REQUEST.json").read_text())
+        prior = record["observations"]["historicalReceiptInspection"]
+        self.assertEqual(prior["hmacTagsInspected"], 12)
+        self.assertEqual(prior["publicDemoKeyMatchingTags"], 12)
+        self.assertFalse(prior["trustedSignerEstablished"])
+        self.assertFalse(prior["eligibleAsFreshSignedTimingEvidence"])
+        self.assertFalse(prior["detachedSignaturesInspected"])
+        evaluation = record["firstSignedTimingEvaluation"]
+        self.assertEqual(evaluation["attemptsAuthorizedByThisRecord"], 0)
+        self.assertEqual(evaluation["scope"], "hosted_posix")
+        self.assertIsNone(evaluation["inputSha256"])
+        self.assertIsNone(evaluation["inputBytes"])
+        self.assertFalse(evaluation["historicalReceiptResigningPermitted"])
+        self.assertTrue(evaluation["inspectionRequiresSeparateLocalCredentialReadApproval"])
+        self.assertEqual(len(evaluation["gateEvidence"]), 10)
+        self.assertEqual(len({g["gate"] for g in evaluation["gateEvidence"]}), 10)
+        for gate in evaluation["gateEvidence"]:
+            self.assertNotIn(gate["status"], ["PASS", "READY", "WITNESSED"])
+            self.assertIsNone(gate["evidenceRef"])
+        for field in ["localEvidenceCreatedByPreparation", "receiverEvidenceCreatedByPreparation",
+                      "hardwareClockAttested", "wcetQualified", "continuousServiceQualified"]:
+            self.assertFalse(evaluation[field])
+        for phrase in ["not a credential-free inventory command",
+                       "First fresh signed timing report", "zero attempts",
+                       "not every surrounding local evidence field",
+                       "First unresolved prerequisite"]:
+            self.assertIn(phrase, self.text)
+
     def test_three_levels_and_required_capabilities(self):
         for value in ["# Part I — Installation", "# Part II — Daily",
                       "# Part III — Tool-specific", "I-10.", "WI-RTOS-00", "WI-RTOS-01",

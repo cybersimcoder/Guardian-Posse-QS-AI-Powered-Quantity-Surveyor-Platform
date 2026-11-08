@@ -1044,6 +1044,12 @@ scheduling measurement. The source ID must equal the bridge node ID.
 
 Inspect without executing a worker or changing state:
 
+**Credential boundary:** this is not a credential-free inventory command.
+`loadBridge` reads the existing local node signing key to check its public-key
+binding and invokes native executable/signature checks. It needs separate
+approval for that local inspection. Do not run it merely because a preparation
+handoff exists; it creates no replacement key and never sends that key to the API.
+
 ```sh
 (cd "${GP_SOURCE_ROOT:?Verified source root required}" &&
   node scripts/offline/gp-rtos-mac-timing-producer.mjs inspect \
@@ -1117,6 +1123,21 @@ The expected bridge state parent was not found, configuration location and
 approved pin remain unknown, and a bounded search found no matching RTOS launch
 files. These observations do not prove that a manually managed bridge is absent.
 Preserve the existing Hub, its credentials and every retained review stage.
+
+### Historical evidence disposition
+
+The operator's local signing-format inspection matched the previously observed
+receipt bytes and all **12 HMAC-SHA-256 tags** against the public all-zero demo
+key. This is operator-returned evidence, not an independently witnessed hardware
+attestation. No asymmetric signature was present in the recognized schema;
+detached signatures were not searched for. Whole-document authentication and
+hardware timing qualification remain unestablished.
+
+Retain that historical receipt unchanged. It remains a reported hosted functional
+result, not the fresh signed timing submission required here. Re-signing its bytes
+now would create a new statement, not authenticate the original execution.
+The preparation record below records this limitation without storing receipt
+contents, machine identifiers or keys.
 
 ### 1. Collect the release package before proposing installation
 
@@ -1231,6 +1252,64 @@ separately authorized installation occurs, leave the working Hub unchanged.
 Do not release locks, kill historical PIDs, reset keys, delete failed evidence
 or run an installer as a recovery shortcut. No readiness or certification is
 asserted by this preparation.
+
+### First fresh signed timing report — commissioning handoff register
+
+This is the evidence register for WI-RTOS-03/04, not another installation SOP.
+The preparation record authorizes **zero attempts**. No key, approval, input,
+deadline, runtime configuration, run UUID or measurement is created by this
+handoff. All unknown identity/path/pin values remain null.
+
+| Order | Gate and responsible role | Required evidence before proceeding | Current disposition |
+|---|---|---|---|
+| 1 | Release publisher and Apple signing authority | Exact signed ARM64 worker archive, detached publisher signature, independent publisher SPKI pin, Apple Team ID, signed worker hash and source provenance | BLOCKED — not supplied |
+| 2 | Mac operator and release reviewer | Separately approved WI-RTOS-02 verification against those exact bytes; retain native signature/Gatekeeper results | NOT WITNESSED |
+| 3 | Native-action issuer and node custodian | Qualified owner/workspace/project issuer mapping, distinct publisher/action/node pins and approved local node-key custody | BLOCKED — not supplied |
+| 4 | Configuration/policy reviewer | Isolated candidate/state placement approved, exact configuration-byte pin, binary/policy bindings and recovery owner | BLOCKED — not supplied |
+| 5 | Evaluation owner | Exact approved synthetic input hash and byte length, worker timeout and timing deadline fixed before any run | BLOCKED — not supplied |
+| 6 | Mac operator | Separately approved WI-RTOS-03 inspection, including local signing-key access; no worker execution | NOT AUTHORIZED by preparation |
+| 7 | Publication authority and receiver operator | Explicit receiver environment, independently signed publication approval, installed current sequence/revocation state and source/node match | BLOCKED — not supplied |
+| 8 | Execution authority and Mac operator | Fresh exact-job ticket only when ready, followed by one explicitly approved run through the existing timing producer | NOT AUTHORIZED by preparation |
+| 9 | Evidence reviewer | Original signed acceptance/terminal pair, timing intent, local evidence and exact submission; verify with independently pinned public keys | NOT WITNESSED |
+| 10 | Receiver operator and evidence reviewer | Original submission admitted within five minutes, retained approval/verification material and matching sanitized event readback | NOT WITNESSED |
+
+For each gate retain the responsible role, reviewer, UTC observation time,
+controlled evidence reference and actual disposition. Keep personal identity
+references and private storage paths outside shared copies. A role name in this
+register does not appoint a signer or grant authority.
+
+For gate 9 verify both execution receipts and the timing signature. Check their
+owner/workspace/project/node, exact binary/policy/configuration and approval
+bindings, accepted-to-terminal relationship, terminal outcome and verified
+process termination. The timing signature covers the strict measurement
+contract, not every surrounding local evidence field. Cross-check the retained
+local evidence and its accepted/terminal hashes; do not claim the entire evidence
+wrapper is signed. Report signature validity separately from budget compliance.
+
+The permitted signing preimages are those in
+`scripts/offline/gp-rtos-bridge-contract.mjs` and
+`scripts/offline/gp-rtos-timing-contract.mjs`. In particular, timing measurements
+use the `gp.rtos.timing.measurement.v1` domain followed by a newline and sorted-key
+canonical JSON. Do not reserialize using a different signature format or use a
+release key to substitute for the node's receipt signature. Preserve original
+signed bytes and public verification material in controlled local custody.
+
+Record completed, failed, timeout and declared-budget-miss outcomes honestly.
+If execution does not produce a verified terminal result, retain the intent and
+failure/unpublished evidence as a gap; do not synthesize a submission. If an
+upload response is lost, reconcile receiver custody before any later action.
+Expiry, rejection or a missed deadline does not permit a retry, a new run ID,
+an altered deadline or weaker checks. Additional execution requires fresh scope.
+
+**First unresolved prerequisite:** identify whether an already signed ARM64 Mac
+worker package and its detached publisher signature exist in approved custody.
+If they do not, use WI-RTOS-00 only after separate build/sign/package approval.
+Do not invoke its build or self-test during this preparation step.
+
+**Success label, only after witnessed gates:** independently verified,
+approved-source **hosted-POSIX governed-job timing** for the exact recorded
+boundary and configuration. Do not label this native RTOS scheduling, WCET,
+hardware-clock attestation, continuous-service acceptance or certification.
 
 ## WI-NUC-01 — Verify retained public credential bindings without creating keys
 

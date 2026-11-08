@@ -19,7 +19,20 @@
     "credentialsReadReported": false,
     "expectedBridgeStateParent": "not-found-at-checked-location",
     "boundedMatchingRtosLaunchFilesReported": 0,
-    "globalBridgeAbsenceEstablished": false
+    "globalBridgeAbsenceEstablished": false,
+    "historicalReceiptInspection": {
+      "basis": "operator-returned-local-inspection-not-independent-attestation",
+      "historicalBytesMatched": true,
+      "format": "GP_HARNESS_V1_HMAC_SHA256",
+      "hmacTagsInspected": 12,
+      "publicDemoKeyMatchingTags": 12,
+      "asymmetricSignatureInRecognizedSchema": false,
+      "detachedSignaturesInspected": false,
+      "trustedSignerEstablished": false,
+      "wholeDocumentAuthentication": "NOT_ESTABLISHED",
+      "hardwareTimingQualification": "NOT_ESTABLISHED",
+      "eligibleAsFreshSignedTimingEvidence": false
+    }
   },
   "release": {
     "status": "NOT_PROVIDED",
@@ -84,6 +97,52 @@
     "receiverApprovalInstallationEvidence": null,
     "receiverCurrentSequenceRevocationEvidence": null,
     "sourceIdMustEqualBridgeNodeId": true
+  },
+  "firstSignedTimingEvaluation": {
+    "status": "REQUIREMENTS_ONLY_NOT_AUTHORIZED",
+    "attemptsAuthorizedByThisRecord": 0,
+    "freshExecutionRequired": true,
+    "historicalReceiptResigningPermitted": false,
+    "inputCustody": "operator-approved-synthetic-bytes-only",
+    "inputBytes": null,
+    "inputSha256": null,
+    "deadlineChosenBeforeExecution": true,
+    "scope": "hosted_posix",
+    "clock": "monotonic_process_elapsed",
+    "inspectionRequiresSeparateLocalCredentialReadApproval": true,
+    "separateExecutionTicketRequired": true,
+    "separatePublicationApprovalRequired": true,
+    "separateReceiverAdmissionRequired": true,
+    "gateEvidence": [
+      {"gate": "signed-worker-release", "status": "BLOCKED_NOT_PROVIDED", "evidenceRef": null},
+      {"gate": "native-candidate-verification", "status": "NOT_WITNESSED", "evidenceRef": null},
+      {"gate": "issuer-and-node-custody", "status": "BLOCKED_NOT_PROVIDED", "evidenceRef": null},
+      {"gate": "isolated-configuration-and-policy", "status": "BLOCKED_NOT_PROVIDED", "evidenceRef": null},
+      {"gate": "synthetic-input-and-deadline", "status": "BLOCKED_NOT_PROVIDED", "evidenceRef": null},
+      {"gate": "local-inspection", "status": "NOT_AUTHORIZED_BY_THIS_RECORD", "evidenceRef": null},
+      {"gate": "receiver-source-approval", "status": "BLOCKED_NOT_PROVIDED", "evidenceRef": null},
+      {"gate": "one-exact-job-execution", "status": "NOT_AUTHORIZED_BY_THIS_RECORD", "evidenceRef": null},
+      {"gate": "local-signature-and-binding-verification", "status": "NOT_WITNESSED", "evidenceRef": null},
+      {"gate": "receiver-acceptance-and-public-readback", "status": "NOT_WITNESSED", "evidenceRef": null}
+    ],
+    "requiredLocalEvidence": [
+      "original-signed-execution-ticket",
+      "signed-accepted-and-terminal-receipt-pair",
+      "timing-intent",
+      "timing-local-evidence",
+      "exact-original-timing-submission",
+      "independently-pinned-public-verification-material"
+    ],
+    "requiredReceiverEvidence": [
+      "current-source-approval-sequence-and-revocation-check",
+      "retained-accepted-original-submission-and-approval",
+      "matching-sanitized-public-event"
+    ],
+    "localEvidenceCreatedByPreparation": false,
+    "receiverEvidenceCreatedByPreparation": false,
+    "hardwareClockAttested": false,
+    "wcetQualified": false,
+    "continuousServiceQualified": false
   },
   "nextPermittedAction": "collect-public-release-and-approval-references-without-host-mutation",
   "runtimeConfigGenerationPermitted": false,
