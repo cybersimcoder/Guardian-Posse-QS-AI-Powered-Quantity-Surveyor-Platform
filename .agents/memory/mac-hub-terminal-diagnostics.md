@@ -116,6 +116,15 @@ to expose the runnable command.
 chat, with its archive prerequisite and scope. Keep binary payloads in the
 verified download rather than manually transcribing compressed data.
 
+Do not assume an archive download works in the operator's viewing context just
+because it passed in a headless browser.
+**Why:** The operator could not use the embedded archive download after a
+successful Chromium check. The exact browser failure mechanism was not established.
+**How to apply:** Include a local, readable recovery command that treats the
+downloaded handoff HTML as data, verifies the externally pinned archive hash and
+refuses to overwrite a different existing file. Recovery must not execute HTML
+scripts or start staging/application effects.
+
 Do not manually transcribe long compressed or base64 command payloads into chat.
 Prefer readable commands or an exact-byte delivery path, and include fixed,
 sanitized failure-stage labels without returning raw exceptions.

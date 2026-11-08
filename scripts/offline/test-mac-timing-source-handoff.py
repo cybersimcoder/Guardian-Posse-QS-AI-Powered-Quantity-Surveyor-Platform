@@ -165,6 +165,64 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["files"], 7)
 
+    def recover(self, doc, folder, script=None):
+        if script is None:
+            command = (doc.parent / "recover-command.txt").read_text()
+            script = command.split("<<'GP_ARCHIVE_NODE'\n", 1)[1].split("\nGP_ARCHIVE_NODE", 1)[0]
+        return subprocess.run([self.node, "--input-type=module", "-", str(doc), str(folder)],
+                              input=script, text=True, capture_output=True, timeout=10,
+                              env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"})
+
+    def test_exact_document_recovery_command_saves_pinned_archive_without_executing_html(self):
+        doc, archive, digest = self.build()
+        text = doc.read_text()
+        command = html.unescape(re.search(r'<pre id="recovery">(.*?)</pre>', text, re.S)[1])
+        self.assertEqual(command, (doc.parent / "recover-command.txt").read_text())
+        syntax = subprocess.run(["/bin/sh", "-n"], input=command, text=True,
+                                capture_output=True, timeout=5)
+        self.assertEqual(syntax.returncode, 0, syntax.stderr)
+        script = command.split("<<'GP_ARCHIVE_NODE'\n", 1)[1].split("\nGP_ARCHIVE_NODE", 1)[0]
+        downloads = self.root / "Downloads"; downloads.mkdir()
+        sentinel = self.root / "SHOULD_NOT_RUN"
+        doc.write_text(text + f'<script>require("fs").writeFileSync("{sentinel}", "bad")</script>')
+        result = self.recover(doc, downloads, script)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        saved = downloads / archive.name
+        self.assertEqual(saved.read_bytes(), archive.read_bytes())
+        self.assertEqual(hashlib.sha256(saved.read_bytes()).hexdigest(), digest)
+        self.assertEqual(saved.stat().st_mode & 0o777, 0o600)
+        self.assertFalse(sentinel.exists())
+        before = saved.stat().st_mtime_ns
+        again = self.recover(doc, downloads, script)
+        self.assertTrue(json.loads(again.stdout)["alreadyPresent"])
+        self.assertEqual(saved.stat().st_mtime_ns, before)
+
+    def test_recovery_preserves_wrong_existing_file_and_refuses_symlinks(self):
+        doc, archive, _ = self.build()
+        downloads = self.root / "Downloads"; downloads.mkdir()
+        target = downloads / archive.name
+        target.write_text("preserve existing file")
+        result = self.recover(doc, downloads)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(target.read_text(), "preserve existing file")
+        target.unlink()
+        target.symlink_to(archive)
+        self.assertNotEqual(self.recover(doc, downloads).returncode, 0)
+        self.assertTrue(target.is_symlink())
+
+    def test_recovery_rejects_wrong_or_missing_payload_without_writing_archive(self):
+        doc, _, _ = self.build()
+        downloads = self.root / "Downloads"; downloads.mkdir()
+        text = doc.read_text()
+        doc.write_text(re.sub(r'data:application/gzip;base64,[A-Za-z0-9+/=]+',
+                             'data:application/gzip;base64,AAAA', text))
+        result = self.recover(doc, downloads)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout)["stage"], "verify_embedded_archive")
+        self.assertEqual(list(downloads.iterdir()), [])
+        doc.write_text("<html>No archive</html>")
+        self.assertNotEqual(self.recover(doc, downloads).returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

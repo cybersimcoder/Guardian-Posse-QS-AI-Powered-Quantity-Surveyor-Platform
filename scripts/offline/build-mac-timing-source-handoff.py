@@ -113,6 +113,67 @@ def verifier():
     return VERIFIER.replace("EXPECTED_PATHS", json.dumps(sorted(INPUTS)))
 
 
+def recovery_command(filename, digest, archive_bytes):
+    return f"""\
+/bin/sh <<'GP_ARCHIVE_RECOVERY'
+set -eu
+umask 077
+if [ "$(/usr/bin/uname -s)" != Darwin ] || [ "$(/usr/bin/uname -m)" != arm64 ]; then
+  printf 'BLOCKED: Apple Silicon Mac required.\\n'
+  exit 1
+fi
+gp_node=$(command -v node) || {{ printf 'BLOCKED: existing Node required.\\n'; exit 1; }}
+case "$gp_node" in /*) ;; *) printf 'BLOCKED: absolute Node path required.\\n'; exit 1;; esac
+gp_html=$(/usr/bin/osascript -e 'POSIX path of (choose file with prompt "Choose the downloaded Mac Timing Source Staging Handoff HTML")') || exit 1
+/usr/bin/env -i PATH=/usr/bin:/bin LC_ALL=C "$gp_node" --input-type=module - "$gp_html" "$HOME/Downloads" <<'GP_ARCHIVE_NODE'
+import fs from "node:fs";
+import path from "node:path";
+import {{ createHash }} from "node:crypto";
+const expected = "{digest}";
+const hash = b => createHash("sha256").update(b).digest("hex");
+let stage = "read_document";
+try {{
+  const source = process.argv[2], folder = process.argv[3];
+  const s = fs.lstatSync(source);
+  if (!s.isFile() || s.isSymbolicLink() || s.uid !== process.getuid() || s.size > 1048576)
+    throw Error();
+  const text = fs.readFileSync(source, "utf8");
+  stage = "verify_embedded_archive";
+  const matches = [...text.matchAll(/data:application\\/gzip;base64,([A-Za-z0-9+/=]+)/g)];
+  const payloads = matches.map(m => Buffer.from(m[1], "base64"))
+    .filter(b => b.length === {archive_bytes} && hash(b) === expected);
+  if (payloads.length !== 1) throw Error();
+  stage = "check_destination";
+  const d = fs.lstatSync(folder);
+  if (!d.isDirectory() || d.isSymbolicLink() || d.uid !== process.getuid()) throw Error();
+  const filename = "{filename}";
+  const target = path.join(folder, filename);
+  let alreadyPresent = false;
+  try {{
+    const old = fs.lstatSync(target);
+    if (!old.isFile() || old.isSymbolicLink() || old.uid !== process.getuid() ||
+        old.size !== {archive_bytes} || hash(fs.readFileSync(target)) !== expected)
+      throw Error();
+    alreadyPresent = true;
+  }} catch (e) {{ if (e.code !== "ENOENT") throw e; }}
+  stage = "save_archive";
+  if (!alreadyPresent) {{
+    const fd = fs.openSync(target, fs.constants.O_WRONLY | fs.constants.O_CREAT |
+      fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600);
+    try {{ fs.writeFileSync(fd, payloads[0]); fs.fsyncSync(fd); }}
+    finally {{ fs.closeSync(fd); }}
+  }}
+  console.log(JSON.stringify({{status:"ARCHIVE_SAVED_VERIFIED", filename,
+    bytes:{archive_bytes}, alreadyPresent, stagingExecuted:false, workerExecuted:false}}));
+}} catch {{
+  console.log(JSON.stringify({{status:"BLOCKED", stage, existingFilesPreserved:true}}));
+  process.exitCode = 1;
+}}
+GP_ARCHIVE_NODE
+GP_ARCHIVE_RECOVERY
+"""
+
+
 def stage_command(filename, digest, archive_bytes):
     return f"""\
 /bin/sh <<'GP_TIMING_STAGE'
@@ -189,6 +250,8 @@ def build(root=ROOT, output_parent=None):
     archive_path.chmod(0o600)
     command = stage_command(filename, digest, len(packed))
     (out / "stage-command.txt").write_text(command)
+    recovery = recovery_command(filename, digest, len(packed))
+    (out / "recover-command.txt").write_text(recovery)
     rows = "".join(f"<tr><td>{html.escape(f['path'])}</td><td>{f['bytes']}</td>"
                    f"<td><code>{f['sha256']}</code></td></tr>" for f in manifest["files"])
     document = f"""<!doctype html><html lang="en"><meta charset="utf-8">
@@ -220,6 +283,12 @@ database, service, key store, Pi, firewall or runtime configuration is changed.<
 <p>Expected archive SHA-256: <code>{digest}</code></p>
 <p>Checksums detect byte differences against this handoff. They do not authenticate
 the publisher or replace independent release approval.</p>
+<details><summary>If the archive download button does not work</summary>
+<p>Run this readable command on the Mac and select this downloaded HTML document
+in the file chooser. It reads the embedded archive as data, verifies the pinned
+checksum and saves the exact archive in Downloads. It never executes document
+scripts, overwrites a different existing archive or stages source.</p>
+<pre id="recovery">{html.escape(recovery)}</pre></details>
 <h2>3. Stage only after separate approval</h2>
 <p>The command below requires an Apple Silicon Mac and existing Node 22 or newer.
 It creates one new private <code>~/GP-RTOS-Timing-Review.*</code> directory,
@@ -248,6 +317,16 @@ not modified, so no service rollback is needed or authorized.</p>
 <h2>Source inventory</h2><table><tr><th>File</th><th>Bytes</th><th>SHA-256</th></tr>{rows}</table>
 <p>Test results accompanying delivery are software checks, not on-Mac acceptance.</p>
 </main><script>
+document.querySelector('a.download').addEventListener('click',event=>{{
+event.preventDefault();
+const source=event.currentTarget;
+const encoded=source.getAttribute('href').split(',')[1];
+const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+const url=URL.createObjectURL(new Blob([bytes],{{type:'application/gzip'}}));
+const link=document.createElement('a');link.href=url;link.download=source.download;
+document.body.appendChild(link);link.click();link.remove();
+setTimeout(()=>URL.revokeObjectURL(url),30000);
+}});
 document.getElementById('copy').onclick=async()=>{{
 const text=document.getElementById('command'),status=document.getElementById('status');
 try{{await navigator.clipboard.writeText(text.textContent);status.textContent='Copied; run only after separate staging approval.';}}

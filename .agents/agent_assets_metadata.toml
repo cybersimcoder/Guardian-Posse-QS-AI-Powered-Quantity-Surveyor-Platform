@@ -3392,3 +3392,17 @@ mtime_ms = 1794095631249
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d021d1da-b1e6-4455-9938-a1af5ec9aca9/5eaebd1b-8935-4c76-8b2b-2580f5ddd198"
 storage_version_token = "1794095997649776"
 content_type = "text/html"
+
+[[outputs]]
+id = "bbV4gDG-GqnNcLx5F8pW8"
+uri = "file://generated-artifacts/mac-timing-download-recovery/2066b24ae64f/Mac-Timing-Source-Staging-Handoff.html"
+type = "html"
+title = "Updated Mac handoff with download recovery"
+description = "Same source archive and checksum. Includes an updated archive button and a local recovery command if browser downloads fail. The command below also works with the original downloaded HTML."
+logical_id = "a7314633-937f-4aeb-8e15-c031971494f7"
+content_hash = "sha256:2218043540e1d87533dab64b896e5700f46ee827d90fee6ad461375394f3bbcd"
+size = 85800
+mtime_ms = 1794096262869
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a7314633-937f-4aeb-8e15-c031971494f7/ff855510-e793-4c0f-bb15-323e1a02fa98"
+storage_version_token = "1794096330026092"
+content_type = "text/html"
