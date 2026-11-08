@@ -321,6 +321,7 @@ import NuclearComplianceWorkspace from "@/pages/NuclearComplianceWorkspace";
 import NetworkNucleus from "@/pages/NetworkNucleus";
 import GuardianConnectionFabric from "@/pages/GuardianConnectionFabric";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
+import CustomerReleaseApp from "@/pages/CustomerWorkspace";
 
 if (typeof console !== "undefined") {
   console.info(`[guardian-qs] Mirroring ${CALC_ROUTE_COUNT} kojie-tools calculator routes under /calc/*`);
@@ -1254,6 +1255,16 @@ function OfflineApp() {
 }
 
 function App() {
+  const customerMode = import.meta.env.VITE_GP_CUSTOMER_WORKSPACE;
+  if (customerMode !== undefined && customerMode !== "0") {
+    if (customerMode !== "1" || hubAuth.local || hubAuth.error || hostedClerk.error ||
+        import.meta.env.VITE_GP_AUTH_MODE !== "clerk" ||
+        import.meta.env.VITE_GP_CLERK_TRANSPORT !== "direct" || !clerkPubKey ||
+        !import.meta.env.VITE_GP_CUSTOMER_ORIGIN || basePath) {
+      return <main role="alert" className="p-6"><h1>Production workspace configuration is unavailable</h1></main>;
+    }
+    return <CustomerReleaseApp publishableKey={clerkPubKey} origin={import.meta.env.VITE_GP_CUSTOMER_ORIGIN} />;
+  }
   const authenticationError = hubAuth.error || hostedClerk.error;
   if (authenticationError) return <main className="p-8" role="alert">
     <h1>Application login needs configuration</h1><p>{authenticationError}</p>

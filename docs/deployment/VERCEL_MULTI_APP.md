@@ -1,5 +1,16 @@
 # Vercel multi-app preparation — slice A
 
+## Current topology notice
+
+The current root `vercel.json` builds one unified static publication through
+`scripts/vercel/build-static-site.mjs --build`, output
+`dist/vercel-static/public`. The twelve service-map entries are frontend build
+inputs/prefixes, not twelve active Vercel services. Do not apply the historical
+per-service dashboard instructions below to the unified deployment.
+API routes remain denied with 503. The separately defined customer workspace in
+`CUSTOMER_RELEASE_STAGE_A.md` is dormant source, not an enabled backend or
+production qualification. Historical slice-A provenance follows.
+
 Source baseline: `a7ea10f3de27862f6c30d3c3848a60a2dfdcabe1`.
 This source is not deployment authorization, runtime qualification, a signed
 release, proof evidence or production readiness.

@@ -28,6 +28,8 @@ jobs:
           cache: pnpm
       - name: Frozen installation without dependency or workspace hooks
         run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
+      - name: Deployment profile source contracts
+        run: node --test scripts/vercel/deployment-profile.test.mjs scripts/vercel/topology.test.mjs scripts/vercel/governor-profile.test.mjs scripts/vercel/build-static-site.test.mjs scripts/vercel/customer-publication.test.mjs
       - name: Source inventory and export policy
         run: |
           node --test scripts/offline/test-cmmc-knowledge-pilot.mjs

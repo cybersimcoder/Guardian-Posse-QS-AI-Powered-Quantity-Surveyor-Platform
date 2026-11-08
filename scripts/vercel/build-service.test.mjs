@@ -250,7 +250,10 @@ test("import and plan definitions contain no API module import or package instal
   const imports = [...source.matchAll(/^import .+ from "([^"]+)";$/gm)].map(match => match[1]);
   assert.deepEqual(imports, [
     "node:assert/strict", "node:fs", "node:path", "node:url", "node:child_process",
+    "./customer-production-env.mjs",
   ]);
+  const production = fs.readFileSync(path.join(root, "scripts/vercel/customer-production-env.mjs"), "utf8");
+  assert.doesNotMatch(production, /\bimport\s*(?:\(|[{*])|\bfrom\s+["']|\bprocess\.env\b/);
   for (const service of map.services) {
     for (const step of createBuildPlan(service.name).steps) {
       assert.ok(!step.args.includes("install"));

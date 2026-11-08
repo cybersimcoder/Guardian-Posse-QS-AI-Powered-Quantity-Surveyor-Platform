@@ -5,10 +5,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readServiceMap } from "./build-service.mjs";
 import { createStaticConfiguration, createStaticPlan, readPublicationPolicy } from "./build-static-site.mjs";
+import { configurationForProfile, MULTI_APP_PROFILE } from "./deployment-profile.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = name => fs.readFileSync(path.join(root, name), "utf8");
-const config = JSON.parse(read("vercel.json"));
+// Check the actual explicit selection, then retain all twelve-app assertions
+// against the multi-app root or its frozen non-selected reference.
+const config = configurationForProfile(MULTI_APP_PROFILE, root);
 const map = readServiceMap();
 const policy = readPublicationPolicy();
 

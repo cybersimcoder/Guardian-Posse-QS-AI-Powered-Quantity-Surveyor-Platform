@@ -27,8 +27,13 @@ import { initPostHog } from "./lib/analytics";
 // is set to "1" (PaywallGate does this when ?demo=1 is in the URL or the user
 // clicks a demo CTA), at which point every /api/* call is served from a canned
 // Elk Creek fixture instead of hitting the JWT-protected backend.
-installDemoFetchInterceptor();
-initPostHog();
+// A real customer workspace must never answer API requests with demo fixtures.
+// Invalid customer selectors also stay free of demo/analytics startup effects.
+if (import.meta.env.VITE_GP_CUSTOMER_WORKSPACE === undefined ||
+    import.meta.env.VITE_GP_CUSTOMER_WORKSPACE === "0") {
+  installDemoFetchInterceptor();
+  initPostHog();
+}
 
 createRoot(document.getElementById("root")!).render(
   <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="gqs_theme">
