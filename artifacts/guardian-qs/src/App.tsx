@@ -331,7 +331,7 @@ const queryClient = new QueryClient({
 
 const configuredClerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 const clerkPubKey = !hubAuth.local && configuredClerkPubKey
-  ? publishableKeyFromHost(window.location.hostname, configuredClerkPubKey)
+  ? (import.meta.env.DEV ? configuredClerkPubKey : publishableKeyFromHost(window.location.hostname, configuredClerkPubKey))
   : undefined;
 
 // Replit-managed Clerk talks directly to its development FAPI in preview.

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { crmClerkConfig } from "../clerk-config";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 const testKey = `pk_test_${btoa("synthetic.clerk.accounts.dev$")}`;
 const liveKey = `pk_live_${btoa("clerk.synthetic.example$")}`;
@@ -15,6 +17,20 @@ describe("CRM Clerk bootstrap matches the main platform", () => {
     const config = crmClerkConfig({ ...base, hostname: "synthetic.replit.dev", configuredKey: testKey, development: true });
     expect(config.publishableKey).toBe(testKey);
     expect(config.proxyUrl).toBeUndefined();
+  });
+  it("preserves an explicitly configured live key in preview rather than inventing a preview Clerk host", () => {
+    const config = crmClerkConfig({ ...base, hostname: "synthetic.replit.dev", development: true });
+    expect(config.publishableKey).toBe(liveKey);
+    expect(config.proxyUrl).toBeUndefined();
+    expect(config.publishableKey).not.toBe(`pk_live_${btoa("clerk.synthetic.replit.dev$")}`);
+  });
+  it("keeps configured-key preview handling aligned across the platform and API", () => {
+    for (const app of ["guardian-qs", "ai-governance-evidence", "guardianposse-grid", "kojie-tools", "sovereign-wl-composer", "kojie-talent-scout"]) {
+      const source = readFileSync(resolve("..", app, "src/App.tsx"), "utf8");
+      expect(source, app).toMatch(/import\.meta\.env\.DEV \? (?:configured(?:Clerk(?:Pub)?Key|Key)|import\.meta\.env\.VITE_CLERK_PUBLISHABLE_KEY) : publishableKeyFromHost/);
+    }
+    const api = readFileSync(resolve("../api-server/src/app.ts"), "utf8");
+    expect(api.match(/publishableKey: process\.env\.NODE_ENV === "development" \? process\.env\.CLERK_PUBLISHABLE_KEY : publishableKeyFromHost/g)).toHaveLength(2);
   });
   it("preserves native local-operator mode and does not manufacture a Clerk configuration", () => {
     expect(crmClerkConfig({ ...base, localOperator: true })).toEqual({ publishableKey: undefined, proxyUrl: undefined });

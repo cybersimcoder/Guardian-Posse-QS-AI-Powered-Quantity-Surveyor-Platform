@@ -825,7 +825,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   }
   // Fall through to Clerk for everything else (including unauthenticated field calls)
   return (clerkMiddleware((req) => ({
-    publishableKey: publishableKeyFromHost(
+    publishableKey: process.env.NODE_ENV === "development" ? process.env.CLERK_PUBLISHABLE_KEY : publishableKeyFromHost(
       getClerkProxyHost(req) ?? "",
       process.env.CLERK_PUBLISHABLE_KEY,
     ),
@@ -918,7 +918,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return next();
   }
   return (clerkMiddleware((req) => ({
-    publishableKey: publishableKeyFromHost(
+    publishableKey: process.env.NODE_ENV === "development" ? process.env.CLERK_PUBLISHABLE_KEY : publishableKeyFromHost(
       getClerkProxyHost(req) ?? "",
       process.env.CLERK_PUBLISHABLE_KEY,
     ),

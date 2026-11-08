@@ -1,6 +1,6 @@
 ---
 name: Clerk preview proxy isolation
-description: Environment and hostname boundaries for Replit-managed Clerk loading across platform artifacts.
+description: Preview/proxy isolation, external live-key hostname selection, and bounded Clerk initialization.
 ---
 
 Platform artifacts, including CRM, must not pass the managed Clerk proxy URL to development previews, even if that value is present in the Vite environment. Development loads Clerk directly; production continues to use the configured same-origin `/api/__clerk` proxy. Resolve the publishable key from the browser hostname so multi-domain builds receive the correct key.
@@ -12,6 +12,19 @@ Platform artifacts, including CRM, must not pass the managed Clerk proxy URL to 
 Bound sign-in SDK identity initialization separately from API-token exchange.
 Repeated unresolved SDK notifications must not restart that deadline or erase
 a terminal error.
+
+With an externally managed live Clerk key, the SDK's host-derived key helper
+does not treat the configured live key as a fallback: it derives a new key for
+`clerk.<incoming-host>`. Only development keys are preserved automatically.
+
+**Why:** Switching to live credentials caused Preview to request Clerk's script
+from an invented Clerk subdomain of the development host.
+
+**How to apply:** Keep Preview's frontend and API on the explicitly configured
+external instance. Preserve separately verified production-domain mapping.
+Validate the actual provider script and environment endpoints; secret presence,
+passing type checks, and HTTP 200 from the application do not establish that
+Clerk's domain is activated or that a human can sign in.
 
 **Why:** The CRM session gate was reported stuck verifying again. An exchange
 timeout cannot help while the SDK has not yet supplied an identity and no

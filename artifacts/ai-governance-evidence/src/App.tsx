@@ -73,7 +73,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const configuredClerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 const deviceOperator = isLocalOperatorAccessEnabled();
 const clerkPubKey = !deviceOperator && hasClerkProviderConfig(configuredClerkKey) && configuredClerkKey
-  ? publishableKeyFromHost(window.location.hostname, configuredClerkKey)
+  ? (import.meta.env.DEV ? configuredClerkKey : publishableKeyFromHost(window.location.hostname, configuredClerkKey))
   : undefined;
 const clerkProxyUrl = clerkProxyUrlForEnvironment(import.meta.env.DEV, import.meta.env.VITE_CLERK_PROXY_URL);
 const MAX_CLERK_AUTO_RETRIES = 3;

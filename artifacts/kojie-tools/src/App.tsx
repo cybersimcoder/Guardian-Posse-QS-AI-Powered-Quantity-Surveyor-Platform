@@ -860,7 +860,7 @@ function RouteTracker() {
 
 const configuredClerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 const clerkPubKey = configuredClerkPubKey
-  ? publishableKeyFromHost(window.location.hostname, configuredClerkPubKey)
+  ? (import.meta.env.DEV ? configuredClerkPubKey : publishableKeyFromHost(window.location.hostname, configuredClerkPubKey))
   : undefined;
 
 // Replit-managed Clerk uses its development FAPI directly in preview. The
