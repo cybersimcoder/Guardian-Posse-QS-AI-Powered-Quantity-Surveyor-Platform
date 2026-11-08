@@ -2865,14 +2865,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Guardian Posse Operator Manual — Mac build preparation"
-description = "WI-RTOS-00 includes preparation prerequisites, the unsigned-worker self-test warning, and separate signing and acceptance gates. Instructions only; no target execution performed."
+title = "Operator Manual — pinned RTOS source-transfer preparation"
+description = "Includes the verified canonical source pin, proposed isolated destination, copyable source-only staging command, and separate build/execution approval gates. No Mac staging has occurred."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:0dc7dea62a5da83fd263299750ca18aacb7b8bec4a490994de07cfa9009871a7"
-size = 544266
-mtime_ms = 1794098726992
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/7775c0c3-df6a-4a2d-8155-b1bcf2942673"
-storage_version_token = "1794098742525808"
+content_hash = "sha256:f15f016aecc8978383ce315b1e0c5968812289f8f24808c94c82c0e14f892eba"
+size = 548886
+mtime_ms = 1794099220232
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/feb7578c-4b50-4b61-b382-72b4273a9571"
+storage_version_token = "1794099254929765"
 content_type = "text/html"
 
 [[outputs]]

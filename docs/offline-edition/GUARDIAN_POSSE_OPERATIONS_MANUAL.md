@@ -618,6 +618,73 @@ release gates. Do not create keys, infer approved pins from local files, or run
 signing/staging commands merely because compilation succeeds. Preserve the
 original build manifest; the packager creates a separate post-signing manifest.
 
+### Prepared pinned source-only transfer — not permission to stage
+
+Authenticated canonical GitHub readback identified candidate master commit
+`7d52d99d9a44adf00c8589905401a1e99e875d34`. All six required checks reported
+success for that exact commit. A complete, non-truncated `native` subtree read
+confirmed fourteen core build source/header files, and separate reads confirmed
+the Mac builder and read-only source verifier. This is scoped presence and CI
+evidence, not complete engineering review, source reproducibility or Mac acceptance.
+The readback and separate false approval fields are retained in
+`GP_RTOS_MAC_SOURCE_TRANSFER_REVIEW.json`.
+
+**Preparation only:** the following command is for review until source-only
+staging is explicitly approved. It would download a complete private Git checkout
+into a new Home-directory child, which may be large and requires the Mac's
+existing configured GitHub access. It does not change Git authentication,
+install tools, copy over an old checkout, build, sign, enroll or start a service.
+Clone/checkout hooks and filesystem-monitor hooks are disabled for these Git calls.
+Do not paste credentials into chat or into the repository URL.
+
+```sh
+/bin/bash <<'GP_RTOS_SOURCE_ONLY'
+set -euo pipefail
+umask 077
+export LC_ALL=C
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+export GIT_NO_REPLACE_OBJECTS=1
+repository="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git"
+pin="7d52d99d9a44adf00c8589905401a1e99e875d34"
+destination="$HOME/GP-RTOS-Native-Source-Review-7d52d99d9a44"
+source_git() {
+  /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false "$@"
+}
+[[ "$destination" = /* && ! -e "$destination" && ! -L "$destination" ]] ||
+  { printf '%s\n' 'STOP: destination is occupied or invalid; preserve it.' >&2; exit 1; }
+tip="$(source_git ls-remote --exit-code "$repository" refs/heads/master |
+  /usr/bin/awk '$2 == "refs/heads/master" {print $1}')"
+[[ "$tip" = "$pin" ]] ||
+  { printf '%s\n' 'STOP: master changed; review a new handoff, do not substitute its tip.' >&2; exit 1; }
+source_git clone --no-checkout --single-branch --branch master "$repository" "$destination"
+[[ "$(source_git -C "$destination" rev-parse refs/remotes/origin/master)" = "$pin" ]] ||
+  { printf '%s\n' 'STOP: master changed during transfer; preserve the incomplete stage.' >&2; exit 1; }
+source_git -C "$destination" checkout --detach "$pin"
+# The reviewed verifier reads source provenance only; disable hooks in its Git subprocesses too.
+GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null \
+  GIT_CONFIG_KEY_1=core.fsmonitor GIT_CONFIG_VALUE_1=false \
+  /bin/bash "$destination/scripts/offline/verify-mac-hub-source-pin.sh" "$destination" "$pin"
+for item in scripts/offline/build-gp-rtos-mac-candidate.sh \
+  native/gp-rtos-harness/service/gp_rtos_service.c \
+  native/gp-rtos-harness/Makefile native/vendor/freertos-kernel/tasks.c
+do
+  [[ -f "$destination/$item" ]] ||
+    { printf '%s\n' 'STOP: required build source is missing.' >&2; exit 1; }
+  source_git -C "$destination" cat-file -e "$pin:$item"
+done
+printf 'SOURCE_ONLY_STAGED_VERIFIED\nSOURCE_ROOT: %s\nCOMMIT: %s\n' "$destination" "$pin"
+printf '%s\n' 'Build, worker execution, signing, enrollment and installation: NOT_PERFORMED'
+GP_RTOS_SOURCE_ONLY
+```
+
+Require both `SOURCE_PIN_VERIFIED` and `SOURCE_ONLY_STAGED_VERIFIED` with the exact
+pin before recording a transfer pass. Any failure is a stop; preserve a partial
+directory and do not delete, reuse, repair or automatically retry it. A verified
+transfer still does not approve building or the unsigned worker self-test.
+Keep the earlier seven-file timing-source stage unchanged. This handoff pins the
+canonical source, not the newer workspace worker bytes; do not overlay workspace
+files or attribute their tests to the pinned canonical revision.
+
 ### Future build command — only after the recorded approvals
 
 Set `GP_RTOS_BUILD_ROOT` to a new direct child of the dedicated builds parent.

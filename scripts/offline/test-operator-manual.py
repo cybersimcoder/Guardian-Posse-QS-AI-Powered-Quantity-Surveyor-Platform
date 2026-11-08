@@ -2,6 +2,7 @@
 """Documentation checks only: never install, scan, enroll or change host keys."""
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -104,6 +105,86 @@ class OperatorManualTests(unittest.TestCase):
         self.assertIn("Preserve the\noriginal build manifest", section)
         self.assertLess(section.index("**Execution warning:**"),
                         section.index("bash scripts/offline/build-gp-rtos-mac-candidate.sh"))
+
+    def test_pinned_source_transfer_record_and_fail_closed_command(self):
+        record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_SOURCE_TRANSFER_REVIEW.json").read_text())
+        pin = record["candidateCommit"]
+        self.assertRegex(pin, r"^[0-9a-f]{40}$")
+        self.assertEqual(record["status"], "PREPARED_NOT_STAGED")
+        self.assertFalse(record["nativeTree"]["truncated"])
+        for key in ["sourceStagingApproved", "buildApproved", "workerExecutionApproved",
+                    "signingApproved", "installationApproved", "enrollmentApproved", "productionReady"]:
+            self.assertIs(record[key], False)
+        self.assertEqual(len(record["requiredCheckConclusionsAtReadback"]), 6)
+        self.assertEqual(set(record["requiredCheckConclusionsAtReadback"].values()), {"success"})
+        block = re.search(r"```sh\n(/bin/bash <<'GP_RTOS_SOURCE_ONLY'\n.*?)```",
+                          self.text, re.S)[1]
+        self.assertIn('pin="' + pin + '"', block)
+        self.assertIn('destination="$HOME/' + record["proposedDestinationUnderHome"] + '"', block)
+        self.assertNotIn("build-gp-rtos-mac-candidate.sh --", block)
+        # Execute only against a local fake Git and disposable fake source.
+        # No network, real clone, maintained source import, build or worker execution.
+        fake = r"""#!/bin/bash
+set -eu
+while [[ "${1:-}" == -c ]]; do shift 2; done
+if [[ "${1:-}" == -C ]]; then shift 2; fi
+printf '%s\n' "$1" >> "$HOME/git-calls"
+case "$1" in
+  ls-remote)
+    value="$FIXTURE_PIN"
+    [[ "$SCENARIO" != before_drift ]] || value=0000000000000000000000000000000000000000
+    printf '%s\trefs/heads/master\n' "$value" ;;
+  clone)
+    [[ "$SCENARIO" != clone_failure ]] || exit 9
+    dest="${@: -1}"
+    mkdir -p "$dest/scripts/offline" "$dest/native/gp-rtos-harness/service" "$dest/native/vendor/freertos-kernel"
+    touch "$dest/scripts/offline/build-gp-rtos-mac-candidate.sh" \
+      "$dest/native/gp-rtos-harness/service/gp_rtos_service.c" \
+      "$dest/native/gp-rtos-harness/Makefile" "$dest/native/vendor/freertos-kernel/tasks.c"
+    [[ "$SCENARIO" != missing_file ]] || rm "$dest/native/gp-rtos-harness/Makefile"
+    printf '%s\n' '#!/bin/bash' \
+      '[[ "$SCENARIO" != verifier_failure ]] || exit 8' \
+      'printf "SOURCE_PIN_VERIFIED %s\n" "$2"' \
+      > "$dest/scripts/offline/verify-mac-hub-source-pin.sh" ;;
+  rev-parse)
+    [[ "$SCENARIO" != during_drift ]] || { printf '%040d\n' 0; exit 0; }
+    printf '%s\n' "$FIXTURE_PIN" ;;
+  checkout) [[ "$SCENARIO" != checkout_failure ]] ;;
+  cat-file) [[ "$SCENARIO" != missing_object ]] ;;
+  *) exit 98 ;;
+esac
+"""
+        for scenario in ["success", "occupied", "symlink", "before_drift", "clone_failure",
+                         "during_drift", "checkout_failure", "verifier_failure",
+                         "missing_file", "missing_object"]:
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as work:
+                home = Path(work)
+                git = home / "fake-git"
+                git.write_text(fake)
+                git.chmod(0o700)
+                destination = home / record["proposedDestinationUnderHome"]
+                if scenario == "occupied":
+                    destination.mkdir()
+                    (destination / "preserve-me").write_text("retained")
+                elif scenario == "symlink":
+                    destination.symlink_to(home / "absent")
+                result = subprocess.run(["/bin/bash"], input=block.replace("/usr/bin/git", str(git)),
+                                        text=True, capture_output=True,
+                                        env={"HOME": work, "PATH": os.defpath,
+                                             "FIXTURE_PIN": pin, "SCENARIO": scenario}, timeout=10)
+                if scenario == "success":
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("SOURCE_ONLY_STAGED_VERIFIED", result.stdout)
+                    self.assertIn("SOURCE_PIN_VERIFIED " + pin, result.stdout)
+                else:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertNotIn("SOURCE_ONLY_STAGED_VERIFIED", result.stdout)
+                if scenario == "occupied":
+                    self.assertEqual((destination / "preserve-me").read_text(), "retained")
+                if scenario in {"occupied", "symlink"}:
+                    self.assertFalse((home / "git-calls").exists())
+                if scenario == "before_drift":
+                    self.assertEqual((home / "git-calls").read_text(), "ls-remote\n")
 
     def test_commissioning_is_requirements_only_and_matches_the_runtime_contract(self):
         record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_COMMISSIONING_REQUEST.json").read_text())
