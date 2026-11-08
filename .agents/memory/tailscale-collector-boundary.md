@@ -44,7 +44,10 @@ an independently authorized standard host-key scanner can work separately.
 **How to apply:** Use standard crypto-library key generation and the native
 agent's standard local protocol, constrain the identity lifetime, and verify an
 actual local signature. Never disable process hardening to work around the
-runtime. Retain only public metadata and a source-pinned deny-all draft until
+runtime. A separately launched standard SSH client has also authenticated through
+the dedicated agent and completed a bounded receipt-only export; earlier launch
+failures are not a blanket prohibition on native SSH. Retain only public metadata
+and a source-pinned deny-all draft until
 scope approval; do not install that public key, modify the Mac, start a remote
 session or claim transport/receipt verification from a local signing test.
 
@@ -99,3 +102,14 @@ backslashes, and exercise the upstream C parser plus the actual shell quoting
 layer. Do not treat agreement between an encoder and its own decoder as native
 qualification. Correcting local drafts never updates an installed forced
 command or renews approval; actual Mac authentication still needs fresh scope.
+
+Renewing access to an already observed receipt preserves its full operator-
+confirmed file identity, not only its size and seconds-level modification time.
+
+**Why:** Fresh transport credentials are not permission to adopt a replacement
+historical receipt at the same path; an identical-size replacement can preserve
+coarse timestamps while changing inode or other pinned metadata.
+
+**How to apply:** Carry the confirmed full metadata stamp into renewed installer
+checks before appending a key, and bind new session scopes to the new collector
+address plus the independently confirmed original target node.

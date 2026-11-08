@@ -163,3 +163,24 @@ test('hard-linked authorized_keys is not appended to', () => fixture(async ({ c,
   assert.notEqual(r.code, 0);
   assert.equal(await fs.readFile(`${root}/other-file`, 'utf8'), 'preserve this file');
 }));
+test('renewed grant checks the operator-confirmed full file identity before appending', () => fixture(async ({ c, root, run, receiptPath }) => {
+  const host = `${root}/host.pub`;
+  await fs.writeFile(host, publicKey);
+  const fn = installReceiptKey.toString().replace('process.platform !== "darwin"', 'false')
+    .replace('/etc/ssh/ssh_host_ed25519_key.pub', host);
+  await fs.rename(receiptPath, `${root}/earlier-file`);
+  await fs.writeFile(receiptPath, '{"fixture":"not customer data"}');
+  await fs.utimes(receiptPath, new Date(), new Date(c.expectedMtime * 1000));
+  const r = await run(`(${fn})(${JSON.stringify({ ...c, expectedStamp: c.stamp })},${JSON.stringify(exportReceipt.toString())});`);
+  assert.notEqual(r.code, 0);
+  assert.match(r.stderr, /receipt_identity_changed_since_operator_check/);
+  assert.equal(await fs.lstat(`${root}/.ssh/authorized_keys`).then(() => true, () => false), false);
+}));
+test('matching operator-confirmed file identity permits the renewed local fixture', () => fixture(async ({ c, root, run }) => {
+  const host = `${root}/host.pub`;
+  await fs.writeFile(host, publicKey);
+  const fn = installReceiptKey.toString().replace('process.platform !== "darwin"', 'false')
+    .replace('/etc/ssh/ssh_host_ed25519_key.pub', host);
+  const r = await run(`(${fn})(${JSON.stringify({ ...c, expectedStamp: c.stamp })},${JSON.stringify(exportReceipt.toString())});`);
+  assert.equal(r.code, 0, r.stderr);
+}));

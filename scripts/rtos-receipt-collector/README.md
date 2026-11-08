@@ -163,6 +163,13 @@ receipt size/mtime using metadata only. It appends one public key rule through
 an owner-checked, non-symlink, non-hard-linked `authorized_keys` descriptor;
 it does not replace existing keys or relax existing permissions.
 
+For a renewed grant, carry the operator-confirmed full `expectedStamp`
+(device, inode, size, mtimeNs and ctimeNs) into the scope. The installer checks
+it before appending, so a replacement with the same size/coarse mtime does not
+silently inherit the historical file's authorization. A new collector's exact
+source address and the original Mac node ID belong in that scope as `sourceIp`
+and `macNodeId`; a read must never reuse a previous collector's hardcoded binding.
+
 The entire forced command occupies one authorized_keys line. OpenSSH `restrict`,
 the exact collector source IP and UTC `expiry-time` bound the rule. The inline
 Node exporter runs in a clean environment, accepts only

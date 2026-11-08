@@ -17,6 +17,7 @@ async function main(scopeFile, destination) {
   requireCollectorPreferences(JSON.parse((await exec('tailscale',
     [`--socket=${s.tailscaleSocket}`, 'debug', 'prefs'], { timeout: 5000 })).stdout));
   const sourceIp = status.Self.TailscaleIPs.find(ip => /^\d+\./.test(ip));
+  if (s.sourceIp !== undefined && sourceIp !== s.sourceIp) throw new Error('approved_collector_address_changed');
   const publicKey = (await fs.readFile(s.publicKeyFile, 'utf8')).trim();
   const keyBlob = Buffer.from(publicKey.split(/\s+/)[1] ?? '', 'base64');
   const identities = await agentRequest(s.agentSocket, Buffer.from([11]));
@@ -34,6 +35,7 @@ async function main(scopeFile, destination) {
   const code = makeInstaller({
     account: s.account, home: s.home, nodePath: s.nodePath, receiptPath: s.receiptPath,
     expectedBytes: s.expectedBytes, expectedMtime: s.expectedMtime, hostFingerprint: s.hostFingerprint,
+    expectedStamp: s.expectedStamp,
     macIp: s.macIp, sourceIp, publicKey, expiresAt,
   });
   const block = '/usr/bin/env -u NODE_OPTIONS -u NODE_PATH ' + shellQuote(s.nodePath) +

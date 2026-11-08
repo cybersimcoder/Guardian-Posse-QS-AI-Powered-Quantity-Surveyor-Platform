@@ -54,6 +54,8 @@ export function installReceiptKey(c, exporterSource) {
     if (!receipt.isFile() || receipt.size !== BigInt(c.expectedBytes) ||
         receipt.mtimeNs / 1000000000n !== BigInt(c.expectedMtime))
       throw Error("receipt_metadata_changed_since_operator_check");
+    if (c.expectedStamp !== undefined && stamp(receipt) !== c.expectedStamp)
+      throw Error("receipt_identity_changed_since_operator_check");
     const pinned = { receiptPath: c.receiptPath, sourceIp: c.sourceIp, macIp: c.macIp,
       stamp: stamp(receipt), expiresAt: c.expiresAt };
     const code = "(" + exporterSource.replace(/[\r\n]+/g, " ") + ")(" + JSON.stringify(pinned) + ");";
@@ -106,7 +108,8 @@ export function makeInstaller(c) {
       !/^ssh-ed25519 [A-Za-z0-9+/]+={0,2} gp-rtos-receipt-reader$/.test(c.publicKey.trim()) ||
       !/^SHA256:[A-Za-z0-9+/]{43}$/.test(c.hostFingerprint) ||
       !Number.isSafeInteger(c.expiresAt) || !Number.isSafeInteger(c.expectedBytes) ||
-      c.expectedBytes < 1 || c.expectedBytes > 65536 || !Number.isSafeInteger(c.expectedMtime))
+      c.expectedBytes < 1 || c.expectedBytes > 65536 || !Number.isSafeInteger(c.expectedMtime) ||
+      (c.expectedStamp !== undefined && (typeof c.expectedStamp !== 'string' || !/^\d+:\d+:\d+:\d+:\d+$/.test(c.expectedStamp))))
     throw new Error('invalid_receipt_installation_scope');
   return `(${installReceiptKey.toString()})(${JSON.stringify(c)},${JSON.stringify(exportReceipt.toString())});\n`;
 }

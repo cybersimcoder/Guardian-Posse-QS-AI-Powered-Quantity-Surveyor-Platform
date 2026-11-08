@@ -33,6 +33,8 @@ function sshOnce(args) {
 
 async function main(scopeFile, expiry, claimFile) {
   const c = JSON.parse(await fs.readFile(scopeFile, 'utf8'));
+  if (typeof c.sourceIp !== 'string' || typeof c.macNodeId !== 'string')
+    throw Error('approved_source_binding_missing');
   const expiresAt = Number(expiry);
   if (!Number.isSafeInteger(expiresAt) || Date.now() + 15000 >= expiresAt)
     throw Error('grant_expired_or_too_close_to_expiry');
@@ -44,7 +46,7 @@ async function main(scopeFile, expiry, claimFile) {
   requireCollectorPreferences(JSON.parse((await exec('tailscale',
     [`--socket=${c.tailscaleSocket}`, 'debug', 'prefs'], { timeout: 5000 })).stdout));
   const sourceIp = status.Self.TailscaleIPs.find(ip => /^\d+\./.test(ip));
-  if (sourceIp !== '100.117.78.43') throw Error('installed_source_address_changed');
+  if (sourceIp !== c.sourceIp) throw Error('installed_source_address_changed');
   const pub = (await fs.readFile(c.publicKeyFile, 'utf8')).trim().split(/\s+/);
   const identities = await agentRequest(c.agentSocket, Buffer.from([11]));
   if (identities.length < 9 || identities[0] !== 12 || identities.readUInt32BE(1) !== 1 ||
@@ -56,7 +58,7 @@ async function main(scopeFile, expiry, claimFile) {
   const p = await connector.proxy('tailscale', '/v2/tailnet/-/acl', { headers: { Accept: 'application/json' } });
   if (!p.ok) throw Error('policy_read_failed');
   requireCollectorPolicy(await p.json(), c.macIp);
-  const d = await connector.proxy('tailscale', '/v2/device/n6h6i6x6op11CNTRL');
+  const d = await connector.proxy('tailscale', `/v2/device/${encodeURIComponent(c.macNodeId)}`);
   if (!d.ok) throw Error('source_binding_read_failed');
   const device = await d.json();
   if (!device.authorized || !device.addresses?.includes(c.macIp) || (device.tags?.length ?? 0) !== 0)
