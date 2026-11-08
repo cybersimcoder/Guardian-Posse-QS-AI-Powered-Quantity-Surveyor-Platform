@@ -3,6 +3,19 @@ name: Clerk preview proxy isolation
 description: Preview/proxy isolation, external live-key hostname selection, and bounded Clerk initialization.
 ---
 
+`guardianposse.ai` is the production primary domain for the user's separate
+Vercel app and must remain there. Do not propose attaching it to the Replit
+deployment merely because Clerk uses that domain.
+
+**Why:** The user explicitly confirmed this hosting separation and corrected a
+recommendation to move the domain. A Vercel error response does not authorize a
+hosting migration.
+
+**How to apply:** Preserve Vercel website DNS and external Clerk ownership.
+Investigate authentication for the actual Replit application domains separately;
+do not assume a shared Clerk instance or cross-domain session arrangement is
+already configured or authorized.
+
 Platform artifacts, including CRM, must not pass the managed Clerk proxy URL to development previews, even if that value is present in the Vite environment. Development loads Clerk directly; production continues to use the configured same-origin `/api/__clerk` proxy. Resolve the publishable key from the browser hostname so multi-domain builds receive the correct key.
 
 **Why:** The API Clerk proxy intentionally no-ops outside production. If a production-style proxy value reaches Vite development, Clerk requests its browser script from the disabled endpoint, receives JSON/401, and the runtime error overlay replaces the application.
