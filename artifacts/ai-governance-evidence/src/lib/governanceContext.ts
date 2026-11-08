@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { customFetch, getGetGovernanceContextUrl, type GovernanceContext } from '@workspace/api-client-react';
 import { apiHeaders, getApiBase } from '@/lib/api';
 import { useSessionScope } from '@/lib/cyberSourcesApi';
+import { useEvidenceProjectScope } from '@/lib/evidenceProjectScope';
 
 export const GOVERNANCE_CONTEXT_STALE_MS = 30_000;
 export const governanceContextKey = (scope: string) => ['governance-context', scope] as const;
@@ -49,6 +50,7 @@ export function useGovernanceProjectScope(surface: string, ctx: GovernanceContex
   const key = storageKey(surface, scope);
   const [selected, setSelected] = useState<number | null>(null);
   const [restoredDenied, setRestoredDenied] = useState(false);
+  const shared = useEvidenceProjectScope(ctx?.projects, selected);
 
   useEffect(() => { setSelected(null); setRestoredDenied(false); }, [scope]);
 
@@ -65,12 +67,13 @@ export function useGovernanceProjectScope(surface: string, ctx: GovernanceContex
 
   const select = (id: number | null) => {
     if (id !== null && !ctx?.projects.some(p => p.id === id)) return;
+    shared.select(id);
     setSelected(id); setRestoredDenied(false);
     try { if (id === null) localStorage.removeItem(key); else localStorage.setItem(key, String(id)); } catch { /* ignore */ }
   };
 
-  const project = useMemo(() => ctx?.projects.find(p => p.id === selected) ?? null, [ctx, selected]);
-  return { projectId: project ? project.id : null, project, select, restoredDenied };
+  const project = useMemo(() => ctx?.projects.find(p => p.id === shared.projectId) ?? null, [ctx, shared.projectId]);
+  return { projectId: project ? project.id : null, project, select, restoredDenied: restoredDenied || shared.restoredDenied };
 }
 
 /** Approval is only possible as yourself, and only if the server qualifies you live. */

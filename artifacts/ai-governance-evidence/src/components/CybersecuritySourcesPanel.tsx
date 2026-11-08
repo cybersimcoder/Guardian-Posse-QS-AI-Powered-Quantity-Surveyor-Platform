@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { AlertTriangle, Database, FileText, ClipboardList, RefreshCw, Lock, ChevronRight } from 'lucide-react';
 import { cyberKeys, describeSourceError, fetchCyberSources, SOURCES_POLL_MS, useSessionScope } from '@/lib/cyberSourcesApi';
+import { useEvidenceProjectScope } from '@/lib/evidenceProjectScope';
 
 interface Props {
   /** Bump to force a canonical refresh (e.g. after Quick Capture). */
@@ -15,13 +16,21 @@ function shortHash(h: string) { return h.length > 12 ? `${h.slice(0, 12)}...` : 
 
 export function CybersecuritySourcesPanel({ refreshSignal = 0, selection }: Props) {
   const scope = useSessionScope();
-  const [localProjectId, setProjectId] = useState<number | null>(null);
+  const inventory = useQuery({
+    queryKey: cyberKeys.sources(scope, null, null),
+    queryFn: ({ signal }) => fetchCyberSources(null, null, signal),
+    enabled: !selection && scope !== 'anonymous',
+    refetchInterval: SOURCES_POLL_MS,
+    retry: false,
+  });
+  const shared = useEvidenceProjectScope(inventory.isError ? undefined : inventory.data?.projects);
+  const setProjectId = shared.select;
   const [localPilotId, setPilotId] = useState<number | null>(null);
-  const projectId = selection ? selection.projectId : localProjectId;
+  const projectId = selection ? selection.projectId : shared.projectId;
   const pilotId = selection ? selection.pilotId : localPilotId;
 
   // Identity change clears selection; pending results are keyed by scope and discarded.
-  useEffect(() => { setProjectId(null); setPilotId(null); }, [scope]);
+  useEffect(() => { setPilotId(null); }, [scope, projectId]);
 
   const q = useQuery({
     queryKey: cyberKeys.sources(scope, projectId, pilotId),

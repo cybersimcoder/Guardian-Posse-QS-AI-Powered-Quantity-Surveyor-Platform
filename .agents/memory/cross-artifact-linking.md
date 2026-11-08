@@ -5,6 +5,18 @@ description: How to link from one web artifact to a sibling artifact without bre
 
 # Linking between sibling web artifacts
 
+Development-plugin assets need both artifact-prefixed browser URLs and matching
+middleware routing; changing only the injected HTML can turn a root-path 502
+into a scoped 404.
+
+**Why:** The development banner injected a root-level script outside the evidence
+artifact's proxy path, while its own middleware matched only the unprefixed URL.
+A visually working sign-in page still logged a resource error.
+
+**How to apply:** Check actual network responses, not just a screenshot or an
+HTTP 200 that may contain the SPA fallback. Preserve the development tool while
+adapting both sides of its path contract when the app is mounted below root.
+
 Navigation regressions must validate cross-app destinations against the owning
 app's actual route declarations, not just assert that an expected URL string
 appears in the source.

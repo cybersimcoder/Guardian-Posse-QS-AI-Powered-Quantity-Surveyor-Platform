@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useEvidenceProjectScope } from '@/lib/evidenceProjectScope';
 import { useBrokerSources, useProposeEvidence, useReviewProposal, usePendingProposals, useOwnProposals, useQualifyCollection, useCollectionProjects, useCollectionArtifacts, usePilots } from './api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,10 +12,13 @@ export function BrokerSourcesView() {
   const review = useReviewProposal();
   const { toast } = useToast();
 
-  const [projectId, setProjectId] = useState('');
+  const projects = useCollectionProjects();
+  const projectList = Array.isArray(projects.data) ? projects.data : projects.data?.projects ?? [];
+  const selection = useEvidenceProjectScope(projects.isError ? undefined : projectList);
+  const projectId = selection.projectId === null ? '' : String(selection.projectId);
+  const setProjectId = (value: string) => selection.select(value ? Number(value) : null);
   const { data: proposalsData, isLoading: loadingProposals, error: proposalsError, refetch: retryProposals } = usePendingProposals(projectId ? Number(projectId) : null);
   const own = useOwnProposals(projectId ? Number(projectId) : null);
-  const projects = useCollectionProjects();
   const artifacts = useCollectionArtifacts(projectId ? Number(projectId) : null);
   const pilots = usePilots(Number(projectId));
   const qualify = useQualifyCollection();
@@ -27,6 +31,10 @@ export function BrokerSourcesView() {
   const [controlCandidate, setControlCandidate] = useState('');
   const [sourceClass, setSourceClass] = useState('cmmc-collector');
   const [sourceRecord, setSourceRecord] = useState('');
+  useEffect(() => {
+    setSystem(''); setPilotSystemId(''); setAsset(''); setSourceRecord(''); setRequirementId(''); setCheckedInput('');
+    qualify.reset?.();
+  }, [projectId, selection.scope]);
   const request = { projectId: Number(projectId), system, asset, controlCandidate, sourceClass, sourceRecord,
     ...(pilotSystemId ? { pilotSystemId: Number(pilotSystemId) } : {}),
     ...(requirementId ? { requirementId: Number(requirementId) } : {}) };
@@ -108,7 +116,7 @@ export function BrokerSourcesView() {
                   setProjectId(e.target.value); setSystem(''); setPilotSystemId(''); setAsset(''); setSourceRecord(''); setRequirementId(''); setCheckedInput('');
                 }}>
                   <option value="">Select an existing project</option>
-                  {Array.isArray(projects.data) && projects.data.map((p: { id: number; name: string }) => <option key={p.id} value={p.id}>{p.name} (#{p.id})</option>)}
+                  {projectList.map((p: { id: number; name: string }) => <option key={p.id} value={p.id}>{p.name} (#{p.id})</option>)}
                 </select>
                 {projects.error && <p role="alert" className="text-xs text-destructive">{projects.error.message} <button className="underline" onClick={() => projects.refetch()}>Retry projects</button></p>}
                 {projects.isLoading && <p className="text-xs">Loading authorized projects…</p>}

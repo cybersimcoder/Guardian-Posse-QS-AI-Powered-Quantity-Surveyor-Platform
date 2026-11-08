@@ -1,16 +1,17 @@
-import { useState } from "react";
+import { useEffect } from "react";
+import { useEvidenceProjectScope } from "@/lib/evidenceProjectScope";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, useCollectionProjects } from "@/pages/NuclearCompliance/api";
 import type { EngineeringReceiverQualificationEnvelope as StoredQualification } from "@workspace/api-client-react";
 
 export default function ReceiverQualificationPanel() {
-  const [projectId, setProjectId] = useState<number | null>(null);
   const projectsQuery = useCollectionProjects();
   const projects: { id: number; name: string }[] = Array.isArray(projectsQuery.data)
     ? projectsQuery.data : projectsQuery.data?.projects ?? [];
+  const { projectId, select: setProjectId, scope } = useEvidenceProjectScope(projectsQuery.isError ? undefined : projects);
   const queryClient = useQueryClient();
   const history = useQuery<StoredQualification>({
-    queryKey: ["engineering-receiver-qualification", projectId],
+    queryKey: ["engineering-receiver-qualification", projectId, scope],
     queryFn: () => apiFetch(`/nuclear-evidence-broker/projects/${projectId}/receiver/qualification`),
     enabled: projectId !== null, retry: false, gcTime: 0, refetchOnMount: "always",
   });
@@ -19,9 +20,10 @@ export default function ReceiverQualificationPanel() {
       method: "POST", body: "{}",
     }) as Promise<StoredQualification>,
     onSuccess: (data, id) => {
-      queryClient.setQueryData(["engineering-receiver-qualification", id], data);
+      queryClient.setQueryData(["engineering-receiver-qualification", id, scope], data);
     },
   });
+  useEffect(() => { qualify.reset(); }, [projectId, scope]);
   const report = !history.isError && !history.isFetching ? history.data?.qualification : null;
   const download = () => {
     if (!report) return;

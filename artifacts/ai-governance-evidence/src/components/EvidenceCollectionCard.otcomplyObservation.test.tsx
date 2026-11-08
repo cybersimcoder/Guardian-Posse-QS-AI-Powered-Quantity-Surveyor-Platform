@@ -1,11 +1,16 @@
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { EvidenceCollectionCard } from './EvidenceCollectionCard';
 
+beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem('gp_session_token', 'fixture-session');
+});
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.unstubAllGlobals();
 });
 

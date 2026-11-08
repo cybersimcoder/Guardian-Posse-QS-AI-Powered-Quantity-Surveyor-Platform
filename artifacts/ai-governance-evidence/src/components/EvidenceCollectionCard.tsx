@@ -13,8 +13,10 @@
  *  GET  /api/cmmc-hub/evidence/artifacts/:id/download  (authenticated, returns blob)
  */
 
-import { useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEvidenceProjectScope } from '@/lib/evidenceProjectScope';
+import { useSessionScope } from '@/lib/cyberSourcesApi';
 import { getApiBase, apiHeaders } from '@/lib/api';
 import { CMMC_L2_PRACTICES } from '@/lib/cmmcL2Practices';
 import { cmmcInventoryDraft } from '@/lib/cmmcInventoryDraft';
@@ -362,9 +364,10 @@ async function readOTComplyObservationResponse(response: Response): Promise<any>
 
 function OTComplyReadObservationCard({ projectId, clientId }: { projectId: string; clientId: string }) {
   const qc = useQueryClient();
+  const scope = useSessionScope();
   const [checking, setChecking] = useState(false);
   const [checkError, setCheckError] = useState<string | null>(null);
-  const queryKey = ['otcomply-read-observation', projectId, clientId];
+  const queryKey = ['otcomply-read-observation', projectId, clientId, scope];
   const observationQuery = useQuery<OTComplyReadObservation | null>({
     queryKey,
     enabled: Boolean(projectId && clientId),
@@ -582,7 +585,13 @@ interface EvidenceCollectionCardProps {
   onSummariesChange?: (summaries: Map<string, ControlEvidenceSummary>) => void;
 }
 
-export function EvidenceCollectionCard({
+export function EvidenceCollectionCard(props: EvidenceCollectionCardProps) {
+  const scope = useSessionScope();
+  if (scope === 'anonymous') return <section className="rounded-lg border border-border p-4 text-sm">Sign in to collect and review evidence for your authorized projects.</section>;
+  return <UserEvidenceCollectionCard key={scope} {...props} />;
+}
+
+function UserEvidenceCollectionCard({
   filterControlId,
   onSummariesChange,
 }: EvidenceCollectionCardProps) {
@@ -593,7 +602,7 @@ export function EvidenceCollectionCard({
   const [selectedFile, setSelectedFile]         = useState<File | null>(null);
   const [normalizedMime, setNormalizedMime]      = useState<string | null>(null);
   const [description, setDescription]           = useState('');
-  const [selectedProject, setSelectedProject]   = useState('');
+  const scope = useSessionScope();
   const [controlSearch, setControlSearch]       = useState('');
   const [selectedControls, setSelectedControls] = useState<string[]>([]);
   const [uploadProgress, setUploadProgress]     = useState<number | null>(null);
@@ -616,10 +625,15 @@ export function EvidenceCollectionCard({
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? `Host collection failed (${response.status}).`);
       if (!Array.isArray(result.artifacts) || !result.runId) throw new Error('Collector did not confirm retained evidence.');
-      await qc.invalidateQueries({ queryKey: ['evidence-artifacts'] });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['evidence-artifacts'] }),
+        qc.invalidateQueries({ queryKey: ['cybersecurity-sources'] }),
+        qc.invalidateQueries({ queryKey: ['otcomply-posture'] }),
+      ]);
+      if (currentProject.current !== selectedProject) return;
       setSuccessMsg(`${result.artifacts.length} API-host observations retained for project ${selectedProject} for review. This does not collect from a remote Mac/Pi or satisfy controls.`);
     } catch (error) {
-      setErrorMsg(error instanceof Error ? error.message : 'Host collection failed; retention is not confirmed.');
+      if (currentProject.current === selectedProject) setErrorMsg(error instanceof Error ? error.message : 'Host collection failed; retention is not confirmed.');
     } finally { setCollectingHost(false); }
   }
 
@@ -634,6 +648,7 @@ export function EvidenceCollectionCard({
       if (!response.ok) throw new Error(`Evidence source unavailable (${response.status}); no document was generated.`);
       const result = await response.json();
       if (!Array.isArray(result.artifacts)) throw new Error('Invalid evidence inventory; no document was generated.');
+      if (currentProject.current !== selectedProject) return;
       const draft = cmmcInventoryDraft(selectedProject, selectedProjectName, result.artifacts, new Date().toISOString());
       const url = URL.createObjectURL(new Blob([draft], { type: 'text/markdown;charset=utf-8' }));
       const anchor = document.createElement('a');
@@ -646,8 +661,9 @@ export function EvidenceCollectionCard({
   }
 
   // ── Projects ─────────────────────────────────────────────────────────────
-  const { data: projectsData, isError: projectsUnavailable } = useQuery<{ projects: Project[] }>({
-    queryKey: ['projects'],
+  const { data: projectsData, isError: projectsUnavailable } = useQuery<{ projects: Project[] } | Project[]>({
+    queryKey: ['projects', scope],
+    enabled: scope !== 'anonymous',
     queryFn: async () => {
       const r = await fetch(`${getApiBase()}/api/projects`, {
         headers: apiHeaders(),
@@ -657,12 +673,23 @@ export function EvidenceCollectionCard({
       return r.json();
     },
     retry: false,
-    staleTime: 60_000,
+    staleTime: 30_000,
+    refetchInterval: 30_000,
   });
-  const projects = projectsData?.projects ?? [];
+  const projects = Array.isArray(projectsData) ? projectsData : projectsData?.projects ?? [];
 
+  const projectSelection = useEvidenceProjectScope(projectsUnavailable ? undefined : projects.map(p => ({ id: Number(p.id) })));
+  const selectedProject = projectSelection.projectId === null ? '' : String(projectSelection.projectId);
+  const currentProject = useRef(selectedProject);
+  currentProject.current = selectedProject;
+  useEffect(() => {
+    setSelectedFile(null); setNormalizedMime(null); setDescription(''); setSelectedControls([]);
+    setSuccessMsg(null); setErrorMsg(null); setDownloadErrors(new Map());
+    if (fileRef.current) fileRef.current.value = '';
+  }, [selectedProject]);
+  const setSelectedProject = (value: string) => projectSelection.select(value ? Number(value) : null);
   const bindingQuery = useQuery<OTComplyBinding>({
-    queryKey: ['evidence-otcomply-binding', selectedProject],
+    queryKey: ['evidence-otcomply-binding', selectedProject, scope],
     enabled: Boolean(selectedProject),
     queryFn: async () => {
       const response = await fetch(`${getApiBase()}/api/cmmc-hub/evidence/projects/${encodeURIComponent(selectedProject)}/otcomply-binding`, {
@@ -676,7 +703,7 @@ export function EvidenceCollectionCard({
   });
 
   const otcomplyQuery = useQuery<OTComplyStatus>({
-    queryKey: ['evidence-otcomply-status', selectedProject],
+    queryKey: ['evidence-otcomply-status', selectedProject, scope],
     enabled: Boolean(selectedProject),
     queryFn: async () => {
       const r = await fetch(`${getApiBase()}/api/cmmc-hub/evidence/otcomply/status?projectId=${encodeURIComponent(selectedProject)}`, {
@@ -717,7 +744,7 @@ export function EvidenceCollectionCard({
       if (String(saved.projectId) !== projectId || saved.clientId !== clientId || !saved.configured) {
         throw new Error('Server did not confirm this project binding. Refresh before sending.');
       }
-      qc.setQueryData(['evidence-otcomply-binding', projectId], saved);
+      qc.setQueryData(['evidence-otcomply-binding', projectId, scope], saved);
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['evidence-otcomply-binding', projectId] }),
         qc.invalidateQueries({ queryKey: ['evidence-otcomply-status', projectId] }),
@@ -729,7 +756,8 @@ export function EvidenceCollectionCard({
 
   // ── Artifacts ─────────────────────────────────────────────────────────────
   const artifactsQuery = useQuery<{ artifacts: EvidenceArtifact[]; summary: EvidenceSummary }>({
-    queryKey: ['evidence-artifacts', filterControlId, selectedProject],
+    queryKey: ['evidence-artifacts', filterControlId, selectedProject, scope],
+    enabled: scope !== 'anonymous',
     queryFn: async () => {
       const params = new URLSearchParams();
       if (filterControlId) params.set('controlId', filterControlId);
@@ -875,6 +903,10 @@ export function EvidenceCollectionCard({
         }),
       });
       if (!regRes.ok) throw new Error(`Artifact registration failed (HTTP ${regRes.status})`);
+      void qc.invalidateQueries({ queryKey: ['cybersecurity-sources'] });
+      void qc.invalidateQueries({ queryKey: ['otcomply-posture'] });
+      void qc.invalidateQueries({ queryKey: ['evidence-artifacts'] });
+      if (currentProject.current !== selectedProject) return;
 
       setSuccessMsg(`"${selectedFile.name}" uploaded and linked to ${selectedControls.length} control(s).`);
       setSelectedFile(null);
@@ -882,9 +914,8 @@ export function EvidenceCollectionCard({
       setDescription('');
       setSelectedControls([]);
       if (fileRef.current) fileRef.current.value = '';
-      qc.invalidateQueries({ queryKey: ['evidence-artifacts'] });
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Upload failed. Please try again.');
+      if (currentProject.current === selectedProject) setErrorMsg(err instanceof Error ? err.message : 'Upload failed. Please try again.');
     } finally {
       setUploading(false);
       setUploadProgress(null);
@@ -1021,7 +1052,7 @@ export function EvidenceCollectionCard({
             className="rounded border border-border px-3 py-2 text-xs disabled:opacity-50">
             {draftingInventory ? 'Generating draft…' : 'Generate evidence inventory draft'}
           </button>
-          <RetainedCmmcInventory projectId={selectedProject} />
+          <RetainedCmmcInventory key={`${scope}:${selectedProject}`} projectId={selectedProject} />
         </div>
       </div>
       {errorMsg && (

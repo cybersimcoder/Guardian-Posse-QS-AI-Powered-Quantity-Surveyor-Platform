@@ -48,6 +48,8 @@ function TestProvider({ children }: { children: React.ReactNode }) {
 
 describe('NuclearCompliance Views', () => {
   beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem('gp_session_token', 'fixture-session');
     vi.clearAllMocks();
     vi.mocked(api.useBrokerSources).mockReturnValue({ data: { priority: ['cmmc-collector'], unsupported: [] }, isLoading: false } as any);
     vi.mocked(api.usePendingProposals).mockReturnValue({ data: { proposals: [] }, isLoading: false } as any);
@@ -66,6 +68,7 @@ describe('NuclearCompliance Views', () => {
   });
   afterEach(() => {
     cleanup();
+    localStorage.clear();
   });
 
   describe('Main Page & Text', () => {
@@ -281,6 +284,7 @@ describe('NuclearCompliance Views', () => {
       vi.mocked(api.useCreatePilot).mockReturnValue({ mutate: vi.fn(), isPending: false } as any);
 
       render(<PilotSystemsView />, { wrapper: TestProvider });
+      fireEvent.change(screen.getByLabelText('Authorized project'), { target: { value: '1' } });
       expect(screen.getByText(/Loading pilots\.\.\./i)).toBeTruthy();
     });
 
@@ -289,6 +293,7 @@ describe('NuclearCompliance Views', () => {
       vi.mocked(api.useCreatePilot).mockReturnValue({ mutate: vi.fn(), isPending: false } as any);
 
       render(<PilotSystemsView />, { wrapper: TestProvider });
+      fireEvent.change(screen.getByLabelText('Authorized project'), { target: { value: '1' } });
       expect(screen.getByText(/No pilots found for project 1\./i)).toBeTruthy();
     });
 

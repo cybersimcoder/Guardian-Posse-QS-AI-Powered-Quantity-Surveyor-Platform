@@ -16,6 +16,8 @@ import { CybersecuritySourcesPanel } from '@/components/CybersecuritySourcesPane
 import { SourceChainPanel } from '@/components/governance/SourceChainPanel';
 import { ProjectHostEvidenceCollector } from '@/components/ProjectHostEvidenceCollector';
 import { useSessionScope } from '@/lib/cyberSourcesApi';
+import { useEvidenceProjectScope } from '@/lib/evidenceProjectScope';
+import { useCollectionProjects } from '@/pages/NuclearCompliance/api';
 import { parsePostureResponse, type PostureData, type ControlFamily, type OpenPoam } from '@/lib/postureResponse';
 
 // ── Fetcher ───────────────────────────────────────────────────────────────────
@@ -329,20 +331,25 @@ function PoamNoteForm({ poamId, currentPct, onSaved }: NoteFormProps) {
 export default function Dashboard() {
   const [expandedPoam, setExpandedPoam] = useState<string | null>(null);
   const [poamExporting, setPoamExporting] = useState(false);
-  const [projectId, setProjectId] = useState<number | null>(null);
-  const [pilotId, setPilotId] = useState<number | null>(null);
+  const projectQuery = useCollectionProjects();
+  const authorizedProjects = Array.isArray(projectQuery.data) ? projectQuery.data : projectQuery.data?.projects;
+  const { projectId, select: setProjectId } = useEvidenceProjectScope(projectQuery.isError ? undefined : authorizedProjects);
+  const [pilotSelection, setPilotSelection] = useState<{ projectId: number | null; scope: string; id: number | null } | null>(null);
   const [showSetup, setShowSetup] = useState(false);
   const [sourceRefresh, setSourceRefresh] = useState(0);
   const queryClient = useQueryClient();
   const isAdmin = useIsAdmin();
   const scope = useSessionScope();
+  const pilotId = pilotSelection?.projectId === projectId && pilotSelection?.scope === scope ? pilotSelection.id : null;
+  const setPilotId = (id: number | null, ownerProject = projectId) => setPilotSelection({ projectId: ownerProject, scope, id });
   // Identity change: drop selection and any pending/expanded state.
-  useEffect(() => { setProjectId(null); setPilotId(null); setExpandedPoam(null); setShowSetup(false); }, [scope]);
+  useEffect(() => { setExpandedPoam(null); setShowSetup(false); }, [scope, projectId]);
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['otcomply-posture', scope, projectId, pilotId],
     queryFn: () => fetchPosture(projectId, pilotId),
     staleTime: 0,
     refetchInterval: 30_000,
+    enabled: scope !== 'anonymous',
   });
   // A single active pilot is unambiguous; never silently choose among boundaries.
   useEffect(() => {
@@ -449,6 +456,7 @@ export default function Dashboard() {
               <p className="text-muted-foreground text-sm max-w-xl">
                 CMMC Level 2 evidence posture for a selected project and pilot. This is not certification; acceptance requires current, verified evidence and independent review.
               </p>
+              {projectQuery.isError && <p role="alert" className="mt-2 text-xs text-amber-300">Authorized projects could not be loaded. <button className="underline" onClick={() => void projectQuery.refetch()}>Retry projects</button></p>}
               <Link href="/project-governance" data-testid="link-dashboard-project-governance" className="inline-flex items-center gap-1 mt-2 text-xs font-mono text-primary hover:underline">
                 Project &amp; file governance <ChevronRight className="w-3 h-3" />
               </Link>
@@ -457,7 +465,7 @@ export default function Dashboard() {
               <div className="flex flex-wrap gap-2 w-full sm:w-auto">
                 <select aria-label="Project" value={projectId ?? ''} onChange={e => { setProjectId(e.target.value ? Number(e.target.value) : null); setPilotId(null); }} className="bg-card border border-border rounded px-2 py-2 text-xs">
                   <option value="">Select project</option>
-                  {data.available.projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
+                  {(authorizedProjects ?? []).map((project: { id: number; name: string }) => <option key={project.id} value={project.id}>{project.name}</option>)}
                 </select>
                 <select aria-label="Pilot" value={pilotId ?? ''} disabled={projectId === null} onChange={e => setPilotId(e.target.value ? Number(e.target.value) : null)} className="bg-card border border-border rounded px-2 py-2 text-xs disabled:opacity-50">
                   <option value="">Select pilot</option>
@@ -521,6 +529,11 @@ export default function Dashboard() {
             </p>
           </div>
           <CybersecuritySourcesPanel selection={{ projectId, pilotId }} refreshSignal={sourceRefresh} />
+          <section aria-label="Bounded RTOS receipt collection" className="rounded-lg border border-border p-4 text-sm space-y-2">
+            <h3 className="font-semibold">Bounded RTOS receipt collection</h3>
+            <p className="text-xs text-muted-foreground">Tailscale and SSH access are planned transport, not verified receipt evidence. No remote collection is initiated by selecting this project.</p>
+            <p className="text-xs text-muted-foreground">Before remote receipts can support this inventory, confirm the source device, approved read-only scope, logged-in owner and project binding; retain the exact receipt bytes and independently verify their signatures and freshness. A reachable host alone does not establish RTOS timing qualification or accepted controls.</p>
+          </section>
           <ProjectHostEvidenceCollector key={`collector:${scope}:${projectId}`} projectId={projectId} onCollected={() => setSourceRefresh(value => value + 1)} />
           <SourceChainPanel key={`provenance:${scope}:${projectId}`} projectId={projectId} refreshSignal={sourceRefresh} />
         </div>
@@ -533,10 +546,10 @@ export default function Dashboard() {
             pilots={data.available.pilots}
             projectId={projectId}
             onProjectChange={id => { setProjectId(id); setPilotId(null); }}
-            onSelectExisting={(proj, pil) => { setProjectId(proj); setPilotId(pil); setShowSetup(false); }}
+            onSelectExisting={(proj, pil) => { setProjectId(proj); setPilotId(pil, proj); setShowSetup(false); }}
             onRecheck={() => { void queryClient.invalidateQueries({ queryKey: ['otcomply-posture'] }); }}
             onCreated={async pilot => {
-              setProjectId(pilot.projectId); setPilotId(pilot.id); setShowSetup(false);
+              setProjectId(pilot.projectId); setPilotId(pilot.id, pilot.projectId); setShowSetup(false);
               await queryClient.invalidateQueries({ queryKey: ['otcomply-posture'] });
             }}
           />

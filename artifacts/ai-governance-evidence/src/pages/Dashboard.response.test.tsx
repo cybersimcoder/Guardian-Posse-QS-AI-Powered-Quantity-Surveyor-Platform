@@ -36,6 +36,11 @@ function respond(body: unknown, status = 200) {
 
 const clients: QueryClient[] = [];
 function mount() {
+  const fetcher = globalThis.fetch;
+  vi.stubGlobal('fetch', (input: string, options?: RequestInit) => input === '/api/projects'
+    ? Promise.resolve(respond(selectionResponse().available.projects))
+    : input.includes('admin-probe') ? Promise.resolve(respond({}, 403))
+    : fetcher(input, options));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   clients.push(client);
   return render(<QueryClientProvider client={client}><Dashboard /></QueryClientProvider>);
@@ -43,6 +48,7 @@ function mount() {
 
 beforeEach(() => {
   localStorage.clear();
+  localStorage.setItem('gp_session_token', 'fixture-session');
   window.history.replaceState({}, '', '/ai-governance-evidence/dashboard');
 });
 afterEach(() => {

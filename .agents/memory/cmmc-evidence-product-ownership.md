@@ -44,3 +44,15 @@ behind the 0–110 control display and requested real data on selection.
 **How to apply:** Keep inventory, governance records, and assessment bound to the
 same selected project. Separate collection references from accepted controls;
 never guess which project owns unassigned historical artifacts.
+
+Project selection is a user-scoped preference shared across evidence collection,
+assessment, pilot setup, broker review, receiver checks, reports and Governor
+views. Each surface must still validate it against its authorized server list.
+
+**Why:** The operator requested consistent project tabs and collection for the
+logged-in user, in preparation for Tailscale/SSH access to bounded RTOS receipts.
+
+**How to apply:** Keep user changes and project changes from carrying prior
+pilot choices, collection drafts or cached evidence into another scope.
+Treat Tailscale/SSH as transport only; connection availability does not verify
+receipt signatures, freshness, project ownership or RTOS timing qualification.
