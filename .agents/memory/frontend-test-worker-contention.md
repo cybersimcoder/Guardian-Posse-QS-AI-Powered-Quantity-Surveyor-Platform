@@ -26,3 +26,14 @@ any tests ran, even though bounded maximum-worker execution was still supported.
 
 **How to apply:** Use the installed runner's help for version-specific flags.
 An unknown-option error is not a failed assertion or a reason to change product code.
+
+Treat simultaneous preview startup failures with Go `newosproc` / `errno=11`
+as shared process/thread contention before changing Vite configuration.
+
+**Why:** Build-tool thread exhaustion can stop several frontend services while
+the API remains healthy; available memory alone does not exclude this failure.
+
+**How to apply:** Check current process/thread limits and startup logs, avoid
+launching all test and preview workflows together, and recover affected services
+in small batches once capacity is available. Verify the rendered preview;
+restored services do not turn historical failed checks into passing checks.
