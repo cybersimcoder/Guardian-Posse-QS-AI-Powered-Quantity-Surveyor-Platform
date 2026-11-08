@@ -92,6 +92,19 @@ class OperatorManualTests(unittest.TestCase):
         self.assertIn("test-sign-gp-rtos-mac-candidate.py", gate)
         self.assertNotRegex(gate, r"install-gp-rtos-mac-service.sh --(?:stage|activate)")
 
+    def test_mac_build_preparation_discloses_unsigned_worker_execution(self):
+        section = self.text.split("## WI-RTOS-00", 1)[1].split("## WI-RTOS-01", 1)[0]
+        builder = (manual.ROOT / "scripts/offline/build-gp-rtos-mac-candidate.sh").read_text()
+        self.assertIn('"$BIN" --once', builder)
+        self.assertIn("Preparation-only hold before the build", section)
+        self.assertIn("not compile-only", section)
+        self.assertIn("execution of the newly built unsigned worker once", section)
+        self.assertIn("reading HEAD does not approve it", section)
+        self.assertIn("not a complete native build checkout", section)
+        self.assertIn("Preserve the\noriginal build manifest", section)
+        self.assertLess(section.index("**Execution warning:**"),
+                        section.index("bash scripts/offline/build-gp-rtos-mac-candidate.sh"))
+
     def test_commissioning_is_requirements_only_and_matches_the_runtime_contract(self):
         record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_COMMISSIONING_REQUEST.json").read_text())
         self.assertEqual(record["schema"], "gp.rtos.mac.commissioning-requirements.v1")

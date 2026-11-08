@@ -586,6 +586,40 @@ existing private, operator-owned GP_RTOS `builds` and `packages` parent director
 under `$HOME/Library/Application Support/GuardianPosse/GP_RTOS`. The administrator
 must create/validate those parents without replacing retained state.
 
+### Preparation-only hold before the build
+
+Preparing this instruction does **not** approve running it. Keep the working Hub,
+retained checkouts and the verified seven-file timing-source stage unchanged.
+That timing-source stage is not a complete native build checkout: the builder
+requires the reviewed Git source, harness and vendored FreeRTOS kernel.
+A Linux proof install kit is not a Mac worker release.
+
+Record these prerequisites before authorizing the command below:
+
+| Required coordinate or approval | Acceptance rule |
+|---|---|
+| `GP_SOURCE_ROOT` | Actual absolute path to the separately reviewed full Git checkout, not the live Hub or the timing-source stage |
+| `GP_APPROVED_COMMIT` | Independently approved full 40-character commit; reading HEAD does not approve it |
+| Build inputs | Reviewed builder, `native/gp-rtos-harness` and `native/vendor/freertos-kernel`; source pin matches and runtime inputs are clean |
+| Apple tools | Existing usable Apple Silicon compiler and macOS SDK; no tool installation is authorized by preparation |
+| Dedicated parents | Existing private, operator-owned `builds` and `packages` directories; missing parents remain a hold, not permission to create/chmod them |
+| `GP_RTOS_BUILD_ROOT` | New, unoccupied absolute direct child of the dedicated `builds` parent |
+| Build and self-test authority | Explicit approval for compilation **and execution of the newly built unsigned worker once** |
+
+**Execution warning:** `build-gp-rtos-mac-candidate.sh` compiles in temporary
+archived source and then invokes `gp_rtos_service --once` before publishing the
+candidate. It is **not compile-only** and has no no-execution mode. Do not run it
+under source-staging or preparation-only authority. It does not install a service,
+but that distinction does not remove the self-test execution requirement.
+
+The later Apple signer, approved Apple Team ID, notarization process, detached
+publisher signature and independently approved publisher pin are separate
+release gates. Do not create keys, infer approved pins from local files, or run
+signing/staging commands merely because compilation succeeds. Preserve the
+original build manifest; the packager creates a separate post-signing manifest.
+
+### Future build command — only after the recorded approvals
+
 Set `GP_RTOS_BUILD_ROOT` to a new direct child of the dedicated builds parent.
 It must not already exist. Build from the reviewed source:
 
