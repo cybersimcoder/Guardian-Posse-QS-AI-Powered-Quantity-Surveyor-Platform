@@ -121,6 +121,8 @@ the stop; do not introduce new tray services or a second foreground start.sh.
 No generic kickstart/restart command is supplied before the native rehearsal
 and recovery baseline are verified.
 
+${require("./render-mac-telemetry-restart-procedure.cjs").instructions()}
+
 #### E. Verify actual delivery — configuration is not acceptance
 
 Check local API/codec health and inspect both private mirror statuses. Witness

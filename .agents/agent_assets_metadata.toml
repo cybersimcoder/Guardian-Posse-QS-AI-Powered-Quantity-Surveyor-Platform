@@ -3644,3 +3644,17 @@ mtime_ms = 1794258253190
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/04b7d3b6-8a98-468e-bf7e-96fee3b02522/8907fc12-516f-4b3a-8728-84dbc2c03ec7"
 storage_version_token = "1794258919852018"
 content_type = "text/html"
+
+[[outputs]]
+id = "a-TC1-mTZQBGvYgTdyLe0"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Controlled-Restart-REVIEW-ONLY.html"
+type = "html"
+title = "Mac controlled restart — REVIEW ONLY"
+description = "Prepared stop/start procedure, preservation rules, failure gates and startup effects. No executable command or copy button; your Mac remains unchanged."
+logical_id = "ac1e27bb-8b73-4611-a50f-e9e4449b071a"
+content_hash = "sha256:2c03d42be1ec169c0ced90edc09dc7303873b153a548f8730ae6709438da5d5f"
+size = 10785
+mtime_ms = 1794259260406
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ac1e27bb-8b73-4611-a50f-e9e4449b071a/3905ff99-e9f0-4388-8ec5-0b7b3bfade04"
+storage_version_token = "1794259307052486"
+content_type = "text/html"

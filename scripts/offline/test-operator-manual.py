@@ -16,6 +16,17 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_controlled_restart_preparation_is_canonical_but_never_grants_downtime(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-restart-procedure.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["Controlled Hub restart — PREPARATION ONLY, NOT EXECUTED",
+                       "downtime and execution are NOT approved", "No executable command or copy button",
+                       "No real compression job", "same\nuser GUI domain"]:
+            self.assertIn(phrase, expected)
+
     def test_postedit_readonly_phase_uses_current_source_and_never_infers_restart_or_delivery(self):
         expected = subprocess.run(
             ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-postedit-readonly.cjs').instructions())"],
