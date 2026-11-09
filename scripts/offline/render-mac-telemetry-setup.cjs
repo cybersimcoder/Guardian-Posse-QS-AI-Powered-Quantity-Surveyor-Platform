@@ -15,6 +15,45 @@ function build() {
     `GP_PREPARE_MAC_TELEMETRY`;
   return { command, sha256: crypto.createHash("sha256").update(command).digest("hex") };
 }
+function settingsBuild() {
+  const source = fs.readFileSync(path.join(__dirname, "mac-nucleus-settings-readonly.cjs"), "utf8");
+  const command = `/usr/bin/env -u NODE_OPTIONS -u NODE_PATH node --input-type=commonjs <<'GP_MAC_SETTINGS_READONLY'\n` +
+    `const helper={exports:{}};\n(function(require,module,exports){\n${source}\n})(require,helper,helper.exports);\n` +
+    `try{console.log(JSON.stringify(helper.exports.collect()));}catch(e){console.log(JSON.stringify({status:"STOPPED",reason:/^[A-Z][A-Z0-9_]{0,99}$/.test(e.code||"")?e.code:"SETTINGS_CHECK_UNAVAILABLE",filesWritten:false,servicesChanged:false}));process.exitCode=1;}\n` +
+    `GP_MAC_SETTINGS_READONLY`;
+  return { command, sha256: crypto.createHash("sha256").update(command).digest("hex") };
+}
+function settingsInstructions() {
+  const { command, sha256 } = settingsBuild();
+  return `### Read-only local settings check — separate explicit approval required
+
+Run only after the operator approves local settings inspection. This reads the
+LaunchAgent settings and selected offline environment file as data, never sources
+or executes them. It returns allowlisted setting names, candidate ports, and
+metadata checks for existing role files. It never opens credential-state, signing
+blob, queue or queue-key contents, accesses Keychain, writes files or starts services.
+Do not upload the settings file, its contents, or private credential files.
+
+The normal launcher must already have been identified and its role sections
+reviewed. This static check does not model wrapper argument overrides or inspect
+the environment of a running process. Unknown/dynamic settings remain unresolved;
+candidate paths and ports are not runtime evidence or activation authority.
+Missing files and unsafe metadata require review, never automatic provisioning,
+permission repair or key replacement.
+
+Run the entire block in **Mac Terminal**, as the installation user, without sudo:
+
+\`\`\`sh
+${command}
+\`\`\`
+
+Command SHA-256: \`${sha256}\` (checksum, not a release signature).
+
+Share only the resulting sanitized JSON. If it reports STOPPED, preserve the
+configuration unchanged. A successful observation is not mirror initialization,
+publisher activation, credential possession, receipt delivery or RTOS acceptance.
+`;
+}
 function instructions() {
   const { command, sha256 } = build();
   return `### 1. Prepare private storage and mirror drafts on the Mac
@@ -64,7 +103,11 @@ Do not paste mirror configuration, credential state, Keychain output or journals
 A conflict requires inspection of the existing record, not rotation or re-ownership.
 Successful enrollment is not publisher activation or verified delivery.
 
-### 3. Initialize and activate only through the verified existing launcher
+### 3. Inspect local settings only with separate approval
+
+${settingsInstructions()}
+
+### 4. Initialize and activate only through the verified existing launcher
 
 The prepared drafts are at
 \`$HOME/Library/Application Support/GuardianPosse/Telemetry/mirrors/<role>/mirror-config.json\`.
@@ -81,7 +124,7 @@ Do not share one config/journal across roles, repoint the local primary, restart
 the entire Hub or run a second publisher alongside an occupied writer.
 This guide intentionally supplies no guessed restart or private-configuration command.
 
-### 4. Witness real receipts and keep RTOS qualification separate
+### 5. Witness real receipts and keep RTOS qualification separate
 
 After approved activation, witness at least two advancing signed heartbeats and
 real approved compression receipts, exact receiver acknowledgements, owner-scoped
@@ -106,10 +149,25 @@ function render() {
 <pre>${esc(instructions())}</pre>
 <script>document.getElementById("copy").onclick=async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("copied").textContent=" Copied"}catch{e.focus();e.select();document.getElementById("copied").textContent=" Selected; use Copy"}};</script></html>`;
 }
-module.exports = { build, instructions, render };
+function renderSettings() {
+  const { command } = settingsBuild();
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac telemetry — read-only settings check</title>
+<style>body{max-width:1000px;margin:32px auto;padding:0 20px;font:16px/1.6 system-ui;color:#17324d}textarea{width:100%;height:350px;box-sizing:border-box;font:12px/1.5 monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere}button{padding:10px 18px}</style>
+<h1>Mac telemetry — read-only settings check</h1>
+<p>GP-OPS-001 · WI-RTOS-06 targeted extract. Preparation and public-key enrollment are already complete; do not repeat them. This command inspects settings only.</p>
+<button id="copy">Copy read-only check</button><span id="copied" role="status"></span>
+<textarea id="command" readonly aria-label="Complete read-only Mac Terminal command">${esc(command)}</textarea>
+<pre>${esc(settingsInstructions())}</pre>
+<script>document.getElementById("copy").onclick=async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("copied").textContent=" Copied"}catch{e.focus();e.select();document.getElementById("copied").textContent=" Selected; use Copy"}};</script></html>`;
+}
+module.exports = { build, instructions, render, settingsBuild, settingsInstructions, renderSettings };
 if (require.main === module) {
   const destination = path.resolve(__dirname, "../../generated-artifacts/guardian-posse-operator-manual/Mac-Hosted-Telemetry-Setup.html");
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   fs.writeFileSync(destination, render(), { mode: 0o600 });
   console.log(path.relative(path.resolve(__dirname, "../.."), destination));
+  const settingsDestination = path.join(path.dirname(destination), "Mac-Telemetry-Settings-Readonly.html");
+  fs.writeFileSync(settingsDestination, renderSettings(), { mode: 0o600 });
+  console.log(path.relative(path.resolve(__dirname, "../.."), settingsDestination));
 }

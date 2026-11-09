@@ -3504,3 +3504,17 @@ mtime_ms = 1794242812392
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/da1ad1ed-fdb5-42a7-b88f-6afef67be91a/7e2c7d72-46c3-463a-bf3f-8b35c245bc5b"
 storage_version_token = "1794249848079533"
 content_type = "text/html"
+
+[[outputs]]
+id = "ENHi3tShQuF38GgKGk-Jz"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Telemetry-Settings-Readonly.html"
+type = "html"
+title = "Mac telemetry — read-only settings check"
+description = "Copyable command from WI-RTOS-06. Inspects local settings as data and returns sanitized checks only; no Keychain access, credential-content reads, file writes or service changes."
+logical_id = "7d61e542-ce9e-4e28-9da0-5fa981723300"
+content_hash = "sha256:0aaf01f16830d051ce6145b4bae9acea4b3d99b9c5f1f090b5d96b8f160c81fd"
+size = 19421
+mtime_ms = 1794250845927
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7d61e542-ce9e-4e28-9da0-5fa981723300/5c26d33a-8abf-4780-ab8a-6b645eb0cde4"
+storage_version_token = "1794250918139060"
+content_type = "text/html"
