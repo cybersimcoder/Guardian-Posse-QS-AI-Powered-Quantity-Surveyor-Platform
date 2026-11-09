@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "7d52d99d9a44adf00c8589905401a1e99e875d34",
+  "workspaceCommit": "170f07879b6e29abe332978bf2f86be3db8c3ff2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "527e3d9ace7c5f486e1f030e65b82041af37f95a6eb43b28208c3839fbb504b0",
+  "inventorySha256": "cf1486a829b5a45d6673f44e18c373e2b1950e55b66a1daecee370dbaa35e5f7",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -37661,8 +37661,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 52546,
-      "sha256": "db920da0f9c21078119551f12f754eb7c6ad129f2b8554c0d74a9420653ab883"
+      "bytes": 56227,
+      "sha256": "1692ebcbb18747f3ebc23b615982e7b166f24f8beeb6a7d7def0181e6152911e"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -45407,8 +45407,8 @@
     {
       "path": "scripts/offline/build-gp-rtos-mac-candidate.sh",
       "mode": "100644",
-      "bytes": 3447,
-      "sha256": "363210df919a5f11f1ebc50c7e21c7acb9440c43585abb75e17defd6dc6abe6e"
+      "bytes": 4324,
+      "sha256": "0f821069d837ef2061e3e82e6ff2d33c3d568b5d6c1af70b68adb02e71647894"
     },
     {
       "path": "scripts/offline/build-hub-governance-monitor.mjs",
@@ -45859,6 +45859,12 @@
       "mode": "100644",
       "bytes": 11849,
       "sha256": "cb54df5aa8e3461971fdd6cf03ad6f1e1673afc73f9d4fb9dab46d064975d009"
+    },
+    {
+      "path": "scripts/offline/gp-rtos-build-self-test.py",
+      "mode": "100644",
+      "bytes": 13947,
+      "sha256": "328291cbb1053b7eed31fc7b064bae7b1dafde1fd4b4023cb7b164350445ef57"
     },
     {
       "path": "scripts/offline/gp-rtos-mac-hub-bridge.mjs",
@@ -47235,6 +47241,18 @@
       "sha256": "e671afcdbefd9003c3e6395a26644ba81d5a956dd21d352cd5343790db2b5d42"
     },
     {
+      "path": "scripts/offline/test-gp-rtos-build-integration.py",
+      "mode": "100644",
+      "bytes": 6849,
+      "sha256": "c419f13b9594826dba7a45a1f571793f3d479b30197104ce7d4b86216d929cad"
+    },
+    {
+      "path": "scripts/offline/test-gp-rtos-build-self-test.py",
+      "mode": "100644",
+      "bytes": 11531,
+      "sha256": "c0d06ca96365755506078c35af2f248a410000b8731e3bc904ecd524ff69e8d9"
+    },
+    {
       "path": "scripts/offline/test-gp-rtos-install-kit.sh",
       "mode": "100755",
       "bytes": 1895,
@@ -47849,8 +47867,8 @@
     {
       "path": "scripts/offline/test-native-capability-source.sh",
       "mode": "100644",
-      "bytes": 1513,
-      "sha256": "8b5a5675e9594f987837561a586a55efbf917a53c8a78b69ac444332bf2c9427"
+      "bytes": 1627,
+      "sha256": "332bfa659883cc8140a64d7aa8f51cccea8166f35c72155b445c2d67477515b7"
     },
     {
       "path": "scripts/offline/test-network-address.sh",
@@ -49760,5 +49778,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "107465b4e943ce97117a353f3ac950426faf5a19",
-  "changeScope": "Scoped Mac fresh-source-build fix and regression gate; no native execution or release acceptance"
+  "changeScope": "Scoped RTOS build self-test safeguards and their exact source bindings; no native execution or release acceptance"
 }
