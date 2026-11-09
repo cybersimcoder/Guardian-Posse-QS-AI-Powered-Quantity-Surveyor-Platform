@@ -40,7 +40,7 @@ class OperatorManualTests(unittest.TestCase):
             self.assertIn(phrase, section)
         self.assertEqual(len(re.findall(r"^\d\. \*\*", section, re.M)), 6)
         self.assertEqual(section.count("- [ ]"), 7)
-        self.assertNotIn("```sh", section)
+        self.assertNotIn("```sh", section.split("#### Refreshed source-only transfer", 1)[0])
 
     def test_fresh_signed_timing_handoff_preserves_unqualified_and_unapproved_states(self):
         record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_COMMISSIONING_REQUEST.json").read_text())

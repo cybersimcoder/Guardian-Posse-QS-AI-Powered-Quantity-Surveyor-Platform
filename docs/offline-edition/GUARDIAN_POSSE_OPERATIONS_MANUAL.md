@@ -773,6 +773,92 @@ pin; they must not be represented as validating this newer candidate.
    post-signing hash approval, packaging, detached publisher signing, bridge
    commissioning and governed timing execution remain distinct later gates.
 
+#### Refreshed source-only transfer — reviewed but not authorized to run
+
+The scoped review at the exact candidate commit confirmed the complete,
+non-truncated `native` tree is unchanged from the historical candidate. The
+corrected builder, service compile graph, worker entry points, NC2 source/header,
+host-only FreeRTOS configuration, POSIX platform branches and source verifier
+were inspected. All eight reported canonical check runs concluded success.
+This is not an exhaustive third-party audit, independent human approval or Mac
+qualification. The observations are retained under `refreshedCandidate` in
+`GP_RTOS_MAC_SOURCE_TRANSFER_REVIEW.json`; historical observations remain intact.
+
+The canonical worker accepts `--once`, `--service` and `--roundtrip`; it does not
+itself authorize jobs. The existing Hub bridge must separately qualify its
+execution authority. The builder's unsigned self-test has no explicit timeout:
+review bounded termination/recovery before approving any build/self-test run.
+It also checks self-test JSON only in its temporary workspace, which is deleted
+on exit; the published candidate does not retain that original result.
+Durable self-test evidence remains an acceptance gap. These issues are not
+repaired or bypassed by this source-only transfer.
+
+**Do not run the following command until source-only staging is explicitly
+approved.** It would download a new full Git checkout using existing GitHub
+access, which may be large. It does not update an old folder, install tools,
+build, run a worker, sign, enroll, install services or read bridge credentials.
+It runs only the hash-checked source-provenance helper. Hooks and filesystem
+monitor hooks are disabled; LFS smudge/process filters are disabled so managed
+non-build assets remain pointer files rather than triggering LFS downloads.
+
+```sh
+/bin/bash <<'GP_RTOS_REFRESHED_SOURCE_ONLY'
+set -euo pipefail
+umask 077
+export LC_ALL=C
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+export GIT_NO_REPLACE_OBJECTS=1 GIT_OPTIONAL_LOCKS=0
+repository="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git"
+pin="f45c9c4670c52fbfd408f77aac781c896a2a931b"
+native_tree="aa9734f371ea1cdd4b05ddb5f13bde5d35ca2e59"
+destination="$HOME/GP-RTOS-Native-Source-Review-f45c9c4670c5"
+stop() { printf 'STOP: %s; preserve all existing and partial folders.\n' "$1" >&2; exit 1; }
+source_git() {
+  /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+    -c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false "$@"
+}
+[[ "$destination" = /* && ! -e "$destination" && ! -L "$destination" ]] ||
+  stop "destination is occupied or invalid"
+tip="$(source_git ls-remote --exit-code "$repository" refs/heads/master |
+  /usr/bin/awk '$2 == "refs/heads/master" {print $1}')"
+[[ "$tip" = "$pin" ]] || stop "master changed; do not substitute its tip"
+source_git clone --no-checkout --single-branch --branch master "$repository" "$destination"
+[[ "$(source_git -C "$destination" rev-parse refs/remotes/origin/master)" = "$pin" ]] ||
+  stop "master changed during transfer"
+source_git -C "$destination" checkout --detach "$pin"
+[[ "$(source_git -C "$destination" rev-parse --verify HEAD)" = "$pin" ]] ||
+  stop "checkout commit mismatch"
+[[ "$(source_git -C "$destination" rev-parse HEAD:native)" = "$native_tree" ]] ||
+  stop "native source tree mismatch"
+check_blob() {
+  local item="$1" expected="$2"
+  [[ -f "$destination/$item" && ! -L "$destination/$item" ]] ||
+    stop "required reviewed file missing or redirected"
+  [[ "$(source_git -C "$destination" hash-object --no-filters "$destination/$item")" = "$expected" ]] ||
+    stop "reviewed file bytes mismatch"
+}
+check_blob scripts/offline/build-gp-rtos-mac-candidate.sh ffc22a0b53cd5149f616471d7e98a49d61cd4bcd
+check_blob scripts/offline/verify-mac-hub-source-pin.sh 042fd18b6c7b658ae4c01c218a0034c35aceba2d
+check_blob native/gp-rtos-harness/service/gp_rtos_service.c 3890aa5d45c29e31dda3bc8156d7c14864108d0a
+GIT_CONFIG_COUNT=5 \
+  GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null \
+  GIT_CONFIG_KEY_1=core.fsmonitor GIT_CONFIG_VALUE_1=false \
+  GIT_CONFIG_KEY_2=filter.lfs.process GIT_CONFIG_VALUE_2= \
+  GIT_CONFIG_KEY_3=filter.lfs.smudge GIT_CONFIG_VALUE_3= \
+  GIT_CONFIG_KEY_4=filter.lfs.required GIT_CONFIG_VALUE_4=false \
+  /bin/bash "$destination/scripts/offline/verify-mac-hub-source-pin.sh" "$destination" "$pin"
+printf 'REFRESHED_SOURCE_ONLY_STAGED_VERIFIED\nSOURCE_ROOT: %s\nCOMMIT: %s\n' "$destination" "$pin"
+printf '%s\n' 'Build, worker execution, signing, enrollment and installation: NOT_PERFORMED'
+GP_RTOS_REFRESHED_SOURCE_ONLY
+```
+
+Require both `SOURCE_PIN_VERIFIED` and `REFRESHED_SOURCE_ONLY_STAGED_VERIFIED`
+with the exact candidate pin before recording a source-stage pass. These are
+local source checks, not publisher signatures or native acceptance. If master
+has changed, stop for review rather than replacing the pin. Any error preserves
+the failed stage; do not delete, reset, clean, reuse or automatically retry it.
+Successful transfer does not authorize the builder or its unsigned self-test.
+
 #### Configuration-management evidence checklist
 
 - [ ] Exact newer native source reviewed and independently approved.

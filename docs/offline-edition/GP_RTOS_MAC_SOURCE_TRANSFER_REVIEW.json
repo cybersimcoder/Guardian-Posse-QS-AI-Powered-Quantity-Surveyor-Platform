@@ -58,5 +58,48 @@
     "candidatePublication": "NOT_REACHED",
     "retry": "BLOCKED_PENDING_REVIEWED_CANONICAL_FIX_AND_NEW_EXECUTION_APPROVAL"
   },
-  "limitation": "Scoped source presence and CI readback are not complete engineering review, signing approval, reproducibility evidence, or physical Mac qualification."
+  "limitation": "Scoped source presence and CI readback are not complete engineering review, signing approval, reproducibility evidence, or physical Mac qualification.",
+  "refreshedCandidate": {
+    "status": "SCOPED_REVIEW_COMPLETE_TRANSFER_PREPARED_NOT_APPROVED_OR_STAGED",
+    "basis": "authenticated-canonical-github-readback-and-static-build-path-review",
+    "candidateCommit": "f45c9c4670c52fbfd408f77aac781c896a2a931b",
+    "nativeTreeSha": "aa9734f371ea1cdd4b05ddb5f13bde5d35ca2e59",
+    "nativeTreeTruncated": false,
+    "nativeTreeUnchangedFromHistoricalCandidate": true,
+    "builderGitBlob": "ffc22a0b53cd5149f616471d7e98a49d61cd4bcd",
+    "sourceVerifierGitBlob": "042fd18b6c7b658ae4c01c218a0034c35aceba2d",
+    "workerGitBlob": "3890aa5d45c29e31dda3bc8156d7c14864108d0a",
+    "reportedCheckConclusions": {
+      "ui-regressions": "success",
+      "api-regressions": "success",
+      "verigate-fixture-controls": "success",
+      "qs-source-and-build": "success",
+      "lint": "success",
+      "defense-case": "success",
+      "audit": "success",
+      "source-regressions": "success"
+    },
+    "scope": "builder, service Makefile and compile-input closure; worker entry points and bounded input/output; NC2 source/header; host-only FreeRTOS configuration; POSIX port platform branches; pinned provenance verifier; complete native-tree mode/presence inventory",
+    "findings": [
+      "Fresh BUILD target prevents reuse of archived Linux executable; historical outputs are preserved.",
+      "Canonical worker differs from newer workspace worker and does not contain its optional native-admission build path; do not overlay or attribute workspace runtime tests.",
+      "Worker permits --once, --service and --roundtrip; runtime job authorization is external in the independently qualified Hub bridge.",
+      "Builder runs the unsigned --once self-test with no explicit deadline; bounded termination/recovery must be reviewed before execution approval.",
+      "Builder checks temporary self-test JSON then removes its temporary workspace; the candidate currently retains no separate original self-test output. Durable self-test evidence needs review before acceptance.",
+      "Source checkout contains tracked foreign executables; source-only transfer does not execute or accept them.",
+      "LFS smudge/process filters are disabled for prepared transfer; LFS-managed non-build assets remain pointer files."
+    ],
+    "proposedDestinationUnderHome": "GP-RTOS-Native-Source-Review-f45c9c4670c5",
+    "sourceStagingApproved": false,
+    "buildApproved": false,
+    "workerExecutionApproved": false,
+    "signingApproved": false,
+    "installationApproved": false,
+    "enrollmentApproved": false,
+    "productionReady": false,
+    "sourceTransferredByReview": false,
+    "existingMacCheckoutsModified": false,
+    "liveMasterDriftAction": "STOP_WITHOUT_SUBSTITUTING_ANOTHER_COMMIT",
+    "limitation": "Scoped static review and reported CI are not exhaustive third-party audit, independent human approval, native Mac qualification, reproducibility proof or permission to execute."
+  }
 }
