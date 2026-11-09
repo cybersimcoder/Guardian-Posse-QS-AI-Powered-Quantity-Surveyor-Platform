@@ -2865,14 +2865,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Mac Signed Timing Commissioning Handoff — Operator Manual"
-description = "Use WI-RTOS-04 for the ten-gate handoff register and WI-RTOS-03 for the timing procedure. Preparation only: no installation, credentials, execution or receiver admission is authorized."
+title = "Guardian Posse Operator Manual — Native Mac Build Preparation"
+description = "Updated WI-RTOS-00 with the isolated ARM64 build procedure, canonical-source observations, six ordered steps and an evidence checklist. Preparation only; no Mac build, worker execution, signing or installation authorized."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:a0366ae7845028992e25735bc8f640a8cfe35c60db71064145b4d7c1a16283bc"
-size = 573054
-mtime_ms = 1794176320674
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/efbe98e3-9c9b-40d8-b214-a254def3cad9"
-storage_version_token = "1794176352872352"
+content_hash = "sha256:3d789286de45fecfcca009911f0d8104154f9bc30981cc5816ee020d1f788878"
+size = 578455
+mtime_ms = 1794185591886
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/0edbeea0-176c-4bdb-a143-504abe60bf98"
+storage_version_token = "1794185602548380"
 content_type = "text/html"
 
 [[outputs]]

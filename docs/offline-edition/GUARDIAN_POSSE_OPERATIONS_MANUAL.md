@@ -713,6 +713,81 @@ No report file is created. Any future signing/configuration/private-key evidence
 stays with its authorized custodian. This packet is information for approval,
 not a production qualification or an execution ticket.
 
+### Refreshed native Mac build preparation — preparation only
+
+**Disposition: PREPARED / HOLD FOR SOURCE REVIEW AND SEPARATE EXECUTION APPROVAL.**
+The earlier withdrawn source pin remains withdrawn; this section does not
+authorize retrying it, patching a retained checkout, or changing the working Hub.
+
+Authenticated, read-only canonical GitHub inspection observed master commit
+`f45c9c4670c52fbfd408f77aac781c896a2a931b`. At that exact commit the Mac builder
+and harness Makefile match the reviewed workspace files. The builder selects
+`BUILD="$TMP/mac-source-build"` and consumes only that fresh output, so the
+archived `native/gp-rtos-harness/build/gp_rtos_service` is not its build target.
+The four focused fresh-output regression tests passed in the workspace,
+including stale-foreign-output negative control and compiler-failure refusal.
+These are software fixtures, not a native Mac build or approval of this commit.
+
+**Source distinction:** the canonical worker C source differs from the current
+workspace worker. Do not overlay workspace files, borrow its runtime-test results,
+or describe builder-byte equality as complete source qualification. The old
+approval-information collector and source-transfer command above bind the old
+pin; they must not be represented as validating this newer candidate.
+
+#### Numbered preparation and eventual execution order
+
+1. **Review source before transfer.** Independently approve the complete native
+   build inputs at the exact candidate commit: builder, harness, Makefile and
+   vendored FreeRTOS kernel. Confirm the candidate supplies the intended hosted
+   POSIX evaluation interface. Reading canonical master establishes availability,
+   not approval, signing authority or native acceptance.
+2. **Prepare a new source-only stage.** After separate source-staging approval,
+   transfer the exact approved commit into a new private Git checkout, outside
+   the live Hub and all retained review folders. Verify the commit, input
+   cleanliness, index visibility and reviewed builder bytes with Git hooks and
+   filesystem-monitor hooks disabled. Do not reset or update an existing checkout.
+3. **Check the Mac and destination without repairing them.** Require native
+   Darwin/arm64, the existing usable Apple SDK/compiler, and safe operator-owned
+   private `builds` and `packages` parents. Select a new, unoccupied direct child
+   of `builds`; do not reuse the failed candidate destination. Missing parents
+   require explicit directory-creation approval, not an automatic mkdir/chmod fix.
+4. **Obtain explicit build and self-test approval.** Approval must name the exact
+   reviewed source commit, new output and the builder's single unsigned
+   `gp_rtos_service --once` invocation. Source staging and successful disposable
+   Apple signing do not authorize that execution. The existing builder has no
+   compile-only mode; do not invent a flag or bypass its architecture check.
+5. **Build once, only after those gates.** Use the parameterized future build
+   command below with the approved coordinates. Preserve the short temporary
+   path (`TMPDIR=/tmp/`) and isolated Git/tool environment from the reviewed
+   invocation; never copy the withdrawn pin-specific command and substitute a
+   commit without review. Require fresh compilation and ARM64-only architecture
+   before the self-test. On failure, stop without retrying, cleaning historical
+   build files, or falling back to an archived executable. The builder removes
+   its own temporary workspace on exit; retain Terminal output and any published
+   candidate files for review.
+6. **Identify the result before separate signing.** Confirm the retained
+   `gp_rtos_service` is Mach-O arm64, its SHA-256 matches its original
+   `candidate-manifest.txt`, the source commit matches the approval, and the
+   self-test retained NOT_READY. Preserve the original build manifest. Then stop:
+   secure-timestamped Developer ID signing, notarization/Gatekeeper acceptance,
+   post-signing hash approval, packaging, detached publisher signing, bridge
+   commissioning and governed timing execution remain distinct later gates.
+
+#### Configuration-management evidence checklist
+
+- [ ] Exact newer native source reviewed and independently approved.
+- [ ] New source stage separately approved and its exact commit verified on Mac.
+- [ ] SDK/compiler and private destination parents observed on the target.
+- [ ] New output path unoccupied; existing Hub and failed reviews preserved.
+- [ ] Compilation and the single unsigned self-test explicitly approved.
+- [ ] Fresh Mach-O ARM64 worker, original manifest and actual self-test observed.
+- [ ] Signing/release evidence reviewed separately; NOT_READY remains explicit.
+
+Preparation does not check any of these target/approval boxes. No worker was
+built, executed, signed, installed or enrolled by preparing this instruction.
+An unsigned candidate is not signed timing evidence, WCET qualification or
+production readiness.
+
 ### Future build command — only after the recorded approvals
 
 Set `GP_RTOS_BUILD_ROOT` to a new direct child of the dedicated builds parent.

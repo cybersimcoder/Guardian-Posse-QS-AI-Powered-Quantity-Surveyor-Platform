@@ -20,6 +20,28 @@ class OperatorManualTests(unittest.TestCase):
     def setUpClass(cls):
         cls.text = manual.assemble()
 
+    def test_refreshed_native_build_preparation_keeps_execution_on_hold(self):
+        section = self.text.split(
+            "### Refreshed native Mac build preparation — preparation only", 1
+        )[1].split("### Future build command", 1)[0]
+        for phrase in [
+            "HOLD FOR SOURCE REVIEW AND SEPARATE EXECUTION APPROVAL",
+            "f45c9c4670c52fbfd408f77aac781c896a2a931b",
+            'BUILD="$TMP/mac-source-build"',
+            "canonical worker C source differs",
+            "old\npin",
+            "new private Git checkout",
+            "single unsigned",
+            "no\n   compile-only mode",
+            "builder removes\n   its own temporary workspace",
+            "Preserve the original build manifest",
+            "No worker was\nbuilt, executed, signed, installed or enrolled",
+        ]:
+            self.assertIn(phrase, section)
+        self.assertEqual(len(re.findall(r"^\d\. \*\*", section, re.M)), 6)
+        self.assertEqual(section.count("- [ ]"), 7)
+        self.assertNotIn("```sh", section)
+
     def test_fresh_signed_timing_handoff_preserves_unqualified_and_unapproved_states(self):
         record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_COMMISSIONING_REQUEST.json").read_text())
         prior = record["observations"]["historicalReceiptInspection"]
