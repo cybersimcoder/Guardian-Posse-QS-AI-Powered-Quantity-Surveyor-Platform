@@ -216,3 +216,130 @@ test("exact stdin loader runs native fixture with real settings/parser and four 
   assert.equal(result.status, "READ_ONLY_POST_EDIT_OBSERVATION", output[0]); assert.deepEqual(result.blockers, []);
   assert.equal(f.calls.length, 4); assert.ok(!output[0].includes(f.home));
 }));
+
+function baselineOptions(f, mutate = () => {}) {
+  const supervisor = { pid: 10001, ppid: 1, uid: process.getuid(), birth: "Mon Nov 9 12:00:00 2026",
+    state: "S", executable: f.root + "/PRIVATE_COMMAND" };
+  const job = { ...supervisor, pid: 10002 };
+  let inventories = 0;
+  const snapshot = () => {
+    const rows = Array.from({ length: 65 }, (_, i) => ({ ...supervisor, pid: 10001 + i }));
+    rows[1] = { ...job };
+    const state = { supervisors: [rows[0]], agents: [{ label: "com.guardianposse.hub", loaded: true, identity: rows[1] }],
+      members: new Map(rows.map(row => [row.pid, row])), unknownListeners: [] };
+    mutate(state, ++inventories); return state;
+  };
+  const commands = [];
+  return { commands, options: {
+    home: f.home, lifecycleHashes: f.options.lifecycleHashes, host: f.options.host, posteditOptions: f.options,
+    clock: () => 1794247200000,
+    run: (file, args) => {
+      commands.push([file, args]); assert.equal(file, "/usr/sbin/sysctl"); assert.equal(args[0], "-n");
+      assert.ok(["kern.bootsessionuuid", "kern.boottime"].includes(args[1]));
+      return args[1] === "kern.bootsessionuuid" ? "12345678-abcd-1234-abcd-123456789abc" :
+        "{ sec = 1794240000, usec = 0 } Mon Nov 9 2026";
+    },
+    loadLifecycle: async file => ({ inventory: snapshot, execute: (await f.options.loadLifecycle(file)).execute }),
+  } };
+}
+test("reboot baseline uses the real post-edit gate and static graph, retains only hashed process/boot bindings and writes nothing", () => fixture(async f => {
+  const recorder = require("./mac-telemetry-reboot-baseline.cjs"), input = baselineOptions(f);
+  const saved = {};
+  for (const name of ["writeFileSync", "appendFileSync", "mkdirSync", "renameSync", "unlinkSync", "rmSync",
+    "chmodSync", "chownSync", "fchmodSync", "fchownSync", "copyFileSync", "truncateSync"]) {
+    saved[name] = fs[name]; fs[name] = () => assert.fail("mutation: " + name);
+  }
+  const open = fs.openSync;
+  fs.openSync = (file, flags, ...args) => {
+    assert.equal(flags & (fs.constants.O_WRONLY | fs.constants.O_RDWR | fs.constants.O_CREAT), 0);
+    assert.ok(!/credential-state|offline-queue|queue\.key|events\.enc/.test(String(file)));
+    return open(file, flags, ...args);
+  };
+  let result;
+  try { result = await recorder.collect(input.options); }
+  finally { Object.assign(fs, saved); fs.openSync = open; }
+  assert.equal(result.status, "READ_ONLY_BASELINE_CAPTURED_NOT_REBOOT_ACCEPTANCE", JSON.stringify(result));
+  assert.equal(result.processes.ownedProcessCount, 65);
+  assert.equal(result.memberSetChangedDuringObservation, false);
+  assert.equal(result.boot.uptimeSeconds, 7200);
+  assert.deepEqual(result.publicFingerprints, f.options.pins);
+  assert.equal(input.commands.length, 4); assert.equal(f.calls.length, 4);
+  for (const field of ["filesWritten", "servicesChanged", "keychainAccessed", "privateCredentialContentsRead", "journalContentsRead",
+    "hostedRequestsMade", "telemetrySent", "restartAuthorized", "rebootAuthorized", "outageAuthorized", "productionReady"])
+    assert.equal(result[field], false, field);
+  for (const secret of [f.home, "PRIVATE_SETTINGS", "PRIVATE_CREDENTIAL", "PRIVATE_COMMAND", "PRIVATE_JOURNAL", "PRIVATE_STATE",
+    "12345678-abcd-1234-abcd-123456789abc", "Mon Nov 9 12:00:00 2026"])
+    assert.ok(!JSON.stringify(result).includes(secret), secret);
+}));
+test("baseline refuses supervisor replacement but reports normal child-process churn without inventing reboot history", async () => {
+  for (const critical of [true, false]) await fixture(async f => {
+    const input = baselineOptions(f, (state, count) => {
+      if (count === 2) state.members.get(critical ? 10001 : 10065).birth = "Mon Nov 9 12:01:00 2026";
+    });
+    const result = await require("./mac-telemetry-reboot-baseline.cjs").collect(input.options);
+    if (critical) {
+      assert.equal(result.status, "BASELINE_NOT_CAPTURED");
+      assert.equal(result.reason, "SUPERVISION_CHANGED_DURING_OBSERVATION");
+      assert.equal(result.processes, undefined);
+    } else {
+      assert.equal(result.status, "READ_ONLY_BASELINE_CAPTURED_NOT_REBOOT_ACCEPTANCE");
+      assert.equal(result.memberSetChangedDuringObservation, true);
+    }
+  });
+});
+test("baseline source/config drift, boot changes, clock gaps and local status blockers remain refusals", async () => {
+  for (const kind of ["source", "plist", "boot", "time", "status", "missing-inventory", "throw"]) await fixture(async f => {
+    const input = baselineOptions(f, (_state, count) => {
+      if (count === 2 && kind === "source") fs.appendFileSync(path.join(f.root, LIFECYCLE_FILES[1]), "CHANGED");
+      if (count === 2 && kind === "plist") fs.chmodSync(f.plist, 0o600);
+    });
+    const run = input.options.run; let reads = 0;
+    if (kind === "boot") input.options.run = (file, args) =>
+      ++reads === 3 ? "22345678-abcd-1234-abcd-123456789abc" : run(file, args);
+    if (kind === "time") { let ticks = 0; input.options.clock = () => 1794247200000 + ticks++ * 180000; }
+    if (kind === "status") f.options.fetchImpl = async () => new Response("", { status: 401 });
+    if (kind === "missing-inventory") input.options.loadLifecycle = async () => ({ execute: async () => preview });
+    if (kind === "throw") input.options.run = () => { throw Error("PRIVATE_COMMAND_OUTPUT"); };
+    const result = await require("./mac-telemetry-reboot-baseline.cjs").collect(input.options);
+    assert.equal(result.status, "BASELINE_NOT_CAPTURED", kind);
+    assert.equal(result.processes, undefined); assert.equal(result.rebootAuthorized, false);
+    assert.ok(!JSON.stringify(result).includes("PRIVATE_COMMAND_OUTPUT"));
+  });
+});
+test("delivered baseline stdin loader completes against native fixtures using only sysctl reads, status inventory and four local GETs", () => fixture(async f => {
+  const vm = require("node:vm"), renderer = require("./render-mac-telemetry-reboot-baseline.cjs");
+  const command = renderer.build().command, input = baselineOptions(f);
+  const lifecycle = await input.options.loadLifecycle(path.join(f.root, LIFECYCLE_FILES[0]));
+  const execute = lifecycle.execute;
+  lifecycle.execute = options => {
+    assert.equal(Object.keys(options).sort().join(","), "action,root");
+    return execute({ action: options.action, root: options.root });
+  };
+  let body = command.slice(command.indexOf("\n") + 1, command.lastIndexOf("\n"));
+  body = body.replace("baseline.exports.collect({lifecycleHashes:",
+    `baseline.exports.collect({clock:()=>1794247200000,loadLifecycle:async()=>fixtureLifecycle,posteditOptions:{` +
+    `expectedStartHash:${JSON.stringify(f.options.expectedStartHash)},expectedEditedHash:${JSON.stringify(f.options.expectedEditedHash)},` +
+    `expectedPlistHash:${JSON.stringify(f.options.expectedPlistHash)},pins:${JSON.stringify(f.options.pins)},` +
+    `settingsInspector:opts=>settings.exports.collect({...opts,discover:()=>"{}"})},lifecycleHashes:`);
+  const output = [];
+  await vm.runInNewContext(body, {
+    require(name) {
+      if (name === "node:os") return { homedir: () => f.home };
+      if (name === "node:child_process") return { execFileSync(file, args) {
+        if (file === "/usr/sbin/sysctl") return input.options.run(file, args);
+        assert.equal(file, "/usr/bin/plutil"); assert.equal(args[1], "WorkingDirectory"); return f.root;
+      } };
+      assert.ok(["node:fs", "node:path", "node:crypto", "node:url", "node:http", "node:https"].includes(name), name);
+      return require(name);
+    },
+    fetch: f.options.fetchImpl, Buffer, URL, AbortSignal, fixtureLifecycle: lifecycle,
+    process: { platform: "darwin", arch: "arm64", getuid: () => process.getuid(), versions: { node: "22.0.0" } },
+    console: { log: text => output.push(text) },
+  });
+  assert.equal(output.length, 1);
+  const result = JSON.parse(output[0]);
+  assert.equal(result.status, "READ_ONLY_BASELINE_CAPTURED_NOT_REBOOT_ACCEPTANCE", output[0]);
+  assert.equal(result.processes.ownedProcessCount, 65);
+  assert.equal(input.commands.length, 4); assert.equal(f.calls.length, 4);
+  assert.ok(!output[0].includes(f.home)); assert.equal(result.rebootAuthorized, false);
+}));

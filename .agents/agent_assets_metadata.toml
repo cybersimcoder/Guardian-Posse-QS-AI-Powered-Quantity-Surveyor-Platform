@@ -3672,3 +3672,17 @@ mtime_ms = 1794260902090
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6a98886a-ece0-41e2-a457-6e1f12cb6fa3/ae052545-fd2e-41c6-bc8c-8bc852d5457d"
 storage_version_token = "1794260961096203"
 content_type = "text/html"
+
+[[outputs]]
+id = "si2pAAMozFbFTbeTNIHrX"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-REBOOT-BASELINE-READ-ONLY.html"
+type = "html"
+title = "Mac read-only baseline recorder"
+description = "One copyable phase for the existing Mac Hub. Prints sanitized boot/process/source observations without writing files, accessing Keychain, opening private queues, or restarting anything. Retain the final JSON privately for later comparison."
+logical_id = "08068f59-ecc5-4ba5-a54a-663da2897df3"
+content_hash = "sha256:14d451154468b11c90166e26664dd3e1a4d44eb7df1f0536752d4855d32df320"
+size = 62798
+mtime_ms = 1794262325797
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/08068f59-ecc5-4ba5-a54a-663da2897df3/031740dd-11a1-4770-a410-5d37540988cd"
+storage_version_token = "1794262413220283"
+content_type = "text/html"

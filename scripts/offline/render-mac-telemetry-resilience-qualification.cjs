@@ -59,8 +59,8 @@ uptime through a reviewed read-only collector; process identities; role public
 fingerprints and credential bindings; source/configuration checksums; actual
 local and owner-scoped hosted receipt IDs, signatures and accepted per-stream
 sequence high-water marks; and mirror summary counts.
-Boot identity and process-baseline collection are requirements for a later
-handoff, not capabilities claimed for the existing post-edit observer.
+Use the D3 read-only reboot-baseline recorder for boot and hashed process-birth
+observations. The existing post-edit observer alone does not capture that baseline.
 
 Require two advancing signed heartbeats per role and a reviewed normal-workload
 source receipt baseline through independently authorized source operations.

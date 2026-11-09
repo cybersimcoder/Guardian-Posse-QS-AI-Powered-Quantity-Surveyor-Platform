@@ -16,6 +16,17 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_readonly_reboot_baseline_is_in_canonical_manual_with_closed_native_authority(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-reboot-baseline.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["GP_MAC_REBOOT_BASELINE_READ_ONLY", "writes no files",
+                       "READ_ONLY_BASELINE_CAPTURED_NOT_REBOOT_ACCEPTANCE",
+                       "This recorder grants no restart, reboot, outage or recovery authority"]:
+            self.assertIn(phrase, expected)
+
     def test_outage_reboot_qualification_stays_synthetic_and_keeps_native_authority_closed(self):
         expected = subprocess.run(
             ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-resilience-qualification.cjs').instructions())"],
