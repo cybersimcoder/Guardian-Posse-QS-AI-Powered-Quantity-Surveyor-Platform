@@ -16,6 +16,17 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_launcher_edit_preparation_discloses_automatic_start_and_separate_authority(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-launcher-edit.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["execution approval required", "including\nautomatic recovery",
+                       "No executable edit handoff is issued before approval",
+                       "LAUNCHER_EDIT_VERIFIED_NO_RESTART", "Do not run the old original-only preflight"]:
+            self.assertIn(phrase, expected)
+
     def test_backup_only_phase_is_canonical_and_separate_from_downtime(self):
         expected = subprocess.run(
             ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-recovery-backup.cjs').instructions())"],

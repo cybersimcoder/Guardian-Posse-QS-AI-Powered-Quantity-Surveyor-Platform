@@ -3602,3 +3602,17 @@ mtime_ms = 1794257112882
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/93803cc5-5983-4885-969c-341bacbfe3e5/39e17d49-fc71-4c57-acec-cc2a9bdde60f"
 storage_version_token = "1794257156963660"
 content_type = "text/html"
+
+[[outputs]]
+id = "Nr9yE0Vnc9TGr9iQDXrPR"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Launcher-Edit-PREPARATION-ONLY.html"
+type = "html"
+title = "Mac launcher edit — review only"
+description = "Prepared scope and safeguards. No runnable command or copy button; nothing has been changed on your Mac."
+logical_id = "fd123fe3-b2c1-4a1a-8dbf-434f4bb06a3c"
+content_hash = "sha256:5da402a6036c484293d6827bfb256a9bc4c4aa76c43237d048337ef1f74db212"
+size = 2928
+mtime_ms = 1794257808006
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fd123fe3-b2c1-4a1a-8dbf-434f4bb06a3c/418b2939-fcd4-42dc-91cb-92d28308b79b"
+storage_version_token = "1794257841782409"
+content_type = "text/html"

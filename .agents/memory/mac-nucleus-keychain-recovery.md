@@ -60,3 +60,15 @@ Restoring historical state would break retained signing/receipt continuity.
 private on the Mac, and require verified backup evidence before seeking later
 edit/downtime authority. Restore launcher bytes only under separate recovery
 approval; retain current keys, counters, pending events and historical receipts.
+
+A launcher source edit without a requested restart is not a guarantee of
+continued local-only delivery: the next automatic publisher start can consume
+the new mirror setting.
+
+**Why:** Separating edit authority from downtime authority preserves operator
+control, but supervision, login or reboot may still start the edited launcher.
+Calling the edit "not activated" without that caveat would conceal an effect.
+
+**How to apply:** Disclose this consequence before edit approval. If the operator
+does not accept future-start effects yet, defer the source edit to the separately
+approved maintenance window rather than promising an inactive installed setting.

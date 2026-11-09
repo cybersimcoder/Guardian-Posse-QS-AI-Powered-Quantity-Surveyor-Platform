@@ -99,6 +99,8 @@ the candidate matches the rehearsal checksum, and bash syntax passes without
 executing it. Install atomically, retaining the original ownership and mode.
 Do not apply the patch or create the backup with the read-only rehearsal.
 
+${require("./render-mac-telemetry-launcher-edit.cjs").instructions()}
+
 #### D. Commissioned stop/start — requires its own explicit downtime approval
 
 Revalidate source, startup registrations, process birth/ownership and selected

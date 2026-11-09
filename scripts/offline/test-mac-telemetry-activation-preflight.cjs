@@ -4,6 +4,53 @@ const fs = require("node:fs"), path = require("node:path"), os = require("node:o
 const { collect, candidate, LIFECYCLE_FILES } = require("./mac-telemetry-activation-preflight.cjs");
 const { collect: inspectSettings } = require("./mac-nucleus-settings-readonly.cjs");
 const hash = value => crypto.createHash("sha256").update(value).digest("hex");
+test("exact approved edit loader revalidates real preflight and existing backup on a simulated native host", () => fixture(async f => {
+  const vm = require("node:vm"), cp = require("node:child_process");
+  const renderer = require("./render-mac-telemetry-launcher-edit.cjs");
+  const { backup } = require("./mac-telemetry-recovery-backup.cjs");
+  fs.chmodSync(path.join(f.root, "scripts/offline/start.sh"), 0o755);
+  const inspectAgents = () => {
+    const file = path.join(f.home, "Library/LaunchAgents/com.guardianposse.hub.plist"), st = fs.statSync(file);
+    return [{ label: "com.guardianposse.hub", file, loaded: true, digest: hash(fs.readFileSync(file)), dev: st.dev, ino: st.ino }];
+  };
+  const lifecycle = { execute: async () => preview, inspectAgents };
+  const loadLifecycle = async () => lifecycle;
+  const result = await backup({ ...f.options, loadLifecycle, rehearsal: opts => collect({ ...f.options, ...opts }) });
+  assert.equal(result.backupVerified, true, JSON.stringify(result));
+  const candidateHash = hash(candidate(f.original, f.mirrorRoot, f.options.expectedStartHash));
+  const plistHash = hash("fixture");
+  const command = renderer.build({ approved: true }).command;
+  let body = command.slice(command.indexOf("\n") + 1, command.lastIndexOf("\n"));
+  const moduleSource = `({execute:async()=>(${JSON.stringify(preview)}),inspectAgents:()=>{` +
+    `const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");` +
+    `const file=path.join(${JSON.stringify(f.home)},"Library/LaunchAgents/com.guardianposse.hub.plist");` +
+    `const st=fs.statSync(file);return [{label:"com.guardianposse.hub",file,loaded:true,dev:st.dev,ino:st.ino,` +
+    `digest:crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex")}];}})`;
+  body = body.replace("launcherEdit.exports.edit({approval:",
+    `launcherEdit.exports.edit({expectedStartHash:${JSON.stringify(f.options.expectedStartHash)},` +
+    `expectedCandidateHash:${JSON.stringify(candidateHash)},expectedPlistHash:${JSON.stringify(plistHash)},` +
+    `loadLifecycle:async()=>${moduleSource},rehearsal:opts=>preflight.exports.collect({...opts,` +
+    `pins:${JSON.stringify(f.pins)},settingsInspector:args=>settings.exports.collect({...args,discover:()=>"{}"})}),approval:`);
+  const output = [];
+  await vm.runInNewContext(body, {
+    require(name) {
+      if (name === "node:os") return { homedir: () => f.home };
+      if (name === "node:child_process") return { spawnSync: cp.spawnSync, execFileSync(file, args) {
+        assert.equal(file, "/usr/bin/plutil"); assert.equal(args[1], "WorkingDirectory"); return f.root;
+      } };
+      assert.ok(["node:fs", "node:path", "node:crypto", "node:url", "node:http", "node:https"].includes(name), name);
+      return require(name);
+    },
+    Buffer, URL, process: { platform: "darwin", arch: "arm64", getuid: () => process.getuid(), versions: { node: "22.0.0" } },
+    console: { log: text => output.push(text) },
+  });
+  assert.equal(output.length, 1);
+  const edited = JSON.parse(output[0]);
+  assert.equal(edited.status, "LAUNCHER_EDIT_VERIFIED_NO_RESTART", output[0]);
+  assert.equal(edited.installedChecksumVerified, true); assert.equal(edited.servicesChanged, false);
+  assert.equal(hash(fs.readFileSync(path.join(f.root, "scripts/offline/start.sh"))), candidateHash);
+  for (const secret of [f.home, "PRIVATE_STATUS", "PRIVATE_SETTINGS"]) assert.ok(!output[0].includes(secret));
+}));
 test("exact backup stdin loader runs real preflight on native fixture and writes only private baseline", () => fixture(async f => {
   const vm = require("node:vm");
   const renderer = require("./render-mac-telemetry-recovery-backup.cjs");
