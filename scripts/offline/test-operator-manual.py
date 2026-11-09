@@ -110,7 +110,10 @@ class OperatorManualTests(unittest.TestCase):
         current = record["currentCanonicalCandidate"]
         self.assertTrue(safeguards["historicalPreparationOnly"])
         self.assertTrue(current["canonicalSourceAdmissionObserved"])
-        for key in ["sourceStagingApproved", "buildApproved", "workerExecutionApproved",
+        self.assertTrue(current["sourceStagingApproved"])
+        self.assertEqual(current["sourceStagingConsent"]["approvedCommit"], current["candidateCommit"])
+        self.assertFalse(current["sourceStagingConsent"]["runtimeAuthorityGranted"])
+        for key in ["buildApproved", "workerExecutionApproved",
                     "signingApproved", "installationApproved", "enrollmentApproved",
                     "productionReady", "sourceTransferredByReview"]:
             self.assertIs(current[key], False)

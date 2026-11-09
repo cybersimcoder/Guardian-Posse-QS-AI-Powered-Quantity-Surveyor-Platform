@@ -87,11 +87,18 @@ class RefreshedSourceTransferTests(unittest.TestCase):
             manual.assemble(), re.S,
         )[1]
 
-    def test_preparation_record_grants_no_authority(self):
-        for key in ["sourceStagingApproved", "buildApproved", "workerExecutionApproved",
+    def test_source_consent_does_not_grant_native_execution_authority(self):
+        for key in ["buildApproved", "workerExecutionApproved",
                     "signingApproved", "installationApproved", "enrollmentApproved",
                     "productionReady", "sourceTransferredByReview", "existingMacCheckoutsModified"]:
             self.assertIs(self.record[key], False)
+        consent = self.record["sourceStagingConsent"]
+        self.assertTrue(self.record["sourceStagingApproved"])
+        self.assertEqual(consent["status"], "OPERATOR_AUTHORIZED_NOT_EXECUTED")
+        self.assertEqual(consent["approvedCommit"], self.record["candidateCommit"])
+        self.assertEqual(consent["destinationUnderHome"], self.record["proposedDestinationUnderHome"])
+        self.assertFalse(consent["toolProvisioningApproved"])
+        self.assertFalse(consent["runtimeAuthorityGranted"])
         self.assertTrue(self.record["canonicalSourceAdmissionObserved"])
         self.assertEqual(len(self.record["reportedCheckConclusions"]), 9)
         self.assertFalse(self.record["nativeTreeTruncated"])

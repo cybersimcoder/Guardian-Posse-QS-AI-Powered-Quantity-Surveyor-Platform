@@ -895,7 +895,7 @@ pin; they must not be represented as validating this newer candidate.
    post-signing hash approval, packaging, detached publisher signing, bridge
    commissioning and governed timing execution remain distinct later gates.
 
-#### Refreshed source-only transfer — reviewed but not authorized to run
+#### Refreshed source-only transfer — requires separate staging approval
 
 The scoped review at the exact candidate commit confirmed the complete,
 non-truncated `native` tree is unchanged from the historical candidate. The
