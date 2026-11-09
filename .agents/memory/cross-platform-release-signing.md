@@ -33,3 +33,14 @@ any worker was signed, notarized, executed, or qualified for timing.
 default-trust chain validity separately. Select Apple intermediates by the
 certificate's Issuer Name, not its Subject Name or Team ID. Preserve existing
 keys and avoid Always Trust as a substitute for a valid chain.
+
+Use a disposable native executable's actual sign-and-verify result as the local
+signing-capability gate, rather than relying on identity enumeration alone.
+
+**Why:** An identity can be listed while real signing still fails to build its
+trust chain. The operator-confirmed successful approach preserved default trust
+and existing keys, and verified real signing only after issuer-chain repair.
+
+**How to apply:** Keep the probe separate from the worker and working Hub. A
+probe without a secure timestamp establishes neither timestamp-service access
+nor notarization, and never substitutes for exact-worker verification.
