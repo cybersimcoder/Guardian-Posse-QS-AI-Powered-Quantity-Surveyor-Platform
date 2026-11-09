@@ -588,8 +588,20 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
     assert.ok(args.length === 1 && ["--plan", "--build"].includes(args[0]),
       "explicit --plan or --build required");
     const plan = createStaticPlan();
+    // An explicit opt-in adds only the separately packaged read API graph.
+    // Refuse bad production inputs before any expensive frontend child launch.
+    const hostedBuild = process.env.GP_QS_READ_API_DEPLOYMENT_BUILD;
+    assert.ok(hostedBuild === undefined || hostedBuild === "0" || hostedBuild === "1",
+      "unknown hosted read build selection");
+    let hosted;
+    if (args[0] === "--build" && hostedBuild === "1") {
+      hosted = await import("./read-api-deployment.mjs");
+      hosted.createReadApiDeploymentPlan(process.env);
+      requireAbsent(path.join(ROOT, ".vercel/output"));
+    }
     if (args[0] === "--plan") console.log(JSON.stringify(plan, null, 2));
     else runStaticBuild(plan, runBuildPlan);
+    if (hosted) await hosted.packageReadApiDeployment(process.env, { root: ROOT });
   } catch {
     console.error("Static frontend build refused or incomplete. No install, API startup or deployment is requested by this launcher.");
     process.exitCode = 1;

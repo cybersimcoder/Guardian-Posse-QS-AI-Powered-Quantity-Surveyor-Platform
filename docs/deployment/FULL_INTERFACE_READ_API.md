@@ -1,4 +1,107 @@
-# Full-interface hosted read API — dormant source candidate
+# Full-interface hosted read API — default-off deployment candidate
+
+## Deployment wiring prepared after preview verification
+
+The protected preview of commit `488d1bb6` was inspected after the administrator
+cleared Vercel deployment protection. `/account/email` displayed hosted email
+settings unavailable and loaded no Clerk UI/resources. `/local-account` rendered
+its form with "Failed to fetch." These are observed entry states, not successful
+authentication. They do not establish that the Clerk keys are invalid.
+
+The static deployment still blocks all APIs by default. A new explicit build
+selection prepares the existing full-interface hosted read backend without
+exposing the legacy server or native local-account APIs:
+
+- `GP_QS_READ_API_DEPLOYMENT_BUILD=1`
+- `GP_QS_READ_API_VERCEL_TRANSPORT=vercel-node-raw-v1`
+- `GP_QS_READ_API_ENABLED=1`
+- The production frontend and server-only inputs listed below must all validate.
+
+With those inputs, the existing `build-static-site.mjs --build` command validates
+configuration before launching frontend builders, builds the twelve frontends,
+checks the assembly inventory and packages `.vercel/output` using Build Output
+API v3. Exactly three Node 22 functions are emitted at the existing API paths.
+Their exact routing rules precede the otherwise unchanged API/private-file
+denials and static routes. There is no generic `/api` forwarder. No key,
+connection string, session signing material or inventory is copied into public
+output. All `GP_QS_READ_API_*` inputs are removed from every frontend/preparation
+child environment, including sibling apps and disabled builds.
+
+The function package includes only the explicit read-API source closure, the
+existing verified email/admin resolver and pinned SDK/driver dependencies.
+It does not import the legacy application, pool singleton, Governor, local Hub
+account handlers or payment SDK. A fresh output is required; the final
+`config.json` is written only after successful artifact copies. Failures are not
+retried or repaired automatically.
+
+This is **not automatic activation**: normal Preview builds leave the flag off,
+and enabled Preview builds refuse before frontend execution because this identity
+profile intentionally requires Production. Production credentials must not be
+reused to make a random protected Preview domain appear authenticated.
+Vercel protection and Clerk authentication are different layers.
+
+### Remaining live acceptance sequence
+
+1. Independently verify the canonical production domain, Clerk production
+   instance/issuer, DNS/TLS, exact Vercel Production variable scope and the
+   separately scoped read-API secrets. A generic Next.js variable name is not a
+   substitute for the names consumed by this React/Vite build.
+2. Verify real PostgreSQL schema compatibility, SELECT-only permissions,
+   certificate trust, user linkage and subscription/product entitlement policy.
+   Do not create or migrate users, grant subscriptions or change admin policy
+   just to make a sign-in pass.
+3. After separate production-activation approval, qualify the Vercel adapter's
+   actual Host/raw-header/original-path behavior, trusted forwarded HTTPS,
+   unsigned/expired-token rejection and cold/warm failures on the canonical host.
+   The explicit transport selector is an operator assertion, not proof of proxy
+   custody. A platform header mismatch must fail closed, not be papered over.
+4. Let the account owner complete real Clerk sign-in privately, then verify
+   exchange, subscription status and authorized project reads. Verify sign-out,
+   denial cases and account-email continuity separately. No authenticated
+   end-to-end success is established by mocked tests or a successful deployment.
+
+Native local Hub sign-in remains a separate identity authority backed by its own
+Hub database and API. It is intentionally NOT made available on Vercel. This
+change cannot make an offline/local account into a hosted account or grant cloud
+permissions. A Vercel page showing the local form is not an operational local Hub.
+The full application has other API-dependent screens; this three-endpoint read
+slice does not make uploads, edits, billing, CRM or native workflows functional.
+
+### Source references
+
+- `scripts/vercel/read-api-deployment.mjs`: exact-route Build Output API plan,
+  bundle closure checks and inventory-bound static handoff.
+- `artifacts/api-server/src/hosted/read-api/vercel-entry.mjs`: explicitly opted-in
+  Vercel transport entry, otherwise disabled.
+- Vercel Build Output API configuration:
+  https://vercel.com/docs/build-output-api/configuration
+
+Enhancement opportunities requiring separate decisions: a dedicated test Clerk
+instance/canonical staging origin for end-to-end Preview acceptance; replacing
+the misleading local-account prompt in hosted-only builds; product-specific
+entitlements and a qualified production database connection; server deadlines
+and distributed rate limits. Do not silently weaken the production identity
+guards, expose native authentication or imply that these are already complete.
+
+### Verification of the new deployment wiring
+
+634 focused source/mocked checks passed: 537 in the checkout and 97 in a private
+byte-matched copy using retained dependencies. An initial hook-test launch was
+blocked by the checkout's absent TypeScript dependency; it passed in that private
+copy. No package installation was performed. All test processes used a cleared
+environment and a separate network namespace.
+
+The real bundler then emitted the new Vercel entry as a 762,091-byte CommonJS
+function in an isolated private copy. Explicit source/dependency closure checks
+passed. The package helper verified and copied 683 retained earlier-head static
+files and emitted three private function folders plus `config.json`: 690 files.
+Those assets are NOT a fresh twelve-app build or current frontend acceptance.
+Disabled cold/warm invocations of the new bundled entry returned no-store 503
+without provider, DNS, network or listener attempts. No live credentials, Clerk
+session, database, Vercel transport, page or sign-in was tested by this run.
+
+The historical verification records below describe their own input snapshots;
+they must not be presented as additional acceptance of the new build path.
 
 This composition targets the existing Guardian QS interface and existing
 `public.users`, `public.qs_projects`, photo/BOQ and synchronized Stripe tables.
@@ -25,9 +128,9 @@ Requests must target the selected canonical HTTPS origin. Cross-site requests,
 foreign Origin headers, unexpected bodies/framing and absent/non-Bearer
 authorization are denied. Cookies alone never select identity. No CORS wildcard,
 proxy/header-based identity, local-operator token or implicit demo response is
-introduced. The core uses Fetch Request/Response. A dormant Node req/res adapter
-now exists alongside it; mocked adapter tests are **not** Vercel transport
-qualification and do not bind a function or open a route.
+introduced. The core uses Fetch Request/Response. The Node req/res adapter is
+packaged only by the explicit deployment-build opt-in described above; mocked
+adapter tests are **not** Vercel transport qualification.
 
 ## Identity, access and compatibility
 
@@ -129,7 +232,8 @@ boundaries; they do not render React or qualify browser cache behavior.
 
 `artifacts/api-server/src/hosted/read-api/node-adapter.mjs` exports an async
 `(req, res)` handler and an injectable factory. It remains outside automatic
-function discovery and is not referenced by active build/profile/routing files.
+function discovery. The opt-in build references a separate Vercel entry; default
+static builds retain the existing API denial.
 It does not start a server, read configuration at import, or load provider/driver
 modules while handling default-off requests.
 
@@ -142,7 +246,8 @@ x-forwarded-proto HTTPS assertion with the canonical Host. It is an assertion
 about a trusted deployment entry, **not proof** of proxy custody. Before using
 it, independently verify Vercel's overwrite/forwarding behavior, custom-domain
 Host handling, platform protection, TLS termination and function invocation
-boundary. No existing entry or setting enables this option in this change.
+boundary. The separate Vercel entry now opts in only when its explicit operator
+transport selector and the existing production configuration both validate.
 
 Parsed Node rawHeaders and headers must agree. Duplicate headers, arrays,
 control bytes, oversized headers/targets, URL authority/path normalization
@@ -183,30 +288,29 @@ that returning a timeout cancels those operations.
 1. Approve and qualify the entitlement policy and schema, including owner-email
    continuity after a verified email change. No automatic project reassignment
    or entitlement migration is included.
-2. Package this exact dependency graph and validate pinned Clerk/pg/JWT APIs.
-   Synthetic injected modules do not prove real package/runtime compatibility.
-3. Package and qualify the new platform transport adapter: canonical domain/TLS,
+2. The exact dependency graph now bundles, but enabled real Clerk/pg/JWT APIs
+   still require acceptance; disabled smoke tests do not prove that path.
+3. Qualify the new platform transport adapter: canonical domain/TLS,
    original path and query, body/header normalization, proxy custody, cold/warm
    behavior and bounded failure handling. Its factory/Node stream doubles do not
    prove actual Vercel invocation compatibility. Do not bypass the current API
    denial globally.
 4. Test parameterized predicates, joins, ownership, aggregates, status handling
    and least-privilege TLS/role behavior in a separately approved disposable DB.
-5. Add only this allowlist through a separately approved deployment-profile
-   change, retaining all remaining API/private-file denials and static routes.
+5. Separately approve activation of the explicit deployment build and verify
+   its exact allowlist on Vercel, retaining all other API/private-file denials.
 6. Separately authorize live Clerk and hosted API acceptance, signed-out/expired
    sessions, non-owner denials and account-email continuity before production.
 7. Add proper project pagination rather than lifting the bounded-list refusal.
    Other application APIs, uploads, payments, workers and realtime features
    remain unimplemented in this slice and must not be advertised as working.
 
-No active Vercel/profile/build/CI configuration, domain, account or secret is
-changed. No services, real providers or SQL are run. No source inventory,
-staging, commit, push, PR update, deployment or production activation is included.
-Refresh the unsigned source inventory and rerun the relevant source checks in
-a separately approved publication step after including these new files.
-Wire the new .mjs suites into source CI in that step; this source-only change
-does not alter the existing workflow's explicit test list.
+The default Vercel/profile selection, domain, account and secret settings remain
+unchanged. The build now has an explicit, default-off packaging branch and the
+source CI workflow includes the read-API/deployment suites. No real provider,
+hosted database or production activation is established by those source changes.
+The unsigned source inventory must match the published source; it remains a
+source-byte index, not a release signature or production qualification.
 
 Focused mocked/source checks (no SDK/driver imports, SQL, listener or network):
 

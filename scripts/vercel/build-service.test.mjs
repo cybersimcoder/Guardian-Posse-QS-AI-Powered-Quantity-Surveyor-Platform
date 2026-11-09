@@ -10,6 +10,30 @@ import {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const map = readServiceMap();
 
+test("read API runtime credentials and deployment selectors never reach any frontend child", () => {
+  const environment = {
+    PATH: "/test-only",
+    GP_QS_READ_API_ENABLED: "1",
+    GP_QS_READ_API_DEPLOYMENT_BUILD: "1",
+    GP_QS_READ_API_VERCEL_TRANSPORT: "vercel-node-raw-v1",
+    GP_QS_READ_API_CLERK_SECRET_KEY: "synthetic-private-marker",
+    GP_QS_READ_API_DATABASE_URL: "synthetic-private-database-marker",
+    GP_QS_READ_API_SESSION_SECRET: "synthetic-private-session-marker",
+    GP_QS_READ_API_UNKNOWN: "must-not-be-inherited",
+  };
+  const before = { ...environment };
+  for (const service of map.services) {
+    let calls = 0;
+    runBuildPlan(createBuildPlan(service.name), (_command, _args, options) => {
+      calls++;
+      assert.ok(Object.keys(options.env).every(name => !name.startsWith("GP_QS_READ_API_")));
+      return { status: 0 };
+    }, environment);
+    assert.equal(calls, 5);
+  }
+  assert.deepEqual(environment, before);
+});
+
 for (const service of map.services) {
   test(`${service.name}: isolated plan selects only this frontend after preparation`, () => {
     const plan = createBuildPlan(service.name);

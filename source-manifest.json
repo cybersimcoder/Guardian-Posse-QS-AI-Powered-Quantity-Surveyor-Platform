@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "a6613976d45e00b0baf298e82d27f9f5428adc7e",
+  "workspaceCommit": "488d1bb67a41a84063e69eec9cacf4254824f39d",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "779842256e3375e59a4c0445403d61fe3a3a51f7578c5c44e07cc9dba9866550",
+  "inventorySha256": "009e0f3e7479499eed4413f6556cd51709a63dc37c59a24426ab8c2abcb4e935",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1979,14 +1979,20 @@
     {
       "path": "artifacts/api-server/src/hosted/read-api/runtime.mjs",
       "mode": "100644",
-      "bytes": 7944,
-      "sha256": "00399d42a289b1a3b8506f04f470ebb8ad48b62639e7375d608d3f130593988b"
+      "bytes": 8026,
+      "sha256": "1329d10ee571987f0b341fb791e0d9f547eba920dbf8575c610d96797c9adf04"
     },
     {
       "path": "artifacts/api-server/src/hosted/read-api/subscription-expiry.test.mjs",
       "mode": "100644",
       "bytes": 6102,
       "sha256": "77fd4c0efb5f507640bc6a9281a77d8d47fa781e983a0424c5f545fbc87a374a"
+    },
+    {
+      "path": "artifacts/api-server/src/hosted/read-api/vercel-entry.mjs",
+      "mode": "100644",
+      "bytes": 570,
+      "sha256": "1397aae44d4c0758e4b4db2b356e57db48746a3c0863cf3af0e26dd4434996a9"
     },
     {
       "path": "artifacts/api-server/src/hosted/vercel.test.ts",
@@ -49931,20 +49937,20 @@
     {
       "path": "scripts/vercel/build-service.mjs",
       "mode": "100644",
-      "bytes": 8834,
-      "sha256": "f74a862c2f8e0a297dfc128020a635d8503d840c02c73629c29289860a6b1ec0"
+      "bytes": 9181,
+      "sha256": "349630c0f574313e0723529c79ba701601206c139c7a2114c16d12641d9e9b30"
     },
     {
       "path": "scripts/vercel/build-service.test.mjs",
       "mode": "100644",
-      "bytes": 12296,
-      "sha256": "c062d20038a6df2ba1b112c4fc331958823a8342cfbbbb019cbaa7609929d168"
+      "bytes": 13255,
+      "sha256": "baab9fe9a7895416ed493e69ca2996effd21440cd0c6c4e83c6d084d4afbd90c"
     },
     {
       "path": "scripts/vercel/build-static-site.mjs",
       "mode": "100644",
-      "bytes": 27507,
-      "sha256": "c36cfb6282c134b3031c458e69eb4ce1ad634c8ee17b6cb438a9be7397450574"
+      "bytes": 28196,
+      "sha256": "afc675c1af192e69b4d4256651ad939511c095af95da17d18456644b09ebb438"
     },
     {
       "path": "scripts/vercel/build-static-site.test.mjs",
@@ -50041,6 +50047,18 @@
       "mode": "100644",
       "bytes": 3387,
       "sha256": "0c6068b32018836bf764a8260bbaab16f3fdf90540442475c2c6bb832ed7dc02"
+    },
+    {
+      "path": "scripts/vercel/read-api-deployment.mjs",
+      "mode": "100644",
+      "bytes": 9418,
+      "sha256": "da3186fcc7a24e783fad77a6bb8efba0cf561e17f5b55f2cbdda3604ef607420"
+    },
+    {
+      "path": "scripts/vercel/read-api-deployment.test.mjs",
+      "mode": "100644",
+      "bytes": 10596,
+      "sha256": "c5002ea522ca85b85c42dbeac483624735c207f921258673671d3423378f9f26"
     },
     {
       "path": "scripts/vercel/service-map.json",

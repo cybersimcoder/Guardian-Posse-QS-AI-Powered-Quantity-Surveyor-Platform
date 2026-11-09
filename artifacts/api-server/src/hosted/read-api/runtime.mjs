@@ -16,7 +16,8 @@ export function readReadApiConfiguration(env, nodeMajor = Number(process.version
         env.EPHEMERAL_DATABASE_TESTS !== undefined || env.GOVERNANCE_TEST_SIGNING_KEY !== undefined ||
         env.SPIDERCLAW_LOCAL_COMMANDS !== undefined ||
         Object.keys(env).some(name => name.startsWith("GP_QS_READ_API_") &&
-          !["GP_QS_READ_API_ENABLED", ...PRIVATE_INPUTS].includes(name)) ||
+          !["GP_QS_READ_API_ENABLED", "GP_QS_READ_API_DEPLOYMENT_BUILD",
+            "GP_QS_READ_API_VERCEL_TRANSPORT", ...PRIVATE_INPUTS].includes(name)) ||
         PRIVATE_INPUTS.some(name => typeof env[name] !== "string" || !env[name]?.trim()) ||
         !/^sk_live_[A-Za-z0-9_-]+$/.test(env.GP_QS_READ_API_CLERK_SECRET_KEY) ||
         env.GP_QS_READ_API_SESSION_SECRET.length < 32) return null;

@@ -131,7 +131,13 @@ export function runBuildPlan(plan, runner = spawnSync, environment = process.env
   assert.equal(process.versions.node.split(".")[0], "22",
     "only the selected Node 22 build major is qualified for this slice");
   // Validate before any child launches; the original caller environment is unchanged.
-  const multiApp = selectMultiAppProductionEnvironment(environment);
+  // Runtime-only read API configuration must never reach a frontend, shared
+  // declaration build or test child, even when the backend is disabled.
+  const frontendEnvironment = { ...environment };
+  for (const name of Object.keys(frontendEnvironment)) {
+    if (name.startsWith("GP_QS_READ_API_")) delete frontendEnvironment[name];
+  }
+  const multiApp = selectMultiAppProductionEnvironment(frontendEnvironment);
   const production = selectCustomerProductionEnvironment(multiApp.env);
   const preview = previewAccountEnvironment(production.env);
   assertOutputBoundary(plan);
