@@ -1094,6 +1094,97 @@ operator-reported observations are retained in `reportedPrerequisiteInventory`
 in the source-transfer review record. Tool execution, actual SDK resolution and
 compilation were explicitly `NOT_TESTED`; no build or worker authority follows.
 
+#### Existing tool usability and build-parent metadata — no compilation
+
+Run this only after approving the tool-usability check. It executes the existing
+isolated system Python, standard-library imports, SDK lookup and compiler/make
+version queries, not repository code or a build. Apple tool lookup may refresh
+its discovery cache. If macOS asks to install tools or accept a license, stop
+without accepting; provisioning remains unapproved. Queries run from `/` with
+a minimal environment, no inherited compiler or make overrides, and 10-second
+deadlines. No directory, permission, service, credential or source changes are
+made. The directory check observes POSIX metadata and effective access only;
+it does not evaluate ACLs or establish runtime authority.
+
+```sh
+/usr/bin/python3 -I -S -B <<'GP_RTOS_TOOL_USABILITY'
+import argparse, hashlib, json, os, selectors, signal, stat, subprocess, sys, time
+from pathlib import Path
+import platform
+
+if platform.system() != "Darwin" or platform.machine() != "arm64":
+    raise SystemExit("STOP: intended ARM64 macOS host not observed")
+home = Path.home()
+env = {"HOME": str(home), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C"}
+failures = []
+print("PYTHON_VERSION:", sys.version.split()[0], flush=True)
+print("SUPERVISOR_STDLIB_IMPORTS: OBSERVED_NOT_WORKER_EXECUTION", flush=True)
+
+def query(label, argv):
+    try:
+        result = subprocess.run(argv, cwd="/", env=env, stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True, timeout=10, check=False)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        print(label + ": UNAVAILABLE", type(error).__name__, flush=True)
+        failures.append(label)
+        return None
+    text = (result.stdout + result.stderr).strip()
+    if result.returncode != 0 or len(text) > 8192 or not text:
+        print(label + ": FAILED_OR_EMPTY_OR_OVERSIZED", flush=True)
+        print(text[:2048], flush=True)
+        failures.append(label)
+        return None
+    print(label + ":", text, flush=True)
+    return result.stdout.strip()
+
+sdk_text = query("XCRUN_MACOSX_SDK", ["/usr/bin/xcrun", "--sdk", "macosx", "--show-sdk-path"])
+if sdk_text is not None:
+    sdk = Path(sdk_text)
+    if not sdk.is_absolute() or not (sdk / "usr/include/string.h").is_file():
+        print("SDK_STRING_HEADER: NOT_OBSERVED", flush=True)
+        failures.append("SDK_STRING_HEADER")
+    else:
+        print("SDK_STRING_HEADER: OBSERVED_NOT_COMPILE_TESTED", flush=True)
+query("APPLE_CLANG_VERSION", ["/usr/bin/xcrun", "--sdk", "macosx", "clang", "--version"])
+query("SYSTEM_MAKE_VERSION", ["/usr/bin/make", "--version"])
+
+builds = home / "Library/Application Support/GuardianPosse/GP_RTOS/builds"
+review = []
+for directory in list(reversed(builds.parents)) + [builds]:
+    label = "$HOME" + str(directory)[len(str(home)):] if directory == home or home in directory.parents else str(directory)
+    try:
+        info = directory.lstat()
+    except OSError as error:
+        print("DIRECTORY_METADATA_UNAVAILABLE:", label, type(error).__name__, flush=True)
+        review.append(label)
+        break
+    print("DIRECTORY_METADATA:", label, "mode=" + format(stat.S_IMODE(info.st_mode), "04o"),
+          "uid=" + str(info.st_uid), "gid=" + str(info.st_gid), flush=True)
+    if not stat.S_ISDIR(info.st_mode):
+        print("DIRECTORY_REVIEW: SYMLINK_OR_NON_DIRECTORY_STOP", flush=True)
+        review.append(label)
+        break
+    if info.st_mode & 0o022 or info.st_uid not in (0, os.getuid()):
+        print("DIRECTORY_REVIEW: WRITE_BITS_OR_OWNER_REQUIRE_REVIEW", flush=True)
+        review.append(label)
+else:
+    print("BUILD_PARENT_EFFECTIVE_WRITE_SEARCH_ACCESS:", os.access(builds, os.W_OK | os.X_OK), flush=True)
+    if not os.access(builds, os.W_OK | os.X_OK):
+        review.append("$HOME/Library/Application Support/GuardianPosse/GP_RTOS/builds")
+print("DIRECTORY_REVIEW_ITEMS:", len(review), flush=True)
+print("ACL_AUTHORIZATION_AND_NATIVE_BUILD: NOT_TESTED", flush=True)
+print("COMPILATION_WORKER_SIGNING_ENROLLMENT_INSTALLATION: NOT_PERFORMED", flush=True)
+if failures or review:
+    raise SystemExit("TOOL_USABILITY_CHECK_INCOMPLETE_PRESERVE_WITHOUT_REPAIR")
+print("TOOL_USABILITY_OBSERVED_NOT_BUILD_APPROVAL", flush=True)
+GP_RTOS_TOOL_USABILITY
+```
+
+Return the full output or first startup error. A successful marker records only
+these queries and metadata observations; it never authorizes compilation,
+the bounded worker self-test, signing or installation. Keep all missing tools,
+permission concerns and native-execution approval requirements explicit.
+
 #### Canonically admitted self-test safeguards — not installed on the Mac
 
 The canonical builder now calls the standard-library-only
