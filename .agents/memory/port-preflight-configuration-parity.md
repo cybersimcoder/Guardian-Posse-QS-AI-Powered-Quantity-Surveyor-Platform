@@ -91,12 +91,17 @@ is a parser-format failure, not evidence that the listener is unowned.
 **Why:** Sanitized native output established valid process/descriptor/endpoint
 framing while the earlier lifecycle parser accepted only process/name lines.
 Treating that refusal as an ownership verdict would misdiagnose the working Hub.
+The operator subsequently reported a verified source-only repair and recovery
+copy on the physical Mac without launcher, service, Keychain or journal changes;
+this bounded repair did not require a publisher restart.
 
 **How to apply:** Recognize validated descriptor framing while retaining
 process-to-endpoint association, selected-port checks, malformed-record refusal,
 and the global-socket unknown-owner sentinel. Do not skip arbitrary unknown
 fields or infer that a per-user lsof view proves every listener is absent.
 Source repair and native acceptance remain separate from restart approval.
+Preserve the recovery copy and re-observe full native status after repair;
+successful file replacement alone does not establish listener ownership.
 
 The workspace Linux lsof binary has been observed aborting on the comma-separated
 multi-port query while a single-port query completes. A native-controller test
