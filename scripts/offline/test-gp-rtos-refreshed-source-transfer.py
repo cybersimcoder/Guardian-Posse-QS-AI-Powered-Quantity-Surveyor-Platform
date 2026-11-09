@@ -113,7 +113,7 @@ class RefreshedSourceTransferTests(unittest.TestCase):
         self.assertIn('-c http.version=HTTP/1.1', self.block)
         self.assertIn('clone --depth 1 --no-checkout --single-branch --branch master', self.block)
         retry = self.record["sourceStagingRetryConsent"]
-        self.assertEqual(retry["status"], "OPERATOR_AUTHORIZED_NOT_EXECUTED")
+        self.assertEqual(retry["status"], "OPERATOR_REPORTED_COMPLETED")
         self.assertEqual(retry["maximumAttempts"], 1)
         self.assertEqual(retry["approvedCommit"], self.record["candidateCommit"])
         self.assertEqual(retry["destinationUnderHome"], consent["destinationUnderHome"])
@@ -125,6 +125,20 @@ class RefreshedSourceTransferTests(unittest.TestCase):
         self.assertEqual(attempt["sourcePinVerification"], "NOT_REACHED")
         self.assertEqual(attempt["sourceStagedVerification"], "NOT_REACHED")
         self.assertEqual(attempt["subsequentFolderCheck"], "DESTINATION_ABSENT")
+        result = self.record["reportedSourceStagingRetryResult"]
+        self.assertEqual(result["reportedCommit"], self.record["candidateCommit"])
+        self.assertEqual(result["reportedDestinationUnderHome"], consent["destinationUnderHome"])
+        self.assertEqual(
+            result["sourcePinVerificationMarker"],
+            "SOURCE_PIN_VERIFIED " + self.record["candidateCommit"],
+        )
+        self.assertEqual(result["sourceStagedVerificationMarker"], "REFRESHED_SOURCE_ONLY_STAGED_VERIFIED")
+        self.assertEqual(
+            result["reportedNotPerformed"],
+            ["build", "worker execution", "signing", "enrollment", "installation"],
+        )
+        for key in ["independentlyAttested", "furtherRetryAuthorized", "nativeAcceptanceEstablished"]:
+            self.assertIs(result[key], False)
         self.assertIn('-c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false', self.block)
         self.assertNotRegex(self.block, r"\b(?:make|codesign|sudo|chmod)\b|--once|--stage|--activate")
         self.assertNotIn("build-gp-rtos-mac-candidate.sh --", self.block)

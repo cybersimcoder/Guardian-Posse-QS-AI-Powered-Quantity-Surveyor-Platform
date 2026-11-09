@@ -994,6 +994,17 @@ the depth-one, command-local HTTP/1.1 procedure above. No further retry is
 authorized by that consent. Recheck destination absence and live master on
 execution; never remove or reuse a destination that appears in the meantime.
 
+The operator subsequently returned both required success markers and
+`COMMIT: cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873` for that one retry,
+with source root under `$HOME/GP-RTOS-Native-Source-Review-cc2ccfaf92db`.
+Record source-only staging as operator-reported verified, not independently
+attested. The returned output explicitly reports build, worker execution,
+signing, enrollment and installation as `NOT_PERFORMED`. The retry consent is
+consumed: do not run the transfer again against the now-staged destination.
+Preserve this checkout unchanged; compilation and the unsigned worker self-test
+require separate execution approval. This source-stage result is not native
+acceptance or production readiness.
+
 #### Canonically admitted self-test safeguards — not installed on the Mac
 
 The canonical builder now calls the standard-library-only
