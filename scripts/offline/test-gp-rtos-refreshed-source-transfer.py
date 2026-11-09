@@ -30,6 +30,7 @@ case "$1" in
     dest="${@: -1}"
     mkdir -p "$dest/scripts/offline" "$dest/native/gp-rtos-harness/service"
     touch "$dest/scripts/offline/build-gp-rtos-mac-candidate.sh" \
+      "$dest/scripts/offline/gp-rtos-build-self-test.py" \
       "$dest/native/gp-rtos-harness/service/gp_rtos_service.c"
     printf '%s\n' '#!/bin/bash' \
       'printf "verifier-called\n" >> "$HOME/verifier-calls"' \
@@ -38,6 +39,7 @@ case "$1" in
       'printf "SOURCE_PIN_VERIFIED %s\n" "$2"' \
       > "$dest/scripts/offline/verify-mac-hub-source-pin.sh"
     [[ "$SCENARIO" != missing_builder ]] || rm "$dest/scripts/offline/build-gp-rtos-mac-candidate.sh"
+    [[ "$SCENARIO" != missing_supervisor ]] || rm "$dest/scripts/offline/gp-rtos-build-self-test.py"
     if [[ "$SCENARIO" == symlink_verifier ]]; then
       mv "$dest/scripts/offline/verify-mac-hub-source-pin.sh" "$HOME/preserved-verifier"
       ln -s "$HOME/preserved-verifier" "$dest/scripts/offline/verify-mac-hub-source-pin.sh"
@@ -60,6 +62,9 @@ case "$1" in
     item="${@: -1}"
     case "$item" in
       */build-gp-rtos-mac-candidate.sh) value="$FIXTURE_BUILDER" ;;
+      */gp-rtos-build-self-test.py)
+        value="$FIXTURE_SUPERVISOR"
+        [[ "$SCENARIO" != supervisor_blob_mismatch ]] || value=0000000000000000000000000000000000000000 ;;
       */verify-mac-hub-source-pin.sh) value="$FIXTURE_VERIFIER" ;;
       */gp_rtos_service.c) value="$FIXTURE_WORKER" ;;
       *) exit 96 ;;
@@ -76,7 +81,7 @@ class RefreshedSourceTransferTests(unittest.TestCase):
     def setUpClass(cls):
         cls.record = json.loads(
             (ROOT / "docs/offline-edition/GP_RTOS_MAC_SOURCE_TRANSFER_REVIEW.json").read_text()
-        )["refreshedCandidate"]
+        )["currentCanonicalCandidate"]
         cls.block = re.search(
             r"```sh\n(/bin/bash <<'GP_RTOS_REFRESHED_SOURCE_ONLY'\n.*?)```",
             manual.assemble(), re.S,
@@ -87,7 +92,8 @@ class RefreshedSourceTransferTests(unittest.TestCase):
                     "signingApproved", "installationApproved", "enrollmentApproved",
                     "productionReady", "sourceTransferredByReview", "existingMacCheckoutsModified"]:
             self.assertIs(self.record[key], False)
-        self.assertEqual(len(self.record["reportedCheckConclusions"]), 8)
+        self.assertTrue(self.record["canonicalSourceAdmissionObserved"])
+        self.assertEqual(len(self.record["reportedCheckConclusions"]), 9)
         self.assertFalse(self.record["nativeTreeTruncated"])
         self.assertIn('pin="' + self.record["candidateCommit"] + '"', self.block)
         self.assertIn('native_tree="' + self.record["nativeTreeSha"] + '"', self.block)
@@ -104,7 +110,8 @@ class RefreshedSourceTransferTests(unittest.TestCase):
         scenarios = [
             "success", "occupied", "symlink", "before_drift", "clone_failure",
             "during_drift", "checkout_failure", "head_mismatch", "tree_mismatch",
-            "missing_builder", "symlink_verifier", "blob_mismatch", "verifier_failure",
+            "missing_builder", "missing_supervisor", "supervisor_blob_mismatch",
+            "symlink_verifier", "blob_mismatch", "verifier_failure",
         ]
         for scenario in scenarios:
             with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as name:
@@ -126,6 +133,7 @@ class RefreshedSourceTransferTests(unittest.TestCase):
                         "FIXTURE_PIN": self.record["candidateCommit"],
                         "FIXTURE_TREE": self.record["nativeTreeSha"],
                         "FIXTURE_BUILDER": self.record["builderGitBlob"],
+                        "FIXTURE_SUPERVISOR": self.record["supervisorGitBlob"],
                         "FIXTURE_VERIFIER": self.record["sourceVerifierGitBlob"],
                         "FIXTURE_WORKER": self.record["workerGitBlob"],
                     },

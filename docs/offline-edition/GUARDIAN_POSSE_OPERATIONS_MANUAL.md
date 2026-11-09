@@ -725,8 +725,8 @@ Record these prerequisites before authorizing the command below:
 
 **Execution warning:** `build-gp-rtos-mac-candidate.sh` compiles in temporary
 archived source and then runs an unsigned `gp_rtos_service --once` self-test
-before publishing the candidate (through the separately reviewed supervisor in
-the workspace revision described below). It is **not compile-only** and has no
+before publishing the candidate (through the canonically admitted supervisor
+described below). It is **not compile-only** and has no
 no-execution mode. Do not run it
 under source-staging or preparation-only authority. It does not install a service,
 but that distinction does not remove the self-test execution requirement.
@@ -839,8 +839,11 @@ The earlier withdrawn source pin remains withdrawn; this section does not
 authorize retrying it, patching a retained checkout, or changing the working Hub.
 
 Authenticated, read-only canonical GitHub inspection observed master commit
-`f45c9c4670c52fbfd408f77aac781c896a2a931b`. At that exact commit the Mac builder
-and harness Makefile match the reviewed workspace files. The builder selects
+`cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873`. The bounded self-test safeguards were
+merged through the canonical review, and the builder, supervisor and their two
+focused test files match the reviewed workspace bytes. This corrects the older
+workspace-only preparation status; it does not authorize a physical retry.
+The builder selects
 `BUILD="$TMP/mac-source-build"` and consumes only that fresh output, so the
 archived `native/gp-rtos-harness/build/gp_rtos_service` is not its build target.
 The four focused fresh-output regression tests passed in the workspace,
@@ -898,19 +901,19 @@ The scoped review at the exact candidate commit confirmed the complete,
 non-truncated `native` tree is unchanged from the historical candidate. The
 corrected builder, service compile graph, worker entry points, NC2 source/header,
 host-only FreeRTOS configuration, POSIX platform branches and source verifier
-were inspected. All eight reported canonical check runs concluded success.
+were inspected. All nine reported review check runs concluded success; the
+separate, non-required Vercel preview failed.
 This is not an exhaustive third-party audit, independent human approval or Mac
-qualification. The observations are retained under `refreshedCandidate` in
+qualification. Current observations are retained under `currentCanonicalCandidate` in
 `GP_RTOS_MAC_SOURCE_TRANSFER_REVIEW.json`; historical observations remain intact.
 
 The canonical worker accepts `--once`, `--service` and `--roundtrip`; it does not
 itself authorize jobs. The existing Hub bridge must separately qualify its
-execution authority. The builder's unsigned self-test has no explicit timeout:
-review bounded termination/recovery before approving any build/self-test run.
-It also checks self-test JSON only in its temporary workspace, which is deleted
-on exit; the published candidate does not retain that original result.
-Durable self-test evidence remains an acceptance gap. These issues are not
-repaired or bypassed by this source-only transfer.
+execution authority. At this pin the builder uses the bounded supervisor and
+retains original self-test evidence outside its temporary workspace. The older
+unbounded and non-retained behavior described by the historical
+`refreshedCandidate` is superseded for this pin, not rewritten as a passing
+historical execution. Native Mac supervision and recovery are still unwitnessed.
 
 **Do not run the following command until source-only staging is explicitly
 approved.** It would download a new full Git checkout using existing GitHub
@@ -928,9 +931,9 @@ export LC_ALL=C
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 export GIT_NO_REPLACE_OBJECTS=1 GIT_OPTIONAL_LOCKS=0
 repository="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git"
-pin="f45c9c4670c52fbfd408f77aac781c896a2a931b"
+pin="cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873"
 native_tree="aa9734f371ea1cdd4b05ddb5f13bde5d35ca2e59"
-destination="$HOME/GP-RTOS-Native-Source-Review-f45c9c4670c5"
+destination="$HOME/GP-RTOS-Native-Source-Review-cc2ccfaf92db"
 stop() { printf 'STOP: %s; preserve all existing and partial folders.\n' "$1" >&2; exit 1; }
 source_git() {
   /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
@@ -956,7 +959,8 @@ check_blob() {
   [[ "$(source_git -C "$destination" hash-object --no-filters "$destination/$item")" = "$expected" ]] ||
     stop "reviewed file bytes mismatch"
 }
-check_blob scripts/offline/build-gp-rtos-mac-candidate.sh ffc22a0b53cd5149f616471d7e98a49d61cd4bcd
+check_blob scripts/offline/build-gp-rtos-mac-candidate.sh 280ddbd983fe22bd64a4ba3f1dd99f60480f3a55
+check_blob scripts/offline/gp-rtos-build-self-test.py ca51fb6d815bc802cb510de50e71f34f87f18ccd
 check_blob scripts/offline/verify-mac-hub-source-pin.sh 042fd18b6c7b658ae4c01c218a0034c35aceba2d
 check_blob native/gp-rtos-harness/service/gp_rtos_service.c 3890aa5d45c29e31dda3bc8156d7c14864108d0a
 GIT_CONFIG_COUNT=5 \
@@ -978,12 +982,14 @@ has changed, stop for review rather than replacing the pin. Any error preserves
 the failed stage; do not delete, reset, clean, reuse or automatically retry it.
 Successful transfer does not authorize the builder or its unsigned self-test.
 
-#### Workspace self-test safeguards — not installed on the Mac
+#### Canonically admitted self-test safeguards — not installed on the Mac
 
-The maintained workspace builder now calls the standard-library-only
-`scripts/offline/gp-rtos-build-self-test.py`. Both files must be admitted together
-as a new reviewed canonical commit before a new transfer or Mac build is
-authorized. They are **not** part of the staged
+The canonical builder now calls the standard-library-only
+`scripts/offline/gp-rtos-build-self-test.py`. Both files were admitted together at
+the current canonical pin. The `workspaceBuildSafeguards` object preserves the
+historical preparation status; `currentCanonicalCandidate` supplies the current
+source-admission evidence. Neither establishes approval for a new Mac transfer
+or build. They are **not** part of the earlier
 `f45c9c4670c52fbfd408f77aac781c896a2a931b` checkout. Do not overlay that checkout
 with workspace files or reuse its existing source-staging approval for a new pin.
 
@@ -1027,8 +1033,32 @@ No keys, bridge configuration, credentials, service units, listeners or installe
 Hub state are accessed by this self-test path. Its Python 3 prerequisite must
 already exist; no tool installation or execution is authorized by these notes.
 The new supervisor and builder integration tests are included in the existing
-native source regression gate. Physical execution and canonical promotion remain
-unapproved.
+native source regression gate. Canonical source admission is observed;
+physical source staging, build and self-test execution remain unapproved.
+
+#### Production acceptance — Mac Hub and existing Pis
+
+The selected first-release topology is the Apple Silicon Mac Hub with the
+existing Sovereign Pi 1 and pentesting Pi 2. Preserve their installations,
+independent identities and credentials. GP_RTOS in this release is hosted POSIX;
+it is not a bare-metal Pi RTOS, WCET-qualified system or hard-real-time guarantee.
+
+| Gate | Current disposition | Evidence required before acceptance |
+|---|---|---|
+| RTOS build safeguards | Canonically admitted source only | Exact approved commit and transferred file bindings |
+| Mac source stage | Prepared, not staged by this work | Separately approved new checkout; exact pin, native tree and helper hashes |
+| Native worker build | Not witnessed for this pin | Fresh Mach-O ARM64 worker, original manifest, retained self-test intent/output/result and verified termination |
+| Release identity and media | Blocked pending actual artifacts | Existing approved Apple identity, independently pinned publisher authority and exact signed worker/Hub/Pi payloads |
+| Apple distribution acceptance | Not witnessed | Timestamp, signature, notarization/staple and applicable Gatekeeper checks for the actual release, not a disposable probe |
+| Governed commissioning | Requirements only | Approved owner/workspace/project/node, independent keys, policy, isolated config and one bounded execution ticket |
+| Fresh governed receipt path | Not witnessed | Original accepted/terminal receipt pair, signature/binding verification and separately approved receiver admission/readback |
+| Target operation and recovery | Not witnessed | Approved startup/reboot/recovery, negative tests and declared load/timing observations on the actual equipment |
+| Existing Pi roles | No new acceptance evidence | Exact signed ARM64 release and fresh owner-bound receipts for each retained role; no re-enrollment or active scans inferred |
+
+No preparation step checks an acceptance gate automatically. The commissioning
+record `GP_RTOS_MAC_COMMISSIONING_REQUEST.json` remains requirements-only.
+Missing evidence keeps production acceptance blocked; source CI or a successful
+disposable Apple signature cannot substitute for any target gate.
 
 #### Configuration-management evidence checklist
 

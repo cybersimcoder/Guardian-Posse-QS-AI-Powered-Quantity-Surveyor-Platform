@@ -152,7 +152,7 @@
 - [Full Hub source completeness](full-hub-source-completeness.md) — independently build every installed app; public generator inputs and root configuration belong in source exports.
 - [Printed authority checklist](printed-authority-checklist.md) — signed paper is the SOW human-authority record; machine seals enforce its exact scope, not another signature requirement.
 - [Document source provenance](document-source-provenance.md) — GP/OTComply records support known origin; do not blanket-classify tool-produced documents as unknown authorship.
-- [Frontend test contention](frontend-test-worker-contention.md) — bound worker fan-out under many running artifacts; distinguish import timeouts from failed assertions.
+- [Test runner compatibility](frontend-test-worker-contention.md) — bound worker fan-out, check installed Vitest flags, and distinguish runner/import failures from failed assertions.
 - [Filesystem-bound test fixtures](filesystem-bound-test-fixtures.md) — free-space guards and ancestor asset discovery make temporary-directory placement part of test isolation.
 - [Catalog wire qualification](scoped-catalog-wire-qualification.md) — exact-version server fixtures catch JSON framing, metadata type and libpq-isolation differences missed by mocks.
 - [Tailscale policy concurrency](tailscale-policy-concurrency.md) — retain provider-side conditional writes; a rejected weak ETag never justifies an unconditional policy replacement.

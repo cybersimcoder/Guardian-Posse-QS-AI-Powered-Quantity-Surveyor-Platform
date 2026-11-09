@@ -47,7 +47,7 @@ class OperatorManualTests(unittest.TestCase):
         )[1].split("### Future build command", 1)[0]
         for phrase in [
             "HOLD FOR SOURCE REVIEW AND SEPARATE EXECUTION APPROVAL",
-            "f45c9c4670c52fbfd408f77aac781c896a2a931b",
+            "cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873",
             'BUILD="$TMP/mac-source-build"',
             "canonical worker C source differs",
             "old\npin",
@@ -100,13 +100,22 @@ class OperatorManualTests(unittest.TestCase):
                     "existingMacCheckoutsModified", "productionReady"]:
             self.assertIs(safeguards[key], False)
         section = self.text.split(
-            "#### Workspace self-test safeguards — not installed on the Mac", 1
+            "#### Canonically admitted self-test safeguards — not installed on the Mac", 1
         )[1].split("#### Configuration-management", 1)[0]
         for phrase in ["not a hard real-time deadline", "16 KiB", "result.json",
                        "incomplete attempt", "termination to remain UNKNOWN",
                        "exactly the executable plus its separate",
-                       "Physical execution and canonical promotion remain\nunapproved"]:
+                        "physical source staging, build and self-test execution remain unapproved"]:
             self.assertIn(phrase, section)
+        current = record["currentCanonicalCandidate"]
+        self.assertTrue(safeguards["historicalPreparationOnly"])
+        self.assertTrue(current["canonicalSourceAdmissionObserved"])
+        for key in ["sourceStagingApproved", "buildApproved", "workerExecutionApproved",
+                    "signingApproved", "installationApproved", "enrollmentApproved",
+                    "productionReady", "sourceTransferredByReview"]:
+            self.assertIs(current[key], False)
+        self.assertEqual(current["candidateCommit"], current["mergeEvidence"]["mergeCommit"])
+        self.assertIn("Production acceptance — Mac Hub and existing Pis", section)
         self.assertEqual(safeguards["deadlineSeconds"], 10)
         self.assertEqual(safeguards["outputLimitBytesPerStream"], 16384)
 

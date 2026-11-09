@@ -240,15 +240,15 @@ import officeGovernanceDemoRouter from "./office-governance-demo.js";
 import radiologicalDemoRouter from "./radiological-demo.js";
 
 const router: IRouter = Router();
+// Static Overwatch metadata must precede every root-mounted child guard, not
+// just protectedRouter. Host observations and /agent operations retain their
+// own authentication, local activation, and ownership gates in this router.
+router.use("/spiderclaw", scCommandAgentRouter);
 // Exact public projection before catch-all child guards and audit DB writes.
 // Existing telemetry, Governor and RTOS mutation authorization is untouched.
 router.use(landingTelemetryRouter);
 router.use(officeGovernanceDemoRouter);
 router.use(radiologicalDemoRouter);
-// Static Overwatch metadata must precede every root-mounted child guard, not
-// just protectedRouter. Host observations and /agent operations retain their
-// own authentication, local activation, and ownership gates in this router.
-router.use("/spiderclaw", scCommandAgentRouter);
 
 router.use(auditMiddleware);
 
