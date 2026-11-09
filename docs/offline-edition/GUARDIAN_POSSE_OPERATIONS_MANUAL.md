@@ -607,8 +607,10 @@ Record these prerequisites before authorizing the command below:
 | Build and self-test authority | Explicit approval for compilation **and execution of the newly built unsigned worker once** |
 
 **Execution warning:** `build-gp-rtos-mac-candidate.sh` compiles in temporary
-archived source and then invokes `gp_rtos_service --once` before publishing the
-candidate. It is **not compile-only** and has no no-execution mode. Do not run it
+archived source and then runs an unsigned `gp_rtos_service --once` self-test
+before publishing the candidate (through the separately reviewed supervisor in
+the workspace revision described below). It is **not compile-only** and has no
+no-execution mode. Do not run it
 under source-staging or preparation-only authority. It does not install a service,
 but that distinction does not remove the self-test execution requirement.
 
@@ -858,6 +860,58 @@ local source checks, not publisher signatures or native acceptance. If master
 has changed, stop for review rather than replacing the pin. Any error preserves
 the failed stage; do not delete, reset, clean, reuse or automatically retry it.
 Successful transfer does not authorize the builder or its unsigned self-test.
+
+#### Workspace self-test safeguards — not installed on the Mac
+
+The maintained workspace builder now calls the standard-library-only
+`scripts/offline/gp-rtos-build-self-test.py`. Both files must be admitted together
+as a new reviewed canonical commit before a new transfer or Mac build is
+authorized. They are **not** part of the staged
+`f45c9c4670c52fbfd408f77aac781c896a2a931b` checkout. Do not overlay that checkout
+with workspace files or reuse its existing source-staging approval for a new pin.
+
+The new behavior, measured only with disposable Python worker/tool fixtures here:
+
+- A new private sibling `<approved-output>.self-test` retains `intent.json`,
+  `worker.snapshot`, bounded original `stdout.bin` and `stderr.bin`, and a
+  terminal `result.json`. An occupied or symlinked evidence destination is refused.
+- The supervisor copies the exact unsigned executable before spawning it with
+  `--once`, a scrubbed environment, no input and an isolated process group. It
+  does not poll/reap the group leader before cleanup, keeping the owned group
+  identity reserved until termination checks complete.
+- The default worker deadline is 10 seconds, followed by a 0.5-second TERM grace
+  and up to 2 seconds for KILL cleanup. OS observation, pipe drain and evidence
+  writes add overhead; this is not a hard real-time deadline. Original output is
+  limited to 16 KiB per stream; an overflow fails rather than silently passing
+  with truncated evidence.
+- Success requires zero exit, exact original NOT_READY self-test JSON with
+  correctly typed fields and no duplicate/extra fields, unchanged executable
+  bytes, closed output pipes and no live members in the owned process group.
+  Zombie-only observations are labeled separately, not described as an absent
+  group. A surviving descendant causes rejection even if cleanup later succeeds.
+- Interruptions, invalid JSON, nonzero exit, timeout, output overflow or
+  unverified termination never publish a successful candidate. Failure evidence
+  remains outside the builder's deleted temporary workspace. A missing terminal
+  report after abrupt supervisor/host loss remains an incomplete attempt; never
+  reconstruct a pass from the intent or raw output.
+- Group checks do not establish containment of deliberately escaped sessions.
+  Retained open pipes after group cleanup cause termination to remain UNKNOWN.
+  SIGKILL/host-loss recovery and native macOS lifecycle behavior still require
+  separate target qualification; fixture success is not a physical observation.
+- Only a successful helper result permits copying the tested snapshot into the
+  new candidate directory. The original four-field build manifest binds those
+  unsigned bytes. Keep the sibling evidence and original manifest unchanged;
+  later Apple signing changes the candidate bytes, not its historical evidence.
+  The release archive remains exactly the executable plus its separate
+  post-signing manifest; self-test evidence stays private and is not implicitly
+  an archive member or a publisher-signed statement.
+
+No keys, bridge configuration, credentials, service units, listeners or installed
+Hub state are accessed by this self-test path. Its Python 3 prerequisite must
+already exist; no tool installation or execution is authorized by these notes.
+The new supervisor and builder integration tests are included in the existing
+native source regression gate. Physical execution and canonical promotion remain
+unapproved.
 
 #### Configuration-management evidence checklist
 

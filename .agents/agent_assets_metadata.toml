@@ -2865,14 +2865,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Operator Manual — Reviewed Native Mac Source Transfer"
-description = "WI-RTOS-00 now includes the pinned source-only transfer command, scoped review findings, fail-closed checks and separate source-staging/build approval boundaries. No Mac transfer or worker execution performed."
+title = "Operator Manual — Bounded RTOS Build Self-Test"
+description = "Updated WI-RTOS-00 documents the workspace-only timeout, process-group termination checks, retained private self-test evidence and source-promotion boundary. No Mac build or installation performed."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:8d49724aead13af9a21093a0cee39cb2c300345ff80f3c9124094f105f7de6b5"
-size = 584482
-mtime_ms = 1794185827995
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/2eba460b-abc6-49fc-bdae-e9827185abff"
-storage_version_token = "1794185837584014"
+content_hash = "sha256:1fd10d6a40bba46c70ede90e5351a4e8582bb6dec69880a21cf3866aa229f3f5"
+size = 588252
+mtime_ms = 1794187247795
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/e38d6a09-8a6a-48ec-a395-37c25f2fb00d"
+storage_version_token = "1794187272158418"
 content_type = "text/html"
 
 [[outputs]]

@@ -71,6 +71,24 @@ class OperatorManualTests(unittest.TestCase):
                        "First unresolved prerequisite"]:
             self.assertIn(phrase, self.text)
 
+    def test_workspace_build_safeguards_do_not_claim_mac_or_canonical_acceptance(self):
+        record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_SOURCE_TRANSFER_REVIEW.json").read_text())
+        safeguards = record["workspaceBuildSafeguards"]
+        for key in ["sourcePromotionApproved", "physicalExecutionApproved",
+                    "stagedCanonicalCheckoutContainsTheseChanges",
+                    "existingMacCheckoutsModified", "productionReady"]:
+            self.assertIs(safeguards[key], False)
+        section = self.text.split(
+            "#### Workspace self-test safeguards — not installed on the Mac", 1
+        )[1].split("#### Configuration-management", 1)[0]
+        for phrase in ["not a hard real-time deadline", "16 KiB", "result.json",
+                       "incomplete attempt", "termination to remain UNKNOWN",
+                       "exactly the executable plus its separate",
+                       "Physical execution and canonical promotion remain\nunapproved"]:
+            self.assertIn(phrase, section)
+        self.assertEqual(safeguards["deadlineSeconds"], 10)
+        self.assertEqual(safeguards["outputLimitBytesPerStream"], 16384)
+
     def test_three_levels_and_required_capabilities(self):
         for value in ["# Part I — Installation", "# Part II — Daily",
                       "# Part III — Tool-specific", "I-10.", "WI-RTOS-00", "WI-RTOS-01",
@@ -147,7 +165,8 @@ class OperatorManualTests(unittest.TestCase):
     def test_mac_build_preparation_discloses_unsigned_worker_execution(self):
         section = self.text.split("## WI-RTOS-00", 1)[1].split("## WI-RTOS-01", 1)[0]
         builder = (manual.ROOT / "scripts/offline/build-gp-rtos-mac-candidate.sh").read_text()
-        self.assertIn('"$BIN" --once', builder)
+        self.assertIn('gp-rtos-build-self-test.py', builder)
+        self.assertIn('--source-commit "$REV"', builder)
         self.assertIn("Preparation-only hold before the build", section)
         self.assertIn("not compile-only", section)
         self.assertIn("execution of the newly built unsigned worker once", section)

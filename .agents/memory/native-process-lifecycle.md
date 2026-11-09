@@ -78,3 +78,16 @@ assertions when run directly. The runner's underlying failure was not establishe
 assertion or a passing suite. A direct-module check can qualify those same
 assertions without proving that the worker-based workflow is healthy. Keep
 different test files in separate processes when their global mocks require it.
+
+Python supervisors should defer signal cancellation until they own the returned
+child handle, and test real signal delivery rather than only mocked exceptions.
+
+**Why:** Selector loops can consume InterruptedError from a signal handler as
+retryable EINTR, leaving a purportedly interrupted worker running to its normal
+deadline. Raising during subprocess construction also risks losing the owned
+child handle before cleanup can use it.
+
+**How to apply:** Let the signal handler request cancellation; observe that
+request in the bounded supervision loop, finish owned-group cleanup, and retain
+an explicit interrupted or termination-unknown outcome. Never infer cancellation
+from receipt of a signal alone.

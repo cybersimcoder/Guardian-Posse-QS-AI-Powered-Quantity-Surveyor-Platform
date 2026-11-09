@@ -101,5 +101,32 @@
     "existingMacCheckoutsModified": false,
     "liveMasterDriftAction": "STOP_WITHOUT_SUBSTITUTING_ANOTHER_COMMIT",
     "limitation": "Scoped static review and reported CI are not exhaustive third-party audit, independent human approval, native Mac qualification, reproducibility proof or permission to execute."
+  },
+  "workspaceBuildSafeguards": {
+    "status": "IMPLEMENTED_NOT_CANONICALLY_ADMITTED_OR_MAC_QUALIFIED",
+    "sourcePromotionApproved": false,
+    "physicalExecutionApproved": false,
+    "supervisor": "scripts/offline/gp-rtos-build-self-test.py",
+    "deadlineSeconds": 10,
+    "termGraceSeconds": 0.5,
+    "killWaitSeconds": 2,
+    "outputLimitBytesPerStream": 16384,
+    "retainedEvidence": [
+      "intent.json",
+      "worker.snapshot",
+      "stdout.bin",
+      "stderr.bin",
+      "result.json"
+    ],
+    "evidenceIntegrity": "local-unsigned-checksums-not-publisher-signatures",
+    "stagedCanonicalCheckoutContainsTheseChanges": false,
+    "existingMacCheckoutsModified": false,
+    "productionReady": false,
+    "limitations": [
+      "Process-group supervision does not establish containment of deliberately escaped sessions.",
+      "SIGKILL or host loss may leave an intent without a terminal report; incomplete attempts must not be promoted.",
+      "Only disposable Python workers and fake Mac tools are exercised in workspace tests.",
+      "No physical Mac compilation, worker execution, signing, installation or timing acceptance."
+    ]
   }
 }
