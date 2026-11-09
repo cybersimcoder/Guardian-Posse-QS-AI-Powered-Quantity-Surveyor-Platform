@@ -203,6 +203,106 @@ class RefreshedSourceTransferTests(unittest.TestCase):
                 elif scenario not in ("before_drift", "clone_failure"):
                     self.assertTrue(destination.is_dir(), "partial checkout must be preserved")
 
+    def test_prerequisite_inventory_is_syntax_checked_and_does_not_execute_build_tools(self):
+        block = re.search(
+            r"```sh\n(/bin/bash <<'GP_RTOS_PREREQUISITE_CHECK'\n.*?)```",
+            manual.assemble(), re.S,
+        )[1]
+        subprocess.run(["/bin/bash", "-n"], input=block, text=True, check=True)
+        self.assertNotRegex(block, r"(?m)^\s*(?:sudo|mkdir|chmod|codesign|curl)\b|\bsource_git[^\n]*\b(?:clone|fetch|checkout|reset|clean)\b")
+        self.assertNotIn("verify-mac-hub-source-pin.sh", block)
+        self.assertNotIn("build-gp-rtos-mac-candidate.sh", block)
+        self.assertNotIn("gp-rtos-build-self-test.py", block)
+        self.assertNotRegex(block, r"(?m)^\s*/usr/bin/(?:python3|make|clang|xcrun)\s")
+        self.assertIn("GIT_OPTIONAL_LOCKS=0", block)
+        self.assertIn("core.fsmonitor=false", block)
+        self.assertIn("TOOL_EXECUTION_SDK_RESOLUTION_AND_COMPILATION: NOT_TESTED", block)
+        self.assertIn("PREREQUISITE_INVENTORY_COMPLETE_NOT_BUILD_APPROVAL", block)
+        with tempfile.TemporaryDirectory() as name:
+            fake_uname = Path(name) / "uname"
+            fake_uname.write_text("#!/bin/bash\nprintf 'Linux\\n'\n")
+            fake_uname.chmod(0o700)
+            result = subprocess.run(
+                ["/bin/bash"], input=block.replace("/usr/bin/uname", str(fake_uname)),
+                text=True, capture_output=True, timeout=10,
+                env={"HOME": name, "PATH": os.defpath},
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("intended ARM64 macOS host not observed", result.stderr)
+            self.assertNotIn("PREREQUISITE_INVENTORY_COMPLETE", result.stdout)
+            self.assertEqual(sorted(p.name for p in Path(name).iterdir()), ["uname"])
+
+    def test_prerequisite_inventory_fixture_reads_and_preserves_source(self):
+        block = re.search(
+            r"```sh\n(/bin/bash <<'GP_RTOS_PREREQUISITE_CHECK'\n.*?)```",
+            manual.assemble(), re.S,
+        )[1]
+        stub = r"""#!/bin/bash
+set -eu
+case "${0##*/}" in
+  uname) [[ "$1" == -s ]] && printf 'Darwin\n' || printf 'arm64\n' ;;
+  sw_vers) printf '15.0\n' ;;
+  xcode-select)
+    [[ "$SCENARIO" != no_developer ]] || exit 1
+    printf '%s/developer\n' "$HOME" ;;
+  git)
+    while [[ "${1:-}" == -c ]]; do shift 2; done
+    [[ "${1:-}" != -C ]] || shift 2
+    case "$1" in
+      rev-parse)
+        if [[ "$2" == --show-toplevel ]]; then
+          printf '%s/GP-RTOS-Native-Source-Review-cc2ccfaf92db\n' "$HOME"
+        else
+          [[ "$SCENARIO" != wrong_pin ]] || { printf '%040d\n' 0; exit 0; }
+          printf 'cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873\n'
+        fi ;;
+      ls-files)
+        [[ "$SCENARIO" != hidden_index ]] || { printf 'h file\n'; exit 0; }
+        printf 'H file\n' ;;
+      status)
+        [[ "$SCENARIO" != dirty ]] || printf ' M file\n'
+        exit 0 ;;
+      *) exit 99 ;;
+    esac ;;
+  *) exit 98 ;;
+esac
+"""
+        for scenario in ["observed", "no_developer", "wrong_pin", "hidden_index", "dirty"]:
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as name:
+                home = Path(name)
+                source = home / self.record["proposedDestinationUnderHome"]
+                source.mkdir()
+                (source / "preserve-me").write_text("unchanged")
+                sdk = home / "developer/SDKs/MacOSX.sdk/usr/include"
+                sdk.mkdir(parents=True)
+                (sdk / "string.h").write_text("fixture only")
+                command = block
+                for tool in ["uname", "sw_vers", "xcode-select", "git"]:
+                    fake = home / tool
+                    fake.write_text(stub)
+                    fake.chmod(0o700)
+                    command = command.replace("/usr/bin/" + tool, str(fake))
+                before = {str(p.relative_to(home)): p.read_bytes() for p in home.rglob("*") if p.is_file()}
+                result = subprocess.run(
+                    ["/bin/bash"], input=command, text=True, capture_output=True, timeout=10,
+                    env={"HOME": name, "PATH": os.defpath, "SCENARIO": scenario},
+                )
+                after = {str(p.relative_to(home)): p.read_bytes() for p in home.rglob("*") if p.is_file()}
+                self.assertEqual(before, after)
+                self.assertFalse((home / "Library").exists())
+                if scenario in ("observed", "no_developer"):
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("PREREQUISITE_INVENTORY_COMPLETE_NOT_BUILD_APPROVAL", result.stdout)
+                    self.assertIn("BUILD_PARENT: ABSENT_DO_NOT_CREATE", result.stdout)
+                    self.assertIn("TOOL_EXECUTION_SDK_RESOLUTION_AND_COMPILATION: NOT_TESTED", result.stdout)
+                    if scenario == "no_developer":
+                        self.assertIn("SELECTED_DEVELOPER_DIRECTORY: UNAVAILABLE_OR_MISSING", result.stdout)
+                    else:
+                        self.assertIn("SDK_HEADER_CANDIDATE_NOT_RESOLVED_BY_XCRUN:", result.stdout)
+                else:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertNotIn("PREREQUISITE_INVENTORY_COMPLETE", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

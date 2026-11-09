@@ -1005,6 +1005,87 @@ Preserve this checkout unchanged; compilation and the unsigned worker self-test
 require separate execution approval. This source-stage result is not native
 acceptance or production readiness.
 
+#### Read-only native-build prerequisite inventory — no execution approval
+
+After source staging, run this inventory in the MacBook Terminal. It reads
+system and checkout metadata only. It does not run repository code, Python,
+the compiler, make, xcrun or the worker; it does not create build directories,
+refresh SDK caches, provision tools or alter the checkout. Missing observations
+stay missing/unknown. File presence is not tool usability, a resolved SDK,
+successful compilation, timing qualification or permission to build.
+
+```sh
+/bin/bash <<'GP_RTOS_PREREQUISITE_CHECK'
+set -euo pipefail
+export LC_ALL=C
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+export GIT_NO_REPLACE_OBJECTS=1 GIT_OPTIONAL_LOCKS=0
+root="$HOME/GP-RTOS-Native-Source-Review-cc2ccfaf92db"
+pin="cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873"
+stop() { printf 'STOP: %s; no changes made by this check.\n' "$1" >&2; exit 1; }
+source_git() {
+  /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+    -c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false "$@"
+}
+[[ "$(/usr/bin/uname -s)" = Darwin && "$(/usr/bin/uname -m)" = arm64 ]] ||
+  stop "intended ARM64 macOS host not observed"
+printf 'HOST: Darwin arm64\nMACOS_VERSION: '
+/usr/bin/sw_vers -productVersion
+[[ -d "$root" && ! -L "$root" ]] || stop "staged source absent or redirected"
+[[ "$(source_git -C "$root" rev-parse --show-toplevel)" = "$root" ]] ||
+  stop "staged source is not the checkout root"
+[[ "$(source_git -C "$root" rev-parse --verify HEAD)" = "$pin" ]] ||
+  stop "staged source commit mismatch"
+flags="$(source_git -C "$root" ls-files -v)"
+while IFS= read -r row; do
+  case "$row" in [a-zS]" "*) stop "index flags can hide changes" ;; esac
+done <<< "$flags"
+[[ -z "$(source_git -C "$root" status --porcelain --untracked-files=all --ignore-submodules=none)" ]] ||
+  stop "source modified or contains untracked files; preserve it"
+printf 'SOURCE_STATE: CLEAN_AT_APPROVED_PIN\nCOMMIT: %s\n' "$pin"
+for tool in /usr/bin/git /usr/bin/xcrun /usr/bin/clang /usr/bin/make /usr/bin/python3 /usr/bin/lipo /usr/bin/shasum /usr/bin/tar /usr/bin/mktemp; do
+  if [[ -f "$tool" && -x "$tool" ]]; then
+    printf 'TOOL_PRESENT_NOT_EXECUTION_TESTED: %s\n' "$tool"
+  else
+    printf 'TOOL_MISSING_OR_NOT_EXECUTABLE: %s\n' "$tool"
+  fi
+done
+if developer="$(/usr/bin/xcode-select -p)" && [[ -d "$developer" ]]; then
+  printf 'SELECTED_DEVELOPER_DIRECTORY: %s\n' "$developer"
+  sdk_seen=0
+  for sdk in "$developer/SDKs/MacOSX.sdk" "$developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"; do
+    if [[ -r "$sdk/usr/include/string.h" ]]; then
+      printf 'SDK_HEADER_CANDIDATE_NOT_RESOLVED_BY_XCRUN: %s\n' "$sdk"
+      sdk_seen=1
+    fi
+  done
+  [[ "$sdk_seen" = 1 ]] || printf '%s\n' 'SDK_HEADER_CANDIDATE: NOT_OBSERVED'
+else
+  printf '%s\n' 'SELECTED_DEVELOPER_DIRECTORY: UNAVAILABLE_OR_MISSING'
+fi
+builds="$HOME/Library/Application Support/GuardianPosse/GP_RTOS/builds"
+if [[ -L "$builds" ]]; then
+  printf '%s\n' 'BUILD_PARENT: SYMLINK_STOP_BEFORE_BUILD'
+elif [[ -d "$builds" ]]; then
+  printf '%s\n' 'BUILD_PARENT: PRESENT_NOT_AUTHORIZED_FOR_USE'
+elif [[ -e "$builds" ]]; then
+  printf '%s\n' 'BUILD_PARENT: NOT_DIRECTORY_STOP_BEFORE_BUILD'
+else
+  printf '%s\n' 'BUILD_PARENT: ABSENT_DO_NOT_CREATE'
+fi
+/bin/df -Pk "$HOME" | /usr/bin/awk 'NR == 2 {printf "HOME_AVAILABLE_KIB: %s\n", $4}'
+printf '%s\n' 'TOOL_EXECUTION_SDK_RESOLUTION_AND_COMPILATION: NOT_TESTED'
+printf '%s\n' 'PREREQUISITE_INVENTORY_COMPLETE_NOT_BUILD_APPROVAL'
+GP_RTOS_PREREQUISITE_CHECK
+```
+
+Return the complete inventory or the first failure, without credentials.
+The builder's actual tool selection, SDK resolution and Python execution
+remain untested by this intentionally read-only inventory. Review missing
+tools, directory state and available storage together before proposing a
+separately approved native build and bounded self-test. Do not create an output,
+choose a candidate name, or execute the builder on the strength of this marker.
+
 #### Canonically admitted self-test safeguards — not installed on the Mac
 
 The canonical builder now calls the standard-library-only
