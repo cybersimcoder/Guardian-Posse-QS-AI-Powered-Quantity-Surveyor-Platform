@@ -2192,6 +2192,20 @@ Recovery tests are not read-only and require separate approval. This document
 does not collect a hosted session token, inspect private configuration, open an
 SSH connection or grant another native RTOS execution attempt.
 
+## WI-RTOS-06 — Prepare hosted mirroring and private telemetry storage
+
+**Host:** working MacBook Hub. **Status:** PREPARATION AND EXPLICIT ENROLLMENT;
+NOT A PUBLISHER CUTOVER OR RTOS WORKER AUTHORIZATION.
+
+Use this after WI-RTOS-05 public observations and explicit operator approval to
+create configuration/storage. The operator approved hosted mirror configuration
+and telemetry folders; preserve the working local delivery and native identities.
+The command below is pinned to the two public fingerprints returned by this Mac
+and the published destination verified during preparation. If either identity
+changes, stop for review rather than editing the pin to bypass the check.
+
+{{MAC_TELEMETRY_SETUP_BLOCK}}
+
 ## WI-NUC-01 — Verify retained public credential bindings without creating keys
 
 **Host:** Mac Hub. **Authority:** local read-only credential inspection.

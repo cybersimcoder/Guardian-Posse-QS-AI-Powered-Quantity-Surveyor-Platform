@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Assemble the single offline operator manual without executing its commands."""
+"""Assemble the single offline operator manual without executing operator commands."""
 import base64
 import hashlib
 import html
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -68,6 +69,10 @@ def assemble():
         "{{HUB_APPLICATION_INVENTORY}}": inventory,
         "{{RTOS_APPROVAL_EXPORT_BLOCK}}": approval_export_block(),
         "{{MAC_PUBLISHER_READONLY_BLOCK}}": publisher_readonly_block(),
+        "{{MAC_TELEMETRY_SETUP_BLOCK}}": subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-setup.cjs').instructions())"],
+            cwd=ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout,
         "{{MAC_PRESERVATION_PLAN}}": re.sub(
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 1, 6) + " " + m[2],
@@ -190,7 +195,10 @@ def build():
     body, toc = render(markdown)
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
     inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, APPS, LOGO, RTOS_APPROVAL,
-              PUBLISHER_READONLY, PUBLISHER_RENDERER, "scripts/offline/build-operator-manual.py"]
+              PUBLISHER_READONLY, PUBLISHER_RENDERER,
+              "scripts/offline/prepare-mac-telemetry.cjs",
+              "scripts/offline/render-mac-telemetry-setup.cjs",
+              "scripts/offline/build-operator-manual.py"]
     hashes = [(p, hashlib.sha256((ROOT / p).read_bytes()).hexdigest()) for p in inputs]
     links = "".join(
         f'<a class="level-{level}" href="#{anchor}">{html.escape(title)}</a>'

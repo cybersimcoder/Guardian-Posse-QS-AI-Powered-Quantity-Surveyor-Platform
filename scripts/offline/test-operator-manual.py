@@ -16,6 +16,16 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_hosted_telemetry_setup_uses_maintained_terminal_command_and_no_implicit_activation(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-setup.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        self.assertIn("WI-RTOS-06", self.text)
+        for phrase in ["not a signing key", "no guessed restart", "RTOS remains NOT_READY"]:
+            self.assertIn(phrase, expected)
+
     def test_telemetry_check_matches_existing_handoff_and_keeps_other_gates_unverified(self):
         expected = subprocess.run(
             ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-nucleus-publisher-readonly.cjs').build().command)"],

@@ -160,4 +160,4 @@ async function collect({ host = { platform: process.platform, arch: process.arch
     receiverEnrollment: "NOT_VERIFIED_REQUIRES_SEPARATE_AUTHENTICATED_READBACK",
     retainedReceiptVerification: "NOT_PERFORMED", productionReady: false };
 }
-module.exports = { collect, mirrorSummary };
+module.exports = { collect, mirrorSummary, publicIdentity, plistValue };
