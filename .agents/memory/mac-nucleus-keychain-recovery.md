@@ -79,6 +79,10 @@ presence are not running-signer, lock-owner or hosted-receipt verification.
 
 **Why:** Recovery records retain source and startup configuration, not historical
 process identities. A current status response cannot supply the missing history.
+User-returned Mac evidence confirmed that local boot-session and hashed owned
+process-birth observations can be captured without interrupting the Hub or
+opening private keys/queues. This establishes a reference for future comparison,
+not evidence about events before that reference.
 
 **How to apply:** Report current mirror configuration separately from restart
 history and retained delivery evidence. Keep the latter unknown until separately
