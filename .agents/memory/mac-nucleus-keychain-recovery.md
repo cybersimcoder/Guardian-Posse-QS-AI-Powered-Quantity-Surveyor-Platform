@@ -72,3 +72,14 @@ Calling the edit "not activated" without that caveat would conceal an effect.
 **How to apply:** Disclose this consequence before edit approval. If the operator
 does not accept future-start effects yet, defer the source edit to the separately
 approved maintenance window rather than promising an inactive installed setting.
+
+Post-edit runtime status cannot reconstruct an automatic restart without
+retained prior process identity. Configured mirror self-reports and writer-lock
+presence are not running-signer, lock-owner or hosted-receipt verification.
+
+**Why:** Recovery records retain source and startup configuration, not historical
+process identities. A current status response cannot supply the missing history.
+
+**How to apply:** Report current mirror configuration separately from restart
+history and retained delivery evidence. Keep the latter unknown until separately
+witnessed; never clear writer locks to turn an observation into a passing gate.

@@ -16,6 +16,17 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_postedit_readonly_phase_uses_current_source_and_never_infers_restart_or_delivery(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-postedit-readonly.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["GP_MAC_POST_EDIT_READ_ONLY", "gp.mac.telemetry.postedit-readonly.v1",
+                       "there is no automatic-restart history", "No source writes",
+                       "401/403 means authorization is required"]:
+            self.assertIn(phrase, expected)
+
     def test_launcher_edit_preparation_discloses_automatic_start_and_separate_authority(self):
         expected = subprocess.run(
             ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-launcher-edit.cjs').instructions())"],

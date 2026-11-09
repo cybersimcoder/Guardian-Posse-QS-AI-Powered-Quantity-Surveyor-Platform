@@ -158,4 +158,4 @@ async function collect({ lifecycleHashes, home = os.homedir(), runtimeRoot, disc
         /^[A-Z][A-Z0-9_]{0,99}$/.test(e.message || "") ? e.message : "PREFLIGHT_UNVERIFIED" };
   }
 }
-module.exports = { collect, candidate, LIFECYCLE_FILES, INSTALLED_START_HASH };
+module.exports = { collect, candidate, LIFECYCLE_FILES, INSTALLED_START_HASH, PINS };

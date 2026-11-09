@@ -101,6 +101,8 @@ Do not apply the patch or create the backup with the read-only rehearsal.
 
 ${require("./render-mac-telemetry-launcher-edit.cjs").instructions()}
 
+${require("./render-mac-telemetry-postedit-readonly.cjs").instructions()}
+
 #### D. Commissioned stop/start — requires its own explicit downtime approval
 
 Revalidate source, startup registrations, process birth/ownership and selected

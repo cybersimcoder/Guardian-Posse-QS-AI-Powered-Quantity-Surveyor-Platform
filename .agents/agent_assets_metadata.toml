@@ -3630,3 +3630,17 @@ mtime_ms = 1794257883986
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0ad6e2d3-f3fc-4511-aebf-af9cff152dfd/8f2efd35-95fb-4249-9d9c-78b3afea76e8"
 storage_version_token = "1794257893278991"
 content_type = "text/html"
+
+[[outputs]]
+id = "OuO3DP6dKX692gMhK7QKz"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-POST-EDIT-READ-ONLY.html"
+type = "html"
+title = "Mac — POST-EDIT READ-ONLY check"
+description = "One tested read-only command for the edited launcher, recovery backup, owned services and local publisher summaries. No writes, restart, Keychain access or hosted requests."
+logical_id = "04b7d3b6-8a98-468e-bf7e-96fee3b02522"
+content_hash = "sha256:4eb1502b614e483b8ff1045526b7228747f4e24fc98079ea4aa9106103f5bf7f"
+size = 51421
+mtime_ms = 1794258253190
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/04b7d3b6-8a98-468e-bf7e-96fee3b02522/8e2decc1-6815-4363-8968-793787a13ddb"
+storage_version_token = "1794258273003638"
+content_type = "text/html"
