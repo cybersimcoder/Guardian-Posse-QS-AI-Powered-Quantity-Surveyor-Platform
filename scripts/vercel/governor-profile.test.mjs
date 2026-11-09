@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { configurationForProfile, MULTI_APP_PROFILE } from "./deployment-profile.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
@@ -56,7 +57,7 @@ test("legacy exchange registration shares the extracted handler", () => {
   assert.doesNotMatch(exchange, /req\.body|req\.headers|from ["']\.\/auth/);
 });
 test("configuration does not activate the API service or add bindings", () => {
-  const vercel = JSON.parse(read("vercel.json"));
+  const vercel = configurationForProfile(MULTI_APP_PROFILE, root);
   for (const key of ["services", "functions", "bindings", "rewrites"]) {
     assert.equal(Object.hasOwn(vercel, key), false);
   }

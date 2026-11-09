@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
+import { selectCustomerProductionEnvironment } from "./customer-production-env.mjs";
+import { selectMultiAppProductionEnvironment } from "./multi-app-production-env.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const EXPECTED = Object.freeze({
@@ -129,7 +131,15 @@ export function runBuildPlan(plan, runner = spawnSync, environment = process.env
   assert.equal(process.versions.node.split(".")[0], "22",
     "only the selected Node 22 build major is qualified for this slice");
   // Validate before any child launches; the original caller environment is unchanged.
-  const preview = previewAccountEnvironment(environment);
+  // Runtime-only read API configuration must never reach a frontend, shared
+  // declaration build or test child, even when the backend is disabled.
+  const frontendEnvironment = { ...environment };
+  for (const name of Object.keys(frontendEnvironment)) {
+    if (name.startsWith("GP_QS_READ_API_")) delete frontendEnvironment[name];
+  }
+  const multiApp = selectMultiAppProductionEnvironment(frontendEnvironment);
+  const production = selectCustomerProductionEnvironment(multiApp.env);
+  const preview = previewAccountEnvironment(production.env);
   assertOutputBoundary(plan);
   assert.ok(fs.existsSync(path.join(ROOT, "node_modules/.modules.yaml")),
     "existing frozen workspace dependencies are required; this command never installs");
@@ -154,6 +164,12 @@ export function runBuildPlan(plan, runner = spawnSync, environment = process.env
         stepEnv.VITE_GP_AUTH_MODE = "clerk";
         stepEnv.VITE_GP_CLERK_TRANSPORT = "direct";
         stepEnv.VITE_CLERK_PUBLISHABLE_KEY = preview.key;
+      }
+      if (plan.service === "guardian-qs" && production.frontend) {
+        Object.assign(stepEnv, production.frontend);
+      }
+      if (plan.service === "guardian-qs" && multiApp.frontend) {
+        Object.assign(stepEnv, multiApp.frontend);
       }
     }
     const result = runner("pnpm", step.args, {
