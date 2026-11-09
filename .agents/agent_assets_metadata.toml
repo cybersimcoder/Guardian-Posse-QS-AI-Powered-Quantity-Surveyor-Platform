@@ -3532,3 +3532,17 @@ mtime_ms = 1794251384811
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ac9bd72e-bf06-4f73-8231-f52f51d4f837/12ba376a-cd55-415c-b593-3c8ece4f3a0d"
 storage_version_token = "1794251672459811"
 content_type = "text/html"
+
+[[outputs]]
+id = "0veawAYiba48dlxs6BnTA"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Telemetry-Initialize-Journals.html"
+type = "html"
+title = "Mac telemetry — initialize hosted journals only"
+description = "Approved one-time journal creation command from WI-RTOS-06. Reuses existing identities, creates and verifies two empty encrypted hosted journals, and does not activate publishers or restart services."
+logical_id = "11b709d7-6a00-463e-a01e-4b86bce7417c"
+content_hash = "sha256:dafd38a276127e43cc4ad1c2fbb3de0dd6ea3d67ec89da28f290b41130686edd"
+size = 82438
+mtime_ms = 1794252096691
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/11b709d7-6a00-463e-a01e-4b86bce7417c/f5796ccc-c64d-4a4e-9c0a-76e601f68a02"
+storage_version_token = "1794252175029568"
+content_type = "text/html"

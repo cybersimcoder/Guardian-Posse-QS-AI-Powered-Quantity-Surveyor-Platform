@@ -157,10 +157,12 @@ ${keychainInstructions()}
 The prepared drafts are at
 \`$HOME/Library/Application Support/GuardianPosse/Telemetry/mirrors/<role>/mirror-config.json\`.
 Each reserves a distinct \`journal\` path; the preparation deliberately does not
-create that leaf. The existing SDK's \`init-telemetry-mirror\` must initialize it
-with the existing role's native Keychain signer, primary queue and sequence
-configuration. It generates a separate encrypted-queue key, not a signing key.
-Do not invoke the CLI without its verified existing role environment.
+create that leaf. The separately approved library command below initializes
+it using the verified installed SDK and existing role's native Keychain identity,
+without launching a publisher or loading an ambient environment file.
+It generates a separate encrypted-queue key, not a signing key.
+The alternative SDK CLI \`init-telemetry-mirror\` requires the verified existing
+role environment; do not invoke that CLI with guessed settings.
 
 Before activation, establish the installed SDK and actual per-role launcher,
 preserve a recovery copy and obtain the exact-service interruption approval.
@@ -168,6 +170,8 @@ Bind a different \`NUCLEUS_TELEMETRY_MIRROR_CONFIG\` to each role.
 Do not share one config/journal across roles, repoint the local primary, restart
 the entire Hub or run a second publisher alongside an occupied writer.
 This guide intentionally supplies no guessed restart or private-configuration command.
+
+${require("./render-mac-telemetry-journal-init.cjs").instructions()}
 
 ### 5. Witness real receipts and keep RTOS qualification separate
 

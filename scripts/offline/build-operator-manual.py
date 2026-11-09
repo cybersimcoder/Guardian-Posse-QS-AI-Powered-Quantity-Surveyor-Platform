@@ -199,6 +199,8 @@ def build():
               "scripts/offline/prepare-mac-telemetry.cjs",
               "scripts/offline/mac-nucleus-settings-readonly.cjs",
               "scripts/offline/mac-nucleus-keychain-readonly.cjs",
+              "scripts/offline/initialize-mac-telemetry-journals.cjs",
+              "scripts/offline/render-mac-telemetry-journal-init.cjs",
               "scripts/offline/render-mac-telemetry-setup.cjs",
               "scripts/offline/build-operator-manual.py"]
     hashes = [(p, hashlib.sha256((ROOT / p).read_bytes()).hexdigest()) for p in inputs]
