@@ -119,7 +119,10 @@ test("Terminal handoff bundles the maintained helpers and no unbound app initial
   new Function(command.slice(command.indexOf("\n") + 1, command.lastIndexOf("GP_PREPARE_MAC_TELEMETRY")));
   assert.ok(command.startsWith("/usr/bin/env -u NODE_OPTIONS -u NODE_PATH node "));
   assert.ok(renderer.instructions().includes("Mac Terminal"));
-  assert.ok(renderer.instructions().includes("https://kojieai.com/kojie-hub"));
+  assert.ok(renderer.instructions().includes("https://kojieai.com/hub-governance"));
+  assert.ok(!renderer.instructions().includes("https://kojieai.com/kojie-hub"));
+  assert.ok(renderer.instructions().includes("select **Telemetry**"));
+  assert.ok(renderer.instructions().includes("compact telemetry panel, which does not render this form"));
   assert.ok(renderer.render().includes("Copy preparation command"));
   assert.ok(!command.includes("find-generic-password"));
 });

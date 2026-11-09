@@ -34,9 +34,13 @@ Command SHA-256: \`${sha256}\` (checksum, not a release signature).
 
 ### 2. Enroll both existing public requests on the hosted Hub
 
-Open **https://kojieai.com/kojie-hub**, sign in to the intended hosted
-administrator account, and locate the Nucleus telemetry panel's
+Open **https://kojieai.com/hub-governance** (Mac Hub Operator View), sign in
+to the intended hosted administrator account, select **Telemetry**, and scroll
+to the full Nucleus panel's
 **Enroll existing Mac publisher · administrator approval** section.
+Kojie Hub shows the compact telemetry panel, which does not render this form.
+From that page, expand **Nucleus compression receipts** and follow
+**Mac Hub Operator View** to reach the full panel.
 Local and hosted accounts are separate; do not infer ownership from email.
 If the section is missing or access is denied, stop and report that state.
 
