@@ -113,8 +113,8 @@ class OperatorManualTests(unittest.TestCase):
                        "incomplete attempt", "termination to remain UNKNOWN",
                        "exactly the executable plus its separate",
                         "physical source staging was separately authorized and operator-reported",
-                        "One build and one bounded self-test are separately operator-approved",
-                        "execution has not yet been reported"]:
+                        "One build and one bounded self-test were separately operator-approved",
+                        "execution approval is consumed and no retry is authorized"]:
             self.assertIn(phrase, section)
         current = record["currentCanonicalCandidate"]
         self.assertTrue(safeguards["historicalPreparationOnly"])
@@ -124,7 +124,8 @@ class OperatorManualTests(unittest.TestCase):
         self.assertFalse(current["sourceStagingConsent"]["runtimeAuthorityGranted"])
         self.assertTrue(current["buildApproved"])
         self.assertTrue(current["workerExecutionApproved"])
-        self.assertFalse(current["nativeBuildConsent"]["nativeExecutionReported"])
+        self.assertTrue(current["nativeBuildConsent"]["nativeExecutionReported"])
+        self.assertFalse(current["nativeBuildConsent"]["furtherExecutionApproved"])
         for key in ["signingApproved", "installationApproved", "enrollmentApproved",
                     "productionReady", "sourceTransferredByReview"]:
             self.assertIs(current[key], False)

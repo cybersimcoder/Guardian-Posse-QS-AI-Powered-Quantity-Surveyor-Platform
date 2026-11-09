@@ -1205,7 +1205,11 @@ production acceptance. Destination absence is not yet observed: check it at
 execution and stop if either destination exists. No reuse, cleanup, substituted
 destination, permission repair, provisioning or retry is authorized.
 
-Run the following block once on the MacBook. It checks source, pinned file
+**Historical approved handoff — do not run again.** The operator reported the
+single attempt below failed with `process_termination_unknown` and
+`terminationVerified: false`; its execution approval is consumed. Preserve its
+evidence. The following block is retained to identify what was authorized,
+not to authorize a retry. It checks source, pinned file
 bytes and source/output ancestor POSIX metadata before invoking the hash-checked
 canonical builder. Child processes receive a minimal environment, with Git
 hooks, filesystem monitoring and LFS filters disabled. No network fetch occurs.
@@ -1304,6 +1308,80 @@ The wrapper's completion marker is not publisher signing, native timing
 acceptance, independently attested execution or production readiness. Do not
 start the candidate as a service, rerun the command or remove retained evidence.
 
+#### Failed native attempt — read retained evidence only
+
+The returned output shows a fresh compiler invocation and advancement to the
+supervisor, past the reviewed builder's ARM64 gate. The supervisor returned
+`passed: false`, `reason: process_termination_unknown`,
+`terminationVerified: false`, `readiness: NOT_READY`. The reviewed builder
+stopped before candidate publication. The final failure reason does not prove
+a live worker remains, nor does it prove termination. Do not infer either.
+The retained report is needed to distinguish spawn, process observation,
+cleanup and pipe-drain states. Do not patch the staged source, rerun the worker,
+kill guessed processes or rewrite the historical report.
+
+This inspection reads only the exact attempt's `intent.json`, `result.json`,
+`stdout.bin` and `stderr.bin`. It does not execute repository code, inspect
+credentials, enumerate unrelated processes or signal anything. JSON files are
+limited to 64 KiB each and stream files to 16 KiB each. Stream previews are
+limited to 2,048 characters; original files remain unchanged. Hash matches below
+are local consistency checks, not signatures or independent target attestation.
+
+```sh
+/usr/bin/python3 -I -S -B <<'GP_RTOS_FAILED_ATTEMPT_READ'
+import hashlib, json, os, stat
+from pathlib import Path
+
+home = Path.home()
+base = home / "Library/Application Support/GuardianPosse/GP_RTOS/builds"
+evidence = base / "cc2ccfaf92db-supervised-01.self-test"
+for directory in list(reversed(evidence.parents)) + [evidence]:
+    info = directory.lstat()
+    if not stat.S_ISDIR(info.st_mode):
+        raise SystemExit("STOP: evidence ancestor is redirected or not a directory; preserve it.")
+
+def read_retained(name, limit):
+    fd = os.open(str(evidence / name), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+            raise SystemExit("STOP: unexpected retained file type or size; preserve it.")
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
+        raise SystemExit("STOP: retained file exceeds inspection limit; preserve it.")
+    return raw
+
+intent = json.loads(read_retained("intent.json", 65536))
+result = json.loads(read_retained("result.json", 65536))
+if type(intent) is not dict or type(result) is not dict:
+    raise SystemExit("STOP: retained JSON is not an object; preserve it.")
+print("RETAINED_INTENT:", json.dumps(intent, sort_keys=True), flush=True)
+print("RETAINED_RESULT:", json.dumps(result, sort_keys=True), flush=True)
+print("RETAINED_BINDING:", json.dumps({
+    "bothSourcePinsMatch": intent.get("sourceCommit") == result.get("sourceCommit") == "cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873",
+    "intentResultBinaryHashesMatch": isinstance(intent.get("unsignedBinarySha256"), str) and
+        intent.get("unsignedBinarySha256") == result.get("unsignedBinarySha256")
+}, sort_keys=True), flush=True)
+for name in ("stdout", "stderr"):
+    raw = read_retained(name + ".bin", 16384)
+    digest = hashlib.sha256(raw).hexdigest()
+    print("RETAINED_STREAM:", json.dumps({
+        "name": name, "bytes": len(raw), "sha256": digest,
+        "matchesRecordedBytes": result.get(name + "Bytes") == len(raw),
+        "matchesRecordedSha256": result.get(name + "Sha256") == digest,
+        "preview": raw.decode("utf-8", errors="replace")[:2048],
+        "previewTruncated": len(raw.decode("utf-8", errors="replace")) > 2048
+    }, sort_keys=True), flush=True)
+print("CANDIDATE_DESTINATION_PRESENT:", os.path.lexists(base / "cc2ccfaf92db-supervised-01"), flush=True)
+print("LIVE_PROCESS_PRESENCE: NOT_CHECKED", flush=True)
+print("FAILED_ATTEMPT_EVIDENCE_READ_ONLY_COMPLETE", flush=True)
+GP_RTOS_FAILED_ATTEMPT_READ
+```
+
+Return this output or the first read error. A missing, redirected or oversized
+file is an inspection gap, not permission to repair or reconstruct evidence.
+The inspection-complete marker never changes the failed self-test verdict.
+
 #### Canonically admitted self-test safeguards — not installed on the Mac
 
 The canonical builder now calls the standard-library-only
@@ -1357,8 +1435,9 @@ already exist; no tool installation or execution is authorized by these notes.
 The new supervisor and builder integration tests are included in the existing
 native source regression gate. Canonical source admission is observed;
 physical source staging was separately authorized and operator-reported
-verified. One build and one bounded self-test are separately operator-approved
-at the exact destinations above, but execution has not yet been reported.
+verified. One build and one bounded self-test were separately operator-approved.
+The operator reported that attempt failed with process termination unknown;
+execution approval is consumed and no retry is authorized.
 
 #### Production acceptance — Mac Hub and existing Pis
 
@@ -1372,7 +1451,7 @@ it is not a bare-metal Pi RTOS, WCET-qualified system or hard-real-time guarante
 | RTOS build safeguards | Canonically admitted source only | Exact approved commit and transferred file bindings |
 | Mac source stage | Operator-authorized and operator-reported verified, not independently attested | Retain exact-pin source markers and reviewed tree/file bindings; do not infer native execution |
 | Tool usability and build parent | Operator-reported queries and POSIX metadata observed | Retain tool/SDK versions and directory observations; ACL authorization and compilation remain untested |
-| Native worker build | Not witnessed for this pin | Fresh Mach-O ARM64 worker, original manifest, retained self-test intent/output/result and verified termination |
+| Native worker build | Compiler invocation reported; self-test failed with termination unknown, no accepted candidate | Retain original failed evidence; inspect cause before any separately approved revised attempt |
 | Release identity and media | Blocked pending actual artifacts | Existing approved Apple identity, independently pinned publisher authority and exact signed worker/Hub/Pi payloads |
 | Apple distribution acceptance | Not witnessed | Timestamp, signature, notarization/staple and applicable Gatekeeper checks for the actual release, not a disposable probe |
 | Governed commissioning | Requirements only | Approved owner/workspace/project/node, independent keys, policy, isolated config and one bounded execution ticket |

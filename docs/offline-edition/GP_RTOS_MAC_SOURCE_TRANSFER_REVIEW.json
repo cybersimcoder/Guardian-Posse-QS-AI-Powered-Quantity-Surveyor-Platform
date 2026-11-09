@@ -247,7 +247,7 @@
       "nativeAcceptanceEstablished": false
     },
     "nativeBuildConsent": {
-      "status": "OPERATOR_AUTHORIZED_NOT_EXECUTED",
+      "status": "OPERATOR_REPORTED_FAILED_AUTHORIZATION_CONSUMED",
       "basis": "explicit-operator-chat-consent-not-a-signed-runtime-ticket",
       "target": "existing MacBook; operator-run local Terminal",
       "approvedCommit": "cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873",
@@ -259,7 +259,9 @@
       "workerMode": "--once",
       "workerDeadlineSeconds": 10,
       "compilerDeadlineEstablished": false,
-      "nativeExecutionReported": false,
+      "nativeExecutionReported": true,
+      "attemptsReported": 1,
+      "furtherExecutionApproved": false,
       "destinationAbsenceVerifiedOnMac": false,
       "occupiedDestinationAction": "STOP_PRESERVE_WITHOUT_REUSE_CLEANUP_OR_SUBSTITUTION",
       "temporaryWorkspaceCleanup": "BUILDER_OWN_TEMPORARY_WORKSPACE_ONLY",
@@ -275,6 +277,27 @@
       "enrollmentApproved": false,
       "productionActivationApproved": false
     },
+    "reportedNativeBuildAttempt": {
+      "basis": "operator-returned-terminal-output-not-independent-attestation",
+      "status": "SELF_TEST_FAILED_PROCESS_TERMINATION_UNKNOWN",
+      "reportedPreflightCommit": "cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873",
+      "freshCompilerInvocationReported": true,
+      "architectureGate": "ADVANCEMENT_PAST_ARM64_GATE_IMPLIED_BY_REVIEWED_BUILDER_NOT_INDEPENDENTLY_VERIFIED",
+      "selfTestPassedReported": false,
+      "reasonReported": "process_termination_unknown",
+      "terminationVerifiedReported": false,
+      "readinessReported": "NOT_READY",
+      "evidenceUnderHome": "Library/Application Support/GuardianPosse/GP_RTOS/builds/cc2ccfaf92db-supervised-01.self-test",
+      "retainedResultDetails": "PENDING_READ_ONLY_INSPECTION",
+      "workerStartDetails": "PENDING_RETAINED_RESULT_JSON",
+      "liveWorkerPresence": "UNKNOWN_NOT_ESTABLISHED_BY_FAILURE_REASON",
+      "candidatePublication": "NOT_REACHED_IN_REVIEWED_BUILDER",
+      "candidateDestinationExistence": "NOT_RECHECKED_AFTER_ATTEMPT",
+      "retryApproved": false,
+      "processSignalingApproved": false,
+      "retainedEvidenceMutationApproved": false,
+      "productionReady": false
+    },
     "buildApproved": true,
     "workerExecutionApproved": true,
     "signingApproved": false,
@@ -284,7 +307,7 @@
     "sourceTransferredByReview": false,
     "existingMacCheckoutsModified": false,
     "liveMasterDriftAction": "STOP_WITHOUT_SUBSTITUTING_ANOTHER_COMMIT",
-    "limitation": "Source staging and tool observations are operator-reported, not independently attested. Separate explicit consent authorizes only one local build and one supervised --once self-test at the exact destinations in nativeBuildConsent; neither has been reported executed. No service operation, signing, packaging, enrollment, installation or production activation is approved. Historical candidates and failed attempts remain unchanged."
+    "limitation": "Source, tool and native-attempt observations are operator-reported, not independently attested. The single approved attempt failed with terminationVerified=false; its execution consent is consumed despite historical buildApproved and workerExecutionApproved flags. No retry, process signaling, evidence mutation, service operation, signing, packaging, enrollment, installation or production activation is approved. Historical candidates and failed attempts remain unchanged."
   },
   "workspaceBuildSafeguards": {
     "historicalPreparationOnly": true,
