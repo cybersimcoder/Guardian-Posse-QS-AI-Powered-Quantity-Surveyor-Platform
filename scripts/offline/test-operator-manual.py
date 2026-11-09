@@ -60,7 +60,14 @@ class OperatorManualTests(unittest.TestCase):
         ]:
             self.assertIn(phrase, section)
         self.assertEqual(len(re.findall(r"^\d\. \*\*", section, re.M)), 6)
-        self.assertEqual(section.count("- [ ]"), 7)
+        self.assertEqual(section.count("- [ ]"), 5)
+        self.assertEqual(section.count("- [x]"), 2)
+        for item in [
+            "- [ ] Compilation and the single unsigned self-test explicitly approved.",
+            "- [ ] Fresh Mach-O ARM64 worker, original manifest and actual self-test observed.",
+            "- [ ] Signing/release evidence reviewed separately; NOT_READY remains explicit.",
+        ]:
+            self.assertIn(item, section)
         self.assertNotIn("```sh", section.split("#### Refreshed source-only transfer", 1)[0])
 
     def test_fresh_signed_timing_handoff_preserves_unqualified_and_unapproved_states(self):
@@ -105,7 +112,8 @@ class OperatorManualTests(unittest.TestCase):
         for phrase in ["not a hard real-time deadline", "16 KiB", "result.json",
                        "incomplete attempt", "termination to remain UNKNOWN",
                        "exactly the executable plus its separate",
-                        "physical source staging, build and self-test execution remain unapproved"]:
+                        "physical source staging was separately authorized and operator-reported",
+                        "Build and self-test execution remain unapproved"]:
             self.assertIn(phrase, section)
         current = record["currentCanonicalCandidate"]
         self.assertTrue(safeguards["historicalPreparationOnly"])

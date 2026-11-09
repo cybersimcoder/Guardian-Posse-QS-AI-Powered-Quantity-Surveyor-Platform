@@ -1185,6 +1185,17 @@ these queries and metadata observations; it never authorizes compilation,
 the bounded worker self-test, signing or installation. Keep all missing tools,
 permission concerns and native-execution approval requirements explicit.
 
+The operator returned `TOOL_USABILITY_OBSERVED_NOT_BUILD_APPROVAL`, reporting
+Python 3.9.6 with the supervisor's standard-library imports available, resolved
+Command Line Tools `MacOSX.sdk` with `string.h`, Apple clang 21.0.0 targeting
+`arm64-apple-darwin27.2.0`, and GNU Make 3.81. Make's own
+`i386-apple-darwin11.3.0` build label is not the architecture of any generated
+worker. The directory chain reported zero POSIX review items and effective
+write/search access to the existing build parent. ACL authorization and native
+build remain untested. These operator-reported observations are retained under
+`reportedToolUsability`; no compilation, worker execution, signing, enrollment
+or installation was performed by this check.
+
 #### Canonically admitted self-test safeguards — not installed on the Mac
 
 The canonical builder now calls the standard-library-only
@@ -1237,7 +1248,8 @@ Hub state are accessed by this self-test path. Its Python 3 prerequisite must
 already exist; no tool installation or execution is authorized by these notes.
 The new supervisor and builder integration tests are included in the existing
 native source regression gate. Canonical source admission is observed;
-physical source staging, build and self-test execution remain unapproved.
+physical source staging was separately authorized and operator-reported
+verified. Build and self-test execution remain unapproved.
 
 #### Production acceptance — Mac Hub and existing Pis
 
@@ -1249,7 +1261,8 @@ it is not a bare-metal Pi RTOS, WCET-qualified system or hard-real-time guarante
 | Gate | Current disposition | Evidence required before acceptance |
 |---|---|---|
 | RTOS build safeguards | Canonically admitted source only | Exact approved commit and transferred file bindings |
-| Mac source stage | Prepared, not staged by this work | Separately approved new checkout; exact pin, native tree and helper hashes |
+| Mac source stage | Operator-authorized and operator-reported verified, not independently attested | Retain exact-pin source markers and reviewed tree/file bindings; do not infer native execution |
+| Tool usability and build parent | Operator-reported queries and POSIX metadata observed | Retain tool/SDK versions and directory observations; ACL authorization and compilation remain untested |
 | Native worker build | Not witnessed for this pin | Fresh Mach-O ARM64 worker, original manifest, retained self-test intent/output/result and verified termination |
 | Release identity and media | Blocked pending actual artifacts | Existing approved Apple identity, independently pinned publisher authority and exact signed worker/Hub/Pi payloads |
 | Apple distribution acceptance | Not witnessed | Timestamp, signature, notarization/staple and applicable Gatekeeper checks for the actual release, not a disposable probe |
@@ -1266,14 +1279,15 @@ disposable Apple signature cannot substitute for any target gate.
 #### Configuration-management evidence checklist
 
 - [ ] Exact newer native source reviewed and independently approved.
-- [ ] New source stage separately approved and its exact commit verified on Mac.
-- [ ] SDK/compiler and private destination parents observed on the target.
+- [x] New source stage separately approved and exact commit operator-reported verified on Mac.
+- [x] SDK/compiler queries and private destination parents operator-reported observed.
 - [ ] New output path unoccupied; existing Hub and failed reviews preserved.
 - [ ] Compilation and the single unsigned self-test explicitly approved.
 - [ ] Fresh Mach-O ARM64 worker, original manifest and actual self-test observed.
 - [ ] Signing/release evidence reviewed separately; NOT_READY remains explicit.
 
-Preparation does not check any of these target/approval boxes. No worker was
+Checked items above reflect the explicitly reported operator observations,
+not preparation alone; unchecked approvals remain outstanding. No worker was
 built, executed, signed, installed or enrolled by preparing this instruction.
 An unsigned candidate is not signed timing evidence, WCET qualification or
 production readiness.

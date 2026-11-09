@@ -149,6 +149,16 @@ class RefreshedSourceTransferTests(unittest.TestCase):
         for key in ["toolExecutionTested", "sdkResolutionTested", "compilationTested",
                     "buildParentAuthorityGranted", "independentlyAttested", "nativeAcceptanceEstablished"]:
             self.assertIs(inventory[key], False)
+        usability = self.record["reportedToolUsability"]
+        self.assertEqual(usability["status"], "TOOL_USABILITY_OBSERVED_NOT_BUILD_APPROVAL")
+        self.assertEqual(usability["pythonVersionReported"], "3.9.6")
+        self.assertEqual(usability["systemMakeVersionReported"], "GNU Make 3.81")
+        self.assertTrue(usability["buildParentEffectiveWriteSearchAccessReported"])
+        self.assertEqual(usability["directoryReviewItemsReported"], 0)
+        for key in ["aclAuthorizationTested", "nativeBuildTested", "compilationPerformed",
+                    "workerExecutionPerformed", "signingPerformed", "enrollmentPerformed",
+                    "installationPerformed", "independentlyAttested", "nativeAcceptanceEstablished"]:
+            self.assertIs(usability[key], False)
         self.assertIn('-c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false', self.block)
         self.assertNotRegex(self.block, r"\b(?:make|codesign|sudo|chmod)\b|--once|--stage|--activate")
         self.assertNotIn("build-gp-rtos-mac-candidate.sh --", self.block)
