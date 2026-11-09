@@ -1,13 +1,15 @@
-import type { LandingTelemetryEvent } from "@workspace/api-client-react";
+import { useState } from "react";
+import type { LandingTelemetry, LandingTelemetryEvent } from "@workspace/api-client-react";
+import {
+  downloadPublicFile, offlineSnapshotVerifier, prepareSnapshotExport, snapshotExportFilename,
+} from "@/lib/cybersecurity-snapshot-export";
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 
 export type SelectedCybersecurityEvent = {
   event: LandingTelemetryEvent;
-  environment: string;
-  generatedAt: string;
-  digest: string;
+  snapshot: LandingTelemetry;
 };
 
 function recordedResponse(decision: string): string {
@@ -70,14 +72,15 @@ export function CybersecurityEventDialog({
             <div><dt className="text-xs text-slate-400">Policy</dt><dd className="mt-1">{selected.event.policy}</dd></div>
             <div><dt className="text-xs text-slate-400">Recorded evidence</dt><dd className="mt-1 break-words">{selected.event.receipt}</dd></div>
             <div><dt className="text-xs text-slate-400">Assurance boundary</dt><dd className="mt-1 text-slate-300">{selected.event.assurance}</dd></div>
-            <div><dt className="text-xs text-slate-400">Source environment</dt><dd className="mt-1">{selected.environment}</dd></div>
+            <div><dt className="text-xs text-slate-400">Source environment</dt><dd className="mt-1">{selected.snapshot.environment}</dd></div>
           </dl>
+          <SnapshotExportActions key={`${selected.event.id}:${selected.snapshot.projection.digest}`} selected={selected} />
           <details className="border-t border-slate-700 pt-3 text-xs">
             <summary className="cursor-pointer py-1 text-cyan-200">Observation and snapshot provenance</summary>
             <dl className="mt-3 space-y-3">
               <div><dt className="text-slate-400">Observation ID</dt><dd className="mt-1 break-all font-mono">{selected.event.id}</dd></div>
-              <div><dt className="text-slate-400">Selected snapshot generated at</dt><dd className="mt-1 break-all font-mono">{selected.generatedAt}</dd></div>
-              <div><dt className="text-slate-400">Unsigned snapshot checksum</dt><dd className="mt-1 break-all font-mono">{selected.digest}</dd></div>
+              <div><dt className="text-slate-400">Selected snapshot generated at</dt><dd className="mt-1 break-all font-mono">{selected.snapshot.generatedAt}</dd></div>
+              <div><dt className="text-slate-400">Unsigned snapshot checksum</dt><dd className="mt-1 break-all font-mono">{selected.snapshot.projection.digest}</dd></div>
             </dl>
             <p className="mt-3 text-slate-400">A checksum is not a signed incident receipt or verification of mitigation.</p>
           </details>
@@ -87,5 +90,55 @@ export function CybersecurityEventDialog({
         </DialogContent>
       )}
     </Dialog>
+  );
+}
+
+function SnapshotExportActions({ selected }: { selected: SelectedCybersecurityEvent }) {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState("");
+  const [error, setError] = useState("");
+  async function exportSnapshot() {
+    setBusy(true); setError(""); setResult("");
+    try {
+      const file = await prepareSnapshotExport(selected.snapshot, selected.event.id);
+      downloadPublicFile(file.json, file.filename, "application/json");
+      setResult("Checksum checked; snapshot download requested. Confirm it in your browser downloads.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Snapshot export unavailable");
+    } finally { setBusy(false); }
+  }
+  function exportVerifier() {
+    setError("");
+    try {
+      downloadPublicFile(offlineSnapshotVerifier, "verify-cybersecurity-snapshot.mjs", "text/javascript");
+      setResult("Offline verifier download requested.");
+    } catch { setError("Offline verifier download unavailable"); }
+  }
+  return (
+    <div className="space-y-3 rounded-lg border border-cyan-400/25 p-3 text-xs">
+      <h3 className="font-semibold text-cyan-200">Keep and verify this observation</h3>
+      <p className="leading-relaxed text-slate-300">
+        Export the complete selected public snapshot and observation ID. Downloads use the fixed snapshot above, not a later refresh.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={busy} onClick={() => void exportSnapshot()}
+          className="rounded-md border border-cyan-300/40 px-3 py-2 font-semibold text-cyan-100 hover:bg-cyan-300/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 disabled:opacity-50">
+          {busy ? "Checking snapshot…" : "Download snapshot JSON"}
+        </button>
+        <button type="button" onClick={exportVerifier}
+          className="rounded-md border border-slate-500 px-3 py-2 text-slate-200 hover:bg-slate-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+          Download offline verifier
+        </button>
+      </div>
+      {result && <p role="status" className="text-cyan-200">{result}</p>}
+      {error && <p role="alert" className="text-red-200">Export blocked: {error}</p>}
+      <p className="text-slate-300">With Node.js 20 or newer, place both files together and run:</p>
+      <code className="block break-all rounded bg-black/25 p-2 text-slate-200">
+        node verify-cybersecurity-snapshot.mjs {snapshotExportFilename(selected.event.id)}
+      </code>
+      <p className="leading-relaxed text-slate-400">
+        Verification runs offline and checks the checksum and event membership only. It does not authenticate the publisher, prove mitigation or establish current security status. Historical snapshots can still verify after the live window expires.
+      </p>
+    </div>
   );
 }

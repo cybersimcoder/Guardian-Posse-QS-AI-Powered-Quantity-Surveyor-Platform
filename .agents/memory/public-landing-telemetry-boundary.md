@@ -57,3 +57,15 @@ the existing feed can establish.
 Without a linked, approved response record and verification evidence, retain
 an explicit unverified mitigation state. Never obtain public detail by exposing
 private customer ledgers, payloads or network addresses.
+
+Public observation exports preserve the complete snapshot selected by the
+reviewer, not a later poll or only the displayed event. Live-window expiry does
+not invalidate a retained historical checksum.
+
+**Why:** Reviewers need to reproduce the snapshot checksum after the public
+window has moved on. That checksum is unsigned and can be recomputed by anyone;
+matching it does not establish publisher identity or independent provenance.
+
+**How to apply:** Keep historical integrity, live freshness, selected-event
+membership and incident mitigation as separate claims. Export only the declared
+public projection and reject unsupported fields rather than broadening custody.

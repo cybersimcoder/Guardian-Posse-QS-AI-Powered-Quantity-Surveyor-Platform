@@ -136,8 +136,9 @@ export function LandingTelemetryPanel() {
           <EventTape events={data.events} now={now} reduce={reduce} windowSeconds={data.windowSeconds}
             onInspect={(event, trigger) => {
               inspectionTrigger.current = trigger;
+              const snapshot = JSON.parse(JSON.stringify(data)) as LandingTelemetry;
               setSelectedEvent({
-                event, environment: data.environment, generatedAt: data.generatedAt, digest: data.projection.digest,
+                event: snapshot.events.find(item => item.id === event.id) ?? { ...event }, snapshot,
               });
             }} />
           <PublicationRecord data={data} />

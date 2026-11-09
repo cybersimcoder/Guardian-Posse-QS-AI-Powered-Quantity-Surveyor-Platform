@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { webcrypto } from "node:crypto";
+import { getGetLandingTelemetryQueryKey } from "@workspace/api-client-react";
+import * as snapshotExport from "@/lib/cybersecurity-snapshot-export";
+import { bindSnapshot, snapshotFixture } from "@/lib/__fixtures__/cybersecurity-snapshot";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LandingTelemetryPanel } from "./LandingTelemetryPanel";
 import { deriveLinkState, LANDING_TELEMETRY_STALE_MS } from "@/hooks/use-landing-telemetry";
@@ -23,13 +27,59 @@ const base = {
 function renderWith(fetcher: typeof fetch) {
   vi.stubGlobal("fetch", fetcher);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={client}><LandingTelemetryPanel /></QueryClientProvider>);
+  return { ...render(<QueryClientProvider client={client}><LandingTelemetryPanel /></QueryClientProvider>), client };
 }
 const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("LandingTelemetryPanel", () => {
+  it("downloads the original complete snapshot even after refresh removes the selected event", async () => {
+    vi.stubGlobal("crypto", webcrypto);
+    const download = vi.spyOn(snapshotExport, "downloadPublicFile").mockImplementation(() => {});
+    const original = snapshotFixture();
+    const view = renderWith((async () => json(original)) as unknown as typeof fetch);
+    fireEvent.click(await screen.findByRole("button", { name: /Inspect cybersecurity event/ }));
+    const latest = snapshotFixture(); latest.events = [];
+    latest.sources[0] = { ...latest.sources[0], count: 0, lastObservedAt: null, state: "awaiting_events" };
+    bindSnapshot(latest);
+    act(() => view.client.setQueryData(getGetLandingTelemetryQueryKey(), latest));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Download snapshot JSON" }));
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(1));
+    const [contents, filename] = download.mock.calls[0];
+    expect(JSON.parse(contents).snapshot).toEqual(original);
+    expect(JSON.parse(contents).selectedEventId).toBe(original.events[0].id);
+    expect(filename).toBe("gp-cybersecurity-fixture-event-1.json");
+    expect(screen.getByRole("dialog").textContent).toContain("not a later refresh");
+  });
+
+  it("blocks an altered snapshot rather than silently downloading different evidence", async () => {
+    vi.stubGlobal("crypto", webcrypto);
+    const download = vi.spyOn(snapshotExport, "downloadPublicFile").mockImplementation(() => {});
+    const altered = snapshotFixture(); altered.events[0].decision = "HTTP 200";
+    renderWith((async () => json(altered)) as unknown as typeof fetch);
+    fireEvent.click(await screen.findByRole("button", { name: /Inspect cybersecurity event/ }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Download snapshot JSON" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("checksum mismatch");
+    expect(download).not.toHaveBeenCalled();
+  });
+
+  it("offers the exact standalone verifier and permits historical snapshot export", async () => {
+    vi.stubGlobal("crypto", webcrypto);
+    const download = vi.spyOn(snapshotExport, "downloadPublicFile").mockImplementation(() => {});
+    const historical = snapshotFixture("2020-01-01T00:00:00.000Z");
+    renderWith((async () => json(historical)) as unknown as typeof fetch);
+    fireEvent.click(await screen.findByRole("button", { name: /Inspect cybersecurity event/ }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Download offline verifier" }));
+    expect(download.mock.calls[0][0]).toBe(snapshotExport.offlineSnapshotVerifier);
+    expect(download.mock.calls[0][1]).toBe("verify-cybersecurity-snapshot.mjs");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Download snapshot JSON" }));
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(download.mock.calls[1][0]).snapshot.generatedAt).toBe(historical.generatedAt);
+    expect(dialog.textContent).toContain("Historical snapshots can still verify");
+  });
+
   it("opens cybersecurity evidence with its exact time and closes it", async () => {
     const f = vi.fn(async () => json(base));
     renderWith(f as unknown as typeof fetch);
