@@ -206,3 +206,15 @@ direct jobs and job-log API reads succeeded for the same private repository.
 strip terminal control sequences before displaying bounded failure excerpts, and
 keep credentials inside the existing helper. A helper-route failure is not proof
 that the repository, run or authorization is absent.
+
+Stacked review PRs must name their prerequisite and remain separate from
+protected-master merge qualification.
+
+**Why:** A successor can be ready for source review while its prerequisite is
+still unmerged. Required checks are base-branch-specific; no required checks on
+a review branch must never be presented as successful master qualification.
+
+**How to apply:** Pin the prerequisite head, keep the successor diff scoped,
+and do not merge either without authorization. After the prerequisite lands,
+reconcile/retarget to master, refresh affected byte bindings and rerun the
+protected checks on the resulting exact commit before considering promotion.

@@ -485,6 +485,81 @@ OS bookkeeping; this is not a sandbox or a zero-egress attestation.
 prompt. No automated certificate import, key recreation, “Always Trust” change,
 Hub restart or source update is a corrective action authorized by this check.
 
+## WI-SIGN-02 — Verify a disposable signature and secure timestamp
+
+**Host:** separately approved Apple Silicon MacBook signing machine.
+**Authority:** explicit permission to compile and sign one disposable probe and
+contact the timestamp service. This is not covered by the read-only preflight.
+The utility is prepared source, not evidence that this operation ran on the Mac.
+
+1. Review WI-SIGN-01 and preserve the installed Hub, existing keys and default
+   trust. Stage the reviewed follow-on module and CLI together, separately from
+   the working installation. Use existing Node.js 20+ and the approved system
+   Xcode selection; do not change either to bypass a failed check.
+2. Obtain the approved **40-hex certificate identity SHA-1** and **10-character
+   Apple Team ID** from the existing release-authority records. These are public
+   identity selectors, not private keys. The words below are placeholders:
+   replace them with the actual approved values, never `yes` or a password.
+3. Only after explicit local signing and timestamp-network approval, run:
+
+   ```sh
+   node scripts/offline/core-release/mac-signing-follow-on-cli.mjs timestamp --identity-sha1 APPROVED_CERTIFICATE_SHA1 --team-id APPROVED_APPLE_TEAM_ID --approve-disposable-signing-and-timestamp-network
+   ```
+
+4. The utility uniquely matches the existing valid Application identity and
+   Team ID, creates a new private OS-user temporary directory, compiles its own
+   minimal ARM64 probe, signs it with hardened runtime and `--timestamp`, and
+   verifies the signature, Team ID, Developer ID authority and timestamp display.
+   It never accepts a customer binary or executes its generated probe.
+   Replacement signing (`--force`) is limited to this newly generated private
+   probe because the ARM64 linker may have added an ad-hoc signature already.
+5. Retain the redacted JSON plus private probe directory and `probe-report.json`.
+   The report binds source, unsigned binary and signed binary SHA-256 values.
+   Failed operations retain an explicit stage and an attempted/unknown outcome
+   where necessary. Command timeouts do not prove every descendant exited.
+6. Treat `DISPOSABLE_TIMESTAMPED_SIGNATURE_OBSERVED` as a local tool-reported
+   probe result only. It does not qualify the Hub, installer, RTOS worker, timing,
+   notarization or hardware. `releaseReady` remains false. No private keys,
+   certificate imports, trust repair, installation or automatic cleanup occur.
+
+**Stop:** wrong identity/team, tool or trust failure, missing timestamp, unexpected
+prompt or any failed step. Do not replace certificates, select “Always Trust,”
+rerun against a working product binary or convert the probe into a release.
+The JSON is unsigned local evidence, not independently authenticated approval.
+
+## WI-SIGN-03 — Check existing notarization access without submission
+
+**Host:** the same approved MacBook; existing credentials remain in Keychain.
+**Authority:** separate approval for a read-only Apple service request and use of
+an existing named notarization profile. No software submission is authorized.
+
+1. Confirm the existing profile name locally. Do not paste Apple passwords,
+   private keys, API credentials or raw Keychain output into chat or the manual.
+   A missing profile is a hold, not permission to create or reset credentials.
+2. Replace `EXISTING_KEYCHAIN_PROFILE` with its actual local name and run only
+   after approving this network/credential use:
+
+   ```sh
+   node scripts/offline/core-release/mac-signing-follow-on-cli.mjs notarization-access --profile EXISTING_KEYCHAIN_PROFILE --approve-read-only-apple-history
+   ```
+
+3. The utility calls only `notarytool history` using that existing profile,
+   requests bounded JSON output, and checks for a valid history response. It
+   never invokes `submit`, `store-credentials`, stapling or credential export.
+4. Retain the redacted result; submission names, IDs, profile names, credential
+   values and raw service diagnostics are omitted. A valid empty history may
+   establish history-read access, not a prior notarized product.
+5. Treat `READ_ONLY_HISTORY_ACCESS_OBSERVED` as access to that read operation at
+   that time, not permission to notarize any future artifact. Failures stay
+   explicit; there is no credential reset or silent fallback. No report file is
+   written by the history check; the operator may retain its redacted stdout.
+
+**Basis:** Apple [TN3147](https://developer.apple.com/documentation/technotes/tn3147-migrating-to-the-latest-notarization-tool)
+recommends history retrieval to test notarization credentials; Apple's
+[notarization workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)
+documents named Keychain profiles. Discovery, credential access, submission,
+notarization acceptance, stapling and release installation remain separate gates.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

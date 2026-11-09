@@ -3462,3 +3462,17 @@ mtime_ms = 1794187500532
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d0d9c5ad-f13d-4295-9789-5f944b69e012/24523404-ac8e-4455-b42f-9b2167f539c3"
 storage_version_token = "1794187525186406"
 content_type = "text/html"
+
+[[outputs]]
+id = "Qo9q8b1jhZZ5NUVW1GmuD"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.pdf"
+type = "pdf"
+title = "Guardian Posse Operator Manual — PDF"
+description = "Current 70-page operator manual, regenerated from maintained sources with numbered procedures, readable command blocks, linked contents and signing-readiness instructions. Checked for missing content, blank pages and text outside page boundaries. Instructions are not permission to execute signing or installation."
+logical_id = "a5e98324-a59c-4131-8d1c-7b8f9b5744c2"
+content_hash = "sha256:6e515b5f7407b396c92554194d540b7dd353fb6f86396240eb35db389df8e372"
+size = 1238783
+mtime_ms = 1794192863180
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a5e98324-a59c-4131-8d1c-7b8f9b5744c2/df90041a-a367-4aba-84dd-bfa42ef36f83"
+storage_version_token = "1794192923127731"
+content_type = "application/pdf"
