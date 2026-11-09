@@ -80,6 +80,44 @@ describe("LandingTelemetryPanel", () => {
     expect(dialog.textContent).toContain("Historical snapshots can still verify");
   });
 
+  it.each([
+    ["unverified", "Mitigation unverified"],
+    ["action_approved", "Action approved; mitigation unverified"],
+    ["evidence_pending_review", "Evidence awaits independent review"],
+    ["verified_mitigated", "Independently reviewed mitigation evidence"],
+    ["verified_not_mitigated", "Independently reviewed: not mitigated"],
+    ["rejected", "Evidence rejected; mitigation unverified"],
+    ["revoked", "Evidence revoked; mitigation unverified"],
+    ["stale", "Evidence stale; current mitigation unverified"],
+  ] as const)("shows linked %s response state without equating HTTP rejection to closure", async (state, label) => {
+    const actionAt = new Date(Date.now() - 30_000).toISOString();
+    const mitigationAt = new Date(Date.now() - 20_000).toISOString();
+    renderWith((async () => json({ ...base, events: [{
+      ...base.events[0], decision: "HTTP 403",
+      response: { id: "response-id", action: "access_revoked", state,
+        proposedAt: actionAt, approvedAt: actionAt, actionAt, mitigationAt,
+        reviewedAt: now, evidenceId: "evidence-ref", validUntil: new Date(Date.now() + 60_000).toISOString(),
+        assurance: "Human review; no public evidence bytes" },
+    }] })) as unknown as typeof fetch);
+    fireEvent.click(await screen.findByRole("button", { name: /Inspect cybersecurity event/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(label)).toBeTruthy();
+    expect(within(dialog).getByText(/not confirmation that a security incident was mitigated/)).toBeTruthy();
+    expect(within(dialog).getByText("evidence-ref")).toBeTruthy();
+    expect(within(dialog).getByText(/selected snapshot, not a current incident-closure/)).toBeTruthy();
+    if (state === "verified_mitigated") expect(within(dialog).getByText(mitigationAt)).toBeTruthy();
+    else expect(within(dialog).queryByText(mitigationAt)).toBeNull();
+  });
+  it("downgrades expired verified evidence instead of presenting a current mitigation time", async () => {
+    renderWith((async () => json({ ...base, events: [{ ...base.events[0],
+      response: { id: "response-id", action: "access_revoked", state: "verified_mitigated", proposedAt: now,
+        validUntil: new Date(Date.now() - 1000).toISOString(), mitigationAt: now, assurance: "Human review" },
+    }] })) as unknown as typeof fetch);
+    fireEvent.click(await screen.findByRole("button", { name: /Inspect cybersecurity event/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Evidence stale; current mitigation unverified")).toBeTruthy();
+    expect(within(dialog).getByText("Not verified")).toBeTruthy();
+  });
   it("opens cybersecurity evidence with its exact time and closes it", async () => {
     const f = vi.fn(async () => json(base));
     renderWith(f as unknown as typeof fetch);
@@ -88,6 +126,8 @@ describe("LandingTelemetryPanel", () => {
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("No mitigation evidence recorded")).toBeTruthy();
     expect(within(dialog).getByText("deny")).toBeTruthy();
+    expect(within(dialog).getByRole("link", { name: "Manage response evidence in the private workspace" }).getAttribute("href"))
+      .toBe("/cybersecurity-responses?observationId=evt-1");
     expect(dialog.querySelector("time")?.getAttribute("datetime")).toBe(now);
     expect(within(dialog).getByText("Not recorded")).toBeTruthy();
     expect(within(dialog).getByText("development")).toBeTruthy();

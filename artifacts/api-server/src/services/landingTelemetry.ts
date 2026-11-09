@@ -31,6 +31,7 @@ function append(event: Omit<LandingTelemetryEvent, "id" | "occurredAt"> | Landin
 export function retainCommittedTimingObservation(event: LandingTelemetryEvent) {
   append(event, false);
 }
+export function publicProcessObservations(): LandingTelemetryEvent[] { return [...events]; }
 
 /** Receives only transport facts, never req/res objects or request bodies. */
 export function observePublicBoundary(method: string, path: string, status: number): void {
@@ -104,7 +105,7 @@ export function canonicalPublicTelemetry(value: unknown): string {
   return JSON.stringify(value);
 }
 
-export function landingTelemetrySnapshot(now = new Date(), published?: LandingTelemetryEvent[]): LandingTelemetry {
+export function landingTelemetrySnapshot(now = new Date(), published?: LandingTelemetryEvent[], durable = !!published): LandingTelemetry {
   const current = now.getTime();
   const recent = (published ?? events).filter(event => {
     const age = current - Date.parse(event.occurredAt);
@@ -129,7 +130,7 @@ export function landingTelemetrySnapshot(now = new Date(), published?: LandingTe
     schemaVersion: "gp.public-telemetry.v1",
     generatedAt: now.toISOString(), startedAt, refreshAfterMs: 5000, windowSeconds: WINDOW_MS / 1000,
     environment: process.env.NODE_ENV === "development" ? "Sandbox API host" : "Platform API host",
-    scope: published
+    scope: durable
       ? "Approved metadata from the shared durable 15-minute publication window. Runtime figures are from this API process. No customer content, identities or remote-device attestation are published."
       : "Live metadata-only observations from this API process since startup; durable publication continuity is unavailable. No customer content, identities or remote-device attestation are published.",
     runtime: {
@@ -138,7 +139,7 @@ export function landingTelemetrySnapshot(now = new Date(), published?: LandingTe
       observedEvents,
     },
     sources: definitions.map(([id, label, scope]) => {
-      const lastObservedAt = published
+      const lastObservedAt = durable
         ? recent.filter(event => event.kind === id).at(-1)?.occurredAt ?? null
         : lastSeen.get(id) ?? null;
       const age = lastObservedAt ? current - Date.parse(lastObservedAt) : null;

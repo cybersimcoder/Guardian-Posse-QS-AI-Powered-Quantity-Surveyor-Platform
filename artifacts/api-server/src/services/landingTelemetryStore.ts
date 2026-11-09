@@ -1,6 +1,7 @@
 import type { PublicationSql } from "./publicationSql.js";
 import type { LandingTelemetryEvent } from "@workspace/api-zod";
 import { setPublicEventSink } from "./landingTelemetry.js";
+import { CYBER_RESPONSE_DDL, attachPublicResponses } from "./cybersecurityResponses.js";
 
 // A publication-only table: never a query into tenant ledgers. Sandbox and
 // production stay separate even when their databases happen to be shared.
@@ -19,7 +20,7 @@ export class PublicTelemetryStore {
   private cachedUntil = 0;
   private reading: Promise<LandingTelemetryEvent[]> | null = null;
   constructor(private readonly pool: PublicationSql, private readonly environment: string) {}
-  async initialize() { await this.pool.query(PUBLIC_TELEMETRY_DDL); }
+  async initialize() { await this.pool.query(PUBLIC_TELEMETRY_DDL); await this.pool.query(CYBER_RESPONSE_DDL); }
   async write(event: LandingTelemetryEvent) {
     await this.pool.query({ text: `INSERT INTO public_landing_observations(environment,id,occurred_at,event)
       VALUES($1,$2,$3,$4::jsonb) ON CONFLICT DO NOTHING`,
@@ -47,6 +48,9 @@ export class PublicTelemetryStore {
       (SELECT id FROM public_landing_observations WHERE environment=$1
        AND occurred_at < now()-interval '15 minutes' ORDER BY occurred_at LIMIT 1000)`,
       values: [this.environment], query_timeout: 1000 });
+  }
+  async attachResponses(events: LandingTelemetryEvent[], now: Date) {
+    return attachPublicResponses(this.pool, this.environment, events, now);
   }
 }
 
@@ -97,6 +101,17 @@ export async function loadPublicTelemetryWindow(): Promise<LandingTelemetryEvent
   try {
     return await Promise.race([store.read(), new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error("Publication read deadline")), 700);
+    })]);
+  } finally { clearTimeout(timer); }
+}
+
+export async function loadPublicResponseMetadata(events: LandingTelemetryEvent[], now: Date) {
+  if (!store) return events.map(({ response: _ignored, ...event }) => event);
+  // Read on every poll, not from the observation cache: revocation must not be cached.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([store.attachResponses(events, now), new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("Response projection read deadline")), 700);
     })]);
   } finally { clearTimeout(timer); }
 }

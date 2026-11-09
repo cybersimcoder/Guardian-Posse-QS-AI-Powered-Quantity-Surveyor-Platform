@@ -96,6 +96,9 @@ import type {
   CrmStrategyApplication,
   CrmStrategyApproval,
   CrmStrategyImportReview,
+  CybersecurityResponseInput,
+  CybersecurityResponseRecord,
+  CybersecurityResponseTransition,
   CybersecuritySources,
   DcglRegulatoryRun,
   DcglRegulatoryRunInput,
@@ -737,6 +740,240 @@ export function useGetLandingTelemetry<TData = Awaited<ReturnType<typeof getLand
 
 
 
+
+export const getListCybersecurityResponsesUrl = () => {
+
+
+
+
+  return `/api/cybersecurity-responses`
+}
+
+/**
+ * @summary Owner or nominated reviewer response records; never public
+ */
+export const listCybersecurityResponses = async ( options?: Parameters<typeof customFetch>[1]): Promise<CybersecurityResponseRecord[]> => {
+
+  return customFetch<CybersecurityResponseRecord[]>(getListCybersecurityResponsesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCybersecurityResponsesQueryKey = () => {
+    return [
+    `/api/cybersecurity-responses`
+    ] as const;
+    }
+
+
+export const getListCybersecurityResponsesQueryOptions = <TData = Awaited<ReturnType<typeof listCybersecurityResponses>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCybersecurityResponses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCybersecurityResponsesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCybersecurityResponses>>> = ({ signal }) => listCybersecurityResponses({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCybersecurityResponses>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCybersecurityResponsesQueryResult = NonNullable<Awaited<ReturnType<typeof listCybersecurityResponses>>>
+export type ListCybersecurityResponsesQueryError = ErrorType<void>
+
+
+/**
+ * @summary Owner or nominated reviewer response records; never public
+ */
+
+export function useListCybersecurityResponses<TData = Awaited<ReturnType<typeof listCybersecurityResponses>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCybersecurityResponses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCybersecurityResponsesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateCybersecurityResponseUrl = () => {
+
+
+
+
+  return `/api/cybersecurity-responses`
+}
+
+/**
+ * @summary Platform administrator proposes an owner-bound response for independent approval; no action execution
+ */
+export const createCybersecurityResponse = async (cybersecurityResponseInput: CybersecurityResponseInput, options?: Parameters<typeof customFetch>[1]): Promise<CybersecurityResponseRecord> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CybersecurityResponseRecord>(getCreateCybersecurityResponseUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(cybersecurityResponseInput)
+  }
+);}
+
+
+
+
+
+export const getCreateCybersecurityResponseMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCybersecurityResponse>>, TError,CreateCybersecurityResponseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCybersecurityResponse>>, TError,CreateCybersecurityResponseMutationVariables, TContext> => {
+
+const mutationKey = ['createCybersecurityResponse'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCybersecurityResponse>>, CreateCybersecurityResponseMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCybersecurityResponse(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCybersecurityResponseMutationResult = NonNullable<Awaited<ReturnType<typeof createCybersecurityResponse>>>
+    export type CreateCybersecurityResponseMutationBody = BodyType<CybersecurityResponseInput>
+    export type CreateCybersecurityResponseMutationError = ErrorType<void>
+    export type CreateCybersecurityResponseMutationVariables = {data: BodyType<CybersecurityResponseInput>}
+
+    /**
+ * @summary Platform administrator proposes an owner-bound response for independent approval; no action execution
+ */
+export const useCreateCybersecurityResponse = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCybersecurityResponse>>, TError,CreateCybersecurityResponseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCybersecurityResponse>>,
+        TError,
+        CreateCybersecurityResponseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCybersecurityResponseMutationOptions(options));
+    }
+
+export const getTransitionCybersecurityResponseUrl = (id: string,) => {
+
+
+
+
+  return `/api/cybersecurity-responses/${id}/transition`
+}
+
+/**
+ * @summary Approve action, record execution evidence, independently verify mitigation, reject or revoke
+ */
+export const transitionCybersecurityResponse = async (id: string,
+    cybersecurityResponseTransition: CybersecurityResponseTransition, options?: Parameters<typeof customFetch>[1]): Promise<CybersecurityResponseRecord> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CybersecurityResponseRecord>(getTransitionCybersecurityResponseUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(cybersecurityResponseTransition)
+  }
+);}
+
+
+
+
+
+export const getTransitionCybersecurityResponseMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transitionCybersecurityResponse>>, TError,TransitionCybersecurityResponseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof transitionCybersecurityResponse>>, TError,TransitionCybersecurityResponseMutationVariables, TContext> => {
+
+const mutationKey = ['transitionCybersecurityResponse'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof transitionCybersecurityResponse>>, TransitionCybersecurityResponseMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  transitionCybersecurityResponse(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TransitionCybersecurityResponseMutationResult = NonNullable<Awaited<ReturnType<typeof transitionCybersecurityResponse>>>
+    export type TransitionCybersecurityResponseMutationBody = BodyType<CybersecurityResponseTransition>
+    export type TransitionCybersecurityResponseMutationError = ErrorType<void>
+    export type TransitionCybersecurityResponseMutationVariables = {id: string;data: BodyType<CybersecurityResponseTransition>}
+
+    /**
+ * @summary Approve action, record execution evidence, independently verify mitigation, reject or revoke
+ */
+export const useTransitionCybersecurityResponse = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transitionCybersecurityResponse>>, TError,TransitionCybersecurityResponseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof transitionCybersecurityResponse>>,
+        TError,
+        TransitionCybersecurityResponseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTransitionCybersecurityResponseMutationOptions(options));
+    }
 
 export const getSubmitRtosTimingUrl = () => {
 

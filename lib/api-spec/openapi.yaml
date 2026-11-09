@@ -129,6 +129,72 @@ paths:
                 $ref: "#/components/schemas/LandingTelemetry"
         "503":
           description: Publication persistence is pending or unavailable.
+  /cybersecurity-responses:
+    get:
+      operationId: listCybersecurityResponses
+      tags: [telemetry]
+      security: [{ BearerAuth: [] }]
+      summary: Owner or nominated reviewer response records; never public
+      responses:
+        "200":
+          description: Records belonging to the authenticated owner or nominated reviewer
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CybersecurityResponseRecord" }
+        "401": { description: Authentication required }
+        "503": { description: Evidence store unavailable }
+    post:
+      operationId: createCybersecurityResponse
+      tags: [telemetry]
+      security: [{ BearerAuth: [] }]
+      summary: Platform administrator proposes an owner-bound response for independent approval; no action execution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CybersecurityResponseInput" }
+      responses:
+        "201":
+          description: Owner-bound pending action proposal
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CybersecurityResponseRecord" }
+        "400": { description: Invalid input or self-review }
+        "401": { description: Authentication required }
+        "403": { description: Platform administrator required to claim a platform observation }
+        "404": { description: Observation not found in current publication window }
+        "409": { description: Response already linked }
+        "503": { description: Evidence store unavailable }
+  /cybersecurity-responses/{id}/transition:
+    post:
+      operationId: transitionCybersecurityResponse
+      tags: [telemetry]
+      security: [{ BearerAuth: [] }]
+      summary: Approve action, record execution evidence, independently verify mitigation, reject or revoke
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CybersecurityResponseTransition" }
+      responses:
+        "200":
+          description: Updated response; verification is human review, not automatic incident closure
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CybersecurityResponseRecord" }
+        "400": { description: Invalid evidence or chronology }
+        "401": { description: Authentication required }
+        "403": { description: Actor cannot perform this transition }
+        "404": { description: Record not found within actor scope }
+        "409": { description: Invalid lifecycle transition }
+        "503": { description: Evidence store unavailable }
   /public/landing-telemetry/rtos-timing:
     post:
       operationId: submitRtosTiming
@@ -6233,6 +6299,66 @@ components:
         policy: { type: string }
         decision: { type: string }
         receipt: { type: string }
+        assurance: { type: string }
+        response:
+          $ref: "#/components/schemas/PublicCybersecurityResponse"
+    PublicCybersecurityResponse:
+      type: object
+      description: Approved metadata only. Independent human review is not cryptographic verification, execution authority, or incident closure.
+      required: [id, action, state, proposedAt, assurance]
+      properties:
+        id: { type: string, format: uuid }
+        action: { type: string, enum: [access_revoked, credential_rotated, boundary_rule_updated, workload_isolated, recovery_validated] }
+        state: { type: string, enum: [unverified, action_approved, evidence_pending_review, verified_mitigated, verified_not_mitigated, rejected, revoked, stale] }
+        proposedAt: { type: string }
+        approvedAt: { type: string }
+        actionAt: { type: string }
+        evidenceId: { type: string, format: uuid }
+        evidenceRecordedAt: { type: string }
+        reviewedAt: { type: string }
+        validUntil: { type: string }
+        mitigationAt: { type: string }
+        assurance: { type: string }
+    CybersecurityResponseInput:
+      type: object
+      additionalProperties: false
+      required: [observationId, action, reviewerEmail, publishApprovedMetadata]
+      properties:
+        observationId: { type: string, format: uuid }
+        action: { type: string, enum: [access_revoked, credential_rotated, boundary_rule_updated, workload_isolated, recovery_validated] }
+        reviewerEmail: { type: string, format: email, maxLength: 254 }
+        publishApprovedMetadata: { type: boolean, enum: [true] }
+    CybersecurityResponseTransition:
+      type: object
+      additionalProperties: false
+      required: [action]
+      properties:
+        action: { type: string, enum: [approve_action, record_evidence, verify_mitigated, verify_not_mitigated, reject, revoke] }
+        actionAt: { type: string }
+        evidenceId: { type: string, format: uuid }
+        evidenceSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        validUntil: { type: string }
+        mitigationAt: { type: string }
+        attestation: { type: boolean }
+    CybersecurityResponseRecord:
+      type: object
+      required: [id, observationId, ownerEmail, reviewerEmail, action, state, proposedAt, assurance]
+      properties:
+        id: { type: string, format: uuid }
+        observationId: { type: string, format: uuid }
+        ownerEmail: { type: string }
+        reviewerEmail: { type: string }
+        action: { type: string, enum: [access_revoked, credential_rotated, boundary_rule_updated, workload_isolated, recovery_validated] }
+        state: { type: string, enum: [unverified, action_approved, evidence_pending_review, verified_mitigated, verified_not_mitigated, rejected, revoked, stale] }
+        proposedAt: { type: string }
+        approvedAt: { type: string }
+        actionAt: { type: string }
+        evidenceId: { type: string }
+        evidenceSha256: { type: string }
+        evidenceRecordedAt: { type: string }
+        reviewedAt: { type: string }
+        validUntil: { type: string }
+        mitigationAt: { type: string }
         assurance: { type: string }
     LandingTelemetryProjection:
       type: object

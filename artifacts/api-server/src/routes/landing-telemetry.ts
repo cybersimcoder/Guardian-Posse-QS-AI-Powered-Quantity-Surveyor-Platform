@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { GetLandingTelemetryResponse } from "@workspace/api-zod";
-import { landingTelemetrySnapshot } from "../services/landingTelemetry.js";
-import { loadPublicTelemetryWindow } from "../services/landingTelemetryStore.js";
+import { landingTelemetrySnapshot, publicProcessObservations } from "../services/landingTelemetry.js";
+import { loadPublicTelemetryWindow, loadPublicResponseMetadata } from "../services/landingTelemetryStore.js";
 import { rateLimit } from "express-rate-limit";
 import { admitRtosTiming, TimingAdmissionError } from "../services/rtosTimingAdmission.js";
 
@@ -35,7 +35,10 @@ router.get("/public/landing-telemetry", async (req, res): Promise<void> => {
   }
   try {
     const published = await loadPublicTelemetryWindow();
-    res.json(GetLandingTelemetryResponse.parse(landingTelemetrySnapshot(new Date(), published)));
+    const now = new Date();
+    const observations = published ?? publicProcessObservations();
+    const linked = await loadPublicResponseMetadata(observations, now);
+    res.json(GetLandingTelemetryResponse.parse(landingTelemetrySnapshot(now, linked, !!published)));
   } catch {
     res.status(503).json({ error: "Durable publication window is temporarily unavailable" });
   }

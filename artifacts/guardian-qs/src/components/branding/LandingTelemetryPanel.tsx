@@ -147,6 +147,8 @@ export function LandingTelemetryPanel() {
           </footer>
         </div>
       )}
+      <div className="px-4 pb-3"><a className="text-xs text-cyan-200 underline"
+        href={`${import.meta.env.BASE_URL}cybersecurity-responses`}>Private response approval &amp; review workspace</a></div>
       <CybersecurityEventDialog selected={selectedEvent} onClose={() => setSelectedEvent(null)} feedCurrent={link === "current"}
         onReturnFocus={() => {
           (inspectionTrigger.current?.isConnected ? inspectionTrigger.current : panel.current)?.focus();

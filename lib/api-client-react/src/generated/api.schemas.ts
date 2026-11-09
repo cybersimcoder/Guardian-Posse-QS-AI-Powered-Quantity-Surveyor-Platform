@@ -200,6 +200,49 @@ export const LandingTelemetryEventKind = {
   rtos: 'rtos',
 } as const;
 
+export type PublicCybersecurityResponseAction = typeof PublicCybersecurityResponseAction[keyof typeof PublicCybersecurityResponseAction];
+
+
+export const PublicCybersecurityResponseAction = {
+  access_revoked: 'access_revoked',
+  credential_rotated: 'credential_rotated',
+  boundary_rule_updated: 'boundary_rule_updated',
+  workload_isolated: 'workload_isolated',
+  recovery_validated: 'recovery_validated',
+} as const;
+
+export type PublicCybersecurityResponseState = typeof PublicCybersecurityResponseState[keyof typeof PublicCybersecurityResponseState];
+
+
+export const PublicCybersecurityResponseState = {
+  unverified: 'unverified',
+  action_approved: 'action_approved',
+  evidence_pending_review: 'evidence_pending_review',
+  verified_mitigated: 'verified_mitigated',
+  verified_not_mitigated: 'verified_not_mitigated',
+  rejected: 'rejected',
+  revoked: 'revoked',
+  stale: 'stale',
+} as const;
+
+/**
+ * Approved metadata only. Independent human review is not cryptographic verification, execution authority, or incident closure.
+ */
+export interface PublicCybersecurityResponse {
+  id: string;
+  action: PublicCybersecurityResponseAction;
+  state: PublicCybersecurityResponseState;
+  proposedAt: string;
+  approvedAt?: string;
+  actionAt?: string;
+  evidenceId?: string;
+  evidenceRecordedAt?: string;
+  reviewedAt?: string;
+  validUntil?: string;
+  mitigationAt?: string;
+  assurance: string;
+}
+
 export interface LandingTelemetryEvent {
   id: string;
   kind: LandingTelemetryEventKind;
@@ -209,6 +252,7 @@ export interface LandingTelemetryEvent {
   decision: string;
   receipt: string;
   assurance: string;
+  response?: PublicCybersecurityResponse;
 }
 
 export interface LandingTelemetryProjection {
@@ -232,6 +276,92 @@ export interface LandingTelemetry {
   sources: LandingTelemetrySource[];
   events: LandingTelemetryEvent[];
   projection: LandingTelemetryProjection;
+}
+
+export type CybersecurityResponseInputAction = typeof CybersecurityResponseInputAction[keyof typeof CybersecurityResponseInputAction];
+
+
+export const CybersecurityResponseInputAction = {
+  access_revoked: 'access_revoked',
+  credential_rotated: 'credential_rotated',
+  boundary_rule_updated: 'boundary_rule_updated',
+  workload_isolated: 'workload_isolated',
+  recovery_validated: 'recovery_validated',
+} as const;
+
+export interface CybersecurityResponseInput {
+  observationId: string;
+  action: CybersecurityResponseInputAction;
+  /** @maxLength 254 */
+  reviewerEmail: string;
+  publishApprovedMetadata: true;
+}
+
+export type CybersecurityResponseTransitionAction = typeof CybersecurityResponseTransitionAction[keyof typeof CybersecurityResponseTransitionAction];
+
+
+export const CybersecurityResponseTransitionAction = {
+  approve_action: 'approve_action',
+  record_evidence: 'record_evidence',
+  verify_mitigated: 'verify_mitigated',
+  verify_not_mitigated: 'verify_not_mitigated',
+  reject: 'reject',
+  revoke: 'revoke',
+} as const;
+
+export interface CybersecurityResponseTransition {
+  action: CybersecurityResponseTransitionAction;
+  actionAt?: string;
+  evidenceId?: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  evidenceSha256?: string;
+  validUntil?: string;
+  mitigationAt?: string;
+  attestation?: boolean;
+}
+
+export type CybersecurityResponseRecordAction = typeof CybersecurityResponseRecordAction[keyof typeof CybersecurityResponseRecordAction];
+
+
+export const CybersecurityResponseRecordAction = {
+  access_revoked: 'access_revoked',
+  credential_rotated: 'credential_rotated',
+  boundary_rule_updated: 'boundary_rule_updated',
+  workload_isolated: 'workload_isolated',
+  recovery_validated: 'recovery_validated',
+} as const;
+
+export type CybersecurityResponseRecordState = typeof CybersecurityResponseRecordState[keyof typeof CybersecurityResponseRecordState];
+
+
+export const CybersecurityResponseRecordState = {
+  unverified: 'unverified',
+  action_approved: 'action_approved',
+  evidence_pending_review: 'evidence_pending_review',
+  verified_mitigated: 'verified_mitigated',
+  verified_not_mitigated: 'verified_not_mitigated',
+  rejected: 'rejected',
+  revoked: 'revoked',
+  stale: 'stale',
+} as const;
+
+export interface CybersecurityResponseRecord {
+  id: string;
+  observationId: string;
+  ownerEmail: string;
+  reviewerEmail: string;
+  action: CybersecurityResponseRecordAction;
+  state: CybersecurityResponseRecordState;
+  proposedAt: string;
+  approvedAt?: string;
+  actionAt?: string;
+  evidenceId?: string;
+  evidenceSha256?: string;
+  evidenceRecordedAt?: string;
+  reviewedAt?: string;
+  validUntil?: string;
+  mitigationAt?: string;
+  assurance: string;
 }
 
 export type GovernanceSourceChainStatus = typeof GovernanceSourceChainStatus[keyof typeof GovernanceSourceChainStatus];

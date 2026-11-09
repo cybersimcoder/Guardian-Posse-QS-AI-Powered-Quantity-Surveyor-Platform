@@ -236,20 +236,20 @@ import mintLayer3SupportRouter from "./mint-layer3-support.js";
 import lsoaModelPreparationVerifyRouter from "./lsoa-model-preparation-verify.js";
 import { pi2EvidenceRouter } from "./pi2-evidence.js";
 import landingTelemetryRouter from "./landing-telemetry.js";
+import cybersecurityResponsesRouter from "./cybersecurity-responses.js";
 import officeGovernanceDemoRouter from "./office-governance-demo.js";
 import radiologicalDemoRouter from "./radiological-demo.js";
 
 const router: IRouter = Router();
-// Static Overwatch metadata must precede every root-mounted child guard, not
-// just protectedRouter. Host observations and /agent operations retain their
-// own authentication, local activation, and ownership gates in this router.
-router.use("/spiderclaw", scCommandAgentRouter);
 // Exact public projection before catch-all child guards and audit DB writes.
 // Existing telemetry, Governor and RTOS mutation authorization is untouched.
 router.use(landingTelemetryRouter);
+router.use(cybersecurityResponsesRouter);
 router.use(officeGovernanceDemoRouter);
 router.use(radiologicalDemoRouter);
-
+// Exact-path routers above have no catch-all middleware. This path-scoped
+// catalog still precedes every unrelated root-mounted authorization guard.
+router.use("/spiderclaw", scCommandAgentRouter);
 router.use(auditMiddleware);
 
 // Telemetry owns endpoint-specific owner/operator/ticket/signature guards.

@@ -81,6 +81,33 @@ describe("public cybersecurity snapshot integrity", () => {
 });
 
 describe("downloaded standalone offline verifier", () => {
+  it("preserves approved response metadata in browser and offline exports while rejecting private nested fields", async () => {
+    vi.stubGlobal("crypto", webcrypto);
+    const doc = exportFixture();
+    const at = doc.snapshot.generatedAt;
+    doc.snapshot.events[0].response = {
+      id: "550e8400-e29b-41d4-a716-446655440000", action: "access_revoked", state: "verified_mitigated",
+      proposedAt: at, approvedAt: at, actionAt: at, evidenceId: "550e8400-e29b-41d4-a716-446655440001",
+      evidenceRecordedAt: at, reviewedAt: at, validUntil: at, mitigationAt: at,
+      assurance: "Independent human attestation, not public verification of evidence bytes",
+    };
+    bindSnapshot(doc.snapshot);
+    const prepared = await prepareSnapshotExport(doc.snapshot, doc.selectedEventId);
+    expect(JSON.parse(prepared.json).snapshot.events[0].response).toEqual(doc.snapshot.events[0].response);
+    const root = mkdtempSync(path.join(tmpdir(), "gp-response-snapshot-"));
+    try {
+      const script = path.join(root, "verify.mjs"), file = path.join(root, "response.json");
+      writeFileSync(script, offlineSnapshotVerifier); writeFileSync(file, prepared.json);
+      const valid = spawnSync(process.execPath, [script, file], { encoding: "utf8", timeout: 10000 });
+      expect(valid.status).toBe(0);
+      expect(JSON.parse(valid.stdout).assurance).toContain("Not proof of publisher identity");
+      Object.assign(doc.snapshot.events[0].response, { ownerEmail: "private@example.test", evidenceSha256: "a".repeat(64) });
+      bindSnapshot(doc.snapshot);
+      await expect(prepareSnapshotExport(doc.snapshot, doc.selectedEventId)).rejects.toThrow("public metadata fields");
+      writeFileSync(file, JSON.stringify(doc));
+      expect(spawnSync(process.execPath, [script, file], { encoding: "utf8", timeout: 10000 }).status).toBe(1);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
   it("runs its exact delivered bytes and rejects altered, missing, malformed and oversized exports", () => {
     const root = mkdtempSync(path.join(tmpdir(), "gp-public-snapshot-"));
     try {

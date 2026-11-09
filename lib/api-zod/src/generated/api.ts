@@ -126,7 +126,21 @@ export const GetLandingTelemetryResponse = zod.object({
   "policy": zod.string(),
   "decision": zod.string(),
   "receipt": zod.string(),
+  "assurance": zod.string(),
+  "response": zod.object({
+  "id": zod.uuid(),
+  "action": zod.enum(['access_revoked', 'credential_rotated', 'boundary_rule_updated', 'workload_isolated', 'recovery_validated']),
+  "state": zod.enum(['unverified', 'action_approved', 'evidence_pending_review', 'verified_mitigated', 'verified_not_mitigated', 'rejected', 'revoked', 'stale']),
+  "proposedAt": zod.string(),
+  "approvedAt": zod.string().optional(),
+  "actionAt": zod.string().optional(),
+  "evidenceId": zod.uuid().optional(),
+  "evidenceRecordedAt": zod.string().optional(),
+  "reviewedAt": zod.string().optional(),
+  "validUntil": zod.string().optional(),
+  "mitigationAt": zod.string().optional(),
   "assurance": zod.string()
+}).optional().describe('Approved metadata only. Independent human review is not cryptographic verification, execution authority, or incident closure.')
 })),
   "projection": zod.object({
   "policyId": zod.string(),
@@ -136,6 +150,104 @@ export const GetLandingTelemetryResponse = zod.object({
   "digest": zod.string(),
   "assurance": zod.string()
 })
+})
+
+
+/**
+ * @summary Owner or nominated reviewer response records; never public
+ */
+export const ListCybersecurityResponsesResponseItem = zod.object({
+  "id": zod.uuid(),
+  "observationId": zod.uuid(),
+  "ownerEmail": zod.string(),
+  "reviewerEmail": zod.string(),
+  "action": zod.enum(['access_revoked', 'credential_rotated', 'boundary_rule_updated', 'workload_isolated', 'recovery_validated']),
+  "state": zod.enum(['unverified', 'action_approved', 'evidence_pending_review', 'verified_mitigated', 'verified_not_mitigated', 'rejected', 'revoked', 'stale']),
+  "proposedAt": zod.string(),
+  "approvedAt": zod.string().optional(),
+  "actionAt": zod.string().optional(),
+  "evidenceId": zod.string().optional(),
+  "evidenceSha256": zod.string().optional(),
+  "evidenceRecordedAt": zod.string().optional(),
+  "reviewedAt": zod.string().optional(),
+  "validUntil": zod.string().optional(),
+  "mitigationAt": zod.string().optional(),
+  "assurance": zod.string()
+})
+export const ListCybersecurityResponsesResponse = zod.array(ListCybersecurityResponsesResponseItem)
+
+
+/**
+ * @summary Platform administrator proposes an owner-bound response for independent approval; no action execution
+ */
+export const createCybersecurityResponseBodyReviewerEmailMax = 254;
+
+
+
+export const CreateCybersecurityResponseBody = zod.object({
+  "observationId": zod.uuid(),
+  "action": zod.enum(['access_revoked', 'credential_rotated', 'boundary_rule_updated', 'workload_isolated', 'recovery_validated']),
+  "reviewerEmail": zod.email().max(createCybersecurityResponseBodyReviewerEmailMax),
+  "publishApprovedMetadata": zod.literal(true)
+})
+
+export const CreateCybersecurityResponseResponse = zod.object({
+  "id": zod.uuid(),
+  "observationId": zod.uuid(),
+  "ownerEmail": zod.string(),
+  "reviewerEmail": zod.string(),
+  "action": zod.enum(['access_revoked', 'credential_rotated', 'boundary_rule_updated', 'workload_isolated', 'recovery_validated']),
+  "state": zod.enum(['unverified', 'action_approved', 'evidence_pending_review', 'verified_mitigated', 'verified_not_mitigated', 'rejected', 'revoked', 'stale']),
+  "proposedAt": zod.string(),
+  "approvedAt": zod.string().optional(),
+  "actionAt": zod.string().optional(),
+  "evidenceId": zod.string().optional(),
+  "evidenceSha256": zod.string().optional(),
+  "evidenceRecordedAt": zod.string().optional(),
+  "reviewedAt": zod.string().optional(),
+  "validUntil": zod.string().optional(),
+  "mitigationAt": zod.string().optional(),
+  "assurance": zod.string()
+})
+
+
+/**
+ * @summary Approve action, record execution evidence, independently verify mitigation, reject or revoke
+ */
+export const TransitionCybersecurityResponseParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const transitionCybersecurityResponseBodyEvidenceSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const TransitionCybersecurityResponseBody = zod.object({
+  "action": zod.enum(['approve_action', 'record_evidence', 'verify_mitigated', 'verify_not_mitigated', 'reject', 'revoke']),
+  "actionAt": zod.string().optional(),
+  "evidenceId": zod.uuid().optional(),
+  "evidenceSha256": zod.string().regex(transitionCybersecurityResponseBodyEvidenceSha256RegExp).optional(),
+  "validUntil": zod.string().optional(),
+  "mitigationAt": zod.string().optional(),
+  "attestation": zod.boolean().optional()
+})
+
+export const TransitionCybersecurityResponseResponse = zod.object({
+  "id": zod.uuid(),
+  "observationId": zod.uuid(),
+  "ownerEmail": zod.string(),
+  "reviewerEmail": zod.string(),
+  "action": zod.enum(['access_revoked', 'credential_rotated', 'boundary_rule_updated', 'workload_isolated', 'recovery_validated']),
+  "state": zod.enum(['unverified', 'action_approved', 'evidence_pending_review', 'verified_mitigated', 'verified_not_mitigated', 'rejected', 'revoked', 'stale']),
+  "proposedAt": zod.string(),
+  "approvedAt": zod.string().optional(),
+  "actionAt": zod.string().optional(),
+  "evidenceId": zod.string().optional(),
+  "evidenceSha256": zod.string().optional(),
+  "evidenceRecordedAt": zod.string().optional(),
+  "reviewedAt": zod.string().optional(),
+  "validUntil": zod.string().optional(),
+  "mitigationAt": zod.string().optional(),
+  "assurance": zod.string()
 })
 
 

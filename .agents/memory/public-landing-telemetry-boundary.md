@@ -69,3 +69,19 @@ matching it does not establish publisher identity or independent provenance.
 **How to apply:** Keep historical integrity, live freshness, selected-event
 membership and incident mitigation as separate claims. Export only the declared
 public projection and reject unsupported fields rather than broadening custody.
+
+Independent response review is a bounded human attestation over an approved
+action and referenced evidence, not public verification of evidence bytes or
+automatic incident closure. Keep action approval, actual action time, evidence
+recording, mitigation time and review time separate.
+
+**Why:** The public trust requirement needs inspectable response evidence without
+moving private evidence into a public feed or treating a reviewer checkbox as
+cryptographic verification. Platform-wide HTTP signals do not supply a tenant
+ownership grant.
+
+**How to apply:** Require a platform administrator to propose a response to a
+platform signal and a separately authenticated nominated reviewer to approve it.
+Keep private evidence digests and actor identities out of publication. Revocation
+and expiry must remove any current verified-mitigation claim, including when the
+underlying HTTP response remains a rejection.
