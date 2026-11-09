@@ -22,6 +22,19 @@ looks up passwords or submits notarization. Even exit 0 leaves release readiness
 false. Use a separately reviewed source copy; do not assume a working older Hub
 already contains the new utility.
 
+The separately gated timestamp and read-only notarization-access follow-ons are
+documented in **WI-SIGN-02** and **WI-SIGN-03** of the same manual. Both require
+explicit operation-specific consent; neither changes release readiness. They
+use `mac-signing-follow-on-cli.mjs` and its companion module together. Existing
+Apple identities and named Keychain profiles stay on the MacBook. No customer
+binary, private key or raw password is accepted.
+
+The operator manual can be regenerated as a downloadable PDF using
+`python3 scripts/offline/export-operator-manual-pdf.py` with locally installed
+Chromium. This assembles the maintained manual first and writes only under
+`generated-artifacts/guardian-posse-operator-manual/`; it does not execute any
+installation or signing command shown in the document.
+
 Use an independently controlled Ed25519 private key. Never put that private
 key or the trusted public key in the release-media directory. The verifier
 requires a public key and a separately pinned SPKI-DER SHA-256 fingerprint:

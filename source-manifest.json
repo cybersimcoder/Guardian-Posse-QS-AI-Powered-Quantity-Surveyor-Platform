@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873",
+  "workspaceCommit": "beb270d8a5b2f29525d8b6996b2f472871e03c4a",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "9da3ee265eeb584283280619787a3170e343f6c59d2e19bf6d43b86db27466a7",
+  "inventorySha256": "7b1561e8963a4ed79b7eeab89ed4205d2ef8bb67932ecb69b1838375d8a08f8f",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -37661,8 +37661,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 58728,
-      "sha256": "b5359fc5ef26fdba0d518569ae73998a121e549b5533ca4533cb97cb69074438"
+      "bytes": 63609,
+      "sha256": "8488c1c294bf2d2d3444a799506ad91e69612f983db52add29355d74296e2711"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -45491,8 +45491,8 @@
     {
       "path": "scripts/offline/build-operator-manual.py",
       "mode": "100644",
-      "bytes": 11435,
-      "sha256": "ab6937fe079165d50abab2b2bb41d735cf01b10b44419812c18630004ce6e42f"
+      "bytes": 11958,
+      "sha256": "1baaa5e1d9db64080d83e26b9e78f301dcf5e97022f76f1429b256a5a97915d9"
     },
     {
       "path": "scripts/offline/build-pi-image.sh",
@@ -45675,6 +45675,18 @@
       "sha256": "8a6dfca1d266a54dac479c095b64031984b8b912216c0dad22fc817a10a5dc17"
     },
     {
+      "path": "scripts/offline/core-release/mac-signing-follow-on-cli.mjs",
+      "mode": "100644",
+      "bytes": 1578,
+      "sha256": "544762d823080e84d9293af3a6916b0a3146838cd61158a37e0b5ba93dd669d7"
+    },
+    {
+      "path": "scripts/offline/core-release/mac-signing-follow-on.mjs",
+      "mode": "100644",
+      "bytes": 7918,
+      "sha256": "b4a6a5961eaca3c22d87dadc38b6716c699972e28389737574c0b791ac3dd7e8"
+    },
+    {
       "path": "scripts/offline/core-release/mac-signing-preflight.mjs",
       "mode": "100644",
       "bytes": 4426,
@@ -45683,8 +45695,8 @@
     {
       "path": "scripts/offline/core-release/README.md",
       "mode": "100644",
-      "bytes": 4473,
-      "sha256": "90143a3a582e346b5ad88fcebaa2dbf0329445c9e97e911fc2b258c39821dced"
+      "bytes": 5275,
+      "sha256": "e6acc752b08ab8df5c3ae6f71f607d7bb78e075f9ffba6b46790828f69074088"
     },
     {
       "path": "scripts/offline/core-release/sign-manifest.mjs",
@@ -45703,6 +45715,12 @@
       "mode": "100644",
       "bytes": 2446,
       "sha256": "19796da7db53c3e89f76eefd6a3d69862d11c1b2e0e574c1c71093a225fa727b"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/mac-signing-follow-on.test.mjs",
+      "mode": "100644",
+      "bytes": 8146,
+      "sha256": "06b892e8945cfa9211907afee73164d4d0888f5c5ebbd344b9c5200872b18013"
     },
     {
       "path": "scripts/offline/core-release/tests/mac-signing-preflight.test.mjs",
@@ -45751,6 +45769,12 @@
       "mode": "100644",
       "bytes": 8360,
       "sha256": "ba56ba061dad26c6a63c632f47e8a65c927b0f5ec53b9552032a4bcf44e8c70f"
+    },
+    {
+      "path": "scripts/offline/export-operator-manual-pdf.py",
+      "mode": "100644",
+      "bytes": 2295,
+      "sha256": "4502dff4507b455ec9d6706e8e3dd69aa0294e9c7064293a6d5d53766f3a5fa3"
     },
     {
       "path": "scripts/offline/finetune-regulations.sh",
@@ -47909,8 +47933,8 @@
     {
       "path": "scripts/offline/test-operator-manual.py",
       "mode": "100644",
-      "bytes": 7126,
-      "sha256": "6c030ebb168812a9469529501cf9d6c84c3fcc78a4712ba97eb0a7560c4261b1"
+      "bytes": 8364,
+      "sha256": "4aeae8b17fc8b90fc12bd3121301734ef1840622d88bec49cc9bc10db2695423"
     },
     {
       "path": "scripts/offline/test-package-cmmc-hub-acceptance.py",
@@ -49790,5 +49814,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "107465b4e943ce97117a353f3ac950426faf5a19",
-  "changeScope": "Read-only MacBook signing-prerequisite observation, fixture tests and operator guidance only; no signing, notarization submission, credential export, trust changes or native execution"
+  "changeScope": "Operator-gated disposable Mac timestamp and read-only notarization-history probes, manual rendering and local PDF export; no actual Mac execution, production signing, submission, installation or release promotion performed"
 }
