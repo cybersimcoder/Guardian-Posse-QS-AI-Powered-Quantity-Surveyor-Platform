@@ -443,6 +443,48 @@ Keep browser cloud dependencies and unsupported local adapters visible.
 or changed source. Preserve the failed stage. Do not alter existing Mac state,
 customer databases, Nucleus keys or Pi roles to make a sandbox test pass.
 
+## WI-SIGN-01 — Observe the existing MacBook signing prerequisites
+
+**Host:** the MacBook Pro holding the existing Apple signing identity.
+**Authority:** read-only local observation only. No signing, key export, trust
+repair, credential lookup, notarization submission, provisioning or installation.
+
+1. Keep the working Hub, certificates, keys and Keychain trust unchanged. Use
+   an approved, separately staged copy of this utility and an existing Node.js
+   20+ executable. This new utility is not assumed to exist in an older installed
+   Hub. Transferring reviewed source is separate from executing it.
+2. From that reviewed source directory, run:
+
+   ```sh
+   node scripts/offline/core-release/mac-signing-preflight.mjs
+   ```
+
+3. Retain the JSON report. It deliberately omits identity names, certificate
+   hashes, filesystem paths and credentials. Do not append raw Keychain output.
+4. Interpret exit 0 as local prerequisites observed, **not signing capability or
+   release readiness**. Exit 1 means prerequisites are incomplete/unknown;
+   exit 2 means unsupported host/Node or unsupported arguments. Zero identities
+   does not establish that a certificate is absent or authorize replacement.
+5. Review the holds before separately authorizing an actual signing test,
+   secure timestamp, notarization, stapling and exact-artifact verification.
+   The Installer identity is enumerated under basic Keychain policy only;
+   actual Installer-purpose signing remains untested. A selected tool path is
+   not evidence of Apple account access. ARM64 describes the Node process,
+   not independent hardware identity or timing qualification.
+
+**Configuration-management evidence checklist:** record the reviewed source
+revision and this utility's SHA-256; operator-reviewed host and time; returned
+status and unresolved prerequisites; `releaseReady: false`; existing identity
+preservation; and signing, submission, key export, trust changes and installation
+all `NOT_PERFORMED`. The tool itself intentionally writes no report file.
+Its discovery commands have bounded time/output; it does not test credentials
+or make a network probe. Apple tools may still perform their ordinary internal
+OS bookkeeping; this is not a sandbox or a zero-egress attestation.
+
+**Stop:** unsupported Node/host, failed probes or any unexpected credential
+prompt. No automated certificate import, key recreation, “Always Trust” change,
+Hub restart or source update is a corrective action authorized by this check.
+
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
 **Host:** approved Linux review/CI runner, not the target Mac or Pi.

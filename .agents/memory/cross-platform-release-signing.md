@@ -10,6 +10,9 @@ Treat operating-system transport trust, payload integrity, and customer-evidence
 **How to apply:** Keep private keys in customer-controlled HSM/KMS or non-exportable signing hardware where possible. Require external key IDs, fingerprints, trust registries, timestamp/notarization evidence, explicit rotation/revocation, and native-host release acceptance before customer delivery. Never bundle private material.
 
 The operator reported an existing native build/signing process on 2026-10-05.
+The operator subsequently identified the MacBook Pro as the machine holding the
+existing Apple signing identity. Start read-only signing preparation there;
+do not infer that the identity or private key is available on the Mac mini or CI.
 Its artifact coverage, signing authorities and independent trust pins have not
 been inspected; availability is operator-reported, not verified acceptance.
 

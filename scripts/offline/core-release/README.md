@@ -14,6 +14,14 @@ release media to sign.
 
 ## Signing and verification
 
+Start with **WI-SIGN-01** in the
+[operations manual](../../../docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md#wi-sign-01--observe-the-existing-macbook-signing-prerequisites).
+`node scripts/offline/core-release/mac-signing-preflight.mjs` observes the existing
+MacBook signing prerequisites only. It never signs, exports keys, changes trust,
+looks up passwords or submits notarization. Even exit 0 leaves release readiness
+false. Use a separately reviewed source copy; do not assume a working older Hub
+already contains the new utility.
+
 Use an independently controlled Ed25519 private key. Never put that private
 key or the trusted public key in the release-media directory. The verifier
 requires a public key and a separately pinned SPKI-DER SHA-256 fingerprint:
