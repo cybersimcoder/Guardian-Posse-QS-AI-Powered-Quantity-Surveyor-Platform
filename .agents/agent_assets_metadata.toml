@@ -3546,3 +3546,17 @@ mtime_ms = 1794252096691
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/11b709d7-6a00-463e-a01e-4b86bce7417c/f5796ccc-c64d-4a4e-9c0a-76e601f68a02"
 storage_version_token = "1794252175029568"
 content_type = "text/html"
+
+[[outputs]]
+id = "Yr-AZ2fO2t-4TyoADkrDW"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Telemetry-Activation-Recovery.html"
+type = "html"
+title = "Mac telemetry — activation and recovery procedure"
+description = "Prepared WI-RTOS-06 procedure with recovery rules and a copyable read-only supervision preflight. It does not edit the launcher, create backups, stop/start services or activate telemetry."
+logical_id = "68bed91f-c0dd-480b-bb87-7de5129fa70e"
+content_hash = "sha256:c3630721ab258fca1a493e27333d3261f23aefe522d1908ac20672dc58ddb333"
+size = 72764
+mtime_ms = 1794252740807
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/68bed91f-c0dd-480b-bb87-7de5129fa70e/160cd756-3e16-49ad-9745-3abea03d74c4"
+storage_version_token = "1794252813944411"
+content_type = "text/html"

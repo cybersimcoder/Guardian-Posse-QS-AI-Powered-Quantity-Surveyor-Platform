@@ -32,3 +32,17 @@ not evidence that preserved keys were missing or invalid.
 service configuration and direct the reviewed checker at the existing credential
 directory for that invocation only. Do not copy credentials into an inspection
 clone, recreate state, or treat MATCH as live-process, enrollment, or release proof.
+
+The operator confirmed that journal-only preparation can reuse both existing
+Keychain identities and reopen separate new encrypted mirror journals while
+the working publishers, primary state and queues remain unchanged.
+
+**Why:** This bounded method succeeded on the physical Mac. Preparing mirror
+storage does not require replacing the working launcher or starting a second
+publisher, and its success must not be treated as cutover approval.
+
+**How to apply:** Keep journal preparation separate from live activation.
+Preserve successful journals rather than rerunning preparation or deleting
+them to retry. Require separate supervision/recovery review and explicit
+service-interruption approval; this observation proves no hosted delivery
+or RTOS acceptance.

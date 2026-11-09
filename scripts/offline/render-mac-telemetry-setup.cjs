@@ -173,6 +173,8 @@ This guide intentionally supplies no guessed restart or private-configuration co
 
 ${require("./render-mac-telemetry-journal-init.cjs").instructions()}
 
+${require("./render-mac-telemetry-activation.cjs").instructions()}
+
 ### 5. Witness real receipts and keep RTOS qualification separate
 
 After approved activation, witness at least two advancing signed heartbeats and
