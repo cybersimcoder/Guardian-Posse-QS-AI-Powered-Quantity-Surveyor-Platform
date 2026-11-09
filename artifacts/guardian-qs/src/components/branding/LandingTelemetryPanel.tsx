@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import type { LandingTelemetry, LandingTelemetrySource, LandingTelemetryEvent } from "@workspace/api-client-react";
+import { CybersecurityEventDialog, type SelectedCybersecurityEvent } from "./CybersecurityEventDialog";
 import {
   useLandingTelemetry,
   deriveLinkState,
@@ -60,6 +61,9 @@ function useNow(ms = 1000) {
 
 export function LandingTelemetryPanel() {
   const q = useLandingTelemetry();
+  const [selectedEvent, setSelectedEvent] = useState<SelectedCybersecurityEvent | null>(null);
+  const inspectionTrigger = useRef<HTMLButtonElement | null>(null);
+  const panel = useRef<HTMLElement | null>(null);
   const now = useNow();
   const reduce = !!useReducedMotion();
   const data = q.data as LandingTelemetry | undefined;
@@ -72,6 +76,8 @@ export function LandingTelemetryPanel() {
 
   return (
     <section
+      ref={panel}
+      tabIndex={-1}
       data-testid="landing-telemetry"
       aria-labelledby="landing-telemetry-title"
       className="relative overflow-hidden rounded-2xl border border-[#00E5FF]/30 bg-[#06121f]/95 shadow-[0_30px_80px_-40px_rgba(0,229,255,0.35)]"
@@ -127,13 +133,23 @@ export function LandingTelemetryPanel() {
         <div className={`transition-opacity ${link !== "current" ? "opacity-70" : ""}`}>
           <SourceGrid sources={data.sources} now={now} />
           <RuntimeStrip data={data} now={now} />
-          <EventTape events={data.events} now={now} reduce={reduce} windowSeconds={data.windowSeconds} />
+          <EventTape events={data.events} now={now} reduce={reduce} windowSeconds={data.windowSeconds}
+            onInspect={(event, trigger) => {
+              inspectionTrigger.current = trigger;
+              setSelectedEvent({
+                event, environment: data.environment, generatedAt: data.generatedAt, digest: data.projection.digest,
+              });
+            }} />
           <PublicationRecord data={data} />
           <footer className="border-t border-[#00E5FF]/10 px-4 py-2.5 text-[11px] leading-relaxed text-slate-300 sm:px-5" data-testid="telemetry-scope">
             {data.scope} Runtime figures are measured observations of the API host process, not threat detections.
           </footer>
         </div>
       )}
+      <CybersecurityEventDialog selected={selectedEvent} onClose={() => setSelectedEvent(null)} feedCurrent={link === "current"}
+        onReturnFocus={() => {
+          (inspectionTrigger.current?.isConnected ? inspectionTrigger.current : panel.current)?.focus();
+        }} />
     </section>
   );
 }
@@ -188,7 +204,10 @@ function RuntimeStrip({ data, now }: { data: LandingTelemetry; now: number }) {
   );
 }
 
-function EventTape({ events, now, reduce, windowSeconds }: { events: LandingTelemetryEvent[]; now: number; reduce: boolean; windowSeconds: number }) {
+function EventTape({ events, now, reduce, windowSeconds, onInspect }: {
+  events: LandingTelemetryEvent[]; now: number; reduce: boolean; windowSeconds: number;
+  onInspect: (event: LandingTelemetryEvent, trigger: HTMLButtonElement) => void;
+}) {
   return (
     <div className="px-3 pb-3 pt-3 sm:px-4">
       <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
@@ -223,6 +242,13 @@ function EventTape({ events, now, reduce, windowSeconds }: { events: LandingTele
                     <span className="break-all"><span className="font-mono text-slate-500">Receipt </span><span className="font-mono text-[#ffd36b]/90">{e.receipt}</span></span>
                   </div>
                   <p className="mt-0.5 text-[10.5px] text-slate-400">{e.assurance}</p>
+                  {e.kind === "cybersecurity" && (
+                    <button type="button" onClick={click => onInspect(e, click.currentTarget)}
+                      aria-label={`Inspect cybersecurity event: ${e.label}`}
+                      className="mt-2 rounded border border-cyan-400/30 px-2.5 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+                      View response &amp; evidence
+                    </button>
+                  )}
                 </motion.li>
               );
             })}

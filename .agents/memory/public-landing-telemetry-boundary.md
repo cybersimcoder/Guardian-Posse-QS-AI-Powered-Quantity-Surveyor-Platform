@@ -44,3 +44,16 @@ requested a customer-facing Governance Telemetry link alongside Contact us.
 **How to apply:** Use operational wording without implying production enrollment,
 external utility connectivity or hardware attestation. Preserve signed bytes,
 scope disclosures, negative outcomes and freshness distinctions.
+
+A cybersecurity request rejection is not evidence that an incident was
+mitigated. Public response details must distinguish the observation timestamp
+from an independently recorded mitigation time.
+
+**Why:** The operator wants response details and timing to build customer trust;
+promoting HTTP status observations to incident closure would misrepresent what
+the existing feed can establish.
+
+**How to apply:** Show the recorded request-level response and its exact time.
+Without a linked, approved response record and verification evidence, retain
+an explicit unverified mitigation state. Never obtain public detail by exposing
+private customer ledgers, payloads or network addresses.

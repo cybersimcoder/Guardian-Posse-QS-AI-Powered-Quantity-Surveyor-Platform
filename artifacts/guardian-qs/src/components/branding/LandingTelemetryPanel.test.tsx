@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LandingTelemetryPanel } from "./LandingTelemetryPanel";
 import { deriveLinkState, LANDING_TELEMETRY_STALE_MS } from "@/hooks/use-landing-telemetry";
@@ -30,6 +30,58 @@ const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("LandingTelemetryPanel", () => {
+  it("opens cybersecurity evidence with its exact time and closes it", async () => {
+    const f = vi.fn(async () => json(base));
+    renderWith(f as unknown as typeof fetch);
+    const trigger = await screen.findByRole("button", { name: "Inspect cybersecurity event: Rejected request" });
+    fireEvent.click(trigger);
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("No mitigation evidence recorded")).toBeTruthy();
+    expect(within(dialog).getByText("deny")).toBeTruthy();
+    expect(dialog.querySelector("time")?.getAttribute("datetime")).toBe(now);
+    expect(within(dialog).getByText("Not recorded")).toBeTruthy();
+    expect(within(dialog).getByText("development")).toBeTruthy();
+    expect(f.mock.calls.length).toBe(1);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it.each(["HTTP 401", "HTTP 403", "HTTP 429"])("reports %s as request rejection, never incident closure", async decision => {
+    renderWith((async () => json({ ...base, events: [{ ...base.events[0], decision }] })) as unknown as typeof fetch);
+    fireEvent.click(await screen.findByRole("button", { name: /Inspect cybersecurity event/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/API boundary rejected this request/)).toBeTruthy();
+    expect(within(dialog).getByText("No mitigation evidence recorded")).toBeTruthy();
+    expect(within(dialog).queryByText(/^Mitigated$/)).toBeNull();
+  });
+
+  it.each(["HTTP 200", "HTTP 500"])("does not invent corrective action for %s", async decision => {
+    renderWith((async () => json({ ...base, events: [{ ...base.events[0], decision }] })) as unknown as typeof fetch);
+    fireEvent.click(await screen.findByRole("button", { name: /Inspect cybersecurity event/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(decision)).toBeTruthy();
+    expect(within(dialog).getByText("No mitigation evidence recorded")).toBeTruthy();
+    expect(within(dialog).getByText(/not a signed incident receipt/)).toBeTruthy();
+  });
+
+  it("does not offer cybersecurity interpretation for governance or RTOS events", async () => {
+    renderWith((async () => json({ ...base, events: [
+      { ...base.events[0], id: "gov", kind: "governance" },
+      { ...base.events[0], id: "rtos", kind: "rtos" },
+    ] })) as unknown as typeof fetch);
+    await screen.findByTestId("telemetry-event-gov");
+    expect(screen.queryByRole("button", { name: /Inspect cybersecurity event/ })).toBeNull();
+  });
+
+  it("discloses that a selected event from an aging snapshot is not current", async () => {
+    const old = new Date(Date.now() - 10 * 60_000).toISOString();
+    renderWith((async () => json({ ...base, generatedAt: old })) as unknown as typeof fetch);
+    fireEvent.click(await screen.findByRole("button", { name: /Inspect cybersecurity event/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("status").textContent).toContain("retained details");
+  });
+
   it("renders a real response from the endpoint", async () => {
     const f = vi.fn(async (_u: string) => json(base));
     renderWith(f as unknown as typeof fetch);
