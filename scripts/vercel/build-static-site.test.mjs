@@ -6,6 +6,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { readServiceMap, createBuildPlan } from "./build-service.mjs";
+import { configurationForProfile, MULTI_APP_PROFILE } from "./deployment-profile.mjs";
 import {
   assembleStaticOutputs, createStaticConfiguration, createStaticPlan,
   readPublicationPolicy, runStaticBuild, shouldPublish, qualifyHtmlResources, validateStaticPlan,
@@ -543,6 +544,6 @@ test("assembly code keeps its inventory outside the public directory and does no
   assert.match(source, /fs\.writeFileSync\(path\.join\(container, "INCOMPLETE"\)/);
   assert.match(source, /fs\.writeFileSync\(path\.join\(container, "ASSEMBLED"\)/);
   assert.doesNotMatch(source, /\b(?:rmSync|rmdirSync|renameSync)\s*\(/);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8")),
+  assert.deepEqual(configurationForProfile(MULTI_APP_PROFILE, root),
     createStaticConfiguration());
 });

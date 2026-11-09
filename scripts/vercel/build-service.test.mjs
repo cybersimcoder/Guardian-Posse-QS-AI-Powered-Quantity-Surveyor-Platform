@@ -10,6 +10,30 @@ import {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const map = readServiceMap();
 
+test("read API runtime credentials and deployment selectors never reach any frontend child", () => {
+  const environment = {
+    PATH: "/test-only",
+    GP_QS_READ_API_ENABLED: "1",
+    GP_QS_READ_API_DEPLOYMENT_BUILD: "1",
+    GP_QS_READ_API_VERCEL_TRANSPORT: "vercel-node-raw-v1",
+    GP_QS_READ_API_CLERK_SECRET_KEY: "synthetic-private-marker",
+    GP_QS_READ_API_DATABASE_URL: "synthetic-private-database-marker",
+    GP_QS_READ_API_SESSION_SECRET: "synthetic-private-session-marker",
+    GP_QS_READ_API_UNKNOWN: "must-not-be-inherited",
+  };
+  const before = { ...environment };
+  for (const service of map.services) {
+    let calls = 0;
+    runBuildPlan(createBuildPlan(service.name), (_command, _args, options) => {
+      calls++;
+      assert.ok(Object.keys(options.env).every(name => !name.startsWith("GP_QS_READ_API_")));
+      return { status: 0 };
+    }, environment);
+    assert.equal(calls, 5);
+  }
+  assert.deepEqual(environment, before);
+});
+
 for (const service of map.services) {
   test(`${service.name}: isolated plan selects only this frontend after preparation`, () => {
     const plan = createBuildPlan(service.name);
@@ -149,12 +173,112 @@ for (const [name, mutate] of [
   });
 }
 
+// Synthetic SDK-shaped input, not an authentic instance key.
+const previewFixtureKey = `pk_test_${Buffer.from("fixture-only.clerk.accounts.dev$").toString("base64")}`;
+const previewFixture = {
+  VERCEL_ENV: "preview",
+  VERCEL_GIT_COMMIT_REF: "feat/self-service-signin-email-20261107",
+  GP_QS_PREVIEW_HOSTED_ACCOUNT: "1",
+  GP_QS_PREVIEW_CLERK_PUBLISHABLE_KEY: previewFixtureKey,
+  PATH: "/synthetic-only",
+};
+
+for (const service of map.services) {
+  test(`${service.name}: preview inputs reach only the Guardian QS frontend-build child`, () => {
+    const environment = { ...previewFixture, UNRELATED_FIXTURE: "retained" };
+    const before = { ...environment };
+    const calls = [];
+    runBuildPlan(createBuildPlan(service.name), (_command, _args, options) => {
+      calls.push(options.env);
+      return { status: 0 };
+    }, environment);
+    assert.equal(calls.length, 5);
+    for (const [i, env] of calls.entries()) {
+      assert.ok(!Object.hasOwn(env, "GP_QS_PREVIEW_HOSTED_ACCOUNT"));
+      assert.ok(!Object.hasOwn(env, "GP_QS_PREVIEW_CLERK_PUBLISHABLE_KEY"));
+      assert.equal(env.UNRELATED_FIXTURE, "retained");
+      if (service.name === "guardian-qs" && i === 4) {
+        assert.equal(env.VITE_GP_AUTH_MODE, "clerk");
+        assert.equal(env.VITE_GP_CLERK_TRANSPORT, "direct");
+        assert.equal(env.VITE_CLERK_PUBLISHABLE_KEY, previewFixtureKey);
+      } else {
+        for (const name of ["VITE_GP_AUTH_MODE", "VITE_GP_CLERK_TRANSPORT", "VITE_CLERK_PUBLISHABLE_KEY"]) {
+          assert.ok(!Object.hasOwn(env, name));
+        }
+        assert.ok(!Object.values(env).includes(previewFixtureKey));
+      }
+    }
+    assert.deepEqual(environment, before);
+  });
+}
+
+for (const enabled of [undefined, "0"]) {
+  test(`preview disabled (${enabled}): preserve existing child configuration`, () => {
+    const environment = {
+      VITE_GP_AUTH_MODE: "local", VITE_CLERK_PUBLISHABLE_KEY: "synthetic-existing",
+    };
+    if (enabled !== undefined) environment.GP_QS_PREVIEW_HOSTED_ACCOUNT = enabled;
+    runBuildPlan(createBuildPlan("guardian-qs"), (_command, _args, options) => {
+      assert.equal(options.env.VITE_GP_AUTH_MODE, "local");
+      assert.equal(options.env.VITE_CLERK_PUBLISHABLE_KEY, "synthetic-existing");
+      assert.ok(!Object.hasOwn(options.env, "GP_QS_PREVIEW_HOSTED_ACCOUNT"));
+      return { status: 0 };
+    }, environment);
+  });
+}
+
+for (const [name, overrides] of [
+  ["production", { VERCEL_ENV: "production" }],
+  ["local environment", { VERCEL_ENV: undefined }],
+  ["other branch", { VERCEL_GIT_COMMIT_REF: "master" }],
+  ["missing branch", { VERCEL_GIT_COMMIT_REF: undefined }],
+  ["unknown flag", { GP_QS_PREVIEW_HOSTED_ACCOUNT: "true" }],
+  ["missing input", { GP_QS_PREVIEW_CLERK_PUBLISHABLE_KEY: undefined }],
+  ["empty input", { GP_QS_PREVIEW_CLERK_PUBLISHABLE_KEY: "" }],
+  ["malformed input", { GP_QS_PREVIEW_CLERK_PUBLISHABLE_KEY: "synthetic-invalid" }],
+  ["noncanonical base64", { GP_QS_PREVIEW_CLERK_PUBLISHABLE_KEY: "pk_test_A" }],
+  ["non-Clerk host", { GP_QS_PREVIEW_CLERK_PUBLISHABLE_KEY: `pk_test_${Buffer.from("fixture.invalid$").toString("base64")}` }],
+  ["production instance", { GP_QS_PREVIEW_CLERK_PUBLISHABLE_KEY: "pk_live_synthetic" }],
+  ["local identity conflict", { VITE_GP_AUTH_MODE: "local" }],
+  ["managed transport conflict", { VITE_GP_CLERK_TRANSPORT: "managed" }],
+  ["global key conflict", { VITE_CLERK_PUBLISHABLE_KEY: "synthetic-existing" }],
+  ["proxy conflict", { VITE_CLERK_PROXY_URL: "https://fixture.invalid/proxy" }],
+  ["orphaned input", { GP_QS_PREVIEW_HOSTED_ACCOUNT: undefined }],
+  ["disabled with input", { GP_QS_PREVIEW_HOSTED_ACCOUNT: "0" }],
+]) {
+  test(`preview refuses ${name} before any child, without disclosing inputs`, () => {
+    let launches = 0;
+    const environment = { ...previewFixture, ...overrides };
+    const before = { ...environment };
+    assert.throws(() => runBuildPlan(createBuildPlan("guardian-qs"), () => {
+      launches++;
+      return { status: 0 };
+    }, environment), { message: "Scoped hosted-account preview configuration refused" });
+    assert.equal(launches, 0);
+    assert.deepEqual(environment, before);
+  });
+}
+
+test("explicit compatible identity settings do not transfer the scoped key to preparation", () => {
+  const calls = [];
+  runBuildPlan(createBuildPlan("guardian-qs"), (_command, _args, options) => {
+    calls.push(options.env);
+    return { status: 0 };
+  }, { ...previewFixture, VITE_GP_AUTH_MODE: "clerk", VITE_GP_CLERK_TRANSPORT: "direct" });
+  for (const env of calls.slice(0, 4)) assert.ok(!Object.hasOwn(env, "VITE_CLERK_PUBLISHABLE_KEY"));
+  assert.equal(calls[4].VITE_CLERK_PUBLISHABLE_KEY, previewFixtureKey);
+});
+
 test("import and plan definitions contain no API module import or package installation", () => {
   const source = fs.readFileSync(path.join(root, "scripts/vercel/build-service.mjs"), "utf8");
   const imports = [...source.matchAll(/^import .+ from "([^"]+)";$/gm)].map(match => match[1]);
   assert.deepEqual(imports, [
     "node:assert/strict", "node:fs", "node:path", "node:url", "node:child_process",
+    "./customer-production-env.mjs",
+    "./multi-app-production-env.mjs",
   ]);
+  const production = fs.readFileSync(path.join(root, "scripts/vercel/customer-production-env.mjs"), "utf8");
+  assert.doesNotMatch(production, /\bimport\s*(?:\(|[{*])|\bfrom\s+["']|\bprocess\.env\b/);
   for (const service of map.services) {
     for (const step of createBuildPlan(service.name).steps) {
       assert.ok(!step.args.includes("install"));

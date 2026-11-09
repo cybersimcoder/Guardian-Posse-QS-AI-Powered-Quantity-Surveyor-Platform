@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
+import { selectCustomerProductionEnvironment } from "./customer-production-env.mjs";
+import { selectMultiAppProductionEnvironment } from "./multi-app-production-env.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const EXPECTED = Object.freeze({
@@ -93,17 +95,56 @@ function assertOutputBoundary(plan) {
   }
 }
 
+function previewAccountEnvironment(environment) {
+  const env = { ...environment };
+  const enabled = env.GP_QS_PREVIEW_HOSTED_ACCOUNT;
+  const key = env.GP_QS_PREVIEW_CLERK_PUBLISHABLE_KEY;
+  // Scoped inputs never reach preparation, tests or sibling frontend children.
+  delete env.GP_QS_PREVIEW_HOSTED_ACCOUNT;
+  delete env.GP_QS_PREVIEW_CLERK_PUBLISHABLE_KEY;
+  const refuse = () => {
+    throw new Error("Scoped hosted-account preview configuration refused");
+  };
+  if (enabled === undefined || enabled === "0") {
+    if (key !== undefined) refuse();
+    return { env };
+  }
+  if (enabled !== "1" || env.VERCEL_ENV !== "preview" ||
+      env.VERCEL_GIT_COMMIT_REF !== "feat/self-service-signin-email-20261107") refuse();
+  if (typeof key !== "string" || !/^pk_test_[A-Za-z0-9+/]+={0,2}$/.test(key)) refuse();
+  const encoded = key.slice("pk_test_".length);
+  const decoded = Buffer.from(encoded, "base64");
+  // Development-instance frontend configuration only; never echo rejected data.
+  if (decoded.toString("base64").replace(/=+$/, "") !== encoded.replace(/=+$/, "") ||
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*\.clerk\.accounts\.dev\$$/.test(decoded.toString("utf8"))) refuse();
+  if ((env.VITE_GP_AUTH_MODE !== undefined && env.VITE_GP_AUTH_MODE !== "clerk") ||
+      (env.VITE_GP_CLERK_TRANSPORT !== undefined && env.VITE_GP_CLERK_TRANSPORT !== "direct") ||
+      env.VITE_CLERK_PUBLISHABLE_KEY !== undefined ||
+      env.VITE_CLERK_PROXY_URL?.trim()) refuse();
+  return { env, key };
+}
+
 export function runBuildPlan(plan, runner = spawnSync, environment = process.env) {
   // A caller cannot replace a validated plan with shell text, another output,
   // API startup or an extra operation.
   assert.deepEqual(plan, createBuildPlan(plan.service));
   assert.equal(process.versions.node.split(".")[0], "22",
     "only the selected Node 22 build major is qualified for this slice");
+  // Validate before any child launches; the original caller environment is unchanged.
+  // Runtime-only read API configuration must never reach a frontend, shared
+  // declaration build or test child, even when the backend is disabled.
+  const frontendEnvironment = { ...environment };
+  for (const name of Object.keys(frontendEnvironment)) {
+    if (name.startsWith("GP_QS_READ_API_")) delete frontendEnvironment[name];
+  }
+  const multiApp = selectMultiAppProductionEnvironment(frontendEnvironment);
+  const production = selectCustomerProductionEnvironment(multiApp.env);
+  const preview = previewAccountEnvironment(production.env);
   assertOutputBoundary(plan);
   assert.ok(fs.existsSync(path.join(ROOT, "node_modules/.modules.yaml")),
     "existing frozen workspace dependencies are required; this command never installs");
   const env = {
-    ...environment,
+    ...preview.env,
     BASE_PATH: plan.prefix,
     // Compile-time compatibility input only. No listener is opened.
     PORT: "5173",
@@ -119,6 +160,17 @@ export function runBuildPlan(plan, runner = spawnSync, environment = process.env
     if (step.name === "frontend-build") {
       stepEnv.NODE_ENV = "production";
       stepEnv.NODE_OPTIONS = "--max-old-space-size=4096";
+      if (plan.service === "guardian-qs" && preview.key) {
+        stepEnv.VITE_GP_AUTH_MODE = "clerk";
+        stepEnv.VITE_GP_CLERK_TRANSPORT = "direct";
+        stepEnv.VITE_CLERK_PUBLISHABLE_KEY = preview.key;
+      }
+      if (plan.service === "guardian-qs" && production.frontend) {
+        Object.assign(stepEnv, production.frontend);
+      }
+      if (plan.service === "guardian-qs" && multiApp.frontend) {
+        Object.assign(stepEnv, multiApp.frontend);
+      }
     }
     const result = runner("pnpm", step.args, {
       cwd: ROOT, env: stepEnv, shell: false, stdio: "inherit",
