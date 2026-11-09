@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "170f07879b6e29abe332978bf2f86be3db8c3ff2",
+  "workspaceCommit": "cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "cf1486a829b5a45d6673f44e18c373e2b1950e55b66a1daecee370dbaa35e5f7",
+  "inventorySha256": "9da3ee265eeb584283280619787a3170e343f6c59d2e19bf6d43b86db27466a7",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -37661,8 +37661,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 56227,
-      "sha256": "1692ebcbb18747f3ebc23b615982e7b166f24f8beeb6a7d7def0181e6152911e"
+      "bytes": 58728,
+      "sha256": "b5359fc5ef26fdba0d518569ae73998a121e549b5533ca4533cb97cb69074438"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -45675,10 +45675,16 @@
       "sha256": "8a6dfca1d266a54dac479c095b64031984b8b912216c0dad22fc817a10a5dc17"
     },
     {
+      "path": "scripts/offline/core-release/mac-signing-preflight.mjs",
+      "mode": "100644",
+      "bytes": 4426,
+      "sha256": "d3b881eb0a5d81a0b5b7a19c0fa6721a43031f75670d5fc45071323c64dd80fe"
+    },
+    {
       "path": "scripts/offline/core-release/README.md",
       "mode": "100644",
-      "bytes": 3928,
-      "sha256": "eb5030149f478d2d7ca014f056d2a7a02b210e66ace5c1595436fb9e1e68273b"
+      "bytes": 4473,
+      "sha256": "90143a3a582e346b5ad88fcebaa2dbf0329445c9e97e911fc2b258c39821dced"
     },
     {
       "path": "scripts/offline/core-release/sign-manifest.mjs",
@@ -45697,6 +45703,12 @@
       "mode": "100644",
       "bytes": 2446,
       "sha256": "19796da7db53c3e89f76eefd6a3d69862d11c1b2e0e574c1c71093a225fa727b"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/mac-signing-preflight.test.mjs",
+      "mode": "100644",
+      "bytes": 5512,
+      "sha256": "64de85e7487dbea03ff85cadfdd433704f2bb8b242acbbb04c467e5a69c21ed3"
     },
     {
       "path": "scripts/offline/core-release/verify-release.mjs",
@@ -49778,5 +49790,5 @@
     "productionReady": false
   },
   "parentGitHubCommit": "107465b4e943ce97117a353f3ac950426faf5a19",
-  "changeScope": "Scoped RTOS build self-test safeguards and their exact source bindings; no native execution or release acceptance"
+  "changeScope": "Read-only MacBook signing-prerequisite observation, fixture tests and operator guidance only; no signing, notarization submission, credential export, trust changes or native execution"
 }
