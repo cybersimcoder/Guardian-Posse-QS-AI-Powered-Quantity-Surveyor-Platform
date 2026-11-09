@@ -50,6 +50,16 @@ unrecognized supervisor blocks cutover. Never resolve one by replacing the
 installed controller, removing locks, killing by port/name or guessing a PID.
 The five-file controller checksum check is not native lifecycle acceptance.
 
+The observed Mac lsof query includes file-descriptor (f) fields even when p/n
+fields are requested. The maintained listener parser now validates that framing
+and still requires process/endpoint binding plus global unknown-listener checks.
+An older installed parser may stop with LISTENER_OWNERSHIP_PROBE_UNRECOGNIZED;
+that is not proof of an unowned listener. A source-only repair of the single
+listener-parser file requires separate approval, an exact old-source checksum
+guard, a private verified backup, and preserved ownership/mode. It does not
+authorize controller replacement, service interruption or telemetry activation.
+Re-run the fresh read-only preflight after an approved, verified repair.
+
 #### B. Separate approval and recovery baseline — BEFORE any Mac changes
 
 Confirm a maintenance window and that jobs, transfers, uploads and local writes

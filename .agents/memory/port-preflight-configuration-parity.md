@@ -83,3 +83,29 @@ bare-address values supplied by the mocks.
 **How to apply:** Test real database output semantics as well as parser guards.
 Canonicalize representation without broadening permitted endpoints or weakening
 identity checks; retain boolean-only failure diagnostics and native acceptance.
+
+The physical Mac's lsof field output included numeric file-descriptor records
+even when only process/name fields were requested. A rejected descriptor record
+is a parser-format failure, not evidence that the listener is unowned.
+
+**Why:** Sanitized native output established valid process/descriptor/endpoint
+framing while the earlier lifecycle parser accepted only process/name lines.
+Treating that refusal as an ownership verdict would misdiagnose the working Hub.
+
+**How to apply:** Recognize validated descriptor framing while retaining
+process-to-endpoint association, selected-port checks, malformed-record refusal,
+and the global-socket unknown-owner sentinel. Do not skip arbitrary unknown
+fields or infer that a per-user lsof view proves every listener is absent.
+Source repair and native acceptance remain separate from restart approval.
+
+The workspace Linux lsof binary has been observed aborting on the comma-separated
+multi-port query while a single-port query completes. A native-controller test
+failure at probe availability may therefore precede parser execution.
+
+**Why:** A direct read-only reproduction returned a memory-corruption abort,
+independent of controller code; the physical Mac's same query completed normally.
+
+**How to apply:** Reproduce against the current binary before attributing such
+failures to the parser. Keep unavailable probes fail-closed, distinguish blocked
+integration checks from passing parser fixtures, and do not transfer a Linux
+tool workaround to the working Mac without separate qualification.

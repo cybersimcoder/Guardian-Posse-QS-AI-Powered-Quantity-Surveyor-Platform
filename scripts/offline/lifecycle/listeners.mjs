@@ -39,6 +39,42 @@ function allListeningPorts() {
   } catch { throw Error("GLOBAL_SOCKET_INSPECTION_UNAVAILABLE"); }
 }
 
+/** lsof -Fpn can also emit mandatory f (file descriptor) records on macOS.
+ * A descriptor is framing, not ownership evidence: only a valid endpoint
+ * associated with the current process may attribute a selected listener. */
+export function parseListenerOwnership(output, globallyListening, selectedPorts) {
+  const invalid = () => { throw Error("LISTENER_OWNERSHIP_PROBE_UNRECOGNIZED"); };
+  const text = output.trim();
+  if (!text) invalid(); // Successful empty output is not a validated record set.
+  const pids = new Set(), attributedPorts = new Set(), selected = new Set(selectedPorts);
+  let pid = null, processEndpoints = 0, descriptor = false, descriptorEndpoints = 0;
+  const finishRecord = () => {
+    if (pid !== null && (!processEndpoints || (descriptor && !descriptorEndpoints))) invalid();
+  };
+  for (const line of text.split("\n")) {
+    if (/^p[1-9]\d*$/.test(line)) {
+      finishRecord();
+      pid = Number(line.slice(1));
+      if (!Number.isSafeInteger(pid)) invalid();
+      processEndpoints = 0; descriptor = false; descriptorEndpoints = 0;
+    } else if (/^f\d+(?:[rwu])?$/.test(line)) {
+      if (pid === null || (descriptor && !descriptorEndpoints) ||
+          !Number.isSafeInteger(Number(line.slice(1).replace(/[rwu]$/, "")))) invalid();
+      descriptor = true; descriptorEndpoints = 0;
+    } else if (/^n.+:\d+$/.test(line)) {
+      const port = Number(line.slice(line.lastIndexOf(":") + 1));
+      if (pid === null || !Number.isSafeInteger(port) || port < 1 || port > 65535 ||
+          !selected.has(port)) invalid();
+      pids.add(pid); attributedPorts.add(port); processEndpoints++; descriptorEndpoints++;
+    } else invalid();
+  }
+  finishRecord();
+  // A privileged/global socket view may see a listener omitted by per-user
+  // lsof. Preserve the unknown-owner sentinel rather than treating it as free.
+  if (globallyListening.some(port => !attributedPorts.has(port))) pids.add(0);
+  return [...pids];
+}
+
 /** Passive local OS inspection only; no connects, bind probes or port-based signals. */
 export function selectedListeners(root) {
   const file = path.join(root, ".env.offline");
@@ -62,13 +98,5 @@ export function selectedListeners(root) {
       return globallyListening.length ? [0] : [];
     throw Error("LISTENER_OWNERSHIP_PROBE_UNAVAILABLE");
   }
-  const pids = new Set();
-  const attributedPorts = new Set();
-  for (const line of output.trim().split("\n")) {
-    if (/^p[1-9]\d*$/.test(line)) pids.add(Number(line.slice(1)));
-    else if (/^n.*:\d+$/.test(line)) attributedPorts.add(Number(line.slice(line.lastIndexOf(":") + 1)));
-    else throw Error("LISTENER_OWNERSHIP_PROBE_UNRECOGNIZED");
-  }
-  if (globallyListening.some(port => !attributedPorts.has(port))) pids.add(0);
-  return [...pids];
+  return parseListenerOwnership(output, globallyListening, ports);
 }
