@@ -3518,3 +3518,17 @@ mtime_ms = 1794250845927
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7d61e542-ce9e-4e28-9da0-5fa981723300/5c26d33a-8abf-4780-ab8a-6b645eb0cde4"
 storage_version_token = "1794250918139060"
 content_type = "text/html"
+
+[[outputs]]
+id = "hC28WEfpZj_3WLa0y_Mbs"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Telemetry-Identity-Readonly.html"
+type = "html"
+title = "Mac telemetry — read-only identity verification"
+description = "Approved Keychain correspondence check from WI-RTOS-06. Copies a self-contained Terminal command; returns sanitized match results without exporting keys, changing state or starting services."
+logical_id = "ac9bd72e-bf06-4f73-8231-f52f51d4f837"
+content_hash = "sha256:d63438d7a3d450952f5bacd8a983dbf83f8e9a91f481e444b869b706922925f1"
+size = 39695
+mtime_ms = 1794251384811
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ac9bd72e-bf06-4f73-8231-f52f51d4f837/d61b5d2b-8900-4282-9622-2062691486f5"
+storage_version_token = "1794251447618040"
+content_type = "text/html"

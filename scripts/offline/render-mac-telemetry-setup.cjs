@@ -54,6 +54,49 @@ configuration unchanged. A successful observation is not mirror initialization,
 publisher activation, credential possession, receipt delivery or RTOS acceptance.
 `;
 }
+function keychainBuild() {
+  const observer = fs.readFileSync(path.join(__dirname, "mac-nucleus-publisher-readonly.cjs"), "utf8");
+  const source = fs.readFileSync(path.join(__dirname, "mac-nucleus-keychain-readonly.cjs"), "utf8");
+  const command = `/usr/bin/env -u NODE_OPTIONS -u NODE_PATH node --input-type=commonjs <<'GP_MAC_KEYCHAIN_READONLY'\n` +
+    `const observer={exports:{}};\n(function(require,module,exports){\n${observer}\n})(require,observer,observer.exports);\n` +
+    `const helper={exports:{}};\n(function(require,module,exports){\n${source}\n})((name)=>name==="./mac-nucleus-publisher-readonly.cjs"?observer.exports:require(name),helper,helper.exports);\n` +
+    `try{const result=helper.exports.collect();console.log(JSON.stringify(result));if(result.status!=="PUBLIC_CORRESPONDENCE_MATCHED")process.exitCode=1;}catch(e){console.log(JSON.stringify({status:"STOPPED",reason:/^[A-Z][A-Z0-9_]{0,99}$/.test(e.code||"")?e.code:"IDENTITY_CHECK_UNAVAILABLE",filesWritten:false,servicesChanged:false}));process.exitCode=1;}\n` +
+    `GP_MAC_KEYCHAIN_READONLY`;
+  return { command, sha256: crypto.createHash("sha256").update(command).digest("hex") };
+}
+function keychainInstructions() {
+  const { command, sha256 } = keychainBuild();
+  return `### Read-only Keychain correspondence — separate explicit approval required
+
+Use only after the settings check confirms the default existing credential root,
+the launcher role configuration is reviewed, and the operator authorizes reading
+existing credential-state metadata and Keychain keys locally. Never use this
+default-root handoff to adopt an unresolved credential-directory override.
+
+The command discovers the existing Hub root from its LaunchAgent. It validates
+both public records against the approved encoder/decoder fingerprints, verifies
+both existing state bindings, and only then reads existing Keychain entries.
+It handles PEM or strict hex-encoded PEM in memory. Private material, Keychain
+output, paths, identifiers and state counters are not printed or retained.
+No keys are created, rotated or exported; no state is committed, queue accessed,
+signature created, service started, telemetry sent or RTOS worker run.
+
+Run the entire block in **Mac Terminal**, without sudo. macOS may ask permission
+to read the existing Keychain items. A denial remains UNVERIFIED; do not change
+the Keychain access policy or generate replacement keys to force success.
+
+\`\`\`sh
+${command}
+\`\`\`
+
+Command SHA-256: \`${sha256}\` (checksum, not a release signature).
+
+Share only the resulting sanitized JSON. MATCH establishes correspondence of the
+locally retrieved key and the pinned public record at inspection time, not the
+identity of a running signer, hosted delivery, release trust, mirror initialization
+or activation authority. STOPPED/UNVERIFIED requires review without changing keys.
+`;
+}
 function instructions() {
   const { command, sha256 } = build();
   return `### 1. Prepare private storage and mirror drafts on the Mac
@@ -106,6 +149,8 @@ Successful enrollment is not publisher activation or verified delivery.
 ### 3. Inspect local settings only with separate approval
 
 ${settingsInstructions()}
+
+${keychainInstructions()}
 
 ### 4. Initialize and activate only through the verified existing launcher
 
@@ -161,7 +206,20 @@ function renderSettings() {
 <pre>${esc(settingsInstructions())}</pre>
 <script>document.getElementById("copy").onclick=async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("copied").textContent=" Copied"}catch{e.focus();e.select();document.getElementById("copied").textContent=" Selected; use Copy"}};</script></html>`;
 }
-module.exports = { build, instructions, render, settingsBuild, settingsInstructions, renderSettings };
+function renderKeychain() {
+  const { command } = keychainBuild();
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac telemetry — read-only identity verification</title>
+<style>body{max-width:1000px;margin:32px auto;padding:0 20px;font:16px/1.6 system-ui;color:#17324d}textarea{width:100%;height:350px;box-sizing:border-box;font:12px/1.5 monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere}button{padding:10px 18px}</style>
+<h1>Mac telemetry — read-only identity verification</h1>
+<p>GP-OPS-001 · WI-RTOS-06 targeted extract. This step reads existing Keychain keys locally to compare their public identity. It does not initialize or activate a publisher.</p>
+<button id="copy">Copy identity check</button><span id="copied" role="status"></span>
+<textarea id="command" readonly aria-label="Complete read-only Keychain verification command">${esc(command)}</textarea>
+<pre>${esc(keychainInstructions())}</pre>
+<script>document.getElementById("copy").onclick=async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("copied").textContent=" Copied"}catch{e.focus();e.select();document.getElementById("copied").textContent=" Selected; use Copy"}};</script></html>`;
+}
+module.exports = { build, instructions, render, settingsBuild, settingsInstructions, renderSettings,
+  keychainBuild, keychainInstructions, renderKeychain };
 if (require.main === module) {
   const destination = path.resolve(__dirname, "../../generated-artifacts/guardian-posse-operator-manual/Mac-Hosted-Telemetry-Setup.html");
   fs.mkdirSync(path.dirname(destination), { recursive: true });
@@ -170,4 +228,7 @@ if (require.main === module) {
   const settingsDestination = path.join(path.dirname(destination), "Mac-Telemetry-Settings-Readonly.html");
   fs.writeFileSync(settingsDestination, renderSettings(), { mode: 0o600 });
   console.log(path.relative(path.resolve(__dirname, "../.."), settingsDestination));
+  const keychainDestination = path.join(path.dirname(destination), "Mac-Telemetry-Identity-Readonly.html");
+  fs.writeFileSync(keychainDestination, renderKeychain(), { mode: 0o600 });
+  console.log(path.relative(path.resolve(__dirname, "../.."), keychainDestination));
 }
