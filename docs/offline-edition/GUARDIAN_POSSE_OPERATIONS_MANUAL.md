@@ -2132,6 +2132,66 @@ approved-source **hosted-POSIX governed-job timing** for the exact recorded
 boundary and configuration. Do not label this native RTOS scheduling, WCET,
 hardware-clock attestation, continuous-service acceptance or certification.
 
+## WI-RTOS-05 — Observe existing telemetry without activating it
+
+**Status: READ-ONLY CHECK PREPARED / TARGET RESULTS PENDING / NOT_VERIFIED.**
+This is a staged acceptance check, not a claim that all RTOS telemetry is
+installed or accepted. Preserve the failed RTOS self-test evidence and its
+consumed execution approval. The idle RTOS worker is not a telemetry publisher.
+No part of this instruction retries that worker, opens SSH, enrolls a device,
+reads credentials, changes tailnet policy or activates a publisher.
+
+### Stage A — Existing Mac publisher public metadata
+
+**Host:** existing Apple Silicon MacBook, as the installation user, without sudo.
+Use an already installed Node 22 or newer. If unavailable, stop without
+installation, upgrade, relinking or service changes.
+
+The maintained check below reads only selected launchd metadata and the existing
+encoder/decoder's public enrollment request and public key. It makes at most
+four bounded unauthenticated loopback GETs: `/health` and `/status` for the two
+roles. Servers may log those GETs. It reads no Keychain entries, private keys,
+credential state, `.env` contents, journals or queue keys. It writes no files,
+opens no new listener and makes no hosted requests. Inherited Node preload,
+module-path and proxy settings are suppressed for this process only.
+
+Runtime discovery uses the existing owned Hub LaunchAgent's WorkingDirectory,
+not the new RTOS source review or an unsigned build. Port settings come from
+the owned LaunchAgent's literal role fields. Otherwise, 7340/7341 are explicitly
+unverified SDK default hints, not a scan or proof of actual configuration.
+Unresolved paths and absent public files stay unknown; do not clone, reinstall,
+rotate keys, search private files or guess a replacement runtime to obtain a pass.
+
+{{MAC_PUBLISHER_READONLY_BLOCK}}
+
+Return only the final JSON line. A 401/403 means authorization is required,
+not that a publisher is down; do not retrieve a token or bypass the guard.
+Public-file consistency and a matching reported node ID do not establish the
+running signer's identity or hosted owner binding. `accepted` mirror counters
+are reported acknowledgements, not independent retained-receipt verification.
+`productionReady` remains false for every result.
+
+### Stages B–F — Acceptance matrix and remaining boundaries
+
+| Gate | Read-only observation to establish | What this check does not authorize |
+|---|---|---|
+| B. Tailscale transport | Current Mac device identity/presence, exact receipt-reader TCP 22 grant, broader member grants and provider policy tests, inspected separately through the existing integration | Enrollment, policy edits, key creation, new collector, SSH session or a claim of live packet enforcement |
+| C. SSH access scope | Independently confirmed public host-key fingerprint and current receipt-only forced-command, exact file identity, source and expiry bindings; review sanitized metadata under separate scope | Using expired historical grants, installing keys, reading authorized-key contents wholesale, opening a session or using Tailscale SSH rules as proof of native OpenSSH restrictions |
+| D. Pi 1 and Pi 2 | Existing role, public signing identity, current source heartbeat/sequence and owner-bound receiver record for each Pi, using actual installed metadata locations and separately scoped reads | Guessing paths, tailnet enrollment, role changes, re-enrollment, active scans, remote commands or reading private agent configuration |
+| E. Receiver and freshness | Separately authenticated local/hosted readback, approved public-key/owner mapping, source event time, receiver time, at least two advancing signed events, sequence/ack correspondence and retained signature verification | Token collection, email-based identity joins, key rotation, replaying receipts, clearing queues or inferring freshness from an HTTP response alone |
+| F. Recovery and native qualification | Existing retained, independently reviewed evidence of rejection, duplicate/lost acknowledgement, disconnect/replay, queue limits, process restart and reboot behavior | Generating new events, disconnecting a host, stopping services, filling queues or rebooting equipment under read-only approval |
+
+Tailnet membership is not required for a Pi that legitimately publishes over
+the management LAN. A missing Pi in the tailnet device list is not proof it is
+offline. Public demo-key HMAC receipts cannot establish production signer
+authenticity. Local signing identity, hosted enrollment, receipt admission and
+RTOS native qualification remain separate gates.
+
+The overall verdict stays `NOT_VERIFIED` while any applicable gate is unknown.
+Recovery tests are not read-only and require separate approval. This document
+does not collect a hosted session token, inspect private configuration, open an
+SSH connection or grant another native RTOS execution attempt.
+
 ## WI-NUC-01 — Verify retained public credential bindings without creating keys
 
 **Host:** Mac Hub. **Authority:** local read-only credential inspection.

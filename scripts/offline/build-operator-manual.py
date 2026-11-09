@@ -14,12 +14,31 @@ PRESERVATION_PLAN = "docs/offline-edition/MAC_PRESERVATION_FIRST_INSTALLATION_PL
 APPS = "scripts/offline/check-full-hub-links.mjs"
 LOGO = "artifacts/guardian-qs/public/guardian-posse-logo.png"
 RTOS_APPROVAL = "scripts/offline/collect-gp-rtos-mac-approval.py"
+PUBLISHER_READONLY = "scripts/offline/mac-nucleus-publisher-readonly.cjs"
+PUBLISHER_RENDERER = "scripts/offline/render-mac-nucleus-publisher-readonly.cjs"
 OUT = ROOT / "generated-artifacts/guardian-posse-operator-manual"
 
 def approval_export_block():
     return ("```sh\n/usr/bin/python3 -I -S -B <<'GP_RTOS_APPROVAL_EXPORT'\n"
             + (ROOT / RTOS_APPROVAL).read_text()
             + "GP_RTOS_APPROVAL_EXPORT\n```")
+
+def publisher_readonly_block():
+    # Contract-tested against the existing standalone handoff renderer.
+    command = (
+        "/usr/bin/env -u NODE_OPTIONS -u NODE_PATH -u NODE_USE_ENV_PROXY "
+        "-u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy "
+        "node --input-type=commonjs <<'GP_MAC_PUBLISHER_READONLY'\n"
+        "const helper={exports:{}};\n(function(require,module,exports){\n"
+        + (ROOT / PUBLISHER_READONLY).read_text()
+        + "\n})(require,helper,helper.exports);\n"
+        "// Optional: specify the EXISTING runtime and actual ports here; never use a fresh build as identity custody.\n"
+        "const options={};\n"
+        "(async()=>{try{console.log(JSON.stringify(await helper.exports.collect(options)));}catch(e){\n"
+        'console.log(JSON.stringify({status:"STOPPED",reason:/^[A-Z][A-Z0-9_]{0,99}$/.test(e.code||"")?e.code:"UNVERIFIED",productionReady:false}));process.exitCode=1;}})();\n'
+        "GP_MAC_PUBLISHER_READONLY"
+    )
+    return "```sh\n" + command + "\n```"
 
 
 def assemble():
@@ -48,6 +67,7 @@ def assemble():
         "{{DAILY_OPERATIONS}}": daily,
         "{{HUB_APPLICATION_INVENTORY}}": inventory,
         "{{RTOS_APPROVAL_EXPORT_BLOCK}}": approval_export_block(),
+        "{{MAC_PUBLISHER_READONLY_BLOCK}}": publisher_readonly_block(),
         "{{MAC_PRESERVATION_PLAN}}": re.sub(
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 1, 6) + " " + m[2],
@@ -169,7 +189,8 @@ def build():
     markdown = assemble()
     body, toc = render(markdown)
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
-    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, APPS, LOGO, RTOS_APPROVAL, "scripts/offline/build-operator-manual.py"]
+    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, APPS, LOGO, RTOS_APPROVAL,
+              PUBLISHER_READONLY, PUBLISHER_RENDERER, "scripts/offline/build-operator-manual.py"]
     hashes = [(p, hashlib.sha256((ROOT / p).read_bytes()).hexdigest()) for p in inputs]
     links = "".join(
         f'<a class="level-{level}" href="#{anchor}">{html.escape(title)}</a>'

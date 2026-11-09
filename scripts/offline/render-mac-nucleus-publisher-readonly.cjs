@@ -4,7 +4,7 @@ const esc = text => String(text).replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 function build() {
   const source = fs.readFileSync(path.join(__dirname, "mac-nucleus-publisher-readonly.cjs"), "utf8");
-  const command = `node --input-type=commonjs <<'GP_MAC_PUBLISHER_READONLY'\n` +
+  const command = `/usr/bin/env -u NODE_OPTIONS -u NODE_PATH -u NODE_USE_ENV_PROXY -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy node --input-type=commonjs <<'GP_MAC_PUBLISHER_READONLY'\n` +
     `const helper={exports:{}};\n(function(require,module,exports){\n${source}\n})(require,helper,helper.exports);\n` +
     `// Optional: specify the EXISTING runtime and actual ports here; never use a fresh build as identity custody.\n` +
     `const options={};\n` +
@@ -24,7 +24,9 @@ button{padding:10px 18px;background:#60d8e5;border:0;border-radius:6px;cursor:po
 .warning{border-color:#c69436;color:#f4dba0}</style>
 <h1>Mac Nucleus publisher: read-only handoff check</h1>
 <p>Run in Terminal on the existing Apple Silicon Mac, as the installation user, without sudo, using Node 22 or newer.
-The compiled candidate, working installation, keys and state remain unchanged.</p>
+The compiled candidate, working installation, keys and state remain unchanged.
+If an existing Node 22+ runtime is unavailable, stop; do not install or upgrade tools for this check.
+The command suppresses inherited Node preload/module and proxy settings for this process only.</p>
 <section class="warning"><h2>What this can and cannot establish</h2>
 <p>This validates public enrollment files, reports public Ed25519 fingerprints and probes only the encoder/decoder
 loopback <code>/health</code> and <code>/status</code> routes. Node-ID correspondence is a reported identifier match, not signer-key proof.</p>
@@ -54,3 +56,9 @@ Do not enroll, enable mirroring, rotate keys, clear queues or restart services t
 <script>document.getElementById("copy").onclick=async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("status").textContent="Copied."}catch{e.focus();e.select();document.getElementById("status").textContent="Selected; use Copy."}};</script></html>`;
 }
 module.exports = { build, render };
+if (require.main === module) {
+  const destination = path.resolve(__dirname, "../../generated-artifacts/guardian-posse-operator-manual/Mac-Telemetry-ReadOnly-Check.html");
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  fs.writeFileSync(destination, render(), { mode: 0o600 });
+  console.log(path.relative(path.resolve(__dirname, "../.."), destination));
+}

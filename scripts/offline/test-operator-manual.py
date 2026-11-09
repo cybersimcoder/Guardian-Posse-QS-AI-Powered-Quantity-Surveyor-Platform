@@ -16,6 +16,23 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_telemetry_check_matches_existing_handoff_and_keeps_other_gates_unverified(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-nucleus-publisher-readonly.cjs').build().command)"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertEqual(manual.publisher_readonly_block(), "```sh\n" + expected + "\n```")
+        section = self.text.split(
+            "## WI-RTOS-05 — Observe existing telemetry without activating it", 1
+        )[1].split("## WI-NUC-01", 1)[0]
+        for phrase in ["TARGET RESULTS PENDING / NOT_VERIFIED", "without sudo",
+                       "401/403 means authorization is required", "at least two advancing signed events",
+                       "Recovery tests are not read-only", "does not collect a hosted session token",
+                       "B. Tailscale transport", "C. SSH access scope", "D. Pi 1 and Pi 2",
+                       "E. Receiver and freshness", "F. Recovery and native qualification"]:
+            self.assertIn(phrase, section)
+        self.assertIn(expected, section)
+
     def test_print_styles_keep_short_command_blocks_on_one_page(self):
         self.assertIn("@media print{pre{break-inside:avoid}}",
                       (HERE / "build-operator-manual.py").read_text())

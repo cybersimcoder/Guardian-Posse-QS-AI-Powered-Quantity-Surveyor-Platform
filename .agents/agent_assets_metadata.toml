@@ -3476,3 +3476,17 @@ mtime_ms = 1794237089949
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a5e98324-a59c-4131-8d1c-7b8f9b5744c2/4bf2aa16-63ae-4fb9-90c4-5d488917f54f"
 storage_version_token = "1794237124083678"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "rpQyiMEaAwQImtmaZSoFo"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Telemetry-ReadOnly-Check.html"
+type = "html"
+title = "Mac Telemetry — Read-Only Check"
+description = "Self-contained copyable command for the existing Mac publisher. Uses an existing Node 22+ runtime, public metadata and four bounded loopback GETs only. No SSH, private credentials, service changes or RTOS worker execution."
+logical_id = "526bc165-2598-4871-9776-f08b2568fff2"
+content_hash = "sha256:9d00023f9bce4a15c131ba43c347119559ec2842cbf57c45d22f7c0be7fc5072"
+size = 16260
+mtime_ms = 1794237893801
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/526bc165-2598-4871-9776-f08b2568fff2/d51cb834-4f86-42b8-9d6a-507759c3c93f"
+storage_version_token = "1794237994618376"
+content_type = "text/html"
