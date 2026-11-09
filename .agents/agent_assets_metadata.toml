@@ -3616,3 +3616,17 @@ mtime_ms = 1794257808006
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fd123fe3-b2c1-4a1a-8dbf-434f4bb06a3c/418b2939-fcd4-42dc-91cb-92d28308b79b"
 storage_version_token = "1794257841782409"
 content_type = "text/html"
+
+[[outputs]]
+id = "yYmxGrzm8XBxeBo5JqUia"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-LAUNCHER-EDIT-ONLY-Approved.html"
+type = "html"
+title = "Mac — LAUNCHER EDIT ONLY — approved"
+description = "One guarded command for the approved launcher edit. No restart requested. Use this file, not the preparation review or earlier backup handoff."
+logical_id = "0ad6e2d3-f3fc-4511-aebf-af9cff152dfd"
+content_hash = "sha256:858f620785a8c478b94319606bec0b101378877c1b9aca09552bb97a0c7e2cc6"
+size = 50747
+mtime_ms = 1794257883986
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0ad6e2d3-f3fc-4511-aebf-af9cff152dfd/8f2efd35-95fb-4249-9d9c-78b3afea76e8"
+storage_version_token = "1794257893278991"
+content_type = "text/html"
