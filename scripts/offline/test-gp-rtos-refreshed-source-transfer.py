@@ -26,9 +26,14 @@ case "$1" in
     [[ "$SCENARIO" != before_drift ]] || value=0000000000000000000000000000000000000000
     printf '%s\trefs/heads/master\n' "$value" ;;
   clone)
+    [[ "$*" == *"--depth 1 --no-checkout --single-branch --branch master"* ]] || exit 95
     [[ "$SCENARIO" != clone_failure ]] || exit 9
     dest="${@: -1}"
     mkdir -p "$dest/scripts/offline" "$dest/native/gp-rtos-harness/service"
+    if [[ "$SCENARIO" == clone_partial_failure ]]; then
+      printf '%s\n' retained > "$dest/partial-transfer"
+      exit 9
+    fi
     touch "$dest/scripts/offline/build-gp-rtos-mac-candidate.sh" \
       "$dest/scripts/offline/gp-rtos-build-self-test.py" \
       "$dest/native/gp-rtos-harness/service/gp_rtos_service.c"
@@ -94,7 +99,7 @@ class RefreshedSourceTransferTests(unittest.TestCase):
             self.assertIs(self.record[key], False)
         consent = self.record["sourceStagingConsent"]
         self.assertTrue(self.record["sourceStagingApproved"])
-        self.assertEqual(consent["status"], "OPERATOR_AUTHORIZED_NOT_EXECUTED")
+        self.assertEqual(consent["status"], "OPERATOR_AUTHORIZED_ATTEMPT_FAILED")
         self.assertEqual(consent["approvedCommit"], self.record["candidateCommit"])
         self.assertEqual(consent["destinationUnderHome"], self.record["proposedDestinationUnderHome"])
         self.assertFalse(consent["toolProvisioningApproved"])
@@ -105,6 +110,21 @@ class RefreshedSourceTransferTests(unittest.TestCase):
         self.assertIn('pin="' + self.record["candidateCommit"] + '"', self.block)
         self.assertIn('native_tree="' + self.record["nativeTreeSha"] + '"', self.block)
         self.assertIn('-c core.hooksPath=/dev/null -c core.fsmonitor=false', self.block)
+        self.assertIn('-c http.version=HTTP/1.1', self.block)
+        self.assertIn('clone --depth 1 --no-checkout --single-branch --branch master', self.block)
+        retry = self.record["sourceStagingRetryConsent"]
+        self.assertEqual(retry["status"], "OPERATOR_AUTHORIZED_NOT_EXECUTED")
+        self.assertEqual(retry["maximumAttempts"], 1)
+        self.assertEqual(retry["approvedCommit"], self.record["candidateCommit"])
+        self.assertEqual(retry["destinationUnderHome"], consent["destinationUnderHome"])
+        for key in ["automaticRetries", "cleanupAuthorized", "toolProvisioningApproved",
+                    "runtimeAuthorityGranted"]:
+            self.assertIs(retry[key], False)
+        self.assertTrue(retry["verificationGatesUnchanged"])
+        attempt = self.record["reportedSourceStagingAttempt"]
+        self.assertEqual(attempt["sourcePinVerification"], "NOT_REACHED")
+        self.assertEqual(attempt["sourceStagedVerification"], "NOT_REACHED")
+        self.assertEqual(attempt["subsequentFolderCheck"], "DESTINATION_ABSENT")
         self.assertIn('-c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false', self.block)
         self.assertNotRegex(self.block, r"\b(?:make|codesign|sudo|chmod)\b|--once|--stage|--activate")
         self.assertNotIn("build-gp-rtos-mac-candidate.sh --", self.block)
@@ -115,7 +135,7 @@ class RefreshedSourceTransferTests(unittest.TestCase):
 
     def test_fail_closed_transfer_with_fixture_git(self):
         scenarios = [
-            "success", "occupied", "symlink", "before_drift", "clone_failure",
+            "success", "occupied", "symlink", "before_drift", "clone_failure", "clone_partial_failure",
             "during_drift", "checkout_failure", "head_mismatch", "tree_mismatch",
             "missing_builder", "missing_supervisor", "supervisor_blob_mismatch",
             "symlink_verifier", "blob_mismatch", "verifier_failure",
@@ -152,6 +172,14 @@ class RefreshedSourceTransferTests(unittest.TestCase):
                 else:
                     self.assertNotEqual(result.returncode, 0, result.stdout)
                     self.assertNotIn("REFRESHED_SOURCE_ONLY_STAGED_VERIFIED", result.stdout)
+                    self.assertNotIn("SOURCE_PIN_VERIFIED", result.stdout)
+                calls = (home / "git-calls").read_text().splitlines() if (home / "git-calls").exists() else []
+                self.assertLessEqual(calls.count("clone"), 1)
+                if scenario in ("clone_failure", "clone_partial_failure"):
+                    self.assertIn("source download failed; no automatic retry", result.stderr)
+                    self.assertNotIn("checkout", calls)
+                if scenario == "clone_partial_failure":
+                    self.assertEqual((destination / "partial-transfer").read_text(), "retained\n")
                 if scenario not in ("success", "verifier_failure"):
                     self.assertFalse((home / "verifier-calls").exists())
                 if scenario == "occupied":

@@ -137,7 +137,7 @@
     "targetScope": "Apple Silicon Mac Hub plus existing Sovereign Pi 1 and pentesting Pi 2; hosted POSIX RTOS only",
     "sourceStagingApproved": true,
     "sourceStagingConsent": {
-      "status": "OPERATOR_AUTHORIZED_NOT_EXECUTED",
+      "status": "OPERATOR_AUTHORIZED_ATTEMPT_FAILED",
       "basis": "explicit-operator-chat-consent-not-a-signed-runtime-ticket",
       "target": "existing MacBook; operator-run local Terminal",
       "approvedCommit": "cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873",
@@ -147,6 +147,33 @@
       "liveMasterDriftAction": "STOP_WITHOUT_SUBSTITUTING_ANOTHER_COMMIT",
       "toolProvisioningApproved": false,
       "runtimeAuthorityGranted": false
+    },
+    "reportedSourceStagingAttempt": {
+      "basis": "operator-returned-terminal-output-not-independent-attestation",
+      "status": "CLONE_FAILED_CONNECTION_RESET",
+      "reportedErrors": [
+        "RPC failed; curl 56 Recv failure: Connection reset by peer",
+        "fatal: early EOF",
+        "fatal: fetch-pack: invalid index-pack output"
+      ],
+      "sourcePinVerification": "NOT_REACHED",
+      "sourceStagedVerification": "NOT_REACHED",
+      "subsequentFolderCheck": "DESTINATION_ABSENT",
+      "cleanupAuthorized": false
+    },
+    "sourceStagingRetryConsent": {
+      "status": "OPERATOR_AUTHORIZED_NOT_EXECUTED",
+      "basis": "explicit-operator-chat-consent-not-a-signed-runtime-ticket",
+      "maximumAttempts": 1,
+      "approvedCommit": "cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873",
+      "destinationUnderHome": "GP-RTOS-Native-Source-Review-cc2ccfaf92db",
+      "historyDepth": 1,
+      "httpVersionCommandLocal": "HTTP/1.1",
+      "automaticRetries": false,
+      "cleanupAuthorized": false,
+      "toolProvisioningApproved": false,
+      "runtimeAuthorityGranted": false,
+      "verificationGatesUnchanged": true
     },
     "buildApproved": false,
     "workerExecutionApproved": false,

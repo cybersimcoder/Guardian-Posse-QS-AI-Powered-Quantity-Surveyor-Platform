@@ -916,8 +916,10 @@ unbounded and non-retained behavior described by the historical
 historical execution. Native Mac supervision and recovery are still unwitnessed.
 
 **Do not run the following command until source-only staging is explicitly
-approved.** It would download a new full Git checkout using existing GitHub
-access, which may be large. It does not update an old folder, install tools,
+approved.** It would download a new complete source checkout with depth-one
+history using existing GitHub access; source files may still be large. HTTP/1.1
+is selected for these Git commands only, not saved in Git configuration.
+It does not update an old folder, install tools,
 build, run a worker, sign, enroll, install services or read bridge credentials.
 It runs only the hash-checked source-provenance helper. Hooks and filesystem
 monitor hooks are disabled; LFS smudge/process filters are disabled so managed
@@ -937,6 +939,7 @@ destination="$HOME/GP-RTOS-Native-Source-Review-cc2ccfaf92db"
 stop() { printf 'STOP: %s; preserve all existing and partial folders.\n' "$1" >&2; exit 1; }
 source_git() {
   /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+    -c http.version=HTTP/1.1 \
     -c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false "$@"
 }
 [[ "$destination" = /* && ! -e "$destination" && ! -L "$destination" ]] ||
@@ -944,7 +947,8 @@ source_git() {
 tip="$(source_git ls-remote --exit-code "$repository" refs/heads/master |
   /usr/bin/awk '$2 == "refs/heads/master" {print $1}')"
 [[ "$tip" = "$pin" ]] || stop "master changed; do not substitute its tip"
-source_git clone --no-checkout --single-branch --branch master "$repository" "$destination"
+source_git clone --depth 1 --no-checkout --single-branch --branch master "$repository" "$destination" ||
+  stop "source download failed; no automatic retry"
 [[ "$(source_git -C "$destination" rev-parse refs/remotes/origin/master)" = "$pin" ]] ||
   stop "master changed during transfer"
 source_git -C "$destination" checkout --detach "$pin"
@@ -981,6 +985,14 @@ local source checks, not publisher signatures or native acceptance. If master
 has changed, stop for review rather than replacing the pin. Any error preserves
 the failed stage; do not delete, reset, clean, reuse or automatically retry it.
 Successful transfer does not authorize the builder or its unsigned self-test.
+
+The operator reported a connection reset and early EOF during the original
+full-history clone, before either success marker. A subsequent read-only check
+reported `DESTINATION_ABSENT`; this is operator-reported state, not independent
+Mac attestation. The operator separately approved one source-only retry using
+the depth-one, command-local HTTP/1.1 procedure above. No further retry is
+authorized by that consent. Recheck destination absence and live master on
+execution; never remove or reuse a destination that appears in the meantime.
 
 #### Canonically admitted self-test safeguards — not installed on the Mac
 
