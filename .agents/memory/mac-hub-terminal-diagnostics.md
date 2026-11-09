@@ -310,3 +310,7 @@ Those errors were not database query results.
 If it does not, keep local receiver readback NOT_VERIFIED and establish a safe
 connection method separately. Under a no-credential-read scope, do not silently
 fall back to environment files, password files or service profiles.
+If returned output still contains zsh errors after the operator selected a
+query window, trust the output over that selection. Do not resend SQL; switch
+to a Terminal-safe, metadata-only client check and require confirmed connection
+details before attempting a database query.
