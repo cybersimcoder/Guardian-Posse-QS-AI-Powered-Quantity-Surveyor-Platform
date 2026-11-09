@@ -16,6 +16,16 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_outage_reboot_qualification_stays_synthetic_and_keeps_native_authority_closed(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-resilience-qualification.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["PREPARED, NATIVE NOT RUN", "Current authority: keep Hub running",
+                       "no stale-lock remover", "NOT_QUALIFIED", "not Mac reboot, Keychain"]:
+            self.assertIn(phrase, expected)
+
     def test_controlled_restart_preparation_is_canonical_but_never_grants_downtime(self):
         expected = subprocess.run(
             ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-restart-procedure.cjs').instructions())"],

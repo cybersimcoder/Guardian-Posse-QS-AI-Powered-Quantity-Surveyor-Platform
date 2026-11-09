@@ -83,3 +83,16 @@ process identities. A current status response cannot supply the missing history.
 **How to apply:** Report current mirror configuration separately from restart
 history and retained delivery evidence. Keep the latter unknown until separately
 witnessed; never clear writer locks to turn an observation into a passing gate.
+
+Persisted mirror bytes alone do not establish unattended reboot recovery.
+An abrupt publisher exit can leave its exclusive writer lock intact, so a new
+publisher correctly refuses even when its identity and journal are unchanged.
+
+**Why:** Isolated fresh-process qualification demonstrated preserved pending
+events and keys alongside this deliberate lock refusal. Calling that a passed
+reboot test would hide an availability limitation.
+
+**How to apply:** Keep orderly shutdown, process reopen, OS reboot and abrupt
+shutdown as separate qualification scopes. Any future stale-lock recovery must
+verify boot/process identity, role/destination binding and writer absence under
+separate authority; never remove a lock based only on a missing PID.

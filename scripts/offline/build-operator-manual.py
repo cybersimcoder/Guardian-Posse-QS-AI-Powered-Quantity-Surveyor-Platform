@@ -210,6 +210,7 @@ def build():
               "scripts/offline/mac-telemetry-postedit-readonly.cjs",
               "scripts/offline/render-mac-telemetry-postedit-readonly.cjs",
               "scripts/offline/render-mac-telemetry-restart-procedure.cjs",
+              "scripts/offline/render-mac-telemetry-resilience-qualification.cjs",
               "scripts/offline/repair-mac-listener-parser.cjs",
               "scripts/offline/render-mac-listener-parser-repair.cjs",
               "scripts/offline/render-mac-telemetry-setup.cjs",

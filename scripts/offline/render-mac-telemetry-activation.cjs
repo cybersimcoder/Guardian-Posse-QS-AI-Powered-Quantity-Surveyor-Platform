@@ -123,6 +123,8 @@ and recovery baseline are verified.
 
 ${require("./render-mac-telemetry-restart-procedure.cjs").instructions()}
 
+${require("./render-mac-telemetry-resilience-qualification.cjs").instructions()}
+
 #### E. Verify actual delivery — configuration is not acceptance
 
 Check local API/codec health and inspect both private mirror statuses. Witness

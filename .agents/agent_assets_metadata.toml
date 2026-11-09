@@ -3658,3 +3658,17 @@ mtime_ms = 1794259260406
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ac1e27bb-8b73-4611-a50f-e9e4449b071a/3905ff99-e9f0-4388-8ec5-0b7b3bfade04"
 storage_version_token = "1794259307052486"
 content_type = "text/html"
+
+[[outputs]]
+id = "-SbZnixzLIG1C5mPqoUnf"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Outage-Reboot-Qualification-REVIEW-ONLY.html"
+type = "html"
+title = "Mac outage and reboot qualification — review only"
+description = "Isolated test coverage, physical-test checklist and known recovery limits. No runnable outage/reboot command; keep the Mac Hub running."
+logical_id = "6a98886a-ece0-41e2-a457-6e1f12cb6fa3"
+content_hash = "sha256:77e96c3007b235da973e7fda3e0df6e5c5f574ead89acf708f02b851fe5c3f95"
+size = 9782
+mtime_ms = 1794260902090
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6a98886a-ece0-41e2-a457-6e1f12cb6fa3/ae052545-fd2e-41c6-bc8c-8bc852d5457d"
+storage_version_token = "1794260961096203"
+content_type = "text/html"
