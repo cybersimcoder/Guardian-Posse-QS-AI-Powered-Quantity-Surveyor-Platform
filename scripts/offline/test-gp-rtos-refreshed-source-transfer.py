@@ -93,10 +93,22 @@ class RefreshedSourceTransferTests(unittest.TestCase):
         )[1]
 
     def test_source_consent_does_not_grant_native_execution_authority(self):
-        for key in ["buildApproved", "workerExecutionApproved",
-                    "signingApproved", "installationApproved", "enrollmentApproved",
+        for key in ["signingApproved", "installationApproved", "enrollmentApproved",
                     "productionReady", "sourceTransferredByReview", "existingMacCheckoutsModified"]:
             self.assertIs(self.record[key], False)
+        self.assertTrue(self.record["buildApproved"])
+        self.assertTrue(self.record["workerExecutionApproved"])
+        build_consent = self.record["nativeBuildConsent"]
+        self.assertEqual(build_consent["status"], "OPERATOR_AUTHORIZED_NOT_EXECUTED")
+        self.assertEqual(build_consent["approvedCommit"], self.record["candidateCommit"])
+        self.assertEqual(build_consent["maximumBuildAttempts"], 1)
+        self.assertEqual(build_consent["maximumWorkerSelfTests"], 1)
+        self.assertEqual(build_consent["workerMode"], "--once")
+        for key in ["nativeExecutionReported", "automaticRetries", "serviceStartupApproved",
+                    "signingApproved", "packagingApproved", "installationApproved",
+                    "enrollmentApproved", "productionActivationApproved", "permissionChangesApproved",
+                    "toolProvisioningApproved", "workingHubOrPiChangesApproved"]:
+            self.assertIs(build_consent[key], False)
         consent = self.record["sourceStagingConsent"]
         self.assertTrue(self.record["sourceStagingApproved"])
         self.assertEqual(consent["status"], "OPERATOR_AUTHORIZED_ATTEMPT_FAILED")

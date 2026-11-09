@@ -1196,6 +1196,114 @@ build remain untested. These operator-reported observations are retained under
 `reportedToolUsability`; no compilation, worker execution, signing, enrollment
 or installation was performed by this check.
 
+#### Approved one-attempt native build and supervised self-test
+
+The operator separately approved exactly one local build and one unsigned
+`--once` self-test for the staged canonical pin, using the two exact destinations
+below. This is explicit operator consent, not a signed runtime ticket or
+production acceptance. Destination absence is not yet observed: check it at
+execution and stop if either destination exists. No reuse, cleanup, substituted
+destination, permission repair, provisioning or retry is authorized.
+
+Run the following block once on the MacBook. It checks source, pinned file
+bytes and source/output ancestor POSIX metadata before invoking the hash-checked
+canonical builder. Child processes receive a minimal environment, with Git
+hooks, filesystem monitoring and LFS filters disabled. No network fetch occurs.
+The builder compiles in its own temporary workspace and removes only that
+workspace. It retains the separate self-test evidence on failure; compiler
+failure can occur before that evidence exists. A 10-second worker deadline
+does not bound compilation or establish sandbox containment. No additional
+worker run, signing, packaging, service startup, installation, enrollment or
+working Hub/Pi change is approved.
+
+```sh
+/usr/bin/python3 -I -S -B <<'GP_RTOS_APPROVED_BUILD_ONCE'
+import os, platform, stat, subprocess, sys
+from pathlib import Path
+
+def stop(message):
+    raise SystemExit("STOP: " + message + "; preserve all existing outputs; do not retry.")
+
+if platform.system() != "Darwin" or platform.machine() != "arm64":
+    stop("intended ARM64 macOS host not observed")
+home = Path.home()
+root = home / "GP-RTOS-Native-Source-Review-cc2ccfaf92db"
+pin = "cc2ccfaf92dbdac5bbeab8ca03c6c30cec03c873"
+output = home / "Library/Application Support/GuardianPosse/GP_RTOS/builds/cc2ccfaf92db-supervised-01"
+evidence = Path(str(output) + ".self-test")
+env = {"HOME": str(home), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+       "LC_ALL": "C", "TMPDIR": "/tmp/", "GIT_NO_REPLACE_OBJECTS": "1",
+       "GIT_OPTIONAL_LOCKS": "0", "GIT_CONFIG_COUNT": "5"}
+for index, (key, value) in enumerate([
+    ("core.hooksPath", "/dev/null"), ("core.fsmonitor", "false"),
+    ("filter.lfs.process", ""), ("filter.lfs.smudge", ""), ("filter.lfs.required", "false")
+]):
+    env["GIT_CONFIG_KEY_" + str(index)] = key
+    env["GIT_CONFIG_VALUE_" + str(index)] = value
+if os.path.lexists(output) or os.path.lexists(evidence):
+    stop("approved candidate or evidence destination is occupied")
+for target in (root, output.parent):
+    for directory in list(reversed(target.parents)) + [target]:
+        try:
+            info = directory.lstat()
+        except OSError:
+            stop("source or build-parent metadata unavailable")
+        if not stat.S_ISDIR(info.st_mode) or info.st_mode & 0o022 or info.st_uid not in (0, os.getuid()):
+            stop("source or build-parent ancestor is redirected, writable by others, or has an unexpected owner")
+if not os.access(output.parent, os.W_OK | os.X_OK):
+    stop("build-parent write/search access unavailable")
+
+def git(*args):
+    try:
+        result = subprocess.run(["/usr/bin/git", "-C", str(root), *args],
+                                cwd="/", env=env, stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True, timeout=10, check=True)
+    except (OSError, subprocess.SubprocessError):
+        stop("source inspection failed")
+    return result.stdout.strip()
+
+if git("rev-parse", "--show-toplevel") != str(root) or git("rev-parse", "--verify", "HEAD") != pin:
+    stop("checkout root or source commit mismatch")
+if git("rev-parse", "HEAD:native") != "aa9734f371ea1cdd4b05ddb5f13bde5d35ca2e59":
+    stop("native source tree mismatch")
+if any(row.startswith("S ") or (len(row) > 1 and row[0].islower() and row[1] == " ")
+       for row in git("ls-files", "-v").splitlines()):
+    stop("index flags can hide source changes")
+if git("status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"):
+    stop("source modified or contains untracked files")
+for item, expected in [
+    ("scripts/offline/build-gp-rtos-mac-candidate.sh", "280ddbd983fe22bd64a4ba3f1dd99f60480f3a55"),
+    ("scripts/offline/gp-rtos-build-self-test.py", "ca51fb6d815bc802cb510de50e71f34f87f18ccd"),
+    ("scripts/offline/verify-mac-hub-source-pin.sh", "042fd18b6c7b658ae4c01c218a0034c35aceba2d"),
+    ("native/gp-rtos-harness/service/gp_rtos_service.c", "3890aa5d45c29e31dda3bc8156d7c14864108d0a")
+]:
+    file = root / item
+    if file.is_symlink() or not file.is_file() or git("hash-object", "--no-filters", str(file)) != expected:
+        stop("required reviewed file missing, redirected or changed")
+print("APPROVED_BUILD_PREFLIGHT_OBSERVED:", pin, flush=True)
+print("SELF_TEST_EVIDENCE:", str(evidence), flush=True)
+try:
+    result = subprocess.run(["/bin/bash", str(root / "scripts/offline/build-gp-rtos-mac-candidate.sh"),
+                             "--expected-commit", pin, "--output", str(output)],
+                            cwd="/", env=env, stdin=subprocess.DEVNULL, check=False)
+except OSError:
+    stop("could not start the approved builder")
+if result.returncode != 0:
+    stop("approved build or bounded self-test failed")
+print("CANDIDATE_MANIFEST:", flush=True)
+print((output / "candidate-manifest.txt").read_text(), flush=True)
+print("SELF_TEST_RESULT:", flush=True)
+print((evidence / "result.json").read_text(), flush=True)
+print("APPROVED_NATIVE_BUILD_ONCE_COMPLETED_NOT_READY", flush=True)
+print("SIGNING_PACKAGING_SERVICES_ENROLLMENT_INSTALLATION: NOT_PERFORMED", flush=True)
+GP_RTOS_APPROVED_BUILD_ONCE
+```
+
+Return the printed candidate manifest and self-test result, or the first failure.
+The wrapper's completion marker is not publisher signing, native timing
+acceptance, independently attested execution or production readiness. Do not
+start the candidate as a service, rerun the command or remove retained evidence.
+
 #### Canonically admitted self-test safeguards — not installed on the Mac
 
 The canonical builder now calls the standard-library-only
@@ -1249,7 +1357,8 @@ already exist; no tool installation or execution is authorized by these notes.
 The new supervisor and builder integration tests are included in the existing
 native source regression gate. Canonical source admission is observed;
 physical source staging was separately authorized and operator-reported
-verified. Build and self-test execution remain unapproved.
+verified. One build and one bounded self-test are separately operator-approved
+at the exact destinations above, but execution has not yet been reported.
 
 #### Production acceptance — Mac Hub and existing Pis
 
@@ -1282,7 +1391,7 @@ disposable Apple signature cannot substitute for any target gate.
 - [x] New source stage separately approved and exact commit operator-reported verified on Mac.
 - [x] SDK/compiler queries and private destination parents operator-reported observed.
 - [ ] New output path unoccupied; existing Hub and failed reviews preserved.
-- [ ] Compilation and the single unsigned self-test explicitly approved.
+- [x] One compilation and single unsigned self-test explicitly operator-approved at exact destinations.
 - [ ] Fresh Mach-O ARM64 worker, original manifest and actual self-test observed.
 - [ ] Signing/release evidence reviewed separately; NOT_READY remains explicit.
 

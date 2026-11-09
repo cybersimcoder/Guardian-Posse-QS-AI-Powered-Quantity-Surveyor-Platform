@@ -60,10 +60,10 @@ class OperatorManualTests(unittest.TestCase):
         ]:
             self.assertIn(phrase, section)
         self.assertEqual(len(re.findall(r"^\d\. \*\*", section, re.M)), 6)
-        self.assertEqual(section.count("- [ ]"), 5)
-        self.assertEqual(section.count("- [x]"), 2)
+        self.assertEqual(section.count("- [ ]"), 4)
+        self.assertEqual(section.count("- [x]"), 3)
         for item in [
-            "- [ ] Compilation and the single unsigned self-test explicitly approved.",
+            "- [x] One compilation and single unsigned self-test explicitly operator-approved at exact destinations.",
             "- [ ] Fresh Mach-O ARM64 worker, original manifest and actual self-test observed.",
             "- [ ] Signing/release evidence reviewed separately; NOT_READY remains explicit.",
         ]:
@@ -113,7 +113,8 @@ class OperatorManualTests(unittest.TestCase):
                        "incomplete attempt", "termination to remain UNKNOWN",
                        "exactly the executable plus its separate",
                         "physical source staging was separately authorized and operator-reported",
-                        "Build and self-test execution remain unapproved"]:
+                        "One build and one bounded self-test are separately operator-approved",
+                        "execution has not yet been reported"]:
             self.assertIn(phrase, section)
         current = record["currentCanonicalCandidate"]
         self.assertTrue(safeguards["historicalPreparationOnly"])
@@ -121,8 +122,10 @@ class OperatorManualTests(unittest.TestCase):
         self.assertTrue(current["sourceStagingApproved"])
         self.assertEqual(current["sourceStagingConsent"]["approvedCommit"], current["candidateCommit"])
         self.assertFalse(current["sourceStagingConsent"]["runtimeAuthorityGranted"])
-        for key in ["buildApproved", "workerExecutionApproved",
-                    "signingApproved", "installationApproved", "enrollmentApproved",
+        self.assertTrue(current["buildApproved"])
+        self.assertTrue(current["workerExecutionApproved"])
+        self.assertFalse(current["nativeBuildConsent"]["nativeExecutionReported"])
+        for key in ["signingApproved", "installationApproved", "enrollmentApproved",
                     "productionReady", "sourceTransferredByReview"]:
             self.assertIs(current[key], False)
         self.assertEqual(current["candidateCommit"], current["mergeEvidence"]["mergeCommit"])
