@@ -460,6 +460,7 @@ if ! diff \
 fi
 echo "sync-check: verify_manifest chain identical in usb-update-watcher.sh and test-usb-tamper-rejection.sh — OK"
 
+python3 scripts/test-post-merge-pi-builds.py
 pnpm install --frozen-lockfile
 pnpm --filter db push-force
 # Rebuild the committed API dist after every merge. Dependency or source changes
@@ -470,6 +471,11 @@ pnpm --filter db push-force
 pnpm --filter @workspace/api-server run build
 pnpm --filter @workspace/guardianposse-grid run gen:oscal
 pnpm --filter @workspace/guardianposse-grid run gen:whitepaper-pdf
+# The Pi archive packages both SPAs and refuses stale/missing builds. Rebuild
+# after generated Grid exports, at the same bases used by the Pi installer.
+# These are workspace build outputs, not installation or activation on a Pi.
+BASE_PATH=/ pnpm --filter @workspace/guardian-qs run build
+BASE_PATH=/guardianposse-grid/ PORT=8081 pnpm --filter @workspace/guardianposse-grid run build
 # The API rebuild changes delivered bytes. Refresh the unsigned development
 # inventory before its drift guard; this is not signing or release acceptance.
 # These runtime-read manifests are excluded from the API input digest to avoid
@@ -532,9 +538,9 @@ echo "sync-check: Nucleus bind-address guard passed — OK"
 bash scripts/test-drawings-status.sh
 echo "sync-check: drawings status check patterns verified — OK"
 
-# Pi bundle freshness — dist is newer than the source route file (static mtime check only)
+# Pi bundle freshness — API input graph, delivered inventory and authenticated archive HEAD.
 bash scripts/check-pi-bundle-freshness.sh
-echo "freshness: Pi bundle dist is newer than source — OK"
+echo "freshness: Pi bundle production inputs, inventory and endpoint checks completed — OK"
 
 # USB tamper rejection — corrupted/missing-receipt USB bundles are blocked before extraction
 bash scripts/offline/test-usb-tamper-rejection.sh
