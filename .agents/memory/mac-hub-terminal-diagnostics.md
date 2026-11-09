@@ -314,3 +314,17 @@ If returned output still contains zsh errors after the operator selected a
 query window, trust the output over that selection. Do not resend SQL; switch
 to a Terminal-safe, metadata-only client check and require confirmed connection
 details before attempting a database query.
+
+Use a one-phase command extract for the current Mac operation; do not rely on
+the operator finding the right command in a multi-phase procedure. Keep the full
+canonical manual, but omit completed repair commands from the next read-only
+handoff, use a distinct filename, and show its command marker and output schema.
+
+**Why:** Native handoff output showed the completed repair command being rerun
+instead of the requested read-only preflight even after marker instructions.
+A harmless no-change result from the wrong phase is not new preflight evidence.
+
+**How to apply:** Share only the current phase's focused file with one copy
+button; test that its copied command matches the maintained helper and contains
+no competing phase's command. Explain mismatched results without treating them
+as acceptance or asking for a restart.

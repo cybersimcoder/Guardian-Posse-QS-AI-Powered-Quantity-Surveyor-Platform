@@ -31,6 +31,9 @@ Preparation approval does not authorize Mac file edits, shutdown, restart or RTO
 
 #### A. Read-only rehearsal — safe before a maintenance window
 
+The Mac-READ-ONLY-Preflight-After-Repair.html one-step extract contains only this
+read-only command, with no repair command or other phase's copy instructions.
+
 Run the complete command below in Mac Terminal, without sudo. It checks the
 exact observed installed launcher, computes a one-line candidate in memory,
 rechecks public mirror bindings and private journal metadata, and verifies all
@@ -154,10 +157,31 @@ function render() {
 <pre>${esc(instructions())}</pre>
 <script>document.getElementById("copy").onclick=async()=>{const e=document.getElementById("command");try{await navigator.clipboard.writeText(e.value);document.getElementById("copied").textContent=" Copied"}catch{e.focus();e.select();document.getElementById("copied").textContent=" Selected; use Copy"}};</script></html>`;
 }
-module.exports = { build, instructions, render };
+function renderReadOnly() {
+  const { command } = build();
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac — READ-ONLY preflight AFTER repair</title>
+<style>body{max-width:1000px;margin:32px auto;padding:0 20px;font:16px/1.6 system-ui;color:#17324d}h1{line-height:1.2}textarea{width:100%;height:300px;box-sizing:border-box;font:12px/1.5 monospace}button{padding:14px 20px;background:#17324d;color:white;border:0;font:inherit}.notice{padding:16px;border:2px solid #28734d}code{overflow-wrap:anywhere}#copied{display:block;margin:10px 0;font-weight:600}</style>
+<h1>READ-ONLY preflight<br>AFTER the completed parser repair</h1>
+<p>GP-OPS-001 · WI-RTOS-06 · one-step extract. The repair is complete; do not repeat it.</p>
+<p class="notice">This file contains ONE read-only command. No source writes, backup creation, Keychain access, journal-content reads, service restart or activation.</p>
+<ol><li>Click the button below.</li><li>Paste the complete command into <strong>Mac Terminal</strong>, without sudo.</li><li>Run it once and share the final JSON.</li></ol>
+<p>The first line must contain <code>GP_MAC_ACTIVATION_PREFLIGHT</code>.</p>
+<button id="copy">Copy READ-ONLY preflight</button><span id="copied" role="status">Copy this step only.</span>
+<textarea id="command" readonly aria-label="One read-only Mac activation preflight command">${esc(command)}</textarea>
+<p>Expected output schema: <code>gp.mac.telemetry.activation-preflight.v1</code>.
+If the output has a parser-repair schema, a different command was run.</p>
+<p>Any blocker means stop and report it. A clean result is NOT restart or activation permission.
+Keep the verified recovery copy and all journals unchanged.</p>
+<script>document.getElementById("copy").onclick=async()=>{const e=document.getElementById("command"),s=document.getElementById("copied");if(!e.value.split("\\n")[0].includes("GP_MAC_ACTIVATION_PREFLIGHT")){s.textContent="Command marker mismatch. Do not run.";return}try{await navigator.clipboard.writeText(e.value);s.textContent="Copied READ-ONLY preflight — GP_MAC_ACTIVATION_PREFLIGHT"}catch{e.focus();e.select();s.textContent="READ-ONLY command selected. Press Command-C, then paste into Mac Terminal."}};</script></html>`;
+}
+module.exports = { build, instructions, render, renderReadOnly };
 if (require.main === module) {
   const destination = path.resolve(__dirname, "../../generated-artifacts/guardian-posse-operator-manual/Mac-Telemetry-Activation-Recovery.html");
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   fs.writeFileSync(destination, render(), { mode: 0o600 });
   console.log(path.relative(path.resolve(__dirname, "../.."), destination));
+  const readOnlyDestination = path.join(path.dirname(destination), "Mac-READ-ONLY-Preflight-After-Repair.html");
+  fs.writeFileSync(readOnlyDestination, renderReadOnly(), { mode: 0o600 });
+  console.log(path.relative(path.resolve(__dirname, "../.."), readOnlyDestination));
 }

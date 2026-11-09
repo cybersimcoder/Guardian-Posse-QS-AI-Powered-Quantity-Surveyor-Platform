@@ -124,6 +124,19 @@ test("packaged command refuses a non-Mac host without side effects", () => {
   assert.ok(renderer.instructions().includes(command));
   assert.ok(renderer.render().includes("Copy read-only activation preflight"));
 });
+test("after-repair one-step handoff contains the exact read-only command and no repair command", () => {
+  const renderer = require("./render-mac-telemetry-activation.cjs");
+  const html = renderer.renderReadOnly(), command = renderer.build().command;
+  assert.equal((html.match(/<button\b/g) || []).length, 1);
+  assert.equal((html.match(/<textarea\b/g) || []).length, 1);
+  assert.ok(html.includes("Copy READ-ONLY preflight"));
+  assert.ok(html.includes("gp.mac.telemetry.activation-preflight.v1"));
+  assert.ok(!html.includes("GP_MAC_LISTENER_PARSER_REPAIR"));
+  assert.ok(!html.includes("repair.exports.repair"));
+  const encoded = command.replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  assert.equal(html.match(/<textarea[^>]*>([\s\S]*?)<\/textarea>/)[1], encoded);
+});
 test("delivered stdin loader succeeds with simulated native reads and status without writes or private output", () => fixture(async f => {
   const vm = require("node:vm"), renderer = require("./render-mac-telemetry-activation.cjs");
   const command = renderer.build().command;

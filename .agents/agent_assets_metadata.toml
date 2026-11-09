@@ -3574,3 +3574,17 @@ mtime_ms = 1794253809353
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/27a5b2c2-435d-4b9c-9fc9-0e7b1bb5b268/b8d27d6e-5e47-42d9-87fd-8c5f14309837"
 storage_version_token = "1794253930374801"
 content_type = "text/html"
+
+[[outputs]]
+id = "hHKOBx4OVOncHsYfbJkJN"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-READ-ONLY-Preflight-After-Repair.html"
+type = "html"
+title = "READ-ONLY preflight — this step only"
+description = "Open this new file, not a previous repair guide. It contains one copy button and only the read-only activation preflight command. No repair command, source writes or service restart."
+logical_id = "8873a41a-9924-4d6b-929f-5f697c10afe1"
+content_hash = "sha256:16e9ddc40f62d35ceb6c9e74171be907fcfe5a029e35677d649eb6c403d74989"
+size = 34905
+mtime_ms = 1794254314838
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8873a41a-9924-4d6b-929f-5f697c10afe1/82dc303c-df33-4c37-826a-22eb5825afc5"
+storage_version_token = "1794254354350210"
+content_type = "text/html"
