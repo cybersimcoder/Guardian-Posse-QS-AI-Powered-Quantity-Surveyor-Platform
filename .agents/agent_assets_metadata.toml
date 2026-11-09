@@ -3448,3 +3448,17 @@ mtime_ms = 1794106729027
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b290650c-4d51-4306-985b-606a82003f0c/7d960664-e6ca-46fe-bc55-c81130b60872"
 storage_version_token = "1794106774260095"
 content_type = "text/html"
+
+[[outputs]]
+id = "uV2cP2utsL-Qtj6txv_BI"
+uri = "file://generated-artifacts/rtos-safeguard-review/review.html"
+type = "html"
+title = "Canonical RTOS Safeguards — Six-File Review"
+description = "Self-contained review report with the complete scoped patch, file hashes, qualification summary and explicit limitations. Prepared locally only; nothing pushed, merged, transferred to the Mac or executed there."
+logical_id = "d0d9c5ad-f13d-4295-9789-5f944b69e012"
+content_hash = "sha256:ab192b50481af887eb817fddaadc5c4792119a9f46a7067c627df7a43e5902e7"
+size = 56009
+mtime_ms = 1794187500532
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d0d9c5ad-f13d-4295-9789-5f944b69e012/24523404-ac8e-4455-b42f-9b2167f539c3"
+storage_version_token = "1794187525186406"
+content_type = "text/html"
