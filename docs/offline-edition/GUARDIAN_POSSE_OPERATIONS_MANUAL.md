@@ -1404,6 +1404,38 @@ failure-stage/OS-error diagnostics and regressions, undergo separate canonical
 source admission, then obtain fresh staging/execution consent. No in-place Mac
 patch, evidence rewrite, guessed process stop or repeated build is authorized.
 
+#### Workspace-only supervisor diagnostics revision — not a Mac repair
+
+The operator approved preparation of a workspace-only diagnostic revision.
+It adds a versioned `diagnostics` object to new self-test reports and to the
+CLI verdict summary. Captured metadata includes:
+
+- Historical child PID and expected owned PGID, explicitly not current process
+  identity or authority to signal a process later.
+- The supervision outcome before cleanup and the reason before final acceptance
+  checks, so a termination-unknown verdict does not erase those observations.
+- Failure stage, exception class, numeric OS error, subprocess exit code and
+  numeric timeout budget for caught spawn, process observation, cleanup signal,
+  pipe-drain and wait failures. Messages, subprocess commands/output,
+  environments and tracebacks are not copied into these diagnostic fields.
+- Separate primary cleanup and fallback errors. Repeated cleanup-observation
+  errors retain a count plus first/last metadata, not an unbounded event list.
+
+The worker deadline, termination budgets, 16 KiB stream caps, strict output
+schema, immutable exact-byte evidence and acceptance predicate are unchanged.
+Successful stdout cannot override failed or unknown termination. Evidence-write
+failure, abrupt supervisor/host loss and deliberately escaped sessions retain
+their existing limitations; this is not a sandbox or a durable live identity
+observer.
+
+Disposable Python workers and injected OS, selector, observation and wait errors
+exercise this revision in the workspace. This does not establish the original
+Mac error or native macOS correctness. The reviewed canonical source pin and
+historical reports remain unchanged; its supervisor blob binding still names
+the earlier admitted bytes. Do not overlay the Mac checkout with this revision.
+No source promotion, new Mac staging, build, worker retry, signing, packaging,
+installation or process-stop authority follows from preparing it.
+
 #### Canonically admitted self-test safeguards — not installed on the Mac
 
 The canonical builder now calls the standard-library-only

@@ -134,6 +134,25 @@ class OperatorManualTests(unittest.TestCase):
         self.assertEqual(safeguards["deadlineSeconds"], 10)
         self.assertEqual(safeguards["outputLimitBytesPerStream"], 16384)
 
+    def test_workspace_supervisor_diagnostics_keep_promotion_and_mac_execution_unapproved(self):
+        record = json.loads((manual.ROOT / "docs/offline-edition/GP_RTOS_MAC_SOURCE_TRANSFER_REVIEW.json").read_text())
+        prepared = record["workspaceSupervisionDiagnostics"]
+        self.assertEqual(prepared["diagnosticsSchema"], "gp.rtos.mac.build-self-test-diagnostics.v1")
+        self.assertTrue(prepared["originalSupervisionOutcomeRetained"])
+        for key in ["exceptionMessagesCommandsEnvironmentsOrTracebacksRetained", "acceptancePredicateChanged",
+                    "sourcePromotionApproved", "newMacStagingApproved", "newBuildApproved",
+                    "newWorkerExecutionApproved", "nativeFailureCauseEstablished",
+                    "retainedMacEvidenceModified", "existingMacCheckoutModified", "productionReady"]:
+            self.assertIs(prepared[key], False)
+        section = self.text.split(
+            "#### Workspace-only supervisor diagnostics revision — not a Mac repair", 1
+        )[1].split("#### Canonically admitted self-test safeguards", 1)[0]
+        for phrase in ["not current process", "first/last metadata", "acceptance predicate are unchanged",
+                       "Do not overlay the Mac checkout", "does not establish the original"]:
+            self.assertIn(phrase, section)
+        self.assertIn("test-gp-rtos-build-diagnostics.py",
+                      (HERE / "test-native-capability-source.sh").read_text())
+
     def test_three_levels_and_required_capabilities(self):
         for value in ["# Part I — Installation", "# Part II — Daily",
                       "# Part III — Tool-specific", "I-10.", "WI-RTOS-00", "WI-RTOS-01",

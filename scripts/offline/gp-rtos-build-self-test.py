@@ -73,6 +73,20 @@ def parse_result(raw):
     return value
 
 
+def failure_diagnostic(stage, error):
+    """Fixed-size metadata only: never retain messages, commands or tracebacks."""
+    number = getattr(error, "errno", None)
+    code = getattr(error, "returncode", None)
+    timeout = getattr(error, "timeout", None)
+    return {
+        "stage": stage[:64] if type(stage) is str else "unknown",
+        "exceptionType": type(error).__name__[:64],
+        "errno": number if type(number) is int and -(2**31) <= number < 2**31 else None,
+        "returnCode": code if type(code) is int and -(2**31) <= code < 2**31 else None,
+        "timeoutSeconds": timeout if type(timeout) in (int, float) and 0 <= timeout <= 30 else None,
+    }
+
+
 def supervise(binary, evidence, source_commit, timeout_seconds=10.0,
               grace_seconds=0.5, kill_wait_seconds=2.0, observe=group_members):
     """Process-group supervision only; no claim to contain a hostile session escape."""
@@ -112,6 +126,16 @@ def supervise(binary, evidence, source_commit, timeout_seconds=10.0,
         "signing": "NOT_PERFORMED", "installation": "NOT_PERFORMED",
         "physicalQualification": "NOT_ESTABLISHED",
     }
+    diagnostics = {
+        "schema": "gp.rtos.mac.build-self-test-diagnostics.v1",
+        "identityScope": "historical-child-only-not-current-process-authority",
+        "workerPid": None, "expectedOwnedPgid": None,
+        "supervisionOutcomeBeforeCleanup": None, "reasonBeforeFinalGate": None,
+        "supervisionFailure": None, "cleanupFailure": None,
+        "cleanupWaitFailure": None, "fallbackFailure": None,
+        "cleanupObservationFailures": {"count": 0, "first": None, "last": None},
+    }
+    report["diagnostics"] = diagnostics
     buffers = {"stdout": bytearray(), "stderr": bytearray()}
     exclusive_file(evidence / "intent.json", (json.dumps({
         "schema": "gp.rtos.mac.build-self-test-intent.v1",
@@ -166,9 +190,11 @@ def supervise(binary, evidence, source_commit, timeout_seconds=10.0,
         except ProcessLookupError:
             pass
 
+    stage = "install_signal_handlers"
     try:
         for sig in (signal.SIGINT, signal.SIGTERM):
             saved_handlers[sig] = signal.signal(sig, interrupted)
+        stage = "spawn_worker"
         child = subprocess.Popen(
             [str(snapshot), "--once"], start_new_session=True,
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -177,7 +203,12 @@ def supervise(binary, evidence, source_commit, timeout_seconds=10.0,
                  "PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C"},
         )
         report["workerStarted"] = True
+        diagnostics["workerPid"] = child.pid
+        # start_new_session=True requests PGID=PID. This is a historical binding,
+        # not a fresh OS identity observation or permission to signal that ID later.
+        diagnostics["expectedOwnedPgid"] = child.pid
         for name in ("stdout", "stderr"):
+            stage = "configure_" + name + "_pipe"
             stream = getattr(child, name)
             os.set_blocking(stream.fileno(), False)
             selector.register(stream, selectors.EVENT_READ, name)
@@ -188,9 +219,11 @@ def supervise(binary, evidence, source_commit, timeout_seconds=10.0,
             if time.monotonic() - started >= timeout_seconds:
                 report["reason"] = "self_test_timeout"
                 break
+            stage = "drain_worker_output"
             if pump():
                 report["reason"] = "self_test_output_limit"
                 break
+            stage = "observe_owned_group"
             members = observe(child.pid)
             live = live_members(members)
             if not live:
@@ -199,16 +232,20 @@ def supervise(binary, evidence, source_commit, timeout_seconds=10.0,
             if not any(row["pid"] == child.pid for row in live):
                 report["reason"] = "descendants_survived_leader"
                 break
-    except KeyboardInterrupt:
+    except KeyboardInterrupt as error:
+        diagnostics["supervisionFailure"] = failure_diagnostic(stage, error)
         report["reason"] = "supervisor_interrupted"
-    except Exception:
+    except Exception as error:
+        diagnostics["supervisionFailure"] = failure_diagnostic(stage, error)
         report["reason"] = "spawn_or_observation_failed"
     finally:
+        diagnostics["supervisionOutcomeBeforeCleanup"] = report["reason"]
         # Repeated interrupts cannot interrupt bounded cleanup. SIGKILL or host
         # loss remains outside this local supervisor's evidence guarantee.
         for sig in saved_handlers:
             signal.signal(sig, signal.SIG_IGN)
         if child is not None:
+            cleanup_stage = "signal_term"
             try:
                 signal_group(signal.SIGTERM)
                 term_sent = time.monotonic()
@@ -216,23 +253,34 @@ def supervise(binary, evidence, source_commit, timeout_seconds=10.0,
                 killed = False
                 last_members = None
                 while time.monotonic() < cleanup_deadline:
+                    cleanup_stage = "drain_cleanup_output"
                     pump()
                     try:
+                        cleanup_stage = "observe_cleanup_group"
                         last_members = observe(child.pid)
-                    except Exception:
+                    except Exception as error:
+                        observations = diagnostics["cleanupObservationFailures"]
+                        detail = failure_diagnostic(cleanup_stage, error)
+                        observations["count"] += 1
+                        if observations["first"] is None:
+                            observations["first"] = detail
+                        observations["last"] = detail
                         last_members = None
                     if last_members is not None and not live_members(last_members):
                         break
                     if not killed and time.monotonic() - term_sent >= grace_seconds:
+                        cleanup_stage = "signal_kill_escalation"
                         signal_group(signal.SIGKILL)
                         killed = True
                 report["killEscalated"] = killed
                 if last_members is not None and not live_members(last_members):
                     report["groupState"] = "zombies_only" if last_members else "absent"
+                    cleanup_stage = "wait_direct_child"
                     child.wait(timeout=0.2)
                     report["exitCode"] = child.returncode
                     drain_deadline = time.monotonic() + 0.2
                     while selector.get_map() and time.monotonic() < drain_deadline:
+                        cleanup_stage = "drain_after_wait"
                         pump()
                     # Open pipes after the owned group stopped can mean an
                     # escaped writer; never call that verified termination.
@@ -240,21 +288,26 @@ def supervise(binary, evidence, source_commit, timeout_seconds=10.0,
                 else:
                     report["groupState"] = "live_or_unobservable"
                     # Final bounded kill attempt; do not silently report stopped.
+                    cleanup_stage = "signal_kill_final"
                     signal_group(signal.SIGKILL)
                     try:
+                        cleanup_stage = "wait_final"
                         child.wait(timeout=0.2)
                         report["exitCode"] = child.returncode
-                    except subprocess.TimeoutExpired:
-                        pass
-            except Exception:
+                    except subprocess.TimeoutExpired as error:
+                        diagnostics["cleanupWaitFailure"] = failure_diagnostic(cleanup_stage, error)
+            except Exception as error:
+                diagnostics["cleanupFailure"] = failure_diagnostic(cleanup_stage, error)
                 report["groupState"] = "cleanup_failed"
                 report["terminationVerified"] = False
+                fallback_stage = "signal_kill_fallback"
                 try:
                     signal_group(signal.SIGKILL)
+                    fallback_stage = "wait_fallback"
                     child.wait(timeout=0.2)
                     report["exitCode"] = child.returncode
-                except (OSError, subprocess.TimeoutExpired):
-                    pass
+                except (OSError, subprocess.TimeoutExpired) as error:
+                    diagnostics["fallbackFailure"] = failure_diagnostic(fallback_stage, error)
         for key in list(selector.get_map().values()):
             key.fileobj.close()
         selector.close()
@@ -276,6 +329,7 @@ def supervise(binary, evidence, source_commit, timeout_seconds=10.0,
             report["reason"] = "self_test_result_invalid"
         if report["exitCode"] != 0:
             report["reason"] = "self_test_nonzero_exit"
+    diagnostics["reasonBeforeFinalGate"] = report["reason"]
     if not report["terminationVerified"]:
         report["reason"] = "process_termination_unknown"
     elif report["outputTruncated"]:
@@ -319,7 +373,8 @@ def main():
         parser.exit(1, "Self-test blocked or evidence write failed; preserve any evidence folder.\n")
     print(json.dumps({"passed": report["passed"], "reason": report["reason"],
                       "terminationVerified": report["terminationVerified"],
-                      "evidence": args.evidence, "readiness": "NOT_READY"}))
+                      "evidence": args.evidence, "readiness": "NOT_READY",
+                      "diagnostics": report["diagnostics"]}))
     return 0 if report["passed"] else 2
 
 
