@@ -1086,6 +1086,14 @@ tools, directory state and available storage together before proposing a
 separately approved native build and bounded self-test. Do not create an output,
 choose a candidate name, or execute the builder on the strength of this marker.
 
+The operator returned the inventory-complete marker on Darwin ARM64, reporting
+macOS 27.2, a clean checkout at the approved pin, all nine tool files present,
+the Command Line Tools developer directory and its `MacOSX.sdk` header
+candidate. The build parent was present but not authorized for use. These
+operator-reported observations are retained in `reportedPrerequisiteInventory`
+in the source-transfer review record. Tool execution, actual SDK resolution and
+compilation were explicitly `NOT_TESTED`; no build or worker authority follows.
+
 #### Canonically admitted self-test safeguards — not installed on the Mac
 
 The canonical builder now calls the standard-library-only

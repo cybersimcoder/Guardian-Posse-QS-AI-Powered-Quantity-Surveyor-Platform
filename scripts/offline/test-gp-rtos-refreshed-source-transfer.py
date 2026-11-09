@@ -139,6 +139,16 @@ class RefreshedSourceTransferTests(unittest.TestCase):
         )
         for key in ["independentlyAttested", "furtherRetryAuthorized", "nativeAcceptanceEstablished"]:
             self.assertIs(result[key], False)
+        inventory = self.record["reportedPrerequisiteInventory"]
+        self.assertEqual(inventory["status"], "PREREQUISITE_INVENTORY_COMPLETE_NOT_BUILD_APPROVAL")
+        self.assertEqual(inventory["reportedCommit"], self.record["candidateCommit"])
+        self.assertEqual(inventory["host"], "Darwin arm64")
+        self.assertEqual(inventory["sourceStateReported"], "CLEAN_AT_APPROVED_PIN")
+        self.assertEqual(len(inventory["toolsPresentNotExecutionTested"]), 9)
+        self.assertEqual(inventory["buildParentReported"], "PRESENT_NOT_AUTHORIZED_FOR_USE")
+        for key in ["toolExecutionTested", "sdkResolutionTested", "compilationTested",
+                    "buildParentAuthorityGranted", "independentlyAttested", "nativeAcceptanceEstablished"]:
+            self.assertIs(inventory[key], False)
         self.assertIn('-c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false', self.block)
         self.assertNotRegex(self.block, r"\b(?:make|codesign|sudo|chmod)\b|--once|--stage|--activate")
         self.assertNotIn("build-gp-rtos-mac-candidate.sh --", self.block)
