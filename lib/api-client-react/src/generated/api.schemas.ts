@@ -5,6 +5,83 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface LandingTelemetryRuntime {
+  uptimeSeconds: number;
+  memoryMiB: number;
+  observedEvents: number;
+}
+
+export type LandingTelemetrySourceId = typeof LandingTelemetrySourceId[keyof typeof LandingTelemetrySourceId];
+
+
+export const LandingTelemetrySourceId = {
+  cybersecurity: 'cybersecurity',
+  governance: 'governance',
+  rtos: 'rtos',
+} as const;
+
+export type LandingTelemetrySourceState = typeof LandingTelemetrySourceState[keyof typeof LandingTelemetrySourceState];
+
+
+export const LandingTelemetrySourceState = {
+  awaiting_events: 'awaiting_events',
+  active: 'active',
+  stale: 'stale',
+} as const;
+
+export interface LandingTelemetrySource {
+  id: LandingTelemetrySourceId;
+  label: string;
+  state: LandingTelemetrySourceState;
+  count: number;
+  /** @nullable */
+  lastObservedAt: string | null;
+  scope: string;
+}
+
+export type LandingTelemetryEventKind = typeof LandingTelemetryEventKind[keyof typeof LandingTelemetryEventKind];
+
+
+export const LandingTelemetryEventKind = {
+  cybersecurity: 'cybersecurity',
+  governance: 'governance',
+  rtos: 'rtos',
+} as const;
+
+export interface LandingTelemetryEvent {
+  id: string;
+  kind: LandingTelemetryEventKind;
+  occurredAt: string;
+  label: string;
+  policy: string;
+  decision: string;
+  receipt: string;
+  assurance: string;
+}
+
+export interface LandingTelemetryProjection {
+  policyId: string;
+  policy: string;
+  decision: string;
+  receiptKind: string;
+  digest: string;
+  assurance: string;
+}
+
+export interface LandingTelemetry {
+  schemaVersion: string;
+  generatedAt: string;
+  startedAt: string;
+  refreshAfterMs: number;
+  windowSeconds: number;
+  environment: string;
+  scope: string;
+  runtime: LandingTelemetryRuntime;
+  sources: LandingTelemetrySource[];
+  events: LandingTelemetryEvent[];
+  projection: LandingTelemetryProjection;
+}
+
 export type CalendlyMeetingPageStatus = typeof CalendlyMeetingPageStatus[keyof typeof CalendlyMeetingPageStatus];
 
 

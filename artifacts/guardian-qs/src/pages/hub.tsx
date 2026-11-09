@@ -4,6 +4,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import SiteMeta from "@/components/SiteMeta";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import { PcmGovernanceSchematic } from "@/components/branding/PcmGovernanceSchematic";
+import { LandingTelemetryPanel } from "@/components/branding/LandingTelemetryPanel";
 import { SoftwareFlowGraphic } from "@/components/branding/SoftwareFlowGraphic";
 import DonateButton from "@/components/DonateButton";
 import { useAuth } from "@/lib/authContext";
@@ -1312,6 +1313,9 @@ export default function Hub() {
         </div>
         <div className="relative mx-auto max-w-5xl px-5 sm:px-8 pb-6 sm:pb-8">
           <PcmGovernanceSchematic />
+          <div className="mt-6">
+            <LandingTelemetryPanel />
+          </div>
         </div>
       </section>
 

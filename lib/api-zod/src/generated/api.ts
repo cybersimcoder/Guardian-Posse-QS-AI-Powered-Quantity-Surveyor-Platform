@@ -9,6 +9,52 @@ import * as zod from 'zod';
 
 
 /**
+ * Read-only approved metadata, not private tenant ledgers, device identity, incident closure or timing qualification. No query parameters accepted.
+ * @summary Read the bounded public metadata publication window
+ */
+export const GetLandingTelemetryResponse = zod.object({
+  "schemaVersion": zod.string(),
+  "generatedAt": zod.string(),
+  "startedAt": zod.string(),
+  "refreshAfterMs": zod.int(),
+  "windowSeconds": zod.int(),
+  "environment": zod.string(),
+  "scope": zod.string(),
+  "runtime": zod.object({
+  "uptimeSeconds": zod.number(),
+  "memoryMiB": zod.number(),
+  "observedEvents": zod.int()
+}),
+  "sources": zod.array(zod.object({
+  "id": zod.enum(['cybersecurity', 'governance', 'rtos']),
+  "label": zod.string(),
+  "state": zod.enum(['awaiting_events', 'active', 'stale']),
+  "count": zod.int(),
+  "lastObservedAt": zod.string().nullable(),
+  "scope": zod.string()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['cybersecurity', 'governance', 'rtos']),
+  "occurredAt": zod.string(),
+  "label": zod.string(),
+  "policy": zod.string(),
+  "decision": zod.string(),
+  "receipt": zod.string(),
+  "assurance": zod.string()
+})),
+  "projection": zod.object({
+  "policyId": zod.string(),
+  "policy": zod.string(),
+  "decision": zod.string(),
+  "receiptKind": zod.string(),
+  "digest": zod.string(),
+  "assurance": zod.string()
+})
+})
+
+
+/**
  * Authenticated CRM access. Reads only the connected Calendly user's calendar. Active bookings do not establish attendance. Cancellation and rescheduling remain managed in Calendly.
  * @summary Read the workspace Calendly schedule without modifying CRM logs
  */
