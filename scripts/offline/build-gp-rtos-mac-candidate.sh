@@ -4,6 +4,7 @@
 # archive before install-gp-rtos-mac-service.sh can stage it.
 set -euo pipefail
 umask 077
+export LC_ALL=C
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="" EXPECTED=""
@@ -23,11 +24,21 @@ done
 [[ "$(dirname "$OUT")" == "$HOME/Library/Application Support/GuardianPosse/GP_RTOS/builds" ]] ||
   die "output must be a new child of the dedicated GP_RTOS builds directory"
 [[ ! -L "$(dirname "$OUT")" ]] || die "build output parent must not be a symlink"
+EVIDENCE="$OUT.self-test"
+[[ ! -e "$EVIDENCE" && ! -L "$EVIDENCE" ]] ||
+  die "self-test evidence path is occupied; preserve it and choose a new approved output"
 REV="$(/usr/bin/git -C "$ROOT" rev-parse HEAD)" || die "source must be a Git checkout"
 [[ "$REV" == "$EXPECTED" ]] || die "source commit differs from approved pin"
 [[ -z "$(/usr/bin/git -C "$ROOT" status --porcelain --untracked-files=all -- \
-  native/gp-rtos-harness native/vendor/freertos-kernel)" ]] ||
+  native/gp-rtos-harness native/vendor/freertos-kernel \
+  scripts/offline/build-gp-rtos-mac-candidate.sh scripts/offline/gp-rtos-build-self-test.py)" ]] ||
   die "runtime source is dirty or contains untracked files"
+HELPER="$ROOT/scripts/offline/gp-rtos-build-self-test.py"
+[[ -f "$HELPER" && ! -L "$HELPER" &&
+  "$(/usr/bin/git -C "$ROOT" hash-object --no-filters "$HELPER")" == \
+  "$(/usr/bin/git -C "$ROOT" rev-parse "$REV:scripts/offline/gp-rtos-build-self-test.py")" ]] ||
+  die "reviewed self-test supervisor differs from source pin"
+[[ -x /usr/bin/python3 ]] || die "existing Python 3 is required; no tool installation authorized"
 SDK="$(/usr/bin/xcrun --sdk macosx --show-sdk-path)" || die "macOS SDK unavailable"
 [[ -f "$SDK/usr/include/string.h" ]] || die "macOS SDK headers unavailable"
 TMP="$(/usr/bin/mktemp -d "${TMPDIR:-/tmp/}gp-rtos-mac-candidate.XXXXXX")"
@@ -43,18 +54,19 @@ trap 'rm -rf "$TMP"' EXIT
   BUILD="$TMP/mac-source-build" CC="/usr/bin/xcrun --sdk macosx clang" service
 BIN="$TMP/mac-source-build/gp_rtos_service"
 [[ "$(/usr/bin/lipo -archs "$BIN")" == arm64 ]] || die "binary is not ARM64-only"
-# A self-test is not a governance or Hub-adapter acceptance.
-"$BIN" --once >"$TMP/check.json" || die "host self-test failed"
-/usr/bin/grep -q '"readiness":"NOT_READY"' "$TMP/check.json" ||
-  die "host self-test promoted readiness"
+# The helper retains exact unsigned snapshot, bounded raw streams and a strict
+# result outside TMP, including failure/timeout evidence. No retry or admission.
+printf 'Self-test evidence destination: %s\n' "$EVIDENCE"
+/usr/bin/python3 -I -S -B "$HELPER" --binary "$BIN" --evidence "$EVIDENCE" \
+  --source-commit "$REV" ||
+  die "bounded host self-test failed; preserve evidence and do not retry"
 /bin/mkdir "$OUT"
-/bin/cp "$BIN" "$OUT/gp_rtos_service"
+/bin/cp "$EVIDENCE/worker.snapshot" "$OUT/gp_rtos_service"
 /usr/bin/shasum -a 256 "$OUT/gp_rtos_service" |
   /usr/bin/awk -v rev="$REV" '
-    { print "source_commit=" rev "\nbinary_sha256=" $1
-      "\narchitecture=arm64\nreadiness=NOT_READY" }
+    { printf "source_commit=%s\nbinary_sha256=%s\narchitecture=arm64\nreadiness=NOT_READY\n", rev, $1 }
   ' >"$OUT/candidate-manifest.txt"
 printf 'Built unsigned NOT_READY candidate in %s\n' "$OUT"
-printf 'Sign the executable with the approved Mac signing process, update its\n'
-printf 'manifest hash, then package and sign the archive using the existing\n'
-printf 'GP_RTOS release authority. Do not install or bootstrap this directory.\n'
+printf 'Preserve the original build manifest and self-test evidence unchanged.\n'
+printf 'Separate signing/release approval is required; the packager writes a\n'
+printf 'post-signing manifest. Do not install or bootstrap this directory.\n'
