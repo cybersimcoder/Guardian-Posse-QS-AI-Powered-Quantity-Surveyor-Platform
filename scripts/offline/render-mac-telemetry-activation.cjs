@@ -60,6 +60,8 @@ guard, a private verified backup, and preserved ownership/mode. It does not
 authorize controller replacement, service interruption or telemetry activation.
 Re-run the fresh read-only preflight after an approved, verified repair.
 
+${require("./render-mac-listener-parser-repair.cjs").instructions()}
+
 #### B. Separate approval and recovery baseline — BEFORE any Mac changes
 
 Confirm a maintenance window and that jobs, transfers, uploads and local writes

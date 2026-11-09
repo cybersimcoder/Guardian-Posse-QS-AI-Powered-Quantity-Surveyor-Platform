@@ -3560,3 +3560,17 @@ mtime_ms = 1794252740807
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/68bed91f-c0dd-480b-bb87-7de5129fa70e/160cd756-3e16-49ad-9745-3abea03d74c4"
 storage_version_token = "1794252813944411"
 content_type = "text/html"
+
+[[outputs]]
+id = "A7SBMVWSh2MokdrR7HC26"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Listener-Parser-Repair.html"
+type = "html"
+title = "Mac listener parser — approved one-file repair"
+description = "One copy button for the approved source-writing command. Verifies exact source checksums, creates a private recovery copy, preserves source ownership/mode, and replaces only the listener parser. No restart, Keychain access, journal changes or activation."
+logical_id = "27a5b2c2-435d-4b9c-9fc9-0e7b1bb5b268"
+content_hash = "sha256:99c7cd0b319d02ebc686962e4f10e51986c0a3971f12b538ddd1bc9ada7e1f5d"
+size = 60401
+mtime_ms = 1794253809353
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/27a5b2c2-435d-4b9c-9fc9-0e7b1bb5b268/b8d27d6e-5e47-42d9-87fd-8c5f14309837"
+storage_version_token = "1794253930374801"
+content_type = "text/html"
