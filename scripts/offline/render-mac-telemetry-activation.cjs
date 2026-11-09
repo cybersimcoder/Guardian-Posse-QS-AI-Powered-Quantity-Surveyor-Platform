@@ -65,7 +65,11 @@ Re-run the fresh read-only preflight after an approved, verified repair.
 
 ${require("./render-mac-listener-parser-repair.cjs").instructions()}
 
-#### B. Separate approval and recovery baseline — BEFORE any Mac changes
+#### B. Separate approvals — backup, launcher edit and downtime are distinct
+
+${require("./render-mac-telemetry-recovery-backup.cjs").instructions()}
+
+#### B2. Later maintenance-window approval — NOT granted by backup approval
 
 Confirm a maintenance window and that jobs, transfers, uploads and local writes
 are idle. Allow temporary interruption of the supervised Hub application group:
@@ -73,7 +77,7 @@ API, encoder/decoder, frontends and any loaded Hub tray wrapper. Preserve nginx,
 PostgreSQL, Ollama, macOS, network configuration, Pi 1/Pi 2 and unrelated services.
 A clean read-only preview does not establish that business work is idle.
 
-The approved apply step must create an exclusive private recovery directory
+The separately approved backup-only step creates an exclusive private recovery directory
 under Telemetry/activation, outside script and nginx include paths. Retain the
 original launcher and the currently owned startup registrations at 0600 inside
 0700 storage; verify their checksums and original launcher mode. Keep recovery

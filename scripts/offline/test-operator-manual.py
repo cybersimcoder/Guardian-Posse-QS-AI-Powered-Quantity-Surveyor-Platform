@@ -16,6 +16,17 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_backup_only_phase_is_canonical_and_separate_from_downtime(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-recovery-backup.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["GP_MAC_RECOVERY_BACKUP_ONLY", "gp.mac.telemetry.recovery-backup.v1",
+                       "no launcher-edit, downtime or activation authority", "never overwritten or removed"]:
+            self.assertIn(phrase, expected)
+        self.assertIn("Later maintenance-window approval — NOT granted by backup approval", self.text)
+
     def test_hosted_telemetry_setup_uses_maintained_terminal_command_and_no_implicit_activation(self):
         expected = subprocess.run(
             ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-setup.cjs').instructions())"],

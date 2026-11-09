@@ -46,3 +46,17 @@ Preserve successful journals rather than rerunning preparation or deleting
 them to retry. Require separate supervision/recovery review and explicit
 service-interruption approval; this observation proves no hosted delivery
 or RTOS acceptance.
+
+Treat recovery-backup creation, launcher editing and whole-Hub downtime as
+three separately scoped approvals. Recovery must never restore old credential
+counters, primary queues or mirror journals.
+
+**Why:** The existing launcher supervises the full working application group;
+no codec-only restart or hot reload has been established. A clean read-only
+preflight and permission to copy recovery files do not authorize disruption.
+Restoring historical state would break retained signing/receipt continuity.
+
+**How to apply:** Deliver only the approved phase, keep recovery material
+private on the Mac, and require verified backup evidence before seeking later
+edit/downtime authority. Restore launcher bytes only under separate recovery
+approval; retain current keys, counters, pending events and historical receipts.

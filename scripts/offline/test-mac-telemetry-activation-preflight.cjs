@@ -4,6 +4,54 @@ const fs = require("node:fs"), path = require("node:path"), os = require("node:o
 const { collect, candidate, LIFECYCLE_FILES } = require("./mac-telemetry-activation-preflight.cjs");
 const { collect: inspectSettings } = require("./mac-nucleus-settings-readonly.cjs");
 const hash = value => crypto.createHash("sha256").update(value).digest("hex");
+test("exact backup stdin loader runs real preflight on native fixture and writes only private baseline", () => fixture(async f => {
+  const vm = require("node:vm");
+  const renderer = require("./render-mac-telemetry-recovery-backup.cjs");
+  const command = renderer.build().command;
+  let body = command.slice(command.indexOf("\n") + 1, command.lastIndexOf("\n"));
+  const moduleSource = `({execute:async()=>(${JSON.stringify(preview)}),inspectAgents:(root)=>{` +
+    `const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");` +
+    `const file=path.join(${JSON.stringify(f.home)},"Library/LaunchAgents/com.guardianposse.hub.plist");` +
+    `const st=fs.statSync(file);return [{label:"com.guardianposse.hub",file,loaded:true,dev:st.dev,ino:st.ino,` +
+    `digest:crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex")}];}})`;
+  body = body.replace("recovery.exports.backup({lifecycleHashes:",
+    `recovery.exports.backup({expectedStartHash:${JSON.stringify(f.options.expectedStartHash)},` +
+    `loadLifecycle:async()=>${moduleSource},rehearsal:opts=>preflight.exports.collect({...opts,` +
+    `pins:${JSON.stringify(f.pins)},settingsInspector:args=>settings.exports.collect({...args,discover:()=>"{}"})}),lifecycleHashes:`);
+  const output = [], base = path.join(f.home, "Library/Application Support/GuardianPosse/Telemetry/activation");
+  const guardedFs = new Proxy(fs, { get(target, key) {
+    if (["renameSync", "unlinkSync", "rmSync", "chmodSync", "chownSync", "copyFileSync"].includes(key))
+      return () => assert.fail("unexpected mutation: " + key);
+    if (key === "openSync") return (file, flags, ...args) => {
+      assert.ok(!/credential-state|offline-queue|queue\.key|events\.enc/.test(String(file)));
+      if (flags & (fs.constants.O_WRONLY | fs.constants.O_RDWR)) assert.ok(file.startsWith(base + path.sep));
+      return fs.openSync(file, flags, ...args);
+    };
+    if (key === "mkdirSync") return (file, ...args) => {
+      assert.ok(file === base || file.startsWith(base + path.sep)); return fs.mkdirSync(file, ...args);
+    };
+    return target[key];
+  } });
+  await vm.runInNewContext(body, {
+    require(name) {
+      if (name === "node:fs") return guardedFs;
+      if (name === "node:os") return { homedir: () => f.home };
+      if (name === "node:child_process") return { execFileSync(file, args) {
+        assert.equal(file, "/usr/bin/plutil"); assert.equal(args[1], "WorkingDirectory"); return f.root;
+      } };
+      assert.ok(["node:path", "node:crypto", "node:url", "node:http", "node:https"].includes(name), name);
+      return require(name);
+    },
+    Buffer, URL, process: { platform: "darwin", arch: "arm64", getuid: () => process.getuid(), versions: { node: "22.0.0" } },
+    console: { log: text => output.push(text) },
+  });
+  assert.equal(output.length, 1);
+  const result = JSON.parse(output[0]);
+  assert.equal(result.status, "RECOVERY_BACKUP_VERIFIED_NOT_ACTIVATED", output[0]);
+  assert.equal(result.backupVerified, true); assert.equal(result.launcherChanged, false);
+  assert.equal(fs.readFileSync(path.join(f.root, "scripts/offline/start.sh"), "utf8"), f.original);
+  for (const secret of [f.home, "PRIVATE_STATUS", "PRIVATE_SETTINGS"]) assert.ok(!output[0].includes(secret));
+}));
 const preview = { status: "PREVIEW", eligible: true, ownedSupervisorCount: 1,
   ownedProcessCount: 20, unownedConfiguredListenerCount: 0,
   startupServices: [{ label: "com.guardianposse.hub", loaded: true }] };

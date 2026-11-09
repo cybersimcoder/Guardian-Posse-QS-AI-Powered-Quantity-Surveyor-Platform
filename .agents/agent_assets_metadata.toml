@@ -3588,3 +3588,17 @@ mtime_ms = 1794254314838
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8873a41a-9924-4d6b-929f-5f697c10afe1/82dc303c-df33-4c37-826a-22eb5825afc5"
 storage_version_token = "1794254354350210"
 content_type = "text/html"
+
+[[outputs]]
+id = "VOjaO7Xq3ovAh65i28SOl"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-BACKUP-ONLY-Recovery.html"
+type = "html"
+title = "Mac — BACKUP ONLY"
+description = "One tested command to create and verify private recovery copies. No launcher edit, restart or activation. Open this file and use its single copy button."
+logical_id = "93803cc5-5983-4885-969c-341bacbfe3e5"
+content_hash = "sha256:710c90c3b772ae2c6dea1bc4a55cd89f0a3729396cee89dd02d733139253887b"
+size = 47813
+mtime_ms = 1794257112882
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/93803cc5-5983-4885-969c-341bacbfe3e5/39e17d49-fc71-4c57-acec-cc2a9bdde60f"
+storage_version_token = "1794257156963660"
+content_type = "text/html"

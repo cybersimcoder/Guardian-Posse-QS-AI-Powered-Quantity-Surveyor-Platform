@@ -203,6 +203,8 @@ def build():
               "scripts/offline/render-mac-telemetry-journal-init.cjs",
               "scripts/offline/mac-telemetry-activation-preflight.cjs",
               "scripts/offline/render-mac-telemetry-activation.cjs",
+              "scripts/offline/mac-telemetry-recovery-backup.cjs",
+              "scripts/offline/render-mac-telemetry-recovery-backup.cjs",
               "scripts/offline/repair-mac-listener-parser.cjs",
               "scripts/offline/render-mac-listener-parser-repair.cjs",
               "scripts/offline/render-mac-telemetry-setup.cjs",
