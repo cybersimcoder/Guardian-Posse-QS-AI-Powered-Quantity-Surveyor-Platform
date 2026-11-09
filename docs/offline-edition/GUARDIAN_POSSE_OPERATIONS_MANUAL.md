@@ -1382,6 +1382,28 @@ Return this output or the first read error. A missing, redirected or oversized
 file is an inspection gap, not permission to repair or reconstruct evidence.
 The inspection-complete marker never changes the failed self-test verdict.
 
+The operator returned this inspection's complete output. The retained result
+reports `workerStarted: true`, `binaryUnchanged: true`, `resultValidated: true`,
+`outputTruncated: false`, `exitCode: null`, `groupState: cleanup_failed`,
+`terminationVerified: false` and `passed: false`. Reported stdout was exactly
+196 bytes containing the expected NOT_READY idle-host result with
+`codecSelfTest: passed`, `hubAdapter: not_connected`, no governed actions and
+no target RTOS readiness. Stderr was empty. Both stream byte counts and hashes
+matched the reported retained result, and intent/result source and binary
+bindings matched. The candidate destination was reported absent. These are
+operator-returned observations, not transferred original evidence or independent
+attestation; the reported 131.821 ms duration is not timing qualification.
+
+The failure is in cleanup/termination verification, not a rejected worker
+output schema. The exact exception was not retained by this source pin:
+the broad cleanup exception handler records only `cleanup_failed`, and the
+final reason overwrites the earlier outcome with `process_termination_unknown`.
+Do not invent the missing OS error or treat validated stdout as a successful
+self-test. Any correction must preserve fail-closed acceptance, add bounded
+failure-stage/OS-error diagnostics and regressions, undergo separate canonical
+source admission, then obtain fresh staging/execution consent. No in-place Mac
+patch, evidence rewrite, guessed process stop or repeated build is authorized.
+
 #### Canonically admitted self-test safeguards — not installed on the Mac
 
 The canonical builder now calls the standard-library-only

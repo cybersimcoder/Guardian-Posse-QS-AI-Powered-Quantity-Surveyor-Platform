@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prepared source-transfer fixtures only: no network, native code or real Git."""
 import importlib.util
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -116,6 +117,22 @@ class RefreshedSourceTransferTests(unittest.TestCase):
         for key in ["selfTestPassedReported", "terminationVerifiedReported", "retryApproved",
                     "processSignalingApproved", "retainedEvidenceMutationApproved", "productionReady"]:
             self.assertIs(failure[key], False)
+        inspection = self.record["reportedFailedAttemptInspection"]
+        result = inspection["result"]
+        self.assertTrue(result["workerStarted"])
+        self.assertTrue(result["resultValidated"])
+        self.assertTrue(result["binaryUnchanged"])
+        self.assertIsNone(result["exitCode"])
+        self.assertEqual(result["groupState"], "cleanup_failed")
+        for key in ["passed", "terminationVerified", "outputTruncated"]:
+            self.assertIs(result[key], False)
+        for key in ["candidateDestinationPresentReported", "nativeAcceptanceEstablished",
+                    "retryApproved", "processSignalingApproved"]:
+            self.assertIs(inspection[key], False)
+        raw = inspection["stdout"]["textReported"].encode()
+        self.assertEqual(len(raw), inspection["stdout"]["bytesReported"])
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), inspection["stdout"]["sha256Reported"])
+        self.assertEqual(hashlib.sha256(b"").hexdigest(), inspection["stderr"]["sha256Reported"])
         consent = self.record["sourceStagingConsent"]
         self.assertTrue(self.record["sourceStagingApproved"])
         self.assertEqual(consent["status"], "OPERATOR_AUTHORIZED_ATTEMPT_FAILED")
