@@ -296,3 +296,17 @@ New native OpenSSH releases can change option capitalization and add standard
 host-key algorithms. Match the actual reported configuration precisely, and
 keep recognition of an existing/default path separate from authorization to
 generate that algorithm's key. A passing synthetic dump is not native acceptance.
+
+Distinguish a database query editor from Mac Terminal before delivering SQL.
+Never present bare SQL as a runnable Terminal handoff. A Terminal version needs
+a shell-wrapped database client and an independently established connection;
+do not invent database names or obtain credentials to make the wrapper work.
+
+**Why:** SQL pasted into interactive zsh was interpreted as shell commands and
+globs; the SQL alias keyword also invoked a native assembler/compiler command.
+Those errors were not database query results.
+
+**How to apply:** Ask whether an already-connected local query window exists.
+If it does not, keep local receiver readback NOT_VERIFIED and establish a safe
+connection method separately. Under a no-credential-read scope, do not silently
+fall back to environment files, password files or service profiles.
