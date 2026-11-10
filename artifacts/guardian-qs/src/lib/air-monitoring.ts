@@ -218,14 +218,16 @@ export const airCsvCell = (v: unknown) => {
   if (typeof v === "string" && /^[\s]*[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return `"${s.replace(/"/g, '""')}"`;
 };
-export function exportAirCsv(daily: AirSummary[], context?: { config: AirConfig; sha256: string; provenance: string; rawBasis?: { serial: string; alphaField: string; betaField: string; sheet: string; clockBasis: string } }): string {
+export function exportAirCsv(daily: AirSummary[], context?: { config: AirConfig; sha256: string; provenance: string; rawBasis?: { serial: string; alphaField: string; betaField: string; sheet: string; clockBasis: string }; draftScope?: "project" | "sandbox" }): string {
+  const project = context?.draftScope === "project";
   return [["date", "location", "alpha_mean_DAC-h", "beta_mean_DAC-h", "valid_intervals", "monitor_minutes", "source_rows", "flags", "status",
     "source_sha256", "provenance", "project_label", "timezone", "daily_method", "period_start", "period_end", "unapproved_reference_DAC-h", "pending",
     "instrument_serial", "alpha_field", "beta_field", "source_sheet"],
-    ...daily.map(r => [r.date, r.location, r.alpha, r.beta, r.samples, context?.rawBasis ? null : r.minutes, r.sourceRows.join(";"), r.flags.join("; "), "SANDBOX DRAFT — UNAPPROVED",
+    ...daily.map(r => [r.date, r.location, r.alpha, r.beta, r.samples, context?.rawBasis ? null : r.minutes, r.sourceRows.join(";"), r.flags.join("; "), project ? "PROJECT DRAFT — UNAPPROVED — not independent approval" : "SANDBOX DRAFT — UNAPPROVED",
       context?.sha256, context?.provenance, context?.config.projectName, context?.rawBasis?.clockBasis ?? context?.config.timeZone, context?.config.method,
       context?.config.startDate, context?.config.endDate, context?.config.referenceLimit,
-      "Original chart equivalence; approved calculation basis; clock timezone; calibration; site limits; independent review; durable project storage",
+      project ? "Original chart equivalence; approved calculation basis; instrument clock DST/UTC convention; calibration; site limits; independent review"
+        : "Original chart equivalence; approved calculation basis; clock timezone; calibration; site limits; independent review; durable project storage",
       context?.rawBasis?.serial, context?.rawBasis?.alphaField, context?.rawBasis?.betaField, context?.rawBasis?.sheet])]
     .map(row => row.map(airCsvCell).join(",")).join("\r\n");
 }

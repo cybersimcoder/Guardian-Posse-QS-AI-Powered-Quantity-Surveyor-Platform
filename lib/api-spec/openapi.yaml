@@ -48,6 +48,88 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /projects/{projectId}/air-monitoring/uploads:
+    parameters:
+      - {name: projectId, in: path, required: true, schema: {type: integer, minimum: 1}}
+    get:
+      operationId: listAirUploads
+      tags: [projects]
+      parameters:
+        - {name: offset, in: query, schema: {type: integer, minimum: 0, default: 0}}
+      responses:
+        "200":
+          description: Private project originals and unapproved calculation snapshots
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AirUploadList"}
+    post:
+      operationId: createAirUpload
+      tags: [projects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AirUploadInput"}
+      responses:
+        "201":
+          description: Project-bound upload reservation; no file retained until completion
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AirUploadReservation"}
+  /projects/{projectId}/air-monitoring/uploads/{uploadId}/bytes:
+    parameters:
+      - {name: projectId, in: path, required: true, schema: {type: integer, minimum: 1}}
+      - {name: uploadId, in: path, required: true, schema: {type: string, format: uuid}}
+    put:
+      operationId: putLocalAirUpload
+      tags: [projects]
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        "204": {description: Local Hub bytes stored; completion still required}
+    get:
+      operationId: downloadAirUpload
+      tags: [projects]
+      responses:
+        "200":
+          description: Exact retained source, checked against its recorded SHA-256
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+  /projects/{projectId}/air-monitoring/uploads/{uploadId}/complete:
+    parameters:
+      - {name: projectId, in: path, required: true, schema: {type: integer, minimum: 1}}
+      - {name: uploadId, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      operationId: completeAirUpload
+      tags: [projects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AirCalculationInput"}
+      responses:
+        "200":
+          description: Verified retained bytes and an immutable unapproved browser calculation snapshot
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AirUploadRecord"}
+  /projects/{projectId}/air-monitoring/uploads/{uploadId}/calculation:
+    parameters:
+      - {name: projectId, in: path, required: true, schema: {type: integer, minimum: 1}}
+      - {name: uploadId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: getAirCalculation
+      tags: [projects]
+      responses:
+        "200":
+          description: Saved trial calculation, never a release approval
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AirCalculationInput"}
   /public/radiological-demo/trust:
     get:
       operationId: getRadiologicalDemoTrust
@@ -6168,6 +6250,49 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    AirUploadInput:
+      type: object
+      required: [filename, bytes, sha256]
+      properties:
+        filename: {type: string, minLength: 1, maxLength: 180, pattern: '^[^/\\]+\.([xX][lL][sS][xX])$'}
+        bytes: {type: integer, minimum: 1, maximum: 12000000}
+        sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+    AirCalculationInput:
+      type: object
+      required: [draftJson]
+      properties:
+        draftJson:
+          type: string
+          minLength: 2
+          maxLength: 500000
+          description: JSON snapshot from the browser; unapproved and not independently recomputed
+    AirUploadRecord:
+      type: object
+      required: [id, filename, bytes, sha256, storageMode, createdAt, status]
+      properties:
+        id: {type: string, format: uuid}
+        filename: {type: string}
+        bytes: {type: integer}
+        sha256: {type: string}
+        storageMode: {type: string, enum: [hub-local, hosted-private]}
+        createdAt: {type: string}
+        status: {type: string, enum: [retained-draft]}
+    AirUploadReservation:
+      type: object
+      required: [id, uploadUrl, storageMode]
+      properties:
+        id: {type: string, format: uuid}
+        uploadUrl: {type: string}
+        storageMode: {type: string, enum: [hub-local, hosted-private]}
+    AirUploadList:
+      type: object
+      required: [uploads, hasMore, storageMode]
+      properties:
+        uploads:
+          type: array
+          items: {$ref: "#/components/schemas/AirUploadRecord"}
+        hasMore: {type: boolean}
+        storageMode: {type: string, enum: [hub-local, hosted-private]}
     RadiologicalDemoTrust:
       type: object
       required: [keyFingerprint, publicKeySpkiBase64, scope]

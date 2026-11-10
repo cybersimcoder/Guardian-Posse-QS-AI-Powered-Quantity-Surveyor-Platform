@@ -376,7 +376,15 @@ app.use("/api/telemetry/pi2/evidence/upload", express.raw({ type: "application/o
 app.use("/api-server/api/telemetry/pi2/evidence/upload", express.raw({ type: "application/octet-stream", limit: "100mb" }));
 // Schedule/XER uploads (Primavera P6 exports for large nuclear D&D programs
 // regularly run 20–40 MB). Keep this aligned with /api/upload (50 MB).
-app.use(express.text({ type: ["text/plain", "application/octet-stream", "application/xer"], limit: "50mb" }));
+const generalTextParser = express.text({ type: ["text/plain", "application/octet-stream", "application/xer"], limit: "50mb" });
+app.use((req, res, next) => {
+  // Leave XLSX bytes untouched until the project router has authenticated the
+  // caller and checked access; its bounded raw parser then consumes the body.
+  if (req.method === "PUT" && /^\/(?:api|api-server\/api)\/projects\/\d+\/air-monitoring\/uploads\/[a-f0-9-]{36}\/bytes$/.test(req.path)) {
+    next(); return;
+  }
+  generalTextParser(req, res, next);
+});
 
 // ── AI rate limiter on expensive endpoints ──────────────────────────────────
 app.use([

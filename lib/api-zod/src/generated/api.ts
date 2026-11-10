@@ -8,6 +8,134 @@
 import * as zod from 'zod';
 
 
+
+
+
+export const ListAirUploadsParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1)
+})
+
+export const listAirUploadsQueryOffsetDefault = 0;
+export const listAirUploadsQueryOffsetMin = 0;
+
+
+
+export const ListAirUploadsQueryParams = zod.object({
+  "offset": zod.coerce.number().int().min(listAirUploadsQueryOffsetMin).default(listAirUploadsQueryOffsetDefault)
+})
+
+export const ListAirUploadsResponse = zod.object({
+  "uploads": zod.array(zod.object({
+  "id": zod.uuid(),
+  "filename": zod.string(),
+  "bytes": zod.int(),
+  "sha256": zod.string(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "createdAt": zod.string(),
+  "status": zod.enum(['retained-draft'])
+})),
+  "hasMore": zod.boolean(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private'])
+})
+
+
+
+
+
+export const CreateAirUploadParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1)
+})
+
+export const createAirUploadBodyFilenameMax = 180;
+
+
+export const createAirUploadBodyFilenameRegExp = new RegExp('^[^/\\\\]+\\.([xX][lL][sS][xX])$');
+export const createAirUploadBodyBytesMax = 12000000;
+
+export const createAirUploadBodySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const CreateAirUploadBody = zod.object({
+  "filename": zod.string().min(1).max(createAirUploadBodyFilenameMax).regex(createAirUploadBodyFilenameRegExp),
+  "bytes": zod.int().min(1).max(createAirUploadBodyBytesMax),
+  "sha256": zod.string().regex(createAirUploadBodySha256RegExp)
+})
+
+export const CreateAirUploadResponse = zod.object({
+  "id": zod.uuid(),
+  "uploadUrl": zod.string(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private'])
+})
+
+
+
+
+
+export const PutLocalAirUploadParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1),
+  "uploadId": zod.uuid()
+})
+
+export const PutLocalAirUploadResponse = zod.void()
+
+
+
+
+
+export const DownloadAirUploadParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1),
+  "uploadId": zod.uuid()
+})
+
+export const DownloadAirUploadResponse = zod.unknown()
+
+
+
+
+
+export const CompleteAirUploadParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1),
+  "uploadId": zod.uuid()
+})
+
+export const completeAirUploadBodyDraftJsonMin = 2;
+export const completeAirUploadBodyDraftJsonMax = 500000;
+
+
+
+export const CompleteAirUploadBody = zod.object({
+  "draftJson": zod.string().min(completeAirUploadBodyDraftJsonMin).max(completeAirUploadBodyDraftJsonMax).describe('JSON snapshot from the browser; unapproved and not independently recomputed')
+})
+
+export const CompleteAirUploadResponse = zod.object({
+  "id": zod.uuid(),
+  "filename": zod.string(),
+  "bytes": zod.int(),
+  "sha256": zod.string(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "createdAt": zod.string(),
+  "status": zod.enum(['retained-draft'])
+})
+
+
+
+
+
+export const GetAirCalculationParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1),
+  "uploadId": zod.uuid()
+})
+
+export const getAirCalculationResponseDraftJsonMin = 2;
+export const getAirCalculationResponseDraftJsonMax = 500000;
+
+
+
+export const GetAirCalculationResponse = zod.object({
+  "draftJson": zod.string().min(getAirCalculationResponseDraftJsonMin).max(getAirCalculationResponseDraftJsonMax).describe('JSON snapshot from the browser; unapproved and not independently recomputed')
+})
+
+
 /**
  * @summary Obtain the current process-scoped demonstration verification key separately from a run
  */

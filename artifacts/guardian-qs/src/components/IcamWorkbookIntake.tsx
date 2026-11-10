@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { AIR_MONITORS, type AirReading } from "@/lib/air-monitoring";
 import { assignIcamSamples, ICAM_XLSX_LIMIT, type IcamAssignment, type IcamWorkbook } from "@/lib/icam-workbook";
 
-export type IcamApplied = { workbook: IcamWorkbook; assignment: IcamAssignment; readings: AirReading[] };
+export type IcamApplied = { workbook: IcamWorkbook; assignment: IcamAssignment; readings: AirReading[]; file?: File };
 
-export default function IcamWorkbookIntake({ onApply, onStart }: { onApply: (value: IcamApplied) => void; onStart: () => void }) {
+export default function IcamWorkbookIntake({ onApply, onStart, fileToOpen, projectMode = false }: { onApply: (value: IcamApplied) => void; onStart: () => void; fileToOpen?: File | null; projectMode?: boolean }) {
   const [workbook, setWorkbook] = useState<IcamWorkbook | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -15,6 +15,7 @@ export default function IcamWorkbookIntake({ onApply, onStart }: { onApply: (val
   const [attested, setAttested] = useState(false);
   const worker = useRef<Worker | null>(null), generation = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sourceFile = useRef<File | null>(null), openedExternal = useRef<File | null>(null);
   const reset = () => {
     if (timer.current) clearTimeout(timer.current);
     generation.current++; worker.current?.terminate(); worker.current = null;
@@ -23,7 +24,7 @@ export default function IcamWorkbookIntake({ onApply, onStart }: { onApply: (val
   useEffect(() => () => { generation.current++; worker.current?.terminate(); if (timer.current) clearTimeout(timer.current); }, []);
   const load = async (file: File | undefined) => {
     if (!file) return;
-    reset(); onStart(); setBusy(true);
+    reset(); sourceFile.current = null; onStart(); setBusy(true);
     const sequence = generation.current;
     try {
       if (!/\.xlsx$/i.test(file.name)) throw new Error("Select an .xlsx iCAM export.");
@@ -45,7 +46,7 @@ export default function IcamWorkbookIntake({ onApply, onStart }: { onApply: (val
         worker.current = null; setBusy(false);
         if (!event.data.ok || !event.data.workbook) { setError(event.data.error ?? "Workbook rejected."); return; }
         const parsed = { ...event.data.workbook, sha256, filename: file.name, bytes: file.size };
-        setWorkbook(parsed); setStartDate(parsed.firstDate); setEndDate(parsed.lastDate);
+        sourceFile.current = file; setWorkbook(parsed); setStartDate(parsed.firstDate); setEndDate(parsed.lastDate);
       };
       w.onerror = () => {
         clearTimeout(timeout); w.terminate();
@@ -57,12 +58,17 @@ export default function IcamWorkbookIntake({ onApply, onStart }: { onApply: (val
       if (sequence === generation.current) { setBusy(false); setError(e instanceof Error ? e.message : "Workbook rejected."); }
     }
   };
+  const loadRef = useRef(load); loadRef.current = load;
+  useEffect(() => {
+    if (!fileToOpen || openedExternal.current === fileToOpen) return;
+    openedExternal.current = fileToOpen; void loadRef.current(fileToOpen);
+  }, [fileToOpen]);
   const apply = () => {
     try {
       if (!workbook || !alphaField) throw new Error("Select the alpha reporting channel explicitly.");
       const assignment: IcamAssignment = { monitorId, location, startDate, endDate, alphaField, locationAttested: attested };
       const readings = assignIcamSamples(workbook, assignment);
-      onApply({ workbook, assignment, readings }); setError("");
+      onApply({ workbook, assignment, readings, file: sourceFile.current ?? undefined }); setError("");
     } catch (e) { setError(e instanceof Error ? e.message : "Assignment rejected."); }
   };
   const input = "mt-1 block w-full min-w-0 rounded border border-cyan-800 bg-slate-950 px-3 py-2 text-sm text-slate-100";
@@ -70,7 +76,7 @@ export default function IcamWorkbookIntake({ onApply, onStart }: { onApply: (val
     <section className="min-w-0 rounded-lg border border-cyan-700/60 bg-[#071827] p-4" data-testid="icam-workbook-intake">
       <h2 className="font-semibold text-cyan-200">Raw iCAM Excel intake</h2>
       <p className="mt-2 text-sm text-slate-300">Open one original export at a time. Preview all records, then assign the selected dates to a location and sandbox alias.
-        Raw bytes stay in this browser; no instrument connection or project storage is created.</p>
+        {projectMode ? "Raw bytes stay in this browser until you explicitly save the original with its calculation draft. Reopened saved files must be re-assigned." : "Raw bytes stay in this browser; no instrument connection or project storage is created."}</p>
       <div className="mt-3 flex flex-wrap gap-3 items-center">
         <label className="text-sm">iCAM .xlsx file (up to 12 MB)
           <input data-testid="icam-xlsx-file" className={input} type="file" accept=".xlsx" onChange={e => { void load(e.target.files?.[0]); e.target.value = ""; }} />

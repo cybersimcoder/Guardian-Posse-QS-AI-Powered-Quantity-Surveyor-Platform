@@ -22,6 +22,11 @@ import type {
 import type {
   AiAssistRequest,
   AiAssistResponse,
+  AirCalculationInput,
+  AirUploadInput,
+  AirUploadList,
+  AirUploadRecord,
+  AirUploadReservation,
   AnalysisJob,
   AnalyzePhotoRequest,
   AskQuestionRequest,
@@ -197,6 +202,7 @@ import type {
   LinkRecruitingHistoricalPipelineResumeBody,
   LinkRecruitingResumeCandidate200,
   LinkRecruitingResumeCandidateBody,
+  ListAirUploadsParams,
   ListCalendlyMeetingsParams,
   ListCandidatePocketImports200,
   ListCnAuditParams,
@@ -359,6 +365,464 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListAirUploadsUrl = (projectId: number,
+    params?: ListAirUploadsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/projects/${projectId}/air-monitoring/uploads?${stringifiedParams}` : `/api/projects/${projectId}/air-monitoring/uploads`
+}
+
+export const listAirUploads = async (projectId: number,
+    params?: ListAirUploadsParams, options?: Parameters<typeof customFetch>[1]): Promise<AirUploadList> => {
+
+  return customFetch<AirUploadList>(getListAirUploadsUrl(projectId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAirUploadsQueryKey = (projectId: number,
+    params?: ListAirUploadsParams,) => {
+    return [
+    `/api/projects/${projectId}/air-monitoring/uploads`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAirUploadsQueryOptions = <TData = Awaited<ReturnType<typeof listAirUploads>>, TError = ErrorType<unknown>>(projectId: number,
+    params?: ListAirUploadsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAirUploads>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAirUploadsQueryKey(projectId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAirUploads>>> = ({ signal }) => listAirUploads(projectId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: projectId !== null && projectId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAirUploads>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAirUploadsQueryResult = NonNullable<Awaited<ReturnType<typeof listAirUploads>>>
+export type ListAirUploadsQueryError = ErrorType<unknown>
+
+
+
+export function useListAirUploads<TData = Awaited<ReturnType<typeof listAirUploads>>, TError = ErrorType<unknown>>(
+ projectId: number,
+    params?: ListAirUploadsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAirUploads>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAirUploadsQueryOptions(projectId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateAirUploadUrl = (projectId: number,) => {
+
+
+
+
+  return `/api/projects/${projectId}/air-monitoring/uploads`
+}
+
+export const createAirUpload = async (projectId: number,
+    airUploadInput: AirUploadInput, options?: Parameters<typeof customFetch>[1]): Promise<AirUploadReservation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<AirUploadReservation>(getCreateAirUploadUrl(projectId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(airUploadInput)
+  }
+);}
+
+
+
+
+
+export const getCreateAirUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAirUpload>>, TError,CreateAirUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAirUpload>>, TError,CreateAirUploadMutationVariables, TContext> => {
+
+const mutationKey = ['createAirUpload'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAirUpload>>, CreateAirUploadMutationVariables> = (props) => {
+          const {projectId,data} = props ?? {};
+
+          return  createAirUpload(projectId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAirUploadMutationResult = NonNullable<Awaited<ReturnType<typeof createAirUpload>>>
+    export type CreateAirUploadMutationBody = BodyType<AirUploadInput>
+    export type CreateAirUploadMutationError = ErrorType<unknown>
+    export type CreateAirUploadMutationVariables = {projectId: number;data: BodyType<AirUploadInput>}
+
+    export const useCreateAirUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAirUpload>>, TError,CreateAirUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAirUpload>>,
+        TError,
+        CreateAirUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateAirUploadMutationOptions(options));
+    }
+
+export const getPutLocalAirUploadUrl = (projectId: number,
+    uploadId: string,) => {
+
+
+
+
+  return `/api/projects/${projectId}/air-monitoring/uploads/${uploadId}/bytes`
+}
+
+export const putLocalAirUpload = async (projectId: number,
+    uploadId: string,
+    putLocalAirUploadBody: Blob, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<void>(getPutLocalAirUploadUrl(projectId,uploadId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/octet-stream', ...getHeaders(options?.headers) },
+    body: putLocalAirUploadBody
+  }
+);}
+
+
+
+
+
+export const getPutLocalAirUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putLocalAirUpload>>, TError,PutLocalAirUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof putLocalAirUpload>>, TError,PutLocalAirUploadMutationVariables, TContext> => {
+
+const mutationKey = ['putLocalAirUpload'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putLocalAirUpload>>, PutLocalAirUploadMutationVariables> = (props) => {
+          const {projectId,uploadId,data} = props ?? {};
+
+          return  putLocalAirUpload(projectId,uploadId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutLocalAirUploadMutationResult = NonNullable<Awaited<ReturnType<typeof putLocalAirUpload>>>
+    export type PutLocalAirUploadMutationBody = BodyType<Blob>
+    export type PutLocalAirUploadMutationError = ErrorType<unknown>
+    export type PutLocalAirUploadMutationVariables = {projectId: number;uploadId: string;data: BodyType<Blob>}
+
+    export const usePutLocalAirUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putLocalAirUpload>>, TError,PutLocalAirUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof putLocalAirUpload>>,
+        TError,
+        PutLocalAirUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutLocalAirUploadMutationOptions(options));
+    }
+
+export const getDownloadAirUploadUrl = (projectId: number,
+    uploadId: string,) => {
+
+
+
+
+  return `/api/projects/${projectId}/air-monitoring/uploads/${uploadId}/bytes`
+}
+
+export const downloadAirUpload = async (projectId: number,
+    uploadId: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadAirUploadUrl(projectId,uploadId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadAirUploadQueryKey = (projectId: number,
+    uploadId: string,) => {
+    return [
+    `/api/projects/${projectId}/air-monitoring/uploads/${uploadId}/bytes`
+    ] as const;
+    }
+
+
+export const getDownloadAirUploadQueryOptions = <TData = Awaited<ReturnType<typeof downloadAirUpload>>, TError = ErrorType<unknown>>(projectId: number,
+    uploadId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadAirUpload>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadAirUploadQueryKey(projectId,uploadId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadAirUpload>>> = ({ signal }) => downloadAirUpload(projectId,uploadId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: projectId !== null && projectId !== undefined && uploadId !== null && uploadId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadAirUpload>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadAirUploadQueryResult = NonNullable<Awaited<ReturnType<typeof downloadAirUpload>>>
+export type DownloadAirUploadQueryError = ErrorType<unknown>
+
+
+
+export function useDownloadAirUpload<TData = Awaited<ReturnType<typeof downloadAirUpload>>, TError = ErrorType<unknown>>(
+ projectId: number,
+    uploadId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadAirUpload>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadAirUploadQueryOptions(projectId,uploadId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCompleteAirUploadUrl = (projectId: number,
+    uploadId: string,) => {
+
+
+
+
+  return `/api/projects/${projectId}/air-monitoring/uploads/${uploadId}/complete`
+}
+
+export const completeAirUpload = async (projectId: number,
+    uploadId: string,
+    airCalculationInput: AirCalculationInput, options?: Parameters<typeof customFetch>[1]): Promise<AirUploadRecord> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<AirUploadRecord>(getCompleteAirUploadUrl(projectId,uploadId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(airCalculationInput)
+  }
+);}
+
+
+
+
+
+export const getCompleteAirUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeAirUpload>>, TError,CompleteAirUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof completeAirUpload>>, TError,CompleteAirUploadMutationVariables, TContext> => {
+
+const mutationKey = ['completeAirUpload'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof completeAirUpload>>, CompleteAirUploadMutationVariables> = (props) => {
+          const {projectId,uploadId,data} = props ?? {};
+
+          return  completeAirUpload(projectId,uploadId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompleteAirUploadMutationResult = NonNullable<Awaited<ReturnType<typeof completeAirUpload>>>
+    export type CompleteAirUploadMutationBody = BodyType<AirCalculationInput>
+    export type CompleteAirUploadMutationError = ErrorType<unknown>
+    export type CompleteAirUploadMutationVariables = {projectId: number;uploadId: string;data: BodyType<AirCalculationInput>}
+
+    export const useCompleteAirUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeAirUpload>>, TError,CompleteAirUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof completeAirUpload>>,
+        TError,
+        CompleteAirUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCompleteAirUploadMutationOptions(options));
+    }
+
+export const getGetAirCalculationUrl = (projectId: number,
+    uploadId: string,) => {
+
+
+
+
+  return `/api/projects/${projectId}/air-monitoring/uploads/${uploadId}/calculation`
+}
+
+export const getAirCalculation = async (projectId: number,
+    uploadId: string, options?: Parameters<typeof customFetch>[1]): Promise<AirCalculationInput> => {
+
+  return customFetch<AirCalculationInput>(getGetAirCalculationUrl(projectId,uploadId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAirCalculationQueryKey = (projectId: number,
+    uploadId: string,) => {
+    return [
+    `/api/projects/${projectId}/air-monitoring/uploads/${uploadId}/calculation`
+    ] as const;
+    }
+
+
+export const getGetAirCalculationQueryOptions = <TData = Awaited<ReturnType<typeof getAirCalculation>>, TError = ErrorType<unknown>>(projectId: number,
+    uploadId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAirCalculation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAirCalculationQueryKey(projectId,uploadId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAirCalculation>>> = ({ signal }) => getAirCalculation(projectId,uploadId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: projectId !== null && projectId !== undefined && uploadId !== null && uploadId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAirCalculation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAirCalculationQueryResult = NonNullable<Awaited<ReturnType<typeof getAirCalculation>>>
+export type GetAirCalculationQueryError = ErrorType<unknown>
+
+
+
+export function useGetAirCalculation<TData = Awaited<ReturnType<typeof getAirCalculation>>, TError = ErrorType<unknown>>(
+ projectId: number,
+    uploadId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAirCalculation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAirCalculationQueryOptions(projectId,uploadId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetRadiologicalDemoTrustUrl = () => {
 

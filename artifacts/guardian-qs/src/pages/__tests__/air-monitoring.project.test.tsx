@@ -1,0 +1,164 @@
+import React from "react";
+import "@testing-library/jest-dom/vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { webcrypto } from "node:crypto";
+import AirMonitoringPage from "../air-monitoring";
+import { parseIcamRows } from "@/lib/icam-workbook";
+import { AuthContext } from "@/lib/authContext";
+
+vi.mock("recharts", () => ({
+  ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  LineChart: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  CartesianGrid: () => null, Line: () => null, ReferenceLine: () => null,
+  Tooltip: () => null, XAxis: () => null, YAxis: () => null,
+}));
+vi.mock("@/components/SiteMeta", () => ({ default: () => null }));
+
+const parsed = parseIcamRows([
+  ["Time/Date", "Entry Type", "Settings", "Units", "CT Alpha Reading", "CT Alpha Std. Dev.",
+    "LT Alpha Reading", "LT Alpha Std. Dev.", "CT Beta Reading", "CT Beta Std. Dev."],
+  ["00:00:00 Nov 02 2026", "Measurement", null, "DACh", -0.02, 0.001, -0.03, 0.002, 0.0001, 0.00001],
+  [120, "Serial Number", 118], [157, "Archive Interval s", 60],
+], "raw trial");
+
+type Call = { url: string; init?: RequestInit };
+const res = (status: number, body: unknown) => ({
+  ok: status >= 200 && status < 300, status,
+  json: async () => body, arrayBuffer: async () => body as ArrayBuffer,
+});
+const rec = (id: string, sha256: string) => ({ id, filename: "raw-trial.xlsx", bytes: 10, sha256, storageMode: "hub-local", createdAt: "2026-11-09T14:03:00Z", status: "retained-draft" });
+
+let calls: Call[] = [];
+let saved: ReturnType<typeof rec>[] = [];
+let failComplete = false;
+
+function mount() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={qc}><AirMonitoringPage projectId={42} /></QueryClientProvider>);
+}
+
+beforeEach(() => {
+  sessionStorage.clear(); calls = []; saved = []; failComplete = false;
+  vi.stubGlobal("crypto", webcrypto);
+  window.history.replaceState({}, "", "/projects/42/air-monitoring");
+  vi.stubGlobal("Worker", class {
+    onmessage: ((event: unknown) => void) | null = null; onerror: (() => void) | null = null;
+    terminate() {}
+    postMessage() { queueMicrotask(() => this.onmessage?.({ data: { ok: true, workbook: parsed } })); }
+  });
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+    calls.push({ url, init });
+    const m = init?.method ?? "GET";
+    if (m === "GET" && /uploads\?offset=/.test(url)) return res(200, { uploads: [...saved].reverse(), hasMore: false, storageMode: "hub-local" });
+    if (m === "POST" && /uploads$/.test(url)) return res(201, { id: "u1", uploadUrl: "/api/projects/42/air-monitoring/uploads/u1/bytes", storageMode: "hub-local" });
+    if (m === "PUT") return res(204, {});
+    if (m === "POST" && /complete$/.test(url)) {
+      if (failComplete) return res(500, { error: "storage offline" });
+      const body = JSON.parse(String(init?.body));
+      const draft = JSON.parse(body.draftJson);
+      const r = rec("u1", draft.sourceSha256); saved.push(r); return res(200, r);
+    }
+    return res(404, {});
+  }));
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+async function admitWorkbook() {
+  const file = { name: "raw-trial.xlsx", size: 10, arrayBuffer: async () => new TextEncoder().encode("trial-data").buffer };
+  fireEvent.change(screen.getByTestId("icam-xlsx-file"), { target: { files: [file] } });
+  await waitFor(() => expect(screen.getByTestId("icam-workbook-preview")).toBeTruthy());
+  fireEvent.change(screen.getByTestId("icam-alpha-field"), { target: { value: "ctAlpha" } });
+  fireEvent.change(screen.getByTestId("icam-location"), { target: { value: "North fence" } });
+  fireEvent.click(screen.getByTestId("icam-attestation"));
+  fireEvent.click(screen.getByTestId("icam-apply"));
+}
+
+describe("air monitoring project mode", () => {
+  it("starts empty, never loads synthetic data and hides sandbox-only actions", async () => {
+    mount();
+    await waitFor(() => expect(screen.getByTestId("status-history-empty")).toBeTruthy());
+    expect(screen.queryByText("SYNTHETIC fixture — not user data")).toBeNull();
+    expect(screen.queryByTestId("panel-source")).toBeNull();
+    expect(screen.queryByTestId("button-synthetic")).toBeNull();
+    expect(screen.queryByTestId("button-upload")).toBeNull();
+    expect(screen.getByTestId("status-project").textContent).toContain("PROJECT DRAFT");
+    expect(screen.getByTestId("text-project-disclosure").textContent).toContain("unvalidated equal-per-sample trial method");
+    expect(screen.getByTestId("button-save-draft")).toBeDisabled();
+    expect(calls.every(c => (c.init?.method ?? "GET") === "GET")).toBe(true);
+  });
+
+  it("reports save failure without claiming saved, then succeeds and reloads history", async () => {
+    failComplete = true;
+    mount();
+    await admitWorkbook();
+    await waitFor(() => expect(screen.getByTestId("button-save-draft")).toBeEnabled());
+    fireEvent.click(screen.getByTestId("button-save-draft"));
+    await waitFor(() => expect(screen.getByTestId("text-save-error").textContent).toContain("Save not confirmed"));
+    expect(screen.queryByTestId("text-save-success")).toBeNull();
+
+    failComplete = false;
+    fireEvent.click(screen.getByTestId("button-save-retry"));
+    await waitFor(() => expect(screen.getByTestId("text-save-success")).toBeTruthy());
+    const complete = calls.filter(c => /complete$/.test(c.url)).pop()!;
+    const draft = JSON.parse(JSON.parse(String(complete.init!.body)).draftJson);
+    expect(draft).toMatchObject({ version: 1, status: "unapproved", method: "equal-per-sample" });
+    expect(draft.sourceSha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(draft).not.toHaveProperty("samples");
+    expect(draft.daily.length).toBeGreaterThan(0);
+    const put = calls.find(c => c.init?.method === "PUT")!;
+    expect((put.init!.headers as Record<string, string>)["Content-Type"]).toBe("application/octet-stream");
+    await waitFor(() => expect(screen.getByTestId("row-air-upload-u1")).toBeTruthy());
+    expect(screen.getByTestId("row-air-upload-u1").textContent).toContain("Hub-local disk");
+  });
+
+  it("refuses to open a saved original whose bytes do not match the recorded hash", async () => {
+    saved = [rec("u9", "0".repeat(64))];
+    const fetchMock = fetch as unknown as ReturnType<typeof vi.fn>;
+    const base = fetchMock.getMockImplementation() as (url: string, init?: RequestInit) => Promise<unknown>;
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) =>
+      /u9\/bytes$/.test(url) ? res(200, new TextEncoder().encode("tampered").buffer) : base(url, init));
+    mount();
+    await waitFor(() => expect(screen.getByTestId("button-open-u9")).toBeTruthy());
+    fireEvent.click(screen.getByTestId("button-open-u9"));
+    await waitFor(() => expect(screen.getByTestId("text-row-error-u9").textContent).toContain("Not opened"));
+    expect(screen.queryByTestId("icam-workbook-preview")).toBeNull();
+  });
+
+  it("shows a saved calculation table read-only and refuses a snapshot bound to another source", async () => {
+    const sha = "a".repeat(64);
+    saved = [rec("u2", sha), rec("u3", sha)];
+    const fetchMock = fetch as unknown as ReturnType<typeof vi.fn>;
+    const base = fetchMock.getMockImplementation() as (url: string, init?: RequestInit) => Promise<unknown>;
+    const snap = (src: string) => ({ draftJson: JSON.stringify({ version: 1, status: "unapproved", sourceSha256: src, method: "equal-per-sample", generatedAt: "2026-11-09T00:00:00Z",
+      daily: [{ date: "2026-11-02", location: "North fence", alpha: -0.02, beta: 0.0001, samples: 1, flags: [] }] }) });
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) =>
+      /u2\/calculation$/.test(url) ? res(200, snap(sha)) : /u3\/calculation$/.test(url) ? res(200, snap("b".repeat(64))) : base(url, init));
+    mount();
+    await waitFor(() => expect(screen.getByTestId("button-view-calc-u2")).toBeTruthy());
+    fireEvent.click(screen.getByTestId("button-view-calc-u2"));
+    await waitFor(() => expect(screen.getByTestId("table-saved-daily").textContent).toContain("North fence"));
+    expect(screen.getByTestId("panel-saved-calc").textContent).toContain("unapproved");
+    expect(screen.queryByTestId("panel-source")).toBeNull();
+    fireEvent.click(screen.getByTestId("button-view-calc-u3"));
+    await waitFor(() => expect(screen.getByTestId("text-row-error-u3").textContent).toContain("does not match"));
+    expect(screen.queryByTestId("panel-saved-calc")).toBeNull();
+  });
+
+  it("clears the admitted workbook and calculation when the signed-in account changes", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrap = (userId: string) => (
+      <AuthContext.Provider value={{ userEmail: `${userId}@x.test`, userId } as React.ContextType<typeof AuthContext>}>
+        <QueryClientProvider client={qc}><AirMonitoringPage projectId={42} /></QueryClientProvider>
+      </AuthContext.Provider>);
+    const view = render(wrap("alice"));
+    await admitWorkbook();
+    await waitFor(() => expect(screen.getByTestId("panel-source")).toBeTruthy());
+    view.rerender(wrap("bob"));
+    await waitFor(() => expect(screen.queryByTestId("panel-source")).toBeNull());
+    expect(screen.queryByTestId("icam-workbook-preview")).toBeNull();
+    expect(screen.getByTestId("button-save-draft")).toBeDisabled();
+    expect(sessionStorage.getItem("gp-air-project-config-42")).not.toContain("North fence");
+  });
+});

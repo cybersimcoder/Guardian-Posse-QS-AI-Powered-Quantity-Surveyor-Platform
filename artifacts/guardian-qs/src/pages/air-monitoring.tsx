@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertTriangle, Atom, Download, FileJson, FileUp, Image as ImageIcon, RotateCcw, ShieldAlert, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowRight, Atom, Download, FileJson, FileUp, Image as ImageIcon, RotateCcw, Save, ShieldAlert, Trash2 } from "lucide-react";
+import AirUploadHistory from "@/components/AirUploadHistory";
+import { useAuth } from "@/lib/authContext";
+import { saveAirDraft, sha256Hex, type AirUploadRecord } from "@/lib/air-project-api";
 import {
   AIR_DEFAULT_CONFIG, AIR_HEADERS, AIR_MONITORS, exportAirCsv, parseAirCsv, periodAirSummary, summarizeAir, syntheticAirCsv, validateAirConfig,
   type AirConfig, type AirReading, type AirSummary,
@@ -11,7 +14,7 @@ import IcamWorkbookIntake, { type IcamApplied } from "@/components/IcamWorkbookI
 const CONFIG_KEY = "gp-air-sandbox-config";
 const ZONES = ["America/New_York", "America/Chicago", "UTC"];
 const ALPHA = "#61A9BD", BETA = "#CED14E";
-type Source = { name: string; provenance: "synthetic" | "imported"; sha256: string; bytes: number } | null;
+type Source = { name: string; provenance: "synthetic" | "imported"; sha256: string; bytes: number; file?: File } | null;
 type RawContext = {
   serial: string; sheet: string; alphaField: string; betaField: string; assignment: IcamApplied["assignment"];
   clockBasis: string; parsedSamples: number; selectedSamples: number; configurationRows: number;
@@ -34,18 +37,18 @@ function download(name: string, body: string, type: string) {
   const url = URL.createObjectURL(new Blob([body], { type })); const a = document.createElement("a");
   a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 500);
 }
-function loadConfig(): AirConfig {
+function loadConfig(key = CONFIG_KEY, defaults: AirConfig = AIR_DEFAULT_CONFIG): AirConfig {
   try {
     const params = new URLSearchParams(window.location.search);
-    const raw = sessionStorage.getItem(CONFIG_KEY);
-    const candidate = { ...AIR_DEFAULT_CONFIG, ...(raw ? JSON.parse(raw) : {}), ...(params.get("projectName") ? { projectName: params.get("projectName")!.slice(0, 160) } : {}) };
+    const raw = sessionStorage.getItem(key);
+    const candidate = { ...defaults, ...(raw ? JSON.parse(raw) : {}), ...(params.get("projectName") ? { projectName: params.get("projectName")!.slice(0, 160) } : {}) };
     validateAirConfig(candidate);
     return candidate;
   } catch { /* Invalid stored settings are not authoritative. Use documented defaults. */ }
-  return AIR_DEFAULT_CONFIG;
+  return defaults;
 }
 
-function buildSvg(o: { dates: string[]; series: { name: string; color: string; values: (number | null)[] }[]; title: string; meta: string[]; ref: number | null }) {
+function buildSvg(o: { mark?: string; dates: string[]; series: { name: string; color: string; values: (number | null)[] }[]; title: string; meta: string[]; ref: number | null }) {
   const W = 960, H = 760, L = 90, R = 30, T = 130, B = 320, pw = W - L - R, ph = H - T - B;
   const all = o.series.flatMap(s => s.values).filter((v): v is number => v !== null && Number.isFinite(v));
   if (o.ref !== null) all.push(o.ref);
@@ -73,18 +76,32 @@ function buildSvg(o: { dates: string[]; series: { name: string; color: string; v
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="monospace">
 <rect width="${W}" height="${H}" fill="#06111d"/>
-<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="64" fill="#F2A900" opacity="0.07" transform="rotate(-18 ${W / 2} ${H / 2})">SANDBOX DRAFT - UNAPPROVED</text>
+<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="64" fill="#F2A900" opacity="0.07" transform="rotate(-18 ${W / 2} ${H / 2})">${o.mark ?? "SANDBOX DRAFT - UNAPPROVED"}</text>
 <title>${esc(o.title)}</title>
 ${wrap(o.title, 100).map((line, i) => `<text x="${L}" y="${25 + i * 16}" font-size="13" fill="#f8fafc">${esc(line)}</text>`).join("")}
-<text x="${L}" y="86" font-size="12" fill="#F2A900">SANDBOX DRAFT - UNAPPROVED - not a compliance record - y axis: daily mean, DAC-h</text>
+<text x="${L}" y="86" font-size="12" fill="#F2A900">${o.mark ?? "SANDBOX DRAFT - UNAPPROVED"} - not a compliance record or independent approval - y axis: daily mean, DAC-h</text>
 ${parts.join("\n")}
 ${meta}
 </svg>`;
 }
 
-export default function AirMonitoringPage() {
-  const projectLabel = useMemo(() => new URLSearchParams(window.location.search).get("projectId"), []);
-  const [config, setConfig] = useState<AirConfig>(loadConfig);
+export default function AirMonitoringPage({ projectId }: { projectId?: number } = {}) {
+  const projectMode = projectId !== undefined;
+  const configKey = projectMode ? `gp-air-project-config-${projectId}` : CONFIG_KEY;
+  const defaults = useMemo(() => projectMode ? { ...AIR_DEFAULT_CONFIG, projectName: `Nuclear air monitoring · project ${projectId}` } : AIR_DEFAULT_CONFIG, [projectId, projectMode]);
+  const MARK = projectMode ? "PROJECT DRAFT - UNAPPROVED" : "SANDBOX DRAFT - UNAPPROVED";
+  const [historyEpoch, setHistoryEpoch] = useState(0);
+  const { userId, userEmail } = useAuth();
+  const identity = `${userId || userEmail || "anonymous"}|${projectId ?? "sandbox"}`;
+  const scope = useRef(0);
+  const lastIdentity = useRef(identity);
+  useEffect(() => () => { scope.current++; }, []);
+  const urlLabel = useMemo(() => new URLSearchParams(window.location.search).get("projectId"), []);
+  const projectLabel = projectMode ? String(projectId) : urlLabel;
+  const [config, setConfig] = useState<AirConfig>(() => loadConfig(configKey, defaults));
+  const [openFile, setOpenFile] = useState<File | null>(null);
+  const [reopened, setReopened] = useState<AirUploadRecord | null>(null);
+  const [saveState, setSaveState] = useState<{ kind: "idle" | "saving" | "error" | "saved"; text?: string; fingerprint?: string }>({ kind: "idle" });
   const [refText, setRefText] = useState(config.referenceLimit === null ? "" : String(config.referenceLimit));
   const [source, setSource] = useState<Source>(null);
   const [readings, setReadings] = useState<AirReading[]>([]);
@@ -101,8 +118,20 @@ export default function AirMonitoringPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const intakeSequence = useRef(0);
 
-  useEffect(() => { document.title = "Nuclear Air Monitoring Sandbox | Guardian Posse"; }, []);
-  useEffect(() => { try { sessionStorage.setItem(CONFIG_KEY, JSON.stringify(config)); } catch { /* ignore */ } }, [config]);
+  useEffect(() => { document.title = projectMode ? "Nuclear Air Monitoring Project Draft | Guardian Posse" : "Nuclear Air Monitoring Sandbox | Guardian Posse"; }, [projectMode]);
+  useEffect(() => { try { sessionStorage.setItem(configKey, JSON.stringify(config)); } catch { /* ignore */ } }, [config, configKey]);
+
+  useEffect(() => {
+    if (lastIdentity.current === identity) return;
+    lastIdentity.current = identity; scope.current++;
+    if (!projectMode) return;
+    intakeSequence.current++;
+    try { sessionStorage.removeItem(configKey); } catch { /* ignore */ }
+    setBusy(false); setReadings([]); setSource(null); setRawContext(null); setAck(null); setDrill(null); setError(null); setNote("");
+    setOpenFile(null); setReopened(null); setSaveState({ kind: "idle" }); setConfig(defaults);
+    setRefText(AIR_DEFAULT_CONFIG.referenceLimit === null ? "" : String(AIR_DEFAULT_CONFIG.referenceLimit)); setRawEpoch(v => v + 1);
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, [identity]);
 
   const ingest = async (name: string, provenance: "synthetic" | "imported", bytes: ArrayBuffer, sequence = ++intakeSequence.current) => {
     if (sequence !== intakeSequence.current) return;
@@ -120,7 +149,7 @@ export default function AirMonitoringPage() {
     } finally { if (sequence === intakeSequence.current) setBusy(false); }
   };
   const loadSynthetic = () => ingest("synthetic-icam-fixture.csv", "synthetic", new TextEncoder().encode(syntheticAirCsv()).buffer as ArrayBuffer);
-  useEffect(() => { void loadSynthetic(); return () => { intakeSequence.current++; }; /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  useEffect(() => { if (!projectMode) void loadSynthetic(); return () => { intakeSequence.current++; }; /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
@@ -140,11 +169,12 @@ export default function AirMonitoringPage() {
   const fingerprint = JSON.stringify([config, source?.sha256 ?? null, rawContext?.assignment ?? null]);
   const startRawImport = () => {
     intakeSequence.current++; setBusy(false); setReadings([]); setSource(null); setRawContext(null); setAck(null); setDrill(null); setError(null);
+    if (saveState.kind !== "saving") setSaveState({ kind: "idle" });
   };
-  const applyRaw = ({ workbook, assignment, readings: rows }: IcamApplied) => {
+  const applyRaw = ({ workbook, assignment, readings: rows, file }: IcamApplied) => {
     startRawImport();
     setReadings(rows);
-    setSource({ name: workbook.filename, provenance: "imported", sha256: workbook.sha256, bytes: workbook.bytes });
+    setSource({ name: workbook.filename, provenance: "imported", sha256: workbook.sha256, bytes: workbook.bytes, file });
     setRawContext({
       serial: workbook.serial, sheet: workbook.sheet, alphaField: assignment.alphaField === "ctAlpha" ? "CT Alpha Reading" : "LT Alpha Reading",
       betaField: "CT Beta Reading", assignment, clockBasis: "Eastern (operator-confirmed); instrument dates as recorded; DST convention and UTC offsets unverified; no UTC conversion",
@@ -214,21 +244,57 @@ export default function AirMonitoringPage() {
       ...(channels.beta ? [{ name: "Beta daily mean", color: BETA, values: chartData.map(d => d.beta) }] : []),
     ];
     download(`air-chart-${stamp()}.svg`, buildSvg({
-      dates, series, ref: config.referenceLimit, title: `${config.projectName} - ${activeLoc || "no location"}`,
+      mark: MARK, dates, series, ref: config.referenceLimit, title: `${config.projectName} - ${activeLoc || "no location"}`,
       meta: [`Source: ${source?.name ?? "none"} (${source?.provenance ?? "n/a"}) SHA-256 ${source?.sha256 ?? "n/a"}`,
         `Period ${config.startDate} to ${config.endDate} ${rawContext ? "Eastern instrument clock as recorded; DST/UTC offsets unverified" : config.timeZone}; method: ${config.method}-weighted; gaps are missing days, not zero.`,
         ...(rawContext ? [`Source serial ${rawContext.serial}; ${rawContext.alphaField}; ${rawContext.betaField}; location assignment is operator-entered and unverified.`] : []),
         `Project context label: ${projectLabel ?? "none"} - Review: ${reviewState.status} (not approval) - Generated ${new Date().toISOString()}`,
-        "Pending: original chart equivalence, approved averaging basis, clock timezone, calibration, site limits, independent review, durable storage."],
+        projectMode ? "Pending: original chart equivalence, approved averaging basis, instrument clock DST/UTC convention, calibration, site limits, independent review." : "Pending: original chart equivalence, approved averaging basis, clock timezone, calibration, site limits, independent review, durable storage."],
     }), "image/svg+xml");
   };
   const exportJson = () => download(`air-evidence-${stamp()}.json`, JSON.stringify({
-    kind: "guardian-posse-air-monitoring-sandbox-evidence", status: "SANDBOX DRAFT - UNAPPROVED", signature: null, release: null,
+    kind: projectMode ? "guardian-posse-air-monitoring-project-draft" : "guardian-posse-air-monitoring-sandbox-evidence", status: MARK, independentApproval: false, signature: null, release: null,
     generatedAt: new Date().toISOString(), projectContextLabel: projectLabel,
-    source: source && { filename: source.name, provenance: source.provenance, sha256: source.sha256, bytes: source.bytes, rows: readings.length, retained: false },
+    source: source && { filename: source.name, provenance: source.provenance, sha256: source.sha256, bytes: source.bytes, rows: readings.length, retained: projectMode && saveState.kind === "saved" && saveState.fingerprint === fingerprint },
     config, rawImport: rawContext, daily, period, observations, review: reviewState,
-    pending: ["Original chart equivalence", "Approved averaging basis", "Instrument clock DST convention and UTC offsets", "Calibration", "Site limits", "Independent review", "Project durable storage"],
+    pending: ["Original chart equivalence", "Approved averaging basis", "Instrument clock DST convention and UTC offsets", "Calibration", "Site limits", "Independent review", ...(projectMode ? [] : ["Project durable storage"])],
   }, null, 2), "application/json");
+
+  const canSave = projectMode && !!rawContext && !!source?.file && source.provenance === "imported" && !!rawContext.assignment.locationAttested
+    && daily.length > 0 && !busy && !summaryError && saveState.kind !== "saving";
+  const savedCurrent = saveState.kind === "saved" && saveState.fingerprint === fingerprint;
+  const saveDraft = async () => {
+    if (!canSave || !source?.file || !rawContext || projectId === undefined) return;
+    const fp = fingerprint; const file = source.file; const declared = source.sha256; const myScope = scope.current;
+    const live = () => myScope === scope.current;
+    setSaveState({ kind: "saving", text: "Verifying source hash and uploading original bytes…" });
+    try {
+      const actual = await sha256Hex(await file.arrayBuffer());
+      if (!live()) return;
+      if (actual !== declared) throw new Error("Retained file no longer matches the previewed SHA-256. Re-open the workbook before saving.");
+      const draftJson = JSON.stringify({
+        version: 1, status: "unapproved", sourceSha256: declared, config, rawContext, daily, period,
+        method: "equal-per-sample", generatedAt: new Date().toISOString(),
+      });
+      await saveAirDraft(projectId, file, declared, draftJson);
+      if (!live()) return;
+      setSaveState({ kind: "saved", fingerprint: fp, text: `Saved ${file.name} with its calculation draft. Retained as an unapproved project draft.` });
+    } catch (e) {
+      if (!live()) return;
+      setSaveState({ kind: "error", text: `Save not confirmed. ${e instanceof Error ? e.message : "Save failed."} Check reloaded history before retrying: the server may have retained the file despite a lost response, or an interrupted transfer may have left staging bytes.` });
+    } finally {
+      if (live()) setHistoryEpoch(v => v + 1);
+    }
+  };
+  const openSaved = (file: File, rec: AirUploadRecord) => {
+    startRawImport(); setReopened(rec); setOpenFile(file); setRawEpoch(v => v + 1);
+    document.querySelector("[data-testid=icam-workbook-intake]")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  };
+  const steps = [
+    { label: "Raw file", done: !!rawContext, detail: rawContext ? `${source?.name} · serial ${rawContext.serial}` : "Open an original iCAM .xlsx" },
+    { label: "Daily calculation table", done: daily.length > 0 && !!rawContext, detail: daily.length && rawContext ? `${daily.length} daily rows` : "Assign location and channel" },
+    { label: "Chart", done: !!activeLoc && !!rawContext, detail: activeLoc && rawContext ? activeLoc : "Plotted from the table" },
+  ];
 
   const card = "min-w-0 rounded-lg border border-[#16324a] bg-[#071827]/80 p-4";
   const btn = "inline-flex items-center gap-2 rounded-md border border-[#1f4a6a] bg-[#0b2236] px-3 py-2 text-sm hover:border-[#22D3EE] disabled:opacity-40";
@@ -236,7 +302,7 @@ export default function AirMonitoringPage() {
 
   return (
     <div className="workflow-content evidence-brand min-h-[100dvh] bg-[#040d17] text-slate-100">
-      <SiteMeta title="Nuclear Air Monitoring Sandbox | Guardian Posse" description="Trial 13-iCAM weekly data intake, location-based daily averages, quality checks and traceable draft charts. Browser-only sandbox, not a compliance determination." path="/air-monitoring-sandbox" />
+      <SiteMeta title={projectMode ? "Nuclear Air Monitoring Project Draft | Guardian Posse" : "Nuclear Air Monitoring Sandbox | Guardian Posse"} description="Trial 13-iCAM weekly data intake, location-based daily averages, quality checks and traceable draft charts. Browser-only sandbox, not a compliance determination." path={projectMode ? `/projects/${projectId}/air-monitoring` : "/air-monitoring-sandbox"} />
       <div className="border-b border-[#F2A900]/40 bg-[repeating-linear-gradient(135deg,#F2A900_0_10px,#0b0b0b_10px_20px)] h-1.5" aria-hidden />
       <div className="mx-auto max-w-7xl space-y-5 px-4 py-6">
         <header className="flex flex-wrap items-start justify-between gap-4">
@@ -246,29 +312,51 @@ export default function AirMonitoringPage() {
             <p className="mt-1 max-w-2xl text-sm text-slate-400">Weekly downloads from 13 continuous air monitors become traceable, location-based daily averages and draft charts. Screening only — never an automatic compliance determination.</p>
           </div>
           <div className="space-y-1 text-right text-xs">
-            <span data-testid="status-sandbox" className="inline-block rounded border border-[#F2A900] px-2 py-1 font-mono text-[#F2A900]">LOCAL SANDBOX · BROWSER MEMORY ONLY</span>
-            <div data-testid="text-project-label" className="text-slate-400">Project context: {projectLabel ? <span className="font-mono">{projectLabel}</span> : "none"} (label only, not authorization or a saved record)</div>
+            {projectMode ? <>
+              <span data-testid="status-project" className="inline-block rounded border border-[#F2A900] px-2 py-1 font-mono text-[#F2A900]">PROJECT DRAFT · UNAPPROVED</span>
+              <div data-testid="text-project-label" className="text-slate-400">Project <span className="font-mono">{projectId}</span> · private saved history · not independent approval</div>
+            </> : <>
+              <span data-testid="status-sandbox" className="inline-block rounded border border-[#F2A900] px-2 py-1 font-mono text-[#F2A900]">LOCAL SANDBOX · BROWSER MEMORY ONLY</span>
+              <div data-testid="text-project-label" className="text-slate-400">Project context: {projectLabel ? <span className="font-mono">{projectLabel}</span> : "none"} (label only, not authorization or a saved record)</div>
+            </>}
           </div>
         </header>
 
         <div className="flex gap-3 rounded-lg border border-[#F2A900]/40 bg-[#F2A900]/5 p-3 text-sm">
           <ShieldAlert className="h-5 w-5 shrink-0 text-[#F2A900]" />
-          <p>Not production custody or device integration. Raw iCAM Excel preview is available. Original-chart equivalence, approved averaging basis, clock timezone, calibration, site limits, independent review, and project durable storage remain pending. Readings and files are never uploaded or saved; only configuration persists for this browser session.</p>
+          {projectMode
+            ? <p data-testid="text-project-disclosure">Project workspace starts empty and never loads synthetic data. Files stay in this browser until you choose <strong>Save original + calculation draft</strong>; then the exact original bytes and an unapproved snapshot are retained privately. The daily table uses an <strong>unvalidated equal-per-sample trial method</strong>, not the original workbook formulas, which have not been supplied. Original-chart equivalence, clock timezone, calibration, site limits and independent review remain pending.</p>
+            : <p>Not production custody or device integration. Raw iCAM Excel preview is available. Original-chart equivalence, approved averaging basis, clock timezone, calibration, site limits, independent review, and project durable storage remain pending. Readings and files are never uploaded or saved; only configuration persists for this browser session.</p>}
         </div>
 
-        <IcamWorkbookIntake key={rawEpoch} onApply={applyRaw} onStart={startRawImport} />
+        {projectMode && (
+          <ol className="grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:items-stretch" data-testid="workflow-steps">
+            {steps.map((st, i) => <li key={st.label} className="contents">
+              <div className={`rounded-lg border p-3 ${st.done ? "border-[#22D3EE]/60 bg-[#22D3EE]/5" : "border-[#16324a] bg-[#071827]/80"}`} data-testid={`step-${i + 1}`}>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F2A900]">Step {i + 1}{st.done ? " · ready" : ""}</p>
+                <p className="mt-0.5 text-sm font-semibold uppercase tracking-wider">{st.label}</p>
+                <p className="mt-0.5 truncate text-xs text-slate-400">{st.detail}</p>
+              </div>
+              {i < 2 && <ArrowRight className="hidden h-4 w-4 self-center text-slate-500 sm:block" aria-hidden />}
+            </li>)}
+          </ol>
+        )}
+
+        {projectMode && reopened && <p className="rounded border border-[#22D3EE]/40 bg-[#22D3EE]/5 p-2 text-xs text-cyan-100" data-testid="text-reopened">Reopened saved original {reopened.filename} (SHA-256 verified against the record). Re-confirm alpha channel, location and dates below; nothing is admitted automatically.</p>}
+
+        <IcamWorkbookIntake key={rawEpoch} onApply={applyRaw} onStart={startRawImport} fileToOpen={openFile} projectMode={projectMode} />
 
         <section className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
           <div className={card}>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Source intake</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" id="air-file" data-testid="input-file" onChange={e => onFile(e.target.files?.[0])} />
-              <button className={btn} disabled={busy} onClick={() => fileRef.current?.click()} data-testid="button-upload"><FileUp className="h-4 w-4" /> Upload normalized CSV</button>
-              <button className={btn} disabled={busy} onClick={loadSynthetic} data-testid="button-synthetic"><RotateCcw className="h-4 w-4" /> Reset to synthetic fixture</button>
-              <button className={btn} onClick={() => { startRawImport(); setRawEpoch(v => v + 1); }} data-testid="button-clear"><Trash2 className="h-4 w-4" /> Clear</button>
-              <button className={btn} onClick={() => download("icam-normalized-template.csv", `${AIR_HEADERS}\r\nICAM-01,Training north perimeter,2026-11-02T00:00:00-05:00,60,0.012,0.04,DAC-h,valid\r\n`, "text/csv")} data-testid="button-template"><Download className="h-4 w-4" /> CSV template</button>
+              {!projectMode && <button className={btn} disabled={busy} onClick={() => fileRef.current?.click()} data-testid="button-upload"><FileUp className="h-4 w-4" /> Upload normalized CSV</button>}
+              {!projectMode && <button className={btn} disabled={busy} onClick={loadSynthetic} data-testid="button-synthetic"><RotateCcw className="h-4 w-4" /> Reset to synthetic fixture</button>}
+              <button className={btn} onClick={() => { startRawImport(); setOpenFile(null); setReopened(null); setRawEpoch(v => v + 1); }} data-testid="button-clear"><Trash2 className="h-4 w-4" /> Clear</button>
+              {!projectMode && <button className={btn} onClick={() => download("icam-normalized-template.csv", `${AIR_HEADERS}\r\nICAM-01,Training north perimeter,2026-11-02T00:00:00-05:00,60,0.012,0.04,DAC-h,valid\r\n`, "text/csv")} data-testid="button-template"><Download className="h-4 w-4" /> CSV template</button>}
             </div>
-            <p className="mt-2 break-words text-xs text-slate-400">Header: <code className="break-all font-mono">{AIR_HEADERS}</code> · max 5 MB, 50,000 rows · unit DAC-h only</p>
+            {projectMode ? <p className="mt-2 text-xs text-slate-400">Project mode accepts original iCAM .xlsx workbooks through the raw intake above.</p> : <p className="mt-2 break-words text-xs text-slate-400">Header: <code className="break-all font-mono">{AIR_HEADERS}</code> · max 5 MB, 50,000 rows · unit DAC-h only</p>}
             {error && <div role="alert" data-testid="text-error" className="mt-3 rounded border border-red-500/60 bg-red-500/10 p-2 text-sm text-red-300">Rejected: {error} No fallback data was loaded.</div>}
             {source ? (
               <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm" data-testid="panel-source">
@@ -319,42 +407,10 @@ export default function AirMonitoringPage() {
           </div>
         </section>
 
-        <section className={card}>
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Daily mean chart · DAC-h</h2>
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              <label className="flex items-center gap-1"><input type="checkbox" checked={channels.alpha} onChange={e => setChannels(c => ({ ...c, alpha: e.target.checked }))} data-testid="checkbox-alpha" /> Alpha</label>
-              <label className="flex items-center gap-1"><input type="checkbox" checked={channels.beta} onChange={e => setChannels(c => ({ ...c, beta: e.target.checked }))} data-testid="checkbox-beta" /> Beta</label>
-              <label className="flex items-center gap-2">Location<select className={inp} value={activeLoc} onChange={e => setLoc(e.target.value)} data-testid="select-location">{locations.map(l => <option key={l}>{l}</option>)}</select></label>
-              <button className={btn} disabled={!source || !!summaryError || busy} onClick={exportSvg} data-testid="button-export-svg"><ImageIcon className="h-4 w-4" /> Chart SVG</button>
-            </div>
-          </div>
-          <div className="mt-3 overflow-x-auto">
-            <div className="relative h-80 min-w-[600px]">
-              <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-4xl font-bold text-[#F2A900]/10 -rotate-12">SANDBOX DRAFT</span>
-              {activeLoc ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartData} margin={{ left: 20, right: 20, top: 10, bottom: 10 }}>
-                    <CartesianGrid stroke="#16324a" />
-                    <XAxis dataKey="date" stroke="#9fb3c8" fontSize={11} />
-                    <YAxis domain={["auto", "auto"]} stroke="#9fb3c8" fontSize={11} tickFormatter={v => Number(v).toExponential(1)} width={70} />
-                    <Tooltip contentStyle={{ background: "#071827", border: "1px solid #1f4a6a" }} formatter={(v: unknown) => `${sci(v as number | null)} DAC-h`} />
-                    <ReferenceLine y={0} stroke="#5b7a96" strokeDasharray="2 3" />
-                    {config.referenceLimit !== null && Number.isFinite(config.referenceLimit) && <ReferenceLine y={config.referenceLimit} stroke="#ef4444" strokeDasharray="6 4" label={{ value: "Unapproved reference", fill: "#ef4444", fontSize: 11 }} />}
-                    {channels.alpha && <Line dataKey="alpha" name="Alpha" stroke={ALPHA} connectNulls={false} dot isAnimationActive={false} />}
-                    {channels.beta && <Line dataKey="beta" name="Beta" stroke={BETA} connectNulls={false} dot isAnimationActive={false} />}
-                  </LineChart>
-                </ResponsiveContainer>
-              ) : <div className="flex h-full items-center justify-center text-slate-500">No daily summaries in range.</div>}
-            </div>
-          </div>
-          <p className="mt-1 text-xs text-slate-500">Gaps are days without valid data (not zero). Negative values are plotted as reported.</p>
-        </section>
-
         <section className="grid items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
           <div className={card}>
             <div className="flex items-center justify-between"><h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Daily summaries</h2>
-              <button className={btn} disabled={!daily.length || !source || busy || !!summaryError} onClick={() => download(`air-daily-${stamp()}.csv`, exportAirCsv(daily, { config, sha256: source!.sha256, provenance: source!.provenance, rawBasis: rawContext ?? undefined }), "text/csv")} data-testid="button-export-csv"><Download className="h-4 w-4" /> Daily CSV</button></div>
+              <button className={btn} disabled={!daily.length || !source || busy || !!summaryError} onClick={() => download(`air-daily-${stamp()}.csv`, exportAirCsv(daily, { config, sha256: source!.sha256, provenance: source!.provenance, rawBasis: rawContext ?? undefined, draftScope: projectMode ? "project" : "sandbox" }), "text/csv")} data-testid="button-export-csv"><Download className="h-4 w-4" /> Daily CSV</button></div>
             <div className="mt-3 max-h-96 overflow-auto">
               <table className="w-full min-w-[700px] text-xs" data-testid="table-daily">
                 <thead className="sticky top-0"><tr><th className="p-2 text-left">Date</th><th className="p-2 text-left">Location</th><th className="p-2 text-right">Alpha</th><th className="p-2 text-right">Beta</th><th className="p-2 text-right">Included</th><th className="p-2 text-right">Mon-min</th><th className="p-2 text-left">Flags</th></tr></thead>
@@ -389,6 +445,38 @@ export default function AirMonitoringPage() {
           </div>
         </section>
 
+        <section className={card}>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Daily mean chart · DAC-h</h2>
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <label className="flex items-center gap-1"><input type="checkbox" checked={channels.alpha} onChange={e => setChannels(c => ({ ...c, alpha: e.target.checked }))} data-testid="checkbox-alpha" /> Alpha</label>
+              <label className="flex items-center gap-1"><input type="checkbox" checked={channels.beta} onChange={e => setChannels(c => ({ ...c, beta: e.target.checked }))} data-testid="checkbox-beta" /> Beta</label>
+              <label className="flex items-center gap-2">Location<select className={inp} value={activeLoc} onChange={e => setLoc(e.target.value)} data-testid="select-location">{locations.map(l => <option key={l}>{l}</option>)}</select></label>
+              <button className={btn} disabled={!source || !!summaryError || busy} onClick={exportSvg} data-testid="button-export-svg"><ImageIcon className="h-4 w-4" /> Chart SVG</button>
+            </div>
+          </div>
+          <div className="mt-3 overflow-x-auto">
+            <div className="relative h-80 min-w-[600px]">
+              <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-4xl font-bold text-[#F2A900]/10 -rotate-12">{projectMode ? "PROJECT DRAFT · UNAPPROVED" : "SANDBOX DRAFT"}</span>
+              {activeLoc ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={chartData} margin={{ left: 20, right: 20, top: 10, bottom: 10 }}>
+                    <CartesianGrid stroke="#16324a" />
+                    <XAxis dataKey="date" stroke="#9fb3c8" fontSize={11} />
+                    <YAxis domain={["auto", "auto"]} stroke="#9fb3c8" fontSize={11} tickFormatter={v => Number(v).toExponential(1)} width={70} />
+                    <Tooltip contentStyle={{ background: "#071827", border: "1px solid #1f4a6a" }} formatter={(v: unknown) => `${sci(v as number | null)} DAC-h`} />
+                    <ReferenceLine y={0} stroke="#5b7a96" strokeDasharray="2 3" />
+                    {config.referenceLimit !== null && Number.isFinite(config.referenceLimit) && <ReferenceLine y={config.referenceLimit} stroke="#ef4444" strokeDasharray="6 4" label={{ value: "Unapproved reference", fill: "#ef4444", fontSize: 11 }} />}
+                    {channels.alpha && <Line dataKey="alpha" name="Alpha" stroke={ALPHA} connectNulls={false} dot isAnimationActive={false} />}
+                    {channels.beta && <Line dataKey="beta" name="Beta" stroke={BETA} connectNulls={false} dot isAnimationActive={false} />}
+                  </LineChart>
+                </ResponsiveContainer>
+              ) : <div className="flex h-full items-center justify-center text-slate-500">No daily summaries in range.</div>}
+            </div>
+          </div>
+          <p className="mt-1 text-xs text-slate-500">Gaps are days without valid data (not zero). Negative values are plotted as reported.</p>
+        </section>
+
         {drill && (
           <section className={card} data-testid="panel-drilldown">
             <div className="flex items-center justify-between"><h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Source rows · {drill.date} · {drill.location}</h2><button className={btn} onClick={() => setDrill(null)} data-testid="button-close-drill">Close</button></div>
@@ -420,8 +508,24 @@ export default function AirMonitoringPage() {
             </div>
           </div>
           <p className="mt-2 text-xs" data-testid="status-review">{ackValid ? <span className="text-[#22D3EE]">Locally acknowledged for current source and configuration. Not approved, not signed, not released.</span> : <span className="text-slate-400">No current acknowledgement. Changing configuration, source or note invalidates it.</span>}</p>
-          <p className="mt-1 text-xs text-slate-500">Exports are always watermarked SANDBOX DRAFT — UNAPPROVED. JSON binds source SHA-256, config, daily and period summaries, observations, review state and timestamp, with no signature and no release.</p>
+          <p className="mt-1 text-xs text-slate-500">Exports are always watermarked {projectMode ? "PROJECT DRAFT — UNAPPROVED" : "SANDBOX DRAFT — UNAPPROVED"}. JSON binds source SHA-256, config, daily and period summaries, observations, review state and timestamp, with no signature and no release.</p>
         </section>
+
+        {projectMode && <section className="min-w-0 rounded-lg border border-[#F2A900]/50 bg-[#071827]/80 p-4" data-testid="panel-save">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="max-w-3xl">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Save original + calculation draft</h2>
+              <p className="mt-1 text-xs text-slate-400">Uploads the exact workbook bytes (SHA-256 re-checked first) and a version 1 snapshot: source hash, configuration, assignment context, daily table and period means. Raw samples and workbook configuration rows are not included. Status stays unapproved.</p>
+            </div>
+            <button className="inline-flex items-center gap-2 rounded-md bg-[#F2A900] px-4 py-2 text-sm font-semibold text-[#04101b] disabled:opacity-40" disabled={!canSave} onClick={() => void saveDraft()} data-testid="button-save-draft"><Save className="h-4 w-4" /> {saveState.kind === "saving" ? "Saving…" : "Save original + calculation draft"}</button>
+          </div>
+          {!canSave && saveState.kind !== "saving" && <p className="mt-2 text-xs text-slate-500" data-testid="text-save-requirements">Requires an assigned raw workbook held in this browser, a non-empty daily table, and no configuration errors.</p>}
+          {saveState.kind === "saving" && <p role="status" className="mt-2 text-xs text-cyan-200">{saveState.text}</p>}
+          {saveState.kind === "error" && <div role="alert" className="mt-2 flex flex-wrap items-center gap-3 rounded border border-red-500/60 bg-red-500/10 p-2 text-sm text-red-300" data-testid="text-save-error">{saveState.text}<button className={btn} disabled={!canSave} onClick={() => void saveDraft()} data-testid="button-save-retry">Retry save</button></div>}
+          {saveState.kind === "saved" && <p role="status" className="mt-2 text-sm text-[#22D3EE]" data-testid="text-save-success">{saveState.text}{!savedCurrent && " Settings changed since this save; the current table is not saved."}</p>}
+        </section>}
+
+        {projectMode && projectId !== undefined && <AirUploadHistory projectId={projectId} onOpen={openSaved} reloadToken={historyEpoch} />}
       </div>
     </div>
   );

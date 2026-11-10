@@ -13,6 +13,7 @@ import aiConfigRouter from "./ai-config";
 import ollamaHealthRouter from "./ollama-health";
 import hubHealthRouter from "./hubHealth";
 import projectsRouter from "./projects";
+import airMonitoringRouter from "./air-monitoring.js";
 import storageRouter from "./storage";
 import fpeSampleDownloadsRouter from "./fpeSampleDownloads";
 import marssimRouter from "./marssim";
@@ -973,6 +974,8 @@ protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(calcPhaseTagsRouter);
 // leadsAdminRouter has its own requireClerkAuth gate — see leadsAdmin.ts
 protectedRouter.use(projectsRouter);
+// Project-scoped private raw iCAM originals and unapproved calculation snapshots.
+protectedRouter.use(airMonitoringRouter);
 protectedRouter.use(storageRouter);
 protectedRouter.use(marssimRouter);
 protectedRouter.use(marsameRouter);

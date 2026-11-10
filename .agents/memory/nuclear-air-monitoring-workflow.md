@@ -20,3 +20,9 @@ The user's actual reporting process passes raw instrument data through another s
 **Why:** The user explicitly identified the intermediate spreadsheet as a step in the existing process.
 
 **How to apply:** Obtain the intermediate workbook and inspect its formulas, channel choices, exclusions and location assignments before replacing its calculations. Confirm the production storage target; do not infer that project context authorizes moving raw nuclear monitoring files to a hosted service.
+
+The user does not have the intermediate averaging workbook. They explicitly requested that both the local Hub and hosted project workspace store their uploads.
+
+**Why:** The user clarified that the intermediate workbook was never received and selected hosted storage while adding that local Hub uploads must also be retained.
+
+**How to apply:** Support persistent project-owned uploads in both deployment modes without blocking all work on the missing workbook. Keep calculation methods unvalidated until checked against the original procedure or known results. Retaining uploads in each installation is not an instruction to silently synchronize private files or join local/cloud identities.

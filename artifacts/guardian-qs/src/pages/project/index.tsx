@@ -764,14 +764,14 @@ export default function ProjectDetail() {
       stat: "C-14 · H-3",
     }] : []),
     {
-      title: "Nuclear Air Monitoring · Sandbox",
-      desc: "13-iCAM workflow: normalized CSV, location history, daily means and draft charts. Browser-only trial; not saved project evidence.",
-      path: `/air-monitoring-sandbox?${new URLSearchParams({ projectId: String(id), projectName: project.name }).toString()}`,
+      title: "Nuclear Air Monitoring",
+      desc: "Raw iCAM workbook to daily calculation table to chart. Save exact originals with unapproved calculation drafts to private project history.",
+      path: `/projects/${id}/air-monitoring?${new URLSearchParams({ projectName: project.name }).toString()}`,
       icon: <Activity className="w-6 h-6" />,
       color: "from-cyan-500/20 to-transparent",
       border: "hover:border-cyan-500/50",
       iconBg: "bg-cyan-500/10 text-cyan-300",
-      stat: "Sandbox · Human review required",
+      stat: "Project draft · Unapproved",
     },
     {
       title: "Project Controls",

@@ -5,6 +5,84 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface AirUploadInput {
+  /**
+     * @minLength 1
+     * @maxLength 180
+     * @pattern ^[^/\\]+\.([xX][lL][sS][xX])$
+     */
+  filename: string;
+  /**
+     * @minimum 1
+     * @maximum 12000000
+     */
+  bytes: number;
+  /** @pattern ^[a-f0-9]{64}$ */
+  sha256: string;
+}
+
+export interface AirCalculationInput {
+  /**
+     * JSON snapshot from the browser; unapproved and not independently recomputed
+     * @minLength 2
+     * @maxLength 500000
+     */
+  draftJson: string;
+}
+
+export type AirUploadRecordStorageMode = typeof AirUploadRecordStorageMode[keyof typeof AirUploadRecordStorageMode];
+
+
+export const AirUploadRecordStorageMode = {
+  'hub-local': 'hub-local',
+  'hosted-private': 'hosted-private',
+} as const;
+
+export type AirUploadRecordStatus = typeof AirUploadRecordStatus[keyof typeof AirUploadRecordStatus];
+
+
+export const AirUploadRecordStatus = {
+  'retained-draft': 'retained-draft',
+} as const;
+
+export interface AirUploadRecord {
+  id: string;
+  filename: string;
+  bytes: number;
+  sha256: string;
+  storageMode: AirUploadRecordStorageMode;
+  createdAt: string;
+  status: AirUploadRecordStatus;
+}
+
+export type AirUploadReservationStorageMode = typeof AirUploadReservationStorageMode[keyof typeof AirUploadReservationStorageMode];
+
+
+export const AirUploadReservationStorageMode = {
+  'hub-local': 'hub-local',
+  'hosted-private': 'hosted-private',
+} as const;
+
+export interface AirUploadReservation {
+  id: string;
+  uploadUrl: string;
+  storageMode: AirUploadReservationStorageMode;
+}
+
+export type AirUploadListStorageMode = typeof AirUploadListStorageMode[keyof typeof AirUploadListStorageMode];
+
+
+export const AirUploadListStorageMode = {
+  'hub-local': 'hub-local',
+  'hosted-private': 'hosted-private',
+} as const;
+
+export interface AirUploadList {
+  uploads: AirUploadRecord[];
+  hasMore: boolean;
+  storageMode: AirUploadListStorageMode;
+}
+
 export interface RadiologicalDemoTrust {
   keyFingerprint: string;
   publicKeySpkiBase64: string;
@@ -7228,6 +7306,13 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ListAirUploadsParams = {
+/**
+ * @minimum 0
+ */
+offset?: number;
+};
 
 export type GetGovernanceProvenanceParams = {
 /**

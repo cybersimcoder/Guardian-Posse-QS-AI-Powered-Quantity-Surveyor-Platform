@@ -328,6 +328,12 @@ if (typeof console !== "undefined") {
   console.info(`[guardian-qs] Mirroring ${CALC_ROUTE_COUNT} kojie-tools calculator routes under /calc/*`);
 }
 
+function ProjectAirMonitoring({ params }: { params: { id?: string } }) {
+  const id = Number(params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) return <NotFound />;
+  return <AirMonitoringSandbox key={id} projectId={id} />;
+}
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: false } },
 });
@@ -796,6 +802,8 @@ function GatedRouter() {
             <Route path="/projects/:id/ask" component={AskQuestion} />
             <Route path="/projects/:id/measurements" component={MeasurementsDashboard} />
             <Route path="/projects/:id/claims" component={ProgressClaims} />
+            <Route path="/projects/:id/air-monitoring" component={ProjectAirMonitoring} />
+            <Route path="/project/:id/air-monitoring" component={ProjectAirMonitoring} />
             <Route path="/projects/:id/marssim" component={MarssimSurvey} />
             <Route path="/projects/:id/marsame" component={MarsamePage} />
             <Route path="/projects/:id/alara" component={ALARADashboard} />
