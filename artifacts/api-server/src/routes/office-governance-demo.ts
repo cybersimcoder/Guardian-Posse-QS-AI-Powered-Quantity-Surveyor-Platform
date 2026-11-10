@@ -1,11 +1,11 @@
 import { Router } from "express";
 import { ExportOfficeGovernanceEvidenceBody, RunOfficeGovernanceDemoResponse } from "@workspace/api-zod";
-import { runOfficeDemo } from "../services/officeGovernanceDemo.js";
+import { runNuclearGovernance } from "../services/officeGovernanceDemo.js";
 import { observePublicOfficeOutcome } from "../services/landingTelemetry.js";
 import { verifiedOfficeExport } from "../services/officeEvidenceExport.js";
 import { rateLimit } from "express-rate-limit";
 
-export function createOfficeDemoRouter(run = runOfficeDemo) {
+export function createOfficeDemoRouter(run = runNuclearGovernance) {
   const router = Router();
   router.post("/public/office-governance-demo/download",
     rateLimit({ windowMs: 60000, limit: 20, standardHeaders: true, legacyHeaders: false }),
@@ -13,7 +13,7 @@ export function createOfficeDemoRouter(run = runOfficeDemo) {
       res.setHeader("Cache-Control", "no-store");
       const input = ExportOfficeGovernanceEvidenceBody.strict().safeParse(req.body);
       if (!input.success || Object.keys(req.query).length) {
-        res.status(400).json({ error: "A bounded signed demo packet is required." }); return;
+        res.status(400).json({ error: "A bounded signed governance packet is required." }); return;
       }
       try {
         const packet = verifiedOfficeExport(input.data.bundleJson);
@@ -22,7 +22,7 @@ export function createOfficeDemoRouter(run = runOfficeDemo) {
         const exported = selected === undefined ? packet : { ...packet,
           selectedReceiptIndex: Number(selected), selectedReceipt: packet.receipts[Number(selected)] };
         const suffix = selected === undefined ? "" : `-${Number(selected) + 1}-${packet.receipts[Number(selected)].caseId}`;
-        res.attachment(`office-demo-${packet.runId}${suffix}.json`);
+        res.attachment(`governance-evidence-${packet.runId}${suffix}.json`);
         res.type("application/json").send(JSON.stringify(exported, null, 2) + "\n");
       } catch { res.status(400).json({ error: "Evidence verification failed. No download was issued." }); }
     });
@@ -34,12 +34,12 @@ export function createOfficeDemoRouter(run = runOfficeDemo) {
     if (Object.keys(req.query).length ||
         (req.body != null && (typeof req.body !== "object" || Array.isArray(req.body) || Object.keys(req.body).length)) ||
         (!req.body && Number(req.get("content-length") ?? 0) > 0)) {
-      res.status(400).json({ error: "This fixed synthetic demonstration accepts no inputs." });
+      res.status(400).json({ error: "These fixed record-access checks accept no caller inputs." });
       return;
     }
     if (busy || Date.now() < nextRunAt) {
       res.setHeader("Retry-After", "5");
-      res.status(429).json({ error: "A demonstration is running or cooling down. Retry in five seconds." });
+      res.status(429).json({ error: "A governance run is in progress or cooling down. Retry in five seconds." });
       return;
     }
     busy = true; nextRunAt = Date.now() + 5000;
@@ -48,8 +48,8 @@ export function createOfficeDemoRouter(run = runOfficeDemo) {
       for (const receipt of result.receipts) observePublicOfficeOutcome(receipt.decision);
       res.json(result);
     } catch {
-      req.log?.warn("Synthetic office demonstration failed; no successful evidence returned");
-      res.status(503).json({ error: "The demonstration could not produce verified outcomes. No successful result was fabricated." });
+      req.log?.warn("Governance record-access checks failed; no successful evidence returned");
+      res.status(503).json({ error: "The governance run could not produce verified outcomes. No successful result was fabricated." });
     } finally { busy = false; }
   });
   return router;

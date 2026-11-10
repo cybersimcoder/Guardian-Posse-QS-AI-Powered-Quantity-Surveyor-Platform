@@ -9,6 +9,17 @@ Radiological-engineering demonstrations should show calculated engineering
 outputs together with the actual retained logs and receipts, not just a polished
 result screen.
 
+The public nuclear-governance telemetry surface should use operational
+headings and controls rather than a “demo” title or badge.
+
+**Why:** The user explicitly wants customers to see the intended operational
+workflow and will introduce the presentation verbally.
+
+**How to apply:** Preserve factual generated-record provenance and signing,
+retention and connection boundaries. Operational wording must never turn
+generated training inputs into facility observations or ephemeral run keys
+into enrolled device authority.
+
 **Why:** The user explicitly requested radiological-engineer outputs with thorough
 logging evidence for a customer demonstration.
 

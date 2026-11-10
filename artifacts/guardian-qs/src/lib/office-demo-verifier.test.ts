@@ -48,6 +48,32 @@ async function build(): Promise<Run> {
 
 const clone = (r: Run): Run => JSON.parse(JSON.stringify(r));
 
+async function nuclearPacket(badLog = false, facilityConnected = false): Promise<Run> {
+  const run = clone(good);
+  let predecessorHash = GENESIS_HASH;
+  for (const [index, receipt] of run.receipts.entries()) {
+    const payload = JSON.parse(String(receipt.payloadJson));
+    const resourceId = index === 1 ? "restricted-release-package" : "radiological-survey-summary";
+    const scope = { projectId: "nuclear-governance", agentId: "radiological-review-agent", taskId: "radiological-survey-review", toolId: "nuclear.records.inspect", action: "read" };
+    payload.grant = { ...payload.grant, ...scope, resourceIds: ["radiological-survey-summary"] };
+    payload.actor = scope.agentId; payload.taskId = scope.taskId; payload.toolId = scope.toolId;
+    payload.resourceId = resourceId; receipt.resourceId = resourceId;
+    payload.request = { ...payload.request, ...scope, resourceId };
+    payload.policy = { ...scope, mode: "generated-nuclear-records", resourceIds: ["radiological-survey-summary"] };
+    payload.requestDigest = await h(canonicalJson(payload.request)); payload.policyDigest = await h(canonicalJson(payload.policy));
+    const events = index === 0 ? ["request_received", "policy_evaluated", "lease_checked", "resource_opened", "resource_read", "receipt_prepared"]
+      : index === 1 ? ["request_received", "policy_evaluated", "receipt_prepared"]
+        : ["request_received", "policy_evaluated", "lease_checked", "receipt_prepared"];
+    payload.executionLog = events.map((eventType, i) => ({ sequence: i + 1, recordedAt: run.createdAt, eventType, message: "test instrumentation", outcome: receipt.decision, details: {} }));
+    if (badLog && index === 0) payload.executionLog[0].eventType = "resource_read";
+    payload.nuclearContext = { recordOrigin: "generated-training-records", facilityConnected };
+    payload.predecessorHash = predecessorHash; receipt.predecessorHash = predecessorHash;
+    receipt.payloadJson = canonicalJson(payload); receipt.receiptHash = await h(String(receipt.payloadJson));
+    receipt.signatureBase64 = await sign(String(receipt.payloadJson)); predecessorHash = String(receipt.receiptHash);
+  }
+  return run;
+}
+
 describe("office demo verifier", () => {
   beforeAll(async () => { good = await build(); });
 
@@ -55,6 +81,21 @@ describe("office demo verifier", () => {
     const v = await verifyOfficeDemoRun(good, subtle);
     expect(v.receipts.flatMap((r) => r.checks).filter((c) => c.status === "fail")).toEqual([]);
     expect(v.ok).toBe(true);
+  });
+  it("accepts signed nuclear execution logs and their linked receipts", async () => {
+    const result = await verifyOfficeDemoRun(await nuclearPacket(), subtle);
+    expect(result.receipts.flatMap(r => r.checks).filter(c => c.status === "fail")).toEqual([]);
+    expect(result.ok).toBe(true);
+  });
+  it("rejects an invalid event sequence even when the altered logs are correctly signed", async () => {
+    const result = await verifyOfficeDemoRun(await nuclearPacket(true), subtle);
+    expect(result.ok).toBe(false);
+    expect(result.receipts[0].checks.find(c => c.id === "execution-log")?.status).toBe("fail");
+  });
+  it("rejects a facility-connection claim on generated nuclear records", async () => {
+    const result = await verifyOfficeDemoRun(await nuclearPacket(false, true), subtle);
+    expect(result.ok).toBe(false);
+    expect(result.receipts[0].checks.find(c => c.id === "nuclear-provenance")?.status).toBe("fail");
   });
 
   it("fails closed when WebCrypto is unavailable", async () => {

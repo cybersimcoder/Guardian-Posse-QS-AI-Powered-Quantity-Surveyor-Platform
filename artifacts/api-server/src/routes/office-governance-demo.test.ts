@@ -47,7 +47,7 @@ describe("public fixed synthetic demo boundary", () => {
       const result = await fetch(base + "/download", { method: "POST",
         body: new URLSearchParams({ bundleJson: JSON.stringify(bundle), receiptIndex: "1" }) });
       expect(result.status).toBe(200);
-      expect(result.headers.get("content-disposition")).toContain(`attachment; filename="office-demo-${bundle.runId}-2-denied.json"`);
+      expect(result.headers.get("content-disposition")).toContain(`attachment; filename="governance-evidence-${bundle.runId}-2-denied.json"`);
       expect(result.headers.get("content-type")).toContain("application/json");
       expect(result.headers.get("cache-control")).toBe("no-store");
       const saved = await result.json();

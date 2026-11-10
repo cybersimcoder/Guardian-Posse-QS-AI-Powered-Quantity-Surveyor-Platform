@@ -1,5 +1,27 @@
 # Radiological demonstration and API collection
 
+## Nuclear governance telemetry
+
+The existing `/office-governance-demo` entry point now presents nuclear record
+governance. It executes fixed radiological-survey record-access checks on the
+API host: approved read, outside-scope denial, and expired-access denial.
+The records are generated training inputs, not facility observations.
+
+Each of the three Ed25519-signed receipts includes its actual execution log;
+the three receipts are hash-linked in order. There are thirteen log events
+across the allowed, denied and expired cases. Verification covers signed
+payload bytes, resource and policy bindings, event order/timestamps,
+provenance and predecessor links. The browser and offline verifier still
+accept historical office packets; legacy schema/domain identifiers remain
+unchanged to preserve verification compatibility.
+
+The signing key is ephemeral per run, not an enrolled Hub/Pi identity or an
+independently trusted issuer. An active run chain does not mean fleet-wide
+governance, authoritative clock synchronization or nuclear release authority.
+This public workflow retains evidence in the browser session and downloadable
+signed JSON, not in the authenticated account's AUR store. The root account
+audit collection and native-log retention are separate workflows.
+
 The top-level `/audit-evidence` page now offers **Calculate and record** for a
 synthetic surface-count example. Default inputs yield 200 net cpm, 800 dpm,
 13.333 Bq and 800 dpm/100 cm². These are illustrative calculations, not field

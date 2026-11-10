@@ -1,35 +1,45 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRunOfficeGovernanceDemo } from "@workspace/api-client-react";
 import type { OfficeGovernanceDemoRun, OfficeGovernanceDemoReceipt } from "@workspace/api-client-react";
-import { ShieldCheck, ShieldX, Clock, Download, Play, RefreshCw, FileJson, AlertTriangle, CheckCircle2, XCircle, KeyRound, Factory, Building2 } from "lucide-react";
+import { ShieldCheck, ShieldX, Clock, Download, Play, RefreshCw, FileJson, AlertTriangle, CheckCircle2, XCircle, KeyRound, Link2 } from "lucide-react";
+import { ExecutionTimeline, SurveyCalculation, parsePayload, readNuclear } from "@/components/governance-telemetry/execution-timeline";
 import { verifyOfficeDemoRun, type RunVerification } from "@/lib/office-demo-verifier";
 import { downloadOfficeEvidence } from "@/lib/office-evidence-download";
 
-const STORAGE_KEY = "gp.office-governance-demo.last-run.v1";
+const STORAGE_KEY = "gp.nuclear-governance.last-run.v1";
 
-const CASE_META: Record<string, { label: string; icon: typeof ShieldCheck; tone: string; office: string; utility: string }> = {
+const CASE_META: Record<string, { label: string; icon: typeof ShieldCheck; tone: string; office: string }> = {
   allowed: {
     label: "Allowed",
     icon: ShieldCheck,
     tone: "border-emerald-400/50 bg-emerald-400/[0.06] text-emerald-300",
-    office: "Assistant reads the approved team memo for its summary task.",
-    utility: "Approved read-only historian export or controlled engineering revision.",
+    office: "Review agent reads the radiological survey summary inside its active grant.",
   },
   denied: {
     label: "Denied",
     icon: ShieldX,
     tone: "border-rose-400/50 bg-rose-400/[0.06] text-rose-300",
-    office: "Same assistant asks for the payroll sample. It is not in the grant.",
-    utility: "A file from another asset, project or system outside the approved scope.",
+    office: "Same agent requests the restricted release package. It is outside the grant scope.",
   },
   expired: {
     label: "Expired",
     icon: Clock,
     tone: "border-amber-400/50 bg-amber-400/[0.06] text-amber-300",
-    office: "Assistant asks for the approved memo after its grant window closed.",
-    utility: "Maintenance or review window has ended; access closes with it.",
+    office: "Agent requests the survey summary again after the grant window closed.",
   },
 };
+
+const MISMATCH = "This response is not a generated-nuclear-records run (collector version mismatch). The service may still be publishing an older office profile. Nothing is shown; retry after the nuclear collector is published.";
+
+function isNuclearRun(r: unknown): boolean {
+  const receipts = (r as { receipts?: unknown } | null)?.receipts;
+  if (!Array.isArray(receipts) || receipts.length === 0) return false;
+  return receipts.every((x) => {
+    const pl = parsePayload((x as { payloadJson?: unknown } | null)?.payloadJson);
+    const pol = pl?.policy as { mode?: unknown } | undefined;
+    return !!pol && typeof pol === "object" && pol.mode === "generated-nuclear-records";
+  });
+}
 
 function errorMessage(err: unknown): { text: string; rateLimited: boolean } {
   const status = (err as { status?: number } | null)?.status;
@@ -56,7 +66,7 @@ export default function OfficeGovernanceDemo() {
     document.title = "Governance Telemetry | Guardian Posse";
     let meta = document.querySelector('meta[name="description"]');
     if (!meta) { meta = document.createElement("meta"); meta.setAttribute("name", "description"); document.head.appendChild(meta); }
-    meta.setAttribute("content", "Observe governed file access: allowed, denied and expired requests. Inspect policy decisions and independently verify signed receipts in your browser.");
+    meta.setAttribute("content", "Radiological record access governance: allowed, denied and expired decisions with signed execution logs and chained receipts, verified in your browser.");
   }, []);
 
   const verify = useCallback(async (r: OfficeGovernanceDemoRun) => {
@@ -74,6 +84,11 @@ export default function OfficeGovernanceDemo() {
       const raw = sessionStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw) as OfficeGovernanceDemoRun;
+      if (!isNuclearRun(parsed)) {
+        try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* storage unavailable */ }
+        setError({ text: `Retained run rejected. ${MISMATCH}`, rateLimited: false });
+        return;
+      }
       setVerifying(true);
       void verifyOfficeDemoRun(parsed).then(v => {
         if (disposed || token !== runToken.current) return;
@@ -99,6 +114,7 @@ export default function OfficeGovernanceDemo() {
     try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
     try {
       const result = await runDemo.mutateAsync();
+      if (!isNuclearRun(result)) { setError({ text: MISMATCH, rateLimited: false }); return; }
       setRun(result);
       try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(result)); } catch { /* ignore */ }
       void verify(result);
@@ -109,6 +125,10 @@ export default function OfficeGovernanceDemo() {
 
   const pending = runDemo.isPending;
   const receiptVerification = (i: number) => verification?.receipts[i];
+  const nuclear = useMemo(() => {
+    const vp = verification?.ok ? verification.receipts[0]?.payload ?? null : null;
+    return readNuclear(vp ?? parsePayload(run?.receipts[0]?.payloadJson));
+  }, [run, verification]);
 
   return (
     <div className="evidence-brand min-h-[100dvh] bg-background text-foreground" data-testid="page-office-governance-demo">
@@ -118,17 +138,18 @@ export default function OfficeGovernanceDemo() {
           <div>
             <p className="text-xs font-semibold tracking-[0.18em] uppercase text-secondary mb-4">Governance Telemetry</p>
             <h1 className="text-3xl md:text-5xl font-semibold leading-[1.05]">
-              Every request checked.<br />
-              <span className="text-primary">The gate decides. You check the receipts.</span>
+              Radiological record access,<br />
+              <span className="text-primary">logged, signed and chained.</span>
             </h1>
             <p className="mt-5 text-base text-slate-300 max-w-xl leading-relaxed">
-              Submit scoped file-access requests. Watch the gate authorize approved access, deny out-of-scope
-              requests and enforce approval windows. Inspect each signed, chained outcome and verify its
-              integrity directly in your browser.
+              For radiation-protection and nuclear engineering professionals: see the exact resource decision for each
+              request, the timestamped gate events behind it and the cryptographically linked receipt, then verify the
+              chain yourself.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-card p-5 text-sm space-y-2">
-            <p className="font-semibold text-foreground">Request → policy → decision → receipt</p>
+            <p className="text-[0.7rem] font-mono text-secondary" data-testid="text-provenance">Generated training records • API execution • no facility connection</p>
+            <p className="font-semibold text-foreground">Request → policy → decision → log → receipt</p>
             <ul className="space-y-1.5 text-slate-300 list-disc pl-4">
               <li>Bind access to the agent, task and approved resource.</li>
               <li>Enforce scope and authorization time windows.</li>
@@ -136,7 +157,7 @@ export default function OfficeGovernanceDemo() {
             </ul>
             <details className="pt-2 text-xs text-slate-400" data-testid="details-execution-scope">
               <summary className="cursor-pointer text-primary">Execution scope and signing provenance</summary>
-              <p className="mt-2">Requests are scripted against isolated synthetic server files; no AI model or external utility system is connected. Each run uses an ephemeral signing key, not an enrolled production or hardware identity.</p>
+              <p className="mt-2">Requests are scripted against generated training records held on the server; no facility, plant historian, instrument or AI model is connected. Each run signs with a per-run ephemeral key: not an enrolled device, not an independent clock and not operating-system attestation.</p>
             </details>
           </div>
         </header>
@@ -145,7 +166,7 @@ export default function OfficeGovernanceDemo() {
         <section className="py-10 flex flex-col md:flex-row md:items-center gap-5 justify-between" aria-live="polite">
           <div>
             <h2 className="text-xl font-semibold">Governed access checks</h2>
-            <p className="text-sm text-slate-400 mt-1">Approved task: office summary · Resource: team memo · Action: read.</p>
+            <p className="text-sm text-slate-400 mt-1">Agent: radiological-review-agent · Task: radiological-survey-review · Resource: radiological-survey-summary · Action: read.</p>
           </div>
           <div className="flex gap-3 flex-wrap">
             <button onClick={start} disabled={pending} data-testid="button-run-demo"
@@ -172,7 +193,7 @@ export default function OfficeGovernanceDemo() {
           <div className="mb-8 rounded-lg border border-rose-400/50 bg-rose-400/[0.06] p-5 flex gap-4 items-start" data-testid="status-error" role="alert">
             <AlertTriangle className="h-5 w-5 text-rose-300 shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="font-semibold text-rose-200">{error.rateLimited ? "Rate limited" : "Run failed"}</p>
+              <p className="font-semibold text-rose-200">{error.rateLimited ? "Rate limited" : error.text.includes("collector version mismatch") ? "Collector version mismatch" : "Run failed"}</p>
               <p className="text-sm text-slate-300 mt-1">{error.text}</p>
             </div>
             <button onClick={start} disabled={pending} data-testid="button-retry" className="rounded-md border border-rose-300/50 px-3 py-1.5 text-sm text-rose-200 hover:bg-rose-400/10">Retry</button>
@@ -200,6 +221,17 @@ export default function OfficeGovernanceDemo() {
               </div>
             )}
 
+            <div className="mb-6 flex flex-wrap items-center gap-3 text-xs">
+              <span data-testid="status-chain" className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 font-semibold ${
+                verification?.ok && !verifying ? "border-emerald-400/50 text-emerald-300" : "border-border text-slate-400"}`}>
+                <Link2 className="h-3.5 w-3.5" />
+                {verification?.ok && !verifying ? (retained ? "Retained chain verified" : "Governance chain active for this run") : verifying ? "Chain verification pending" : "Chain not verified"}
+              </span>
+              <span className="text-slate-400">Per-run status only, not fleet-wide. {retained ? "Restored from this session; historical, not current authorization." : "Fresh execution."}</span>
+            </div>
+
+            <SurveyCalculation ctx={nuclear} />
+
             {/* Verification summary */}
             <div data-testid="status-verification" className={`mb-8 rounded-lg border p-5 ${
               verifying || !verification ? "border-border bg-card" :
@@ -218,7 +250,7 @@ export default function OfficeGovernanceDemo() {
                     A valid result proves these receipts were signed by this run's key and were not changed. It does not prove
                     external trust, a root of trust, hardware attestation, or acceptance by a Mac or Pi Hub.
                   </p>
-                  {verification && verification.runChecks.length > 0 && (
+                  {verification && (verification.runChecks?.length ?? 0) > 0 && (
                     <ul className="mt-3 grid gap-1 sm:grid-cols-3 text-xs">
                       {verification.runChecks.map((c) => (
                         <li key={c.id} className={c.status === "pass" ? "text-emerald-300" : "text-rose-300"}>
@@ -253,7 +285,7 @@ export default function OfficeGovernanceDemo() {
               </div>
               <details className="mt-3">
                 <summary className="cursor-pointer text-primary">Offline verification command and filenames</summary>
-                <pre className="mt-3 rounded bg-background p-3 text-[0.7rem] font-mono whitespace-pre-wrap break-all text-slate-200" data-testid="text-offline-command">node office-demo-verifier.mjs office-demo-{run.runId}.json {run.keyFingerprint.replace(/^sha256:/i, "")}</pre>
+                <pre className="mt-3 rounded bg-background p-3 text-[0.7rem] font-mono whitespace-pre-wrap break-all text-slate-200" data-testid="text-offline-command">node office-demo-verifier.mjs governance-evidence-{run.runId}.json {run.keyFingerprint.replace(/^sha256:/i, "")}</pre>
               </details>
               <p className="mt-3 text-xs text-slate-300">Evidence downloads use an HTTP attachment in a new tab. If the preview or browser blocks saving, copy the complete JSON below and save it with the filename above.</p>
               <details className="mt-3">
@@ -262,6 +294,11 @@ export default function OfficeGovernanceDemo() {
                   onFocus={event => event.currentTarget.select()} className="mt-2 w-full h-48 bg-background border border-border rounded p-3 font-mono text-xs" />
               </details>
             </div>
+
+            <p className="mb-3 text-xs text-slate-400" data-testid="text-run-retention">
+              Retention: this browser session plus the signed JSON you download. The public endpoint has no authenticated operator and keeps no persistent server audit history.
+            </p>
+            <ExecutionTimeline receipts={run.receipts} authenticated={!!verification?.ok && !verifying} verifying={verifying} />
 
             {/* Receipts */}
             <div className="grid gap-5 lg:grid-cols-3">
@@ -280,7 +317,7 @@ export default function OfficeGovernanceDemo() {
                     <div className="p-4 space-y-3 text-sm flex-1">
                       <p className="text-slate-300">{meta.office}</p>
                       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-                        <dt className="text-slate-400">File</dt><dd><Mono>{r.resourceId}</Mono></dd>
+                        <dt className="text-slate-400">Resource</dt><dd><Mono>{r.resourceId}</Mono></dd>
                         <dt className="text-slate-400">Decision</dt><dd><Mono>{r.decision}</Mono></dd>
                         <dt className="text-slate-400">Reason</dt><dd><Mono>{r.reason}</Mono></dd>
                         <dt className="text-slate-400">Bytes read</dt><dd><Mono>{r.bytesRead}</Mono></dd>
@@ -326,37 +363,25 @@ export default function OfficeGovernanceDemo() {
             <h2 className="text-xl font-semibold mb-3">What your browser checks</h2>
             <ol className="text-sm text-slate-300 space-y-2 list-decimal pl-5">
               <li>Imports the run's Ed25519 public key (SPKI) with WebCrypto and checks its SHA-256 fingerprint.</li>
-              <li>Verifies each signature over the label gp.office-demo.receipt.v1 plus the exact payload bytes.</li>
+              <li>Verifies each Ed25519 signature using its protocol domain and exact signed payload bytes.</li>
               <li>Recomputes each receipt hash and follows the chain from 64 zeroes.</li>
               <li>Recomputes request and policy digests from the signed payload and checks run time binding.</li>
               <li>Confirms the cards above match the signed payload, in order 1 to 3, for this run.</li>
             </ol>
             <p className="text-xs text-slate-400 mt-4 leading-relaxed">
-              Gate-open counts come from same-process instrumentation on the server, not independent operating-system
+              Execution logs and gate-open counts come from same-process instrumentation on the server, not independent operating-system
               observation. Denied and expired cases must show zero opens and zero bytes. If anything is missing,
               altered, or your browser cannot run Ed25519, the result is shown as failed or not verified.
             </p>
           </div>
           <div>
-            <h2 className="text-xl font-semibold mb-3">The same pattern for utilities</h2>
-            <div className="overflow-hidden rounded-lg border border-border text-sm">
-              <div className="grid grid-cols-2 bg-card text-xs font-semibold text-slate-300">
-                <div className="px-3 py-2 flex items-center gap-1.5"><Building2 className="h-3.5 w-3.5" /> Office workflow</div>
-                <div className="px-3 py-2 flex items-center gap-1.5 border-l border-border"><Factory className="h-3.5 w-3.5" /> Utility equivalent</div>
-              </div>
-              {[
-                ["Approved team memo", CASE_META.allowed.utility],
-                ["Payroll sample denied", CASE_META.denied.utility],
-                ["Grant expired", CASE_META.expired.utility],
-                ["Signed receipt", "Evidence of actor, task, file digest, policy, time window and outcome."],
-              ].map(([a, b]) => (
-                <div key={a} className="grid grid-cols-2 border-t border-border">
-                  <div className="px-3 py-2.5 text-slate-200">{a}</div>
-                  <div className="px-3 py-2.5 border-l border-border text-slate-300">{b}</div>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-slate-400 mt-3">Apply the same actor, task, resource and approval-window pattern to utility workflows. External-system connections require separately approved adapters.</p>
+            <h2 className="text-xl font-semibold mb-3">Trust boundaries</h2>
+            <ul className="text-sm text-slate-300 space-y-2 list-disc pl-5" data-testid="list-trust-boundaries">
+              <li>Signing key: generated per run, discarded after. Not an enrolled device or hardware identity.</li>
+              <li>Timestamps: server process clock at gate instrumentation. No independent time source.</li>
+              <li>Execution log and gate-open counts: same-process instrumentation, covered by the payload signature and receipt hash. No operating-system attestation.</li>
+              <li>Records: generated training data. No facility, survey instrument or release decision is involved.</li>
+            </ul>
           </div>
         </section>
       </div>

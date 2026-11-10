@@ -3,9 +3,34 @@ import { createPublicKey, generateKeyPairSync, verify } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { RunOfficeGovernanceDemoResponse } from "@workspace/api-zod";
-import { canonicalOfficeDemo, OFFICE_DEMO_DOMAIN, officeDemoHash, runOfficeDemo } from "./officeGovernanceDemo.js";
+import { canonicalOfficeDemo, OFFICE_DEMO_DOMAIN, officeDemoHash, runOfficeDemo, runNuclearGovernance } from "./officeGovernanceDemo.js";
 
 describe("actual isolated office file-access demonstration", () => {
+  it("executes nuclear record checks and binds the actual chronological logs into the signed receipt chain", async () => {
+    const run = await runNuclearGovernance();
+    expect(RunOfficeGovernanceDemoResponse.safeParse(run).success).toBe(true);
+    expect(run.receipts.map(r => r.resourceId)).toEqual(["radiological-survey-summary", "restricted-release-package", "radiological-survey-summary"]);
+    for (const receipt of run.receipts) {
+      const p = JSON.parse(receipt.payloadJson);
+      expect(p.policy.mode).toBe("generated-nuclear-records");
+      expect(p.nuclearContext.facilityConnected).toBe(false);
+      expect(p.nuclearContext.surveySummary.activityDpm).toBe(800);
+      expect(p.actor).toBe("radiological-review-agent");
+      expect(p.executionLog[0].eventType).toBe("request_received");
+      expect(p.executionLog.at(-1).eventType).toBe("receipt_prepared");
+      expect(p.executionLog.map((e: { sequence: number }) => e.sequence)).toEqual(p.executionLog.map((_: unknown, i: number) => i + 1));
+      if (receipt.decision !== "allowed")
+        expect(p.executionLog.some((e: { eventType: string }) => ["resource_read", "resource_opened"].includes(e.eventType))).toBe(false);
+    }
+    const verifier = fileURLToPath(new URL("../../../guardian-qs/public/office-demo-verifier.mjs", import.meta.url));
+    const check = (bundle: unknown) => spawnSync(process.execPath, [verifier, "-", run.keyFingerprint], { input: JSON.stringify(bundle), encoding: "utf8", timeout: 10000 });
+    expect(check(run).status).toBe(0);
+    const altered = structuredClone(run);
+    const payload = JSON.parse(altered.receipts[0].payloadJson);
+    payload.executionLog[0].message = "changed";
+    altered.receipts[0].payloadJson = canonicalOfficeDemo(payload);
+    expect(check(altered).status).toBe(1);
+  });
   it("reads the approved fixture, refuses out-of-scope and expired reads, and signs all outcomes", async () => {
     const run = await runOfficeDemo();
     expect(RunOfficeGovernanceDemoResponse.safeParse(run).success).toBe(true);

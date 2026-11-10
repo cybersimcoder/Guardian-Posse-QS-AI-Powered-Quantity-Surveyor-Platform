@@ -1388,7 +1388,7 @@ export default function Hub() {
           </div>
           <div className="rounded-xl border border-cyan-400/30 bg-[#111c33] shadow-lg shadow-black/30 p-7">
             <h2 className="text-2xl font-display font-bold mb-2">AI Compliance and Cybersecurity</h2>
-            <p className="text-sm text-foreground/75 leading-relaxed mb-5">Upload security documents for an AI-assisted review you then check yourself, or see the full portfolio with licensing and readiness stated per product. Governance Telemetry opens a demonstration page.</p>
+            <p className="text-sm text-foreground/75 leading-relaxed mb-5">Upload security documents for an AI-assisted review you then check yourself, or see the full portfolio with licensing and readiness stated per product. Governance Telemetry shows nuclear record-access decisions, execution logs and signed receipt chains.</p>
             <div className="flex flex-wrap gap-3">
               <a href="/cyber-doc-upload" data-testid="link-cyber-doc-upload" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-sm font-semibold hover:bg-emerald-500/20">Cybersecurity Document Audit</a>
               <a href="/products" data-testid="link-product-catalogue" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border/50 text-muted-foreground text-sm font-semibold hover:text-foreground">Product catalogue</a>

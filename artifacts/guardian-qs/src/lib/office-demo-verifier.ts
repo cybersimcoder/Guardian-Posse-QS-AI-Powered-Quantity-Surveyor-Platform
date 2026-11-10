@@ -14,6 +14,10 @@ export const EXPECTED_GRANT = {
   toolId: "office.document.inspect",
   action: "read",
 } as const;
+export const NUCLEAR_EXPECTED_GRANT = {
+  projectId: "nuclear-governance", agentId: "radiological-review-agent",
+  taskId: "radiological-survey-review", toolId: "nuclear.records.inspect", action: "read",
+} as const;
 
 export type CheckStatus = "pass" | "fail";
 export interface VerifyCheck { id: string; label: string; status: CheckStatus; detail?: string }
@@ -85,7 +89,7 @@ export async function verifyOfficeDemoRun(run: unknown, subtleArg?: SubtleLike |
     if (!subtle) return fail("WebCrypto is not available in this browser. Signatures were NOT verified.", true);
     if (!isObj(run)) return fail("Run is not an object.");
     if (run.schema !== "gp.office-demo.run.v1" || run.mode !== "sandbox-qualification")
-      return fail("Unsupported demonstration schema or mode.");
+      return fail("Unsupported governance schema or mode.");
     const { runId, publicKeySpkiBase64, keyFingerprint, receipts, mode } = run;
     if (typeof runId !== "string" || !runId) return fail("Missing runId.");
     if (typeof publicKeySpkiBase64 !== "string") return fail("Missing public key.");
@@ -149,7 +153,7 @@ export async function verifyOfficeDemoRun(run: unknown, subtleArg?: SubtleLike |
           const sig = base64ToBytes(String(r.signatureBase64));
           sigOk = await subtle.verify({ name: "Ed25519" }, key, sig as BufferSource, enc.encode(RECEIPT_DOMAIN + payloadJson) as BufferSource);
         } catch { sigOk = false; }
-        p("signature", "Ed25519 signature valid (demo key)", sigOk);
+        p("signature", "Ed25519 signature valid (run key)", sigOk);
 
         const h = await sha256Hex(subtle, enc.encode(payloadJson));
         p("hash", "receiptHash = SHA-256(payloadJson)", isHex64(r.receiptHash) && h === r.receiptHash, h);
@@ -180,13 +184,36 @@ export async function verifyOfficeDemoRun(run: unknown, subtleArg?: SubtleLike |
             isHex64(pl.sourceSha256) && isObj(pl.request) && pl.sourceSha256 === pl.request.resourceSha256);
         }
         const g = pl.grant;
+        const nuclear = isObj(pl.policy) && pl.policy.mode === "generated-nuclear-records";
+        const expectedGrant = nuclear ? NUCLEAR_EXPECTED_GRANT : EXPECTED_GRANT;
+        const approvedResource = nuclear ? "radiological-survey-summary" : "team-memo";
         const grantOk = isObj(g)
           && Array.isArray(g.resourceIds)
-          && (Object.keys(EXPECTED_GRANT) as (keyof typeof EXPECTED_GRANT)[]).every((k) => g[k] === EXPECTED_GRANT[k])
-          && g.resourceIds.length === 1 && g.resourceIds[0] === "team-memo"
+          && (Object.keys(expectedGrant) as (keyof typeof expectedGrant)[]).every((k) => g[k] === expectedGrant[k])
+          && g.resourceIds.length === 1 && g.resourceIds[0] === approvedResource
           && Number.isSafeInteger(g.issuedAt) && Number.isSafeInteger(g.expiresAt)
           && pl.taskId === g.taskId && pl.toolId === g.toolId && pl.action === g.action;
-        p("grant", "Signed grant scope is demo-office / office-summary / read", grantOk);
+        p("grant", "Signed actor, task, tool and read-only resource scope match the recognized profile", grantOk);
+        if (nuclear) {
+          const events = pl.executionLog;
+          const expectedEvents = caseId === "allowed"
+            ? ["request_received", "policy_evaluated", "lease_checked", "resource_opened", "resource_read", "receipt_prepared"]
+            : caseId === "denied" ? ["request_received", "policy_evaluated", "receipt_prepared"]
+              : ["request_received", "policy_evaluated", "lease_checked", "receipt_prepared"];
+          p("nuclear-resource", "Nuclear review resource matches the decision",
+            pl.resourceId === (caseId === "denied" ? "restricted-release-package" : approvedResource));
+          p("execution-log", "Signed execution log has the expected ordered events and timestamps",
+            Array.isArray(events) && events.length === expectedEvents.length &&
+            events.every((event, index) => isObj(event) && event.sequence === index + 1
+              && event.eventType === expectedEvents[index] && typeof event.recordedAt === "string"
+              && Number.isFinite(Date.parse(event.recordedAt))
+              && Date.parse(event.recordedAt) >= Date.parse(String(run.createdAt))
+              && Date.parse(event.recordedAt) <= Date.parse(String(pl.createdAt))
+              && (index === 0 || Date.parse(event.recordedAt) >= Date.parse(String((events[index - 1] as Record<string, unknown>).recordedAt)))));
+          p("nuclear-provenance", "Generated records are not represented as facility observations",
+            isObj(pl.nuclearContext) && pl.nuclearContext.recordOrigin === "generated-training-records"
+              && pl.nuclearContext.facilityConnected === false);
+        }
         p("runCreatedAt", "Signed runCreatedAt matches run createdAt", typeof run.createdAt === "string" && pl.runCreatedAt === run.createdAt);
         let reqOk = false, polOk = false;
         try {
