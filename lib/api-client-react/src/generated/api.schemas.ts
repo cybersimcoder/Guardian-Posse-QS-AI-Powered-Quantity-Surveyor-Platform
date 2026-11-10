@@ -527,6 +527,35 @@ export interface RtosTimingSubmission {
   measurement: RtosTimingMeasurement;
 }
 
+export interface RtosExecutionReceipt {
+  /** @maxLength 32768 */
+  payloadJson: string;
+  signatureBase64: string;
+  receiptHash: string;
+  predecessorHash: string;
+}
+
+export interface RtosTelemetryRun {
+  schema: string;
+  runId: string;
+  createdAt: string;
+  source: string;
+  signingTrust: string;
+  executionScope: string;
+  publicKeySpkiBase64: string;
+  keyFingerprint: string;
+  /**
+     * @minItems 3
+     * @maxItems 3
+     */
+  receipts: RtosExecutionReceipt[];
+}
+
+export interface RtosEvidenceInput {
+  /** @maxLength 262144 */
+  bundleJson: string;
+}
+
 export interface LandingTelemetryRuntime {
   uptimeSeconds: number;
   memoryMiB: number;

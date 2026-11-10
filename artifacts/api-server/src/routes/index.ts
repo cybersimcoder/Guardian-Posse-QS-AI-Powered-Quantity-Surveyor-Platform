@@ -240,6 +240,7 @@ import { pi2EvidenceRouter } from "./pi2-evidence.js";
 import landingTelemetryRouter from "./landing-telemetry.js";
 import cybersecurityResponsesRouter from "./cybersecurity-responses.js";
 import officeGovernanceDemoRouter from "./office-governance-demo.js";
+import rtosTelemetryRouter from "./rtos-telemetry.js";
 import radiologicalDemoRouter from "./radiological-demo.js";
 
 const router: IRouter = Router();
@@ -248,6 +249,7 @@ const router: IRouter = Router();
 router.use(landingTelemetryRouter);
 router.use(cybersecurityResponsesRouter);
 router.use(officeGovernanceDemoRouter);
+router.use(rtosTelemetryRouter);
 router.use(radiologicalDemoRouter);
 // Exact-path routers above have no catch-all middleware. This path-scoped
 // catalog still precedes every unrelated root-mounted authorization guard.

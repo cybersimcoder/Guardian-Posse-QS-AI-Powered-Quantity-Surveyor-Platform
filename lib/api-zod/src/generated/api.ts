@@ -597,6 +597,70 @@ export const RunRadiologicalDemoResponse = zod.object({
 
 
 /**
+ * @summary Execute fixed, bounded hosted task checks and return signed execution evidence
+ */
+export const runRtosTelemetryResponseReceiptsItemPayloadJsonMax = 32768;
+
+export const runRtosTelemetryResponseReceiptsMin = 3;
+export const runRtosTelemetryResponseReceiptsMax = 3;
+
+
+
+export const RunRtosTelemetryResponse = zod.object({
+  "schema": zod.string(),
+  "runId": zod.string(),
+  "createdAt": zod.string(),
+  "source": zod.string(),
+  "signingTrust": zod.string(),
+  "executionScope": zod.string(),
+  "publicKeySpkiBase64": zod.string(),
+  "keyFingerprint": zod.string(),
+  "receipts": zod.array(zod.object({
+  "payloadJson": zod.string().max(runRtosTelemetryResponseReceiptsItemPayloadJsonMax),
+  "signatureBase64": zod.string(),
+  "receiptHash": zod.string(),
+  "predecessorHash": zod.string()
+})).min(runRtosTelemetryResponseReceiptsMin).max(runRtosTelemetryResponseReceiptsMax)
+})
+
+
+/**
+ * @summary Independently verify and download a complete signed RTOS execution packet
+ */
+export const exportRtosTelemetryBodyBundleJsonMax = 262144;
+
+
+
+export const ExportRtosTelemetryBody = zod.object({
+  "bundleJson": zod.string().max(exportRtosTelemetryBodyBundleJsonMax)
+})
+
+export const exportRtosTelemetryResponseReceiptsItemPayloadJsonMax = 32768;
+
+export const exportRtosTelemetryResponseReceiptsMin = 3;
+export const exportRtosTelemetryResponseReceiptsMax = 3;
+
+
+
+export const ExportRtosTelemetryResponse = zod.object({
+  "schema": zod.string(),
+  "runId": zod.string(),
+  "createdAt": zod.string(),
+  "source": zod.string(),
+  "signingTrust": zod.string(),
+  "executionScope": zod.string(),
+  "publicKeySpkiBase64": zod.string(),
+  "keyFingerprint": zod.string(),
+  "receipts": zod.array(zod.object({
+  "payloadJson": zod.string().max(exportRtosTelemetryResponseReceiptsItemPayloadJsonMax),
+  "signatureBase64": zod.string(),
+  "receiptHash": zod.string(),
+  "predecessorHash": zod.string()
+})).min(exportRtosTelemetryResponseReceiptsMin).max(exportRtosTelemetryResponseReceiptsMax)
+})
+
+
+/**
  * @summary Verify an existing synthetic evidence packet and return an HTTP attachment without persistence
  */
 export const exportOfficeGovernanceEvidenceBodyBundleJsonMax = 131072;

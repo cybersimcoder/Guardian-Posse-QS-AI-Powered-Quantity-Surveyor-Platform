@@ -7,6 +7,17 @@ Admitting a signed device timing report authenticates an approved source's
 statement; it does not independently verify the hardware clock, establish WCET,
 or grant authority to execute a task.
 
+Operational RTOS telemetry may present actual hosted workload execution without
+a “demo” heading, but its per-run integrity chain must stay separate from
+independently approved target publication.
+
+**Why:** The user approved the same operational presentation as nuclear
+governance telemetry, not invented native RTOS measurements or device authority.
+
+**How to apply:** Show the real execution source and exact measured interval.
+An ephemeral API-host key never enrolls its own reports or fills an absent
+Mac/Pi target feed. Retained verification is historical, not current authority.
+
 **Why:** The operator requested both persistent public telemetry and real device
 timing. Filling the RTOS lane with synthetic test results would misrepresent
 on-device qualification. A node's own key also cannot serve as its independent

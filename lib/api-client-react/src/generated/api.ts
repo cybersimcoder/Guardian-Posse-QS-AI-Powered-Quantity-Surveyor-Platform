@@ -317,6 +317,8 @@ import type {
   RegisterPhotoRequest,
   RegulationsReference,
   ReviewLocalHubLearningCandidate200,
+  RtosEvidenceInput,
+  RtosTelemetryRun,
   RtosTimingSubmission,
   RunLocalHubLearningTrial201,
   ScoutCsvBatch,
@@ -1993,6 +1995,158 @@ export const useRunRadiologicalDemo = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getRunRadiologicalDemoMutationOptions(options));
+    }
+
+export const getRunRtosTelemetryUrl = () => {
+
+
+
+
+  return `/api/public/rtos-telemetry/run`
+}
+
+/**
+ * @summary Execute fixed, bounded hosted task checks and return signed execution evidence
+ */
+export const runRtosTelemetry = async ( options?: Parameters<typeof customFetch>[1]): Promise<RtosTelemetryRun> => {
+
+  return customFetch<RtosTelemetryRun>(getRunRtosTelemetryUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRunRtosTelemetryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runRtosTelemetry>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runRtosTelemetry>>, TError,void, TContext> => {
+
+const mutationKey = ['runRtosTelemetry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runRtosTelemetry>>, void> = () => {
+
+
+          return  runRtosTelemetry(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunRtosTelemetryMutationResult = NonNullable<Awaited<ReturnType<typeof runRtosTelemetry>>>
+
+    export type RunRtosTelemetryMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Execute fixed, bounded hosted task checks and return signed execution evidence
+ */
+export const useRunRtosTelemetry = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runRtosTelemetry>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof runRtosTelemetry>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRunRtosTelemetryMutationOptions(options));
+    }
+
+export const getExportRtosTelemetryUrl = () => {
+
+
+
+
+  return `/api/public/rtos-telemetry/download`
+}
+
+/**
+ * @summary Independently verify and download a complete signed RTOS execution packet
+ */
+export const exportRtosTelemetry = async (rtosEvidenceInput: RtosEvidenceInput, options?: Parameters<typeof customFetch>[1]): Promise<RtosTelemetryRun> => {
+    const formUrlEncoded = new URLSearchParams();
+formUrlEncoded.append(`bundleJson`, rtosEvidenceInput.bundleJson);
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<RtosTelemetryRun>(getExportRtosTelemetryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...getHeaders(options?.headers) },
+    body: formUrlEncoded
+  }
+);}
+
+
+
+
+
+export const getExportRtosTelemetryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof exportRtosTelemetry>>, TError,ExportRtosTelemetryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof exportRtosTelemetry>>, TError,ExportRtosTelemetryMutationVariables, TContext> => {
+
+const mutationKey = ['exportRtosTelemetry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof exportRtosTelemetry>>, ExportRtosTelemetryMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  exportRtosTelemetry(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExportRtosTelemetryMutationResult = NonNullable<Awaited<ReturnType<typeof exportRtosTelemetry>>>
+    export type ExportRtosTelemetryMutationBody = BodyType<RtosEvidenceInput>
+    export type ExportRtosTelemetryMutationError = ErrorType<void>
+    export type ExportRtosTelemetryMutationVariables = {data: BodyType<RtosEvidenceInput>}
+
+    /**
+ * @summary Independently verify and download a complete signed RTOS execution packet
+ */
+export const useExportRtosTelemetry = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof exportRtosTelemetry>>, TError,ExportRtosTelemetryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof exportRtosTelemetry>>,
+        TError,
+        ExportRtosTelemetryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExportRtosTelemetryMutationOptions(options));
     }
 
 export const getExportOfficeGovernanceEvidenceUrl = () => {

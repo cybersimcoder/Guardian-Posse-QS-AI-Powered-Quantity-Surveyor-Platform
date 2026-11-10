@@ -316,6 +316,44 @@ paths:
         "400": { description: Caller inputs are not accepted }
         "429": { description: Reference workflow is busy or cooling down }
         "503": { description: AI review or evidence construction failed; no fabricated success }
+  /public/rtos-telemetry/run:
+    post:
+      operationId: runRtosTelemetry
+      summary: Execute fixed, bounded hosted task checks and return signed execution evidence
+      responses:
+        "200":
+          description: Actual API-host execution evidence; no native target or real-time qualification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RtosTelemetryRun"
+        "400":
+          description: Caller inputs are not accepted
+        "429":
+          description: Run in progress or cooling down
+        "503":
+          description: Execution evidence unavailable
+  /public/rtos-telemetry/download:
+    post:
+      operationId: exportRtosTelemetry
+      summary: Independently verify and download a complete signed RTOS execution packet
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/RtosEvidenceInput"
+      responses:
+        "200":
+          description: Verified JSON evidence attachment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RtosTelemetryRun"
+        "400":
+          description: Invalid or altered evidence
+        "429":
+          description: Download rate limit reached
   /public/office-governance-demo/download:
     post:
       operationId: exportOfficeGovernanceEvidence
@@ -6753,6 +6791,53 @@ components:
         durationMs: { type: number, minimum: 0, maximum: 300000 }
         deadlineMs: { type: number, exclusiveMinimum: 0, maximum: 60000 }
         outcome: { type: string, enum: [completed, failed, timeout] }
+    RtosTelemetryRun:
+      type: object
+      required: [schema, runId, createdAt, source, signingTrust, executionScope, publicKeySpkiBase64, keyFingerprint, receipts]
+      properties:
+        schema:
+          type: string
+        runId:
+          type: string
+        createdAt:
+          type: string
+        source:
+          type: string
+        signingTrust:
+          type: string
+        executionScope:
+          type: string
+        publicKeySpkiBase64:
+          type: string
+        keyFingerprint:
+          type: string
+        receipts:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/RtosExecutionReceipt"
+    RtosExecutionReceipt:
+      type: object
+      required: [payloadJson, signatureBase64, receiptHash, predecessorHash]
+      properties:
+        payloadJson:
+          type: string
+          maxLength: 32768
+        signatureBase64:
+          type: string
+        receiptHash:
+          type: string
+        predecessorHash:
+          type: string
+    RtosEvidenceInput:
+      type: object
+      additionalProperties: false
+      required: [bundleJson]
+      properties:
+        bundleJson:
+          type: string
+          maxLength: 262144
     LandingTelemetry:
       type: object
       required: [schemaVersion, generatedAt, startedAt, refreshAfterMs, windowSeconds, environment, scope, runtime, sources, events, projection]

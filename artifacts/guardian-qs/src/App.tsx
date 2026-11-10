@@ -187,6 +187,7 @@ import Settings from "@/pages/settings";
 import Legal from "@/pages/legal";
 import About from "@/pages/about";
 import OfficeGovernanceDemo from "@/pages/office-governance-demo";
+import RtosTelemetry from "@/pages/rtos-telemetry";
 import RadiologicalSurveyDemo from "@/pages/radiological-survey-demo";
 import Team from "@/pages/team";
 import Family from "@/pages/family";
@@ -1130,6 +1131,7 @@ function Router() {
   if (normalized === "/team") return <PublicShell><Team /></PublicShell>;
   if (normalized === "/family") return <PublicShell><Family /></PublicShell>;
   if (normalized === "/office-governance-demo") return <PublicShell><OfficeGovernanceDemo /></PublicShell>;
+  if (normalized === "/rtos-telemetry") return <PublicShell><RtosTelemetry /></PublicShell>;
   if (normalized === "/radiological-survey-demo") return <PublicShell><RadiologicalSurveyDemo /></PublicShell>;
   if (normalized === "/air-monitoring-sandbox") return <PublicShell><AirMonitoringSandbox /></PublicShell>;
   if (normalized === "/trust") return <PublicShell><Trust /></PublicShell>;

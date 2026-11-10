@@ -1,5 +1,33 @@
 # Radiological demonstration and API collection
 
+## RTOS governance telemetry
+
+`/rtos-telemetry` executes a fixed, isolated API-host digest workload and returns
+three ordered Ed25519-signed receipts: approved execution, outside-scope denial,
+and expired-grant denial. The denied cases do not start a worker. Actual worker
+failure, timeout and observed-budget exceedance are terminal outcomes, not
+successful execution. Normal successful execution produces fourteen log events.
+
+Elapsed duration uses `process.hrtime.bigint` across the policy gate, worker
+startup, fixed work and awaited worker termination. Receipt signing and export
+are outside the interval. Denied/expired measurements cover authorization only.
+This is hosted workload observation, not native RTOS scheduler instrumentation,
+WCET, a hardware-attested clock or a guaranteed deadline.
+
+The browser and dependency-free Node verifier share the same verification
+implementation. It checks exact signed bytes, canonical hashes, predecessor
+links, run/request/policy bindings, ordered monotonic log events, work output,
+configured-budget outcomes and the stated source/trust boundaries. Exports
+retain all three receipts and their public-key context. The key is ephemeral;
+valid signatures under that key do not establish enrolled device identity.
+
+Evidence retention here is the browser session and downloaded signed JSON,
+not account-level AUR history. The separately refreshed approved RTOS feed
+publishes metadata from the existing admission path. Hosted page executions
+never enroll themselves or populate that target-report feed. Context receipts
+are not measured timing; approved timing statements are not independent clock
+attestation. Mac/Pi target absence remains explicitly visible.
+
 ## Nuclear governance telemetry
 
 The existing `/office-governance-demo` entry point now presents nuclear record

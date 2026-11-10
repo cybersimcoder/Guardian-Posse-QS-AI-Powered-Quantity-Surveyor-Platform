@@ -149,3 +149,4 @@
 - [Document source provenance](document-source-provenance.md) — GP/OTComply records support known origin; do not blanket-classify tool-produced documents as unknown authorship.
 - [Project-first customer entry](project-first-customer-entry.md) — start with the customer's project and approved inputs; connected tools and human review, not automatic ingestion everywhere.
 - [Nuclear air-monitoring workflow](nuclear-air-monitoring-workflow.md) — 13 continuous iCAMs; weekly downloads become location-based daily averages and charts, with a Hub sandbox.
+- [Shared verifier CLI entrypoints](shared-verifier-cli-entrypoints.md) — bundled ESM imports must not mistake API startup for an offline verifier invocation.
