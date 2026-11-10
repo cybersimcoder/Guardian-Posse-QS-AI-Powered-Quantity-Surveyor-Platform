@@ -37,6 +37,9 @@ jobs:
           bash scripts/offline/test-nucleus-optional-codebook.sh
           node --test scripts/offline/test-hub-full-platforms.mjs
         # Source fixtures only: this job is not Mac hardware acceptance.
+      - name: Read-only signing preflight and core release fixtures
+        run: node --test scripts/offline/core-release/tests/*.test.mjs
+        # Linux fixtures only: never invokes real Mac signing or notarization.
       - name: Isabelle installation and explicit audit contracts
         run: |
           python3 scripts/offline/test-operator-manual.py
