@@ -331,3 +331,22 @@ test("Composer gate fails closed without a validated identity or with a bad valu
     assert.equal(calls, 0);
   }
 });
+
+test("isolated Composer backend configuration never reaches any frontend build child", () => {
+  const backend = {
+    GP_COMPOSER_API_ENABLED: "1", GP_COMPOSER_ORIGIN: "https://example.test",
+    GP_COMPOSER_CLERK_ISSUER: "https://clerk.example.test",
+    GP_COMPOSER_CLERK_SECRET_KEY: "synthetic-private-value-not-a-key",
+    GP_COMPOSER_DATABASE_URL: "synthetic-private-value-not-a-connection",
+    GP_COMPOSER_FUTURE_PRIVATE_INPUT: "synthetic-private-value",
+    GP_QS_COMPOSER_VERCEL_TRANSPORT: "vercel-node-raw-v1",
+    GP_QS_COMPOSER_DEPLOYMENT_BUILD: "1",
+  };
+  for (const service of ["sovereign-wl-composer", "guardian-qs", "autospec"]) {
+    for (const env of composerBuildEnvs(service, backend)) {
+      assert.deepEqual(Object.keys(env).filter(k => k.startsWith("GP_COMPOSER_")), []);
+      assert.equal(env.GP_QS_COMPOSER_VERCEL_TRANSPORT, undefined);
+      assert.equal(env.GP_QS_COMPOSER_DEPLOYMENT_BUILD, undefined);
+    }
+  }
+});
