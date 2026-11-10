@@ -5,6 +5,18 @@ description: Preserve Pi 1 and Pi 2 identities while treating dedicated SpiderCl
 
 Sovereign Pi remains Pi 1. The second physical target is Pi 2 — Pen Testing Pi—and must use the dedicated Pen Testing Pi installer.
 
+Pi 1 enrollment must persist across browser navigation, page closure, restart,
+and unplug/reconnect. Recover the existing installation identity rather than
+requiring repeat enrollment for an ordinary disconnect.
+
+**Why:** The operator explicitly does not want to reenroll Pi 1 whenever leaving
+the page or restarting.
+
+**How to apply:** Keep on-device credentials and the original Hub registration
+durable. Distinguish enrolled-but-offline, stale receipts, transport failure and
+unverified browser access from a genuinely missing or revoked enrollment. Never
+replace keys or silently enroll to the cloud to repair local-Hub visibility.
+
 Both existing Pis need a simple on-device telemetry/governance GUI that remains
 useful when the Hub is unavailable, reusing existing agent/SpiderClaw capabilities.
 
