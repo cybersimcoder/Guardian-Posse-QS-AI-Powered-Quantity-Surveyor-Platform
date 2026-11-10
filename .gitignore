@@ -85,6 +85,7 @@ serviceAccountKey.json
 gcp-key.json
 .pi-bundle-cache.tar.gz
 .pi-bundle-cache.tar.gz.tmp
+.pi-bundle-cache.tar.gz.web-sha256
 
 # Task-only visual references, not product assets.
 /attached_assets/Screenshot_2026-08-27_at_9.57.11_AM_1787842635107.png
