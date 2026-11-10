@@ -299,7 +299,7 @@ describe("Hub homepage — smoke", () => {
     render(<HubHarness />);
     const hero = screen.getByTestId("landing-hero");
     expect(within(hero).getByRole("heading", { level: 1 }).textContent)
-      .toBe("Radiological survey data → traceable analysis → evidence ready for review.");
+      .toBe("Start a project. Bring your data. Keep control.");
     const panel = screen.getByTestId("landing-telemetry");
     expect(hero.contains(panel)).toBe(true);
     expect(screen.getByTestId("landing-pcm-layer").contains(panel)).toBe(false);

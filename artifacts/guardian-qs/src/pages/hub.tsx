@@ -22,6 +22,7 @@ import AiGovernanceMap from "@/components/AiGovernanceMap";
 import { EcosystemDirectory } from "@/components/home/EcosystemDirectory";
 import { StartHere } from "@/components/home/StartHere";
 import { getApiBase } from "@/lib/api";
+import { START_PROJECT_HREF, rememberStartProjectIntent } from "@/lib/startProjectIntent";
 import { resolveHubUrl } from "@/lib/hubUrl";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
@@ -1225,8 +1226,8 @@ export default function Hub() {
         <PcmCellGrid fillContainer />
       </div>
       <SiteMeta
-        title="Guardian Posse™ — Critical Infrastructure AI Governance"
-        description="AI governance and AI compliance, with evidence captured. Guardian Posse shows what was observed, decided and retained: verification, receipt-chained evidence, and customer workspaces. Readiness is stated per product."
+        title="Guardian Posse™ — Start with a Project"
+        description="Start a Guardian Posse project, add approved data, and use connected tools for analysis, human review and traceable evidence. Project scope and permissions remain explicit."
         canonical="https://kojie.works/"
       />
 
@@ -1285,8 +1286,8 @@ export default function Hub() {
               Guardian Posse Ecosystem · AI Governance · AI Compliance
             </p>
             <h1 className="text-4xl sm:text-6xl lg:text-[3.4rem] font-bold tracking-tight text-foreground leading-[1.04] max-w-3xl">
-              Radiological survey data <span aria-hidden="true">&rarr;</span> traceable analysis <span aria-hidden="true">&rarr;</span>{" "}
-              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>evidence</span> ready for review.
+              Start a project. Bring your data.{" "}
+              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>Keep control.</span>
             </h1>
           </motion.div>
 
@@ -1296,7 +1297,7 @@ export default function Hub() {
             transition={{ duration: 0.5, delay: 0.22 }}
             className="text-lg text-muted-foreground max-w-2xl mb-3 leading-relaxed"
           >
-            Custom application development for AI governance and AI compliance. Start with a nuclear-industry example: inspect what was measured, what AI reviewed and what the cryptographic checks actually verify.
+            Create or select a project, add approved data, and use its connected tools to analyze and review the work. People keep the decisions.
           </motion.p>
           <p className="text-xs font-mono uppercase tracking-widest text-secondary mb-8" data-testid="hero-demo-qualifier">
             Demonstration on a fixed reference dataset. Not a regulatory release or site approval.
@@ -1309,9 +1310,24 @@ export default function Hub() {
             className="flex flex-wrap items-center gap-3"
           >
             <a
+              href={START_PROJECT_HREF}
+              onClick={rememberStartProjectIntent}
+              data-testid="hero-start-project"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Start a project <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a
+              href="/dashboard"
+              data-testid="hero-open-project"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary/60 text-primary font-semibold text-sm hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Open an existing project
+            </a>
+            <a
               href="/radiological-survey-demo"
               data-testid="hero-radiological-demo"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-foreground font-semibold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Open the survey-to-evidence demo <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
