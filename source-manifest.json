@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "5d50c69108cda94ba9bb1e3cdc0f197c390c58a7",
+  "workspaceCommit": "6266f46e99073c4c3bc2120f3427e42cf4a84a3a",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "5e7ef27ff08019147904b965227929db76b99032a028ae683b3399e1db7bf71e",
+  "inventorySha256": "dc34615a23055ec31afd259b371051cef036f15eabc36edd8a56b8116a3bdca6",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1685,14 +1685,26 @@
     {
       "path": "artifacts/api-server/src/composer/composer-app.mjs",
       "mode": "100644",
-      "bytes": 10522,
-      "sha256": "89b4a5b9da33925435e46c159a5d00d26d0926fbeadc056e4b8d15f29ae448af"
+      "bytes": 10545,
+      "sha256": "6027dc937924355503a474a5e29d1e19d4e8dec9b98e972d76722702a281909e"
     },
     {
       "path": "artifacts/api-server/src/composer/composer-app.test.mjs",
       "mode": "100644",
       "bytes": 10632,
       "sha256": "278367e27a358c68afe7538f1aaf5213b2ef17d734fe68092e58ff1806662761"
+    },
+    {
+      "path": "artifacts/api-server/src/composer/composer-ingress.mjs",
+      "mode": "100644",
+      "bytes": 8983,
+      "sha256": "04724afe25d01f070c18b93235e067a9bf7ea25b68856ee1ad01f34a07fc7d2d"
+    },
+    {
+      "path": "artifacts/api-server/src/composer/composer-ingress.test.mjs",
+      "mode": "100644",
+      "bytes": 9915,
+      "sha256": "17fe3d831b43dbd770d6696fe3f92e783db3bf16cf7eebf550e1a7d85d874025"
     },
     {
       "path": "artifacts/api-server/src/composer/composer-postgres.test.mjs",
@@ -1717,6 +1729,24 @@
       "mode": "100644",
       "bytes": 6479,
       "sha256": "f111b8190b8c9b1136da84818a3a2378a0bf9567ad035ec6e9a57b8b20ff9b8f"
+    },
+    {
+      "path": "artifacts/api-server/src/composer/composer-test-fixture.mjs",
+      "mode": "100644",
+      "bytes": 941,
+      "sha256": "0510fee520d5e3c7a1a3116f478d6e132325aef037a322f75dcae845381f2300"
+    },
+    {
+      "path": "artifacts/api-server/src/composer/composer-vercel.mjs",
+      "mode": "100644",
+      "bytes": 2920,
+      "sha256": "818c659e8a82a3650f7548ba956641f230a72e131faf78334f0bddc20d98f685"
+    },
+    {
+      "path": "artifacts/api-server/src/composer/composer-vercel.test.mjs",
+      "mode": "100644",
+      "bytes": 4575,
+      "sha256": "b20496c01837a73e91a8659eb5a12e4a93e10540ef92dc3b9eb8db02419ed417"
     },
     {
       "path": "artifacts/api-server/src/customer/customer-app.mjs",
@@ -50033,14 +50063,14 @@
     {
       "path": "scripts/vercel/build-service.mjs",
       "mode": "100644",
-      "bytes": 10055,
-      "sha256": "b3e59a3f46d84bcf7fc7e642ee3c704c647c8c79c8fa10571b3769ff70a23b33"
+      "bytes": 10179,
+      "sha256": "bf5f97ea9b7c1573afd16ef67286f76bd68981c0e6e27de8154e4e16a868bbab"
     },
     {
       "path": "scripts/vercel/build-service.test.mjs",
       "mode": "100644",
-      "bytes": 16290,
-      "sha256": "a8e9bcc0c826c1541bff3649e167135684aecadae04f3731a9f6933b6a934cfd"
+      "bytes": 16527,
+      "sha256": "18e085bc91776968b7aed364912b790ba62958f8e6317cf43c501ccaa0ec5439"
     },
     {
       "path": "scripts/vercel/build-static-site.mjs",
@@ -50053,6 +50083,18 @@
       "mode": "100644",
       "bytes": 32471,
       "sha256": "c984835e73d3978e18a70d78712165ba77e24f5ab8b5b864bd9096da2b219abd"
+    },
+    {
+      "path": "scripts/vercel/composer-function-package.mjs",
+      "mode": "100644",
+      "bytes": 5402,
+      "sha256": "000e684e02db5ce9bcce3d1f282bb8190cf420056df01df160a083287223ce02"
+    },
+    {
+      "path": "scripts/vercel/composer-function-package.test.mjs",
+      "mode": "100644",
+      "bytes": 6395,
+      "sha256": "9a5f115529272f304528d9196187549bc06a6554c815b2128d1b63ce852b85ef"
     },
     {
       "path": "scripts/vercel/customer-function-package.mjs",

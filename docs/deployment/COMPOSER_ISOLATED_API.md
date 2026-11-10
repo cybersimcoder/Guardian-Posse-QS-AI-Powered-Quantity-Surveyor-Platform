@@ -3,7 +3,7 @@
 This profile is source-only and default off. It does not remove any active 503,
 mount an Express router, emit a Vercel function, apply SQL, change credentials or
 enable the Composer frontend. There is no deployed backend or verified real
-Clerk sign-in established by this change. Importing its modules opens no
+Clerk sign-in established by the source tests in this change. Importing its modules opens no
 listeners/connections and reads no process environment.
 
 ## Scope and separation
@@ -91,7 +91,7 @@ retry writes. Reconcile the directory/detail before manually retrying.
 ## Runtime selection — names, not permission to enable
 
 `createComposerHandler` in `artifacts/api-server/src/composer/composer-runtime.mjs`
-is a Fetch handler factory, not a platform function or a selected build profile.
+is a Fetch handler factory, not a selected build profile.
 Selection requires all of these runtime-only inputs:
 
 - `GP_COMPOSER_API_ENABLED=1`, with `VERCEL_ENV=production`.
@@ -114,6 +114,67 @@ and off by default. A future qualified ingress must verify the frontend/backend
 origin and issuer agree, and must not route this profile alongside the legacy
 router at the same public paths.
 
+## Dormant Node/Vercel deployment adapter
+
+`composer-ingress.mjs` bridges an unconsumed Node request stream to the Fetch
+application. `composer-vercel.mjs` composes that bridge with the runtime without
+automatic function discovery. Neither module changes active deployment routing.
+The separate adapter gate `GP_QS_COMPOSER_VERCEL_TRANSPORT=vercel-node-raw-v1`
+requires an operator's prior qualification of Vercel Node raw-stream, canonical
+host and HTTPS custody. This marker and matching forwarded headers are
+prerequisites and consistency checks, **not proof** of TLS or a trusted proxy.
+The wrapper requires an actual Node IncomingMessage, helpers/body parsing off,
+production-only runtime selection and exact frontend/backend origin, issuer
+and live publishable-key agreement. Configuration changes require a fresh
+instance. Private configuration is not written into the bundle.
+
+Before constructing a URL, the bridge checks the raw request-target against
+the same six operations used by the application. It rejects queries, fragments,
+encoded paths, dot-segment aliases, app-prefixed APIs and unknown methods.
+It rejects duplicate headers (including authorization), ambiguous authority,
+conflicting framing, content encoding other than identity, parsed/decoded
+streams, GET bodies and lengths that do not match. Headers are bounded to 64
+pairs/16 KiB total/8 KiB per value; bodies to 4096 bytes, including chunked input.
+Only authorization, origin, content type and fetch-site metadata reach the app.
+Cookies and forwarded identity are never passed as authentication.
+
+The six-second adapter deadline includes transport verification, body reading,
+runtime initialization, application execution and response collection. Response
+disconnect signals propagate to the Fetch request; this cannot roll back an
+already dispatched write. Invalid/non-JSON/redirect/cookie/over-512-KiB responses
+fail closed with an uncertain 503, and the bridge does not retry. Responses
+retain private/no-store, nosniff and restrictive CSP headers.
+
+`scripts/vercel/composer-function-package.mjs` offers an explicitly requested
+**in-memory** dependency bundle and a pure Build Output API plan, not a deploy
+command or assembled release. Planning additionally requires
+`GP_QS_COMPOSER_DEPLOYMENT_BUILD=1`. The plan adds method/path-limited Composer
+routes before an unchanged copy of the static routing rules; all other APIs
+stay denied. The function independently checks the raw original path. The
+future launcher must preserve that request-target rather than replace it with
+the internal function destination. No handler is placed under automatic `api/`
+discovery, no `.vercel/output` is emitted and no profile is selected.
+
+The Node 22 CommonJS bundle includes only Composer source, the two identity
+configuration selectors and installed dependency closure. Standard Node builtins
+and optional, unused `pg-native` are the only permitted external imports.
+The graph rejects the broad Express server, workspace libraries, SQL, source
+maps and native add-ons. Existing pnpm linked dependency stores are resolved
+only from the installed direct dependencies, not arbitrary metadata paths.
+The default-off module shape and synthetic enabled cold/warm round trips are
+tested with the real bundler; identity/database calls remain mocked.
+The two adapter/build markers and all `GP_COMPOSER_*` inputs are stripped
+from frontend children.
+
+**Why this separation:** enabling only the Composer contract avoids accidentally
+publishing legacy administration, telemetry or unrelated customer APIs. Raw-path
+and stream checks prevent a platform/body parser from silently changing the
+security boundary. A separate deployment artifact and hosted custody test remain
+necessary; local HTTP and bundle checks are not Vercel acceptance. Further
+opportunities requiring sign-off are a reviewed static-artifact assembler,
+distributed request limits, monitored schema rollout and a separate-account
+ownership test on the intended production database.
+
 ## Verification and remaining gates
 
 Run the mocked HTTP/runtime suites and build scoping contracts:
@@ -121,6 +182,9 @@ Run the mocked HTTP/runtime suites and build scoping contracts:
 ```sh
 node --test artifacts/api-server/src/composer/composer-app.test.mjs \
   artifacts/api-server/src/composer/composer-runtime.test.mjs \
+  artifacts/api-server/src/composer/composer-ingress.test.mjs \
+  artifacts/api-server/src/composer/composer-vercel.test.mjs \
+  scripts/vercel/composer-function-package.test.mjs \
   scripts/vercel/build-service.test.mjs
 bash scripts/qualification/test-composer-postgres.sh
 ```
@@ -136,9 +200,10 @@ the harness and does not count that skip as PostgreSQL acceptance.
 
 Remaining work requires a separate approval and evidence:
 
-1. Select/qualify a narrowly routed Node/platform ingress, raw-body/header/HTTPS
-   custody, request cancellation, dependency closure and cold/warm packaging.
-   No platform adapter or activation is provided here.
+1. Assemble a reviewed static-plus-function artifact from the dormant adapter
+   and source plan; qualify actual Vercel raw-body/header/HTTPS custody,
+   original-path preservation, cancellation and cold/warm operation. The local
+   bundle checks do not establish hosted launcher or deployment acceptance.
 2. Verify production Vercel project access, exact environment scope, Clerk
    instance/domain/OAuth, frontend/backend configuration agreement and TLS.
 3. Approve fresh schema/role/backups/restore and any legacy migration policy.

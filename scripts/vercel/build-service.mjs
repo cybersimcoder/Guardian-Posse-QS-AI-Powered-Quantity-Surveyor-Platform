@@ -134,6 +134,8 @@ export function runBuildPlan(plan, runner = spawnSync, environment = process.env
   // Runtime-only read API configuration must never reach a frontend, shared
   // declaration build or test child, even when the backend is disabled.
   const frontendEnvironment = { ...environment };
+  delete frontendEnvironment.GP_QS_COMPOSER_VERCEL_TRANSPORT;
+  delete frontendEnvironment.GP_QS_COMPOSER_DEPLOYMENT_BUILD;
   for (const name of Object.keys(frontendEnvironment)) {
     if (name.startsWith("GP_QS_READ_API_") || name.startsWith("GP_COMPOSER_")) {
       delete frontendEnvironment[name];

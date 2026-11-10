@@ -38,7 +38,7 @@ export function validBrand(body, partial = false) {
   return ["primaryColor", "secondaryColor", "backgroundColor"].every(key =>
     !(key in body) || /^#[0-9a-f]{6}$/i.test(body[key]));
 }
-function operation(path, method) {
+export function composerOperation(path, method) {
   if (path === `${PREFIX}/me` && method === "GET") return { name: "me" };
   if (path === `${PREFIX}/ready` && method === "GET") return { name: "ready" };
   if (path === `${PREFIX}/self-service` && method === "POST") return { name: "create" };
@@ -106,7 +106,7 @@ export function createComposerApp(configuration, { verifySession, repository, no
     const disconnected = () => abort.abort();
     try {
       const url = new URL(request.url);
-      const op = operation(url.pathname, request.method);
+      const op = composerOperation(url.pathname, request.method);
       if (!op || url.search || url.hash || /[%\\]/.test(url.pathname)) {
         return json(404, { error: "route_unavailable" });
       }
