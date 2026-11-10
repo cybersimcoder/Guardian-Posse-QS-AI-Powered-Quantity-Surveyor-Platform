@@ -65,11 +65,20 @@ test("retained executable selection pins plist bytes and refuses non22, changed 
     };
     const selected = selectNode({ home, uid, plistHash, run });
     assert.equal(selected.node, node);
+    // Sparse fixture: exact field-observed size, without allocating/reading its contents.
+    fs.truncateSync(node, 146898016);
+    const fieldSized = selectNode({ home, uid, plistHash, run });
+    assert.equal(fieldSized.node, node);
+    fieldSized.revalidate();
+    fs.truncateSync(node, 256 * 1024 * 1024 + 1);
+    assert.throws(() => selectNode({ home, uid, plistHash, run }), /UNSAFE_SELECTED_RUNTIME_FILE/);
+    fs.truncateSync(node, 146898016);
+    // Other checks still apply to a field-sized executable.
     major = 26;
     assert.throws(() => selectNode({ home, uid, plistHash, run }), /RETAINED_STARTUP_NODE22_REQUIRED/);
     major = 22;
     fs.appendFileSync(node, "changed");
-    assert.throws(() => selected.revalidate(), /SELECTED_STARTUP_RUNTIME_CHANGED/);
+    assert.throws(() => fieldSized.revalidate(), /SELECTED_STARTUP_RUNTIME_CHANGED/);
     fs.chmodSync(node, 0o777);
     assert.throws(() => selectNode({ home, uid, plistHash, run }), /UNSAFE_SELECTED_RUNTIME_FILE/);
     fs.chmodSync(node, 0o700);

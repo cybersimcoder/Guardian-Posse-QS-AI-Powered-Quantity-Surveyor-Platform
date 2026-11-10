@@ -3714,3 +3714,17 @@ mtime_ms = 1794272684524
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/333f37e3-1912-4806-9216-ba2af58eb732/2b691a94-b94c-4f3e-a69c-6a03ac75749f"
 storage_version_token = "1794272689258382"
 content_type = "text/html"
+
+[[outputs]]
+id = "F6dIDrcMHIvQrRfHyYNsz"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-CONTROLLED-RESTART-SIZE-CHECK.html"
+type = "html"
+title = "Mac Hub restart — corrected executable-size check"
+description = "Corrects the metadata-only size cap for the observed 146,898,016-byte executable. Preserves Node 22, ownership, permissions, source checks, one-use binding and the original 8:27 PM Central deadline."
+logical_id = "81abe7cf-c3c4-4bcd-92b0-6f0b260ca7bf"
+content_hash = "sha256:56d8d4b78de96ac08876f4f6da501047ebbe4d30f44ceeb5dd3db9df09fe466e"
+size = 91443
+mtime_ms = 1794272903484
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/81abe7cf-c3c4-4bcd-92b0-6f0b260ca7bf/4a5e20ff-c09d-4f4e-9cc2-f6c94bcaeb70"
+storage_version_token = "1794272910815691"
+content_type = "text/html"

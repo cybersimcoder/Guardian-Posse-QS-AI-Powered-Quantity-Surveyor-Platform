@@ -3,6 +3,9 @@
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os");
 const crypto = require("node:crypto"), cp = require("node:child_process");
 const hash = value => crypto.createHash("sha256").update(value).digest("hex");
+// Stat-only sanity bound, not a buffer allocation or binary-content read.
+// A retained native executable was observed at 146,898,016 bytes.
+const MAX_SELECTED_NODE_BYTES = 256 * 1024 * 1024;
 const fail = code => { throw Object.assign(Error(code), { code }); };
 const command = (file, args, env) => cp.execFileSync(file, args, {
   encoding: "utf8", timeout: 5000, maxBuffer: 65536, stdio: ["ignore", "pipe", "pipe"], env,
@@ -32,7 +35,7 @@ function selectNode({ home, uid, plistHash, run = command }) {
   const node = fs.realpathSync(args[0]);
   if (![home + "/", "/opt/homebrew/", "/usr/local/"].some(prefix => node.startsWith(prefix)))
     fail("STARTUP_NODE_LOCATION_UNREVIEWED");
-  const nodeBefore = metadata(node, uid, 128 * 1024 * 1024, true);
+  const nodeBefore = metadata(node, uid, MAX_SELECTED_NODE_BYTES, true);
   const info = JSON.parse(run(node, ["-e",
     "console.log(JSON.stringify({nodeVersion:process.versions.node,platform:process.platform,arch:process.arch,nonRoot:typeof process.getuid==='function'&&process.getuid()>0}))"], minimalEnv));
   if (!/^22\.\d+\.\d+$/.test(info.nodeVersion ?? "") || info.platform !== "darwin" ||
@@ -40,7 +43,7 @@ function selectNode({ home, uid, plistHash, run = command }) {
   const revalidate = () => {
     if (JSON.stringify(metadata(plist, uid, 65536)) !== JSON.stringify(before) ||
         hash(fs.readFileSync(plist)) !== plistHash ||
-        JSON.stringify(metadata(node, uid, 128 * 1024 * 1024, true)) !== JSON.stringify(nodeBefore) ||
+        JSON.stringify(metadata(node, uid, MAX_SELECTED_NODE_BYTES, true)) !== JSON.stringify(nodeBefore) ||
         fs.realpathSync(args[0]) !== node) fail("SELECTED_STARTUP_RUNTIME_CHANGED");
   };
   revalidate();

@@ -70,3 +70,15 @@ Node 22 gate before writing an attempt or stopping anything.
 startup configuration rather than installing tools, changing global PATH, or
 relaxing the controller's runtime qualification. A pre-stop refusal with no
 attempt record is distinct from a consumed or uncertain stop/start attempt.
+
+Executable file size is not a read-buffer bound when selection inspects metadata
+only. The retained Mac service executable was reported as 146,898,016 bytes with
+matching pinned plist and otherwise valid owner, mode, link count and type.
+
+**Why:** An arbitrary 128 MiB metadata cap caused a false pre-stop refusal before
+the executable's version could even be checked. File size alone did not establish
+an unsafe installation or a qualified Node version.
+
+**How to apply:** Keep executable metadata limits distinct from actual file-read
+limits. Test realistic native binary sizes without allocating their contents,
+and preserve ownership, source-drift, Node-version and one-attempt controls.
