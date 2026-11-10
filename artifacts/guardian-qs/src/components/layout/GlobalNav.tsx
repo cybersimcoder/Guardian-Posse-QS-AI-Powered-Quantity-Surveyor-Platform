@@ -741,6 +741,8 @@ export function GlobalNav() {
           <Link
             ref={projectsLinkRef}
             href="/dashboard"
+            title="Start or open a project"
+            data-testid="nav-projects"
             className={cn(
               "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0",
               location === "/dashboard"

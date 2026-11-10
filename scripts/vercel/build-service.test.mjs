@@ -288,3 +288,65 @@ test("import and plan definitions contain no API module import or package instal
     }
   }
 });
+
+const composerKey = "pk_live_" + Buffer.from("clerk.example.test$").toString("base64");
+const composerEnv = {
+  GP_QS_MULTI_APP_PRODUCTION_HOSTED_ACCOUNT: "1",
+  GP_QS_MULTI_APP_PRODUCTION_CLERK_PUBLISHABLE_KEY: composerKey,
+  GP_QS_MULTI_APP_PRODUCTION_CLERK_ISSUER: "https://clerk.example.test",
+  GP_QS_MULTI_APP_PRODUCTION_ORIGIN: "https://example.test",
+};
+function composerBuildEnvs(service, extra) {
+  const calls = [];
+  runBuildPlan(createBuildPlan(service), (c, a, o) => { calls.push(o.env); return { status: 0 }; },
+    { PATH: process.env.PATH, VERCEL: "1", VERCEL_ENV: "production", ...composerEnv, ...extra });
+  return calls;
+}
+test("Composer sign-in gate is default off: no identity reaches the Composer build", () => {
+  for (const env of composerBuildEnvs("sovereign-wl-composer", {})) {
+    assert.equal(env.VITE_CLERK_PUBLISHABLE_KEY, undefined);
+    assert.equal(env.GP_QS_COMPOSER_PRODUCTION_SIGNIN, undefined);
+  }
+});
+test("Composer gate on injects identity only into the Composer frontend-build step", () => {
+  const calls = composerBuildEnvs("sovereign-wl-composer", { GP_QS_COMPOSER_PRODUCTION_SIGNIN: "1" });
+  calls.forEach((env, i) => {
+    assert.equal(env.GP_QS_COMPOSER_PRODUCTION_SIGNIN, undefined);
+    assert.equal(env.VITE_CLERK_PUBLISHABLE_KEY, i === calls.length - 1 ? composerKey : undefined);
+  });
+  assert.equal(calls.at(-1).VITE_GP_MULTI_APP_ORIGIN, "https://example.test");
+});
+test("Composer gate never leaks identity into another non-QS frontend", () => {
+  for (const env of composerBuildEnvs("autospec", { GP_QS_COMPOSER_PRODUCTION_SIGNIN: "1" })) {
+    assert.equal(env.VITE_CLERK_PUBLISHABLE_KEY, undefined);
+  }
+});
+test("Composer gate fails closed without a validated identity or with a bad value", () => {
+  assert.throws(() => runBuildPlan(createBuildPlan("sovereign-wl-composer"), () => ({ status: 0 }),
+    { PATH: process.env.PATH, VERCEL: "1", VERCEL_ENV: "production", GP_QS_COMPOSER_PRODUCTION_SIGNIN: "1" }));
+  for (const bad of ["true", "2", " 1"]) {
+    let calls = 0;
+    assert.throws(() => runBuildPlan(createBuildPlan("sovereign-wl-composer"), () => { calls++; return { status: 0 }; },
+      { PATH: process.env.PATH, VERCEL: "1", VERCEL_ENV: "production", ...composerEnv, GP_QS_COMPOSER_PRODUCTION_SIGNIN: bad }));
+    assert.equal(calls, 0);
+  }
+});
+
+test("isolated Composer backend configuration never reaches any frontend build child", () => {
+  const backend = {
+    GP_COMPOSER_API_ENABLED: "1", GP_COMPOSER_ORIGIN: "https://example.test",
+    GP_COMPOSER_CLERK_ISSUER: "https://clerk.example.test",
+    GP_COMPOSER_CLERK_SECRET_KEY: "synthetic-private-value-not-a-key",
+    GP_COMPOSER_DATABASE_URL: "synthetic-private-value-not-a-connection",
+    GP_COMPOSER_FUTURE_PRIVATE_INPUT: "synthetic-private-value",
+    GP_QS_COMPOSER_VERCEL_TRANSPORT: "vercel-node-raw-v1",
+    GP_QS_COMPOSER_DEPLOYMENT_BUILD: "1",
+  };
+  for (const service of ["sovereign-wl-composer", "guardian-qs", "autospec"]) {
+    for (const env of composerBuildEnvs(service, backend)) {
+      assert.deepEqual(Object.keys(env).filter(k => k.startsWith("GP_COMPOSER_")), []);
+      assert.equal(env.GP_QS_COMPOSER_VERCEL_TRANSPORT, undefined);
+      assert.equal(env.GP_QS_COMPOSER_DEPLOYMENT_BUILD, undefined);
+    }
+  }
+});

@@ -15,6 +15,27 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_print_styles_keep_short_command_blocks_on_one_page(self):
+        self.assertIn("@media print{pre{break-inside:avoid}}",
+                      (HERE / "build-operator-manual.py").read_text())
+
+    def test_indented_command_fences_render_as_exact_preformatted_code(self):
+        text, _ = manual.render("3. Run only after approval.\n\n   ```sh\n   node tool.mjs --approve\n   ```\n\n4. Retain the report.")
+        self.assertIn("<pre><code>node tool.mjs --approve</code></pre>", text)
+        self.assertIn('<ol start="3"><li value="3">', text)
+        self.assertIn('<ol start="4"><li value="4">', text)
+        self.assertNotIn("```", text)
+
+    def test_numbered_and_bullet_lists_keep_distinct_semantics(self):
+        text, _ = manual.render("1. First\n2. Second\n- Separate bullet")
+        self.assertIn('<ol start="1">', text)
+        self.assertIn('<li value="2">Second</li>', text)
+        self.assertIn("<ul><li>Separate bullet</li></ul>", text)
+
+    def test_indented_code_preserves_heredoc_content_without_rendering_markup(self):
+        text, _ = manual.render("   ```sh\n   cat <<'END'\n     <literal>&\n   END\n   ```")
+        self.assertIn("cat &lt;&lt;&#x27;END&#x27;\n  &lt;literal&gt;&amp;\nEND", text)
+
     @classmethod
     def setUpClass(cls):
         cls.text = manual.assemble()

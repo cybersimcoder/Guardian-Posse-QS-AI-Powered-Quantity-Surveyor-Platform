@@ -24,6 +24,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
 import { render, screen, cleanup, within, fireEvent } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // ── jsdom stubs ────────────────────────────────────────────────────────────────
 
@@ -55,6 +56,20 @@ vi.stubGlobal(
 
 // ── Module mocks (heavy / canvas / WebGL components) ─────────────────────────
 
+// The app supplies React Query's provider. This provider-free page smoke test
+// exercises the real panel's unavailable state without making network calls.
+// Its live, refresh and export paths have focused component tests.
+vi.mock("@/hooks/use-landing-telemetry", async () => {
+  const actual = await vi.importActual<typeof import("@/hooks/use-landing-telemetry")>("@/hooks/use-landing-telemetry");
+  return {
+    ...actual,
+    useLandingTelemetry: () => ({
+      data: undefined, isPending: false, isError: true, isFetching: false,
+      error: new Error("Fixture: telemetry unavailable"), refetch: vi.fn(),
+    }),
+  };
+});
+
 // framer-motion: forward children; suppress animation side-effects in jsdom.
 vi.mock("framer-motion", () => {
   const React = require("react");
@@ -76,6 +91,7 @@ vi.mock("framer-motion", () => {
     useTransform: () => ({ get: () => 0 }),
     useScroll: () => ({ scrollY: { get: () => 0 } }),
     useInView: () => false,
+    useReducedMotion: () => true,
   };
 });
 
@@ -131,7 +147,12 @@ vi.mock("@workspace/admin-emails", () => ({
 // ── Subject under test ────────────────────────────────────────────────────────
 // Import Hub AFTER all vi.mock() calls so mocks are in place before the
 // module is evaluated.
-import Hub from "../hub";
+import HubPage from "../hub";
+
+function Hub() {
+  const [client] = React.useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+  return <QueryClientProvider client={client}><HubPage /></QueryClientProvider>;
+}
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -165,6 +186,7 @@ describe("Hub homepage — smoke", () => {
         "[data-plugin-runtime-error-modal], [aria-label*='error' i], .vite-error-overlay",
       );
       expect(errorOverlay).toBeNull();
+      expect(screen.getByTestId("landing-telemetry")).toBeTruthy();
     },
     25_000,
   );
@@ -242,6 +264,15 @@ describe("Hub homepage — smoke", () => {
     expect(screen.getByTestId("landing-hero").contains(banner)).toBe(true);
     expect(screen.getByTestId("landing-pcm-layer").contains(banner)).toBe(false);
     expect(banner.className).not.toContain("hidden");
+  });
+
+  it("makes the project-first headline and real project action primary", () => {
+    render(<Hub />);
+    const hero = screen.getByTestId("landing-hero");
+    expect(within(hero).getByRole("heading", { level: 1 }).textContent)
+      .toBe("Start a project. Bring your data. Keep control.");
+    expect(screen.getByTestId("hero-start-project").getAttribute("href")).toBe("/dashboard?start=project");
+    expect(screen.getByTestId("hero-radiological-demo").getAttribute("href")).toBe("/demo-station");
   });
 
   it("links the VeriGate product to its registered artifact route when the library is open", () => {
