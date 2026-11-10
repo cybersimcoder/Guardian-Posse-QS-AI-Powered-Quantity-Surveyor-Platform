@@ -115,6 +115,23 @@ an initial heartbeat acknowledgement; those remain publisher self-reports.
 
 **How to apply:** Preserve this service-restart scope without promoting it to
 reboot, abrupt-exit, running-signer, queue-preservation or production acceptance.
-Retained owner-scoped receiver evidence and advancing signed heartbeats still
-need separate verification. Present writer locks and reported empty queues are
-not proof of writer ownership or preserved pending events.
+Present writer locks and reported empty queues are not proof of writer ownership
+or preserved pending events.
+
+Later on 2026-11-10 UTC, read-only production-replica snapshots independently
+matched each role's retained heartbeat canonical digest and Ed25519 signature
+against its pinned enrolled public key. Both active credential records were
+bound to the same owner. This was fingerprint-scoped database readback, not
+verification of a signed-in browser user's ownership or physical signer location.
+Repeated snapshots did not show sequence advancement, and the scoped snapshots
+contained no compression receipts.
+
+**Why:** Retained receiver signatures establish more than publisher acknowledgements,
+but one retained current heartbeat per role cannot establish continuous delivery.
+Replica visibility and publisher progress are different observations.
+
+**How to apply:** Preserve the bounded signed-heartbeat verification result as
+historical evidence, not an ongoing health claim. Verify advancement separately
+and obtain normal-workload receipts before any receipt-chain claim. Do not infer
+a delivery outage solely from unchanged replica reads, or generate test traffic,
+restart publishers, or remove locks merely to produce a passing result.
