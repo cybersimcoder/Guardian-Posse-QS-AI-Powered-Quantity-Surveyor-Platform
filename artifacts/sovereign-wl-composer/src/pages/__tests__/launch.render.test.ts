@@ -182,3 +182,31 @@ test('local operations binds real responses, shows per-source errors, is read-on
   assert.match(h.$('raw-status').textContent, /arm64/);
   await act(async () => h.root.unmount());
 });
+
+test('unconfigured identity shows an explicit unavailable state with no sign-in control and no requests', async () => {
+  const unavailable: CustomerSession = { ...session(), isSignedIn: false, userId: null, identityUnavailable: true };
+  const h = await harness(() => ({ status: 500, body: {} }), createElement(CustomerSessionProvider, { session: unavailable, children: createElement(LaunchPage) }));
+  await h.flush();
+  assert.ok(h.$('launch-identity-unavailable'));
+  assert.equal(h.$('button-launch-sign-in'), null);
+  assert.equal(h.$('launch-signin'), null);
+  assert.match(h.text(), /no account was rejected/);
+  assert.deepEqual(h.calls, []);
+});
+
+test('a configured but signed-out session keeps the sign-in button', async () => {
+  const out: CustomerSession = { ...session(), isSignedIn: false, userId: null };
+  const h = await harness(() => ({ body: {} }), createElement(CustomerSessionProvider, { session: out, children: createElement(LaunchPage) }));
+  assert.ok(h.$('button-launch-sign-in'));
+  assert.equal(h.$('launch-identity-unavailable'), null);
+});
+
+test('backend 503 is reported as temporary unavailability, not a rejected account, and offers no create form', async () => {
+  const h = await harness(() => ({ status: 503, body: {} }), createElement(CustomerSessionProvider, { session: session(), children: createElement(LaunchPage) }));
+  await h.flush();
+  const alert = h.$('error-launch-directory');
+  assert.ok(alert);
+  assert.match(alert.textContent, /temporarily unavailable/);
+  assert.match(alert.textContent, /has not been rejected/);
+  assert.equal(h.$('form-branding'), null);
+});

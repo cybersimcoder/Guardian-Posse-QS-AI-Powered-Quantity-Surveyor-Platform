@@ -137,7 +137,17 @@ export function runBuildPlan(plan, runner = spawnSync, environment = process.env
   for (const name of Object.keys(frontendEnvironment)) {
     if (name.startsWith("GP_QS_READ_API_")) delete frontendEnvironment[name];
   }
+  // Separate, default-off gate: only the Composer's final build step may
+  // receive the already-validated multi-app browser identity. It never reuses
+  // another service's key implicitly and is never forwarded to any child.
+  const composerGate = frontendEnvironment.GP_QS_COMPOSER_PRODUCTION_SIGNIN;
+  delete frontendEnvironment.GP_QS_COMPOSER_PRODUCTION_SIGNIN;
+  assert.ok(composerGate === undefined || composerGate === "" || composerGate === "0" || composerGate === "1",
+    "the Composer sign-in gate must be exactly 0 or 1");
   const multiApp = selectMultiAppProductionEnvironment(frontendEnvironment);
+  if (composerGate === "1") {
+    assert.ok(multiApp.frontend, "Composer sign-in requires the validated production identity");
+  }
   const production = selectCustomerProductionEnvironment(multiApp.env);
   const preview = previewAccountEnvironment(production.env);
   assertOutputBoundary(plan);
@@ -167,6 +177,9 @@ export function runBuildPlan(plan, runner = spawnSync, environment = process.env
       }
       if (plan.service === "guardian-qs" && production.frontend) {
         Object.assign(stepEnv, production.frontend);
+      }
+      if (plan.service === "sovereign-wl-composer" && composerGate === "1" && multiApp.frontend) {
+        Object.assign(stepEnv, multiApp.frontend);
       }
       if (plan.service === "guardian-qs" && multiApp.frontend) {
         Object.assign(stepEnv, multiApp.frontend);
