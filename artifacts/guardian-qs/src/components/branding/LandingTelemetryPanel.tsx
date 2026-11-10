@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import type { LandingTelemetry, LandingTelemetrySource, LandingTelemetryEvent } from "@workspace/api-client-react";
 import { CybersecurityEventDialog, type SelectedCybersecurityEvent } from "./CybersecurityEventDialog";
 import {
@@ -130,7 +130,7 @@ export function LandingTelemetryPanel() {
         <div className={`transition-opacity ${link !== "current" ? "opacity-70" : ""}`}>
           <SourceGrid sources={data.sources} now={now} />
           <RuntimeStrip data={data} now={now} />
-          <EventTape events={data.events} now={now} reduce={reduce} windowSeconds={data.windowSeconds}
+          <EventTape events={data.events} now={now} windowSeconds={data.windowSeconds}
             onInspect={(event, trigger) => {
               inspectionTrigger.current = trigger;
               const snapshot = JSON.parse(JSON.stringify(data)) as LandingTelemetry;
@@ -202,8 +202,8 @@ function RuntimeStrip({ data, now }: { data: LandingTelemetry; now: number }) {
   );
 }
 
-function EventTape({ events, now, reduce, windowSeconds, onInspect }: {
-  events: LandingTelemetryEvent[]; now: number; reduce: boolean; windowSeconds: number;
+function EventTape({ events, now, windowSeconds, onInspect }: {
+  events: LandingTelemetryEvent[]; now: number; windowSeconds: number;
   onInspect: (event: LandingTelemetryEvent, trigger: HTMLButtonElement) => void;
 }) {
   return (
@@ -211,6 +211,10 @@ function EventTape({ events, now, reduce, windowSeconds, onInspect }: {
       <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
         Recent observations · retained {windowLabel(windowSeconds)} window
       </p>
+      {/* Reserve the same space for empty/populated polls. Keep exiting rows out of
+          normal flow by replacing them immediately rather than animating removal. */}
+      <div data-testid="telemetry-observations-window" role="region" aria-label="Recent observations window" tabIndex={0}
+        className="h-[188px] overflow-y-auto rounded-md [scrollbar-gutter:stable] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]/60">
       {events.length === 0 ? (
         <div data-testid="telemetry-empty" className="rounded-lg border border-dashed border-slate-600/55 px-4 py-3">
           <p className="text-sm font-semibold text-slate-100">No qualifying observations in this retained window.</p>
@@ -219,14 +223,11 @@ function EventTape({ events, now, reduce, windowSeconds, onInspect }: {
           </p>
         </div>
       ) : (
-        <ol className="max-h-[188px] space-y-1.5 overflow-y-auto pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]/60 rounded-md" aria-label="Observed events" tabIndex={0}>
-          <AnimatePresence initial={false}>
+        <ol className="space-y-1.5 pr-1" aria-label="Observed events">
             {events.map((e) => {
               const tone = KIND_TONE[e.kind] ?? KIND_TONE.cybersecurity;
               return (
-                <motion.li key={e.id} data-testid={`telemetry-event-${e.id}`}
-                  initial={reduce ? false : { opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}
-                  transition={{ duration: 0.25 }}
+                <li key={e.id} data-testid={`telemetry-event-${e.id}`}
                   className="rounded-md border border-slate-700/50 bg-[#081827] px-3 py-2">
                   <div className="flex items-center gap-2">
                     <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`} />
@@ -247,12 +248,12 @@ function EventTape({ events, now, reduce, windowSeconds, onInspect }: {
                       View response &amp; evidence
                     </button>
                   )}
-                </motion.li>
+                </li>
               );
             })}
-          </AnimatePresence>
         </ol>
       )}
+      </div>
     </div>
   );
 }

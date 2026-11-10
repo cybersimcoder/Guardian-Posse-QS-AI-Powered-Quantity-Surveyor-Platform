@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "aa0a50cc2d3116eff888de12a05c952a36994a09",
+  "workspaceCommit": "0278ceaac44f7153546f2fa77fe8c2c7b460ad9a",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "cfb89a8487343b8044c5ae0af157ff1ab10faa81c1a9f5b6085677678fa9ce4f",
+  "inventorySha256": "5f09aedc7a29f445cc6ff37d80966b0c335edbf63bc1852118836d4663d56709",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -16661,14 +16661,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/branding/LandingTelemetryPanel.test.tsx",
       "mode": "100644",
-      "bytes": 11439,
-      "sha256": "5c6dad0e093abb056a67846aac83529345d30b124ec003b5b67cd93843359f89"
+      "bytes": 14142,
+      "sha256": "6a56ca9949104bf0179b0fc15e9d963897299d05fd8ea301be2de95a4c0309d6"
     },
     {
       "path": "artifacts/guardian-qs/src/components/branding/LandingTelemetryPanel.tsx",
       "mode": "100644",
-      "bytes": 15783,
-      "sha256": "444ce35052042aac75b18525a7068a65f3fd166c3b5f3327f94045375a9cb022"
+      "bytes": 15797,
+      "sha256": "a82810fe6a86898a0941ff34defe4e6a2b30edbb6f1c0cf1c85d95350bc45ee3"
     },
     {
       "path": "artifacts/guardian-qs/src/components/branding/PcmCellGrid.tsx",
