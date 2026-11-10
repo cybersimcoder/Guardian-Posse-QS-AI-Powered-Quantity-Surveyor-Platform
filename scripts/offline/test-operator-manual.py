@@ -16,6 +16,16 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_controlled_restart_handoff_stays_scoped_and_requires_individual_authority(self):
+        expected = subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-controlled-restart.cjs').instructions())"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout
+        self.assertIn(expected, self.text)
+        for phrase in ["expiring services-only restart approval", "do not themselves grant execution authority",
+                       "Never delete these records", "one launchd bootstrap", "not merely bootstrap HTTP 200"]:
+            self.assertIn(phrase, expected)
+
     def test_readonly_reboot_baseline_is_in_canonical_manual_with_closed_native_authority(self):
         expected = subprocess.run(
             ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-reboot-baseline.cjs').instructions())"],

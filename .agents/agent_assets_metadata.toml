@@ -3686,3 +3686,17 @@ mtime_ms = 1794271647353
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/08068f59-ecc5-4ba5-a54a-663da2897df3/223ebc58-52b5-449a-a6b1-7ae533472fc7"
 storage_version_token = "1794271652649619"
 content_type = "text/html"
+
+[[outputs]]
+id = "U5A9OGqBaLZ8-i6x2XeZ8"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-CONTROLLED-RESTART-ONCE.html"
+type = "html"
+title = "Mac Hub — approved one-attempt services restart"
+description = "Bound to your fresh Mac baseline. Open on the Mac and run the copied command once in Terminal without sudo. Expires November 9 at 8:27 PM Central. This interrupts Hub services but does not reboot or update the Mac."
+logical_id = "596c4729-5f2e-4c8d-9eab-3face604a0e0"
+content_hash = "sha256:ef2aaa59c65cf171f3ec238ebbb5f00cb5c24037e4e24d925f5483779efb5fe5"
+size = 81528
+mtime_ms = 1794272246425
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/596c4729-5f2e-4c8d-9eab-3face604a0e0/cd49e045-9d54-4f7d-8ca0-45775de6fe3c"
+storage_version_token = "1794272268113239"
+content_type = "text/html"

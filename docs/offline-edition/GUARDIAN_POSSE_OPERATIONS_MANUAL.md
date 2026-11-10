@@ -2206,6 +2206,8 @@ changes, stop for review rather than editing the pin to bypass the check.
 
 {{MAC_TELEMETRY_SETUP_BLOCK}}
 
+{{MAC_CONTROLLED_RESTART_EXECUTION_BLOCK}}
+
 ## WI-NUC-01 — Verify retained public credential bindings without creating keys
 
 **Host:** Mac Hub. **Authority:** local read-only credential inspection.

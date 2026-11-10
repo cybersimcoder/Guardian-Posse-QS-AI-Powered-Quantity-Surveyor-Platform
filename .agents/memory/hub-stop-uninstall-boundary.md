@@ -33,3 +33,28 @@ effects, successful native shutdown, or bounded downtime.
 before stopping; disclose normal startup writes, Keychain use and hosted-mirror
 effects. Require a complete stop witness before one bootstrap request, retain
 uncertain attempts, and never silently retry, force-kill or restore old state.
+
+Restart qualification must distinguish the API's startup probe from application
+availability: a bootstrap can intentionally answer HTTP 200 while still loading.
+
+**Why:** Promotion/open-port health and operator recovery answer different
+questions. A green startup probe cannot establish that the Hub application has
+loaded, much less that signing, pending telemetry or receiver custody recovered.
+
+**How to apply:** Inspect an established application's health response rather
+than accepting its HTTP code alone, and require fresh owned process births after
+a complete stop. Keep local availability, queue survival and signed receiver
+readback as independent outcomes.
+
+The workspace's Linux `lsof` has been observed aborting with allocator corruption
+during passive listener inspection, even when invoked directly from its Nix
+package. This is distinct from a lifecycle assertion failure on a native Mac.
+
+**Why:** Broad lifecycle tests could not reach their assertions, while the
+operator's Mac completed the same ownership-preflight class successfully.
+Calling the blocked checks passing, or suppressing failed probes, would hide the
+verification gap.
+
+**How to apply:** Preserve fail-closed ownership probes. Report environment-blocked
+checks separately from fixture results and actual target evidence. Do not repair
+the live Mac or alter its listener parsing based solely on a workspace-tool crash.

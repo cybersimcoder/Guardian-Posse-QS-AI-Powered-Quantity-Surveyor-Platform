@@ -134,4 +134,4 @@ async function collect({ home = os.homedir(), lifecycleHashes, posteditOptions =
   }
   return report;
 }
-module.exports = { collect, bootObservation, processSnapshot };
+module.exports = { collect, bootObservation, processSnapshot, staticFiles };

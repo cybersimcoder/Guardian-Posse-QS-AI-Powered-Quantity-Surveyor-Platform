@@ -73,6 +73,10 @@ def assemble():
             ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-setup.cjs').instructions())"],
             cwd=ROOT, capture_output=True, text=True, check=True, timeout=10,
         ).stdout,
+        "{{MAC_CONTROLLED_RESTART_EXECUTION_BLOCK}}": subprocess.run(
+            ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-controlled-restart.cjs').instructions())"],
+            cwd=ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout,
         "{{MAC_PRESERVATION_PLAN}}": re.sub(
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 1, 6) + " " + m[2],
@@ -213,6 +217,8 @@ def build():
               "scripts/offline/render-mac-telemetry-resilience-qualification.cjs",
               "scripts/offline/mac-telemetry-reboot-baseline.cjs",
               "scripts/offline/render-mac-telemetry-reboot-baseline.cjs",
+              "scripts/offline/mac-telemetry-controlled-restart.cjs",
+              "scripts/offline/render-mac-telemetry-controlled-restart.cjs",
               "scripts/offline/repair-mac-listener-parser.cjs",
               "scripts/offline/render-mac-listener-parser-repair.cjs",
               "scripts/offline/render-mac-telemetry-setup.cjs",
