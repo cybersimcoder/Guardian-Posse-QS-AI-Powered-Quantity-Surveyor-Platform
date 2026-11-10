@@ -738,6 +738,13 @@ export default function DemoStation() {
         </div>
 
         {/* Tab strip */}
+        <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/air-monitoring-sandbox`} data-testid="demo-air-monitoring"
+          className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-cyan-400/40 bg-cyan-950/30 px-5 py-4 hover:bg-cyan-950/50">
+          <span><span className="block font-bold text-cyan-200">Nuclear Air Monitoring Sandbox</span>
+            <span className="block mt-1 text-sm text-white/65">13 iCAMs · location-based daily averages · traceable draft charts. Synthetic or normalized CSV; no production approval.</span></span>
+          <span className="text-sm font-semibold text-cyan-300">Open sandbox →</span>
+        </a>
+
         <div className="flex flex-col sm:flex-row gap-3 mb-8">
           {TABS.map(tab => (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}

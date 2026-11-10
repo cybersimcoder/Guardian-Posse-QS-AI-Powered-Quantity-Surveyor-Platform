@@ -127,6 +127,7 @@ import HipaaGovernance from "@/pages/HipaaGovernance";
 
 import Dashboard from "@/pages/dashboard";
 import Hub from "@/pages/hub";
+import AirMonitoringSandbox from "@/pages/air-monitoring";
 import IntelligenceShowcase from "@/pages/intelligence";
 import FieldMode from "@/pages/FieldMode";
 import Downloads from "@/pages/Downloads";
@@ -1120,6 +1121,7 @@ function Router() {
   if (normalized === "/family") return <PublicShell><Family /></PublicShell>;
   if (normalized === "/office-governance-demo") return <PublicShell><OfficeGovernanceDemo /></PublicShell>;
   if (normalized === "/radiological-survey-demo") return <PublicShell><RadiologicalSurveyDemo /></PublicShell>;
+  if (normalized === "/air-monitoring-sandbox") return <PublicShell><AirMonitoringSandbox /></PublicShell>;
   if (normalized === "/trust") return <PublicShell><Trust /></PublicShell>;
   if (normalized === "/partners/nls") return <PublicShell><NLSPartner /></PublicShell>;
   if (normalized === "/partners/brown-ai") return <PublicShell><BrownAiPartner /></PublicShell>;
@@ -1194,6 +1196,19 @@ function ClerkProviderWithRoutes() {
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <PublicShell><RadiologicalSurveyDemo /></PublicShell>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+  }
+
+  // Browser-only air-monitoring sandbox. Does not read project APIs, accept
+  // device connections, or turn a project query parameter into authorization.
+  if (normalizedAppPath(currentLocation) === "/air-monitoring-sandbox") {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <PublicShell><AirMonitoringSandbox /></PublicShell>
           <Toaster />
         </TooltipProvider>
       </QueryClientProvider>

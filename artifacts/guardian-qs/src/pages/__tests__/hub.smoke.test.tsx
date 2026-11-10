@@ -287,6 +287,15 @@ describe("Hub homepage — smoke", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
+  it("makes the nuclear air-monitoring sandbox visible without opening the product library", () => {
+    render(<HubHarness />);
+    fireEvent.click(screen.getByTestId("button-toggle-library"));
+    const section = screen.getByTestId("home-nuclear-air-monitoring");
+    expect(section.textContent).toContain("Nuclear customer workflows");
+    expect(section.textContent).toContain("13 monitors");
+    expect(within(section).getByTestId("link-air-monitoring-sandbox").getAttribute("href")).toBe("/air-monitoring-sandbox");
+    expect(screen.queryByTestId("home-full-library")).toBeNull();
+  });
   it("places Governance Telemetry alongside Contact us and links the registered page", () => {
     render(<HubHarness />);
     const link = screen.getByTestId("hero-governance-telemetry");

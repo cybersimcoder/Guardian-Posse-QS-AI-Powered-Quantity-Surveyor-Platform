@@ -1358,6 +1358,21 @@ export default function Hub() {
 
       <StartHere onBrowse={() => setShowLibrary(true)} />
 
+      <section className="relative z-[1] border-b border-cyan-400/25 bg-[#0b192b]" aria-labelledby="nuclear-air-title" data-testid="home-nuclear-air-monitoring">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8 py-9 flex flex-col md:flex-row md:items-center gap-6">
+          <div className="flex-1">
+            <p className="text-xs font-mono uppercase tracking-widest text-cyan-300 mb-2">Nuclear customer workflows · Sandbox</p>
+            <h2 id="nuclear-air-title" className="text-2xl font-bold">From weekly iCAM downloads to location-based air-monitoring charts.</h2>
+            <p className="mt-3 text-sm text-foreground/75 max-w-3xl">Explore 13 monitors, daily averages, location history and traceable draft reports.
+              Try synthetic readings or a normalized CSV in your browser. Raw instrument mapping and site-approved reporting rules are pending; no compliance or release decision is made.</p>
+          </div>
+          <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/air-monitoring-sandbox`} data-testid="link-air-monitoring-sandbox"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-cyan-300 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-200 focus-visible:ring-2 focus-visible:ring-white">
+            Air Monitoring Sandbox <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+      </section>
+
       {/* Customer outcomes: AI governance, compliance evidence and cybersecurity. */}
       <SoftwareFlowGraphic />
 
