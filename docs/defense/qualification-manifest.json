@@ -1,10 +1,10 @@
 {
   "schema": "gp.defense-test-source.v1",
-  "sourceSha256": "f18f063eb30853d38d336c28b2cc8c8d6705a5ada3f46b0a74c817cbc1a3095c",
+  "sourceSha256": "97d0f3c39d4f5c450c0bd99ff426da1903da2b515376444cf199af6dd33a077c",
   "files": [
     {
       "path": "artifacts/api-server/scripts/api-build-input-digest.ts",
-      "sha256": "9ad00ce5413e4d9848e98c9822cdbabfd7d3ab95085e4cc7b36d9bd2ea5ef839"
+      "sha256": "1a60463cf8e851310ea66ae26e6ff8122658e57f87397d7046438aa4f41fe9f5"
     },
     {
       "path": "artifacts/api-server/src/enclave/egressGuard.ts",

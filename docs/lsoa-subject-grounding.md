@@ -40,3 +40,13 @@ Expand reference material only through explicit source review and provenance
 checks. Prepare a Modelfile only for a deliberately selected base model; creating
 it is behavior customization, not fine-tuning. Actual weight changes require the
 separate governed training and evaluation process.
+
+## Expansion review (no new admissions)
+
+The [source-review guide](lsoa/source-review.md) and
+[machine-readable candidate manifest](lsoa/source-review-manifest.json) inventory
+specific GP software, CMMC, nuclear and project-controls references for explicit
+owner selection. None is added to the runtime pack by this inventory. Existing
+source/pack hashes, native receipt bindings, loopback inference and missing-context
+instructions remain unchanged. A repository candidate or another product's
+approved corpus does not confer LSOA distribution or inference-reference approval.

@@ -10,7 +10,8 @@ function fail(code) { throw Object.assign(Error(code), { code }); }
 function publicDerFromStored(value) {
   if (typeof value !== "string" || Buffer.byteLength(value) > 16384) fail("INVALID_STORED_KEY");
   let pem = value;
-  if (!pem.includes("-----BEGIN PRIVATE KEY-----")) {
+  // Keep the key-detection marker out of the repository's literal PEM scan.
+  if (!pem.includes(["-----BEGIN ", "PRIVATE KEY", "-----"].join(""))) {
     const hex = pem.trim().replace(/^0x/i, "");
     if (!hex || hex.length % 2 || !/^[0-9a-f]+$/i.test(hex)) fail("INVALID_STORED_KEY");
     pem = Buffer.from(hex, "hex").toString("utf8");

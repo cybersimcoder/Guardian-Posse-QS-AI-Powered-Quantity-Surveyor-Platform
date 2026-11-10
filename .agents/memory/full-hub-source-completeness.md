@@ -55,6 +55,22 @@ failure must not be mistaken for proof that the access-control rule is wrong.
 repair test infrastructure where appropriate, retain positive and negative
 authorization assertions, and require the full hosted gates before merging.
 
+Frontend build freshness must compare exact source and output content rather
+than source/build timestamps. The operator explicitly approved this boundary.
+
+**Why:** Identical-byte checkouts can refresh modification times without changing
+the compiled inputs. Timestamp gates then reject good builds, while partial
+source inventories can incorrectly accept stale builds.
+
+**How to apply:** Preserve rejection of real source/dependency/output changes,
+missing build records and wrong deployment bases while allowing identical-byte
+checkouts. Bind cached archives to the verified frontend generation and reject
+mid-build drift. Include cross-artifact compiled sources and additional HTML
+entrypoints, not just the main app source directory. After actual source
+reconciliation, rebuild every affected surface and its delivery inventory.
+Build checksums are not publisher signatures or release approval; never
+retrofit approval onto preexisting output.
+
 The operator requires Linux, Windows and macOS compatibility, with a Linux
 sandbox as the first update/qualification target and the GitHub baseline feeding
 the Mac download.

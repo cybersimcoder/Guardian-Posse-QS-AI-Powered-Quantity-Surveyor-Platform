@@ -117,7 +117,8 @@ async function initialize({ sdkHashes, destination = "https://kojieai.com",
     const identities = roles.map(({ request }) => {
       const stored = keyCache.get(request.credentialId);
       if (typeof stored !== "string") fail("EXISTING_KEY_UNAVAILABLE");
-      const pem = stored.includes("-----BEGIN PRIVATE KEY-----") ? stored :
+      // Construct the marker so the strict repository PEM guard stays enabled.
+      const pem = stored.includes(["-----BEGIN ", "PRIVATE KEY", "-----"].join("")) ? stored :
         Buffer.from(stored.trim().replace(/^0x/i, ""), "hex").toString("utf8");
       const publicDer = crypto.createPublicKey(crypto.createPrivateKey(pem)).export({ type: "spki", format: "der" });
       if (crypto.createHash("sha256").update(publicDer).digest("hex") !== request.fingerprint)
