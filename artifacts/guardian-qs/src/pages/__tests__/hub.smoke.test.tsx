@@ -56,20 +56,6 @@ vi.stubGlobal(
 
 // ── Module mocks (heavy / canvas / WebGL components) ─────────────────────────
 
-// The app supplies React Query's provider. This provider-free page smoke test
-// exercises the real panel's unavailable state without making network calls.
-// Its live, refresh and export paths have focused component tests.
-vi.mock("@/hooks/use-landing-telemetry", async () => {
-  const actual = await vi.importActual<typeof import("@/hooks/use-landing-telemetry")>("@/hooks/use-landing-telemetry");
-  return {
-    ...actual,
-    useLandingTelemetry: () => ({
-      data: undefined, isPending: false, isError: true, isFetching: false,
-      error: new Error("Fixture: telemetry unavailable"), refetch: vi.fn(),
-    }),
-  };
-});
-
 // framer-motion: forward children; suppress animation side-effects in jsdom.
 vi.mock("framer-motion", () => {
   const React = require("react");
@@ -186,7 +172,7 @@ describe("Hub homepage — smoke", () => {
         "[data-plugin-runtime-error-modal], [aria-label*='error' i], .vite-error-overlay",
       );
       expect(errorOverlay).toBeNull();
-      expect(screen.getByTestId("landing-telemetry")).toBeTruthy();
+      expect(screen.queryByTestId("landing-telemetry")).toBeNull();
     },
     25_000,
   );

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "aa0a50cc2d3116eff888de12a05c952a36994a09",
+  "workspaceCommit": "76f5480517187eaceb7abd65bb87a1e4929a038b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "cfb89a8487343b8044c5ae0af157ff1ab10faa81c1a9f5b6085677678fa9ce4f",
+  "inventorySha256": "e4b6b92dda092f3020643b9af40854094a216ec30c840e9472c561ebf307b6d5",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -16661,14 +16661,14 @@
     {
       "path": "artifacts/guardian-qs/src/components/branding/LandingTelemetryPanel.test.tsx",
       "mode": "100644",
-      "bytes": 11439,
-      "sha256": "5c6dad0e093abb056a67846aac83529345d30b124ec003b5b67cd93843359f89"
+      "bytes": 14142,
+      "sha256": "6a56ca9949104bf0179b0fc15e9d963897299d05fd8ea301be2de95a4c0309d6"
     },
     {
       "path": "artifacts/guardian-qs/src/components/branding/LandingTelemetryPanel.tsx",
       "mode": "100644",
-      "bytes": 15783,
-      "sha256": "444ce35052042aac75b18525a7068a65f3fd166c3b5f3327f94045375a9cb022"
+      "bytes": 15797,
+      "sha256": "a82810fe6a86898a0941ff34defe4e6a2b30edbb6f1c0cf1c85d95350bc45ee3"
     },
     {
       "path": "artifacts/guardian-qs/src/components/branding/PcmCellGrid.tsx",
@@ -19517,8 +19517,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/hub.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 13004,
-      "sha256": "8e7cf19c4742449d0488daa1c2c5f24c8da30c0c1533117cb04fcdf02f005991"
+      "bytes": 12374,
+      "sha256": "09b07d5c4113e301cd9b830f0452cac5beaa8b651397704e1d05e317be6a0d3a"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/HubAutomations.smoke.test.tsx",
@@ -21269,8 +21269,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/hub.tsx",
       "mode": "100644",
-      "bytes": 79443,
-      "sha256": "7e44f499147832d5bc319b95bd15ebdb40c83ffc9cf9807bfa2e326f7b6177bf"
+      "bytes": 79270,
+      "sha256": "a694b3008e3966d172679a0b1574446979c99b511ce66f524ff7d3b770153134"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/HubAutomations.tsx",
