@@ -10,6 +10,10 @@ const field = 'h-10 w-full rounded-md border border-input bg-background px-3 tex
 export default function LaunchPage() {
   const s = useCustomerSession();
   if (!s.isLoaded) return <div aria-label="Loading sign-in" className="mx-auto max-w-4xl animate-pulse space-y-4 p-8"><div className="h-24 rounded-xl bg-muted" /><div className="h-64 rounded-xl bg-muted" /></div>;
+  if ((!s.isSignedIn || !s.userId) && s.identityUnavailable) return <div className="mx-auto max-w-2xl p-6 md:p-12" data-testid="launch-identity-unavailable"><div className="rounded-2xl border bg-card p-10 text-center">
+    <p className="font-mono text-[11px] uppercase tracking-[.2em] text-accent">Create and launch</p>
+    <h1 className="mt-3 text-2xl font-semibold">Sign-in is not available here yet</h1>
+    <p role="status" className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">Hosted sign-in has not been enabled for workspace creation on this site, so no workspace can be created or opened from this page. Nothing was submitted and no account was rejected. Contact your administrator.</p></div></div>;
   if (!s.isSignedIn || !s.userId) return <div className="mx-auto max-w-2xl p-6 md:p-12" data-testid="launch-signin"><div className="rounded-2xl border bg-card p-10 text-center">
     <p className="font-mono text-[11px] uppercase tracking-[.2em] text-accent">Create and launch</p>
     <h1 className="mt-3 text-2xl font-semibold">{s.needsVerification ? 'Verify your email to continue' : 'Sign in to create your workspace'}</h1>
