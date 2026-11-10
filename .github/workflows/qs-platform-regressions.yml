@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Transferable offline exercise packaging and boundary regressions
+        run: node --test scripts/qualification/test-transfer-exercise.mjs
       - name: Isolated controls pass; unsupported acceptance stays blocked
         shell: bash
         run: |
