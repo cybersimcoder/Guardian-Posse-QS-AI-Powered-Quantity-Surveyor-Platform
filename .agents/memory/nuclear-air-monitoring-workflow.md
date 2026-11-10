@@ -14,3 +14,9 @@ The operator confirmed the instrument clock uses Eastern time. This does not est
 **Why:** The user explicitly supplied “Eastern” when asked about the raw export clock, but did not confirm an alpha reporting field or monitoring locations.
 
 **How to apply:** Label raw dates as Eastern instrument-clock dates as recorded; do not silently infer UTC offsets, DST corrections, CT-versus-LT reporting choices, or instrument-to-location assignments.
+
+The user's actual reporting process passes raw instrument data through another spreadsheet before charting. They want production raw uploads to streamline that project workflow, not merely improve the browser-only sandbox.
+
+**Why:** The user explicitly identified the intermediate spreadsheet as a step in the existing process.
+
+**How to apply:** Obtain the intermediate workbook and inspect its formulas, channel choices, exclusions and location assignments before replacing its calculations. Confirm the production storage target; do not infer that project context authorizes moving raw nuclear monitoring files to a hosted service.
