@@ -1,4 +1,28 @@
-# Radiological demonstration and API collection
+# Public telemetry and audit evidence collection
+
+## Cybersecurity response-policy mapping
+
+The public cybersecurity feed maps actual HTTP status observations to declared
+response-observation policies. These are observer classifications, not
+handler-supplied authorization rules or framework-compliance determinations.
+No customer-specific policy ID is inferred from a response status.
+
+| HTTP status | Observation policy | Recorded outcome |
+| --- | --- | --- |
+| 401 | `CYBER-OBS-AUTH-1` | Authentication required |
+| 403 | `CYBER-OBS-ACCESS-1` | Access request forbidden |
+| 429 | `CYBER-OBS-RATE-1` | Request rate limited |
+| Other 4xx | `CYBER-OBS-REQUEST-1` | Request not fulfilled |
+| 5xx | `CYBER-OBS-AVAIL-1` | Service error recorded |
+| 3xx | `CYBER-OBS-REDIRECT-1` | Redirection/cache response recorded |
+| 2xx | `CYBER-OBS-RESPONSE-1` | API response completed |
+
+The decision retains its exact `HTTP nnn` value for response-review and snapshot
+compatibility. The receipt field identifies timestamped, unsigned HTTP response
+evidence, not a signed execution receipt or incident-mitigation certificate.
+Existing observation IDs and retained historical snapshot bytes are unchanged;
+new mappings apply at collection, not by rewriting past records. Private response
+approval, independent review and mitigation evidence remain separately scoped.
 
 ## RTOS governance telemetry
 

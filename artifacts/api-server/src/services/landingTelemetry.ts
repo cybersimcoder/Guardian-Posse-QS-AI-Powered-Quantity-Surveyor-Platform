@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { LandingTelemetry, LandingTelemetryEvent } from "@workspace/api-zod";
+import { publicCybersecurityPolicy } from "./publicCybersecurityPolicy.js";
 
 // Public by construction: no tenant queries, identifiers, payloads, hostnames,
 // addresses, signing material or raw receipt hashes enter this observation store.
@@ -41,15 +42,9 @@ export function observePublicBoundary(method: string, path: string, status: numb
   if (!/^\/(?:auth|agentic|desktop\/agent|pi-telemetry|guardian-governor|enclave)(?:\/|$)/.test(clean)) return;
   // Health and our publication requests cannot manufacture security activity.
   if (/(?:^|\/)(?:health|healthz|status|heartbeat-status)(?:\/|$)/.test(clean)) return;
-  const denied = status === 401 || status === 403 || status === 429;
   append({
     kind: "cybersecurity",
-    label: denied ? "API boundary denied a request" : status >= 500
-      ? "API boundary reported an error" : "API boundary response observed",
-    policy: "HTTP boundary observation; application authorization remains unchanged",
-    decision: `HTTP ${status}`,
-    receipt: "Process observation retained in this live window",
-    assurance: "Observed HTTP response, not an attack verdict or proof of device identity",
+    ...publicCybersecurityPolicy(status),
   });
 }
 

@@ -24,6 +24,9 @@ describe("public landing telemetry is actual, bounded, metadata-only observation
     const snapshot = telemetry.landingTelemetrySnapshot();
     expect(snapshot.events).toHaveLength(1);
     expect(snapshot.events[0].decision).toBe("HTTP 401");
+    expect(snapshot.events[0].policy).toBe("CYBER-OBS-AUTH-1 · Authentication-required response");
+    expect(snapshot.events[0].label).toBe("Authentication required");
+    expect(snapshot.events[0].receipt).toContain("unsigned");
     expect(snapshot.sources[0].state).toBe("active");
     const serialized = JSON.stringify(snapshot);
     expect(serialized).not.toMatch(/private-customer-name|token=secret/);

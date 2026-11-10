@@ -111,7 +111,7 @@ export function LandingTelemetryPanel() {
         <a className="font-semibold text-[#7cf0ff] underline" data-testid="link-landing-rtos-telemetry" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/rtos-telemetry`}>
           RTOS Telemetry
         </a>
-        {" "}for hosted governed task execution with signed timing receipts. This panel shows this environment's API observations—not a Mac/Pi fleet connection. RTOS stays empty until an actual qualifying receipt arrives.
+        {" "}for hosted governed task execution with signed timing receipts. This panel shows this environment's API observations—not a Mac/Pi fleet connection. Cybersecurity rows map the response-observation policy, HTTP decision and timestamped evidence; a response observation is not a signed execution receipt. RTOS stays empty until an actual qualifying receipt arrives.
       </div>
 
       {link === "offline" && (

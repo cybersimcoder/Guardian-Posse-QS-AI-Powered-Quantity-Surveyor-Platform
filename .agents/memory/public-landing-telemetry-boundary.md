@@ -9,6 +9,18 @@ or unavailable sources or restore a blanket "demo only" label over real data.
 Public viewing does not authorize tenant payload, customer identity, private
 receipt material or remote-device disclosure.
 
+Public cybersecurity policy labels classify the observed response, not an
+unobserved endpoint enforcement rule.
+
+**Why:** The user requested correct policy/decision/receipt mapping in the same
+operational tone. An HTTP status alone cannot identify the actual handler policy,
+credential failure cause, rate-limiter configuration or compliance control.
+
+**How to apply:** Keep response-observation policy IDs distinct from enforcing
+policy identifiers. Preserve exact HTTP decisions for existing response review,
+mark unsigned observation evidence accurately, and never relabel historical
+snapshot bytes to make old observations appear newly mapped.
+
 **Why:** The operator requested a live public preview connecting cybersecurity
 signals, AI governance/compliance evidence and bounded RTOS receipts. These are
 different evidence classes, not an inferred end-to-end execution chain.

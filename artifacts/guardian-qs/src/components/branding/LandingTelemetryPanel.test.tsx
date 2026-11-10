@@ -34,6 +34,20 @@ const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("LandingTelemetryPanel", () => {
+  it("shows the cybersecurity policy mapping without claiming a known enforcing rule or signed receipt", async () => {
+    const snapshot = snapshotFixture();
+    snapshot.events[0] = { ...snapshot.events[0],
+      policy: "CYBER-OBS-AUTH-1 · Authentication-required response", decision: "HTTP 401",
+      receipt: "Timestamped HTTP response evidence · unsigned",
+    };
+    bindSnapshot(snapshot);
+    renderWith((async () => json(snapshot)) as unknown as typeof fetch);
+    fireEvent.click(await screen.findByRole("button", { name: /Inspect cybersecurity event/ }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("CYBER-OBS-AUTH-1 · Authentication-required response")).toBeTruthy();
+    expect(within(dialog).getByText(/not the endpoint's enforcing rule/)).toBeTruthy();
+    expect(within(dialog).getByText("Timestamped HTTP response evidence · unsigned")).toBeTruthy();
+  });
   it("downloads the original complete snapshot even after refresh removes the selected event", async () => {
     vi.stubGlobal("crypto", webcrypto);
     const download = vi.spyOn(snapshotExport, "downloadPublicFile").mockImplementation(() => {});

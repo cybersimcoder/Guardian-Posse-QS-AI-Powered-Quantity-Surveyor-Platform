@@ -91,7 +91,11 @@ export function CybersecurityEventDialog({
               <div><dt className="text-xs text-slate-400">Evidence valid until</dt><dd className="mt-1">{response.validUntil ?? "Not recorded"}</dd></div>
               <div><dt className="text-xs text-slate-400">Response evidence assurance</dt><dd className="mt-1">{response.assurance}</dd></div>
             </>}
-            <div><dt className="text-xs text-slate-400">Policy</dt><dd className="mt-1">{selected.event.policy}</dd></div>
+            <div>
+              <dt className="text-xs text-slate-400">Policy</dt>
+              <dd className="mt-1">{selected.event.policy}</dd>
+              <dd className="mt-1 text-xs text-slate-400">Response-observation policy, not the endpoint's enforcing rule. An HTTP status alone does not identify the authorization or protection rule that produced it.</dd>
+            </div>
             <div><dt className="text-xs text-slate-400">Recorded evidence</dt><dd className="mt-1 break-words">{selected.event.receipt}</dd></div>
             <div><dt className="text-xs text-slate-400">Assurance boundary</dt><dd className="mt-1 text-slate-300">{selected.event.assurance}</dd></div>
             <div><dt className="text-xs text-slate-400">Source environment</dt><dd className="mt-1">{selected.snapshot.environment}</dd></div>
