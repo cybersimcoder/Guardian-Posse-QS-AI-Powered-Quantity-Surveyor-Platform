@@ -16,6 +16,17 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_air_monitoring_restart_and_cleanup_preserve_target_acceptance_boundary(self):
+        for phrase in [
+            "WI-HUB-03", "check-air-monitoring-restart.ts --capture",
+            "check-air-monitoring-restart.ts --verify",
+            "managedHubRestartWitnessed=false", "operatingSystemRebootWitnessed=false",
+            "cleanup-air-monitoring.ts", "minimum age is **24 hours**",
+            "Every retained original, saved calculation and report.",
+            "There is no automatic",
+        ]:
+            self.assertIn(phrase, self.text)
+
     def test_controlled_restart_handoff_stays_scoped_and_requires_individual_authority(self):
         expected = subprocess.run(
             ["node", "-e", "process.stdout.write(require('./scripts/offline/render-mac-telemetry-controlled-restart.cjs').instructions())"],

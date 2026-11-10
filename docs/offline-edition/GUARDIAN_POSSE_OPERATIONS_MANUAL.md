@@ -443,6 +443,116 @@ Keep browser cloud dependencies and unsupported local adapters visible.
 or changed source. Preserve the failed stage. Do not alter existing Mac state,
 customer databases, Nucleus keys or Pi roles to make a sandbox test pass.
 
+## WI-HUB-03 — Qualify saved air-monitoring readback and review interrupted uploads
+
+**Host:** the existing native Mac Hub, with its qualified Node/pnpm toolchain and
+the same installed source, `.env.offline`, local PostgreSQL and persistent
+air-monitoring directory as the running service. No source update, database move,
+global installation, restart or deletion is authorized by this instruction alone.
+If a different approved environment file is used by the service, use that exact
+file instead. Existing exported variables override Node's `--env-file`; stop if
+the terminal's configuration differs. Do not print credentials or copy them into
+commands. Do not force local mode against a hosted database to make a check pass.
+
+**Authority:** readback requires the site's authorized installation operator.
+Service restart/reboot needs the separately approved maintenance window.
+`--apply` cleanup needs explicit approval to delete only the expired, unretained
+staging/pending bytes described below. These privileged shell commands are not a
+browser API or a grant of access to another customer's installation.
+
+### A. Preserve a before-restart baseline
+
+1. In the existing project workspace, save a disposable or site-approved workbook
+   and its unapproved calculation draft. Confirm its saved history entry.
+2. Obtain its actual project number and upload UUID from that entry's API/history
+   record. Use a private persistent directory for the baseline, outside temporary
+   folders and source-build output. No customer workbook is made public.
+3. From the verified installed root, enter the actual values when prompted:
+
+```sh
+printf 'Actual air-monitoring project number: '
+IFS= read -r GP_AIR_PROJECT
+printf 'Actual retained upload UUID: '
+IFS= read -r GP_AIR_UPLOAD
+printf 'New private persistent baseline filename: '
+IFS= read -r GP_AIR_BASELINE
+cd "$GP_SOURCE_ROOT" &&
+pnpm --filter @workspace/api-server exec node --env-file="$GP_SOURCE_ROOT/.env.offline" --import tsx ./scripts/check-air-monitoring-restart.ts --capture --project-id="$GP_AIR_PROJECT" --upload-id="$GP_AIR_UPLOAD" --checkpoint="$GP_AIR_BASELINE"
+```
+
+Expected evidence is `baseline-retained` and an exclusively created `0600`
+checkpoint containing identifiers, complete source/calculation hashes,
+storage-root scope, time and platform—not raw workbook bytes or credentials.
+An existing baseline is never overwritten. A failed check is a stop, not
+permission to replace saved files or change their hashes.
+
+### B. Witness the separately approved restart, then compare
+
+1. Record the approved Hub asset, source pin, operator/reviewer, maintenance
+   window, actual service restart command and its observed terminal outcome in
+   the site change record. Use only the existing accepted supervisor procedure;
+   this readback tool never stops or starts a service.
+2. Once the Hub is back, reopen project history and download/reopen the same
+   saved original and calculation. Then run a fresh process against the baseline:
+
+```sh
+cd "$GP_SOURCE_ROOT" &&
+pnpm --filter @workspace/api-server exec node --env-file="$GP_SOURCE_ROOT/.env.offline" --import tsx ./scripts/check-air-monitoring-restart.ts --verify --checkpoint="$GP_AIR_BASELINE"
+```
+
+3. Retain its output in the site's private change-evidence store. A passing
+   `readback-verified` result requires matching complete original bytes,
+   canonical calculation contents, configured storage-root scope, OS and
+   architecture. Changed or missing files fail; no fallback copy is substituted.
+   The draft remains **unapproved**.
+4. Mark service-restart acceptance only when the separately witnessed restart,
+   fresh-process readback and browser reopen all passed on this Mac. A reboot
+   requires its own approved/witnessed reboot and another readback. The JSON
+   deliberately reports `managedHubRestartWitnessed=false` and
+   `operatingSystemRebootWitnessed=false`: it cannot independently witness either.
+   A Linux/cloud test, matching checksum or a new process ID is not physical-Mac
+   restart/reboot acceptance, a signature or a backup/restore qualification.
+
+### C. Review interrupted uploads without touching saved reports
+
+Use the same installation configuration. First inspect a single project's
+bounded dry-run:
+
+```sh
+cd "$GP_SOURCE_ROOT" &&
+pnpm --filter @workspace/api-server exec node --env-file="$GP_SOURCE_ROOT/.env.offline" --import tsx ./scripts/cleanup-air-monitoring.ts --project-id="$GP_AIR_PROJECT"
+```
+
+The default minimum age is **24 hours**, well beyond the one-hour reservation
+window. `--older-than-hours=N` may increase that age but cannot lower it below
+24. Batches default to 50, with an absolute cap of 100. Inspect `truncated`,
+candidate UUIDs, mode and scope; a dry-run performs metadata eligibility checks,
+not a guarantee that storage identity/shared-reference checks will pass.
+
+Only after explicit site approval for those expired unretained bytes, add
+`--apply` to that same command. It commits cleanup intent, pins the source
+identity/generation and rechecks under locks before deleting. It preserves:
+
+- Every retained original, saved calculation and report.
+- Active reservations, other projects and other storage modes.
+- Every final hosted object, including an unindexed final copy left by an
+  interrupted completion.
+- Database history: success leaves an `expired-cleaned` tombstone; failures leave
+  bounded error codes and retryable state.
+
+`skipped` means a concurrent operation held a lock or the state changed; it is
+not a successful deletion. `failed`/`protected`, changed files/generations,
+symlinks, shared staging references, unavailable storage or an uncertain outcome
+require review. Repeat dry-run before retrying. Never manually delete a final
+object or a saved report to clear a maintenance warning. There is no automatic
+purge, unindexed-object sweep, retention expiry or local/cloud synchronization.
+
+**Configuration-management checklist:** retain the source pin and toolchain,
+actual installation/environment/storage scope, before/after checkpoints, all
+failed checks, restart/reboot authority and witnessed result, browser reopen
+result, cleanup dry-run/approval/apply results and unresolved gaps. Lifecycle
+tombstones and SHA-256 checks are not signed authority or certification.
+
 ## WI-SIGN-01 — Observe the existing MacBook signing prerequisites
 
 **Host:** the MacBook Pro holding the existing Apple signing identity.

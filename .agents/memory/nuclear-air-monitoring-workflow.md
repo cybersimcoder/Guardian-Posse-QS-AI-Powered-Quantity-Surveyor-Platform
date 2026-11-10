@@ -26,3 +26,17 @@ The user does not have the intermediate averaging workbook. They explicitly requ
 **Why:** The user clarified that the intermediate workbook was never received and selected hosted storage while adding that local Hub uploads must also be retained.
 
 **How to apply:** Support persistent project-owned uploads in both deployment modes without blocking all work on the missing workbook. Keep calculation methods unvalidated until checked against the original procedure or known results. Retaining uploads in each installation is not an instruction to silently synchronize private files or join local/cloud identities.
+
+Interrupted-upload maintenance is not authority to expire saved nuclear evidence.
+Keep it explicit and project-scoped, preview before deleting unretained
+intermediates, and preserve retained originals, reports and lifecycle history.
+No automatic saved-evidence retention/deletion policy has been approved.
+
+**Why:** The user asked to continue cleanup without deleting saved reports and
+to qualify saved uploads across a Mac Hub restart. Maintenance must preserve
+the reporting evidence rather than treating all old uploads as disposable.
+
+**How to apply:** Distinguish pending-file cleanup from retained-file retention.
+Use the single operator manual for the approved before/after checks and keep
+actual Mac service restart/reboot witnessing separate from cloud/Linux
+fresh-process readback or checksum matching.

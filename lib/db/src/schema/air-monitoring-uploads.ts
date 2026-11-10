@@ -17,6 +17,11 @@ export const airMonitoringUploadsTable = pgTable("qs_air_monitoring_uploads", {
   objectGeneration: text("object_generation"),
   state: text("state").notNull().default("pending"),
   draft: jsonb("draft"),
+  cleanupStartedAt: timestamp("cleanup_started_at", { withTimezone: true }),
+  cleanupCompletedAt: timestamp("cleanup_completed_at", { withTimezone: true }),
+  cleanupObjectIdentity: text("cleanup_object_identity"),
+  cleanupErrorCode: text("cleanup_error_code"),
+  cleanupAttempts: integer("cleanup_attempts").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, t => [index("qs_air_uploads_project_created_idx").on(t.projectId, t.createdAt)]);
 export const insertAirMonitoringUploadSchema = createInsertSchema(airMonitoringUploadsTable).omit({ createdAt: true });

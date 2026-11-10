@@ -29,6 +29,12 @@ export async function ensureAirUploadTable(): Promise<void> {
     );
     CREATE INDEX IF NOT EXISTS qs_air_uploads_project_created_idx
       ON qs_air_monitoring_uploads(project_id, created_at);
+    ALTER TABLE qs_air_monitoring_uploads
+      ADD COLUMN IF NOT EXISTS cleanup_started_at TIMESTAMPTZ,
+      ADD COLUMN IF NOT EXISTS cleanup_completed_at TIMESTAMPTZ,
+      ADD COLUMN IF NOT EXISTS cleanup_object_identity TEXT,
+      ADD COLUMN IF NOT EXISTS cleanup_error_code TEXT,
+      ADD COLUMN IF NOT EXISTS cleanup_attempts INTEGER NOT NULL DEFAULT 0;
   `).then(() => undefined).catch(e => { ready = undefined; throw e; });
   await ready;
 }
@@ -48,14 +54,14 @@ export function verifyAirBytes(bytes: Buffer, expected: { bytes: number; sha256:
       hash(bytes) !== expected.sha256) throw new AirUploadError(422, "Source size or SHA-256 does not match the upload reservation.");
   if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new AirUploadError(422, "An XLSX ZIP container is required.");
 }
-function localRoot(): string {
+export function localRoot(): string {
   return path.resolve(process.env.GP_AIR_MONITORING_DIR || path.join(os.homedir(), ".guardian-posse", "air-monitoring"));
 }
-function localPath(id: string): string {
+export function localPath(id: string): string {
   if (!/^[a-f0-9-]{36}$/.test(id)) throw new AirUploadError(400, "Invalid upload ID.");
   return path.join(localRoot(), `${id}.xlsx`);
 }
-function cloudFile(objectPath: string, generation?: string) {
+export function cloudFile(objectPath: string, generation?: string) {
   if (!/^\/objects\/air-monitoring\/(?:staging\/)?[a-f0-9-]{36}$/.test(objectPath))
     throw new Error("Invalid air-monitoring object namespace");
   if (generation && !/^\d+$/.test(generation)) throw new Error("Invalid object generation");
@@ -106,6 +112,8 @@ async function find(projectId: number, id: string): Promise<UploadRow> {
   return result.rows[0];
 }
 function assertPending(row: UploadRow): void {
+  if (row.state === "cleanup-pending" || row.state === "expired-cleaned")
+    throw new AirUploadError(410, "This expired upload entered cleanup. Start a new upload reservation.");
   if (row.state !== "pending") throw new AirUploadError(409, "This upload is already retained. Create a new draft for changed calculations.");
   if (Date.now() - new Date(row.created_at).getTime() > 60 * 60_000)
     throw new AirUploadError(410, "Upload reservation expired. Start the upload again.");
@@ -139,20 +147,31 @@ export async function reserveAirUpload(projectId: number, uploadedBy: string, in
   return { id, uploadUrl, storageMode: mode };
 }
 export async function writeLocalAirUpload(projectId: number, id: string, bytes: Buffer): Promise<void> {
-  const row = await find(projectId, id); assertPending(row); assertMode(row);
-  if (row.storage_mode !== "hub-local") throw new AirUploadError(409, "Hosted sources must use the private upload URL.");
-  verifyAirBytes(bytes, row);
-  await fs.mkdir(localRoot(), { recursive: true, mode: 0o700 });
-  const stat = await fs.lstat(localRoot());
-  if (!stat.isDirectory() || stat.isSymbolicLink()) throw new AirUploadError(503, "Local source directory is not a regular directory.");
+  await ensureAirUploadTable();
+  const client = await pool.connect();
   try {
-    const handle = await fs.open(localPath(id), constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
-    try { await handle.writeFile(bytes); await handle.sync(); } finally { await handle.close(); }
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
-    // Exact-byte retries are safe; an existing different source is never overwritten.
-    verifyAirBytes(await readLocal(row), row);
-  }
+    await client.query("BEGIN");
+    // Serialize the entire write against completion and maintenance, not just a
+    // pre-write state check. A paused writer cannot recreate an expired file.
+    const result = await client.query<UploadRow>("SELECT * FROM qs_air_monitoring_uploads WHERE project_id=$1 AND id=$2 FOR UPDATE", [projectId, id]);
+    const row = result.rows[0];
+    if (!row) throw new AirUploadError(404, "Upload not found in this project.");
+    assertPending(row); assertMode(row);
+    if (row.storage_mode !== "hub-local") throw new AirUploadError(409, "Hosted sources must use the private upload URL.");
+    verifyAirBytes(bytes, row);
+    await fs.mkdir(localRoot(), { recursive: true, mode: 0o700 });
+    const stat = await fs.lstat(localRoot());
+    if (!stat.isDirectory() || stat.isSymbolicLink()) throw new AirUploadError(503, "Local source directory is not a regular directory.");
+    try {
+      const handle = await fs.open(localPath(id), constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+      try { await handle.writeFile(bytes); await handle.sync(); } finally { await handle.close(); }
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+      verifyAirBytes(await readLocal(row), row);
+    }
+    await client.query("COMMIT");
+  } catch (error) { await client.query("ROLLBACK"); throw error; }
+  finally { client.release(); }
 }
 export function validateAirDraft(draftJson: string, sha256: string): unknown {
   if (typeof draftJson !== "string" || Buffer.byteLength(draftJson) > 500_000)

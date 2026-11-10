@@ -2865,14 +2865,14 @@ content_type = "image/png"
 id = "CBKU1PPJU8iMSF_sJaqsa"
 uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
 type = "html"
-title = "Operator Manual — Bounded RTOS Build Self-Test"
-description = "Updated WI-RTOS-00 documents the workspace-only timeout, process-group termination checks, retained private self-test evidence and source-promotion boundary. No Mac build or installation performed."
+title = "Updated Guardian Posse Operator Manual"
+description = "Includes WI-HUB-03: before/after native air-upload checks, safe interrupted-upload cleanup and the physical-Mac acceptance checklist. No services were restarted on the Mac and no customer uploads were cleaned."
 logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
-content_hash = "sha256:1fd10d6a40bba46c70ede90e5351a4e8582bb6dec69880a21cf3866aa229f3f5"
-size = 588252
-mtime_ms = 1794187247795
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/e38d6a09-8a6a-48ec-a395-37c25f2fb00d"
-storage_version_token = "1794187272158418"
+content_hash = "sha256:9d402dda1a373e9064e8565499752d6f7961a2025361cfee45712709bdbac47a"
+size = 1013605
+mtime_ms = 1794346544440
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0de195c4-ae3a-454a-aa87-9551f7f2f279/b558c74d-f7ec-40ff-ae25-42e7a801f002"
+storage_version_token = "1794346636286749"
 content_type = "text/html"
 
 [[outputs]]

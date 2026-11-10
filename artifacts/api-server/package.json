@@ -9,6 +9,8 @@
     "enclave:monitor": "ENCLAVE_OFFLINE=1 tsx ./src/enclave/monitor.ts",
     "enclave:sbom": "tsx ./src/enclave/sbom.ts",
     "enclave:anchor": "tsx ./src/enclave/anchor-cli.ts",
+    "air-monitoring:cleanup": "tsx ./scripts/cleanup-air-monitoring.ts",
+    "air-monitoring:restart-check": "tsx ./scripts/check-air-monitoring-restart.ts",
     "gen:verifier-intake": "tsx ./scripts/gen-verifier-intake.ts",
     "gen:verifier-assets": "tsx ./scripts/gen-verifier-assets.ts",
     "gen:verifier-signature": "tsx ./scripts/gen-verifier-signature.ts",
