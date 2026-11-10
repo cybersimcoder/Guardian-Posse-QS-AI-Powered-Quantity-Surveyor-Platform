@@ -100,3 +100,21 @@ reboot test would hide an availability limitation.
 shutdown as separate qualification scopes. Any future stale-lock recovery must
 verify boot/process identity, role/destination binding and writer absence under
 separate authority; never remove a lock based only on a missing PID.
+
+On 2026-11-10 UTC the operator returned a successful controlled Hub-services
+restart report from the physical Mac. The handoff reported complete-stop-gated
+startup, new owned supervisor/startup-process identities, local API availability,
+healthy encoder/decoder and no unowned configured listeners, using the retained
+Node 26.10.0 runtime under the maintained Node 22+ contract. This is
+operator-returned native evidence, not a remote inspection or OS-reboot result.
+
+**Why:** This establishes a bounded native orderly service-restart observation,
+which earlier source fixtures and read-only baselines could not establish.
+Both publishers changed from reporting mirrors unconfigured to configured with
+an initial heartbeat acknowledgement; those remain publisher self-reports.
+
+**How to apply:** Preserve this service-restart scope without promoting it to
+reboot, abrupt-exit, running-signer, queue-preservation or production acceptance.
+Retained owner-scoped receiver evidence and advancing signed heartbeats still
+need separate verification. Present writer locks and reported empty queues are
+not proof of writer ownership or preserved pending events.
