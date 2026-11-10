@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "f117304351d78de74f769f3962b5af5dd75da303",
+  "workspaceCommit": "aa0a50cc2d3116eff888de12a05c952a36994a09",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "bc4d961bc978db6283f29c3bd9dfdcbbd49f463304353f7138bf11797b76adde",
+  "inventorySha256": "cfb89a8487343b8044c5ae0af157ff1ab10faa81c1a9f5b6085677678fa9ce4f",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1403,8 +1403,8 @@
     {
       "path": "artifacts/api-server/package.json",
       "mode": "100644",
-      "bytes": 3878,
-      "sha256": "d91bc62867326a72c93dbdf35f5d2815474cb06431f5d56a8fa05f2b88c83c58"
+      "bytes": 3877,
+      "sha256": "2f021b0eba062ceb5041488af1de354902fd32d935e16ec2e353ed9128432682"
     },
     {
       "path": "artifacts/api-server/scripts/api-build-input-digest.ts",
@@ -45269,14 +45269,14 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 7872,
-      "sha256": "600b52dc97b96db1a2cdfd9ebbe42fab25ec987d9c2580be5e7aa81596d6da29"
+      "bytes": 7871,
+      "sha256": "551f25e100e69c0f0aaef927bed6e4ff263cd52821ed43b6c625d0c7b7413781"
     },
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
-      "bytes": 631486,
-      "sha256": "5474bdf35847b555f1acc338aa45f3b044461b4aa80d74c2f05733d403b4892d"
+      "bytes": 631636,
+      "sha256": "1b808492fac946861c9482a4730f540b88da78d67458c26f9584525e1f9c0443"
     },
     {
       "path": "pnpm-workspace.yaml",
