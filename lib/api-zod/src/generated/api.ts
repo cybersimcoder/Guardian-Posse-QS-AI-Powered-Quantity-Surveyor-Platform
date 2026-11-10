@@ -8,6 +8,153 @@
 import * as zod from 'zod';
 
 
+
+
+
+export const ListAuditEvidenceActivityQueryParams = zod.object({
+  "beforeId": zod.coerce.number().int().min(1).optional()
+})
+
+export const ListAuditEvidenceActivityResponse = zod.object({
+  "scope": zod.string(),
+  "nextBeforeId": zod.int().nullable(),
+  "events": zod.array(zod.object({
+  "id": zod.int(),
+  "eventType": zod.string(),
+  "createdAt": zod.string(),
+  "method": zod.string().nullable(),
+  "path": zod.string().nullable(),
+  "statusCode": zod.int().nullable(),
+  "chainStream": zod.string().nullable(),
+  "integrityState": zod.string()
+}))
+})
+
+
+
+
+
+export const ListAuditEvidenceReceiptsQueryParams = zod.object({
+  "beforeId": zod.coerce.number().int().min(1).optional()
+})
+
+export const ListAuditEvidenceReceiptsResponse = zod.object({
+  "nextBeforeId": zod.int().nullable(),
+  "limitation": zod.string(),
+  "receipts": zod.array(zod.object({
+  "id": zod.int(),
+  "serial": zod.int(),
+  "eventType": zod.string(),
+  "resourceId": zod.string(),
+  "issuedAt": zod.string(),
+  "keyed": zod.boolean(),
+  "tag": zod.string().nullable(),
+  "previousTag": zod.string(),
+  "actionHash": zod.string(),
+  "outcome": zod.string()
+}))
+})
+
+
+export const ListAuditEvidenceChainsResponse = zod.object({
+  "truncated": zod.boolean(),
+  "chains": zod.array(zod.object({
+  "stream": zod.string(),
+  "count": zod.int(),
+  "latestId": zod.int(),
+  "verificationAvailable": zod.boolean()
+}))
+})
+
+
+export const verifyOwnedAuditEvidenceChainQueryStreamMax = 128;
+
+
+
+export const VerifyOwnedAuditEvidenceChainQueryParams = zod.object({
+  "stream": zod.coerce.string().min(1).max(verifyOwnedAuditEvidenceChainQueryStreamMax)
+})
+
+export const VerifyOwnedAuditEvidenceChainResponse = zod.object({
+  "stream": zod.string(),
+  "verdict": zod.enum(['verified', 'not-verifiable', 'failed', 'indeterminate']),
+  "valid": zod.boolean(),
+  "count": zod.int(),
+  "truncated": zod.boolean(),
+  "reason": zod.string(),
+  "checkedAt": zod.string(),
+  "scope": zod.string()
+})
+
+
+export const GetAuditEvidenceClockResponse = zod.object({
+  "current": zod.object({
+  "status": zod.enum(['reported-synchronized', 'not-synchronized', 'unknown', 'unsupported']),
+  "scope": zod.enum(['api-host']),
+  "platform": zod.string(),
+  "observedAt": zod.string(),
+  "source": zod.string().nullable(),
+  "approvedSource": zod.string().nullable(),
+  "sourceApproved": zod.boolean().nullable(),
+  "provider": zod.string(),
+  "offsetMs": zod.number().nullable(),
+  "lastReferenceAt": zod.string().nullable(),
+  "synchronizationEnabled": zod.boolean().nullable(),
+  "clockSynchronized": zod.boolean().nullable(),
+  "controlId": zod.string(),
+  "signatureVerified": zod.literal(false),
+  "limitations": zod.array(zod.string())
+}),
+  "latestRetained": zod.union([zod.object({
+  "id": zod.string(),
+  "digest": zod.string(),
+  "observation": zod.object({
+  "status": zod.enum(['reported-synchronized', 'not-synchronized', 'unknown', 'unsupported']),
+  "scope": zod.enum(['api-host']),
+  "platform": zod.string(),
+  "observedAt": zod.string(),
+  "source": zod.string().nullable(),
+  "approvedSource": zod.string().nullable(),
+  "sourceApproved": zod.boolean().nullable(),
+  "provider": zod.string(),
+  "offsetMs": zod.number().nullable(),
+  "lastReferenceAt": zod.string().nullable(),
+  "synchronizationEnabled": zod.boolean().nullable(),
+  "clockSynchronized": zod.boolean().nullable(),
+  "controlId": zod.string(),
+  "signatureVerified": zod.literal(false),
+  "limitations": zod.array(zod.string())
+}),
+  "auditEventRecorded": zod.boolean()
+}),zod.null()]),
+  "historyAvailable": zod.boolean()
+})
+
+
+export const RetainAuditEvidenceClockResponse = zod.object({
+  "id": zod.string(),
+  "digest": zod.string(),
+  "observation": zod.object({
+  "status": zod.enum(['reported-synchronized', 'not-synchronized', 'unknown', 'unsupported']),
+  "scope": zod.enum(['api-host']),
+  "platform": zod.string(),
+  "observedAt": zod.string(),
+  "source": zod.string().nullable(),
+  "approvedSource": zod.string().nullable(),
+  "sourceApproved": zod.boolean().nullable(),
+  "provider": zod.string(),
+  "offsetMs": zod.number().nullable(),
+  "lastReferenceAt": zod.string().nullable(),
+  "synchronizationEnabled": zod.boolean().nullable(),
+  "clockSynchronized": zod.boolean().nullable(),
+  "controlId": zod.string(),
+  "signatureVerified": zod.literal(false),
+  "limitations": zod.array(zod.string())
+}),
+  "auditEventRecorded": zod.boolean()
+})
+
+
 export const GetAuditEvidenceOverviewResponse = zod.object({
   "scope": zod.enum(['authenticated-account']),
   "storageMode": zod.enum(['hub-local', 'hosted-private']),

@@ -3,7 +3,11 @@ import { z } from "zod";
 import { requireAuth, getUserEmail } from "../middleware/security.js";
 import { GetAuditEvidenceOverviewResponse, ListAuditEvidenceArchivesResponse, CreateAuditEvidenceArchiveResponse,
   VerifyAuditEvidenceArchiveResponse } from "@workspace/api-zod";
+import { ListAuditEvidenceActivityResponse, ListAuditEvidenceReceiptsResponse, ListAuditEvidenceChainsResponse,
+  VerifyOwnedAuditEvidenceChainResponse, GetAuditEvidenceClockResponse, RetainAuditEvidenceClockResponse } from "@workspace/api-zod";
 import { auditEvidenceOverview, listAuditArchives, createAuditArchive, readOwnedAuditArchive, AuditArchiveError } from "../services/auditEvidenceArchives.js";
+import { listOwnerAuditActivity, listOwnerAuditReceipts, listOwnerAuditChains, verifyOwnerAuditChain } from "../services/auditEvidenceLive.js";
+import { auditClockState, retainAuditClock } from "../services/auditClockEvidence.js";
 
 const router = Router();
 router.use("/audit-evidence", requireAuth, (req, res, next) => {
@@ -12,6 +16,28 @@ router.use("/audit-evidence", requireAuth, (req, res, next) => {
 });
 router.get("/audit-evidence", async (req, res): Promise<void> => {
   res.json(GetAuditEvidenceOverviewResponse.parse(await auditEvidenceOverview(getUserEmail(req)!)));
+});
+router.get("/audit-evidence/activity", async (req, res): Promise<void> => {
+  const before = z.coerce.number().int().positive().optional().parse(req.query.beforeId);
+  res.json(ListAuditEvidenceActivityResponse.parse(await listOwnerAuditActivity(getUserEmail(req)!, before)));
+});
+router.get("/audit-evidence/receipts", async (req, res): Promise<void> => {
+  const before = z.coerce.number().int().positive().optional().parse(req.query.beforeId);
+  res.json(ListAuditEvidenceReceiptsResponse.parse(await listOwnerAuditReceipts(getUserEmail(req)!, before)));
+});
+router.get("/audit-evidence/chains", async (req, res): Promise<void> => {
+  res.json(ListAuditEvidenceChainsResponse.parse(await listOwnerAuditChains(getUserEmail(req)!)));
+});
+router.get("/audit-evidence/chains/verify", async (req, res): Promise<void> => {
+  const stream = z.string().min(1).max(128).parse(req.query.stream);
+  res.json(VerifyOwnedAuditEvidenceChainResponse.parse(await verifyOwnerAuditChain(getUserEmail(req)!, stream)));
+});
+router.get("/audit-evidence/clock", async (req, res): Promise<void> => {
+  res.json(GetAuditEvidenceClockResponse.parse(await auditClockState(getUserEmail(req)!)));
+});
+router.post("/audit-evidence/clock/observations", async (req, res): Promise<void> => {
+  if (req.body && Object.keys(req.body).length) { res.status(400).json({ error: "Clock observations are collected by this host; submitted clock assertions are not accepted." }); return; }
+  res.status(201).json(RetainAuditEvidenceClockResponse.parse(await retainAuditClock(getUserEmail(req)!)));
 });
 router.get("/audit-evidence/archives", async (req, res): Promise<void> => {
   res.json(ListAuditEvidenceArchivesResponse.parse(await listAuditArchives(getUserEmail(req)!)));

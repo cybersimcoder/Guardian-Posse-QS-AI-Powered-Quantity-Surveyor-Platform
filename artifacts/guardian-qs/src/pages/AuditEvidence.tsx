@@ -7,6 +7,10 @@ import {
   AUDIT_ARCHIVE_CAP, auditKeys, createAuditArchive, getAuditOverview, listAuditArchives, readVerifiedArchive, verifyAuditArchive,
   type AuditEvidenceArchive, type AuditEvidenceVerification,
 } from "@/lib/audit-evidence-api";
+import { ActivityLog } from "@/components/audit-evidence/ActivityLog";
+import { ReceiptLog } from "@/components/audit-evidence/ReceiptLog";
+import { OwnedChains } from "@/components/audit-evidence/OwnedChains";
+import { ClockEvidence } from "@/components/audit-evidence/ClockEvidence";
 
 const STORAGE_LABEL: Record<string, string> = { "hub-local": "Native Hub disk", "hosted-private": "Hosted private App Storage" };
 const STATUS_STYLE: Record<string, string> = {
@@ -25,7 +29,7 @@ const LOCATIONS = [
 
 export function useAuditIdentity() {
   const { userId, userEmail } = useAuth();
-  const identity = userId || userEmail || "anonymous";
+  const identity = `${userId || "anonymous"}:${userEmail?.trim().toLowerCase() || "no-email"}`;
   const qc = useQueryClient();
   const last = useRef(identity);
   useEffect(() => {
@@ -139,6 +143,11 @@ export default function AuditEvidence() {
           </>
         )}
       </section>
+
+      <ClockEvidence key={`clock-${identity}`} identity={identity} />
+      <ActivityLog key={`act-${identity}`} identity={identity} />
+      <ReceiptLog key={`rec-${identity}`} identity={identity} />
+      <OwnedChains key={`chain-${identity}`} identity={identity} />
 
       <section className={panel} data-testid="panel-create">
         <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-300"><Archive className="h-4 w-4 text-[#22D3EE]" /> Create immutable snapshot</h2>

@@ -10,7 +10,7 @@ export interface AuditSourceCapture extends AuditSource { records: unknown[]; }
 const LIMIT = 1000;
 export const AUDIT_ARCHIVE_LIMITATIONS = [
   "Authenticated account only. No cross-tenant, local/cloud identity join, automatic copying, or installation-wide completeness is inferred.",
-  "Bounded historical capture: at most 1,000 audit observations, 1,000 AUR receipts, 5 canonical snapshots and 1,000 air-file references. Oversized snapshots are referenced, not partially copied.",
+  "Bounded historical capture: at most 1,000 audit observations, 1,000 AUR receipts, 5 canonical snapshots, 1,000 air-file references and 50 clock observations. Oversized snapshots are referenced, not partially copied.",
   "Audit-log rows are projections: arbitrary metadata, IP addresses, user agents, raw request content and runtime log files are not included. Original audit records remain in PostgreSQL.",
   "AUR records are preserved as stored, including keyed/unkeyed labels. Owner-filtering is a partial chain selection, not a verified complete receipt chain.",
   "Full-file SHA-256 verifies retained archive bytes against the saved index. It is not a signature, trusted timestamp, WORM storage, external anchor or audit opinion.",
@@ -18,6 +18,10 @@ export const AUDIT_ARCHIVE_LIMITATIONS = [
 ];
 
 const specs = [
+  { id: "clock-observations", label: "Retained API-host clock observations", destination: "PostgreSQL · gp_audit_clock_observations",
+    limitation: "Latest 50 owner-retained OS-daemon observations. Hash-only historical metadata, not clock attestation, source approval or live Mac/Pi synchronization.",
+    sql: `SELECT id,digest,observation,audit_event_id,created_at FROM gp_audit_clock_observations
+      WHERE owner_email=lower($1) AND created_at <= $2 ORDER BY sequence DESC LIMIT 51` },
   { id: "audit-log", label: "Owner-attributed audit observations", destination: "PostgreSQL · qs_audit_logs",
     limitation: "Latest 1,000 account-attributed row projections as of capture time. Metadata and source HMAC verification are excluded.",
     sql: `SELECT id,event_type,method,split_part(split_part(path,'?',1),'#',1) AS path,status_code,created_at
@@ -48,7 +52,7 @@ export async function captureAuditSources(owner: string, asOf = new Date().toISO
   const captures = await Promise.all(specs.map(async spec => {
     try {
       const result = await pool.query<Record<string, unknown>>(spec.sql, [owner, asOf]);
-      const cap = spec.id === "canonical-snapshots" ? 5 : LIMIT;
+      const cap = spec.id === "canonical-snapshots" ? 5 : spec.id === "clock-observations" ? 50 : LIMIT;
       let truncated = result.rows.length > cap;
       const records = result.rows.slice(0, cap).map(row => {
         if (spec.id !== "canonical-snapshots") return row;

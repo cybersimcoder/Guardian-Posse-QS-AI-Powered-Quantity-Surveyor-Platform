@@ -3,6 +3,11 @@ import type { Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ overview: vi.fn(), list: vi.fn(), create: vi.fn(), read: vi.fn() }));
+const live = vi.hoisted(() => ({ activity: vi.fn(), receipts: vi.fn(), chains: vi.fn(), verify: vi.fn(), clock: vi.fn(), retain: vi.fn() }));
+vi.mock("../services/auditEvidenceLive.js", () => ({
+  listOwnerAuditActivity: live.activity, listOwnerAuditReceipts: live.receipts, listOwnerAuditChains: live.chains, verifyOwnerAuditChain: live.verify,
+}));
+vi.mock("../services/auditClockEvidence.js", () => ({ auditClockState: live.clock, retainAuditClock: live.retain }));
 vi.mock("../middleware/security.js", () => ({
   getUserEmail: (req: express.Request) => req.headers["x-test-actor"] === "owner" ? "owner@example.test" : null,
   requireAuth: (req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -20,6 +25,9 @@ beforeEach(async () => {
   vi.clearAllMocks();
   mocks.list.mockResolvedValue({ archives: [], truncated: false });
   mocks.read.mockResolvedValue({ record: {}, bytes: Buffer.from("{}") });
+  live.activity.mockResolvedValue({ events: [], nextBeforeId: null, scope: "authenticated-account" });
+  live.receipts.mockResolvedValue({ receipts: [], nextBeforeId: null, limitation: "not verified" });
+  live.chains.mockResolvedValue({ chains: [], truncated: false });
   const app = express(); app.use(express.json()); app.use("/api", router);
   app.get("/api/unrelated", (_req, res) => res.json({ ok: true }));
   server = app.listen(0, "127.0.0.1");
@@ -29,10 +37,26 @@ beforeEach(async () => {
 afterEach(async () => { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); });
 describe("owner-bound audit archive endpoints", () => {
   it("denies anonymous inventory, capture, history, download and verification", async () => {
-    for (const [route, method] of [["", "GET"], ["/archives", "GET"], ["/archives", "POST"], [`/archives/${id}/download`, "GET"], [`/archives/${id}/verify`, "GET"]]) {
+    for (const [route, method] of [["", "GET"], ["/archives", "GET"], ["/archives", "POST"], [`/archives/${id}/download`, "GET"], [`/archives/${id}/verify`, "GET"],
+      ["/activity", "GET"], ["/receipts", "GET"], ["/chains", "GET"], ["/chains/verify?stream=other", "GET"], ["/clock", "GET"], ["/clock/observations", "POST"]]) {
       expect((await fetch(`${base}/audit-evidence${route}`, { method })).status).toBe(401);
     }
     expect(mocks.read).not.toHaveBeenCalled(); expect(mocks.create).not.toHaveBeenCalled();
+  });
+  it("protects live logs/receipts/chain browsing with server-derived ownership and bounded cursors", async () => {
+    expect((await fetch(`${base}/audit-evidence/activity?beforeId=77`, { headers })).status).toBe(200);
+    expect(live.activity).toHaveBeenCalledWith("owner@example.test", 77);
+    expect((await fetch(`${base}/audit-evidence/receipts`, { headers })).status).toBe(200);
+    expect(live.receipts).toHaveBeenCalledWith("owner@example.test", undefined);
+    expect((await fetch(`${base}/audit-evidence/chains`, { headers })).status).toBe(200);
+    expect(live.chains).toHaveBeenCalledWith("owner@example.test");
+    expect((await fetch(`${base}/audit-evidence/activity?beforeId=-1`, { headers })).status).toBe(400);
+    expect((await fetch(`${base}/audit-evidence/chains/verify`, { headers })).status).toBe(400);
+  });
+  it("rejects caller-supplied synchronization reports and time-setting commands", async () => {
+    const response = await fetch(`${base}/audit-evidence/clock/observations`, { method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ synchronized: true, server: "arbitrary", setTime: true }) });
+    expect(response.status).toBe(400); expect(live.retain).not.toHaveBeenCalled();
   });
   it("derives account scope from verified session, sets no-store and leaves unrelated APIs alone", async () => {
     const result = await fetch(`${base}/audit-evidence/archives`, { headers });

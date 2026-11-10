@@ -23,3 +23,18 @@ Inventory destinations and capture coverage explicitly. Keep account-scoped file
 archives separate from source receipts, raw operational logs, external anchors,
 backup acceptance and actual installed-hardware qualification. Additional source
 adapters or raw-log collection need defined scope rather than automatic ingestion.
+
+Top-level evidence must connect audit-log access, actual receipt/chain
+verification and clock-synchronization evidence. Keep these results separate,
+and leave formal CMMC assessment ownership in AI Governance Evidence.
+
+**Why:** The user explicitly connected top-level logs/receipt chains to CMMC
+time-server requirements. Their suggestion of local system time did not specify
+or approve an authoritative external server. Local timestamp display is not
+clock discipline, and cryptographic integrity does not authenticate clock time.
+
+**How to apply:** Preserve local display plus UTC correspondence, inspect the
+existing API-host time service without silently changing it, and distinguish
+configured/enabled, daemon-reported synchronization, source approval, measured
+offset, hardware attestation and actual target-host acceptance. Unknown source
+or synchronization stays a gap, never automatic CMMC satisfaction.

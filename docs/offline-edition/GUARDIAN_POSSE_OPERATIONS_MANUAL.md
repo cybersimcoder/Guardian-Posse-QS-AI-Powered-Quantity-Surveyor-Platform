@@ -553,6 +553,45 @@ failed checks, restart/reboot authority and witnessed result, browser reopen
 result, cleanup dry-run/approval/apply results and unresolved gaps. Lifecycle
 tombstones and SHA-256 checks are not signed authority or certification.
 
+## WI-HUB-04 — Review root audit evidence and the existing time reference
+
+**Host and authority:** the actual installation API host; read-only review by the
+authorized operator. A cloud/API observation does not establish the Mac/Pi state.
+No time-service change, server selection, privileged command, reboot, key creation
+or clock correction is authorized by this instruction alone.
+
+1. Open **Audit & Evidence** from the main navigation or Settings. Review account
+   logs, AUR receipts and audit streams. Verify eligible account-exclusive audit
+   streams; preserve unsigned/missing-key, scope-denied, failed and capped results.
+   A keyed AUR label is not a complete AUR-chain verification.
+2. Review clock **scope**, configured reference, synchronization report, measured
+   offset if available and observation time. Local display time is useful, but
+   does not replace an authoritative reference. See official CMMC
+   **AU.L2-3.3.7**, not a presumed cloud-provider NTP pass.
+3. Retain the current clock observation, including an honest unknown or failure.
+   Confirm it reopens and that its completion audit event was recorded; otherwise
+   retain the event gap. Include the record in a new saved evidence archive.
+   Prior receipts are not retroactively authenticated by this later observation.
+4. On the Mac, have the site administrator review the **existing** Date & Time
+   settings and time-server configuration through the approved administrative
+   procedure. Enabled automatic time does not by itself prove a current offset
+   or successful synchronization. Obtain actual daemon/synchronization evidence
+   and source acceptance under the site's approved procedure.
+5. When no authoritative source has been approved, record **unspecified** and
+   obtain the site decision. Do not choose a public server, force local mode,
+   replace a working reference, change the clock or elevate the API process to
+   turn an unknown status green.
+6. Keep clock source/approval, synchronization evidence, offset/freshness policy,
+   audit-stream verification, external head anchors and CMMC assessment review as
+   separate checklist items. Formal review belongs to AI Governance Evidence;
+   a checksum, timestamp, daemon report or valid HMAC chain is not certification.
+
+**Configuration-management evidence:** retain the actual host/platform/scope,
+approved source and approval record if one exists, current and retained clock
+observations, collection/permission gaps, chain verdict and bounds, archive hash,
+and independent review. Physical target acceptance remains pending until
+witnessed on that target.
+
 ## WI-SIGN-01 — Observe the existing MacBook signing prerequisites
 
 **Host:** the MacBook Pro holding the existing Apple signing identity.

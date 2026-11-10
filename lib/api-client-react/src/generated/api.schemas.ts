@@ -5,6 +5,137 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type AuditActivityPageEventsItem = {
+  id: number;
+  eventType: string;
+  createdAt: string;
+  /** @nullable */
+  method: string | null;
+  /** @nullable */
+  path: string | null;
+  /** @nullable */
+  statusCode: number | null;
+  /** @nullable */
+  chainStream: string | null;
+  integrityState: string;
+};
+
+export interface AuditActivityPage {
+  scope: string;
+  /** @nullable */
+  nextBeforeId: number | null;
+  events: AuditActivityPageEventsItem[];
+}
+
+export type AuditReceiptPageReceiptsItem = {
+  id: number;
+  serial: number;
+  eventType: string;
+  resourceId: string;
+  issuedAt: string;
+  keyed: boolean;
+  /** @nullable */
+  tag: string | null;
+  previousTag: string;
+  actionHash: string;
+  outcome: string;
+};
+
+export interface AuditReceiptPage {
+  /** @nullable */
+  nextBeforeId: number | null;
+  limitation: string;
+  receipts: AuditReceiptPageReceiptsItem[];
+}
+
+export type AuditChainListChainsItem = {
+  stream: string;
+  count: number;
+  latestId: number;
+  verificationAvailable: boolean;
+};
+
+export interface AuditChainList {
+  truncated: boolean;
+  chains: AuditChainListChainsItem[];
+}
+
+export type AuditOwnedChainVerificationVerdict = typeof AuditOwnedChainVerificationVerdict[keyof typeof AuditOwnedChainVerificationVerdict];
+
+
+export const AuditOwnedChainVerificationVerdict = {
+  verified: 'verified',
+  'not-verifiable': 'not-verifiable',
+  failed: 'failed',
+  indeterminate: 'indeterminate',
+} as const;
+
+export interface AuditOwnedChainVerification {
+  stream: string;
+  verdict: AuditOwnedChainVerificationVerdict;
+  valid: boolean;
+  count: number;
+  truncated: boolean;
+  reason: string;
+  checkedAt: string;
+  scope: string;
+}
+
+export type AuditClockObservationStatus = typeof AuditClockObservationStatus[keyof typeof AuditClockObservationStatus];
+
+
+export const AuditClockObservationStatus = {
+  'reported-synchronized': 'reported-synchronized',
+  'not-synchronized': 'not-synchronized',
+  unknown: 'unknown',
+  unsupported: 'unsupported',
+} as const;
+
+export type AuditClockObservationScope = typeof AuditClockObservationScope[keyof typeof AuditClockObservationScope];
+
+
+export const AuditClockObservationScope = {
+  'api-host': 'api-host',
+} as const;
+
+export interface AuditClockObservation {
+  status: AuditClockObservationStatus;
+  scope: AuditClockObservationScope;
+  platform: string;
+  observedAt: string;
+  /** @nullable */
+  source: string | null;
+  /** @nullable */
+  approvedSource: string | null;
+  /** @nullable */
+  sourceApproved: boolean | null;
+  provider: string;
+  /** @nullable */
+  offsetMs: number | null;
+  /** @nullable */
+  lastReferenceAt: string | null;
+  /** @nullable */
+  synchronizationEnabled: boolean | null;
+  /** @nullable */
+  clockSynchronized: boolean | null;
+  controlId: string;
+  signatureVerified: false;
+  limitations: string[];
+}
+
+export interface AuditRetainedClock {
+  id: string;
+  digest: string;
+  observation: AuditClockObservation;
+  auditEventRecorded: boolean;
+}
+
+export interface AuditClockState {
+  current: AuditClockObservation;
+  latestRetained: AuditRetainedClock | null;
+  historyAvailable: boolean;
+}
+
 export type AuditEvidenceSourceStatus = typeof AuditEvidenceSourceStatus[keyof typeof AuditEvidenceSourceStatus];
 
 
@@ -7391,6 +7522,28 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ListAuditEvidenceActivityParams = {
+/**
+ * @minimum 1
+ */
+beforeId?: number;
+};
+
+export type ListAuditEvidenceReceiptsParams = {
+/**
+ * @minimum 1
+ */
+beforeId?: number;
+};
+
+export type VerifyOwnedAuditEvidenceChainParams = {
+/**
+ * @minLength 1
+ * @maxLength 128
+ */
+stream: string;
+};
 
 export type ListAirUploadsParams = {
 /**

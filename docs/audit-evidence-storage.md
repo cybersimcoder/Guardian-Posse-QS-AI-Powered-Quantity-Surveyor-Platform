@@ -22,6 +22,74 @@ This is a source-code destination inventory. It is not a claim that the physical
 Mac's log directory, live production tables, backup policy, filesystem permissions
 or retention settings were remotely inspected.
 
+## Top-level live logs, receipts and chain checks
+
+The same authenticated root workspace now provides:
+
+- Account-attributed audit-event projections, newest first, 100 per page with
+  older-page cursors. Query strings, arbitrary metadata, IPs and request content
+  are excluded from this view; original rows remain in their existing store.
+- Account-attributed AUR receipts, including original hash/tag/previous-tag
+  fields and the stored keyed label. These records are **not** presented as an
+  independently verified complete AUR chain.
+- Audit HMAC stream discovery and explicit verification using the existing
+  cryptographic verifier. A repeatable-read snapshot checks exclusive account
+  ownership before loading any raw envelopes. Shared/mixed-actor streams require
+  separate privileged review and cannot be opened through this account view.
+  Empty, unsigned, missing-key, changed, reordered and capped reads never become
+  successful chain claims. Verification is capped at 5,000 rows/4 MB metadata.
+  Even a valid chain cannot prove the latest tail was not removed without an
+  external trusted head anchor, and HMAC is not a public digital signature.
+
+Failures appear separately from a genuinely empty list. Local time display and
+UTC correspondence are both provided; display formatting does not synchronize a
+clock or authenticate historical event times.
+
+## Clock synchronization evidence and CMMC
+
+The official [CMMC model, AU.L2-3.3.7](https://dodcio.defense.gov/Portals/0/Documents/CMMC/ModelOverviewv2.pdf)
+requires a capability to compare/synchronize audit-generating clocks with an
+authoritative source. Local system time supplies timestamps; local/UTC display
+alone does not meet this requirement. No organization-approved time server was
+specified by the operator for this work.
+
+`GET /api/audit-evidence/clock` performs bounded, fixed-command, read-only
+observations of the **API process host**:
+
+- Linux: chrony tracking, otherwise systemd synchronization/source properties.
+- macOS: existing network-time configuration. Enabled network time alone remains
+  **unknown** synchronization because it does not measure current offset or last
+  successful discipline. Permission denial does not trigger elevation.
+- Opaque hosted/container environments: **unknown**, never an inferred inherited
+  NTP pass. Unsupported platforms are explicit.
+
+The collector never invokes clock-setting, service-start, network-probing or
+privileged commands. It does not select a new server. An optional existing
+installation setting, `GP_AUDIT_APPROVED_TIME_SOURCE`, records the explicitly
+approved reference name/address; exact configured-source matching is not source
+authentication. Missing approval remains unspecified. Null offset is unknown,
+not zero. `observedAt` uses the host clock being examined, not an independent
+trusted timestamp.
+
+`POST /api/audit-evidence/clock/observations` collects a fresh observation on the
+server and preserves it as immutable account-bound metadata in
+`gp_audit_clock_observations`. Its canonical digest binds observation, ID and
+owner scope; a later audit event binds that digest into the existing per-account
+audit stream. Submitted caller clock assertions are rejected. If the audit append
+fails, retention remains visible with its event gap. The current clock remains
+visible when observation history cannot be read; corrupt retained digests are
+not presented as verified history.
+
+Subsequent saved archives include at most 50 retained owner clock observations.
+They do not rewrite prior archives, retrofit synchronization into older receipts,
+establish provider authenticity or mark a CMMC requirement satisfied. Formal
+CMMC collection/review stays in AI Governance Evidence.
+
+For an installed Mac, begin at **WI-HUB-04** in the single operations manual.
+Actual synchronization/configuration changes require the authorized site
+administrator and approved reference; the cloud implementation has not changed
+or synchronized a physical Mac/Pi clock.
+
 ## Stored archive files
 
 Manual capture generates a canonical JSON file with owner scope, capture time,
@@ -71,6 +139,8 @@ bounded capture, not totals across every product or tenant.
   unchanged and marked, never rewritten or upgraded into verified evidence.
 - Latest 1,000 retained air-monitoring file references for projects owned by this
   account. Original XLSX bytes and calculation contents are not duplicated here.
+- Latest 50 immutable owner-retained clock observations, with original digest and
+  audit-event reference. Daemon reporting and hash integrity are not attestation.
 - Native/hosted operational log files and other product receipt families are
   explicitly **not collected** by these adapters.
 

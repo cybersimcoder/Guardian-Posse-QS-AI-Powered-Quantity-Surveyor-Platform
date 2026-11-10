@@ -32,10 +32,16 @@ import type {
   AskQuestionRequest,
   AssessmentPilotInput,
   AssessmentPilotResult,
+  AuditActivityPage,
+  AuditChainList,
+  AuditClockState,
   AuditEvidenceArchive,
   AuditEvidenceArchiveList,
   AuditEvidenceOverview,
   AuditEvidenceVerification,
+  AuditOwnedChainVerification,
+  AuditReceiptPage,
+  AuditRetainedClock,
   BadRequestResponse,
   BoqItem,
   CalendlyMeetingPage,
@@ -207,6 +213,8 @@ import type {
   LinkRecruitingResumeCandidate200,
   LinkRecruitingResumeCandidateBody,
   ListAirUploadsParams,
+  ListAuditEvidenceActivityParams,
+  ListAuditEvidenceReceiptsParams,
   ListCalendlyMeetingsParams,
   ListCandidatePocketImports200,
   ListCnAuditParams,
@@ -332,6 +340,7 @@ import type {
   VaultResumeDeletion,
   VaultResumeMetadataEnvelope,
   VaultResumeMetadataUpdate,
+  VerifyOwnedAuditEvidenceChainParams,
   VerigateOperationalEvidence,
   WhiteLabelWorkspaceTelemetry,
   WorkspacePackageManifest,
@@ -369,6 +378,448 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListAuditEvidenceActivityUrl = (params?: ListAuditEvidenceActivityParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/audit-evidence/activity?${stringifiedParams}` : `/api/audit-evidence/activity`
+}
+
+export const listAuditEvidenceActivity = async (params?: ListAuditEvidenceActivityParams, options?: Parameters<typeof customFetch>[1]): Promise<AuditActivityPage> => {
+
+  return customFetch<AuditActivityPage>(getListAuditEvidenceActivityUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAuditEvidenceActivityQueryKey = (params?: ListAuditEvidenceActivityParams,) => {
+    return [
+    `/api/audit-evidence/activity`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAuditEvidenceActivityQueryOptions = <TData = Awaited<ReturnType<typeof listAuditEvidenceActivity>>, TError = ErrorType<unknown>>(params?: ListAuditEvidenceActivityParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAuditEvidenceActivity>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAuditEvidenceActivityQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAuditEvidenceActivity>>> = ({ signal }) => listAuditEvidenceActivity(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAuditEvidenceActivity>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAuditEvidenceActivityQueryResult = NonNullable<Awaited<ReturnType<typeof listAuditEvidenceActivity>>>
+export type ListAuditEvidenceActivityQueryError = ErrorType<unknown>
+
+
+
+export function useListAuditEvidenceActivity<TData = Awaited<ReturnType<typeof listAuditEvidenceActivity>>, TError = ErrorType<unknown>>(
+ params?: ListAuditEvidenceActivityParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAuditEvidenceActivity>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAuditEvidenceActivityQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAuditEvidenceReceiptsUrl = (params?: ListAuditEvidenceReceiptsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/audit-evidence/receipts?${stringifiedParams}` : `/api/audit-evidence/receipts`
+}
+
+export const listAuditEvidenceReceipts = async (params?: ListAuditEvidenceReceiptsParams, options?: Parameters<typeof customFetch>[1]): Promise<AuditReceiptPage> => {
+
+  return customFetch<AuditReceiptPage>(getListAuditEvidenceReceiptsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAuditEvidenceReceiptsQueryKey = (params?: ListAuditEvidenceReceiptsParams,) => {
+    return [
+    `/api/audit-evidence/receipts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAuditEvidenceReceiptsQueryOptions = <TData = Awaited<ReturnType<typeof listAuditEvidenceReceipts>>, TError = ErrorType<unknown>>(params?: ListAuditEvidenceReceiptsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAuditEvidenceReceipts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAuditEvidenceReceiptsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAuditEvidenceReceipts>>> = ({ signal }) => listAuditEvidenceReceipts(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAuditEvidenceReceipts>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAuditEvidenceReceiptsQueryResult = NonNullable<Awaited<ReturnType<typeof listAuditEvidenceReceipts>>>
+export type ListAuditEvidenceReceiptsQueryError = ErrorType<unknown>
+
+
+
+export function useListAuditEvidenceReceipts<TData = Awaited<ReturnType<typeof listAuditEvidenceReceipts>>, TError = ErrorType<unknown>>(
+ params?: ListAuditEvidenceReceiptsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAuditEvidenceReceipts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAuditEvidenceReceiptsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAuditEvidenceChainsUrl = () => {
+
+
+
+
+  return `/api/audit-evidence/chains`
+}
+
+export const listAuditEvidenceChains = async ( options?: Parameters<typeof customFetch>[1]): Promise<AuditChainList> => {
+
+  return customFetch<AuditChainList>(getListAuditEvidenceChainsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAuditEvidenceChainsQueryKey = () => {
+    return [
+    `/api/audit-evidence/chains`
+    ] as const;
+    }
+
+
+export const getListAuditEvidenceChainsQueryOptions = <TData = Awaited<ReturnType<typeof listAuditEvidenceChains>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAuditEvidenceChains>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAuditEvidenceChainsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAuditEvidenceChains>>> = ({ signal }) => listAuditEvidenceChains({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAuditEvidenceChains>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAuditEvidenceChainsQueryResult = NonNullable<Awaited<ReturnType<typeof listAuditEvidenceChains>>>
+export type ListAuditEvidenceChainsQueryError = ErrorType<unknown>
+
+
+
+export function useListAuditEvidenceChains<TData = Awaited<ReturnType<typeof listAuditEvidenceChains>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAuditEvidenceChains>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAuditEvidenceChainsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getVerifyOwnedAuditEvidenceChainUrl = (params: VerifyOwnedAuditEvidenceChainParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/audit-evidence/chains/verify?${stringifiedParams}` : `/api/audit-evidence/chains/verify`
+}
+
+export const verifyOwnedAuditEvidenceChain = async (params: VerifyOwnedAuditEvidenceChainParams, options?: Parameters<typeof customFetch>[1]): Promise<AuditOwnedChainVerification> => {
+
+  return customFetch<AuditOwnedChainVerification>(getVerifyOwnedAuditEvidenceChainUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getVerifyOwnedAuditEvidenceChainQueryKey = (params?: VerifyOwnedAuditEvidenceChainParams,) => {
+    return [
+    `/api/audit-evidence/chains/verify`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getVerifyOwnedAuditEvidenceChainQueryOptions = <TData = Awaited<ReturnType<typeof verifyOwnedAuditEvidenceChain>>, TError = ErrorType<unknown>>(params: VerifyOwnedAuditEvidenceChainParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof verifyOwnedAuditEvidenceChain>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getVerifyOwnedAuditEvidenceChainQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof verifyOwnedAuditEvidenceChain>>> = ({ signal }) => verifyOwnedAuditEvidenceChain(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof verifyOwnedAuditEvidenceChain>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type VerifyOwnedAuditEvidenceChainQueryResult = NonNullable<Awaited<ReturnType<typeof verifyOwnedAuditEvidenceChain>>>
+export type VerifyOwnedAuditEvidenceChainQueryError = ErrorType<unknown>
+
+
+
+export function useVerifyOwnedAuditEvidenceChain<TData = Awaited<ReturnType<typeof verifyOwnedAuditEvidenceChain>>, TError = ErrorType<unknown>>(
+ params: VerifyOwnedAuditEvidenceChainParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof verifyOwnedAuditEvidenceChain>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getVerifyOwnedAuditEvidenceChainQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAuditEvidenceClockUrl = () => {
+
+
+
+
+  return `/api/audit-evidence/clock`
+}
+
+export const getAuditEvidenceClock = async ( options?: Parameters<typeof customFetch>[1]): Promise<AuditClockState> => {
+
+  return customFetch<AuditClockState>(getGetAuditEvidenceClockUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAuditEvidenceClockQueryKey = () => {
+    return [
+    `/api/audit-evidence/clock`
+    ] as const;
+    }
+
+
+export const getGetAuditEvidenceClockQueryOptions = <TData = Awaited<ReturnType<typeof getAuditEvidenceClock>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAuditEvidenceClock>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAuditEvidenceClockQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuditEvidenceClock>>> = ({ signal }) => getAuditEvidenceClock({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAuditEvidenceClock>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAuditEvidenceClockQueryResult = NonNullable<Awaited<ReturnType<typeof getAuditEvidenceClock>>>
+export type GetAuditEvidenceClockQueryError = ErrorType<unknown>
+
+
+
+export function useGetAuditEvidenceClock<TData = Awaited<ReturnType<typeof getAuditEvidenceClock>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAuditEvidenceClock>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAuditEvidenceClockQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRetainAuditEvidenceClockUrl = () => {
+
+
+
+
+  return `/api/audit-evidence/clock/observations`
+}
+
+export const retainAuditEvidenceClock = async ( options?: Parameters<typeof customFetch>[1]): Promise<AuditRetainedClock> => {
+
+  return customFetch<AuditRetainedClock>(getRetainAuditEvidenceClockUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRetainAuditEvidenceClockMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retainAuditEvidenceClock>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof retainAuditEvidenceClock>>, TError,void, TContext> => {
+
+const mutationKey = ['retainAuditEvidenceClock'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retainAuditEvidenceClock>>, void> = () => {
+
+
+          return  retainAuditEvidenceClock(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RetainAuditEvidenceClockMutationResult = NonNullable<Awaited<ReturnType<typeof retainAuditEvidenceClock>>>
+
+    export type RetainAuditEvidenceClockMutationError = ErrorType<unknown>
+
+
+    export const useRetainAuditEvidenceClock = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retainAuditEvidenceClock>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof retainAuditEvidenceClock>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRetainAuditEvidenceClockMutationOptions(options));
+    }
 
 export const getGetAuditEvidenceOverviewUrl = () => {
 

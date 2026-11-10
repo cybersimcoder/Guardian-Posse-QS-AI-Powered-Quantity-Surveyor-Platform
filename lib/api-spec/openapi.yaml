@@ -48,6 +48,72 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /audit-evidence/activity:
+    get:
+      operationId: listAuditEvidenceActivity
+      tags: [projects]
+      parameters:
+        - {name: beforeId, in: query, schema: {type: integer, minimum: 1}}
+      responses:
+        "200":
+          description: Account-attributed log projections; source metadata is excluded
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditActivityPage"}
+  /audit-evidence/receipts:
+    get:
+      operationId: listAuditEvidenceReceipts
+      tags: [projects]
+      parameters:
+        - {name: beforeId, in: query, schema: {type: integer, minimum: 1}}
+      responses:
+        "200":
+          description: Account AUR receipt records, not a verified complete receipt chain
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditReceiptPage"}
+  /audit-evidence/chains:
+    get:
+      operationId: listAuditEvidenceChains
+      tags: [projects]
+      responses:
+        "200":
+          description: Account-attributed audit streams; mixed-actor streams require privileged review
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditChainList"}
+  /audit-evidence/chains/verify:
+    get:
+      operationId: verifyOwnedAuditEvidenceChain
+      tags: [projects]
+      parameters:
+        - {name: stream, in: query, required: true, schema: {type: string, minLength: 1, maxLength: 128}}
+      responses:
+        "200":
+          description: Existing cryptographic verifier over a scope-checked consistent snapshot
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditOwnedChainVerification"}
+  /audit-evidence/clock:
+    get:
+      operationId: getAuditEvidenceClock
+      tags: [projects]
+      responses:
+        "200":
+          description: Read-only API-host daemon observation, not clock attestation or compliance
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditClockState"}
+  /audit-evidence/clock/observations:
+    post:
+      operationId: retainAuditEvidenceClock
+      tags: [projects]
+      responses:
+        "201":
+          description: Immutable account-bound observation, with separate audit-append status
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditRetainedClock"}
   /audit-evidence:
     get:
       operationId: getAuditEvidenceOverview
@@ -6303,6 +6369,112 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    AuditActivityPage:
+      type: object
+      required: [events, nextBeforeId, scope]
+      properties:
+        scope: {type: string}
+        nextBeforeId: {type: ["integer", "null"]}
+        events:
+          type: array
+          items:
+            type: object
+            required: [id, eventType, createdAt, method, path, statusCode, chainStream, integrityState]
+            properties:
+              id: {type: integer}
+              eventType: {type: string}
+              createdAt: {type: string}
+              method: {type: ["string", "null"]}
+              path: {type: ["string", "null"]}
+              statusCode: {type: ["integer", "null"]}
+              chainStream: {type: ["string", "null"]}
+              integrityState: {type: string}
+    AuditReceiptPage:
+      type: object
+      required: [receipts, nextBeforeId, limitation]
+      properties:
+        nextBeforeId: {type: ["integer", "null"]}
+        limitation: {type: string}
+        receipts:
+          type: array
+          items:
+            type: object
+            required: [id, serial, eventType, resourceId, issuedAt, keyed, tag, previousTag, actionHash, outcome]
+            properties:
+              id: {type: integer}
+              serial: {type: integer}
+              eventType: {type: string}
+              resourceId: {type: string}
+              issuedAt: {type: string}
+              keyed: {type: boolean}
+              tag: {type: ["string", "null"]}
+              previousTag: {type: string}
+              actionHash: {type: string}
+              outcome: {type: string}
+    AuditChainList:
+      type: object
+      required: [chains, truncated]
+      properties:
+        truncated: {type: boolean}
+        chains:
+          type: array
+          items:
+            type: object
+            required: [stream, count, latestId, verificationAvailable]
+            properties:
+              stream: {type: string}
+              count: {type: integer}
+              latestId: {type: integer}
+              verificationAvailable: {type: boolean}
+    AuditOwnedChainVerification:
+      type: object
+      required: [stream, verdict, valid, count, truncated, reason, checkedAt, scope]
+      properties:
+        stream: {type: string}
+        verdict: {type: string, enum: [verified, not-verifiable, failed, indeterminate]}
+        valid: {type: boolean}
+        count: {type: integer}
+        truncated: {type: boolean}
+        reason: {type: string}
+        checkedAt: {type: string}
+        scope: {type: string}
+    AuditClockObservation:
+      type: object
+      required: [status, scope, platform, observedAt, source, approvedSource, sourceApproved, provider, offsetMs, lastReferenceAt, synchronizationEnabled, clockSynchronized, controlId, signatureVerified, limitations]
+      properties:
+        status: {type: string, enum: [reported-synchronized, not-synchronized, unknown, unsupported]}
+        scope: {type: string, enum: [api-host]}
+        platform: {type: string}
+        observedAt: {type: string}
+        source: {type: ["string", "null"]}
+        approvedSource: {type: ["string", "null"]}
+        sourceApproved: {type: ["boolean", "null"]}
+        provider: {type: string}
+        offsetMs: {type: ["number", "null"]}
+        lastReferenceAt: {type: ["string", "null"]}
+        synchronizationEnabled: {type: ["boolean", "null"]}
+        clockSynchronized: {type: ["boolean", "null"]}
+        controlId: {type: string}
+        signatureVerified: {type: boolean, enum: [false]}
+        limitations: {type: array, items: {type: string}}
+    AuditRetainedClock:
+      type: object
+      required: [id, digest, observation, auditEventRecorded]
+      properties:
+        id: {type: string}
+        digest: {type: string}
+        observation: {$ref: "#/components/schemas/AuditClockObservation"}
+        auditEventRecorded: {type: boolean}
+    AuditClockState:
+      type: object
+      required: [current, latestRetained, historyAvailable]
+      properties:
+        current: {$ref: "#/components/schemas/AuditClockObservation"}
+        latestRetained:
+          oneOf:
+            - {$ref: "#/components/schemas/AuditRetainedClock"}
+            - {type: "null"}
+        historyAvailable: {type: boolean}
     AuditEvidenceSource:
       type: object
       required: [id, label, destination, status, count, truncated, limitation]
