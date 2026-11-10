@@ -33,6 +33,18 @@ time-server requirements. Their suggestion of local system time did not specify
 or approve an authoritative external server. Local timestamp display is not
 clock discipline, and cryptographic integrity does not authenticate clock time.
 
+Qualify logging claims against the environment the operator is actually
+viewing; a passing development collector does not establish live availability.
+
+**Why:** The operator continued to see unavailable receipt sources and the older
+uncollected-log adapter after development qualification. Production schema
+inspection, not another demonstration record, distinguished the release gap.
+
+**How to apply:** Check live schema read-only and review the supported Publish
+schema diff before recommending publication. Do not call a live source repaired
+until the updated release and its actual queries are verified there. Preserve
+existing records and never hide an unavailable source with an empty success.
+
 **How to apply:** Preserve local display plus UTC correspondence, inspect the
 existing API-host time service without silently changing it, and distinguish
 configured/enabled, daemon-reported synchronization, source approval, measured
