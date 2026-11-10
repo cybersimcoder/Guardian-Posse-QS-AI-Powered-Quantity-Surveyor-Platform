@@ -135,7 +135,9 @@ export function runBuildPlan(plan, runner = spawnSync, environment = process.env
   // declaration build or test child, even when the backend is disabled.
   const frontendEnvironment = { ...environment };
   for (const name of Object.keys(frontendEnvironment)) {
-    if (name.startsWith("GP_QS_READ_API_")) delete frontendEnvironment[name];
+    if (name.startsWith("GP_QS_READ_API_") || name.startsWith("GP_COMPOSER_")) {
+      delete frontendEnvironment[name];
+    }
   }
   // Separate, default-off gate: only the Composer's final build step may
   // receive the already-validated multi-app browser identity. It never reuses

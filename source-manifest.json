@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c64c2ed0b247d03b6ce997f1bae41fc67e2a96a9",
+  "workspaceCommit": "5d50c69108cda94ba9bb1e3cdc0f197c390c58a7",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "75453bd29c5d69b2586dab2683d184bf4f630d9d0bcc7740357c04bbca9ba393",
+  "inventorySha256": "5e7ef27ff08019147904b965227929db76b99032a028ae683b3399e1db7bf71e",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1681,6 +1681,42 @@
       "mode": "100644",
       "bytes": 6585,
       "sha256": "1b86d363f1c3a7ca0d4589f666fda86807fd95c100457901896dd41338e88ac7"
+    },
+    {
+      "path": "artifacts/api-server/src/composer/composer-app.mjs",
+      "mode": "100644",
+      "bytes": 10522,
+      "sha256": "89b4a5b9da33925435e46c159a5d00d26d0926fbeadc056e4b8d15f29ae448af"
+    },
+    {
+      "path": "artifacts/api-server/src/composer/composer-app.test.mjs",
+      "mode": "100644",
+      "bytes": 10632,
+      "sha256": "278367e27a358c68afe7538f1aaf5213b2ef17d734fe68092e58ff1806662761"
+    },
+    {
+      "path": "artifacts/api-server/src/composer/composer-postgres.test.mjs",
+      "mode": "100644",
+      "bytes": 7137,
+      "sha256": "feb8da67808e19cb4d5eaa5f8fc7e8ab84c27da71b96416ebae5f9d0d44e1dcf"
+    },
+    {
+      "path": "artifacts/api-server/src/composer/composer-repository.mjs",
+      "mode": "100644",
+      "bytes": 8430,
+      "sha256": "723715772c6dff51fca64857817f7054cf6493e2bd56555803991d4aaa0ecc06"
+    },
+    {
+      "path": "artifacts/api-server/src/composer/composer-runtime.mjs",
+      "mode": "100644",
+      "bytes": 5441,
+      "sha256": "f647f509ce87acddc7d01334f882139b7ba9dd7fcb508596d815be534e038d74"
+    },
+    {
+      "path": "artifacts/api-server/src/composer/composer-runtime.test.mjs",
+      "mode": "100644",
+      "bytes": 6479,
+      "sha256": "f111b8190b8c9b1136da84818a3a2378a0bf9567ad035ec6e9a57b8b20ff9b8f"
     },
     {
       "path": "artifacts/api-server/src/customer/customer-app.mjs",
@@ -49281,6 +49317,12 @@
       "sha256": "a52f1083751d52e31dc6fcfcd92e04c85cbddedda8a04c08ad6d9e6c21ce17ce"
     },
     {
+      "path": "scripts/qualification/test-composer-postgres.sh",
+      "mode": "100644",
+      "bytes": 1878,
+      "sha256": "b4d38cb8330b2c926498368035996c9a4c579b94e2538eec9b9f1d3eac854791"
+    },
+    {
       "path": "scripts/qualification/verigate-fixtures/catalog.mjs",
       "mode": "100644",
       "bytes": 2973,
@@ -49991,14 +50033,14 @@
     {
       "path": "scripts/vercel/build-service.mjs",
       "mode": "100644",
-      "bytes": 10006,
-      "sha256": "d130b6ddeba9db2cb6446d65d097593328d43dee0af5d2b18bcdedff4435bb7f"
+      "bytes": 10055,
+      "sha256": "b3e59a3f46d84bcf7fc7e642ee3c704c647c8c79c8fa10571b3769ff70a23b33"
     },
     {
       "path": "scripts/vercel/build-service.test.mjs",
       "mode": "100644",
-      "bytes": 15578,
-      "sha256": "bba1569f76268fe7f8f61ef2782d38621095d668286ef3f10d25a940ac573d49"
+      "bytes": 16290,
+      "sha256": "a8e9bcc0c826c1541bff3649e167135684aecadae04f3731a9f6933b6a934cfd"
     },
     {
       "path": "scripts/vercel/build-static-site.mjs",
