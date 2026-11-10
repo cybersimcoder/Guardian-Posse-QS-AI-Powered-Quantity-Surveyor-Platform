@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import SiteMeta from "@/components/SiteMeta";
 import { Link, useLocation } from "wouter";
@@ -20,6 +20,7 @@ import { getApiBase, apiHeaders } from "@/lib/api";
 import { NucleusStatus } from "@/components/NucleusStatus";
 import { NucleusCodecPanel } from "@/components/NucleusCodecPanel";
 import KevAlertBanner from "@/components/KevAlertBanner";
+import { consumeStartProjectIntent } from "@/lib/startProjectIntent";
 
 const API_BASE = getApiBase();
 const KNOWLEDGE_BANK_KEY = "kojie_knowledge_bank";
@@ -28,6 +29,18 @@ export default function Dashboard() {
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
   const [showNewProject, setShowNewProject] = useState(false);
+  // Deep link from the public home page: /dashboard?start=project (or the
+  // intent stored before sign-in) opens the real create dialog once.
+  useEffect(() => {
+    if (consumeStartProjectIntent()) {
+      setShowNewProject(true);
+      if (window.location.search.includes("start=")) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("start");
+        window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      }
+    }
+  }, []);
   const [deleteTarget, setDeleteTarget] = useState<{ id: number; name: string } | null>(null);
   const auth = useAuth();
   const { userEmail } = auth;
@@ -481,8 +494,8 @@ function EmptyState({
           Your workspace is ready.
         </h2>
         <p className="text-muted-foreground text-base leading-relaxed max-w-lg">
-          Welcome to Guardian Posse™. Create your first project and the intelligence layer wires everything
-          together automatically — or explore a fully-loaded demo project to see it in action.
+          Welcome to Guardian Posse™. Create your first project, add the data you have approved, and the connected
+          tools in that project can work with it — or explore a fully-loaded demo project to see it in action.
         </p>
         {userEmail && (
           <p className="text-xs font-mono text-muted-foreground/60">
