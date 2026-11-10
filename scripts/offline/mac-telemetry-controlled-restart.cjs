@@ -79,7 +79,8 @@ function startupPolicy({ root, home, uid, wrapperHash, command = run }) {
   if (!pnpmStat.isFile() || ![0, uid].includes(pnpmStat.uid) || (pnpmStat.mode & 0o022)) fail("UNSAFE_SELECTED_PNPM");
   const minimalEnv = { HOME: home, PATH: env.PATH };
   const version = JSON.parse(command(node, ["-e", "console.log(JSON.stringify({major:Number(process.versions.node.split('.')[0]),arch:process.arch}))"], minimalEnv));
-  if (version.major !== 22 || version.arch !== "arm64") fail("SELECTED_NODE22_ARM64_REQUIRED");
+  if (!Number.isSafeInteger(version.major) || version.major < 22 || version.arch !== "arm64")
+    fail("SELECTED_NODE22_OR_NEWER_ARM64_REQUIRED");
   const wrapper = safeFile(args[1], uid, wrapperHash);
   command("/bin/launchctl", ["print", `gui/${uid}`]); // Must be an existing GUI domain.
   const disabled = disabledPolicy(command("/bin/launchctl", ["print-disabled", `gui/${uid}`]));
@@ -150,8 +151,9 @@ async function execute(options, deps = {}) {
   let record;
   const now = deps.clock ?? Date.now, command = deps.command ?? run;
   try {
-    if (host.platform !== "darwin" || host.arch !== "arm64" || !Number.isSafeInteger(host.uid) || host.uid <= 0 || host.node !== 22)
-      fail("NATIVE_MAC_NODE22_NONROOT_REQUIRED");
+    if (host.platform !== "darwin" || host.arch !== "arm64" || !Number.isSafeInteger(host.uid) ||
+        host.uid <= 0 || !Number.isSafeInteger(host.node) || host.node < 22)
+      fail("NATIVE_MAC_NODE22_OR_NEWER_NONROOT_REQUIRED");
     const { expected, lifecycleHashes, wrapperHash, issuedAt, expiresAt } = options ?? {};
     const validWindow = () => {
       const time = now();

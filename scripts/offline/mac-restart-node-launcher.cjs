@@ -38,8 +38,10 @@ function selectNode({ home, uid, plistHash, run = command }) {
   const nodeBefore = metadata(node, uid, MAX_SELECTED_NODE_BYTES, true);
   const info = JSON.parse(run(node, ["-e",
     "console.log(JSON.stringify({nodeVersion:process.versions.node,platform:process.platform,arch:process.arch,nonRoot:typeof process.getuid==='function'&&process.getuid()>0}))"], minimalEnv));
-  if (!/^22\.\d+\.\d+$/.test(info.nodeVersion ?? "") || info.platform !== "darwin" ||
-      info.arch !== "arm64" || info.nonRoot !== true) fail("RETAINED_STARTUP_NODE22_REQUIRED");
+  const version = /^(\d+)\.\d+\.\d+$/.exec(info.nodeVersion ?? "");
+  if (!version || !Number.isSafeInteger(Number(version[1])) || Number(version[1]) < 22 ||
+      info.platform !== "darwin" || info.arch !== "arm64" || info.nonRoot !== true)
+    fail("RETAINED_STARTUP_NODE22_OR_NEWER_REQUIRED");
   const revalidate = () => {
     if (JSON.stringify(metadata(plist, uid, 65536)) !== JSON.stringify(before) ||
         hash(fs.readFileSync(plist)) !== plistHash ||

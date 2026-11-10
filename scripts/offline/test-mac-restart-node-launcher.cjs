@@ -4,7 +4,7 @@ const fs = require("node:fs"), path = require("node:path"), os = require("node:o
 const { launch, selectNode } = require("./mac-restart-node-launcher.cjs");
 const host = { platform: "darwin", arch: "arm64", uid: 501, node: 26 };
 const options = { issuedAt: 100000, expiresAt: 200000, program: "synthetic reviewed controller" };
-test("Terminal Node26 selects and launches the retained Node22 once without changing the controller gate", () => {
+test("Terminal Node26 launches the verified retained service runtime once", () => {
   const calls = [];
   const report = { schema: "gp.mac.telemetry.controlled-restart.v1", status: "REFUSED_BEFORE_STOP", attemptRecordCreated: false };
   const result = launch(options, { host, clock: () => 100001,
@@ -44,7 +44,7 @@ test("timeout, signal, invalid child output or unexpected exit remains unknown w
     assert.equal(count, 1);
   }
 });
-test("retained executable selection pins plist bytes and refuses non22, changed or unsafe binaries", () => {
+test("retained executable selection accepts Node22+ and rejects older, changed or unsafe binaries", () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "restart-selected-node-"));
   try {
     fs.mkdirSync(path.join(home, "Library/LaunchAgents"), { recursive: true, mode: 0o700 });
@@ -74,8 +74,14 @@ test("retained executable selection pins plist bytes and refuses non22, changed 
     assert.throws(() => selectNode({ home, uid, plistHash, run }), /UNSAFE_SELECTED_RUNTIME_FILE/);
     fs.truncateSync(node, 146898016);
     // Other checks still apply to a field-sized executable.
-    major = 26;
-    assert.throws(() => selectNode({ home, uid, plistHash, run }), /RETAINED_STARTUP_NODE22_REQUIRED/);
+    for (const supported of [22, 24, 26]) {
+      major = supported;
+      selectNode({ home, uid, plistHash, run }).revalidate();
+    }
+    for (const old of [20, 21]) {
+      major = old;
+      assert.throws(() => selectNode({ home, uid, plistHash, run }), /RETAINED_STARTUP_NODE22_OR_NEWER_REQUIRED/);
+    }
     major = 22;
     fs.appendFileSync(node, "changed");
     assert.throws(() => fieldSized.revalidate(), /SELECTED_STARTUP_RUNTIME_CHANGED/);

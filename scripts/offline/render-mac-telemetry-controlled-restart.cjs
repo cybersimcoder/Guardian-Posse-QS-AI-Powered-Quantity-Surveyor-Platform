@@ -49,7 +49,7 @@ writer-lock removal, OS reboot or hosted-outage experiment is authorized. Shared
 <p>Expires: <strong>${esc(new Date(approval.expiresAt).toISOString())}</strong>. Generating this document has not restarted anything.</p>
 <ol><li>Leave the existing Hub running until this command starts. Save work and finish active tasks.</li>
 <li>Click Copy, paste the whole phase into Mac Terminal without sudo, and run ONCE.</li>
-<li>Terminal Node is used only to select the Node executable named by the checksum-verified retained Hub plist. The actual controller must run under that existing Node 22. No tools, PATH or startup settings are changed.</li>
+<li>Terminal Node is used only to select the Node executable named by the checksum-verified retained Hub plist. The actual controller runs under that existing native Node 22 or newer, matching the maintained installer minimum. No tools, PATH or startup settings are changed.</li>
 <li>It rechecks the exact baseline, source, retained recovery and startup policy, then writes a private one-use attempt record before stop.</li>
 <li>The maintained lifecycle controller stops only the owned Hub group. Only a complete-stop witness permits one bootstrap of the retained Hub registration.</li>
 <li>It observes startup for a bounded number of checks. Existing launchd KeepAlive can retry internally; this command never adds another bootstrap.</li>
@@ -74,8 +74,9 @@ review-only phases do not themselves grant execution authority.
 
 Terminal Node 22 or newer may perform read-only selection of the exact Node
 executable in the checksum-verified retained startup plist. The selected
-executable must itself report native Apple Silicon Node 22 before the unchanged
-controller gate is reached. No tool installation, PATH rewrite or runtime
+executable must itself report native Apple Silicon Node 22 or newer, matching
+the maintained installer minimum, before the controller gate is reached.
+No tool installation, PATH rewrite or runtime
 version fallback is performed.
 
 The handoff rechecks the exact source, private recovery bindings, local publisher

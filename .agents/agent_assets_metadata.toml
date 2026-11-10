@@ -3728,3 +3728,17 @@ mtime_ms = 1794272903484
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/81abe7cf-c3c4-4bcd-92b0-6f0b260ca7bf/4a5e20ff-c09d-4f4e-9cc2-f6c94bcaeb70"
 storage_version_token = "1794272910815691"
 content_type = "text/html"
+
+[[outputs]]
+id = "qtq2EoYgOZpffcKJcGhqQ"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-CONTROLLED-RESTART-NODE22PLUS.html"
+type = "html"
+title = "Mac Hub restart — corrected Node 22+ contract"
+description = "Uses your existing configured runtime with the maintained Node 22-or-newer minimum. Preserves the size fix, ownership and source checks, complete-stop gate, one-use attempt binding and original 8:27 PM Central deadline. No tools or Hub source are installed."
+logical_id = "296bd63a-3098-4fed-9d46-1fabba66027a"
+content_hash = "sha256:6b2d5309bfd3c546ad7036bf33b640f8d8d656abafdd752a5ba64b7201040d34"
+size = 91726
+mtime_ms = 1794273218365
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/296bd63a-3098-4fed-9d46-1fabba66027a/83c62568-82a1-491b-a20e-32eff6a32ad8"
+storage_version_token = "1794273229371977"
+content_type = "text/html"

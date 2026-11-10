@@ -9,6 +9,10 @@ const expected = {
   bootSessionSha256: "3".repeat(64), supervisorIdentitySha256: "4".repeat(64), startupJobIdentitySha256: "5".repeat(64),
 };
 const approval = { expected, issuedAt: 100000, expiresAt: 100000 + 3600000 };
+test("restart minimum stays aligned with the maintained installer contract", () => {
+  const installer = fs.readFileSync(path.join(__dirname, "install-mac-hub.sh"), "utf8");
+  assert.match(installer, /\[ "\$NODE_MAJOR" -ge 22 \]/);
+});
 function fixture() {
   const calls = [], records = [];
   let phase = "active";
@@ -52,6 +56,17 @@ test("native host gate refuses before any filesystem, service or network depende
   const result = await execute(approval, f.deps);
   assert.equal(result.status, "REFUSED_BEFORE_STOP");
   assert.equal(f.calls.length, 0);
+});
+test("controller follows maintained Node22+ contract, including the field-observed Node26", async () => {
+  for (const node of [22, 24, 26]) {
+    const f = fixture(); f.deps.host.node = node;
+    assert.equal((await execute(approval, f.deps)).status, "LOCAL_RECOVERY_OBSERVED_HOSTED_DELIVERY_NOT_VERIFIED");
+  }
+  for (const node of [20, 21, NaN, undefined]) {
+    const f = fixture(); f.deps.host.node = node;
+    f.deps.baseline = () => assert.fail("unqualified runtime passed host gate");
+    assert.equal((await execute(approval, f.deps)).status, "REFUSED_BEFORE_STOP");
+  }
 });
 test("successful fixture consumes authority, stops, witnesses stop, bootstraps once, observes separately", async () => {
   const f = fixture(), result = await execute(approval, f.deps);
@@ -179,10 +194,11 @@ test("native startup policy validates retained wrapper, explicit toolchain and G
         "-is", "/bin/bash", path.join(root, "scripts/offline/start.sh"), "--no-open", "--keep-running-not-ready"],
       EnvironmentVariables: { HOME: home, PATH: bin + ":/usr/bin:/bin", GP_LOG_DIR: logDir } };
     const calls = [];
+    let probeMajor = 22;
     const command = (file, args) => {
       calls.push([file, args]);
       if (file === "/usr/bin/plutil") return JSON.stringify(config);
-      if (file === path.join(bin, "node")) return JSON.stringify({ major: 22, arch: "arm64" });
+      if (file === path.join(bin, "node")) return JSON.stringify({ major: probeMajor, arch: "arm64" });
       if (args[0] === "print-disabled") return "disabled services = {\n}";
       if (file === "/bin/launchctl" && args[0] === "print") return "domain metadata";
       assert.fail("unexpected command");
@@ -191,6 +207,11 @@ test("native startup policy validates retained wrapper, explicit toolchain and G
     assert.equal(policy.keepAlive, true);
     assert.ok(!JSON.stringify(policy).includes(home));
     assert.ok(!calls.some(([, args]) => ["bootstrap", "enable", "bootout"].includes(args[0])));
+    probeMajor = 26;
+    assert.equal(startupPolicy({ root, home, uid: process.getuid(), wrapperHash: digest, command }).keepAlive, true);
+    probeMajor = 20;
+    assert.throws(() => startupPolicy({ root, home, uid: process.getuid(), wrapperHash: digest, command }), /SELECTED_NODE22_OR_NEWER_ARM64_REQUIRED/);
+    probeMajor = 22;
     config.ExitTimeOut = 0;
     assert.throws(() => startupPolicy({ root, home, uid: process.getuid(), wrapperHash: digest, command }), /SHUTDOWN_TIMEOUT/);
     delete config.ExitTimeOut;

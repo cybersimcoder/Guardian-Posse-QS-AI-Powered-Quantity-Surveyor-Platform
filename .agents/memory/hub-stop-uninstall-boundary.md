@@ -62,13 +62,15 @@ the live Mac or alter its listener parsing based solely on a workspace-tool cras
 An operator's interactive Terminal may select a different Node major from the
 retained Hub service, even when the read-only baseline succeeds.
 
-**Why:** The operator's Mac reported native arm64, non-root Node 26 after a
-read-only baseline passed; the restart controller correctly refused its stricter
-Node 22 gate before writing an attempt or stopping anything.
+**Why:** The operator's Mac reported native arm64, non-root Node 26.10.0 for both
+Terminal and the retained Hub executable. A newly added exact-22 restart gate
+caused false refusals: the maintained installer actually requires Node 22+.
 
 **How to apply:** Select and verify the existing runtime named by the pinned
-startup configuration rather than installing tools, changing global PATH, or
-relaxing the controller's runtime qualification. A pre-stop refusal with no
+startup configuration rather than installing tools or changing global PATH.
+Match the maintained minimum; do not invent an exact-major requirement from an
+older preparation summary. Source fixtures do not prove native restart acceptance.
+A pre-stop refusal with no
 attempt record is distinct from a consumed or uncertain stop/start attempt.
 
 Executable file size is not a read-buffer bound when selection inspects metadata
