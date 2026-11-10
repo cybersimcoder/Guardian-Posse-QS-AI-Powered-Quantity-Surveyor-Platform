@@ -59,6 +59,35 @@ test("contradictory enabled/disabled output remains unknown", () => {
     bin.endsWith("fdesetup") ? { status: 0, stdout: "FileVault is On.\nFileVault is Off.\n" } : source(bin, args) });
   assert.equal(r.checks.fileVault, "UNKNOWN"); assert.equal(r.baselinePassed, false);
 });
+for (const [stdout, expected] of [
+  ["Firewall stealth mode is on\n", "PASS"],
+  ["Firewall stealth mode is off\n", "FAIL"],
+  ["Stealth mode enabled\n", "PASS"],
+  ["Stealth mode disabled\n", "FAIL"],
+  ["Firewall stealth mode is on.\r\n", "PASS"],
+  ["Firewall stealth mode is on\nFirewall stealth mode is off\n", "UNKNOWN"],
+  ["Stealth mode enabled\nFirewall stealth mode is off\n", "UNKNOWN"],
+  ["Firewall stealth mode is only partially configured\n", "UNKNOWN"],
+  ["Not true: Firewall stealth mode is on\n", "UNKNOWN"],
+]) {
+  test(`stealth output ${JSON.stringify(stdout)} is ${expected}`, () => {
+    const source = fixture();
+    const r = collectSecurity({ platform: "darwin", uid: 501, run: (bin, args) =>
+      bin.endsWith("socketfilterfw") && args[0] === "--getstealthmode"
+        ? { status: 0, stdout } : source(bin, args) });
+    assert.equal(r.checks.firewallStealth, expected);
+    assert.equal(r.baselinePassed, expected === "PASS");
+    assert.equal(r.productionReady, false);
+  });
+}
+test("failed stealth query cannot pass even with the Mac's enabled wording", () => {
+  const source = fixture();
+  const r = collectSecurity({ platform: "darwin", uid: 501, run: (bin, args) =>
+    bin.endsWith("socketfilterfw") && args[0] === "--getstealthmode"
+      ? { status: 1, stdout: "Firewall stealth mode is on\n" } : source(bin, args) });
+  assert.equal(r.checks.firewallStealth, "UNKNOWN");
+  assert.equal(r.baselinePassed, false);
+});
 test("power arguments join the existing supervisor rather than creating a competing service", () => {
   const lib = path.join(root, "scripts/offline/lib/mac-hub-power-profile.sh");
   const r = spawnSync("bash", ["-c", 'source "$1"; mac_hub_power_arguments 1; mac_hub_power_arguments 0', "_", lib],

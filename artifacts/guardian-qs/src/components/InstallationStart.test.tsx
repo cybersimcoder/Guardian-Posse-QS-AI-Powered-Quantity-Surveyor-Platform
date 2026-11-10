@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { InstallationStart } from "./InstallationStart";
 import contract from "../../../../config/hub-installation-contract.json";
+import { hubInstallCommands } from "@/lib/hubInstallationCopy";
 
 afterEach(cleanup);
 const setup = (adv = vi.fn()) => {
@@ -12,9 +13,12 @@ const setup = (adv = vi.fn()) => {
 describe("InstallationStart", () => {
   it("shows online and offline Mac commands by default", () => {
     setup();
-    expect(screen.getByText("bash scripts/offline/install.sh")).toBeTruthy();
-    expect(screen.getByText("bash scripts/offline/prepare-mac-hub-offline.sh")).toBeTruthy();
-    expect(screen.getByText("bash scripts/offline/install.sh --strict-offline")).toBeTruthy();
+    expect(screen.getByText(hubInstallCommands.freshOnline)).toBeTruthy();
+    expect(screen.getByText(hubInstallCommands.prepareOffline)).toBeTruthy();
+    expect(screen.getByText(hubInstallCommands.freshOffline)).toBeTruthy();
+    expect(screen.getByText(hubInstallCommands.migrateOnline)).toBeTruthy();
+    expect(screen.getByTestId("install-live-source").textContent).toContain("protected master");
+    expect(screen.getByText(/A new folder on a working Mac/)).toBeTruthy();
     expect(screen.getByText(/this page does not install anything/)).toBeTruthy();
   });
   it("switches platforms with honest limits and no remote pipe", () => {
@@ -48,7 +52,7 @@ describe("InstallationStart", () => {
     const writeText = vi.fn().mockRejectedValue(new Error("Not permitted"));
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     setup();
-    fireEvent.click(screen.getByRole("button", { name: "Copy command: bash scripts/offline/install.sh" }));
+    fireEvent.click(screen.getByRole("button", { name: `Copy command: ${hubInstallCommands.freshOnline}` }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("copy it manually"));
   });
 });

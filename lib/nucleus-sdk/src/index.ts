@@ -1,3 +1,4 @@
+export { encodeNC2, decodeNC2, NC2_PROFILE } from "./nc2Binary.js";
 /**
  * @guardian-posse/nucleus-sdk
  *

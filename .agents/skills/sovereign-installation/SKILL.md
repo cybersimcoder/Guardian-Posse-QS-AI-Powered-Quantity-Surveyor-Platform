@@ -8,9 +8,14 @@ description: Build, audit, package, and export reproducible Guardian Posse white
 ## Required installation policy
 
 Mac installation delivery must include a numbered operator SOP and a
-configuration-management evidence checklist. Use the maintained full-install
-guide as the canonical operator procedure and keep online guidance, downloadable
-copies and scripts synchronized. Online installers provision missing Homebrew,
+configuration-management evidence checklist. Use
+`docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md` as the single operator
+starting point: ordered installation including the RTOS harness, daily SOPs,
+then targeted tool work instructions. `FULL_HUB_INSTALL.md` is the detailed
+installation engineering reference and `DAILY_OPERATOR_SOP.md` supplies Part II.
+Keep online guidance, the assembled downloadable manual and scripts synchronized;
+do not issue competing standalone operator installation handoffs.
+Online installers provision missing Homebrew,
 Apple build tools and a scoped qualified Node/pnpm pair, reusing compatible tools
 without global relinks. Native approval dialogs remain explicit. Use the
 same-Mac connected offline-preparation command before strict-offline installation;

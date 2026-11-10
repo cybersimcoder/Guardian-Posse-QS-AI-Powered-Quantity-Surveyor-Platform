@@ -4,7 +4,9 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import SiteMeta from "@/components/SiteMeta";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import { PcmGovernanceSchematic } from "@/components/branding/PcmGovernanceSchematic";
+import { LandingTelemetryPanel } from "@/components/branding/LandingTelemetryPanel";
 import { SoftwareFlowGraphic } from "@/components/branding/SoftwareFlowGraphic";
+import { StartHere } from "@/components/home/StartHere";
 import DonateButton from "@/components/DonateButton";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -20,6 +22,7 @@ import { SecureLawInfraModal } from "@/components/SecureLawInfraModal";
 import GpStackModal from "@/components/GpStackModal";
 import AiGovernanceMap from "@/components/AiGovernanceMap";
 import { getApiBase } from "@/lib/api";
+import { START_PROJECT_HREF, rememberStartProjectIntent } from "@/lib/startProjectIntent";
 import { resolveHubUrl } from "@/lib/hubUrl";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
@@ -1223,8 +1226,8 @@ export default function Hub() {
         <PcmCellGrid fillContainer />
       </div>
       <SiteMeta
-        title="Guardian Posse™ — Critical Infrastructure AI Governance"
-        description="Guardian Posse: AI Governance and AI Cybersecurity. Multi-agent verification, receipt-chained evidence, and customer workspaces. Readiness is stated per product."
+        title="Guardian Posse™ — Start with a Project"
+        description="Start a Guardian Posse project, add approved data, and use connected tools for analysis, human review and traceable evidence. Project scope and permissions remain explicit."
         canonical="https://kojie.works/"
       />
 
@@ -1278,9 +1281,12 @@ export default function Hub() {
                 />
               </div>
             </div>
-            <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-foreground leading-[1.04] max-w-3xl">
-              AI governance and AI cybersecurity, with the{" "}
-              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>evidence</span> kept.
+            <p data-testid="hero-ecosystem-positioning" className="mb-4 text-xs font-mono uppercase tracking-widest text-primary">
+              Guardian Posse Ecosystem · AI Governance · AI Compliance
+            </p>
+            <h1 className="text-4xl sm:text-6xl lg:text-[3.4rem] font-bold tracking-tight text-foreground leading-[1.04] max-w-3xl">
+              Start a project. Bring your data.{" "}
+              <span className="text-primary italic" style={{ fontFamily: "Georgia, serif" }}>Keep control.</span>
             </h1>
           </motion.div>
 
@@ -1290,14 +1296,37 @@ export default function Hub() {
             transition={{ duration: 0.5, delay: 0.22 }}
             className="text-lg text-muted-foreground max-w-2xl mb-8 leading-relaxed"
           >
-            Govern AI actions, retain their evidence and review cybersecurity signals in one connected workspace.
+            Create or select a project, add approved data, and use its connected tools to analyze and review the work. People keep the decisions.
           </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.38 }}
+            className="flex flex-wrap items-center gap-3"
           >
+            <a
+              href={START_PROJECT_HREF}
+              onClick={rememberStartProjectIntent}
+              data-testid="hero-start-project"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Start a project <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a
+              href="/dashboard"
+              data-testid="hero-open-project"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary/60 text-primary font-semibold text-sm hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Open an existing project
+            </a>
+            <a
+              href="/demo-station"
+              data-testid="hero-radiological-demo"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-foreground font-semibold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Explore the platform demo <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
             <a
               href={CALENDLY_URL}
               target="_blank"
@@ -1312,8 +1341,13 @@ export default function Hub() {
         </div>
         <div className="relative mx-auto max-w-5xl px-5 sm:px-8 pb-6 sm:pb-8">
           <PcmGovernanceSchematic />
+          <div className="mt-6">
+            <LandingTelemetryPanel />
+          </div>
         </div>
       </section>
+
+      <StartHere onBrowse={() => setShowLibrary(true)} />
 
       {/* Pillars: only AI Governance and AI Cybersecurity stay on the default home. */}
       <SoftwareFlowGraphic />

@@ -130,22 +130,29 @@ function accountTokenHint(token: string): boolean {
   } catch { return false; }
 }
 
-/** Existing local credentials only; no account creation, role changes or key import. */
+/** Existing local credentials only; no role changes or key import. */
 export async function authenticateLocalAccount(
   apiUrl: string, fields: { email: string; password: string } | { code: string },
 ): Promise<LocalOperatorUser> {
-  if (!isLocalOperatorAccessEnabled()) throw new Error("Recovery is restricted to the local Hub computer.");
-  const base = checkedApiBase(apiUrl);
-  const revision = ++sessionEpoch;
   const handoff = "code" in fields;
   if (handoff && !/^[A-Za-z0-9_-]{43}$/.test(fields.code))
     throw new Error("Enter a valid one-use owner handoff, not a private key.");
-  const response = await timed(`${base}/platform/${handoff ? "mac-owner/claim" : "login"}`, {
+  return localAccountGrant(apiUrl, handoff ? "mac-owner/claim" : "login", fields, handoff);
+}
+
+async function localAccountGrant(apiUrl: string, action: string,
+  fields: Record<string, string>, handoff = false): Promise<LocalOperatorUser> {
+  if (!isLocalOperatorAccessEnabled()) throw new Error("Recovery is restricted to the local Hub computer.");
+  const base = checkedApiBase(apiUrl);
+  const revision = ++sessionEpoch;
+  const response = await timed(`${base}/platform/${action}`, {
     method: "POST", credentials: "omit", cache: "no-store",
     headers: { "Content-Type": "application/json", ...(handoff ? { "X-GP-Local-Operator": "1" } : {}) },
     body: JSON.stringify(fields),
   });
-  if (!response.ok) throw new Error(`Local verification was refused (${response.status}). Existing accounts and keys are unchanged.`);
+  if (!response.ok) throw new Error(action === "setup" && response.status === 409
+    ? "Local account setup is already complete. Sign in to the existing account."
+    : `Local account operation was refused (HTTP ${response.status}). No verified session was adopted. Check this Hub’s local account status before retrying.`);
   const data = await response.json();
   if (typeof data?.token !== "string" || !data.token) throw new Error("No verified local session was issued.");
   const verified = await readback(base, data.token);
@@ -157,6 +164,43 @@ export async function authenticateLocalAccount(
   ++sessionEpoch; // Invalidate older automatic grants before committing this identity.
   storeVerifiedToken(data.token);
   return verified.user;
+}
+
+export async function localAccountSetupStatus(apiUrl: string): Promise<boolean> {
+  const base = checkedApiBase(apiUrl);
+  const response = await timed(`${base}/platform/setup-status`, {
+    credentials: "omit", cache: "no-store",
+  });
+  if (!response.ok) throw new Error("The local account setup state is unavailable.");
+  const data = await response.json();
+  if (typeof data.setupComplete !== "boolean") throw new Error("The local account setup state is invalid.");
+  return data.setupComplete;
+}
+
+export async function establishLocalAccount(apiUrl: string, action: "setup" | "accept-invite",
+  fields: Record<string, string>): Promise<LocalOperatorUser> {
+  if (action !== "setup" && action !== "accept-invite") throw new Error("Unsupported account operation.");
+  return localAccountGrant(apiUrl, action, fields);
+}
+
+export async function changeLocalAccountPassword(apiUrl: string,
+  fields: { currentPassword: string; newPassword: string }): Promise<void> {
+  if (!isLocalOperatorAccessEnabled()) throw new Error("Use the local Hub computer.");
+  const base = checkedApiBase(apiUrl);
+  const token = localStorage.getItem("platform_token");
+  if (!token) throw new Error("Sign in to your human account first.");
+  const verified = await readback(base, token);
+  if (!verified.ok || !verified.user || verified.user.identityKind === "installation-local-operator")
+    throw new Error("Sign in to your human account first. The installation operator has no account password.");
+  const response = await timed(`${base}/platform/change-password`, {
+    method: "POST", credentials: "omit", cache: "no-store",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(fields),
+  });
+  if (!response.ok) throw new Error(response.status === 401
+    ? "The current password was not accepted. No password was changed."
+    : `Password change was refused (HTTP ${response.status}).`);
+  if ((await response.json()).ok !== true) throw new Error("The Hub did not confirm the password change.");
 }
 
 /**

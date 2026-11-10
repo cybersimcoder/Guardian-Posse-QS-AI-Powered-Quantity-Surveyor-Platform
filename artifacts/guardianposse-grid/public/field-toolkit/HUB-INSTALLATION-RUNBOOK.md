@@ -1,4 +1,9 @@
-# Guardian Posse — consolidated native installation and activation
+# Guardian Posse — native installation engineering reference
+
+**Operator starting point:** `docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md`
+is the single manual for ordered installation, RTOS harness qualification,
+daily SOPs and targeted work instructions. This file is supporting engineering
+reference, not a second operator installation sequence.
 
 For a commissioned white-label installation's daily cold start, system checks,
 bounded recovery and handover, use
@@ -45,6 +50,23 @@ An older native installation needs reviewed delivery; source changes are not
 hardware acceptance or an automatic update.
 
 ## Browser entry points and navigation checks
+
+### Canonical Mac source and installation order
+
+Use `cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`,
+protected `master`, not the separate production repository's `main`.
+Follow `docs/offline-edition/FULL_HUB_INSTALL.md`: review checks and approve the
+exact commit → download into a new unoccupied Home folder → choose fresh Mac
+or approved existing-Hub migration → install → start → verify all products/Pis.
+Existing Hub migration requires tested backup/isolated restore, approved downtime
+and a scoped stop; preserve nginx, database custody, Nucleus keys and Pi roles.
+Use the normal `install.sh` entry with `--production-baseline` and
+`--expected-source-commit`; migration also requires the documented
+`--migrate-from` and operator restore attestation. These are mutating steps.
+The installer attempts native service startup. Use `start.sh` only for an
+approved manual profile with the automatic service not loaded. A source pin,
+checksum or successful installation does not prove native acceptance or a
+complete rollback; schema/data recovery needs its tested plan.
 
 Kojie Hub's primary installation scope is **MacBook Pro with the retained
 Nucleus decoder**, with **Mac mini / Mac Studio-style** customer hardware using

@@ -71,7 +71,7 @@
     "mssql": "^12.2.1",
     "multer": "^2.3.0",
     "mysql2": "^3.24.2",
-    "nodemailer": "^10.0.14",
+    "nodemailer": "^10.1.4",
     "openai": "^6.32.0",
     "pdf-parse": "^1.1.1",
     "pdfkit": "^0.18.0",
