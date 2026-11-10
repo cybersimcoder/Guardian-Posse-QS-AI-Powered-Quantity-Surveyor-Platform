@@ -3742,3 +3742,17 @@ mtime_ms = 1794273218365
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/296bd63a-3098-4fed-9d46-1fabba66027a/83c62568-82a1-491b-a20e-32eff6a32ad8"
 storage_version_token = "1794273229371977"
 content_type = "text/html"
+
+[[outputs]]
+id = "0b7I2NkaG6ObcxWCtVLz7"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-MIRROR-COMPARISON-READ-ONLY.html"
+type = "html"
+title = "Mac mirror comparison — READ ONLY"
+description = "Uses the existing post-edit read-only observer to collect encoder/decoder mirror counters, acknowledgement age and sanitized errors. No restart, installation, Keychain access, journal-content reads, test telemetry or hosted requests. Command marker: GP_MAC_POST_EDIT_READ_ONLY."
+logical_id = "b709d38f-5b56-4f3d-89ec-25cd9a730706"
+content_hash = "sha256:4eb1502b614e483b8ff1045526b7228747f4e24fc98079ea4aa9106103f5bf7f"
+size = 51421
+mtime_ms = 1794326878212
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b709d38f-5b56-4f3d-89ec-25cd9a730706/da1e48d8-1dca-4a58-b410-7218c4923026"
+storage_version_token = "1794326898294570"
+content_type = "text/html"
