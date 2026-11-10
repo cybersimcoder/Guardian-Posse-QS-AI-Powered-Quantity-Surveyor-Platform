@@ -11,6 +11,7 @@ import { ActivityLog } from "@/components/audit-evidence/ActivityLog";
 import { ReceiptLog } from "@/components/audit-evidence/ReceiptLog";
 import { OwnedChains } from "@/components/audit-evidence/OwnedChains";
 import { ClockEvidence } from "@/components/audit-evidence/ClockEvidence";
+import { RadiologicalDemo } from "@/components/audit-evidence/RadiologicalDemo";
 
 const STORAGE_LABEL: Record<string, string> = { "hub-local": "Native Hub disk", "hosted-private": "Hosted private App Storage" };
 const STATUS_STYLE: Record<string, string> = {
@@ -21,7 +22,9 @@ const STATUS_STYLE: Record<string, string> = {
 
 const LOCATIONS = [
   ["Audit rows", "PostgreSQL table qs_audit_logs"],
+  ["API operation logs", "Collected response-completion events in qs_audit_logs; route/status/latency/request ID, no request bodies"],
   ["AUR receipts", "PostgreSQL table audit_trail_receipts"],
+  ["Radiological demo runs", "PostgreSQL table gp_radiological_evidence_runs; synthetic inputs, calculated outputs and linked step references"],
   ["Canonical evidence snapshots", "PostgreSQL table gp_evidence_package_snapshots"],
   ["Native operational logs", "<Hub source>/.nucleus/logs, or GP_LOG_DIR when set"],
   ["Air monitoring originals", "Separate private air archive (original XLSX bytes stay there)"],
@@ -99,6 +102,8 @@ export default function AuditEvidence() {
         </div>
         <a href="/ai-governance-evidence/packages" className={btn} data-testid="link-evidence-packages"><Package className="h-3.5 w-3.5" /> Canonical Evidence Packages <ExternalLink className="h-3 w-3" /></a>
       </header>
+
+      <RadiologicalDemo key={`rad-${identity}`} identity={identity} />
 
       <section className={panel} data-testid="panel-locations">
         <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-300"><Database className="h-4 w-4 text-[#22D3EE]" /> Where records reside</h2>

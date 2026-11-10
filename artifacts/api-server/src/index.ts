@@ -424,6 +424,10 @@ async function runStartupTasks() {
     await createIndexes();
   });
   await step("initializeCalcGuardAuditTable", async () => {
+    const { ensureAuditEvidenceSchema } = await import("./services/auditEvidenceSchema.js");
+    await ensureAuditEvidenceSchema();
+    const { ensureAuditClockTable } = await import("./services/auditClockEvidence.js");
+    await ensureAuditClockTable();
     const { initializeCalcGuardAuditTable } = await import("./services/calcPromptGuard.js");
     await initializeCalcGuardAuditTable();
   });

@@ -356,6 +356,11 @@ Windows/Linux recovery command is authorized by this Mac-centered SOP.
    interrupted terminal outcome. Reconcile an unknown outcome before retrying.
 4. Preserve cloud-relay queue status during offline work. A completed local
    receipt is not a cloud acknowledgement, and queued work is not lost evidence.
+5. For saved air-monitoring originals, use **WI-HUB-03** in the single operations
+   manual to preserve a private baseline before an authorized restart and compare
+   it afterward. Interrupted-upload maintenance is a project-scoped dry-run by
+   default; deletion requires separate operator approval and explicit `--apply`.
+   Never delete saved reports or infer Mac restart acceptance from a cloud test.
 
 ## 8. End of shift and planned shutdown
 

@@ -4,6 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ overview: vi.fn(), list: vi.fn(), create: vi.fn(), read: vi.fn() }));
 const live = vi.hoisted(() => ({ activity: vi.fn(), receipts: vi.fn(), chains: vi.fn(), verify: vi.fn(), clock: vi.fn(), retain: vi.fn() }));
+const demo = vi.hoisted(() => ({ create: vi.fn(), list: vi.fn(), read: vi.fn() }));
+vi.mock("../services/radiologicalEvidence.js", () => ({
+  createRadiologicalEvidenceRun: demo.create, listRadiologicalEvidenceRuns: demo.list, readRadiologicalEvidenceRun: demo.read,
+}));
 vi.mock("../services/auditEvidenceLive.js", () => ({
   listOwnerAuditActivity: live.activity, listOwnerAuditReceipts: live.receipts, listOwnerAuditChains: live.chains, verifyOwnerAuditChain: live.verify,
 }));
@@ -42,6 +46,17 @@ describe("owner-bound audit archive endpoints", () => {
       expect((await fetch(`${base}/audit-evidence${route}`, { method })).status).toBe(401);
     }
     expect(mocks.read).not.toHaveBeenCalled(); expect(mocks.create).not.toHaveBeenCalled();
+    expect((await fetch(`${base}/audit-evidence/radiological-demo`, { method: "POST" })).status).toBe(401);
+    expect((await fetch(`${base}/audit-evidence/radiological-demo`, { method: "GET" })).status).toBe(401);
+    expect(demo.create).not.toHaveBeenCalled();
+  });
+  it("rejects invalid radiological input and actor injection before any calculation or persistence", async () => {
+    const input = { grossCounts: 2400, backgroundCounts: 400, sampleMinutes: 10, backgroundMinutes: 10, efficiency: .25, areaCm2: 100 };
+    for (const body of [{ ...input, efficiency: 0 }, { ...input, owner: "other" }, { ...input, grossCounts: -1 }, { ...input, sampleMinutes: 0 }]) {
+      const response = await fetch(`${base}/audit-evidence/radiological-demo`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      expect(response.status).toBe(400);
+    }
+    expect(demo.create).not.toHaveBeenCalled();
   });
   it("protects live logs/receipts/chain browsing with server-derived ownership and bounded cursors", async () => {
     expect((await fetch(`${base}/audit-evidence/activity?beforeId=77`, { headers })).status).toBe(200);

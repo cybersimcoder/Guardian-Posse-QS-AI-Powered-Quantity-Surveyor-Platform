@@ -48,6 +48,48 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /audit-evidence/radiological-demo:
+    get:
+      operationId: listRadiologicalEvidenceRuns
+      tags: [audit-evidence]
+      responses:
+        "200":
+          description: Latest twenty account-owned demonstration runs
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [runs]
+                properties:
+                  runs:
+                    type: array
+                    items: { $ref: "#/components/schemas/RadiologicalEvidenceRun" }
+    post:
+      operationId: createRadiologicalEvidenceRun
+      tags: [audit-evidence]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RadiologicalDemoInput" }
+      responses:
+        "201":
+          description: Calculation, step logs and receipts committed together
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RadiologicalEvidenceRun" }
+  /audit-evidence/radiological-demo/{runId}:
+    get:
+      operationId: getRadiologicalEvidenceRun
+      tags: [audit-evidence]
+      parameters:
+        - { name: runId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Owner-bound retained run with database-backed evidence verification
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RadiologicalEvidenceRun" }
   /audit-evidence/activity:
     get:
       operationId: listAuditEvidenceActivity
@@ -6465,6 +6507,62 @@ components:
         digest: {type: string}
         observation: {$ref: "#/components/schemas/AuditClockObservation"}
         auditEventRecorded: {type: boolean}
+    RadiologicalDemoInput:
+      type: object
+      additionalProperties: false
+      required: [grossCounts, backgroundCounts, sampleMinutes, backgroundMinutes, efficiency, areaCm2]
+      properties:
+        grossCounts: { type: integer, minimum: 0, maximum: 1000000000 }
+        backgroundCounts: { type: integer, minimum: 0, maximum: 1000000000 }
+        sampleMinutes: { type: number, minimum: 0.001, maximum: 1000000 }
+        backgroundMinutes: { type: number, minimum: 0.001, maximum: 1000000 }
+        efficiency: { type: number, minimum: 0.000001, maximum: 1 }
+        areaCm2: { type: number, minimum: 0.001, maximum: 1000000 }
+    RadiologicalEvidenceStep:
+      type: object
+      required: [sequence, eventType, summary, recordedAt, details, previousHash, hash, auditEventId, receiptId, receiptSerial]
+      properties:
+        sequence: { type: integer }
+        eventType: { type: string }
+        summary: { type: string }
+        recordedAt: { type: string }
+        details: { type: object, additionalProperties: true }
+        previousHash: { type: string }
+        hash: { type: string }
+        auditEventId: { type: integer }
+        receiptId: { type: integer }
+        receiptSerial: { type: integer }
+    RadiologicalEvidenceRun:
+      type: object
+      required: [id, createdAt, demonstration, input, output, steps, digest, verification, limitations]
+      properties:
+        id: { type: string }
+        createdAt: { type: string }
+        demonstration: { type: boolean, enum: [true] }
+        input: { $ref: "#/components/schemas/RadiologicalDemoInput" }
+        output:
+          type: object
+          required: [grossCpm, backgroundCpm, netCpm, activityDpm, activityBq, normalizedDpm100cm2]
+          properties:
+            grossCpm: { type: number }
+            backgroundCpm: { type: number }
+            netCpm: { type: number }
+            activityDpm: { type: number }
+            activityBq: { type: number }
+            normalizedDpm100cm2: { type: number }
+        steps:
+          type: array
+          items: { $ref: "#/components/schemas/RadiologicalEvidenceStep" }
+        digest: { type: string }
+        verification:
+          type: object
+          required: [valid, count, scope, signatureVerified]
+          properties:
+            valid: { type: boolean }
+            count: { type: integer }
+            scope: { type: string }
+            signatureVerified: { type: boolean, enum: [false] }
+        limitations: { type: array, items: { type: string } }
     AuditClockState:
       type: object
       required: [current, latestRetained, historyAvailable]

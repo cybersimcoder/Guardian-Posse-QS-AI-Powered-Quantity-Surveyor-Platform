@@ -67,11 +67,12 @@ beforeEach(async () => {
 afterEach(async () => { vi.unstubAllEnvs(); await fs.rm(directory, { recursive: true, force: true }); });
 
 describe("root audit evidence archive", () => {
-  it("reports real storage destinations and unavailable native runtime collection explicitly", async () => {
+  it("reports collected API operations separately from uncollected native runtime files", async () => {
     const overview = await auditEvidenceOverview(owner);
     expect(overview.scope).toBe("authenticated-account");
     expect(overview.archiveDestination).toContain("~/.guardian-posse/audit-evidence");
-    expect(overview.sources.find(s => s.id === "runtime-logs")).toMatchObject({ status: "not-collected", count: null });
+    expect(overview.sources.find(s => s.id === "runtime-logs")).toMatchObject({ status: "available", count: 1 });
+    expect(overview.sources.find(s => s.id === "runtime-logs")?.limitation).toContain("No bodies, credentials");
     expect(overview.sources.find(s => s.id === "aur-receipts")?.count).toBe(1);
     expect(overview.sources.every(s => !("records" in s))).toBe(true);
   });

@@ -130,6 +130,82 @@ export interface AuditRetainedClock {
   auditEventRecorded: boolean;
 }
 
+export interface RadiologicalDemoInput {
+  /**
+     * @minimum 0
+     * @maximum 1000000000
+     */
+  grossCounts: number;
+  /**
+     * @minimum 0
+     * @maximum 1000000000
+     */
+  backgroundCounts: number;
+  /**
+     * @minimum 0.001
+     * @maximum 1000000
+     */
+  sampleMinutes: number;
+  /**
+     * @minimum 0.001
+     * @maximum 1000000
+     */
+  backgroundMinutes: number;
+  /**
+     * @minimum 0.000001
+     * @maximum 1
+     */
+  efficiency: number;
+  /**
+     * @minimum 0.001
+     * @maximum 1000000
+     */
+  areaCm2: number;
+}
+
+export type RadiologicalEvidenceStepDetails = { [key: string]: unknown };
+
+export interface RadiologicalEvidenceStep {
+  sequence: number;
+  eventType: string;
+  summary: string;
+  recordedAt: string;
+  details: RadiologicalEvidenceStepDetails;
+  previousHash: string;
+  hash: string;
+  auditEventId: number;
+  receiptId: number;
+  receiptSerial: number;
+}
+
+export type RadiologicalEvidenceRunOutput = {
+  grossCpm: number;
+  backgroundCpm: number;
+  netCpm: number;
+  activityDpm: number;
+  activityBq: number;
+  normalizedDpm100cm2: number;
+};
+
+export type RadiologicalEvidenceRunVerification = {
+  valid: boolean;
+  count: number;
+  scope: string;
+  signatureVerified: false;
+};
+
+export interface RadiologicalEvidenceRun {
+  id: string;
+  createdAt: string;
+  demonstration: true;
+  input: RadiologicalDemoInput;
+  output: RadiologicalEvidenceRunOutput;
+  steps: RadiologicalEvidenceStep[];
+  digest: string;
+  verification: RadiologicalEvidenceRunVerification;
+  limitations: string[];
+}
+
 export interface AuditClockState {
   current: AuditClockObservation;
   latestRetained: AuditRetainedClock | null;
@@ -7522,6 +7598,10 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ListRadiologicalEvidenceRuns200 = {
+  runs: RadiologicalEvidenceRun[];
+};
 
 export type ListAuditEvidenceActivityParams = {
 /**

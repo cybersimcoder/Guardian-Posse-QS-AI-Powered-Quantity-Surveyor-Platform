@@ -1,4 +1,5 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
+import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { requireAuth, getUserEmail } from "../middleware/security.js";
 import { GetAuditEvidenceOverviewResponse, ListAuditEvidenceArchivesResponse, CreateAuditEvidenceArchiveResponse,
@@ -8,6 +9,8 @@ import { ListAuditEvidenceActivityResponse, ListAuditEvidenceReceiptsResponse, L
 import { auditEvidenceOverview, listAuditArchives, createAuditArchive, readOwnedAuditArchive, AuditArchiveError } from "../services/auditEvidenceArchives.js";
 import { listOwnerAuditActivity, listOwnerAuditReceipts, listOwnerAuditChains, verifyOwnerAuditChain } from "../services/auditEvidenceLive.js";
 import { auditClockState, retainAuditClock } from "../services/auditClockEvidence.js";
+import { createRadiologicalEvidenceRun, listRadiologicalEvidenceRuns, readRadiologicalEvidenceRun } from "../services/radiologicalEvidence.js";
+import { CreateRadiologicalEvidenceRunBody, CreateRadiologicalEvidenceRunResponse, ListRadiologicalEvidenceRunsResponse, GetRadiologicalEvidenceRunResponse } from "@workspace/api-zod";
 
 const router = Router();
 router.use("/audit-evidence", requireAuth, (req, res, next) => {
@@ -16,6 +19,17 @@ router.use("/audit-evidence", requireAuth, (req, res, next) => {
 });
 router.get("/audit-evidence", async (req, res): Promise<void> => {
   res.json(GetAuditEvidenceOverviewResponse.parse(await auditEvidenceOverview(getUserEmail(req)!)));
+});
+router.get("/audit-evidence/radiological-demo", async (req, res): Promise<void> => {
+  res.json(ListRadiologicalEvidenceRunsResponse.parse(await listRadiologicalEvidenceRuns(getUserEmail(req)!)));
+});
+router.post("/audit-evidence/radiological-demo", rateLimit({ windowMs: 60_000, limit: 12, standardHeaders: "draft-7", legacyHeaders: false }), async (req, res): Promise<void> => {
+  const input = CreateRadiologicalEvidenceRunBody.strict().parse(req.body);
+  res.status(201).json(CreateRadiologicalEvidenceRunResponse.parse(await createRadiologicalEvidenceRun(getUserEmail(req)!, input)));
+});
+router.get("/audit-evidence/radiological-demo/:runId", async (req, res): Promise<void> => {
+  const id = z.string().uuid().parse(req.params.runId);
+  res.json(GetRadiologicalEvidenceRunResponse.parse(await readRadiologicalEvidenceRun(getUserEmail(req)!, id)));
 });
 router.get("/audit-evidence/activity", async (req, res): Promise<void> => {
   const before = z.coerce.number().int().positive().optional().parse(req.query.beforeId);

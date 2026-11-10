@@ -235,6 +235,7 @@ import type {
   ListPhotosParams,
   ListPi2CampaignOwnerBindings200,
   ListPi2EvidenceOwnerCandidates200,
+  ListRadiologicalEvidenceRuns200,
   ListStaffedEmployees200,
   LocalGovernorEvidence,
   LocalGovernorProjectInput,
@@ -297,8 +298,10 @@ import type {
   ProjectStats,
   Question,
   RadiationMeasurement,
+  RadiologicalDemoInput,
   RadiologicalDemoRun,
   RadiologicalDemoTrust,
+  RadiologicalEvidenceRun,
   ReadCandidatePocketImport200,
   ReadStaffedEmployee200,
   RecruiterReadiness,
@@ -378,6 +381,220 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListRadiologicalEvidenceRunsUrl = () => {
+
+
+
+
+  return `/api/audit-evidence/radiological-demo`
+}
+
+export const listRadiologicalEvidenceRuns = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListRadiologicalEvidenceRuns200> => {
+
+  return customFetch<ListRadiologicalEvidenceRuns200>(getListRadiologicalEvidenceRunsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListRadiologicalEvidenceRunsQueryKey = () => {
+    return [
+    `/api/audit-evidence/radiological-demo`
+    ] as const;
+    }
+
+
+export const getListRadiologicalEvidenceRunsQueryOptions = <TData = Awaited<ReturnType<typeof listRadiologicalEvidenceRuns>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRadiologicalEvidenceRuns>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListRadiologicalEvidenceRunsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRadiologicalEvidenceRuns>>> = ({ signal }) => listRadiologicalEvidenceRuns({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listRadiologicalEvidenceRuns>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListRadiologicalEvidenceRunsQueryResult = NonNullable<Awaited<ReturnType<typeof listRadiologicalEvidenceRuns>>>
+export type ListRadiologicalEvidenceRunsQueryError = ErrorType<unknown>
+
+
+
+export function useListRadiologicalEvidenceRuns<TData = Awaited<ReturnType<typeof listRadiologicalEvidenceRuns>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRadiologicalEvidenceRuns>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListRadiologicalEvidenceRunsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateRadiologicalEvidenceRunUrl = () => {
+
+
+
+
+  return `/api/audit-evidence/radiological-demo`
+}
+
+export const createRadiologicalEvidenceRun = async (radiologicalDemoInput: RadiologicalDemoInput, options?: Parameters<typeof customFetch>[1]): Promise<RadiologicalEvidenceRun> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<RadiologicalEvidenceRun>(getCreateRadiologicalEvidenceRunUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(radiologicalDemoInput)
+  }
+);}
+
+
+
+
+
+export const getCreateRadiologicalEvidenceRunMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRadiologicalEvidenceRun>>, TError,CreateRadiologicalEvidenceRunMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRadiologicalEvidenceRun>>, TError,CreateRadiologicalEvidenceRunMutationVariables, TContext> => {
+
+const mutationKey = ['createRadiologicalEvidenceRun'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRadiologicalEvidenceRun>>, CreateRadiologicalEvidenceRunMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRadiologicalEvidenceRun(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRadiologicalEvidenceRunMutationResult = NonNullable<Awaited<ReturnType<typeof createRadiologicalEvidenceRun>>>
+    export type CreateRadiologicalEvidenceRunMutationBody = BodyType<RadiologicalDemoInput>
+    export type CreateRadiologicalEvidenceRunMutationError = ErrorType<unknown>
+    export type CreateRadiologicalEvidenceRunMutationVariables = {data: BodyType<RadiologicalDemoInput>}
+
+    export const useCreateRadiologicalEvidenceRun = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRadiologicalEvidenceRun>>, TError,CreateRadiologicalEvidenceRunMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createRadiologicalEvidenceRun>>,
+        TError,
+        CreateRadiologicalEvidenceRunMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateRadiologicalEvidenceRunMutationOptions(options));
+    }
+
+export const getGetRadiologicalEvidenceRunUrl = (runId: string,) => {
+
+
+
+
+  return `/api/audit-evidence/radiological-demo/${runId}`
+}
+
+export const getRadiologicalEvidenceRun = async (runId: string, options?: Parameters<typeof customFetch>[1]): Promise<RadiologicalEvidenceRun> => {
+
+  return customFetch<RadiologicalEvidenceRun>(getGetRadiologicalEvidenceRunUrl(runId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRadiologicalEvidenceRunQueryKey = (runId: string,) => {
+    return [
+    `/api/audit-evidence/radiological-demo/${runId}`
+    ] as const;
+    }
+
+
+export const getGetRadiologicalEvidenceRunQueryOptions = <TData = Awaited<ReturnType<typeof getRadiologicalEvidenceRun>>, TError = ErrorType<unknown>>(runId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRadiologicalEvidenceRun>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRadiologicalEvidenceRunQueryKey(runId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRadiologicalEvidenceRun>>> = ({ signal }) => getRadiologicalEvidenceRun(runId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: runId !== null && runId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRadiologicalEvidenceRun>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRadiologicalEvidenceRunQueryResult = NonNullable<Awaited<ReturnType<typeof getRadiologicalEvidenceRun>>>
+export type GetRadiologicalEvidenceRunQueryError = ErrorType<unknown>
+
+
+
+export function useGetRadiologicalEvidenceRun<TData = Awaited<ReturnType<typeof getRadiologicalEvidenceRun>>, TError = ErrorType<unknown>>(
+ runId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRadiologicalEvidenceRun>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRadiologicalEvidenceRunQueryOptions(runId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListAuditEvidenceActivityUrl = (params?: ListAuditEvidenceActivityParams,) => {
   const normalizedParams = new URLSearchParams();

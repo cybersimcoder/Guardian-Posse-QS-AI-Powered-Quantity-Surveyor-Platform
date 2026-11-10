@@ -8,6 +8,230 @@
 import * as zod from 'zod';
 
 
+export const listRadiologicalEvidenceRunsResponseRunsItemInputGrossCountsMin = 0;
+export const listRadiologicalEvidenceRunsResponseRunsItemInputGrossCountsMax = 1000000000;
+
+export const listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundCountsMin = 0;
+export const listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundCountsMax = 1000000000;
+
+export const listRadiologicalEvidenceRunsResponseRunsItemInputSampleMinutesMin = 0.001;
+export const listRadiologicalEvidenceRunsResponseRunsItemInputSampleMinutesMax = 1000000;
+
+export const listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundMinutesMin = 0.001;
+export const listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundMinutesMax = 1000000;
+
+export const listRadiologicalEvidenceRunsResponseRunsItemInputEfficiencyMin = 0.000001;
+export const listRadiologicalEvidenceRunsResponseRunsItemInputEfficiencyMax = 1;
+
+export const listRadiologicalEvidenceRunsResponseRunsItemInputAreaCm2Min = 0.001;
+export const listRadiologicalEvidenceRunsResponseRunsItemInputAreaCm2Max = 1000000;
+
+
+
+export const ListRadiologicalEvidenceRunsResponse = zod.object({
+  "runs": zod.array(zod.object({
+  "id": zod.string(),
+  "createdAt": zod.string(),
+  "demonstration": zod.literal(true),
+  "input": zod.object({
+  "grossCounts": zod.int().min(listRadiologicalEvidenceRunsResponseRunsItemInputGrossCountsMin).max(listRadiologicalEvidenceRunsResponseRunsItemInputGrossCountsMax),
+  "backgroundCounts": zod.int().min(listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundCountsMin).max(listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundCountsMax),
+  "sampleMinutes": zod.number().min(listRadiologicalEvidenceRunsResponseRunsItemInputSampleMinutesMin).max(listRadiologicalEvidenceRunsResponseRunsItemInputSampleMinutesMax),
+  "backgroundMinutes": zod.number().min(listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundMinutesMin).max(listRadiologicalEvidenceRunsResponseRunsItemInputBackgroundMinutesMax),
+  "efficiency": zod.number().min(listRadiologicalEvidenceRunsResponseRunsItemInputEfficiencyMin).max(listRadiologicalEvidenceRunsResponseRunsItemInputEfficiencyMax),
+  "areaCm2": zod.number().min(listRadiologicalEvidenceRunsResponseRunsItemInputAreaCm2Min).max(listRadiologicalEvidenceRunsResponseRunsItemInputAreaCm2Max)
+}),
+  "output": zod.object({
+  "grossCpm": zod.number(),
+  "backgroundCpm": zod.number(),
+  "netCpm": zod.number(),
+  "activityDpm": zod.number(),
+  "activityBq": zod.number(),
+  "normalizedDpm100cm2": zod.number()
+}),
+  "steps": zod.array(zod.object({
+  "sequence": zod.int(),
+  "eventType": zod.string(),
+  "summary": zod.string(),
+  "recordedAt": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "auditEventId": zod.int(),
+  "receiptId": zod.int(),
+  "receiptSerial": zod.int()
+})),
+  "digest": zod.string(),
+  "verification": zod.object({
+  "valid": zod.boolean(),
+  "count": zod.int(),
+  "scope": zod.string(),
+  "signatureVerified": zod.literal(false)
+}),
+  "limitations": zod.array(zod.string())
+}))
+})
+
+
+export const createRadiologicalEvidenceRunBodyGrossCountsMin = 0;
+export const createRadiologicalEvidenceRunBodyGrossCountsMax = 1000000000;
+
+export const createRadiologicalEvidenceRunBodyBackgroundCountsMin = 0;
+export const createRadiologicalEvidenceRunBodyBackgroundCountsMax = 1000000000;
+
+export const createRadiologicalEvidenceRunBodySampleMinutesMin = 0.001;
+export const createRadiologicalEvidenceRunBodySampleMinutesMax = 1000000;
+
+export const createRadiologicalEvidenceRunBodyBackgroundMinutesMin = 0.001;
+export const createRadiologicalEvidenceRunBodyBackgroundMinutesMax = 1000000;
+
+export const createRadiologicalEvidenceRunBodyEfficiencyMin = 0.000001;
+export const createRadiologicalEvidenceRunBodyEfficiencyMax = 1;
+
+export const createRadiologicalEvidenceRunBodyAreaCm2Min = 0.001;
+export const createRadiologicalEvidenceRunBodyAreaCm2Max = 1000000;
+
+
+
+export const CreateRadiologicalEvidenceRunBody = zod.object({
+  "grossCounts": zod.int().min(createRadiologicalEvidenceRunBodyGrossCountsMin).max(createRadiologicalEvidenceRunBodyGrossCountsMax),
+  "backgroundCounts": zod.int().min(createRadiologicalEvidenceRunBodyBackgroundCountsMin).max(createRadiologicalEvidenceRunBodyBackgroundCountsMax),
+  "sampleMinutes": zod.number().min(createRadiologicalEvidenceRunBodySampleMinutesMin).max(createRadiologicalEvidenceRunBodySampleMinutesMax),
+  "backgroundMinutes": zod.number().min(createRadiologicalEvidenceRunBodyBackgroundMinutesMin).max(createRadiologicalEvidenceRunBodyBackgroundMinutesMax),
+  "efficiency": zod.number().min(createRadiologicalEvidenceRunBodyEfficiencyMin).max(createRadiologicalEvidenceRunBodyEfficiencyMax),
+  "areaCm2": zod.number().min(createRadiologicalEvidenceRunBodyAreaCm2Min).max(createRadiologicalEvidenceRunBodyAreaCm2Max)
+})
+
+export const createRadiologicalEvidenceRunResponseInputGrossCountsMin = 0;
+export const createRadiologicalEvidenceRunResponseInputGrossCountsMax = 1000000000;
+
+export const createRadiologicalEvidenceRunResponseInputBackgroundCountsMin = 0;
+export const createRadiologicalEvidenceRunResponseInputBackgroundCountsMax = 1000000000;
+
+export const createRadiologicalEvidenceRunResponseInputSampleMinutesMin = 0.001;
+export const createRadiologicalEvidenceRunResponseInputSampleMinutesMax = 1000000;
+
+export const createRadiologicalEvidenceRunResponseInputBackgroundMinutesMin = 0.001;
+export const createRadiologicalEvidenceRunResponseInputBackgroundMinutesMax = 1000000;
+
+export const createRadiologicalEvidenceRunResponseInputEfficiencyMin = 0.000001;
+export const createRadiologicalEvidenceRunResponseInputEfficiencyMax = 1;
+
+export const createRadiologicalEvidenceRunResponseInputAreaCm2Min = 0.001;
+export const createRadiologicalEvidenceRunResponseInputAreaCm2Max = 1000000;
+
+
+
+export const CreateRadiologicalEvidenceRunResponse = zod.object({
+  "id": zod.string(),
+  "createdAt": zod.string(),
+  "demonstration": zod.literal(true),
+  "input": zod.object({
+  "grossCounts": zod.int().min(createRadiologicalEvidenceRunResponseInputGrossCountsMin).max(createRadiologicalEvidenceRunResponseInputGrossCountsMax),
+  "backgroundCounts": zod.int().min(createRadiologicalEvidenceRunResponseInputBackgroundCountsMin).max(createRadiologicalEvidenceRunResponseInputBackgroundCountsMax),
+  "sampleMinutes": zod.number().min(createRadiologicalEvidenceRunResponseInputSampleMinutesMin).max(createRadiologicalEvidenceRunResponseInputSampleMinutesMax),
+  "backgroundMinutes": zod.number().min(createRadiologicalEvidenceRunResponseInputBackgroundMinutesMin).max(createRadiologicalEvidenceRunResponseInputBackgroundMinutesMax),
+  "efficiency": zod.number().min(createRadiologicalEvidenceRunResponseInputEfficiencyMin).max(createRadiologicalEvidenceRunResponseInputEfficiencyMax),
+  "areaCm2": zod.number().min(createRadiologicalEvidenceRunResponseInputAreaCm2Min).max(createRadiologicalEvidenceRunResponseInputAreaCm2Max)
+}),
+  "output": zod.object({
+  "grossCpm": zod.number(),
+  "backgroundCpm": zod.number(),
+  "netCpm": zod.number(),
+  "activityDpm": zod.number(),
+  "activityBq": zod.number(),
+  "normalizedDpm100cm2": zod.number()
+}),
+  "steps": zod.array(zod.object({
+  "sequence": zod.int(),
+  "eventType": zod.string(),
+  "summary": zod.string(),
+  "recordedAt": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "auditEventId": zod.int(),
+  "receiptId": zod.int(),
+  "receiptSerial": zod.int()
+})),
+  "digest": zod.string(),
+  "verification": zod.object({
+  "valid": zod.boolean(),
+  "count": zod.int(),
+  "scope": zod.string(),
+  "signatureVerified": zod.literal(false)
+}),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const GetRadiologicalEvidenceRunParams = zod.object({
+  "runId": zod.uuid()
+})
+
+export const getRadiologicalEvidenceRunResponseInputGrossCountsMin = 0;
+export const getRadiologicalEvidenceRunResponseInputGrossCountsMax = 1000000000;
+
+export const getRadiologicalEvidenceRunResponseInputBackgroundCountsMin = 0;
+export const getRadiologicalEvidenceRunResponseInputBackgroundCountsMax = 1000000000;
+
+export const getRadiologicalEvidenceRunResponseInputSampleMinutesMin = 0.001;
+export const getRadiologicalEvidenceRunResponseInputSampleMinutesMax = 1000000;
+
+export const getRadiologicalEvidenceRunResponseInputBackgroundMinutesMin = 0.001;
+export const getRadiologicalEvidenceRunResponseInputBackgroundMinutesMax = 1000000;
+
+export const getRadiologicalEvidenceRunResponseInputEfficiencyMin = 0.000001;
+export const getRadiologicalEvidenceRunResponseInputEfficiencyMax = 1;
+
+export const getRadiologicalEvidenceRunResponseInputAreaCm2Min = 0.001;
+export const getRadiologicalEvidenceRunResponseInputAreaCm2Max = 1000000;
+
+
+
+export const GetRadiologicalEvidenceRunResponse = zod.object({
+  "id": zod.string(),
+  "createdAt": zod.string(),
+  "demonstration": zod.literal(true),
+  "input": zod.object({
+  "grossCounts": zod.int().min(getRadiologicalEvidenceRunResponseInputGrossCountsMin).max(getRadiologicalEvidenceRunResponseInputGrossCountsMax),
+  "backgroundCounts": zod.int().min(getRadiologicalEvidenceRunResponseInputBackgroundCountsMin).max(getRadiologicalEvidenceRunResponseInputBackgroundCountsMax),
+  "sampleMinutes": zod.number().min(getRadiologicalEvidenceRunResponseInputSampleMinutesMin).max(getRadiologicalEvidenceRunResponseInputSampleMinutesMax),
+  "backgroundMinutes": zod.number().min(getRadiologicalEvidenceRunResponseInputBackgroundMinutesMin).max(getRadiologicalEvidenceRunResponseInputBackgroundMinutesMax),
+  "efficiency": zod.number().min(getRadiologicalEvidenceRunResponseInputEfficiencyMin).max(getRadiologicalEvidenceRunResponseInputEfficiencyMax),
+  "areaCm2": zod.number().min(getRadiologicalEvidenceRunResponseInputAreaCm2Min).max(getRadiologicalEvidenceRunResponseInputAreaCm2Max)
+}),
+  "output": zod.object({
+  "grossCpm": zod.number(),
+  "backgroundCpm": zod.number(),
+  "netCpm": zod.number(),
+  "activityDpm": zod.number(),
+  "activityBq": zod.number(),
+  "normalizedDpm100cm2": zod.number()
+}),
+  "steps": zod.array(zod.object({
+  "sequence": zod.int(),
+  "eventType": zod.string(),
+  "summary": zod.string(),
+  "recordedAt": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "previousHash": zod.string(),
+  "hash": zod.string(),
+  "auditEventId": zod.int(),
+  "receiptId": zod.int(),
+  "receiptSerial": zod.int()
+})),
+  "digest": zod.string(),
+  "verification": zod.object({
+  "valid": zod.boolean(),
+  "count": zod.int(),
+  "scope": zod.string(),
+  "signatureVerified": zod.literal(false)
+}),
+  "limitations": zod.array(zod.string())
+})
+
+
 
 
 

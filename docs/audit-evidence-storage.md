@@ -1,3 +1,36 @@
+# Radiological demonstration and API collection
+
+The top-level `/audit-evidence` page now offers **Calculate and record** for a
+synthetic surface-count example. Default inputs yield 200 net cpm, 800 dpm,
+13.333 Bq and 800 dpm/100 cm². These are illustrative calculations, not field
+measurements, MDA results, calibration evidence or release authorization.
+
+`gp_radiological_evidence_runs` retains the inputs, output, five timestamped
+SHA-256-linked steps and exact audit/AUR references. Calculation steps,
+`qs_audit_logs` rows, and `audit_trail_receipts` rows commit in one transaction.
+Owner-bound readback recomputes the run digest and step chain, then checks the
+actual stored audit rows and AUR action hashes. It is a hash-integrity check,
+not a signature or complete global AUR HMAC verification.
+
+API completion collection records route (without query or fragment), method,
+response status, duration and request ID. Verified account operations also get
+an AUR receipt in the same transaction as their audit row. Authenticated identity
+is resolved after the request handler has run. Request bodies and authorization
+headers are not collected. Failures are reported to the request logger rather
+than silently swallowed. Native Mac/Pi files and raw process stdout remain
+outside this scoped collector.
+
+Startup runs additive, idempotent schema initialization for AUR receipts,
+radiological runs, canonical snapshot storage and clock observations. Existing
+records are neither replaced nor backfilled with invented history. A newly
+available source may correctly show zero records until real activity occurs.
+
+Demo sequence: open Audit & Evidence; keep or adjust the six illustrative
+inputs; choose **Calculate and record**; inspect the five steps and actual audit
+IDs/AUR serials; choose **Recheck stored run**; expand Activity/Receipt logs; save
+an archive if a retained export is needed. Reloading preserves the run history.
+The actor-filtered receipt list is not a complete verified global AUR chain.
+
 # Root Audit & Evidence workspace
 
 ## Operator entry and existing destinations
