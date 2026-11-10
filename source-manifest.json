@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "99834b170fe5fae7053af07071cef01c20a55a38",
+  "workspaceCommit": "c64c2ed0b247d03b6ce997f1bae41fc67e2a96a9",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "790cd9861e599fd49592621c0a44cf1ef9a1f072684e62cafc123f0ba5e8c1a3",
+  "inventorySha256": "75453bd29c5d69b2586dab2683d184bf4f630d9d0bcc7740357c04bbca9ba393",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -29999,8 +29999,8 @@
     {
       "path": "artifacts/kojie-tools/src/App.tsx",
       "mode": "100644",
-      "bytes": 63248,
-      "sha256": "dcf89aaf257a47104fda163cbb1889803d50c21a2ac7c00426a647747f03a497"
+      "bytes": 63513,
+      "sha256": "dd7b88dab6f5d59f4575c1f41eee81a08769a2f2e69bbe426e1e5e0594f00d74"
     },
     {
       "path": "artifacts/kojie-tools/src/components/__tests__/MarssimEvidence.test.tsx",
@@ -30075,10 +30075,16 @@
       "sha256": "e637ff5bcdd80b9178b62da176cd93ae948c5a747ad0c10761e3922de9628d41"
     },
     {
+      "path": "artifacts/kojie-tools/src/components/DownloadGate.account.test.tsx",
+      "mode": "100644",
+      "bytes": 3043,
+      "sha256": "25b99907a483ec7bc7776bc6f3412e7a4575ee1fb5813a233c2360c010054cdd"
+    },
+    {
       "path": "artifacts/kojie-tools/src/components/DownloadGate.tsx",
       "mode": "100644",
-      "bytes": 12107,
-      "sha256": "4a28390e58b16c35dbac2c80de1a5d9bfea33013192b9b3900e2b36512c4a8f8"
+      "bytes": 13068,
+      "sha256": "79db7349b83b89b132da76d9c16a1aed04805a238516c4bacf87979b4d842095"
     },
     {
       "path": "artifacts/kojie-tools/src/components/EnclaveShared.tsx",
@@ -30751,6 +30757,12 @@
       "mode": "100644",
       "bytes": 2268,
       "sha256": "bc8e0c6a41db3805916935e91ae00fd9c6ea64f72a894a56aa48b50d16cd6c5a"
+    },
+    {
+      "path": "artifacts/kojie-tools/src/lib/hostedAccountContext.ts",
+      "mode": "100644",
+      "bytes": 247,
+      "sha256": "a8a76837e1f405133f6894583540e99135cf36b88fc215c9007ba987013edbca"
     },
     {
       "path": "artifacts/kojie-tools/src/lib/i18n.ts",
@@ -32155,6 +32167,12 @@
       "mode": "100644",
       "bytes": 1421,
       "sha256": "16e684c1d9a058ab1b43b0b3cb66155677d66e2b07f6c00fc01b34275d12f32d"
+    },
+    {
+      "path": "artifacts/kojie-tools/src/pages/__tests__/NuclearSuite.smoke.test.tsx",
+      "mode": "100644",
+      "bytes": 4136,
+      "sha256": "8650136bea1572aeccee380e0ef70ee62a4c7c1f2520d6cec5bc48700e16fd6c"
     },
     {
       "path": "artifacts/kojie-tools/src/pages/__tests__/NucleusAuditEngine.smoke.test.tsx",
@@ -34373,8 +34391,8 @@
     {
       "path": "artifacts/kojie-tools/src/pages/NuclearSuite.tsx",
       "mode": "100644",
-      "bytes": 16172,
-      "sha256": "9ea95e3b6417eb33dd4a1a5c53a085b4162af9b8973a3b519e3eae6f9c5b02e1"
+      "bytes": 17725,
+      "sha256": "940822028618bc968f78cc99dcb6816116a46ef7fe81d96d6f31cbedd7dffe49"
     },
     {
       "path": "artifacts/kojie-tools/src/pages/NucleusAuditEngine.tsx",
