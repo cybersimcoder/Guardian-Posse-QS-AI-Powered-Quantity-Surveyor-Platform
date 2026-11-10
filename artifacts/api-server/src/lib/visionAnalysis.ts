@@ -1,15 +1,15 @@
 /**
  * Vision Analysis Engine — Guardian Posse Four-Agent Consensus
  *
- * Each agent uses a genuinely different model family:
+ * Four roles use the following providers; fallback roles may share a family:
  *   SecuritySentinel  → xAI Grok Vision (grok-2-vision-1212)  [fallback: GPT-5]
  *   AiOracle          → OpenAI GPT-5 Vision
  *   DataWizard        → Google Gemini 2.5 Flash Vision
  *   ComplianceChief   → Anthropic Claude Sonnet Vision
  *
- * All four providers run in parallel. If any provider is unavailable its agent
+ * All four roles run in parallel. If any provider is unavailable its agent
  * is marked [offline] and excluded from the consensus calculation (minimum 2
- * online agents required for a valid consensus).
+ * online agents from at least two provider families required for consensus).
  *
  * Consensus mathematics (per Guardian Posse meta-prompt):
  *   value           = median of online agent values
@@ -48,13 +48,11 @@ function getOpenaiTimeoutMs(): number {
   return openaiEndpoint.isLocal ? resolveLocalTimeoutMs(120_000) : TIMEOUT_MS;
 }
 
-// ── Nuclear/KUMC context injected into every agent prompt ─────────────────────
+// ── Default evidence boundary for agent prompts ──────────────────────────────
 const NUCLEAR_CONTEXT = `
-You are analysing a photograph from Smith-East Lab (SEL), a nuclear research facility at KUMC,
-3901 Rainbow Blvd, Kansas City KS. The building is 32,600 sq ft across 4 levels.
-Radiological decommissioning is underway. Primary isotopes: C-14 (DCGL_W 5,000 dpm/100 cm²)
-and H-3 (DCGL_W 15,000 dpm/100 cm², LSC only). All measurements and observations must align
-with MARSSIM (NUREG-1575) and 10 CFR 20 Subpart E.
+Analyse only the supplied photograph and explicitly supplied project context.
+Do not invent a facility, calibration, scale reference, isotope, regulatory limit,
+or compliance determination. Estimates are advisory and require human review.
 `.trim();
 
 // ── Shared result shape all agents must return as JSON ────────────────────────
@@ -131,7 +129,7 @@ async function callOpenAIAgent(
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify(normalizeOpenAIChatBody({
         model,
-        max_tokens: 1024,
+        max_tokens: 8192,
         messages: [
           { role: "system", content: systemPrompt },
           {
@@ -173,16 +171,28 @@ async function callGeminiAgent(
   try {
     const { data, mimeType } = await toBase64DataUrl(imageUrl);
 
-    const endpoint = `${GEMINI_BASE}/v1beta/models/gemini-2.5-flash:generateContent`;
+    // The managed base already selects the API version (SDK apiVersion: "").
+    const endpoint = `${GEMINI_BASE.replace(/\/+$/, "")}/models/gemini-2.5-flash:generateContent`;
     const body = {
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: [{
+        role: "user",
         parts: [
           { inlineData: { mimeType, data } },
           { text: "Analyse this image and return your JSON result now." },
         ],
       }],
-      generationConfig: { maxOutputTokens: 1024, temperature: 0.2 },
+      generationConfig: {
+        maxOutputTokens: 8192, temperature: 0.2, responseMimeType: "application/json",
+        responseSchema: {
+          type: "OBJECT",
+          properties: {
+            value: { type: "NUMBER" }, confidence: { type: "NUMBER" },
+            reasoning: { type: "STRING" }, flags: { type: "ARRAY", items: { type: "STRING" } },
+          },
+          required: ["value", "confidence", "reasoning", "flags"],
+        },
+      },
     };
 
     const res = await fetch(endpoint, {
@@ -232,7 +242,7 @@ async function callClaudeAgent(
       },
       body: JSON.stringify({
         model: "claude-sonnet-4-6",
-        max_tokens: 1024,
+        max_tokens: 8192,
         system: systemPrompt,
         messages: [{
           role: "user",
@@ -282,14 +292,17 @@ function parseAgentJson(agentName: string, raw: string): AgentRaw | null {
 
     // Coerce string numbers ("47" → 47) for robustness
     if (typeof parsed.value === "string") {
-      parsed.value = parseFloat(parsed.value as unknown as string);
+      const numeric = (parsed.value as unknown as string).trim();
+      parsed.value = numeric ? Number(numeric) : NaN;
     }
-    if (typeof parsed.value !== "number" || isNaN(parsed.value)) {
+    if (typeof parsed.value !== "number" || !Number.isFinite(parsed.value) || parsed.value < 0) {
       console.warn(`[VisionEngine] ${agentName}: no numeric value in response`);
       return null;
     }
-    parsed.confidence = Math.min(1, Math.max(0, Number(parsed.confidence) || 0.75));
-    parsed.flags      = Array.isArray(parsed.flags) ? parsed.flags : [];
+    const confidence = Number(parsed.confidence);
+    if (parsed.confidence == null || !Number.isFinite(confidence) || confidence < 0 || confidence > 1) return null;
+    parsed.confidence = confidence;
+    parsed.flags      = Array.isArray(parsed.flags) ? parsed.flags.filter(flag => typeof flag === "string") : [];
     parsed.reasoning  = String(parsed.reasoning ?? "").slice(0, 200);
     return parsed;
   } catch (err) {
@@ -371,6 +384,14 @@ export interface TriadConsensus {
   sovereign144Hash: string;
 }
 
+export class VisionConsensusUnavailable extends Error {
+  readonly code = "VISION_QUORUM_UNAVAILABLE";
+  constructor(readonly agents: AgentResult[]) {
+    super("At least two responding provider families are required. No measurement was created.");
+    this.name = "VisionConsensusUnavailable";
+  }
+}
+
 // ── Main entry point ──────────────────────────────────────────────────────────
 export async function analyzeImageWithTriad(
   imageUrl:    string,
@@ -382,7 +403,7 @@ export async function analyzeImageWithTriad(
   const useXai  = Boolean(XAI_KEY);
   const prompts = buildSystemPrompts(targetItem, category, isPanorama, facilityCtx);
 
-  // ── Fire all four agents in parallel across four different providers ────────
+  // ── Fire all four roles in parallel; count responding families separately ──
   const [rawSS, rawAO, rawDW, rawCC] = await Promise.all([
     // SecuritySentinel: Grok Vision or GPT-5 fallback
     callOpenAIAgent(
@@ -412,10 +433,10 @@ export async function analyzeImageWithTriad(
 
   // ── Build result objects ──────────────────────────────────────────────────
   const agentDefs = [
-    { name: "SecuritySentinel", label: useXai ? "Grok-2 Vision"        : "GPT-5 (SecuritySentinel)", raw: rawSS },
-    { name: "AiOracle",         label: "GPT-5 Vision",                                                raw: rawAO },
-    { name: "DataWizard",       label: "Gemini 2.5 Flash Vision",                                      raw: rawDW },
-    { name: "ComplianceChief",  label: "Claude Sonnet Vision",                                         raw: rawCC },
+    { name: "SecuritySentinel", provider: useXai ? "xai" : "openai-compatible", label: useXai ? "Grok-2 Vision" : `${OPENAI_MODEL} (SecuritySentinel)`, raw: rawSS },
+    { name: "AiOracle", provider: "openai-compatible", label: OPENAI_MODEL, raw: rawAO },
+    { name: "DataWizard", provider: "google", label: "Gemini 2.5 Flash Vision", raw: rawDW },
+    { name: "ComplianceChief", provider: "anthropic", label: "Claude Sonnet Vision", raw: rawCC },
   ];
 
   const agentResults: AgentResult[] = agentDefs.map(({ name, label, raw }) => {
@@ -442,23 +463,8 @@ export async function analyzeImageWithTriad(
   // ── Consensus: use only online agents (value ≥ 0); need at least 2 ────────
   const online = agentResults.filter(r => r.value >= 0);
 
-  if (online.length < 2) {
-    // Edge case: too few agents responded — pad with the best available
-    console.warn("[VisionEngine] Fewer than 2 agents online — consensus may be unreliable");
-    const available = agentResults.filter(r => r.value >= 0);
-    if (available.length === 1) online.push({ ...available[0] });
-    if (online.length === 0) {
-      // Complete failure — return a zeroed result rather than throwing
-      return {
-        value: 0, unit: "each", confidence: 0,
-        mean: 0, median: 0, stdDev: 0,
-        agreementLevel: "DISPUTED",
-        agents: agentResults,
-        flags: ["All agents offline — no consensus possible"],
-        sovereign144Hash: "S144-VIS-OFFLINE",
-      };
-    }
-  }
+  const providerFamilies = new Set(agentDefs.filter(agent => agent.raw).map(agent => agent.provider));
+  if (online.length < 2 || providerFamilies.size < 2) throw new VisionConsensusUnavailable(agentResults);
 
   // ── Triad mathematics ─────────────────────────────────────────────────────
   const values  = online.map(r => r.value).sort((a, b) => a - b);
@@ -469,7 +475,8 @@ export async function analyzeImageWithTriad(
   const variance = values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length;
   const stdDev   = Math.sqrt(variance);
   const avgConf  = online.reduce((s, r) => s + r.confidence, 0) / online.length;
-  const maxDev   = median > 0 ? (Math.max(...values) - Math.min(...values)) / median : 0;
+  const spread = Math.max(...values) - Math.min(...values);
+  const maxDev = median > 0 ? spread / median : spread === 0 ? 0 : Infinity;
 
   const agreementLevel: TriadConsensus["agreementLevel"] =
     maxDev <= 0.02 ? "UNANIMOUS"
