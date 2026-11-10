@@ -6,6 +6,7 @@ import { webcrypto } from "node:crypto";
 import { Blob as NodeBlob } from "node:buffer";
 import AirMonitoringPage from "../air-monitoring";
 import { AIR_HEADERS } from "@/lib/air-monitoring";
+import { parseIcamRows } from "@/lib/icam-workbook";
 
 vi.mock("recharts", () => ({
   ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -133,5 +134,41 @@ describe("air-monitoring sandbox operator flow", () => {
     expect(evidence.review).toMatchObject({ status: "local-acknowledgement", approved: false, identityVerified: false });
     expect(evidence.source.provenance).toBe("imported");
     expect(evidence.config.projectName).toBe('<script>alert("x")</script>');
+  });
+  it("previews raw Excel and requires explicit channel/location choices before admitting samples", async () => {
+    const parsed = parseIcamRows([
+      ["Time/Date", "Entry Type", "Settings", "Units", "CT Alpha Reading", "CT Alpha Std. Dev.",
+        "LT Alpha Reading", "LT Alpha Std. Dev.", "CT Beta Reading", "CT Beta Std. Dev."],
+      ["00:00:00 Nov 02 2026", "Measurement", null, "DACh", -0.02, 0.001, -0.03, 0.002, 0.0001, 0.00001],
+      ["00:01:00 Nov 02 2026", "FAULT: High/Low Air Flow"],
+      [120, "Serial Number", 118], [157, "Archive Interval s", 60],
+    ], "raw trial");
+    vi.stubGlobal("Worker", class {
+      onmessage: ((event: unknown) => void) | null = null;
+      onerror: (() => void) | null = null;
+      terminate() {}
+      postMessage() { queueMicrotask(() => this.onmessage?.({ data: { ok: true, workbook: parsed } })); }
+    });
+    await ready();
+    const file = { name: "raw-trial.xlsx", size: 10, arrayBuffer: async () => new TextEncoder().encode("trial-data").buffer };
+    fireEvent.change(screen.getByTestId("icam-xlsx-file"), { target: { files: [file] } });
+    await waitFor(() => expect(screen.getByTestId("icam-workbook-preview").textContent).toContain("instrument serial 118"));
+    expect(screen.queryByTestId("panel-source")).toBeNull();
+    expect(screen.getByTestId("icam-apply")).toBeDisabled();
+    fireEvent.change(screen.getByTestId("icam-alpha-field"), { target: { value: "ltAlpha" } });
+    fireEvent.change(screen.getByTestId("icam-location"), { target: { value: "Operator test north" } });
+    fireEvent.click(screen.getByTestId("icam-attestation"));
+    fireEvent.click(screen.getByTestId("icam-apply"));
+    expect(screen.getByTestId("panel-source").textContent).toContain("raw-trial.xlsx");
+    expect(screen.getByTestId("select-method")).toHaveValue("sample");
+    expect(screen.getByTestId("select-timezone")).toBeDisabled();
+    expect(screen.getByTestId("list-observations").textContent).toContain("LT Alpha Reading");
+    expect(screen.getByTestId("raw-icam-events").textContent).toContain("FAULT: High/Low Air Flow");
+    fireEvent.click(screen.getByTestId("row-daily-2026-11-02-Operator test north"));
+    expect(screen.getByTestId("panel-drilldown").textContent).toContain("unreviewed");
+    expect(screen.getByTestId("panel-drilldown").textContent).toContain("Unknown");
+    fireEvent.change(screen.getByTestId("icam-location"), { target: { value: "Changed assignment" } });
+    expect(screen.getByTestId("icam-attestation")).not.toBeChecked();
+    expect(screen.getByTestId("icam-apply")).toBeDisabled();
   });
 });

@@ -6,11 +6,17 @@ import {
   type AirConfig, type AirReading, type AirSummary,
 } from "@/lib/air-monitoring";
 import SiteMeta from "@/components/SiteMeta";
+import IcamWorkbookIntake, { type IcamApplied } from "@/components/IcamWorkbookIntake";
 
 const CONFIG_KEY = "gp-air-sandbox-config";
 const ZONES = ["America/New_York", "America/Chicago", "UTC"];
 const ALPHA = "#61A9BD", BETA = "#CED14E";
-type Source = { name: string; provenance: "synthetic" | "imported"; sha256: string; bytes: number; text: string } | null;
+type Source = { name: string; provenance: "synthetic" | "imported"; sha256: string; bytes: number } | null;
+type RawContext = {
+  serial: string; sheet: string; alphaField: string; betaField: string; assignment: IcamApplied["assignment"];
+  clockBasis: string; parsedSamples: number; selectedSamples: number; configurationRows: number;
+  events: IcamApplied["workbook"]["events"];
+};
 
 const sci = (v: number | null | undefined) => (v === null || v === undefined || !Number.isFinite(v) ? "—" : v.toExponential(3));
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
@@ -82,6 +88,8 @@ export default function AirMonitoringPage() {
   const [refText, setRefText] = useState(config.referenceLimit === null ? "" : String(config.referenceLimit));
   const [source, setSource] = useState<Source>(null);
   const [readings, setReadings] = useState<AirReading[]>([]);
+  const [rawContext, setRawContext] = useState<RawContext | null>(null);
+  const [rawEpoch, setRawEpoch] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [channels, setChannels] = useState({ alpha: true, beta: true });
@@ -98,14 +106,14 @@ export default function AirMonitoringPage() {
 
   const ingest = async (name: string, provenance: "synthetic" | "imported", bytes: ArrayBuffer, sequence = ++intakeSequence.current) => {
     if (sequence !== intakeSequence.current) return;
-    setBusy(true); setError(null); setDrill(null); setAck(null); setReadings([]); setSource(null);
+    setBusy(true); setError(null); setDrill(null); setAck(null); setReadings([]); setSource(null); setRawContext(null); setRawEpoch(v => v + 1);
     try {
       if (bytes.byteLength > 5_000_000) throw new Error("Sandbox intake limit is 5 MB.");
       const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
       const hash = await sha256(bytes);
       const rows = parseAirCsv(text);
       if (sequence !== intakeSequence.current) return;
-      setReadings(rows); setSource({ name, provenance, sha256: hash, bytes: bytes.byteLength, text });
+      setReadings(rows); setSource({ name, provenance, sha256: hash, bytes: bytes.byteLength });
     } catch (e) {
       if (sequence !== intakeSequence.current) return;
       setReadings([]); setSource(null); setError(e instanceof Error ? e.message : "Could not read file.");
@@ -117,7 +125,7 @@ export default function AirMonitoringPage() {
   const onFile = async (f: File | undefined) => {
     if (!f) return;
     const sequence = ++intakeSequence.current;
-    setBusy(true); setAck(null); setDrill(null); setReadings([]); setSource(null); setError(null);
+    setBusy(true); setAck(null); setDrill(null); setReadings([]); setSource(null); setError(null); setRawContext(null); setRawEpoch(v => v + 1);
     try {
       if (f.size > 5_000_000) throw new Error("Sandbox intake limit is 5 MB.");
       await ingest(f.name, "imported", await f.arrayBuffer(), sequence);
@@ -129,7 +137,22 @@ export default function AirMonitoringPage() {
     }
   };
 
-  const fingerprint = JSON.stringify([config, source?.sha256 ?? null]);
+  const fingerprint = JSON.stringify([config, source?.sha256 ?? null, rawContext?.assignment ?? null]);
+  const startRawImport = () => {
+    intakeSequence.current++; setBusy(false); setReadings([]); setSource(null); setRawContext(null); setAck(null); setDrill(null); setError(null);
+  };
+  const applyRaw = ({ workbook, assignment, readings: rows }: IcamApplied) => {
+    startRawImport();
+    setReadings(rows);
+    setSource({ name: workbook.filename, provenance: "imported", sha256: workbook.sha256, bytes: workbook.bytes });
+    setRawContext({
+      serial: workbook.serial, sheet: workbook.sheet, alphaField: assignment.alphaField === "ctAlpha" ? "CT Alpha Reading" : "LT Alpha Reading",
+      betaField: "CT Beta Reading", assignment, clockBasis: "Eastern (operator-confirmed); instrument dates as recorded; DST convention and UTC offsets unverified; no UTC conversion",
+      parsedSamples: workbook.samples.length, selectedSamples: rows.length, configurationRows: workbook.configurationRows,
+      events: workbook.events,
+    });
+    setConfig(c => ({ ...c, method: "sample", startDate: assignment.startDate, endDate: assignment.endDate }));
+  };
   const updateConfig = (patch: Partial<AirConfig>) => { setConfig(c => ({ ...c, ...patch })); setAck(null); setDrill(null); };
 
   const { daily, summaryError } = useMemo(() => {
@@ -158,6 +181,11 @@ export default function AirMonitoringPage() {
 
   const observations = useMemo(() => {
     const o: { level: "warn" | "info"; text: string }[] = [];
+    if (rawContext) {
+      o.push({ level: "warn", text: `Raw iCAM serial ${rawContext.serial}: ${rawContext.alphaField} and CT Beta Reading. Instrument-clock daily sample means are trial calculations; original chart equivalence is unconfirmed.` });
+      o.push({ level: "warn", text: `${rawContext.events.filter(e => e.date >= config.startDate && e.date <= config.endDate).length} operational events in report dates; quality effects need review. No alarm, fault or calibration result automatically excludes nearby measurements.` });
+      o.push({ level: "info", text: "Duration and coverage are unknown for point samples. Logging cadence is not measurement duration." });
+    }
     const absent = roster.filter(r => !r.rows.length).map(r => r.id);
     if (absent.length) o.push({ level: "warn", text: `${absent.length} of 13 monitors absent from source: ${absent.join(", ")}.` });
     for (const r of roster) if (r.segs.length > 1) o.push({ level: "warn", text: `${r.id} relocated ${r.segs.length - 1} time(s): ${r.segs.map(s => s.location).join(" to ")}. Each location is summarized separately.` });
@@ -174,7 +202,7 @@ export default function AirMonitoringPage() {
     const above = daily.filter(d => d.flags.some(f => f.startsWith("Above"))).length; if (above) o.push({ level: "warn", text: `${above} daily mean(s) exceed the configured unapproved reference; review required, not a compliance finding.` });
     if (!o.length && readings.length) o.push({ level: "info", text: "No rule-based observations for this selection." });
     return o;
-  }, [roster, locations, daily, dates, readings.length]);
+  }, [roster, locations, daily, dates, readings.length, rawContext, config.startDate, config.endDate]);
 
   const ackValid = ack !== null && ack === fingerprint;
   const reviewState = ackValid ? { status: "local-acknowledgement", note, approved: false, identityVerified: false } : { status: "none", approved: false, identityVerified: false };
@@ -188,17 +216,18 @@ export default function AirMonitoringPage() {
     download(`air-chart-${stamp()}.svg`, buildSvg({
       dates, series, ref: config.referenceLimit, title: `${config.projectName} - ${activeLoc || "no location"}`,
       meta: [`Source: ${source?.name ?? "none"} (${source?.provenance ?? "n/a"}) SHA-256 ${source?.sha256 ?? "n/a"}`,
-        `Period ${config.startDate} to ${config.endDate} ${config.timeZone}; method: ${config.method}-weighted; gaps are missing days, not zero.`,
+        `Period ${config.startDate} to ${config.endDate} ${rawContext ? "Eastern instrument clock as recorded; DST/UTC offsets unverified" : config.timeZone}; method: ${config.method}-weighted; gaps are missing days, not zero.`,
+        ...(rawContext ? [`Source serial ${rawContext.serial}; ${rawContext.alphaField}; ${rawContext.betaField}; location assignment is operator-entered and unverified.`] : []),
         `Project context label: ${projectLabel ?? "none"} - Review: ${reviewState.status} (not approval) - Generated ${new Date().toISOString()}`,
-        "Pending: raw iCAM adapter, approved averaging basis, calibration, site limits, independent review, durable storage."],
+        "Pending: original chart equivalence, approved averaging basis, clock timezone, calibration, site limits, independent review, durable storage."],
     }), "image/svg+xml");
   };
   const exportJson = () => download(`air-evidence-${stamp()}.json`, JSON.stringify({
     kind: "guardian-posse-air-monitoring-sandbox-evidence", status: "SANDBOX DRAFT - UNAPPROVED", signature: null, release: null,
     generatedAt: new Date().toISOString(), projectContextLabel: projectLabel,
     source: source && { filename: source.name, provenance: source.provenance, sha256: source.sha256, bytes: source.bytes, rows: readings.length, retained: false },
-    config, daily, period, observations, review: reviewState,
-    pending: ["Proprietary raw iCAM adapter", "Approved averaging basis", "Calibration", "Site limits", "Independent review", "Project durable storage"],
+    config, rawImport: rawContext, daily, period, observations, review: reviewState,
+    pending: ["Original chart equivalence", "Approved averaging basis", "Instrument clock DST convention and UTC offsets", "Calibration", "Site limits", "Independent review", "Project durable storage"],
   }, null, 2), "application/json");
 
   const card = "min-w-0 rounded-lg border border-[#16324a] bg-[#071827]/80 p-4";
@@ -224,8 +253,10 @@ export default function AirMonitoringPage() {
 
         <div className="flex gap-3 rounded-lg border border-[#F2A900]/40 bg-[#F2A900]/5 p-3 text-sm">
           <ShieldAlert className="h-5 w-5 shrink-0 text-[#F2A900]" />
-          <p>Not production custody or device integration. Pending: proprietary raw iCAM file adapter, approved averaging basis, calibration, site limits, independent review, and project durable storage. Readings and files are never uploaded or saved; only configuration persists for this browser session.</p>
+          <p>Not production custody or device integration. Raw iCAM Excel preview is available. Original-chart equivalence, approved averaging basis, clock timezone, calibration, site limits, independent review, and project durable storage remain pending. Readings and files are never uploaded or saved; only configuration persists for this browser session.</p>
         </div>
+
+        <IcamWorkbookIntake key={rawEpoch} onApply={applyRaw} onStart={startRawImport} />
 
         <section className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
           <div className={card}>
@@ -234,7 +265,7 @@ export default function AirMonitoringPage() {
               <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" id="air-file" data-testid="input-file" onChange={e => onFile(e.target.files?.[0])} />
               <button className={btn} disabled={busy} onClick={() => fileRef.current?.click()} data-testid="button-upload"><FileUp className="h-4 w-4" /> Upload normalized CSV</button>
               <button className={btn} disabled={busy} onClick={loadSynthetic} data-testid="button-synthetic"><RotateCcw className="h-4 w-4" /> Reset to synthetic fixture</button>
-              <button className={btn} onClick={() => { intakeSequence.current++; setBusy(false); setReadings([]); setSource(null); setError(null); setDrill(null); setAck(null); }} data-testid="button-clear"><Trash2 className="h-4 w-4" /> Clear</button>
+              <button className={btn} onClick={() => { startRawImport(); setRawEpoch(v => v + 1); }} data-testid="button-clear"><Trash2 className="h-4 w-4" /> Clear</button>
               <button className={btn} onClick={() => download("icam-normalized-template.csv", `${AIR_HEADERS}\r\nICAM-01,Training north perimeter,2026-11-02T00:00:00-05:00,60,0.012,0.04,DAC-h,valid\r\n`, "text/csv")} data-testid="button-template"><Download className="h-4 w-4" /> CSV template</button>
             </div>
             <p className="mt-2 break-words text-xs text-slate-400">Header: <code className="break-all font-mono">{AIR_HEADERS}</code> · max 5 MB, 50,000 rows · unit DAC-h only</p>
@@ -253,8 +284,8 @@ export default function AirMonitoringPage() {
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Configuration</h2>
             <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
               <label className="col-span-2">Project name<input maxLength={160} className={inp} value={config.projectName} onChange={e => updateConfig({ projectName: e.target.value })} data-testid="input-project-name" /></label>
-              <label>Time zone<select className={inp} value={config.timeZone} onChange={e => updateConfig({ timeZone: e.target.value })} data-testid="select-timezone">{ZONES.map(z => <option key={z}>{z}</option>)}</select></label>
-              <label>Averaging<select className={inp} value={config.method} onChange={e => updateConfig({ method: e.target.value as AirConfig["method"] })} data-testid="select-method"><option value="duration">Duration-weighted</option><option value="sample">Equal per sample</option></select></label>
+              <label>{rawContext ? "Raw clock: Eastern, as recorded" : "Time zone"}<select disabled={!!rawContext} className={inp} value={rawContext ? "America/New_York" : config.timeZone} onChange={e => updateConfig({ timeZone: e.target.value })} data-testid="select-timezone">{ZONES.map(z => <option key={z}>{z}</option>)}</select></label>
+              <label>Averaging<select disabled={!!rawContext} className={inp} value={config.method} onChange={e => updateConfig({ method: e.target.value as AirConfig["method"] })} data-testid="select-method"><option value="duration">Duration-weighted</option><option value="sample">Equal per sample</option></select></label>
               <label>Start date<input type="date" className={inp} value={config.startDate} onChange={e => updateConfig({ startDate: e.target.value })} data-testid="input-start" /></label>
               <label>End date<input type="date" className={inp} value={config.endDate} onChange={e => updateConfig({ endDate: e.target.value })} data-testid="input-end" /></label>
               <label className="col-span-2">Unapproved reference (DAC-h, optional — not a regulatory limit)
@@ -323,20 +354,21 @@ export default function AirMonitoringPage() {
         <section className="grid items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
           <div className={card}>
             <div className="flex items-center justify-between"><h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Daily summaries</h2>
-              <button className={btn} disabled={!daily.length || !source || busy || !!summaryError} onClick={() => download(`air-daily-${stamp()}.csv`, exportAirCsv(daily, { config, sha256: source!.sha256, provenance: source!.provenance }), "text/csv")} data-testid="button-export-csv"><Download className="h-4 w-4" /> Daily CSV</button></div>
+              <button className={btn} disabled={!daily.length || !source || busy || !!summaryError} onClick={() => download(`air-daily-${stamp()}.csv`, exportAirCsv(daily, { config, sha256: source!.sha256, provenance: source!.provenance, rawBasis: rawContext ?? undefined }), "text/csv")} data-testid="button-export-csv"><Download className="h-4 w-4" /> Daily CSV</button></div>
             <div className="mt-3 max-h-96 overflow-auto">
               <table className="w-full min-w-[700px] text-xs" data-testid="table-daily">
-                <thead className="sticky top-0"><tr><th className="p-2 text-left">Date</th><th className="p-2 text-left">Location</th><th className="p-2 text-right">Alpha</th><th className="p-2 text-right">Beta</th><th className="p-2 text-right">Valid</th><th className="p-2 text-right">Mon-min</th><th className="p-2 text-left">Flags</th></tr></thead>
+                <thead className="sticky top-0"><tr><th className="p-2 text-left">Date</th><th className="p-2 text-left">Location</th><th className="p-2 text-right">Alpha</th><th className="p-2 text-right">Beta</th><th className="p-2 text-right">Included</th><th className="p-2 text-right">Mon-min</th><th className="p-2 text-left">Flags</th></tr></thead>
                 <tbody>{daily.map(d => (
                   <tr key={d.date + d.location} tabIndex={0} aria-label={`Inspect ${d.date} ${d.location}`} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setDrill(d); } }} onClick={() => setDrill(d)} className="cursor-pointer focus-visible:outline focus-visible:outline-cyan-300" data-testid={`row-daily-${d.date}-${d.location}`}>
                     <td className="p-2 font-mono">{d.date}</td><td className="p-2">{d.location}</td>
                     <td className="p-2 text-right font-mono">{sci(d.alpha)}</td><td className="p-2 text-right font-mono">{sci(d.beta)}</td>
-                    <td className="p-2 text-right font-mono">{d.samples}{d.excluded ? ` (-${d.excluded})` : ""}</td><td className="p-2 text-right font-mono">{d.minutes.toFixed(0)}</td>
+                    <td className="p-2 text-right font-mono">{d.samples}{d.excluded ? ` (-${d.excluded})` : ""}</td><td className="p-2 text-right font-mono">{rawContext ? "Unknown" : d.minutes.toFixed(0)}</td>
                     <td className="p-2 text-[#F2A900]">{d.flags.join("; ")}</td></tr>))}
                   {!daily.length && <tr><td colSpan={7} className="p-4 text-slate-500">No summaries. Load a source and check the date range.</td></tr>}</tbody>
               </table>
             </div>
-            <p className="mt-2 text-xs text-slate-500">Formula: daily mean = Σ(value × w) / Σw over valid rows in the site-calendar day ({config.timeZone}); w = {config.method === "duration" ? "interval minutes inside the day" : "1 per row"}. Monitor-minutes show valid duration, not a coverage percentage. Click a row to inspect source rows.</p>
+            <p className="mt-2 text-xs text-slate-400">Formula: daily mean = Σ(value × w) / Σw over included rows in the {rawContext ? "Eastern instrument-clock day as recorded (DST/UTC offsets unverified)" : `site-calendar day (${config.timeZone})`}; w = {config.method === "duration" ? "interval minutes inside the day" : "1 per present channel sample"}.
+              {rawContext ? " Point-sample duration and coverage are not inferred; location and channel assignment remain trial inputs." : " Monitor-minutes show valid duration, not a coverage percentage."} Click a row to inspect source rows.</p>
           </div>
           <div className="space-y-4">
             <div className={card}>
@@ -362,10 +394,20 @@ export default function AirMonitoringPage() {
             <div className="flex items-center justify-between"><h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Source rows · {drill.date} · {drill.location}</h2><button className={btn} onClick={() => setDrill(null)} data-testid="button-close-drill">Close</button></div>
             <div className="mt-2 max-h-72 overflow-auto"><table className="w-full text-xs">
               <thead><tr><th className="p-2 text-left">Row</th><th className="p-2 text-left">Monitor</th><th className="p-2 text-left">Timestamp</th><th className="p-2 text-right">Min</th><th className="p-2 text-right">Alpha</th><th className="p-2 text-right">Beta</th><th className="p-2 text-left">Quality</th></tr></thead>
-              <tbody>{readings.filter(r => drill.sourceRows.includes(r.sourceRow)).map(r => <tr key={r.sourceRow}><td className="p-2 font-mono">{r.sourceRow}</td><td className="p-2 font-mono">{r.monitorId}</td><td className="p-2 font-mono">{r.timestamp}</td><td className="p-2 text-right font-mono">{r.durationMinutes}</td><td className="p-2 text-right font-mono">{sci(r.alpha)}</td><td className="p-2 text-right font-mono">{sci(r.beta)}</td><td className={`p-2 ${r.quality === "excluded" ? "text-red-300" : ""}`}>{r.quality}</td></tr>)}</tbody>
+              <tbody>{readings.filter(r => drill.sourceRows.includes(r.sourceRow)).map(r => <tr key={r.sourceRow}><td className="p-2 font-mono">{r.sourceRow}</td><td className="p-2 font-mono">{r.monitorId}</td><td className="p-2 font-mono">{r.timestamp}</td><td className="p-2 text-right font-mono">{r.sampleDate ? "Unknown" : r.durationMinutes}</td><td className="p-2 text-right font-mono">{sci(r.alpha)}</td><td className="p-2 text-right font-mono">{sci(r.beta)}</td><td className={`p-2 ${r.quality === "excluded" ? "text-red-300" : ""}`}>{r.quality}</td></tr>)}</tbody>
             </table></div>
           </section>
         )}
+
+        {rawContext && <section className={card} data-testid="raw-icam-events">
+          <h2 className="font-semibold text-cyan-200">Instrument event review — separate from measurement averages</h2>
+          <p className="mt-2 text-sm text-slate-300">Showing up to 200 events in the report dates. These event names do not establish calibration validity or automatically classify nearby readings. The JSON package retains all timestamped event references from this workbook, including dates outside this report.</p>
+          <div className="mt-3 max-h-64 overflow-auto"><table className="w-full min-w-[500px] text-xs">
+            <thead><tr><th className="p-2 text-left">Worksheet row</th><th className="p-2 text-left">Instrument clock</th><th className="p-2 text-left">Event</th></tr></thead>
+            <tbody>{rawContext.events.filter(e => e.date >= config.startDate && e.date <= config.endDate).slice(0, 200).map(e =>
+              <tr key={e.sourceRow}><td className="p-2">{e.sourceRow}</td><td className="p-2">{e.timestamp}</td><td className="p-2">{e.type}</td></tr>)}</tbody>
+          </table></div>
+        </section>}
 
         <section className={card}>
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Local review note and evidence package</h2>

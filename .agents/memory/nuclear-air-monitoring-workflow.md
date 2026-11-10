@@ -8,3 +8,9 @@ The user operates 13 remote air monitors collecting continuously, 24 hours a day
 **Why:** The user described this operational process and customer direction explicitly, before providing raw instrument exports.
 
 **How to apply:** Keep instrument deployment/location history and calculation provenance visible. Do not assume every monitor is downloaded weekly or that a chart image supplies raw observations. Raw vendor semantics, the approved averaging method, calibration, reference limits and release authority require separate evidence; no default method should silently become the customer's approved reporting basis.
+
+The operator confirmed the instrument clock uses Eastern time. This does not establish whether the instruments apply daylight-saving changes or remain on fixed standard time.
+
+**Why:** The user explicitly supplied “Eastern” when asked about the raw export clock, but did not confirm an alpha reporting field or monitoring locations.
+
+**How to apply:** Label raw dates as Eastern instrument-clock dates as recorded; do not silently infer UTC offsets, DST corrections, CT-versus-LT reporting choices, or instrument-to-location assignments.

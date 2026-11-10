@@ -5,7 +5,9 @@
 export type AirReading = {
   sourceRow: number; monitorId: string; location: string; timestamp: string;
   durationMinutes: number; alpha: number | null; beta: number | null;
-  unit: "DAC-h"; quality: "valid" | "excluded";
+  unit: "DAC-h"; quality: "valid" | "excluded" | "unreviewed";
+  /** Raw iCAM point sample: wall-clock date, no inferred interval or UTC offset. */
+  sampleDate?: string; sourceSheet?: string; instrumentSerial?: string;
 };
 export type AirConfig = {
   projectName: string; timeZone: string; method: "sample" | "duration";
@@ -132,9 +134,19 @@ export function validateAirConfig(config: AirConfig) {
 
 export function summarizeAir(readings: AirReading[], config: AirConfig): AirSummary[] {
   validateAirConfig(config);
+  if (readings.some(r => r.sampleDate) && config.method !== "sample")
+    throw new Error("Raw iCAM records are point samples: select equal-per-sample means. Logging cadence is not exposure duration.");
   const dayMinutes = new Map<string, number>();
   const groups = new Map<string, { date: string; location: string; rows: { r: AirReading; minutes: number }[] }>();
   for (const r of readings) {
+    if (r.sampleDate) {
+      if (r.sampleDate >= config.startDate && r.sampleDate <= config.endDate) {
+        const key = JSON.stringify([r.sampleDate, r.location]);
+        const group = groups.get(key) ?? { date: r.sampleDate, location: r.location, rows: [] };
+        group.rows.push({ r, minutes: 0 }); groups.set(key, group);
+      }
+      continue;
+    }
     let t = Date.parse(r.timestamp); const end = t + r.durationMinutes * 60000;
     // Split intervals on site-calendar boundaries, including DST transitions.
     while (t < end) {
@@ -154,7 +166,7 @@ export function summarizeAir(readings: AirReading[], config: AirConfig): AirSumm
     }
   }
   return [...groups.values()].map(g => {
-    const valid = g.rows.filter(v => v.r.quality === "valid");
+    const valid = g.rows.filter(v => v.r.quality !== "excluded");
     const average = (channel: "alpha" | "beta") => {
       const present = valid.filter(v => v.r[channel] !== null);
       if (!present.length) return null;
@@ -163,6 +175,8 @@ export function summarizeAir(readings: AirReading[], config: AirConfig): AirSumm
       return present.reduce((s, v) => s + v.r[channel]! * (weight(v) / totalWeight), 0);
     };
     const flags: string[] = [];
+    const pointSamples = valid.some(v => v.r.sampleDate);
+    if (pointSamples) flags.push("Instrument-clock point samples; duration and coverage not inferred");
     if (valid.some(v => (v.r.alpha ?? 0) < 0 || (v.r.beta ?? 0) < 0)) flags.push("Negative reported values retained");
     if (valid.some(v => v.r.alpha === null || v.r.beta === null)) flags.push("Missing channel values");
     if (valid.length < g.rows.length) flags.push("Excluded intervals omitted from means");
@@ -174,7 +188,7 @@ export function summarizeAir(readings: AirReading[], config: AirConfig): AirSumm
       dayMinutes.set(g.date, (dayStart(next, config.timeZone) - dayStart(g.date, config.timeZone)) / 60000);
     }
     const expected = dayMinutes.get(g.date)!;
-    if (monitors.some(m => valid.filter(v => v.r.monitorId === m).reduce((s, v) => s + v.minutes, 0) < expected - 0.001))
+    if (!pointSamples && monitors.some(m => valid.filter(v => v.r.monitorId === m).reduce((s, v) => s + v.minutes, 0) < expected - 0.001))
       flags.push("Partial monitor-day at this location; inspect gaps or relocation");
     // Display monitor-minutes, not a misleading percentage of unique location coverage.
     const alpha = average("alpha"), beta = average("beta");
@@ -204,13 +218,15 @@ export const airCsvCell = (v: unknown) => {
   if (typeof v === "string" && /^[\s]*[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return `"${s.replace(/"/g, '""')}"`;
 };
-export function exportAirCsv(daily: AirSummary[], context?: { config: AirConfig; sha256: string; provenance: string }): string {
+export function exportAirCsv(daily: AirSummary[], context?: { config: AirConfig; sha256: string; provenance: string; rawBasis?: { serial: string; alphaField: string; betaField: string; sheet: string; clockBasis: string } }): string {
   return [["date", "location", "alpha_mean_DAC-h", "beta_mean_DAC-h", "valid_intervals", "monitor_minutes", "source_rows", "flags", "status",
-    "source_sha256", "provenance", "project_label", "timezone", "daily_method", "period_start", "period_end", "unapproved_reference_DAC-h", "pending"],
-    ...daily.map(r => [r.date, r.location, r.alpha, r.beta, r.samples, r.minutes, r.sourceRows.join(";"), r.flags.join("; "), "SANDBOX DRAFT — UNAPPROVED",
-      context?.sha256, context?.provenance, context?.config.projectName, context?.config.timeZone, context?.config.method,
+    "source_sha256", "provenance", "project_label", "timezone", "daily_method", "period_start", "period_end", "unapproved_reference_DAC-h", "pending",
+    "instrument_serial", "alpha_field", "beta_field", "source_sheet"],
+    ...daily.map(r => [r.date, r.location, r.alpha, r.beta, r.samples, context?.rawBasis ? null : r.minutes, r.sourceRows.join(";"), r.flags.join("; "), "SANDBOX DRAFT — UNAPPROVED",
+      context?.sha256, context?.provenance, context?.config.projectName, context?.rawBasis?.clockBasis ?? context?.config.timeZone, context?.config.method,
       context?.config.startDate, context?.config.endDate, context?.config.referenceLimit,
-      "Raw adapter; approved calculation basis; calibration; site limits; independent review; durable project storage"])]
+      "Original chart equivalence; approved calculation basis; clock timezone; calibration; site limits; independent review; durable project storage",
+      context?.rawBasis?.serial, context?.rawBasis?.alphaField, context?.rawBasis?.betaField, context?.rawBasis?.sheet])]
     .map(row => row.map(airCsvCell).join(",")).join("\r\n");
 }
 

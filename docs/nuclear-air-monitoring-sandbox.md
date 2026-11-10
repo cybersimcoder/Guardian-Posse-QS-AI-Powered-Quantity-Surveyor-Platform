@@ -10,6 +10,20 @@ The supplied chart-update workbook was inspected locally. Its nine worksheets co
 
 ## Normalized trial intake
 
+### Raw iCAM Excel adapter
+
+The sandbox also accepts one `.xlsx` iCAM archive at a time, up to 12 MB compressed, with declared expanded-size bounds and up to 100,000 records. Parsing runs in a cancellable browser worker. Original files are never made public fixtures.
+
+The supported worksheet contains `Time/Date`, `Entry Type`, `Units`, `CT Alpha Reading`, `LT Alpha Reading`, `CT Beta Reading`, and their reported standard-deviation columns. Only `Measurement` records supply channel observations. Operational event names, timestamps and worksheet rows remain separate review references. Configuration payloads, contacts and sensitive settings are not copied into report data.
+
+Instrument serial identity is read from parameter ID **120**, not a calibration-source row also labeled “Serial Number.” The archive interval is retained as a logging setting only. Neither metadata nor the file name authenticates the instrument.
+
+Before applying the source, the operator must choose CT or LT alpha, a sandbox monitor alias, an explicit location, inclusive dates and a trial attestation that the location applies throughout those dates. Split periods at relocation boundaries. CT beta is the available beta series in the supplied examples; the LT beta columns are unpopulated.
+
+Raw records are handled as **unreviewed point samples**, grouped by the instrument date exactly as recorded. The operator confirmed Eastern time, but the export contains no timezone offset and the instrument's DST/fixed-standard convention is unverified. The adapter does not convert it to UTC or pretend a configurable timezone has been applied. Trial daily means weight each present channel sample equally; duration weighting is disabled. Reported negative values and zeros remain unchanged. No instrument validity, exposure integration, coverage duration, or event-driven exclusions are inferred. Duplicate wall-clock timestamps stop admission pending reconciliation.
+
+The source checksum, sheet, serial, selected channels, assignment, sample accounting and event references accompany report context. CSV duration is blank for these samples. Reproducing the original chart still requires confirmation of its reporting channel, location history, clock convention and averaging rules.
+
 Download the CSV template from the sandbox. The exact header is:
 
 ```csv
