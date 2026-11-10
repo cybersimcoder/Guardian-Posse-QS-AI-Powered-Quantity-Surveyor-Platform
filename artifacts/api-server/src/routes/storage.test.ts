@@ -115,6 +115,17 @@ describe("generic storage route protection for owner-bound Pi2 captures", () => 
     expect(storageMocks.searchPublicObject).not.toHaveBeenCalled();
   });
 
+  it("never serves audit evidence archives through generic storage paths", async () => {
+    for (const value of ["audit-evidence/scope/id.json", "AUDIT-EVIDENCE/scope/id.json",
+      "audit-evidence%2fscope%2fid.json", "audit-evidence%252fscope%252fid.json", "uploads/../audit-evidence/scope/id.json"]) {
+      expect(isProtectedPrivateObjectPath(value)).toBe(true);
+      for (const route of ["objects", "public-objects"]) {
+        expect((await fetch(`${baseUrl}/storage/${route}/${value}`, { headers: { "x-test-role": "superadmin" } })).status).toBe(403);
+      }
+    }
+    expect(storageMocks.getObjectEntityFile).not.toHaveBeenCalled(); expect(storageMocks.searchPublicObject).not.toHaveBeenCalled();
+  });
+
   it("keeps the generic presigned uploader scoped to its uploads prefix", async () => {
     const response = await fetch(`${baseUrl}/storage/uploads/request-url`, {
       method: "POST",

@@ -1,0 +1,42 @@
+import { Router, type Request, type Response, type NextFunction } from "express";
+import { z } from "zod";
+import { requireAuth, getUserEmail } from "../middleware/security.js";
+import { GetAuditEvidenceOverviewResponse, ListAuditEvidenceArchivesResponse, CreateAuditEvidenceArchiveResponse,
+  VerifyAuditEvidenceArchiveResponse } from "@workspace/api-zod";
+import { auditEvidenceOverview, listAuditArchives, createAuditArchive, readOwnedAuditArchive, AuditArchiveError } from "../services/auditEvidenceArchives.js";
+
+const router = Router();
+router.use("/audit-evidence", requireAuth, (req, res, next) => {
+  if (!getUserEmail(req)) { res.status(401).json({ error: "Verified account identity is required." }); return; }
+  res.set("Cache-Control", "private, no-store"); next();
+});
+router.get("/audit-evidence", async (req, res): Promise<void> => {
+  res.json(GetAuditEvidenceOverviewResponse.parse(await auditEvidenceOverview(getUserEmail(req)!)));
+});
+router.get("/audit-evidence/archives", async (req, res): Promise<void> => {
+  res.json(ListAuditEvidenceArchivesResponse.parse(await listAuditArchives(getUserEmail(req)!)));
+});
+router.post("/audit-evidence/archives", async (req, res): Promise<void> => {
+  // No caller-controlled owner, path, source SQL or file content is accepted.
+  if (req.body && Object.keys(req.body).length) { res.status(400).json({ error: "Archive sources and owner are selected by the server; no request body is accepted." }); return; }
+  res.status(201).json(CreateAuditEvidenceArchiveResponse.parse(await createAuditArchive(getUserEmail(req)!)));
+});
+router.get("/audit-evidence/archives/:archiveId/download", async (req, res): Promise<void> => {
+  const id = z.string().uuid().parse(req.params.archiveId);
+  const archive = await readOwnedAuditArchive(getUserEmail(req)!, id);
+  res.set("Content-Disposition", `attachment; filename="gp-audit-evidence-${id}.json"`);
+  res.type("application/json").send(archive.bytes);
+});
+router.get("/audit-evidence/archives/:archiveId/verify", async (req, res): Promise<void> => {
+  const id = z.string().uuid().parse(req.params.archiveId);
+  const archive = await readOwnedAuditArchive(getUserEmail(req)!, id);
+  res.json(VerifyAuditEvidenceArchiveResponse.parse({ id, checksumVerified: true, signatureVerified: false,
+    receiptChainsVerified: false, bytes: archive.bytes.length, checkedAt: new Date().toISOString() }));
+});
+router.use("/audit-evidence", (error: unknown, req: Request, res: Response, _next: NextFunction) => {
+  if (error instanceof AuditArchiveError) { res.status(error.status).json({ error: error.message }); return; }
+  if (error instanceof z.ZodError) { res.status(400).json({ error: "Invalid audit archive reference." }); return; }
+  req.log?.error({ component: "audit-evidence", operation: req.method }, "Audit archive operation could not be confirmed");
+  res.status(503).json({ error: "Audit storage is unavailable or the save could not be confirmed. Refresh saved history before retrying; bytes may already have reached private storage." });
+});
+export default router;

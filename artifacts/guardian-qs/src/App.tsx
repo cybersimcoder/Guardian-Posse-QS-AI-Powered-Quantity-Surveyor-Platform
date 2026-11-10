@@ -254,6 +254,7 @@ import PcmCmiiPage from "@/pages/project/pcm-cmii";
 import PcmSpinePage from "@/pages/project/pcm-spine";
 import CmmcEvidence from "@/pages/CmmcEvidence";
 import EvidencePackages from "@/pages/EvidencePackages";
+import AuditEvidence from "@/pages/AuditEvidence";
 import EvidenceCollectionCenter from "@/pages/EvidenceCollectionCenter";
 import AiRiskRegister from "@/pages/AiRiskRegister";
 import CmmcMonitor from "@/pages/CmmcMonitor";
@@ -865,6 +866,7 @@ function GatedRouter() {
             <Route path="/reports" component={Reports} />
             <Route path="/documents" component={Documents} />
             <Route path="/settings" component={Settings} />
+            <Route path="/audit-evidence" component={AuditEvidence} />
             <Route path="/blogs" component={Blogs} />
             <Route path="/community" component={Community} />
             <Route path="/site-intelligence" component={SiteIntelligenceBrief} />

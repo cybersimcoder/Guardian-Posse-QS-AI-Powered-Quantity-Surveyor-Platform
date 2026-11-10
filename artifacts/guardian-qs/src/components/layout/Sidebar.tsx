@@ -13,7 +13,7 @@ import {
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
   GitMerge, Package, Radio, Swords, Navigation, Heart, Globe, Crosshair,
-  Star, Pill, EyeOff, FileCheck2, Siren, Landmark, Inbox, Home, Usb,
+  Star, Pill, EyeOff, Archive, FileCheck2, Siren, Landmark, Inbox, Home, Usb,
 } from "lucide-react";
 import { useAuth, isOfflineMode } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -275,6 +275,7 @@ const CALC_CATEGORIES = [
       { name: "Evidence Relay Bridge",       path: "/evidence-relay",                        icon: Radio },
       { name: "Evidence Collection",         path: "/evidence-collection-center",            icon: ClipboardList },
       { name: "Evidence Packages",           path: "/evidence-packages",                     icon: Package },
+      { name: "Audit & Evidence",            path: "/audit-evidence",                        icon: Archive },
       { name: "Assessor Report Gen",         path: "/assessor-report-gen",                   icon: FileText },
       { name: "Tamper-Proof Attestation",    path: "/tamper-proof-attestation",              icon: Lock },
       { name: "SpiderClaw Platform Hub",     path: "/zeroclaw-platforms",                    icon: Radio },

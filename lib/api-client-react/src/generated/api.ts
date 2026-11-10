@@ -32,6 +32,10 @@ import type {
   AskQuestionRequest,
   AssessmentPilotInput,
   AssessmentPilotResult,
+  AuditEvidenceArchive,
+  AuditEvidenceArchiveList,
+  AuditEvidenceOverview,
+  AuditEvidenceVerification,
   BadRequestResponse,
   BoqItem,
   CalendlyMeetingPage,
@@ -365,6 +369,356 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetAuditEvidenceOverviewUrl = () => {
+
+
+
+
+  return `/api/audit-evidence`
+}
+
+export const getAuditEvidenceOverview = async ( options?: Parameters<typeof customFetch>[1]): Promise<AuditEvidenceOverview> => {
+
+  return customFetch<AuditEvidenceOverview>(getGetAuditEvidenceOverviewUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAuditEvidenceOverviewQueryKey = () => {
+    return [
+    `/api/audit-evidence`
+    ] as const;
+    }
+
+
+export const getGetAuditEvidenceOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getAuditEvidenceOverview>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAuditEvidenceOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAuditEvidenceOverviewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuditEvidenceOverview>>> = ({ signal }) => getAuditEvidenceOverview({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAuditEvidenceOverview>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAuditEvidenceOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getAuditEvidenceOverview>>>
+export type GetAuditEvidenceOverviewQueryError = ErrorType<unknown>
+
+
+
+export function useGetAuditEvidenceOverview<TData = Awaited<ReturnType<typeof getAuditEvidenceOverview>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAuditEvidenceOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAuditEvidenceOverviewQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAuditEvidenceArchivesUrl = () => {
+
+
+
+
+  return `/api/audit-evidence/archives`
+}
+
+export const listAuditEvidenceArchives = async ( options?: Parameters<typeof customFetch>[1]): Promise<AuditEvidenceArchiveList> => {
+
+  return customFetch<AuditEvidenceArchiveList>(getListAuditEvidenceArchivesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAuditEvidenceArchivesQueryKey = () => {
+    return [
+    `/api/audit-evidence/archives`
+    ] as const;
+    }
+
+
+export const getListAuditEvidenceArchivesQueryOptions = <TData = Awaited<ReturnType<typeof listAuditEvidenceArchives>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAuditEvidenceArchives>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAuditEvidenceArchivesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAuditEvidenceArchives>>> = ({ signal }) => listAuditEvidenceArchives({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAuditEvidenceArchives>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAuditEvidenceArchivesQueryResult = NonNullable<Awaited<ReturnType<typeof listAuditEvidenceArchives>>>
+export type ListAuditEvidenceArchivesQueryError = ErrorType<unknown>
+
+
+
+export function useListAuditEvidenceArchives<TData = Awaited<ReturnType<typeof listAuditEvidenceArchives>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAuditEvidenceArchives>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAuditEvidenceArchivesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateAuditEvidenceArchiveUrl = () => {
+
+
+
+
+  return `/api/audit-evidence/archives`
+}
+
+export const createAuditEvidenceArchive = async ( options?: Parameters<typeof customFetch>[1]): Promise<AuditEvidenceArchive> => {
+
+  return customFetch<AuditEvidenceArchive>(getCreateAuditEvidenceArchiveUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCreateAuditEvidenceArchiveMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAuditEvidenceArchive>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAuditEvidenceArchive>>, TError,void, TContext> => {
+
+const mutationKey = ['createAuditEvidenceArchive'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAuditEvidenceArchive>>, void> = () => {
+
+
+          return  createAuditEvidenceArchive(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAuditEvidenceArchiveMutationResult = NonNullable<Awaited<ReturnType<typeof createAuditEvidenceArchive>>>
+
+    export type CreateAuditEvidenceArchiveMutationError = ErrorType<unknown>
+
+
+    export const useCreateAuditEvidenceArchive = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAuditEvidenceArchive>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAuditEvidenceArchive>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCreateAuditEvidenceArchiveMutationOptions(options));
+    }
+
+export const getDownloadAuditEvidenceArchiveUrl = (archiveId: string,) => {
+
+
+
+
+  return `/api/audit-evidence/archives/${archiveId}/download`
+}
+
+export const downloadAuditEvidenceArchive = async (archiveId: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadAuditEvidenceArchiveUrl(archiveId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadAuditEvidenceArchiveQueryKey = (archiveId: string,) => {
+    return [
+    `/api/audit-evidence/archives/${archiveId}/download`
+    ] as const;
+    }
+
+
+export const getDownloadAuditEvidenceArchiveQueryOptions = <TData = Awaited<ReturnType<typeof downloadAuditEvidenceArchive>>, TError = ErrorType<unknown>>(archiveId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadAuditEvidenceArchive>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadAuditEvidenceArchiveQueryKey(archiveId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadAuditEvidenceArchive>>> = ({ signal }) => downloadAuditEvidenceArchive(archiveId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: archiveId !== null && archiveId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadAuditEvidenceArchive>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadAuditEvidenceArchiveQueryResult = NonNullable<Awaited<ReturnType<typeof downloadAuditEvidenceArchive>>>
+export type DownloadAuditEvidenceArchiveQueryError = ErrorType<unknown>
+
+
+
+export function useDownloadAuditEvidenceArchive<TData = Awaited<ReturnType<typeof downloadAuditEvidenceArchive>>, TError = ErrorType<unknown>>(
+ archiveId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadAuditEvidenceArchive>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadAuditEvidenceArchiveQueryOptions(archiveId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getVerifyAuditEvidenceArchiveUrl = (archiveId: string,) => {
+
+
+
+
+  return `/api/audit-evidence/archives/${archiveId}/verify`
+}
+
+export const verifyAuditEvidenceArchive = async (archiveId: string, options?: Parameters<typeof customFetch>[1]): Promise<AuditEvidenceVerification> => {
+
+  return customFetch<AuditEvidenceVerification>(getVerifyAuditEvidenceArchiveUrl(archiveId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getVerifyAuditEvidenceArchiveQueryKey = (archiveId: string,) => {
+    return [
+    `/api/audit-evidence/archives/${archiveId}/verify`
+    ] as const;
+    }
+
+
+export const getVerifyAuditEvidenceArchiveQueryOptions = <TData = Awaited<ReturnType<typeof verifyAuditEvidenceArchive>>, TError = ErrorType<unknown>>(archiveId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof verifyAuditEvidenceArchive>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getVerifyAuditEvidenceArchiveQueryKey(archiveId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof verifyAuditEvidenceArchive>>> = ({ signal }) => verifyAuditEvidenceArchive(archiveId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: archiveId !== null && archiveId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof verifyAuditEvidenceArchive>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type VerifyAuditEvidenceArchiveQueryResult = NonNullable<Awaited<ReturnType<typeof verifyAuditEvidenceArchive>>>
+export type VerifyAuditEvidenceArchiveQueryError = ErrorType<unknown>
+
+
+
+export function useVerifyAuditEvidenceArchive<TData = Awaited<ReturnType<typeof verifyAuditEvidenceArchive>>, TError = ErrorType<unknown>>(
+ archiveId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof verifyAuditEvidenceArchive>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getVerifyAuditEvidenceArchiveQueryOptions(archiveId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListAirUploadsUrl = (projectId: number,
     params?: ListAirUploadsParams,) => {

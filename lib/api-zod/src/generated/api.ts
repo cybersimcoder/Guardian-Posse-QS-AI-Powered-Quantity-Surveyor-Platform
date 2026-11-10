@@ -8,6 +8,72 @@
 import * as zod from 'zod';
 
 
+export const GetAuditEvidenceOverviewResponse = zod.object({
+  "scope": zod.enum(['authenticated-account']),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "archiveDestination": zod.string(),
+  "capturedAt": zod.string(),
+  "sources": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "destination": zod.string(),
+  "status": zod.enum(['available', 'unavailable', 'not-collected']),
+  "count": zod.int().nullable(),
+  "truncated": zod.boolean(),
+  "limitation": zod.string()
+})),
+  "limitations": zod.array(zod.string())
+})
+
+
+export const ListAuditEvidenceArchivesResponse = zod.object({
+  "archives": zod.array(zod.object({
+  "id": zod.uuid(),
+  "createdAt": zod.string(),
+  "sha256": zod.string(),
+  "bytes": zod.int(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "sourceCount": zod.int(),
+  "status": zod.enum(['retained-bounded-snapshot', 'retained-with-gaps']),
+  "auditEventRecorded": zod.boolean()
+})),
+  "truncated": zod.boolean()
+})
+
+
+export const CreateAuditEvidenceArchiveResponse = zod.object({
+  "id": zod.uuid(),
+  "createdAt": zod.string(),
+  "sha256": zod.string(),
+  "bytes": zod.int(),
+  "storageMode": zod.enum(['hub-local', 'hosted-private']),
+  "sourceCount": zod.int(),
+  "status": zod.enum(['retained-bounded-snapshot', 'retained-with-gaps']),
+  "auditEventRecorded": zod.boolean()
+})
+
+
+export const DownloadAuditEvidenceArchiveParams = zod.object({
+  "archiveId": zod.uuid()
+})
+
+export const DownloadAuditEvidenceArchiveResponse = zod.instanceof(File)
+
+
+export const VerifyAuditEvidenceArchiveParams = zod.object({
+  "archiveId": zod.uuid()
+})
+
+export const VerifyAuditEvidenceArchiveResponse = zod.object({
+  "id": zod.string(),
+  "checksumVerified": zod.boolean(),
+  "signatureVerified": zod.literal(false),
+  "receiptChainsVerified": zod.literal(false),
+  "bytes": zod.int(),
+  "checkedAt": zod.string()
+})
+
+
 
 
 

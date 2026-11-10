@@ -5,6 +5,91 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type AuditEvidenceSourceStatus = typeof AuditEvidenceSourceStatus[keyof typeof AuditEvidenceSourceStatus];
+
+
+export const AuditEvidenceSourceStatus = {
+  available: 'available',
+  unavailable: 'unavailable',
+  'not-collected': 'not-collected',
+} as const;
+
+export interface AuditEvidenceSource {
+  id: string;
+  label: string;
+  destination: string;
+  status: AuditEvidenceSourceStatus;
+  /** @nullable */
+  count: number | null;
+  truncated: boolean;
+  limitation: string;
+}
+
+export type AuditEvidenceOverviewScope = typeof AuditEvidenceOverviewScope[keyof typeof AuditEvidenceOverviewScope];
+
+
+export const AuditEvidenceOverviewScope = {
+  'authenticated-account': 'authenticated-account',
+} as const;
+
+export type AuditEvidenceOverviewStorageMode = typeof AuditEvidenceOverviewStorageMode[keyof typeof AuditEvidenceOverviewStorageMode];
+
+
+export const AuditEvidenceOverviewStorageMode = {
+  'hub-local': 'hub-local',
+  'hosted-private': 'hosted-private',
+} as const;
+
+export interface AuditEvidenceOverview {
+  scope: AuditEvidenceOverviewScope;
+  storageMode: AuditEvidenceOverviewStorageMode;
+  archiveDestination: string;
+  capturedAt: string;
+  sources: AuditEvidenceSource[];
+  limitations: string[];
+}
+
+export type AuditEvidenceArchiveStorageMode = typeof AuditEvidenceArchiveStorageMode[keyof typeof AuditEvidenceArchiveStorageMode];
+
+
+export const AuditEvidenceArchiveStorageMode = {
+  'hub-local': 'hub-local',
+  'hosted-private': 'hosted-private',
+} as const;
+
+export type AuditEvidenceArchiveStatus = typeof AuditEvidenceArchiveStatus[keyof typeof AuditEvidenceArchiveStatus];
+
+
+export const AuditEvidenceArchiveStatus = {
+  'retained-bounded-snapshot': 'retained-bounded-snapshot',
+  'retained-with-gaps': 'retained-with-gaps',
+} as const;
+
+export interface AuditEvidenceArchive {
+  id: string;
+  createdAt: string;
+  sha256: string;
+  bytes: number;
+  storageMode: AuditEvidenceArchiveStorageMode;
+  sourceCount: number;
+  status: AuditEvidenceArchiveStatus;
+  auditEventRecorded: boolean;
+}
+
+export interface AuditEvidenceArchiveList {
+  archives: AuditEvidenceArchive[];
+  truncated: boolean;
+}
+
+export interface AuditEvidenceVerification {
+  id: string;
+  checksumVerified: boolean;
+  signatureVerified: false;
+  receiptChainsVerified: false;
+  bytes: number;
+  checkedAt: string;
+}
+
 export interface AirUploadInput {
   /**
      * @minLength 1

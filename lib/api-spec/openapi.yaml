@@ -48,6 +48,59 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /audit-evidence:
+    get:
+      operationId: getAuditEvidenceOverview
+      tags: [projects]
+      responses:
+        "200":
+          description: Authenticated account storage destinations and independently queried source availability
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditEvidenceOverview"}
+  /audit-evidence/archives:
+    get:
+      operationId: listAuditEvidenceArchives
+      tags: [projects]
+      responses:
+        "200":
+          description: Latest 100 owner-bound retained archive records
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditEvidenceArchiveList"}
+    post:
+      operationId: createAuditEvidenceArchive
+      tags: [projects]
+      responses:
+        "201":
+          description: Saved exact archive bytes; checksum only, not a signature or audit opinion
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditEvidenceArchive"}
+  /audit-evidence/archives/{archiveId}/download:
+    parameters:
+      - {name: archiveId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: downloadAuditEvidenceArchive
+      tags: [projects]
+      responses:
+        "200":
+          description: Exact retained JSON archive, checked against its full-file SHA-256
+          content:
+            application/json:
+              schema: {type: string, format: binary}
+  /audit-evidence/archives/{archiveId}/verify:
+    parameters:
+      - {name: archiveId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: verifyAuditEvidenceArchive
+      tags: [projects]
+      responses:
+        "200":
+          description: Readback checksum verification, not receipt-chain or signature verification
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AuditEvidenceVerification"}
   /projects/{projectId}/air-monitoring/uploads:
     parameters:
       - {name: projectId, in: path, required: true, schema: {type: integer, minimum: 1}}
@@ -6250,6 +6303,61 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    AuditEvidenceSource:
+      type: object
+      required: [id, label, destination, status, count, truncated, limitation]
+      properties:
+        id: {type: string}
+        label: {type: string}
+        destination: {type: string}
+        status: {type: string, enum: [available, unavailable, not-collected]}
+        count: {type: ["integer", "null"]}
+        truncated: {type: boolean}
+        limitation: {type: string}
+    AuditEvidenceOverview:
+      type: object
+      required: [scope, storageMode, archiveDestination, capturedAt, sources, limitations]
+      properties:
+        scope: {type: string, enum: [authenticated-account]}
+        storageMode: {type: string, enum: [hub-local, hosted-private]}
+        archiveDestination: {type: string}
+        capturedAt: {type: string}
+        sources:
+          type: array
+          items: {$ref: "#/components/schemas/AuditEvidenceSource"}
+        limitations:
+          type: array
+          items: {type: string}
+    AuditEvidenceArchive:
+      type: object
+      required: [id, createdAt, sha256, bytes, storageMode, sourceCount, status, auditEventRecorded]
+      properties:
+        id: {type: string, format: uuid}
+        createdAt: {type: string}
+        sha256: {type: string}
+        bytes: {type: integer}
+        storageMode: {type: string, enum: [hub-local, hosted-private]}
+        sourceCount: {type: integer}
+        status: {type: string, enum: [retained-bounded-snapshot, retained-with-gaps]}
+        auditEventRecorded: {type: boolean}
+    AuditEvidenceArchiveList:
+      type: object
+      required: [archives, truncated]
+      properties:
+        archives:
+          type: array
+          items: {$ref: "#/components/schemas/AuditEvidenceArchive"}
+        truncated: {type: boolean}
+    AuditEvidenceVerification:
+      type: object
+      required: [id, checksumVerified, signatureVerified, receiptChainsVerified, bytes, checkedAt]
+      properties:
+        id: {type: string}
+        checksumVerified: {type: boolean}
+        signatureVerified: {type: boolean, enum: [false]}
+        receiptChainsVerified: {type: boolean, enum: [false]}
+        bytes: {type: integer}
+        checkedAt: {type: string}
     AirUploadInput:
       type: object
       required: [filename, bytes, sha256]

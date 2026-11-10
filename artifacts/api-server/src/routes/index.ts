@@ -14,6 +14,7 @@ import ollamaHealthRouter from "./ollama-health";
 import hubHealthRouter from "./hubHealth";
 import projectsRouter from "./projects";
 import airMonitoringRouter from "./air-monitoring.js";
+import auditEvidenceRouter from "./audit-evidence.js";
 import storageRouter from "./storage";
 import fpeSampleDownloadsRouter from "./fpeSampleDownloads";
 import marssimRouter from "./marssim";
@@ -976,6 +977,7 @@ protectedRouter.use(calcPhaseTagsRouter);
 protectedRouter.use(projectsRouter);
 // Project-scoped private raw iCAM originals and unapproved calculation snapshots.
 protectedRouter.use(airMonitoringRouter);
+protectedRouter.use(auditEvidenceRouter);
 protectedRouter.use(storageRouter);
 protectedRouter.use(marssimRouter);
 protectedRouter.use(marsameRouter);
