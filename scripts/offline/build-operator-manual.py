@@ -218,6 +218,7 @@ def build():
               "scripts/offline/mac-telemetry-reboot-baseline.cjs",
               "scripts/offline/render-mac-telemetry-reboot-baseline.cjs",
               "scripts/offline/mac-telemetry-controlled-restart.cjs",
+              "scripts/offline/mac-restart-node-launcher.cjs",
               "scripts/offline/render-mac-telemetry-controlled-restart.cjs",
               "scripts/offline/repair-mac-listener-parser.cjs",
               "scripts/offline/render-mac-listener-parser-repair.cjs",

@@ -24,6 +24,15 @@ function build(approval) {
   command += `(async()=>{const result=await restart.exports.execute(${JSON.stringify(options)});` +
     'console.log(JSON.stringify(result));if(result.status!=="LOCAL_RECOVERY_OBSERVED_HOSTED_DELIVERY_NOT_VERIFIED")process.exitCode=1;})()' +
     '.catch(()=>{console.log(JSON.stringify({schema:"gp.mac.telemetry.controlled-restart.v1",status:"UNKNOWN_DO_NOT_RETRY"}));process.exitCode=1;});\n' + marker;
+  const program = command.slice(command.indexOf("\n") + 1, command.lastIndexOf("\n" + marker));
+  const launcher = fs.readFileSync(path.join(__dirname, "mac-restart-node-launcher.cjs"), "utf8");
+  command = "/usr/bin/env -u NODE_OPTIONS -u NODE_PATH -u NODE_COMPILE_CACHE -u NODE_V8_COVERAGE node --input-type=commonjs <<'" + marker + "'\n" +
+    "const selectedRuntime={exports:{}};\n(function(require,module,exports){\n" + launcher +
+    "\n})(require,selectedRuntime,selectedRuntime.exports);\n" +
+    "const outcome=selectedRuntime.exports.launch(" + JSON.stringify({
+      program, issuedAt: approval.issuedAt, expiresAt: approval.expiresAt,
+      plistHash: require("./mac-telemetry-postedit-readonly.cjs").PLIST_HASH,
+    }) + ");console.log(JSON.stringify(outcome.report));process.exitCode=outcome.exitCode;\n" + marker;
   return { command, sha256: crypto.createHash("sha256").update(command).digest("hex") };
 }
 function render(approval) {
@@ -40,6 +49,7 @@ writer-lock removal, OS reboot or hosted-outage experiment is authorized. Shared
 <p>Expires: <strong>${esc(new Date(approval.expiresAt).toISOString())}</strong>. Generating this document has not restarted anything.</p>
 <ol><li>Leave the existing Hub running until this command starts. Save work and finish active tasks.</li>
 <li>Click Copy, paste the whole phase into Mac Terminal without sudo, and run ONCE.</li>
+<li>Terminal Node is used only to select the Node executable named by the checksum-verified retained Hub plist. The actual controller must run under that existing Node 22. No tools, PATH or startup settings are changed.</li>
 <li>It rechecks the exact baseline, source, retained recovery and startup policy, then writes a private one-use attempt record before stop.</li>
 <li>The maintained lifecycle controller stops only the owned Hub group. Only a complete-stop witness permits one bootstrap of the retained Hub registration.</li>
 <li>It observes startup for a bounded number of checks. Existing launchd KeepAlive can retry internally; this command never adds another bootstrap.</li>
@@ -61,6 +71,12 @@ This phase is available only as a separately issued Mac-CONTROLLED-RESTART-ONCE.
 handoff bound to a reviewed local baseline, an explicit saved-and-idle confirmation,
 and an expiring services-only restart approval. The manual and its historical
 review-only phases do not themselves grant execution authority.
+
+Terminal Node 22 or newer may perform read-only selection of the exact Node
+executable in the checksum-verified retained startup plist. The selected
+executable must itself report native Apple Silicon Node 22 before the unchanged
+controller gate is reached. No tool installation, PATH rewrite or runtime
+version fallback is performed.
 
 The handoff rechecks the exact source, private recovery bindings, local publisher
 summaries, process births, GUI domain, disabled policy, startup arguments and

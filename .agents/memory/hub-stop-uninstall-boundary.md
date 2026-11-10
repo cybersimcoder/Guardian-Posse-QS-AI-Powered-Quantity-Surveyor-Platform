@@ -58,3 +58,15 @@ verification gap.
 **How to apply:** Preserve fail-closed ownership probes. Report environment-blocked
 checks separately from fixture results and actual target evidence. Do not repair
 the live Mac or alter its listener parsing based solely on a workspace-tool crash.
+
+An operator's interactive Terminal may select a different Node major from the
+retained Hub service, even when the read-only baseline succeeds.
+
+**Why:** The operator's Mac reported native arm64, non-root Node 26 after a
+read-only baseline passed; the restart controller correctly refused its stricter
+Node 22 gate before writing an attempt or stopping anything.
+
+**How to apply:** Select and verify the existing runtime named by the pinned
+startup configuration rather than installing tools, changing global PATH, or
+relaxing the controller's runtime qualification. A pre-stop refusal with no
+attempt record is distinct from a consumed or uncertain stop/start attempt.

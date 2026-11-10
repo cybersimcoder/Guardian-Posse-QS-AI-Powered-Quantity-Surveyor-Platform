@@ -3700,3 +3700,17 @@ mtime_ms = 1794272246425
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/596c4729-5f2e-4c8d-9eab-3face604a0e0/cd49e045-9d54-4f7d-8ca0-45775de6fe3c"
 storage_version_token = "1794272268113239"
 content_type = "text/html"
+
+[[outputs]]
+id = "aergK2T3_hMVYK8TMhVD4"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-CONTROLLED-RESTART-SERVICE-NODE.html"
+type = "html"
+title = "Mac Hub restart — use the retained service Node"
+description = "Replacement for the refused handoff. Verifies and selects the existing service Node before the unchanged Node 22 controller gate. No installation or PATH changes. Original approval window and one-use attempt binding are preserved."
+logical_id = "333f37e3-1912-4806-9216-ba2af58eb732"
+content_hash = "sha256:87d72784feb956fe67d0b4f9087dfc3e4b0306322cab6cc85751bd0261c042b3"
+size = 91238
+mtime_ms = 1794272684524
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/333f37e3-1912-4806-9216-ba2af58eb732/2b691a94-b94c-4f3e-a69c-6a03ac75749f"
+storage_version_token = "1794272689258382"
+content_type = "text/html"
