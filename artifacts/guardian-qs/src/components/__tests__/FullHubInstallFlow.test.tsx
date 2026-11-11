@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { FullHubInstallFlow } from "../FullHubInstallFlow";
+import { hubInstallCommands } from "@/lib/hubInstallationCopy";
 
 const delivery = {
   schema: "gp.full-hub.delivery.v1", kind: "SOURCE_INSTALLER_TOOLS",
@@ -49,7 +50,10 @@ describe("full Hub install flow", () => {
     const link = await screen.findByRole("link", { name: "Native installer source" });
     expect(link.getAttribute("href")).toBe("/api-server/api/kojie/full-hub/install-mac-hub.sh?sha256=" + "a".repeat(64));
     expect(request.mock.calls[0][0]).toBe("/api-server/api/kojie/full-hub");
-    expect(screen.getByText("bash scripts/offline/install-mac-hub.sh --full-platforms")).toBeTruthy();
+    expect(screen.getByText(hubInstallCommands.freshOnline)).toBeTruthy();
+    const processCopy = screen.getByTestId("full-hub-live-branch-process");
+    expect(processCopy.textContent).toContain("protected master");
+    expect(processCopy.textContent).toContain("stop if the branch advances");
     expect(screen.getByText(/not a signed, self-contained Mac release/)).toBeTruthy();
     expect(screen.queryByText(/Add your Clerk key/)).toBeNull();
     expect(packageLinks()).toHaveLength(4);

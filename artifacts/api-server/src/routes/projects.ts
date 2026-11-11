@@ -26,9 +26,8 @@ import {
 } from "@workspace/db";
 import { eq, and, count, avg, sql } from "drizzle-orm";
 import crypto from "crypto";
-import { analyzeImageWithTriad, extractPanoOcr } from "../lib/visionAnalysis.js";
+import { analyzeImageWithTriad, extractPanoOcr, VisionConsensusUnavailable } from "../lib/visionAnalysis.js";
 import { getUserEmail, isAdmin, requireAuth } from "../middleware/security.js";
-import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { canonical, domainHash, emitGovernedTrainingEvent, sha256 } from "../services/governedTrainingBridge.js";
 
 const router = Router();
@@ -210,7 +209,7 @@ router.post("/projects/ai-assist", async (req, res) => {
     agentConsensus: {
       agreementLevel: "UNANIMOUS",
       setupConfidence: hasKnowledge ? 98 : 96,
-      note: `4-agent consensus on project configuration${hasKnowledge ? " — enhanced with Document Intelligence context" : ""}. ${isNuclear ? "MARSSIM module automatically enabled." : "Standard QS workflow configured."} ${boqTrades.length} BOQ trade categories recommended.`,
+      note: `Suggested project setup${hasKnowledge ? " — with available document context" : ""}; agent consensus has not been run. ${isNuclear ? "Review the MARSSIM module against your approved site basis." : "Review the standard QS workflow."} ${boqTrades.length} BOQ trade categories recommended.`,
     },
     onboardingChecklist: [
       { step: "Upload project photos or connect Multivista/Procore", required: true },
@@ -482,7 +481,7 @@ router.post("/projects/:projectId/questions", async (req, res) => {
     })
     .returning();
 
-  processQuestion(q.id, projectId, questionText).catch(console.error);
+  processQuestion(q.id, projectId, questionText).catch(() => req.log.error("Project question processing failed"));
 
   res.status(202).json({ ...q, askedAt: q.askedAt.toISOString(), answeredAt: null });
 });
@@ -744,7 +743,7 @@ router.post("/photos/:id/analyze", async (req, res) => {
     .values({ jobId, photoId, targetItem, category, customPrompt, status: "queued" })
     .returning();
 
-  runAnalysis(job.id, photo.projectId, targetItem, category, photo).catch(console.error);
+  runAnalysis(job.id, photo.projectId, targetItem, category, photo).catch(() => req.log.error("Project photo analysis failed"));
 
   res.status(202).json({
     jobId: job.jobId,
@@ -803,8 +802,23 @@ async function processQuestion(questionId: number, projectId: number, questionTe
   else if (lowerQ.includes("percent") || lowerQ.includes("completion") || lowerQ.includes("complete")) { targetItem = "completion"; category = "percentage"; unit = "%"; }
   else if (lowerQ.includes("sq ft") || lowerQ.includes("drywall") || lowerQ.includes("floor")) { category = "area"; unit = "sq ft"; }
 
-  const agentResults = generateMockAgentResults(targetItem, category);
-  const consensus = calculateConsensus(agentResults);
+  const [photo] = await db.select().from(photosTable).where(eq(photosTable.projectId, projectId)).limit(1);
+  let consensus;
+  try {
+    const imageUrl = photo?.fileUrl || photo?.objectPath;
+    if (!imageUrl) throw new Error("PROJECT_PHOTO_REQUIRED");
+    consensus = await analyzeImageWithTriad(imageUrl, targetItem, category, photo.isPanorama ?? false);
+  } catch (error) {
+    await db.update(questionsTable).set({
+      status: "failed", answerValue: null, confidence: 0, answeredAt: new Date(),
+      answerText: !photo ? "Add an approved project photo before requesting visual analysis."
+        : "Independent provider consensus was unavailable. No measurement was created; review your photo and AI provider setup.",
+      agentBreakdown: error instanceof VisionConsensusUnavailable ? error.agents : [],
+      consensusStats: null,
+    }).where(eq(questionsTable.id, questionId));
+    return;
+  }
+  const agentResults = consensus.agents;
 
   await db
     .update(questionsTable)
@@ -812,7 +826,7 @@ async function processQuestion(questionId: number, projectId: number, questionTe
       status: "answered",
       answerValue: consensus.value,
       answerUnit: unit,
-      answerText: `Based on analysis of available photos, I counted ${consensus.value} ${unit} of ${targetItem}. ${consensus.agreementLevel === "UNANIMOUS" ? "All agents reached unanimous agreement." : `Agents reached ${consensus.agreementLevel} agreement.`} Consensus confidence: ${Math.round(consensus.confidence * 100)}%.`,
+      answerText: `Advisory estimate from one project photo: ${consensus.value} ${unit} of ${targetItem}. Responding agents reached ${consensus.agreementLevel} agreement. Model-reported confidence: ${Math.round(consensus.confidence * 100)}%. Human review is required.`,
       confidence: consensus.confidence,
       agentBreakdown: agentResults,
       consensusStats: {
@@ -841,8 +855,8 @@ async function processQuestion(questionId: number, projectId: number, questionTe
     agentResults,
     consensusMethod: "median",
     sovereign144Hash: hash,
-    verified: consensus.confidence >= 0.75,
-    flaggedForReview: consensus.confidence < 0.75,
+    verified: false,
+    flaggedForReview: true,
   });
 }
 
@@ -860,34 +874,19 @@ async function runAnalysis(
 
   const cat = category as "count" | "linear" | "area" | "volume" | "percentage";
 
-  let triad;
   const imageUrl = photo.fileUrl || photo.objectPath;
-
-  const visionEndpoint = resolveOpenAICompatEndpoint();
-  if (imageUrl && (visionEndpoint.apiKey || visionEndpoint.isLocal)) {
-    // Build resolvable URL for private storage paths
-    const resolvedUrl = imageUrl.startsWith("/api/storage")
-      ? `http://localhost:8080${imageUrl}`
-      : imageUrl;
-    try {
-      triad = await analyzeImageWithTriad(resolvedUrl, targetItem, cat, photo.isPanorama ?? false);
-    } catch (e) {
-      console.warn("[runAnalysis] Vision call failed, falling back to mock:", e);
-    }
-  }
-
-  // Fallback to seeded mock if vision unavailable
-  if (!triad) {
-    const mock = generateMockAgentResults(targetItem, cat);
-    const c    = calculateConsensus(mock);
-    const hash = crypto.createHash("sha256")
-      .update(JSON.stringify({ jobId, targetItem, c })).digest("hex");
-    triad = {
-      value: c.value, unit: cat === "count" ? "each" : cat === "linear" ? "linear ft" : cat === "area" ? "sq ft" : "each",
-      confidence: c.confidence, mean: c.mean, median: c.median, stdDev: c.stdDev,
-      agreementLevel: c.agreementLevel, agents: mock, flags: [],
-      sovereign144Hash: "S144-VIS-" + hash.toUpperCase().slice(0, 32),
-    };
+  let triad;
+  try {
+    if (!imageUrl) throw new Error("PROJECT_PHOTO_REQUIRED");
+    triad = await analyzeImageWithTriad(imageUrl, targetItem, cat, photo.isPanorama ?? false);
+  } catch (error) {
+    await db.update(analysisJobsTable).set({
+      status: "failed", completedAt: new Date(),
+      agentResults: error instanceof VisionConsensusUnavailable ? error.agents : [],
+      consensusResult: null,
+    }).where(eq(analysisJobsTable.id, jobId));
+    await db.update(photosTable).set({ analysisStatus: "failed" }).where(eq(photosTable.id, photo.id));
+    return;
   }
 
   const agentResults = triad.agents.map((a: any) => ({
@@ -918,56 +917,9 @@ async function runAnalysis(
     agentResults,
     consensusMethod: "median",
     sovereign144Hash: triad.sovereign144Hash,
-    verified: triad.confidence >= 0.75,
-    flaggedForReview: triad.confidence < 0.75,
+    verified: false,
+    flaggedForReview: true,
   });
-}
-
-function generateMockAgentResults(targetItem: string, category: string) {
-  const baseValue = category === "count"
-    ? Math.floor(Math.random() * 80) + 20
-    : category === "linear"
-    ? Math.floor(Math.random() * 500) + 100
-    : Math.floor(Math.random() * 90) + 10;
-
-  const agents = [
-    { agentName: "SecuritySentinel", model: "grok-vision" },
-    { agentName: "AiOracle", model: "gpt-4o-vision" },
-    { agentName: "DataWizard", model: "gemini-2.5-flash" },
-    { agentName: "ComplianceChief", model: "claude-3.5-sonnet" },
-  ];
-
-  return agents.map((agent) => {
-    const variance = (Math.random() - 0.5) * baseValue * 0.08;
-    const value = Math.max(0, Math.round((baseValue + variance) * 10) / 10);
-    const confidence = 0.78 + Math.random() * 0.18;
-    return {
-      ...agent,
-      value,
-      confidence: Math.round(confidence * 100) / 100,
-      reasoning: `Analyzed ${targetItem} in the provided image with ${agent.model}.`,
-    };
-  });
-}
-
-function calculateConsensus(agentResults: Array<{ value: number; confidence: number }>) {
-  const values = agentResults.map((r) => r.value).sort((a, b) => a - b);
-  const mean = values.reduce((s, v) => s + v, 0) / values.length;
-  const median = values.length % 2 === 0
-    ? (values[values.length / 2 - 1] + values[values.length / 2]) / 2
-    : values[Math.floor(values.length / 2)];
-  const variance = values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length;
-  const stdDev = Math.sqrt(variance);
-  const confidence = agentResults.reduce((s, r) => s + r.confidence, 0) / agentResults.length;
-
-  const maxDeviation = median > 0 ? (Math.max(...values) - Math.min(...values)) / median : 0;
-  let agreementLevel: string;
-  if (maxDeviation <= 0.02) agreementLevel = "UNANIMOUS";
-  else if (maxDeviation <= 0.05) agreementLevel = "STRONG";
-  else if (maxDeviation <= 0.15) agreementLevel = "MODERATE";
-  else agreementLevel = "DISPUTED";
-
-  return { value: Math.round(median * 10) / 10, mean: Math.round(mean * 10) / 10, median, stdDev: Math.round(stdDev * 100) / 100, confidence, agreementLevel };
 }
 
 // ─── Project Timeline Aggregation ────────────────────────────────────────────

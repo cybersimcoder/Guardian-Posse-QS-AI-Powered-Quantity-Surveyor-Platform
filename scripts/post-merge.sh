@@ -470,6 +470,11 @@ pnpm --filter db push-force
 pnpm --filter @workspace/api-server run build
 pnpm --filter @workspace/guardianposse-grid run gen:oscal
 pnpm --filter @workspace/guardianposse-grid run gen:whitepaper-pdf
+# The API rebuild changes delivered bytes. Refresh the unsigned development
+# inventory before its drift guard; this is not signing or release acceptance.
+# These runtime-read manifests are excluded from the API input digest to avoid
+# an API-build -> inventory -> stale-build cycle.
+pnpm run sovereign:integrity
 
 # Drift guards — catch stale generated files and manifest mismatches (#148, #932)
 bash scripts/test-oscal-full-doc-drift.sh

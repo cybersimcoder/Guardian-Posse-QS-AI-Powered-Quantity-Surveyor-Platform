@@ -4,9 +4,9 @@
     "hub-workflow.mjs": "a2e1bfa7b6eb0be16f6917ebd02d9d1c365ce07d0db5875e5e99d7ec30c7bee1",
     "hub-lifecycle.mjs": "094f826f062b6d0162de8c21373a3360ba90c82289310025becb1bfcd24d2152",
     "hub-installation-contract.json": "26ba6faeeae48d2a1e3f2b5992dc875acdf88af3e69c84ed501a2a918a153899",
-    "HUB-INSTALLATION-RUNBOOK.md": "d2d22194b87aa0872556b97e8e861779b868b64097a63d87cfd3ef295fda23b6",
+    "HUB-INSTALLATION-RUNBOOK.md": "635caa8e6067a88b8a23d11c48ccb6cd55e2491de7b74e44e9d73b1cb4dfd30e",
     "DATA-CENTER-PCM-PATHS.md": "06ca7cec0f2e8a6e020a5b1dcf8354eeb5a9ea96f2b5958f2e3dcbbfa3927872",
-    "DAILY-OPERATOR-SOP.md": "8bc00f8809585cec2680900eab9761cc0d259bba1ed4b7e67325b814ae7e148c",
+    "DAILY-OPERATOR-SOP.md": "5dd7bda86619b6ab3759e3c51eafb544e968dfd15dec9d72bfe9adaae0e50d69",
     "stop.sh": "905853af2a2961b3751bd603a8a465c75f825c13094fb2a7860cc301c45a99d4",
     "uninstall.sh": "57080ffbf3c7a9d85a2d279ae58b6c2a80abbb849e62cebc9808efe13b47df40",
     "HUB-STOP-UNINSTALL.md": "3de7ae01b5755c70754e1b92332cfddd848fddfd97006856acb4205a7532f3c2"

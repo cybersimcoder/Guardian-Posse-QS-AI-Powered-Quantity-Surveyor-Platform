@@ -32,6 +32,7 @@ import type {
   CatalogRuntimeReadiness,
   CheckOTComplyReadObservationBody,
   CmmcDocumentationInput,
+  CmmcInventorySnapshotRequest,
   CnAppealInput,
   CnAuditEntry,
   CnCase,
@@ -65,6 +66,8 @@ import type {
   CrmCandidateList,
   CrmCandidateUpdate,
   CrmContact,
+  CrmContactImportInput,
+  CrmContactImportResult,
   CrmContactInput,
   CrmContactUpdate,
   CrmDashboard,
@@ -162,6 +165,7 @@ import type {
   ImportFpeFileBody,
   IntakeRecruitingReceivedApplication200,
   IntakeRecruitingReceivedApplicationBody,
+  LandingTelemetry,
   LinkRecruitingHistoricalPipelineResume200,
   LinkRecruitingHistoricalPipelineResumeBody,
   LinkRecruitingResumeCandidate200,
@@ -313,6 +317,84 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetLandingTelemetryUrl = () => {
+
+
+
+
+  return `/api/public/landing-telemetry`
+}
+
+/**
+ * Read-only approved metadata, not private tenant ledgers, device identity, incident closure or timing qualification. No query parameters accepted.
+ * @summary Read the bounded public metadata publication window
+ */
+export const getLandingTelemetry = async ( options?: Parameters<typeof customFetch>[1]): Promise<LandingTelemetry> => {
+
+  return customFetch<LandingTelemetry>(getGetLandingTelemetryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLandingTelemetryQueryKey = () => {
+    return [
+    `/api/public/landing-telemetry`
+    ] as const;
+    }
+
+
+export const getGetLandingTelemetryQueryOptions = <TData = Awaited<ReturnType<typeof getLandingTelemetry>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLandingTelemetry>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLandingTelemetryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLandingTelemetry>>> = ({ signal }) => getLandingTelemetry({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLandingTelemetry>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLandingTelemetryQueryResult = NonNullable<Awaited<ReturnType<typeof getLandingTelemetry>>>
+export type GetLandingTelemetryQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the bounded public metadata publication window
+ */
+
+export function useGetLandingTelemetry<TData = Awaited<ReturnType<typeof getLandingTelemetry>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLandingTelemetry>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLandingTelemetryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListCalendlyMeetingsUrl = (params?: ListCalendlyMeetingsParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -8436,6 +8518,85 @@ export const useCreateCrmContact = <TError = ErrorType<unknown>,
       return useMutation(getCreateCrmContactMutationOptions(options));
     }
 
+export const getImportCrmContactsCsvUrl = () => {
+
+
+
+
+  return `/api/crm/contacts/import`
+}
+
+/**
+ * Existing records stay unchanged. Duplicate name/company rows are skipped. Conflicting email identities and invalid rows block import. No outreach is sent.
+ * @summary Preview or atomically import contacts from CSV under the signed-in session
+ */
+export const importCrmContactsCsv = async (crmContactImportInput: CrmContactImportInput, options?: Parameters<typeof customFetch>[1]): Promise<CrmContactImportResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CrmContactImportResult>(getImportCrmContactsCsvUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(crmContactImportInput)
+  }
+);}
+
+
+
+
+
+export const getImportCrmContactsCsvMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importCrmContactsCsv>>, TError,ImportCrmContactsCsvMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof importCrmContactsCsv>>, TError,ImportCrmContactsCsvMutationVariables, TContext> => {
+
+const mutationKey = ['importCrmContactsCsv'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importCrmContactsCsv>>, ImportCrmContactsCsvMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  importCrmContactsCsv(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportCrmContactsCsvMutationResult = NonNullable<Awaited<ReturnType<typeof importCrmContactsCsv>>>
+    export type ImportCrmContactsCsvMutationBody = BodyType<CrmContactImportInput>
+    export type ImportCrmContactsCsvMutationError = ErrorType<void>
+    export type ImportCrmContactsCsvMutationVariables = {data: BodyType<CrmContactImportInput>}
+
+    /**
+ * @summary Preview or atomically import contacts from CSV under the signed-in session
+ */
+export const useImportCrmContactsCsv = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importCrmContactsCsv>>, TError,ImportCrmContactsCsvMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof importCrmContactsCsv>>,
+        TError,
+        ImportCrmContactsCsvMutationVariables,
+        TContext
+      > => {
+      return useMutation(getImportCrmContactsCsvMutationOptions(options));
+    }
+
 export const getGetCrmContactUrl = (id: number,) => {
 
 
@@ -14990,6 +15151,84 @@ export const useExportFpeProject = <TError = ErrorType<ErrorEnvelope>,
         TContext
       > => {
       return useMutation(getExportFpeProjectMutationOptions(options));
+    }
+
+export const getCreateRetainedCmmcInventoryUrl = () => {
+
+
+
+
+  return `/api/governance-report-workspaces/cmmc-inventory`
+}
+
+/**
+ * @summary Retain a local owner-project evidence inventory and immutable revision
+ */
+export const createRetainedCmmcInventory = async (cmmcInventorySnapshotRequest: CmmcInventorySnapshotRequest, options?: Parameters<typeof customFetch>[1]): Promise<GovernanceReportDocumentInput> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GovernanceReportDocumentInput>(getCreateRetainedCmmcInventoryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(cmmcInventorySnapshotRequest)
+  }
+);}
+
+
+
+
+
+export const getCreateRetainedCmmcInventoryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRetainedCmmcInventory>>, TError,CreateRetainedCmmcInventoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRetainedCmmcInventory>>, TError,CreateRetainedCmmcInventoryMutationVariables, TContext> => {
+
+const mutationKey = ['createRetainedCmmcInventory'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRetainedCmmcInventory>>, CreateRetainedCmmcInventoryMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRetainedCmmcInventory(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRetainedCmmcInventoryMutationResult = NonNullable<Awaited<ReturnType<typeof createRetainedCmmcInventory>>>
+    export type CreateRetainedCmmcInventoryMutationBody = BodyType<CmmcInventorySnapshotRequest>
+    export type CreateRetainedCmmcInventoryMutationError = ErrorType<void>
+    export type CreateRetainedCmmcInventoryMutationVariables = {data: BodyType<CmmcInventorySnapshotRequest>}
+
+    /**
+ * @summary Retain a local owner-project evidence inventory and immutable revision
+ */
+export const useCreateRetainedCmmcInventory = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRetainedCmmcInventory>>, TError,CreateRetainedCmmcInventoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createRetainedCmmcInventory>>,
+        TError,
+        CreateRetainedCmmcInventoryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateRetainedCmmcInventoryMutationOptions(options));
     }
 
 export const getPrepareCmmcDocumentationPacketUrl = () => {

@@ -85,7 +85,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/build-inputs.sha256",
-      "sha256": "873db2f2bac0f71f1fb417078a3dcdabfa70baaa6de1811b53a600eaca616a6c",
+      "sha256": "52994946d08104bb2bb5c77339c40c3d23d7af9500e7f099bd6f38cea178a5ef",
       "signature": {
         "status": "unsigned"
       }
@@ -396,14 +396,6 @@
     },
     {
       "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/chunk-CP7Q3RHO.mjs",
-      "sha256": "490c5dc54316308449a2b6406af6dc66f407a7ab99f74eb6d20293b9e14a9a84",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-CYQZB23V.mjs",
       "sha256": "450b5827084ca4de5656fb29bc1f1975173b1b6685c75e3759c89d9350dfd975",
       "signature": {
@@ -662,6 +654,14 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/chunk-NDOD4SHT.mjs",
       "sha256": "75c85f269f2956d413af518e4cd4d9bba89839f593ff7764d09760bb030800df",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/chunk-NFJZILS6.mjs",
+      "sha256": "2c3bf4eee7d8fe6a0997876673924e13d6381e5fe21f92b59d30823050ff49e2",
       "signature": {
         "status": "unsigned"
       }
@@ -1117,7 +1117,7 @@
     {
       "kind": "api-bootstrap",
       "path": "artifacts/api-server/dist/index.mjs",
-      "sha256": "17d14c4ac98c45f07135c76820b651ae344627dd5213661bb574450e61d4d748",
+      "sha256": "9dd68fae663a2e836dd9968ceb0f145c1dacd7198dcd04ad9eb44d11fe9c1377",
       "signature": {
         "status": "unsigned"
       }
@@ -1133,7 +1133,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/pi-telemetry-kit/pi-fleet-agent.mjs",
-      "sha256": "c11c7083c2724bb51b1bab46282c8d07dd3f12cfec39533692e446e8da0ee2d1",
+      "sha256": "07cb22aefa6dc297d0ffb715b4611a0469afa2df86416be8fb57c56829b203c6",
       "signature": {
         "status": "unsigned"
       }
@@ -1158,6 +1158,14 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/pi1-governance/native/gp-rtos-harness/include/gp_crta.h",
       "sha256": "01a08005f051364de9144193a4192090628857c336c9b0f4e1bb7ca3ab8ae285",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/pi1-governance/native/gp-rtos-harness/include/gp_native_admission.h",
+      "sha256": "c4137dcda451b307ba14948f23eab17ce771a8e2bffa41daa36072224b63ded5",
       "signature": {
         "status": "unsigned"
       }
@@ -1205,7 +1213,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/pi1-governance/native/gp-rtos-harness/service/gp_rtos_service.c",
-      "sha256": "e2911ae7a710c7de389b0d870d3558dac40a66632ec8a6471f5c8c3cff337fe1",
+      "sha256": "98b2186a492d0af99cdae1cdc01c0182572866a1e06617592c7a889bc943afe8",
       "signature": {
         "status": "unsigned"
       }
@@ -1214,6 +1222,14 @@
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/pi1-governance/native/gp-rtos-harness/src/gp_crta.c",
       "sha256": "c3b08e9d9c551169b7e82206813a9272f328c6919dc689a5fd8d52f1a5938f34",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "api-runtime",
+      "path": "artifacts/api-server/dist/pi1-governance/native/gp-rtos-harness/src/gp_native_admission.c",
+      "sha256": "1ef4e5a06f877df966976f62665abfc5d8160809e51e1fb937f0f4fb35b086bb",
       "signature": {
         "status": "unsigned"
       }

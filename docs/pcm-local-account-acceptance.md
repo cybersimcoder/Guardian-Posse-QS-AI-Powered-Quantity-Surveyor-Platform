@@ -118,8 +118,9 @@ of all previously drafted LAC variants.
 - Real browser login, canonical database compatibility, activated launcher
   listen/shutdown, historical publication with real stores, native direct-executor
   denial, Isabelle evaluation and generated-codebook CRTA remain NOT RUN/BLOCKED.
-- Whole-API typecheck has a known pre-existing baseline; passing focused checks
-  must not be described as a clean whole-repository build.
+- Earlier whole-API typecheck failures describe a historical baseline. Current
+  reconciliation checks are recorded in `pcm-roundtrip-sandbox.md`; focused
+  checks alone must never be described as a clean whole-repository build.
 
 Before interactive acceptance, separately approve the owned disposable database,
 restricted API and frontend. Keep unrelated startup tasks off. Operator enters

@@ -1,4 +1,5 @@
 - [Canonical QS source repository](canonical-qs-source-repository.md) — use the original Guardian Posse QS repository's master, not the separate production repository's main.
+- [Capability marketing scope](capability-marketing-scope.md) — market custom application development and calculators, not project controls services.
 - [Zo and governed GP integration](zo-governed-integration-boundary.md) — Zo initiates; synthetic pairing is separate from source admission and never grants device authority or raw-data custody.
 - [Secure-comms enrollment authority](secure-comms-enrollment-authority.md) — both admin groups stay workspace-separated; pending registration never supplies enclave membership or tenant admission.
 - [Governance observer custody](governance-observer-custody-boundary.md) — owner/source delegation is not legacy ownership; metadata checksums are not receipt verification; custody order differs from source IDs.
@@ -64,7 +65,7 @@
 - [PQCB v2 trust boundary](pqcb-v2-trust-boundary.md) — authoritative signatures require pinned keys; v1 transition binds a snapshot but cannot retroactively verify legacy PQC signatures.
 - [Sovereign WL Composer boundary](sovereign-wl-composer-boundary.md) — thin white-label control plane; integrate governed products without copying or weakening their boundaries.
 - [White-label customer identity boundary](white-label-customer-identity-boundary.md) — cloud superusers activate only with server-verified Clerk email, never a local platform-token email claim.
-- [GP Cybersecurity owned target](gpcybersecurity-owned-target.md) — gpcybersecurity.com is the named containment pilot; ai-comic-art is the same product, not a second authorized workload.
+- [GP and OTComply ownership](gpcybersecurity-owned-target.md) — user manages OTComply; GP pilot identity, editable source access, client mapping and receiver custody remain distinct.
 - [VCG live admission boundary](vcg-live-admission-boundary.md) — demo/paper/live are explicit; live admission is fail-closed behind durable operator controls and complete policy bounds.
 - [BartrBarn governed receipt boundary](bartrbarn-governed-receipt-boundary.md) — signed marketplace events are tenant-scoped, replay-proof, hash-only, chain-ordered, and never automatic compliance.
 - [Reality-capture capacity boundary](reality-capture-capacity-boundary.md) — size validated standard exports; native Leica formats and regulatory claims remain evidence-dependent.
@@ -146,3 +147,4 @@
 - [Bounded fail-closed and severity](bounded-fail-closed-and-severity.md) — isolate failed actions; preserve other tools and visibility; distinguish impact, threat seriousness and evidence uncertainty.
 - [Artifact namespace migration](artifact-namespace-migration.md) — preserve immutable registry IDs; stop the old managed listener before moving its directory.
 - [Full Hub source completeness](full-hub-source-completeness.md) — independently build every installed app; public generator inputs and root configuration belong in source exports.
+- [Printed authority checklist](printed-authority-checklist.md) — signed paper is the SOW human-authority record; machine seals enforce its exact scope, not another signature requirement.

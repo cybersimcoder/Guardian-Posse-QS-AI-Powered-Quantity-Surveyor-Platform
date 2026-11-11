@@ -10,6 +10,9 @@ import { fileURLToPath } from "node:url";
 
 const runner = fileURLToPath(new URL("./isabelle-harness.mjs", import.meta.url));
 const directories = [];
+// Synthetic acquisition contracts must not depend on the runner's real free
+// space. Keep the production 8 GiB gate and test its rejection boundary below.
+const sufficientSpaceFixture = 'import fs from "node:fs"; fs.statfsSync=()=>({bavail:8n*1024n**3n,bsize:1n});';
 afterEach(() => { for (const dir of directories.splice(0)) fs.rmSync(dir, { recursive: true, force: true }); });
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "isabelle-contract-test-"));
@@ -29,11 +32,20 @@ fs.appendFileSync(process.env.CALL_LOG,name+" "+process.argv.slice(3).join(" ")+
 console.log("PASS Finished hmac non-vacuity source-audit");
 if(process.env.FAIL_SCRIPT===name) process.exit(7);
 if(process.env.CHANGE_INPUT===name) fs.appendFileSync("formal/Fixture.thy"," changed");
+if(name==="check-formal-proofs.ts" && process.env.GP_PROOFS_PCM_RTOS==="1") {
+  const r=require("child_process").spawnSync(process.env.ISABELLE_BIN,
+    ["build","-j","1","-o","quick_and_dirty=false","-o","threads=1",
+      "LegalVerify_Compliance","VeriGate_Trust","GPRTOS_Properties","PCM_Compositions"],
+    {stdio:"inherit",env:process.env});
+  if(r.signal) process.kill(process.pid,r.signal);
+  process.exit(r.status??1);
+}
 `);
   fs.writeFileSync(path.join(root, "scripts/node_modules/z3-solver/package.json"),
     '{"name":"z3-solver","main":"index.js"}');
   fs.writeFileSync(path.join(root, "scripts/node_modules/z3-solver/index.js"), "");
-  for (const file of ["check-formal-proofs.ts", "check-smt-proofs.ts", "check-smt-bundle.ts"]) {
+  for (const file of ["check-formal-proofs.ts", "isabelle-process.ts",
+    "isabelle-source-staging.ts", "check-smt-proofs.ts", "check-smt-bundle.ts"]) {
     fs.writeFileSync(path.join(root, "scripts/src", file), "// fixture");
   }
   const binary = path.join(root, "isabelle");
@@ -151,11 +163,20 @@ test("archive integrity is checked even when the toolchain already exists", () =
 });
 test("download dry-run validates official URL without touching the destination", () => {
   const f = fixture(); const destination = path.join(f.root, "asset.tar.gz");
-  const vars = { ISABELLE_TARBALL: destination, ISABELLE_SHA256: "a".repeat(64),
+  const stub = path.join(f.root, "space-stub.mjs");
+  fs.writeFileSync(stub, sufficientSpaceFixture +
+    '\nglobalThis.fetch=()=>{fs.writeFileSync(process.env.CALL_LOG,"unexpected network");throw Error("unexpected fetch");};');
+  const vars = { NODE_OPTIONS: `--import=${stub}`,
+    ISABELLE_TARBALL: destination, ISABELLE_SHA256: "a".repeat(64),
     ISABELLE_URL: "https://isabelle.in.tum.de/website-Isabelle2024/dist/Isabelle2024_macos.tar.gz" };
-  assert.equal(run(f, ["--fetch-toolchain", "--dry-run"], vars).status, 0);
+  const valid = run(f, ["--fetch-toolchain", "--dry-run"], vars);
+  assert.equal(valid.status, 0, valid.stderr || String(valid.error || valid.signal || ""));
   assert(!fs.existsSync(destination));
-  assert.equal(run(f, ["--fetch-toolchain", "--dry-run"], { ...vars, ISABELLE_URL: "https://example.org/Isabelle2024_macos.tar.gz" }).status, 1);
+  const invalid = run(f, ["--fetch-toolchain", "--dry-run"], { ...vars, ISABELLE_URL: "https://example.org/Isabelle2024_macos.tar.gz" });
+  assert.equal(invalid.status, 1, invalid.stderr || String(invalid.error || invalid.signal || ""));
+  assert.match(invalid.stderr, /official HTTPS Isabelle2024 distribution URL/);
+  assert(!fs.existsSync(destination));
+  assert(!fs.existsSync(f.env.CALL_LOG));
 });
 test("unknown and contradictory options fail", () => {
   const f = fixture();
@@ -175,7 +196,7 @@ test("fresh runs never reuse prior run logs", () => {
 test("verified acquisition publishes only matching bytes and removes failed partials", () => {
   const f = fixture();
   const stub = path.join(f.root, "fetch-stub.mjs");
-  fs.writeFileSync(stub, 'globalThis.fetch=async()=>new Response("synthetic distribution bytes");');
+  fs.writeFileSync(stub, sufficientSpaceFixture + '\nglobalThis.fetch=async()=>new Response("synthetic distribution bytes");');
   const destination = path.join(f.root, "download.tar.gz");
   const vars = {
     NODE_OPTIONS: `--import=${stub}`,
@@ -183,12 +204,16 @@ test("verified acquisition publishes only matching bytes and removes failed part
     ISABELLE_TARBALL: destination,
     ISABELLE_SHA256: crypto.createHash("sha256").update("synthetic distribution bytes").digest("hex"),
   };
-  assert.equal(run(f, ["--fetch-toolchain"], vars).status, 0);
+  const valid = run(f, ["--fetch-toolchain"], vars);
+  assert.equal(valid.status, 0, valid.stderr || String(valid.error || valid.signal || ""));
   assert.equal(fs.readFileSync(destination, "utf8"), "synthetic distribution bytes");
   fs.unlinkSync(destination);
-  assert.equal(run(f, ["--fetch-toolchain"], { ...vars, ISABELLE_SHA256: "0".repeat(64) }).status, 1);
+  const invalid = run(f, ["--fetch-toolchain"], { ...vars, ISABELLE_SHA256: "0".repeat(64) });
+  assert.equal(invalid.status, 1, invalid.stderr || String(invalid.error || invalid.signal || ""));
+  assert.match(invalid.stderr, /Toolchain archive SHA-256 mismatch/);
   assert(!fs.existsSync(destination));
   assert(!fs.readdirSync(f.root).some((name) => name.includes(".partial-")));
+  assert(!fs.existsSync(f.env.CALL_LOG));
 });
 test("strict offline environment rejects acquisition even without the CLI flag", () => {
   const f = fixture();
@@ -208,31 +233,62 @@ globalThis.fetch=()=>{fs.writeFileSync(process.env.CALL_LOG,"unexpected network"
   }).status, 1);
   assert(!fs.existsSync(f.env.CALL_LOG));
 });
+test("one byte below the 8 GiB boundary still rejects acquisition before fetch", () => {
+  const f = fixture();
+  const stub = path.join(f.root, "space-boundary-stub.mjs");
+  fs.writeFileSync(stub, `import fs from "node:fs";
+fs.statfsSync=()=>({bavail:8n*1024n**3n-1n,bsize:1n});
+globalThis.fetch=()=>{fs.writeFileSync(process.env.CALL_LOG,"unexpected network");throw Error("unexpected fetch");};`);
+  const result = run(f, ["--fetch-toolchain"], {
+    NODE_OPTIONS: `--import=${stub}`, ISABELLE_TARBALL: path.join(f.root, "new.tar.gz"),
+    ISABELLE_URL: "https://isabelle.in.tum.de/dist/Isabelle2024_macos.tar.gz",
+    ISABELLE_SHA256: "a".repeat(64),
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /at least 8 GiB free/);
+  assert(!fs.existsSync(f.env.CALL_LOG));
+  assert(!fs.existsSync(path.join(f.root, "new.tar.gz")));
+});
 for (const installer of ["install.sh", "install-mac-hub.sh"]) {
   test(`${installer}: strict offline honors explicitly requested verification and propagates failure`, () => {
     const f = fixture();
     const repository = path.resolve(path.dirname(runner), "../..");
     const source = fs.readFileSync(path.join(repository, "scripts/offline", installer), "utf8");
-    const start = source.indexOf('HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"');
+    const start = installer === "install.sh"
+      ? source.indexOf("# 7. Isabelle formal verification")
+      : source.indexOf('HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"');
     const end = installer === "install.sh" ? source.indexOf("\necho\n", start) : source.indexOf("\n# ── 8b.", start);
     assert(start > 0 && end > start);
     const section = source.slice(start, end);
     fs.mkdirSync(path.join(f.root, "scripts/spiderclaw-pi"), { recursive: true });
     fs.writeFileSync(path.join(f.root, "scripts/spiderclaw-pi/install-isabelle-harness.sh"),
       '#!/bin/bash\nprintf "%s" "$GP_STRICT_OFFLINE" > "$CALL_LOG"\nexit "${FIXTURE_EXIT:-0}"\n');
+    const bin = path.join(f.root, "bin");
+    fs.mkdirSync(bin);
+    fs.writeFileSync(path.join(bin, "pnpm"),
+      '#!/bin/bash\nprintf "%s\\n" "$*" >> "$CALL_LOG"\nexit "${FIXTURE_EXIT:-0}"\n', { mode: 0o700 });
     const program = `set -euo pipefail
-info(){ :; }; warn(){ :; }; step(){ :; }; die(){ exit 1; }
+info(){ :; }; warn(){ :; }; step(){ :; }; bold(){ :; }; die(){ exit 1; }
 REPO_ROOT="$FIXTURE_ROOT"; STRICT_OFFLINE=1; WITH_ISABELLE="$REQUESTED"
 ${section}`;
     const execute = (requested, exit) => spawnSync("bash", ["-c", program], {
       encoding: "utf8",
-      env: { ...f.env, FIXTURE_ROOT: f.root, REQUESTED: requested, FIXTURE_EXIT: exit },
+      env: { ...f.env, PATH: `${bin}:${f.env.PATH}`, FIXTURE_ROOT: f.root,
+        REQUESTED: requested, FIXTURE_EXIT: exit },
     });
     assert.equal(execute("1", "0").status, 0);
-    assert.equal(fs.readFileSync(f.env.CALL_LOG, "utf8"), "1");
+    const requiredLog = fs.readFileSync(f.env.CALL_LOG, "utf8");
+    if (installer === "install.sh") {
+      assert.match(requiredLog, /proofs:kernel/);
+      assert.match(requiredLog, /proofs:smt/);
+    } else assert.equal(requiredLog, "1");
     fs.unlinkSync(f.env.CALL_LOG);
     assert.equal(execute("0", "0").status, 0);
-    assert(!fs.existsSync(f.env.CALL_LOG));
+    const optionalLog = fs.readFileSync(f.env.CALL_LOG, "utf8");
+    if (installer === "install.sh") {
+      assert.match(optionalLog, /proofs:check/);
+      assert.doesNotMatch(optionalLog, /proofs:kernel/);
+    } else assert.equal(optionalLog, "1");
     assert.equal(execute("1", "8").status, 1);
   });
 }

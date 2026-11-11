@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Guardian Posse — printed authority checklist template</title>
+<style>
+body{font:14px system-ui,sans-serif;color:#111;max-width:850px;margin:24px auto;padding:18px}
+h1{font-size:24px}h2{font-size:18px}table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #888;padding:9px;text-align:left}th{width:36%}
+.line{margin-top:30px;min-height:24px;border-bottom:1px solid #111}
+.notice{border:2px solid #555;padding:12px}
+@media print{body{margin:0;padding:0;font-size:11px}h1{font-size:20px}tr{break-inside:avoid}.line{margin-top:22px}}
+</style>
+<h1>Guardian Posse — printed authority checklist</h1>
+<p class="notice"><strong>Unbound review template — not authorization.</strong>
+For an executable job, use the job-bound form produced by the native-admission
+<code>prepare</code> command. Print that form, review its exact values, sign it,
+and retain the signed scan. No signature has been supplied on this template.</p>
+<table>
+<tr><th>Statement of Work / authority reference</th><td>&nbsp;</td></tr>
+<tr><th>Exact job ID and job digest</th><td>&nbsp;</td></tr>
+<tr><th>Workspace, node and Linux sandbox</th><td>&nbsp;</td></tr>
+<tr><th>Operation</th><td>One bounded NC2 encode/decode through native admission</td></tr>
+<tr><th>Input digest and maximum bytes</th><td>&nbsp;</td></tr>
+<tr><th>Signed LSOA observation digest</th><td>&nbsp;</td></tr>
+<tr><th>Signed SpiderClaw request digest</th><td>&nbsp;</td></tr>
+<tr><th>Exact native binary and policy digests</th><td>&nbsp;</td></tr>
+<tr><th>Authority begins / expires, UTC</th><td>&nbsp;</td></tr>
+</table>
+<h2>Review before signing the job-bound form</h2>
+<p>☐ The stated target, operation, source/binary identity, policy and input custody are correct.</p>
+<p>☐ I authorize one execution within the stated window and delivery-only retries
+to the separately pinned VeriGate receiver. Interrupted or uncertain execution must not be rerun.</p>
+<p>☐ I authorize private local retention of the signed checklist and its hash-bound
+evidence, not public export of the scan or input.</p>
+<p>☐ This does not authorize arbitrary commands, scanning, remediation, service
+cutover, installation, key rotation or production promotion.</p>
+<div class="line">Authorized signer's printed name / role:</div>
+<div class="line">Signature:</div>
+<div class="line">Date / time and timezone:</div>
+<p>The signed printed checklist is the human authority record. A local authorized
+operator reviews the signature and exact scope; runtime service signatures bind
+that review to the job. They are not an additional human-signature requirement
+and do not recognize handwriting.</p>
+<p><strong>Windows, Mac, hardware timing, Isabelle, generated-codebook CRTA and
+installation READY remain blocked pending their own evidence.</strong></p>
+</html>

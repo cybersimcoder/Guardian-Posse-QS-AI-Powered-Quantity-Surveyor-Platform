@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearch } from 'wouter';
 import SpiderClawDrafts from './SpiderClawDrafts';
 import { ACTIVE_FRAMEWORKS, type ActiveFramework } from '@/lib/governanceEvidenceModel';
 import { buildPrintableComplianceReport, ReportValidationError, type ReportType, type ApprovalState, type ReportFinding, type PrintableReportInput } from '@/lib/printableComplianceReport';
@@ -232,15 +233,16 @@ function getDefaultDetails(reportType: ReportType): any {
 
 export default function ReportStudio() {
   const queryClient = useQueryClient();
+  const search = useSearch();
   const token = getStoredToken();
   const isSignedIn = !!token;
 
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string | null>(null);
 
   useEffect(() => {
-    const w = new URLSearchParams(window.location.search).get('workspace');
+    const w = new URLSearchParams(search).get('workspace');
     if (w) setActiveWorkspaceId(w);
-  }, []);
+  }, [search]);
 
   const { data: workspaces = [], refetch: refetchWorkspaces } = useListGovernanceReportWorkspaces({
     query: { enabled: isSignedIn, queryKey: getListGovernanceReportWorkspacesQueryKey() },

@@ -20,8 +20,8 @@ import { Router, type Request, type Response } from "express";
 import * as crypto from "node:crypto";
 import { embeddedCodec, nc2Encode, nc2Decode, nc2DecodeStrict } from "../lib/embeddedCodec.js";
 import { encodeFull, decodeFull, type CodebookEntry } from "@guardian-posse/nucleus-sdk";
-import { optionalAuth, requireAuth, requireSuperAdmin, requirePlatformSuperAdmin } from "../middleware/security.js";
-import { requireCodebookStatusAccess, requireNucleusCodecAccess, isNativeGovernanceReadHost } from "../middleware/offlineNucleusAuth.js";
+import { optionalAuth, requireAuth, requireSuperAdmin } from "../middleware/security.js";
+import { requireCodebookStatusAccess, requireNucleusCodecAccess, requireNativeNucleusCaptureAccess } from "../middleware/offlineNucleusAuth.js";
 import { pcm4CodebookRegistry } from "../services/pcm4CodebookRegistry.js";
 import { pcm4CodebookAcceptanceRegistry } from "../services/pcm4CodebookAcceptance.js";
 import { isNativeNucleusDestination } from "../lib/nativeNucleusDestination.js";
@@ -125,10 +125,7 @@ router.post("/nucleus/encode",
   reportNucleusFailure,
   (req, res, next) => {
     if (req.body?.source !== "native-host-telemetry") { next(); return; }
-    if (!isNativeGovernanceReadHost(process.platform, process.arch, req.socket.remoteAddress, req.ip)) {
-      res.status(409).json({ ok: false, error: "native_mac_loopback_required" }); return;
-    }
-    requirePlatformSuperAdmin(req, res, next);
+    requireNativeNucleusCaptureAccess(req, res, next);
   },
   (req, res, next) => {
     if (req.body?.source === "native-host-telemetry" &&

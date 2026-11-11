@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "wouter";
 import { isLocalOperatorAccessEnabled, type CmmcDocumentationInput } from "@workspace/api-client-react";
 import { apiHeaders, getApiBase } from "@/lib/api";
 
@@ -164,7 +165,7 @@ export default function CmmcZoDocumentation({ onCreated }: { onCreated: (id: str
       {load === "failed" && <div data-testid="cmmc-zo-load-error" className="text-sm text-red-600">Could not load evidence: {loadError} <button type="button" className="underline" onClick={() => void refresh()}>Retry</button></div>}
       {load === "ready" && artifacts.length === 0 && <div data-testid="cmmc-zo-no-evidence" className="rounded border border-dashed p-4 text-sm">
         <p>No retained evidence artifacts exist in this Hub, so compilation is disabled. Nothing is simulated.</p>
-        <a className="underline font-semibold" href="/evidence-collection-center">Upload or collect evidence in the Evidence Collection Center</a></div>}
+        <Link className="underline font-semibold" href="/evidence-collection-center">Upload or collect evidence in the Evidence Collection Center</Link></div>}
       {artifacts.length > 0 && <ul className="max-h-56 overflow-auto rounded border divide-y">
         {artifacts.map(a => <li key={a.id}><label className="flex items-start gap-2 p-2 text-sm cursor-pointer">
           <input type="checkbox" className="mt-1" checked={selected.includes(a.id)} onChange={() => toggle(a.id)} aria-label={`Select ${a.filename}`} />
@@ -243,7 +244,7 @@ export default function CmmcZoDocumentation({ onCreated }: { onCreated: (id: str
       <ul className="space-y-1">{saved.documents.map(d => <li key={d.id} className="flex flex-wrap gap-2 items-center">
         <span>{d.title} ({d.reportType})</span><span className="font-mono text-xs break-all">{d.htmlSha256}</span>
         <button type="button" className="underline text-xs" onClick={() => void fetchDownload(`/api/governance-report-workspaces/${encodeURIComponent(d.id)}/export`, `${d.reportType.replace(/\W+/g, "_")}_${d.id}.html`, "text/html")}>Download verified HTML</button>
-        <a className="underline text-xs" href={`/report-studio?workspace=${encodeURIComponent(d.id)}`}>Open</a></li>)}</ul>
+        <Link className="underline text-xs" href={`/report-studio?workspace=${encodeURIComponent(d.id)}`}>Open</Link></li>)}</ul>
       <button type="button" className="underline text-xs" onClick={() => void fetchDownload(`/api/governance-report-workspaces/${encodeURIComponent(saved.documents[0].id)}/cmmc-evidence-index`, `cmmc-evidence-index-${saved.evidenceIndexSha256.slice(0, 12)}.json`, "application/json")}>Download evidence index JSON</button>
     </div>}
   </section>;

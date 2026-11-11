@@ -146,15 +146,14 @@ session GPRTOS_Properties in "GPRTOS" = HOL +
     gp_rtos_demo.c): NLEN task receipts -> NLDE epoch seal -> GPRTOS-SD-CR
     sovereignty declaration. 5/5 PASS on FreeRTOS POSIX simulator + Pi.
 
-    VERIFICATION STATUS: all three theories are sorry-free and follow the
-    same proof idioms as the machine-checked honesty sessions, but are
-    NOT YET added to the honesty gate allowlist because Isabelle is not
-    installed in the authoring environment (removed to keep the deployment
-    image under 8 GiB). Build with a standard Isabelle/HOL install and
-    promote into scripts/src/check-formal-proofs.ts before describing
-    these theorems as 'machine-checked'.
+    VERIFICATION STATUS: included in the explicit four-session proofs:kernel
+    gate, using a separately staged Isabelle2024 runtime. That gate preserves
+    theory bytes while normalizing session directories, rejects proof evasion
+    and retains the exact input hashes and kernel result. Source-only checks
+    never substitute for a current successful kernel build. The modeled
+    properties do not establish native target or hardware-rooted enforcement.
 
-    Run (this session only):  isabelle build -d formal GPRTOS_Properties
+    Run: pnpm --filter @workspace/scripts run proofs:kernel
   "
   options [document = false]
   theories
@@ -173,9 +172,10 @@ session PCM_Compositions in "VeriGate" = HOL +
       PCM-X.1   KWW antitone:      t₁ ≤ t₂ → KWW(t₂;β) ≤ KWW(t₁;β)
       PCM-X.2   Threshold antitone: Δt₁ ≤ Δt₂ → θ(Δt₂) ≤ θ(Δt₁)
 
-    NOTE: Isabelle is NOT installed in the authoring environment.
-    Build with: isabelle build -d . PCM_Compositions
-    NOT yet in the honesty gate (check-formal-proofs.ts).
+    Included in the explicit four-session proofs:kernel gate with a staged
+    Isabelle2024 runtime and exact input records. A passing kernel result
+    proves these modeled statements, not device enforcement or patentability.
+    Run: pnpm --filter @workspace/scripts run proofs:kernel
   "
   options [document = false]
   theories

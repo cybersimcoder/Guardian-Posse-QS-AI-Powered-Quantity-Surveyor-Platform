@@ -22,6 +22,7 @@ import BrandPage from '@/pages/customer-branding';
 import CustomerAccessPage from '@/pages/customer-access';
 import PiFleetPage from '@/pages/pi-fleet';
 import LaunchPage from '@/pages/launch';
+import { resolveComposerPublishableKey } from '@/lib/hosted-auth-config';
 import { RETIRED_COMPOSER_ROUTES } from '@/lib/production-navigation';
 
 const queryClient = new QueryClient();
@@ -53,9 +54,15 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
 
 function App() {
   // Native customer accounts must not wait on an optional hosted identity SDK.
-  const configuredKey = import.meta.env.VITE_GP_AUTH_MODE === "local"
-    ? undefined : import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
-  const publishableKey = configuredKey ? publishableKeyFromHost(window.location.hostname, configuredKey) : undefined;
+  const env = import.meta.env;
+  const publishableKey = resolveComposerPublishableKey({
+    mode: env.VITE_GP_AUTH_MODE as string | undefined,
+    key: env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined,
+    multiAppAuth: env.VITE_GP_MULTI_APP_PRODUCTION_AUTH as string | undefined,
+    multiAppOrigin: env.VITE_GP_MULTI_APP_ORIGIN as string | undefined,
+    multiAppIssuer: env.VITE_GP_MULTI_APP_CLERK_ISSUER as string | undefined,
+    production: !!env.PROD, origin: window.location.origin,
+  }, publishableKeyFromHost, window.location.hostname);
   // Managed preview talks directly to Clerk; the same-origin proxy exists only in production.
   const proxyUrl = import.meta.env.DEV ? undefined : import.meta.env.VITE_CLERK_PROXY_URL;
   const content = publishableKey

@@ -457,7 +457,7 @@ integrationSuite("Guardian Governor real PostgreSQL HTTP integration", () => {
     expect(result.result).toEqual({
       adapter: "echo.record", deterministicValidation: true, recorded: marker,
     });
-    expect(vi.mocked(safeAdapter)).toHaveBeenCalledWith("echo.record", "record", marker);
+    expect(vi.mocked(safeAdapter)).toHaveBeenCalledWith("echo.record", "record", marker, undefined);
     const stored = await storedProposal(proposal.proposalId);
     expect(stored?.state).toBe("executed");
     expect(stored?.resultJson).toEqual(result.result);
