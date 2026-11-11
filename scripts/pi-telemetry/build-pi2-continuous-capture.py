@@ -11,7 +11,8 @@ from pathlib import Path
 def build():
     folder = Path(__file__).with_name("continuous-capture")
     sources = {name: (folder / name).read_bytes()
-               for name in ("policy.py", "writer.py", "capture.py", "agent.py", "verify.py")}
+               for name in ("policy.py", "writer.py", "capture.py", "agent.py", "verify.py",
+                            "l2scope.py", "l2frames.py", "l2inventory.py", "l2report.py")}
     installer = (folder / "install.py").read_bytes()
     for source in [*sources.values(), installer]:
         ast.parse(source)

@@ -1,0 +1,121 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { useRef, useState } from "react";
+
+const customFetch = vi.fn();
+vi.mock("@workspace/api-client-react", () => ({ customFetch: (...a: unknown[]) => customFetch(...a) }));
+
+import ContactImportDialog from "../ContactImportDialog";
+
+const CSV = "firstName,lastName,email\nMara,Okafor,mara@kestrel.io\nLen,Ruiz,len@ridge.co\n";
+const rows = (status: "ready" | "imported") => [
+  { row: 2, name: "Mara Okafor", company: "Kestrel", email: "mara@kestrel.io", status },
+  { row: 3, name: "Len Ruiz", company: "Ridge", email: "len@ridge.co", status: "duplicate", reason: "Email already exists" },
+];
+const preview = { mode: "preview", rows: rows("ready"), summary: { total: 2, ready: 1, duplicates: 1, invalid: 0, imported: 0 } };
+const imported = { mode: "import", rows: rows("imported"), summary: { total: 2, ready: 0, duplicates: 1, invalid: 0, imported: 1 } };
+
+function setup() {
+  const qc = new QueryClient();
+  const inv = vi.spyOn(qc, "invalidateQueries");
+  render(<QueryClientProvider client={qc}><ContactImportDialog open onOpenChange={() => {}} /></QueryClientProvider>);
+  return { inv };
+}
+async function pick(text = CSV, name = "contacts.csv") {
+  fireEvent.change(screen.getByTestId("input-import-file"), { target: { files: [new File([text], name, { type: "text/csv" })] } });
+  await waitFor(() => expect(screen.getByTestId("text-import-filename")).toHaveTextContent(name));
+}
+const body = (i: number) => JSON.parse((customFetch.mock.calls[i][1] as RequestInit).body as string);
+
+afterEach(() => customFetch.mockReset());
+
+describe("ContactImportDialog", () => {
+  it.each(["escape", "close"] as const)("returns focus to the import trigger after %s", async method => {
+    function Harness() {
+      const [open, setOpen] = useState(false);
+      const triggerRef = useRef<HTMLButtonElement>(null);
+      return <><button ref={triggerRef} onClick={() => setOpen(true)}>IMPORT CSV</button>
+        <ContactImportDialog open={open} onOpenChange={setOpen} returnFocusRef={triggerRef} /></>;
+    }
+    render(<QueryClientProvider client={new QueryClient()}><Harness /></QueryClientProvider>);
+    const trigger = screen.getByRole("button", { name: "IMPORT CSV" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    if (method === "escape") fireEvent.keyDown(dialog, { key: "Escape", code: "Escape" });
+    else fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it("does not mistake multiline notes for more than 500 contacts", async () => {
+    setup();
+    const multiline = 'firstName,lastName,notes\nAlex,Tester,"' + "retained note\n".repeat(600) + '"';
+    await pick(multiline);
+    customFetch.mockResolvedValueOnce(preview);
+    fireEvent.click(screen.getByTestId("button-import-preview"));
+    await screen.findByTestId("status-import-2");
+    expect(body(0)).toEqual({ csv: multiline, mode: "preview" });
+  });
+
+  it("previews then imports with explicit confirmation and invalidates queries", async () => {
+    const { inv } = setup();
+    expect(screen.getByTestId("button-import-confirm")).toBeDisabled();
+    await pick();
+    customFetch.mockResolvedValueOnce(preview);
+    fireEvent.click(screen.getByTestId("button-import-preview"));
+    expect(await screen.findByTestId("status-import-3")).toHaveTextContent("duplicate");
+    expect(screen.getByText("Email already exists")).toBeInTheDocument();
+    expect(body(0)).toEqual({ csv: CSV, mode: "preview" });
+    expect(customFetch.mock.calls[0][0]).toBe("/api/crm/contacts/import");
+    expect(inv).not.toHaveBeenCalled();
+
+    customFetch.mockResolvedValueOnce(imported);
+    fireEvent.click(screen.getByTestId("button-import-confirm"));
+    expect(await screen.findByTestId("text-import-complete")).toHaveTextContent(/No outreach/);
+    expect(body(1).mode).toBe("import");
+    expect(screen.getByTestId("status-import-2")).toHaveTextContent("imported");
+    expect(screen.getByTestId("text-summary-imported")).toHaveTextContent("1");
+    expect(inv).toHaveBeenCalled();
+  });
+
+  it("disables import when invalid rows exist", async () => {
+    setup();
+    await pick();
+    customFetch.mockResolvedValueOnce({ ...preview, rows: [{ row: 2, name: "", company: "", email: "x", status: "invalid", reason: "Missing name" }], summary: { total: 1, ready: 0, duplicates: 0, invalid: 1, imported: 0 } });
+    fireEvent.click(screen.getByTestId("button-import-preview"));
+    expect(await screen.findByText("Missing name")).toBeInTheDocument();
+    expect(screen.getByTestId("button-import-confirm")).toBeDisabled();
+  });
+
+  it("shows server 422 error and allows retry", async () => {
+    setup();
+    await pick();
+    customFetch.mockResolvedValueOnce(preview);
+    fireEvent.click(screen.getByTestId("button-import-preview"));
+    await screen.findByTestId("status-import-2");
+    customFetch.mockRejectedValueOnce(Object.assign(new Error("HTTP 422"), { data: { error: "Row 2 invalid" } }));
+    fireEvent.click(screen.getByTestId("button-import-confirm"));
+    expect(await screen.findByTestId("text-import-error")).toHaveTextContent("Row 2 invalid");
+    customFetch.mockResolvedValueOnce(imported);
+    fireEvent.click(screen.getByTestId("button-import-confirm"));
+    expect(await screen.findByTestId("text-import-complete")).toBeInTheDocument();
+  });
+
+  it("rejects non-CSV and resets stale preview on file change / reset", async () => {
+    setup();
+    await pick();
+    customFetch.mockResolvedValueOnce(preview);
+    fireEvent.click(screen.getByTestId("button-import-preview"));
+    await screen.findByTestId("status-import-2");
+    fireEvent.change(screen.getByTestId("input-import-file"), { target: { files: [new File(["x"], "book.xlsx")] } });
+    expect(await screen.findByTestId("text-import-error")).toHaveTextContent(/CSV/);
+    expect(screen.queryByTestId("status-import-2")).toBeNull();
+    fireEvent.click(screen.getByTestId("button-import-reset"));
+    expect(screen.queryByTestId("text-import-error")).toBeNull();
+    expect(screen.getByTestId("text-import-filename")).toHaveTextContent("SELECT CSV FILE");
+    expect(screen.getByTestId("button-import-preview")).toBeDisabled();
+  });
+});

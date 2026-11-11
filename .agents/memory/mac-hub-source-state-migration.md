@@ -31,7 +31,8 @@ not just demonstrate the core command-center build.
 The operator wants a fresh Mac installation from the current reviewed baseline,
 not continued repair of an increasingly stale installed Hub.
 
-The intended operator flow is cloning a runnable reviewed `main` into a new Home
+The intended operator flow is cloning the canonical QS repository's runnable,
+reviewed `master` into a new Home
 folder, then using the normal install/start entry points, not requiring a second
 Mac-specific command.
 
@@ -39,7 +40,7 @@ Mac-specific command.
 installer and want the full Mac Hub through that same entry point.
 
 **How to apply:** Make fresh-Mac defaults explicit while retaining existing repair
-and configured-install behavior. A staged review branch is not a runnable main
+and configured-install behavior. A staged review branch is not the runnable default
 branch or authorization to merge it. Do not infer freshness from missing telemetry.
 
 **Why:** The operator explicitly raised the gap between the working installation
@@ -169,9 +170,15 @@ allowed pinned source preparation without reusing an occupied fresh-Hub
 destination. Successful source staging does not approve that folder for runtime
 activation or establish the installed Hub's identity.
 
-The operator identified `$HOME/GuardianPosseHub` as the existing working
-installation to protect; native directory metadata confirmed that location,
-distinct from the fresh checkout and isolated build stage.
+The protected working installation is `$HOME/GuardianPosseHub`.
+The operator temporarily moved it under `$HOME/Builds`, where native process
+observations found it while the loaded launchd configuration still named the
+Home location. The operator then returned it to the Home location; native
+directory checks confirmed the Builds location no longer existed.
+Revalidate running processes and absolute-path references after any move;
+restoring the configured directory alone does not prove API recovery or
+authorize a restart or migration. A separate fresh checkout under Builds is
+not the verified pinned source candidate.
 
 **Why:** The working installation holds operational continuity that the staged
 build does not establish or replace.
@@ -180,6 +187,20 @@ build does not establish or replace.
 inferring service binding from the folder name. Do not overwrite it, copy
 credentials/state, normalize its permissions, run database operations or change
 its services without separate scoped approval.
+
+The operator reports moving multiple Hub-named folders under Builds and prefers
+installation-baseline repair with the existing database preserved, followed by
+a fresh backup after validation, rather than treating database restoration as
+the default response to an API outage.
+
+**Why:** Mixed source/build paths are a plausible startup failure mechanism;
+the reported folder moves do not prove two active runtimes or database damage.
+
+**How to apply:** Prioritize a read-only comparison of runtime roots, loaded
+service paths, gateway upstreams, build identities and toolchains. Preserve the
+pre-repair backup and dirty field fixes. A later fresh backup supplements that
+backup; it does not establish restore acceptance. This diagnostic priority
+does not authorize installation, schema writes, startup, or account changes.
 
 The operator confirmed that the working Hub's database is local to the Mac,
 not the Replit workspace database. Native preflight observed the configured
@@ -193,6 +214,28 @@ identity for the separate working installation.
 recovery against the uniquely identified local Hub instance. Never point a
 candidate at the live database or infer that "local" authorizes backup, restore
 or schema changes.
+
+Native installation baselining demonstrated separate registered Hub, API,
+desktop-agent and Ollama user agents. Do not infer API availability from the
+Hub supervisor's presence, or infer two active Hub builds from retained folders.
+
+**Why:** Independent launch-agent definitions can use different Node symlink
+paths while the Hub supervisor remains bound to the intended installation.
+Different symlink names alone do not establish different Node binaries.
+Subsequent native metadata distinguished a Hermes-managed Node from Homebrew
+Node by resolved file identity, and showed the standalone API agent referencing
+the separate `.guardian-posse` deployment layout rather than the Hub checkout.
+
+**How to apply:** Inspect the failed component's loaded definition, candidate
+script arguments and resolved executable identity before proposing cutover.
+Distinguish loader modules from application entrypoints. A missing root-level
+start.sh says nothing about the actual scripts/offline startup paths.
+Do not substitute a launcher because its name says "full Hub": native readback
+selected scripts/offline/start.sh. Defects in an alternative launcher do not
+establish the loaded service's failure. Revalidate that selection before repair.
+Treat legacy deployment references separately; do not copy built artifacts
+between layouts or repoint an agent before reviewing service ownership and its
+actual failure.
 
 Existing working-Hub accounts are expected. The operator clarified that their
 historical sign-in used Clerk/SSO, not the offline/platform email-password flow.
@@ -315,6 +358,20 @@ which function will execute, even when its text resembles a timestamp-only guard
 name resolution when classifying archive expressions. Finite syntax classes and
 trigger-target links remain bounded observations, never full schema or restore
 approval.
+
+An exact-signature lookup such as `to_regprocedure('now()')` is insufficient
+by itself for a zero-argument call-resolution review. Conservatively inspect
+other candidates with defaults or variadic arguments on the effective path;
+never execute a candidate merely to discover its result.
+
+**Why:** Exact signature lookup does not cover all call-resolution candidates.
+Forcing `search_path=pg_catalog` before observing the configured session also
+hides the path being investigated.
+
+**How to apply:** Capture configured-session lookup metadata first using
+explicitly qualified catalog operations, then narrow the diagnostic connection's
+path for further catalog reads. Keep that observation separate from actual API
+session settings, trigger execution, archive/live identity and admin authority.
 
 Validate native catalog JSON types against real PostgreSQL, not only mocked
 JavaScript metadata. PostgreSQL JSON conversion serializes an uncast OID as a

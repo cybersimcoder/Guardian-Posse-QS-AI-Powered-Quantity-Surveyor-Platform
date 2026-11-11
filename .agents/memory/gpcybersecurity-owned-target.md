@@ -1,7 +1,29 @@
 ---
-name: GP Cybersecurity owned containment target
-description: User-confirmed identity of the first proposed live-containment workload.
+name: GP Cybersecurity and OTComply ownership boundaries
+description: User-confirmed ownership and the separate source, client-mapping and evidence-custody boundaries.
 ---
+
+The user confirmed that their team manages the OTComply application.
+
+**Why:** Provider-side authentication diagnosis should use the team's authorized
+source access rather than assume OTComply is an externally managed partner.
+
+**How to apply:** Locate and inspect the actual OTComply source project before
+changing its authentication. Ownership does not itself identify the editable
+workspace, prove client-account identity or authorize production changes.
+
+An OTComply environment-level client identifier is not proof that the provider
+account belongs to gpcybersecurity.com or that a QS project is authorized to
+exchange evidence with it.
+
+**Why:** The operator asked to improve governance evidence conditional on that
+business mapping. Provider reachability, credential configuration and the
+business/domain-to-client identity are separate assertions.
+
+**How to apply:** Confirm the provider's client identity and operator-approved
+QS project scope before establishing a durable binding or transmitting evidence.
+Keep public health, authenticated read access, evidence transfer and verified
+receiver custody as separately evidenced states.
 
 Treat gpcybersecurity.com as the owned target for the proposed containment pilot. The user identifies ai-comic-art as the same product/application, not a second independently authorized target.
 

@@ -33,6 +33,20 @@ PATH would have selected the broken pair again after login.
 installing or declaring readiness. Prefer scoped version selection over
 changing the user's global Homebrew links.
 
+The diagnostic reader and the target API may legitimately use different Node
+installations. A verified user-scoped Node is not invalid merely because it is
+outside Homebrew or differs from the reader's interpreter.
+
+**Why:** On the retained Mac, the diagnostic reader used Homebrew while the
+declared service PATH selected an owner-controlled private Node runtime. The
+selected executable passed ownership, write-permission and executable-access
+checks; a Homebrew-only allowlist was the blocker, not an observed runtime fault.
+
+**How to apply:** Verify the exact resolved target and its parent metadata, then
+preserve the declared runtime rather than relinking global tools. A direct local
+tsx API-leaf diagnostic can avoid package-manager activation, but it does not
+test or qualify pnpm's original startup path. Report that distinction explicitly.
+
 For source-only staging, select an already installed native Node 22+ by its
 verified absolute executable path. Do not relink Homebrew or change the Hub's
 service toolchain merely to satisfy the staging helper's minimum.

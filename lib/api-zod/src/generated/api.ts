@@ -3399,6 +3399,40 @@ export const CreateCrmContactResponse = zod.object({
 
 
 /**
+ * Existing records stay unchanged. Duplicate name/company rows are skipped. Conflicting email identities and invalid rows block import. No outreach is sent.
+ * @summary Preview or atomically import contacts from CSV under the signed-in session
+ */
+export const importCrmContactsCsvBodyCsvMax = 1048576;
+
+
+
+export const ImportCrmContactsCsvBody = zod.object({
+  "csv": zod.string().max(importCrmContactsCsvBodyCsvMax),
+  "mode": zod.enum(['preview', 'import'])
+})
+
+export const ImportCrmContactsCsvResponse = zod.object({
+  "mode": zod.enum(['preview', 'import']),
+  "rows": zod.array(zod.object({
+  "row": zod.int(),
+  "name": zod.string(),
+  "company": zod.string(),
+  "email": zod.string(),
+  "status": zod.enum(['ready', 'duplicate', 'invalid', 'imported']),
+  "reason": zod.string().optional(),
+  "contactId": zod.int().optional()
+})),
+  "summary": zod.object({
+  "total": zod.int(),
+  "ready": zod.int(),
+  "duplicates": zod.int(),
+  "invalid": zod.int(),
+  "imported": zod.int()
+})
+})
+
+
+/**
  * @summary Get a contact by ID
  */
 export const GetCrmContactParams = zod.object({
