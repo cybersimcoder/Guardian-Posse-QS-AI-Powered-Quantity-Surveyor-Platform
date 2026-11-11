@@ -3784,3 +3784,31 @@ mtime_ms = 1794358317048
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6d11978f-d21b-4a0a-9739-cbd72f0e9ff2/de139357-651f-4fcc-8799-cdcfc866cdb0"
 storage_version_token = "1794358355781898"
 content_type = "text/html"
+
+[[outputs]]
+id = "qNBWHcFmWLG-w6vs7hp5b"
+uri = "file://generated-artifacts/ubuntu-pilot/ubuntu-pilot-handoff.html"
+type = "html"
+title = "Ubuntu pilot — runbook and verification results"
+description = "Printable handoff with build identity, checksums, passed synthetic checks, target acceptance steps and explicit CUI limitations."
+logical_id = "b968cefa-e4f5-469a-885b-28ed34af67b6"
+content_hash = "sha256:aab30ea1a58ef093d486908d19f5803e4ed8c4f0fb0b6667c8b1e1c661a2b8ef"
+size = 15256
+mtime_ms = 1794363468934
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b968cefa-e4f5-469a-885b-28ed34af67b6/0b0325ea-99ad-4e7c-b1c0-d9da0933f5df"
+storage_version_token = "1794363469873583"
+content_type = "text/html"
+
+[[outputs]]
+id = "LCNZqDDYVY4oHf83Yk_Xv"
+uri = "file://generated-artifacts/ubuntu-pilot/guardian-posse-ubuntu-pilot.tar.gz"
+type = "unspecified"
+title = "Guardian Posse Ubuntu pilot package"
+description = "1.37 MB native enclave pilot archive with production bundle, fail-closed launcher, systemd template, blank configuration, dependency notices and runbook. Unsigned, synthetic-only, not CUI-qualified."
+logical_id = "3ac22d6e-40b7-4bc2-8fb7-a1bef926ed92"
+content_hash = "sha256:69b6f8590f14fadea080be2db4ae5bf578ebce41e4b4ac9c906554a5ef92373c"
+size = 1367340
+mtime_ms = 1794363306914
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3ac22d6e-40b7-4bc2-8fb7-a1bef926ed92/6f32aaa4-3a6c-4acc-92cd-35c43dfccd11"
+storage_version_token = "1794363477401853"
+content_type = "application/octet-stream"

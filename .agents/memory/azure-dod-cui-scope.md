@@ -14,3 +14,9 @@ The user confirmed that the existing migration source is an Ubuntu LTS environme
 **Why:** The user clarified the existing Ubuntu deployment repeatedly. Do not ask them to establish a replacement source environment or infer that it does not exist because a Sandbox SDK reference is absent from this repository. Assuming the Replit and Vercel copies have identical code, state, or export capabilities could migrate the wrong system.
 
 **How to apply:** Use the existing repository and canonical-source instructions for migration preparation; do not ask the user to identify the repository again. Verify the actual deployed commit, runtime, persistent state, and external dependencies before cutover. Limited Vercel account access does not block repository-based preparation and does not prove the environment is absent. Do not assume a sandbox snapshot is an Azure-importable machine image, or assume live state is non-CUI before exporting it into the Replit workspace.
+
+Approval to prepare the Ubuntu pilot covers the dedicated verification enclave package and synthetic checks, not a full multi-application Hub migration, an installation on the existing sandbox, Azure provisioning, or live data transfer.
+
+**Why:** On 2026-11-10 the user accepted the explicitly bounded packaging proposal, which excluded changes to the working Vercel environment, resource creation, credential copying and CUI movement.
+
+**How to apply:** Keep package preparation separate from target-host acceptance and later cutover authority. An unsigned reproducible workspace build can support pilot review, but cannot establish installed Ubuntu enforcement, database durability, release authenticity, or defense-CUI approval.
