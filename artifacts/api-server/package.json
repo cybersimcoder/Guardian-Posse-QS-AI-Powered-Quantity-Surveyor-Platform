@@ -94,6 +94,6 @@
     "@types/ws": "^8.18.1",
     "esbuild": "^0.28.1",
     "tsx": "catalog:",
-    "vitest": "^3.2.6"
+    "vitest": "^4.1.11"
   }
 }

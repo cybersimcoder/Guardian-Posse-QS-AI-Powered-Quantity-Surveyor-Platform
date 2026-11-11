@@ -116,12 +116,12 @@
     "@typescript-eslint/parser": "^8.62.1",
     "@typescript-eslint/utils": "^8.62.1",
     "@vitejs/plugin-react": "catalog:",
-    "@vitest/ui": "^3.2.6",
+    "@vitest/ui": "^4.1.11",
     "eslint": "^9.39.4",
     "fake-indexeddb": "^6.2.5",
     "jsdom": "^25.0.1",
     "tailwindcss": "catalog:",
     "vite": "catalog:",
-    "vitest": "^3.2.6"
+    "vitest": "^4.1.11"
   }
 }
