@@ -9,6 +9,12 @@ The user specified DoD or defense contracts as the governing context for the pro
 
 **How to apply:** Establish the applicable contract clauses, CUI categories, export restrictions, service authorization scope, and organizational responsibilities before moving actual CUI. Azure Government is a recommended evaluation path, not an approved selection or evidence of compliance. Preserve the working deployment until an independently tested replacement and rollback path are accepted.
 
+The user explicitly requires FedRAMP when selecting the hosting provider.
+
+**Why:** On 2026-11-10 the user stated that hosting “has to be fedramp” while comparing where this repository can be deployed.
+
+**How to apply:** Prefer documented FedRAMP-authorized service offerings and verify exact service/region scope. Do not substitute a general security claim or an equivalency assertion without confirming the contract permits it. Clarify whether the requirement applies to underlying hosting or the application service itself; a provider's authorization does not automatically authorize the user's software.
+
 The user confirmed that the existing migration source is an Ubuntu LTS environment deployed from Replit to Vercel Sandbox using the same repository as this project, not merely a conventional Vercel application deployment. A supplied screenshot shows an “Ubuntu LTS” environment entry; its account, deployed commit, exact OS/runtime versions, and persistent state have not been independently inspected.
 
 **Why:** The user clarified the existing Ubuntu deployment repeatedly. Do not ask them to establish a replacement source environment or infer that it does not exist because a Sandbox SDK reference is absent from this repository. Assuming the Replit and Vercel copies have identical code, state, or export capabilities could migrate the wrong system.
