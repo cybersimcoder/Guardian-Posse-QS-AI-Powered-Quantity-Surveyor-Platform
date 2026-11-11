@@ -621,6 +621,8 @@ export * from './officeGovernanceDemoReceiptDecision';
 export * from './officeGovernanceDemoRun';
 export * from './officeGovernanceEvidenceExport';
 export * from './officeGovernanceEvidenceExportReceiptIndex';
+export * from './operationalLogExplanation';
+export * from './operationalLogExplanationInput';
 export * from './oTComplyReadObservationEnvelope';
 export * from './oTComplyReadObservationEnvelopeObservation';
 export * from './oTComplyReadObservationEnvelopeOutboundBoundary';

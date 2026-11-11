@@ -48,6 +48,37 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /log-agg/explain:
+    post:
+      operationId: explainOperationalLog
+      tags: [operational-logs]
+      summary: Explain one retained log using a loopback-only local model
+      description: Admin-only, read-only advisory. No hosted fallback, log mutation, repair execution, or retention of model output.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OperationalLogExplanationInput"
+      responses:
+        "200":
+          description: Advisory interpretation alongside its original source reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OperationalLogExplanation"
+        "400":
+          description: Invalid log identifier
+        "401":
+          description: Authentication required
+        "403":
+          description: Administrator access required
+        "404":
+          description: Log entry not found
+        "429":
+          description: Explanation request limit reached
+        "503":
+          description: Local model or retained logs unavailable
   /audit-evidence/radiological-demo:
     get:
       operationId: listRadiologicalEvidenceRuns
@@ -6449,6 +6480,38 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    OperationalLogExplanationInput:
+      type: object
+      additionalProperties: false
+      required: [eventId]
+      properties:
+        eventId: { type: integer, minimum: 1, maximum: 2147483647 }
+    OperationalLogExplanation:
+      type: object
+      additionalProperties: false
+      required: [eventId, sourceTimestamp, nodeId, source, severity, sourceSha256, generatedAt, model, localOnly, advisoryOnly, inputTruncated, whatHappened, possibleCauses, suggestedChecks, limitation]
+      properties:
+        eventId: { type: integer }
+        sourceTimestamp: { type: string }
+        nodeId: { type: string }
+        source: { type: string }
+        severity: { type: string }
+        sourceSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        generatedAt: { type: string }
+        model: { type: string }
+        localOnly: { type: boolean, enum: [true] }
+        advisoryOnly: { type: boolean, enum: [true] }
+        inputTruncated: { type: boolean }
+        whatHappened: { type: string, minLength: 1, maxLength: 1200 }
+        possibleCauses:
+          type: array
+          maxItems: 3
+          items: { type: string, minLength: 1, maxLength: 500 }
+        suggestedChecks:
+          type: array
+          maxItems: 3
+          items: { type: string, minLength: 1, maxLength: 500 }
+        limitation: { type: string }
     AuditActivityPage:
       type: object
       required: [events, nextBeforeId, scope]

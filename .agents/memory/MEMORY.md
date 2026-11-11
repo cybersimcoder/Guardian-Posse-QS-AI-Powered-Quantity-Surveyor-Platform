@@ -151,3 +151,4 @@
 - [Nuclear air-monitoring workflow](nuclear-air-monitoring-workflow.md) — 13 continuous iCAMs; weekly downloads become location-based daily averages and charts, with a Hub sandbox.
 - [Shared verifier CLI entrypoints](shared-verifier-cli-entrypoints.md) — bundled ESM imports must not mistake API startup for an offline verifier invocation.
 - [Azure DoD CUI scope](azure-dod-cui-scope.md) — migration targets defense-contract CUI; Azure Government remains a proposed path, not compliance or transfer approval.
+- [Hub and Pi log explanations](hub-pi-log-explanation-boundary.md) — local-only advisory explanations stay separate from original logs, cloud Q&A, repair authority and GitHub CI.

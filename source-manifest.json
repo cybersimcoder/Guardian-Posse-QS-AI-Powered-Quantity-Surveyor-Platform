@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "9006a16efb870fe3e57d4687c89353c5a4a4f20e",
+  "workspaceCommit": "7c38dfb0d9f5aee8e0dd4505439d41800e288e53",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "789e8a340b5dc340689bc0def5f25ae16b97a30e5b7ec057b26d9bffb4292988",
+  "inventorySha256": "ad2989d1778bdda904f02a2bb16075ca6dca16a37a35c78962c9487cc5244078",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -29,8 +29,8 @@
     {
       "path": ".gitignore",
       "mode": "100644",
-      "bytes": 1931,
-      "sha256": "102164c8ceb48429a203c4d995c01d9eb8b65978dcd5c6e30e2513ce52fa1276"
+      "bytes": 1966,
+      "sha256": "5760fd8476721b58737a36e9b85bd2abbe6832f5308febd62a985705a4023112"
     },
     {
       "path": ".npmrc",
@@ -53,8 +53,8 @@
     {
       "path": "artifacts/ai-governance-evidence/index.html",
       "mode": "100644",
-      "bytes": 14706,
-      "sha256": "3ef7a970522d4a3008c5588b8184129af06a413089870073bbea4c81fb0b9834"
+      "bytes": 14709,
+      "sha256": "b222421914ea218a1e262aff90e557900342c881e561ddd9bb0b4ce0c92eeedb"
     },
     {
       "path": "artifacts/ai-governance-evidence/package.json",
@@ -89,14 +89,14 @@
     {
       "path": "artifacts/ai-governance-evidence/src/App.clerk-routes.test.tsx",
       "mode": "100644",
-      "bytes": 48489,
-      "sha256": "5ef5da2dac0ea5cd54a4f0e1dceea40ae0610abbe6589e5e0a2454813bcad010"
+      "bytes": 48659,
+      "sha256": "b14892e858e564e480f87a9716bd46e2378e648a79b05cf160cc6c9bb60a6aea"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/App.tsx",
       "mode": "100644",
-      "bytes": 44721,
-      "sha256": "8fcce5e1196d2bc81b78c9fcbc14c18cf4ce764484fb8a9fb98a1b848aa7afc0"
+      "bytes": 43998,
+      "sha256": "b850b5adc250cb1d4b685f5ff4e430415a448dd0a1ecb1aa389c531f18917cca"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/CatalogAuthorityRecovery.test.tsx",
@@ -113,14 +113,14 @@
     {
       "path": "artifacts/ai-governance-evidence/src/components/CybersecuritySourcesPanel.tsx",
       "mode": "100644",
-      "bytes": 11416,
-      "sha256": "dfcd4adf9d40c4a6e95476575bc6a2606f2153c11856c9deb75e837e52728cea"
+      "bytes": 12681,
+      "sha256": "e51b333c5a654ed67ddc378c85a836ec7b08d74473403b808abe83d9c2196c59"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/CybersecurityWorkflow.test.tsx",
       "mode": "100644",
-      "bytes": 10493,
-      "sha256": "962e0b9342940eb475ae1d05db67491aaba73854564e1576e88294c5ad34443d"
+      "bytes": 12085,
+      "sha256": "7d89024c854c547d866873d60fa17406f256c06832051736c3ccdbef2b2c7675"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/EvidenceChainStatus.tsx",
@@ -137,14 +137,14 @@
     {
       "path": "artifacts/ai-governance-evidence/src/components/EvidenceCollectionCard.otcomplyObservation.test.tsx",
       "mode": "100644",
-      "bytes": 6840,
-      "sha256": "95d6604311d054f026bc85436c69ca4e15b19f40abf51a378da18f4615523f10"
+      "bytes": 6986,
+      "sha256": "24c5951a3ff5f8f4892dd6fc9b7673f7ac7179664e0105afd5d0c6fefdf7291f"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/EvidenceCollectionCard.tsx",
       "mode": "100644",
-      "bytes": 71111,
-      "sha256": "0a0ae5ee75223850f9ff9bd651341a90a5fd854f05731021dd567bcca4533431"
+      "bytes": 73147,
+      "sha256": "ea2b69166c1e4334e385498f992b71a09dd3abed32f7d19aa7bf6cd98e6419b5"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/EvidenceCollectionWorkspace.test.tsx",
@@ -157,6 +157,12 @@
       "mode": "100644",
       "bytes": 5454,
       "sha256": "2ed53b5ef2181af56ec9ebc81e572f3111607e418ac40047706b0209e365da79"
+    },
+    {
+      "path": "artifacts/ai-governance-evidence/src/components/EvidenceProjectScope.test.tsx",
+      "mode": "100644",
+      "bytes": 3183,
+      "sha256": "eb3e65ea2d22095f24c8790f2e4ab593493769daad44ef272cef2d621bb3c8e0"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/Footer.tsx",
@@ -185,14 +191,14 @@
     {
       "path": "artifacts/ai-governance-evidence/src/components/governance/SourceChainPanel.test.tsx",
       "mode": "100644",
-      "bytes": 6888,
-      "sha256": "70cd8101dc02b763594e0370de0bc5412e7daee706544866b195ff91412cc31f"
+      "bytes": 6959,
+      "sha256": "ebab4d607ff8db52bed8ab3c23451bdd4791133488a90fa74c21c1050728f2f1"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/governance/SourceChainPanel.tsx",
       "mode": "100644",
-      "bytes": 8808,
-      "sha256": "419aba2d181d9e655459493220220eaadc8704f368c538d0227994e16c2ff6c7"
+      "bytes": 9186,
+      "sha256": "81d1b8c23822310411b59de7eab1788a9b7503a8ecd1ecf5d91a236fb0148ed0"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/governor/GovernorReadinessPanel.tsx",
@@ -243,16 +249,28 @@
       "sha256": "36e50c47cfb967cf9c625b0f1e9955dbd12f8e5863043134aec6e22587ff6c53"
     },
     {
+      "path": "artifacts/ai-governance-evidence/src/components/ProjectHostEvidenceCollector.test.tsx",
+      "mode": "100644",
+      "bytes": 2412,
+      "sha256": "d3419584275f6c664c75d25a8e2ef9923b15d42625effd2f024909003b512da0"
+    },
+    {
+      "path": "artifacts/ai-governance-evidence/src/components/ProjectHostEvidenceCollector.tsx",
+      "mode": "100644",
+      "bytes": 3089,
+      "sha256": "3fee4a86b1f7ec00a50ec6f766e0cb7bf5e92f5731595bea740f8693e3b11a02"
+    },
+    {
       "path": "artifacts/ai-governance-evidence/src/components/ReceiverQualificationPanel.test.tsx",
       "mode": "100644",
-      "bytes": 4515,
-      "sha256": "0b98f6cc50af1486ed640dec11372777d0d808696acb8246dcf3ba1f14749cf3"
+      "bytes": 4637,
+      "sha256": "b7caf9777de8334597150e927e1c7e258d8ce6cb2da79b5c2c043505cd88ca68"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/ReceiverQualificationPanel.tsx",
       "mode": "100644",
-      "bytes": 6085,
-      "sha256": "4caf679cddb512d17d429f871f9a4a002a2fd7b8b195d23371011e83b55fa1cc"
+      "bytes": 6288,
+      "sha256": "8d0c28f51edd86063d43ea34c6c1c3acd974154743baaed2eb5e75d3f7f33c33"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/components/RetainedCmmcInventory.test.tsx",
@@ -713,8 +731,8 @@
     {
       "path": "artifacts/ai-governance-evidence/src/lib/auth.ts",
       "mode": "100644",
-      "bytes": 8761,
-      "sha256": "c0c93513f49288db13ac3d4095273f56eb44ae79c5c355ea672faccb47074ce1"
+      "bytes": 8829,
+      "sha256": "af64a88d66d4f2ec7f129e699b7a7233a3549e221ed3e938de55c6f858a84565"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/lib/cmmc-scorecard-pdf.tsx",
@@ -759,6 +777,12 @@
       "sha256": "79212377f19dfef91a4ea30ef720e6b0c27c02acd26c94c389496cc382c3fd83"
     },
     {
+      "path": "artifacts/ai-governance-evidence/src/lib/evidenceProjectScope.ts",
+      "mode": "100644",
+      "bytes": 1702,
+      "sha256": "869e4ba74413c6229e299e55db54ad28ed11fbc21c5ddaf62cecbb0cb502f35b"
+    },
+    {
       "path": "artifacts/ai-governance-evidence/src/lib/evidenceWordDoc.ts",
       "mode": "100644",
       "bytes": 112763,
@@ -767,8 +791,8 @@
     {
       "path": "artifacts/ai-governance-evidence/src/lib/governanceContext.ts",
       "mode": "100644",
-      "bytes": 4401,
-      "sha256": "f71176134c0f000e6d59c21d5b54f578bcb911fb4a9ccc5e2d12f81d817865b1"
+      "bytes": 4618,
+      "sha256": "50ce98c6262164fd5836f44a2129b033e153759562f39a12af52f7992cffdde5"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/lib/governanceEvidenceModel.ts",
@@ -911,8 +935,8 @@
     {
       "path": "artifacts/ai-governance-evidence/src/pages/__tests__/EvidenceCollectionCard.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 29146,
-      "sha256": "fe8e5b487922113db740412267216a47b77b92d0a12d17336799f94699349c8c"
+      "bytes": 29255,
+      "sha256": "95fb4c65fa99996e24a41dea2dfbb24a64425075733a11999e618cf826f9b325"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/__tests__/EvidenceCollectionCenter.smoke.test.tsx",
@@ -1121,14 +1145,14 @@
     {
       "path": "artifacts/ai-governance-evidence/src/pages/Dashboard.response.test.tsx",
       "mode": "100644",
-      "bytes": 7091,
-      "sha256": "bd145170d2f45e82af8b27b30fea67c98f0447324faf0c03ac0e0c3dfce9e077"
+      "bytes": 10136,
+      "sha256": "6fe0d027e4ac52b8753bd412217b182281e46df000792f1b212364c5ce7470e4"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/Dashboard.tsx",
       "mode": "100644",
-      "bytes": 46133,
-      "sha256": "40f2bcce4f826e6d497090db271e78ece050d1a714b3e2d6d67933934739b2b5"
+      "bytes": 49840,
+      "sha256": "6c6a4d1560bb962182ff05cbc4351a6cbfcb4dfc1a28e5a183fa7ea346f0589d"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/EvidenceCollectionCenter.cmmc.test.tsx",
@@ -1271,14 +1295,14 @@
     {
       "path": "artifacts/ai-governance-evidence/src/pages/NuclearCompliance/api.ts",
       "mode": "100644",
-      "bytes": 9829,
-      "sha256": "f7ee0b8c8fc1914bcd2dba4a06ba748ab5aba7fb36d8763bd812cbab219008d2"
+      "bytes": 10470,
+      "sha256": "ca57cfc4e990f2fc0a9ab5d80d7eb8d842aca7322676662de4147d7de4dc1081"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/NuclearCompliance/BrokerSourcesView.tsx",
       "mode": "100644",
-      "bytes": 18152,
-      "sha256": "cc915ea70742832dfd829b0f04fb0ccfbf3540d626902407779bb7dd42b533fc"
+      "bytes": 18711,
+      "sha256": "80b5747b1fd30ac731ced42d0b21f06b6f5a4701793bc1e1469ea0d0f69c2a2f"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/NuclearCompliance/FrameworksView.tsx",
@@ -1295,8 +1319,8 @@
     {
       "path": "artifacts/ai-governance-evidence/src/pages/NuclearCompliance/NuclearCompliance.test.tsx",
       "mode": "100644",
-      "bytes": 17261,
-      "sha256": "b6ad9d96674828eaecbcc2f2ad677636825685146a7b0e56f9afaf6ea91ab039"
+      "bytes": 17572,
+      "sha256": "2a16cb6e9006a7f56ca0e282e6f814e4a89dfe4456637fd9b98daab0fe78bafb"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/NuclearCompliance/PilotDetailView.tsx",
@@ -1307,8 +1331,8 @@
     {
       "path": "artifacts/ai-governance-evidence/src/pages/NuclearCompliance/PilotSystemsView.tsx",
       "mode": "100644",
-      "bytes": 5064,
-      "sha256": "db589a8a8b7e55d956fe969a24a065abf8be15cacd6479b9b5d3ab7d06f2b2c4"
+      "bytes": 6333,
+      "sha256": "c2ad43314d0b735ff38096d00a33af64da00a7ffc4b0a0d7b1688f0eb6b5c117"
     },
     {
       "path": "artifacts/ai-governance-evidence/src/pages/NuclearCompliance/PreDecisionReadiness.test.tsx",
@@ -1457,8 +1481,8 @@
     {
       "path": "artifacts/ai-governance-evidence/vite.config.ts",
       "mode": "100644",
-      "bytes": 2213,
-      "sha256": "04355a2878bea5ef823194ac1458dd77c03f09af96af429a8508a6ab937547f8"
+      "bytes": 2104,
+      "sha256": "336259641b11fe619d02a40712e1d11d6ab6167562cd4c282272c27f64e295ed"
     },
     {
       "path": "artifacts/ai-governance-evidence/vitest.config.ts",
@@ -1565,14 +1589,14 @@
     {
       "path": "artifacts/api-server/package.json",
       "mode": "100644",
-      "bytes": 3996,
-      "sha256": "5ce9863fa538a389a777ce9998c40b5654916143911dfb6597505f70f2eeef9c"
+      "bytes": 4154,
+      "sha256": "99aee42a13d000f1d0949feb2bd75198307fcf2fa67f255912070245001a47e0"
     },
     {
       "path": "artifacts/api-server/scripts/api-build-input-digest.ts",
       "mode": "100644",
-      "bytes": 3664,
-      "sha256": "9ad00ce5413e4d9848e98c9822cdbabfd7d3ab95085e4cc7b36d9bd2ea5ef839"
+      "bytes": 3742,
+      "sha256": "1a60463cf8e851310ea66ae26e6ff8122658e57f87397d7046438aa4f41fe9f5"
     },
     {
       "path": "artifacts/api-server/scripts/bench-verigate-receipts.ts",
@@ -1611,6 +1635,12 @@
       "sha256": "3bb207254de0068d01113d46d78a54cc0e30521a909b6af075b037e68c56c9c1"
     },
     {
+      "path": "artifacts/api-server/scripts/check-air-monitoring-restart.ts",
+      "mode": "100644",
+      "bytes": 6225,
+      "sha256": "d92f98247a3914c6c366fe21ea70924cd9474ed14b3bb96f76e412915141937b"
+    },
+    {
       "path": "artifacts/api-server/scripts/check-gp-relay-read.ts",
       "mode": "100644",
       "bytes": 2731,
@@ -1627,6 +1657,12 @@
       "mode": "100644",
       "bytes": 3260,
       "sha256": "0b0025dcd686211011536a2b9e51b6068313fb69bf09bd9a14b3e0315188307a"
+    },
+    {
+      "path": "artifacts/api-server/scripts/cleanup-air-monitoring.ts",
+      "mode": "100644",
+      "bytes": 1953,
+      "sha256": "f857f7c44a805cff47561f0ef7c44ce947ddddc62f1f05b73d36995e6953a3df"
     },
     {
       "path": "artifacts/api-server/scripts/export-offline-training-data.ts",
@@ -1859,8 +1895,8 @@
     {
       "path": "artifacts/api-server/src/app.ts",
       "mode": "100644",
-      "bytes": 51787,
-      "sha256": "e2dbcf4e82b58d5d73d967778caae60911b6456d0a52ba3e7d54beeddcaaec97"
+      "bytes": 52468,
+      "sha256": "2a42fed947571ec7a56ae127318fa00ef91ddf706f62a32cf4985b36717bdd30"
     },
     {
       "path": "artifacts/api-server/src/assets/edge-hosted-presence.cjs",
@@ -1911,16 +1947,22 @@
       "sha256": "4163f39c916832324f24ad440b7aa14ec404129bbe06f57e87ee9ba0e8226fe8"
     },
     {
+      "path": "artifacts/api-server/src/data/radiological-demo-inputs.json",
+      "mode": "100644",
+      "bytes": 30051,
+      "sha256": "6c2c4c7e9b8777d088d1e5d7a7ff29ac49d9c564351c15ce32aa938786098b93"
+    },
+    {
       "path": "artifacts/api-server/src/data/sovereign-package-manifest.json",
       "mode": "100644",
       "bytes": 58454,
-      "sha256": "79473db9a49bd88169e3d432360360c916a3d3dfdc182f45f08323ef5e123ef7"
+      "sha256": "79c559f4a62c4b83c2cbeec2f1612b94929691aed72d78c227412eda267a3af0"
     },
     {
       "path": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
       "mode": "100644",
-      "bytes": 58551,
-      "sha256": "29fd536f20e8c928a75f33aedb26f79dee059136bc61525c754716adf843ac88"
+      "bytes": 58305,
+      "sha256": "ad115e112953e0aa6d39d43cce7074644ad9bfa643763227bf6a8954ac1c60a7"
     },
     {
       "path": "artifacts/api-server/src/emailService.ts",
@@ -2045,8 +2087,8 @@
     {
       "path": "artifacts/api-server/src/enclave/server.ts",
       "mode": "100644",
-      "bytes": 5242,
-      "sha256": "2f1a2c5f0dac592c8bef4222a4361c869aa019d034b0f1e41de76a6add531f06"
+      "bytes": 5433,
+      "sha256": "167189a4b0b206680b2ef9a53c48a688f15364c41f0750e107505d080b1dbe3c"
     },
     {
       "path": "artifacts/api-server/src/enclave/tlsConfig.test.ts",
@@ -2063,8 +2105,8 @@
     {
       "path": "artifacts/api-server/src/index.ts",
       "mode": "100644",
-      "bytes": 35105,
-      "sha256": "7a2e130b557e75ea650f290888cc107c31bc635c7a3429e4ab7fa8c2b124bb2a"
+      "bytes": 35360,
+      "sha256": "f8613c7073ef8ae06d1933081d4f1eba4b3ba8a3d5a481d6038b320224376cb8"
     },
     {
       "path": "artifacts/api-server/src/lib/agentRegistry.smoke.test.ts",
@@ -2949,6 +2991,12 @@
       "sha256": "f5aaf3762ab948945cfdcda58af5806afe3a83cd7c5478a988701d74bd2cae63"
     },
     {
+      "path": "artifacts/api-server/src/lib/piWebBuildProvenance.test.ts",
+      "mode": "100644",
+      "bytes": 8542,
+      "sha256": "d3304b24d9b3d3f5e6dfcc577478be72d1798eeaa331de4ca8dc0a9d95ae2740"
+    },
+    {
       "path": "artifacts/api-server/src/lib/pqcCrypto.test.ts",
       "mode": "100644",
       "bytes": 3039,
@@ -3273,6 +3321,12 @@
       "sha256": "cdf02099ab51337339093694dc5c40c77d34e4b048433e0f8540fcf48e48d83e"
     },
     {
+      "path": "artifacts/api-server/src/lib/visionAnalysis.quorum.test.ts",
+      "mode": "100644",
+      "bytes": 3963,
+      "sha256": "baf5721abc2d3f18ae6438ab6064b50e5990f853e93fc6c679c1c3b59d1cdc1f"
+    },
+    {
       "path": "artifacts/api-server/src/lib/visionAnalysis.smoke.test.ts",
       "mode": "100644",
       "bytes": 448,
@@ -3281,8 +3335,8 @@
     {
       "path": "artifacts/api-server/src/lib/visionAnalysis.ts",
       "mode": "100644",
-      "bytes": 30525,
-      "sha256": "653d94cdaab372612f1516d9f944f8a7fb48fc4b9ac76de552d6753409a2230e"
+      "bytes": 30958,
+      "sha256": "4c88674616817497ad1ea9fc6c44c63b0c0a240c993ffa7cd2f4d7dcf17649dd"
     },
     {
       "path": "artifacts/api-server/src/lib/visionTiling.smoke.test.ts",
@@ -3417,6 +3471,18 @@
       "sha256": "7306884dfe01262d694ee66e1ef44ef46d1623d86b13b8ead310f183145a7ac3"
     },
     {
+      "path": "artifacts/api-server/src/middleware/publicTelemetryBoundary.test.ts",
+      "mode": "100644",
+      "bytes": 1911,
+      "sha256": "99c0e2e99c60c19d08cf8c4d109a16fcee324a2d086d847ec4cf6a387655c713"
+    },
+    {
+      "path": "artifacts/api-server/src/middleware/publicTelemetryBoundary.ts",
+      "mode": "100644",
+      "bytes": 554,
+      "sha256": "88c40ac74b378fa0c241312618a71f471f30ca2fbd8530013516a80e68b0bd94"
+    },
+    {
       "path": "artifacts/api-server/src/middleware/security.optionalAuth.test.ts",
       "mode": "100644",
       "bytes": 3719,
@@ -3425,8 +3491,8 @@
     {
       "path": "artifacts/api-server/src/middleware/security.ts",
       "mode": "100644",
-      "bytes": 22182,
-      "sha256": "09eec33ceaaef8037804c15876de7367b6b6d328358949330c5c450af7b23269"
+      "bytes": 22496,
+      "sha256": "eb103a41445132489ff051a2abc7eed38d746c5e8674e4ae60e2b9140be63842"
     },
     {
       "path": "artifacts/api-server/src/middleware/spiderclawLocalRuntime.test.ts",
@@ -3819,6 +3885,18 @@
       "sha256": "d16a6fc35bf37c8126c3f52256293cef3cc234b299903937d4e1ab54ad856b66"
     },
     {
+      "path": "artifacts/api-server/src/routes/air-monitoring.test.ts",
+      "mode": "100644",
+      "bytes": 4386,
+      "sha256": "e7046dc80c3f7ca0cb1f805b66a804c8870799b9e56e5bdfba44a1907145a90b"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/air-monitoring.ts",
+      "mode": "100644",
+      "bytes": 4229,
+      "sha256": "727a34e6e4f4634de3e26900dc958578b4c03d8f7fdbb0d3c9e77b3a65c59f58"
+    },
+    {
       "path": "artifacts/api-server/src/routes/air.smoke.test.ts",
       "mode": "100644",
       "bytes": 2114,
@@ -3955,6 +4033,18 @@
       "mode": "100644",
       "bytes": 3226,
       "sha256": "ec1f7e8e3fdd6d3812b89c35cee2cac2f74f7686c72e4e120c392aa4b6db8049"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/audit-evidence.test.ts",
+      "mode": "100644",
+      "bytes": 7395,
+      "sha256": "689647f5dabe64188a96b4e817c715b06c8b4a66a6c32eb06baeb0253ecfaebd"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/audit-evidence.ts",
+      "mode": "100644",
+      "bytes": 6342,
+      "sha256": "4ca047714033432c3e3963fbff6a326d305a74495b0397f74d916bd4327bb69b"
     },
     {
       "path": "artifacts/api-server/src/routes/audit.smoke.test.ts",
@@ -4451,8 +4541,8 @@
     {
       "path": "artifacts/api-server/src/routes/cmmc-evidence-hub.ts",
       "mode": "100644",
-      "bytes": 194354,
-      "sha256": "61df74f35ab8e01c480a7c863efa7c2ae234ac29b012311a4d9fd1d5c84abafe"
+      "bytes": 194463,
+      "sha256": "9a5b978c518461e4cf9cd8e65980606337a3ebdf99e963b8e0100997f2dcf2d2"
     },
     {
       "path": "artifacts/api-server/src/routes/cmmc-evidence.test.ts",
@@ -4911,6 +5001,18 @@
       "sha256": "80f713510403306171ec90302ab673f01023c5fb8789f2e08bfc301d6fe3ca83"
     },
     {
+      "path": "artifacts/api-server/src/routes/cybersecurity-responses.test.ts",
+      "mode": "100644",
+      "bytes": 4830,
+      "sha256": "c89c39d876b94eddf8e4638688a65cdc52b67f8e1b1f9200c2b6108e8e8ee8fe"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/cybersecurity-responses.ts",
+      "mode": "100644",
+      "bytes": 2644,
+      "sha256": "8b1b41c1e37dc83063fe81dedeb05fe00c0816b9de7e72fdf9e3b6c86585459e"
+    },
+    {
       "path": "artifacts/api-server/src/routes/cybersecurity-sources.test.ts",
       "mode": "100644",
       "bytes": 12049,
@@ -4919,8 +5021,8 @@
     {
       "path": "artifacts/api-server/src/routes/cybersecurity-sources.ts",
       "mode": "100644",
-      "bytes": 7129,
-      "sha256": "25f1537704fdc8b1ab0de31e553b74e34cfc0b4053ee97fb6595020148428d18"
+      "bytes": 6920,
+      "sha256": "e23c15d7889b7476fe8aaaccab87ee371a8c1a34884f5dfcf7c058456010007b"
     },
     {
       "path": "artifacts/api-server/src/routes/cybersecurity.smoke.test.ts",
@@ -5981,8 +6083,8 @@
     {
       "path": "artifacts/api-server/src/routes/index.overwatch-mount-order.test.ts",
       "mode": "100644",
-      "bytes": 858,
-      "sha256": "76d397db6c57641b19646c30b547ec8e783cc617094c9008f67c77975466d1bf"
+      "bytes": 1643,
+      "sha256": "958a4ac9bf4c4ea8c601e4e4ef8330e9b303825212d89670f5241bcf405ff064"
     },
     {
       "path": "artifacts/api-server/src/routes/index.smoke.test.ts",
@@ -5993,8 +6095,8 @@
     {
       "path": "artifacts/api-server/src/routes/index.ts",
       "mode": "100644",
-      "bytes": 96009,
-      "sha256": "04d9d881e8b67adec064ae7676072db0d7810084d1b073ee0c018f00c38a2aa7"
+      "bytes": 96503,
+      "sha256": "4e9f640a63c6a8a54f8ee7a2dff70d1a85e5f3fea96fb713488b8f3d020e58ab"
     },
     {
       "path": "artifacts/api-server/src/routes/inference-crta.smoke.test.ts",
@@ -6113,8 +6215,8 @@
     {
       "path": "artifacts/api-server/src/routes/kojie-hub.ts",
       "mode": "100644",
-      "bytes": 430358,
-      "sha256": "14a5ae132789bf58da85d74b83b319a169a9c063d015662e686114640ed4a353"
+      "bytes": 430317,
+      "sha256": "59f51ca5b21b92f7429a3e2f1316bb9a0b8f0cfbbed8de01b2d79665b227b66c"
     },
     {
       "path": "artifacts/api-server/src/routes/kojieHubTargets.drift.test.ts",
@@ -6137,8 +6239,8 @@
     {
       "path": "artifacts/api-server/src/routes/landing-telemetry.ts",
       "mode": "100644",
-      "bytes": 2283,
-      "sha256": "2425af6cc8778d3fc2449e87c58753da4f50fd35c82487f210583e0cca74d789"
+      "bytes": 2508,
+      "sha256": "2e2f1e00649ec79361c2258699d5ebf2030be9d59f7b3e6cf7c2f792d67ea5e3"
     },
     {
       "path": "artifacts/api-server/src/routes/lap.sessionAuth.test.ts",
@@ -6287,8 +6389,8 @@
     {
       "path": "artifacts/api-server/src/routes/log-agg.ts",
       "mode": "100644",
-      "bytes": 86335,
-      "sha256": "25dc7a410fc8f720eb866327ae59a21ed3d3f90593768e314d887fa2192b3369"
+      "bytes": 87726,
+      "sha256": "ce74b5198ff724758aa675b98451fb8a21477ed375d5d605f484f7f80d78bd47"
     },
     {
       "path": "artifacts/api-server/src/routes/logAggAuth.smoke.test.ts",
@@ -6307,6 +6409,12 @@
       "mode": "100644",
       "bytes": 2604,
       "sha256": "c2039039961f6ce1b123823f2badd23aa8ebd16b1ea340557a79125783e66497"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/logExplanation.route.test.ts",
+      "mode": "100644",
+      "bytes": 4446,
+      "sha256": "70d88c18788c87e7b9311dd11691b04020c17e7bc4fe4a8f9f3197ad2951f146"
     },
     {
       "path": "artifacts/api-server/src/routes/loop-datasheets.smoke.test.ts",
@@ -6665,8 +6773,8 @@
     {
       "path": "artifacts/api-server/src/routes/nist800171-evidence-hub.ts",
       "mode": "100644",
-      "bytes": 68019,
-      "sha256": "3c0c51219a672696ae673aa9efc0446b338dafad53aa5bdcf489150d0d045d14"
+      "bytes": 68125,
+      "sha256": "0fc3ebb5cf27957f300d4ea2d27c35b55e80b87e915eee356e39714ed82f8716"
     },
     {
       "path": "artifacts/api-server/src/routes/noaa.smoke.test.ts",
@@ -6869,14 +6977,14 @@
     {
       "path": "artifacts/api-server/src/routes/office-governance-demo.test.ts",
       "mode": "100644",
-      "bytes": 2674,
-      "sha256": "87f9ef3dc09a40c7b267abaeec342954344433ea27e7b778a31f1de265a43f8c"
+      "bytes": 4731,
+      "sha256": "8c45afda12b253730c4640d24a175609519db86feade4ad77596ccc3d6af5124"
     },
     {
       "path": "artifacts/api-server/src/routes/office-governance-demo.ts",
       "mode": "100644",
-      "bytes": 1602,
-      "sha256": "9106bf05cffe6cc3918fdacd8a902a115c55c0975a538ce4017d4fc33c36e5cc"
+      "bytes": 3250,
+      "sha256": "32b1c29ae840e5d15b26c1047796ac6d1b72c1b2be36b32c988046981a368cfd"
     },
     {
       "path": "artifacts/api-server/src/routes/ollama-health.smoke.test.ts",
@@ -6935,8 +7043,8 @@
     {
       "path": "artifacts/api-server/src/routes/otcomply-intelligence.ts",
       "mode": "100644",
-      "bytes": 147094,
-      "sha256": "2d469863869dca3ec1f2fbd1508e882147caa9a0828499a66360c97ea4fbc6bd"
+      "bytes": 147346,
+      "sha256": "612e85c7d3af8d4e56bc7f575425d3edef09e9a2687cf1ed1bf356a934aba9ee"
     },
     {
       "path": "artifacts/api-server/src/routes/otcomply-read-observation.test.ts",
@@ -7733,8 +7841,8 @@
     {
       "path": "artifacts/api-server/src/routes/projects.ts",
       "mode": "100644",
-      "bytes": 80318,
-      "sha256": "461bc98a2fc931ac7db1e141d16a121c4792197e98920ba54769fc554eb25d76"
+      "bytes": 78900,
+      "sha256": "47257caa1ece169ee02a92c9a4e2a282bf17c0d2cb5c533c7c36009c8ecd8be5"
     },
     {
       "path": "artifacts/api-server/src/routes/projectsPaymentStructure.zeroCV.test.ts",
@@ -7813,6 +7921,18 @@
       "mode": "100644",
       "bytes": 5744,
       "sha256": "1a807342f8ec05ca1b32f262823d15d22515813e47794c9f202f96fc6d88e015"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/radiological-demo.test.ts",
+      "mode": "100644",
+      "bytes": 2771,
+      "sha256": "e4f23b01d6dea482dc6763a9b03a84b96b3b9f6c52963312b39f8def57af2345"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/radiological-demo.ts",
+      "mode": "100644",
+      "bytes": 2396,
+      "sha256": "bd25376f97397301276e475b429fac23a79812e51a21086bf98506b0265a5d1b"
     },
     {
       "path": "artifacts/api-server/src/routes/radnet.smoke.test.ts",
@@ -8233,6 +8353,18 @@
       "mode": "100644",
       "bytes": 27908,
       "sha256": "88f10295a7ca2bbbaae832d816644b4328bcedebfc7d14909048ddc90dcb917f"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/rtos-telemetry.test.ts",
+      "mode": "100644",
+      "bytes": 3253,
+      "sha256": "0d0f99511aeea3f723286717efdce5860d20e748c67c941986aa35710f4dec71"
+    },
+    {
+      "path": "artifacts/api-server/src/routes/rtos-telemetry.ts",
+      "mode": "100644",
+      "bytes": 2748,
+      "sha256": "8e591ba501d09f00d8a7e79e3b43703df4685a17bb2095172f8bf0e8f6f23a52"
     },
     {
       "path": "artifacts/api-server/src/routes/rtospqckem.smoke.test.ts",
@@ -8993,14 +9125,14 @@
     {
       "path": "artifacts/api-server/src/routes/storage.test.ts",
       "mode": "100644",
-      "bytes": 8638,
-      "sha256": "abac139e2d65b9feef7c9a73afe21f2c272d10f80cd5abb9293f837c9d024bbc"
+      "bytes": 10158,
+      "sha256": "f02ed26a487ac3116a9406b3793aab2172bad6af34d7b6185a20c827ab376a06"
     },
     {
       "path": "artifacts/api-server/src/routes/storage.ts",
       "mode": "100644",
-      "bytes": 6585,
-      "sha256": "4dbe0685cb6e54c0266cb986ebb5b0e2b3ab0cbf62857f1d9272751cc2668039"
+      "bytes": 6649,
+      "sha256": "6d52047e53f03bba52ea6b1eda97e0ae26e0e43a14099f1b8262373741b75223"
     },
     {
       "path": "artifacts/api-server/src/routes/stripe.smoke.test.ts",
@@ -9797,8 +9929,8 @@
     {
       "path": "artifacts/api-server/src/security/noCommittedPrivateKeys.test.ts",
       "mode": "100644",
-      "bytes": 3087,
-      "sha256": "31a7b422c0e305d29a509b9e5ada6b743146873a26be5ae033a851723966a292"
+      "bytes": 4429,
+      "sha256": "0c84efc0c2f25cfc22a353f5aa491917e7806b7423e634699ba2f356f57df177"
     },
     {
       "path": "artifacts/api-server/src/services/__fixtures__/rtosTiming.ts",
@@ -9909,6 +10041,48 @@
       "sha256": "8e1c87b4bacb63136710dc2c549e45738f1fe3f5420f2917df7d9a7387992807"
     },
     {
+      "path": "artifacts/api-server/src/services/airMonitoringCleanup.test.ts",
+      "mode": "100644",
+      "bytes": 7637,
+      "sha256": "fe7f21dc74387b9f58dd95b43abec66547cf909513f53b1a88f31c7c28ce9df2"
+    },
+    {
+      "path": "artifacts/api-server/src/services/airMonitoringCleanup.ts",
+      "mode": "100644",
+      "bytes": 8126,
+      "sha256": "470b2790d5b2495d6175d71ad650dc423015d0eb01283d0ebb87ea3e42a93530"
+    },
+    {
+      "path": "artifacts/api-server/src/services/airMonitoringMaintenance.live.test.ts",
+      "mode": "100644",
+      "bytes": 13102,
+      "sha256": "0da9e3b604abadfa4f0341d825fb3adcc3292fc8ca11b9dfdac5c097bd5fd24e"
+    },
+    {
+      "path": "artifacts/api-server/src/services/airMonitoringUploads.live.test.ts",
+      "mode": "100644",
+      "bytes": 4517,
+      "sha256": "9ffa1a7025b729d13cce905f7a073c9a7607b3718ff7c11624fb45722ef2039e"
+    },
+    {
+      "path": "artifacts/api-server/src/services/airMonitoringUploads.test.ts",
+      "mode": "100644",
+      "bytes": 9968,
+      "sha256": "93663e28f65c32b5201577484d9698a43b5f2f2a9c96da6f34932c46b693bc61"
+    },
+    {
+      "path": "artifacts/api-server/src/services/airMonitoringUploads.ts",
+      "mode": "100644",
+      "bytes": 15016,
+      "sha256": "cf1a19fcf50ec3be0ed53bde336454203a8bf2262097763535c15a37266b1adf"
+    },
+    {
+      "path": "artifacts/api-server/src/services/apiOperationEvidence.ts",
+      "mode": "100644",
+      "bytes": 1672,
+      "sha256": "b9ec1ba0a5750b862901c9b13970a50f75d814413ab33ab0aa838e83888e7c85"
+    },
+    {
       "path": "artifacts/api-server/src/services/apolloQueryBuilder.smoke.test.ts",
       "mode": "100644",
       "bytes": 542,
@@ -9951,6 +10125,84 @@
       "sha256": "2ec808f61f435fad81ff72ba29ae749038ebf1fad716c9c88974144cc751b0b3"
     },
     {
+      "path": "artifacts/api-server/src/services/auditClockEvidence.test.ts",
+      "mode": "100644",
+      "bytes": 3214,
+      "sha256": "b2db85fae53d5d01bc057721eecd22e9ab9fccd0eba380b439731712a9d5ebb1"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditClockEvidence.ts",
+      "mode": "100644",
+      "bytes": 3675,
+      "sha256": "ef54238d648f05e9cd8e95b4a6ef7ddfd041fef3ae4bec70e921659fe065d150"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditClockObservation.test.ts",
+      "mode": "100644",
+      "bytes": 3293,
+      "sha256": "aec467dd01701b46eeb3a1d0c283e664ec02dc2a1338d8e166773cb606894d42"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditClockObservation.ts",
+      "mode": "100644",
+      "bytes": 5644,
+      "sha256": "708ac98d89cfdf8a7fc11a38d1a1b9ca962e851752da31674656d34c111d965f"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditEvidenceArchives.live.test.ts",
+      "mode": "100644",
+      "bytes": 3740,
+      "sha256": "9681c0aa914b2a37b40f7bca19d3acf4bd187095cfac6cd84dd7529483695d8b"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditEvidenceArchives.test.ts",
+      "mode": "100644",
+      "bytes": 9663,
+      "sha256": "5658241311bf8333d419f16e4aee7e5e90e781ab4d2592122f5deb1a16713b7f"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditEvidenceArchives.ts",
+      "mode": "100644",
+      "bytes": 5766,
+      "sha256": "85d7132abce9a8003d2a065a2ef6c25de563aa1f9b664fd13c1832ce759bc34a"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditEvidenceFileStore.ts",
+      "mode": "100644",
+      "bytes": 6384,
+      "sha256": "e88f5d73fef39c60b73b92f3ae2ed727f14352ba55857494f90e6e4159cffc29"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditEvidenceLive.test.ts",
+      "mode": "100644",
+      "bytes": 6413,
+      "sha256": "250c68cbb18869b6c4a02afd49784d321868e81b4d7940e88ef173bc878b0f90"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditEvidenceLive.ts",
+      "mode": "100644",
+      "bytes": 7325,
+      "sha256": "b4cd191eb72c136aad69fdd90c0eb1ba0846ac2b69c58ab3359603afb85e9dd1"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditEvidenceLiveQualification.test.ts",
+      "mode": "100644",
+      "bytes": 3771,
+      "sha256": "e24e6f73d19d5ef102a7a60b316abb4cdb96aae455d1aec7146a930f23992e16"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditEvidenceSchema.ts",
+      "mode": "100644",
+      "bytes": 1687,
+      "sha256": "9fa3fdab0362bc900e16770aeb5b076ed7b1370a5c331b20cb8d2ed1109d5ed8"
+    },
+    {
+      "path": "artifacts/api-server/src/services/auditEvidenceSources.ts",
+      "mode": "100644",
+      "bytes": 7782,
+      "sha256": "8a0518a310c118114943aa7c4edc5b0f46557462f952190546adc557a9a9d096"
+    },
+    {
       "path": "artifacts/api-server/src/services/auditTrailReceipt.smoke.test.ts",
       "mode": "100644",
       "bytes": 539,
@@ -9959,8 +10211,8 @@
     {
       "path": "artifacts/api-server/src/services/auditTrailReceipt.ts",
       "mode": "100644",
-      "bytes": 4010,
-      "sha256": "898072fd1861c27364a43a60163718caf9c8c817b92304bcbb593764bd5a1a15"
+      "bytes": 4517,
+      "sha256": "98418d845f7511a2158df470f9494d6bfb1efc8aedb4f8e80817184ba17b2793"
     },
     {
       "path": "artifacts/api-server/src/services/bem.smoke.test.ts",
@@ -10159,6 +10411,18 @@
       "mode": "100644",
       "bytes": 12218,
       "sha256": "9c2129eb9bc7433d30aff12441100cef94cd475278debd9892d27b598923fb8e"
+    },
+    {
+      "path": "artifacts/api-server/src/services/cmmcCollectionCoverage.test.ts",
+      "mode": "100644",
+      "bytes": 926,
+      "sha256": "d40f9c744f916a497d9659fccb29b8bf546f01226f6e34cad2aedeb2b4c8b972"
+    },
+    {
+      "path": "artifacts/api-server/src/services/cmmcCollectionCoverage.ts",
+      "mode": "100644",
+      "bytes": 533,
+      "sha256": "64f36f00e6f4b1d2459ab05e9763f4a972b36e11ea2cd63a7d5b2d72ba977fce"
     },
     {
       "path": "artifacts/api-server/src/services/cmmcHubExports.test.ts",
@@ -10435,6 +10699,24 @@
       "mode": "100644",
       "bytes": 2096,
       "sha256": "9ea0fd34ac68fc8208c3d0e86fa2ef1f2860b25e285dd3a483bb6f951a8a47dd"
+    },
+    {
+      "path": "artifacts/api-server/src/services/cybersecurityResponses.integration.test.ts",
+      "mode": "100644",
+      "bytes": 6290,
+      "sha256": "7b5434ab7022af7ff382ce45770212624e2a11ede5a6935725324df6d9a97877"
+    },
+    {
+      "path": "artifacts/api-server/src/services/cybersecurityResponses.test.ts",
+      "mode": "100644",
+      "bytes": 7532,
+      "sha256": "1cca0ad9e8d91d67660fe4a055639f569056f958eb0f6078758127bc334e0206"
+    },
+    {
+      "path": "artifacts/api-server/src/services/cybersecurityResponses.ts",
+      "mode": "100644",
+      "bytes": 11751,
+      "sha256": "7c1066ad99172df75cffc4877df8fe039ff8a5ab79d02bbded7e9eb8a0b41c66"
     },
     {
       "path": "artifacts/api-server/src/services/dataCurrencyReceipt.smoke.test.ts",
@@ -11249,14 +11531,14 @@
     {
       "path": "artifacts/api-server/src/services/landingTelemetry.test.ts",
       "mode": "100644",
-      "bytes": 5031,
-      "sha256": "5d60b41cbb38f774aab08cf257d5c9c5ebdd5c23ed8ac558846b266bf0564c48"
+      "bytes": 5263,
+      "sha256": "8ff01205e77fd7b168eb967c02d8e133e8db51bc311f15fe800d1a2cae829bc3"
     },
     {
       "path": "artifacts/api-server/src/services/landingTelemetry.ts",
       "mode": "100644",
-      "bytes": 7533,
-      "sha256": "7b0641cc806910c9c7aaa47c6e910e1c6c1261c52fe2bbdf7c35db952d7cb808"
+      "bytes": 7932,
+      "sha256": "4b347407586c40a6b1a5393a23442197832691b08e56d03e45b20faaff57c014"
     },
     {
       "path": "artifacts/api-server/src/services/landingTelemetryPersistence.integration.test.ts",
@@ -11267,8 +11549,8 @@
     {
       "path": "artifacts/api-server/src/services/landingTelemetryStore.ts",
       "mode": "100644",
-      "bytes": 4622,
-      "sha256": "a7e9c9abe365948860f5939d1bfc0ab61e3d3a26d058cc9d6360bbc5f55fbc86"
+      "bytes": 5475,
+      "sha256": "1409a996926e3b5b455f898d130f189d1962556e8d54e3d8d3b747e0ad8c24bf"
     },
     {
       "path": "artifacts/api-server/src/services/lecrReceipt.smoke.test.ts",
@@ -11817,16 +12099,22 @@
       "sha256": "7ceba340f175723bcc192190a91c6b3db189b9e80e65527125d9941bde902f16"
     },
     {
+      "path": "artifacts/api-server/src/services/officeEvidenceExport.ts",
+      "mode": "100644",
+      "bytes": 1957,
+      "sha256": "ef4328b050aaf2149feaab25882fbcd28ad45e5696c2bdefb7912859153aaf50"
+    },
+    {
       "path": "artifacts/api-server/src/services/officeGovernanceDemo.test.ts",
       "mode": "100644",
-      "bytes": 4811,
-      "sha256": "81385d76cca0ed294c72688a48ff592166a106efeab7edcfd40c3f369ee67095"
+      "bytes": 6641,
+      "sha256": "80e83006eef10eb85c36680f7e9c48f854d91ec8fd88ae41a7898ee9f79ca5cf"
     },
     {
       "path": "artifacts/api-server/src/services/officeGovernanceDemo.ts",
       "mode": "100644",
-      "bytes": 8636,
-      "sha256": "f7e420404ddad8f40097ddc3db1247a3f04ed7bb52b3795c726527d19b336b7f"
+      "bytes": 12662,
+      "sha256": "2c6bddb7e8aff566542aac976c5abfa5c8de04dbb6ba0cf99f9d1d80e381d4e0"
     },
     {
       "path": "artifacts/api-server/src/services/offlineRecruiting.test.ts",
@@ -11839,6 +12127,18 @@
       "mode": "100644",
       "bytes": 7112,
       "sha256": "39dc648d783498098b9ecd420828729e7b596288733eac46564efcb6af739e20"
+    },
+    {
+      "path": "artifacts/api-server/src/services/operationalLogExplanation.test.ts",
+      "mode": "100644",
+      "bytes": 4651,
+      "sha256": "f44c72b81f0ef70b66204398ff691c893000416e26ae590ae56ad14fd4be8734"
+    },
+    {
+      "path": "artifacts/api-server/src/services/operationalLogExplanation.ts",
+      "mode": "100644",
+      "bytes": 5625,
+      "sha256": "0f79d72e87ccbd586670cedf581b8e097ca18b4acd24475e3eeca69ba28243d5"
     },
     {
       "path": "artifacts/api-server/src/services/otcomplyPoamNoteProgress.smoke.test.ts",
@@ -11855,8 +12155,8 @@
     {
       "path": "artifacts/api-server/src/services/otcomplyPosture.drift.test.ts",
       "mode": "100644",
-      "bytes": 3553,
-      "sha256": "3cfb2a3f1e1b7b762966dcfac58328d68ec817758a182fe23d27026e7a31f41c"
+      "bytes": 3874,
+      "sha256": "36efc131cf2ad878d94ac33455ddc9226f64069f5b5e7121070c6922a1d6e2af"
     },
     {
       "path": "artifacts/api-server/src/services/otcomplyPosture.smoke.test.ts",
@@ -12303,6 +12603,18 @@
       "sha256": "08a3a6423832e502cc5e5f9f33095042e5ba1d540fd9773c461fd5046d093497"
     },
     {
+      "path": "artifacts/api-server/src/services/publicCybersecurityPolicy.test.ts",
+      "mode": "100644",
+      "bytes": 1519,
+      "sha256": "14a447a8215fef9fc34ac504ab245d7617a90426bf7d1038a7ea924cacbdfbac"
+    },
+    {
+      "path": "artifacts/api-server/src/services/publicCybersecurityPolicy.ts",
+      "mode": "100644",
+      "bytes": 1823,
+      "sha256": "58aa5282ee7426f612c076bb0f3d092cc7fb8b9fafe9f11755940238fcf2f95e"
+    },
+    {
       "path": "artifacts/api-server/src/services/qsrReceipt.smoke.test.ts",
       "mode": "100644",
       "bytes": 518,
@@ -12313,6 +12625,30 @@
       "mode": "100644",
       "bytes": 5815,
       "sha256": "eb6abb58d0ae030d61fb908058b8842bf994dc52f3984c8ca69151a2a6383404"
+    },
+    {
+      "path": "artifacts/api-server/src/services/radiologicalDemo.test.ts",
+      "mode": "100644",
+      "bytes": 3752,
+      "sha256": "a0bfb05504a502f8e159882b46cb9a89c9e6cef80c5a07b92ea6469993de0bd7"
+    },
+    {
+      "path": "artifacts/api-server/src/services/radiologicalDemo.ts",
+      "mode": "100644",
+      "bytes": 12375,
+      "sha256": "09ad89583f761152aeb08e6e4875febe38b15377ee6918e2a198979fc7aee2be"
+    },
+    {
+      "path": "artifacts/api-server/src/services/radiologicalEvidence.test.ts",
+      "mode": "100644",
+      "bytes": 4912,
+      "sha256": "9cef4d265f19b2f745377a55e28fc39b380305dd47f64eb07192c07b418bf7c8"
+    },
+    {
+      "path": "artifacts/api-server/src/services/radiologicalEvidence.ts",
+      "mode": "100644",
+      "bytes": 8827,
+      "sha256": "f45d357a9662b81d5f3a80262864c2ce6426ab537bb38058f185e3234c90338a"
     },
     {
       "path": "artifacts/api-server/src/services/rccrReceipt.smoke.test.ts",
@@ -12631,6 +12967,24 @@
       "mode": "100644",
       "bytes": 4652,
       "sha256": "8368c298ce7cbf53471872bc08fa08b5f9145563467a2348856a03c92a4c2229"
+    },
+    {
+      "path": "artifacts/api-server/src/services/rtosTelemetryExecution.failure.test.ts",
+      "mode": "100644",
+      "bytes": 1592,
+      "sha256": "ae5e121bb380910fb553d0cbf4957c5520754df0530f6a95d6f74620cb07dcb0"
+    },
+    {
+      "path": "artifacts/api-server/src/services/rtosTelemetryExecution.test.ts",
+      "mode": "100644",
+      "bytes": 4761,
+      "sha256": "ab4a4d841fadc218f527bf56dd75569e0d38a2267cf06802809178efdebf641f"
+    },
+    {
+      "path": "artifacts/api-server/src/services/rtosTelemetryExecution.ts",
+      "mode": "100644",
+      "bytes": 7478,
+      "sha256": "9d3c31425df146bf3301dddce1dd09f86e38b7756053832be7aa8f653eb47975"
     },
     {
       "path": "artifacts/api-server/src/services/rtosTimingAdmission.test.ts",
@@ -15347,8 +15701,8 @@
     {
       "path": "artifacts/guardian-crm/src/lib/__tests__/clerk-config.test.ts",
       "mode": "100644",
-      "bytes": 1383,
-      "sha256": "525bbc577cbb2839eda6e633ebdb0e77b100b969f8f2ef3970542ee188631036"
+      "bytes": 2613,
+      "sha256": "93656fa8cc4331ab40cdd97ace45ab95c0dac71798a344e9d87b47202f67063e"
     },
     {
       "path": "artifacts/guardian-crm/src/lib/__tests__/crm-api.transport.test.ts",
@@ -15377,8 +15731,8 @@
     {
       "path": "artifacts/guardian-crm/src/lib/clerk-config.ts",
       "mode": "100644",
-      "bytes": 682,
-      "sha256": "697e8c6484cc5132f5407a6d98e9203ebe1b03281c3c5da75d8d658c60376e2e"
+      "bytes": 712,
+      "sha256": "a2f3e0f929d145cf54224ee2909a208b0d1522af1e987b47d8eb1cfc8ac93e3a"
     },
     {
       "path": "artifacts/guardian-crm/src/lib/contact-import-file.test.ts",
@@ -16133,8 +16487,8 @@
     {
       "path": "artifacts/guardian-qs/public/office-demo-verifier.mjs",
       "mode": "100644",
-      "bytes": 5457,
-      "sha256": "bc2db2d9351f2cd4d1fb2bf59fed56a7b54de3e243369537471e34297b5ec0a9"
+      "bytes": 7325,
+      "sha256": "3e79182c3022a9cff7ce80fba3a79bde8b5e164a0127b41642480144d9eb39bf"
     },
     {
       "path": "artifacts/guardian-qs/public/opengraph.jpg",
@@ -16155,6 +16509,18 @@
       "sha256": "3162eec54f4361bedd881587ef121aa9789b97ef2c47a20579388b966fe16d50"
     },
     {
+      "path": "artifacts/guardian-qs/public/rtos-telemetry-verifier.d.mts",
+      "mode": "100644",
+      "bytes": 319,
+      "sha256": "910170dc723a298c869064a5e1a4009ab83f49c6f36da0574a8fbdaebc0b79f8"
+    },
+    {
+      "path": "artifacts/guardian-qs/public/rtos-telemetry-verifier.mjs",
+      "mode": "100644",
+      "bytes": 9651,
+      "sha256": "374e7c5e1ad469fe601b6ba8347f8131d9e356d51583242cb7a4e56ce3daf217"
+    },
+    {
       "path": "artifacts/guardian-qs/public/vg2-bfs-launch-email.md",
       "mode": "100644",
       "bytes": 8057,
@@ -16169,8 +16535,8 @@
     {
       "path": "artifacts/guardian-qs/scripts/build-production.mjs",
       "mode": "100644",
-      "bytes": 1506,
-      "sha256": "b3252515728f3a20a0ae83529946122b5b1948fd3b41c6b84b345c6121443719"
+      "bytes": 1812,
+      "sha256": "eca41537b1b4d878cc2bb8aa081c21081af9ebe9646bf2e3d7ff2bdc7fdba958"
     },
     {
       "path": "artifacts/guardian-qs/scripts/canonical-host.test.mjs",
@@ -16193,8 +16559,8 @@
     {
       "path": "artifacts/guardian-qs/src/App.tsx",
       "mode": "100644",
-      "bytes": 66640,
-      "sha256": "99a061eefffd5c4a9a033b86fb98bac3a8dd9e5339af9095abef34017edc037f"
+      "bytes": 69287,
+      "sha256": "5ab5a001142753d65d65a8f9233e251b1957e4c826325b226986ccd3a1ebf680"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/ActiveBridgesCard.smoke.test.tsx",
@@ -16409,8 +16775,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GovernanceFlowModal.midclose.test.tsx",
       "mode": "100644",
-      "bytes": 9110,
-      "sha256": "02005a09f08528434141c341a97432a6e1a6c3a3dd84b1e4d43fb0aec9f66202"
+      "bytes": 11042,
+      "sha256": "5185a5682ad9c8e13d3e80c7a6893861efe218d30628ab0dce2e7adc0188a526"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GovernanceFlowModal.smoke.test.tsx",
@@ -16815,10 +17181,58 @@
       "sha256": "87d280570062f3c04f5d1551f37d399d05825227ba481d18e49663f1795a3e90"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/AirUploadHistory.tsx",
+      "mode": "100644",
+      "bytes": 10894,
+      "sha256": "381a2b3fad2d41d2cc848ff9d6bd4c01c19f9d4f5aab990e9f85294d1bc4e596"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/AlaraLiveDashboard.tsx",
       "mode": "100644",
       "bytes": 11554,
       "sha256": "0ad3c61e3f0918b2dad781a60a33c866be524eec71d9c5982dce711d18b7a9b6"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/audit-evidence/ActivityLog.tsx",
+      "mode": "100644",
+      "bytes": 3994,
+      "sha256": "62cf73a22db524a32506167e4d07fbf8e246f763c61fb6c9f2d18ece7c8d3c67"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/audit-evidence/ClockEvidence.tsx",
+      "mode": "100644",
+      "bytes": 9144,
+      "sha256": "a5de050d3a253b8e4acdcc6eb9f790f2508516b6c6f2a16d407c67bad65b1abb"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/audit-evidence/OwnedChains.tsx",
+      "mode": "100644",
+      "bytes": 5563,
+      "sha256": "d153511fc314f3eb6132d6f17a9ab32dd7bc492c4d218b3aa722a3968c5fc84e"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/audit-evidence/RadiologicalDemo.test.tsx",
+      "mode": "100644",
+      "bytes": 5511,
+      "sha256": "735d21051886e4ff2be9c104784bb21430aaa239affb7c5b5a5aa3ea3cfca1ab"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/audit-evidence/RadiologicalDemo.tsx",
+      "mode": "100644",
+      "bytes": 15084,
+      "sha256": "5a4afd700963c1395fec01d9d41ea7f31b5313ef002864b9eaa80b21b652b51f"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/audit-evidence/ReceiptLog.tsx",
+      "mode": "100644",
+      "bytes": 3953,
+      "sha256": "b8a0bc6fd94abf6186e5d88cd1048608e6b66f85016c11d6cf11f223c1edfeab"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/audit-evidence/shared.tsx",
+      "mode": "100644",
+      "bytes": 3694,
+      "sha256": "bd7fcffa35873a8bda1895ad696754780f2f21b69bd883aaa9c1ce93dd927132"
     },
     {
       "path": "artifacts/guardian-qs/src/components/branding/AmbientStage.tsx",
@@ -16827,16 +17241,34 @@
       "sha256": "1335d0e7a08d7f5e04214e60fc098029bbc9e3d9262a6453db2fe1efcc8265d7"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/branding/CybersecurityEventDialog.tsx",
+      "mode": "100644",
+      "bytes": 11405,
+      "sha256": "7c0541345737694919001b901eb9b9f15ac1f024b8257dfeb439e08672ec0c2e"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/branding/CybersecurityResponseWorkflow.test.tsx",
+      "mode": "100644",
+      "bytes": 5278,
+      "sha256": "f3aea7102f207f72121943764f4488a21418fab2f43e6b0b2fe5b0e9c527ff68"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/branding/CybersecurityResponseWorkflow.tsx",
+      "mode": "100644",
+      "bytes": 9668,
+      "sha256": "7272bafbb776915b423f8a109979dcfd79b5d3282d15897f9868c6ed5837e3ba"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/branding/LandingTelemetryPanel.test.tsx",
       "mode": "100644",
-      "bytes": 4745,
-      "sha256": "88386ab9ee06edbc92bed9980df5c8fc8cb9fc5b826f84f92cbef5cbc283b66c"
+      "bytes": 15223,
+      "sha256": "0beacdf12052add3a01e5afdee20b6012dda0b1322f1ad6a0166448e9cf59a56"
     },
     {
       "path": "artifacts/guardian-qs/src/components/branding/LandingTelemetryPanel.tsx",
       "mode": "100644",
-      "bytes": 13762,
-      "sha256": "df3b227191e10110a8ad74a9695c3734a08b95362484abb04e279f0bd6fbf55d"
+      "bytes": 16570,
+      "sha256": "fa25a449fc599107780f62b8c3a2a971a4b209d1e9f17fb09e2012c007a5b205"
     },
     {
       "path": "artifacts/guardian-qs/src/components/branding/PcmCellGrid.tsx",
@@ -17013,10 +17445,16 @@
       "sha256": "4d69864bf83938647cf0c0c23c0ca71cc68acfc231b48293827834fee157f295"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/governance-telemetry/execution-timeline.tsx",
+      "mode": "100644",
+      "bytes": 9602,
+      "sha256": "c5c549e645a1fe446ca041b1af0f75168b101c5e6d31fd9841e75420ff408aa7"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/GovernanceFlowModal.tsx",
       "mode": "100644",
-      "bytes": 82072,
-      "sha256": "ee75684e1fcbc8e44955b2f25d4be2e09c6d155e43bdd1a47775da1e18e02d8b"
+      "bytes": 84100,
+      "sha256": "17b19a63a3a37da1694c22fa615589eae807be046bc26553052546540afcfd79"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GovernanceLegacyRedirect.test.tsx",
@@ -17085,6 +17523,30 @@
       "sha256": "50718a4096c8120d1eceebeba41b99fda0732d22f4c758e08a326ec458768dd9"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/home/ecosystemData.ts",
+      "mode": "100644",
+      "bytes": 6591,
+      "sha256": "8b4253320544aef173d6964f094f4c3a7e4ccee33dd2e9892440d70beedb176e"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/home/EcosystemDirectory.tsx",
+      "mode": "100644",
+      "bytes": 6900,
+      "sha256": "0beaaa651d671c23144d226ef0b03cb875c945316251def429319cdeb0cf2f29"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/home/StartHere.test.tsx",
+      "mode": "100644",
+      "bytes": 4252,
+      "sha256": "1e27b1e1d0055a6e24e26532ebc252d3eededaf1aceb553ab1a6ce55ba11f892"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/home/StartHere.tsx",
+      "mode": "100644",
+      "bytes": 8520,
+      "sha256": "01d83188a0be8f2eca39b7102889498887da80e29cb44cf9ea5285591e01e708"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/HostedEdgeCompanionSetup.tsx",
       "mode": "100644",
       "bytes": 4412,
@@ -17125,6 +17587,12 @@
       "mode": "100644",
       "bytes": 16862,
       "sha256": "6d026f19193f34df4ca835957273dec3e47406819394ce2ec93e23aa89b44b89"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/IcamWorkbookIntake.tsx",
+      "mode": "100644",
+      "bytes": 9614,
+      "sha256": "59ca2bce66c836db3c06de83fefd91d38307421879db8dbd3a8855dfc3c4be86"
     },
     {
       "path": "artifacts/guardian-qs/src/components/InstallationStart.test.tsx",
@@ -17171,8 +17639,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/layout/GlobalNav.tsx",
       "mode": "100644",
-      "bytes": 41938,
-      "sha256": "5990ba53693850f0ed9353d4f0a100c2de7193efcfb2e7bbb3c3b8aafcf35128"
+      "bytes": 42021,
+      "sha256": "59d1ba77e464faf1525640dd29a728a6a88080b7d74d7d73f4147014aaa1d0c6"
     },
     {
       "path": "artifacts/guardian-qs/src/components/layout/MobileCalcSheet.tsx",
@@ -17195,8 +17663,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/layout/Sidebar.tsx",
       "mode": "100644",
-      "bytes": 50410,
-      "sha256": "f037c0b43140dd217d3e08c976b80217e1fb2848ab8b7d1bdff8a46f203832c6"
+      "bytes": 50529,
+      "sha256": "41643bd12551c6d94c8442f8a7434491267d0e6c304193bd2eb2e17a085562df"
     },
     {
       "path": "artifacts/guardian-qs/src/components/layout/TopNav.tsx",
@@ -17421,6 +17889,18 @@
       "sha256": "03644d5deecf45dec4d7f18edf2b2da3bd8919191077965c5d5fc213a891a1e8"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/OperationalLogExplanation.test.tsx",
+      "mode": "100644",
+      "bytes": 4891,
+      "sha256": "835fdbd808f61d27aecfd50a869bc8257f4dff90af54f579ec9c99a2b1f1487a"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/OperationalLogExplanation.tsx",
+      "mode": "100644",
+      "bytes": 5537,
+      "sha256": "bfc04aa3713026e819fa1e4010aed5d5b4f09bd3116c3903332eb60a8a549ce0"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/PackageRunReport.tsx",
       "mode": "100644",
       "bytes": 7562,
@@ -17521,6 +18001,18 @@
       "mode": "100644",
       "bytes": 7350,
       "sha256": "d150d492bbce2c728e2a198e61b2e19a4e4be2cabd5d582ac555b8dea6083cd0"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/rtos-telemetry/rtos-packet.ts",
+      "mode": "100644",
+      "bytes": 5539,
+      "sha256": "a72888455c9e326a9cac276861672b896b18299e54fc48152845ff44397cb2cf"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/rtos-telemetry/TargetReportPanel.tsx",
+      "mode": "100644",
+      "bytes": 7059,
+      "sha256": "17678db126376678a79629b9275c2a97a94519eb364e5aaf81d799b39177d90f"
     },
     {
       "path": "artifacts/guardian-qs/src/components/SampleCountValidator.tsx",
@@ -18189,6 +18681,12 @@
       "sha256": "7706207c8f7050b7f9889b9c3c7bbbc55dde8085b56db0b8cc68fa33d333956d"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/__fixtures__/cybersecurity-snapshot.ts",
+      "mode": "100644",
+      "bytes": 2207,
+      "sha256": "a028a4d7bdb0cd59eac5722b1ce91c1de187322361e7d4ad6f195707d9608a48"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/__tests__/active-project.smoke.test.ts",
       "mode": "100644",
       "bytes": 255,
@@ -18393,6 +18891,12 @@
       "sha256": "6dcc52a27d0e2e65d434ae9881c892f2695d57b7e6e3fc8535acd54e8bb978a3"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/__tests__/radiological-workflow.test.ts",
+      "mode": "100644",
+      "bytes": 3239,
+      "sha256": "c7c60028ec1b77112e90a7789888a2ee7d5987ad4e3d8f7e0cce3e8dbdf99882"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/__tests__/roleLandings.smoke.test.ts",
       "mode": "100644",
       "bytes": 251,
@@ -18447,6 +18951,36 @@
       "sha256": "096a825815b2e0b530c4fec8883986299a2f7df955607e92a7d6c072e093cec2"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/air-chart-download.test.ts",
+      "mode": "100644",
+      "bytes": 2771,
+      "sha256": "cc8f6c62a34d2224c3849a08304c89af7352bedfbabd9d92d99d32397e5b11be"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/air-chart-download.ts",
+      "mode": "100644",
+      "bytes": 1727,
+      "sha256": "ddf38fb557481f98934136354d759931dbf0a07f8b6585408b06b8222ee580c4"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/air-monitoring.test.ts",
+      "mode": "100644",
+      "bytes": 7077,
+      "sha256": "706f6bece9ba0baa0d8d0d41250817dceb751d1b50133844c1bd1feadb8f2ece"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/air-monitoring.ts",
+      "mode": "100644",
+      "bytes": 15377,
+      "sha256": "e6fe549ce7559e98ba3fd3281e86cb205b42a6c52165cf89f73121bc7be4691f"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/air-project-api.ts",
+      "mode": "100644",
+      "bytes": 7511,
+      "sha256": "ea1652099906094facbcd568f6624df988cce2d403c8476bd25faf5b9a86f9e8"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/analytics.ts",
       "mode": "100644",
       "bytes": 932,
@@ -18463,6 +18997,12 @@
       "mode": "100644",
       "bytes": 1060,
       "sha256": "325a83ba6bb3296e027d4f8d1708543331592fc4f78752b6a41ab70460929873"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/audit-evidence-api.ts",
+      "mode": "100644",
+      "bytes": 6684,
+      "sha256": "53562246156ad92d9178551f08e12415b5a77875412efea8f0506f5e7e964134"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/authContext.tsx",
@@ -18529,6 +19069,30 @@
       "mode": "100644",
       "bytes": 3556,
       "sha256": "82dee8b8f0799d88b6e1eae348d579487e60d43173d2fd9c95f9c019fe1f7cc9"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/cybersecurity-snapshot-core.d.mts",
+      "mode": "100644",
+      "bytes": 655,
+      "sha256": "8d95fb0849f51463a12da98c7c2decc523ba02e9e21a5dd5c92e3bb701c550e7"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/cybersecurity-snapshot-core.mjs",
+      "mode": "100644",
+      "bytes": 6213,
+      "sha256": "91a489e9ba1945fb3c0ad4d5799aece35681da641fdbc023b4985f51b671cdef"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/cybersecurity-snapshot-export.test.ts",
+      "mode": "100644",
+      "bytes": 8557,
+      "sha256": "1955dcf89e7766f3c144587e976d38cefc8266a2dd5619cd2df1ac6fe383d62b"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/cybersecurity-snapshot-export.ts",
+      "mode": "100644",
+      "bytes": 4150,
+      "sha256": "d08349bb1ee01a211e42bcec7b7ae24768a1be08eb90d6faf7c501bbeee15e0d"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/dcaBiLSTM.ts",
@@ -18741,6 +19305,24 @@
       "sha256": "c87af868a2713acf79d56841d94dd3395b2459ecd2c90e1dd7739c14c123053e"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/icam-workbook.test.ts",
+      "mode": "100644",
+      "bytes": 6495,
+      "sha256": "7a02b2216e92048c532c73b27a19591f8708c48d373f3f9f8b37ef2dae0f75e3"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/icam-workbook.ts",
+      "mode": "100644",
+      "bytes": 8738,
+      "sha256": "973fef8cc10755597c2c8f6b04ead5d379d4fa7aaee2017b0929906c8bc8aebb"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/icam-workbook.worker.ts",
+      "mode": "100644",
+      "bytes": 939,
+      "sha256": "84b5905d159b7b4290da9676c68856579eae432cd3758d553030e1a48160d66c"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/local-governor-client.test.ts",
       "mode": "100644",
       "bytes": 4946,
@@ -18857,14 +19439,20 @@
     {
       "path": "artifacts/guardian-qs/src/lib/office-demo-verifier.test.ts",
       "mode": "100644",
-      "bytes": 6296,
-      "sha256": "fe530adb7fd3761d966e2db9457c2905c74577fccc57598a97c298f32caef765"
+      "bytes": 9399,
+      "sha256": "066eefdcc915056a01d6c31516b9ee7d07e03250698ab3a7269b336010f1d378"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/office-demo-verifier.ts",
       "mode": "100644",
-      "bytes": 10478,
-      "sha256": "e48509e2edb0d1bb76597bb96e5ee9827bf765586934ea0844340a774374c682"
+      "bytes": 12622,
+      "sha256": "fc7da9d2b516145a4ab7ff64c1d58aaa42509cf9a95b80fd2aab648be983dcef"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/office-evidence-download.ts",
+      "mode": "100644",
+      "bytes": 1034,
+      "sha256": "53da823a23a7e580b28b2e1721351a671251aa51fdce7825b6a0282aa4fd68d5"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/print-report.ts",
@@ -18873,10 +19461,34 @@
       "sha256": "fc9bcc72cdf1eac5ce89b114d94ca241e379f5a1229a8883c5fe1f966323e9fb"
     },
     {
+      "path": "artifacts/guardian-qs/src/lib/radiological-evidence-api.ts",
+      "mode": "100644",
+      "bytes": 4187,
+      "sha256": "ab00433f9e19fd2b0bed1e1afdc2e8c9af22e71a74741a2a53f7e99d540fe018"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/radiological-offline-verifier.mjs",
+      "mode": "100644",
+      "bytes": 5926,
+      "sha256": "7f40c4a532e2e169f0b52834f78762e1e85ac2f0f7fe78e65a143d96cb14a5ce"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/radiological-workflow.ts",
+      "mode": "100644",
+      "bytes": 13872,
+      "sha256": "7cbf91e4dfa282d8ddb1744e6771435ffe6440c88493a7f81650b0707ebe5a35"
+    },
+    {
       "path": "artifacts/guardian-qs/src/lib/roleLandings.ts",
       "mode": "100644",
       "bytes": 10092,
       "sha256": "009ee359046029534e567a69ec303eb7294fbb8c3b3c3357e8ef40eb52c103cd"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/rtos-telemetry-verifier.ts",
+      "mode": "100644",
+      "bytes": 810,
+      "sha256": "e03ed3bc540717a356fc26bd51196c7e4f0e98d9d86c4230bdfd47d384b05089"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/schedule-logic-sweep.ts",
@@ -18913,6 +19525,12 @@
       "mode": "100644",
       "bytes": 686,
       "sha256": "e7f42439b227828f7825bed76be14734223bf16115a04bacb1b50d94594fb7be"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/lib/startProjectIntent.ts",
+      "mode": "100644",
+      "bytes": 1552,
+      "sha256": "fef525595dca2d367e78e3fd14fb62e9c3fa500ec11fda2f95cf089e659ba1a1"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/telemetryStream.test.ts",
@@ -19143,6 +19761,18 @@
       "sha256": "aafb64a9111c82002ffbb115f3c9d2f14ae881f3b951b9f0357e439a8c69d545"
     },
     {
+      "path": "artifacts/guardian-qs/src/pages/__tests__/air-monitoring.project.test.tsx",
+      "mode": "100644",
+      "bytes": 9726,
+      "sha256": "698aaecf20f08cd3ffa0854eabb39d6f69e79296d045547adcc53954b136cd63"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/pages/__tests__/air-monitoring.test.tsx",
+      "mode": "100644",
+      "bytes": 12738,
+      "sha256": "a843bc89ed2ddeb663103c0f0eaf4f79adf7b8d13255ba577862156596c8d788"
+    },
+    {
       "path": "artifacts/guardian-qs/src/pages/__tests__/AiRiskRegister.contextFilter.test.ts",
       "mode": "100644",
       "bytes": 11685,
@@ -19357,6 +19987,12 @@
       "mode": "100644",
       "bytes": 1245,
       "sha256": "4acc84d0b66b7d64cc901ca21551c7e2b952d674f5bdb3a5a29f013879e547a6"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/pages/__tests__/CybersecurityResponses.test.tsx",
+      "mode": "100644",
+      "bytes": 2038,
+      "sha256": "338056051e6963209db864d25032aba383c20c43c43314310fc08a8b9e6a9ce0"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/dashboard.local-admin.test.tsx",
@@ -19577,8 +20213,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/hub.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 12777,
-      "sha256": "6a8afff86f4edd1f744e0268a369dd8e8d0f6b0de58fc838301d18908237ad8e"
+      "bytes": 16029,
+      "sha256": "1836bf372b0d3abccdf6aa20036d07e5235e6557c7d488c5c97d0d329f2e21dd"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/HubAutomations.smoke.test.tsx",
@@ -19757,8 +20393,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/office-governance-demo.test.tsx",
       "mode": "100644",
-      "bytes": 5414,
-      "sha256": "35f46da9e99a36591df8d32b50141a8368fec0ed9e957f8367f9db686d76795a"
+      "bytes": 11608,
+      "sha256": "7156bd3b264685e031f92defe3a4c6b1cc244cf295f49d398d3a8776e0656443"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/partners-brown-ai.smoke.test.tsx",
@@ -20253,6 +20889,12 @@
       "sha256": "a761bcd6766806c9332841ea348f265b606ad125241e256196fae57bac167690"
     },
     {
+      "path": "artifacts/guardian-qs/src/pages/__tests__/radiological-survey-demo.test.tsx",
+      "mode": "100644",
+      "bytes": 4473,
+      "sha256": "03e66ba84b8c040f34d3465d9c59c0a170ee000050c070d01690e6539b4faa8d"
+    },
+    {
       "path": "artifacts/guardian-qs/src/pages/__tests__/RegAssist.smoke.test.tsx",
       "mode": "100644",
       "bytes": 924,
@@ -20281,6 +20923,12 @@
       "mode": "100644",
       "bytes": 1120,
       "sha256": "1dcb0487750dda87625de83bbcccfe816abc1c4d373335b038de3e721843dd31"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/pages/__tests__/rtos-telemetry.test.tsx",
+      "mode": "100644",
+      "bytes": 11224,
+      "sha256": "61609111a50b59f76dfb83c9e69931885762130d4fb3076258c230d2964d389f"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/RxChain.smoke.test.tsx",
@@ -20733,6 +21381,12 @@
       "sha256": "81693168b69c31998012c2e43d9ed1a2b10a1aa5e51ad4350ad5f3d44aa2c223"
     },
     {
+      "path": "artifacts/guardian-qs/src/pages/air-monitoring.tsx",
+      "mode": "100644",
+      "bytes": 51398,
+      "sha256": "2e9076ce974c4c1c8dc8aa7ca5b39fe07b49c4dc1faadeb6b0bc19bd0695f1a2"
+    },
+    {
       "path": "artifacts/guardian-qs/src/pages/AIRiskGovernance.tsx",
       "mode": "100644",
       "bytes": 11143,
@@ -20785,6 +21439,24 @@
       "mode": "100644",
       "bytes": 10871,
       "sha256": "f7e50b8be6712e2c548b9698ad7e2d6262b3defdcd12681007823971922be0a9"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/pages/AuditEvidence.test.tsx",
+      "mode": "100644",
+      "bytes": 5863,
+      "sha256": "3818a3a5fd729bae40f4d2b90c570f262d14706fc80719745dbc7d53be984335"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/pages/AuditEvidence.tsx",
+      "mode": "100644",
+      "bytes": 19792,
+      "sha256": "a5ef579159ca415961a81efa09a2bf0505a1d1f12b602284ce617fc0c52be159"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/pages/AuditEvidenceLedger.test.tsx",
+      "mode": "100644",
+      "bytes": 6160,
+      "sha256": "fca68bffe7a92dfc35602b02e05a0d2aee715d4f3d1d1b98e2077309e2c92455"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/automations.tsx",
@@ -21009,6 +21681,12 @@
       "sha256": "5fd175f83d7f8be7fd37d51761e40544e8557d5cf3989c241422591a31b945dc"
     },
     {
+      "path": "artifacts/guardian-qs/src/pages/CybersecurityResponses.tsx",
+      "mode": "100644",
+      "bytes": 1500,
+      "sha256": "cf40264b259f5013b78cbc32f3f4b15ddc960f4653a0f64d236047ed75cec9a4"
+    },
+    {
       "path": "artifacts/guardian-qs/src/pages/CyberSituationalCompass.tsx",
       "mode": "100644",
       "bytes": 27218,
@@ -21017,8 +21695,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/dashboard.tsx",
       "mode": "100644",
-      "bytes": 28213,
-      "sha256": "aba8da68b16e1d3697f4c9e3ffeb1a171d360cf8c1c193963460277c461e7264"
+      "bytes": 28825,
+      "sha256": "0ab43f195d094b8bd0d3c76959722b0d322c3cae028e324b8909a4f9cc84d3d3"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/DatabaseIntelligence.tsx",
@@ -21071,8 +21749,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/DemoStation.tsx",
       "mode": "100644",
-      "bytes": 46095,
-      "sha256": "3a13107f72fcb3b28227781a6dbc388c6631922098d456458b60aff34ee10d04"
+      "bytes": 46797,
+      "sha256": "5ed9b211089264076b3c85786b686fc695e3f789615497ca3fda55d38eb88312"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/DocIntelligence.tsx",
@@ -21329,8 +22007,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/hub.tsx",
       "mode": "100644",
-      "bytes": 77693,
-      "sha256": "736bc1047551c2ea0c40f37835491d1aa798ed5f0f188fe811b5643dc2209065"
+      "bytes": 80835,
+      "sha256": "e678d83fabdc14cd0a4aae26e92e0850eccbd24f67f30e82b460dbab6549c721"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/HubAutomations.tsx",
@@ -21479,8 +22157,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/LogAggPage.tsx",
       "mode": "100644",
-      "bytes": 75507,
-      "sha256": "aac73a9c08b8f0cfe83b9aca35d61bc7052cc65fa0f275ab26532bf976aceab9"
+      "bytes": 75699,
+      "sha256": "2596e537cd9941b7a56e8064ee2c22ddcfdd9ee2699bc7c9f138b49f954afbac"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/LootCaptures.tsx",
@@ -21593,8 +22271,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/office-governance-demo.tsx",
       "mode": "100644",
-      "bytes": 22431,
-      "sha256": "16085ea387e5087cd514b754f88226875c4ab5f45baec86aa4ec91494851adaf"
+      "bytes": 25666,
+      "sha256": "474a6503ca56e2dfd63dcfb5aa7fb3eea90f18afb46265e04428cbc096a8fede"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/OperationalRiskManagement.tsx",
@@ -21815,8 +22493,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/project/index.tsx",
       "mode": "100644",
-      "bytes": 70043,
-      "sha256": "8c725c9599db12d1246906881ca2a5017ae6718d7c54b49b6a5775d1bf4f19ff"
+      "bytes": 70585,
+      "sha256": "f6d6283dcb07e43842b603441861b5b2c5486690317682acee793553e9dcc19f"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/project/intel-notes.tsx",
@@ -22053,6 +22731,12 @@
       "sha256": "cf0e99c243c5c4adde39f15d85cc80ebb9ad01409fbc5abffc39c284ea4b996b"
     },
     {
+      "path": "artifacts/guardian-qs/src/pages/radiological-survey-demo.tsx",
+      "mode": "100644",
+      "bytes": 32562,
+      "sha256": "5fe84321a3de937a32edc5705be01b2d046cb911317e45e41060c1535764a229"
+    },
+    {
       "path": "artifacts/guardian-qs/src/pages/RegAssist.tsx",
       "mode": "100644",
       "bytes": 43943,
@@ -22081,6 +22765,12 @@
       "mode": "100644",
       "bytes": 2865,
       "sha256": "8f4cf878eb2c260653c2caf0ecfd21232194de061a2a2b3f683a16a47da8d037"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/pages/rtos-telemetry.tsx",
+      "mode": "100644",
+      "bytes": 29326,
+      "sha256": "31524b709dc44628704c25daacfeb144cd9406086eb734ebf778c835d8dbee93"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/RxChain.tsx",
@@ -22157,8 +22847,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/settings.tsx",
       "mode": "100644",
-      "bytes": 53906,
-      "sha256": "727561dbb1dd233d20433c328925f0bdde3e8338e22aca2970629c6026257755"
+      "bytes": 55103,
+      "sha256": "dc7fb5f0de8913b5a775edbd28a6e695a7d6e53f79be2ed6967f7a4b21d63e1a"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/SfxChain.tsx",
@@ -22667,8 +23357,8 @@
     {
       "path": "artifacts/guardianposse-grid/package.json",
       "mode": "100644",
-      "bytes": 4188,
-      "sha256": "1fb01183f18cf3eba669a12c124564389972511e649dfc0fca8d6de17c8f67e2"
+      "bytes": 4187,
+      "sha256": "f080e6f52eaa5b2efd06b80f17ea71f0a4b84607a88b31402bf91663b270438a"
     },
     {
       "path": "artifacts/guardianposse-grid/public/bridge/VeriGate-Bridge-Integration-Whitepaper.md",
@@ -22709,8 +23399,8 @@
     {
       "path": "artifacts/guardianposse-grid/public/field-toolkit/hub-lifecycle.mjs",
       "mode": "100755",
-      "bytes": 26282,
-      "sha256": "094f826f062b6d0162de8c21373a3360ba90c82289310025becb1bfcd24d2152"
+      "bytes": 27415,
+      "sha256": "823c1a1532e61362e2f5fb43559737a5ec0b9c9df3f5cf144a5672500f9d6e32"
     },
     {
       "path": "artifacts/guardianposse-grid/public/field-toolkit/HUB-STOP-UNINSTALL.md",
@@ -22771,6 +23461,12 @@
       "mode": "100644",
       "bytes": 15254,
       "sha256": "195ebcafaa100e7025b35bbe9afff8c4cc3e6f67073ae987a97bce85a9ca550f"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/scripts/build-production.mjs",
+      "mode": "100644",
+      "bytes": 611,
+      "sha256": "402da6e10c2362b4b20b592a2d650a5cda19cfd31748001124378e9356cfec69"
     },
     {
       "path": "artifacts/guardianposse-grid/scripts/drift-check-exports.ts",
@@ -22847,8 +23543,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/App.tsx",
       "mode": "100644",
-      "bytes": 71950,
-      "sha256": "50ca0917345d14d13366fa58e699f59e025c4161c1ae6a553682b2a2169a55c2"
+      "bytes": 71998,
+      "sha256": "6c9227f950b5f02ede676a0bdd3deb419bf82c734a54a78bca3ebe070c10efd3"
     },
     {
       "path": "artifacts/guardianposse-grid/src/App.welcome.test.tsx",
@@ -23670,7 +24366,7 @@
       "path": "artifacts/guardianposse-grid/src/data/oscalExport.generated.json",
       "mode": "100644",
       "bytes": 266,
-      "sha256": "10a14a8aa561e220d71e9643eed6967f27d94e3726607d3ca6f978b33764583c"
+      "sha256": "c6c09d11b26bdeb91cd4f05928e30cfd92347ce3d3b299e9c19595391ef06622"
     },
     {
       "path": "artifacts/guardianposse-grid/src/data/pcmAdapter.ts",
@@ -23724,7 +24420,7 @@
       "path": "artifacts/guardianposse-grid/src/data/whitepaperSource.generated.json",
       "mode": "100644",
       "bytes": 132,
-      "sha256": "f15400f1a9a19d720d792bc064e7615832436afd512fc393fa65abc8f44561f6"
+      "sha256": "c6d104b810550f08f7759ae3ca83fdda84732b577c81d7adeaf73b9998b260f4"
     },
     {
       "path": "artifacts/guardianposse-grid/src/hooks/use-active-vertical.ts",
@@ -28373,8 +29069,8 @@
     {
       "path": "artifacts/kojie-talent-scout/src/App.tsx",
       "mode": "100644",
-      "bytes": 20369,
-      "sha256": "52d7cdd905c3fac56c6766609a6ab3c4aec844e2dfe952b52c42f7b4fbec5fd1"
+      "bytes": 20436,
+      "sha256": "681a817a5bd9782cb558bbce4cb7e28cc04192efb02a2a2d3ddd245b0d86d79a"
     },
     {
       "path": "artifacts/kojie-talent-scout/src/components/ApplicationEditor.test.tsx",
@@ -30167,8 +30863,8 @@
     {
       "path": "artifacts/kojie-tools/src/App.tsx",
       "mode": "100644",
-      "bytes": 63248,
-      "sha256": "dcf89aaf257a47104fda163cbb1889803d50c21a2ac7c00426a647747f03a497"
+      "bytes": 63296,
+      "sha256": "960e110af882eef287e2bee456686080f3f37f29cb9e4bd4b61ab2d19053d529"
     },
     {
       "path": "artifacts/kojie-tools/src/components/__tests__/MarssimEvidence.test.tsx",
@@ -30843,10 +31539,22 @@
       "sha256": "2eaaba4f7a9b0d09222bcf87ee1f0651c62f848e0f9d57717aa51485cf241b41"
     },
     {
+      "path": "artifacts/kojie-tools/src/lib/__tests__/fixtures/wrs-independent.json",
+      "mode": "100644",
+      "bytes": 7315,
+      "sha256": "bdc85086e9c42805a6ce1c88a69661f79ac685403c0daef584da0ee77f1a34ec"
+    },
+    {
       "path": "artifacts/kojie-tools/src/lib/__tests__/marssimEvidence.test.ts",
       "mode": "100644",
       "bytes": 3002,
       "sha256": "59c945944a73cc04c4da2f3806449ccaf943009604c5cbdd5f8b1cc80510530e"
+    },
+    {
+      "path": "artifacts/kojie-tools/src/lib/__tests__/marssimWrs.independent.test.ts",
+      "mode": "100644",
+      "bytes": 1515,
+      "sha256": "a893a2294cb9ec41ec40e1e002af4ccc828a599c67664e360e811da67fdd75c6"
     },
     {
       "path": "artifacts/kojie-tools/src/lib/__tests__/marssimWrs.test.ts",
@@ -30941,8 +31649,8 @@
     {
       "path": "artifacts/kojie-tools/src/lib/marssimWrs.ts",
       "mode": "100644",
-      "bytes": 8940,
-      "sha256": "e55c52f8263b43e0f83f4b0445858f722b4724ecd306d22dd3e260e6dc3fd5b3"
+      "bytes": 9591,
+      "sha256": "66124813d02889c06ffcaf2200d538746949c4bab2bcac29210ea67d12b66a1b"
     },
     {
       "path": "artifacts/kojie-tools/src/lib/marssimWrsReport.ts",
@@ -35871,6 +36579,12 @@
       "sha256": "e2deb14c13ccfb5d4c7fcaaefda22b0a65c9124d8bc5db0ea8135c6c29fb854d"
     },
     {
+      "path": "artifacts/lsoa-desktop-agent/src/lib/subject-grounding.ts",
+      "mode": "100644",
+      "bytes": 1043,
+      "sha256": "2ded694a6580f836a501c2c0a67380cfc5b5b43f6441c6afc7067c3dce5ce89c"
+    },
+    {
       "path": "artifacts/lsoa-desktop-agent/src/lib/utils.ts",
       "mode": "100644",
       "bytes": 166,
@@ -35891,8 +36605,8 @@
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/console.tsx",
       "mode": "100644",
-      "bytes": 27404,
-      "sha256": "c7ad2a23942b6176ff476d2d8a03b62bddf404baf7cbe60fba46cbeb3d7c372d"
+      "bytes": 29873,
+      "sha256": "efea6a57c90db6055476b07f9657c8c6f602650255b2ac9ac6d0e934d1f5db66"
     },
     {
       "path": "artifacts/lsoa-desktop-agent/src/pages/home.tsx",
@@ -35981,8 +36695,8 @@
     {
       "path": "artifacts/sovereign-wl-composer/src/App.tsx",
       "mode": "100644",
-      "bytes": 3186,
-      "sha256": "efb62abe5b23e2924ded366b5f3dd87021cfa713a8d928e64014a0f4fca1c65b"
+      "bytes": 3234,
+      "sha256": "6394f826f90e0318194e29329563c83780ff0d99f646dfc527c967898218ef84"
     },
     {
       "path": "artifacts/sovereign-wl-composer/src/components/customer-setup/installation-receipts.render.test.ts",
@@ -37847,8 +38561,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/main.ts",
       "mode": "100644",
-      "bytes": 58270,
-      "sha256": "a4ae858aabf4ba8d59a901a2769edd6c3fb421cfe1f10abb292585eb8db8a7c3"
+      "bytes": 56515,
+      "sha256": "1882183ed8e1d2fd4db848d22938753c14d29ac6f11cdfd940d75446fa47b55c"
     },
     {
       "path": "desktop/lsoa-agent/src-main/model-approval.ts",
@@ -37915,6 +38629,12 @@
       "mode": "100644",
       "bytes": 15720,
       "sha256": "c077e7a04a738c619568439774088aa3099ea3fcb04f5f91d02405af9817f1f4"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-main/subject-grounding.ts",
+      "mode": "100644",
+      "bytes": 4174,
+      "sha256": "fcbd2e952be3adc328f8959cb19b05763357cbc3c8e18ea4b747621013437de6"
     },
     {
       "path": "desktop/lsoa-agent/src-main/training.ts",
@@ -38021,8 +38741,8 @@
     {
       "path": "desktop/lsoa-agent/test/regulation-grounding.test.mjs",
       "mode": "100644",
-      "bytes": 3191,
-      "sha256": "4a8def6f0af361a02edb8c967e61cad078df55a44146665c14040a0f078a700a"
+      "bytes": 3386,
+      "sha256": "1d022cce42c1045d4d81940906a17ad011357936ee325ebaab444e8658d9320e"
     },
     {
       "path": "desktop/lsoa-agent/test/release-contract.test.mjs",
@@ -38055,6 +38775,12 @@
       "sha256": "66a6599616cdf760392a1697c8299028430a74687c84dd19bcbf9baa1a021083"
     },
     {
+      "path": "desktop/lsoa-agent/test/source-review-manifest.test.mjs",
+      "mode": "100644",
+      "bytes": 4786,
+      "sha256": "03da6170c8b2d1843dd9f48f8c21dd01407af11c7308de2e6289503964583b0b"
+    },
+    {
       "path": "desktop/lsoa-agent/test/spreadsheet-renderer.test.mjs",
       "mode": "100644",
       "bytes": 6075,
@@ -38067,6 +38793,12 @@
       "sha256": "22a3f7a9b4243de52b464b6d823ca905130e6034c065f021cda2163b6b343f9d"
     },
     {
+      "path": "desktop/lsoa-agent/test/subject-grounding.test.mjs",
+      "mode": "100644",
+      "bytes": 2387,
+      "sha256": "cb96afa47002e7cfdd1c51e9baa8482e4d21c66c877722017cc7da448c16bdbf"
+    },
+    {
       "path": "desktop/lsoa-agent/test/training-contract.test.mjs",
       "mode": "100644",
       "bytes": 2218,
@@ -38077,6 +38809,12 @@
       "mode": "100644",
       "bytes": 2126,
       "sha256": "9b731ea389ca20abb6e4e02138b6ed9132471fd2fa8c29c10e80a447a182c68c"
+    },
+    {
+      "path": "desktop/lsoa-agent/test/web-subject-grounding.test.mjs",
+      "mode": "100644",
+      "bytes": 2310,
+      "sha256": "e5a450dff77b53d914a97c124c2d0a20f98732e63971795d8e53f16dedcbbe3c"
     },
     {
       "path": "desktop/lsoa-agent/tsconfig.json",
@@ -38094,7 +38832,7 @@
       "path": "docs/defense/qualification-manifest.json",
       "mode": "100644",
       "bytes": 4002,
-      "sha256": "3b305c2f702e83f88d03fe32f32574a6bcfa378270481b3fefe1d0eefad5afa1"
+      "sha256": "85d1d80610dcf7e99b702e9caff1a1b397f39de42c155737d6b7e72da8e7417c"
     },
     {
       "path": "docs/field-toolkit/verigate-howto.md",
@@ -38111,8 +38849,8 @@
     {
       "path": "docs/offline-edition/DAILY_OPERATOR_SOP.md",
       "mode": "100644",
-      "bytes": 26184,
-      "sha256": "5dd7bda86619b6ab3759e3c51eafb544e968dfd15dec9d72bfe9adaae0e50d69"
+      "bytes": 26589,
+      "sha256": "5c4442ad9a04e2dcf70ff8ee478845bb8bfc523de2fa120f795fbf4ce5c57db4"
     },
     {
       "path": "docs/offline-edition/FINE_TUNING.md",
@@ -38135,14 +38873,14 @@
     {
       "path": "docs/offline-edition/GP_RTOS_BRIDGE_HANDOFF_CHECKLIST.md",
       "mode": "100644",
-      "bytes": 9423,
-      "sha256": "5908d861cf756762914798457737bb4cf8f13ca16153aad61b1ef22daec163c3"
+      "bytes": 9984,
+      "sha256": "4da87d1c9178cb0e235b4abf68aa2ac83bd0b2f811c34086e1e441189afcc981"
     },
     {
       "path": "docs/offline-edition/GP_RTOS_MAC_COMMISSIONING_REQUEST.json",
       "mode": "100644",
-      "bytes": 3497,
-      "sha256": "55031936d90ed6e32d53e67cac9285d6689edb4292b144bebc1560017f90e461"
+      "bytes": 6470,
+      "sha256": "51cf130ff6710900293736345ba714143b13efeb3a1d3164cca8362f1a95424c"
     },
     {
       "path": "docs/offline-edition/GP_RTOS_MAC_HUB_BRIDGE_PROTOCOL.md",
@@ -38153,8 +38891,8 @@
     {
       "path": "docs/offline-edition/GP_RTOS_MAC_SOURCE_TRANSFER_REVIEW.json",
       "mode": "100644",
-      "bytes": 3345,
-      "sha256": "eff12b852f9c199819f9fa2ef49044a4fd99dee13ec0c332d0a3154e1c034753"
+      "bytes": 21831,
+      "sha256": "a27f7a31c101ec807bdd0935731e9d583eaa1168b88393ea3b4dbc75afcaadb2"
     },
     {
       "path": "docs/offline-edition/GP_RTOS_MACBOOK_PRO_NATIVE_HANDOFF.md",
@@ -38165,8 +38903,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 84003,
-      "sha256": "5068513d988b86acf56fd6338a24523978d3a6c00bfd7f671a28d40c42937ee0"
+      "bytes": 154064,
+      "sha256": "a5dac241cec6321ed2cb8d9721c0dbb60f8aed605cd00f845ef7e573cf8f7236"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -38759,14 +39497,14 @@
     {
       "path": "lib/api-client-react/src/generated/api.schemas.ts",
       "mode": "100644",
-      "bytes": 201266,
-      "sha256": "ed70b4d9318c657d80a61b84ed4993826317ddaf2385f7cbd3a50776da768c15"
+      "bytes": 216793,
+      "sha256": "f16b8aa83d455b5280238b136679596fd120e608e574aafc5b66d0ebbc2afbee"
     },
     {
       "path": "lib/api-client-react/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 731087,
-      "sha256": "c3875b0dafb5ce53a596f6549e610a7fc7c7626cd29ec20ce8b7d27b2ed17d9f"
+      "bytes": 806054,
+      "sha256": "1ba8e4b4707b117a55903745293d3d07aa0923d6469642818746debd7061f141"
     },
     {
       "path": "lib/api-client-react/src/index.ts",
@@ -38813,8 +39551,8 @@
     {
       "path": "lib/api-spec/openapi.yaml",
       "mode": "100644",
-      "bytes": 429461,
-      "sha256": "09419e0973748666a1f6f117c677402df8b7e0a68c403bce2a210f7364c4497c"
+      "bytes": 462959,
+      "sha256": "fe2feb40d03bdc533c4cda55c28380dfd6a69f88bd5c559cfcb4ab05f0922d19"
     },
     {
       "path": "lib/api-spec/orval.config.ts",
@@ -38837,8 +39575,8 @@
     {
       "path": "lib/api-zod/src/generated/api.ts",
       "mode": "100644",
-      "bytes": 366704,
-      "sha256": "8fc1c22972300893dbcb2371cc211bf9e1ffb5d9f7b4031f818704c1557a38aa"
+      "bytes": 397423,
+      "sha256": "5bac2f70507e5467300f18febdb9299d1060432f7c1fb303daea356fb0ee0203"
     },
     {
       "path": "lib/api-zod/src/generated/types/agentResult.ts",
@@ -38875,6 +39613,60 @@
       "mode": "100644",
       "bytes": 245,
       "sha256": "4ad4f82c0ca7b58732a4a07377eee9bc45049989b0ec9efad94bc802ce1167c4"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/airCalculationInput.ts",
+      "mode": "100644",
+      "bytes": 368,
+      "sha256": "79819e00f262aabe5ef289cb734c356c82c214c27d6a3a60175e7a43f3605c6f"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/airUploadInput.ts",
+      "mode": "100644",
+      "bytes": 447,
+      "sha256": "ed9644aa943a4c98f6722a8f68a704a68c8787cd0866fb38372d7d170309bdb3"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/airUploadList.ts",
+      "mode": "100644",
+      "bytes": 424,
+      "sha256": "9f978b36bf507c91a5c58748e525c57d5b7291bf3e9691871ccc58a7615ed0e1"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/airUploadListStorageMode.ts",
+      "mode": "100644",
+      "bytes": 397,
+      "sha256": "b14ff11610f3bdacd226f06a61dfd0344c358ad854e70e6d6b4369976f5efa3e"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/airUploadRecord.ts",
+      "mode": "100644",
+      "bytes": 517,
+      "sha256": "533a5e86b512a56c41399f71cd5e8beeae0d0556eb11e73510bf71e55e72d79f"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/airUploadRecordStatus.ts",
+      "mode": "100644",
+      "bytes": 357,
+      "sha256": "623ba600022f3cd81fb906903509c1129dbc5b7e3052df53f3842cead329dd0a"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/airUploadRecordStorageMode.ts",
+      "mode": "100644",
+      "bytes": 405,
+      "sha256": "08373bdc3c283a20864ee4c9a4768829192c3df68f297562c6ab99aa6e0ffcbb"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/airUploadReservation.ts",
+      "mode": "100644",
+      "bytes": 379,
+      "sha256": "42797c66b828df407c81c2d02028f9a670813cb36596fdfae3de02e3d8b3f120"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/airUploadReservationStorageMode.ts",
+      "mode": "100644",
+      "bytes": 425,
+      "sha256": "6a09aca9706ef10ec165538f1d0228165fab486a64895a701f68862fc0d78f94"
     },
     {
       "path": "lib/api-zod/src/generated/types/analysisJob.ts",
@@ -38929,6 +39721,144 @@
       "mode": "100644",
       "bytes": 315,
       "sha256": "297334be182caea644166f2612d6270d49b043eb2dcaf0f0b06e66bc941161fd"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditActivityPage.ts",
+      "mode": "100644",
+      "bytes": 393,
+      "sha256": "095fc48fd9a614c4d4706be1e3c492f6865297b65d3c107d9a9a7c5bbbc9337b"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditActivityPageEventsItem.ts",
+      "mode": "100644",
+      "bytes": 476,
+      "sha256": "e8aa08fbb4c03e07e44b359c4994c86f63faaac8274f9bfd2b81a0485568ec04"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditChainList.ts",
+      "mode": "100644",
+      "bytes": 336,
+      "sha256": "3c3ee07c9e2031c0b2d1d314da5a10c0c8aefcd8d3eef065d0e7f1ceac6f5540"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditChainListChainsItem.ts",
+      "mode": "100644",
+      "bytes": 297,
+      "sha256": "2f4a3043947f54d8dd13a30a65c4a888781721aff769751bef23df720c4c2805"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditClockObservation.ts",
+      "mode": "100644",
+      "bytes": 946,
+      "sha256": "a0da7b98c43c1fcddbe9bf00d0e15a416f4ab8b0e986dce80ca50026f42a32b4"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditClockObservationScope.ts",
+      "mode": "100644",
+      "bytes": 365,
+      "sha256": "38d7a0c7f69d6000924e69f7d20dae268647aeac3d8c961f7fcf9a55bc82b7a7"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditClockObservationStatus.ts",
+      "mode": "100644",
+      "bytes": 489,
+      "sha256": "641a31a2515fd72668dc7bfda4d2c92e89d7f074ee365c8a7aa53ec08fbf1d02"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditClockState.ts",
+      "mode": "100644",
+      "bytes": 443,
+      "sha256": "185390eda5c89778c7c05e35eff5e7d4bcc1d4f03f45cea87a6039093d5aa618"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditEvidenceArchive.ts",
+      "mode": "100644",
+      "bytes": 586,
+      "sha256": "b409d82b4c77e1bebcfa6f7d8a85d414eaed24b59ebcdafd8350357ca1c138e1"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditEvidenceArchiveList.ts",
+      "mode": "100644",
+      "bytes": 336,
+      "sha256": "2069e7760b74f45385222ae5a0e937487861bfc387dd73b19915b483758e57fa"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditEvidenceArchiveStatus.ts",
+      "mode": "100644",
+      "bytes": 445,
+      "sha256": "994f40aa85db88da28567f9696cd58f44b760d43fc9c7636b08e1eb70eab2180"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditEvidenceArchiveStorageMode.ts",
+      "mode": "100644",
+      "bytes": 425,
+      "sha256": "b70d8b48b4704796e68fe7770cca6d664f7b4fe04a287cb35c46eb3a17065b9b"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditEvidenceOverview.ts",
+      "mode": "100644",
+      "bytes": 642,
+      "sha256": "92f637b681962e5793d0067162f48aa0e1494c89fe3f0cacd0e70d6e13599431"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditEvidenceOverviewScope.ts",
+      "mode": "100644",
+      "bytes": 391,
+      "sha256": "108c17b9a44685ccb2c783e26999d41b21079829ac610edf3904381bb703400a"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditEvidenceOverviewStorageMode.ts",
+      "mode": "100644",
+      "bytes": 429,
+      "sha256": "6e48a85498ad690373accfc132df33c0f3545b9ddb22dcb9ea79af8461d96c8a"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditEvidenceSource.ts",
+      "mode": "100644",
+      "bytes": 461,
+      "sha256": "0174a3372b9428e7fbeac92e7934cd30f944afa997874020292ef431b38f42de"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditEvidenceSourceStatus.ts",
+      "mode": "100644",
+      "bytes": 427,
+      "sha256": "c6525afb817db51ea516230c0a2e1ee1c8402849d9e34b049835ae7b1b29aaff"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditEvidenceVerification.ts",
+      "mode": "100644",
+      "bytes": 352,
+      "sha256": "fc32cdffc84ce1a9d0aaaf8a16732eab748eaaa3c363845b0de2de75a5946ec4"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditOwnedChainVerification.ts",
+      "mode": "100644",
+      "bytes": 487,
+      "sha256": "5f155898e2035cdeb1768e2973483e8072ba907dcb355d993fd6815d1784d903"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditOwnedChainVerificationVerdict.ts",
+      "mode": "100644",
+      "bytes": 487,
+      "sha256": "59d47ce7f2848c7aa576e4427b5c2d7fd3dc58d3e09a83bee59ade904a520d24"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditReceiptPage.ts",
+      "mode": "100644",
+      "bytes": 402,
+      "sha256": "931ecfc21a8c1c4fe08e251b551bba5964988f172f280e9c72b2ff5376af2530"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditReceiptPageReceiptsItem.ts",
+      "mode": "100644",
+      "bytes": 430,
+      "sha256": "5514c499775b64dcdde43855b78ba300758df597e6b2cf22b1e5089261e79b6c"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/auditRetainedClock.ts",
+      "mode": "100644",
+      "bytes": 375,
+      "sha256": "bc4931939a0eab455455be2b788301d81576bb5c9524465bc72e0d3a462f6ab7"
     },
     {
       "path": "lib/api-zod/src/generated/types/badRequestResponse.ts",
@@ -39877,6 +40807,48 @@
       "mode": "100644",
       "bytes": 202,
       "sha256": "dc7082db2edbb9ce518cbf2ac6381ab844337e6bcc9c62d6d532d77e250edb2e"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/cybersecurityResponseInput.ts",
+      "mode": "100644",
+      "bytes": 455,
+      "sha256": "67b9667beb86ba24b099efd26ffe3821f990f91ba218fc33ccdf404c8fc734d5"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/cybersecurityResponseInputAction.ts",
+      "mode": "100644",
+      "bytes": 579,
+      "sha256": "90ab5b74a86d5484a2058329deb1dad880668f6aa450f92fc139a8b4f91308d5"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/cybersecurityResponseRecord.ts",
+      "mode": "100644",
+      "bytes": 812,
+      "sha256": "e2720b0eb37f28ff322c8892c1c5a4262272d97036b83606ccac037937e1cf69"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/cybersecurityResponseRecordAction.ts",
+      "mode": "100644",
+      "bytes": 583,
+      "sha256": "973bb75ec4cab0489e860cf85767da0d14626247a526feb9c955807328ee8981"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/cybersecurityResponseRecordState.ts",
+      "mode": "100644",
+      "bytes": 643,
+      "sha256": "a563e8dcc8423ea98a9727239027dce5e211da5472fcbdc3f8f427e0ff127760"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/cybersecurityResponseTransition.ts",
+      "mode": "100644",
+      "bytes": 545,
+      "sha256": "8885abe36a68038977291c3dba6e97298185e7d279c4a9e64c86c5a444863cdd"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/cybersecurityResponseTransitionAction.ts",
+      "mode": "100644",
+      "bytes": 585,
+      "sha256": "fbf95e2c2c3187050439718e3829d6da7fbabb97f339f8fcf9288666992884d3"
     },
     {
       "path": "lib/api-zod/src/generated/types/cybersecuritySourceArtifact.ts",
@@ -41315,8 +42287,8 @@
     {
       "path": "lib/api-zod/src/generated/types/index.ts",
       "mode": "100644",
-      "bytes": 37567,
-      "sha256": "5dc962151929b48591d7ae9aae7dee1332ca3234466e5e3a61579079bca6bcdb"
+      "bytes": 40374,
+      "sha256": "a2e7a6ea92e7d602e8e4bfce13115956b2830d5cd485e5d8d2b7cbc4566d7ab3"
     },
     {
       "path": "lib/api-zod/src/generated/types/intakeRecruitingReceivedApplication200.ts",
@@ -41339,8 +42311,8 @@
     {
       "path": "lib/api-zod/src/generated/types/landingTelemetryEvent.ts",
       "mode": "100644",
-      "bytes": 451,
-      "sha256": "62399f93f84f172720d4048b996418313a719153b744f2e4515705220062489b"
+      "bytes": 575,
+      "sha256": "41a05cfc783e9e7d795da937bdd8bc59c49f6fb0894483251a488d3df52604c2"
     },
     {
       "path": "lib/api-zod/src/generated/types/landingTelemetryEventKind.ts",
@@ -41401,6 +42373,24 @@
       "mode": "100644",
       "bytes": 258,
       "sha256": "5dc4866e748a2dae06ee4748ae912a69a0030019d081010cfb2f3966b96325c1"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/listAirUploadsParams.ts",
+      "mode": "100644",
+      "bytes": 243,
+      "sha256": "6c601ccd7813a55c1d115b71928c34bfeb78ef05d8ae30b65c0cd7b7e0335c90"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/listAuditEvidenceActivityParams.ts",
+      "mode": "100644",
+      "bytes": 256,
+      "sha256": "3f5074a16da3a347b33fa4b46594782bffb11e9a16b061f369f90b6224d76255"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/listAuditEvidenceReceiptsParams.ts",
+      "mode": "100644",
+      "bytes": 256,
+      "sha256": "dfcea63846bfc67189c22674778b9c309953fda88527335218b8f1974dffe6e5"
     },
     {
       "path": "lib/api-zod/src/generated/types/listCalendlyMeetingsParams.ts",
@@ -41545,6 +42535,12 @@
       "mode": "100644",
       "bytes": 269,
       "sha256": "db3894a3deb5049156cda2207f8419fd9f2b574c315becaeab445ca72a61fa4e"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/listRadiologicalEvidenceRuns200.ts",
+      "mode": "100644",
+      "bytes": 324,
+      "sha256": "9890a37b3290f18a5b6368bbdc753297a9d8856255a9fa7ceaa9dfaa058a0b4c"
     },
     {
       "path": "lib/api-zod/src/generated/types/listStaffedEmployees200.ts",
@@ -42267,6 +43263,30 @@
       "sha256": "194dccd2fd201843a396032d5b28cc8ed98c77e921c8db2333a3dd219429695c"
     },
     {
+      "path": "lib/api-zod/src/generated/types/officeGovernanceEvidenceExport.ts",
+      "mode": "100644",
+      "bytes": 438,
+      "sha256": "c29f9950486512ad71d86e831c61dd19749293e10785942d51eeae99d9e0f4d1"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/officeGovernanceEvidenceExportReceiptIndex.ts",
+      "mode": "100644",
+      "bytes": 454,
+      "sha256": "16125a1675e19a92d0af89cbab5004f5e74e40df510aa2eca4f82efaf8dbd3aa"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/operationalLogExplanation.ts",
+      "mode": "100644",
+      "bytes": 812,
+      "sha256": "b4a2cdfb9df431dd10e6de36bd8a9f762843438c802b074dfc5926be228eff92"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/operationalLogExplanationInput.ts",
+      "mode": "100644",
+      "bytes": 294,
+      "sha256": "0486fe024df8b9f437ccedccc26841679119cadb0e6b5c77474b32b489c972a1"
+    },
+    {
       "path": "lib/api-zod/src/generated/types/oTComplyReadObservationEnvelope.ts",
       "mode": "100644",
       "bytes": 849,
@@ -42627,6 +43647,24 @@
       "sha256": "3b31af4efa9073c28bace00d476c8d5feda1a11de90c2b67d42091e4af8fe23d"
     },
     {
+      "path": "lib/api-zod/src/generated/types/publicCybersecurityResponse.ts",
+      "mode": "100644",
+      "bytes": 850,
+      "sha256": "abdbc121cb89c4463ac5758b26b5b6ebd9847c2a4d587feb2409384756ccd4cb"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/publicCybersecurityResponseAction.ts",
+      "mode": "100644",
+      "bytes": 583,
+      "sha256": "4bbd94ac70446a838f1c76a1be2cd70f44492f6dcb258e3c3f56c8c862b2384d"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/publicCybersecurityResponseState.ts",
+      "mode": "100644",
+      "bytes": 643,
+      "sha256": "bcaf4d3bd13593aa0779d065332b43909cb858382f92b2f1faf5984010029579"
+    },
+    {
       "path": "lib/api-zod/src/generated/types/question.ts",
       "mode": "100644",
       "bytes": 853,
@@ -42667,6 +43705,54 @@
       "mode": "100644",
       "bytes": 399,
       "sha256": "6916058d0bfb88ec74f227974fa2e56f9bc242184461889d92d253714415bbe1"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/radiologicalDemoInput.ts",
+      "mode": "100644",
+      "bytes": 708,
+      "sha256": "4aa6f59d12f16625701fd57649c92d4ffdcb9d7a345a680a5bc09d6adc2b6210"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/radiologicalDemoRun.ts",
+      "mode": "100644",
+      "bytes": 352,
+      "sha256": "b9cce273a0957802cf7b0ad3adf0787587bd66752ca46ad6a5309306d15e1cd2"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/radiologicalDemoTrust.ts",
+      "mode": "100644",
+      "bytes": 281,
+      "sha256": "31a1e0318a797a50991dfa09835ca118baca4847d007738d4b5499a2d8873634"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/radiologicalEvidenceRun.ts",
+      "mode": "100644",
+      "bytes": 803,
+      "sha256": "fbb9696d14f0156f539ce33a4d0b3dc4ce8352021f2d28a9484a6a4cecb19951"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/radiologicalEvidenceRunOutput.ts",
+      "mode": "100644",
+      "bytes": 352,
+      "sha256": "92d3658504b810fcf6a017d3209a457b9630c64ae64ef83e9a6fe20ab9165c9e"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/radiologicalEvidenceRunVerification.ts",
+      "mode": "100644",
+      "bytes": 299,
+      "sha256": "44dfca23da86d0ab4585f0e618d03d4c754554adb9c446b0544345d6976d0f44"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/radiologicalEvidenceStep.ts",
+      "mode": "100644",
+      "bytes": 536,
+      "sha256": "b0ad215e6f409f1c4a36a54bb3772733f1117f4e071e14d6c663d1ec3ba47f22"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/radiologicalEvidenceStepDetails.ts",
+      "mode": "100644",
+      "bytes": 238,
+      "sha256": "c8437c22df15b35794f5a47a15618f9e56e31ba4153e3ccbd20872369d0fdd5a"
     },
     {
       "path": "lib/api-zod/src/generated/types/readCandidatePocketImport200.ts",
@@ -42913,6 +43999,24 @@
       "mode": "100644",
       "bytes": 321,
       "sha256": "2d9557f5a4ea39ed899a758c70d169a71f9013afaaf55c703a18976b5581d3a9"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/rtosEvidenceInput.ts",
+      "mode": "100644",
+      "bytes": 252,
+      "sha256": "e3cf0b76d38c271a38820b4f084e66e238a86b94fd1d7a9cebd26d404fb16c09"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/rtosExecutionReceipt.ts",
+      "mode": "100644",
+      "bytes": 332,
+      "sha256": "e8141433a70a9a839a542a7017126691344021ea2c05c202f102bda5396c2f10"
+    },
+    {
+      "path": "lib/api-zod/src/generated/types/rtosTelemetryRun.ts",
+      "mode": "100644",
+      "bytes": 539,
+      "sha256": "0a9db381a942c0d7fbc8765d055221592bd51aba0d8d845f7bc976e257934afa"
     },
     {
       "path": "lib/api-zod/src/generated/types/rtosTimingMeasurement.ts",
@@ -43401,6 +44505,12 @@
       "sha256": "eb866f79b9d539118419a4da441be69d3529268b43edfc288d760da79cbefdf0"
     },
     {
+      "path": "lib/api-zod/src/generated/types/verifyOwnedAuditEvidenceChainParams.ts",
+      "mode": "100644",
+      "bytes": 277,
+      "sha256": "3f858341f215194c608bbc32cc3931aadb35d0af51d1b5c15f4f46bceaf8c473"
+    },
+    {
       "path": "lib/api-zod/src/generated/types/verigateOperationalEvidence.ts",
       "mode": "100644",
       "bytes": 1209,
@@ -43613,8 +44723,8 @@
     {
       "path": "lib/api-zod/src/index.ts",
       "mode": "100644",
-      "bytes": 1117,
-      "sha256": "9c19a55687ca384a290db6fea3b5ebbcb43a80bf3aca1aea7338625f718aa056"
+      "bytes": 1141,
+      "sha256": "651fdd5f830b9e0d590f64faa30e1eb1072e541947c77e3e4e623af91d13d9b2"
     },
     {
       "path": "lib/api-zod/tsconfig.json",
@@ -43767,6 +44877,24 @@
       "sha256": "9fcd819dafbf06d9636721c3e8874e2251aece4279565d694494144c118b7e52"
     },
     {
+      "path": "lib/db/src/schema/air-monitoring-uploads.ts",
+      "mode": "100644",
+      "bytes": 1673,
+      "sha256": "eb264f8f1d45e484bae1902d05ac660e2568088f1062012c2b2e65333feea844"
+    },
+    {
+      "path": "lib/db/src/schema/audit-clock-observations.ts",
+      "mode": "100644",
+      "bytes": 996,
+      "sha256": "8f05371f02c1e1a80c66a1f9453a711f48cf0b3c7df281db37b557d730130924"
+    },
+    {
+      "path": "lib/db/src/schema/audit-evidence-archives.ts",
+      "mode": "100644",
+      "bytes": 1205,
+      "sha256": "ccfc595c2a09c7a8ae3c71d35ce922ac7c3e5862436f4695a323c84a84fc1ef5"
+    },
+    {
       "path": "lib/db/src/schema/c2-edge-bridge.ts",
       "mode": "100644",
       "bytes": 6617,
@@ -43807,6 +44935,12 @@
       "mode": "100644",
       "bytes": 5777,
       "sha256": "fe4d5ff4b10ae84b8bae3e83f668fee395f3245012078e4f5d1157f96301bebe"
+    },
+    {
+      "path": "lib/db/src/schema/cybersecurity-responses.ts",
+      "mode": "100644",
+      "bytes": 1443,
+      "sha256": "c9de60de6a19ffd68f26689ad6872fa22f70844038814056aca32d0f9cc60ed0"
     },
     {
       "path": "lib/db/src/schema/fpe.ts",
@@ -43859,8 +44993,8 @@
     {
       "path": "lib/db/src/schema/index.ts",
       "mode": "100644",
-      "bytes": 1819,
-      "sha256": "8af34691638f605710335e15159a3d0159c3c056f6adb9107311242dbae9e36f"
+      "bytes": 2037,
+      "sha256": "b01a908975ebd254d6c8dae452edf4636420152df7cc3d7cf1f34ef32da7388b"
     },
     {
       "path": "lib/db/src/schema/installer-pi.ts",
@@ -43969,6 +45103,12 @@
       "mode": "100644",
       "bytes": 971,
       "sha256": "08ea028f39212446d06f995ed88387625586d5a8baeea7dccebd03149f10299c"
+    },
+    {
+      "path": "lib/db/src/schema/radiological-evidence-runs.ts",
+      "mode": "100644",
+      "bytes": 723,
+      "sha256": "7a8fc554a0d45c0de5e1aa4791b0437d3eeebcb45481646dbefaee9c369d74fb"
     },
     {
       "path": "lib/db/src/schema/recruiting-career.ts",
@@ -44827,6 +45967,18 @@
       "mode": "100644",
       "bytes": 4619,
       "sha256": "f992d856572bd7817fab513df5fcb11aa545f5d49ca921c154de0bd9286b4e5d"
+    },
+    {
+      "path": "lib/nucleus-sdk/src/telemetryMirrorQualification.test.ts",
+      "mode": "100644",
+      "bytes": 9486,
+      "sha256": "b5218e4a327c82a720b56ef754f3518a2153627445ca2ffcc6f23aa99b7181dd"
+    },
+    {
+      "path": "lib/nucleus-sdk/src/test-fixtures/mirrorRestartWorker.ts",
+      "mode": "100644",
+      "bytes": 7419,
+      "sha256": "e2d5454589694fb30b3dd93c193a657749e5f1e4aef36ad47286f9985b0d1443"
     },
     {
       "path": "lib/nucleus-sdk/tsconfig.json",
@@ -46029,6 +47181,12 @@
       "sha256": "55939fdcd43f08aeae25eda884acf5eb2bd47079f86da29289bc33dbde3b7c58"
     },
     {
+      "path": "scripts/build-radiological-demo-data.ts",
+      "mode": "100644",
+      "bytes": 12571,
+      "sha256": "f694fc01c15770005a6468c6ee725e7579975325469582b52ff21b51dc854b56"
+    },
+    {
       "path": "scripts/build-spiderclaw-install-kit.sh",
       "mode": "100755",
       "bytes": 2812,
@@ -46383,6 +47541,12 @@
       "sha256": "7e9daee2cccc3ddd21771cce34ecd445f029fe432f812a67fc457a52372d41bc"
     },
     {
+      "path": "scripts/generate-wrs-independent-oracle.py",
+      "mode": "100644",
+      "bytes": 3497,
+      "sha256": "7b794032d5b92ea1cbf587c086a50236ccf253317e481865bc503f0a6a191226"
+    },
+    {
       "path": "scripts/governance-observer/binding_demo.py",
       "mode": "100644",
       "bytes": 2797,
@@ -46557,6 +47721,18 @@
       "sha256": "c6f00f6ee46b49b60d7500f50921bb03c2a0b80196b9d905cdd551d0ac1ed39b"
     },
     {
+      "path": "scripts/lib/pi-web-build-provenance.d.mts",
+      "mode": "100644",
+      "bytes": 447,
+      "sha256": "e6d0f345714a05c6654cf9203d4a6338ef4df49d595c1147a2ae1c8dce8e5f0b"
+    },
+    {
+      "path": "scripts/lib/pi-web-build-provenance.mjs",
+      "mode": "100644",
+      "bytes": 5099,
+      "sha256": "4c6d1219e1e2c280800e41362db0c72236093945786ce9dab8a89cfce86544aa"
+    },
+    {
       "path": "scripts/live-gui-acceptance.mjs",
       "mode": "100644",
       "bytes": 6477,
@@ -46685,8 +47861,8 @@
     {
       "path": "scripts/offline/build-gp-rtos-mac-candidate.sh",
       "mode": "100644",
-      "bytes": 3447,
-      "sha256": "363210df919a5f11f1ebc50c7e21c7acb9440c43585abb75e17defd6dc6abe6e"
+      "bytes": 4324,
+      "sha256": "0f821069d837ef2061e3e82e6ff2d33c3d568b5d6c1af70b68adb02e71647894"
     },
     {
       "path": "scripts/offline/build-hub-governance-monitor.mjs",
@@ -46775,8 +47951,8 @@
     {
       "path": "scripts/offline/build-operator-manual.py",
       "mode": "100644",
-      "bytes": 12146,
-      "sha256": "ccf2c483267f9a04fc471c31f9918908385414218fdc50e55b15a83e4d513953"
+      "bytes": 16236,
+      "sha256": "e6bbcfc301a264fa54d89b6ced3b30fa2d9d0239e42ccd9c1754339f62c18f94"
     },
     {
       "path": "scripts/offline/build-pi-image.sh",
@@ -46971,10 +48147,28 @@
       "sha256": "8a6dfca1d266a54dac479c095b64031984b8b912216c0dad22fc817a10a5dc17"
     },
     {
+      "path": "scripts/offline/core-release/mac-signing-follow-on-cli.mjs",
+      "mode": "100644",
+      "bytes": 1578,
+      "sha256": "544762d823080e84d9293af3a6916b0a3146838cd61158a37e0b5ba93dd669d7"
+    },
+    {
+      "path": "scripts/offline/core-release/mac-signing-follow-on.mjs",
+      "mode": "100644",
+      "bytes": 7918,
+      "sha256": "b4a6a5961eaca3c22d87dadc38b6716c699972e28389737574c0b791ac3dd7e8"
+    },
+    {
+      "path": "scripts/offline/core-release/mac-signing-preflight.mjs",
+      "mode": "100644",
+      "bytes": 4426,
+      "sha256": "d3b881eb0a5d81a0b5b7a19c0fa6721a43031f75670d5fc45071323c64dd80fe"
+    },
+    {
       "path": "scripts/offline/core-release/README.md",
       "mode": "100644",
-      "bytes": 3928,
-      "sha256": "eb5030149f478d2d7ca014f056d2a7a02b210e66ace5c1595436fb9e1e68273b"
+      "bytes": 5275,
+      "sha256": "e6acc752b08ab8df5c3ae6f71f607d7bb78e075f9ffba6b46790828f69074088"
     },
     {
       "path": "scripts/offline/core-release/sign-manifest.mjs",
@@ -46993,6 +48187,18 @@
       "mode": "100644",
       "bytes": 2446,
       "sha256": "19796da7db53c3e89f76eefd6a3d69862d11c1b2e0e574c1c71093a225fa727b"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/mac-signing-follow-on.test.mjs",
+      "mode": "100644",
+      "bytes": 8146,
+      "sha256": "06b892e8945cfa9211907afee73164d4d0888f5c5ebbd344b9c5200872b18013"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/mac-signing-preflight.test.mjs",
+      "mode": "100644",
+      "bytes": 5512,
+      "sha256": "64de85e7487dbea03ff85cadfdd433704f2bb8b242acbbb04c467e5a69c21ed3"
     },
     {
       "path": "scripts/offline/core-release/verify-release.mjs",
@@ -47035,6 +48241,12 @@
       "mode": "100644",
       "bytes": 8360,
       "sha256": "ba56ba061dad26c6a63c632f47e8a65c927b0f5ec53b9552032a4bcf44e8c70f"
+    },
+    {
+      "path": "scripts/offline/export-operator-manual-pdf.py",
+      "mode": "100644",
+      "bytes": 2295,
+      "sha256": "4502dff4507b455ec9d6706e8e3dd69aa0294e9c7064293a6d5d53766f3a5fa3"
     },
     {
       "path": "scripts/offline/finetune-regulations.sh",
@@ -47157,6 +48369,12 @@
       "sha256": "cb54df5aa8e3461971fdd6cf03ad6f1e1673afc73f9d4fb9dab46d064975d009"
     },
     {
+      "path": "scripts/offline/gp-rtos-build-self-test.py",
+      "mode": "100644",
+      "bytes": 17207,
+      "sha256": "0cc7539ba7907c1d40e4bb2234b905d83dded6ba83fe647488d032c7ab6fb7e8"
+    },
+    {
       "path": "scripts/offline/gp-rtos-mac-hub-bridge.mjs",
       "mode": "100644",
       "bytes": 25038,
@@ -47257,6 +48475,12 @@
       "mode": "100644",
       "bytes": 4823,
       "sha256": "b531bd0c6246597c9a868a05f52d19805860a8bf415b58842303577f0c89a992"
+    },
+    {
+      "path": "scripts/offline/initialize-mac-telemetry-journals.cjs",
+      "mode": "100644",
+      "bytes": 10336,
+      "sha256": "049cea735de2fcffff36e485171299a668051e0f6fbc06f2e91f2ab0239fde00"
     },
     {
       "path": "scripts/offline/inspect-mac-mini-demo-hub.mjs",
@@ -47465,8 +48689,8 @@
     {
       "path": "scripts/offline/lifecycle/listeners.mjs",
       "mode": "100644",
-      "bytes": 3389,
-      "sha256": "2acdf26338e8a32b137b4c107e3f845c55fd37576014eacd7cf5d6e04e6970ca"
+      "bytes": 4953,
+      "sha256": "ce8c9da55cbfc58388790b7349d22292313cfa7bc7b33b65794cbc430ac1ea54"
     },
     {
       "path": "scripts/offline/lifecycle/processes.mjs",
@@ -47931,6 +49155,12 @@
       "sha256": "72dbffa62f1119440c13c5de57ff8530d07c83969ae8c54abb2be4f05c057314"
     },
     {
+      "path": "scripts/offline/mac-nucleus-keychain-readonly.cjs",
+      "mode": "100644",
+      "bytes": 5733,
+      "sha256": "3dfb2107dffbc09f2e6e7bef949c0851a0b366ff5b6ead4fec60a359e2832671"
+    },
+    {
       "path": "scripts/offline/mac-nucleus-log-summary.py",
       "mode": "100644",
       "bytes": 6560,
@@ -47957,14 +49187,20 @@
     {
       "path": "scripts/offline/mac-nucleus-publisher-readonly.cjs",
       "mode": "100644",
-      "bytes": 9951,
-      "sha256": "a8f7aae71526caf39e90c9e364c1d4b3fd1d673f0cbc9dd5bc28670a58f5d6d2"
+      "bytes": 9979,
+      "sha256": "0fb29de163eb7dd700153ba0c6462acfa9343f619b1ba68ddaa11a4dbc4f910a"
     },
     {
       "path": "scripts/offline/mac-nucleus-runtime-observer.cjs",
       "mode": "100644",
       "bytes": 6170,
       "sha256": "8337040cdb6e08acf78a2945570a5a03ba225ef057b5d8ec47ddc3b5d7cff2f3"
+    },
+    {
+      "path": "scripts/offline/mac-nucleus-settings-readonly.cjs",
+      "mode": "100644",
+      "bytes": 7024,
+      "sha256": "092e7b71dec91d82b1fd7a36f08ad4a1a5d8221c34bb61f328163405625270f3"
     },
     {
       "path": "scripts/offline/mac-nucleus-source-mutation-diagnostic.cjs",
@@ -48015,6 +49251,12 @@
       "sha256": "6ff618aa2d7aa2a622ba3a45dc2b13a2e1aa26a20296ec85d4529eca47ac5bb0"
     },
     {
+      "path": "scripts/offline/mac-restart-node-launcher.cjs",
+      "mode": "100644",
+      "bytes": 6019,
+      "sha256": "6b76a19cf393fa5c93be872d680057eb404539f262cd8d1b83431168364ff9cb"
+    },
+    {
       "path": "scripts/offline/mac-runtime-preflight-readonly.cjs",
       "mode": "100644",
       "bytes": 18813,
@@ -48025,6 +49267,42 @@
       "mode": "100644",
       "bytes": 6129,
       "sha256": "e3b3823236940eb194ee5b97d8ec125ee180ead114730ca36c7b50d5812a7926"
+    },
+    {
+      "path": "scripts/offline/mac-telemetry-activation-preflight.cjs",
+      "mode": "100644",
+      "bytes": 10479,
+      "sha256": "f4305fc57c56f1dd6dae621650c3c4d3c66e6b62c8905216e0f12ae734ff51d7"
+    },
+    {
+      "path": "scripts/offline/mac-telemetry-controlled-restart.cjs",
+      "mode": "100644",
+      "bytes": 15235,
+      "sha256": "aa5b1e5bb01d59184b06820ca6824da6fdce3fce185d8e106bc9f9d39378bc45"
+    },
+    {
+      "path": "scripts/offline/mac-telemetry-launcher-edit.cjs",
+      "mode": "100644",
+      "bytes": 12358,
+      "sha256": "877c3625c3170e892d38c5b5ff7aa469631f20d93a1214848c9ddbe720592c2f"
+    },
+    {
+      "path": "scripts/offline/mac-telemetry-postedit-readonly.cjs",
+      "mode": "100644",
+      "bytes": 13889,
+      "sha256": "39b992f77c21941585ade405fd17de419fd18be2e53e8d0c80717e70cabb70a5"
+    },
+    {
+      "path": "scripts/offline/mac-telemetry-reboot-baseline.cjs",
+      "mode": "100644",
+      "bytes": 9888,
+      "sha256": "efc41f1e30896c5d6127b17c03c9a73070d1375c4ceb3f1859c3160abaa6b340"
+    },
+    {
+      "path": "scripts/offline/mac-telemetry-recovery-backup.cjs",
+      "mode": "100644",
+      "bytes": 10729,
+      "sha256": "63ae3832c211c27d0182a75ee4ea2509349b1792bb919656ec498652ea316bc4"
     },
     {
       "path": "scripts/offline/macos-app/electron-builder.json",
@@ -48339,6 +49617,12 @@
       "sha256": "d0062d2e853b71931b31d6086c4a808ba322bb309b13f316797d0a40e22d86fb"
     },
     {
+      "path": "scripts/offline/prepare-mac-telemetry.cjs",
+      "mode": "100644",
+      "bytes": 6885,
+      "sha256": "90d4858bd79762abddcb403060c705bb97075d871978152cff2081847d8f1416"
+    },
+    {
       "path": "scripts/offline/production-repository/build-inventory.mjs",
       "mode": "100644",
       "bytes": 2600,
@@ -48555,6 +49839,12 @@
       "sha256": "8228831d0b3ebade9e809d43071ff6f2147a41ebe1795339923a7d136974887f"
     },
     {
+      "path": "scripts/offline/render-mac-listener-parser-repair.cjs",
+      "mode": "100644",
+      "bytes": 5478,
+      "sha256": "5615b4e5961254bfddc12a2d242b929b2fa0c0fec9fb947f8908af388707d57b"
+    },
+    {
       "path": "scripts/offline/render-mac-nucleus-auth-backport-plan.cjs",
       "mode": "100644",
       "bytes": 4776,
@@ -48569,8 +49859,8 @@
     {
       "path": "scripts/offline/render-mac-nucleus-publisher-readonly.cjs",
       "mode": "100644",
-      "bytes": 5312,
-      "sha256": "937e35dddfedd459664bd128804e04832019737403f03c2cbfc41275a672f302"
+      "bytes": 6032,
+      "sha256": "c8c0f16c9dd9324581f3d9ed4ca1b416aa6c6a4da35e7e280c45515042a9931b"
     },
     {
       "path": "scripts/offline/render-mac-nucleus-runtime-observer.cjs",
@@ -48607,6 +49897,72 @@
       "mode": "100644",
       "bytes": 5755,
       "sha256": "18b31e4b2d6174409602dad935d5c627c617d0fdac67885dc66afed61332c828"
+    },
+    {
+      "path": "scripts/offline/render-mac-telemetry-activation.cjs",
+      "mode": "100644",
+      "bytes": 13883,
+      "sha256": "b6700f5bc7d6089903e68da02351b811998c7e0766b27c2ece8cdcb08dfbb8b0"
+    },
+    {
+      "path": "scripts/offline/render-mac-telemetry-controlled-restart.cjs",
+      "mode": "100644",
+      "bytes": 9687,
+      "sha256": "84d2baf0b2c71d145fc01c5b6d8c3dd4ef6a440dec570e69a10402dc5c76fb5d"
+    },
+    {
+      "path": "scripts/offline/render-mac-telemetry-journal-init.cjs",
+      "mode": "100644",
+      "bytes": 6246,
+      "sha256": "d59c6e2d36ebc42f6bf16fa6949c90faab18a2e5becdbed55adc461e0ed5b824"
+    },
+    {
+      "path": "scripts/offline/render-mac-telemetry-launcher-edit.cjs",
+      "mode": "100644",
+      "bytes": 6816,
+      "sha256": "83cfd8ee0ca6300d6c7c9dc5b75d26418cc2c28fbc24caf583e6a3b5899c81c6"
+    },
+    {
+      "path": "scripts/offline/render-mac-telemetry-postedit-readonly.cjs",
+      "mode": "100644",
+      "bytes": 6899,
+      "sha256": "5ffb4229ca18def8431cceeea85d2e1799e7997753a49be34c97028cb68a50ae"
+    },
+    {
+      "path": "scripts/offline/render-mac-telemetry-reboot-baseline.cjs",
+      "mode": "100644",
+      "bytes": 7328,
+      "sha256": "3a5c5739c536672485d078ee82e146d4ef20a496abe43bb0c3a562ef02227909"
+    },
+    {
+      "path": "scripts/offline/render-mac-telemetry-recovery-backup.cjs",
+      "mode": "100644",
+      "bytes": 6635,
+      "sha256": "28679256982d082973eb18510569d92e61717405c4a1e923a352cf4abd51655b"
+    },
+    {
+      "path": "scripts/offline/render-mac-telemetry-resilience-qualification.cjs",
+      "mode": "100644",
+      "bytes": 11278,
+      "sha256": "c910dcbe3f2ccc813a74746e242de394c09039d78d1f2bc02b82ad5c734a2164"
+    },
+    {
+      "path": "scripts/offline/render-mac-telemetry-restart-procedure.cjs",
+      "mode": "100644",
+      "bytes": 12594,
+      "sha256": "aed5e1657ecd3ad3c85c3dd337f5500cdd1072533e21e4ee0c7f639b6a6c1cd9"
+    },
+    {
+      "path": "scripts/offline/render-mac-telemetry-setup.cjs",
+      "mode": "100644",
+      "bytes": 16061,
+      "sha256": "63cced431f822a73cabe58ef17591aee0c973c7104530e7a1d77496157ff4ac9"
+    },
+    {
+      "path": "scripts/offline/repair-mac-listener-parser.cjs",
+      "mode": "100644",
+      "bytes": 9288,
+      "sha256": "679b514c05460b6b28ae281eb702f6e9fb88a91378a272323b1781c682d9f0b1"
     },
     {
       "path": "scripts/offline/repair-mac-pentest-read-auth.cjs",
@@ -48861,10 +50217,40 @@
       "sha256": "f13aa2b055c91f766d8fc5c64484a80c42c45878d39c1319fbff0d1e6c40b566"
     },
     {
+      "path": "scripts/offline/test-gp-rtos-approved-build-handoff.py",
+      "mode": "100644",
+      "bytes": 9424,
+      "sha256": "66dced06368c444ebb6f32790d0b1cd6720954a72b0cbeb797192972b442e96a"
+    },
+    {
       "path": "scripts/offline/test-gp-rtos-bridge-handoff.mjs",
       "mode": "100644",
       "bytes": 2759,
       "sha256": "e671afcdbefd9003c3e6395a26644ba81d5a956dd21d352cd5343790db2b5d42"
+    },
+    {
+      "path": "scripts/offline/test-gp-rtos-build-diagnostics.py",
+      "mode": "100644",
+      "bytes": 11185,
+      "sha256": "b71a986adf5d7a70afc59fd11d6419079d0823c26fcca679436150ee23aeda98"
+    },
+    {
+      "path": "scripts/offline/test-gp-rtos-build-integration.py",
+      "mode": "100644",
+      "bytes": 6849,
+      "sha256": "c419f13b9594826dba7a45a1f571793f3d479b30197104ce7d4b86216d929cad"
+    },
+    {
+      "path": "scripts/offline/test-gp-rtos-build-self-test.py",
+      "mode": "100644",
+      "bytes": 11531,
+      "sha256": "c0d06ca96365755506078c35af2f248a410000b8731e3bc904ecd524ff69e8d9"
+    },
+    {
+      "path": "scripts/offline/test-gp-rtos-failed-build-evidence.py",
+      "mode": "100644",
+      "bytes": 4905,
+      "sha256": "4fedace5c258c6dbf5bcaf55024b42134d82e9114920f9b5081d35815c757c97"
     },
     {
       "path": "scripts/offline/test-gp-rtos-install-kit.sh",
@@ -48889,6 +50275,18 @@
       "mode": "100644",
       "bytes": 1101,
       "sha256": "915de5147f5834c6f2ebdade5beee9359ccdfd796f6757434203018b7f244f91"
+    },
+    {
+      "path": "scripts/offline/test-gp-rtos-refreshed-source-transfer.py",
+      "mode": "100644",
+      "bytes": 20318,
+      "sha256": "6b4fafbf762e6f99616a54c1464adb991b5c852e4841e64ba592b0a712fbaf94"
+    },
+    {
+      "path": "scripts/offline/test-gp-rtos-tool-usability.py",
+      "mode": "100644",
+      "bytes": 4555,
+      "sha256": "e7ddae96ad07bf6516da4dc8178cfb103170bdda04e8bcf2956993fc5f0938b9"
     },
     {
       "path": "scripts/offline/test-grid-local-auth-repair.cjs",
@@ -48949,6 +50347,12 @@
       "mode": "100755",
       "bytes": 7847,
       "sha256": "90ad1544d7852085d7ac6a52e44490f16ce84adbd975d70bc3d3cca9608588de"
+    },
+    {
+      "path": "scripts/offline/test-initialize-mac-telemetry-journals.cjs",
+      "mode": "100644",
+      "bytes": 11422,
+      "sha256": "101de5058c6413518302380f8ee2b6a2a8d903c2d61549997d35fbe07c562b77"
     },
     {
       "path": "scripts/offline/test-inline-install.sh",
@@ -49545,6 +50949,12 @@
       "sha256": "0dec6cd29b8e0dfb2df2865c9f8dd510c3714229b9575d36e6586b69f6e02977"
     },
     {
+      "path": "scripts/offline/test-mac-nucleus-keychain-readonly.cjs",
+      "mode": "100644",
+      "bytes": 8015,
+      "sha256": "042ae2bd7425280062d985bef7c7f3e30f76c4c2b030fdf543262dbb2667c8ce"
+    },
+    {
       "path": "scripts/offline/test-mac-nucleus-log-summary.py",
       "mode": "100644",
       "bytes": 8956,
@@ -49571,8 +50981,8 @@
     {
       "path": "scripts/offline/test-mac-nucleus-publisher-readonly.cjs",
       "mode": "100644",
-      "bytes": 8314,
-      "sha256": "856313cbee3fbe4bbdd2b3016722b1bfbf7dfeaa3c2b13024eb15fafdd68bc1a"
+      "bytes": 8651,
+      "sha256": "b7739b53eca0d28e42bc09323a55942b98dfcdebc71d522ebcb651dbefb31142"
     },
     {
       "path": "scripts/offline/test-mac-nucleus-release-gate.cjs",
@@ -49591,6 +51001,12 @@
       "mode": "100644",
       "bytes": 5359,
       "sha256": "484a221ecad0527a4a1a3c57fc6e41bb97f7ca583e3fffca65155e3cf0258ab6"
+    },
+    {
+      "path": "scripts/offline/test-mac-nucleus-settings-readonly.cjs",
+      "mode": "100644",
+      "bytes": 7544,
+      "sha256": "bd8db68b3ac8d0b26fdbc50a7ff563e33fbe1a9920bd256580595579e31d1c94"
     },
     {
       "path": "scripts/offline/test-mac-nucleus-single-host.mjs",
@@ -49641,6 +51057,12 @@
       "sha256": "e808dff3c44a5fe5ce1c55d0940052e4175019ff301729c68e34aae9cdbc0183"
     },
     {
+      "path": "scripts/offline/test-mac-restart-node-launcher.cjs",
+      "mode": "100644",
+      "bytes": 5314,
+      "sha256": "f4b6bb3327dc2863ebc8e18fbb3f92fc9ab8d1cae3bb8975ec9d5db99c2dfad0"
+    },
+    {
       "path": "scripts/offline/test-mac-runtime-preflight-readonly.cjs",
       "mode": "100644",
       "bytes": 17604,
@@ -49651,6 +51073,54 @@
       "mode": "100644",
       "bytes": 7835,
       "sha256": "73c42a2fab3420db2590855f1395b9ffae5224e72fd66b17f956d0b3bc4f5716"
+    },
+    {
+      "path": "scripts/offline/test-mac-telemetry-activation-preflight.cjs",
+      "mode": "100644",
+      "bytes": 18576,
+      "sha256": "d6c92d19d63dfa2d3e7e06bd8662d93189a74e5593362cc66c3002f732ee5a87"
+    },
+    {
+      "path": "scripts/offline/test-mac-telemetry-controlled-restart.cjs",
+      "mode": "100644",
+      "bytes": 16304,
+      "sha256": "d7fb85ed00825b1936adf1db09b442437e7d33d29e0f2821789b4daaf9f8092e"
+    },
+    {
+      "path": "scripts/offline/test-mac-telemetry-launcher-edit.cjs",
+      "mode": "100644",
+      "bytes": 12410,
+      "sha256": "3c61790c418afc6d12f4cb3d1de2dc015eda386a0dde980bb651a0c78ce50861"
+    },
+    {
+      "path": "scripts/offline/test-mac-telemetry-postedit-readonly.cjs",
+      "mode": "100644",
+      "bytes": 23497,
+      "sha256": "6a49652ea9eaa1e0bb8a173c5c8018a3b96f77a8cc84adb3ca15d509a3d23cdd"
+    },
+    {
+      "path": "scripts/offline/test-mac-telemetry-reboot-baseline.cjs",
+      "mode": "100644",
+      "bytes": 5378,
+      "sha256": "1ce5213c94f85a531a891deeb4aa7e75029f6e4ebb5d5ec95eacda579f64f25b"
+    },
+    {
+      "path": "scripts/offline/test-mac-telemetry-recovery-backup.cjs",
+      "mode": "100644",
+      "bytes": 10331,
+      "sha256": "65507513d63d194fb67d1c93955c50b4a4d0f6635758303e2e00b1a61e86ed0f"
+    },
+    {
+      "path": "scripts/offline/test-mac-telemetry-resilience-qualification.cjs",
+      "mode": "100644",
+      "bytes": 2089,
+      "sha256": "3d0aa4ac82cfcf15d2cc9e3d42ff1dbf7546003e5426f0d19149df6534557784"
+    },
+    {
+      "path": "scripts/offline/test-mac-telemetry-restart-procedure.cjs",
+      "mode": "100644",
+      "bytes": 4519,
+      "sha256": "e6dd3e927a04a4e9f9faf8967aafe9ffcae7bbb084a19d8f719301b83f8177ea"
     },
     {
       "path": "scripts/offline/test-mac-timing-source-handoff.py",
@@ -49673,8 +51143,8 @@
     {
       "path": "scripts/offline/test-native-capability-source.sh",
       "mode": "100644",
-      "bytes": 1513,
-      "sha256": "8b5a5675e9594f987837561a586a55efbf917a53c8a78b69ac444332bf2c9427"
+      "bytes": 1931,
+      "sha256": "8ca913cdc5f9ab7a0a677080064e7d36d80caa8866dde512513894dab60a24d4"
     },
     {
       "path": "scripts/offline/test-network-address.sh",
@@ -49703,8 +51173,8 @@
     {
       "path": "scripts/offline/test-operator-manual.py",
       "mode": "100644",
-      "bytes": 16152,
-      "sha256": "23f8cfde926af28f7eb796326727d003409b0b58031126406d468aaa92856166"
+      "bytes": 32199,
+      "sha256": "2e7bd292d962674d0f511a1d69aa7654f498872a4724291779ddd3bd7a6b65f8"
     },
     {
       "path": "scripts/offline/test-package-cmmc-hub-acceptance.py",
@@ -49791,6 +51261,12 @@
       "sha256": "12717cee05c862f1ef4875fcac1d85f4539211294b18f8fac1d0f39878c7d7d2"
     },
     {
+      "path": "scripts/offline/test-prepare-mac-telemetry.cjs",
+      "mode": "100644",
+      "bytes": 7992,
+      "sha256": "9d90510b9d7c0da5ca79492ec6fe11260d75098070f93e3af8742dcb52efcf62"
+    },
+    {
       "path": "scripts/offline/test-provision-governed-nucleus-runtime.sh",
       "mode": "100644",
       "bytes": 2551,
@@ -49849,6 +51325,12 @@
       "mode": "100644",
       "bytes": 1498,
       "sha256": "b88248f27b35b47df896c29ef2f4d124d88a186ef33f1fe16abd9bb81c823326"
+    },
+    {
+      "path": "scripts/offline/test-repair-mac-listener-parser.cjs",
+      "mode": "100644",
+      "bytes": 12272,
+      "sha256": "26d8a864571efe182d39615d09d2813e8a75bebad7f34fd5c737b9c446b804f6"
     },
     {
       "path": "scripts/offline/test-repair-mac-pentest-read-auth.cjs",
@@ -50123,8 +51605,8 @@
     {
       "path": "scripts/offline/workflow/lifecycle.test.mjs",
       "mode": "100644",
-      "bytes": 14033,
-      "sha256": "a7ea23a2f80cc2ff174ee46a05ed78999d9390f620a736e1412e8f67e9e1e5d4"
+      "bytes": 15510,
+      "sha256": "ff9db625090a14ebfb5621d52e0a73996dae008ecd1f7bd311c1f12772c70e67"
     },
     {
       "path": "scripts/offline/workflow/plan.mjs",
@@ -50669,8 +52151,8 @@
     {
       "path": "scripts/post-merge.sh",
       "mode": "100644",
-      "bytes": 27537,
-      "sha256": "559b9c6cb6d63c10680bed96191fd30f59cd08fe985bf375c3b6e0a816b940bf"
+      "bytes": 29051,
+      "sha256": "ce06710d463e10a6aecffeadfbd71ffbca4ea1fd93c7a24ad1fb1b631f6aec86"
     },
     {
       "path": "scripts/prepare-deploy-node-runtime.sh",
@@ -50683,6 +52165,12 @@
       "mode": "100644",
       "bytes": 3165,
       "sha256": "1c492fe10a761bde3b2127f1ecb2ff65f8faea40f86953d5d162c18ab632f854"
+    },
+    {
+      "path": "scripts/prepare-radiological-workflow.ts",
+      "mode": "100644",
+      "bytes": 2780,
+      "sha256": "797f62c6432ec4bb3545cf1becc67a1525675bf2174faabdc914fcba67c9f0de"
     },
     {
       "path": "scripts/product-packages/build-macos-product-media.sh",
@@ -50839,6 +52327,138 @@
       "mode": "100644",
       "bytes": 22607,
       "sha256": "1bfc12f6485b5bf56b02458baf58e3e2e4abf52511cb96e35541dc6ed89777b7"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/cleanup-collector-keys.mjs",
+      "mode": "100644",
+      "bytes": 10029,
+      "sha256": "b54a65f161ae772f270a91bdfda3460f6b5657eb1f232aa0d71ce3cb50bb2965"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/cleanup-collector-keys.test.mjs",
+      "mode": "100644",
+      "bytes": 10693,
+      "sha256": "56d4b4f5e1dc767f11b8fb4148b013fe9ca01ad611ab92fa6ef9f0b49f61c32e"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/create-mac-host-key.sh",
+      "mode": "100644",
+      "bytes": 2956,
+      "sha256": "8029c1b59567d175bd682f408d9bd7323d63f1ccd8625691f3df79bc47c035e3"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/create-mac-host-key.test.mjs",
+      "mode": "100644",
+      "bytes": 5903,
+      "sha256": "51d9c37f3d392a5c69c8b7992ef7e6f33609ec3dd405f8adb9b79ae0df91c670"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/fixtures/openssh-opt-dequote.c",
+      "mode": "100644",
+      "bytes": 2167,
+      "sha256": "e019cf9b5fb2b8c76ca50a78e8516033c905ec9b3ccc617ffdb9f40b95d0b332"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/fixtures/sshd-10.5-macos-host-identity.txt",
+      "mode": "100644",
+      "bytes": 172,
+      "sha256": "dba84d840dcf25b6d9ee35a6adf9ea4f3ace1d54a7471db98e1c3727e389fb80"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/host-key-probe.mjs",
+      "mode": "100644",
+      "bytes": 5686,
+      "sha256": "7e64ca7f65fb9b09f7c8ff2061bb038d55e3b722963cfa28593b9332f9e451a0"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/host-key-probe.test.mjs",
+      "mode": "100644",
+      "bytes": 1177,
+      "sha256": "e8228b8cd3a2b234598c4463fad9824675b5d4f8a26f3a1d9d1bf2e969edc018"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/inspect-receipt-signing.mjs",
+      "mode": "100644",
+      "bytes": 6578,
+      "sha256": "d56d3f45fb509597daa39c149d0ec042c33c9048590d16e5b091f303043d70b6"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/inspect-receipt-signing.test.mjs",
+      "mode": "100644",
+      "bytes": 7354,
+      "sha256": "4fe75a145277da4da04e9e20279e54baa6e56b1e8066bfcb50d9d516914870ac"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/mac-preflight.sh",
+      "mode": "100644",
+      "bytes": 1483,
+      "sha256": "99d573a36156d2052ad7cae49cfa9e08b454af190c6b16fcea4427b8b8d62fe5"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/prepare-receipt-installation.mjs",
+      "mode": "100644",
+      "bytes": 3562,
+      "sha256": "72d041e1ee90ed4442500b84391a2a5e070116f3fcc5256876472c9e2d060227"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/prepare-ssh.mjs",
+      "mode": "100644",
+      "bytes": 7503,
+      "sha256": "0a8a1667686c275042b164916ce7056cba651fc2fb3fd355f1c90c37d40752ad"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/prepare-ssh.test.mjs",
+      "mode": "100644",
+      "bytes": 2707,
+      "sha256": "b8b7633ba5e41b9ce2717e58ee4341c3180112b468e813f2407358fe0edb9731"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/read-receipt-once.mjs",
+      "mode": "100644",
+      "bytes": 8890,
+      "sha256": "994edd83ce5ba1ed6876d9780b9251a0a64f8f33c3b708cbc8d5f6afbdacc977"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/README.md",
+      "mode": "100644",
+      "bytes": 16490,
+      "sha256": "a721c4b7092b71ece3433ee65b877120120d4d35f1a054c3f395ef3ae14e1b68"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/receipt-metadata-diagnostic.mjs",
+      "mode": "100644",
+      "bytes": 5538,
+      "sha256": "0f88ce054dd4a2bc8232f1c169aa931812128808d09e62bb61899000e914f912"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/receipt-metadata-diagnostic.test.mjs",
+      "mode": "100644",
+      "bytes": 6108,
+      "sha256": "995e066929548657dedde22029f46178d07a20dfc402518ac46ec6fc35945a76"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/receipt-only-install.mjs",
+      "mode": "100644",
+      "bytes": 7849,
+      "sha256": "8197d21476a981a7c44d4649fe0fdb626468aaacfd1c6876fec32717bb90deb3"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/receipt-only-install.test.mjs",
+      "mode": "100644",
+      "bytes": 11388,
+      "sha256": "b36c28057e3fb7588153e87f6e6e937df8b68c76e0a1f5506f85f857276a59cf"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/temporary-client.mjs",
+      "mode": "100644",
+      "bytes": 7762,
+      "sha256": "cb32a44982751cc517f0ee131731c4270c173a6a0457d89f6e1e5886556a5430"
+    },
+    {
+      "path": "scripts/rtos-receipt-collector/temporary-client.test.mjs",
+      "mode": "100644",
+      "bytes": 2983,
+      "sha256": "42dec94e086d53d9d14e0f6094d7c344cc37feb3049c476507a171881551a877"
     },
     {
       "path": "scripts/seed-lanl-intel-notes.mjs",
@@ -51375,6 +52995,12 @@
       "sha256": "2e6973592c4ea33193ce07d6864752776fc64d380c862983d22d515dbfdd4c14"
     },
     {
+      "path": "scripts/test-post-merge-pi-builds.py",
+      "mode": "100644",
+      "bytes": 1606,
+      "sha256": "1cd12443931fc143523901844ddc85506e186c0c75b452a22f5bcf718fe700a7"
+    },
+    {
       "path": "scripts/test-publish-footprint.mjs",
       "mode": "100644",
       "bytes": 4338,
@@ -51411,6 +53037,24 @@
       "sha256": "636dea76ed898c62e56d6657ed97bb3edc85feb0ea8256b5198849d5c6cf462a"
     },
     {
+      "path": "scripts/ubuntu-pilot/build.mjs",
+      "mode": "100644",
+      "bytes": 7527,
+      "sha256": "85d00ce25d2b0ff0a240f059eb719bae1415d36858e9398069607b36f0c1c053"
+    },
+    {
+      "path": "scripts/ubuntu-pilot/runtime.mjs",
+      "mode": "100644",
+      "bytes": 6302,
+      "sha256": "8af641e4441fde6580f7702c8829b4388190bb8ec1bc936d15ffa83decc859d1"
+    },
+    {
+      "path": "scripts/ubuntu-pilot/test-pilot.mjs",
+      "mode": "100644",
+      "bytes": 9790,
+      "sha256": "aaa3469d2a1fc64c2dcc60894a0907072299193a1463ae94bd7a2868babdbdd0"
+    },
+    {
       "path": "scripts/update_briefing_pptx.py",
       "mode": "100644",
       "bytes": 21119,
@@ -51433,6 +53077,12 @@
       "mode": "100644",
       "bytes": 14562,
       "sha256": "439f2214dc21a77c5c38587fc3d0f64c523d7ad201ceed891a777db1c74f16fd"
+    },
+    {
+      "path": "scripts/verify-radiological-demo-data.mjs",
+      "mode": "100644",
+      "bytes": 4399,
+      "sha256": "b05f6aca7be93310f354012c5448c06fb2588fdbe0e1021dcf02f67a3fbd303e"
     },
     {
       "path": "scripts/wup/auto-sync-on-connect.sh",

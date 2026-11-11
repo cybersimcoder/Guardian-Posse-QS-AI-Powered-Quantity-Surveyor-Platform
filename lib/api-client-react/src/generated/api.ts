@@ -277,6 +277,8 @@ import type {
   ObserverRevisionSource,
   OfficeGovernanceDemoRun,
   OfficeGovernanceEvidenceExport,
+  OperationalLogExplanation,
+  OperationalLogExplanationInput,
   PentestPiAiReviewInput,
   PfDetail,
   PfFileInput,
@@ -383,6 +385,85 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getExplainOperationalLogUrl = () => {
+
+
+
+
+  return `/api/log-agg/explain`
+}
+
+/**
+ * Admin-only, read-only advisory. No hosted fallback, log mutation, repair execution, or retention of model output.
+ * @summary Explain one retained log using a loopback-only local model
+ */
+export const explainOperationalLog = async (operationalLogExplanationInput: OperationalLogExplanationInput, options?: Parameters<typeof customFetch>[1]): Promise<OperationalLogExplanation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<OperationalLogExplanation>(getExplainOperationalLogUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(operationalLogExplanationInput)
+  }
+);}
+
+
+
+
+
+export const getExplainOperationalLogMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof explainOperationalLog>>, TError,ExplainOperationalLogMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof explainOperationalLog>>, TError,ExplainOperationalLogMutationVariables, TContext> => {
+
+const mutationKey = ['explainOperationalLog'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof explainOperationalLog>>, ExplainOperationalLogMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  explainOperationalLog(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExplainOperationalLogMutationResult = NonNullable<Awaited<ReturnType<typeof explainOperationalLog>>>
+    export type ExplainOperationalLogMutationBody = BodyType<OperationalLogExplanationInput>
+    export type ExplainOperationalLogMutationError = ErrorType<void>
+    export type ExplainOperationalLogMutationVariables = {data: BodyType<OperationalLogExplanationInput>}
+
+    /**
+ * @summary Explain one retained log using a loopback-only local model
+ */
+export const useExplainOperationalLog = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof explainOperationalLog>>, TError,ExplainOperationalLogMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof explainOperationalLog>>,
+        TError,
+        ExplainOperationalLogMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExplainOperationalLogMutationOptions(options));
+    }
 
 export const getListRadiologicalEvidenceRunsUrl = () => {
 

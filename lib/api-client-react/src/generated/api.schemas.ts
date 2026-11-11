@@ -5,6 +5,47 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface OperationalLogExplanationInput {
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  eventId: number;
+}
+
+export interface OperationalLogExplanation {
+  eventId: number;
+  sourceTimestamp: string;
+  nodeId: string;
+  source: string;
+  severity: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  sourceSha256: string;
+  generatedAt: string;
+  model: string;
+  localOnly: true;
+  advisoryOnly: true;
+  inputTruncated: boolean;
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  whatHappened: string;
+  /**
+     * @maxItems 3
+     * @items.minLength 1
+     * @items.maxLength 500
+     */
+  possibleCauses: string[];
+  /**
+     * @maxItems 3
+     * @items.minLength 1
+     * @items.maxLength 500
+     */
+  suggestedChecks: string[];
+  limitation: string;
+}
+
 export type AuditActivityPageEventsItem = {
   id: number;
   eventType: string;

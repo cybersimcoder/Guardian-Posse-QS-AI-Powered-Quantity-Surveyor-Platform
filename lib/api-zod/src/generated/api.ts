@@ -8,6 +8,50 @@
 import * as zod from 'zod';
 
 
+/**
+ * Admin-only, read-only advisory. No hosted fallback, log mutation, repair execution, or retention of model output.
+ * @summary Explain one retained log using a loopback-only local model
+ */
+export const explainOperationalLogBodyEventIdMax = 2147483647;
+
+
+
+export const ExplainOperationalLogBody = zod.object({
+  "eventId": zod.int().min(1).max(explainOperationalLogBodyEventIdMax)
+})
+
+export const explainOperationalLogResponseSourceSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const explainOperationalLogResponseWhatHappenedMax = 1200;
+
+export const explainOperationalLogResponsePossibleCausesItemMax = 500;
+
+export const explainOperationalLogResponsePossibleCausesMax = 3;
+
+export const explainOperationalLogResponseSuggestedChecksItemMax = 500;
+
+export const explainOperationalLogResponseSuggestedChecksMax = 3;
+
+
+
+export const ExplainOperationalLogResponse = zod.object({
+  "eventId": zod.int(),
+  "sourceTimestamp": zod.string(),
+  "nodeId": zod.string(),
+  "source": zod.string(),
+  "severity": zod.string(),
+  "sourceSha256": zod.string().regex(explainOperationalLogResponseSourceSha256RegExp),
+  "generatedAt": zod.string(),
+  "model": zod.string(),
+  "localOnly": zod.literal(true),
+  "advisoryOnly": zod.literal(true),
+  "inputTruncated": zod.boolean(),
+  "whatHappened": zod.string().min(1).max(explainOperationalLogResponseWhatHappenedMax),
+  "possibleCauses": zod.array(zod.string().min(1).max(explainOperationalLogResponsePossibleCausesItemMax)).max(explainOperationalLogResponsePossibleCausesMax),
+  "suggestedChecks": zod.array(zod.string().min(1).max(explainOperationalLogResponseSuggestedChecksItemMax)).max(explainOperationalLogResponseSuggestedChecksMax),
+  "limitation": zod.string()
+})
+
+
 export const listRadiologicalEvidenceRunsResponseRunsItemInputGrossCountsMin = 0;
 export const listRadiologicalEvidenceRunsResponseRunsItemInputGrossCountsMax = 1000000000;
 

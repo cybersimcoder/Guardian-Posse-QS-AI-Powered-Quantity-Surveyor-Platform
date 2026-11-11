@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { OperationalLogExplanation } from "@/components/OperationalLogExplanation";
 import {
   Search, Filter, Clock, Zap, Brain, Shield, AlertTriangle,
   Download, ChevronDown, ChevronRight, Send, RefreshCw,
@@ -515,6 +516,7 @@ export default function LogAggPage() {
                       {!!ev.metadata && Object.keys(ev.metadata as object).length > 0 && (
                         <pre className="text-[10px] text-slate-500 bg-slate-950 px-3 py-2 rounded border border-slate-800 overflow-x-auto">{JSON.stringify(ev.metadata, null, 2)}</pre>
                       )}
+                      <OperationalLogExplanation eventId={ev.id} eventVersion={`${ev.ts}:${ev.message}`} />
                       <div className="flex gap-2 mt-2">
                         <button
                           onClick={() => { setTab("ai"); setChatInput(`What caused event #${ev.id}: "${ev.message}" on ${ev.node_id} at ${ev.ts}?`); setChatMode("causal"); }}
