@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "59de98c53d22ebabc82260b25d471244f107ace3",
+  "workspaceCommit": "c905a7d59d16f1c98dd2f0074b480e3f4e8a5fd2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "662064b39417efaf3d7342f4a56464afab120ad6577447ebc31756b58e105d3b",
+  "inventorySha256": "0d534fa9e78a066f482e16c1dcd6e664db49414528c1a797a779bffa56e21ca6",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -25493,8 +25493,8 @@
     {
       "path": "artifacts/guardianposse-grid/src/pages/__tests__/PiFleetEnrollmentWizard.test.tsx",
       "mode": "100644",
-      "bytes": 12433,
-      "sha256": "15efe52feed8403fdfa20eae178e1ee595984b69e53276075e37e98502180ac9"
+      "bytes": 12423,
+      "sha256": "1a26f2528f84c5cd652d18fdc753fd5136f6ac1b65d7a388eefb230b1a430815"
     },
     {
       "path": "artifacts/guardianposse-grid/src/pages/__tests__/PiFleetManualRegisterForm.test.tsx",
@@ -28295,8 +28295,8 @@
     {
       "path": "artifacts/guardianposse-grid/vitest.config.ts",
       "mode": "100644",
-      "bytes": 969,
-      "sha256": "51ef51b70b3fa7a4c449b0b29ca0d811cbc26ead46cf763acf5dc397d789158d"
+      "bytes": 861,
+      "sha256": "c1f8cea13e9ef71283be060da3059ef4771840563b1fac1f9379ae4deaf57a46"
     },
     {
       "path": "artifacts/kojie-talent-scout/.replit-artifact/artifact.toml",
