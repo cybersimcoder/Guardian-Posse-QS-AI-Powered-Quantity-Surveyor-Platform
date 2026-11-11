@@ -9,6 +9,7 @@ import {
   type AirConfig, type AirReading, type AirSummary,
 } from "@/lib/air-monitoring";
 import SiteMeta from "@/components/SiteMeta";
+import { airChartPng, downloadAirChartBlob } from "@/lib/air-chart-download";
 import IcamWorkbookIntake, { type IcamApplied } from "@/components/IcamWorkbookIntake";
 
 const CONFIG_KEY = "gp-air-sandbox-config";
@@ -109,6 +110,8 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
   const [rawEpoch, setRawEpoch] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [chartExporting, setChartExporting] = useState(false);
+  const [chartExportError, setChartExportError] = useState<string | null>(null);
   const [channels, setChannels] = useState({ alpha: true, beta: true });
   const [loc, setLoc] = useState("");
   const [monitor, setMonitor] = useState(AIR_MONITORS[0]);
@@ -124,6 +127,7 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
   useEffect(() => {
     if (lastIdentity.current === identity) return;
     lastIdentity.current = identity; scope.current++;
+    setChartExporting(false); setChartExportError(null);
     if (!projectMode) return;
     intakeSequence.current++;
     try { sessionStorage.removeItem(configKey); } catch { /* ignore */ }
@@ -238,19 +242,38 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
   const reviewState = ackValid ? { status: "local-acknowledgement", note, approved: false, identityVerified: false } : { status: "none", approved: false, identityVerified: false };
   const stamp = () => new Date().toISOString().replace(/[:.]/g, "-");
 
-  const exportSvg = () => {
+  const chartSvg = () => {
     const series = [
       ...(channels.alpha ? [{ name: "Alpha daily mean", color: ALPHA, values: chartData.map(d => d.alpha) }] : []),
       ...(channels.beta ? [{ name: "Beta daily mean", color: BETA, values: chartData.map(d => d.beta) }] : []),
     ];
-    download(`air-chart-${stamp()}.svg`, buildSvg({
+    return buildSvg({
       mark: MARK, dates, series, ref: config.referenceLimit, title: `${config.projectName} - ${activeLoc || "no location"}`,
       meta: [`Source: ${source?.name ?? "none"} (${source?.provenance ?? "n/a"}) SHA-256 ${source?.sha256 ?? "n/a"}`,
         `Period ${config.startDate} to ${config.endDate} ${rawContext ? "Eastern instrument clock as recorded; DST/UTC offsets unverified" : config.timeZone}; method: ${config.method}-weighted; gaps are missing days, not zero.`,
         ...(rawContext ? [`Source serial ${rawContext.serial}; ${rawContext.alphaField}; ${rawContext.betaField}; location assignment is operator-entered and unverified.`] : []),
         `Project context label: ${projectLabel ?? "none"} - Review: ${reviewState.status} (not approval) - Generated ${new Date().toISOString()}`,
         projectMode ? "Pending: original chart equivalence, approved averaging basis, instrument clock DST/UTC convention, calibration, site limits, independent review." : "Pending: original chart equivalence, approved averaging basis, clock timezone, calibration, site limits, independent review, durable storage."],
-    }), "image/svg+xml");
+    });
+  };
+  const canExportChart = !!source && daily.length > 0 && !!activeLoc && (channels.alpha || channels.beta) && !summaryError && !busy;
+  const exportSvg = () => {
+    if (canExportChart) download(`air-chart-${stamp()}.svg`, chartSvg(), "image/svg+xml");
+  };
+  const exportPng = async () => {
+    if (!canExportChart || chartExporting) return;
+    const myScope = scope.current;
+    const filename = `air-chart-${stamp()}.png`;
+    setChartExportError(null);
+    setChartExporting(true);
+    try {
+      const blob = await airChartPng(chartSvg());
+      if (myScope === scope.current) downloadAirChartBlob(filename, blob);
+    } catch (e) {
+      if (myScope === scope.current) setChartExportError(e instanceof Error ? e.message : "Chart download failed. Try the SVG download.");
+    } finally {
+      if (myScope === scope.current) setChartExporting(false);
+    }
   };
   const exportJson = () => download(`air-evidence-${stamp()}.json`, JSON.stringify({
     kind: projectMode ? "guardian-posse-air-monitoring-project-draft" : "guardian-posse-air-monitoring-sandbox-evidence", status: MARK, independentApproval: false, signature: null, release: null,
@@ -452,9 +475,12 @@ export default function AirMonitoringPage({ projectId }: { projectId?: number } 
               <label className="flex items-center gap-1"><input type="checkbox" checked={channels.alpha} onChange={e => setChannels(c => ({ ...c, alpha: e.target.checked }))} data-testid="checkbox-alpha" /> Alpha</label>
               <label className="flex items-center gap-1"><input type="checkbox" checked={channels.beta} onChange={e => setChannels(c => ({ ...c, beta: e.target.checked }))} data-testid="checkbox-beta" /> Beta</label>
               <label className="flex items-center gap-2">Location<select className={inp} value={activeLoc} onChange={e => setLoc(e.target.value)} data-testid="select-location">{locations.map(l => <option key={l}>{l}</option>)}</select></label>
-              <button className={btn} disabled={!source || !!summaryError || busy} onClick={exportSvg} data-testid="button-export-svg"><ImageIcon className="h-4 w-4" /> Chart SVG</button>
+              <button className={btn} disabled={!canExportChart || chartExporting} onClick={exportPng} data-testid="button-export-png"><Download className="h-4 w-4" /> {chartExporting ? "Preparing PNG…" : "Download chart (PNG)"}</button>
+              <button className={btn} disabled={!canExportChart} onClick={exportSvg} data-testid="button-export-svg"><ImageIcon className="h-4 w-4" /> Download SVG</button>
             </div>
           </div>
+          {chartExportError && <p role="alert" className="mt-2 text-sm text-red-300" data-testid="text-chart-export-error">{chartExportError}</p>}
+          <p className="mt-2 text-xs text-slate-400">Download the selected location and channels as a high-resolution PNG (1920 × 1520) for reports, or an SVG for scalable artwork. Includes report dates, source hash, method and draft status. Generated locally in your browser.</p>
           <div className="mt-3 overflow-x-auto">
             <div className="relative h-80 min-w-[600px]">
               <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-4xl font-bold text-[#F2A900]/10 -rotate-12">{projectMode ? "PROJECT DRAFT · UNAPPROVED" : "SANDBOX DRAFT"}</span>

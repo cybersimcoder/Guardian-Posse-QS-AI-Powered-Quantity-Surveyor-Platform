@@ -7,6 +7,12 @@ import { Blob as NodeBlob } from "node:buffer";
 import AirMonitoringPage from "../air-monitoring";
 import { AIR_HEADERS } from "@/lib/air-monitoring";
 import { parseIcamRows } from "@/lib/icam-workbook";
+import { airChartPng, downloadAirChartBlob } from "@/lib/air-chart-download";
+
+vi.mock("@/lib/air-chart-download", () => ({
+  airChartPng: vi.fn(),
+  downloadAirChartBlob: vi.fn(),
+}));
 
 vi.mock("recharts", () => ({
   ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -79,6 +85,7 @@ describe("air-monitoring sandbox operator flow", () => {
     expect(screen.getByTestId("button-export-csv")).toBeDisabled();
     expect(screen.getByTestId("button-export-json")).toBeDisabled();
     expect(screen.getByTestId("button-export-svg")).toBeDisabled();
+    expect(screen.getByTestId("button-export-png")).toBeDisabled();
   });
   it("clear cancels an in-flight file read rather than restoring it later", async () => {
     await ready();
@@ -134,6 +141,31 @@ describe("air-monitoring sandbox operator flow", () => {
     expect(evidence.review).toMatchObject({ status: "local-acknowledgement", approved: false, identityVerified: false });
     expect(evidence.source.provenance).toBe("imported");
     expect(evidence.config.projectName).toBe('<script>alert("x")</script>');
+  });
+  it("downloads the current chart as PNG with source and draft metadata", async () => {
+    vi.mocked(airChartPng).mockResolvedValue(new Blob(["png"], { type: "image/png" }));
+    await ready(); upload(data);
+    await waitFor(() => expect(screen.getByTestId("panel-source").textContent).toContain("trial.csv"));
+    fireEvent.click(screen.getByTestId("button-export-png"));
+    await waitFor(() => expect(downloadAirChartBlob).toHaveBeenCalledOnce());
+    const svg = vi.mocked(airChartPng).mock.calls[0][0];
+    expect(svg).toContain("SANDBOX DRAFT - UNAPPROVED");
+    expect(svg).toContain("trial.csv");
+    expect(svg).toContain(screen.getByTestId("text-hash").textContent);
+    expect(svg).toContain("North");
+    expect(downloadAirChartBlob).toHaveBeenCalledWith(expect.stringMatching(/^air-chart-.*\.png$/), expect.any(Blob));
+    fireEvent.click(screen.getByTestId("checkbox-alpha"));
+    fireEvent.click(screen.getByTestId("checkbox-beta"));
+    expect(screen.getByTestId("button-export-png")).toBeDisabled();
+    expect(screen.getByTestId("button-export-svg")).toBeDisabled();
+  });
+  it("shows an actionable image export error and allows retry", async () => {
+    vi.mocked(airChartPng).mockRejectedValue(new Error("PNG creation failed. Try the SVG download."));
+    await ready();
+    fireEvent.click(screen.getByTestId("button-export-png"));
+    await waitFor(() => expect(screen.getByTestId("text-chart-export-error")).toHaveTextContent("Try the SVG download"));
+    expect(screen.getByTestId("button-export-png")).toBeEnabled();
+    expect(downloadAirChartBlob).not.toHaveBeenCalled();
   });
   it("previews raw Excel and requires explicit channel/location choices before admitting samples", async () => {
     const parsed = parseIcamRows([
