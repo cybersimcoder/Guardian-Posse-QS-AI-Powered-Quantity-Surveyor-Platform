@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "b6baffa1a9cd793706598278e07ecc5b40a6da99",
+  "workspaceCommit": "62dc3e7b59ba50978c4a53ee77be37665c23c561",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "ac7ff0b4f2946467c55ab3a1a927ae824cb7eb85bac380530141cc704e2139b1",
+  "inventorySha256": "caa6ccc418ebad41347458cc204283939021e37da9e5b72edd20578e89010240",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -50939,8 +50939,8 @@
     {
       "path": "scripts/offline/test-hub-full-platforms.mjs",
       "mode": "100644",
-      "bytes": 3097,
-      "sha256": "07c4a092a649a0f87edce3e13d38ab7a710a2d659a71cce352a5d359b6cdcabc"
+      "bytes": 3166,
+      "sha256": "77256a9b5ee473142f639cc4649bae63afd56d7ca229260bc5b64803d8f15ddc"
     },
     {
       "path": "scripts/offline/test-hub-governance-monitor.mjs",
@@ -50963,8 +50963,8 @@
     {
       "path": "scripts/offline/test-hub-start-contract.mjs",
       "mode": "100644",
-      "bytes": 6133,
-      "sha256": "f89bb8b0c13f843015d24cc0ef56ea9604aae194927f76346db5744d2751659c"
+      "bytes": 6055,
+      "sha256": "b22e03617cefa606f73498301fb099b536e86d0b588c51a818d3c5bdb0231ee3"
     },
     {
       "path": "scripts/offline/test-hub-twelve-frontends.cjs",
@@ -53999,8 +53999,8 @@
     {
       "path": "scripts/vercel/read-api-deployment.test.mjs",
       "mode": "100644",
-      "bytes": 10596,
-      "sha256": "c5002ea522ca85b85c42dbeac483624735c207f921258673671d3423378f9f26"
+      "bytes": 10599,
+      "sha256": "9bb217a918ab15808ca742b999f302f6fbdf66841dbbbba85127306fc0b33016"
     },
     {
       "path": "scripts/vercel/service-map.json",
