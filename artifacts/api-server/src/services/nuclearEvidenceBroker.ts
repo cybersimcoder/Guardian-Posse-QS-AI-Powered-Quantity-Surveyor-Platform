@@ -20,6 +20,7 @@ const HEX = /^[a-f0-9]{64}$/;
 const CONTROL = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const REF = /^[A-Za-z0-9][A-Za-z0-9._:\/-]{0,159}$/;
 export const DIRECT_SOURCES = ["cmmc-collector", "site-command-center-cm", "nucleus-field", "pi-telemetry-v1", "governance-approval"] as const;
+export const BROKER_SOURCE_CLASSES = [...DIRECT_SOURCES, "verified-legal-audit-pack", "calculator", "fpe", "advisory-ai"] as const;
 export type DirectSource = typeof DIRECT_SOURCES[number];
 export type EvidenceClass = "direct" | "corroborating" | "advisory";
 
@@ -30,11 +31,20 @@ export type EvidenceProposalEnvelope = {
   key: string | null; timestamp: string; freshness: { status: "fresh" | "stale"; checkedAt: string };
   verificationResult: "verified" | "rejected" | "unsupported"; retention: "source-governed";
   diagnostic: string | null;
+  canonicalScope?: { pilotSystemId: number; requirementId: number };
 };
+
+function bindCanonicalScope(proposal: EvidenceProposalEnvelope, pilotSystemId: number | null, requirementId: number | null): EvidenceProposalEnvelope {
+  if (!pilotSystemId || !requirementId) throw new Error("canonical_scope_lost");
+  return { ...proposal, canonicalScope: { pilotSystemId, requirementId },
+    proposalId: `nep2_${domainHash("nuclear-evidence/scoped-proposal/v2",
+      canonical({ sourceProposalId: proposal.proposalId, pilotSystemId, requirementId })).slice(0, 48)}` };
+}
 
 export type ProposalRequest = {
   projectId: number; system: string; asset: string; controlCandidate: string;
   sourceClass: EvidenceProposalEnvelope["sourceClass"]; sourceRecord: string;
+  pilotSystemId?: number; requirementId?: number;
 };
 
 const SOURCE_REVERIFICATION_TIMEOUT_MS = 5_000;
@@ -91,15 +101,19 @@ export function classifySourceRefresh(
 
 function validInput(input: ProposalRequest): string | null {
   if (!Number.isSafeInteger(input.projectId) || input.projectId < 1) return "invalid_project_id";
-  if (!CONTROL.test(input.system) || !CONTROL.test(input.asset) || !CONTROL.test(input.controlCandidate)) return "invalid_scope_or_control";
-  if (!REF.test(input.sourceRecord)) return "invalid_source_reference";
+  if (!BROKER_SOURCE_CLASSES.includes(input.sourceClass)) return "unsupported_source_class";
+  if (typeof input.system !== "string" || !input.system.trim() || input.system.length > 160 || /[\x00-\x1f]/.test(input.system) ||
+    typeof input.asset !== "string" || !CONTROL.test(input.asset) ||
+    typeof input.controlCandidate !== "string" || !CONTROL.test(input.controlCandidate)) return "invalid_scope_or_control";
+  if (typeof input.sourceRecord !== "string" || !REF.test(input.sourceRecord)) return "invalid_source_reference";
+  if ([input.pilotSystemId, input.requirementId].some(id => id !== undefined && (!Number.isSafeInteger(id) || id < 1))) return "invalid_canonical_identifier";
   return null;
 }
 function stale(at: string, maxAgeMs = 30 * 24 * 60 * 60 * 1000) {
   const value = Date.parse(at);
   return !Number.isFinite(value) || Date.now() - value > maxAgeMs || value > Date.now() + 300_000;
 }
-async function ownsProject(projectId: number, actor: string, admin: boolean): Promise<boolean> {
+export async function ownsProject(projectId: number, actor: string, admin: boolean): Promise<boolean> {
   const [project] = await db.select({ ownerEmail: projectsTable.ownerEmail }).from(projectsTable)
     .where(eq(projectsTable.id, projectId)).limit(1);
   return !!project && (admin || project.ownerEmail === actor);
@@ -109,7 +123,7 @@ async function ownsProject(projectId: number, actor: string, admin: boolean): Pr
  * a numeric CM item id (cm-ci:<id>). */
 async function ownsAsset(projectId: number, asset: string): Promise<boolean> {
   const match = /^cm-ci:([1-9][0-9]*)$/.exec(asset);
-  if (!match) return false;
+  if (!match || !Number.isSafeInteger(Number(match[1])) || Number(match[1]) > 2147483647) return false;
   const [row] = await db.select({ id: cmConfigItemsTable.id }).from(cmConfigItemsTable)
     .where(and(eq(cmConfigItemsTable.id, Number(match[1])), eq(cmConfigItemsTable.projectId, projectId))).limit(1);
   return !!row;
@@ -188,10 +202,43 @@ export async function verifyProposal(input: ProposalRequest): Promise<EvidencePr
     record.envelope.approvalBoundary.approver, record.integrity.mac, record.recordedAt, "verified", null);
 }
 
-export async function propose(input: ProposalRequest, actor: string, admin: boolean) {
+/** Read-only qualification. Producer labels and a successful check never accept evidence. */
+export async function qualifyEvidenceCollection(input: ProposalRequest, actor: string, admin: boolean) {
+  const invalid = validInput(input);
+  if (invalid) throw new Error(invalid);
   if (!(await ownsProject(input.projectId, actor, admin))) throw new Error("project_access_denied");
   if (!(await ownsAsset(input.projectId, input.asset))) throw new Error("asset_not_in_authoritative_project_scope");
-  const proposal = await verifyProposal(input);
+  const pilots = await db.select({ id: nuclearPilotSystemsTable.id }).from(nuclearPilotSystemsTable)
+    .where(and(eq(nuclearPilotSystemsTable.projectId, input.projectId), eq(nuclearPilotSystemsTable.tenantId, `project:${input.projectId}`),
+      eq(nuclearPilotSystemsTable.systemName, input.system), eq(nuclearPilotSystemsTable.active, true),
+      input.pilotSystemId ? eq(nuclearPilotSystemsTable.id, input.pilotSystemId) : undefined)).limit(2);
+  const requirements = await db.select({ id: complianceRequirementsTable.id }).from(complianceRequirementsTable)
+    .where(and(eq(complianceRequirementsTable.controlKey, input.controlCandidate),
+      input.requirementId ? eq(complianceRequirementsTable.id, input.requirementId) : undefined)).limit(2);
+  if (!pilots.length || !requirements.length) throw new Error("canonical_pilot_system_and_requirement_required");
+  if (pilots.length !== 1 || requirements.length !== 1) throw new Error("ambiguous_scope_supply_exact_pilot_and_requirement_ids");
+  const current = await boundedVerifyProposal(input);
+  if (current.proposal) current.proposal = bindCanonicalScope(current.proposal, pilots[0].id, requirements[0].id);
+  const ready = !!current.proposal && current.proposal.verificationResult === "verified" && current.proposal.freshness.status === "fresh";
+  const qualification = {
+    schema: "nuclear-evidence-collection-qualification/v1",
+    projectId: input.projectId, pilotSystemId: pilots[0].id, requirementId: requirements[0].id,
+    checkedAt: new Date().toISOString(), state: ready ? "READY_TO_SUBMIT" : "BLOCKED",
+    sourceClass: input.sourceClass, sourceRecord: input.sourceRecord,
+    sourceSha256: ready ? current.proposal!.sourceHash : null,
+    diagnostic: current.proposal?.diagnostic ?? (ready ? null : "source_unavailable_or_timed_out"),
+    qualificationScope: "BROKER_SOURCE_REFERENCE_CHECKS",
+    byteLevelVerification: "NOT_ESTABLISHED_BY_THIS_CHECK",
+    nativeExecutionAttestation: "NOT_ESTABLISHED_BY_THIS_CHECK",
+    independentAcceptance: "NOT_ACCEPTED", mathematicalQualification: "NOT_EVALUATED",
+    decisionAdmission: "NOT_AUTHORIZED", certification: false,
+  };
+  return { qualification, proposal: current.proposal, pilot: pilots[0], requirement: requirements[0] };
+}
+
+export async function propose(input: ProposalRequest, actor: string, admin: boolean) {
+  const { qualification, proposal, pilot, requirement } = await qualifyEvidenceCollection(input, actor, admin);
+  if (!proposal || qualification.state !== "READY_TO_SUBMIT") throw new Error(qualification.diagnostic ?? "collection_not_qualified");
   const receipt = await appendGovernanceAction({
     actionId: proposal.proposalId, requestId: `nuclear-evidence-proposal:${proposal.proposalId}`, agent: "nuclear-evidence-broker",
     actor: domainHash("nuclear-evidence/actor/v1", actor), actionType: "evidence.propose", target: `project/${input.projectId}/asset/${input.asset}`,
@@ -203,12 +250,6 @@ export async function propose(input: ProposalRequest, actor: string, admin: bool
   // A proposal is authoritative only after its stable identifiers and
   // re-verifiable source reference have been stored server-side.  The signed
   // governance action remains lineage; no client envelope is persisted as truth.
-  const [pilot] = await db.select({ id: nuclearPilotSystemsTable.id }).from(nuclearPilotSystemsTable)
-    .where(and(eq(nuclearPilotSystemsTable.projectId, input.projectId), eq(nuclearPilotSystemsTable.tenantId, `project:${input.projectId}`),
-      eq(nuclearPilotSystemsTable.systemName, input.system), eq(nuclearPilotSystemsTable.active, true))).limit(1);
-  const [requirement] = await db.select({ id: complianceRequirementsTable.id }).from(complianceRequirementsTable)
-    .where(eq(complianceRequirementsTable.controlKey, input.controlCandidate)).limit(1);
-  if (!pilot || !requirement) throw new Error("canonical_pilot_system_and_requirement_required");
   await db.transaction(async (tx) => {
     const [inserted] = await tx.insert(complianceBrokerProposalsTable).values({
       proposalId: proposal.proposalId, tenantId: `project:${input.projectId}`, pilotSystemId: pilot?.id ?? null,
@@ -236,11 +277,12 @@ export async function reviewByProposalId(proposalId: string, actor: string, admi
     if (prior) return { rowId: prior.rowId, envelope: prior.envelope, replayed: true };
     throw new Error("proposal_already_reviewed");
   }
-  const proposal = await verifyProposal({
+  let proposal = await verifyProposal({
     projectId: stored.projectId, system: stored.systemKey, asset: stored.assetReference,
     controlCandidate: stored.controlCandidate,
     sourceClass: stored.sourceClass as ProposalRequest["sourceClass"], sourceRecord: stored.sourceRecord,
   });
+  if (stored.proposalId.startsWith("nep2_")) proposal = bindCanonicalScope(proposal, stored.pilotSystemId, stored.requirementId);
   if (!(await ownsProject(proposal.project, actor, admin))) throw new Error("project_access_denied");
   if (!(await ownsAsset(proposal.project, proposal.asset))) throw new Error("asset_not_in_authoritative_project_scope");
   const original = await findGovernanceActionByRequestId(`nuclear-evidence-proposal:${proposalId}`);
@@ -251,8 +293,10 @@ export async function reviewByProposalId(proposalId: string, actor: string, admi
   if (original.envelope.actor === domainHash("nuclear-evidence/actor/v1", actor)) throw new Error("independent_human_review_required");
   const proposer = proposalId;
   if (proposal.verificationResult !== "verified" && decision === "accepted") throw new Error("unverified_proposal_cannot_be_accepted");
-  const reverified = await verifyProposal({ projectId: proposal.project, system: proposal.system, asset: proposal.asset, controlCandidate: proposal.controlCandidate, sourceClass: proposal.sourceClass, sourceRecord: proposal.sourceRecord });
+  let reverified = await verifyProposal({ projectId: proposal.project, system: proposal.system, asset: proposal.asset, controlCandidate: proposal.controlCandidate, sourceClass: proposal.sourceClass, sourceRecord: proposal.sourceRecord });
+  if (stored.proposalId.startsWith("nep2_")) reverified = bindCanonicalScope(reverified, stored.pilotSystemId, stored.requirementId);
   if (decision === "accepted" && (
+    proposal.proposalId !== stored.proposalId ||
     reverified.proposalId !== proposal.proposalId ||
     reverified.verificationResult !== "verified" ||
     reverified.freshness.status !== "fresh"
@@ -323,7 +367,7 @@ export async function reviewByProposalId(proposalId: string, actor: string, admi
     } });
   });
   return appendGovernanceAction({
-    actionId: proposal.proposalId, requestId: `nuclear-evidence-review:${proposal.proposalId}:${decision}`, agent: "nuclear-evidence-broker",
+    actionId: stored.proposalId, requestId: `nuclear-evidence-review:${stored.proposalId}:${decision}`, agent: "nuclear-evidence-broker",
     actor: domainHash("nuclear-evidence/reviewer/v1", actor), actionType: "evidence.review", target: `project/${proposal.project}/control/${proposal.controlCandidate}`,
     phase: "authorization", decision: decision === "accepted" ? "allowed" : "denied", outcome: decision === "accepted" ? "allowed" : "denied",
     approvalRequired: true, approvalSatisfied: true, approver: reviewerHash,

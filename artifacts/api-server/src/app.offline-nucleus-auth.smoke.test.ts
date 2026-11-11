@@ -69,6 +69,32 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
     });
   }
 
+  it("explicit offline mode reaches local denials rather than Clerk across API families", async () => {
+    const previousMode = process.env.GP_AUTH_MODE;
+    vi.stubEnv("GP_AUTH_MODE", "local");
+    try {
+      for (const prefix of ["/api", "/api-server/api"]) {
+        for (const route of [
+          "/verigate/relay-status", "/verigate/operational-evidence",
+          "/nucleus/codebooks/status", "/spiderclaw/health",
+          "/legal-verify/contract-reviews",
+        ]) {
+          const response = await fetch(base + prefix + route);
+          expect(response.status, prefix + route).toBe(401);
+          const body = await response.json();
+          expect(JSON.stringify(body)).not.toMatch(/publishableKey|secretKey|clerkMiddleware/i);
+        }
+        const exchange = await fetch(base + prefix + "/auth/clerk-exchange", {
+          method: "POST", headers: { "content-type": "application/json" }, body: "{}",
+        });
+        expect(exchange.status).toBe(401);
+      }
+    } finally {
+      if (previousMode === undefined) delete process.env.GP_AUTH_MODE;
+      else process.env.GP_AUTH_MODE = previousMode;
+    }
+  });
+
   it.each(["/nucleus/encode", "/nucleus/compress-transfer", "/nucleus/decode"])(
     "denies anonymous %s with 401 rather than missing-Clerk 500", async route => {
       const response = await post(route, {});
@@ -304,12 +330,12 @@ describe("offline Nucleus local-session auth through both Clerk passes", () => {
           expect(body.activeCodebook).toBeNull();
         }
       }
-      const deniedCapture = await fetch(`${base}/api/nucleus/encode`, {
+      const invalidOperatorCapture = await fetch(`${base}/api/nucleus/encode`, {
         method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
         body: JSON.stringify({ source: "native-host-telemetry" }),
       });
-      expect(deniedCapture.status).toBe(403);
-      expect(await deniedCapture.json()).toMatchObject({ error: "platform_super_admin_required" });
+      expect(invalidOperatorCapture.status).toBe(400);
+      expect(await invalidOperatorCapture.json()).toMatchObject({ error: "native_capture_requires_server_input_and_roundtrip" });
       const capture = await fetch(`${base}/api/nucleus/encode`, {
         method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${nativeToken}` },
         body: JSON.stringify({ source: "native-host-telemetry", verifyRoundtrip: true }),

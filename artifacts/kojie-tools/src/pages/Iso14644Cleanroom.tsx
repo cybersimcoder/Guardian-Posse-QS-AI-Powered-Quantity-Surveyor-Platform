@@ -86,7 +86,7 @@ export default function Iso14644Cleanroom() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteMeta
         title="ISO 14644-1 Cleanroom Class Calculator"
-        description="Free ISO 14644-1:2015 cleanroom particle concentration limits and minimum sample location calculator. ISO 1–9 with FED-209E and EU GMP equivalents."
+        description="Licensed ISO 14644-1:2015 cleanroom particle concentration limits and minimum sample location calculator. ISO 1–9 with FED-209E and EU GMP equivalents."
         path="/iso-14644-cleanroom"
       />
 

@@ -7,6 +7,23 @@ const { digest, directory, readInput, inspectSource, stageSource, products } =
 const { isGeneratedTimestampPath, isTimestampOnlyGeneratedChange } = require("./mac-generated-timestamp-guard.cjs");
 const { ensureStagedNucleusLauncher } = require("./ensure-staged-nucleus-launcher.cjs");
 const REQUIRED_PNPM = "10.26.1";
+// Darwin sockaddr_un.sun_path has 104 bytes, including its terminating NUL.
+// tsx adds a UID directory and PID socket name to TMPDIR.
+const TSX_SOCKET_SUFFIX = "tsx-4294967295/2147483647.pipe";
+function createBuildTemporaryDirectory(home) {
+  home = directory(home);
+  if (fs.statSync(home).mode & 0o022) throw Error("STOP: writable build temporary parent");
+  const prefix = path.join(home, "gp-tmp.");
+  const fits = root => Buffer.byteLength(path.join(root, TSX_SOCKET_SUFFIX), "utf8") < 104;
+  if (!fits(prefix + "XXXXXX"))
+    throw Error("STOP: approved build parent is too long for private macOS compiler sockets");
+  const root = fs.mkdtempSync(prefix);
+  const stat = fs.lstatSync(root);
+  if (!stat.isDirectory() || stat.isSymbolicLink() || (stat.mode & 0o077) ||
+      fs.realpathSync(root) !== root || (process.getuid && stat.uid !== process.getuid()) || !fits(root))
+    throw Error("STOP: unsafe private compiler temporary directory; retained for review");
+  return root;
+}
 function childEnvironment(stage, parent = process.env) {
   const config = path.join(stage, "build-config");
   const env = {
@@ -141,6 +158,12 @@ function build({ snapshot, home, pnpm, run = runner, retained }) {
     write();
   }
   try {
+    // Keep the long source/output stage unchanged. Allocate a short, private
+    // sibling inside the approved parent, never a shared /tmp or inherited TMPDIR.
+    write();
+    env.TMPDIR = createBuildTemporaryDirectory(home);
+    report.buildTemporaryDirectory = env.TMPDIR;
+    report.temporaryDirectoryPolicy = "PRIVATE_SHORT_SIBLING_RETAINED";
     frontends = products(source);
     write();
     const version = execute("pnpm-version", [...common, "--version"]).trim(); report.pnpm = version;
@@ -198,7 +221,7 @@ function build({ snapshot, home, pnpm, run = runner, retained }) {
           isTimestampOnlyGeneratedChange(row.path, readInput(snapshot.source, row), bytes);
         const allowed = row.path === "artifacts/api-server/src/services/legalVerifyVerifierAssets.generated.ts" ||
           row.path === "artifacts/guardian-qs/public/product-catalog.json" ||
-          row.path.startsWith("artifacts/atombeam-grid/public/");
+          row.path.startsWith("artifacts/guardianposse-grid/public/");
         if (!allowed && !timestampOnly) throw Error("STOP: unexpected staged source mutation");
         generatedChanges.push({ path: row.path, beforeSha256: row.sha256, afterSha256: hash,
           ...(timestampOnly ? { validation: "TIMESTAMP_ONLY_EXACT_PINNED_PREIMAGE" } : {}) });
@@ -247,7 +270,7 @@ function main(argv) {
     throw Error("STOP: at least 10 GiB free is required before staging");
   return build({ snapshot, home, pnpm: args["--pnpm"] });
 }
-module.exports = { childEnvironment, tool, outputInventory, build, main, runner, terminateFailedGroup, REQUIRED_PNPM };
+module.exports = { childEnvironment, createBuildTemporaryDirectory, tool, outputInventory, build, main, runner, terminateFailedGroup, REQUIRED_PNPM };
 if (require.main === module) {
   try { const r = main(process.argv.slice(2)); console.log(JSON.stringify(r, null, 2));
     if (r.status === "NATIVE_BUILD_FAILED") process.exitCode = 1;

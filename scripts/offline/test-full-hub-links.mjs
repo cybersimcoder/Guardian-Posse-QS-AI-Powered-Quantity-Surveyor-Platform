@@ -13,12 +13,19 @@ test("covers the full native launcher catalogue without claiming acceptance", as
   const startup = fs.readFileSync(new URL("./start.sh", import.meta.url), "utf8");
   for (const [id, port, path] of hubApps.slice(1)) assert.ok(startup.includes(`${id}:${port}:${path}`));
   const report = await checkFullHubLinks({ request: async url => response(200, url) });
-  assert.equal(report.links.length, 12);
+  assert.equal(report.links.length, 13);
   assert.equal(report.transportStatus, "PASS");
   assert.equal(report.installationStatus, "NOT_READY");
   assert.equal(report.workflowAcceptance, "NOT_VERIFIED");
   assert.equal(report.piAcceptance, "NOT_VERIFIED");
   assert.ok(!JSON.stringify(report).includes("sensitive-fixture"));
+});
+
+test("native application listeners cannot silently move away from Apps link ports", () => {
+  const startup = fs.readFileSync(new URL("./start.sh", import.meta.url), "utf8");
+  assert.match(startup, /@workspace\/guardian-qs run serve --host 127\.0\.0\.1 --strictPort/);
+  assert.match(startup, /"\$\{_pkg\}" run serve --host 127\.0\.0\.1 --strictPort/);
+  assert.ok(!startup.includes("GlobalNav cross-app links will use cloud URLs"));
 });
 
 test("reports auth denials, redirects, wrong media and connection failures independently", async () => {

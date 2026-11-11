@@ -1,6 +1,9 @@
+import { decodePiNucleusTelemetry } from "../lib/piNucleusTelemetry.js";
 import { Router, type Request, type Response } from "express";
-import { clerkClient, getAuth } from "@clerk/express";
+import { clerkClient } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { pool } from "@workspace/db";
+import { ensurePiTelemetrySchema } from "../lib/piTelemetrySchema.js";
 import crypto from "crypto";
 import os from "os";
 import fs from "fs";
@@ -534,128 +537,7 @@ function broadcast(data: object, ownerId: string | null = null) {
 
 // ── DB bootstrap ─────────────────────────────────────────────────────────────
 export async function ensurePiTelemetryTables(): Promise<void> {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS pi_telemetry_nodes (
-      id            SERIAL PRIMARY KEY,
-      node_id       TEXT NOT NULL UNIQUE,
-      role          TEXT NOT NULL DEFAULT 'field',
-      label         TEXT NOT NULL DEFAULT 'Pi Node',
-      last_seen     TIMESTAMPTZ,
-      status        TEXT NOT NULL DEFAULT 'unknown',
-      ip_address    TEXT,
-      registered_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-    CREATE TABLE IF NOT EXISTS pi_telemetry_packets (
-      id          SERIAL PRIMARY KEY,
-      node_id     TEXT NOT NULL,
-      epoch_seq   BIGINT NOT NULL,
-      payload     JSONB NOT NULL DEFAULT '{}',
-      crta_hash   TEXT,
-      verified    BOOLEAN NOT NULL DEFAULT FALSE,
-      received_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-     CREATE TABLE IF NOT EXISTS pi_telemetry_node_keys (
-       key_id          TEXT PRIMARY KEY,
-       node_id         TEXT NOT NULL,
-       public_key_pem  TEXT NOT NULL,
-       algorithm       TEXT NOT NULL DEFAULT 'Ed25519',
-       status          TEXT NOT NULL DEFAULT 'active',
-       created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-       revoked_at      TIMESTAMPTZ,
-       public_node_id  TEXT,
-       public_key_id   TEXT,
-       owner_id        TEXT,
-       deployment_id   TEXT
-     );
-     CREATE TABLE IF NOT EXISTS pi_telemetry_bootstrap_tokens (
-       token_id        TEXT PRIMARY KEY,
-       node_id         TEXT NOT NULL,
-       token_hash      TEXT NOT NULL,
-       expires_at      TIMESTAMPTZ NOT NULL,
-       consumed_at     TIMESTAMPTZ,
-        enrolled_key_id TEXT,
-       created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
-     );
-      ALTER TABLE pi_telemetry_bootstrap_tokens
-        ADD COLUMN IF NOT EXISTS enrolled_key_id TEXT,
-        ADD COLUMN IF NOT EXISTS owner_id TEXT,
-        ADD COLUMN IF NOT EXISTS deployment_id TEXT;
-      ALTER TABLE pi_telemetry_node_keys
-        ADD COLUMN IF NOT EXISTS public_node_id TEXT,
-        ADD COLUMN IF NOT EXISTS public_key_id TEXT,
-        ADD COLUMN IF NOT EXISTS owner_id TEXT,
-        ADD COLUMN IF NOT EXISTS deployment_id TEXT;
-      ALTER TABLE pi_telemetry_nodes
-        ADD COLUMN IF NOT EXISTS owner_id TEXT,
-        ADD COLUMN IF NOT EXISTS deployment_id TEXT;
-      ALTER TABLE pi_telemetry_packets
-        ADD COLUMN IF NOT EXISTS owner_id TEXT,
-        ADD COLUMN IF NOT EXISTS deployment_id TEXT;
-     ALTER TABLE pi_telemetry_nodes
-       ADD COLUMN IF NOT EXISTS last_verified_seq BIGINT,
-       ADD COLUMN IF NOT EXISTS last_verified_receipt_hash TEXT,
-       ADD COLUMN IF NOT EXISTS last_verified_at TIMESTAMPTZ;
-      CREATE TABLE IF NOT EXISTS edge_pairing_tickets (
-        id BIGSERIAL PRIMARY KEY,
-        token_hash TEXT NOT NULL UNIQUE,
-        owner_id TEXT NOT NULL,
-        node_id TEXT NOT NULL,
-        expires_at TIMESTAMPTZ NOT NULL,
-        consumed_at TIMESTAMPTZ,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      );
-      CREATE INDEX IF NOT EXISTS idx_edge_pairing_tickets_expiry
-        ON edge_pairing_tickets(expires_at) WHERE consumed_at IS NULL;
-      CREATE TABLE IF NOT EXISTS edge_node_identities (
-        node_id TEXT PRIMARY KEY,
-        owner_id TEXT NOT NULL,
-        public_key_pem TEXT NOT NULL,
-        key_fingerprint TEXT NOT NULL,
-        last_sequence BIGINT NOT NULL DEFAULT 0,
-        enrolled_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-        last_seen_at TIMESTAMPTZ
-      );
-      CREATE UNIQUE INDEX IF NOT EXISTS uq_edge_identity_owner_node
-        ON edge_node_identities(owner_id, node_id);
-     ALTER TABLE pi_telemetry_packets
-       ADD COLUMN IF NOT EXISTS accepted BOOLEAN NOT NULL DEFAULT TRUE,
-       ADD COLUMN IF NOT EXISTS receipt_version SMALLINT,
-       ADD COLUMN IF NOT EXISTS key_id TEXT,
-       ADD COLUMN IF NOT EXISTS issued_at TIMESTAMPTZ,
-       ADD COLUMN IF NOT EXISTS prev_receipt_hash TEXT,
-       ADD COLUMN IF NOT EXISTS signature TEXT,
-       ADD COLUMN IF NOT EXISTS receipt_hash TEXT,
-       ADD COLUMN IF NOT EXISTS crypto_status TEXT NOT NULL DEFAULT 'legacy',
-       ADD COLUMN IF NOT EXISTS crypto_error TEXT,
-       ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ;
-     UPDATE pi_telemetry_packets
-       SET accepted = TRUE, verified = FALSE, crypto_status = 'legacy'
-       WHERE receipt_version IS NULL;
-    CREATE INDEX IF NOT EXISTS idx_ptp_node_id ON pi_telemetry_packets(node_id);
-    CREATE INDEX IF NOT EXISTS idx_ptp_received ON pi_telemetry_packets(received_at DESC);
-     CREATE INDEX IF NOT EXISTS idx_ptp_receipt_hash ON pi_telemetry_packets(receipt_hash);
-     CREATE INDEX IF NOT EXISTS idx_ptp_verified_chain ON pi_telemetry_packets(node_id, epoch_seq)
-       WHERE crypto_status = 'verified';
-     CREATE UNIQUE INDEX IF NOT EXISTS uq_ptp_verified_node_sequence
-       ON pi_telemetry_packets(node_id, epoch_seq)
-       WHERE crypto_status = 'verified';
-      DROP INDEX IF EXISTS uq_ptp_verified_receipt_hash;
-      CREATE UNIQUE INDEX IF NOT EXISTS uq_ptp_verified_unscoped_receipt_hash
-       ON pi_telemetry_packets(receipt_hash)
-        WHERE receipt_hash IS NOT NULL AND crypto_status = 'verified' AND owner_id IS NULL;
-      CREATE UNIQUE INDEX IF NOT EXISTS uq_ptp_verified_scoped_receipt_hash
-        ON pi_telemetry_packets(owner_id, receipt_hash)
-        WHERE receipt_hash IS NOT NULL AND crypto_status = 'verified' AND owner_id IS NOT NULL;
-      CREATE INDEX IF NOT EXISTS idx_ptp_verified_key_received
-        ON pi_telemetry_packets(node_id, key_id, received_at DESC)
-        WHERE accepted = TRUE AND crypto_status = 'verified';
-      CREATE UNIQUE INDEX IF NOT EXISTS uq_ptnk_scoped_wire_identity
-        ON pi_telemetry_node_keys(owner_id, public_node_id, public_key_id)
-        WHERE owner_id IS NOT NULL;
-      CREATE INDEX IF NOT EXISTS idx_ptnk_owner_active
-        ON pi_telemetry_node_keys(owner_id, status, created_at DESC)
-        WHERE owner_id IS NOT NULL;
-  `);
+  await ensurePiTelemetrySchema();
 }
 
 const FLEET_CAPABILITY_CATALOG = [
@@ -1358,6 +1240,17 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
         res.status(400).json({ error: "invalid_signed_receipt_shape" });
         return;
       }
+      if (Object.hasOwn(payload, "nucleusTelemetry") &&
+          (process.platform !== "darwin" || process.arch !== "arm64")) {
+        res.status(409).json({ error: "native_mac_hub_decoder_required" });
+        return;
+      }
+      let nucleus;
+      try { nucleus = decodePiNucleusTelemetry(payload); }
+      catch {
+        res.status(400).json({ error: "invalid_pi1_nc2_telemetry" });
+        return;
+      }
 
       await ensurePiTelemetryTables();
       const verified = await registerVerifiedTelemetryReceipt(req, signedReceipt, role, label, ipAddress);
@@ -1370,6 +1263,7 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
         receivedAt: verified.verifiedAt,
         payload,
         accepted: true,
+        ...(nucleus ? { nucleusCompression: { ...nucleus.observation, encoderNodeId: nodeId } } : {}),
         verification: {
           status: "verified",
           method: "Ed25519",
@@ -2212,6 +2106,14 @@ function boundedSignedFleetValue(value: unknown, field: string): string | number
 export function signedFleetHealthFacts(payload: Record<string, unknown> | null): Record<string, unknown> {
   const safePayload: Record<string, unknown> = {};
   if (!payload) return safePayload;
+  try {
+    const nucleus = decodePiNucleusTelemetry(payload);
+    if (nucleus) {
+      payload = nucleus.payload;
+      safePayload.nucleusCompression = { ...nucleus.observation,
+        observationBasis: "recomputed-from-retained-signed-payload" };
+    }
+  } catch { safePayload.nucleusCompression = { status: "invalid-retained-compressed-payload" }; }
   for (const field of SIGNED_FLEET_PAYLOAD_FIELDS) {
     const value = payload[field];
     if (field === "health" && isRecord(value)) {

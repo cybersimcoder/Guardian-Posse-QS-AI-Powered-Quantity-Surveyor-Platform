@@ -72,3 +72,53 @@ access requirements when requesting the software operating SOP.
 adapter, rather than substituting hosted links or assuming a clone provides
 working local access. Preserve the working Mac; mark unavailable local adapters
 as incomplete instead of adding unrestricted authentication bypasses.
+
+## Consolidate field lessons into recurring installation checks
+
+## Primary Hub choices and installation discovery
+
+## Daily production operation is separate from installation
+
+The daily operator SOP assumes an installed, commissioned customer white-label
+system starting from approved power-off. Cover ordered startup, daily evidence
+checks, bounded safe recovery and handover; installation is not daily repair.
+
+**Why:** The user requested precise daily instructions for an operator, including
+how to start an already-installed production system and what to do when checks fail.
+
+**How to apply:** Require a completed site card with actual runtime, supervisor,
+URLs and delegated permissions. Preserve separate Pi roles and privileged approvals;
+never instruct operators to reinstall, reset identities or guess service names.
+
+## Hub installation discovery
+
+MacBook Pro with the retained decoder is the primary Hub design. Mac mini /
+Mac Studio-style customer hardware uses the same Mac installation family.
+Windows and Linux are expected platform-specific installation paths. Kojie Hub
+must make primary Hub scripts, existing Pi 1/Pi 2, product downloads and numbered
+online/offline instructions easy to find together, separate from advanced tools.
+
+**Why:** The user clarified this product scope after the command center became
+too crowded to find the installation path quickly.
+
+**How to apply:** Preserve existing working systems and authorization boundaries.
+Pair automated missing-dependency installation with versioned SOP/checklist and
+configuration-management evidence; do not equate listed hardware or installer
+completion with actual target acceptance.
+
+## Recurring field-installation checks
+
+Confirmed installation defects should become shared scripted checks and
+regressions, with one agent-readable workflow covering the Mac Hub and the
+existing two Pi roles. A sequence of new one-off Terminal repairs is not the
+requested end state. Keep fresh installation, approved migration, normal startup,
+read-only verification and recovery distinct.
+
+**Why:** After weeks of field-installation problems, the user explicitly asked
+for all three: Mac consolidation, Hub plus existing Pi-role coverage, and a full
+operator/agent runbook.
+
+**How to apply:** Preserve the established runtime and retained state. Turn each
+confirmed field lesson into a repeatable check; leave unknown serving-root,
+unwitnessed activation and physical-acceptance gaps explicit rather than making
+installation completion or service health stand in for production readiness.

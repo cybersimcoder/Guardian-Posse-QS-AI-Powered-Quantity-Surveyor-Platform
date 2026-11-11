@@ -324,7 +324,7 @@ N<sub>min</sub> = ⌈ ${formulaNumerator} / ${formulaDenom} ⌉ = ⌈ ${(parseFl
     <div className="min-h-screen marssim-grid pb-20">
       <SiteMeta
         title="MARSSIM Sample Size Calculator — N_min NUREG-1575 Appendix B | Kojie"
-        description="Free MARSSIM minimum sample size calculator (N_min). Compute the minimum number of measurements required per survey unit using the NUREG-1575 Appendix B Wilcoxon Rank Sum formula. Inputs: DCGL_W, background σ, α, β."
+        description="Licensed MARSSIM minimum sample size calculator (N_min). Compute the minimum number of measurements required per survey unit using the NUREG-1575 Appendix B Wilcoxon Rank Sum formula. Inputs: DCGL_W, background σ, α, β."
         keywords="MARSSIM sample size calculator, MARSSIM N_min, NUREG-1575 Appendix B, minimum number of measurements survey unit, WRS test sample size, nuclear decommissioning survey design"
         canonical="https://kojie.works/kojie-tools/sample-size-calculator"
         jsonLd={[

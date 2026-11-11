@@ -182,7 +182,7 @@ while read -r app port base; do
 done <<'LOCAL_APPS'
 guardian-qs 5173 /
 forward-plan-engine 5174 /forward-plan-engine/
-atombeam-grid 5176 /guardianposse-grid/
+guardianposse-grid 5176 /guardianposse-grid/
 guardian-crm 5177 /guardian-crm/
 verified-legal-ai 5178 /verified-legal-ai/
 ai-governance-evidence 5179 /ai-governance-evidence/
@@ -196,7 +196,7 @@ pnpm run sovereign:integrity
 pnpm run sovereign:integrity:check
 ```
 
-The atombeam-grid package directory is a legacy technical name; the product is Guardian Posse's governance grid. Integrity inventory must be regenerated AFTER the complete delivered build. These hashes are not release signatures.
+The guardianposse-grid package directory is a legacy technical name; the product is Guardian Posse's governance grid. Integrity inventory must be regenerated AFTER the complete delivered build. These hashes are not release signatures.
 
 PORT and BASE_PATH are required build inputs in several maintained Vite configurations. The per-application values above supply the complete local route map; they do not change the installed API/gateway port. If the admitted release includes additional linked platforms, build and verify those too.
 

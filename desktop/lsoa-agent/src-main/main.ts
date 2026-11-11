@@ -30,6 +30,7 @@ import { createGenerationCounter, createOverwatchService, fetchPeerCatalog } fro
 import { createNativeSkillGovernance, confirmControl } from "./skill-native";
 import { RecruitingClient, runRecruitingTask } from "./recruiting";
 import { NucleusIngress } from "./nucleus-ingress";
+import { normalizeHubApiUrl, hubRegistrationError } from "./hub-connection";
 
 const APP_VERSION = "0.1.0";
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
@@ -265,19 +266,10 @@ function isAllowedOllamaUrl(value: string): boolean {
   }
 }
 
-function normalizeHubApiUrl(value: string): string {
-  const trimmed = value.trim().replace(/\/+$/, "");
-  if (!trimmed) return "";
-  const parsed = new URL(trimmed);
-  const pathName = parsed.pathname.replace(/\/+$/, "");
-  if (!pathName || pathName === "/") parsed.pathname = "/api";
-  return parsed.toString().replace(/\/+$/, "");
-}
-
 function isAllowedHubUrl(value: string): boolean {
   try {
     const parsed = new URL(value);
-    const local = parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost";
+    const local = ["127.0.0.1", "localhost", "[::1]"].includes(parsed.hostname);
     return parsed.protocol === "https:" || (parsed.protocol === "http:" && local);
   } catch {
     return false;
@@ -900,10 +892,7 @@ async function connectHub() {
     }),
   });
   if (!response.ok) {
-    const detail = typeof (data as { error?: unknown }).error === "string"
-      ? (data as { error: string }).error
-      : `HTTP ${response.status}`;
-    throw new Error(`Guardian Hub registration failed: ${detail}`);
+    throw new Error(hubRegistrationError(response.status, data, hubUrl));
   }
   const sessionReply = data as {
     ok?: unknown;

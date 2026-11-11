@@ -1,7 +1,7 @@
 /**
  * Drift test: full OSCAL document must not ship stale (#148)
  *
- * The gen:oscal script (atombeam-grid/scripts/gen-oscal.ts) generates
+ * The gen:oscal script (guardianposse-grid/scripts/gen-oscal.ts) generates
  * public/oscal/atombeam-cmmc-oscal.json. This test catches the full document
  * falling out of sync with the readiness.ts source — e.g. a new control
  * family added but gen:oscal not re-run.
@@ -21,15 +21,15 @@ const WORKSPACE = resolve(__dirname, "../../../..");
 
 const FULL_OSCAL_PATH = resolve(
   WORKSPACE,
-  "artifacts/atombeam-grid/public/oscal/atombeam-cmmc-oscal.json"
+  "artifacts/guardianposse-grid/public/oscal/atombeam-cmmc-oscal.json"
 );
 const SUMMARY_PATH = resolve(
   WORKSPACE,
-  "artifacts/atombeam-grid/src/data/oscalExport.generated.json"
+  "artifacts/guardianposse-grid/src/data/oscalExport.generated.json"
 );
 const READINESS_PATH = resolve(
   WORKSPACE,
-  "artifacts/atombeam-grid/src/data/readiness.ts"
+  "artifacts/guardianposse-grid/src/data/readiness.ts"
 );
 
 describe("OSCAL full document — drift (#148)", () => {

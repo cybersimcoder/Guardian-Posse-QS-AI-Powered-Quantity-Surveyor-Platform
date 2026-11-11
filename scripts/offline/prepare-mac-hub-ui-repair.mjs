@@ -49,14 +49,23 @@ export function repairDashboard(text) {
     '  const auth = useAuth();\n  const { userEmail } = auth;\n  const canAdminister = canSeeCommandMenu(auth, auth.authSource === "platform");');
   return once(text, '{isAdminEmail(userEmail ?? "") && (', "{canAdminister && (");
 }
+export function repairSidebar(text) {
+  text = once(text, 'import { isAdminEmail } from "@workspace/admin-emails";',
+    'import { canSeeCommandMenu } from "@/lib/command-menu-access";');
+  text = once(text, "  const { userEmail, signOut, openBillingPortal } = useAuth();",
+    "  const auth = useAuth();\n  const { userEmail, signOut, openBillingPortal } = auth;");
+  return once(text, "  const isAdminUser = isAdminEmail(userEmail);",
+    '  const isAdminUser = canSeeCommandMenu(auth, auth.authSource === "platform");');
+}
 export function prepare(source = process.cwd()) {
   const replacements = new Map([
     [front + "App.tsx", Buffer.from(repairApp(blob(front + "App.tsx").toString()))],
     [front + "components/layout/GlobalNav.tsx", Buffer.from(repairNav(blob(front + "components/layout/GlobalNav.tsx").toString()))],
     [front + "pages/dashboard.tsx", Buffer.from(repairDashboard(blob(front + "pages/dashboard.tsx").toString()))],
+    [front + "components/layout/Sidebar.tsx", Buffer.from(repairSidebar(blob(front + "components/layout/Sidebar.tsx").toString()))],
   ]);
   const selected = [
-    "lib/authContext.tsx", "lib/api.ts", "lib/hub-auth-mode.ts",
+    "lib/authContext.tsx", "lib/api.ts", "lib/hub-auth-mode.ts", "lib/hubToken.ts",
     "lib/localHubSession.ts", "lib/command-menu-access.ts",
     "pages/LocalHubAccess.tsx", "components/LocalHubAccountPanel.tsx",
     "pages/HubGovernanceCompatibility.tsx", "components/MacHubEvidencePanel.tsx",

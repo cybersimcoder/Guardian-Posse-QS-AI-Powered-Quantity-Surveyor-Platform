@@ -45,7 +45,7 @@ for (const [packageName, entry] of graph.packages) {
     if (match) base = match[1].replace(/\/$/, "");
   }
   if (artifact === "guardian-qs") base = "";
-  else if (artifact === "atombeam-grid") base = "/guardianposse-grid";
+  else if (artifact === "guardianposse-grid") base = "/guardianposse-grid";
   else if (artifact === "kojie-talent-scout") base = "/talent-scout";
   products.push({ artifact, package: packageName, title, base, registeredMetadata: Boolean(metadata),
     routeDeclarations: front.routes.length, navigationDeclarations: front.menus.length, scannedSourceFiles: front.files.length });

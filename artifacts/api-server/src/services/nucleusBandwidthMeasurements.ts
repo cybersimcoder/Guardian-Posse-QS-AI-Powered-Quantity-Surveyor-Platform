@@ -1,6 +1,6 @@
 import type { Request } from "express";
 import { failureOwner } from "./nucleusFailureReports.js";
-import { getAuth } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { createHash } from "node:crypto";
 
 /** Short-lived operational observations, never the durable receipt ledger. */

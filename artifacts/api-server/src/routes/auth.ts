@@ -3,9 +3,8 @@ import { db, leadsTable, userSessionsTable, otpCodesTable } from '@workspace/db'
 import { eq, desc, sql } from 'drizzle-orm';
 import { stripeStorage } from '../stripeStorage';
 import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
-import { generateClerkExchangeToken, generateToken } from '../middleware/security.js';
-import { clerkClient, getAuth } from '@clerk/express';
-import { resolveClerkEmailIdentity } from '../services/clerkEmailIdentity.js';
+import { generateToken } from '../middleware/security.js';
+import { clerkExchange } from './clerk-exchange.js';
 import { adminDashboardAccess } from '../middleware/adminDashboardAccess.js';
 
 import { isAdminEmail } from '@workspace/admin-emails';
@@ -434,27 +433,6 @@ router.get('/admin/stats', adminDashboardAccess(ADMIN_KEY), async (req, res) => 
 // For non-browser clients that already present a Clerk-verifiable session,
 // issue a short-lived API JWT. The authenticated Clerk subject is read from
 // the verified request; client-supplied user IDs are never trusted.
-router.post('/auth/clerk-exchange', async (req, res) => {
-  const clerkUserId = getAuth(req).userId;
-  if (!clerkUserId) return res.status(401).json({ error: 'clerk_session_required' });
-  try {
-    const user = await clerkClient.users.getUser(clerkUserId);
-    const { email, isAdmin } = resolveClerkEmailIdentity(user);
-    if (!email) return res.status(403).json({ error: 'verified_email_required' });
-    const token = generateClerkExchangeToken(email, isAdmin, clerkUserId);
-    return res.json({ token, email, isAdmin });
-  } catch (err: any) {
-    // The request subject was already verified by Clerk middleware. A failed
-    // user lookup is not proof that this browser credential is invalid.
-    const status = err?.status;
-    if (status === 404) return res.status(401).json({ error: 'clerk_verification_failed' });
-    if (status === 429) {
-      res.setHeader('Retry-After', '60');
-      return res.status(429).json({ error: 'clerk_identity_rate_limited', retryAfterMs: 60_000 });
-    }
-    req.log?.warn?.({ providerStatus: typeof status === 'number' ? status : null }, 'Clerk identity lookup unavailable');
-    return res.status(503).json({ error: 'clerk_identity_unavailable' });
-  }
-});
+router.post('/auth/clerk-exchange', clerkExchange);
 
 export default router;

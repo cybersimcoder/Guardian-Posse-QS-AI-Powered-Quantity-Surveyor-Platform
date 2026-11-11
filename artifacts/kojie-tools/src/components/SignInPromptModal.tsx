@@ -29,7 +29,7 @@ export function SignInPromptModal() {
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <p className="text-sm font-semibold text-white">Sign in to personalize</p>
-          <p className="text-xs text-white/60 leading-relaxed">All 264 calculators stay free. Sign in to save your session and enable personalized usage tracking.</p>
+          <p className="text-xs text-white/60 leading-relaxed">The calculator bundle is commercially licensed. Sign in to save your session and enable personalized usage tracking. Contact us for current pricing.</p>
         </div>
         <button onClick={dismiss} className="shrink-0 text-white/40 hover:text-white transition-colors mt-0.5" aria-label="Dismiss">
           <X className="w-4 h-4" />

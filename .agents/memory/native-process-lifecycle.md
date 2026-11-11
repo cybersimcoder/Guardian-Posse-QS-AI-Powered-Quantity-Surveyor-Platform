@@ -3,6 +3,15 @@ name: Native process lifecycle completion
 description: IPC-loss completion and evidence limits for native supervised effects.
 ---
 
+A shell tool timeout does not prove that its Python/Git descendants stopped.
+Source-promotion commands require bounded subprocess calls and one active writer.
+
+**Why:** A timed-out foreground fetch continued and later prepared its branch.
+An overlapping retry could otherwise mistake late side effects for new state.
+
+**How to apply:** Inspect the exact process and resulting refs/index before
+retrying or changing source metadata; never assume a timeout rolled work back.
+
 A managed development workflow can report a port conflict while a stale child still serves the same artifact.
 
 **Why:** Failed workflow restarts left Node listeners bound to the configured API and frontend ports.

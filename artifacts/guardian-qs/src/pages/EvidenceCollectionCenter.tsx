@@ -853,6 +853,11 @@ export default function EvidenceCollectionCenter() {
 
           {/* Header */}
           <header className="space-y-2">
+            <a href="/ai-governance-evidence/evidence-collection-center"
+              className="inline-flex items-center gap-2 rounded border border-cyan-500/30 px-3 py-2 text-sm text-cyan-300"
+              data-testid="cmmc-documentation-owner-link">
+              <FileText className="h-4 w-4" /> CMMC documentation and saved evidence packages
+            </a>
             <div className="flex items-center gap-3">
               <FileCheck2 className="w-5 h-5 text-cyan-400" />
               <h1 className="text-2xl font-cormorant font-semibold tracking-wide">Evidence Collection Center</h1>

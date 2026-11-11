@@ -134,7 +134,7 @@ export default function PipeWallThickness() {
     <>
       <SiteMeta
         title="ASME B31.3 Pipe Wall Thickness Calculator | Kojie.works"
-        description="Calculate minimum pipe wall thickness per ASME B31.3 Process Piping code. Includes corrosion allowance, mill tolerance, weld joint factor, and MAWP. Free O&G engineering tool."
+        description="Calculate minimum pipe wall thickness per ASME B31.3 Process Piping code. Includes corrosion allowance, mill tolerance, weld joint factor, and MAWP. Licensed O&G engineering tool."
         canonical={`${BASE_URL}/pipe-wall-thickness`}
       />
       <div className="min-h-screen bg-background text-foreground">

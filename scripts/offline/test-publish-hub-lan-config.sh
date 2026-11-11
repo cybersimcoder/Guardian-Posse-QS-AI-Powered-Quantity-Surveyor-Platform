@@ -11,7 +11,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 ok() { PASS=$((PASS + 1)); echo "PASS: $*"; }
 
 CONFIG_ROOT="$TMP_ROOT/first-boot"
-OUTPUT="$CONFIG_ROOT/artifacts/atombeam-grid/dist/public/hub-lan.json"
+OUTPUT="$CONFIG_ROOT/artifacts/guardianposse-grid/dist/public/hub-lan.json"
 mkdir -p "$CONFIG_ROOT"
 cat > "$CONFIG_ROOT/hub-info.env" <<'HUBINFO'
 HUB_IP=192.168.40.12
@@ -25,7 +25,7 @@ bash "$HELPER" "$CONFIG_ROOT" 8080 >/dev/null \
 ok "valid first-boot Hub info publishes LAN API URL"
 
 MALFORMED_ROOT="$TMP_ROOT/malformed"
-MALFORMED_OUTPUT="$MALFORMED_ROOT/artifacts/atombeam-grid/dist/public/hub-lan.json"
+MALFORMED_OUTPUT="$MALFORMED_ROOT/artifacts/guardianposse-grid/dist/public/hub-lan.json"
 mkdir -p "$(dirname "$MALFORMED_OUTPUT")"
 printf '{"apiUrl":"http://192.168.1.5:8080"}\n' > "$MALFORMED_OUTPUT"
 cat > "$MALFORMED_ROOT/hub-info.env" <<'HUBINFO'
@@ -39,7 +39,7 @@ fi
 ok "malformed IPv4 input removes stale URL"
 
 MISMATCH_ROOT="$TMP_ROOT/mismatch"
-MISMATCH_OUTPUT="$MISMATCH_ROOT/artifacts/atombeam-grid/dist/public/hub-lan.json"
+MISMATCH_OUTPUT="$MISMATCH_ROOT/artifacts/guardianposse-grid/dist/public/hub-lan.json"
 mkdir -p "$(dirname "$MISMATCH_OUTPUT")"
 printf '{"apiUrl":"http://192.168.1.5:8080"}\n' > "$MISMATCH_OUTPUT"
 cat > "$MISMATCH_ROOT/hub-info.env" <<'HUBINFO'

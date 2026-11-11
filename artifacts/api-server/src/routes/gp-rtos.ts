@@ -215,7 +215,7 @@ router.get("/gp-rtos/manifest", (_req, res) => {
     tools: [
       "gpos-core", "nucleus-kiss", "pcm-rtos", "verigate", "spiderclaw",
       "post-quantum", "compliance-mesh", "fpe-harvest", "guardian-qs",
-      "atombeam-grid", "cmmc-l2", "stig-chain", "arcs-cert", "sdr-scan",
+      "guardianposse-grid", "cmmc-l2", "stig-chain", "arcs-cert", "sdr-scan",
     ],
     installScript: "/gpos-install.sh",
     bundleEndpoint: "/dist/bundle",

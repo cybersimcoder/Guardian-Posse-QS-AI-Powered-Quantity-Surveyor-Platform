@@ -1,5 +1,19 @@
 # Guardian Posse Platform — Installation Guide
 
+> **Single Mac Hub operator manual:** start with
+> [Installation, Operations & Work Instructions](docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
+> It orders installation, RTOS harness qualification, daily SOPs and targeted
+> tool actions. The older detailed installation reference below is supporting
+> material, not an additional operator sequence.
+
+> **Supporting Mac Hub installation/update reference:**
+> [Full native Mac Hub — live master through startup](docs/offline-edition/FULL_HUB_INSTALL.md).
+> Review and pin the original QS repository's protected `master`, download into
+> a new unoccupied root, choose fresh installation or approved existing-Hub
+> migration, then install, start and verify. Preserve database recovery, nginx,
+> keys and existing Pi roles. The older generic/Pi paths below are not the Mac
+> Hub upgrade procedure; do not run them over a working Hub.
+
 Guardian Posse is a governed AI platform for regulatory compliance, secure communications, and evidence chain management. You can run it on a **Raspberry Pi** (plug-in-and-forget field node) or on your **own computer** (laptop or server with internet).
 
 ---

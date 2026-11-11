@@ -49,12 +49,12 @@ export const GP_PLATFORMS = [
     name: "Kojie Tools",
     subtitle: "Engineering Calculators",
     tag: `Open Platform · ${CALCULATOR_COUNT}+ Tools`,
-    desc: `${CALCULATOR_COUNT}+ free engineering calculators across the published catalogue — Nuclear D&D, Cybersecurity, Automation, Civil, Structural, Biomed and more. Every answer math-gated by 4-model consensus and SHA-256 receipted.`,
+    desc: `${CALCULATOR_COUNT}+ engineering calculators in a commercially licensed bundle — Nuclear D&D, Cybersecurity, Automation, Civil, Structural, Biomed and more. Contact us for current licensing and pricing.`,
     accent: "#d4a843",
     accentDim: "rgba(212,168,67,0.10)",
     accentBorder: "rgba(212,168,67,0.25)",
     icon: "⚡",
-    status: "free" as const,
+    status: "commercial" as const,
     stats: [{ label: "Calculators", value: `${CALCULATOR_COUNT}+` }, { label: "Catalog Categories", value: `${CATEGORIES.length}` }, { label: "AI Agents", value: "4" }],
     href: "/kojie-tools/",
     linkType: "internal" as const,
@@ -581,7 +581,6 @@ const STATUS_COLORS: Record<string, string> = {
   installable: "#34d399",
   commercial: "#60a5fa",
   enterprise: "#a78bfa",
-  free: "#d4a843",
   proposed: "#f59e0b",
 };
 

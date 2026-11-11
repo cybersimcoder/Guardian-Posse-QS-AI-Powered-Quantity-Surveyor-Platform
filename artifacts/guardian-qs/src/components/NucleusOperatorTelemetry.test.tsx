@@ -22,6 +22,17 @@ const base = (o: object = {}) => ({
   refresh: vi.fn(), ...o,
 });
 describe("NucleusOperatorTelemetry", () => {
+  it("keeps compact cloud telemetry in normal flow, collapsed, without native unavailable badges", () => {
+    hook.mockReturnValue(base({ runtimeScope: "api-host", field: q({ data: { ...operatorSnapshot(), nodes: [] } }) }));
+    render(<NucleusOperatorTelemetry compact />);
+    const panel = screen.getByTestId("nucleus-operator-telemetry-compact");
+    expect(panel.className).not.toMatch(/sticky|fixed|top-0|z-20/);
+    expect(screen.getByTestId("nucleus-compact-details").hasAttribute("open")).toBe(false);
+    expect(screen.getByTestId("cloud-nucleus-scope").textContent).toContain("Native encoder, decoder and LSOA process checks run on the installed Hub");
+    expect(screen.queryByTestId("strip-nucleus-status")).toBeNull();
+    expect(screen.queryByTestId("metric-compression-factor")).toBeNull();
+    expect(screen.getByText(/account has no owner-bound Nucleus publishers/)).toBeTruthy();
+  });
   it("keeps a newly completed poll current between five-second clock ticks", () => {
     hook.mockReturnValue(base({ field: q({ data: { ...operatorSnapshot(), nodes: [] } }) }));
     const view = render(<NucleusOperatorTelemetry />);

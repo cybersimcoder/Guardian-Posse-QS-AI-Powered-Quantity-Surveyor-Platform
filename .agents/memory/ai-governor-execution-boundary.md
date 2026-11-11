@@ -74,3 +74,16 @@ separate, with explicit source configuration and no account joins or credential
 fallback. Do not expand unattended reads into remediation, policy activation,
 tool dispatch, installation or service changes. Preserve separately scoped
 native-action approvals without treating them as blanket automation approval.
+
+The user prioritizes engineering-math AI Governor enforcement and wants GP
+connections to exchange useful data only when correctly connected and protected.
+
+**Why:** The stated goal is to apply this protection to gpcybersecurity.com
+first and help others reproduce it, not to maximize data transmission by
+relaxing source, identity or admission checks.
+
+**How to apply:** Prefer policy-bound pre-action constraints over advisory-only
+reports. Keep arithmetic on supplied inputs distinct from source authenticity
+and approved engineering basis. Preserve existing qualified channels; a new
+data kind requires its own receiver-qualified, owner-scoped, hash-only contract
+and retained acknowledgement before activation.

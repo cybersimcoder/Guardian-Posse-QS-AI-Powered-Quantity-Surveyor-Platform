@@ -25,3 +25,14 @@ Unsupported-host and syntax checks do not enter the native-success branch.
 **How to apply:** Mock the OS lookup's actual return contract without supplying
 the optional home override. Run the same guarded inspection through both the
 maintained module and its self-contained delivery, keeping native effects mocked.
+
+ESM CLI entry detection must account for symlinked launch paths.
+
+**Why:** macOS aliases `/tmp` to `/private/tmp`. Node resolves the ESM module's
+URL to the real path but retains the invoked spelling in the argument vector.
+A textual URL comparison can silently skip the CLI and exit successfully
+without producing its diagnostic report.
+
+**How to apply:** Canonicalize the invoked filename before comparing it with
+the module URL. Test a real subprocess launched through a symlinked directory,
+not just imported functions, and assert both structured stdout and exit status.

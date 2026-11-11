@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { Router, type Request, type Response } from "express";
-import { clerkClient, getAuth } from "@clerk/express";
+import { clerkClient } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import { requirePiTelemetryOwner } from "./pi-telemetry.js";
 import { verifyPlatformToken } from "../middleware/security.js";
 import { projectPiComplianceIntelligence } from "../services/piComplianceIntelligenceProjection.js";

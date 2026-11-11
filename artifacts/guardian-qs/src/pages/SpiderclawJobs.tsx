@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
-import { getApiBase } from "@/lib/api";
-
-const API = getApiBase();
+import { spiderclawRequest } from "@/lib/spiderclaw-request";
+import { SpiderclawOperatorGuide } from "@/components/SpiderclawOperatorGuide";
+import { isOfflineHub } from "@/lib/hubUrl";
 
 interface Job {
   id: number; name: string; schedule_type: string; schedule_config: Record<string, number>;
@@ -30,6 +30,7 @@ function fmt(iso: string | null) {
 }
 
 export default function SpiderclawJobs() {
+  const local = isOfflineHub();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [runs, setRuns] = useState<{ [jobId: number]: JobRun[] }>({});
   const [expandedJob, setExpandedJob] = useState<number | null>(null);
@@ -46,11 +47,17 @@ export default function SpiderclawJobs() {
   const [error, setError] = useState<string | null>(null);
 
   const loadJobs = useCallback(async () => {
-    const r = await fetch(`${API}/api/spiderclaw/jobs`);
-    if (r.ok) setJobs(await r.json());
-  }, []);
+    if (!local) return;
+    try { setJobs(await spiderclawRequest<Job[]>("/jobs")); setError(null); }
+    catch (cause) { setJobs([]); setError((cause as Error).message); }
+  }, [local]);
 
   useEffect(() => { loadJobs(); }, [loadJobs]);
+  useEffect(() => {
+    if (!local || expandedJob === null) return;
+    const timer = setInterval(() => void loadRuns(expandedJob), 3_000);
+    return () => clearInterval(timer);
+  }, [expandedJob, local]);
 
   function buildConfig(): Record<string, number> {
     if (scheduleType === "interval_minutes") return { minutes };
@@ -62,7 +69,7 @@ export default function SpiderclawJobs() {
     if (!name.trim() || !prompt.trim()) return;
     setCreating(true); setError(null);
     try {
-      const r = await fetch(`${API}/api/spiderclaw/jobs`, {
+      await spiderclawRequest("/jobs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -71,8 +78,6 @@ export default function SpiderclawJobs() {
           prompt: prompt.trim(), model: model.trim() || null,
         }),
       });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error);
       setName(""); setPrompt(""); setModel("");
       loadJobs();
     } catch (e) { setError((e as Error).message); }
@@ -80,28 +85,30 @@ export default function SpiderclawJobs() {
   }
 
   async function toggleJob(id: number, enabled: boolean) {
-    await fetch(`${API}/api/spiderclaw/jobs/${id}`, {
+    try { await spiderclawRequest(`/jobs/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ enabled }),
-    });
-    loadJobs();
+    }); await loadJobs(); } catch (cause) { setError((cause as Error).message); }
   }
 
   async function deleteJob(id: number) {
-    await fetch(`${API}/api/spiderclaw/jobs/${id}`, { method: "DELETE" });
+    if (!window.confirm("Delete this local job and its run history? This cannot be undone.")) return;
+    try { await spiderclawRequest(`/jobs/${id}`, { method: "DELETE" });
     setRuns(prev => { const n = { ...prev }; delete n[id]; return n; });
-    loadJobs();
+    await loadJobs(); } catch (cause) { setError((cause as Error).message); }
   }
 
   async function runNow(id: number) {
-    await fetch(`${API}/api/spiderclaw/jobs/${id}/run-now`, { method: "POST" });
-    setTimeout(() => loadRuns(id), 3000);
+    try {
+      await spiderclawRequest(`/jobs/${id}/run-now`, { method: "POST" });
+      setExpandedJob(id); await loadRuns(id); await loadJobs();
+    } catch (cause) { setError((cause as Error).message); }
   }
 
   async function loadRuns(id: number) {
-    const r = await fetch(`${API}/api/spiderclaw/jobs/${id}/runs`);
-    if (r.ok) { const data = await r.json(); setRuns(prev => ({ ...prev, [id]: data })); }
+    try { const data = await spiderclawRequest<JobRun[]>(`/jobs/${id}/runs`); setRuns(prev => ({ ...prev, [id]: data })); }
+    catch (cause) { setError((cause as Error).message); }
   }
 
   async function toggleExpand(id: number) {
@@ -119,14 +126,16 @@ export default function SpiderclawJobs() {
       <div>
         <h1 className="text-2xl font-bold">Scheduled AI Jobs</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Invention #8 — Recurring AI tasks that run locally on a schedule. Results are hashed and stored — no cloud, no accounts.
+          Recurring AI analysis on the installed Hub. A verified local session is required. Stored result hashes are not signatures or automatic evidence acceptance.
         </p>
       </div>
+      <SpiderclawOperatorGuide area="jobs" />
+      {!local && <p role="status" className="rounded border border-amber-600/40 p-4">Cloud instructions only. Open this page on your installed Hub to create or execute jobs.</p>}
 
       {error && <div className="border border-red-500/40 bg-red-500/10 text-red-300 text-sm px-4 py-3 rounded">{error}</div>}
 
       {/* ── Create job ── */}
-      <section className="border border-border rounded p-5 space-y-4">
+      <section className="border border-border rounded p-5 space-y-4" hidden={!local}>
         <h2 className="text-base font-semibold">New Job</h2>
         <div className="grid sm:grid-cols-2 gap-3">
           <input className="bg-background border border-border rounded px-3 py-2 text-sm" placeholder="Job name" value={name} onChange={e => setName(e.target.value)} />
@@ -174,7 +183,7 @@ export default function SpiderclawJobs() {
         <textarea className="w-full bg-background border border-border rounded px-3 py-2 text-sm h-24 resize-none" placeholder="Prompt to run on schedule…" value={prompt} onChange={e => setPrompt(e.target.value)} />
 
         <button className="bg-primary text-primary-foreground text-sm px-5 py-2 rounded disabled:opacity-50" onClick={createJob} disabled={creating || !name.trim() || !prompt.trim()}>
-          {creating ? "Creating…" : "Create Job"}
+          {creating ? "Creating…" : "Create disabled job"}
         </button>
       </section>
 

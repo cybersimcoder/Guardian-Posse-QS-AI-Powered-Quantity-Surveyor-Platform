@@ -187,7 +187,7 @@ const componentReceiptInput = z.object({
 }).strict().superRefine((v,c)=>{ if(v.component!==v.claims.kind)c.addIssue({code:"custom",path:["claims","kind"],message:"component claim kind mismatch"}); });
 const relayInput = z.object({
   projectId:z.number().int().positive(), nodeId:bridgeNodeId, piNodeId:bridgeNodeId, relayId:z.string().uuid(),
-  observedAt:utc, nonce:z.string().min(16).max(256), operation:z.string(), parameters:z.record(z.unknown()).optional(),
+  observedAt:utc, nonce:z.string().min(16).max(256), operation:z.string(), parameters:z.record(z.string(), z.unknown()).optional(),
   ttlSeconds:z.number().int().min(30).max(900), signature:z.string().min(80).max(4096),
 }).strict();
 const digest = (value: string) => crypto.createHash("sha256").update(value).digest("hex");

@@ -2222,7 +2222,7 @@ router.post("/evidence/relay/push", requireAuth, requireAdmin, async (req: Reque
 
   const push = await pushEvidenceBundle({ bundleId, bundleHash, captureCount, postureScore, snapshot: health });
   return res.json({
-    ok: true,
+    ok: push.ok, retainedLocal: true,
     push,
     receipt: { id: "ERBP-CR", gp: "GP-#1464", tag: push.erbpTag },
     invention: "FAM-ERB · GP-#1463–#1464 · ERBS-CR/ERBP-CR Evidence Bundle Seal & Push",
@@ -2449,7 +2449,7 @@ router.post("/evidence/pack/relay", requireAuth, requireAdmin, async (req: Reque
 
   const tag = hmacHexER(sha256hexER(`epk:relay:${os.hostname()}`), JSON.stringify({ packId, relayPushId: push.pushId }));
   return res.json({
-    ok: true, relayPushed: push.ok, push,
+    ok: push.ok, retainedLocal: true, relayPushed: push.ok, push,
     receipt: { id: "EPKR-CR", gp: "GP-#1478", tag },
     invention: "FAM-EPK · GP-#1478 · EPKR-CR Relay-Delivered Pack Receipt",
   });

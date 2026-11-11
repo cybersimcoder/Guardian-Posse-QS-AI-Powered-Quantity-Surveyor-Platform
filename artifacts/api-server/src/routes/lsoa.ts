@@ -1,3 +1,5 @@
+import { LSOA_SESSION_UPGRADE_SQL, LSOA_CONNECTION_CHECK_SQL, isLsoaStorageFailure } from "../services/lsoaSessionSchema.js";
+
 /**
  * FAM-LSOA — Local Sovereign Operator Agent
  * GP-#2250–#2259 · GP-NP-134
@@ -173,6 +175,8 @@ const lsoaTableReady: Promise<void> = (async () => {
         created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         last_active           TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+
+      ${LSOA_SESSION_UPGRADE_SQL}
 
       CREATE TABLE IF NOT EXISTS lsoa_session_relay_credentials (
         session_id      TEXT PRIMARY KEY REFERENCES lsoa_sessions(session_id) ON DELETE CASCADE,
@@ -440,6 +444,26 @@ router.get(
 );
 
 // ── POST /api/lsoa/session ───────────────────────────────────────────────────
+// Read-only discovery: no registration, credentials, records or authority issued.
+router.get("/lsoa/connection-check", async (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    await lsoaTableReady;
+    await pool.query(LSOA_CONNECTION_CHECK_SQL);
+    res.json({
+      service: "guardian-posse-lsoa", apiBaseSuffix: "/api",
+      sessionStorageAvailable: true, registrationAuthorized: false,
+      deviceIdentityAttested: false, governanceAcceptance: "NOT_VERIFIED",
+    });
+  } catch {
+    res.status(503).json({
+      service: "guardian-posse-lsoa", sessionStorageAvailable: false,
+      code: "LSOA_STORAGE_UNAVAILABLE",
+      error: "LSOA storage is unavailable or outdated. Check Hub startup/schema logs; do not change a working port or recreate accounts.",
+    });
+  }
+});
+
 // Create or refresh an agent session. Returns the session_id.
 // The desktop agent should call this at startup and persist the session_id.
 
@@ -515,7 +539,13 @@ router.post(
       });
     } catch (err) {
       console.error("[LSOA] session error:", err);
-      res.status(500).json({ error: "session creation failed" });
+      const storage = isLsoaStorageFailure(err);
+      res.status(storage ? 503 : 500).json({
+        code: storage ? "LSOA_STORAGE_UNAVAILABLE" : "LSOA_SESSION_FAILED",
+        error: storage
+          ? "Hub LSOA storage is unavailable or outdated. Apply the supported Hub schema upgrade; do not change ports, recreate accounts or add Clerk keys."
+          : "LSOA session creation failed on the Hub. Check its server log.",
+      });
     }
   },
 );

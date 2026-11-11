@@ -180,7 +180,7 @@ export default function FdaPathwaySelector() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteMeta
         title="FDA Submission Pathway Selector — 510(k) / De Novo / PMA"
-        description="Free FDA medical device pathway selector. Determine 510(k), De Novo, PMA, or Class I Exempt route based on device class, predicate availability, and risk profile."
+        description="Licensed FDA medical device pathway selector. Determine 510(k), De Novo, PMA, or Class I Exempt route based on device class, predicate availability, and risk profile."
         path="/fda-pathway-selector"
       />
 

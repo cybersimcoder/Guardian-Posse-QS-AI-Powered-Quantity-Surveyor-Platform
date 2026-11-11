@@ -75,7 +75,7 @@ export default function ConcreteStrengthCalculator() {
     <>
       <SiteMeta
         title="Concrete Mix Design & Strength Calculator | Kojie.works"
-        description="Estimate 28-day compressive strength from water-cement ratio using ACI 211.1 and Abrams' law. Get approximate mix proportions per cubic yard. Free civil engineering tool."
+        description="Estimate 28-day compressive strength from water-cement ratio using ACI 211.1 and Abrams' law. Get approximate mix proportions per cubic yard. Licensed civil engineering tool."
         canonical={`${BASE_URL}/concrete-mix-design`}
       />
       <div className="min-h-screen bg-background text-foreground">

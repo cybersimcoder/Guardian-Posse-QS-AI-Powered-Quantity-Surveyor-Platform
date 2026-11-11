@@ -43,7 +43,7 @@ export default function LoadTestCalculator() {
     <>
       <SiteMeta
         title="Load Test Throughput Calculator — Little's Law RPS & Concurrency | Kojie.works"
-        description="Use Little's Law to convert between RPS (requests per second), concurrent users, and response time. Validate your load test targets. Free, no login."
+        description="Use Little's Law to convert between RPS (requests per second), concurrent users, and response time. Validate your load test targets. Part of the commercially licensed calculator bundle."
         canonical="/load-test-calculator"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

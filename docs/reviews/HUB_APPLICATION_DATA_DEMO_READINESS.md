@@ -45,7 +45,7 @@ route-by-route coverage certification.
 |---|---|---|
 | Guardian QS / Hub | `guardian-qs` | Explicit codec operations and telemetry views exist; universal application-data coverage is not established. |
 | Forward Plan Engine | `forward-plan-engine` | Participating workflows need individual ingress, handoff, storage and export qualification. |
-| GP PCM/RTOS | `atombeam-grid` | Product/evidence views are not proof that every application payload crosses a codec or native RTOS enforcement boundary. |
+| GP PCM/RTOS | `guardianposse-grid` | Product/evidence views are not proof that every application payload crosses a codec or native RTOS enforcement boundary. |
 | Guardian CRM | `guardian-crm` | Record custody, save/reload and exports require qualified data-path coverage; preserve existing records. |
 | Verified Legal AI | `verified-legal-ai` | Document and verifier workflows need exact-byte restoration and unchanged evidence/signature semantics. |
 | AI Governance Evidence | `ai-governance-evidence` | Evidence display does not establish that all source payloads were compressed or all controls executed. |

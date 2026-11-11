@@ -7,7 +7,7 @@ import ts from "typescript";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUTPUT = "artifacts/guardian-qs/src/data/governance-chain-catalogue.json";
 const APPS = [
-  ["guardian-qs", ""], ["atombeam-grid", "/guardianposse-grid"],
+  ["guardian-qs", ""], ["guardianposse-grid", "/guardianposse-grid"],
   ["guardian-crm", "/guardian-crm"], ["verified-legal-ai", "/verified-legal-ai"],
   ["ai-governance-evidence", "/ai-governance-evidence"], ["kojie-tools", "/kojie-tools"],
   ["kojie-talent-scout", "/talent-scout"], ["lsoa-desktop-agent", "/lsoa-desktop-agent"],
@@ -17,7 +17,7 @@ const CORE = new Set(["HubGovernance", "KojieHub", "GpRtosAiSovereignty",
   "VeriGateSovereignBridge", "SpiderclawAgentHub", "Pcm4SovereigntyStack",
   "NucleusKissSuite", "LsoaDashboard", "AIGoverner", "GovrndCouncilHub"]);
 const OMIT = new Set(["/governance-chains", "/verigate-admission"]);
-const APP_LABELS = { "guardian-qs": "Guardian QS", "atombeam-grid": "Guardian Posse PCM^RTOS",
+const APP_LABELS = { "guardian-qs": "Guardian QS", "guardianposse-grid": "Guardian Posse PCM^RTOS",
   "guardian-crm": "Guardian CRM", "verified-legal-ai": "Verified Legal AI",
   "ai-governance-evidence": "AI Governance Evidence", "kojie-tools": "Kojie Nuclear Tools",
   "kojie-talent-scout": "Talent Scout", "lsoa-desktop-agent": "Sovereign Desktop Agent",

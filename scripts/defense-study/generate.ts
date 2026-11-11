@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { buildDefenseStudyPlan, renderDefenseStudyCards } from "./testPlan";
 
 const root = resolve(import.meta.dirname, "../..");
-const modelPath = "artifacts/atombeam-grid/src/pages/defenseCaseModel.ts";
+const modelPath = "artifacts/guardianposse-grid/src/pages/defenseCaseModel.ts";
 const modelDigest = createHash("sha256").update(readFileSync(resolve(root, modelPath))).digest("hex");
 const plan = buildDefenseStudyPlan();
 mkdirSync(resolve(root, "docs/security"), { recursive: true });

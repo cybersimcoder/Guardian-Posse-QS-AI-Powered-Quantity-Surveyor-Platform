@@ -42,6 +42,19 @@ retained receiver acknowledgement and exact retry before claiming custody.
 Credential naming or token prefixes alone do not establish their intended role;
 use the operator's stated purpose and the verified receiver contract.
 
+Engineering-evidence qualification must distinguish a signed capability
+advertisement from demonstrated receipt custody. A successful legacy manifest
+read does not qualify a v2 engineering-evidence channel.
+
+**Why:** A receiver can advertise capabilities without having persisted a
+receipt or safely handled an exact retry. The user wants correct protection,
+not menu-level or self-reported qualification.
+
+**How to apply:** Preserve working legacy channels while checking current,
+tenant/relay/project-bound signed capabilities. Keep engineering sharing
+disabled until separately approved delivery, retained readback and an exact
+idempotent retry establish custody; do not change protocols to manufacture PASS.
+
 The authorized partner setup now specifies `sig=<hex>` for the legacy read
 signature header and requires the dedicated read secret exclusively.
 

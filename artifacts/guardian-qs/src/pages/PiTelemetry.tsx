@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { hubFetch } from "@/lib/hubToken";
+import { GridPiBridge } from "@/components/GridPiBridge";
 import { LocalHubFleetView } from "@/components/LocalHubFleetView";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import { HubEdgeActivity } from "@/components/HubEdgeActivity";
@@ -152,7 +153,10 @@ function requestError(resource: string, error: unknown) {
 // ── Main component ────────────────────────────────────────────────────────────
 export default function PiTelemetry() {
   const { authSource } = useAuth();
-  return authSource === "platform" ? <LocalHubFleetView title="Live Pi Health" /> : <CloudPiTelemetry />;
+  return <>
+    {authSource === "platform" ? <LocalHubFleetView title="Live Pi Health" /> : <CloudPiTelemetry />}
+    <GridPiBridge />
+  </>;
 }
 
 function CloudPiTelemetry() {
@@ -190,8 +194,10 @@ function CloudPiTelemetry() {
 
   const fetchNodes = useCallback(async () => {
     if (apiSessionStatus !== "ready") return;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15_000);
     try {
-      const r = await hubFetch(`${api}/api/telemetry/nodes`, { credentials: "include" }, userId);
+      const r = await hubFetch(`${api}/api/telemetry/nodes`, { credentials: "include", signal: controller.signal }, userId);
       if (!r.ok) throw new Error(`Telemetry nodes HTTP ${r.status}`);
       const d = await r.json();
       if (!Array.isArray(d.nodes)) throw new Error("Telemetry nodes response did not contain a nodes array");
@@ -202,7 +208,7 @@ function CloudPiTelemetry() {
     } catch (error) {
       setNodesError(requestError("Node status", error));
     }
-    finally { setLoadingNodes(false); }
+    finally { window.clearTimeout(timeout); setLoadingNodes(false); }
   }, [api, apiSessionStatus, userId]);
 
   const fetchPackets = useCallback(async () => {
@@ -566,7 +572,7 @@ function CloudPiTelemetry() {
             {/* Architecture diagram */}
             <div className="bg-[#0D1627]/60 border border-white/10 rounded-xl p-6">
               <h2 className="text-xs font-mono uppercase tracking-widest text-slate-400 mb-2">Configured Hub Telemetry Architecture</h2>
-              <p className="text-[11px] text-slate-500 mb-6">Nodes reach this view through operator-configured hub and relay addresses. This dashboard does not perform LAN auto-discovery or direct peer-to-peer transport.</p>
+              <p className="text-[11px] text-slate-500 mb-6">Nodes reach this view through operator-configured hub and relay addresses. This dashboard does not perform LAN auto-discovery or direct peer-to-peer transport. Pi 1 and Pi 2 are independent configured roles; colors and diagram lines do not establish enrollment, health or actual routing.</p>
               <div className="flex items-center justify-center gap-0 flex-wrap">
                 {/* Pi #1 */}
                 <div className="flex flex-col items-center gap-2 w-44">
@@ -574,19 +580,16 @@ function CloudPiTelemetry() {
                     <Cpu className="w-8 h-8 text-emerald-400" />
                   </div>
                   <div className="text-center">
-                    <div className="text-xs font-bold text-emerald-400">Pi #1</div>
-                    <div className="text-[10px] text-slate-400">Field Agent</div>
-                    <div className="text-[10px] text-slate-500 mt-1">Sensor data · CRTA sign</div>
+                    <div className="text-xs font-bold text-emerald-400">Sovereign Pi 1</div>
+                    <div className="text-[10px] text-slate-400">Defensive observation · Governance</div>
+                    <div className="text-[10px] text-slate-500 mt-1">Configured role · Reporting unconfirmed</div>
                   </div>
-                  <div className="text-[10px] text-slate-500 font-mono">:8420</div>
+                  <div className="text-[10px] text-slate-500 font-mono">Port not verified</div>
                 </div>
 
                 {/* Arrow */}
                 <div className="flex flex-col items-center gap-1 px-4">
-                  <div className="h-px w-20 bg-gradient-to-r from-emerald-400/60 to-sky-400/60 relative">
-                    <ChevronRight className="w-3 h-3 text-sky-400 absolute -right-1.5 -top-1.5" />
-                  </div>
-                  <div className="text-[9px] text-slate-600 font-mono">CRTA signed</div>
+                  <div className="text-[9px] text-slate-600 font-mono">Independent nodes</div>
                 </div>
 
                 {/* Pi #2 */}
@@ -595,11 +598,11 @@ function CloudPiTelemetry() {
                     <Radio className="w-8 h-8 text-sky-400" />
                   </div>
                   <div className="text-center">
-                    <div className="text-xs font-bold text-sky-400">Pi #2</div>
-                    <div className="text-[10px] text-slate-400">Relay Gateway</div>
-                    <div className="text-[10px] text-slate-500 mt-1">Verify · Forward · Cache</div>
+                    <div className="text-xs font-bold text-sky-400">Pen Testing Pi 2</div>
+                    <div className="text-[10px] text-slate-400">Separately authorized assessment</div>
+                    <div className="text-[10px] text-slate-500 mt-1">Configured role · Reporting unconfirmed</div>
                   </div>
-                  <div className="text-[10px] text-slate-500 font-mono">:8421</div>
+                  <div className="text-[10px] text-slate-500 font-mono">Port not verified</div>
                 </div>
 
                 {/* Arrow */}
@@ -607,7 +610,7 @@ function CloudPiTelemetry() {
                   <div className="h-px w-14 bg-gradient-to-r from-sky-400/60 to-violet-400/60 relative">
                     <ChevronRight className="w-3 h-3 text-violet-300 absolute -right-1.5 -top-1.5" />
                   </div>
-                  <div className="text-[9px] text-slate-600 font-mono">LAN relay</div>
+                  <div className="text-[9px] text-slate-600 font-mono">Route unverified</div>
                 </div>
 
                 {/* Mac Mini Edge */}
@@ -670,7 +673,15 @@ function CloudPiTelemetry() {
             {/* Node cards */}
             <div>
               <h2 className="text-xs font-mono uppercase tracking-widest text-slate-400 mb-3">Node Status</h2>
-              {loadingNodes ? (
+              {!isLoaded || apiSessionStatus === "loading" ? (
+                <p className="text-xs text-amber-300" role="status" data-testid="telemetry-nodes-session-loading">
+                  Waiting for a verified telemetry session. Pi reporting is unconfirmed.
+                </p>
+              ) : !isSignedIn || apiSessionStatus !== "ready" ? (
+                <p className="text-xs text-amber-300" role="status" data-testid="telemetry-nodes-session-unavailable">
+                  No verified telemetry session is available. Node records have not been checked; this does not mean Pi 1 is missing or offline.
+                </p>
+              ) : loadingNodes ? (
                 <div className="text-xs text-slate-500 flex items-center gap-2">
                   <RefreshCw className="w-3 h-3 animate-spin" /> Loading nodes…
                 </div>

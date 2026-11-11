@@ -23,7 +23,8 @@
 
 import React from "react";
 import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
-import { render, screen, cleanup, within } from "@testing-library/react";
+import { render, screen, cleanup, within, fireEvent } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // ── jsdom stubs ────────────────────────────────────────────────────────────────
 
@@ -76,6 +77,7 @@ vi.mock("framer-motion", () => {
     useTransform: () => ({ get: () => 0 }),
     useScroll: () => ({ scrollY: { get: () => 0 } }),
     useInView: () => false,
+    useReducedMotion: () => true,
   };
 });
 
@@ -131,7 +133,12 @@ vi.mock("@workspace/admin-emails", () => ({
 // ── Subject under test ────────────────────────────────────────────────────────
 // Import Hub AFTER all vi.mock() calls so mocks are in place before the
 // module is evaluated.
-import Hub from "../hub";
+import HubPage from "../hub";
+
+function Hub() {
+  const [client] = React.useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+  return <QueryClientProvider client={client}><HubPage /></QueryClientProvider>;
+}
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -165,47 +172,97 @@ describe("Hub homepage — smoke", () => {
         "[data-plugin-runtime-error-modal], [aria-label*='error' i], .vite-error-overlay",
       );
       expect(errorOverlay).toBeNull();
+      expect(screen.queryByTestId("landing-telemetry")).toBeNull();
     },
     25_000,
   );
 
-  it("takes the Nuclear Calculators CTA to the full Kojie Tools calculator library", () => {
+  it("keeps the default landing on the two pillars with working links", () => {
     render(<Hub />);
-
-    expect(screen.getByRole("link", { name: "Nuclear Calculators" }).getAttribute("href"))
-      .toBe("/kojie-tools/");
+    expect(screen.getByTestId("link-ai-governance-evidence").getAttribute("href")).toBe("/ai-governance-evidence/");
+    expect(screen.getByTestId("link-customer-workspaces").getAttribute("href")).toBe("/sovereign-wl-composer/launch");
+    expect(screen.getByTestId("link-cyber-doc-upload").getAttribute("href")).toBe("/cyber-doc-upload");
+    expect(screen.getByTestId("home-full-library")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "MARSSIM" }).getAttribute("href")).toBe("/kojie-tools/marssim-software");
+    expect(screen.getByRole("link", { name: "Talent Scout" }).getAttribute("href")).toBe("/talent-scout/");
+    expect(screen.getByRole("link", { name: "Guardian CRM" }).getAttribute("href")).toBe("/guardian-crm/");
+    expect(screen.getByRole("link", { name: "Calculator bundle" }).getAttribute("href")).toBe("/kojie-tools/");
   });
 
-  it("links the renamed platform buttons and the five additional destinations", () => {
+  it("launches the real AI Governor rather than the retired compliance URL", () => {
     render(<Hub />);
-    const destinations = {
-      "GP Governance": "/guardianposse-grid/",
-      "Edge Control Center": "/sovereign-hub",
-      "AI Governance Evidence": "/ai-governance-evidence/",
-      "GP CRM": "/guardian-crm/",
-      "GP White Label": "/sovereign-wl-composer/",
-      "Desktop Agent": "/lsoa-desktop-agent/",
-      "Forward Plans": "/forward-plan-engine/",
-    };
-    for (const [label, href] of Object.entries(destinations)) {
-      expect(screen.getByRole("link", { name: label }).getAttribute("href")).toBe(href);
-    }
+    fireEvent.click(screen.getByTestId("button-open-ai-governer"));
+    const dialog = screen.getByRole("dialog", { name: "Launch AI Governer" });
+    const link = within(dialog).getByRole("link", { name: /Sign In to Launch AI Governer/i });
+    expect(link.getAttribute("href")).toContain("/ai-governance-evidence/ai-governor");
+    expect(link.getAttribute("href")).not.toBe("/zeroclaw-compliance");
   });
 
-  it("shows both partnership marks flanking the AI Governer shield", () => {
+  it("lets the operator collapse and reopen visible platform navigation", () => {
+    render(<Hub />);
+    fireEvent.click(screen.getByTestId("button-toggle-library"));
+    expect(screen.queryByTestId("home-full-library")).toBeNull();
+    fireEvent.click(screen.getByTestId("button-toggle-library"));
+    expect(screen.getByTestId("home-full-library")).toBeTruthy();
+  });
+
+  it("keeps Guardian Posse primary with the approved BFS secondary mark", () => {
     render(<Hub />);
 
     const alliance = screen.getByTestId("landing-brand-alliance");
     const allianceQueries = within(alliance);
+    expect(allianceQueries.getByText("Guardian Posse™")).toBeTruthy();
+    expect(alliance.textContent).not.toContain("Guardian QS workspace");
     expect(alliance.getAttribute("aria-label")).toContain("Brown Federal Services");
     expect(allianceQueries.getByAltText("Guardian Posse").getAttribute("src")).toMatch(/guardian-posse-logo\.png$/);
-    expect(allianceQueries.getByAltText("Brown Federal Services").getAttribute("src")).toMatch(/brown-federal-services-logo\.png$/);
-    expect(allianceQueries.getByText("AI Governer™ Certified")).toBeTruthy();
+    const bfsLogo = allianceQueries.getByAltText("Brown Federal Services");
+    const gpLogo = allianceQueries.getByAltText("Guardian Posse");
+    expect(bfsLogo.getAttribute("src")).toMatch(/brown-federal-services-logo-transparent\.png$/);
+    expect(bfsLogo.className).toBe(gpLogo.className);
+    expect(bfsLogo.className).not.toContain("bg-black");
+    expect(allianceQueries.getByTestId("landing-bfs-secondary").contains(
+      allianceQueries.getByAltText("Brown Federal Services"),
+    )).toBe(true);
+    expect(allianceQueries.queryByText("AI Governer™ Certified")).toBeNull();
   });
 
-  it("links the VeriGate product to its registered artifact route", () => {
+  it("does not render the four removed landing hero actions", () => {
     render(<Hub />);
+    for (const id of ["hero-ai-governance-evidence", "hero-catalogue", "hero-open-hub", "hero-add-a-pi"]) {
+      expect(screen.queryByTestId(id)).toBeNull();
+    }
+    expect(screen.getByTestId("link-ai-governance-evidence").getAttribute("href")).toBe("/ai-governance-evidence/");
+    expect(screen.getByTestId("link-product-catalogue").getAttribute("href")).toBe("/products");
+  });
 
+  it("links the landing hero Contact us action to the existing Calendly booking page", () => {
+    render(<Hub />);
+    const link = screen.getByTestId("hero-contact-us");
+    expect(link.textContent).toBe("Contact us ");
+    expect(link.getAttribute("href")).toBe("https://calendly.com/guardianposse/30min");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("keeps the readable governance banner outside the faded background layer", () => {
+    render(<Hub />);
+    const banner = screen.getByRole("figure", { name: "Illustrative PCM governance: policy, decision, receipt" });
+    expect(screen.getByTestId("landing-hero").contains(banner)).toBe(true);
+    expect(screen.getByTestId("landing-pcm-layer").contains(banner)).toBe(false);
+    expect(banner.className).not.toContain("hidden");
+  });
+
+  it("makes the project-first headline and real project action primary", () => {
+    render(<Hub />);
+    const hero = screen.getByTestId("landing-hero");
+    expect(within(hero).getByRole("heading", { level: 1 }).textContent)
+      .toBe("Start a project. Bring your data. Keep control.");
+    expect(screen.getByTestId("hero-start-project").getAttribute("href")).toBe("/dashboard?start=project");
+    expect(screen.getByTestId("hero-radiological-demo").getAttribute("href")).toBe("/demo-station");
+  });
+
+  it("links the VeriGate product to its registered artifact route when the library is open", () => {
+    render(<Hub />);
     expect(screen.getByTestId("hub-product-guardian-posse-verigate").getAttribute("href"))
       .toBe("/guardianposse-grid/verigate");
   });

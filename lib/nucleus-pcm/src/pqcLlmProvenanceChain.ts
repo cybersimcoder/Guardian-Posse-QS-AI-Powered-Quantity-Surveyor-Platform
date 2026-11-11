@@ -82,7 +82,7 @@ import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 
 export const PLPC_ALG = "ML-DSA-65" as const;
 
-/** Generates a fresh ML-DSA-65 keypair. Thin re-export so callers (e.g. the atombeam-grid
+/** Generates a fresh ML-DSA-65 keypair. Thin re-export so callers (e.g. the guardianposse-grid
  * testbed) don't need their own direct dependency on @noble/post-quantum. */
 export function generatePlpcKeypair(): { secretKey: Uint8Array; publicKey: Uint8Array } {
   return ml_dsa65.keygen();

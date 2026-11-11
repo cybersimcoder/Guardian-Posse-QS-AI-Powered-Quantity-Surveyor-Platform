@@ -2,13 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Canonical-host redirect: consolidate kojieai.com / kojak.works / guardianposse.com -> kojie.works.
-         Runs before anything else so SEO signals and user requests all land on the primary domain. -->
+    <!-- Redirect legacy Kojie aliases to kojie.works, preserving deep links.
+         guardianposse.com intentionally stays visible; the SEO canonical below is separate. -->
     <script>
       (function () {
         try {
           var h = location.hostname.replace(/^www\./, "");
-          var aliases = ["kojieai.com", "kojak.works", "guardianposse.com"];
+          var aliases = ["kojieai.com", "kojak.works"];
           if (aliases.indexOf(h) !== -1) {
             location.replace("https://kojie.works" + location.pathname + location.search + location.hash);
           }

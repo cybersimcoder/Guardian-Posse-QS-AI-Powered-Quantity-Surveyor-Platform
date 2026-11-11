@@ -270,6 +270,11 @@ phase2_deps() {
     ok "Node.js $(node --version) installed"
   fi
 
+  if [ -n "$STANDALONE_EXTRACTED_ROOT" ]; then
+    step "Phase 2 — Installing Pi 1 hosted harness build prerequisites"
+    apt-get install -y build-essential
+  fi
+
   step "Phase 2 — Installing nginx"
   if command -v nginx > /dev/null 2>&1; then
     ok "nginx already present: $(nginx -v 2>&1)"
@@ -690,22 +695,25 @@ phase8_isabelle() {
   HARNESS="$(helper_path install-isabelle-harness.sh)"
 
   if [ ! -f "$HARNESS" ]; then
-    warn "Isabelle harness script not found at $HARNESS — skipping"
+    if [ "$WITH_ISABELLE" = "true" ]; then
+      warn "Required Isabelle harness missing; installation is not accepted."
+      exit 1
+    fi
+    warn "Optional Isabelle harness unavailable; proof readiness remains unverified."
     return
   fi
 
   if [ "$WITH_ISABELLE" = "true" ]; then
     step "Phase 8 — Isabelle full-chain formal verification (--with-isabelle)"
-    echo "  This downloads Isabelle2024 (~800 MB) and runs all 6 proof gates."
-    echo "  First run takes 5–10 min for session heap build."
+    echo "  Requires pre-staged native Isabelle2024, complete proof source and cached dependencies."
     bash "$HARNESS" --no-jdk || {
-      warn "Isabelle harness reported failures — check /tmp/isabelle-*.log"
-      warn "Re-run at any time: bash $HARNESS --no-jdk"
+      warn "Required Isabelle kernel/SMT verification failed; installation is not accepted."
+      exit 1
     }
   else
     step "Phase 8 — Isabelle source-audit + SMT verification (lightweight)"
     echo "  Running CRTA source audit + SMT Z3 check without downloading Isabelle."
-    echo "  Pass --with-isabelle for full Isabelle2024 proof session (6 gates)."
+    echo "  Pass --with-isabelle for required four-session Isabelle2024 kernel plus SMT evaluation."
     bash "$HARNESS" --skip-proofs || {
       warn "Source-audit check failed — check /tmp/gp-proofs.log"
     }

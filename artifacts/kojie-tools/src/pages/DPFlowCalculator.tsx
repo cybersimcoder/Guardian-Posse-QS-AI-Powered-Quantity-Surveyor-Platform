@@ -105,7 +105,7 @@ export default function DPFlowCalculator() {
     <>
       <SiteMeta
         title="DP Flow Calculator — Differential Pressure to Flow Rate | Orifice Plate"
-        description="Free differential pressure flow calculator for orifice plates and DP transmitters. Convert ΔP to flow (GPM, m³/h) or 4–20mA signal to flow rate. Covers water, steam, air, natural gas. ISO 5167. Used at ORNL and ANO process instrumentation."
+        description="Licensed differential pressure flow calculator for orifice plates and DP transmitters. Convert ΔP to flow (GPM, m³/h) or 4–20mA signal to flow rate. Covers water, steam, air, natural gas. ISO 5167. Used at ORNL and ANO process instrumentation."
         url={`https://kojie.works${BASE_URL}/dp-flow-calculator`}
         jsonLd={{
           "@context": "https://schema.org",
@@ -120,7 +120,7 @@ export default function DPFlowCalculator() {
 
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-8">
         <div>
-          <p className="text-xs font-mono tracking-widest text-primary/70 uppercase mb-1">FREE TOOL · NO LOGIN REQUIRED</p>
+          <p className="text-xs font-mono tracking-widest text-primary/70 uppercase mb-1">LICENSED CALCULATOR BUNDLE</p>
           <h1 className="text-4xl font-display font-black text-foreground tracking-tight">DP Flow Calculator</h1>
           <p className="text-lg font-display text-primary mt-1">Differential Pressure → Flow Rate · ISO 5167</p>
           <p className="text-muted-foreground mt-3 leading-relaxed">

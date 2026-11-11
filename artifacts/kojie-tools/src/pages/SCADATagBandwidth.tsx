@@ -78,7 +78,7 @@ export default function SCADATagBandwidth() {
     <>
       <SiteMeta
         title="SCADA Tag Bandwidth Calculator — OPC-UA, Modbus TCP, DNP3, EtherNet/IP"
-        description="Calculate SCADA network bandwidth from tag count, update rate, and protocol overhead. Supports OPC-UA, Modbus TCP, DNP3, EtherNet/IP, and S7. Free SCADA network planning tool."
+        description="Calculate SCADA network bandwidth from tag count, update rate, and protocol overhead. Supports OPC-UA, Modbus TCP, DNP3, EtherNet/IP, and S7. Licensed SCADA network planning tool."
         keywords="SCADA bandwidth calculator, OPC-UA bandwidth, Modbus TCP bandwidth, tag update rate, SCADA network design, industrial Ethernet"
         canonical={canonical}
         jsonLd={{ "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "SCADA Tag Bandwidth Calculator", "applicationCategory": "Engineering", "url": canonical, "isAccessibleForFree": true }}
@@ -91,7 +91,7 @@ export default function SCADATagBandwidth() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">SCADA Tag Bandwidth Calculator</h1>
-              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Licensed Bundle</span>
             </div>
             <p className="text-muted-foreground text-sm">Estimates SCADA network bandwidth from tag count, update rate, bytes per tag, and protocol overhead for OPC-UA, Modbus TCP, DNP3, EtherNet/IP, and S7. Used to size OT network links and verify update rate feasibility.</p>
           </div>

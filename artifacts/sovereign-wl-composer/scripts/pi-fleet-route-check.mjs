@@ -105,13 +105,12 @@ assert(
   fleetIdentitySubject(signedToken({ source: 'clerk', clerkUserId: 'owner@example.test' })) === null,
   'email claims must not be treated as stable owner subjects',
 );
-const securitySource = readFileSync(join(artifactRoot, 'src', 'pages', 'security.tsx'), 'utf8');
+const navigationSource = readFileSync(join(artifactRoot, 'src', 'lib', 'production-navigation.ts'), 'utf8');
 assert(
-  securitySource.includes('SpiderClaw evidence collection') &&
-  securitySource.includes('PCM cybersecurity governance') &&
-  securitySource.includes('not certifications') &&
-  securitySource.includes('does not install SpiderClaw'),
-  'security integrations must disclose their evidence limits',
+  !existsSync(join(artifactRoot, 'src', 'pages', 'security.tsx')) &&
+  navigationSource.includes("{ path: '/security', destination: '/pi-fleet' }") &&
+  appSource.includes('RETIRED_COMPOSER_ROUTES.map'),
+  'the static security page must stay retired while its bookmark opens governed operations',
 );
 
 console.log('Pi Fleet route check passed.');

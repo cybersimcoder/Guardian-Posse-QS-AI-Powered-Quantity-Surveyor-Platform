@@ -93,7 +93,7 @@ export default function CompressorCalculator() {
     <>
       <SiteMeta
         title="Compressor Power Calculator — Adiabatic / Centrifugal Gas | Kojie.works"
-        description="Calculate gas compressor BHP, shaft power, stage count, and discharge temperature using adiabatic compression equations. Supports natural gas, CO₂, air, nitrogen, propane. Free O&G tool."
+        description="Calculate gas compressor BHP, shaft power, stage count, and discharge temperature using adiabatic compression equations. Supports natural gas, CO₂, air, nitrogen, propane. Licensed O&G tool."
         canonical={`${BASE_URL}/compressor-calculator`}
       />
       <div className="min-h-screen bg-background text-foreground">

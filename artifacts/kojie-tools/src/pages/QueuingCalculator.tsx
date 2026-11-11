@@ -102,7 +102,7 @@ export default function QueuingCalculator() {
     <>
       <SiteMeta
         title="Queuing Theory Calculator — M/M/1 and M/M/c — Wait Time, Queue Length"
-        description="Calculate average queue length (Lq), wait time (Wq), server utilization, and probability of waiting for M/M/1 and M/M/c queuing systems. Free Erlang calculator."
+        description="Calculate average queue length (Lq), wait time (Wq), server utilization, and probability of waiting for M/M/1 and M/M/c queuing systems. Licensed Erlang calculator."
         keywords="queuing theory calculator, M/M/1 calculator, M/M/c Erlang C, average wait time, queue length, Little's Law"
         canonical={canonical}
         jsonLd={{
@@ -120,7 +120,7 @@ export default function QueuingCalculator() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">Queuing Theory Calculator</h1>
-              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Licensed Bundle</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               M/M/1 and M/M/c (Erlang C) queuing models — average queue length, wait time, server utilization, and probability of delay. Used in manufacturing workstation design, call centers, service counters, and network analysis.

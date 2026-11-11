@@ -22,6 +22,6 @@ DIR="$TMP/spiderclaw-install-kit-1.0.0"
 bash "$DIR/install-spiderclaw.sh" --root "$TMP/runtime" --skip-start --dry-run
 [ ! -e "$TMP/runtime" ] || { echo "FAIL downloadable dry-run mutated target"; exit 1; }
 
-cmp "$KIT" "$ROOT/artifacts/atombeam-grid/public/downloads/spiderclaw/spiderclaw-install-kit-1.0.0.kit"
-cmp "$KIT_SHA" "$ROOT/artifacts/atombeam-grid/public/downloads/spiderclaw/spiderclaw-install-kit-1.0.0.kit.sha256"
+cmp "$KIT" "$ROOT/artifacts/guardianposse-grid/public/downloads/spiderclaw/spiderclaw-install-kit-1.0.0.kit"
+cmp "$KIT_SHA" "$ROOT/artifacts/guardianposse-grid/public/downloads/spiderclaw/spiderclaw-install-kit-1.0.0.kit.sha256"
 echo "PASS SpiderClaw downloadable install kit"

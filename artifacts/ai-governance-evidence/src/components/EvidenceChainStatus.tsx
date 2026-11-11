@@ -274,20 +274,16 @@ export default function EvidenceChainStatus({
           </div>
           <div className="flex gap-2">
             <a
-              href="https://veri-gate.replit.app/verify"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/guardianposse-grid/formal"
               className="inline-flex items-center gap-1 rounded border border-cyan-500/25 px-2.5 py-1.5 text-[10px] font-semibold text-cyan-300 hover:bg-cyan-500/10"
             >
-              Verify anchors <ExternalLink className="h-3 w-3" />
+              Formal evidence <ExternalLink className="h-3 w-3" />
             </a>
             <a
-              href="https://veri-gate.replit.app/process"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/guardianposse-grid/receipts"
               className="inline-flex items-center gap-1 rounded border border-border px-2.5 py-1.5 text-[10px] text-muted-foreground hover:text-foreground"
             >
-              Review process <ExternalLink className="h-3 w-3" />
+              Receipt ledger <ExternalLink className="h-3 w-3" />
             </a>
           </div>
         </div>

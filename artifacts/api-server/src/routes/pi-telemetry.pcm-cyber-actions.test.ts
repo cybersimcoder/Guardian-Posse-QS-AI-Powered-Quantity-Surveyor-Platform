@@ -3,7 +3,15 @@ import http from "node:http";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { query } = vi.hoisted(() => ({ query: vi.fn() }));
-vi.mock("@workspace/db", () => ({ pool: { query } }));
+vi.mock("@workspace/db", () => ({ pool: {
+  query,
+  connect: async () => ({
+    query: async (sql: string, ...args: unknown[]) =>
+      /^(BEGIN|COMMIT|ROLLBACK|SET LOCAL|SELECT pg_advisory_xact_lock)/.test(sql)
+        ? { rows: [] } : query(sql, ...args),
+    release: () => {},
+  }),
+} }));
 vi.mock("@clerk/express", () => ({
   getAuth: vi.fn((req: any) => ({ userId: req?.clerkUserId ?? null })),
   clerkClient: { users: { getUser: vi.fn() } },

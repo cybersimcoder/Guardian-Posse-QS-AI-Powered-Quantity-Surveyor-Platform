@@ -4,10 +4,11 @@ import { build as esbuild } from "esbuild";
 import { rm, readFile, writeFile, mkdir } from "fs/promises";
 import { generateVerifierAssets } from "./scripts/gen-verifier-assets.js";
 import { generateVerifierSignature } from "./scripts/gen-verifier-signature.js";
-import { computeApiBuildInputDigest } from "./scripts/api-build-input-digest.js";
+import { assertApiBuildInputsUnchanged, computeApiBuildInputDigest } from "./scripts/api-build-input-digest.js";
 import { createEnrollmentKit } from "./src/routes/pi-enrollment-kit-assets.js";
 import { execFileSync } from "node:child_process";
 import { assertRuntimeImportContract } from "./scripts/runtime-import-contract.mjs";
+import { buildPi1Governance } from "./scripts/build-pi1-governance.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -88,6 +89,7 @@ async function buildAll() {
 
   // Validate and stage the fixed Pi enrollment sources before bundling. Runtime
   // only reads these dist assets; it never falls back to the repository tree.
+  const inputDigest = computeApiBuildInputDigest(workspaceRoot);
   const piSourceDir = path.join(workspaceRoot, "scripts", "pi-telemetry");
   const piAgent = await readFile(path.join(piSourceDir, "pi-fleet-agent.mjs"), "utf-8");
   const piInstaller = await readFile(path.join(piSourceDir, "install-pi-fleet-agent.sh"), "utf-8");
@@ -164,7 +166,8 @@ async function buildAll() {
     path.join(distDir, "edge-hosted-presence.cjs"),
     await readFile(path.join(__dirname, "src/assets/edge-hosted-presence.cjs")),
   );
-  const inputDigest = computeApiBuildInputDigest(workspaceRoot);
+  await buildPi1Governance(workspaceRoot, path.join(distDir, "pi1-governance"));
+  assertApiBuildInputsUnchanged(workspaceRoot, inputDigest);
   await writeFile(path.join(distDir, "build-inputs.sha256"), `${inputDigest}\n`);
   console.log(`recorded API build-input fingerprint ${inputDigest.slice(0, 16)}…`);
 }

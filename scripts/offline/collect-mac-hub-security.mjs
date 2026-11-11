@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 // Fixed, read-only native tools. No arbitrary command, sudo, scan or remediation.
 export function collectSecurity({ platform = process.platform, uid = process.getuid?.(),
-  run = spawnSync, now = Date.now() } = {}) {
+  run = spawnSync, now = Date.now(), includeHardwareObservations = false } = {}) {
   const checks = {};
   const command = (bin, args) => {
     if (platform !== "darwin" || !Number.isInteger(uid)) return null;
@@ -25,7 +25,8 @@ export function collectSecurity({ platform = process.platform, uid = process.get
   observe("applicationFirewall", command("/usr/libexec/ApplicationFirewall/socketfilterfw", ["--getglobalstate"]),
     /Firewall is enabled.*State = [12]/, /Firewall is disabled.*State = 0/);
   observe("firewallStealth", command("/usr/libexec/ApplicationFirewall/socketfilterfw", ["--getstealthmode"]),
-    /Stealth mode enabled/, /Stealth mode disabled/);
+    /^(?:Stealth mode enabled|Firewall stealth mode is on)\.?\s*$/m,
+    /^(?:Stealth mode disabled|Firewall stealth mode is off)\.?\s*$/m);
   observe("systemIntegrityProtection", command("/usr/bin/csrutil", ["status"]),
     /^System Integrity Protection status: enabled\.\s*$/m,
     /^System Integrity Protection status: disabled\.\s*$/m);
@@ -60,15 +61,42 @@ export function collectSecurity({ platform = process.platform, uid = process.get
     ? assertionOwned("PreventUserIdleSystemSleep") ? "PASS" : "FAIL" : "UNKNOWN";
   checks.hubOwnedAcSleepAssertion = jobPid && processes && assertions && checks.acPower === "PASS"
     ? assertionOwned("PreventSystemSleep") ? "PASS" : "FAIL" : "UNKNOWN";
+  const hardwareRoot = {
+    collection: "NOT_REQUESTED", reportedModel: null, reportedFamily: "UNKNOWN",
+    secureBootPolicy: "UNVERIFIED", hardwareBackedSigningKey: "UNVERIFIED",
+    ownerBoundIdentity: "UNVERIFIED", attestation: "NOT_PROVIDED",
+    acceptance: "NOT_READY", scope: "unattested-local-observation-not-hardware-identity",
+  };
+  if (includeHardwareObservations === true) {
+    hardwareRoot.collection = platform === "darwin" ? "REQUESTED" : "UNSUPPORTED_HOST";
+    const model = command("/usr/sbin/sysctl", ["-n", "hw.model"])?.trim();
+    // Retain only conventional model identifiers, never serials, UUIDs or raw profiler JSON.
+    if (/^(?:Mac(?:Book(?:Air|Pro)?|mini|Pro|Studio)?|iMac(?:Pro)?|VirtualMac)\d{1,3},\d{1,3}$/.test(model ?? "")) {
+      hardwareRoot.reportedModel = model;
+    }
+    const arm = command("/usr/sbin/sysctl", ["-n", "hw.optional.arm64"])?.trim();
+    if (arm === "1") hardwareRoot.reportedFamily = "APPLE_SILICON_REPORTED";
+    else if (arm === "0") {
+      try {
+        const profile = JSON.parse(command("/usr/sbin/system_profiler", ["SPiBridgeDataType", "-json"]) ?? "null");
+        if (Array.isArray(profile?.SPiBridgeDataType) &&
+          profile.SPiBridgeDataType.some(item => item?.ibridge_model_name === "Apple T2 Security Chip")) {
+          hardwareRoot.reportedFamily = "INTEL_T2_REPORTED";
+        }
+      } catch { /* Missing, malformed or inaccessible profiler data stays unknown. */ }
+    }
+  }
   const baselinePassed = platform === "darwin" && Object.values(checks).every((v) => v === "PASS");
   return { schema: "gp.mac-hub.native-security-observation.v1",
     capturedAt: new Date(now).toISOString(), source: platform === "darwin" ? "native-read-only-tools" : "unsupported-host",
-    checks, baselinePassed, authority: "OBSERVATION_ONLY", signature: "NOT_PROVIDED",
+    checks, baselinePassed, baselineScope: "configuration-and-power-observations-only",
+    hardwareRoot, authority: "OBSERVATION_ONLY", signature: "NOT_PROVIDED",
     productionReady: false, missionStartReady: false,
     limitations: ["No scans or corrective changes executed.",
       "Caffeinate cannot prevent shutdown, manual sleep, lid sleep, thermal protection or power loss.",
       "The existing LaunchAgent starts after user sign-in; FileVault unlock/boot acceptance is separate.",
-      "Configuration observations do not prove effective attack containment or compliance."] };
+      "Configuration observations do not prove effective attack containment or compliance.",
+      "Reported model/family, SIP, Gatekeeper and FileVault do not attest secure boot or hardware-backed signing-key custody."] };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -76,11 +104,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const args = {};
     for (let i = 2; i < process.argv.length; i += 2) {
       const k = process.argv[i], v = process.argv[i + 1];
-      if (!["--output", "--service-uid"].includes(k) || !v || args[k]) throw new Error();
+      if (!["--output", "--service-uid", "--include-hardware-observations"].includes(k) || !v || args[k]) throw new Error();
       args[k] = v;
     }
     if (args["--service-uid"] && !/^\d{1,10}$/.test(args["--service-uid"])) throw new Error();
-    const report = collectSecurity(args["--service-uid"] ? { uid: Number(args["--service-uid"]) } : {});
+    if (args["--include-hardware-observations"] &&
+      !["true", "false"].includes(args["--include-hardware-observations"])) throw new Error();
+    const report = collectSecurity({
+      ...(args["--service-uid"] ? { uid: Number(args["--service-uid"]) } : {}),
+      includeHardwareObservations: args["--include-hardware-observations"] === "true",
+    });
     const text = `${JSON.stringify(report, null, 2)}\n`;
     if (args["--output"]) fs.writeFileSync(args["--output"], text, { flag: "wx", mode: 0o600 });
     process.stdout.write(text);

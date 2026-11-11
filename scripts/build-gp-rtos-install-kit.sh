@@ -13,7 +13,7 @@ MEDIA_KEY_ID="$MEDIA.key-id"
 TRUST_KEY="$ROOT/releases/trust/gp-rtos/gp-rtos-release-signing-key.pub.pem"
 INSTALLER="$ROOT/scripts/offline/install-gp-rtos-proof-package.sh"
 RELEASE_OUT="$ROOT/releases/install-kits"
-PUBLIC_OUT="$ROOT/artifacts/atombeam-grid/public/downloads/gp-rtos"
+PUBLIC_OUT="$ROOT/artifacts/guardianposse-grid/public/downloads/gp-rtos"
 KIT_NAME="gp-rtos-posix-proof-install-kit-$VERSION"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT

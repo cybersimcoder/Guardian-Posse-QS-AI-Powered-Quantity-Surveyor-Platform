@@ -468,8 +468,8 @@ pnpm --filter db push-force
 # regenerates verifier assets and refreshes their signature when a signing key
 # is available.
 pnpm --filter @workspace/api-server run build
-pnpm --filter @workspace/atombeam-grid run gen:oscal
-pnpm --filter @workspace/atombeam-grid run gen:whitepaper-pdf
+pnpm --filter @workspace/guardianposse-grid run gen:oscal
+pnpm --filter @workspace/guardianposse-grid run gen:whitepaper-pdf
 
 # Drift guards — catch stale generated files and manifest mismatches (#148, #932)
 bash scripts/test-oscal-full-doc-drift.sh

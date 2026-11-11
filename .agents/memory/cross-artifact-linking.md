@@ -5,6 +5,23 @@ description: How to link from one web artifact to a sibling artifact without bre
 
 # Linking between sibling web artifacts
 
+Navigation regressions must validate cross-app destinations against the owning
+app's actual route declarations, not just assert that an expected URL string
+appears in the source.
+
+**Why:** A previous navigation contract preserved nonexistent setup aliases and
+passed while both installation links were broken for the operator.
+
+**How to apply:** Check featured, desktop and mobile entries together; retain
+the destination's authentication and readiness boundaries. An API namespace is
+not evidence of a browser route.
+
+Native Grid-to-QS handoffs require an explicitly selected QS origin, including its actual port. A Grid frontend origin or API port is not the QS frontend address.
+
+**Why:** Native Hub frontends can run on separate ports, with operator-overridden QS ports. Root-relative Grid-to-QS links can silently open the wrong app even though the same links work under the hosted path proxy.
+
+**How to apply:** Keep hosted cross-app links root-relative. In explicit local-Hub mode, require a validated HTTP(S) origin before enabling QS handoffs; retain Grid tools when it is missing. Treat a saved address as a navigation preference, never discovered host identity, authenticated enrollment, or command authority.
+
 Each web artifact in this monorepo is path-routed (artifact.toml `router = "path"`,
 `previewPath`/`BASE_PATH` like `/atombeam-grid/`, `/verified-legal-ai/`). The
 React apps mount wouter with `base={import.meta.env.BASE_URL}`, so a wouter
@@ -31,6 +48,18 @@ artifact use the root-relative path. Public destinations must be un-gated routes
 (e.g. verified-legal-ai's `/process` is public, no Clerk gate).
 
 # Root-mounted Guardian QS is not a prefixed sibling
+
+Native Apps availability must be checked independently of the primary Hub page.
+Keep fixed-port links and listeners aligned; preserve loopback/gateway exposure
+rather than treating LAN navigation support as permission to expose services.
+
+**Why:** The operator reported that the main page loaded while every Apps
+destination failed. A successful primary-page check cannot establish sibling
+service availability, and `localhost` refers to the browser's computer.
+
+**How to apply:** Check each configured listener and the browser destination
+separately. Support Mac Bonjour navigation without treating its name as trusted
+identity. Keep actual installed-target failures unresolved until observed there.
 
 Guardian QS is mounted at `/`, not `/guardian-qs/`. From another artifact, use
 the canonical root route for its pages. A legacy `/guardian-qs/...` link may

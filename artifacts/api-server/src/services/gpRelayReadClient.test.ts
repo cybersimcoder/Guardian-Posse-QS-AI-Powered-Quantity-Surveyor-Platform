@@ -33,6 +33,26 @@ function configured() {
   vi.stubEnv("GP_RELAY_READ_PROTOCOL", "gp-readonly-v2");
 }
 
+it("allows an explicit signed capability probe without migrating legacy feeds", async () => {
+  configured();
+  vi.stubEnv("GP_RELAY_READ_PROTOCOL", "legacy-hmac");
+  const probe = vi.fn<typeof fetch>().mockResolvedValue(new Response("{}", { status: 404 }));
+  expect((await readGpService("security-capabilities", probe)).status).toBe(503);
+  expect(probe).not.toHaveBeenCalled();
+  expect((await readGpService("security-capabilities", probe, { qualificationV2Probe: true })).status).toBe(404);
+  expect(probe).toHaveBeenCalledOnce();
+  expect(probe.mock.calls[0][0]).toBe("https://gpcybersecurity.com/api/relay/read-v2/security-capabilities");
+  expect((probe.mock.calls[0][1]?.headers as Record<string, string>)["X-GP-Protocol"]).toBe("gp-readonly-v2");
+  expect(process.env.GP_RELAY_READ_PROTOCOL).toBe("legacy-hmac");
+});
+it("does not turn the qualification probe into a general protocol override", async () => {
+  configured();
+  const probe = vi.fn<typeof fetch>();
+  const result = await readGpService("portfolio", probe, { qualificationV2Probe: true });
+  expect(result).toMatchObject({ ok: false, status: 503 });
+  expect(probe).not.toHaveBeenCalled();
+});
+
 function successfulFetch(
   options: { status?: number; body?: string; signed?: boolean } = {},
 ): typeof fetch {

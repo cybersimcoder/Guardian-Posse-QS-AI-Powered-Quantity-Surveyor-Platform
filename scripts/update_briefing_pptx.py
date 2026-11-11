@@ -4,7 +4,7 @@ Changes:
   1. Speaker notes added to all 18 slides
   2. Guardian Posse logo added (replacing GP text square)
   3. EO 14413 / EO 14412 content added to Slide 11 (Federal Security)
-  4. Demo link https://kojie.works/atombeam-grid/neurpac-testbed in Slide 5 notes
+  4. Demo link https://kojie.works/guardianposse-grid/neurpac-testbed in Slide 5 notes
   5. Slide backgrounds brightened: #06192D → #1A3A5C
   6. Minimum font sizes raised: 7→11pt, 8→12pt, 9→12pt, 10→13pt, 11→13pt
 """
@@ -20,7 +20,7 @@ from lxml import etree
 
 SRC  = Path(".local/outputs/Guardian-Posse-Executive-Briefing-2026.pptx")
 DEST = Path(".local/outputs/Guardian-Posse-Executive-Briefing-2026-UPDATED.pptx")
-LOGO = Path("artifacts/atombeam-grid/public/guardian-posse-logo.png")
+LOGO = Path("artifacts/guardianposse-grid/public/guardian-posse-logo.png")
 
 shutil.copy(SRC, DEST)
 prs = Presentation(DEST)
@@ -81,7 +81,7 @@ NOTES = [
         "\n\n"
         "LIVE DEMO — open this link to show the PCM Integration Testbed running all 4 codec profiles "
         "with live hash-chain output:\n"
-        "https://kojie.works/atombeam-grid/neurpac-testbed\n\n"
+        "https://kojie.works/guardianposse-grid/neurpac-testbed\n\n"
         "RTOS support: FreeRTOS · VxWorks · QNX · SafeRTOS · Embedded Linux."
     ),
     # Slide 6 — GOVERNANCE CODEC

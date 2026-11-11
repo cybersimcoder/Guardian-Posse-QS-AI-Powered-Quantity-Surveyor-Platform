@@ -29,6 +29,9 @@ import { describe, it, expect, afterEach } from "vitest";
 import express from "express";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import { createHash } from "node:crypto";
+import { db, auditLogsTable } from "@workspace/db";
+import { desc, eq } from "drizzle-orm";
 import documentAssistRouter from "./document-assist.js";
 
 type MockMode = "ok" | "reject-json-mode" | "fenced-with-preamble" | "always-error" | "missing-draft-field" | "never-respond";
@@ -40,6 +43,7 @@ function startMockLocalModel(mode: MockMode): Promise<{ url: string; close: () =
     confidence: "medium",
     dataUsed: ["Facility name"],
     missingData: ["shutdown date"],
+    inferenceEvidence: { mathematicalVerification: "VERIFIED", auditPersistence: "RECORDED" },
   };
 
   const server = http.createServer((req, res) => {
@@ -78,6 +82,7 @@ function startMockLocalModel(mode: MockMode): Promise<{ url: string; close: () =
 
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({
+        model: "reported-local-model",
         choices: [{ message: { content: contentString } }],
       }));
     });
@@ -144,6 +149,26 @@ describe("document-assist against a local OpenAI-compat model server", () => {
         const json = await res.json() as any;
         expect(json.draft).toContain("10 CFR 50.82");
         expect(json.confidence).toBe("medium");
+        expect(json.inferenceEvidence).toMatchObject({
+          configuredProvider: "local", modelIdentity: "UNMEASURED",
+          modelLabelAgreement: "DIFFERENT", mathematicalVerification: "NOT_PERFORMED",
+          authority: "ADVISORY_DRAFT_ONLY",
+        });
+        expect(json.inferenceEvidence.attempts[0].requestSha256).toBe(
+          createHash("sha256").update(JSON.stringify(mock.requestBodies[0])).digest("hex"));
+        expect(json.inferenceEvidence.draftSha256).toBe(
+          createHash("sha256").update(json.draft).digest("hex"));
+        expect(["RECORDED", "UNAVAILABLE", "OUTCOME_UNKNOWN"]).toContain(json.inferenceEvidence.auditPersistence);
+        if (process.env.EPHEMERAL_DATABASE_TESTS === "1") {
+          expect(json.inferenceEvidence.auditPersistence).toBe("RECORDED");
+          const [saved] = await db.select({ metadata: auditLogsTable.metadata }).from(auditLogsTable)
+            .where(eq(auditLogsTable.eventType, "ai_document_draft"))
+            .orderBy(desc(auditLogsTable.id)).limit(1);
+          const observation = (saved?.metadata as Record<string, any>)?.inferenceObservation;
+          expect(observation?.observationSha256).toBe(json.inferenceEvidence.observationSha256);
+          expect(observation?.attempts[0].requestSha256).toBe(json.inferenceEvidence.attempts[0].requestSha256);
+          expect(JSON.stringify(observation)).not.toContain(json.draft);
+        }
       });
       // Confirm the request actually left for the LOCAL endpoint, not a hosted one.
       expect(mock.requestBodies.length).toBe(1);
@@ -173,6 +198,8 @@ describe("document-assist against a local OpenAI-compat model server", () => {
         expect(res.status).toBe(200);
         const json = await res.json() as any;
         expect(json.draft).toContain("10 CFR 50.82");
+        expect(json.inferenceEvidence.attempts.map((a: { jsonModeRequested: boolean }) => a.jsonModeRequested))
+          .toEqual([true, false]);
       });
       // First call included response_format and was rejected; second call
       // (the retry) must have dropped it.

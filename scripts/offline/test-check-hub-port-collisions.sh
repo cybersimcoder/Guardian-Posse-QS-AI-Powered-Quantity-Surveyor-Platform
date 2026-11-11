@@ -34,6 +34,15 @@ grep -q '"service":"guardian-qs","port":5173' <<<"$DEFAULT_OUT" ||
   fail "default Guardian QS port must be 5173"
 grep -q '"service":"autospec","port":5184' <<<"$DEFAULT_OUT" ||
   fail "default full Hub must include sibling listeners"
+grep -q '"service":"bfs-recruiter-guide-reference","port":5175' <<<"$DEFAULT_OUT" ||
+  fail "default full Hub must include the twelfth frontend"
+if BFS_COLLISION_OUT="$(env -u PORT -u NUCLEUS_ENCODER_PORT -u NUCLEUS_DECODER_PORT \
+  GUARDIAN_PORT=5175 CORE_ONLY=0 PATH="$TMP/bin:$PATH" \
+  bash "$CHECK" --env-file "$TMP/no-env" 2>&1)"; then
+  fail "custom Guardian QS port must not overlap the BFS frontend"
+fi
+grep -q 'selected Hub services share port 5175' <<<"$BFS_COLLISION_OUT" ||
+  fail "BFS/configured Guardian QS collision must be explicit"
 pass "happy default full-Hub preflight"
 
 SELECTED="$(env PATH="$TMP/bin:$PATH" GP_TEST_SS_MODE=conflict bash "$CHECK" \
@@ -77,6 +86,8 @@ grep -q '"service":"nucleus-encoder","port":9002' <<<"$OVERRIDE_OUT" ||
   fail "local secret was printed"
 ! grep -q '"service":"autospec"' <<<"$OVERRIDE_OUT" ||
   fail "CORE_ONLY should skip sibling listeners"
+! grep -q '"service":"bfs-recruiter-guide-reference"' <<<"$OVERRIDE_OUT" ||
+  fail "CORE_ONLY should also skip the BFS frontend"
 EMPTY_OVERRIDE_OUT="$(env -u NUCLEUS_ENCODER_PORT -u NUCLEUS_DECODER_PORT \
   -u GUARDIAN_PORT PATH="$TMP/bin:$PATH" PORT= \
   bash "$CHECK" --env-file "$TMP/env.offline")"
@@ -189,8 +200,8 @@ node - "$MAC_MULTIPLE_OUT" <<'NODE'
 const assert = require("node:assert/strict");
 const rows = process.argv[2].trim().split("\n").map(line => JSON.parse(line));
 const services = rows.filter(row => "service" in row);
-assert.equal(services.length, 14, "exactly one valid JSON record per selected service");
-assert.equal(new Set(services.map(row => row.service)).size, 14);
+assert.equal(services.length, 15, "exactly one valid JSON record per selected service");
+assert.equal(new Set(services.map(row => row.service)).size, 15);
 assert.equal(services[0].service, "api");
 assert.equal(services[0].port, 18080, "preserve the field API port");
 for (const row of services) {
@@ -202,8 +213,8 @@ for (const row of services) {
     { pid: "9876", name: "other_name" },
   ]);
 }
-assert.equal(rows.length, 15, "one final fail-closed summary, no duplicated printf records");
-assert.equal(rows[14].ok, false);
+assert.equal(rows.length, 16, "one final fail-closed summary, no duplicated printf records");
+assert.equal(rows[15].ok, false);
 NODE
 pass "macOS listener arrays are valid JSON with one record per service and preserved API port"
 if MAC_STATUS2_OUT="$(env -u PORT -u NUCLEUS_ENCODER_PORT -u NUCLEUS_DECODER_PORT \
@@ -296,14 +307,23 @@ grep -Fxq 'export GQS_PORT="$GUARDIAN_PORT"' "$SCRIPT_DIR/start.sh" ||
   fail "startup must export the selected UI port to the API health probe"
 START_PORT_BLOCK="$(awk '
   /^_CALLER_PORT=/ { capture=1 }
+  # The real lifecycle handshake is tested separately with real Bash children.
+  # This fixture executes only environment/port resolution, not host lifecycle.
+  /^# Startup and operator stop\/uninstall/ { lifecycle=1 }
+  /^echo "Loading environment/ { lifecycle=0 }
+  lifecycle { next }
   capture { print }
   /^export GQS_PORT=/ { exit }
 ' "$SCRIPT_DIR/start.sh")"
 [[ "$START_PORT_BLOCK" == *'_CALLER_PORT='* ]] ||
   fail "startup environment-resolution block was not found"
-mkdir -p "$TMP/startup-root/scripts/offline"
+mkdir -p "$TMP/startup-root/scripts/offline/lib"
 printf '#!/bin/bash\nexit 0\n' \
   > "$TMP/startup-root/scripts/offline/check-hub-port-collisions.sh"
+# This fixture isolates port resolution. Source completeness is exercised by
+# test-hub-platform-sources.mjs against the real helper and twelve-app fixtures.
+printf 'gp_hub_require_platform_sources() { return 0; }\n' \
+  > "$TMP/startup-root/scripts/offline/lib/hub-platform-sources.sh"
 printf '\n' > "$TMP/startup-default.env"
 printf 'GUARDIAN_PORT=9004\nGQS_PORT=5175\n' > "$TMP/startup-custom.env"
 check_startup_probe_port() {

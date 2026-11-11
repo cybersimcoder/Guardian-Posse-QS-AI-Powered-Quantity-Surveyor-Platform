@@ -133,7 +133,7 @@ export default function EVMCalculator() {
     <div className="min-h-screen bg-background">
       <SiteMeta
         title="EVM Calculator — Earned Value Management | SPI, CPI, EAC, TCPI"
-        description="Free Earned Value Management calculator for project controllers. Calculate SPI, CPI, EAC, ETC, VAC, TCPI. Schedule and cost performance indices with RAG status indicators."
+        description="Licensed Earned Value Management calculator for project controllers. Calculate SPI, CPI, EAC, ETC, VAC, TCPI. Schedule and cost performance indices with RAG status indicators."
         canonical={`${BASE_URL}/evm-calculator`}
         keywords="earned value management, EVM calculator, SPI, CPI, EAC, TCPI, schedule performance index, cost performance index, project control, project controller"
         type="SoftwareApplication"
@@ -153,7 +153,7 @@ export default function EVMCalculator() {
       <div className="max-w-4xl mx-auto px-4 pt-12 pb-8">
         <div className="flex items-center gap-2 text-xs font-mono text-primary mb-4 uppercase tracking-widest">
           <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          Free Tool · No Login Required
+          Licensed Calculator Bundle
         </div>
         <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-3 leading-tight">
           EVM Calculator

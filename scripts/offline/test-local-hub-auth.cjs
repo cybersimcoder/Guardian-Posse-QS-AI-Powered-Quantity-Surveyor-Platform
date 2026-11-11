@@ -51,6 +51,14 @@ test("launcher and installer bind local mode without using update-url to reprovi
   const start = fs.readFileSync(path.join(__dirname, "start.sh"), "utf8");
   const install = fs.readFileSync(path.join(__dirname, "install-mac-hub.sh"), "utf8");
   assert.match(start, /export GP_AUTH_MODE="local"/);
+  const full = fs.readFileSync(path.join(__dirname, "start-hub-full.sh"), "utf8");
+  assert.match(full, /export GP_AUTH_MODE="local"/);
+  assert.match(full, /export VITE_GP_AUTH_MODE="\$GP_AUTH_MODE"/);
+  assert.match(full, /export VITE_CLERK_PUBLISHABLE_KEY=""/);
+  assert.match(full, /node "\$REPO_ROOT\/artifacts\/api-server\/dist\/index\.mjs"/);
+  assert.doesNotMatch(full, /node "\$REPO_ROOT\/artifacts\/api-server\/dist\/index\.js"/);
+  assert.match(full, /refusing to launch a stale bundle/);
+  assert.match(full, /runtime identity and authentication mode are not verified/);
   const windows = fs.readFileSync(path.join(__dirname, "start-windows.ps1"), "utf8");
   assert.match(windows, /\$env:GP_AUTH_MODE = "local"/);
   assert.match(windows, /\$env:VITE_GP_AUTH_MODE = "local"/);

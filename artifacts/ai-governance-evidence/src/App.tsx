@@ -468,6 +468,8 @@ function ClerkAuthLifecycle() {
   const { user, isLoaded } = useUser();
   const queryClient = useQueryClient();
   const previousUserIdRef = useRef<string | null | undefined>(undefined);
+  const observedClerkUserIdRef = useRef<string | null | undefined>(undefined);
+  const [identityRevision, setIdentityRevision] = useState(0);
   const previousExchangeUserIdRef = useRef<string | null | undefined>(undefined);
   const currentClerkUserIdRef = useRef<string | null>(user?.id ?? null);
   const exchangeGenerationRef = useRef(0);
@@ -479,6 +481,7 @@ function ClerkAuthLifecycle() {
     if (previousUserIdRef.current === undefined) previousUserIdRef.current = user?.id ?? null;
     const unsubscribe = addListener(({ user: changedUser }) => {
       const userId = changedUser?.id ?? null;
+      observedClerkUserIdRef.current = userId;
       currentClerkUserIdRef.current = userId;
       if (previousUserIdRef.current !== undefined && previousUserIdRef.current !== userId) {
         queryClient.clear();
@@ -487,6 +490,10 @@ function ClerkAuthLifecycle() {
         exchangeAbortControllerRef.current?.abort();
         exchangeAbortControllerRef.current = null;
         clearToken({ requestClerkSignOut: false });
+        // React can batch A -> null -> A into the same final useUser ID.
+        // Recreate the exchange effect even then: its cancelled request may
+        // otherwise retain a local in-flight latch forever.
+        setIdentityRevision(revision => revision + 1);
       }
       previousUserIdRef.current = userId;
     });
@@ -496,6 +503,14 @@ function ClerkAuthLifecycle() {
   useEffect(() => {
     if (!isLoaded) return;
     const userId = user?.id ?? null;
+    // SDK notifications can precede React's useUser render. Never overwrite
+    // the newer SDK identity with a stale hook value while reconciling.
+    if (observedClerkUserIdRef.current !== undefined &&
+        observedClerkUserIdRef.current !== userId) return;
+    // A same-account SDK bounce must not undo an intentional sign-out.
+    // A confirmed signed-out render (or a different account) may start a new
+    // lifecycle later; merely restoring the previous subject may not.
+    if (userId && signOutRequestedRef.current && previousExchangeUserIdRef.current === userId) return;
     currentClerkUserIdRef.current = userId;
     const changedAccount = previousExchangeUserIdRef.current !== undefined &&
       previousExchangeUserIdRef.current !== userId;
@@ -687,7 +702,7 @@ function ClerkAuthLifecycle() {
       window.removeEventListener('gp-auth-signout-request', handleSignOutIntent);
       window.removeEventListener('gp-auth-session-retry', handleSessionRetry);
     };
-  }, [isLoaded, user?.id, queryClient]);
+  }, [isLoaded, user?.id, queryClient, identityRevision]);
 
   useEffect(() => {
     const handleSignOutRequest = () => {

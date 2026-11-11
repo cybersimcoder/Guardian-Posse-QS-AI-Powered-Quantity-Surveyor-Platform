@@ -11,21 +11,19 @@ import NotFound from '@/pages/not-found';
 import {
   Route,
   Switch,
+  Redirect,
   useLocation,
   Router as WouterRouter,
 } from 'wouter';
 
 import { Shell } from '@/components/layout/shell';
-import OverviewPage from '@/pages/overview';
-import ModulesPage from '@/pages/modules';
 import SetupPage from '@/pages/setup';
-import AutomationsPage from '@/pages/automations';
-import BrandPage from '@/pages/brand';
+import BrandPage from '@/pages/customer-branding';
 import CustomerAccessPage from '@/pages/customer-access';
-import SecurityPage from '@/pages/security';
 import PiFleetPage from '@/pages/pi-fleet';
 import LaunchPage from '@/pages/launch';
-import CompliancePage from '@/pages/compliance';
+import { resolveComposerPublishableKey } from '@/lib/hosted-auth-config';
+import { RETIRED_COMPOSER_ROUTES } from '@/lib/production-navigation';
 
 const queryClient = new QueryClient();
 
@@ -34,16 +32,14 @@ function Router() {
     <Shell>
       <RoutedErrorBoundary>
         <Switch>
-          <Route path="/" component={OverviewPage} />
+          <Route path="/"><Redirect to="/launch" replace /></Route>
           <Route path="/launch" component={LaunchPage} />
-          <Route path="/modules" component={ModulesPage} />
           <Route path="/setup" component={SetupPage} />
-          <Route path="/automations" component={AutomationsPage} />
           <Route path="/brand" component={BrandPage} />
           <Route path="/customer-access" component={CustomerAccessPage} />
-          <Route path="/security" component={SecurityPage} />
           <Route path="/pi-fleet" component={PiFleetPage} />
-          <Route path="/compliance" component={CompliancePage} />
+          {RETIRED_COMPOSER_ROUTES.map(({ path, destination }) =>
+            <Route key={path} path={path}><Redirect to={destination} replace /></Route>)}
           <Route component={NotFound} />
         </Switch>
       </RoutedErrorBoundary>
@@ -58,9 +54,15 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
 
 function App() {
   // Native customer accounts must not wait on an optional hosted identity SDK.
-  const configuredKey = import.meta.env.VITE_GP_AUTH_MODE === "local"
-    ? undefined : import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
-  const publishableKey = configuredKey ? publishableKeyFromHost(window.location.hostname, configuredKey) : undefined;
+  const env = import.meta.env;
+  const publishableKey = resolveComposerPublishableKey({
+    mode: env.VITE_GP_AUTH_MODE as string | undefined,
+    key: env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined,
+    multiAppAuth: env.VITE_GP_MULTI_APP_PRODUCTION_AUTH as string | undefined,
+    multiAppOrigin: env.VITE_GP_MULTI_APP_ORIGIN as string | undefined,
+    multiAppIssuer: env.VITE_GP_MULTI_APP_CLERK_ISSUER as string | undefined,
+    production: !!env.PROD, origin: window.location.origin,
+  }, publishableKeyFromHost, window.location.hostname);
   // Managed preview talks directly to Clerk; the same-origin proxy exists only in production.
   const proxyUrl = import.meta.env.DEV ? undefined : import.meta.env.VITE_CLERK_PROXY_URL;
   const content = publishableKey
@@ -71,7 +73,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <LocalOperatorGate apiUrl="/api" appName="White-label Composer">{content}</LocalOperatorGate>
+        <LocalOperatorGate apiUrl="/api" appName="Guardian Posse Customer Workspaces">{content}</LocalOperatorGate>
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>

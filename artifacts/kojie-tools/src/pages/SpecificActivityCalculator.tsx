@@ -113,7 +113,7 @@ export default function SpecificActivityCalculator() {
     <>
       <SiteMeta
         title="Specific Activity Calculator — Ci/g, Bq/g for Any Radionuclide"
-        description="Free specific activity calculator for any radionuclide. Enter atomic mass and half-life, or choose from 20 common isotopes (H-3, C-14, Co-60, Cs-137, Pu-239, Am-241, U-235, and more). Output in Ci/g, Bq/g, TBq/kg. Used for nuclear D&D source terms at ANO, ORNL, and research reactors."
+        description="Licensed specific activity calculator for any radionuclide. Enter atomic mass and half-life, or choose from 20 common isotopes (H-3, C-14, Co-60, Cs-137, Pu-239, Am-241, U-235, and more). Output in Ci/g, Bq/g, TBq/kg. Used for nuclear D&D source terms at ANO, ORNL, and research reactors."
         url={`https://kojie.works${BASE_URL}/specific-activity-calculator`}
         jsonLd={{
           "@context": "https://schema.org",
@@ -128,7 +128,7 @@ export default function SpecificActivityCalculator() {
 
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-8">
         <div>
-          <p className="text-xs font-mono tracking-widest text-primary/70 uppercase mb-1">FREE TOOL · NO LOGIN REQUIRED</p>
+          <p className="text-xs font-mono tracking-widest text-primary/70 uppercase mb-1">LICENSED CALCULATOR BUNDLE</p>
           <h1 className="text-4xl font-display font-black text-foreground tracking-tight">Specific Activity Calculator</h1>
           <p className="text-lg font-display text-primary mt-1">Ci/g · Bq/g · TBq/kg — Any Radionuclide</p>
           <p className="text-muted-foreground mt-3 leading-relaxed">

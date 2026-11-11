@@ -67,7 +67,7 @@ function collectMutations({ home = process.env.HOME, host = {
     const visible = /^(?:artifacts|lib|scripts)\/[A-Za-z0-9_./-]{1,300}$/.test(row.path) ||
       ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsconfig.json", "tsconfig.base.json"].includes(row.path);
     const permitted = row.path === "artifacts/api-server/src/services/legalVerifyVerifierAssets.generated.ts" ||
-      row.path === "artifacts/guardian-qs/public/product-catalog.json" || row.path.startsWith("artifacts/atombeam-grid/public/");
+      row.path === "artifacts/guardian-qs/public/product-catalog.json" || row.path.startsWith("artifacts/guardianposse-grid/public/");
     changes.push({ path: visible ? row.path : "PATH_WITHHELD", state, beforeSha256: row.sha256,
       afterSha256, permittedByPinnedBuilder: permitted });
   }

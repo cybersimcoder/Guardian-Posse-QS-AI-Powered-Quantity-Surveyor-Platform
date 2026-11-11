@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch the Offline Local-Model Export Edition (api-server + Guardian QS).
+# Launch the Offline Local-Model Export Edition (API + all 12 frontends by default).
 #
 # Requires scripts/offline/install.sh to have been run at least once. Safe to
 # run repeatedly — this only starts services, it doesn't reinstall anything.
@@ -75,6 +75,29 @@ if ! bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
   exit 1
 fi
 
+# Startup and operator stop/uninstall share one selected-root lifecycle lock.
+# Acquire after listener preflight, before loading credentials or starting work.
+_HUB_LIFECYCLE="$REPO_ROOT/scripts/offline/hub-lifecycle.mjs"
+_HUB_START_TOKEN="$(node "$_HUB_LIFECYCLE" begin-start --root "$REPO_ROOT" --pid "$$")" || exit 24
+cleanup() {
+  local previous=$? cleanup_failed=0
+  trap - EXIT INT TERM
+  echo
+  echo "Shutting down owned Hub children..."
+  node "$_HUB_LIFECYCLE" cleanup-children --root "$REPO_ROOT" --pid "$$" || cleanup_failed=1
+  if [ -n "$_HUB_START_TOKEN" ]; then
+    node "$_HUB_LIFECYCLE" end-start --root "$REPO_ROOT" --pid "$$" --token "$_HUB_START_TOKEN" || cleanup_failed=1
+  fi
+  if [ "$cleanup_failed" = 1 ]; then
+    echo "ERROR: Hub cleanup was incomplete; inspect lifecycle status before restarting." >&2
+    [ "$previous" -ne 0 ] || previous=25
+  fi
+  return "$previous"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 echo "Loading environment from $ENV_FILE"
 # Unset DATABASE_URL before sourcing so the validation below reflects only
 # what the env file provides — not whatever the caller's shell exported.
@@ -90,6 +113,12 @@ set +a
 NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-7340}"
 NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
 GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"
+# Fail an incomplete full-platform delivery before starting any owned service.
+# Core-only remains an explicit non-baseline profile, not a cloud fallback.
+if [[ "${CORE_ONLY:-0}" != "1" ]]; then
+  source "$REPO_ROOT/scripts/offline/lib/hub-platform-sources.sh"
+  gp_hub_require_platform_sources "$REPO_ROOT" || exit 20
+fi
 # The API deep-health probe must follow the UI port this supervisor launches,
 # not its legacy independent default or an inherited probe-only override.
 export GQS_PORT="$GUARDIAN_PORT"
@@ -482,16 +511,6 @@ else
   fi
 fi
 
-cleanup() {
-  echo
-  echo "Shutting down..."
-  # 'xargs -r' is GNU-only and absent on macOS BSD xargs; use an explicit
-  # check instead so the trap works on both platforms.
-  local pids
-  pids=$(jobs -p 2>/dev/null) && [ -n "$pids" ] && kill $pids 2>/dev/null || true
-}
-trap cleanup EXIT INT TERM
-
 echo
 # A copied source tree may not contain ignored build output. Do not claim API
 # readiness against an unrelated process while this required import is missing.
@@ -504,7 +523,16 @@ if [ ! -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ]; then
   }
 fi
 echo "Starting api-server on http://localhost:${PORT:-8080} ..."
-if [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then
+if [ "${GP_API_COMPONENT_CONTROL:-0}" = "1" ]; then
+  _api_control_args=(--root "$REPO_ROOT" --port "${PORT:-8080}")
+  if [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then
+    _api_control_args+=(--entry "$SOVEREIGN_RUNTIME_ENTRYPOINT")
+  else
+    _api_control_args+=(--pnpm "$(command -v pnpm)")
+  fi
+  start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 GP_HUB_PRODUCT_ROOT="$REPO_ROOT" \
+    node "$REPO_ROOT/scripts/offline/api-component-supervisor.mjs" "${_api_control_args[@]}"
+elif [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then
   start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 GP_HUB_PRODUCT_ROOT="$REPO_ROOT" node "$SOVEREIGN_RUNTIME_ENTRYPOINT"
 else
   start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 GP_HUB_PRODUCT_ROOT="$REPO_ROOT" pnpm --filter @workspace/api-server run dev
@@ -635,7 +663,7 @@ echo "Starting Guardian QS on http://localhost:${GUARDIAN_PORT} (opens automatic
 # so the hub runs a production bundle — faster startup, no JIT overhead, and
 # no Vite development-server artefacts in the browser console.
 start_logged guardian-qs env HUB_API_PORT="${PORT:-8080}" PORT="$GUARDIAN_PORT" \
-  pnpm --filter @workspace/guardian-qs run serve --host 127.0.0.1
+  pnpm --filter @workspace/guardian-qs run serve --host 127.0.0.1 --strictPort
 WEB_PID=$!
 
 # ── Sibling artifacts (hub mode — all apps on their own ports) ────────────────
@@ -645,7 +673,8 @@ WEB_PID=$!
 #
 #  PORT   ARTIFACT                  BROWSER PATH
 #  5174   forward-plan-engine       /forward-plan-engine/
-#  5176   atombeam-grid             /guardianposse-grid/
+#  5175   bfs-recruiter-guide-reference /bfs-recruiter-guide-reference/
+#  5176   guardianposse-grid             /guardianposse-grid/
 #  5177   guardian-crm              /guardian-crm/
 #  5178   verified-legal-ai         /verified-legal-ai/
 #  5179   ai-governance-evidence    /ai-governance-evidence/
@@ -665,7 +694,8 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   # Each entry: "pkg-name:port:base-path"
   SIBLING_CONFIG=(
     "forward-plan-engine:5174:/forward-plan-engine/"
-    "atombeam-grid:5176:/guardianposse-grid/"
+    "bfs-recruiter-guide-reference:5175:/bfs-recruiter-guide-reference/"
+    "guardianposse-grid:5176:/guardianposse-grid/"
     "guardian-crm:5177:/guardian-crm/"
     "verified-legal-ai:5178:/verified-legal-ai/"
     "ai-governance-evidence:5179:/ai-governance-evidence/"
@@ -697,16 +727,18 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     _base_marker="${REPO_ROOT}/artifacts/${_app}/dist/public/.hub-base-path"
     _auth_config_fingerprint="$(printf '%s\n' "${VITE_CLERK_PUBLISHABLE_KEY:-}" "${VITE_CLERK_PROXY_URL:-}" | shasum -a 256 | awk '{print $1}')"
     _build_marker="${_base}|auth:${GP_AUTH_MODE}|operator:${GP_LOCAL_OPERATOR_ACCESS}|config:${_auth_config_fingerprint}|guardian-gui:${GUARDIAN_PORT}:/|source:$(_app_source_fingerprint "$_app")"
-    if [ "$_app" = "atombeam-grid" ]; then
+    if [ "$_app" = "guardianposse-grid" ]; then
       _build_marker="${_base}|local-platform-auth|operator:${GP_LOCAL_OPERATOR_ACCESS}|api-port:${PORT:-8080}|source:$(_app_source_fingerprint "$_app")"
     fi
 
     if [ ! -f "$_dist" ] || [ "$(cat "$_base_marker" 2>/dev/null)" != "$_build_marker" ]; then
       echo "Building ${_app} for hub (first run — this may take ~30 s)..."
-      if [ "$_app" = "atombeam-grid" ]; then
+      if [ "$_app" = "guardianposse-grid" ]; then
         BASE_PATH="${_base}" \
         PORT="${_port}" \
         VITE_LOCAL_HUB_API_PORT="${PORT:-8080}" \
+        VITE_GP_AUTH_MODE="$GP_AUTH_MODE" \
+        VITE_GP_LOCAL_OPERATOR_ACCESS="$GP_LOCAL_OPERATOR_ACCESS" \
         VITE_CLERK_PUBLISHABLE_KEY="" \
           pnpm --filter "${_pkg}" run build
       else
@@ -720,7 +752,7 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
       fi
       # Export generators can update tracked inputs during a build. Record the
       # resulting fingerprint to avoid rebuilding unchanged sources on every boot.
-      if [ "$_app" = "atombeam-grid" ]; then
+      if [ "$_app" = "guardianposse-grid" ]; then
         _build_marker="${_base}|local-platform-auth|operator:${GP_LOCAL_OPERATOR_ACCESS}|api-port:${PORT:-8080}|source:$(_app_source_fingerprint "$_app")"
       else
         _build_marker="${_base}|auth:${GP_AUTH_MODE}|operator:${GP_LOCAL_OPERATOR_ACCESS}|config:${_auth_config_fingerprint}|guardian-gui:${GUARDIAN_PORT}:/|source:$(_app_source_fingerprint "$_app")"
@@ -729,9 +761,9 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
       echo "  -> ${_app} build complete"
     fi
 
-    if [ "$_app" = "atombeam-grid" ]; then
+    if [ "$_app" = "guardianposse-grid" ]; then
       if ! bash "$REPO_ROOT/scripts/offline/publish-hub-lan-config.sh" "$REPO_ROOT" "${PORT:-8080}"; then
-        echo "  !! atombeam-grid LAN enrollment URL unavailable; verify hub-info.env and the active API port"
+        echo "  !! guardianposse-grid LAN enrollment URL unavailable; verify hub-info.env and the active API port"
       fi
     fi
 
@@ -739,12 +771,12 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     # Vite loads this config again for `preview`; a build-time BASE_PATH alone
     # does not carry over to the serving process.
     start_logged "${_app}" env BASE_PATH="${_base}" PORT="${_port}" \
-      pnpm --filter "${_pkg}" run serve --host 127.0.0.1
+      pnpm --filter "${_pkg}" run serve --host 127.0.0.1 --strictPort
     SIBLING_PIDS+=($!)
     _SIBLING_COUNT=$((_SIBLING_COUNT + 1))
   done
 else
-  echo "(CORE_ONLY=1: skipping sibling artifacts — GlobalNav cross-app links will use cloud URLs)"
+  echo "(CORE_ONLY=1: sibling applications are not started; Apps links remain local and will be unavailable unless separately running)"
 fi
 
 # ── Common installation readiness gate + receipt ──────────────────────────────
@@ -941,6 +973,7 @@ fi
 node "$REPO_ROOT/scripts/offline/receipt-gui-links.mjs" "$GUARDIAN_PORT" "/" "$_receipt_composer_mode"
 if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   echo "  Forward Plan Engine:    http://localhost:5174/forward-plan-engine/"
+  echo "  BFS Recruiter Guide:    http://localhost:5175/bfs-recruiter-guide-reference/"
   echo "  PCM^RTOS Grid:          http://localhost:5176/guardianposse-grid/"
   echo "  Guardian CRM:           http://localhost:5177/guardian-crm/"
   echo "  Verified Legal AI:      http://localhost:5178/verified-legal-ai/"
@@ -952,6 +985,32 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   echo "  AutoSpec:               http://localhost:5184/autospec/"
 fi
 echo "  Update Checker:         background (see $LOG_DIR/update-checker.log)"
+# Consolidated checks are observations, not permission to take a running Hub down.
+# Keep one private, immutable report per startup; NOT_READY remains explicit.
+if [ -f "$REPO_ROOT/scripts/offline/hub-workflow.mjs" ]; then
+  _WF_DIR="$REPO_ROOT/.nucleus/qualification"
+  _WF_REPORT="$_WF_DIR/startup-$(date +%Y%m%dT%H%M%S)-$$.json"
+  if mkdir -p -m 700 "$_WF_DIR"; then
+    _WF_STATUS=0
+    node "$REPO_ROOT/scripts/offline/hub-workflow.mjs" verify \
+      --root "$REPO_ROOT" --profile mac-hub \
+      --api-url "http://127.0.0.1:${PORT:-8080}/api" --json \
+      --report "$_WF_REPORT" >/dev/null || _WF_STATUS=$?
+    if [ "$_WF_STATUS" -eq 0 ]; then
+      echo "  Consolidated operational checks completed; production acceptance is separate."
+    else
+      echo "  Consolidated verification: NOT_READY (exit $_WF_STATUS). Existing services remain running."
+    fi
+    if [ -f "$_WF_REPORT" ]; then
+      echo "  Verification report: $_WF_REPORT"
+    else
+      echo "  Report unavailable; review the fixed diagnostic code above. No readiness is inferred."
+    fi
+  else
+    echo "  Consolidated verification: NOT_READY; private report directory unavailable."
+  fi
+fi
+
 _SERVICE_PIDS=("$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID")
 if [[ "$_SIBLING_COUNT" -gt 0 ]]; then
   _SERVICE_PIDS+=("${SIBLING_PIDS[@]}")
@@ -959,4 +1018,6 @@ fi
 if [[ -n "${UPDATE_CHECKER_PID:-}" ]]; then
   _SERVICE_PIDS+=("$UPDATE_CHECKER_PID")
 fi
+node "$_HUB_LIFECYCLE" end-start --root "$REPO_ROOT" --pid "$$" --token "$_HUB_START_TOKEN"
+_HUB_START_TOKEN=""
 wait "${_SERVICE_PIDS[@]}"

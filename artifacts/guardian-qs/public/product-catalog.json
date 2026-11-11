@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "catalogueType": "commercial-inventory",
   "notice": "Commercial inventory only. Source categories do not establish install readiness, product entitlements, license grants, or current availability.",
-  "sourceHash": "3e1d80fe128947c967fa4b748eeb13e9100b6984a5fec2c647707f6739adbd71",
+  "sourceHash": "622f9c7d5b2a564c54f62de8f65fd917a0d9b7ef8f1496b61d168cd9c2e6b620",
   "offerings": [
     {
       "id": "guardian-qs",
@@ -175,14 +175,15 @@
     },
     {
       "id": "kojie-free",
-      "name": "Kojie Calculator Library",
-      "description": "Open access to fundamental nuclear, electrical, and structural calculators for everyday engineering tasks.",
+      "name": "Kojie Calculator Bundle",
+      "description": "A paid bundle of nuclear, electrical, structural and other engineering calculators. Contact us for current licensing and pricing.",
       "category": "ENGINEERING · TOOLS",
       "href": "/kojie-tools/",
-      "commercialStatus": "free",
+      "commercialStatus": "commercial",
       "pricing": [],
       "licenseNotes": [
-        "Access: No account required"
+        "Access: Paid commercial license",
+        "Commercial licensing for calculator access"
       ],
       "evidenceBoundary": []
     },

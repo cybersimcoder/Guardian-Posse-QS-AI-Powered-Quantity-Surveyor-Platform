@@ -1,5 +1,6 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import { PromptInjectionError } from "./lib/promptSanitizer.js";
+import { apiErrorResponse } from "./lib/apiErrorResponse.js";
 import cors from "cors";
 import compression from "compression";
 import helmet from "helmet";
@@ -8,6 +9,7 @@ import { createInteractiveAuthLimiter, isInteractiveAuthPath } from "./middlewar
 import { calcGuardMiddleware } from "./services/calcPromptGuard.js";
 import { clerkMiddleware } from "@clerk/express";
 import { isOfflineReadinessProbe } from "./lib/offlineReadinessProbe.js";
+import { isPentestPiKeyReadPath } from "./lib/pentestPiKeyReadPath.js";
 import { isOfflineFleetBrowserReadPath } from "./lib/offlineFleetBrowserAccess.js";
 import { skipOfflineClerkDecoration } from "./lib/offlineIdentityMode.js";
 import { handleOfflineNucleusAuth } from "./middleware/offlineNucleusAuth.js";
@@ -29,8 +31,10 @@ import { getPiBundle, resetPiBundleCache } from "./routes/kojie-hub.js";
 import { guardianFabricManifest } from "./lib/guardianFabric.js";
 import { isAllowedCorsOrigin } from "./lib/corsOrigin.js";
 import { mountFullHubDelivery } from "./routes/full-hub-delivery.js";
+import { mountPublicLandingTelemetry, observeLandingHttpResponses } from "./routes/landing-telemetry.js";
 
 const app: Express = express();
+observeLandingHttpResponses(app);
 
 // Public discovery is informational only. Trust is explicitly out-of-band;
 // this unsigned manifest must never be treated as a key bootstrap.
@@ -374,6 +378,10 @@ app.use("/api-server/api/telemetry/pi2/evidence/upload", express.raw({ type: "ap
 // regularly run 20–40 MB). Keep this aligned with /api/upload (50 MB).
 app.use(express.text({ type: ["text/plain", "application/octet-stream", "application/xer"], limit: "50mb" }));
 
+// Read-only public metadata GET before browser-auth decoration and broad child
+// router guards. Body limits, CORS and general rate limiting remain in force.
+mountPublicLandingTelemetry(app);
+
 // ── AI rate limiter on expensive endpoints ──────────────────────────────────
 app.use([
   // Project AI agents
@@ -693,6 +701,7 @@ function isVerifiedExchangePiOwnerRequest(req: Request): boolean {
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (handleOfflineNucleusAuth(req, res, next)) return;
   if (skipOfflineClerkDecoration(req, res, next)) return;
+  if (isPentestPiKeyReadPath(req.method, req.originalUrl)) return next();
   if (isVerifiedLocalOperatorRequest(req)) return next();
   if (isPlatformPiOperatorRequest(req) || isVerifiedExchangePiOwnerRequest(req)) return next();
   if (!process.env.CLERK_SECRET_KEY && PI_EXCHANGE_OWNER_BROWSER_RE.test(req.originalUrl.split("?")[0])) {
@@ -836,6 +845,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (handleOfflineNucleusAuth(req, res, next)) return;
   if (skipOfflineClerkDecoration(req, res, next)) return;
+  if (isPentestPiKeyReadPath(req.method, req.originalUrl)) return next();
   if (isVerifiedLocalOperatorRequest(req)) return next();
   if (isPlatformPiOperatorRequest(req) || isVerifiedExchangePiOwnerRequest(req)) return next();
   if (!process.env.CLERK_SECRET_KEY && PI_EXCHANGE_OWNER_BROWSER_RE.test(req.originalUrl.split("?")[0])) {
@@ -965,9 +975,9 @@ app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
       message: "Your input contains content that cannot be processed. Please rephrase your question.",
     });
   }
-  const status = err.status ?? err.statusCode ?? 500;
+  const { status, body } = apiErrorResponse(err);
   console.error(`[API Error] ${status}`, err?.message ?? err);
-  res.status(status).json({ error: err?.message ?? "internal_server_error" });
+  res.status(status).json(body);
 });
 
 export default app;

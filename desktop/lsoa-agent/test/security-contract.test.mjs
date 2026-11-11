@@ -53,7 +53,7 @@ test("Ollama-unavailable state is explicit and preserves local-only behavior", (
   assert.match(ollamaStatus, /isAllowedOllamaUrl\(endpoint\)/);
   assert.match(ollamaStatus, /only connects to Ollama on localhost or loopback HTTP/);
 
-  const ollamaUrlGuard = section(main, "function isAllowedOllamaUrl", "function normalizeHubApiUrl");
+  const ollamaUrlGuard = section(main, "function isAllowedOllamaUrl", "function isAllowedHubUrl");
   assert.match(ollamaUrlGuard, /127\.0\.0\.1/);
   assert.match(ollamaUrlGuard, /::1/);
   assert.match(ollamaUrlGuard, /localhost/);

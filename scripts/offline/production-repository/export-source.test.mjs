@@ -41,6 +41,21 @@ test("source policy includes codec, shared generated types, installers and brand
     assert.equal(eligible(file), true, file);
   }
 });
+test("full-Hub source includes the Grid PDF input and shared installation configuration", () => {
+  assert.equal(eligible("docs/field-toolkit/verigate-howto.md"), true);
+  assert.equal(eligible("config/hub-installation-contract.json"), true);
+  assert.equal(eligible("artifacts/guardianposse-grid/src/assets/pen-test-use-case.png"), true);
+  assert.equal(eligible("artifacts/verified-legal-ai/public/verifier-signing-key.pub.pem"), true);
+  assert.equal(eligible("artifacts/verified-legal-ai/public/private-key.pem"), false);
+  for (const generated of ["field-toolkit/DAILY-OPERATOR-SOP.md",
+    "field-toolkit/HUB-INSTALLATION-RUNBOOK.md", "field-toolkit/hub-workflow-checksums.json",
+    "oscal/atombeam-cmmc-oscal.json"]) {
+    assert.equal(eligible(`artifacts/guardianposse-grid/public/${generated}`), false);
+  }
+  const page = fs.readFileSync(new URL("../../../artifacts/guardianposse-grid/src/pages/NucleusFirstUseCase.tsx", import.meta.url), "utf8");
+  assert.ok(page.includes('../assets/pen-test-use-case.png'));
+  assert.ok(!page.includes('from "@assets/'));
+});
 
 test("uploads, history, host state, environment, keys and old media never qualify", () => {
   for (const file of ["attached_assets/customer.png", ".agents/memory/MEMORY.md",

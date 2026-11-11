@@ -118,7 +118,7 @@ function collect({ binding, home = process.env.HOME, host = {
       if (c.validation !== "TIMESTAMP_ONLY_EXACT_PINNED_PREIMAGE") fail("MISSING_TIMESTAMP_VALIDATION");
     } else if (c.path !== "artifacts/api-server/src/services/legalVerifyVerifierAssets.generated.ts" &&
       c.path !== "artifacts/guardian-qs/public/product-catalog.json" &&
-      !c.path.startsWith("artifacts/atombeam-grid/public/")) fail("UNAPPROVED_SOURCE_CHANGE");
+      !c.path.startsWith("artifacts/guardianposse-grid/public/")) fail("UNAPPROVED_SOURCE_CHANGE");
   }
   const originals = new Map();
   for (const p of binding.timestampPreimages) {

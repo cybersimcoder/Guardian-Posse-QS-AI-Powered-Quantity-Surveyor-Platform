@@ -18,7 +18,7 @@
  */
 
 import { Router, type NextFunction, type Request, type Response } from "express";
-import { getAuth } from "@clerk/express";
+import { getCloudSession as getAuth } from "../lib/cloudSession.js";
 import * as crypto from "node:crypto";
 import { pool } from "@workspace/db";
 
