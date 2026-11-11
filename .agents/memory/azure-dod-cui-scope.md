@@ -26,3 +26,21 @@ Approval to prepare the Ubuntu pilot covers the dedicated verification enclave p
 **Why:** On 2026-11-10 the user accepted the explicitly bounded packaging proposal, which excluded changes to the working Vercel environment, resource creation, credential copying and CUI movement.
 
 **How to apply:** Keep package preparation separate from target-host acceptance and later cutover authority. An unsigned reproducible workspace build can support pilot review, but cannot establish installed Ubuntu enforcement, database durability, release authenticity, or defense-CUI approval.
+
+The user requested Microsoft Copilot and Microsoft ecosystem support alongside
+the proposed FedRAMP enclave, and explicitly accepted **FedRAMP Moderate**.
+Evaluate Microsoft 365 GCC with Copilot as the Moderate candidate; GCC High is a
+contract-dependent alternative, not the assumed minimum. Keep collaboration
+separate from the isolated verifier.
+
+**Why:** The request on 2026-11-10 adds Microsoft productivity services to the
+evaluation. Online SaaS cannot operate inside a zero-egress process; a provider's
+authorization does not authorize a new source-to-SaaS data path.
+
+**How to apply:** Verify current GCC Copilot authorization, feature availability,
+license quotes and the selected service's DFARS commitments before committing.
+Moderate acceptance does not waive incident-response/preservation obligations,
+export controls or additional contract requirements. Keep base and Copilot seats
+separate, avoid commercial-price substitution, and separately approve document
+export, government SSO or application API integration. The request does not
+authorize automatic CUI upload, subscriptions or a tenant migration.

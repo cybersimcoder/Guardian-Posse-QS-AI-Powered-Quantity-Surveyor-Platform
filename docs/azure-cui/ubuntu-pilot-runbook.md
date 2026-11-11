@@ -11,6 +11,18 @@ Existing auth, governance checks, custody handling and the in-process egress gua
 remain in place. No database, credentials, uploads or Vercel state are exported.
 No Azure resources are provisioned.
 
+### Proposed Microsoft ecosystem extension
+
+The requested Microsoft 365 GCC / Microsoft 365 Copilot evaluation, with
+FedRAMP Moderate acceptable and GCC High a contract-dependent alternative, is
+described in [the Microsoft ecosystem design and buying scope](microsoft-ecosystem-enclave.md).
+It adds a separate connected collaboration environment, **not cloud access inside
+this isolated verification process**. This package's payload, deny-egress policy,
+mTLS, credentials and routes are unchanged. No Microsoft integration is installed
+or enabled by this runbook. Any future approved transfer or connected-application
+SSO requires separate implementation and acceptance; do not add Microsoft egress
+exceptions to make Copilot work.
+
 This internal evaluation package does not grant or change a Guardian Posse
 product license, payment obligation, privacy policy or customer terms. Customer
 distribution requires the separately approved legal disclosures and release
