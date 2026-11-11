@@ -3854,3 +3854,17 @@ mtime_ms = 1794366769221
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f452d3ed-fbe4-4b8d-9221-0d7c88a950a0/c3d4b8d9-6b9e-485d-9edf-38eeeb3de9fe"
 storage_version_token = "1794366824618111"
 content_type = "text/html"
+
+[[outputs]]
+id = "94bTKAEo8tEE2MwLb1-d0"
+uri = "file://docs/azure-cui/package-readiness-review.html"
+type = "html"
+title = "Azure Government package readiness review"
+description = "Verified package capabilities, production gaps and the required acceptance sequence. Synthetic pilot only; no Azure resources or live data moved."
+logical_id = "477716d4-898d-4245-aebe-7fedc118f1b0"
+content_hash = "sha256:0a2e3cfc707dace3c117e9801c1b9372a92a64347b88e112af05e0d9762edf29"
+size = 11683
+mtime_ms = 1794427474779
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/477716d4-898d-4245-aebe-7fedc118f1b0/e10e1287-34a9-451b-9450-496252446ce9"
+storage_version_token = "1794427488144427"
+content_type = "text/html"

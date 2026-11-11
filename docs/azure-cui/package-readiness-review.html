@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure Government — Existing Package Readiness Review</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;color:#172b3d;background:#f5f7fa;margin:0}main{max-width:1060px;margin:32px auto;background:white;padding:36px}h1,h2{line-height:1.2}h1{font-size:32px}h2{margin-top:32px}p,li{max-width:95ch}.status{padding:18px;border-left:5px solid #b55b00;background:#fff4df}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #ced7e0;padding:12px;text-align:left;vertical-align:top}th{background:#edf2f7}code{overflow-wrap:anywhere}a{color:#075b9a}.meta{color:#526579} @media print{body{background:white}main{margin:0;padding:0}tr{break-inside:avoid}a{color:inherit}}
+</style>
+</head>
+<body><main>
+<p class="meta">Guardian Posse · Review dated November 11, 2026 · Repository inspection and synthetic package tests only</p>
+<h1>Azure Government deployment: existing package readiness</h1>
+<div class="status"><strong>Decision: suitable for controlled synthetic pilot preparation; NOT ready for production CUI.</strong>
+<p>The existing repository is a viable source for an Azure Government deployment. The inspected Ubuntu package is only the isolated verification service. It is neither an Azure provisioning package nor the full Guardian Posse application installation. No Azure target was accessed or qualified.</p></div>
+<h2>1. What was examined</h2>
+<p>Reviewed the Ubuntu pilot builder, launcher, configuration template, systemd unit, tests and runbook; the enclave server, route mounts, TLS configuration, outbound guard and cryptographic attestation; and existing Azure migration and Microsoft collaboration proposals. This is a deployment gap review, not a full security scan, penetration test, dependency audit or compliance assessment.</p>
+<p>Evidence locations: <code>scripts/ubuntu-pilot/</code>, <code>docs/azure-cui/ubuntu-pilot-runbook.md</code>, <code>artifacts/api-server/src/enclave/</code> and <code>artifacts/api-server/src/lib/cryptoAttest.ts</code>. No application code or enforcement policy was changed.</p>
+<h2>2. Fresh verification results</h2>
+<p><code>node --test scripts/ubuntu-pilot/test-pilot.mjs</code> passed both top-level tests, with zero failures or skips. The tests built two disposable copies of the actual enclave bundle. They used ephemeral synthetic certificates and a deliberately unusable loopback database, not workspace credentials or a live database.</p>
+<ul>
+<li>Identical manifests and payload bytes across two builds from the same inputs and toolchain.</li>
+<li>Rejection of weak secrets, external database destinations, non-loopback binding, unsupported runtime selections, test bypasses and Node preload settings.</li>
+<li>Actual bundled server startup; trusted-client HTTPS succeeded; absent and untrusted client certificates were rejected.</li>
+<li>Loopback listener behavior, rejected browser origins, denied unauthorized audit access and no usable billing route.</li>
+<li>Application-level outbound fetch denial and honest degraded production posture without a working database.</li>
+<li>Detection of modified payloads, unexpected files and substituted file symlinks.</li>
+</ul>
+<p>These checks do not test Ubuntu boot, the launcher as a deployed systemd service, OS/network containment, persistent receipts, recovery, Azure configuration or full application workflows. Existing retained release archives were not rebuilt, certified or promoted.</p>
+<h2>3. Requirement-to-package gap matrix</h2>
+<table>
+<thead><tr><th>Area</th><th>Observed package evidence</th><th>Required before production acceptance</th></tr></thead>
+<tbody>
+<tr><td>Application scope</td><td>Bundles the verification enclave, including verification, audit and CUI exchange routes. No frontend or full Hub installation.</td><td>Define the first deployed workflow and its complete UI/API/storage dependency set. If air-monitoring or the broader Hub is intended, package and test those separately; this candidate does not deliver them.</td></tr>
+<tr><td>Azure Government foundation</td><td>Architecture and onboarding documents only. No Azure provisioning definitions or approved deployment pipeline in the reviewed pilot.</td><td>Approve tenant, subscription, region and exact services/SKUs against current authorization scope. Prepare reviewed infrastructure definitions, private management access, network rules, policy and cost approval. Explicitly target AzureUSGovernment, not commercial Azure.</td></tr>
+<tr><td>Release authenticity</td><td>Input hashes, dependency inventory, checksum verification and tamper tests; explicitly unsigned.</td><td>Approve exact source inputs; build in an approved environment; scan and sign the release; verify against an independently trusted release identity. Checksums supplied with an archive are not publisher authentication.</td></tr>
+<tr><td>Host and network isolation</td><td>127.0.0.1 binding; application outbound guard; hardened systemd template with IPAddressDeny and localhost allowance.</td><td>Measure effective Ubuntu/systemd and Azure network denial, including prohibited destinations and local proxy paths. Loopback allows other local processes to connect; it is not an identity boundary. No host containment has been witnessed.</td></tr>
+<tr><td>Private user access</td><td>Direct mTLS on a local listener; no remote browser access or gateway configured.</td><td>Design and accept a private client access path without broadening the verifier listener or substituting trusted headers for verified client certificates. Prove both allowed and denied access from real clients.</td></tr>
+<tr><td>Government identity and ownership</td><td>Existing application authorization remains; no Entra government SSO integration delivered.</td><td>Implement approved MFA, access policies and identity-to-project/owner mapping for the connected application. Test cross-owner, cross-customer, revoked and unprivileged access. Matching email or mTLS alone must not grant project authority.</td></tr>
+<tr><td>Database and retained evidence</td><td>Dedicated loopback PostgreSQL required; schema provisioning deliberately excluded. Synthetic tests prove degraded behavior, not persistence.</td><td>Provide exact reviewed schema and migration/rollback procedure; test real synthetic receipt ingest, readback, chain continuity, concurrency and restart. Do not copy the shared database by default. Managed remote PostgreSQL is not a drop-in replacement under this launcher's loopback policy.</td></tr>
+<tr><td>Secrets and PKI</td><td>Blank template; host-local environment file and certificate paths; separate session/audit keys required; unrelated environment settings stripped.</td><td>Approve government-side secret delivery, certificate issuance/rotation/revocation, key backup and least-privilege permissions. No Key Vault adapter is supplied. Use a separate approved provisioning mechanism rather than adding cloud egress to the isolated process.</td></tr>
+<tr><td>Cryptography</td><td>Stock-Node synthetic defaults leave FIPS off. Runtime can refuse startup when FIPS is required; CMVP validation is explicitly not claimed.</td><td>Where required, qualify the actual cryptographic module, version, operating environment and approved configuration, including Node-linked crypto rather than just the OS label. Test FIPS activation through this exact launcher and its restricted configuration environment.</td></tr>
+<tr><td>Vulnerability and supply-chain evidence</td><td>Bundled package versions and notices; not a host/runtime SBOM or vulnerability assessment.</td><td>Produce release-bound application/runtime/OS inventories, current vulnerability results, remediation decisions and patch procedures. This review did not execute a vulnerability scan.</td></tr>
+<tr><td>Monitoring and audit</td><td>Posture/status endpoints and systemd journal output; missing production evidence remains a failure.</td><td>Qualify persistent audit chains, independent anchors, required signing material, protected retention, alerting and incident response. Review error/log redaction. Status and liveness handlers precede the router audit middleware: do not assume every request is in the application ledger.</td></tr>
+<tr><td>Backup, recovery and operations</td><td>Runbook requires consistent database and custody/key-state backup; no automated recovery implementation or target evidence supplied.</td><td>Exercise a clean restore, historical verification, restart/reboot, release rollback and incident evidence preservation. Define recovery objectives and approved retention; preserve target-only records after cutover.</td></tr>
+<tr><td>Microsoft 365 / Copilot</td><td>Separate proposed GCC collaboration boundary; no active integration.</td><td>Verify licenses and service/contract scope separately. Approve any transfer broker or SSO integration explicitly; no raw records, secrets or CUI may flow back to this development workspace or unapproved AI/analytics services.</td></tr>
+<tr><td>Contract and authorization</td><td>DoD/defense scope and acceptable Moderate baseline documented; no actual contract or tenant authorization inspected.</td><td>Confirm applicable clauses, CUI categories, export restrictions and customer responsibilities. Provider FedRAMP authorization does not authorize this application; applicable DFARS duties and any additional DoD requirements still apply.</td></tr>
+</tbody></table>
+<h2>4. Recommended order of work</h2>
+<ol>
+<li><strong>Fix deployment scope:</strong> choose the isolated verifier pilot or a named end-to-end application workflow. Do not represent this limited package as the full platform.</li>
+<li><strong>Prepare a reviewable Azure pilot definition:</strong> government-cloud target checks, approved service list, private access, separate service/management roles, security rules and an itemized budget. No provisioning until approved.</li>
+<li><strong>Complete release and data preparation:</strong> signed exact-input release, scans, schema procedures, PKI/secret delivery and a consistent backup/recovery design using synthetic data only.</li>
+<li><strong>Deploy and witness acceptance on the target:</strong> permitted/denied clients, identity and ownership, crypto, network containment, persistence, chain verification, recovery and restart/reboot.</li>
+<li><strong>Approve any live migration separately:</strong> independently inventory the existing deployed source commit and state, approve data movement, retain rollback and obtain responsible security/contract acceptance.</li>
+</ol>
+<p><strong>Release gate:</strong> no production CUI until the applicable gaps have retained target evidence and responsible human approval. A green package test or Azure subscription does not satisfy that gate.</p>
+<h2>5. Official guidance consulted</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-government/documentation-government-plan-security">Microsoft: Azure Government security and shared implementation responsibilities</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-government/documentation-government-plan-compliance">Microsoft: Azure Government compliance, regions and service audit scope</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-government/documentation-government-get-started-connect-with-cli">Microsoft: explicit AzureUSGovernment CLI targeting</a></li>
+</ul>
+<p class="meta">No cloud resources created, credentials copied, live data transferred, production services restarted or existing installations modified.</p>
+</main></body></html>
