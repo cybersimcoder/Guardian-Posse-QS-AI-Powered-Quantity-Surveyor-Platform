@@ -1,0 +1,10 @@
+/* The inherited Clerk theme adds Tailwind's w-[420px] utility, which wins
+   over the Clerk appearance layer. Scope this override to the account page;
+   other sign-in cards and all authentication behavior remain unchanged. */
+.hosted-email-account .cl-rootBox,
+.hosted-email-account .cl-cardBox,
+.hosted-email-account .cl-card {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+}

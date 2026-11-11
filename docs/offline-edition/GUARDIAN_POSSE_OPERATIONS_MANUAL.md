@@ -1,6 +1,6 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 1.2 · **Issued:** 2026-11-02
+**Document:** GP-OPS-001 · **Revision:** 1.4 · **Issued:** 2026-11-06
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Start here — one manual, three levels
@@ -22,7 +22,7 @@ source or a working installation while consolidating documentation.
 | Part III — Work instructions | Perform one bounded action with exact code and evidence | Specifically authorized operator | Only when that action is required |
 
 **Scope:** MacBook Pro decoder Hub, or the same installation family on Mac mini /
-Mac Studio; all eleven delivered Hub web applications; local models; Nucleus;
+Mac Studio; all twelve delivered Hub frontends, including the BFS reference deck; local models; Nucleus;
 integrated SpiderClaw; hosted GP_RTOS harness; desktop-agent workflow; existing
 Sovereign Pi 1 and pentesting/HaK5 Pi 2. An additional C2 Edge host, standalone
 SpiderClaw Pi, replacement OS or other catalogue product needs its own approved
@@ -115,6 +115,17 @@ replace the Mac and Pi qualification steps below.
 
 **Fresh** means no working Hub services or state to adopt, not merely a new
 directory. An operational Mac must follow the migration branch.
+
+On macOS, plain `install.sh` stops when the selected checkout contains a retained
+`.env.offline`, `hub-info.env`, `.guardian-posse`, `.nucleus`, or `.spiderclaw`
+marker, including a directory or dangling link, rather than falling through to
+generic installation. This guard does not search the whole computer; a clean
+checkout does not establish that the Mac is fresh. Explicit repair remains a
+separate maintenance path, not migration approval.
+A new clone or a successful source build does not prove that the browser's
+URL reaches that clone: confirm the active service root, gateway destination and
+delivered UI identity before accepting a visual update. Do not clear caches,
+restart services or replace a gateway on the assumption that it is the cause.
 
 For an existing Hub, inventory its actual listeners, launchd jobs, gateway,
 database, external custody, models, Nucleus credentials, receipts and Pi bindings.
@@ -213,7 +224,18 @@ For a prepared disconnected target add `--strict-offline` to the applicable
 command. There is no implicit online fallback. The backup flag is an operator
 attestation, not a backup/restore operation.
 
-The production-baseline profile requires all eleven Hub applications rather than
+The installation profile and proof mode are separate. `--production-baseline`
+does not imply native kernel verification. When required by the approved release
+or site scope, complete **WI-FORMAL-01** preparation before installation and add
+`--with-isabelle` to the selected command. This requires pre-staged Isabelle2024
+and successful four-session kernel plus SMT checks; it never downloads the
+toolchain. For disconnected use, those assets must already be present.
+
+Without that option, the lightweight check explicitly audits all ten selected
+theory sources and runs SMT; it does not invoke Isabelle even if installed.
+That source-only result is not kernel verification or physical acceptance.
+
+The production-baseline profile requires all twelve Hub frontends rather than
 silently accepting an inherited core-only setting. The following inventory is
 generated from the maintained transport checker, not a separate hand-typed list.
 Ports are checker defaults: record actual commissioned configuration and
@@ -311,7 +333,7 @@ Run the transport check from **WI-HUB-01**, then independently witness:
 
 | Capability group | Required evidence |
 |---|---|
-| API, database and eleven apps | Actual listeners, correct local identity, protected-action denial, representative save/reload |
+| API, database and twelve frontends | Actual listeners, correct applicable local identity, protected-action denial, representative save/reload |
 | Local AI | Approved model identity, offline inference, unavailable-model behavior and no unapproved cloud fallback |
 | Nucleus | Distinct retained keys, approved enrollment, roundtrip, accepted signed receipts and continuity |
 | SpiderClaw / governance | Actual installed supervision, supported action adapters, bounded approval and terminal outcomes |
@@ -387,12 +409,129 @@ node "${GP_SOURCE_ROOT:?Installed root required}/scripts/offline/check-full-hub-
   --guardian-port "${GP_GUARDIAN_PORT:?Commissioned UI port required}"
 ```
 
-**Expected:** individual results for API and eleven applications. AUTH_REQUIRED
+**Expected:** individual results for API and twelve frontends. AUTH_REQUIRED
 means a protected destination, not accepted user access. HTTP_AVAILABLE is
 transport only. The checker uses its listed defaults for other apps; custom
 listeners require separately reconciled checks.
 **Stop:** wrong identity, failed required app, redirect or unexpected listener.
 Do not reinstall or free ports.
+
+## WI-SIGN-01 — Observe the existing MacBook signing prerequisites
+
+**Host:** the MacBook Pro holding the existing Apple signing identity.
+**Authority:** read-only local observation only. No signing, key export, trust
+repair, credential lookup, notarization submission, provisioning or installation.
+
+1. Keep the working Hub, certificates, keys and Keychain trust unchanged. Use
+   an approved, separately staged copy of this utility and an existing Node.js
+   20+ executable. This new utility is not assumed to exist in an older installed
+   Hub. Transferring reviewed source is separate from executing it.
+2. From that reviewed source directory, run:
+
+   ```sh
+   node scripts/offline/core-release/mac-signing-preflight.mjs
+   ```
+
+3. Retain the JSON report. It deliberately omits identity names, certificate
+   hashes, filesystem paths and credentials. Do not append raw Keychain output.
+4. Interpret exit 0 as local prerequisites observed, **not signing capability or
+   release readiness**. Exit 1 means prerequisites are incomplete/unknown;
+   exit 2 means unsupported host/Node or unsupported arguments. Zero identities
+   does not establish that a certificate is absent or authorize replacement.
+5. Review the holds before separately authorizing an actual signing test,
+   secure timestamp, notarization, stapling and exact-artifact verification.
+   The Installer identity is enumerated under basic Keychain policy only;
+   actual Installer-purpose signing remains untested. A selected tool path is
+   not evidence of Apple account access. ARM64 describes the Node process,
+   not independent hardware identity or timing qualification.
+
+**Configuration-management evidence checklist:** record the reviewed source
+revision and this utility's SHA-256; operator-reviewed host and time; returned
+status and unresolved prerequisites; `releaseReady: false`; existing identity
+preservation; and signing, submission, key export, trust changes and installation
+all `NOT_PERFORMED`. The tool itself intentionally writes no report file.
+Its discovery commands have bounded time/output; it does not test credentials
+or make a network probe. Apple tools may still perform their ordinary internal
+OS bookkeeping; this is not a sandbox or a zero-egress attestation.
+
+**Stop:** unsupported Node/host, failed probes or any unexpected credential
+prompt. No automated certificate import, key recreation, “Always Trust” change,
+Hub restart or source update is a corrective action authorized by this check.
+
+## WI-SIGN-02 — Verify a disposable signature and secure timestamp
+
+**Host:** separately approved Apple Silicon MacBook signing machine.
+**Authority:** explicit permission to compile and sign one disposable probe and
+contact the timestamp service. This is not covered by the read-only preflight.
+The utility is prepared source, not evidence that this operation ran on the Mac.
+
+1. Review WI-SIGN-01 and preserve the installed Hub, existing keys and default
+   trust. Stage the reviewed follow-on module and CLI together, separately from
+   the working installation. Use existing Node.js 20+ and the approved system
+   Xcode selection; do not change either to bypass a failed check.
+2. Obtain the approved **40-hex certificate identity SHA-1** and **10-character
+   Apple Team ID** from the existing release-authority records. These are public
+   identity selectors, not private keys. The words below are placeholders:
+   replace them with the actual approved values, never `yes` or a password.
+3. Only after explicit local signing and timestamp-network approval, run:
+
+   ```sh
+   node scripts/offline/core-release/mac-signing-follow-on-cli.mjs timestamp --identity-sha1 APPROVED_CERTIFICATE_SHA1 --team-id APPROVED_APPLE_TEAM_ID --approve-disposable-signing-and-timestamp-network
+   ```
+
+4. The utility uniquely matches the existing valid Application identity and
+   Team ID, creates a new private OS-user temporary directory, compiles its own
+   minimal ARM64 probe, signs it with hardened runtime and `--timestamp`, and
+   verifies the signature, Team ID, Developer ID authority and timestamp display.
+   It never accepts a customer binary or executes its generated probe.
+   Replacement signing (`--force`) is limited to this newly generated private
+   probe because the ARM64 linker may have added an ad-hoc signature already.
+5. Retain the redacted JSON plus private probe directory and `probe-report.json`.
+   The report binds source, unsigned binary and signed binary SHA-256 values.
+   Failed operations retain an explicit stage and an attempted/unknown outcome
+   where necessary. Command timeouts do not prove every descendant exited.
+6. Treat `DISPOSABLE_TIMESTAMPED_SIGNATURE_OBSERVED` as a local tool-reported
+   probe result only. It does not qualify the Hub, installer, RTOS worker, timing,
+   notarization or hardware. `releaseReady` remains false. No private keys,
+   certificate imports, trust repair, installation or automatic cleanup occur.
+
+**Stop:** wrong identity/team, tool or trust failure, missing timestamp, unexpected
+prompt or any failed step. Do not replace certificates, select “Always Trust,”
+rerun against a working product binary or convert the probe into a release.
+The JSON is unsigned local evidence, not independently authenticated approval.
+
+## WI-SIGN-03 — Check existing notarization access without submission
+
+**Host:** the same approved MacBook; existing credentials remain in Keychain.
+**Authority:** separate approval for a read-only Apple service request and use of
+an existing named notarization profile. No software submission is authorized.
+
+1. Confirm the existing profile name locally. Do not paste Apple passwords,
+   private keys, API credentials or raw Keychain output into chat or the manual.
+   A missing profile is a hold, not permission to create or reset credentials.
+2. Replace `EXISTING_KEYCHAIN_PROFILE` with its actual local name and run only
+   after approving this network/credential use:
+
+   ```sh
+   node scripts/offline/core-release/mac-signing-follow-on-cli.mjs notarization-access --profile EXISTING_KEYCHAIN_PROFILE --approve-read-only-apple-history
+   ```
+
+3. The utility calls only `notarytool history` using that existing profile,
+   requests bounded JSON output, and checks for a valid history response. It
+   never invokes `submit`, `store-credentials`, stapling or credential export.
+4. Retain the redacted result; submission names, IDs, profile names, credential
+   values and raw service diagnostics are omitted. A valid empty history may
+   establish history-read access, not a prior notarized product.
+5. Treat `READ_ONLY_HISTORY_ACCESS_OBSERVED` as access to that read operation at
+   that time, not permission to notarize any future artifact. Failures stay
+   explicit; there is no credential reset or silent fallback. No report file is
+   written by the history check; the operator may retain its redacted stdout.
+
+**Basis:** Apple [TN3147](https://developer.apple.com/documentation/technotes/tn3147-migrating-to-the-latest-notarization-tool)
+recommends history retrieval to test notarization credentials; Apple's
+[notarization workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)
+documents named Keychain profiles. Discovery, credential access, submission,
+notarization acceptance, stapling and release installation remain separate gates.
 
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
@@ -420,6 +559,112 @@ its complete current required-check set on the approved head.
 isolation error. A green source gate leaves native Mac signing/service acceptance
 and physical Pi 2 execution/cancellation **NOT VERIFIED**.
 
+## WI-MAC-HW-01 — Observe the existing Mac without changing it
+
+Use the current reviewed source candidate on the actual Mac Hub. Do not replace
+the working installation merely to obtain a clean checkout or run this check.
+From that source root, with the already selected compatible Node:
+
+```bash
+node scripts/offline/collect-mac-hub-security.mjs --include-hardware-observations true
+```
+
+For a private, new report file, add `--output` followed by an operator-selected
+unused filename. The collector writes with mode 0600 and refuses to overwrite.
+Do not add `sudo` when a status query is unavailable; retain UNKNOWN instead.
+Exit 20 means the configuration/power baseline was not fully observed as
+passing; it is not permission to repair the Mac. Exit zero is also not hardware
+or production acceptance.
+
+Hardware observations are opt-in. Only conventional model identifiers and
+reported Apple-silicon/T2 family labels are retained; raw profiler output,
+serial numbers, UUIDs and private keys are not retained. Each native query is
+bounded. The collector never installs, restarts, reboots, reads Keychain private
+material, scans the LAN or changes security/network settings.
+
+These are unattested observations. SIP, FileVault, Gatekeeper and a reported
+chip family do not prove secure boot, an owner-bound identity or protected
+signing-key custody. Those fields remain UNVERIFIED and hardware acceptance
+remains NOT_READY until independently reviewed target evidence exists. Keep
+the separately signed release, exact executable bytes and authorized negative
+tests in the later acceptance record. Pi 2 is outside this Mac-only step.
+
+If the maintained collector has not yet been transferred and source-verified
+on the Mac, gather only these built-in observations first:
+
+```bash
+/usr/bin/sw_vers -productVersion
+/usr/bin/uname -m
+/usr/sbin/sysctl -n hw.model
+/usr/sbin/sysctl -n hw.optional.arm64
+/usr/bin/csrutil status
+/usr/bin/fdesetup status
+/usr/sbin/spctl --status
+```
+
+Do not treat these pasted status lines as a signed hardware attestation. No
+Recovery-mode, boot-policy, credential or firewall changes belong in this step.
+
+## WI-FORMAL-01 — Run the required Isabelle kernel gate
+
+Use a separately verified, platform-appropriate **Isabelle2024** installation.
+Prepare the official archived distribution on a connected preparation machine:
+
+```bash
+node scripts/offline/prepare-isabelle-toolchain.mjs --target darwin-arm64
+node scripts/offline/prepare-isabelle-toolchain.mjs --target darwin-arm64 --download
+node scripts/offline/prepare-isabelle-toolchain.mjs --target linux-arm64 --download
+```
+
+The first command is a read-only plan. The download commands explicitly stage
+the distinct Mac and ARM Linux archives under `.local/toolchains/downloads/`.
+Use `darwin-x64` only for an intended Intel Mac. Before a disconnected transfer,
+retain the source/release pin and archive preparation output; on the receiving
+machine, use `--verify` instead of `--download` to recheck the copied bytes
+without network fallback. `--directory` selects an absolute staging directory.
+No archive is automatically extracted or installed. Publisher-HTTPS checksums
+are pinned; detached publisher/release signatures and physical-target execution
+remain separate, unverified gates. Follow the publisher's extraction guidance
+only after the approved release and exact archive have been accepted.
+
+Set `ISABELLE_BIN` to its actual executable path, then run from the source root:
+
+```bash
+"${ISABELLE_BIN:?Set ISABELLE_BIN to the verified Isabelle2024 executable}" version
+pnpm --filter @workspace/scripts run proofs:kernel
+pnpm --filter @workspace/scripts run proofs:smt
+```
+
+The kernel gate audits ten theories and builds the LegalVerify, VeriGate trust,
+GP_RTOS and PCM composition sessions. It creates an isolated build layout with
+unchanged theory bytes, preserves an unsigned input-hash record under
+`.local/isabelle-evaluations/`, and rejects changed inputs. The research sessions
+with intentional unfinished proofs are outside this gate.
+
+The installer’s `--with-isabelle` option requires this pre-staged runtime and
+successful kernel and SMT checks. Missing tools, the wrong Isabelle version or
+failed proofs stop installation acceptance. It does not invoke the legacy
+toolchain downloader or substitute a source-only result. Strict-offline use
+requires all toolchain components and package dependencies already available.
+
+Keep these large toolchains and evaluation outputs out of published application
+images and checkpoints. A Linux workspace run does not qualify macOS or ARM Pi
+delivery. A matching archive digest is not publisher-signature verification;
+kernel success proves only the modeled statements, not secure boot, hardware
+key custody, Pi 2 containment, or production acceptance. Retain any failed gate
+as **NOT_READY** pending repair and a fresh successful check.
+
+For physical Mac/Pi acceptance, the signed printed authority checklist must
+identify the exact target, action and approved release. Inventory the hardware
+root actually available; do not presume a TPM, fused key or secure-boot state.
+Require operator-witnessed boot-chain verification, protected signing-key
+custody, native execution of the exact release, reboot/recovery behavior and
+negative enforcement checks within that approved scope. Retain device-bound,
+fresh evidence and independently trusted public-key bindings. A catalog entry,
+archive checksum, process heartbeat or unsigned evaluation record satisfies
+none of those hardware gates. Do not re-enroll Pi 2, change its firewall or
+start an active assessment merely to complete proof preparation.
+
 ## WI-RTOS-00 — Build and package a source-only Mac candidate
 
 **Host:** authorized Apple Silicon Mac, as the regular release operator.
@@ -430,6 +675,61 @@ identity or authorize service activation.
 existing private, operator-owned GP_RTOS `builds` and `packages` parent directories
 under `$HOME/Library/Application Support/GuardianPosse/GP_RTOS`. The administrator
 must create/validate those parents without replacing retained state.
+
+### Bounded unsigned self-test — separate execution approval
+
+The builder uses the reviewed standard-library-only helper
+`scripts/offline/gp-rtos-build-self-test.py`. Building and executing its
+single unsigned `--once` self-test require explicit approval of the exact
+source commit, new output and evidence destination. This is not compile-only.
+Use a separately verified new source checkout; never overlay an earlier
+review stage or adopt the working Hub. Existing Python 3 and private,
+operator-owned destination parents are prerequisites, not permission to
+install tools or repair permissions. Prior source-staging approval does
+not authorize worker execution or transfer of a different source revision.
+
+The behavior, measured only with disposable Python worker/tool fixtures here:
+
+- A new private sibling `<approved-output>.self-test` retains `intent.json`,
+  `worker.snapshot`, bounded original `stdout.bin` and `stderr.bin`, and a
+  terminal `result.json`. An occupied or symlinked evidence destination is refused.
+- The supervisor copies the exact unsigned executable before spawning it with
+  `--once`, a scrubbed environment, no input and an isolated process group. It
+  does not poll/reap the group leader before cleanup, keeping the owned group
+  identity reserved until termination checks complete.
+- The default worker deadline is 10 seconds, followed by a 0.5-second TERM grace
+  and up to 2 seconds for KILL cleanup. OS observation, pipe drain and evidence
+  writes add overhead; this is not a hard real-time deadline. Original output is
+  limited to 16 KiB per stream; an overflow fails rather than silently passing
+  with truncated evidence.
+- Success requires zero exit, exact original NOT_READY self-test JSON with
+  correctly typed fields and no duplicate/extra fields, unchanged executable
+  bytes, closed output pipes and no live members in the owned process group.
+  Zombie-only observations are labeled separately, not described as an absent
+  group. A surviving descendant causes rejection even if cleanup later succeeds.
+- Interruptions, invalid JSON, nonzero exit, timeout, output overflow or
+  unverified termination never publish a successful candidate. Failure evidence
+  remains outside the builder's deleted temporary workspace. A missing terminal
+  report after abrupt supervisor/host loss remains an incomplete attempt; never
+  reconstruct a pass from the intent or raw output.
+- Group checks do not establish containment of deliberately escaped sessions.
+  Retained open pipes after group cleanup cause termination to remain UNKNOWN.
+  SIGKILL/host-loss recovery and native macOS lifecycle behavior still require
+  separate target qualification; fixture success is not a physical observation.
+- Only a successful helper result permits copying the tested snapshot into the
+  new candidate directory. The original four-field build manifest binds those
+  unsigned bytes. Keep the sibling evidence and original manifest unchanged;
+  later Apple signing changes the candidate bytes, not its historical evidence.
+  The release archive remains exactly the executable plus its separate
+  post-signing manifest; self-test evidence stays private and is not implicitly
+  an archive member or a publisher-signed statement.
+
+No keys, bridge configuration, credentials, service units, listeners or installed
+Hub state are accessed by this self-test path. Its Python 3 prerequisite must
+already exist; no tool installation or execution is authorized by these notes.
+The new supervisor and builder integration tests are included in the existing
+native source regression gate. Neither these instructions nor source regressions authorize physical execution.
+
 
 Set `GP_RTOS_BUILD_ROOT` to a new direct child of the dedicated builds parent.
 It must not already exist. Build from the reviewed source:

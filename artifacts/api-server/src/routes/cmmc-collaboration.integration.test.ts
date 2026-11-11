@@ -46,12 +46,13 @@ describe("CMMC local document save/reload and immutable export", () => {
     client = await pool.connect();
     await client.query(`CREATE SCHEMA "${schema}"`);
     created = true;
-    for (const table of ["cmmc_evidence_artifacts", "cmmc_evidence_links", "governance_report_workspaces",
+    for (const table of ["qs_projects", "cmmc_evidence_artifacts", "cmmc_evidence_links", "governance_report_workspaces",
       "governance_report_revisions", "governance_report_reviews", "governance_report_posture_imports"])
       await client.query(`CREATE TABLE "${schema}"."${table}" (LIKE public."${table}" INCLUDING DEFAULTS INCLUDING CONSTRAINTS)`);
     // A held, dedicated connection; no public data reads or writes in the test routes.
     await client.query(`SET search_path TO "${schema}"`);
     state.db = drizzle(client);
+    await client.query("INSERT INTO qs_projects (id,name,owner_email) VALUES (7,'Fixture evidence project',$1),(8,'Fixture empty project',$1)", [owner]);
     await client.query(`INSERT INTO cmmc_evidence_artifacts
       (id,owner_email,original_filename,mime_type,size_bytes,sha256,source_type)
       VALUES ($1,$2,'fixture-evidence.txt','text/plain',32,$3,'manual')`, [id, owner, "a".repeat(64)]);
@@ -74,6 +75,10 @@ describe("CMMC local document save/reload and immutable export", () => {
   beforeEach(async () => {
     state.local = true;
     if (client && created) await client.query("TRUNCATE governance_report_workspaces, governance_report_revisions, governance_report_reviews, governance_report_posture_imports");
+    if (client && created) {
+      await client.query("UPDATE cmmc_evidence_artifacts SET project_id=7,original_filename='fixture-evidence.txt' WHERE id=$1", [id]);
+      await client.query("UPDATE cmmc_evidence_links SET state='accepted' WHERE artifact_id=$1", [id]);
+    }
   });
   afterAll(async () => {
     try {
@@ -144,5 +149,58 @@ describe("CMMC local document save/reload and immutable export", () => {
     await client.query("UPDATE governance_report_revisions SET html_sha256=$1 WHERE workspace_id=$2", ["f".repeat(64), saved.id]);
     expect((await get(`/governance-report-workspaces/${saved.id}/cmmc-evidence-index`)).status).toBe(409);
     expect((await get(`/governance-report-workspaces/${saved.id}/export`)).status).toBe(409);
+  });
+  it("retains a project inventory in one transaction and exports the same historical source snapshot", async () => {
+    const response = await post("/governance-report-workspaces/cmmc-inventory", { projectId: 7 });
+    expect(response.status).toBe(201);
+    const saved = await response.json();
+    expect(saved.artifactCount).toBe(1); expect(saved.status).toBe("DRAFT");
+    const reopened = await (await get(`/governance-report-workspaces/${saved.id}`)).json();
+    const snapshot = reopened.latestRevision.inputSnapshot;
+    expect(JSON.parse(snapshot.inventoryJson).artifacts[0].mappings[0].state).toBe("accepted");
+    expect(crypto.createHash("sha256").update(snapshot.inventoryJson).digest("hex")).toBe(saved.sourceSnapshotSha256);
+    const before = await (await get(`/governance-report-workspaces/${saved.id}/export`)).text();
+    expect(crypto.createHash("sha256").update(before).digest("hex")).toBe(saved.htmlSha256);
+    await client.query("UPDATE cmmc_evidence_artifacts SET original_filename='changed-later.txt' WHERE id=$1", [id]);
+    await client.query("UPDATE cmmc_evidence_links SET state='rejected' WHERE artifact_id=$1", [id]);
+    expect(await (await get(`/governance-report-workspaces/${saved.id}/export`)).text()).toBe(before);
+    expect((await get(`/governance-report-workspaces/${saved.id}`, "other-owner@example.test")).status).toBe(404);
+  });
+  it("rejects hosted compilation, body-owned identity and another owner's source inclusion", async () => {
+    state.local = false;
+    expect((await post("/governance-report-workspaces/cmmc-inventory", { projectId: 7 })).status).toBe(403);
+    state.local = true;
+    expect((await post("/governance-report-workspaces/cmmc-inventory", { projectId: 7, ownerEmail: owner })).status).toBe(400);
+    expect((await post("/governance-report-workspaces/cmmc-inventory", { projectId: 7 }, "other-owner@example.test")).status).toBe(404);
+    expect((await post("/governance-report-workspaces/cmmc-inventory", { projectId: 999 })).status).toBe(404);
+    const empty = await (await post("/governance-report-workspaces/cmmc-inventory", { projectId: 8 })).json();
+    expect(empty.artifactCount).toBe(0);
+  });
+  it("rolls back the inventory workspace when revision retention fails", async () => {
+    await client.query("ALTER TABLE governance_report_revisions ADD CONSTRAINT fixture_inventory_reject CHECK (revision_number > 99)");
+    try {
+      expect((await post("/governance-report-workspaces/cmmc-inventory", { projectId: 7 })).status).toBe(503);
+      expect((await client.query("SELECT count(*)::int AS n FROM governance_report_workspaces")).rows[0].n).toBe(0);
+    } finally { await client.query("ALTER TABLE governance_report_revisions DROP CONSTRAINT fixture_inventory_reject"); }
+  });
+  it("refuses to export a retained inventory with a tampered source preimage", async () => {
+    const saved = await (await post("/governance-report-workspaces/cmmc-inventory", { projectId: 7 })).json();
+    await client.query(`UPDATE governance_report_revisions SET input_snapshot=jsonb_set(input_snapshot,'{inventoryJson}','"tampered"') WHERE workspace_id=$1`, [saved.id]);
+    expect((await get(`/governance-report-workspaces/${saved.id}/export`)).status).toBe(409);
+  });
+  it("does not let generic report mutations forge or replace a server-captured inventory", async () => {
+    const saved = await (await post("/governance-report-workspaces/cmmc-inventory", { projectId: 7 })).json();
+    const reopened = await (await get(`/governance-report-workspaces/${saved.id}`)).json();
+    const snapshot = reopened.latestRevision.inputSnapshot;
+    expect((await post("/governance-report-workspaces", { title: "Forged", reportType: "SAR",
+      documentInput: snapshot, findings: [], evidenceReferences: [] })).status).toBe(409);
+    expect((await post(`/governance-report-workspaces/${saved.id}/revisions`, {
+      inputSnapshot: { title: "Replacement" },
+    })).status).toBe(409);
+    const changed = await fetch(`${base}/governance-report-workspaces/${saved.id}`, {
+      method: "PATCH", headers: { "Content-Type": "application/json", "x-fixture-owner": owner },
+      body: JSON.stringify({ documentInput: { title: "Replacement" } }),
+    });
+    expect(changed.status).toBe(409);
   });
 });

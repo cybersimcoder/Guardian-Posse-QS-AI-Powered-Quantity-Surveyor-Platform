@@ -16,4 +16,5 @@ export const GovernanceReportWorkspaceReportType = {
   'POA&M': 'POA&M',
   cATO_Package: 'cATO Package',
   Insurance_Package: 'Insurance Package',
+  Evidence_Inventory: 'Evidence Inventory',
 } as const;

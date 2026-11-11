@@ -1,3 +1,4 @@
+import { decodePiNucleusTelemetry } from "../lib/piNucleusTelemetry.js";
 import { Router, type Request, type Response } from "express";
 import { clerkClient } from "@clerk/express";
 import { getCloudSession as getAuth } from "../lib/cloudSession.js";
@@ -1239,6 +1240,17 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
         res.status(400).json({ error: "invalid_signed_receipt_shape" });
         return;
       }
+      if (Object.hasOwn(payload, "nucleusTelemetry") &&
+          (process.platform !== "darwin" || process.arch !== "arm64")) {
+        res.status(409).json({ error: "native_mac_hub_decoder_required" });
+        return;
+      }
+      let nucleus;
+      try { nucleus = decodePiNucleusTelemetry(payload); }
+      catch {
+        res.status(400).json({ error: "invalid_pi1_nc2_telemetry" });
+        return;
+      }
 
       await ensurePiTelemetryTables();
       const verified = await registerVerifiedTelemetryReceipt(req, signedReceipt, role, label, ipAddress);
@@ -1251,6 +1263,7 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
         receivedAt: verified.verifiedAt,
         payload,
         accepted: true,
+        ...(nucleus ? { nucleusCompression: { ...nucleus.observation, encoderNodeId: nodeId } } : {}),
         verification: {
           status: "verified",
           method: "Ed25519",
@@ -2093,6 +2106,14 @@ function boundedSignedFleetValue(value: unknown, field: string): string | number
 export function signedFleetHealthFacts(payload: Record<string, unknown> | null): Record<string, unknown> {
   const safePayload: Record<string, unknown> = {};
   if (!payload) return safePayload;
+  try {
+    const nucleus = decodePiNucleusTelemetry(payload);
+    if (nucleus) {
+      payload = nucleus.payload;
+      safePayload.nucleusCompression = { ...nucleus.observation,
+        observationBasis: "recomputed-from-retained-signed-payload" };
+    }
+  } catch { safePayload.nucleusCompression = { status: "invalid-retained-compressed-payload" }; }
   for (const field of SIGNED_FLEET_PAYLOAD_FIELDS) {
     const value = payload[field];
     if (field === "health" && isRecord(value)) {

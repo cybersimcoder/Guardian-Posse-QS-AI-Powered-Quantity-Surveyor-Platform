@@ -9,6 +9,7 @@
     "security:audit": "tsx ./src/security-gate.ts",
     "security:audit:baseline": "tsx ./src/security-gate.ts --update-baseline",
     "proofs:check": "PROOFS_ALLOW_MISSING_ISABELLE=1 tsx ./src/check-formal-proofs.ts",
+    "proofs:kernel": "PROOFS_ALLOW_MISSING_ISABELLE=0 GP_PROOFS_PCM_RTOS=1 tsx ./src/check-formal-proofs.ts",
     "proofs:smt": "tsx ./src/check-smt-proofs.ts && tsx ./src/check-smt-bundle.ts",
     "proofs:smt-trust-monoid": "tsx ./src/check-smt-proofs.ts",
     "proofs:smt-bundle": "tsx ./src/check-smt-bundle.ts",

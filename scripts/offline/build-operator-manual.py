@@ -29,7 +29,7 @@ def assemble():
         daily, flags=re.M,
     )
     apps = re.findall(r'\["([^"]+)", (\d+), "([^"]+)"\]', (ROOT / APPS).read_text())
-    if len(apps) != 11:
+    if len(apps) != 12:
         raise ValueError("Review changed Hub application inventory before issuing manual")
     inventory = "\n".join([
         "| Delivered application | Checker default port | Base path |",
@@ -88,11 +88,12 @@ def render(markdown):
         if not line.strip():
             i += 1
             continue
-        if line.startswith("```"):
-            language, body = line[3:].strip(), []
+        fence = re.match(r"^( {0,3})```(.*)$", line)
+        if fence:
+            indent, language, body = len(fence[1]), fence[2].strip(), []
             i += 1
-            while i < len(lines) and not lines[i].startswith("```"):
-                body.append(lines[i])
+            while i < len(lines) and not re.match(r"^ {0,3}```\s*$", lines[i]):
+                body.append(lines[i][indent:] if lines[i].startswith(" " * indent) else lines[i])
                 i += 1
             if i == len(lines):
                 raise ValueError("Unclosed code fence")
@@ -123,24 +124,28 @@ def render(markdown):
                 i += 1
             blocks.append('<div class="table-wrap"><table>' + "".join(rows) + "</table></div>")
             continue
-        item = re.match(r"^(?:[-*]|\d+\.) (.*)$", line)
+        item = re.match(r"^([-*]|\d+\.) (.*)$", line)
         if item:
-            items = []
+            items, ordered = [], item[1].endswith(".")
+            start = int(item[1][:-1]) if ordered else None
             while i < len(lines):
-                item = re.match(r"^(?:[-*]|\d+\.) (.*)$", lines[i])
-                if not item:
+                item = re.match(r"^([-*]|\d+\.) (.*)$", lines[i])
+                if not item or item[1].endswith(".") != ordered:
                     break
-                content = item[1]
+                marker, content = item[1], item[2]
                 i += 1
-                while i < len(lines) and lines[i].strip() and not re.match(r"^(?:[-*]|\d+\.) |^#|^```|^\|", lines[i]):
+                while i < len(lines) and lines[i].strip() and not re.match(r"^(?:[-*]|\d+\.) |^#|^ {0,3}```|^\|", lines[i]):
                     content += " " + lines[i].strip()
                     i += 1
-                items.append("<li>" + inline(content) + "</li>")
-            blocks.append("<ul>" + "".join(items) + "</ul>")
+                value = f' value="{int(marker[:-1])}"' if ordered else ""
+                items.append("<li" + value + ">" + inline(content) + "</li>")
+            tag = "ol" if ordered else "ul"
+            attr = f' start="{start}"' if ordered else ""
+            blocks.append(f"<{tag}{attr}>" + "".join(items) + f"</{tag}>")
             continue
         paragraph = [line.strip()]
         i += 1
-        while i < len(lines) and lines[i].strip() and not re.match(r"^#|^```|^\||^(?:[-*]|\d+\.) ", lines[i]):
+        while i < len(lines) and lines[i].strip() and not re.match(r"^#|^ {0,3}```|^\||^(?:[-*]|\d+\.) ", lines[i]):
             paragraph.append(lines[i].strip())
             i += 1
         blocks.append("<p>" + inline(" ".join(paragraph)) + "</p>")
@@ -175,6 +180,7 @@ h1{font-size:27px;border-bottom:3px solid #00b9d1;padding-bottom:13px;margin:40p
 h2{font-size:20px;margin:32px 0 14px;color:#074b6c}h3{font-size:18px;margin-top:28px}h4,h5,h6{font-size:16px;margin-top:24px}
 p{margin:13px 0}a{color:#075f8b}code{font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
 p code,li code,td code{background:#edf4f8;padding:1px 3px}
+@media print{pre{break-inside:avoid}}
 .code-label{font-size:9px;color:#486577;text-transform:uppercase;letter-spacing:.8px;margin-top:17px}
 pre{margin:5px 0 19px;background:#0b1c2b;color:#eef8ff;padding:16px;border-left:3px solid #00c5dd;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
 pre code{background:none;padding:0;font-size:11px}.table-wrap{overflow:auto;margin:17px 0}table{width:100%;border-collapse:collapse;font-size:12px}

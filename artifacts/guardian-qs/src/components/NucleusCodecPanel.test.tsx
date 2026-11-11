@@ -6,14 +6,18 @@ const authState = vi.hoisted(() => ({
   missingGetter: false,
   token: "synthetic-operator-session" as string | null,
   userId: "fixture-operator",
-  source: "platform",
+  source: "platform" as "platform" | "clerk" | undefined,
+  legacyLocal: false,
 }));
 const recordFailure = vi.hoisted(() => vi.fn());
 vi.mock("@/hooks/useNucleusFailureReports", () => ({
   useNucleusFailureReports: () => ({ reports: [], loadError: null, record: recordFailure }),
 }));
 vi.mock("@/lib/authContext", () => ({
+  isOfflineMode: true,
   useAuth: () => ({ authSource: authState.source, userId: authState.userId, isSignedIn: true,
+    localHub: authState.legacyLocal ? { loaded: true, error: null,
+      user: { id: authState.userId, email: "fixture@local.invalid", name: "Fixture", role: "operator" } } : undefined,
     getApiToken: authState.missingGetter ? undefined : async () => authState.token }),
 }));
 vi.mock("@/lib/api", () => ({
@@ -24,6 +28,7 @@ afterEach(() => {
   cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks();
   authState.missingGetter = false; authState.token = "synthetic-operator-session";
   authState.userId = "fixture-operator"; authState.source = "platform";
+  authState.legacyLocal = false;
   recordFailure.mockClear();
 });
 const reply = (body: unknown, status = 200) => ({
@@ -42,6 +47,16 @@ function fieldReply() {
 }
 
 describe("Nucleus operator encode/decode contract", () => {
+  it("uses an already-verified legacy local provider without promoting cloud identity", async () => {
+    authState.source = undefined; authState.legacyLocal = true;
+    const send = vi.fn().mockResolvedValue(reply(fieldReply()));
+    vi.stubGlobal("fetch", send);
+    render(<NucleusCodecPanel />);
+    fireEvent.click(screen.getByText("Encode live Mac host telemetry"));
+    await screen.findByText("Round-trip verified");
+    expect(send).toHaveBeenCalledWith(expect.stringContaining("/api/nucleus/encode"),
+      expect.objectContaining({ credentials: "omit", body: JSON.stringify({ source: "native-host-telemetry", verifyRoundtrip: true }) }));
+  });
   it("shows API-inclusive live byte measurements and source references without PCM acceptance", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(fieldReply())));
     render(<NucleusCodecPanel />);
@@ -115,6 +130,7 @@ describe("Nucleus operator encode/decode contract", () => {
   });
   it("does not allow cloud identity to start native capture", async () => {
     authState.source = "clerk";
+    authState.legacyLocal = true;
     const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
     render(<NucleusCodecPanel />);
     fireEvent.click(screen.getByText("Start live Mac telemetry flow"));

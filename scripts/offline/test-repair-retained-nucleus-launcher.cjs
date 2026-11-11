@@ -6,8 +6,8 @@ const { repairRetainedLauncher, PIN, TARGET, LAUNCHER } = require("./repair-reta
 const { failLauncherWrite } = require("./launcher-write-fault-fixture.cjs");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const quote = s => "'" + s.replace(/'/g, "'\\''") + "'";
-function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-retained-'quoted-"));
+function fixture(temporaryParent = os.tmpdir()) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(temporaryParent, "gp-retained-'quoted-")));
   fs.chmodSync(root, 0o700);
   const put = (p, bytes) => {
     fs.mkdirSync(path.dirname(path.join(root, p)), {recursive:true,mode:0o700});
@@ -74,6 +74,22 @@ test("creates one quoted launcher, preserves records, does not execute CLI, refu
     assert.throws(()=>repairRetainedLauncher(f.options),/occupied/);
     assert.deepEqual(f.snapshot(),after);
   } finally { f.cleanup(); }
+});
+test("temporary-parent aliases preserve the exact synthetic Node/pnpm wrapper binding", () => {
+  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gp-retained-alias-")));
+  const alias = path.join(parent, "alias");
+  fs.symlinkSync(parent, alias);
+  const f = fixture(alias);
+  try {
+    assert.equal(f.root, fs.realpathSync(f.root));
+    const result = repairRetainedLauncher(f.options);
+    assert.equal(result.filesCreatedInStage, 1);
+    assert.equal(result.cliExecution, "NOT_RUN");
+    assert.equal(result.productionReady, false);
+  } finally {
+    f.cleanup();
+    fs.rmSync(parent, { recursive: true, force: true });
+  }
 });
 test("refuses changed inputs without any write", () => {
   for(const rel of [TARGET,"build-receipt.json","source-inventory.json",

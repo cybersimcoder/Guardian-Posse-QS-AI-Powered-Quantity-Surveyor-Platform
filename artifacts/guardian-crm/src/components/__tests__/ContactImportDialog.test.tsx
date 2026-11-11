@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { useRef, useState } from "react";
 
 const customFetch = vi.fn();
 vi.mock("@workspace/api-client-react", () => ({ customFetch: (...a: unknown[]) => customFetch(...a) }));
@@ -30,6 +31,25 @@ const body = (i: number) => JSON.parse((customFetch.mock.calls[i][1] as RequestI
 afterEach(() => customFetch.mockReset());
 
 describe("ContactImportDialog", () => {
+  it.each(["escape", "close"] as const)("returns focus to the import trigger after %s", async method => {
+    function Harness() {
+      const [open, setOpen] = useState(false);
+      const triggerRef = useRef<HTMLButtonElement>(null);
+      return <><button ref={triggerRef} onClick={() => setOpen(true)}>IMPORT CSV</button>
+        <ContactImportDialog open={open} onOpenChange={setOpen} returnFocusRef={triggerRef} /></>;
+    }
+    render(<QueryClientProvider client={new QueryClient()}><Harness /></QueryClientProvider>);
+    const trigger = screen.getByRole("button", { name: "IMPORT CSV" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    if (method === "escape") fireEvent.keyDown(dialog, { key: "Escape", code: "Escape" });
+    else fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
   it("does not mistake multiline notes for more than 500 contacts", async () => {
     setup();
     const multiline = 'firstName,lastName,notes\nAlex,Tester,"' + "retained note\n".repeat(600) + '"';

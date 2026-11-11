@@ -1,5 +1,45 @@
 # Hub source integration review — 2026-11-03
 
+## Baseline reconciliation — 2026-11-11
+
+The operator subsequently approved qualifying PR 51 for the protected baseline.
+The November 3 review below is retained as historical evidence, not current
+authorization or current CI status. This reconciliation incorporates master
+`fa7d243267e16c6c05645dcc27f703a73520ab6d` with a normal merge. The only merge
+conflict was the unsigned source inventory, which was regenerated.
+
+Fresh checks on the reconciled source passed:
+
+- Frozen offline installation across 37 workspaces, with package hooks disabled.
+- Shared-library and Nucleus SDK builds; API and CRM TypeScript checks.
+- API and CRM production builds.
+- CRM parser: 15 tests; frontend import/list/auth routes: 15 tests, including
+  new Escape/Close focus-return regressions.
+- CRM transactions: 5 tests against a new disposable, Unix-socket-only PostgreSQL
+  cluster, including concurrent import serialization and rollback on audit failure.
+- Retained diagnostic fixtures: 179 tests under an unprivileged Linux account.
+  Running them as root initially failed their intended normal-user guards.
+- The previously incomplete broad Mac/Nucleus source command now completed:
+  165 Node tests passed, one skipped, and 32 frontend tests passed.
+- Linux native-admission fixtures: 17 tests with disposable identities and a
+  freshly built Linux executable. These are not physical Mac/Pi acceptance or
+  real operational approval.
+- Passive capture-policy fixtures: 27 tests; four additional temporary offline
+  Layer 2 checks covered scope/time/VLAN bounds, malformed capture rejection,
+  HTML/CSV escaping, private outputs and refusal to overwrite existing reports.
+- Deployment topology/profile source models: 140 tests. The selected deployment
+  configuration remains unchanged; these tests are not live routing proof.
+
+Fresh GitHub checks and Vercel status must qualify the exact pushed head before
+merge. Backend activation, real contact imports, production authentication,
+database repair, signing and physical-device acceptance remain separate gates.
+The local CRM browser fixture uses synthetic contacts and an in-memory API;
+it cannot establish real Clerk sign-in or production database behavior.
+Its initial journey verified duplicate preview, explicit import, registry
+readback and invalid-row blocking. It exposed missing return focus and crowded
+mobile dialog guidance; the reconciliation adds an explicit trigger focus target
+and reserves header space for the Close control.
+
 ## Status and authority
 
 This is a review candidate, not a release or an installation instruction.

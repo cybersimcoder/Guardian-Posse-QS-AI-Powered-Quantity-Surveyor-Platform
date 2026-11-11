@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useListCrmContacts, useCreateCrmContact, type CrmContactInput } from "@workspace/api-client-react";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -115,19 +115,20 @@ export default function ContactList() {
   const [search, setSearch] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const importTriggerRef = useRef<HTMLButtonElement>(null);
   const { data: contacts, isLoading } = useListCrmContacts({ search });
 
   return (
     <div className="space-y-6 h-full flex flex-col">
       <CreateModal open={showCreate} onOpenChange={setShowCreate} />
-      <ContactImportDialog open={showImport} onOpenChange={setShowImport} />
+      <ContactImportDialog open={showImport} onOpenChange={setShowImport} returnFocusRef={importTriggerRef} />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 flex-shrink-0">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Contact Registry</h1>
           <p className="text-sm text-muted-foreground font-mono">CRYPTOGRAPHICALLY VERIFIED ENTITIES</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-          <Button variant="outline" className="font-mono rounded-none w-full sm:w-auto h-11 sm:h-9" onClick={() => setShowImport(true)} data-testid="button-open-import">
+          <Button ref={importTriggerRef} variant="outline" className="font-mono rounded-none w-full sm:w-auto h-11 sm:h-9" onClick={() => setShowImport(true)} data-testid="button-open-import">
             IMPORT CSV
           </Button>
           <Button className="font-mono rounded-none w-full sm:w-auto h-11 sm:h-9" onClick={() => setShowCreate(true)}>
