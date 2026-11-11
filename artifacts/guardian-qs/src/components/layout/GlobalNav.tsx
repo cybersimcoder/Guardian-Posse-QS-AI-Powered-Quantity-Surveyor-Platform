@@ -483,6 +483,7 @@ export function GlobalNav() {
     return (
       <div
         ref={dropdownRef}
+        data-governance-navigation="dark"
         style={{ position: "fixed", top: panelAnchor.top, left, width: panelWidth }}
         className="z-50 max-h-[75vh] overflow-y-auto rounded-xl border border-cyan-500/20 bg-[#060d12] shadow-2xl shadow-black/60"
       >
@@ -502,6 +503,7 @@ export function GlobalNav() {
     return (
       <div
         ref={dropdownRef}
+        data-governance-navigation="dark"
         style={{ position: "fixed", top: panelAnchor.top, left, width: panelWidth }}
         className="z-50 max-h-[75vh] overflow-y-auto rounded-xl border border-cyan-500/20 bg-[#060d12] shadow-2xl shadow-black/60"
       >
@@ -622,6 +624,7 @@ export function GlobalNav() {
       {/* ── Nav bar — 2-row desktop layout ──────────────────────────────────── */}
       <nav
         ref={navRef}
+        data-governance-navigation="dark"
         data-testid="global-nav" className="evidence-brand sticky top-0 z-40 flex flex-col bg-[#0f172a] border-b border-border/60 shrink-0"
       >
         {/* Subtle PCM background */}
@@ -762,6 +765,7 @@ export function GlobalNav() {
             return (
               <button
                 key={menu.key}
+                data-nav-trigger=""
                 ref={el => { menuButtonRefs.current[i] = el; }}
                 onClick={(e) => toggleMenu(menu.key, e)}
                 className={cn(
@@ -792,7 +796,7 @@ export function GlobalNav() {
 
       {/* ── Mobile full-screen menu ─────────────────────────────────────────── */}
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-[#050c10]/98 backdrop-blur-md overflow-y-auto">
+        <div data-governance-navigation="dark" className="md:hidden fixed inset-0 z-50 bg-[#050c10]/98 backdrop-blur-md overflow-y-auto">
           <div className="flex items-center justify-between px-4 py-3 border-b border-border/50">
             <span className="font-display font-black text-sm tracking-wider">
               <span className="text-primary">GUARDIAN</span>

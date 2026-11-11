@@ -386,3 +386,20 @@ label.text-muted-foreground {
   letter-spacing: -0.01em;
 }
 .evidence-brand :where(h1,h2,h3,h4) { letter-spacing: -0.02em; }
+
+/* GuardianPosse green for navigation interaction, not status or active colors.
+   Keep this outside Tailwind layers so legacy white/cyan hover utilities cannot
+   override it. Portalled menus carry the same explicit scope as desktop/mobile.
+   Light-mode ink is darker for readable text on white surfaces. */
+:root { --gp-link-hover: #00c8a0; }
+.light { --gp-link-hover: #007d64; }
+/* The top bar and its portalled/mobile panels retain dark surfaces in either
+   theme. The theme-aware sidebar and page cards still use the light-mode ink. */
+[data-governance-navigation="dark"] { --gp-link-hover: #00c8a0; }
+
+[data-governance-navigation] a:is(:hover, :focus-visible),
+[data-governance-navigation] [data-nav-trigger]:is(:hover, :focus-visible),
+[data-governance-link]:is(:hover, :focus-visible),
+[data-governance-link]:is(:hover, :focus-visible) [data-governance-link-label] {
+  color: var(--gp-link-hover);
+}

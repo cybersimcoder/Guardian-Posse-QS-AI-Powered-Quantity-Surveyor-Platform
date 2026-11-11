@@ -6,7 +6,7 @@ const PH_HOST = import.meta.env.VITE_POSTHOG_HOST as string | undefined;
 let _ready = false;
 
 export function initPostHog() {
-  if (!PH_KEY || _ready) return;
+  if (import.meta.env.VITE_GP_FRONTEND_ACCEPTANCE === "1" || !PH_KEY || _ready) return;
   _ready = true;
   posthog.init(PH_KEY, {
     api_host: PH_HOST ?? "https://us.i.posthog.com",

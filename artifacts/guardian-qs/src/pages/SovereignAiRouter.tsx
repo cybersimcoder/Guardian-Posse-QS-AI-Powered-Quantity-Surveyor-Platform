@@ -355,6 +355,7 @@ export default function SovereignAiRouter() {
           <div className="grid sm:grid-cols-2 gap-4">
             {CROSS_LINKS.map((cl) => (
               <a key={cl.badge} href={cl.href}
+                data-governance-link=""
                 className="flex items-start gap-4 p-5 rounded-xl border hover:opacity-90 transition-all group"
                 style={{ borderColor: `${cl.color}25`, background: `${cl.color}05` }}>
                 <div className="p-2 rounded-lg shrink-0" style={{ background: `${cl.color}12`, border: `1px solid ${cl.color}25` }}>
@@ -362,7 +363,7 @@ export default function SovereignAiRouter() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <p className="text-sm font-semibold text-slate-200 group-hover:text-white transition-colors">{cl.label}</p>
+                    <p data-governance-link-label="" className="text-sm font-semibold text-slate-200 transition-colors">{cl.label}</p>
                     <span className="text-[10px] font-mono shrink-0" style={{ color: cl.color }}>{cl.badge}</span>
                   </div>
                   <p className="text-xs text-slate-500">{cl.desc}</p>
