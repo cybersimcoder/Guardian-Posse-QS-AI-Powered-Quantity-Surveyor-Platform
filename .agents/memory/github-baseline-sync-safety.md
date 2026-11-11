@@ -36,6 +36,11 @@ workspace, and verify no checkout process remains before removing a stale
 scratch-specific lock. Never bypass workspace Git protection or treat an LFS
 pointer as the original attachment.
 
+Inherited LFS filters can still execute during a scratch checkout despite a
+skip-smudge request. For source-only review, disable those filters explicitly
+in the scratch repository and keep its LFS storage isolated. This preserves
+pointer bytes only and does not qualify the original media.
+
 A successful Git push can precede the pull-request API's new head readback.
 Confirm the expected ref and tree with bounded read-only retries before declaring
 publication failed. Never re-push or force an update merely because one API read
