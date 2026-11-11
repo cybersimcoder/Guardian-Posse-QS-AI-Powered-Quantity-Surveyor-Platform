@@ -10,7 +10,7 @@ const ROOT = path.resolve(HERE, "../../..");
 const ROOT_FILES = new Set([
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsconfig.json",
   "tsconfig.base.json", ".npmrc", ".pnpmfile.cjs", ".gitignore",
-  ".dockerignore", "LICENSE", "LICENSE.md",
+  ".dockerignore", "LICENSE", "LICENSE.md", "INSTALL.md", "INSTALL-LOCAL.md",
 ]);
 const PROCEDURES = new Set([
   ".agents/skills/sovereign-installation/SKILL.md",

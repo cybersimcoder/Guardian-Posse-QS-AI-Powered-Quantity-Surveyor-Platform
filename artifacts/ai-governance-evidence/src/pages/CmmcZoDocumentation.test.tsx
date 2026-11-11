@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Router } from "wouter";
 
 const local = vi.hoisted(() => ({ on: true }));
 vi.mock("@workspace/api-client-react", () => ({ isLocalOperatorAccessEnabled: () => local.on }));
@@ -30,7 +31,7 @@ describe("CMMC evidence-to-document workflow", () => {
       : { ok: true, json: async () => ({ artifacts: [art] }) });
     vi.stubGlobal("fetch", f);
     const onCreated = vi.fn().mockResolvedValue(undefined);
-    render(<CmmcZoDocumentation onCreated={onCreated} />);
+    render(<Router base="/ai-governance-evidence"><CmmcZoDocumentation onCreated={onCreated} /></Router>);
     fireEvent.click(await screen.findByLabelText("Select scan.pdf"));
     fireEvent.change(screen.getByLabelText("Organization"), { target: { value: "Org" } });
     fireEvent.change(screen.getByLabelText("System"), { target: { value: "Sys" } });
@@ -43,6 +44,8 @@ describe("CMMC evidence-to-document workflow", () => {
     fireEvent.change(screen.getByLabelText("Implementation 1 narrative"), { target: { value: "Accounts are reviewed quarterly." } });
     fireEvent.click(screen.getByRole("button", { name: /Compile and save/ }));
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith("ssp1"));
+    expect(screen.getByRole("link", { name: "Open" }).getAttribute("href"))
+      .toBe("/ai-governance-evidence/report-studio?workspace=ssp1");
     const call = f.mock.calls.find(c => String(c[0]).endsWith("/cmmc-collaboration"))!;
     expect(JSON.parse(call[1].body)).toEqual({ organization: "Org", system: "Sys", boundary: "Enclave", classification: "Internal", evidenceArtifactIds: [ID], implementations: [{ controlId: "AC.L1-3.1.1", narrative: "Accounts are reviewed quarterly." }] });
   });

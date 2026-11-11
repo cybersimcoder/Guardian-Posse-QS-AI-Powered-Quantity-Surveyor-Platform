@@ -47,7 +47,7 @@ assert_not_contains() {
 }
 
 # ---------------------------------------------------------------------------
-# apply_env_update ENV_FILE DB_URL_OVERRIDE AUTO_DERIVED_URL [PORT_OVERRIDE [UPDATE_URL_ONLY]]
+# apply_env_update ENV_FILE DB_URL_OVERRIDE AUTO_DERIVED_URL [PORT_OVERRIDE [UPDATE_URL_ONLY [SELECTED_API_PORT]]]
 #
 # Replicates EXACTLY the set_env_var function and the subsequent-runs block
 # from install.sh so tests exercise the real logic in isolation (no Postgres,
@@ -68,6 +68,9 @@ apply_env_update() {
   local DATABASE_URL="$3"
   local PORT_OVERRIDE="${4:-}"
   local UPDATE_URL_ONLY="${5:-0}"
+  # Installer preflight selects a collision-free port before this update block.
+  # Supply that observation directly; never probe or change real host listeners.
+  local _INSTALL_API_PORT="${6:-${PORT_OVERRIDE:-18800}}"
 
   # SYNC-MARKER-BEGIN: env-set-fn (source: install.sh — keep identical)
   set_env_var() {
@@ -112,8 +115,8 @@ apply_env_update() {
     | sed 's/^PORT=//' | tr -d '"' || true)"
   if [ -n "$PORT_OVERRIDE" ]; then
     set_env_var "PORT" "$PORT_OVERRIDE"
-  elif [ -z "$_stored_port" ] || [ "$_stored_port" = "8080" ]; then
-    set_env_var "PORT" "8080"
+  elif [ -z "$_stored_port" ]; then
+    set_env_var "PORT" "$_INSTALL_API_PORT"
   else
     :
   fi
@@ -296,7 +299,7 @@ assert_contains     "$ENV" "PORT=9090"   "T10: --port flag overwrites custom POR
 assert_not_contains "$ENV" "PORT=3000"   "T10: old custom PORT replaced by --port"
 
 # ---------------------------------------------------------------------------
-# T11: Default PORT (8080) is refreshed on re-run (idempotent)
+# T11: Existing PORT=8080 is preserved even when preflight selects another port
 # ---------------------------------------------------------------------------
 ENV="$_TMPDIR/env11"
 cat > "$ENV" <<EOF
@@ -305,9 +308,9 @@ AI_PROVIDER_DEFAULT=local
 PORT=8080
 EOF
 
-apply_env_update "$ENV" "" "$DEFAULT_URL"
+apply_env_update "$ENV" "" "$DEFAULT_URL" "" 0 18801
 
-assert_contains "$ENV" "PORT=8080"  "T11: default PORT still 8080 after re-run"
+assert_contains "$ENV" "PORT=8080"  "T11: existing PORT=8080 preserved on re-run"
 
 # ---------------------------------------------------------------------------
 # T12: Socket URL as auto-derived — stored matches → refreshed on re-run
@@ -556,6 +559,30 @@ assert_not_contains "$ENV" "NUCLEUS_DECODER_URL"   "T18b: NUCLEUS_DECODER_URL no
 assert_not_contains "$ENV" "NUCLEUS_CODEBOOK_PATH" "T18b: NUCLEUS_CODEBOOK_PATH not written to read-only file"
 assert_not_contains "$ENV" "SPIDERCLAW_STATE_DIR"  "T18b: SPIDERCLAW_STATE_DIR not written to read-only file"
 assert_not_contains "$ENV" "SPIDERCLAW_KEYS_DIR"  "T18b: SPIDERCLAW_KEYS_DIR not written to read-only file"
+
+# ---------------------------------------------------------------------------
+# T19: Missing PORT uses the preflight-selected API port, not gateway 8080.
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env19"
+printf 'DATABASE_URL="%s"\n' "$CUSTOM_URL" > "$ENV"
+apply_env_update "$ENV" "" "$DEFAULT_URL" "" 0 18801
+assert_contains "$ENV" "PORT=18801" "T19: missing PORT uses preflight-selected API port"
+assert_not_contains "$ENV" "PORT=8080" "T19: missing PORT does not adopt gateway port"
+
+# T20: Empty PORT uses the fallback supplied by installer preflight.
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env20"
+printf 'DATABASE_URL="%s"\nPORT=\n' "$CUSTOM_URL" > "$ENV"
+apply_env_update "$ENV" "" "$DEFAULT_URL"
+assert_contains "$ENV" "PORT=18800" "T20: empty PORT uses installer fallback"
+
+# T21: Explicit override wins over both stored and preflight-selected values.
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env21"
+printf 'DATABASE_URL="%s"\nPORT=3000\n' "$CUSTOM_URL" > "$ENV"
+apply_env_update "$ENV" "" "$DEFAULT_URL" 9090 0 18801
+assert_contains "$ENV" "PORT=9090" "T21: explicit PORT override takes precedence"
+assert_not_contains "$ENV" "PORT=18801" "T21: preflight selection does not replace explicit override"
 
 # ---------------------------------------------------------------------------
 # Summary

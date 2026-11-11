@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardian Posse | Capability Card</title>
+<style>
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; }
+:root { --navy:#020b15; --cyan:#00e5ff; --blue:#087caa; --gold:#edbb38; --ink:#162b3e; }
+html, body { margin:0; padding:0; background:#e5ebf0; color:var(--ink); font-family:Arial,Helvetica,sans-serif; }
+body { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.page { width:8.5in; height:11in; margin:auto; background:white; overflow:hidden; }
+header { height:2.35in; padding:.34in .44in .28in; color:white; background:var(--navy); border-bottom:5px solid var(--cyan); position:relative; }
+.brand { display:flex; align-items:center; gap:20px; }
+.logo { width:112px; height:112px; object-fit:contain; }
+.eyebrow { font-size:9px; text-transform:uppercase; letter-spacing:2.5px; color:var(--cyan); font-weight:bold; margin-bottom:9px; }
+h1 { font-size:29px; letter-spacing:1px; margin:0 0 7px; font-weight:800; }
+.entity { font-size:11px; letter-spacing:.6px; color:#ccd9e4; }
+.headline { margin:18px 0 0; font-size:20px; line-height:1.2; font-weight:700; }
+.headline em { font-style:normal; color:var(--cyan); }
+.ribbon { display:flex; justify-content:space-between; align-items:center; padding:13px .44in; background:#edf5f9; border-bottom:1px solid #d7e6ef; font-size:9px; letter-spacing:.65px; text-transform:uppercase; font-weight:700; }
+.ribbon .status { color:#5e4912; border-left:3px solid var(--gold); padding-left:9px; }
+main { padding:.27in .44in 0; }
+.intro { font-size:11px; line-height:1.55; margin:0 0 18px; max-width:685px; }
+.label { font-size:9px; text-transform:uppercase; letter-spacing:1.8px; font-weight:700; color:var(--blue); }
+.section-title { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #cbdce6; padding-bottom:8px; margin-bottom:14px; }
+.section-title small { font-size:8px; color:#5b6d7c; }
+.grid { display:grid; grid-template-columns:1fr 1fr; column-gap:27px; row-gap:16px; }
+.cap { position:relative; padding-left:12px; border-left:3px solid #00adc5; }
+.cap-top { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.num { color:#5b7182; font:9px monospace; }
+.built { font-size:7px; letter-spacing:1px; color:#126340; background:#e9f6ef; border:1px solid #c9e6d5; padding:2px 5px; font-weight:bold; }
+h2 { font-size:13px; line-height:1.2; margin:0 0 6px; color:#102c43; }
+.cap p { font-size:10px; line-height:1.48; margin:0; }
+.proof { margin-top:21px; padding:14px 16px; background:#f1f6f9; border-top:2px solid var(--blue); }
+.proof h3 { margin:0 0 10px; font-size:11px; }
+.proof-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+.proof strong { font-size:9px; display:block; margin-bottom:4px; }
+.proof p { font-size:9px; line-height:1.45; margin:0; color:#43576a; }
+.markets { font-size:9px; line-height:1.55; margin:16px 0 0; }
+.markets b { color:var(--blue); font-size:8px; letter-spacing:.7px; text-transform:uppercase; }
+.engage { margin-top:17px; display:flex; align-items:center; justify-content:space-between; background:var(--navy); color:white; padding:15px 17px; border-left:4px solid var(--cyan); }
+.engage strong { font-size:13px; display:block; margin-bottom:4px; }
+.engage span { font-size:9px; color:#c5d6e2; }
+.engage a { font-size:14px; font-weight:bold; color:var(--cyan); text-decoration:none; white-space:nowrap; }
+.disclosure { margin-top:12px; font-size:7.5px; line-height:1.4; color:#516476; }
+footer { padding:12px .44in 0; display:flex; justify-content:space-between; font-size:7px; letter-spacing:.8px; color:#627789; text-transform:uppercase; }
+@media screen { .page { margin:24px auto; box-shadow:0 12px 45px #10203026; } }
+@media print { html,body { background:white; } .page { margin:0; box-shadow:none; } }
+</style>
+</head>
+<body><article class="page">
+<header>
+  <div class="brand">
+    <img class="logo" src="../../artifacts/guardian-qs/public/guardian-posse-logo.png" alt="Guardian Posse eagle logo">
+    <div>
+      <div class="eyebrow">Corporate capability card</div>
+      <h1>GUARDIAN POSSE</h1>
+      <div class="entity">Guardian Posse, LLC · Cybersecurity &amp; Governed AI Systems</div>
+    </div>
+  </div>
+  <p class="headline">Govern the action.<br><em>Retain the evidence.</em></p>
+</header>
+<div class="ribbon">
+  <span class="status">Service-Disabled Veteran-Owned Small Business</span>
+  <span>Security · Sovereignty · Accountability</span>
+</div>
+<main>
+  <p class="intro">Guardian Posse develops cybersecurity, AI-native applications and governance software for high-consequence environments, including customer-controlled solutions configured for completely offline operation. Our platforms connect human approval, controlled execution and retained evidence.</p>
+
+  <div class="section-title">
+    <span class="label">Core capabilities</span>
+    <small>BUILT = implemented software; deployment qualification is separate.</small>
+  </div>
+  <div class="grid">
+    <section class="cap">
+      <div class="cap-top"><span class="num">01</span><span class="built">BUILT</span></div>
+      <h2>Cybersecurity &amp; risk visibility</h2>
+      <p>Security posture, asset and fleet visibility, evidence organization, and explicitly authorized assessment workflows through Guardian Posse Grid.</p>
+    </section>
+    <section class="cap">
+      <div class="cap-top"><span class="num">02</span><span class="built">BUILT</span></div>
+      <h2>AI governance &amp; audit evidence</h2>
+      <p>Human approval gates, policy-bound actions, tamper-evident receipts and reviewable evidence packages through AI Governor and VeriGate tooling.</p>
+    </section>
+    <section class="cap">
+      <div class="cap-top"><span class="num">03</span><span class="built">BUILT</span></div>
+      <h2>AI-Native &amp; Offline Solutions</h2>
+      <p>Custom AI applications, local-model integration and deployment services for customer-controlled environments. Configured for completely offline operation after provisioning, with local inference, human-approved workflows and retained governance evidence—without dependence on cloud AI services.</p>
+    </section>
+    <section class="cap">
+      <div class="cap-top"><span class="num">04</span><span class="built">BUILT</span></div>
+      <h2>Lossless data compression</h2>
+      <p>Nucleus compression and encode/decode tooling, with governed data admission and retained verification evidence. Results depend on the actual workload.</p>
+    </section>
+    <section class="cap">
+      <div class="cap-top"><span class="num">05</span><span class="built">BUILT</span></div>
+      <h2>Custom Application Development</h2>
+      <p>Purpose-built calculators, technical applications and workflow tools tailored to customer requirements, including nuclear and decommissioning calculation tools.</p>
+    </section>
+    <section class="cap">
+      <div class="cap-top"><span class="num">06</span><span class="built">BUILT</span></div>
+      <h2>Workforce &amp; business operations</h2>
+      <p>Resume intake, job-specific candidate history, recruiting coordination and CRM workflows through Talent Scout and Guardian Posse CRM.</p>
+    </section>
+  </div>
+
+  <section class="proof">
+    <h3>What distinguishes our approach</h3>
+    <div class="proof-grid">
+      <div><strong>Authority before action</strong><p>Explicit human authorization and bounded execution, rather than assumed agent autonomy.</p></div>
+      <div><strong>Evidence over assertions</strong><p>Retained artifacts and scoped verification—not a badge presented as a compliance determination.</p></div>
+      <div><strong>Deployment-aware delivery</strong><p>Separate source, installation, native qualification and customer acceptance gates.</p></div>
+    </div>
+  </section>
+
+  <p class="markets"><b>Engagement focus</b>&nbsp; Defense &amp; public sector · Critical infrastructure · Nuclear &amp; decommissioning · Regulated enterprises</p>
+  <section class="engage">
+    <div><strong>Start with a scoped capability review.</strong><span>Define the mission, data boundary and acceptance evidence.</span></div>
+    <a href="https://guardianposse.com">guardianposse.com ↗</a>
+  </section>
+  <p class="disclosure">Scope: implemented capabilities are not a claim of universal integration, compliance certification, an ATO or fielded performance. Native signing, target hardware, customer configuration and workflow acceptance require separate qualification. Pre-fielded configurations may or may not require updates / revision as operational data arrives.</p>
+</main>
+<footer><span>Guardian Posse, LLC · Capability overview</span><span>November 2026 · GP-CC-01</span></footer>
+</article></body></html>

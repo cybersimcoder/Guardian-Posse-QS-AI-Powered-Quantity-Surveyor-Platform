@@ -6,6 +6,34 @@ CRTA attestation, or production supervisor. Existing NC2/profile/permit schema
 packets are unchanged. No proofs, installations, Mac services or deployments
 are performed by these tests.
 
+## Baseline source qualification — 2026-11-11
+
+The candidate was reconciled with master
+`55bda55400da886738268eef07f1d31c23454c6c` using a normal merge. Only the
+generated unsigned source inventory conflicted. No deployment profile,
+dependency version, authentication policy or feature opt-in was changed.
+
+Fresh local checks on that integration passed:
+
+- Frozen offline dependency installation across 37 workspaces, hooks disabled.
+- Shared-library and Nucleus SDK builds, full API TypeScript check and API
+  production build. The older PR description's baseline typecheck failure is
+  historical and does not describe this reconciled source.
+- All 30 broker/authentication/governance tests with
+  `GP_ISABELLE_ISOLATION_TESTS=1`, including all five actual Linux namespace,
+  read-only filesystem, network-denial, durable-spend and independent-process
+  cases. These use disposable identities and private SQLite fixtures, not a
+  human production approval or a real Isabelle evaluator.
+- 24 standalone harness process-contract regressions and five download
+  fixtures. Their fake toolchains and component checks are not kernel evidence.
+- Shell/JavaScript syntax, integration-relative whitespace and regenerated
+  unsigned source-inventory verification.
+
+The source remains default-off; the public evaluator still returns BLOCKED
+without launching a substitute probe. Required hosted checks must qualify the
+exact pushed head separately. Draft promotion and any protected merge are
+separate from production activation and the end-to-end acceptance gates below.
+
 ## Implemented boundary
 
 - Authenticated admin routes reuse `requireAuth`, `requireAdmin` and canonical
@@ -62,7 +90,7 @@ From `artifacts/api-server`:
 GP_ISABELLE_ISOLATION_TESTS=1 node_modules/.bin/vitest run src/services/isabelleSandbox.test.ts \
   src/routes/isabelle-sandbox.test.ts \
   src/routes/agents-governance-approval.test.ts \
-  src/lib/governance-action.test.ts --maxWorkers=1 --minWorkers=1
+  src/lib/governance-action.test.ts --maxWorkers=1
 ```
 
 Requires Node 22 with `node:sqlite` and Linux namespace/mount/chroot support for

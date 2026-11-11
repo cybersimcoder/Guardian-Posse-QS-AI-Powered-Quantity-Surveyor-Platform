@@ -36,6 +36,15 @@ no products compiled. Use bounded read-only diagnostics before another build.
   native execution, live compression measurements and PCM/VeriGate acceptance.
 - Keep source-pin protocol parsing in the C locale. A caller's collation must
   never cause ordinary Git `H` index tags to be mistaken for hidden flags.
+- The isolated Mac builder must allocate an owned mode-0700 short temporary
+  sibling inside the approved build parent, record its path, and retain it.
+  Account for the complete UTF-8 `tsx-UID/PID.pipe` pathname and terminating NUL
+  within Darwin's 104-byte Unix-socket bound. Never inherit arbitrary TMPDIR,
+  use a shared temporary directory, shorten an occupied stage by moving it, or
+  disable the source/pnpm/identity gates. A tsx IPC `listen EINVAL` before either
+  build script runs is not a TypeScript diagnostic or permission to change Node.
+  Keep earlier receipts and outputs immutable; compiler-phase recovery still
+  needs its own reviewed evidence protocol, not the install-only resume path.
 - After SDK compilation, create or verify the explicit-selected-Node
   `nucleus-field` launcher in the isolated API's `.bin` directory. Inventory its
   exact bytes; never execute it during packaging or overwrite a foreign file or
