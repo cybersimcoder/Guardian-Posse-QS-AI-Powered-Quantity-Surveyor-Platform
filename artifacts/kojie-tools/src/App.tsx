@@ -23,6 +23,7 @@ import WasteClassCalculator from "@/pages/WasteClassCalculator";
 import DecayStorageCalculator from "@/pages/DecayStorageCalculator";
 import SmearConverter from "@/pages/SmearConverter";
 import NuclearSuite from "@/pages/NuclearSuite";
+import { HostedAccountContext } from "@/lib/hostedAccountContext";
 import { NUCLEAR_SUITE_TOOLS } from "@/lib/nuclearSuiteCatalog";
 import VolumeEstimator from "@/pages/VolumeEstimator";
 import ShieldingCalculator from "@/pages/ShieldingCalculator";
@@ -410,7 +411,9 @@ function Router() {
       <main>
         <Switch>
           <Route path="/" component={Home} />
-          <Route path="/nuclear-suite" component={NuclearSuite} />
+          <Route path="/nuclear-suite">
+            <NuclearSuite hostedAccountAvailable={Boolean(clerkPubKey) && !isLocalOperatorAccessEnabled()} />
+          </Route>
           <Route path="/rp" component={RpKnowledge} />
           <Route path="/timecard-ai" component={TimecardAI} />
           <Route path="/expense-ai" component={ExpenseAI} />
@@ -1026,7 +1029,9 @@ function App() {
     >
       <PostHogIdentifier />
       <SiteAuthGate>
-        <AppInner />
+        <HostedAccountContext.Provider value={true}>
+          <AppInner />
+        </HostedAccountContext.Provider>
       </SiteAuthGate>
     </ClerkProvider>
   );

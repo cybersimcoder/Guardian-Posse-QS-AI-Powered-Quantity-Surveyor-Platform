@@ -1,0 +1,35 @@
+I want to create an excel spreadsheet (downloadable) that identifies organizations over the last 2 years, the AI, Cybersecurity, or DOE/Federal type software they are selling and at what prices, if there are investments made for the promise to build a type of software and what the software is specifically and what funds were raised and who the primary markets are for each companies software. I need to know all of this information sorted in comparison to our software packages that we have. For instance, this article https://www.linkedin.com/posts/okolomoets_%F0%9D%97%A7%F0%9D%97%B5%F0%9D%97%B2-%F0%9D%97%B2%F0%9D%97%BB%F0%9D%98%81%F0%9D%97%B2%F0%9D%97%BF%F0%9D%97%BD%F0%9D%97%BF%F0%9D%97%B6%F0%9D%98%80%F0%9D%97%B2-%F0%9D%97%94%F0%9D%97%9C-%F0%9D%97%BF%F0%9D%97%AE%F0%9D%97%B0%F0%9D%97%B2-share-7499072283748229121-jHSK/?utm_source=social_share_send&utm_medium=android_app&rcm=ACoAAB2lBGQBygi66IA7Ye77kAggQVYG2dlrsmA , Coralogix raised $200M to build observability for AI agent, and Im not sure if that is just for a promise to build that observability or not, compare what we have for our AI Governance Package that includes and all it encompasses (I think, 11 layers to include 1 of those layers is observability), to what Coralogix is getting for what they have or if its just a promise to build, and that’s just for observability only. I would like to scour the internet, LinkedIn articles, any Tech articles, All the big AI firms and anywhere else that may seem fit to look over the 2 years to find the information we are looking for. I need to do all of this to get an understanding on how to price our Software packages, like as a White Label annual licensing fee, for what price, how often, one lump sum, for how many installs, or what, and who should we specifically target, or targets, to sell each one of our packages to and why, and what makes our software better than the others for each category? Put some thought and effort into this. I need to bring our software to market and I need an official analysis to hand to a marketing team.
+Here are some links to better understand what I have found and what I need you to look for:
+https://coralogix.com/ The pricing seems to be based on AI token usage as well.
+https://secureframe.com/
+https://www.fbi.gov/investigate/cyber/alerts/2026/malicious-cyber-actors-targeting-water-and-wastewater-sector-internet--facing-programmable-logic-controllers-causing-operational-disruptions
+https://www.linkedin.com/posts/snehalantani_ai-cybersecurity-share-7490037200781316096-OAep/?utm_source=social_share_send&utm_medium=android_app&rcm=ACoAAB2lBGQBygi66IA7Ye77kAggQVYG2dlrsmA
+https://www.linkedin.com/posts/alexwang2911_ai-financialcrime-compliance-share-7500758147431706624--8Mw/?utm_source=social_share_send&utm_medium=android_app&rcm=ACoAAB2lBGQBygi66IA7Ye77kAggQVYG2dlrsmA
+https://www.linkedin.com/posts/anna-ribeiro-59a82264_criticalinfrastructure-claudemythos-cyberattacks-share-7501586305504399360-KQ__/?utm_source=social_share_send&utm_medium=android_app&rcm=ACoAAB2lBGQBygi66IA7Ye77kAggQVYG2dlrsmA
+https://www.businessinsider.com/biggest-ai-deals-acquisitions-of-the-year-2025-12
+https://www.peony.ink/blog/the-20-biggest-tech-acquisitions-of-the-last-decade
+https://solganick.com/top-20-it-services-consulting-mergers-acquisitions-latest-12-months/
+https://www.finrofca.com/news/ai-ma-multiples-top-10-deals-revenue-multiple
+https://aidatainsider.com/ai/2025s-top-16-acquisitions-in-ai-data/
+https://www.l40.com/insights/tech-m-a-deals
+https://tech-insider.org/cybersecurity-ma-consolidation-2026/
+https://www.preveil.com/ This company seems to only created a workspace for people to upload their documents for CMMC, nothing more.
+Our Specific Software Packages include the following, and I’m sure you can compare the specifics of ours to others effectively. Also notice that each one of our Package Installs are Sovereign Package Installs which means can be online or completely offline: https://kojie.works/sovereign-package-install 
+https://kojie.works/kojie 
+1.	LSOA Desktop Package
+2.	Calculator Runtime, which includes  kojie-tools-calculator-library
+3.	AI Governance/Gov^rnd, which includes Verigate, Nucleus Codebooks, and Calculator Runtime.
+4.	Evidence Tracking, which includes Verigate, Nucleus Codebooks, and Calculator Runtime.
+5.	Project Controls Package
+6.	Evidence Collection – Spiderclaw
+7.	MINT Home Networking Alliance
+8.	MINT Industrial Network Gateway
+9.	Geospatial Package
+10.	GP-RTOS + PCM/RTOS Premium AI Governance Proof
+11.	GP-RTOS POSIX Proof Runtime
+12.	Secure Communication Package
+13.	Pentesting Package
+14.	Verified Legal Package
+15.	Audit & SIEM Export
+16.	Quadradisic Governor (Upgrade to AI Governor and contains PCM)
+

@@ -1,7 +1,7 @@
 import type { PublicationSql } from "./publicationSql.js";
 import type { LandingTelemetryEvent } from "@workspace/api-zod";
 import { setPublicEventSink } from "./landingTelemetry.js";
-import { CYBER_RESPONSE_DDL, attachPublicResponses } from "./cybersecurityResponses.js";
+import { attachPublicResponses } from "./cybersecurityResponses.js";
 
 // A publication-only table: never a query into tenant ledgers. Sandbox and
 // production stay separate even when their databases happen to be shared.
@@ -20,7 +20,10 @@ export class PublicTelemetryStore {
   private cachedUntil = 0;
   private reading: Promise<LandingTelemetryEvent[]> | null = null;
   constructor(private readonly pool: PublicationSql, private readonly environment: string) {}
-  async initialize() { await this.pool.query(PUBLIC_TELEMETRY_DDL); await this.pool.query(CYBER_RESPONSE_DDL); }
+  // Schema changes belong to the reviewed schema workflow, not app startup.
+  async initialize() {
+    await this.pool.query({ text: "SELECT 1 FROM public_landing_observations LIMIT 0", query_timeout: 1000 });
+  }
   async write(event: LandingTelemetryEvent) {
     await this.pool.query({ text: `INSERT INTO public_landing_observations(environment,id,occurred_at,event)
       VALUES($1,$2,$3,$4::jsonb) ON CONFLICT DO NOTHING`,
@@ -95,7 +98,7 @@ export async function initializePublicTelemetryStore(pool: PublicationSql) {
 let publicationHealthy = () => true;
 
 export async function loadPublicTelemetryWindow(): Promise<LandingTelemetryEvent[] | undefined> {
-  if (!store) return undefined;
+  if (!store) throw new Error("Public telemetry persistence is not initialized");
   if (!publicationHealthy()) throw new Error("Publication persistence pending or unavailable");
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {

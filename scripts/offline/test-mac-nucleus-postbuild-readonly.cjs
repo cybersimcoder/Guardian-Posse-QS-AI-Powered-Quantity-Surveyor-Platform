@@ -4,8 +4,10 @@ const fs = require("node:fs"), path = require("node:path"), os = require("node:o
 const { collect } = require("./mac-nucleus-postbuild-readonly.cjs");
 const { build, render } = require("./render-mac-nucleus-postbuild-readonly.cjs");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex"), json = v => Buffer.from(JSON.stringify(v) + "\n");
-function fixture(t, { nested = false } = {}) {
-  const testParent = process.platform === "darwin" ? fs.realpathSync("/tmp") : os.tmpdir();
+function fixture(t, options = {}) {
+  const { nested = false } = typeof options === "string" ? {} : options;
+  const testParent = typeof options === "string" ? options
+    : process.platform === "darwin" ? fs.realpathSync("/tmp") : os.tmpdir();
   const home = fs.realpathSync(fs.mkdtempSync(path.join(testParent, "p."))), uid = process.getuid() || 1000;
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   function own(p) { if (process.getuid() === 0) fs.chownSync(p, uid, process.getgid()); }
@@ -63,6 +65,16 @@ test("verifies inventoried bytes and two exact timestamp preimages without claim
   assert.equal(r.allSourcePayloadsRehashed, false); assert.equal(r.unlistedFiles, "NOT_SCANNED");
   assert.ok(!JSON.stringify(r).includes(f.home)); assert.ok(!JSON.stringify(r).includes("synthetic compiled bytes"));
   assert.ok(fs.readFileSync(path.join(f.stage, "build-receipt.json")).equals(receipt));
+});
+test("temporary-parent aliases do not change the synthetic receipt's stage binding", t => {
+  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gp-postbuild-alias-")));
+  t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
+  const alias = path.join(parent, "alias");
+  fs.symlinkSync(parent, alias);
+  const f = fixture(t, alias);
+  assert.equal(f.home, fs.realpathSync(f.home));
+  assert.equal(f.receipt.stage, fs.realpathSync(f.stage));
+  assert.equal(collect(f.options).status, "INVENTORIED_OUTPUTS_VERIFIED");
 });
 test("wrong host, failed build, wrong pin and wrong external checksum stop", t => {
   const f = fixture(t);

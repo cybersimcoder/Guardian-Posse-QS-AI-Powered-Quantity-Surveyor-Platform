@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { customFetch, type CrmContactImportResult } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -35,7 +35,11 @@ const STATUS_CLS: Record<ImportRowStatus, string> = {
   invalid: "text-red-400 border-red-400/40",
 };
 
-export default function ContactImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export default function ContactImportDialog({ open, onOpenChange, returnFocusRef }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  returnFocusRef?: RefObject<HTMLButtonElement | null>;
+}) {
   const qc = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
   const fileReadVersion = useRef(0);
@@ -128,8 +132,14 @@ export default function ContactImportDialog({ open, onOpenChange }: { open: bool
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-3xl p-0 gap-0 border-border rounded-none max-h-[100dvh] flex flex-col" data-testid="dialog-contact-import">
-        <DialogHeader className="px-5 py-3 border-b border-border flex-shrink-0 text-left">
+      <DialogContent className="max-w-3xl p-0 gap-0 border-border rounded-none max-h-[100dvh] flex flex-col" data-testid="dialog-contact-import"
+        onCloseAutoFocus={event => {
+          if (returnFocusRef?.current) {
+            event.preventDefault();
+            returnFocusRef.current.focus();
+          }
+        }}>
+        <DialogHeader className="pl-5 pr-16 py-3 border-b border-border flex-shrink-0 text-left">
           <DialogTitle className="text-sm font-bold font-mono tracking-wider">IMPORT CONTACTS</DialogTitle>
           <DialogDescription className="text-[10px] font-mono text-muted-foreground">
             CSV or Excel (.xlsx), max 1 MiB / {MAX_IMPORT_ROWS} contacts per worksheet. Business-card photos are not included. No outreach is sent and existing records are never changed.

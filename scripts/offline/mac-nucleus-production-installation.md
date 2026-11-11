@@ -165,6 +165,10 @@ gates below are independently accepted.
    authenticated loopback native-host route must use actual field services.
    Embedded-mode refusal is a boundary to investigate, not a reason to switch
    to a synthetic payload and declare success.
+    For API-only lifecycle preparation, see `api-component/README.md`.
+    Its controller is opt-in and cannot adopt the running legacy API.
+    Installing the initial controller and changing source/compiled launch lanes
+    require separate native qualification and transition authorization.
 7. Witness repeated real samples with input/restored SHA-256 correspondence,
    exact bytes, verified codec chain and actual encoder/decoder receipt
    references. Report raw, codeword, full application-payload and transport

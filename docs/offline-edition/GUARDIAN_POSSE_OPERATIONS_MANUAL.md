@@ -1,6 +1,6 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 1.3 · **Issued:** 2026-11-06
+**Document:** GP-OPS-001 · **Revision:** 1.4 · **Issued:** 2026-11-06
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Start here — one manual, three levels
@@ -123,6 +123,17 @@ replace the Mac and Pi qualification steps below.
 **Fresh** means no working Hub services or state to adopt, not merely a new
 directory. An operational Mac must follow the migration branch.
 
+On macOS, plain `install.sh` stops when the selected checkout contains a retained
+`.env.offline`, `hub-info.env`, `.guardian-posse`, `.nucleus`, or `.spiderclaw`
+marker, including a directory or dangling link, rather than falling through to
+generic installation. This guard does not search the whole computer; a clean
+checkout does not establish that the Mac is fresh. Explicit repair remains a
+separate maintenance path, not migration approval.
+A new clone or a successful source build does not prove that the browser's
+URL reaches that clone: confirm the active service root, gateway destination and
+delivered UI identity before accepting a visual update. Do not clear caches,
+restart services or replace a gateway on the assumption that it is the cause.
+
 For an existing Hub, inventory its actual listeners, launchd jobs, gateway,
 database, external custody, models, Nucleus credentials, receipts and Pi bindings.
 Retain an approved consistent database backup and witness an isolated restore.
@@ -224,7 +235,18 @@ For a prepared disconnected target add `--strict-offline` to the applicable
 command. There is no implicit online fallback. The backup flag is an operator
 attestation, not a backup/restore operation.
 
-The production-baseline profile requires all eleven active Hub frontends rather than
+The installation profile and proof mode are separate. `--production-baseline`
+does not imply native kernel verification. When required by the approved release
+or site scope, complete **WI-FORMAL-01** preparation before installation and add
+`--with-isabelle` to the selected command. This requires pre-staged Isabelle2024
+and successful four-session kernel plus SMT checks; it never downloads the
+toolchain. For disconnected use, those assets must already be present.
+
+Without that option, the lightweight check explicitly audits all ten selected
+theory sources and runs SMT; it does not invoke Isabelle even if installed.
+That source-only result is not kernel verification or physical acceptance.
+
+The production-baseline profile requires all twelve Hub frontends rather than
 silently accepting an inherited core-only setting. The following inventory is
 generated from the maintained transport checker, not a separate hand-typed list.
 Ports are checker defaults: record actual commissioned configuration and

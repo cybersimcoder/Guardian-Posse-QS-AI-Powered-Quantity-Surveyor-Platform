@@ -24,6 +24,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
 import { render, screen, cleanup, within, fireEvent } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // ── jsdom stubs ────────────────────────────────────────────────────────────────
 
@@ -140,7 +141,6 @@ vi.mock("@workspace/admin-emails", () => ({
 // module is evaluated.
 import Hub from "../hub";
 import { DESTINATION_GROUPS, destinationTestId } from "../../components/home/ecosystemData";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const queryClients: QueryClient[] = [];
 function HubHarness() {
@@ -181,7 +181,7 @@ describe("Hub homepage — smoke", () => {
     fireEvent.click(screen.getByTestId("link-start-browse"));
     expect(screen.getByTestId("home-full-library")).toBeTruthy();
     expect(document.getElementById("next-section")).toBeTruthy();
-    expect(screen.getByTestId("link-start-radiological-demo").getAttribute("href")).toBe("/radiological-survey-demo");
+    expect(screen.getByTestId("link-start-radiological-demo").getAttribute("href")).toBe("/demo-station");
     expect(screen.getByTestId("link-start-calendly").getAttribute("href")).toBe("https://calendly.com/guardianposse/30min");
   });
   it("keeps partner information separate from claims of simulated execution", () => {
@@ -217,6 +217,7 @@ describe("Hub homepage — smoke", () => {
         "[data-plugin-runtime-error-modal], [aria-label*='error' i], .vite-error-overlay",
       );
       expect(errorOverlay).toBeNull();
+      expect(screen.getByTestId("landing-telemetry")).toBeTruthy();
     },
     25_000,
   );
@@ -315,6 +316,15 @@ describe("Hub homepage — smoke", () => {
     expect(await screen.findByTestId("telemetry-error", {}, { timeout: 4000 })).toBeTruthy();
     expect(screen.getByTestId("telemetry-link-state").getAttribute("data-state")).toBe("offline");
     expect(screen.queryByTestId("pcm-governance-schematic")).toBeNull();
+  });
+
+  it("makes the project-first headline and real project action primary", () => {
+    render(<HubHarness />);
+    const hero = screen.getByTestId("landing-hero");
+    expect(within(hero).getByRole("heading", { level: 1 }).textContent)
+      .toBe("Start a project. Bring your data. Keep control.");
+    expect(screen.getByTestId("hero-start-project").getAttribute("href")).toBe("/dashboard?start=project");
+    expect(screen.getByTestId("hero-radiological-demo").getAttribute("href")).toBe("/demo-station");
   });
 
   it("links the VeriGate product to its registered artifact route when the library is open", () => {

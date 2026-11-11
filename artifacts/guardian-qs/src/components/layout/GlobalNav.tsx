@@ -36,6 +36,7 @@ import { isOfflineMode } from "@/lib/authContext";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import { resolveHubUrl, isOfflineHub } from "@/lib/hubUrl";
 import { getApiBase } from "@/lib/api";
+import { AccountEmailSettings } from "@/components/AccountEmailSettings";
 
 interface NavItem  { name: string; path: string; icon: React.ElementType; external?: boolean }
 interface NavGroup { label: string; items: NavItem[] }
@@ -666,6 +667,7 @@ export function GlobalNav() {
 
           {/* Desktop user controls */}
           <div className="relative hidden md:flex items-center gap-2 shrink-0">
+            <AccountEmailSettings compact />
             {isOfflineMode && (
               <Link href="/local-account"
                 data-testid="link-local-account-status"
@@ -863,6 +865,7 @@ export function GlobalNav() {
             })}
 
             {/* User controls */}
+            <AccountEmailSettings compact />
             {isOfflineMode && (
               <Link href="/local-account"
                 data-testid="link-local-account-status-mobile"

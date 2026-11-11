@@ -33,6 +33,8 @@ import { isAllowedCorsOrigin } from "./lib/corsOrigin.js";
 import { mountFullHubDelivery } from "./routes/full-hub-delivery.js";
 import { publicTelemetryBoundary } from "./middleware/publicTelemetryBoundary.js";
 
+import { mountPublicLandingTelemetry } from "./routes/landing-telemetry.js";
+
 const app: Express = express();
 app.use(publicTelemetryBoundary);
 
@@ -385,6 +387,10 @@ app.use((req, res, next) => {
   }
   generalTextParser(req, res, next);
 });
+
+// Read-only public metadata GET before browser-auth decoration and broad child
+// router guards. Body limits, CORS and general rate limiting remain in force.
+mountPublicLandingTelemetry(app);
 
 // ── AI rate limiter on expensive endpoints ──────────────────────────────────
 app.use([

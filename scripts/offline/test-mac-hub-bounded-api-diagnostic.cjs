@@ -24,6 +24,11 @@ function fixture(t,options={}){
   fs.writeFileSync(path.join(root,"artifacts/api-server/src/index.ts"),"throw Error('TEST_SOURCE_NOT_EXECUTED');\n");
   fs.mkdirSync(path.join(root,"artifacts/api-server/node_modules/tsx/dist"),{recursive:true,mode:0o700});
   fs.writeFileSync(path.join(root,"artifacts/api-server/node_modules/tsx/dist/cli.mjs"),"throw Error('TEST_CLI_NOT_EXECUTED');\n");
+  // Metadata-only stand-in: never borrow the reader interpreter's owner or mode.
+  // The separate real-child plans below still use the actual Node executable.
+  const homebrewNodeMetadata=path.join(home,"fixture-homebrew-node");
+  fs.writeFileSync(homebrewNodeMetadata,"NOT_EXECUTED_BY_METADATA_TEST",{mode:0o755});
+  fs.chmodSync(homebrewNodeMetadata,0o755);
   const io=Object.create(fs),node=options.hermesNode?path.join(home,".hermes/node/bin/node"):
     options.scopedNode?path.join(home,"qualified-node/bin/node"):
     "/opt/homebrew/Cellar/node/25.0.0/bin/node";
@@ -32,7 +37,7 @@ function fixture(t,options={}){
   io.realpathSync=p=>p==="/opt/homebrew/bin/node"?node:p==="/opt/homebrew/bin/pnpm"?
     options.corepack?"/opt/homebrew/Cellar/corepack/1/bin/pnpm.cjs":"/opt/homebrew/Cellar/pnpm/10/libexec/lib/node_modules/pnpm/bin/pnpm.cjs":
     fs.realpathSync(p);
-  io.statSync=p=>p.startsWith("/opt/homebrew/Cellar/")?fs.statSync(process.execPath):fs.statSync(p);
+  io.statSync=p=>p.startsWith("/opt/homebrew/Cellar/")?fs.statSync(homebrewNodeMetadata):fs.statSync(p);
   const calls=[];
   const execute=(tool,args)=>{
     calls.push([tool,args]);
@@ -48,7 +53,7 @@ function fixture(t,options={}){
   };
   const deps={fs:io,home,uid,platform:"darwin",nodePath:"/opt/homebrew/bin/node",execute,
     expectedStarterHash:crypto.createHash("sha256").update(source).digest("hex")};
-  return {home,root,config,pkg,calls,deps,node,run:()=>prepareApiDiagnostic(deps)};
+  return {home,root,config,pkg,calls,deps,node,homebrewNodeMetadata,run:()=>prepareApiDiagnostic(deps)};
 }
 function plan(t,code){
   const home=temporary(t);
@@ -70,6 +75,48 @@ test("preflight selects verified local API dev leaf without invoking pnpm or cha
   assert.equal(r.env.SPIDERCLAW_LOCAL_COMMANDS,"1");
   assert.equal(f.calls.some(([tool,args])=>args.includes("install")||tool.includes("psql")),false);
   fs.appendFileSync(f.config,"NEW=private\n");assert.throws(()=>r.recheck(),e=>e.safeCode==="INPUTS_CHANGED");
+});
+test("Homebrew preflight and recheck never borrow the reader interpreter's metadata",t=>{
+  const f=fixture(t),statSync=fs.statSync;
+  let readerMetadataReads=0;
+  t.mock.method(fs,"statSync",(target,...args)=>{
+    if(target===process.execPath){
+      readerMetadataReads++;throw Error("READER_EXECUTABLE_METADATA_MUST_NOT_BE_READ");
+    }
+    return statSync(target,...args);
+  });
+  try{
+    const r=f.run();assert.equal(r.command,f.node);r.recheck();
+    assert.equal(readerMetadataReads,0);
+  }finally{t.mock.restoreAll();}
+});
+test("fixture-owned Homebrew metadata still rejects unsafe ownership, write bits, missing executable bits and non-files",t=>{
+  for(const [mode,predicate] of [[0o777,"notGroupOrOtherWritable"],[0o644,"anyExecutableBit"]]){
+    const f=fixture(t);fs.chmodSync(f.homebrewNodeMetadata,mode);
+    assert.throws(()=>f.run(),e=>{
+      assert.equal(e.safeCode,"EXECUTABLE_LOCATION_REQUIRES_REVIEW");
+      assert.deepEqual(e.safeFacts.failedPredicates,[predicate]);return true;
+    });
+  }
+  const f=fixture(t),statSync=f.deps.fs.statSync;
+  f.deps.fs.statSync=target=>{
+    const stat=statSync(target);if(target===f.node)stat.uid=f.deps.uid+1;return stat;
+  };
+  assert.throws(()=>f.run(),e=>{
+    assert.equal(e.safeCode,"EXECUTABLE_LOCATION_REQUIRES_REVIEW");
+    assert.deepEqual(e.safeFacts.failedPredicates,["ownerAccepted"]);return true;
+  });
+  const directory=fixture(t);
+  fs.unlinkSync(directory.homebrewNodeMetadata);fs.mkdirSync(directory.homebrewNodeMetadata,{mode:0o755});
+  assert.throws(()=>directory.run(),e=>{
+    assert.equal(e.safeCode,"EXECUTABLE_LOCATION_REQUIRES_REVIEW");
+    assert.deepEqual(e.safeFacts.failedPredicates,["regularFile"]);return true;
+  });
+});
+test("changed fixture-owned Homebrew executable is rejected by the final recheck",t=>{
+  const f=fixture(t),r=f.run();
+  fs.appendFileSync(f.homebrewNodeMetadata,"CHANGED");
+  assert.throws(()=>r.recheck(),e=>e.safeCode==="CONFIGURED_NODE_CHANGED");
 });
 test("verified OS USER fallback is opt-in, child-only, and does not rewrite the database URL or config",t=>{
   const config="PORT=18080\nDATABASE_URL=postgresql://localhost:5432/PRIVATE_DB\n";

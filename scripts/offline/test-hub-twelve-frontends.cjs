@@ -6,7 +6,7 @@ const { products } = require("./mac-isolated-build-source.cjs");
 const root = path.resolve(__dirname, "../..");
 test("governance frontend carries its declared GP icon on an isolated listener", () => {
   const app = path.join(root, "artifacts/ai-governance-evidence");
-  assert.ok(fs.readFileSync(path.join(app, "index.html"), "utf8").includes('href="/guardian-posse-logo.png"'));
+  assert.ok(fs.readFileSync(path.join(app, "index.html"), "utf8").includes('href="%BASE_URL%guardian-posse-logo.png"'));
   assert.deepEqual(fs.readFileSync(path.join(app, "public/guardian-posse-logo.png")),
     fs.readFileSync(path.join(root, "artifacts/guardian-qs/public/guardian-posse-logo.png")));
 });

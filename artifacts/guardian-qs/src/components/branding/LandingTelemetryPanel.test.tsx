@@ -48,6 +48,45 @@ describe("LandingTelemetryPanel", () => {
     expect(within(dialog).getByText(/not the endpoint's enforcing rule/)).toBeTruthy();
     expect(within(dialog).getByText("Timestamped HTTP response evidence · unsigned")).toBeTruthy();
   });
+  it("keeps one reserved scroll window across empty, populated and replaced polls", async () => {
+    const view = renderWith((async () => json({ ...base, events: [] })) as unknown as typeof fetch);
+    await screen.findByTestId("telemetry-empty");
+    const viewport = screen.getByRole("region", { name: "Recent observations window" });
+    expect(viewport.className).toContain("h-[188px]");
+    expect(viewport.className).toContain("overflow-y-auto");
+    expect(viewport.className).toContain("[scrollbar-gutter:stable]");
+    expect(viewport.tabIndex).toBe(0);
+    act(() => view.client.setQueryData(getGetLandingTelemetryQueryKey(), base));
+    expect(await screen.findByTestId("telemetry-event-evt-1")).toBeTruthy();
+    const replacement = { ...base, events: [{ ...base.events[0], id: "replacement" }] };
+    act(() => view.client.setQueryData(getGetLandingTelemetryQueryKey(), replacement));
+    await screen.findByTestId("telemetry-event-replacement");
+    expect(screen.queryByTestId("telemetry-event-evt-1")).toBeNull();
+    expect(screen.getAllByRole("listitem", { hidden: true }).filter(el => el.dataset.testid?.startsWith("telemetry-event-"))).toHaveLength(1);
+    act(() => view.client.setQueryData(getGetLandingTelemetryQueryKey(), { ...base, events: [] }));
+    expect(await screen.findByTestId("telemetry-empty")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Recent observations window" })).toBe(viewport);
+    expect(screen.queryByTestId("telemetry-event-replacement")).toBeNull();
+  });
+
+  it("retains visible data and the scroll window during a background refresh", async () => {
+    let finishRefresh!: (response: Response) => void;
+    const fetcher = vi.fn().mockResolvedValueOnce(json(base)).mockImplementationOnce(() =>
+      new Promise<Response>(resolve => { finishRefresh = resolve; }));
+    const view = renderWith(fetcher as unknown as typeof fetch);
+    await screen.findByTestId("telemetry-event-evt-1");
+    const viewport = screen.getByTestId("telemetry-observations-window");
+    let refresh!: Promise<unknown>;
+    act(() => { refresh = view.client.refetchQueries({ queryKey: getGetLandingTelemetryQueryKey() }); });
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    expect(screen.queryByTestId("telemetry-loading")).toBeNull();
+    expect(screen.getByTestId("telemetry-event-evt-1")).toBeTruthy();
+    expect(screen.getByTestId("telemetry-observations-window")).toBe(viewport);
+    await act(async () => { finishRefresh(json({ ...base, events: [] })); await refresh; });
+    expect(await screen.findByTestId("telemetry-empty")).toBeTruthy();
+    expect(screen.getByTestId("telemetry-observations-window")).toBe(viewport);
+  });
+
   it("downloads the original complete snapshot even after refresh removes the selected event", async () => {
     vi.stubGlobal("crypto", webcrypto);
     const download = vi.spyOn(snapshotExport, "downloadPublicFile").mockImplementation(() => {});

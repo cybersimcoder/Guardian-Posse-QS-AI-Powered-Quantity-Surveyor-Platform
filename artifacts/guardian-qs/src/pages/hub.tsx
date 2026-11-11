@@ -5,6 +5,7 @@ import SiteMeta from "@/components/SiteMeta";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import { LandingTelemetryPanel } from "@/components/branding/LandingTelemetryPanel";
 import { SoftwareFlowGraphic } from "@/components/branding/SoftwareFlowGraphic";
+import { StartHere } from "@/components/home/StartHere";
 import DonateButton from "@/components/DonateButton";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -20,7 +21,6 @@ import { SecureLawInfraModal } from "@/components/SecureLawInfraModal";
 import GpStackModal from "@/components/GpStackModal";
 import AiGovernanceMap from "@/components/AiGovernanceMap";
 import { EcosystemDirectory } from "@/components/home/EcosystemDirectory";
-import { StartHere } from "@/components/home/StartHere";
 import { getApiBase } from "@/lib/api";
 import { START_PROJECT_HREF, rememberStartProjectIntent } from "@/lib/startProjectIntent";
 import { resolveHubUrl } from "@/lib/hubUrl";
@@ -1325,11 +1325,11 @@ export default function Hub() {
               Open an existing project
             </a>
             <a
-              href="/radiological-survey-demo"
+              href="/demo-station"
               data-testid="hero-radiological-demo"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-foreground font-semibold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              Open the survey-to-evidence demo <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              Explore the platform demo <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
               href={CALENDLY_URL}
