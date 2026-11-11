@@ -1,4 +1,15 @@
 ---
+
+Connectivity probes must not force a historical DHCP source address. Inspect
+the actual selected route and current interface address first; use the normal
+route unless a verified interface-specific test is required.
+
+**Why:** A Pi-to-Hub check failed when tied to an operator's older address,
+while the current route-selected DHCP source reached the Hub successfully.
+
+**How to apply:** Separate route diagnostics from campaign authority. A current
+lease and successful health request do not prove enrolled Pi identity or
+automatically update an active campaign's approved source scope.
 name: DHCP management LAN boundary
 description: Address-selection and static-link rules for Hub, Pi, and monitoring connectivity.
 ---

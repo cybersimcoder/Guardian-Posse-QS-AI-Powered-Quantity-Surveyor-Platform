@@ -329,7 +329,7 @@ export default function ConfinedSpaceClassifier() {
     <>
       <SiteMeta
         title="OSHA Confined Space Classifier — 29 CFR 1910.146 · Kojie Tools"
-        description="Free OSHA confined space classifier. Determines whether a space is a Permit-Required Confined Space (PRCS) or a non-permit confined space per 29 CFR 1910.146. Evaluates atmospheric, engulfment, configuration, and other-recognized-hazard criteria."
+        description="Licensed OSHA confined space classifier. Determines whether a space is a Permit-Required Confined Space (PRCS) or a non-permit confined space per 29 CFR 1910.146. Evaluates atmospheric, engulfment, configuration, and other-recognized-hazard criteria."
         keywords="OSHA confined space, 29 CFR 1910.146, permit required confined space, PRCS classifier, atmospheric hazard, engulfment hazard"
         path="/confined-space-classifier"
         jsonLd={{

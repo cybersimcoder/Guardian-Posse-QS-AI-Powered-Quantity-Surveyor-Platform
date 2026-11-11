@@ -10,7 +10,7 @@ MEDIA="$ROOT/releases/sovereign-components/spiderclaw-$VERSION-linux.tar.gz"
 MEDIA_SHA="$MEDIA.sha256"
 INSTALLER="$ROOT/scripts/offline/install-spiderclaw.sh"
 RELEASE_OUT="$ROOT/releases/install-kits"
-PUBLIC_OUT="$ROOT/artifacts/atombeam-grid/public/downloads/spiderclaw"
+PUBLIC_OUT="$ROOT/artifacts/guardianposse-grid/public/downloads/spiderclaw"
 KIT_NAME="spiderclaw-install-kit-$VERSION"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT

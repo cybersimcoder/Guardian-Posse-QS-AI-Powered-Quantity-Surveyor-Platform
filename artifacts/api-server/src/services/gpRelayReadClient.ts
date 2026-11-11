@@ -219,6 +219,7 @@ async function readBoundedBody(response: Response): Promise<Uint8Array | null> {
 export async function readGpService(
   service: GpReadService,
   fetchImpl: typeof fetch = fetch,
+  options: { qualificationV2Probe?: boolean } = {},
 ): Promise<GpReadResult> {
   if (!isGpReadService(service)) {
     return errorResult("unknown", 503, "gp_relay_configuration_unavailable", "configuration");
@@ -237,7 +238,13 @@ export async function readGpService(
   const relayId = process.env.GP_RELAY_ID ?? "";
   const keyId = process.env.GP_RELAY_READ_KEY_ID || "kojie-relay-read";
   const tenantId = process.env.GP_RELAY_READ_TENANT_ID || "kojie.works";
-  const protocol = process.env.GP_RELAY_READ_PROTOCOL || "legacy-hmac";
+  if (options.qualificationV2Probe && service !== "security-capabilities") {
+    return errorResult(service, 503, "gp_relay_configuration_unavailable", "configuration");
+  }
+  // An explicit read-only qualification probe does not migrate legacy feeds,
+  // change configuration, fall back to another credential or enable a channel.
+  const protocol = options.qualificationV2Probe ? GP_READ_CONTRACT_VERSION
+    : process.env.GP_RELAY_READ_PROTOCOL || "legacy-hmac";
   const isLegacy = GP_LEGACY_SERVICES.includes(service as (typeof GP_LEGACY_SERVICES)[number]);
   if (protocol === "legacy-hmac" && GP_V2_ONLY_SERVICES.includes(service as (typeof GP_V2_ONLY_SERVICES)[number])) {
     return errorResult(service, 503, "gp_relay_receiver_upgrade_required", "configuration");

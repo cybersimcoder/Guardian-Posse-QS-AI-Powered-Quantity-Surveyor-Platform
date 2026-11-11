@@ -11,6 +11,57 @@ concurrency:
   group: qs-platform-regressions-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  verigate-fixture-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Transferable offline exercise packaging and boundary regressions
+        run: node --test scripts/qualification/test-transfer-exercise.mjs
+      - name: Isolated controls pass; unsupported acceptance stays blocked
+        shell: bash
+        run: |
+          set -euo pipefail
+          kit=scripts/qualification/verigate-fixtures/run.sh
+          sh "$kit" --self-test > "$RUNNER_TEMP/verigate-controls.json"
+          rc=0
+          sh "$kit" > "$RUNNER_TEMP/verigate-acceptance.json" || rc=$?
+          test "$rc" -eq 2
+          rc=0
+          sh "$kit" --probe-unexpected > "$RUNNER_TEMP/verigate-tripwire.json" || rc=$?
+          test "$rc" -eq 1
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import assert from "node:assert/strict";
+            const read = name => JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/verigate-${name}.json`));
+            const controls = read("controls"), acceptance = read("acceptance"), tripwire = read("tripwire");
+            assert.equal(controls.overall, "CONTROL_CHECKS_PASSED_NOT_ACCEPTANCE");
+            assert.equal(controls.counts.controlFail, 0);
+            assert.equal(controls.counts.controlPass, 41);
+            assert.equal(acceptance.overall, "BLOCKED");
+            assert.equal(acceptance.componentObservations.status, "PASS");
+            assert.equal(acceptance.counts.acceptancePass, 0);
+            assert.equal(acceptance.counts.acceptanceBlocked, 21);
+            assert.ok(acceptance.acceptanceCases.every(c => c.status === "BLOCKED" && c.actualResult === null));
+            assert.equal(acceptance.acceptanceReady, false);
+            assert.equal(acceptance.kernelChecked, false);
+            assert.equal(acceptance.nativeHardwareVerified, false);
+            assert.equal(tripwire.overall, "FAIL");
+            assert.equal(tripwire.boundary.violated, true);
+            assert.equal(tripwire.componentObservations.status, "NOT_RUN");
+          '
+          echo "Fixture controls verified; 21 integration cases remain BLOCKED. No proof/device/service acceptance." >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain scoped fixture reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verigate-fixture-reports
+          path: ${{ runner.temp }}/verigate-*.json
+          if-no-files-found: warn
+          retention-days: 7
   api-regressions:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -35,6 +86,14 @@ jobs:
         run: pnpm --filter @workspace/lsoa-agent run build:main
       - name: Disposable database prerequisites
         run: echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
+      - name: Real PDF extraction and OCR prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng
+          for tool in pdftotext pdfinfo pdftoppm tesseract; do
+            command -v "$tool"
+          done
+          tesseract --list-langs | grep -Fx eng
       - name: API software suite (native delivered-file checks remain separate)
         run: |
           bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
@@ -66,4 +125,6 @@ jobs:
       - name: Full QS and PCM interface regressions
         run: |
           pnpm --filter @workspace/guardian-qs exec vitest run
-          pnpm --filter @workspace/atombeam-grid exec vitest run
+          pnpm --filter @workspace/guardianposse-grid exec vitest run
+      - name: Evidence download and local navigation regressions
+        run: pnpm --filter @workspace/ai-governance-evidence exec vitest run src/lib/evidencePackDownload.test.tsx src/pages/Collect.test.tsx src/components/EvidenceChainStatus.navigation.test.ts

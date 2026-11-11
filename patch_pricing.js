@@ -1,5 +1,5 @@
 import fs from 'fs';
-const content = fs.readFileSync('artifacts/atombeam-grid/src/pages/GpRtosCore.tsx', 'utf8');
+const content = fs.readFileSync('artifacts/guardianposse-grid/src/pages/GpRtosCore.tsx', 'utf8');
 
 const updated = content.replace(
   '<div className="grid md:grid-cols-3 gap-6 mt-10">',
@@ -49,4 +49,4 @@ const updated = content.replace(
             </div>`
 );
 
-fs.writeFileSync('artifacts/atombeam-grid/src/pages/GpRtosCore.tsx', updated);
+fs.writeFileSync('artifacts/guardianposse-grid/src/pages/GpRtosCore.tsx', updated);

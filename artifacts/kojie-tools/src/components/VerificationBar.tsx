@@ -47,7 +47,7 @@ export function VerificationBar() {
         @keyframes pcmSlideIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
       `}</style>
 
-      {/* Row 1 — existing verification claims */}
+      {/* Row 1 — compact platform navigation */}
       <div
         style={{
           padding: "6px 16px",
@@ -55,49 +55,22 @@ export function VerificationBar() {
           alignItems: "center",
           justifyContent: "space-between",
           gap: 16,
-          flexWrap: "wrap",
+          flexWrap: "nowrap",
+          overflowX: "auto",
           borderBottom: `1px solid rgba(0,229,255,0.08)`,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", minWidth: 0 }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
-            <span style={{ width: 7, height: 7, borderRadius: "50%", background: teal, boxShadow: `0 0 8px ${teal}`, animation: "vasPulse 1.6s ease-in-out infinite" }} />
-            <span style={{ color: teal, fontWeight: 700, letterSpacing: "0.14em" }}>VERIFIED AI</span>
-          </span>
-          <span style={{ color: muted }}>·</span>
-          <span><span style={{ color: gold, fontWeight: 700 }}>4×</span> agent consensus</span>
-          <span style={{ color: muted }}>·</span>
-          <span>CV ≤ <span style={{ color: fg, fontWeight: 700 }}>1.0%</span></span>
-          <span style={{ color: muted }}>·</span>
-          <span>Fleiss' κ ≥ <span style={{ color: fg, fontWeight: 700 }}>0.75</span></span>
-          <span style={{ color: muted }}>·</span>
-          <span>sha256 receipted</span>
-        </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
           <a
-            href="https://kojie.works/kojie-tools/math-verification"
-            target="_blank"
-            rel="noreferrer"
-            style={{ color: teal, textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}
-            data-testid="link-math-layer"
-          >
-            Math layer →
-          </a>
-          <span style={{ color: muted }}>·</span>
-          <a
-            href="https://kojie.works/kojie-tools/audit-trail"
-            target="_blank"
-            rel="noreferrer"
+            href={`${import.meta.env.BASE_URL}audit-trail`}
             style={{ color: gold, textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}
             data-testid="link-audit-chain"
           >
-            Audit chain →
+            PCM Chain →
           </a>
           <span style={{ color: muted }}>·</span>
           <a
-            href="https://kojie.works/kojie-tools/trust"
-            target="_blank"
-            rel="noreferrer"
+            href={`${import.meta.env.BASE_URL}trust`}
             style={{ color: teal, textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}
             data-testid="link-trust"
           >

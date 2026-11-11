@@ -15,7 +15,7 @@
  */
 
 import { useState, useCallback } from "react";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import {
   CheckCircle2, Circle, Copy, Check, AlertTriangle, Wifi,
@@ -237,20 +237,23 @@ export default function PiCrossoverProvision() {
     setPinging(true);
     setPingResult(null);
     try {
-      const r = await fetch(`${API}api/c2edge/ping?target=${encodeURIComponent(piIp)}`, {
-        headers: { "x-api-key": "" },
+      const r = await fetch(`${API}/api/c2edge/ping?target=${encodeURIComponent(piIp)}`, {
+        headers: apiHeaders(),
         signal: AbortSignal.timeout(8000),
       });
       const d = await r.json() as { reachable?: boolean; latencyMs?: number; error?: string };
+      if (!r.ok) throw new Error(d.error ?? `Connectivity check failed (HTTP ${r.status}).`);
       if (d.reachable) {
         setPingResult(`Pass: Pi reachable at ${piIp} — ${d.latencyMs ?? "?"}ms`);
         setStepStatus(s => ({ ...s, 4: "done", 5: "active" }));
         setActiveStep(5);
       } else {
         setPingResult(`Fail: No response from ${piIp}${d.error ? ` — ${d.error}` : ""}`);
+        setStepStatus(s => ({ ...s, 4: "error" }));
       }
-    } catch {
-      setPingResult(`Fail: Ping timed out (8 s). Check IP config on both ends.`);
+    } catch (error) {
+      setPingResult(`Fail: ${error instanceof Error ? error.message : "Connectivity check unavailable."} Check IP config on both ends.`);
+      setStepStatus(s => ({ ...s, 4: "error" }));
     } finally {
       setPinging(false);
     }
@@ -265,7 +268,7 @@ export default function PiCrossoverProvision() {
     try {
       const r = await fetch(`${API}/api/pi/register`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders(),
         body: JSON.stringify({
           nodeId,
           hostname: nodeId,
@@ -281,12 +284,12 @@ export default function PiCrossoverProvision() {
       if (!r.ok || !d.ok) {
         throw new Error(d.error ?? `Registration endpoint returned HTTP ${r.status}`);
       }
-      setRegistrationResult(`Pass: ${d.message ?? "Pi registered and visible in Live Pi Dashboard."}`);
+      setRegistrationResult(`Pass: ${d.message ?? "Pi registry entry saved."} Registration is not signed device identity or production readiness.`);
       setStepStatus(s => ({ ...s, 7: "done" }));
       setActiveStep(7);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown registration error";
-      setRegistrationResult(`Fail: Pi was certified but not registered: ${message}`);
+      setRegistrationResult(`Fail: Pi registration was not confirmed: ${message}`);
       setStepStatus(s => ({ ...s, 7: "error" }));
       setActiveStep(7);
     } finally {
@@ -298,23 +301,25 @@ export default function PiCrossoverProvision() {
     setArcsRunning(true);
     setArcsResult(null);
     try {
-      const r = await fetch(`${API}api/arcs/certify`, {
+      const r = await fetch(`${API}/api/arcs/certify`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-api-key": "" },
+        headers: apiHeaders(),
         body: JSON.stringify({ nodeId, hubIp, piIp, source: "crossover-provision" }),
         signal: AbortSignal.timeout(20_000),
       });
       const d = await r.json() as { ok?: boolean; crtaTag?: string; error?: string };
-      if (d.ok && d.crtaTag) {
-        setArcsResult(`Pass: ARCS receipt issued — ${d.crtaTag}`);
+      if (r.ok && d.ok && d.crtaTag) {
+        setArcsResult(`Pass: ARCS metadata receipt returned — ${d.crtaTag}. This does not independently verify the Pi.`);
         setStepStatus(s => ({ ...s, 6: "done", 7: "active" }));
         setActiveStep(7);
         void registerFleetNode(d.crtaTag);
       } else {
         setArcsResult(`Fail: Certification failed${d.error ? `: ${d.error}` : " — check logs"}`);
+        setStepStatus(s => ({ ...s, 6: "error" }));
       }
     } catch {
       setArcsResult("Fail: ARCS endpoint unreachable. Start the API server first.");
+      setStepStatus(s => ({ ...s, 6: "error" }));
     } finally {
       setArcsRunning(false);
     }
@@ -337,12 +342,6 @@ static domain_name_servers=8.8.8.8 1.1.1.1
 ping -c 4 ${hubIp}
 # From Hub:
 ping -c 4 ${piIp}`;
-
-  const installCmd = `# Run on the Pi (over SSH or local terminal):
-curl -fsSL http://${hubIp}:${apiPort}/api/pi-bundle \\
-  | sudo bash -s -- \\
-      --node-id ${nodeId} \\
-      --hub-url http://${hubIp}:${apiPort}`;
 
   const arcsCertCmd = `# Manual ARCS certification (Hub terminal):
 curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
@@ -428,13 +427,19 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
 
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-foreground mb-2">Crossover-Cable Pi Provisioning</h1>
+          <p className="text-xs font-mono uppercase tracking-widest text-cyan-300 mb-2">Guardian Posse · AI Governance &amp; AI Cybersecurity</p>
+          <h1 className="text-2xl font-bold text-foreground mb-2">Add a Pi — Direct Provisioning</h1>
           <p className="text-base text-muted-foreground leading-relaxed">
             Connect a Raspberry Pi directly to the Hub Mac Mini via crossover Ethernet for
             zero-router, air-gap-compatible provisioning. No DHCP server, no internet required.
-            The Hub serves the bundle, issues the ARCS certificate, and registers the node —
-            all over the crossover link.
+            Follow the setup steps, request a metadata receipt, and register the node.
+            Checklist completion, a reachable address and a registry entry do not establish signed device identity or production acceptance.
           </p>
+          <nav aria-label="Pi provisioning tools" className="mt-4 flex flex-wrap gap-4 text-sm text-cyan-300">
+            <a href="/kojie">Guardian Posse Hub</a>
+            <a href="/pi-telemetry">Pi telemetry</a>
+            <a href="/full-hub-install">Full Hub installation</a>
+          </nav>
         </div>
 
         <SecurityControlsPanel />
@@ -455,10 +460,18 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
               { label: "API Port",  value: String(apiPort), set: (v: string) => setApiPort(Number(v)) },
             ].map(({ label, value, set }) => (
               <div key={label}>
-                <div className="text-xs font-medium text-muted-foreground mb-1">{label}</div>
+                <label htmlFor={`pi-config-${label.replaceAll(" ", "-")}`} className="block text-xs font-medium text-muted-foreground mb-1">{label}</label>
                 <input
+                  id={`pi-config-${label.replaceAll(" ", "-")}`}
                   value={value}
-                  onChange={e => set(e.target.value)}
+                  disabled={pinging || arcsRunning || registering}
+                  onChange={e => {
+                    set(e.target.value);
+                    setPingResult(null);
+                    setArcsResult(null);
+                    setRegistrationResult(null);
+                    setStepStatus(s => ({ ...s, 4: "pending", 5: "pending", 6: "pending", 7: "pending" }));
+                  }}
                   className="w-full bg-background border border-border rounded px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 />
               </div>
@@ -569,7 +582,7 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
                   {pinging ? "Pinging…" : `Detect Pi at ${piIp}`}
                 </button>
                 {pingResult && (
-                  <span className={`text-xs font-mono ${pingResult.startsWith("✓") ? "text-green-400" : "text-red-400"}`}>
+                  <span role="status" className={`text-xs font-mono ${pingResult.startsWith("Pass:") ? "text-green-400" : "text-red-400"}`}>
                     {pingResult}
                   </span>
                 )}
@@ -583,10 +596,13 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
           {stepCard(5,
             <>
               <p className="text-sm text-muted-foreground/80 mb-2 leading-relaxed">
-                SSH into the Pi and run the install command. The Hub serves a signed bundle at <code className="font-mono text-cyan-300">/api/pi-bundle</code>.
-                The script installs Ollama, the GP agent, and the ARCS trust anchor.
+                Open the authenticated Pi installer, choose the intended node role and review its
+                current release and installation steps. Verify the delivered bytes before execution;
+                do not pipe a bundle archive into a shell.
               </p>
-              <CodeBlock code={installCmd} label="Pi terminal (SSH from Hub: ssh pi@{piIp})" />
+              <a href="/kojie?workspace=pi-scripts" className="inline-flex rounded-lg border border-cyan-500/40 px-4 py-2 text-sm text-cyan-300">
+                Open Pi Installer &amp; Scripts
+              </a>
               <p className="text-[11px] text-muted-foreground/60 mt-2">
                 SSH to the Pi first: <code className="font-mono text-cyan-300/80">ssh pi@{piIp}</code> (default password: <code className="font-mono">raspberry</code> — change after first boot per CM-6).
               </p>
@@ -602,8 +618,8 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
           {stepCard(6,
             <>
               <p className="text-sm text-muted-foreground/80 mb-2 leading-relaxed">
-                Issue the ARCS (Autonomous Readiness Certification Seal) receipt. This binds the node's
-                identity to a CRTA-anchored receipt before any C2 traffic is accepted. Satisfies NIST IA-3.
+                Request an ARCS metadata receipt for this configuration. This response alone does not
+                independently attest the node, authorize C2 traffic or establish NIST IA-3 compliance.
               </p>
               <CodeBlock code={arcsCertCmd} label="Manual ARCS (Hub terminal)" />
               <div className="mt-3 flex items-center gap-3">
@@ -616,7 +632,7 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
                   {arcsRunning ? "Certifying…" : "Run ARCS Certification"}
                 </button>
                 {arcsResult && (
-                  <span className={`text-xs font-mono ${arcsResult.startsWith("✓") ? "text-green-400" : "text-red-400"}`}>
+                  <span role="status" className={`text-xs font-mono ${arcsResult.startsWith("Pass:") ? "text-green-400" : "text-red-400"}`}>
                     {arcsResult}
                   </span>
                 )}
@@ -627,12 +643,12 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
           {stepCard(7,
             <>
               <p className="text-sm text-muted-foreground/80 mb-3 leading-relaxed">
-                The Pi is now certified. The final registration step places it in the FPE Live Pi
-                Dashboard and the C2 Edge Hub fleet roster.
+                Register the configured node for operational discovery. Device presence and signed identity
+                require separate evidence; opening this step does not mean setup or certification succeeded.
               </p>
               <div className="rounded-lg border border-green-500/20 bg-green-950/10 px-3 py-2.5 text-[11px] text-green-300/80 mb-3">
-                <strong>✓ Checklist:</strong> Cable connected · Hub static IP set · Pi static IP set ·
-                Connectivity verified · Bundle installed · ARCS receipt issued · Node registered
+                <strong>Operator checklist:</strong> Review cable and network setup, connectivity,
+                installed bundle, receipt and registry response. Check actual results before proceeding.
               </div>
               <div className="mb-3 flex flex-wrap items-center gap-3">
                 <button
@@ -644,7 +660,7 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
                   {registering ? "Registering…" : "Register Pi with Live Dashboard"}
                 </button>
                 {registrationResult && (
-                  <span className={`text-xs font-mono ${registrationResult.startsWith("✓") ? "text-green-400" : "text-red-400"}`}>
+                  <span role="status" className={`text-xs font-mono ${registrationResult.startsWith("Pass:") ? "text-green-400" : "text-red-400"}`}>
                     {registrationResult}
                   </span>
                 )}
@@ -657,10 +673,10 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
                   <Cpu className="w-3.5 h-3.5" /> C2 Edge Hub
                 </a>
                 <a
-                  href="/kojie-hub"
+                  href="/kojie"
                   className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-cyan-500/20 bg-[#060d12] text-xs text-cyan-300/70 hover:bg-cyan-950/20 transition-colors"
                 >
-                  <Network className="w-3.5 h-3.5" /> KojieHub
+                  <Network className="w-3.5 h-3.5" /> Guardian Posse Hub
                 </a>
                 <a
                   href="/pi-telemetry"
@@ -671,11 +687,12 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
               </div>
             </>,
             <button
+              disabled={!STEPS.every(step => stepStatus[step.id] === "done")}
               onClick={() => {
                 setStepStatus(s => ({ ...s, 7: "done" }));
                 setActiveStep(7);
               }}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-700 hover:bg-green-600 text-white text-xs font-semibold transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-700 hover:bg-green-600 disabled:opacity-50 text-white text-xs font-semibold transition-colors"
             >
               <CheckCircle2 className="w-3.5 h-3.5" /> Mark complete
             </button>
@@ -688,10 +705,9 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
           <div className="flex items-start gap-2">
             <ArrowRight className="w-3 h-3 text-muted-foreground/40 mt-0.5 shrink-0" />
             <p className="text-[10px] text-muted-foreground/50 leading-relaxed">
-              This provisioning flow satisfies NIST SP 800-53 r5 CM-2, CM-6, CM-7, IA-3, SC-8;
-              IEC 62443-2-1 §4.3.3.6; and CMMC L2 CM.L2-3.4.1 and CM.L2-3.4.2.
-              Each ARCS receipt is written to the audit log and can be exported as OSCAL evidence.
-              Change the default Pi password immediately after provisioning (CM-6 requirement).
+              The control references describe intended engineering context, not an automatic compliance determination.
+              Retain and independently verify installed-bundle, device-identity and audit evidence.
+              Change default credentials before operational use.
             </p>
           </div>
         </div>

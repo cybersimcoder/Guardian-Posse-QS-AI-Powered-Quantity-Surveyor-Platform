@@ -1,0 +1,46 @@
+---
+name: Mac Hub terminal diagnostics
+description: Copy-paste diagnostics must tolerate interactive zsh and preserve its special command-search variables.
+---
+
+Do not use `path` as a shell-loop variable in Mac terminal instructions.
+Use a neutral name such as `probe_url`, omit standalone comment lines, and
+use absolute system-command paths for recovery diagnostics.
+
+**Why:** The operator's interactive zsh treats `path` as the array tied to
+`PATH`; a health-check loop using it made subsequent `curl` lookups fail.
+The same shell rejected pasted `#` comments as commands.
+
+**How to apply:** Keep Mac diagnostic snippets compatible with interactive
+zsh rather than assuming Bash. After accidental search-path mutation, use
+`/usr/bin/curl` directly and recommend a fresh terminal tab for the normal
+login environment, rather than overwriting a customized PATH.
+
+Do not identify a tsx-hosted API by the first JavaScript argument in `ps`.
+Distinguish preload/loader modules from the application source, and inspect a
+bounded parent chain when the listening PID has no matching launchd label.
+
+**Why:** The first script argument can be tsx's preflight module in
+`node_modules`, not the API entrypoint. A launchd-managed wrapper can also
+supervise the listener indirectly.
+
+**How to apply:** Report only candidate application script paths and supervisor
+metadata, never full arguments or environment values. Do not restart a guessed
+label or replace a bundle merely because a loader path was observed.
+
+## Source-directory permission blockers
+
+Do not weaken source-path ownership, link, or write-permission checks to make a
+native repair proceed. Inspect every parent component before proposing changes.
+
+**Why:** Native inspection found a private source file beneath group/world-writable
+directories. Restrictive file permissions alone do not prevent replacement through
+a writable parent; the source-path guard was correctly blocking the repair.
+The operator confirmed that directory-only hardening let the strict read-only
+compatibility check proceed without changing the private source-file mode.
+
+**How to apply:** Return metadata only, then obtain approval for the exact affected
+directories. Remove only the approved group/world write bits, without recursive
+chmod, ownership changes, file-mode normalization, source edits or service restarts.
+Repeat the read-only compatibility check afterward; permission repair is not
+source-patch or activation approval.

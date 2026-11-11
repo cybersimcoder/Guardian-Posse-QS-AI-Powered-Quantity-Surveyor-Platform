@@ -23,7 +23,7 @@ if [[ -z "$ESBUILD" ]]; then
   for candidate in \
     "$ROOT/node_modules/.bin/esbuild" \
     "$ROOT/artifacts/api-server/node_modules/.bin/esbuild" \
-    "$ROOT/artifacts/atombeam-grid/node_modules/.bin/esbuild"; do
+    "$ROOT/artifacts/guardianposse-grid/node_modules/.bin/esbuild"; do
     if [[ -x "$candidate" ]]; then ESBUILD="$candidate"; break; fi
   done
 fi

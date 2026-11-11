@@ -10,7 +10,7 @@ acceptance separate.
 
 ## Maintained source propagation
 
-- `install-mac-hub.sh` requires existing Node 22+ and pnpm 10.26.1, disables
+- `install-mac-hub.sh` selects or provisions scoped Node 22+ and pnpm 10.26.1 online, disables
   workspace hooks early, freezes both online/offline dependency installation,
   forbids blanket dependency-hook approval, checks native esbuild and runs the
   Sovereign release build (including the Mac/Nucleus regression gate, SDK,
@@ -38,6 +38,13 @@ pin, build, inventory, sign and qualify it separately. Do not rewrite an old
 receipt or reuse its checksum as evidence for changed files.
 
 ## Release and target sequence
+
+For the MacBook and Mac mini's combined observation gate, use
+[`TWO_MAC_HUB_COMBINED_CHECKS.md`](../../docs/offline-edition/TWO_MAC_HUB_COMBINED_CHECKS.md).
+It coordinates the existing collectors and compares both private reports without
+installing or changing either runtime. Pi 1 is deferred. Even fully passing
+observations remain NOT_READY until the release, workflow and physical recovery
+gates below are independently accepted.
 
 1. Preserve the working Hub, both identities, state custody, old reviews and
    failed/completed stages. Identify the current source/runtime and recoverable
@@ -138,7 +145,11 @@ receipt or reuse its checksum as evidence for changed files.
    PCM acceptance; transfer seals are transient envelopes.
    For the actual native-data qualification, retain the same authorized local
    operator identity. Use the Nucleus panel's **Encode live Mac host telemetry**
-   one-shot action first. Native capture requires server-collected input and
+   one-shot action first. Bounded native capture accepts a verified local
+   operator, admin or superAdmin session, including the installation-local
+   operator; it does not grant administrator, human-approval or cloud authority.
+   Viewer, anonymous, forged, cookie-mixed, non-native and non-loopback
+   requests remain denied. Native capture requires server-collected input and
    explicit roundtrip verification; client-provided `data` is refused. Both
    configured field-service base URLs must be loopback with no embedded
    credentials, query, fragment or path, and proxy POST redirects are refused.
@@ -154,6 +165,10 @@ receipt or reuse its checksum as evidence for changed files.
    authenticated loopback native-host route must use actual field services.
    Embedded-mode refusal is a boundary to investigate, not a reason to switch
    to a synthetic payload and declare success.
+    For API-only lifecycle preparation, see `api-component/README.md`.
+    Its controller is opt-in and cannot adopt the running legacy API.
+    Installing the initial controller and changing source/compiled launch lanes
+    require separate native qualification and transition authorization.
 7. Witness repeated real samples with input/restored SHA-256 correspondence,
    exact bytes, verified codec chain and actual encoder/decoder receipt
    references. Report raw, codeword, full application-payload and transport

@@ -8,7 +8,7 @@ import SiteMeta from "@/components/SiteMeta";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
 import {
   CheckCircle2, Shield, ArrowRight, BrainCircuit, Activity, Lock, Layers,
-  ThumbsUp, Gauge, Sigma, Radio, Briefcase, Sparkles, Sprout, ShieldCheck, Truck,
+  ThumbsUp, Gauge, Sigma, Radio, Briefcase, Sparkles, ShieldCheck,
   GraduationCap, BookOpen, Server,
 } from "lucide-react";
 
@@ -211,7 +211,7 @@ function IntelligentLayerPanel() {
   const term = (idx: number, content: React.ReactNode) => (
     <motion.span
       animate={{
-        color: litTerm === idx ? "#f2a900" : "rgba(255,255,255,0.85)",
+        color: litTerm === idx ? "#f2a900" : "rgba(255,255,255,0.98)",
         textShadow: litTerm === idx ? "0 0 18px rgba(242,169,0,0.55)" : "0 0 0 rgba(0,0,0,0)",
       }}
       transition={{ duration: 0.4 }}
@@ -380,97 +380,6 @@ const reveal = {
   transition: { duration: 0.6, ease: "easeOut" },
 } as const;
 
-// ── Partner welcome — VirtuoCFO onboarding band. ───────────────────────────
-// An honest, warm welcome for a new recruiting partner. Company facts are
-// limited to what is publicly verifiable: VirtuoCFO is a founder-led
-// Dardanelle, Arkansas trucking-finance firm ("Trucking Accounting Experts"),
-// CEO Randy Moore, operating since 2021. We deliberately do NOT invent a bio,
-// credentials, or accomplishments for Ivan beyond the role we were given
-// (incoming CFO) — STRICT-HONESTY. SOC 2 / ISO 27001 are named as control
-// baselines we engineer toward, not certifications we claim to hold.
-function PartnerWelcomeCard() {
-  const features = [
-    {
-      icon: Sprout,
-      title: "Built for what matters",
-      body: "We're driven to make a difference with AI across critical infrastructure and agriculture — the systems everything else runs on.",
-    },
-    {
-      icon: ShieldCheck,
-      title: "Security from the baseline up",
-      body: "Cybersecurity is engineered in from the foundation, not bolted on last — built toward SOC 2 and ISO 27001 control baselines.",
-    },
-    {
-      icon: Truck,
-      title: "Driver sourcing, ready to run",
-      body: "Driver scouts are live: large-vehicle experience, F endorsement, customer-service skills, day-shift capable, and a clean record.",
-    },
-  ];
-  return (
-    <section className="py-16 px-6 border-y border-gold/25 bg-gradient-to-br from-card/70 via-background to-card/40 overflow-hidden">
-      <motion.div {...reveal} className="max-w-7xl mx-auto">
-        <div className="rounded-2xl border border-gold/30 bg-card/60 backdrop-blur p-8 md:p-12 relative overflow-hidden">
-          <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gold/10 blur-[120px] pointer-events-none" />
-          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-14 relative z-10">
-            {/* Left — the welcome */}
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gold/40 bg-gold/10 text-gold text-[11px] font-mono uppercase tracking-[0.18em] mb-6">
-                <Sparkles className="w-3.5 h-3.5" />
-                New partner · Welcome aboard
-              </div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-4 leading-tight">
-                Welcome to the team, <span className="text-gold">VirtuoCFO</span>.
-              </h2>
-              <p className="text-muted-foreground leading-relaxed mb-5">
-                A warm welcome to <span className="text-foreground font-medium">Ivan</span>, VirtuoCFO's
-                incoming Chief Financial Officer, and to <span className="text-foreground font-medium">Randy Moore</span>,
-                founder and CEO — to the AI recruiter app we're building together. You picked a good
-                day to join: we already know what we do well, and we're genuinely excited for the
-                challenge ahead, at the level few are called to.
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-                VirtuoCFO are the Trucking Accounting Experts — a founder-led firm in Dardanelle,
-                Arkansas running the full back office for the transportation industry: payroll,
-                bookkeeping, controller, and fractional-CFO work, built since 2021 on direct,
-                founder-to-client relationships.
-              </p>
-              <a
-                href="https://virtuocfo.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
-              >
-                virtuocfo.com
-                <ArrowRight className="w-4 h-4" />
-              </a>
-            </div>
-            {/* Right — what we're building together */}
-            <div className="space-y-4">
-              {features.map((f) => (
-                <div key={f.title} className="flex items-start gap-3 rounded-xl border border-border bg-background/50 p-4">
-                  <div className="shrink-0 w-9 h-9 rounded-lg bg-primary/10 border border-primary/25 flex items-center justify-center">
-                    <f.icon className="w-4 h-4 text-primary" />
-                  </div>
-                  <div>
-                    <div className="font-medium text-sm mb-0.5">{f.title}</div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{f.body}</p>
-                  </div>
-                </div>
-              ))}
-              <Link href="/jobs">
-                <Button variant="outline" size="sm" className="w-full bg-card mt-1 group">
-                  <Briefcase className="mr-2 w-4 h-4" />
-                  Browse open roles
-                  <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-    </section>
-  );
-}
 
 // ── BFS AI Services Featured Partner card ──────────────────────────────────
 function BrownAiPartnerCard() {
@@ -522,7 +431,7 @@ function BrownAiPartnerCard() {
                 ].map(s => (
                   <div key={s.label} className="flex flex-col items-center px-3 py-2 rounded-lg border border-cyan-500/20 bg-cyan-500/5 min-w-[64px]">
                     <span className="text-base font-bold text-cyan-300 leading-none">{s.n}</span>
-                    <span className="text-[10px] font-mono text-cyan-500/70 mt-0.5">{s.label}</span>
+                    <span className="text-[10px] font-mono text-cyan-300/70 mt-0.5">{s.label}</span>
                   </div>
                 ))}
               </div>
@@ -597,17 +506,6 @@ export default function Home() {
             <KojieLogo size="md" />
           </Link>
           <div className="flex items-center gap-4">
-            {/* Bundle link — surfaces the cross-sell page so demo visitors
-                find it without typing the URL. Mono-uppercase to read as
-                a navigational signpost, not another CTA. */}
-            <Link
-              href="/compliance-and-cleared-hiring"
-              className="hidden md:inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.18em] text-gold/85 hover:text-gold transition-colors"
-              title="CMMC compliance + cleared hiring on one MSA"
-            >
-              <Shield className="w-3 h-3" />
-              Bundle · CMMC + Hiring
-            </Link>
             {/* Job Board — public, no sign-in required. Surfaced in the nav so
                 candidates can find and browse open roles straight from the
                 landing page (browsing is open; "Find people" still gates on
@@ -621,11 +519,6 @@ export default function Home() {
             </Link>
             <Link href="/sign-in" className="text-sm font-medium text-white/65 hover:text-white transition-colors">
               Sign in
-            </Link>
-            <Link href="/sign-in">
-              <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-                Get Started
-              </Button>
             </Link>
           </div>
         </div>
@@ -750,8 +643,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Partner welcome — VirtuoCFO onboarding (Ivan + Randy). */}
-        <PartnerWelcomeCard />
         <BrownAiPartnerCard />
 
         {/* Section 2: Truth Sequence (sovereign144 hat-tip) */}

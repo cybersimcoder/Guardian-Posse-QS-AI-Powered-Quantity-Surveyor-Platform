@@ -109,6 +109,8 @@ import legalVerifyRouter from "./legal-verify";
 import legalCorpusRouter from "./legal-corpus";
 import rtosSdkCheckRouter from "./rtos-sdk-check";
 import verigateRouter from "./verigate";
+import governanceObserverRouter from "./governance-observer.js";
+import zoConnectionsRouter from "./zo-connections.js";
 import verigateKeysRouter from "./verigate-keys";
 import nucleusKeysRouter from "./nucleus-keys";
 import verigateNuclearRouter from "./verigate-nuclear";
@@ -210,6 +212,7 @@ import automationsRouter from "./automations.js";
 import chainEngineRouter from "./chain-engine.js";
 import conventionRouter from "./convention.js";
 import { crmRouter } from "./crm.js";
+import { recruitingCrmBridgeRouter } from "./recruiting-crm-bridge.js";
 // FAM-SACL — Sovereign Agentic Command Loop (GP-#2240–#2249)
 import { fpeRouter } from "./fpe.js";
 import { fpeHarvestDemoRouter } from "./fpe-harvest-demo.js";
@@ -299,6 +302,8 @@ import localGovernorRouter from "./local-governor.js";
 router.use(localGovernorRouter);
 import macHubNetworkRouter from "./mac-hub-network.js";
 router.use(macHubNetworkRouter);
+import networkNucleusRouter from "./network-nucleus.js";
+router.use(networkNucleusRouter);
 router.use(platformHubEvidenceRouter);
 router.use(worldsocialRouter);
 router.use(intakeRouter);
@@ -327,6 +332,8 @@ router.use(legalVerifyRouter);
 router.use(legalCorpusRouter);
 router.use(rtosSdkCheckRouter);
 router.use(verigateRouter);
+router.use(governanceObserverRouter);
+router.use(zoConnectionsRouter);
 router.use(verigateKeysRouter);
 router.use(nucleusKeysRouter);
 router.use(verigateNuclearRouter);
@@ -1112,6 +1119,7 @@ router.use(aiRiskRouter);
 // Guardian Posse CRM — Provable Business Development (FAM-CRM GP-#1236+)
 // Every action emits a SHA256-chained CRTA receipt co-signed by GOV^RND.
 // Auth handled internally; dashboard + pipeline are public-read; writes require auth.
+router.use(recruitingCrmBridgeRouter);
 router.use("/crm", crmRouter);
 router.use("/convention", conventionRouter);
 router.use(arcRouter);

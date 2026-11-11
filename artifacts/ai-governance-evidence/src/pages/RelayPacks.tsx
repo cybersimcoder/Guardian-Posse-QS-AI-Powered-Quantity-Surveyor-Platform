@@ -137,7 +137,7 @@ function PackCard({ pack, onRelayPush, onDownload }: {
             onClick={() => onRelayPush(pack.packId)}
             className="px-3 py-1.5 bg-cyan-700 hover:bg-cyan-600 text-white text-xs rounded transition-colors"
           >
-            ↑ Push to Relay
+            Retain Relay Reference
           </button>
         )}
         <button
@@ -174,6 +174,7 @@ export default function RelayPacks() {
   const [format,    setFormat]    = useState<"all" | "json" | "oscal">("all");
   const [deltaFrom, setDeltaFrom] = useState("");
   const [latestResult, setLatestResult] = useState<GenerateResult | null>(null);
+  const [relayNotice, setRelayNotice] = useState('');
   const [packCache,    setPackCache]    = useState<Record<string, GenerateResult>>({});
 
   // Pack list
@@ -213,9 +214,17 @@ export default function RelayPacks() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ packId }),
       });
-      return r.json();
+      const result = await r.json();
+      if (!r.ok) throw new Error(result.error || 'Relay reference retention failed');
+      return result;
     },
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["evidence-packs"] }),
+    onSuccess: (result) => {
+      setRelayNotice(result.relayPushed
+        ? 'Sender reported delivery; retained receiver custody must be verified separately.'
+        : 'Reference retained locally. Receiver contract is not qualified; no bundle or snapshot was transmitted.');
+      void qc.invalidateQueries({ queryKey: ["evidence-packs"] });
+    },
+    onError: (error) => setRelayNotice(error instanceof Error ? error.message : 'Relay reference retention failed'),
   });
 
   // Download — re-generate from server or use cache
@@ -260,6 +269,8 @@ export default function RelayPacks() {
       <div className="space-y-1">
         <div className="flex items-center gap-3 flex-wrap">
           <h1 className="text-xl font-bold text-white/90">Evidence Pack Keeper</h1>
+          <p className="text-xs text-amber-300">Bundle relay is local-reference-only until protected receiver custody is qualified. Historical sender marks do not establish GP acceptance.</p>
+          {relayNotice && <p role="status" className="text-sm text-amber-300">{relayNotice}</p>}
           <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20">
             FAM-EPK · GP-#1473–#1482
           </span>

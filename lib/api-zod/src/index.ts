@@ -20,4 +20,9 @@ export {
   ListMeasurementsParams,
   ListPhotosParams,
   UpdateGovernanceReportWorkspaceBody,
+  UploadRecruitingCandidateResumeBody,
+  LinkRecruitingResumeCandidateBody,
+  LinkRecruitingHistoricalPipelineResumeBody,
+  IntakeRecruitingReceivedApplicationBody,
+  GetCrmCandidateRelationshipParams,
 } from "./generated/api";

@@ -16,7 +16,7 @@
 #    bash scripts/offline/install-mac-hub.sh [OPTIONS]
 #
 #  Options:
-#    --port <n>          HTTP port for the hub API (default: 8080)
+#    --port <n>          Explicit API port; fresh installs auto-select 18800–18831
 #    --full-platforms    Serve every Hub web platform; overrides CORE_ONLY=1
 #    --model <tag>       Exact Ollama model tag (default: llama3.2:3b)
 #    --model large       Shorthand → llama3.1:70b  (requires 48 GB+ VRAM)
@@ -28,7 +28,8 @@
 #    --skip-model        Skip model pull (if already pulled outside this script)
 #    --strict-offline    Require local prerequisites and install dependencies
 #                        from the local pnpm store without network access
-#    --with-isabelle     Run full Isabelle formal-proof verification after setup
+#    --with-isabelle     Require pre-staged Isabelle2024 kernel + SMT verification;
+#                        failure stops acceptance; never downloads the toolchain
 #    --update-url        Re-detect DATABASE_URL and update .env.offline, then exit
 #    --repair            Alias for --update-url
 #    --remove-autostart  Remove the hub launchd service and exit
@@ -43,14 +44,15 @@
 #                        old source HEAD is separately recorded and verified
 #    --production-baseline
 #                        Require a clean exact source pin before host changes;
+#                        require all Hub platforms (overrides CORE_ONLY=1);
 #                        collect read-only baseline evidence (not mission authority)
 #    --all-in-one        Production baseline plus supervised AC sleep assertions
 #                        and required read-only Mac security observations.
 #                        Pis are optional; this does not authorize scans/changes.
 #
 #  What this script does (safe to re-run — every step is idempotent):
-#    1.  macOS + Homebrew guard
-#    2.  Existing Node.js 22+ and pnpm 10.26.1 (no global provisioning)
+#    1.  macOS + automatic Homebrew provisioning (online only)
+#    2.  Select/provision Node.js 22+ and user-scoped pnpm 10.26.1
 #    3.  PostgreSQL via Homebrew
 #    4.  Ollama via Homebrew — model sized for Apple Silicon unified memory
 #    5.  .env.offline — hub additions: HOST=0.0.0.0, NODE_ROLE=hub, Nucleus URLs
@@ -63,6 +65,7 @@
 # ═══════════════════════════════════════════════════════════════════════════════
 
 set -euo pipefail
+export PATH="${PATH:-}:/usr/bin:/bin:/usr/sbin:/sbin"
 
 # ── Argument parsing ──────────────────────────────────────────────────────────
 PORT_OVERRIDE=""
@@ -145,6 +148,7 @@ fi
 if [ "$PRODUCTION_BASELINE" = 1 ]; then
   [ -n "$EXPECTED_SOURCE_COMMIT" ] && [ "$UPDATE_URL_ONLY" = 0 ] && [ "$REMOVE_AUTOSTART" = 0 ] ||
     { echo "ERROR: --production-baseline requires --expected-source-commit and cannot repair/remove services." >&2; exit 1; }
+  FULL_PLATFORMS=1
 fi
 
 if [ "$STRICT_OFFLINE" = 1 ]; then
@@ -158,11 +162,45 @@ fi
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 REPO_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+for _required_source_file in package.json scripts/offline/start.sh scripts/offline/hub-lifecycle.mjs scripts/offline/lifecycle/control.mjs scripts/offline/lifecycle/processes.mjs scripts/offline/lifecycle/listeners.mjs scripts/offline/workflow/config.mjs scripts/offline/stop.sh scripts/offline/uninstall.sh scripts/offline/check-full-hub-links.mjs scripts/offline/lib/mac-prerequisites.sh scripts/offline/lib/hub-platform-sources.sh lib/nucleus-sdk/package.json; do
+  [ -f "$REPO_ROOT/$_required_source_file" ] || {
+    echo "ERROR: incomplete Mac Hub source checkout; required file missing: $_required_source_file. A downloaded installer alone is not an installation package." >&2
+    exit 1
+  }
+done
 if [ -n "$EXPECTED_SOURCE_COMMIT" ]; then
   _source_pin_result="$(bash "$REPO_ROOT/scripts/offline/verify-mac-hub-source-pin.sh" "$REPO_ROOT" "$EXPECTED_SOURCE_COMMIT")" ||
     { echo "ERROR: source provenance failed before host changes." >&2; exit 1; }
   EXPECTED_SOURCE_COMMIT="${_source_pin_result#SOURCE_PIN_VERIFIED }"
   echo "$_source_pin_result"
+fi
+source "$REPO_ROOT/scripts/offline/lib/hub-platform-sources.sh"
+SOURCE_CANDIDATE_BUILD=0
+if [ -e "$REPO_ROOT/source-manifest.json" ] || [ -L "$REPO_ROOT/source-manifest.json" ]; then
+  [ -f "$REPO_ROOT/scripts/offline/production-repository/verify-source.mjs" ] || {
+    echo "ERROR: source candidate is missing its inventory verifier; no installation performed." >&2
+    exit 1
+  }
+  if ! command -v node >/dev/null 2>&1; then
+    [ "$(uname -s)" = Darwin ] || {
+      echo "ERROR: source verification requires Node; no Hub installation performed." >&2
+      exit 1
+    }
+    gp_hub_require_platform_sources "$REPO_ROOT" || exit 1
+    echo "Provisioning the verification runtime before inventory checks; no Hub keys/schema/services will be created."
+    source "$REPO_ROOT/scripts/offline/lib/mac-prerequisites.sh"
+    gp_mac_bootstrap_toolchain "$STRICT_OFFLINE" "$UPDATE_URL_ONLY" || exit 1
+  fi
+  node "$REPO_ROOT/scripts/offline/production-repository/verify-source.mjs" "$REPO_ROOT" || {
+    echo "ERROR: source candidate inventory failed; no installation performed." >&2
+    exit 1
+  }
+  SOURCE_CANDIDATE_BUILD=1
+  echo "Reviewed source candidate: source compilation only, not signed release-media or native acceptance."
+fi
+export NPM_CONFIG_IGNORE_PNPMFILE=true
+if [ "$FULL_PLATFORMS" = 1 ]; then
+  gp_hub_require_platform_sources "$REPO_ROOT" || exit 1
 fi
 if [ -n "$MIGRATE_FROM" ]; then
   command -v perl >/dev/null 2>&1 ||
@@ -210,6 +248,8 @@ STORED_HUB_PROFILE="$(_read_env_value GP_HUB_PROFILE)"
 if [ "$STORED_HUB_PROFILE" = "all-in-one" ]; then
   ALL_IN_ONE=1
   PRODUCTION_BASELINE=1
+  FULL_PLATFORMS=1
+  gp_hub_require_platform_sources "$REPO_ROOT" || exit 1
   [ -n "$EXPECTED_SOURCE_COMMIT" ] && [ "$UPDATE_URL_ONLY" = 0 ] && [ "$REMOVE_AUTOSTART" = 0 ] ||
     { echo "ERROR: existing all-in-one profile requires an exact source pin for installation; use the dedicated service-policy tools for changes." >&2; exit 1; }
 fi
@@ -407,7 +447,20 @@ if [ "$UPDATE_URL_ONLY" != 1 ]; then
   # or stops an existing listener.
   _PORT_GUARD_ARGS=(--env-file "$ENV_FILE" --local-config-only)
   if [ "$FULL_PLATFORMS" = 1 ]; then _PORT_GUARD_ARGS+=(--full-platforms); fi
-  if [ -n "$PORT_OVERRIDE" ]; then _PORT_GUARD_ARGS+=(--api-port "$PORT_OVERRIDE"); fi
+  _SELECTED_API_PORT="$PORT_OVERRIDE"
+  if [ -z "$_SELECTED_API_PORT" ]; then
+    if _SELECTED_API_PORT="$(gp_hub_config_value "$ENV_FILE" PORT)"; then :; else
+      _config_rc=$?
+      [ "$_config_rc" = 1 ] || die "Unsupported literal API port configuration."
+    fi
+  fi
+  if [ -z "$_SELECTED_API_PORT" ]; then
+    _SELECTED_API_PORT="$(bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
+      "${_PORT_GUARD_ARGS[@]}" --select-api-port)" ||
+      die "Cannot safely select a dedicated API port; no install changes were made."
+    info "Fresh Hub API port selected: $_SELECTED_API_PORT (nginx/8080 remains untouched)."
+  fi
+  _PORT_GUARD_ARGS+=(--api-port "$_SELECTED_API_PORT")
   if ! bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
     "${_PORT_GUARD_ARGS[@]}"; then
     die "Hub port preflight failed. Stop only the verified owning Hub unit, then retry."
@@ -416,37 +469,17 @@ fi
 
 # ── 1. Homebrew ───────────────────────────────────────────────────────────────
 step "1. Homebrew"
-_BREW_BIN=""
-for _candidate in /opt/homebrew/bin /usr/local/bin; do
-  if [ -x "${_candidate}/brew" ]; then
-    _BREW_BIN="$_candidate"
-    break
-  fi
-done
-[ -n "$_BREW_BIN" ] || die "Homebrew not found. Install it from https://brew.sh, then re-run this script."
-
-case ":${PATH}:" in
-  *":${_BREW_BIN}:"*) ;;
-  *)
-    warn "Homebrew's bin dir ($_BREW_BIN) not in PATH — adding it for this run."
-    warn "Permanent fix: add to ~/.zprofile:  eval \"\$(${_BREW_BIN}/brew shellenv)\""
-    export PATH="${_BREW_BIN}:${PATH}"
-    ;;
-esac
-ok "Homebrew found at $_BREW_BIN"
+source "$REPO_ROOT/scripts/offline/lib/mac-prerequisites.sh"
+gp_mac_bootstrap_toolchain "$STRICT_OFFLINE" "$UPDATE_URL_ONLY" || die "Mac prerequisite provisioning did not complete; no Hub configuration was changed."
+if [ "$UPDATE_URL_ONLY" != 1 ]; then
+  gp_mac_ensure_build_tools "$STRICT_OFFLINE" || die "Apple build prerequisites did not complete."
+fi
 
 # ── 2. Node + pnpm ────────────────────────────────────────────────────────────
 step "2. Node.js and pnpm"
-if ! command -v node >/dev/null 2>&1; then
-  die "Node.js not found. Select an existing Node.js 22+ installation before retrying."
-fi
 NODE_MAJOR="$(node -e 'console.log(process.versions.node.split(".")[0])')"
-[ "$NODE_MAJOR" -ge 22 ] || die "Node.js 22+ required (found $(node -v)). Select the qualified toolchain; do not relink the working Hub."
+[ "$NODE_MAJOR" -ge 22 ] || die "Node.js 22+ required (found $(node -v)); scoped provisioning failed."
 ok "Node $(node -v)"
-
-if ! command -v pnpm >/dev/null 2>&1; then
-  die "Existing pnpm 10.26.1 is required. No automatic download, Corepack activation or global install is permitted."
-fi
 # Set early, including for version queries: command arguments alone are too late
 # to suppress workspace hook loading. Keep the selected pair in launchd's PATH.
 export NPM_CONFIG_IGNORE_PNPMFILE=true
@@ -454,7 +487,7 @@ export npm_config_ignore_pnpmfile=true
 export COREPACK_ENABLE_NETWORK=0
 PNPM_VERSION="$(pnpm --version)" || die "Selected pnpm could not report its version."
 [ "$PNPM_VERSION" = "10.26.1" ] ||
-  die "pnpm 10.26.1 required (found $PNPM_VERSION). Preserve the existing working toolchain; select a qualified scoped pair."
+  die "pnpm 10.26.1 required (found $PNPM_VERSION); scoped provisioning failed."
 ok "pnpm $PNPM_VERSION"
 
 # ── PostgreSQL helpers (macOS TCP path) ───────────────────────────────────────
@@ -724,7 +757,7 @@ else
   [ "$_port_config_status" = 1 ] ||
     die "The reserved Hub port configuration is not a supported literal; edit only numeric PORT settings and retry."
 fi
-HUB_PORT="${PORT_OVERRIDE:-${STORED_HUB_PORT:-8080}}"
+HUB_PORT="${PORT_OVERRIDE:-${STORED_HUB_PORT:-${_SELECTED_API_PORT:-18800}}}"
 
 if [ ! -f "$ENV_FILE" ]; then
   cat > "$ENV_FILE" <<ENVEOF
@@ -845,8 +878,14 @@ else
   if [ -n "$MODEL_OVERRIDE" ] || [ "$MODEL_ENV_BACKFILL" = 1 ]; then
     set_env_var "AI_LOCAL_MODEL" "$OLLAMA_MODEL"
   fi
-  set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:7340"
-  set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
+  # Existing field destinations are operator configuration, not defaults to
+  # overwrite during a full-Hub refresh. Backfill only an absent setting.
+  if ! grep -q '^NUCLEUS_ENCODER_URL=.' "$ENV_FILE"; then
+    set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:${NUCLEUS_ENCODER_PORT:-7340}"
+  fi
+  if ! grep -q '^NUCLEUS_DECODER_URL=.' "$ENV_FILE"; then
+    set_env_var "NUCLEUS_DECODER_URL" "http://localhost:${NUCLEUS_DECODER_PORT:-7341}"
+  fi
   set_env_var "NPM_CONFIG_IGNORE_PNPMFILE" "true"
   set_env_var "npm_config_ignore_pnpmfile" "true"
   set_env_var "COREPACK_ENABLE_NETWORK" "0"
@@ -885,20 +924,28 @@ if [ "$STRICT_OFFLINE" = 1 ]; then
   # --offline prevents registry fetches; --ignore-scripts also prevents
   # dependency lifecycle hooks from making their own outbound requests.
   # Native binaries must be staged and accepted as part of release media.
-  pnpm install --offline --frozen-lockfile --ignore-scripts
+  pnpm install --offline --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
 else
-  pnpm install --frozen-lockfile --ignore-scripts
+  pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
 fi
 # Do not blanket-approve dependency hooks. Delivered platform binaries must
 # already be usable; a missing binary stops before credentials/schema/activation.
-pnpm exec esbuild --version ||
+# esbuild belongs to the API package, not the workspace root. Resolve its
+# declared CLI without depending on hoisting, inherited PATH or dependency hooks.
+pnpm --config.ignore-pnpmfile=true --filter @workspace/api-server exec esbuild --version ||
   die "Qualified native esbuild binary is unavailable. Preserve this attempt; do not enable all dependency hooks."
-pnpm run build:sovereign-release ||
-  die "Qualified SDK/API/frontend build or integrity gate failed; refusing credential/schema/activation steps."
+if [ "$SOURCE_CANDIDATE_BUILD" = 1 ]; then
+  pnpm run build:sovereign-source ||
+    die "Reviewed source compilation failed; refusing credential/schema/activation steps."
+else
+  pnpm run build:sovereign-release ||
+    die "Qualified SDK/API/frontend build or integrity gate failed; refusing credential/schema/activation steps."
+fi
 # api-server imports the SDK package's dist/index.js at boot. pnpm install
 # links workspace packages but does not build their TypeScript output.
-# build:sovereign-release above builds the SDK, legal frontend and API only
-# after the regression gate, then regenerates/checks the package inventory.
+# Both guarded builds compile the SDK/frontends/API after the regression gate.
+# Only release builds regenerate/check the compiled-media inventory; a verified
+# source checkout does not contain that media and cannot claim release acceptance.
 [ -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ] ||
   die "Nucleus SDK build output is missing; Hub API cannot start."
 if ! node "$REPO_ROOT/scripts/offline/configure-local-hub-auth.cjs" "$ENV_FILE"; then
@@ -1176,16 +1223,20 @@ fi
 
 # ── 8. Formal verification (optional) ─────────────────────────────────────────
 HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
-if [ -f "$HARNESS" ]; then
+if [ "$WITH_ISABELLE" = 1 ] && [ ! -f "$HARNESS" ]; then
+  warn "Required Isabelle evaluation entrypoint is missing; installation is not accepted."
+  exit 1
+elif [ -f "$HARNESS" ]; then
   step "8. Formal verification (Isabelle)"
-  if [ "$STRICT_OFFLINE" = 1 ]; then
-    info "Skipping optional Isabelle harness in strict offline mode; it may provision JDK/Isabelle from the network."
-  elif [ "$WITH_ISABELLE" = 1 ]; then
-    info "Running full Isabelle install + all 6 proof gates..."
-    bash "$HARNESS" || warn "Isabelle harness reported failures — see /tmp/isabelle-*.log"
+  if [ "$WITH_ISABELLE" = 1 ]; then
+    info "Running required pre-staged Isabelle2024 kernel and SMT checks (no provisioning)."
+    GP_STRICT_OFFLINE="$STRICT_OFFLINE" GP_SOURCE_ROOT="$REPO_ROOT" bash "$HARNESS" --offline || {
+      warn "Required Isabelle verification failed; installation is not accepted."
+      exit 1
+    }
   else
     info "Running lightweight source-audit + SMT check..."
-    bash "$HARNESS" --skip-proofs || warn "Source-audit check failed — see /tmp/gp-proofs.log"
+    GP_STRICT_OFFLINE="$STRICT_OFFLINE" GP_SOURCE_ROOT="$REPO_ROOT" bash "$HARNESS" --skip-proofs --offline || warn "Lightweight evaluation failed; proof readiness remains unverified."
   fi
 fi
 
@@ -1391,6 +1442,7 @@ _poll_audit_storage && _audit_ready=true
 WEB_SURFACES=(
   "http://localhost:5173"
   "http://localhost:5174/forward-plan-engine/"
+  "http://localhost:5175/bfs-recruiter-guide-reference/"
   "http://localhost:5176/guardianposse-grid/"
   "http://localhost:5177/guardian-crm/"
   "http://localhost:5178/verified-legal-ai/"

@@ -8,6 +8,7 @@ RUNTIME_NODE="$ROOT/deploy/runtime-node"
 PORTABLE_NODE="$ROOT/deploy/node-runtime/bin/node"
 PORTABLE_LOADER="$ROOT/deploy/node-runtime/lib/ld-linux-x86-64.so.2"
 PORTABLE_LIB="$ROOT/deploy/node-runtime/lib"
+export PATH="$ROOT/deploy/pdf-tools/bin:${PATH:-/usr/bin:/bin}"
 
 if [ ! -r "$ENTRYPOINT" ]; then
   echo "API startup failed: $ENTRYPOINT is missing or unreadable." >&2

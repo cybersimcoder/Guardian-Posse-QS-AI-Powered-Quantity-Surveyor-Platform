@@ -48,6 +48,1136 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /public/landing-telemetry:
+    get:
+      operationId: getLandingTelemetry
+      tags: [telemetry]
+      summary: Read the bounded public metadata publication window
+      description: Read-only approved metadata, not private tenant ledgers, device identity, incident closure or timing qualification. No query parameters accepted.
+      responses:
+        "200":
+          description: A bounded, unsigned public observation snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LandingTelemetry" }
+        "400": { description: Query parameters are not accepted }
+        "503": { description: Publication persistence is unavailable or not initialized }
+  /crm/calendly/meetings:
+    get:
+      operationId: listCalendlyMeetings
+      tags: [crm]
+      summary: Read the workspace Calendly schedule without modifying CRM logs
+      description: Authenticated CRM access. Reads only the connected Calendly user's calendar. Active bookings do not establish attendance. Cancellation and rescheduling remain managed in Calendly.
+      parameters:
+        - { in: query, name: from, schema: { type: string, format: date-time } }
+        - { in: query, name: to, schema: { type: string, format: date-time } }
+        - { in: query, name: status, schema: { type: string, enum: [active, canceled], default: active } }
+        - { in: query, name: pageToken, schema: { type: string, maxLength: 4096 } }
+      responses:
+        "200":
+          description: One page of Calendly bookings with the time window and pagination preserved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CalendlyMeetingPage" }
+        "400": { description: Invalid time window or query }
+        "401": { description: CRM sign-in required }
+        "502": { description: Calendly could not supply the requested page }
+        "503": { description: Online Calendly connection unavailable in this runtime }
+  /secure-comms/platform/enrollments:
+    get:
+      operationId: getPlatformSecureCommsEnrollments
+      tags: [white-label]
+      responses:
+        "401": &secureCommsUnauthorized { description: Server-verified cloud identity required }
+        "403": &secureCommsForbidden { description: Current admin authority in this exact scope required }
+        "429": &secureCommsRateLimited { description: Enrollment request rate exceeded }
+        "503": &secureCommsUnavailable { description: Durable enrollment or identity source unavailable }
+        "200":
+          description: Platform-admin pending enrollment metadata; never CUI admission.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SecureCommsEnrollmentList" }
+    post:
+      operationId: preparePlatformSecureCommsAdmins
+      tags: [white-label]
+      responses:
+        "400": &secureCommsBadRequest { description: Only server-directory preparation is allowed; no supplied identities or privileges }
+        "401": *secureCommsUnauthorized
+        "403": *secureCommsForbidden
+        "429": *secureCommsRateLimited
+        "503": *secureCommsUnavailable
+        "200":
+          description: Idempotently prepares current configured admins; does not create accounts or activate recipients.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SecureCommsEnrollmentList" }
+  /white-label-customers/{slug}/secure-comms/enrollments:
+    parameters:
+      - in: path
+        name: slug
+        required: true
+        schema: { type: string, pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$" }
+    get:
+      operationId: getWorkspaceSecureCommsEnrollments
+      tags: [white-label]
+      responses:
+        "400": *secureCommsBadRequest
+        "401": *secureCommsUnauthorized
+        "403": *secureCommsForbidden
+        "404": &secureCommsNotFound { description: Workspace unavailable }
+        "429": *secureCommsRateLimited
+        "503": *secureCommsUnavailable
+        "200":
+          description: Current workspace superuser-only pending enrollment metadata.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SecureCommsEnrollmentList" }
+    post:
+      operationId: prepareWorkspaceSecureCommsAdmins
+      tags: [white-label]
+      responses:
+        "400": *secureCommsBadRequest
+        "401": *secureCommsUnauthorized
+        "403": *secureCommsForbidden
+        "404": *secureCommsNotFound
+        "429": *secureCommsRateLimited
+        "503": *secureCommsUnavailable
+        "200":
+          description: Prepares active workspace superusers without granting platform or enclave authority.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SecureCommsEnrollmentList" }
+  /governance-observer/zo-connections/start:
+    post:
+      operationId: startZoConnection
+      tags: [telemetry]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ZoConnectionStartInput" }
+      responses:
+        "201":
+          description: Pending synthetic-only pairing; no access granted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZoConnectionStart" }
+  /governance-observer/zo-connections:
+    get:
+      operationId: listZoConnections
+      tags: [telemetry]
+      responses:
+        "200":
+          description: Signed-in cloud owner's connection checks
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZoConnectionList" }
+  /governance-observer/zo-connections/{connectionId}:
+    get:
+      operationId: getZoConnection
+      tags: [telemetry]
+      parameters:
+        - { in: path, name: connectionId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Exact pending request or own approved connection, never credentials
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZoConnection" }
+    delete:
+      operationId: revokeZoConnection
+      tags: [telemetry]
+      parameters:
+        - { in: path, name: connectionId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Revoked by its cloud owner }
+  /governance-observer/zo-connections/{connectionId}/approve:
+    post:
+      operationId: approveZoConnection
+      tags: [telemetry]
+      parameters:
+        - { in: path, name: connectionId, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ZoConnectionApprovalInput" }
+      responses:
+        "200":
+          description: Synthetic check scope approved; no evidence access
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZoConnection" }
+  /governance-observer/zo-connection-check:
+    get:
+      operationId: checkZoConnection
+      tags: [telemetry]
+      responses:
+        "200":
+          description: Valid private pairing credential read the fixed synthetic response
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZoConnectionCheck" }
+        "202":
+          description: Credential valid but awaiting explicit owner approval
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZoConnectionCheck" }
+  /governance-observer/binding-requests/{id}/possession:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getObserverPossession
+      tags: [GovernanceObserver]
+      summary: Owner or designated reviewer reads bounded key-possession history, never admission
+      responses:
+        '200':
+          description: Possession metadata and explicit remaining qualification limits
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverPossessionState' }
+        '401': { description: Verified cloud session required }
+        '404': { description: Request unavailable }
+        '503': { description: Store unavailable }
+  /governance-observer/binding-requests/{id}/possession/challenge:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: issueObserverPossessionChallenge
+      tags: [GovernanceObserver]
+      summary: Owner requests a purpose-separated nonce only after both humans approve a possession-consented scope
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ObserverPossessionChallengeInput' }
+      responses:
+        '200':
+          description: Existing or new bounded challenge; no remote command or activation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverPossessionState' }
+        '400': { description: Invalid input }
+        '401': { description: Verified cloud session required }
+        '403': { description: Cross-site write refused }
+        '404': { description: Request unavailable to owner }
+        '409': { description: Consent or current approvals unavailable }
+        '429': { description: Three challenge attempts exhausted }
+        '503': { description: Store unavailable }
+  /governance-observer/binding-requests/{id}/possession/proof:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: submitObserverPossessionProof
+      tags: [GovernanceObserver]
+      summary: Owner submits only a public Ed25519 key and domain-separated challenge signature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ObserverPossessionProofInput' }
+      responses:
+        '200':
+          description: Key signature verified; physical source identity and activation still unqualified
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverPossessionState' }
+        '400': { description: Invalid public proof or signature }
+        '401': { description: Verified cloud session required }
+        '403': { description: Cross-site write refused }
+        '404': { description: Request or challenge unavailable }
+        '409': { description: Expired or withdrawn approval or altered replay }
+        '503': { description: Store unavailable }
+  /governance-observer/binding-requests:
+    get:
+      operationId: listObserverBindingRequests
+      tags: [GovernanceObserver]
+      summary: List only the authenticated owner's or designated reviewer's human-review requests
+      responses:
+        '200':
+          description: Durable review records, never device admission
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverBindingRequestList' }
+        '401': { description: Verified cloud session required }
+        '503': { description: Review store unavailable }
+    post:
+      operationId: createObserverBindingRequest
+      tags: [GovernanceObserver]
+      summary: Attest an immutable prospective scope and designate a distinct authenticated reviewer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ObserverBindingRequestInput' }
+      responses:
+        '201':
+          description: Human-review request persisted; no device binding or authority granted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverBindingRequest' }
+        '400': { description: Invalid scope or self review }
+        '401': { description: Verified cloud session required }
+        '429': { description: Pending request quota exceeded }
+        '503': { description: Review store unavailable }
+  /governance-observer/binding-requests/{id}/attest:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: attestObserverBindingRequest
+      tags: [GovernanceObserver]
+      summary: Owner explicitly approves the exact server-created scope digest before independent review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ObserverBindingOwnerApprovalInput' }
+      responses:
+        '200':
+          description: Owner attestation retained; no admission
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverBindingRequest' }
+        '400': { description: Invalid attestation }
+        '401': { description: Verified cloud session required }
+        '404': { description: Request unavailable to this owner }
+        '409': { description: Scope mismatch or request no longer pending }
+        '503': { description: Review store unavailable }
+  /governance-observer/binding-requests/{id}/review:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: reviewObserverBindingRequest
+      tags: [GovernanceObserver]
+      summary: Designated reviewer attests independence and approves or rejects the exact scope digest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ObserverBindingReviewInput' }
+      responses:
+        '200':
+          description: Review retained; device admission stays blocked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverBindingRequest' }
+        '400': { description: Invalid review }
+        '401': { description: Verified cloud session required }
+        '404': { description: Request unavailable to this reviewer }
+        '409': { description: 'Digest mismatch, expired scope or incompatible terminal decision' }
+        '503': { description: Review store unavailable }
+  /governance-observer/binding-requests/{id}/withdraw:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: withdrawObserverBindingRequest
+      tags: [GovernanceObserver]
+      summary: Owner withdraws an exact review scope without deleting its history
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ObserverBindingWithdrawalInput' }
+      responses:
+        '200':
+          description: Withdrawal retained; no device or capture effects
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObserverBindingRequest' }
+        '400': { description: Invalid withdrawal }
+        '401': { description: Verified cloud session required }
+        '404': { description: Request unavailable to this owner }
+        '409': { description: Digest mismatch or expired/terminal request }
+        '503': { description: Review store unavailable }
+  /governance-observer/binding-preflight:
+    post:
+      operationId: checkObserverBindingPreflight
+      tags: [GovernanceObserver]
+      summary: Read-only live metadata preflight, never binding admission
+      description: Requires a verified cloud owner session. Queries only that owner's active source keys in a read-only transaction. Ownerless, foreign and missing sources are indistinguishable. Does not enroll, acquire receipts, activate capture or grant authority.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObserverBindingPreflightInput'
+      responses:
+        '200':
+          description: Unsigned metadata assessment; admission always remains blocked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObserverBindingPreflight'
+        '400':
+          description: Invalid input; only source ID and expected public fingerprint accepted
+        '401':
+          description: Verified sign-in required
+        '403':
+          description: Cloud owner identity required
+        '429':
+          description: Rate limited
+        '503':
+          description: Metadata unavailable; never treated as absence or success
+  /governance-observer/delegations:
+    post:
+      operationId: createObserverDelegation
+      tags: [GovernanceObserver]
+      summary: Delegate one cloud owner's Pi metadata stream to a read-only observer
+      description: Requires the existing verified cloud Pi owner session. Never assigns legacy VeriGate ownership. Token is returned once; no target actions are permitted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObserverDelegationInput'
+      responses:
+        '201':
+          description: Read-only delegation issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObserverDelegationIssued'
+        '401':
+          description: Verified owner sign-in required
+        '403':
+          description: Cloud owner identity required
+        '404':
+          description: Source not owned or unavailable
+        '429':
+          description: Delegation limit exceeded
+        '503':
+          description: Evidence source unavailable
+    get:
+      operationId: listObserverDelegations
+      tags: [GovernanceObserver]
+      summary: List the signed-in owner's observer delegations without secrets
+      responses:
+        '200':
+          description: At most 100 delegations, with explicit truncation status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [delegations, hasMore]
+                properties:
+                  delegations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ObserverDelegation'
+                  hasMore:
+                    type: boolean
+  /governance-observer/delegations/{id}:
+    delete:
+      operationId: revokeObserverDelegation
+      tags: [GovernanceObserver]
+      summary: Revoke only the signed-in owner's delegation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Delegation revoked
+        '404':
+          description: Delegation not found in this owner scope
+  /governance-observer/receipts:
+    get:
+      operationId: getObserverReceiptFeed
+      tags: [GovernanceObserver]
+      summary: Read a resumable, source-bound Pi receipt metadata export
+      description: Accepts only the dedicated opaque observer Bearer token, without browser cookies. New export sequence numbers are committed under a stream lock; raw source IDs are not used as checkpoints. Export checksums are unsigned and do not independently verify the source receipt. No raw payloads or keys are exported.
+      parameters:
+        - name: after
+          in: query
+          schema:
+            type: string
+            pattern: '^(0|[1-9][0-9]{0,18})$'
+            default: '0'
+        - name: through
+          in: query
+          schema:
+            type: string
+            pattern: '^(0|[1-9][0-9]{0,18})$'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Stable snapshot page, including capture backlog and limitations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObserverFeedPage'
+        '401':
+          description: Invalid, expired, revoked or wrong-scope observer token
+        '400':
+          description: Invalid query or mixed cookie identity
+        '409':
+          description: Cursor outside retained stream or export integrity mismatch
+        '503':
+          description: Source or observer store unavailable
+  /governance-observer/revision-sources:
+    post:
+      operationId: createObserverRevisionSource
+      tags: [GovernanceObserver]
+      summary: Explicitly enable bounded transactional Pi metadata change capture
+      description: Verified cloud owner only. Maximum 24 hours and 10000 journal entries plus a terminal marker. Capture failure can abort a subscribed source write. Does not grant receipt commands or disclose payloads.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObserverDelegationInput'
+      responses:
+        '201':
+          description: Explicit capture epoch created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObserverRevisionSource'
+        '401':
+          description: Owner sign-in required
+        '403':
+          description: Verified cloud owner required
+        '404':
+          description: Owned enrolled source not found
+        '409':
+          description: Capture already active
+        '429':
+          description: Active capture limit
+        '503':
+          description: Capture infrastructure unavailable
+    get:
+      operationId: listObserverRevisionSources
+      tags: [GovernanceObserver]
+      summary: List the signed-in owner's revision capture epochs
+      responses:
+        '200':
+          description: Bounded history including inactive capture epochs
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sources, hasMore]
+                properties:
+                  sources:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ObserverRevisionSource'
+                  hasMore:
+                    type: boolean
+  /governance-observer/revision-sources/{id}:
+    delete:
+      operationId: closeObserverRevisionSource
+      tags: [GovernanceObserver]
+      summary: Stop owned metadata capture without deleting its history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Capture closed, historical journal retained
+        '404':
+          description: Owned capture not found
+  /governance-observer/revisions:
+    get:
+      operationId: getObserverRevisionFeed
+      tags: [GovernanceObserver]
+      summary: Read immutable metadata revisions for an explicitly enabled capture epoch
+      description: Dedicated owner/node read token only, without cookies. Exact PostgreSQL JSONB text preimages and unsigned SHA-256 links are retained. No receipt signature verification or receiver acknowledgement is inferred.
+      parameters:
+        - name: captureId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: after
+          in: query
+          schema:
+            type: string
+            pattern: '^(0|[1-9][0-9]{0,18})$'
+            default: '0'
+        - name: through
+          in: query
+          schema:
+            type: string
+            pattern: '^(0|[1-9][0-9]{0,18})$'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Frozen journal page and explicit current capture status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObserverRevisionPage'
+        '400':
+          description: Invalid query or cookie identity mixing
+        '401':
+          description: Delegated read token invalid
+        '404':
+          description: Capture absent or outside token owner/node scope
+        '409':
+          description: Cursor or journal integrity mismatch
+        '503':
+          description: Journal unavailable
+  /recruiting/employees:
+    get:
+      operationId: listStaffedEmployees
+      tags: [recruiting]
+      responses:
+        '200':
+          description: Owned staffing assignments, including archived and past records
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [employees]
+                properties:
+                  employees: { type: array, items: { $ref: '#/components/schemas/StaffedEmployee' } }
+        '401': { description: Authentication required }
+        '503': { description: Staffing storage unavailable }
+    post:
+      operationId: createStaffedEmployee
+      tags: [recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StaffedEmployeeInput' }
+      responses:
+        '200':
+          description: Staffing assignment retained for the confirmed person
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffedEmployeeResult' }
+        '400': { description: Invalid assignment or confirmation }
+        '401': { description: Authentication required }
+        '404': { description: Owned person not found }
+        '409': { description: Existing person requires confirmation or duplicate assignment }
+        '503': { description: Staffing or candidate-history storage unavailable }
+  /recruiting/employees/{employeeId}:
+    parameters:
+      - { name: employeeId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: readStaffedEmployee
+      tags: [recruiting]
+      responses:
+        '200':
+          description: Assignment, retained resume versions and staffing history
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [employee, resumes, history]
+                properties:
+                  employee: { $ref: '#/components/schemas/StaffedEmployee' }
+                  resumes: { type: array, items: { $ref: '#/components/schemas/StaffedResume' } }
+                  history: { type: array, items: { $ref: '#/components/schemas/StaffedHistoryEvent' } }
+        '401': { description: Authentication required }
+        '404': { description: Owned assignment not found }
+        '503': { description: Staffing storage unavailable }
+    patch:
+      operationId: updateStaffedEmployee
+      tags: [recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StaffedEmployeeUpdate' }
+      responses:
+        '200':
+          description: Updated assignment with retained prior state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffedEmployeeResult' }
+        '400': { description: Invalid assignment or confirmation or resume binding }
+        '401': { description: Authentication required }
+        '404': { description: Owned assignment not found }
+        '409': { description: Version conflict or duplicate assignment }
+        '503': { description: Staffing storage unavailable }
+  /recruiting/employees/{employeeId}/archive:
+    parameters:
+      - { name: employeeId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: archiveStaffedEmployee
+      tags: [recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StaffedEmployeeArchive' }
+      responses:
+        '200':
+          description: Assignment archived or restored; person and resume history unchanged
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffedEmployeeResult' }
+        '400': { description: Invalid request }
+        '401': { description: Authentication required }
+        '404': { description: Owned assignment not found }
+        '409': { description: Version conflict or duplicate active assignment }
+        '503': { description: Staffing storage unavailable }
+  /recruiting/contacts/{contactId}/pocket-imports/preview:
+    parameters:
+      - { name: contactId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: previewCandidatePocketImport
+      tags: [recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PocketLinkInput' }
+      responses:
+        '200':
+          description: Candidate-bound signed preview; no durable import yet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PocketPreviewResult' }
+        '400': { description: Invalid link }
+        '401': { description: Authentication required }
+        '404': { description: Owned candidate not found }
+        '413': { description: Source too large }
+        '422': { description: Shared content unavailable }
+        '429': { description: Preview request limit reached }
+        '502': { description: Pocket request failed }
+        '503': { description: Import storage unavailable }
+  /recruiting/contacts/{contactId}/pocket-imports:
+    parameters:
+      - { name: contactId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: listCandidatePocketImports
+      tags: [recruiting]
+      responses:
+        '200':
+          description: Owner-scoped confirmed imports
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [imports]
+                properties:
+                  imports: { type: array, items: { $ref: '#/components/schemas/PocketImportRecord' } }
+        '401': { description: Authentication required }
+        '404': { description: Owned candidate not found }
+        '503': { description: Import storage unavailable }
+    post:
+      operationId: confirmCandidatePocketImport
+      tags: [recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PocketConfirmation' }
+      responses:
+        '200':
+          description: Confirmed or existing exact-content import
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [import, duplicate]
+                properties:
+                  import: { $ref: '#/components/schemas/PocketImportRecord' }
+                  duplicate: { type: boolean }
+        '400': { description: Invalid candidate confirmation or signed preview }
+        '401': { description: Authentication required }
+        '404': { description: Owned candidate not found }
+        '410': { description: Preview expired }
+        '503': { description: Import storage unavailable }
+  /recruiting/contacts/{contactId}/pocket-imports/{importId}:
+    parameters:
+      - { name: contactId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: importId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: readCandidatePocketImport
+      tags: [recruiting]
+      responses:
+        '200':
+          description: Retained, checksum-verified source and organized content
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [import, content]
+                properties:
+                  import: { $ref: '#/components/schemas/PocketImportRecord' }
+                  content: { $ref: '#/components/schemas/PocketPreview' }
+        '401': { description: Authentication required }
+        '404': { description: Owned candidate or import not found }
+        '503': { description: Source unavailable or checksum mismatch }
+    delete:
+      operationId: deleteCandidatePocketImport
+      tags: [recruiting]
+      responses:
+        '200':
+          description: Retained source and metadata removed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted]
+                properties:
+                  deleted: { type: boolean }
+        '401': { description: Authentication required }
+        '404': { description: Owned candidate or import not found }
+        '503': { description: Deletion incomplete; retry safely }
+  /platform/network-nucleus:
+    get:
+      operationId: getNetworkNucleusPath
+      tags: [health]
+      summary: Read the local-account-owned network observation compression path
+      responses:
+        "200":
+          description: Native host availability and verified retained evidence
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NetworkNucleusPath" }
+        "401": { description: Local Hub bearer session required }
+        "409": { description: Native Apple Silicon Mac loopback request required }
+        "503": { description: Evidence storage or integrity unavailable }
+    post:
+      operationId: collectNetworkNucleusEvidence
+      tags: [health]
+      summary: Collect read-only Hub observations, compress with NC2, verify and retain
+      description: No router writes, scanning, Pi commands, codebook activation or packet interception. Native Hub only. Source reports remain unsigned; local keyed custody is not PCM acceptance.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NetworkNucleusCollectionInput" }
+      responses:
+        "200":
+          description: Exact restoration and encrypted local evidence readback verified
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NetworkNucleusRecord" }
+        "400": { description: Explicit read-only collection confirmation required }
+        "401": { description: Local Hub bearer session required }
+        "409": { description: Native host unavailable or collection already running }
+        "429": { description: Collection rate limit exceeded }
+        "503": { description: "Collection, compression, custody or storage failed" }
+  /platform/network-nucleus/{id}:
+    get:
+      operationId: getNetworkNucleusEvidence
+      tags: [health]
+      summary: Read and verify retained owner-scoped network evidence
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Restored evidence and verified custody metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NetworkNucleusEvidence" }
+        "401": { description: Local Hub bearer session required }
+        "404": { description: No retained record in this local account scope }
+        "409": { description: Native host required }
+        "503": { description: Integrity verification or storage failed }
+  /platform/network-nucleus/{id}/payload:
+    get:
+      operationId: downloadNetworkNucleusPayload
+      tags: [health]
+      summary: Download the verified NC2 payload for an owner-scoped observation
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: NC2-LZ77 v2 bytes; contains private local network observations
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "401": { description: Local Hub bearer session required }
+        "404": { description: No retained record in this local account scope }
+        "409": { description: Native host required }
+        "503": { description: Integrity verification or storage failed }
+  /recruiting/vault/resume/{source}/{id}/metadata:
+    parameters:
+      - in: path
+        name: source
+        required: true
+        schema:
+          type: string
+          enum: [scout, primary, application]
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getVaultResumeMetadata
+      summary: Read owner-private resume display name and notes
+      responses:
+        '200':
+          description: Saved document metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultResumeMetadataEnvelope'
+    patch:
+      operationId: updateVaultResumeMetadata
+      summary: Update owner-private Vault annotations without rewriting submissions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VaultResumeMetadataUpdate'
+      responses:
+        '200':
+          description: Saved document metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultResumeMetadataEnvelope'
+  /recruiting/vault/resume/{source}/{id}:
+    parameters:
+      - in: path
+        name: source
+        required: true
+        schema:
+          type: string
+          enum: [scout, primary, application]
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+    delete:
+      operationId: deleteVaultResume
+      summary: Remove an owned Vault document, preserving candidate and application history
+      responses:
+        '200':
+          description: Removal receipt; private object cleanup can be retried
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultResumeDeletion'
+  /recruiter/crm-candidates:
+    post:
+      operationId: bridgeRecruitingCandidateToCrm
+      tags: [recruiting]
+      summary: Explicitly share an owned real candidate and bounded history with CRM
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CandidateBridgeInput" }
+      responses:
+        "200":
+          description: Stable idempotent candidate bridge
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmCandidate" }
+        "400": { description: Invalid input or demo source }
+        "401": { description: Verified operator required }
+        "403": { description: Recruiting administrator required }
+        "404": { description: Owned candidate or selected CRM contact not found }
+        "409": { description: Existing CRM identity requires explicit selection }
+        "503": { description: Source or persistence unavailable }
+  /crm/candidates:
+    get:
+      operationId: listCrmCandidates
+      tags: [crm]
+      summary: Shared candidate relationships with live CRM details
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: beforeId, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Bounded candidate page with explicit continuation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmCandidateList" }
+        "400": { description: Invalid pagination }
+        "401": { description: Authenticated CRM session required }
+        "503": { description: No authoritative result available }
+  /crm/candidates/{id}:
+    get:
+      operationId: getCrmCandidateRelationship
+      tags: [crm]
+      summary: Retained candidate history without resume bytes or private mail bodies
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: beforeEventId, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Candidate and newest 100 events; continue with beforeEventId
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmCandidateDetail" }
+        "400": { description: Invalid identifier }
+        "401": { description: Authenticated CRM session required }
+        "404": { description: Candidate not found }
+        "503": { description: No authoritative result available }
+    patch:
+      operationId: updateCrmCandidateRelationship
+      tags: [crm]
+      summary: Record an explicit relationship update and follow-up without changing job stages
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmCandidateUpdate" }
+      responses:
+        "200":
+          description: Updated relationship and retained event
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmCandidate" }
+        "400": { description: Invalid lifecycle update }
+        "401": { description: Verified CRM actor required }
+        "404": { description: Candidate not found }
+        "503": { description: Update did not complete }
+  /recruiter/crm-candidates/{contactId}:
+    get:
+      operationId: findRecruitingCandidateCrmLink
+      tags: [recruiting]
+      summary: Find the current operator's stable candidate CRM link
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { name: contactId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Owned bridge or no link; no cross-owner identity inference
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [candidate]
+                properties:
+                  candidate:
+                    nullable: true
+                    allOf:
+                      - { $ref: "#/components/schemas/CrmCandidate" }
+        "400": { description: Invalid candidate ID }
+        "401": { description: Verified operator required }
+        "403": { description: Recruiting administrator required }
+        "503": { description: No authoritative result available }
+  /recruiter/readiness:
+    get:
+      operationId: getRecruiterReadiness
+      tags: [recruiting]
+      summary: Read scoped Talent Scout production-readiness observations
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Fresh scoped observations, not a production-readiness certificate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruiterReadiness"
+        "401":
+          description: Verified session required
+        "403":
+          description: Administrator access required
+        "503":
+          description: Readiness sources unavailable; no passing fallback
+  /recruiter/readiness/mailbox-check:
+    post:
+      operationId: checkRecruiterMailboxAccess
+      tags: [recruiting]
+      summary: Authenticate dedicated SMTP and read-only IMAP and retain a masked observation
+      description: Administrator-only. Sends no email, downloads no messages, changes no inbox flags. Writes an operational audit observation, not a signed receipt. Requires existing dedicated secrets; never accepts credentials in this request.
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Access verified and scoped observation persisted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecruiterReadiness"
+        "401":
+          description: Verified session required
+        "403":
+          description: Administrator access required
+        "409":
+          description: Check already running
+        "429":
+          description: Check cooldown
+        "503":
+          description: Configuration, authentication, persistence or source failure
+  /verigate/operational-evidence:
+    get:
+      operationId: getVerigateOperationalEvidence
+      summary: Installation-admin VeriGate retention evidence; never physical issuer acceptance
+      responses:
+        "200":
+          description: Bounded retained-receipt sample and explicit production blockers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerigateOperationalEvidence"
+        "401":
+          description: Verified administrator session required
+        "403":
+          description: Administrator access required
+        "503":
+          description: Receipt source unavailable
+  /nucleus/catalog-readiness:
+    get:
+      operationId: getCatalogRuntimeReadiness
+      tags: [nucleus]
+      summary: Read authorized installation evidence and separate runtime readiness signals
+      description: Named installation administrators only. Historical installation records and relay acknowledgements never establish current hardware or production acceptance.
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Fresh bounded snapshot with independently unavailable sources
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CatalogRuntimeReadiness" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: Installation administrator access required
   /recruiter/scout-import:
     post:
       operationId: importScoutCsvBatch
@@ -540,6 +1670,149 @@ paths:
           description: Owner identity required
         "503":
           description: Snapshot unavailable
+  /recruiting/resumes:
+    post:
+      operationId: uploadRecruitingCandidateResume
+      tags: [Recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [filename, content]
+              properties:
+                filename: { type: string }
+                mimeType: { type: string }
+                content: { type: string, description: Base64 encoded resume; maximum decoded size 20 MB. }
+                contactId: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Retained recruiter resume version; no scout required.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [resume, contactId]
+                properties:
+                  contactId: { type: integer }
+                  resume:
+                    type: object
+                    required: [id, scoutId, contactId, filename]
+                    additionalProperties: true
+                    properties:
+                      id: { type: integer }
+                      scoutId: { type: [integer, "null"] }
+                      contactId: { type: integer }
+                      filename: { type: string }
+  /recruiting/career/received-applications/{id}/intake:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: intakeRecruitingReceivedApplication
+      tags: [Recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                contactId: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Explicit intake of a verified submitted snapshot, with no outbound dispatch.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [resumeKey, contactId, applicationId]
+                properties:
+                  resumeKey: { type: string }
+                  contactId: { type: integer }
+                  applicationId: { type: [integer, "null"] }
+  /recruiting/career/baseline:
+    get:
+      operationId: getRecruitingResumeBaseline
+      tags: [Recruiting]
+      responses:
+        "200":
+          description: Owner-scoped historical alignment; gaps are not guessed.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [resumeCount, candidateCount, unlinkedResumes, contactsWithoutResume, legacyHistory, portalApplications, note]
+                properties:
+                  resumeCount: { type: integer }
+                  candidateCount: { type: integer }
+                  unlinkedResumes: { type: array, items: { type: object, additionalProperties: true } }
+                  contactsWithoutResume: { type: array, items: { type: object, additionalProperties: true } }
+                  legacyHistory: { type: array, items: { type: object, additionalProperties: true } }
+                  portalApplications: { type: array, items: { type: object, additionalProperties: true } }
+                  receivedApplications: { type: array, items: { type: object, additionalProperties: true } }
+                  note: { type: string }
+  /recruiting/career/resumes/{key}/candidate:
+    parameters:
+      - name: key
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      operationId: linkRecruitingResumeCandidate
+      tags: [Recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contactId]
+              properties:
+                contactId: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Explicitly linked historical recruiter resume.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [resumeKey, contactId]
+                properties:
+                  resumeKey: { type: string }
+                  contactId: { type: integer }
+  /recruiting/career/baseline/pipeline/{id}/resume:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: linkRecruitingHistoricalPipelineResume
+      tags: [Recruiting]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resumeKey]
+              properties:
+                resumeKey: { type: string }
+      responses:
+        "200":
+          description: Operator-confirmed association; original pipeline facts stay unchanged.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [linked, resumeKey]
+                properties:
+                  linked: { type: boolean }
+                  resumeKey: { type: string }
   /recruiting/career:
     get:
       operationId: getRecruitingCareerOverview
@@ -957,6 +2230,50 @@ paths:
                         activeNodes: { type: integer }
         "403":
           description: Global superadmin access required.
+  /white-label-customers/{slug}/package-manifest:
+    get:
+      operationId: getWorkspacePackageManifest
+      tags: [white-label]
+      summary: Read the full source manifest with a verified workspace binding and SpiderClaw settings
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Source manifest, not installation evidence or a license grant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkspacePackageManifest" }
+        "401": { description: Verified Clerk identity required }
+        "403": { description: Active workspace membership required }
+  /white-label-customers/{slug}/spiderclaw-settings:
+    post:
+      operationId: configureWorkspaceSpiderclaw
+      tags: [white-label]
+      summary: Save SpiderClaw desired state and roles with a workspace audit record, without remote execution
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SpiderclawWorkspaceSettings" }
+      responses:
+        "200":
+          description: Saved configuration; no remote installation or execution has occurred
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkspacePackageManifest" }
+        "400": { description: Invalid role or skill selection }
+        "403": { description: Current workspace superuser required }
+        "409": { description: Source manifest changed; refresh before saving }
   /white-label-workspaces/{slug}/telemetry:
     get:
       operationId: getWhiteLabelWorkspaceTelemetry
@@ -2831,6 +4148,71 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /governance-report-workspaces/cmmc-inventory:
+    post:
+      operationId: createRetainedCmmcInventory
+      tags: [governance-reports]
+      summary: Retain a local owner-project evidence inventory and immutable revision
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CmmcInventorySnapshotRequest" }
+      responses:
+        "201":
+          description: Atomic DRAFT snapshot; no assessment or device-signature determination
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GovernanceReportDocumentInput" }
+        "403":
+          description: Verified local installation-operator session required
+  /governance-report-workspaces/cmmc-collaboration/packet:
+    post:
+      operationId: prepareCmmcDocumentationPacket
+      tags: [governance-reports]
+      summary: Prepare a local, metadata-only Zo review packet without sending it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CmmcDocumentationInput" }
+      responses:
+        "200":
+          description: Owner-bound metadata packet; no external request performed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GovernanceReportDocumentInput" }
+  /governance-report-workspaces/cmmc-collaboration:
+    post:
+      operationId: createCmmcDocumentation
+      tags: [governance-reports]
+      summary: Compile and retain local CMMC SSP and POAM drafts with an immutable evidence index
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CmmcDocumentationInput" }
+      responses:
+        "201":
+          description: Atomically saved documents and revision hashes; review still required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GovernanceReportDocumentInput" }
+  /governance-report-workspaces/{workspaceId}/cmmc-evidence-index:
+    get:
+      operationId: exportCmmcEvidenceIndex
+      tags: [governance-reports]
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Exact retained evidence index, hash-reverified against its immutable revision
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GovernanceReportDocumentInput" }
   /governance-report-workspaces:
     get:
       operationId: listGovernanceReportWorkspaces
@@ -3902,6 +5284,64 @@ paths:
               schema: { $ref: "#/components/schemas/GuardianGovernorDenial" }
         "422": { description: Adapter failure retained with a failed receipt }
         "503": { description: Execution transaction rolled back or unavailable }
+  /nuclear-evidence-broker/qualify:
+    post:
+      operationId: qualifyNuclearEvidenceCollection
+      summary: Check a retained source reference without accepting evidence
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NuclearCollectionInput" }
+      responses:
+        "200":
+          description: Read-only source-reference checks; never an acceptance or action permit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NuclearCollectionQualification" }
+        "400": { description: "Invalid, unavailable or ambiguous canonical collection scope" }
+        "401": { description: Verified API session required }
+        "403": { description: Project access denied }
+  /nuclear-evidence-broker/projects/{projectId}/receiver/qualification:
+    parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    get:
+      operationId: getEngineeringReceiverQualification
+      summary: Read the latest retained project-scoped receiver check
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Latest historical check or null; never an execution authorization
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EngineeringReceiverQualificationEnvelope" }
+        "401": { description: Authentication required }
+        "403": { description: Project access denied }
+        "503": { description: Qualification history unavailable }
+    post:
+      operationId: qualifyEngineeringEvidenceReceiver
+      summary: Check signed GP receiver capabilities without sending evidence
+      description: Does not activate a channel or qualify custody. Requires current project ownership or verified administrator access.
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EngineeringReceiverQualificationInput" }
+      responses:
+        "200":
+          description: Retained read-only qualification report; custody remains unqualified
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EngineeringReceiverQualificationEnvelope" }
+        "400": { description: Invalid request }
+        "401": { description: Authentication required }
+        "403": { description: Project access denied }
+        "503": { description: Qualification or receipt retention unavailable }
 components:
   securitySchemes:
     BearerAuth:
@@ -4011,6 +5451,996 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    LandingTelemetry:
+      type: object
+      required: [schemaVersion, generatedAt, startedAt, refreshAfterMs, windowSeconds, environment, scope, runtime, sources, events, projection]
+      properties:
+        schemaVersion: { type: string }
+        generatedAt: { type: string }
+        startedAt: { type: string }
+        refreshAfterMs: { type: integer }
+        windowSeconds: { type: integer }
+        environment: { type: string }
+        scope: { type: string }
+        runtime: { $ref: "#/components/schemas/LandingTelemetryRuntime" }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/LandingTelemetrySource" }
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/LandingTelemetryEvent" }
+        projection: { $ref: "#/components/schemas/LandingTelemetryProjection" }
+    LandingTelemetryRuntime:
+      type: object
+      required: [uptimeSeconds, memoryMiB, observedEvents]
+      properties:
+        uptimeSeconds: { type: number }
+        memoryMiB: { type: number }
+        observedEvents: { type: integer }
+    LandingTelemetrySource:
+      type: object
+      required: [id, label, state, count, lastObservedAt, scope]
+      properties:
+        id: { type: string, enum: [cybersecurity, governance, rtos] }
+        label: { type: string }
+        state: { type: string, enum: [awaiting_events, active, stale] }
+        count: { type: integer }
+        lastObservedAt: { type: ["string", "null"] }
+        scope: { type: string }
+    LandingTelemetryEvent:
+      type: object
+      required: [id, kind, occurredAt, label, policy, decision, receipt, assurance]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [cybersecurity, governance, rtos] }
+        occurredAt: { type: string }
+        label: { type: string }
+        policy: { type: string }
+        decision: { type: string }
+        receipt: { type: string }
+        assurance: { type: string }
+    LandingTelemetryProjection:
+      type: object
+      required: [policyId, policy, decision, receiptKind, digest, assurance]
+      properties:
+        policyId: { type: string }
+        policy: { type: string }
+        decision: { type: string }
+        receiptKind: { type: string }
+        digest: { type: string }
+        assurance: { type: string }
+    CalendlyMeetingPage:
+      type: object
+      required: [meetings, nextPageToken, fetchedAt, from, to, status, schedulingUrl, timezone]
+      properties:
+        meetings: { type: array, items: { $ref: "#/components/schemas/CalendlyMeeting" } }
+        nextPageToken: { type: [string, "null"] }
+        fetchedAt: { type: string, format: date-time }
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        status: { type: string, enum: [active, canceled] }
+        schedulingUrl: { type: [string, "null"] }
+        timezone: { type: string }
+    CalendlyMeeting:
+      type: object
+      required: [uri, title, startTime, endTime, status, location, joinUrl, invitees, inviteesTruncated, cancellationReason]
+      properties:
+        uri: { type: string }
+        title: { type: string }
+        startTime: { type: string, format: date-time }
+        endTime: { type: string, format: date-time }
+        status: { type: string, enum: [active, canceled] }
+        location: { type: [string, "null"] }
+        joinUrl: { type: [string, "null"] }
+        cancellationReason: { type: [string, "null"] }
+        inviteesTruncated: { type: boolean }
+        invitees: { type: array, items: { $ref: "#/components/schemas/CalendlyInvitee" } }
+    CalendlyInvitee:
+      type: object
+      required: [name, email, status, rescheduled]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        status: { type: string, enum: [active, canceled] }
+        rescheduled: { type: boolean }
+    SpiderclawWorkspaceSettings:
+      type: object
+      additionalProperties: false
+      required: [enabled, roleIds, skillPackIds, manifestDigest, confirm]
+      properties:
+        enabled: { type: boolean, enum: [true] }
+        roleIds: { type: array, uniqueItems: true, maxItems: 3, items: { type: string } }
+        skillPackIds: { type: array, uniqueItems: true, maxItems: 30, items: { type: string } }
+        manifestDigest: { type: string, pattern: "^[a-f0-9]{64}$" }
+        confirm: { type: boolean, enum: [true] }
+    SpiderclawCatalogEntry:
+      type: object
+      required: [id, name, description]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+    WorkspacePackageManifest:
+      type: object
+      required: [workspace, manifest, manifestDigest, generatedAt, spiderclaw, roleCatalog, skillCatalog, limitations]
+      properties:
+        workspace:
+          type: object
+          required: [slug, name, role]
+          properties:
+            slug: { type: string }
+            name: { type: string }
+            role: { type: string }
+        manifest: { type: object, additionalProperties: true }
+        manifestDigest: { type: string }
+        generatedAt: { type: string, format: date-time }
+        spiderclaw:
+          type: object
+          required: [required, desiredState, roleIds, skillPackIds, configuredAt, runtimeState]
+          properties:
+            required: { type: boolean }
+            desiredState: { type: string, enum: [enabled, not_configured] }
+            roleIds: { type: array, items: { type: string } }
+            skillPackIds: { type: array, items: { type: string } }
+            configuredAt: { type: [string, "null"] }
+            runtimeState: { type: string, enum: [not_observed] }
+        roleCatalog: { type: array, items: { $ref: "#/components/schemas/SpiderclawCatalogEntry" } }
+        skillCatalog: { type: array, items: { $ref: "#/components/schemas/SpiderclawCatalogEntry" } }
+        limitations: { type: array, items: { type: string } }
+    SecureCommsEnrollment:
+      type: object
+      additionalProperties: false
+      required: [id, email, sourceRole, status, sourceEligible, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        sourceRole: { type: string }
+        status: { type: string, enum: [pending_identity_and_credentials] }
+        sourceEligible: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    SecureCommsEnrollmentList:
+      type: object
+      additionalProperties: false
+      required: [scope, workspaceSlug, enrollments, activation, preparedCount]
+      properties:
+        scope: { type: string, enum: [platform, workspace] }
+        workspaceSlug: { type: [string, "null"] }
+        enrollments:
+          type: array
+          items: { $ref: "#/components/schemas/SecureCommsEnrollment" }
+        activation: { type: string, enum: [requires_verified_enclave_enrollment] }
+        preparedCount: { type: integer, minimum: 0 }
+    EngineeringReceiverQualificationInput:
+      type: object
+      additionalProperties: false
+    EngineeringReceiverQualificationCheck:
+      type: object
+      required: [id, label, status, detail]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        status: { type: string, enum: [PASS, FAIL, NOT_RUN] }
+        detail: { type: string }
+    EngineeringReceiverQualification:
+      type: object
+      required: [schema, projectId, checkedAt, contractVersion, state, qualified, checks, probe, evidenceShared, decisionAdmission, nextStep]
+      properties:
+        schema: { type: string, enum: [gp-engineering-receiver-qualification/v1] }
+        projectId: { type: integer }
+        checkedAt: { type: string, format: date-time }
+        contractVersion: { type: string, enum: [gp-engineering-evidence/v1] }
+        state: { type: string, enum: [BLOCKED, CONTRACT_CONFIRMED_AWAITING_CUSTODY] }
+        qualified: { type: boolean, enum: [false] }
+        checks:
+          type: array
+          items: { $ref: "#/components/schemas/EngineeringReceiverQualificationCheck" }
+        probe: { type: string, enum: [SIGNED_READ_ONLY_CAPABILITIES] }
+        evidenceShared: { type: boolean, enum: [false] }
+        decisionAdmission: { type: string, enum: [NOT_AUTHORIZED] }
+        nextStep: { type: string }
+    EngineeringReceiverQualificationEnvelope:
+      type: object
+      required: [qualification, receiptId]
+      properties:
+        qualification:
+          anyOf:
+            - $ref: "#/components/schemas/EngineeringReceiverQualification"
+            - type: "null"
+        receiptId: { type: ["integer", "null"] }
+    NuclearCollectionInput:
+      type: object
+      additionalProperties: false
+      required: [projectId, system, asset, controlCandidate, sourceClass, sourceRecord]
+      properties:
+        projectId: { type: integer, minimum: 1, maximum: 9007199254740991 }
+        system: { type: string, minLength: 1, maxLength: 160 }
+        asset: { type: string, minLength: 1, maxLength: 128 }
+        controlCandidate: { type: string, minLength: 1, maxLength: 128 }
+        sourceClass:
+          type: string
+          enum: [cmmc-collector, site-command-center-cm, nucleus-field, pi-telemetry-v1, governance-approval, verified-legal-audit-pack, calculator, fpe, advisory-ai]
+        sourceRecord: { type: string, minLength: 1, maxLength: 160 }
+        pilotSystemId: { type: integer, minimum: 1, maximum: 9007199254740991 }
+        requirementId: { type: integer, minimum: 1, maximum: 9007199254740991 }
+    NuclearCollectionQualification:
+      type: object
+      required: [schema, projectId, pilotSystemId, requirementId, checkedAt, state, sourceClass, sourceRecord, sourceSha256, diagnostic, qualificationScope, byteLevelVerification, nativeExecutionAttestation, independentAcceptance, mathematicalQualification, decisionAdmission, certification]
+      properties:
+        schema: { type: string, const: nuclear-evidence-collection-qualification/v1 }
+        projectId: { type: integer }
+        pilotSystemId: { type: integer }
+        requirementId: { type: integer }
+        checkedAt: { type: string, format: date-time }
+        state: { type: string, enum: [READY_TO_SUBMIT, BLOCKED] }
+        sourceClass: { type: string }
+        sourceRecord: { type: string }
+        sourceSha256: { type: [string, "null"] }
+        diagnostic: { type: [string, "null"] }
+        qualificationScope: { type: string, const: BROKER_SOURCE_REFERENCE_CHECKS }
+        byteLevelVerification: { type: string, const: NOT_ESTABLISHED_BY_THIS_CHECK }
+        nativeExecutionAttestation: { type: string, const: NOT_ESTABLISHED_BY_THIS_CHECK }
+        independentAcceptance: { type: string, const: NOT_ACCEPTED }
+        mathematicalQualification: { type: string, const: NOT_EVALUATED }
+        decisionAdmission: { type: string, const: NOT_AUTHORIZED }
+        certification: { type: boolean, const: false }
+    ZoConnectionStartInput:
+      type: object
+      additionalProperties: false
+      required: [secretSha256]
+      properties:
+        secretSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+    ZoConnectionApprovalInput:
+      type: object
+      additionalProperties: false
+      required: [syntheticOnlyAcknowledged]
+      properties:
+        syntheticOnlyAcknowledged: { type: boolean, enum: [true] }
+    ZoConnectionStart:
+      type: object
+      required: [id, expiresAt, verificationPath]
+      properties:
+        id: { type: string, format: uuid }
+        expiresAt: { type: string, format: date-time }
+        verificationPath: { type: string }
+    ZoConnection:
+      type: object
+      required: [id, scope, status, createdAt, expiresAt, approvedAt, revokedAt, lastCheckedAt, checkCount, liveEvidenceAccess, providerIdentityVerified, productionReady]
+      properties:
+        id: { type: string, format: uuid }
+        scope: { type: string, enum: ["zo:synthetic-connection-check:read"] }
+        status: { type: string, enum: [PENDING_APPROVAL, APPROVED_AWAITING_CHECK, AUTHENTICATED_SYNTHETIC_READ, EXPIRED, REVOKED] }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        approvedAt: { type: [string, "null"], format: date-time }
+        revokedAt: { type: [string, "null"], format: date-time }
+        lastCheckedAt: { type: [string, "null"], format: date-time }
+        checkCount: { type: integer }
+        liveEvidenceAccess: { type: boolean, enum: [false] }
+        providerIdentityVerified: { type: boolean, enum: [false] }
+        productionReady: { type: boolean, enum: [false] }
+    ZoConnectionList:
+      type: object
+      required: [viewerSubject, connections, hasMore]
+      properties:
+        viewerSubject: { type: string }
+        connections:
+          type: array
+          items: { $ref: "#/components/schemas/ZoConnection" }
+        hasMore: { type: boolean }
+    ZoConnectionCheck:
+      type: object
+      required: [schema, connectionId, status, scope, checkedAt, sample, liveEvidenceAccess, providerIdentityVerified, airGapConnected, productionReady]
+      properties:
+        schema: { type: string, enum: ["gp.zo.synthetic-connection-check.v1"] }
+        connectionId: { type: string, format: uuid }
+        status: { type: string, enum: [PENDING_APPROVAL, AUTHENTICATED_SYNTHETIC_READ] }
+        scope: { type: string, enum: ["zo:synthetic-connection-check:read"] }
+        checkedAt: { type: [string, "null"], format: date-time }
+        sample: { type: string, enum: ["SYNTHETIC ONLY — no evidence or device access."] }
+        liveEvidenceAccess: { type: boolean, enum: [false] }
+        providerIdentityVerified: { type: boolean, enum: [false] }
+        airGapConnected: { type: boolean, enum: [false] }
+        productionReady: { type: boolean, enum: [false] }
+    ObserverPossessionChallengeInput:
+      type: object
+      additionalProperties: false
+      required: [expectedDigest, localKeyUseAttestation]
+      properties:
+        expectedDigest: { type: string, pattern: '^[a-f0-9]{64}$' }
+        localKeyUseAttestation: { type: boolean, enum: [true] }
+    ObserverPossessionProofInput:
+      type: object
+      additionalProperties: false
+      required: [challengeId, expectedChallengeSha256, publicKeySpkiDerBase64, signatureBase64url]
+      properties:
+        challengeId: { type: string, format: uuid }
+        expectedChallengeSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        publicKeySpkiDerBase64: { type: string, minLength: 60, maxLength: 60 }
+        signatureBase64url: { type: string, pattern: '^[A-Za-z0-9_-]{86}$' }
+    ObserverPossessionChallenge:
+      type: object
+      additionalProperties: false
+      required: [schema, purpose, id, bindingRequestId, bindingScopeDigest, sourceNodeId, expectedSpkiSha256, localHostRef, custodyPolicySha256, nonce, issuedAt, expiresAt]
+      properties:
+        schema: { type: string, enum: [gp-observer-possession-challenge-v1] }
+        purpose: { type: string, enum: [local-key-possession-only] }
+        id: { type: string, format: uuid }
+        bindingRequestId: { type: string, format: uuid }
+        bindingScopeDigest: { type: string, pattern: '^[a-f0-9]{64}$' }
+        sourceNodeId: { type: string, pattern: '^[A-Za-z0-9._:-]{2,128}$' }
+        expectedSpkiSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        localHostRef: { type: string, pattern: '^[A-Za-z0-9._:-]{2,80}$' }
+        custodyPolicySha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        nonce: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        issuedAt: { type: string }
+        expiresAt: { type: string }
+    ObserverPossessionAttempt:
+      type: object
+      required: [challenge, challengeSha256, keyPossessionVerifiedAt, proofDigest]
+      properties:
+        challenge: { $ref: '#/components/schemas/ObserverPossessionChallenge' }
+        challengeSha256: { type: string }
+        keyPossessionVerifiedAt: { type: [string, 'null'] }
+        proofDigest: { type: [string, 'null'] }
+    ObserverPossessionState:
+      type: object
+      required: [requestId, state, attempts, admission, physicalHostWitness, underlyingReceiptVerification, clockBasis]
+      properties:
+        requestId: { type: string }
+        state:
+          type: string
+          enum: [NO_CHALLENGE, AWAITING_PROOF, KEY_POSSESSION_VERIFIED, EXPIRED, BLOCKED_BY_REVIEW]
+        attempts:
+          type: array
+          items: { $ref: '#/components/schemas/ObserverPossessionAttempt' }
+        admission: { type: string, enum: [BLOCKED] }
+        physicalHostWitness: { type: string, enum: [NOT_PERFORMED] }
+        underlyingReceiptVerification: { type: string, enum: [NOT_PERFORMED] }
+        clockBasis: { type: string, enum: [DATABASE_WALL_CLOCK_NOT_QUALIFIED] }
+    ObserverBindingRequestInput:
+      type: object
+      additionalProperties: false
+      required: [sourceNodeId, expectedSpkiSha256, reviewerSubject, localHostRef, custodyPolicySha256, expiresInSeconds, ownerAttestation]
+      properties:
+        sourceNodeId: { type: string, pattern: '^[A-Za-z0-9._:-]{2,128}$' }
+        expectedSpkiSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        reviewerSubject: { type: string, pattern: '^clerk:[A-Za-z0-9_-]{1,128}$' }
+        localHostRef: { type: string, pattern: '^[A-Za-z0-9._:-]{2,80}$' }
+        custodyPolicySha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        expiresInSeconds: { type: integer, minimum: 900, maximum: 86400 }
+        ownerAttestation: { type: boolean, enum: [true] }
+        localPossessionConsent:
+          type: boolean
+          enum: [true]
+          description: Explicitly request review of purpose-separated existing-key possession testing only; old review-only scopes never acquire this consent
+    ObserverBindingReviewInput:
+      type: object
+      additionalProperties: false
+      required: [expectedDigest, decision, independenceAttestation]
+      properties:
+        expectedDigest: { type: string, pattern: '^[a-f0-9]{64}$' }
+        decision: { type: string, enum: [APPROVE, REJECT] }
+        independenceAttestation: { type: boolean, enum: [true] }
+    ObserverBindingOwnerApprovalInput:
+      type: object
+      additionalProperties: false
+      required: [expectedDigest, ownerAttestation]
+      properties:
+        expectedDigest: { type: string, pattern: '^[a-f0-9]{64}$' }
+        ownerAttestation: { type: boolean, enum: [true] }
+    ObserverBindingWithdrawalInput:
+      type: object
+      additionalProperties: false
+      required: [expectedDigest]
+      properties:
+        expectedDigest: { type: string, pattern: '^[a-f0-9]{64}$' }
+    ObserverBindingRequest:
+      type: object
+      required: [id, ownerSubject, reviewerSubject, sourceNodeId, expectedSpkiSha256, localHostRef, custodyPolicySha256, policyVersion, canonicalScope, scopeDigest, status, createdAt, expiresAt, ownerAttestedAt, reviewedAt, withdrawnAt, admission, underlyingReceiptVerification, qualificationGates]
+      properties:
+        id: { type: string }
+        ownerSubject: { type: string }
+        reviewerSubject: { type: string }
+        sourceNodeId: { type: string }
+        expectedSpkiSha256: { type: string }
+        localHostRef: { type: string }
+        custodyPolicySha256: { type: string }
+        policyVersion: { type: string, enum: [gp-observer-human-review-v1, gp-observer-local-possession-v1] }
+        canonicalScope: { type: string }
+        scopeDigest: { type: string }
+        status: { type: string, enum: [PENDING_OWNER_ATTESTATION, PENDING_REVIEW, APPROVED_PENDING_QUALIFICATION, REJECTED, WITHDRAWN, EXPIRED] }
+        createdAt: { type: string }
+        expiresAt: { type: string }
+        ownerAttestedAt: { type: [string, 'null'] }
+        reviewedAt: { type: [string, 'null'] }
+        withdrawnAt: { type: [string, 'null'] }
+        admission: { type: string, enum: [BLOCKED] }
+        underlyingReceiptVerification: { type: string, enum: [NOT_PERFORMED] }
+        qualificationGates:
+          type: array
+          items: { type: string }
+    ObserverBindingRequestList:
+      type: object
+      required: [viewerSubject, requests, hasMore]
+      properties:
+        viewerSubject: { type: string }
+        requests:
+          type: array
+          items: { $ref: '#/components/schemas/ObserverBindingRequest' }
+        hasMore: { type: boolean }
+    ObserverBindingPreflightInput:
+      type: object
+      additionalProperties: false
+      required: [sourceNodeId, expectedSpkiSha256]
+      properties:
+        sourceNodeId:
+          type: string
+          minLength: 2
+          maxLength: 128
+          pattern: '^[A-Za-z0-9._:-]{2,128}$'
+        expectedSpkiSha256:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+    ObserverBindingGate:
+      type: object
+      required: [id, status, detail]
+      properties:
+        id: { type: string }
+        status:
+          type: string
+          enum: [CONFIRMED, NOT_CONFIRMED, NOT_IMPLEMENTED, NOT_EVALUATED]
+        detail: { type: string }
+    ObserverBindingPreflight:
+      type: object
+      required: [schema, stage, checkedAt, sourceNodeId, sourceState, operationalStatus, admission, mutationsPerformed, underlyingReceiptVerification, checks]
+      properties:
+        schema:
+          type: string
+          enum: [gp-observer-live-preflight-v1]
+        stage:
+          type: string
+          enum: [LIVE_METADATA_PREFLIGHT]
+        checkedAt: { type: string, format: date-time }
+        sourceNodeId: { type: string }
+        sourceState:
+          type: string
+          enum: [OWNER_SCOPED_METADATA_MATCH, NOT_OWNED_OR_UNAVAILABLE, AMBIGUOUS_ACTIVE_KEYS, PIN_MISMATCH, INVALID_KEY_METADATA]
+        operationalStatus:
+          type: string
+          enum: [NOT_QUALIFIED]
+        admission:
+          type: string
+          enum: [BLOCKED]
+        mutationsPerformed:
+          type: boolean
+          enum: [false]
+        underlyingReceiptVerification:
+          type: string
+          enum: [NOT_PERFORMED]
+        checks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ObserverBindingGate'
+    ObserverRevisionSource:
+      type: object
+      required: [id, sourceNodeId, streamId, createdAt, expiresAt, closedAt, closeReason, sequence, captureStatus]
+      properties:
+        id:
+          type: string
+        sourceNodeId:
+          type: string
+        streamId:
+          type: string
+        createdAt:
+          type: string
+        expiresAt:
+          type: string
+        closedAt:
+          type: [string, 'null']
+        closeReason:
+          type: [string, 'null']
+        sequence:
+          type: string
+        captureStatus:
+          type: string
+          enum: [ACTIVE, EXPIRED, CLOSED, CAPACITY_LIMIT]
+    ObserverRevisionPage:
+      type: object
+      required: [schema, streamId, after, nextCursor, through, availableThrough, hasMore, pendingBeyondCut, source, entries, limitations]
+      properties:
+        schema:
+          type: string
+          enum: [gp-observer-pi-revision-feed-v1]
+        streamId:
+          type: string
+        after:
+          type: string
+        nextCursor:
+          type: string
+        through:
+          type: string
+        availableThrough:
+          type: string
+        hasMore:
+          type: boolean
+        pendingBeyondCut:
+          type: boolean
+        source:
+          $ref: '#/components/schemas/ObserverRevisionSource'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/ObserverRevisionEntry'
+        limitations:
+          type: array
+          items:
+            type: string
+    ObserverRevisionEntry:
+      type: object
+      required: [canonicalEntry, hash]
+      properties:
+        canonicalEntry:
+          type: string
+        hash:
+          type: string
+    ObserverDelegationInput:
+      type: object
+      additionalProperties: false
+      required: [sourceNodeId, expiresInSeconds]
+      properties:
+        sourceNodeId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        expiresInSeconds:
+          type: integer
+          minimum: 60
+          maximum: 86400
+    ObserverDelegation:
+      type: object
+      required: [id, sourceNodeId, scope, expiresAt, revokedAt, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        sourceNodeId:
+          type: string
+        scope:
+          type: string
+          enum: ['pi:receipt-metadata:read']
+        expiresAt:
+          type: string
+          format: date-time
+        revokedAt:
+          type: string
+          nullable: true
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    ObserverDelegationIssued:
+      allOf:
+        - $ref: '#/components/schemas/ObserverDelegation'
+        - type: object
+          required: [token]
+          properties:
+            token:
+              type: string
+              description: Secret returned once; stored only as a SHA-256 hash.
+    ObserverFeedPage:
+      type: object
+      required: [schema, streamId, after, nextCursor, through, hasMore, captureBacklog, entries, limitations]
+      properties:
+        schema:
+          type: string
+          enum: [gp-observer-pi-metadata-feed-v1]
+        streamId:
+          type: string
+        after:
+          type: string
+        nextCursor:
+          type: string
+        through:
+          type: string
+        hasMore:
+          type: boolean
+        captureBacklog:
+          type: boolean
+        entries:
+          type: array
+          items:
+            type: object
+            required: [canonicalEntry, hash]
+            properties:
+              canonicalEntry:
+                type: string
+                description: Exact sorted-key JSON preimage of this metadata export entry, not the source receipt signing preimage.
+              hash:
+                type: string
+        limitations:
+          type: array
+          items:
+            type: string
+    StaffedAssignmentFields:
+      type: object
+      required: [clientName, roleTitle, location, startDate, endDate, status, notes, confirmed]
+      properties:
+        clientName: { type: string, maxLength: 300 }
+        roleTitle: { type: string, maxLength: 300 }
+        location: { type: string, maxLength: 300 }
+        startDate: { type: [string, 'null'] }
+        endDate: { type: [string, 'null'] }
+        status: { type: string, enum: [active, available, ended, needs_review] }
+        notes: { type: string, maxLength: 10000 }
+        confirmed: { type: boolean, const: true }
+    StaffedEmployeeInput:
+      allOf:
+        - { $ref: '#/components/schemas/StaffedAssignmentFields' }
+        - type: object
+          properties:
+            contactId: { type: integer, minimum: 1 }
+            fullName: { type: string, minLength: 1, maxLength: 300 }
+            email: { type: [string, 'null'], maxLength: 320 }
+    StaffedEmployeeUpdate:
+      allOf:
+        - { $ref: '#/components/schemas/StaffedAssignmentFields' }
+        - type: object
+          required: [version, preferredResumeId]
+          properties:
+            version: { type: integer, minimum: 1 }
+            preferredResumeId: { type: [integer, 'null'], minimum: 1 }
+    StaffedEmployeeArchive:
+      type: object
+      required: [version, archived]
+      properties:
+        version: { type: integer, minimum: 1 }
+        archived: { type: boolean }
+    StaffedEmployee:
+      type: object
+      required: [id, contactId, fullName, email, clientName, roleTitle, location, startDate, endDate, status, notes, preferredResumeId, version, archivedAt, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        contactId: { type: integer }
+        fullName: { type: string }
+        email: { type: [string, 'null'] }
+        clientName: { type: string }
+        roleTitle: { type: string }
+        location: { type: string }
+        startDate: { type: [string, 'null'] }
+        endDate: { type: [string, 'null'] }
+        status: { type: string, enum: [active, available, ended, needs_review] }
+        notes: { type: string }
+        preferredResumeId: { type: [integer, 'null'] }
+        version: { type: integer }
+        archivedAt: { type: [string, 'null'] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+    StaffedEmployeeResult:
+      type: object
+      required: [employee]
+      properties:
+        employee: { $ref: '#/components/schemas/StaffedEmployee' }
+    StaffedResume:
+      type: object
+      required: [id, filename, createdAt, originalAvailable, parsed]
+      properties:
+        id: { type: integer }
+        filename: { type: string }
+        createdAt: { type: string }
+        originalAvailable: { type: boolean }
+        parsed:
+          type: [object, 'null']
+          properties:
+            fullName: { type: [string, 'null'] }
+    StaffedHistoryEvent:
+      type: object
+      required: [id, kind, recordedAt, before, after]
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [created, updated, archived, restored] }
+        recordedAt: { type: string }
+        before: { type: [object, 'null'], additionalProperties: true }
+        after: { type: object, additionalProperties: true }
+    PocketLinkInput:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string, maxLength: 300 }
+    PocketConfirmation:
+      type: object
+      required: [previewToken, confirmCandidate]
+      properties:
+        previewToken: { type: string, maxLength: 1800000 }
+        confirmCandidate: { type: boolean, const: true }
+    PocketSections:
+      type: object
+      required: [interviewSummary, experienceSkills, availabilityPreferences, followUpTasks]
+      properties:
+        interviewSummary: { type: string }
+        experienceSkills: { type: array, items: { type: string } }
+        availabilityPreferences: { type: array, items: { type: string } }
+        followUpTasks: { type: array, items: { type: string } }
+    PocketPreview:
+      type: object
+      required: [sourceUrl, sourceSha256, title, recordedDate, duration, summary, actionItems, transcript, sections, warnings, fetchedAt, expiresAt]
+      properties:
+        sourceUrl: { type: string }
+        sourceSha256: { type: string }
+        title: { type: string }
+        recordedDate: { type: [string, 'null'] }
+        duration: { type: [string, 'null'] }
+        summary: { type: string }
+        actionItems: { type: array, items: { type: string } }
+        transcript: { type: string }
+        sections: { $ref: '#/components/schemas/PocketSections' }
+        warnings: { type: array, items: { type: string } }
+        fetchedAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+    PocketPreviewResult:
+      type: object
+      required: [previewToken, preview]
+      properties:
+        previewToken: { type: string }
+        preview: { $ref: '#/components/schemas/PocketPreview' }
+    PocketImportRecord:
+      type: object
+      required: [id, contactId, sourceUrl, sourceSha256, title, recordedDate, duration, sections, warnings, importedAt]
+      properties:
+        id: { type: integer }
+        contactId: { type: integer }
+        sourceUrl: { type: string }
+        sourceSha256: { type: string }
+        title: { type: string }
+        recordedDate: { type: [string, 'null'] }
+        duration: { type: [string, 'null'] }
+        sections: { $ref: '#/components/schemas/PocketSections' }
+        warnings: { type: array, items: { type: string } }
+        importedAt: { type: string, format: date-time }
+    NetworkNucleusCollectionInput:
+      type: object
+      additionalProperties: false
+      required: [confirmReadOnly]
+      properties:
+        confirmReadOnly: { type: boolean, enum: [true] }
+    NetworkNucleusRecord:
+      type: object
+      required: [id, observedAt, source, codecProfile, inputBytes, codecBytes, retainedBytes, savedBytes, savingsPercent, inputSha256, compressedSha256, artifactSha256, exactBytesVerified, custody, sourceSignature, pcmAcceptance, measurementScope]
+      properties:
+        id: { type: string, format: uuid }
+        observedAt: { type: string }
+        source: { type: string }
+        codecProfile: { type: string }
+        inputBytes: { type: integer }
+        codecBytes: { type: integer }
+        retainedBytes: { type: integer }
+        savedBytes: { type: integer }
+        savingsPercent: { type: number }
+        inputSha256: { type: string }
+        compressedSha256: { type: string }
+        artifactSha256: { type: string }
+        exactBytesVerified: { type: boolean }
+        custody: { type: string }
+        sourceSignature: { type: string }
+        pcmAcceptance: { type: string }
+        measurementScope: { type: string }
+    NetworkNucleusPath:
+      type: object
+      required: [available, reason, records]
+      properties:
+        available: { type: boolean }
+        reason: { type: string }
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/NetworkNucleusRecord" }
+    NetworkNucleusEvidence:
+      type: object
+      required: [record, report]
+      properties:
+        record: { $ref: "#/components/schemas/NetworkNucleusRecord" }
+        report: { type: object, additionalProperties: true }
+    CandidateBridgeInput:
+      type: object
+      additionalProperties: false
+      required: [contactId, confirmedLive, shareHistory]
+      properties:
+        contactId: { type: integer, minimum: 1 }
+        crmContactId: { type: integer, minimum: 1 }
+        confirmedLive: { type: boolean, enum: [true] }
+        shareHistory: { type: boolean, enum: [true] }
+    VaultResumeMetadata:
+      type: object
+      required: [filename, notes]
+      properties:
+        filename:
+          type: string
+        notes:
+          type: string
+    VaultResumeMetadataEnvelope:
+      type: object
+      required: [metadata]
+      properties:
+        metadata:
+          $ref: '#/components/schemas/VaultResumeMetadata'
+    VaultResumeMetadataUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        filename:
+          type: string
+          minLength: 1
+          maxLength: 200
+        notes:
+          type: string
+          maxLength: 8000
+    VaultResumeDeletion:
+      type: object
+      required: [removed, historyPreserved, fileCleanupPending]
+      properties:
+        removed:
+          type: boolean
+        historyPreserved:
+          type: boolean
+        fileCleanupPending:
+          type: boolean
+    CrmCandidateStage:
+      type: string
+      enum: [active, placed, on_assignment, available, alumni, archived]
+    CrmCandidateUpdate:
+      type: object
+      additionalProperties: false
+      required: [notes]
+      properties:
+        notes: { type: string, minLength: 1, maxLength: 4000 }
+        lifecycleStage: { $ref: "#/components/schemas/CrmCandidateStage" }
+        nextFollowUpAt: { type: string, format: date-time, nullable: true }
+    CrmCandidate:
+      type: object
+      required: [id, sourceContactId, crmContactId, candidateName, email, phone, company, title, lifecycleStage, nextFollowUpAt, createdAt, updatedAt, sourceAvailable]
+      properties:
+        id: { type: integer }
+        sourceContactId: { type: integer }
+        crmContactId: { type: integer }
+        candidateName: { type: string }
+        email: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        company: { type: string, nullable: true }
+        title: { type: string, nullable: true }
+        lifecycleStage: { $ref: "#/components/schemas/CrmCandidateStage" }
+        nextFollowUpAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        sourceAvailable: { type: boolean }
+    CrmCandidateEvent:
+      type: object
+      required: [id, kind, title, notes, occurredAt, recordedAt, sourceType, sourceId, actorEmail, details]
+      properties:
+        id: { type: integer }
+        kind: { type: string }
+        title: { type: string }
+        notes: { type: string, nullable: true }
+        occurredAt: { type: string, format: date-time, nullable: true }
+        recordedAt: { type: string, format: date-time }
+        sourceType: { type: string }
+        sourceId: { type: string, nullable: true }
+        actorEmail: { type: string, nullable: true }
+        details: { type: object, additionalProperties: true }
+    CrmCandidateList:
+      type: object
+      required: [candidates, hasMore, asOf]
+      properties:
+        candidates:
+          type: array
+          items: { $ref: "#/components/schemas/CrmCandidate" }
+        hasMore: { type: boolean }
+        asOf: { type: string, format: date-time }
+    CrmCandidateDetail:
+      type: object
+      required: [candidate, events, hasMore, limitations]
+      properties:
+        candidate: { $ref: "#/components/schemas/CrmCandidate" }
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/CrmCandidateEvent" }
+        hasMore: { type: boolean }
+        limitations:
+          type: array
+          items: { type: string }
+    RecruiterReadiness:
+      type: object
+      required: [scope, observedAt, summaryState, checks, cleanup, mailbox, limitations]
+      properties:
+        scope:
+          type: string
+          enum: [preview, published, native]
+        observedAt:
+          type: string
+          description: ISO 8601 time of the database readback
+        summaryState:
+          type: string
+          enum: [blocked, pending, observations_current]
+        checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecruiterReadinessCheck"
+        cleanup:
+          $ref: "#/components/schemas/RecruiterReadinessCleanup"
+        mailbox:
+          $ref: "#/components/schemas/RecruiterReadinessMailbox"
+        limitations:
+          type: array
+          items: { type: string }
+    RecruiterReadinessCheck:
+      type: object
+      required: [id, title, status, detail, nextStep, evidenceSource, checkedAt]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        status: { type: string, enum: [passed, blocked, pending, not_applicable] }
+        detail: { type: string }
+        nextStep: { type: string }
+        evidenceSource: { type: string }
+        checkedAt: { type: [string, "null"] }
+    RecruiterReadinessCleanup:
+      type: object
+      required: [approvedScouts, archivedScouts, missingScouts, remainingScouts, approvedJobs, closedJobs, missingJobs, remainingJobs, activeOperatorScouts]
+      properties:
+        approvedScouts: { type: integer, minimum: 0 }
+        archivedScouts: { type: integer, minimum: 0 }
+        missingScouts: { type: integer, minimum: 0 }
+        remainingScouts: { type: integer, minimum: 0 }
+        approvedJobs: { type: integer, minimum: 0 }
+        closedJobs: { type: integer, minimum: 0 }
+        missingJobs: { type: integer, minimum: 0 }
+        remainingJobs: { type: integer, minimum: 0 }
+        activeOperatorScouts: { type: integer, minimum: 0 }
+    RecruiterReadinessMailbox:
+      type: object
+      required: [configured, authenticationStatus, lastCheckedAt]
+      properties:
+        configured: { type: boolean }
+        authenticationStatus: { type: string, enum: [not_configured, not_verified, verified, failed, stale] }
+        lastCheckedAt: { type: [string, "null"] }
+    VerigateOperationalEvidence:
+      type: object
+      required: [capturedAt, expiresAt, scope, retentionState, sampledReceiptCount, recentRetainedCount, latestReceiptId, latestIssuedAt, latestRetainedAt, digestIntegrity, transportConnected, sampledReceiptBoundAcknowledgements, sourceHostVerified, productionReady, blockers]
+      properties:
+        capturedAt: { type: string }
+        expiresAt: { type: string }
+        scope: { type: string, enum: [installation_admin_legacy_unbound] }
+        retentionState: { type: string, enum: [recent, stale, empty, invalid] }
+        sampledReceiptCount: { type: integer, minimum: 0, maximum: 25 }
+        recentRetainedCount: { type: integer, minimum: 0, maximum: 25 }
+        latestReceiptId: { type: string, nullable: true }
+        latestIssuedAt: { type: string, nullable: true }
+        latestRetainedAt: { type: string, nullable: true }
+        digestIntegrity: { type: string, enum: [matches, mismatch, unavailable] }
+        transportConnected: { type: boolean }
+        sampledReceiptBoundAcknowledgements: { type: integer, minimum: 0, maximum: 25 }
+        sourceHostVerified: { type: boolean, enum: [false] }
+        productionReady: { type: boolean, enum: [false] }
+        blockers:
+          type: array
+          items: { type: string }
+    CatalogRuntimeReadiness:
+      type: object
+      required: [schema, ownerEmail, ownerSource, observedAt, expiresAt, authorityAvailable, codebookMode, acceptanceState, installedRuntimeState, installedObservedAt, transportConnected, lastSuccessfulCheckin, receiptBoundAcknowledgements, verigateEvidenceState, sourceGaps, productionAccepted]
+      properties:
+        schema: { type: string, enum: [gp.catalog-runtime-readiness.v1] }
+        ownerEmail: { type: string }
+        ownerSource: { type: string, enum: [clerk, platform] }
+        observedAt: { type: string }
+        expiresAt: { type: string }
+        authorityAvailable: { type: boolean }
+        codebookMode: { type: string }
+        acceptanceState: { type: string, enum: [eligible, missing, revoked, unavailable] }
+        installedRuntimeState: { type: string, enum: [historical_receipt, stale, not_reported, unavailable] }
+        installedObservedAt: { type: [string, "null"] }
+        transportConnected: { type: boolean }
+        lastSuccessfulCheckin: { type: [string, "null"] }
+        receiptBoundAcknowledgements: { type: [integer, "null"] }
+        verigateEvidenceState: { type: string, enum: [historical_acknowledgements, missing, unavailable] }
+        sourceGaps: { type: array, items: { type: string } }
+        productionAccepted: { type: boolean, enum: [false] }
     ScoutCsvBatch:
       type: object
       required: [csv, commit]
@@ -4443,7 +6873,7 @@ components:
       required: [id, jobId, jobTitle, companyName, resumeKey, resumeFilename, status, notes, appliedAt, updatedAt, source]
       properties:
         id: { type: integer }
-        jobId: { type: integer }
+        jobId: { type: [integer, "null"] }
         jobTitle: { type: string }
         companyName: { type: [string, "null"] }
         resumeKey: { type: string }
@@ -4452,7 +6882,7 @@ components:
         notes: { type: string }
         appliedAt: { type: [string, "null"], format: date-time }
         updatedAt: { type: string, format: date-time }
-        source: { type: string, enum: [operator_recorded] }
+        source: { type: string, enum: [operator_recorded, portal_submission] }
     RecruitingCareerMatch:
       type: object
       required: [jobId, title, companyName, location, status, visibility, applyUrl, score, matched, missing, application]
@@ -4500,9 +6930,11 @@ components:
       allOf:
         - { $ref: "#/components/schemas/RecruitingCareerApplicationUpdate" }
         - type: object
-          required: [jobId]
           properties:
             jobId: { type: integer, minimum: 1 }
+            jobTitle: { type: string, minLength: 1, maxLength: 300 }
+            companyName: { type: string, minLength: 1, maxLength: 300 }
+            jobReference: { type: string, maxLength: 1000 }
     RecruitingCareerApplicationEnvelope:
       type: object
       required: [application]
@@ -5506,6 +7938,72 @@ components:
                 prohibitComplianceClaims: { type: boolean, const: true }
                 prohibitApprovalsAndActions: { type: boolean, const: true }
 
+    CmmcDocumentationInput:
+      type: object
+      additionalProperties: false
+      required: [organization, system, boundary, classification, evidenceArtifactIds]
+      properties:
+        organization: { type: string, minLength: 1, maxLength: 160 }
+        system: { type: string, minLength: 1, maxLength: 160 }
+        boundary: { type: string, minLength: 1, maxLength: 500 }
+        classification: { type: string, minLength: 1, maxLength: 120 }
+        evidenceArtifactIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items: { type: string, format: uuid }
+        implementations:
+          type: array
+          maxItems: 110
+          items:
+            type: object
+            additionalProperties: false
+            required: [controlId, narrative]
+            properties:
+              controlId: { type: string }
+              narrative: { type: string, minLength: 1, maxLength: 4000 }
+        findings:
+          type: array
+          maxItems: 110
+          items:
+            type: object
+            additionalProperties: false
+            required: [controlId, weakness, correctiveAction, responsibleOwner, targetDate, evidenceArtifactIds]
+            properties:
+              controlId: { type: string }
+              weakness: { type: string, minLength: 1, maxLength: 2000 }
+              correctiveAction: { type: string, minLength: 1, maxLength: 2000 }
+              responsibleOwner: { type: string, minLength: 1, maxLength: 160 }
+              targetDate: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+              evidenceArtifactIds:
+                type: array
+                minItems: 1
+                maxItems: 100
+                items: { type: string, format: uuid }
+        attestFindingsReviewed: { type: boolean }
+        zoContribution:
+          type: object
+          additionalProperties: false
+          required: [packetSha256, recommendations]
+          properties:
+            packetSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+            recommendations:
+              type: array
+              maxItems: 110
+              items:
+                type: object
+                additionalProperties: false
+                required: [controlId, text]
+                properties:
+                  controlId: { type: string }
+                  text: { type: string, minLength: 1, maxLength: 4000 }
+    CmmcInventorySnapshotRequest:
+      type: object
+      additionalProperties: false
+      required: [projectId]
+      properties:
+        projectId: { type: integer, minimum: 1, maximum: 9007199254740991 }
     GovernanceReportDocumentInput:
       type: object
       additionalProperties: true
@@ -5530,7 +8028,7 @@ components:
         title: { type: string }
         reportType:
           type: string
-          enum: [SSP, SAP, SAR, POA&M, cATO Package, Insurance Package]
+          enum: [SSP, SAP, SAR, POA&M, cATO Package, Insurance Package, Evidence Inventory]
         approvalState:
           type: string
           enum: [DRAFT, REVIEWED, APPROVED]

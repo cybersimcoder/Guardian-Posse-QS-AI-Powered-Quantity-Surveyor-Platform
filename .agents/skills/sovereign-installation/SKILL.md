@@ -7,6 +7,28 @@ description: Build, audit, package, and export reproducible Guardian Posse white
 
 ## Required installation policy
 
+Mac installation delivery must include a numbered operator SOP and a
+configuration-management evidence checklist. Use
+`docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md` as the single operator
+starting point: ordered installation including the RTOS harness, daily SOPs,
+then targeted tool work instructions. `FULL_HUB_INSTALL.md` is the detailed
+installation engineering reference and `DAILY_OPERATOR_SOP.md` supplies Part II.
+Keep online guidance, the assembled downloadable manual and scripts synchronized;
+do not issue competing standalone operator installation handoffs.
+Online installers provision missing Homebrew,
+Apple build tools and a scoped qualified Node/pnpm pair, reusing compatible tools
+without global relinks. Native approval dialogs remain explicit. Use the
+same-Mac connected offline-preparation command before strict-offline installation;
+never label a cold disconnected target ready or introduce a network fallback.
+Repair and source-only staging are not authorization to provision global tools.
+
+Organize Kojie Hub installation discovery around the MacBook Pro decoder Hub
+as the primary design and Mac mini / Mac Studio-style customer hardware as the
+same Mac installation family. Keep expected Windows/Linux paths explicit and
+honest about qualification limits. Group primary Hub scripts, existing Pi 1/Pi 2,
+product downloads and online/offline instructions together, separate from
+operational consoles, without changing authorization or role boundaries.
+
 Include SpiderClaw as a required, configured, automatically supervised component of supported customer installation profiles. This is an installation requirement, not a claim that every existing package implements it.
 
 - Confirm the operator's physical topology before adding a standalone Pi service. Preserve Sovereign Pi 1, pentesting Pi 2, and their independent credentials.
@@ -49,6 +71,14 @@ Every supported application and agent installation must declare its governance a
 - Report any inaccessible or stale source, missing signed release, unknown target address, or incomplete hardware acceptance as a blocker. Source tests and checksums cannot substitute for those gates.
 
 ## Verification and disclosure
+
+For hosted Grid installation navigation, use `/full-hub-install` for the full
+Hub guide and `/sovereign-desktop-agent` for desktop-agent setup. The latter
+retains its existing account/session requirements. Neither `/kojie-hub` nor
+`/lsoa` is a frontend setup route; `/api/kojie-hub` is a separate valid backend
+namespace. Preserve full-navigation anchors between artifacts and use the actual
+QS origin/port on separate native listeners. Run the Header navigation contract
+test, which compares the links with the real QS routes, before source promotion.
 
 Test the coherent installer changes with focused installer/service/package regressions, syntax checks, and appropriate builds. Require target-host evidence for claims about device startup or safety enforcement.
 

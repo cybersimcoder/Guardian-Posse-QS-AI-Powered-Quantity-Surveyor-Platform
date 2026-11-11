@@ -93,7 +93,7 @@ export default function FluidProperties() {
     <>
       <SiteMeta
         title="Fluid Properties Lookup — Density, Viscosity, Cp · Kojie Tools"
-        description="Free fluid properties lookup for engineering calculations. Density, dynamic viscosity, kinematic viscosity, specific heat, thermal conductivity, and Prandtl number for water, air, oils, refrigerants, and process fluids over a temperature range."
+        description="Licensed fluid properties lookup for engineering calculations. Density, dynamic viscosity, kinematic viscosity, specific heat, thermal conductivity, and Prandtl number for water, air, oils, refrigerants, and process fluids over a temperature range."
         keywords="fluid properties calculator, density viscosity table, water properties, air properties, dynamic viscosity, kinematic viscosity, Prandtl number"
         path="/fluid-properties"
         jsonLd={{
@@ -112,7 +112,7 @@ export default function FluidProperties() {
         {/* Header */}
         <div className="space-y-2">
           <p className="text-[13px] font-mono text-primary tracking-widest uppercase flex items-center gap-2">
-            <Thermometer className="w-3 h-3" /> Free Tool · No Login Required · Live NIST Data
+            <Thermometer className="w-3 h-3" /> Licensed Calculator Bundle · Live NIST Data
           </p>
           <h1 className="text-3xl font-display font-bold tracking-tight" style={{ fontVariant: "small-caps" }}>
             Fluid Thermodynamic Properties

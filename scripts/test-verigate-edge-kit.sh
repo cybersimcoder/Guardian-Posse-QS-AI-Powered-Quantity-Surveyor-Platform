@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="${1:-0.1.0}"
 NAME="verigate-edge-evaluation-runtime-${VERSION}-linux"
-PUBLIC="$ROOT/artifacts/atombeam-grid/public/downloads/verigate/$VERSION"
+PUBLIC="$ROOT/artifacts/guardianposse-grid/public/downloads/verigate/$VERSION"
 KIT="$PUBLIC/$NAME.kit"
 SIG="$PUBLIC/$NAME.kit.sig"
 KEY="$ROOT/releases/trust/verigate/verigate-release-signing-key.pub.pem"

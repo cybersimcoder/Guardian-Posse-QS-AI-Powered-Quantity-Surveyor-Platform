@@ -365,11 +365,11 @@ function LiveDemoConnections() {
         <div>
           <div className="mb-1 flex items-center gap-2">
             <span className="inline-flex h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]" />
-            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">Today&apos;s Live Demo Path</span>
+            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-primary">Connected workflows</span>
           </div>
-          <h2 className="text-base font-semibold text-foreground">Mac Hub → Pen Testing Pi + Hak5 → Sovereign Pi → Forward Plans</h2>
+          <h2 className="text-base font-semibold text-foreground">AI Governance &amp; AI Cybersecurity → Forward Plans</h2>
           <p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted-foreground">
-            Use the MacBook Pro as the live Hub. Confirm the authorized engagement scope before active testing, retain Pi-local source files and hashes, then bring verified findings and project inputs into the Forward Plan Engine.
+            Connect project inputs and retained Pi evidence to planning workflows. Active testing requires an authorized engagement scope; a connected workflow is not proof of device readiness or approval.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -408,9 +408,9 @@ export default function Dashboard() {
   return (
     <div className="flex-1 overflow-y-auto pb-16">
       <PageHeader
-        eyebrow="Guardian Posse Demo"
+        eyebrow="Guardian Posse · AI Governance & AI Cybersecurity"
         title="Forward Plan Engine"
-        description="C-Tank Farm Closure & D&D — live Pi-harvested schedule, cost, and regulatory intelligence."
+        description="Governed project controls: review schedules, costs, forward plans and retained evidence. Commercially licensed; contact us for pricing."
         actions={
           <div className="flex flex-wrap gap-2">
             <a href="/kojie-tools/pentest-pi">

@@ -12,6 +12,7 @@ import {
   Activity, Database, Globe, Layers,
 } from "lucide-react";
 import { SecureMessageEnclave } from "@/components/cui/EnclaveOperations";
+import { SecureCommsEnrollment } from "@/components/cui/SecureCommsEnrollment";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -361,6 +362,7 @@ function InventionCard({ inv }: { inv: typeof GP_INVENTIONS[0] }) {
 // ── Main Export ───────────────────────────────────────────────────────────────
 
 export default function SecureCommsHub() {
+  const workspace = new URLSearchParams(window.location.search).get("workspace");
   return (
     <div className="max-w-5xl mx-auto space-y-8">
       {/* Header */}
@@ -386,7 +388,14 @@ export default function SecureCommsHub() {
         </p>
       </div>
 
-      <SecureMessageEnclave />
+      <SecureCommsEnrollment />
+      {workspace !== null ? <section role="status" className="border border-amber-700/40 bg-amber-950/10 p-6 space-y-2">
+        <h2 className="text-lg font-bold">Workspace CUI admission required</h2>
+        <p className="text-sm text-muted-foreground">This page prepares workspace-admin registrations only. CUI transport is locked here:
+          the existing enclave uses independently authenticated principal custody, not a verified White Label workspace binding.
+          An approved workspace-to-enclave admission and the required recipient certificates and keys must be provisioned before workspace CUI operations can open.</p>
+        <p className="text-xs text-muted-foreground">No CUI messages, document lists or transfers are requested in this workspace view. A link or administrator role cannot create enclave authority.</p>
+      </section> : <SecureMessageEnclave />}
 
       {/* Quick Links */}
       <div className="flex flex-wrap gap-3 border-t border-border/30 pt-6">

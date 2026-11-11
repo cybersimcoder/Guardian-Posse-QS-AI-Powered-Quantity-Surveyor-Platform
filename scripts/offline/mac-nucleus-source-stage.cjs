@@ -5,12 +5,48 @@ const { spawnSync } = require("node:child_process");
 const REPOSITORY = "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git";
 const BUILDER = "scripts/offline/build-isolated-mac-hub.cjs";
 const INSPECTOR = "scripts/offline/mac-isolated-build-source.cjs";
+const NETWORK_REVIEW_FOLDERS = [
+  "GuardianPosseHub-network-nucleus-review",
+  "GuardianPosseHub-network-nucleus-retry-review",
+];
+const OWNER_REVIEW_FOLDER = "GuardianPosseHub-owner-review";
+const OWNER_REVIEW_FOLDERS = [OWNER_REVIEW_FOLDER, "GuardianPosseHub-owner-master-review"];
+const OWNER_SOURCE_FILES = [
+  "artifacts/api-server/src/app.ts",
+  "artifacts/api-server/src/middleware/security.ts",
+  "artifacts/api-server/src/routes/platform-auth.ts",
+  "artifacts/api-server/src/lib/macOwnerAccess.ts",
+  "artifacts/api-server/src/lib/macOwnerProtocol.cjs",
+  "artifacts/api-server/src/routes/mac-owner-auth.ts",
+  "artifacts/guardian-qs/package.json",
+  "artifacts/guardian-qs/scripts/build-production.mjs",
+  "lib/api-client-react/src/local-operator.ts",
+  "lib/api-client-react/src/local-operator-gate.ts",
+  "scripts/offline/mac-owner-access.mjs",
+  "scripts/offline/check-mac-owner-candidate.mjs",
+  "scripts/offline/start.sh",
+  "scripts/offline/build-macos-app.sh",
+  "scripts/offline/macos-app/main.js",
+  "scripts/offline/macos-app/owner-window.cjs",
+  "scripts/offline/macos-app/owner-access-error.html",
+  "scripts/offline/macos-app/electron-builder.json",
+  "docs/offline-edition/TRUSTED-MAC-OWNER-ACCESS.md",
+];
+const NETWORK_SOURCE_FILES = [
+  "artifacts/api-server/src/services/networkNucleusWitness.ts",
+  "artifacts/api-server/src/services/networkNucleusEvidence.ts",
+  "artifacts/api-server/src/services/networkNucleusCustody.ts",
+  "artifacts/api-server/src/routes/network-nucleus.ts",
+  "artifacts/api-server/src/routes/index.ts",
+  "scripts/offline/collect-hub-pi1-operations.mjs",
+  "scripts/offline/mac-network-nucleus-witness.md",
+];
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const stop = code => { throw Object.assign(new Error(code), { code }); };
 function reviewFolder(manifest) {
   const name = manifest?.reviewFolder ?? "GuardianPosseHub-codec-review";
   if (!["GuardianPosseHub-codec-review", "GuardianPosseHub-codec-buildfix-review",
-    "GuardianPosseHub-codec-finalfix-review"].includes(name))
+    "GuardianPosseHub-codec-finalfix-review", ...OWNER_REVIEW_FOLDERS, ...NETWORK_REVIEW_FOLDERS].includes(name))
     stop("UNAPPROVED_REVIEW_FOLDER");
   return name;
 }
@@ -21,6 +57,10 @@ function validate(manifest) {
       !/^[a-f0-9]{40}$/.test(manifest.reviewCommit ?? "") ||
       !/^[a-f0-9]{40}$/.test(manifest.reviewTree ?? "") ||
       !Array.isArray(manifest.files) || manifest.files.length < 2) stop("INVALID_SOURCE_MANIFEST");
+  if (manifest.reviewBranch !== undefined &&
+      !/^review\/[A-Za-z0-9_-]{1,120}$/.test(manifest.reviewBranch)) stop("INVALID_REVIEW_BRANCH");
+  if (reviewFolder(manifest) === "GuardianPosseHub-network-nucleus-retry-review" &&
+      !manifest.reviewBranch) stop("SOURCE_ACCESS_PREFLIGHT_REQUIRED");
   const names = new Set();
   for (const f of manifest.files) {
     if (typeof f.path !== "string" || path.isAbsolute(f.path) ||
@@ -31,6 +71,11 @@ function validate(manifest) {
     names.add(f.path);
   }
   if (!names.has(BUILDER) || !names.has(INSPECTOR)) stop("UNPINNED_PLAN_CODE");
+  if (NETWORK_REVIEW_FOLDERS.includes(reviewFolder(manifest)) &&
+      NETWORK_SOURCE_FILES.some(file => !names.has(file))) stop("UNPINNED_NETWORK_SOURCE");
+  if (OWNER_REVIEW_FOLDERS.includes(reviewFolder(manifest)) &&
+      (!manifest.reviewBranch || OWNER_SOURCE_FILES.some(file => !names.has(file))))
+    stop("UNPINNED_OWNER_SOURCE");
   if (reviewFolder(manifest) === "GuardianPosseHub-codec-finalfix-review" &&
       !names.has("scripts/offline/mac-generated-timestamp-guard.cjs")) stop("UNPINNED_TIMESTAMP_GUARD");
 }
@@ -83,13 +128,19 @@ function stageSource({ manifest, home = process.env.HOME, host = {
     "-c", "core.autocrlf=false", "-c", "core.eol=lf", "-c", "submodule.recurse=false",
     "-c", "maintenance.auto=false", "-c", "gc.auto=0", "-c", "http.followRedirects=false",
     "-c", "protocol.file.allow=never", "-c", "protocol.ext.allow=never"];
-  const git = (args, failure, cwd = home) => execute("git", [...fixed, ...args],
-    { cwd, env, failure });
+  const git = (args, failure, cwd = home, timeout = 300000) => execute("git", [...fixed, ...args],
+    { cwd, env, failure, timeout });
   // Disable configured checkout filters while preserving existing credential helpers.
   const filterOutput = git(["config", "--name-only", "--list"], "GIT_CONFIGURATION_UNAVAILABLE");
   for (const key of new Set(filterOutput.split("\n").filter(k => /^filter\./i.test(k)))) {
     if (!/^filter\.[A-Za-z0-9_-]+\.(smudge|clean|process|required)$/i.test(key)) stop("UNSUPPORTED_GIT_FILTER_CONFIGURATION");
     fixed.push("-c", `${key}=${/\.required$/i.test(key) ? "false" : ""}`);
+  }
+  if (manifest.reviewBranch) {
+    const ref = "refs/heads/" + manifest.reviewBranch;
+    const remote = git(["ls-remote", "--exit-code", "--heads", REPOSITORY, ref],
+      "SOURCE_ACCESS_PREFLIGHT_FAILED", home, 30000).trim();
+    if (remote !== `${manifest.reviewCommit}\t${ref}`) stop("SOURCE_ACCESS_PREFLIGHT_PIN_MISMATCH");
   }
   fs.mkdirSync(destination, { mode: 0o700 }); // Exclusive; never replaces an occupied path.
   git(["init", "--quiet", "--template=", destination], "SOURCE_INIT_FAILED");
@@ -125,6 +176,7 @@ function stageSource({ manifest, home = process.env.HOME, host = {
     sourceCommit: manifest.reviewCommit, sourceTree: manifest.reviewTree,
     selectedSourceHashesVerified: manifest.files.length, stagingFolder: "$HOME/" + reviewFolder(manifest),
     sourcePlan: "PASS", sourceStagingWrites: true, dependenciesInstalled: false,
+    sourceAccessPreflight: manifest.reviewBranch ? "PASS" : "NOT_REQUESTED",
     buildPerformed: false, servicesRestarted: false, workingHubChanged: false,
     nucleusKeysAccessed: false, stateCopied: false, databaseAccessed: false,
     releaseSignaturesVerified: false, nativeRuntimeAccepted: false, productionReady: false };
@@ -132,4 +184,5 @@ function stageSource({ manifest, home = process.env.HOME, host = {
     JSON.stringify(receipt, null, 2) + "\n", { flag: "wx", mode: 0o600 });
   return receipt;
 }
-module.exports = { stageSource, validate, reviewFolder, REPOSITORY, BUILDER, INSPECTOR };
+module.exports = { stageSource, validate, reviewFolder, REPOSITORY, BUILDER, INSPECTOR,
+  NETWORK_SOURCE_FILES, NETWORK_REVIEW_FOLDERS, OWNER_REVIEW_FOLDER, OWNER_REVIEW_FOLDERS, OWNER_SOURCE_FILES };

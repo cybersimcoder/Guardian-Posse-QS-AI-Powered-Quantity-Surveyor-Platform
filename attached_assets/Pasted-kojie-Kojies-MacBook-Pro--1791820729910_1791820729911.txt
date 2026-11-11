@@ -1,0 +1,170 @@
+kojie@Kojies-MacBook-Pro ~ % >....                                                                                      
+  git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+    clone --no-checkout --depth 1 --single-branch --branch master \
+    "$REPO" "$FRESH"
+
+  git -C "$FRESH" -c core.hooksPath=/dev/null \
+    fetch --depth 1 origin "$PIN"
+
+  git -C "$FRESH" \
+    -c core.hooksPath=/dev/null \
+    -c core.fsmonitor=false \
+    -c filter.lfs.smudge= \
+    -c filter.lfs.process= \
+    -c filter.lfs.required=false \
+    checkout --detach "$PIN"
+
+  test "$(git -C "$FRESH" rev-parse HEAD)" = "$PIN"
+  cd "$FRESH"
+
+  test -f scripts/offline/production-repository/verify-source.mjs
+  test -f scripts/offline/build-isolated-mac-hub.cjs
+
+  node "$FRESH/scripts/offline/production-repository/verify-source.mjs" \
+    "$FRESH"
+
+  node "$FRESH/scripts/offline/build-isolated-mac-hub.cjs" \
+    --source "$FRESH" \
+    --expected-commit "$PIN" \
+    --plan
+)
+STOP: fresh destination already exists; it was not modified.
+
+Saving session...shell_session_save:9: shell_session_save_user_state_functions: parameter not set
+kojie@Kojies-MacBook-Pro ~ % 
+kojie@Kojies-MacBook-Pro ~ % >....                                                                                      
+  fetch --depth 1 origin "$PIN"
+
+git -C "$FRESH" \
+  -c core.hooksPath=/dev/null \
+  -c core.fsmonitor=false \
+  -c filter.lfs.smudge= \
+  -c filter.lfs.process= \
+  -c filter.lfs.required=false \
+  checkout --detach "$PIN"
+
+test "$(git -C "$FRESH" rev-parse HEAD)" = "$PIN"
+cd "$FRESH"
+
+test -f scripts/offline/production-repository/verify-source.mjs
+test -f scripts/offline/build-isolated-mac-hub.cjs
+
+node "$FRESH/scripts/offline/production-repository/verify-source.mjs" \
+  "$FRESH"
+
+node "$FRESH/scripts/offline/build-isolated-mac-hub.cjs" \
+  --source "$FRESH" \
+  --expected-commit "$PIN" \
+  --plan
+GP_FRESH_SOURCE
+then
+  printf '%s\n' "Source verification and plan completed. No build or installation was run."
+else
+  printf '%s\n' "STOP: staging or verification did not complete. Retain any new folder; do not retry over it."
+fi
+Cloning into '/Users/kojie/GuardianPosseHub-fresh-d50e363'...
+remote: Enumerating objects: 9683, done.
+remote: Counting objects: 100% (9683/9683), done.
+remote: Compressing objects: 100% (7422/7422), done.
+remote: Total 9683 (delta 2429), reused 8433 (delta 2147), pack-reused 0 (from 0)
+Receiving objects: 100% (9683/9683), 289.15 MiB | 403.00 KiB/s, done.
+Resolving deltas: 100% (2429/2429), done.
+remote: Total 0 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+From https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
+ * branch            d50e3634080f08f9f878a01c6b20318a6a6c2abb -> FETCH_HEAD
+Updating files: 100% (9861/9861), done.
+HEAD is now at d50e363 Merge pull request #24 from cybersimcoder/review/guardian-kojie-production-relay-20261012
+{
+  "schema": "gp.sovereign.source-verification.v1",
+  "status": "SOURCE_INVENTORY_VERIFIED_NOT_RELEASE_ACCEPTANCE",
+  "files": 7515,
+  "bytes": 104468650,
+  "inventorySha256": "dffac169b1f5316c16b73ee64cf369e9e750bd7ad8132a035848cd247594842e",
+  "releaseSignatureVerified": false,
+  "nativeHardwareVerified": false,
+  "productionReady": false
+}
+{
+  "status": "PLAN_ONLY",
+  "sourceCommit": "d50e3634080f08f9f878a01c6b20318a6a6c2abb",
+  "products": [
+    {
+      "dir": "ai-governance-evidence",
+      "name": "@workspace/ai-governance-evidence",
+      "basePath": "/ai-governance-evidence/",
+      "output": "artifacts/ai-governance-evidence/dist/public"
+    },
+    {
+      "dir": "atombeam-grid",
+      "name": "@workspace/atombeam-grid",
+      "basePath": "/guardianposse-grid/",
+      "output": "artifacts/atombeam-grid/dist/public"
+    },
+    {
+      "dir": "autospec",
+      "name": "@workspace/autospec",
+      "basePath": "/autospec/",
+      "output": "artifacts/autospec/dist/public"
+    },
+    {
+      "dir": "bfs-recruiter-guide-reference",
+      "name": "@workspace/bfs-recruiter-guide-reference",
+      "basePath": "/bfs-recruiter-guide-reference/",
+      "output": "artifacts/bfs-recruiter-guide-reference/dist/public"
+    },
+    {
+      "dir": "forward-plan-engine",
+      "name": "@workspace/forward-plan-engine",
+      "basePath": "/forward-plan-engine/",
+      "output": "artifacts/forward-plan-engine/dist/public"
+    },
+    {
+      "dir": "guardian-crm",
+      "name": "@workspace/guardian-crm",
+      "basePath": "/guardian-crm/",
+      "output": "artifacts/guardian-crm/dist/public"
+    },
+    {
+      "dir": "guardian-qs",
+      "name": "@workspace/guardian-qs",
+      "basePath": "/",
+      "output": "artifacts/guardian-qs/dist/public"
+    },
+    {
+      "dir": "kojie-talent-scout",
+      "name": "@workspace/kojie-talent-scout",
+      "basePath": "/talent-scout/",
+      "output": "artifacts/kojie-talent-scout/dist/public"
+    },
+    {
+      "dir": "kojie-tools",
+      "name": "@workspace/kojie-tools",
+      "basePath": "/kojie-tools/",
+      "output": "artifacts/kojie-tools/dist/public"
+    },
+    {
+      "dir": "lsoa-desktop-agent",
+      "name": "@workspace/lsoa-desktop-agent",
+      "basePath": "/lsoa-desktop-agent/",
+      "output": "artifacts/lsoa-desktop-agent/dist/public"
+    },
+    {
+      "dir": "sovereign-wl-composer",
+      "name": "@workspace/sovereign-wl-composer",
+      "basePath": "/sovereign-wl-composer/",
+      "output": "artifacts/sovereign-wl-composer/dist/public"
+    },
+    {
+      "dir": "verified-legal-ai",
+      "name": "@workspace/verified-legal-ai",
+      "basePath": "/verified-legal-ai/",
+      "output": "artifacts/verified-legal-ai/dist/public"
+    }
+  ],
+  "requiredNode": "22+",
+  "requiredPnpm": "10.26.1",
+  "writes": false,
+  "packageManagerInvoked": false,
+  "productionReady": false
+}
+Source verification and plan completed. No build or installation was run.

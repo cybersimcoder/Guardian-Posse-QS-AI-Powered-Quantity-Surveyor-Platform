@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { BOUNDARIES, PHASES } from "../../artifacts/atombeam-grid/src/pages/defenseCaseModel";
+import { BOUNDARIES, PHASES } from "../../artifacts/guardianposse-grid/src/pages/defenseCaseModel";
 import { buildDefenseStudyPlan, renderDefenseStudyCards } from "./testPlan";
 
 test("covers exactly the five existing scenarios in their current order", () => {

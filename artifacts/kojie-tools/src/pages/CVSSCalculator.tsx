@@ -92,7 +92,7 @@ export default function CVSSCalculator() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteMeta
         title="CVSS v3.1 Score Calculator — Vulnerability Severity Scoring | Kojie Tools"
-        description="Calculate CVSS v3.1 base scores with all 8 metrics: Attack Vector, Complexity, Privileges, User Interaction, Scope, and CIA impact. Generates CVSS vector string. Free, no login."
+        description="Calculate CVSS v3.1 base scores with all 8 metrics: Attack Vector, Complexity, Privileges, User Interaction, Scope, and CIA impact. Generates CVSS vector string. Part of the commercially licensed calculator bundle."
         keywords="cvss calculator, cvss 3.1 score calculator, vulnerability scoring cvss, cvss base score, cvss vector string, nist nvd cvss, cybersecurity vulnerability assessment"
       />
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-8">

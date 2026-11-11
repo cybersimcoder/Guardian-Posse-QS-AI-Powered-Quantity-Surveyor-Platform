@@ -15,11 +15,11 @@ import {
   GitMerge, Package, Radio, Swords, Navigation, Heart, Globe, Crosshair,
   Star, Pill, EyeOff, FileCheck2, Siren, Landmark, Inbox, Home, Usb,
 } from "lucide-react";
-import { useAuth } from "@/lib/authContext";
+import { useAuth, isOfflineMode } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { resolveHubUrl } from "@/lib/hubUrl";
-import { isAdminEmail } from "@workspace/admin-emails";
+import { canSeeCommandMenu } from "@/lib/command-menu-access";
 
 interface SidebarProps {
   projectId?: string;
@@ -304,7 +304,8 @@ const CALC_CATEGORIES = [
 
 export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) {
   const [location] = useLocation();
-  const { userEmail, signOut, openBillingPortal } = useAuth();
+  const auth = useAuth();
+  const { userEmail, signOut, openBillingPortal } = auth;
   const { t } = useTranslation();
   // Translate calculator-category labels by their stable `key`. The English
   // label in CALC_CATEGORIES is the fallback shown when no translation exists.
@@ -319,7 +320,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     prevLocationRef.current = location;
   }, [location, mobileOpen, onMobileClose]);
 
-  const isAdminUser = isAdminEmail(userEmail);
+  const isAdminUser = canSeeCommandMenu(auth, isOfflineMode);
 
   type NavItem = { name: string; path: string; icon: React.ElementType; external?: boolean };
   type GroupColor = "default" | "sky" | "orange" | "amber" | "emerald" | "cyan" | "teal" | "rose";
@@ -413,11 +414,11 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Emergency Management",      path: "/emergency-management",       icon: Siren },
         { name: "Financial Infrastructure",  path: "/financial-infrastructure",   icon: Landmark },
         { name: "Site Composer",             path: "/sovereign-site-composer",    icon: Layers },
-        { name: "Home Net Sovereignty",      path: "/home-network-sovereignty",     icon: Home },
-        { name: "Home Network Logs",         path: "/hn-logs",                      icon: Radio },
+        { name: "Historical Home Network Logs", path: "/hn-logs",                  icon: Radio },
         { name: "Bash Bunny Wizard",         path: "/hak5-bunny",                   icon: Usb },
         { name: "VeriGate Sovereign Bridge", path: "/verigate-sovereign-bridge",  icon: GitMerge },
         { name: "Sovereign Platform Network", path: "/sovereign-platform-network", icon: Network },
+        { name: "Network → Nucleus Data Path", path: "/network-nucleus",          icon: Network },
         { name: "AI Intelligence Router",     path: "/sovereign-ai-router",       icon: Brain },
         { name: "Codebook Sovereignty Suite", path: "/codebook-sovereignty",      icon: BookOpen },
         { name: "Codeword Encryption Suite",  path: "/codeword-encryption",       icon: Key },
@@ -453,6 +454,10 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Settings",              path: "/settings",               icon: Settings },
         { name: "Legal & Compliance",    path: "/legal",                  icon: Scale },
       ],
+    }] : isOfflineMode ? [{
+      label: "Administration access",
+      color: "default" as GroupColor,
+      items: [{ name: "Admin Panel — owner unlock", path: "/admin", icon: Lock }],
     }] : []),
   ];
 

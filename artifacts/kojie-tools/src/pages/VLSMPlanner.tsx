@@ -97,7 +97,7 @@ export default function VLSMPlanner() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteMeta
         title="VLSM Subnet Planner — Variable Length Subnet Mask Calculator | Kojie Tools"
-        description="Design a VLSM addressing scheme for any IPv4 network. Enter host requirements per subnet — get optimally-allocated subnets, address ranges, masks, and efficiency score. Free, no login."
+        description="Design a VLSM addressing scheme for any IPv4 network. Enter host requirements per subnet — get optimally-allocated subnets, address ranges, masks, and efficiency score. Part of the commercially licensed calculator bundle."
         keywords="vlsm calculator, variable length subnet mask calculator, subnet planning tool, network addressing, ipv4 subnetting, cidr calculator, network design tool, vlsm subnetting"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

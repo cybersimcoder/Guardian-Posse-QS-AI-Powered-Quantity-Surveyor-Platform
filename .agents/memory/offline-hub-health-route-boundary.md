@@ -58,3 +58,16 @@ super-admin, the supported native host, both loopback addresses, and cookie
 isolation without changing execution flags. Preserve the stronger existing
 activation/evidence gates elsewhere; do not generalize inspection authority to
 lifecycle writes or hosted email-based authority.
+
+Enabled machine-key API reads must reach their own credential gate without a
+browser identity provider becoming an additional availability dependency.
+Exempting browser decoration is not permission to make those reads public.
+
+**Why:** Operator-run Pi-to-Hub checks reached account-route denials but hit a
+cloud-auth error on a pentest-key read. An unavailable browser provider can
+prevent the actual route guard from producing its intended denial.
+
+**How to apply:** Keep any exception exact-path, method-limited, consistent
+across both decoration passes, and conditional on the router being enabled.
+Verify missing/invalid credentials are denied before storage access and preserve
+the independent command, campaign and native-installation acceptance gates.

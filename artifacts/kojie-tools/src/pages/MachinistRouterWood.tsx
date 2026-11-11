@@ -86,7 +86,7 @@ export default function MachinistRouterWood() {
     <>
       <SiteMeta
         title="CNC Router Feeds & Speeds for Wood — Chip Load Calculator | Kojie Tools"
-        description="CNC router feeds and speeds for wood, composites, and plastics. Chip load, feed rate, plunge rate, depth of cut by material and bit type. O-flute, compression, straight bits. Free woodworking CNC tool."
+        description="CNC router feeds and speeds for wood, composites, and plastics. Chip load, feed rate, plunge rate, depth of cut by material and bit type. O-flute, compression, straight bits. Licensed woodworking CNC tool."
         slug="machinist-router-wood"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

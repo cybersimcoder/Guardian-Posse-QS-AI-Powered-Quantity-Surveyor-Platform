@@ -19,6 +19,7 @@ import { spawn } from "node:child_process";
 import { pool } from "@workspace/db";
 import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
 import { makePiInstallerToken, validatePiInstallerToken } from "../services/piInstallerToken.js";
+import { relayState, isRelayTransportConnected } from "../lib/guardianPosseRelay.js";
 
 const __dirnameHub = path.dirname(fileURLToPath(import.meta.url));
 
@@ -95,12 +96,22 @@ router.get("/kojie/status", async (req: Request, res: Response) => {
     }
   }
 
-  const [nucleus, relay, spiderclaw, authentiaad] = await Promise.all([
+  const [nucleus, spiderclaw, authentiaad] = await Promise.all([
     probe(`${base}/api/nucleus/status`, "Nucleus PCM^RTOS"),
-    probe(`${base}/api/relay/status`, "GP Relay"),
     probe(`${base}/api/spiderclaw/health`, "SpiderClaw"),
     probe(`${base}/api/authentia/status`, "AuthentiAAD Bridge"),
   ]);
+  // Never self-fetch a protected route without the caller's session, or equate
+  // HTTP 200/configured credentials with a real remote check-in.
+  const relayConnected = isRelayTransportConnected();
+  const relay = {
+    label: "GP Relay", ok: relayConnected, latencyMs: 0,
+    detail: relayConnected ? "Recent authenticated GP check-in" : undefined,
+    error: relayConnected ? undefined : "No recent authenticated GP check-in — verify receiver credentials",
+    data: { registered: relayState.registered, connected: relayConnected,
+      lastCheckin: relayState.lastCheckin?.toISOString() ?? null,
+      healthBasis: "authenticated-json-checkin-within-90-seconds" },
+  };
 
   const systems = [nucleus, relay, spiderclaw, authentiaad];
   const allOk = systems.every((s) => s.ok);
@@ -2626,6 +2637,27 @@ import crypto from "node:crypto";
 import fs     from "node:fs";
 import { execSync } from "node:child_process";
 
+// Temporary containment profile. No environment variable unlocks active tools.
+// Signed dispatch and running-job revocation need separate qualification.
+function readinessCommandAllowed(command) {
+  return command === "status_check";
+}
+if (process.argv.includes("--readiness-self-test")) {
+  const denied = ["pcap_start","pcap_stop","nmap_scan","arp_harvest","l2_harvest",
+    "ping_host","port_check","wifi_scan","pineapple_scan","sharkjack_capture",
+    "bunny_run","create_engagement","ls_engagement","hak5_status","unknown"];
+  if (!readinessCommandAllowed("status_check") ||
+      denied.some(readinessCommandAllowed)) throw new Error("readiness guard failed");
+  let captureDenied = false;
+  try { await pcapSnapshot(); } catch (error) {
+    captureDenied = error?.message === "packet_capture_blocked_readiness_only";
+  }
+  if (!captureDenied) throw new Error("capture guard failed");
+  console.log(JSON.stringify({profile:"readiness-only",selfTest:"PASS",
+    activeExecution:false,automaticCapture:false,networkRequests:0}));
+  process.exit(0);
+}
+
 const GP_BASE  = process.env.GP_BASE         || "http://localhost:8080";
 const API_KEY  = process.env.PENTEST_API_KEY || "";
 const PI2_ENROLLMENT_FILE = process.env.PI2_ENROLLMENT_FILE || "/var/lib/sovereignpi-pi2/enrollment.json";
@@ -2695,12 +2727,14 @@ async function apiPost(path, body) {
     const r = await fetch(\`\${GP_BASE}/api-server\${path}\`, {
       method:"POST", headers:AUTH, body:JSON.stringify(body), signal:AbortSignal.timeout(12_000),
     });
+    if (!r.ok) return null;
     return r.json().catch(() => ({}));
   } catch { return null; }
 }
 async function apiGet(path) {
   try {
     const r = await fetch(\`\${GP_BASE}/api-server\${path}\`, { headers:AUTH, signal:AbortSignal.timeout(12_000) });
+    if (!r.ok) return null;
     return r.json().catch(() => ({}));
   } catch { return null; }
 }
@@ -2777,20 +2811,16 @@ async function l2Harvest() {
   } catch(e) { await emit("l2_harvest",{error:String(e),iface:IFACE}); return {ok:false,error:String(e)}; }
 }
 async function pcapSnapshot() {
-  fs.mkdirSync(PCAP_DIR,{recursive:true});
-  const ts=new Date().toISOString().replace(/[:.]/g,"-"), file=\`\${PCAP_DIR}/ptp-\${ts}.pcap\`;
-  try {
-    execSync(\`timeout 15 tcpdump -i \${IFACE} -w \${file} 2>/dev/null; true\`,{timeout:20_000});
-    const size=fs.existsSync(file)?fs.statSync(file).size:0;
-    const hash=size>0?crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"):"empty";
-    await emit("pcap_snapshot",{file,sizeBytes:size,sha256:hash,iface:IFACE,durationSecs:15});
-    return {ok:true,file,sizeBytes:size,sha256:hash};
-  } catch(e){ await emit("pcap_snapshot",{error:String(e),iface:IFACE}); return {ok:false,error:String(e)}; }
+  throw new Error("packet_capture_blocked_readiness_only");
 }
 
 async function executeCmd(cmd) {
   const { cmdId, command, params = {} } = cmd;
   console.log(\`[C2] \${command} (\${cmdId})\`);
+  if (!readinessCommandAllowed(command)) {
+    await postCommandResult(cmd, "error", "active_execution_blocked_readiness_only");
+    return;
+  }
   if (localStopRequested()) {
     await postCommandResult(cmd, "error", "executor_stop_latch_present");
     console.warn("[C2] local stop latch present; command not started");
@@ -2877,7 +2907,7 @@ async function executeCmd(cmd) {
         break;
       }
       case "status_check":
-        result = JSON.stringify({nodeId:NODE_ID,platform:PLATFORM,iface:IFACE,uptime:process.uptime(),hak5Devices:getHak5Devices(),currentEid,agentVersion:"1.1"},null,2);
+        result = JSON.stringify({nodeId:NODE_ID,platform:PLATFORM,iface:IFACE,uptime:process.uptime(),hak5Devices:getHak5Devices(),currentEid,agentVersion:"1.2-readiness-only",executionProfile:"readiness-only",activeExecution:false},null,2);
         break;
       default:
         result = \`Ack: '\${command}' received, no local executor — PTSC2-CR issued.\`;
@@ -2905,16 +2935,15 @@ async function checkin() {
   const data = await apiPost("/api/pentest-pi/node/checkin",{
     nodeId:NODE_ID, platform:PLATFORM,
     hostname:execSync("hostname -s 2>/dev/null||hostname",{encoding:"utf8",timeout:2000}).trim(),
-    iface:IFACE, hak5Devices:getHak5Devices(), engagementId:currentEid||undefined, agentVersion:"1.1",
+    iface:IFACE, hak5Devices:getHak5Devices(), engagementId:currentEid||undefined, agentVersion:"1.2-readiness-only",
   });
   if (data?.pendingCommands > 0) { console.log(\`[PTP] \${data.pendingCommands} pending C2 cmd(s)\`); await pollC2(); }
 }
 
-console.log(\`[PTP] Guardian Posse™ Pen Testing Pi Agent v1.1 · \${NODE_ID} · Hub: \${GP_BASE}\`);
+console.log(\`[PTP] Guardian Posse™ Pen Testing Pi Agent · READINESS ONLY · \${NODE_ID} · Hub: \${GP_BASE}\`);
 console.log(\`[PTP] C2 poll: \${C2_MS}ms · Telemetry: \${POLL_MS}ms\`);
-void checkin(); void l2Harvest();
-setInterval(()=>{ void checkHak5(); void l2Harvest(); }, POLL_MS);
-setInterval(()=>void pcapSnapshot(), 5*60_000);
+void checkin();
+setInterval(()=>{ void checkHak5(); }, POLL_MS);
 setInterval(()=>void pollC2(), C2_MS);
 setInterval(()=>void checkin(), 30_000);
 AGENT
@@ -2965,7 +2994,8 @@ fi
 rm -f "$GP_ARC_TMP"
 
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "  ✓ Pen Testing Pi ready — Node: \${NODE_ID}"
+echo "  Readiness-only Pi source installed — Node: \${NODE_ID}"
+echo "  ACTIVE PENTESTING BLOCKED — no scheduled capture or neighbor harvesting"
 echo "  1. Edit /etc/gp/pentest.env — confirm GP_BASE + PENTEST_API_KEY"
 echo "  2. sudo systemctl start gp-pentest-pi"
 echo "  3. Logs: journalctl -u gp-pentest-pi -f"
@@ -3725,7 +3755,7 @@ if [ "\$BUNDLE_OK" -eq 1 ]; then
   tar -xzf "\${INSTALL_DIR}/bundles/gp-latest.tar.gz" -C "\${INSTALL_DIR}"
   ok "Bundle extracted"
   [ -d "\${INSTALL_DIR}/web/guardian-qs" ]   && ok "Guardian QS web bundle ready"
-  [ -d "\${INSTALL_DIR}/web/atombeam-grid" ] && ok "PCM^RTOS Grid web bundle ready"
+  [ -d "\${INSTALL_DIR}/web/guardianposse-grid" ] && ok "PCM^RTOS Grid web bundle ready"
   [ -d "\${INSTALL_DIR}/api-server/dist" ]   && ok "API server dist ready"
 else
   warn "Bundle unavailable — web UI will be blank until bundle is pushed from portal"
@@ -3752,11 +3782,11 @@ ok ".env.offline written (chmod 600)"
 # ── Phase 7: nginx (port 8080, Homebrew) ──────────────────────────────────────
 step "Phase 7 — nginx (port 8080 · Homebrew servers dir)"
 WEB_ROOT="\${INSTALL_DIR}/web"
-mkdir -p "\${WEB_ROOT}/guardian-qs" "\${WEB_ROOT}/atombeam-grid"
+mkdir -p "\${WEB_ROOT}/guardian-qs" "\${WEB_ROOT}/guardianposse-grid"
 
 # ── Fallback HTML — same fix as Pi1: write a working status page so nginx
 #    never 403s even when the bundle web/ dirs are absent (they're optional).
-for WEB_DIR in "\${WEB_ROOT}/guardian-qs" "\${WEB_ROOT}/atombeam-grid"; do
+for WEB_DIR in "\${WEB_ROOT}/guardian-qs" "\${WEB_ROOT}/guardianposse-grid"; do
 cat > "\$WEB_DIR/index.html" <<'HTMLEOF'
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -3819,9 +3849,9 @@ server {
     index index.html;
     try_files \\$uri \\$uri/ /guardian-qs/index.html;
   }
-  location /atombeam-grid/ {
+  location /guardianposse-grid/ {
     index index.html;
-    try_files \\$uri \\$uri/ /atombeam-grid/index.html;
+    try_files \\$uri \\$uri/ /guardianposse-grid/index.html;
   }
   location /api/ {
     proxy_pass http://127.0.0.1:\${GP_PORT}/api/;
@@ -6670,14 +6700,14 @@ fi
 # ---- phase 8: nginx ---------------------------------------------------------
 step "Phase 8 -- nginx (port 80)"
 WEB_ROOT="/var/www/guardian-posse"
-mkdir -p "\$WEB_ROOT/guardian-qs" "\$WEB_ROOT/atombeam-grid"
+mkdir -p "\$WEB_ROOT/guardian-qs" "\$WEB_ROOT/guardianposse-grid"
 
 # ── Fallback HTML — written FIRST so nginx always has something to serve.
 #    Root cause of 403: bundle web/ dirs are OPTIONAL (only in bundle when Vite
 #    builds exist on the build host). If absent, WEB_ROOT is empty; nginx sees a
 #    directory with no index.html → 403. Fix: write a status page now; the bundle
 #    copy below overwrites it with the real React app when available.
-for WEB_DIR in "\$WEB_ROOT/guardian-qs" "\$WEB_ROOT/atombeam-grid"; do
+for WEB_DIR in "\$WEB_ROOT/guardian-qs" "\$WEB_ROOT/guardianposse-grid"; do
 cat > "\$WEB_DIR/index.html" <<'HTMLEOF'
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -6724,7 +6754,7 @@ ok "Fallback index.html written (nginx will show this until bundle is live)"
 
 # ── Copy real app from bundle (overwrites fallback when bundle was extracted) ──
 [ -d "\$INSTALL_DIR/web/guardian-qs" ]   && cp -r "\$INSTALL_DIR/web/guardian-qs"   "\$WEB_ROOT/" && ok "Guardian QS copied"
-[ -d "\$INSTALL_DIR/web/atombeam-grid" ] && cp -r "\$INSTALL_DIR/web/atombeam-grid" "\$WEB_ROOT/" && ok "PCM^RTOS Grid copied"
+[ -d "\$INSTALL_DIR/web/guardianposse-grid" ] && cp -r "\$INSTALL_DIR/web/guardianposse-grid" "\$WEB_ROOT/" && ok "PCM^RTOS Grid copied"
 chown -R www-data:www-data "\$WEB_ROOT" 2>/dev/null || true
 chmod -R 755 "\$WEB_ROOT"
 PI1_IP="\$(hostname -I | awk '{print \$1}')"
@@ -6744,9 +6774,9 @@ server {
     index index.html;
     try_files \\$uri \\$uri/ /guardian-qs/index.html;
   }
-  location /atombeam-grid/ {
+  location /guardianposse-grid/ {
     index index.html;
-    try_files \\$uri \\$uri/ /atombeam-grid/index.html;
+    try_files \\$uri \\$uri/ /guardianposse-grid/index.html;
   }
   location /api-server/ {
     proxy_pass http://127.0.0.1:\$GP_PORT/;
@@ -7401,7 +7431,7 @@ echo ""
 //   api-server/package.json           ← for `npm install --omit=dev` on Pi
 //   api-server/src/data/training-packs/  ← runtime JSONL files
 //   web/guardian-qs/                  ← Vite static build (included if built)
-//   web/atombeam-grid/                ← Vite static build (included if built)
+//   web/guardianposse-grid/                ← Vite static build (included if built)
 
 // NOTE: CWD differs between dev and prod:
 //   dev  — pnpm --filter sets CWD to the package dir (artifacts/api-server/);
@@ -7536,10 +7566,11 @@ function _buildPiBundle(): Promise<string> {
       // copied as a directory: the launcher verifies every file using the
       // MANIFEST.sha256 written below before it starts either node role.
       { src: "scripts/spiderclaw-pi",                        dest: "standalone/scripts" },
+      { src: "artifacts/api-server/dist/pi1-governance",       dest: "api-server/dist/pi1-governance" },
       // The Pi1 governance view must not silently disappear when a frontend
       // was not built. Stage the actual static root, not the dist wrapper.
       { src: "artifacts/guardian-qs/dist/public",            dest: "web/guardian-qs" },
-      { src: "artifacts/atombeam-grid/dist/public",           dest: "web/atombeam-grid" },
+      { src: "artifacts/guardianposse-grid/dist/public",           dest: "web/guardianposse-grid" },
     ];
     const optional = [
       // GPOSI-CR · GP-#1965 — GP OS full installer bundled so Pi can bootstrap without internet
@@ -7661,12 +7692,12 @@ function _buildPiBundle(): Promise<string> {
 
 function _piWebBuildFresh(): boolean {
   try {
-    for (const app of ["guardian-qs", "atombeam-grid"]) {
+    for (const app of ["guardian-qs", "guardianposse-grid"]) {
       const root = path.join(_WORKSPACE_ROOT, "artifacts", app);
       const built = fs.statSync(path.join(root, "dist/public/index.html")).mtimeMs;
-      if (built < fs.statSync(path.join(root, "src/pages", app === "atombeam-grid" ? "Pi1GovernancePanel.tsx" : "hub.tsx")).mtimeMs) return false;
+      if (built < fs.statSync(path.join(root, "src/pages", app === "guardianposse-grid" ? "Pi1GovernancePanel.tsx" : "hub.tsx")).mtimeMs) return false;
     }
-    const gridAssets = path.join(_WORKSPACE_ROOT, "artifacts/atombeam-grid/dist/public/assets");
+    const gridAssets = path.join(_WORKSPACE_ROOT, "artifacts/guardianposse-grid/dist/public/assets");
     return fs.readdirSync(gridAssets).some(file =>
       file.endsWith(".js") && fs.readFileSync(path.join(gridAssets, file), "utf8").includes("Sovereign Pi telemetry evidence trail"));
   } catch {
@@ -7688,9 +7719,10 @@ function _getPiBundle(): Promise<string> {
       const distIdx = path.join(_WORKSPACE_ROOT, "artifacts/api-server/dist/index.mjs");
       try {
         const { mtimeMs: distMtime } = fs.statSync(distIdx);
-        const gridMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/atombeam-grid/dist/public/index.html")).mtimeMs;
+        const gridMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/guardianposse-grid/dist/public/index.html")).mtimeMs;
         const qsMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/guardian-qs/dist/public/index.html")).mtimeMs;
-        if (_piWebBuildFresh() && cacheMtime >= Math.max(distMtime, gridMtime, qsMtime)) {
+        const governanceMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/api-server/dist/pi1-governance/verigate.mjs")).mtimeMs;
+        if (_piWebBuildFresh() && cacheMtime >= Math.max(distMtime, gridMtime, qsMtime, governanceMtime)) {
           return Promise.resolve(_PI_BUNDLE_CACHE); // fresh — serve immediately
         }
         const staleSecs = Math.round((distMtime - cacheMtime) / 1000);

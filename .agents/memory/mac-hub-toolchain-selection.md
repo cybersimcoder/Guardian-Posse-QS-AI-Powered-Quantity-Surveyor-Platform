@@ -3,6 +3,21 @@ name: Mac Hub toolchain selection
 description: Keep the Mac Hub shell and login service on the same compatible Node and pnpm versions.
 ---
 
+## Scoped installation automation
+
+Fresh/approved Mac installation may provision missing Homebrew, Apple build
+tools and a scoped compatible Node/pnpm pair, reusing compatible installations
+without global relinks or shell-profile changes. Repair and source-only staging
+remain non-provisioning. Strict-offline use needs connected preparation on the
+same target; missing prerequisites cannot authorize network fallback.
+
+**Why:** The user explicitly requested dependency automation rather than manual
+stop messages, while preserving the already working Mac and its retained state.
+
+**How to apply:** Keep native approvals explicit, carry the selected pair into
+the service environment, and maintain the numbered online/offline SOP with the
+scripts. Provisioning success never establishes native qualification.
+
 When a Mac has multiple Node installations or pnpm managed separately from Node,
 verify the exact Node/pnpm pair used by both the installer and its LaunchAgent.
 Do not assume that prepending Homebrew's default bin directory preserves the
@@ -17,6 +32,18 @@ PATH would have selected the broken pair again after login.
 **How to apply:** Check versions under the service's effective PATH before
 installing or declaring readiness. Prefer scoped version selection over
 changing the user's global Homebrew links.
+
+For source-only staging, select an already installed native Node 22+ by its
+verified absolute executable path. Do not relink Homebrew or change the Hub's
+service toolchain merely to satisfy the staging helper's minimum.
+
+**Why:** The operator's Terminal resolved Node 20 even though native Node 22 was
+already installed outside PATH. Repeated bare-Node staging attempts therefore
+stopped at the host gate before any source writes.
+
+**How to apply:** Check the executable's reported version and architecture,
+then use that path for the staging invocation only. Meeting the script minimum
+does not qualify a native build, pnpm pair, or running service.
 
 The user's interactive Mac shell has also lacked `/usr/bin` and `/bin` in its
 effective PATH, making even `grep`, `head`, `cut`, `tr`, and `curl` unavailable by

@@ -20,13 +20,16 @@ import { Router, type Request, type Response } from "express";
 import * as crypto from "node:crypto";
 import { embeddedCodec, nc2Encode, nc2Decode, nc2DecodeStrict } from "../lib/embeddedCodec.js";
 import { encodeFull, decodeFull, type CodebookEntry } from "@guardian-posse/nucleus-sdk";
-import { optionalAuth, requireAuth, requireSuperAdmin, requirePlatformSuperAdmin } from "../middleware/security.js";
-import { requireCodebookStatusAccess, requireNucleusCodecAccess, isNativeGovernanceReadHost } from "../middleware/offlineNucleusAuth.js";
+import { optionalAuth, requireAuth, requireSuperAdmin } from "../middleware/security.js";
+import { requireCodebookStatusAccess, requireNucleusCodecAccess, requireNativeNucleusCaptureAccess } from "../middleware/offlineNucleusAuth.js";
 import { pcm4CodebookRegistry } from "../services/pcm4CodebookRegistry.js";
 import { pcm4CodebookAcceptanceRegistry } from "../services/pcm4CodebookAcceptance.js";
 import { isNativeNucleusDestination } from "../lib/nativeNucleusDestination.js";
 import failureReportsRouter from "./nucleus-failure-reports.js";
 import { reportNucleusFailure } from "../services/nucleusFailureReports.js";
+import { observeBandwidth, readBandwidth } from "../services/nucleusBandwidthMeasurements.js";
+import { catalogRuntimeReadiness } from "../services/catalogRuntimeReadiness.js";
+import { GetCatalogRuntimeReadinessResponse } from "@workspace/api-zod";
 
 // ── Module-level Nucleus Full codec cache ─────────────────────────────────────
 // Built once per process; shared across all encode/decode calls in embedded mode.
@@ -57,6 +60,13 @@ const ENCODER_URL       = (process.env.NUCLEUS_ENCODER_URL ?? "http://localhost:
 const DECODER_URL       = (process.env.NUCLEUS_DECODER_URL ?? "http://localhost:7341").replace(/\/$/, "");
 const PROXY_TIMEOUT_MS  = 10_000;
 const HEALTH_TIMEOUT_MS = 3_000;
+
+router.get("/nucleus/bandwidth-measurement", requireNucleusCodecAccess, (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const snapshot = readBandwidth(req);
+  if (!snapshot) { res.status(401).json({ error: "owner_session_required" }); return; }
+  res.json(snapshot);
+});
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -115,10 +125,7 @@ router.post("/nucleus/encode",
   reportNucleusFailure,
   (req, res, next) => {
     if (req.body?.source !== "native-host-telemetry") { next(); return; }
-    if (!isNativeGovernanceReadHost(process.platform, process.arch, req.socket.remoteAddress, req.ip)) {
-      res.status(409).json({ ok: false, error: "native_mac_loopback_required" }); return;
-    }
-    requirePlatformSuperAdmin(req, res, next);
+    requireNativeNucleusCaptureAccess(req, res, next);
   },
   (req, res, next) => {
     if (req.body?.source === "native-host-telemetry" &&
@@ -192,7 +199,9 @@ router.post("/nucleus/encode",
   }
 
   // External VPS proxy
+  const observationStart = performance.now();
   const { status, data } = await proxyPost(`${ENCODER_URL}/encode`, body);
+  observeBandwidth(req, status === 200 ? data : null, performance.now() - observationStart);
   if (status !== 200) {
     console.warn(`[nucleus-proxy] encode reqId=${reqId} → encoder returned ${status}`);
   }
@@ -350,6 +359,15 @@ router.get("/nucleus/status", optionalAuth, async (req: Request, res: Response) 
 
 // Codebook status includes governance state and signer fingerprints; it is an
 // operator-only endpoint rather than a public health probe.
+router.get("/nucleus/catalog-readiness", requireCodebookStatusAccess, async (req: Request, res: Response) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const identity = req as Request & { verifiedEmail?: string; platformEmail?: string; platformUserId?: string };
+  const source = identity.platformUserId ? "platform" : "clerk";
+  const email = (source === "platform" ? identity.platformEmail : identity.verifiedEmail)?.trim().toLowerCase();
+  if (!email) { res.status(401).json({ error: "verified_owner_required" }); return; }
+  res.json(GetCatalogRuntimeReadinessResponse.parse(await catalogRuntimeReadiness(email, source, identity.platformUserId)));
+});
+
 router.get("/nucleus/codebooks/status", requireCodebookStatusAccess, async (_req: Request, res: Response) => {
   try {
     res.json({
@@ -429,7 +447,6 @@ router.post("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/revoke", requi
       : req.params.acceptanceDigest;
     const reason = typeof req.body?.reason === "string" ? req.body.reason : "";
     const record = await pcm4CodebookAcceptanceRegistry.revoke(digest ?? "", actor, reason);
-    await pcm4CodebookRegistry.suspendProduction(record.artifactDigest, actor);
     res.json({ ok: true, record });
   } catch (error) {
     res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
@@ -440,19 +457,7 @@ router.post("/nucleus/codebooks/:digest/promote", requireAuth, requireSuperAdmin
   try {
     const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
     const digest = Array.isArray(req.params.digest) ? req.params.digest[0] : req.params.digest;
-    const acceptance = await pcm4CodebookAcceptanceRegistry.status(digest ?? "");
-    const qualifying = acceptance.records.filter(record =>
-      record.passed
-      && Boolean(record.attestedAt)
-      && !record.revokedAt
-      && record.attestationSignerFingerprint === acceptance.trustedReviewerFingerprint,
-    );
-    if (!acceptance.promotionEligible || qualifying.length === 0) {
-      throw new Error("Production promotion requires current independently attested byte-exact acceptance");
-    }
-    if (qualifying.some(record => record.attestedBy === actor)) {
-      throw new Error("Production promoter must be distinct from the acceptance reviewer");
-    }
+    // The service revalidates acceptance and promotion under one shared DB lock.
     const record = await pcm4CodebookRegistry.promote(digest ?? "", actor);
     res.json({ ok: true, record: { ...record, artifact: undefined, signature: undefined } });
   } catch (error) {

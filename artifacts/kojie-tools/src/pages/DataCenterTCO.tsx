@@ -161,7 +161,7 @@ export default function DataCenterTCO() {
             <span>DATA CENTER</span><span className="opacity-40">/</span><span>ECONOMICS</span>
           </nav>
           <p className="text-xs font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
-            <DollarSign className="w-3 h-3" /> FREE TOOL · NO LOGIN REQUIRED
+            <DollarSign className="w-3 h-3" /> LICENSED CALCULATOR BUNDLE
           </p>
           <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground leading-tight">
             Data Center<br />

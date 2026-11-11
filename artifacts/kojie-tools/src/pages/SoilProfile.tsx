@@ -99,7 +99,7 @@ export default function SoilProfile() {
     <>
       <SiteMeta
         title="Soil Profile & Site Classification — ASCE 7 Site Class A–F · Kojie Tools"
-        description="Free soil profile and ASCE 7 Site Class lookup. Classifies the site (A–F) from average shear-wave velocity (Vs30), SPT N-value, or undrained shear strength for use in seismic design ground-motion adjustment factors Fa and Fv."
+        description="Licensed soil profile and ASCE 7 Site Class lookup. Classifies the site (A–F) from average shear-wave velocity (Vs30), SPT N-value, or undrained shear strength for use in seismic design ground-motion adjustment factors Fa and Fv."
         keywords="ASCE 7 site class, soil profile classification, Vs30 calculator, SPT site class, seismic site coefficient Fa Fv, geotechnical site classification"
         path="/soil-profile"
         jsonLd={{
@@ -118,7 +118,7 @@ export default function SoilProfile() {
         {/* Header */}
         <div className="space-y-2">
           <p className="text-[13px] font-mono text-primary tracking-widest uppercase flex items-center gap-2">
-            <Mountain className="w-3 h-3" /> Free Tool · No Login Required · Live USDA NRCS Data
+            <Mountain className="w-3 h-3" /> Licensed Calculator Bundle · Live USDA NRCS Data
           </p>
           <h1 className="text-3xl font-display font-bold tracking-tight" style={{ fontVariant: "small-caps" }}>
             Soil Profile — SSURGO

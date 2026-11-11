@@ -6,12 +6,14 @@ import {
 import { ownerKey } from "@/lib/recruiting-forward-plan";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CandidateCareerWorkspace } from "@/components/CandidateCareerWorkspace";
+import { ResumeIntake } from "@/components/ResumeIntake";
 import { StageBadge } from "@/components/ScoutPipelineTags";
 import { Link } from "wouter";
+import { VaultResumeEditor } from "@/components/VaultResumeEditor";
 import { ApplicationResumeLink } from "@/components/ApplicationResumeLink";
 import {
   searchVault, getVaultResume, matchVaultResumeJobs,
-  type VaultResult, type VaultRecord, type VaultSource, type CandidateJobMatch, type VaultJobMatchResponse,
+  type VaultResult, type VaultResumeMetadata, type VaultResumeDeletion, type VaultRecord, type VaultSource, type CandidateJobMatch, type VaultJobMatchResponse,
 } from "@/lib/api";
 
 type PipeFact = { id: number; stage: string; jobTitle: string | null; lastActivityAt: string };
@@ -94,8 +96,13 @@ function ResumeVault() {
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<VaultResult | null>(null);
   const [stage, setStage] = useState("all");
-  const stages = Array.from(new Set(results.filter((r) => !isPersonalResume(r)).flatMap((r) => pipelineOf(r).map((p) => p.stage)))).sort();
-  const shown = filterByStage(results, stage);
+  const [cleanupNotice, setCleanupNotice] = useState<string | null>(null);
+  const owner = ownerKey();
+  const ownerRef = useRef(owner);
+  const sameOwner = ownerRef.current === owner;
+  const displayResults = sameOwner ? results : [];
+  const stages = Array.from(new Set(displayResults.filter((r) => !isPersonalResume(r)).flatMap((r) => pipelineOf(r).map((p) => p.stage)))).sort();
+  const shown = filterByStage(displayResults, stage);
 
   // Debounce the query so we don't fire a request per keystroke.
   useEffect(() => {
@@ -104,8 +111,6 @@ function ResumeVault() {
   }, [query]);
 
   // Account namespace: results/selection are cleared when the signed-in owner changes.
-  const owner = ownerKey();
-  const ownerRef = useRef(owner);
   const [tick, setTick] = useState(0);
   const [stale, setStale] = useState(false);
   useEffect(() => {
@@ -116,7 +121,7 @@ function ResumeVault() {
     if (ownerRef.current === owner) return;
     ownerRef.current = owner;
     reqSeq.current++;
-    setResults([]); setTotal(0); setSelected(null); setStage("all"); setError(null); setStale(false); setLoading(true);
+    setResults([]); setTotal(0); setSelected(null); setStage("all"); setCleanupNotice(null); setError(null); setStale(false); setLoading(true);
   }, [owner]);
 
   // Guard against out-of-order responses (query, account, or poll): only the newest request wins.
@@ -154,12 +159,15 @@ function ResumeVault() {
         </div>
         <div>
           <h1 className="text-2xl font-semibold text-foreground">Resume Vault</h1>
+          <Link href="/app/employees" className="text-xs text-primary hover:underline" data-testid="link-staffed-employees">Staffed Employees: people already deployed to clients</Link>
           <p className="text-sm text-muted-foreground">
             Search every resume on file — candidate uploads, your primary resume, and
             job-board applications — by name, email, phone, skill, filename, or any text.
           </p>
         </div>
       </div>
+
+      <ResumeIntake />
 
       <div className="relative my-5">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -204,13 +212,20 @@ function ResumeVault() {
 
       <div className="flex items-center justify-between mb-3 text-xs text-muted-foreground">
         <span>
-          {loading ? "Searching…" : `${total} ${total === 1 ? "resume" : "resumes"}`}
+          {loading || !sameOwner ? "Searching…" : `${total} ${total === 1 ? "resume" : "resumes"}`}
           {!loading && debounced ? ` matching ${skillsOnly ? "skill “" : "“"}${debounced}”` : !loading ? " on file (most recent first)" : ""}
         </span>
         {loading && <Loader2 className="w-4 h-4 animate-spin" />}
       </div>
 
-      {error && (
+      {sameOwner && cleanupNotice && (
+        <div role="status" data-testid="notice-vault-cleanup" className="p-4 rounded-lg border border-amber-500/40 bg-amber-500/10 text-sm text-amber-300 mb-4 flex justify-between gap-3">
+          <span>{cleanupNotice}</span>
+          <button data-testid="button-dismiss-cleanup" onClick={() => setCleanupNotice(null)} title="Dismiss"><X className="w-4 h-4" /></button>
+        </div>
+      )}
+
+      {sameOwner && error && (
         <div role="alert" className="p-4 rounded-lg border border-destructive/40 bg-destructive/10 text-sm text-destructive mb-4">
           <strong>Vault search failed.</strong> {error}
           {stale && <span data-testid="text-stale"> Showing the last results loaded; they may be out of date. Retrying every 30 seconds.</span>}
@@ -232,10 +247,27 @@ function ResumeVault() {
         ))}
       </div>
 
-      {selected && (
+      {sameOwner && selected && (
         <DetailDrawer
           result={selected}
           onClose={() => setSelected(null)}
+          onSaved={(metadata) => {
+            if (ownerRef.current !== owner) return;
+            reqSeq.current++;
+            const key = selected.key;
+            setResults((rs) => rs.map((r) => r.key === key ? { ...r, filename: metadata.filename } : r));
+            setSelected((r) => r?.key === key ? { ...r, filename: metadata.filename } : r);
+            setTick((t) => t + 1);
+          }}
+          onDeleted={(r) => {
+            if (ownerRef.current !== owner) return;
+            if (r.fileCleanupPending) setCleanupNotice("Some original-file cleanup remains pending in your Vault. Refresh the Vault to retry; candidate and application history is unaffected.");
+            const k = `${selected.source}:${selected.id}`;
+            setResults((rs) => rs.filter((x) => `${x.source}:${x.id}` !== k));
+            setTotal((n) => Math.max(0, n - 1));
+            setSelected(null);
+            setTick((t) => t + 1);
+          }}
         />
       )}
     </div>
@@ -253,10 +285,10 @@ function ResultRow({ r, skillsOnly, onOpen }: { r: VaultResult; skillsOnly: bool
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-medium text-foreground truncate">
-              {r.candidateName || r.filename || "Untitled resume"}
+              {r.filename || r.candidateName || "Untitled resume"}
             </span>
             <span className={`text-[10px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded border ${meta.cls}`}>
-              {meta.label}
+              {r.source === "scout" && r.scoutId === null ? "Recruiter upload" : meta.label}
             </span>
             {skillsOnly && (
               <span className="text-[10px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded border bg-violet-500/15 text-violet-300 border-violet-500/30">
@@ -270,6 +302,7 @@ function ResultRow({ r, skillsOnly, onOpen }: { r: VaultResult; skillsOnly: bool
             )}
           </div>
           <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+            {r.candidateName && <span className="inline-flex items-center gap-1"><User className="w-3 h-3" />Candidate: {r.candidateName}</span>}
             <span className="inline-flex items-center gap-1 truncate"><Briefcase className="w-3 h-3" />{r.context}</span>
             {r.email && <span className="inline-flex items-center gap-1 truncate"><Mail className="w-3 h-3" />{r.email}</span>}
             {r.phone && <span className="inline-flex items-center gap-1 truncate"><Phone className="w-3 h-3" />{r.phone}</span>}
@@ -295,7 +328,7 @@ function ResultRow({ r, skillsOnly, onOpen }: { r: VaultResult; skillsOnly: bool
   );
 }
 
-function DetailDrawer({ result, onClose }: { result: VaultResult; onClose: () => void }) {
+function DetailDrawer({ result, onClose, onSaved, onDeleted }: { result: VaultResult; onClose: () => void; onSaved: (metadata: VaultResumeMetadata) => void; onDeleted: (r: VaultResumeDeletion) => void }) {
   const [revision, setRevision] = useState(0);
   const [record, setRecord] = useState<VaultRecord | null>(null);
   const [loading, setLoading] = useState(true);
@@ -339,7 +372,7 @@ function DetailDrawer({ result, onClose }: { result: VaultResult; onClose: () =>
   const meta = SOURCE_META[result.source];
 
   const header = useMemo(
-    () => parsed?.fullName || record?.candidateName || result.candidateName || record?.filename || result.filename,
+    () => record?.filename || result.filename || parsed?.fullName || record?.candidateName || result.candidateName,
     [parsed, record, result],
   );
 
@@ -350,14 +383,14 @@ function DetailDrawer({ result, onClose }: { result: VaultResult; onClose: () =>
         <div className="sticky top-0 z-10 bg-card/95 backdrop-blur border-b border-border p-5 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className={`text-[10px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded border ${meta.cls}`}>{meta.label}</span>
+              <span className={`text-[10px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded border ${meta.cls}`}>{result.source === "scout" && result.scoutId === null ? "Recruiter upload" : meta.label}</span>
               <span className="text-xs text-muted-foreground truncate">{result.context}</span>
             </div>
             <h2 className="mt-1 text-lg font-semibold text-foreground truncate flex items-center gap-2">
               <User className="w-4 h-4 text-teal-400 shrink-0" />{header}
             </h2>
           </div>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground shrink-0" title="Close">
+          <button aria-label="Close resume details" onClick={onClose} className="text-muted-foreground hover:text-foreground shrink-0" title="Close">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -410,6 +443,18 @@ function DetailDrawer({ result, onClose }: { result: VaultResult; onClose: () =>
                   </a>
                 )}
               </div>
+
+              <Section title="Vault document">
+                <VaultResumeEditor
+                  key={`${result.source}:${result.id}`}
+                  source={result.source}
+                  id={result.id}
+                  filename={record.filename}
+                  notes={record.vaultNotes ?? ""}
+                  onSaved={(m) => { setRecord((r) => (r ? { ...r, filename: m.filename, vaultNotes: m.notes } : r)); onSaved(m); }}
+                  onDeleted={onDeleted}
+                />
+              </Section>
 
               <Section title="Open jobs matching this resume">
                 <p className="text-xs text-muted-foreground mb-3">

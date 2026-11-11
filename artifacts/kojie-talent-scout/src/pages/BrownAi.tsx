@@ -300,7 +300,7 @@ export default function BrownAi() {
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/6 text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-400">
                 <Zap className="w-3 h-3" /> Guardian Posse™ Invention · Federal Deployment
               </div>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-yellow-500/25 bg-yellow-500/5 text-[10px] font-mono uppercase tracking-[0.2em] text-yellow-500/80">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-yellow-500/25 bg-yellow-500/5 text-[10px] font-mono uppercase tracking-[0.2em] text-yellow-300/80">
                 600 Patent-Pending Inventions · PCM Receipt Chain
               </div>
             </div>

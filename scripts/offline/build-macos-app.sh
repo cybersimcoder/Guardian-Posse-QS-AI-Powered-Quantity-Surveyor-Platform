@@ -197,7 +197,16 @@ for source in \
   scripts/offline/install-mac-hub.sh \
   scripts/offline/configure-mac-hub-power.cjs \
   scripts/offline/lib/mac-hub-power-profile.sh \
+  scripts/offline/lib/hub-platform-sources.sh \
   scripts/offline/start.sh \
+  scripts/offline/mac-owner-access.mjs \
+  artifacts/api-server/src/lib/macOwnerProtocol.cjs \
+  artifacts/api-server/src/lib/macOwnerAccess.ts \
+  artifacts/api-server/src/routes/mac-owner-auth.ts \
+  artifacts/guardian-qs/scripts/build-production.mjs \
+  lib/api-client-react/src/local-operator.ts \
+  lib/api-client-react/src/local-operator-gate.ts \
+  scripts/offline/collect-hub-pi1-operations.mjs \
   scripts/offline/provision-nucleus-credentials.mjs \
   scripts/offline/check-mac-nucleus-identities.mjs \
   lib/nucleus-sdk/src/privateKeyStorage.ts \

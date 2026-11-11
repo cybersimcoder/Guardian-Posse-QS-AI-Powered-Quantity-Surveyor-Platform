@@ -27,8 +27,8 @@ export const card = "#0e2339";
 export const border = "rgba(255,255,255,0.18)";
 // Text contrast bumped: muted 0.55 → 0.72 → 0.78 for readable secondary
 // copy against the lifted card surface; body stays at 0.97.
-export const muted = "rgba(255,255,255,0.78)";
-export const text = "rgba(255,255,255,0.97)";
+export const muted = "rgba(255,255,255,0.98)";
+export const text = "rgba(255,255,255,1)";
 
 // Bridge payload sent from public Jobs (Job Board) → auth-gated Lead Finder.
 // Because the two pages now live behind different auth walls, we hand off

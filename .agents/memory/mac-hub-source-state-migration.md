@@ -3,8 +3,52 @@ name: Mac Hub source and state migration
 description: Upgrade source identity separately from preserved local operational custody.
 ---
 
+Mac field command blocks must include fresh-source staging before verification,
+and resolve every Node entry script from the verified fresh checkout. A
+`--source` argument does not change how Node resolves a relative entry script.
+
+**Why:** Instructions that assumed staging had already occurred were run from
+the older working Hub; Node failed before it could parse the fresh-source
+argument. Repairing that by copying individual scripts would mix source versions.
+
+**How to apply:** Use exclusive destination creation, an immutable source pin,
+and a verified working directory or absolute entry-script paths. Stop on an
+occupied destination. Never patch the protected live Hub to satisfy these checks.
+
+Keep field command shell options inside a separate Bash process, with its
+nonzero result handled by an outer conditional rather than exiting interactive zsh.
+
+**Why:** A Mac terminal session-save hook reported an unset-variable failure
+after an occupied-destination stop. The separately handled Bash block completed
+source verification without repeating that shell-session failure.
+
+**How to apply:** Do not set `-e` or `-u` globally in the operator's interactive
+shell. Preserve shell configuration and handle expected safety stops explicitly.
+
 Mac Hub updates must preserve “all of our products working like they do now,”
 not just demonstrate the core command-center build.
+
+The operator wants a fresh Mac installation from the current reviewed baseline,
+not continued repair of an increasingly stale installed Hub.
+
+The intended operator flow is cloning a runnable reviewed `main` into a new Home
+folder, then using the normal install/start entry points, not requiring a second
+Mac-specific command.
+
+**Why:** The operator explicitly clarified that they have only used the normal
+installer and want the full Mac Hub through that same entry point.
+
+**How to apply:** Make fresh-Mac defaults explicit while retaining existing repair
+and configured-install behavior. A staged review branch is not a runnable main
+branch or authorization to merge it. Do not infer freshness from missing telemetry.
+
+**Why:** The operator explicitly raised the gap between the working installation
+and the accumulated repository improvements and requested a fresh installation.
+
+**How to apply:** Reconcile the live production source before staging into an
+unoccupied approved destination. Keep source preparation, native qualification,
+state migration and service cutover separate; preserve the existing installation
+as the recovery path until target-specific acceptance.
 
 **Why:** The operator explicitly requested the latest local source with
 continuity of the existing product set, rather than a replacement that loses
@@ -61,6 +105,44 @@ files or history are authoritative without exact-source comparison.
 
 A workspace asset link is not evidence that an evaluation bundle was
 downloaded onto the physical Mac, even when the asset is present in Replit.
+
+Grid-only availability repairs must preserve the installed API connection and
+identity policy, not infer them from default ports or the current cloud build.
+An absent native build marker is a reason to inspect retained configuration or
+stop, not to reinstall or restart the shared Hub.
+Older minified Vite bundles can also omit searchable environment dictionaries.
+Missing compiled `VITE_*` fields do not establish missing Clerk keys or missing
+runtime configuration, and a repair must not require newer metadata formats.
+First establish the listening process's working directory and whether it serves
+development sources or built assets. An operator-supplied checkout path alone
+does not establish the active runtime or its output layout.
+
+A launchd plist's working directory is supervisor configuration, not evidence
+that the API listener executes from that checkout. Terminal working directory
+also has no bearing on which process answers a localhost HTTP probe.
+
+**Why:** A Mac reported healthy dashboard/API responses and a configured older
+Hub supervisor while the operator reported starting the API from fresh source.
+Those observations cannot establish one active source identity without listener
+and parent-process inspection.
+
+**How to apply:** Preserve responding services, inspect listener working
+directories and bounded parent chains without printing arguments or secrets,
+and account for an nginx gateway before selecting a startup or repair target.
+
+**Why:** The operator's working Hub can coexist with an older, blank Grid UI
+whose build marker does not record its connection settings. A supplied source
+folder can also lack the assumed compiled-output directory; do not create that
+directory as a substitute for identifying the listener. Older compiled UI
+artifacts also lacked the searched environment dictionaries despite retaining
+a separately configured API connection.
+
+**How to apply:** Bind source edits to observed file hashes, keep source/UI
+backups, stage a replacement before switching it in, and keep physical-host
+acceptance separate from a successful workspace build or checksum check.
+Where older metadata is unavailable, combine explicitly selected client identity
+mode with observed non-secret configuration and a bounded read-only local API
+contract check. Never infer device authority from UI availability or API health.
 
 **Why:** Repeated Mac checks can silently execute an older local source copy
 when a newer workspace bundle has not actually reached the host. Assuming a
@@ -155,6 +237,18 @@ Newer dump output is also not guaranteed to restore into an older-major server.
 discovery is read-only; installation, relinking, backup and restore need their
 own scoped approval and independent recovery evidence.
 
+Homebrew package-revision suffixes are not PostgreSQL server/client versions.
+Resolve the existing bound SQL client's real installation, then qualify its
+sibling dump/restore tools by executable metadata and their actual versions.
+
+**Why:** Knowing the server version does not establish which Cellar packaging
+revision is installed. Guessing a revision can stop a safe native check before
+it reaches meaningful database or storage validation.
+
+**How to apply:** Preserve strict version, ownership, path and database-binding
+checks without inventing an installation path or silently installing, relinking
+or substituting another toolchain.
+
 Startup FileVault status is not blanket custody approval for a database export.
 Verify the actual backup and PostgreSQL data volumes, private access and
 operator-declared exclusions from cloud sync or automatic external backups.
@@ -180,6 +274,22 @@ later review and restoration to their exact bytes, and keep recovery unaccepted
 until an actual isolated restore is verified. Preserve partial files on failure.
 Do not upload schema contents or treat checksums, listings, filesystem encryption
 or operator-declared sync exclusions as signed recovery or enforcement evidence.
+
+A diagnostic's `backupCreated: false` describes that invocation, not the absence
+of earlier retained backups. Check existing source-bound receipts before
+proposing another database export.
+
+**Why:** Earlier successful native backup evidence can survive later source and
+runtime requalification. Repeating an export unnecessarily creates additional
+sensitive copies without establishing restore acceptance.
+
+**How to apply:** Inventory receipt metadata privately, then verify retained
+artifact bytes and freshness separately. A matching receipt alone does not prove
+integrity, current sync exclusions or recoverability.
+Equal file sizes or shared source fingerprints do not establish backup
+equivalence, and random backup directory names do not establish chronological
+order. Preserve distinct sets until integrity and suitability are independently
+assessed instead of arbitrarily selecting one as the newest.
 
 Private routine comparison must preserve internal SQL bytes, including line
 endings, and must not emit unknown native definition text or its digests.
@@ -336,6 +446,9 @@ do not establish signed-in native acceptance or production readiness.
 Missing diagnostics in an older working checkout must not trigger an in-place
 pull or installation. Diagnostic observations must bind the existing runtime
 checkout, not a newer tool checkout used to obtain the collector.
+Before issuing a command that requires a newly built witness helper, explicitly
+verify that the target checkout contains the helper and its backend prerequisites.
+Workspace changes are not automatically present on the installed Mac.
 
 **Why:** A working Mac lacked the newer preflight helper. Running that helper
 from a staged source tree would otherwise report the tool's commit as though
@@ -366,3 +479,18 @@ using the edge-whitespace-tolerant prompt. Preserve this consent behavior.
 **How to apply:** Separate the script's heredoc stdin from controlling-terminal
 input, test queued newlines and edge whitespace with a pseudo-terminal, and never turn blank input
 into consent or remove the local-storage exclusion gate.
+
+## Terminal command/output separation
+
+Keep runnable Mac commands separate from sample or returned terminal output.
+For small diagnostic steps, give one complete command line without a shell prompt
+and explicitly ask for only that command's output.
+
+**Why:** Returned service labels and status headings were pasted into zsh as
+commands, causing command-not-found errors unrelated to service health. Treating
+those errors as runtime failures would invite unnecessary service changes.
+
+**How to apply:** Do not combine expected output and executable commands in one
+copyable block. When returned output is accidentally executed, clarify the
+distinction and repeat only the intended read-only command; do not reinstall or
+restart services to repair a paste error.

@@ -1,5 +1,19 @@
 # Existing Mac Hub: preserve the working services
 
+For the end-to-end download, migration, installation and startup procedure,
+start at **Live `master`: download → installation → startup** in
+`docs/offline-edition/FULL_HUB_INSTALL.md`. The canonical source is the original
+QS repository's protected `master`, not the separate production repository's
+`main`. Its dated GitHub verification record is adjacent to the guide.
+Download into a new approved root, preserve the existing Hub and database,
+and do not treat a fresh folder on a working Mac as a fresh-machine install.
+
+For missing Pi telemetry tables and early passive network-governance acceptance,
+follow the numbered validation SOP in
+`docs/offline-edition/FULL_HUB_INSTALL.md`. Its schema-only check/repair does not
+load the API or create replacement Pi identity. Deliver and qualify the reviewed
+source first; workspace changes do not repair an older running Mac API.
+
 The supplied installation log shows a second checkout applying database schema
 and updating its environment before startup refused occupied listeners. That
 startup refusal did not undo the earlier setup changes. Do not rerun setup as a

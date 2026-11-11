@@ -7,12 +7,17 @@ const api = vi.hoisted(() => ({
   getVaultResume: vi.fn(),
   matchVaultResumeJobs: vi.fn(),
   removeVaultApplicationResume: vi.fn(),
+  updateVaultResumeMetadata: vi.fn(),
 }));
 
 vi.mock("@/components/layout/AppLayout", () => ({
   AppLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("@/lib/api", () => api);
+// Intake and career history have their own provider-backed behavioural suites.
+// This suite isolates the Vault's job suggestions and retained-copy removal.
+vi.mock("@/components/ResumeIntake", () => ({ ResumeIntake: () => null }));
+vi.mock("@/components/CandidateCareerWorkspace", () => ({ CandidateCareerWorkspace: () => null }));
 
 afterEach(() => {
   cleanup();
@@ -21,6 +26,43 @@ afterEach(() => {
 });
 
 describe("Resume Vault candidate job suggestions", () => {
+  it("reflects a saved display alias immediately and after reopening without renaming the candidate", async () => {
+    let filename = "original.pdf";
+    const result = () => ({
+      key: "scout:17", source: "scout", id: 17,
+      candidateName: "Taylor Candidate", filename, email: null, phone: null,
+      skills: [], context: "Recruiter upload", scoutId: null, fitScore: null,
+      createdAt: new Date().toISOString(), snippet: null,
+    });
+    api.searchVault.mockImplementation(async () => ({ query: "", total: 1, results: [result()] }));
+    api.getVaultResume.mockImplementation(async () => ({ record: {
+      ...result(), mimeType: "application/pdf", rawText: null,
+      parsed: { fullName: "Taylor Candidate" }, vaultNotes: "Private note",
+    } }));
+    api.matchVaultResumeJobs.mockResolvedValue({
+      available: true, scannedJobs: 0, truncated: false, matches: [],
+    });
+    api.updateVaultResumeMetadata.mockImplementation(async () => {
+      filename = "Engineering shortlist.pdf";
+      return { metadata: { filename, notes: "Private note" } };
+    });
+    const { default: Page } = await import("../app/ResumeVault");
+    const { unmount } = render(<Page />);
+    fireEvent.click(await screen.findByRole("button", { name: /original\.pdf/ }));
+    expect(await screen.findByRole("heading", { name: "original.pdf" })).toBeTruthy();
+    fireEvent.change(await screen.findByTestId("input-vault-name"), { target: { value: "Engineering shortlist.pdf" } });
+    fireEvent.click(screen.getByTestId("button-vault-save"));
+    await waitFor(() => expect(screen.getByRole("heading", { name: filename })).toBeTruthy());
+    expect(screen.getByRole("button", { name: /Engineering shortlist\.pdf.*Taylor Candidate/ })).toBeTruthy();
+    expect(api.updateVaultResumeMetadata).toHaveBeenCalledWith("scout", 17, { filename });
+    fireEvent.click(screen.getByRole("button", { name: "Close resume details" }));
+    unmount();
+    render(<Page />);
+    fireEvent.click(await screen.findByRole("button", { name: /Engineering shortlist\.pdf/ }));
+    expect(await screen.findByRole("heading", { name: filename })).toBeTruthy();
+    expect((screen.getByTestId("input-vault-notes") as HTMLTextAreaElement).value).toBe("Private note");
+  });
+
   it("shows scored, explained open-job matches in the selected resume drawer without applying", async () => {
     api.searchVault.mockResolvedValue({
       query: "",

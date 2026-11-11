@@ -1,10 +1,10 @@
 {
   "schema": "gp.defense-test-source.v1",
-  "sourceSha256": "d07b557d83a796fc36a1ec0782ad8adceaf2836c4a76ef0bb75e12f7ae4340cf",
+  "sourceSha256": "f18f063eb30853d38d336c28b2cc8c8d6705a5ada3f46b0a74c817cbc1a3095c",
   "files": [
     {
       "path": "artifacts/api-server/scripts/api-build-input-digest.ts",
-      "sha256": "b431a8d7a89f8d51110d53256d8b513d57bf04af5a538d89026466f12693b437"
+      "sha256": "9ad00ce5413e4d9848e98c9822cdbabfd7d3ab95085e4cc7b36d9bd2ea5ef839"
     },
     {
       "path": "artifacts/api-server/src/enclave/egressGuard.ts",
@@ -43,31 +43,31 @@
       "sha256": "47beba73ce854d8a13a892dadd5d60517690bfc3ce7938e86a3748ba259a17d4"
     },
     {
-      "path": "artifacts/atombeam-grid/src/lib/api.test.ts",
+      "path": "artifacts/guardianposse-grid/src/lib/api.test.ts",
       "sha256": "b97bb87bc51c418f437a29a2c8038699a55eb8a22074ca990f2f0dec6b2728f8"
     },
     {
-      "path": "artifacts/atombeam-grid/src/lib/api.ts",
+      "path": "artifacts/guardianposse-grid/src/lib/api.ts",
       "sha256": "aee3c754cc835254c141f9a3f1abcb9124fcad3744f0a486520b12487fe42c4c"
     },
     {
-      "path": "artifacts/atombeam-grid/src/pages/DefenseRecordedChecks.tsx",
+      "path": "artifacts/guardianposse-grid/src/pages/DefenseRecordedChecks.tsx",
       "sha256": "aedc7f2b4b7de76b74c807382cdd9a4bc044e25b5037283449eacc16f9d5ea19"
     },
     {
-      "path": "artifacts/atombeam-grid/src/pages/DefenseTestProcedure.test.tsx",
+      "path": "artifacts/guardianposse-grid/src/pages/DefenseTestProcedure.test.tsx",
       "sha256": "08fb749a13672800f9784527d79f7a94c58125ea62021df46c5f32741ba4daab"
     },
     {
-      "path": "artifacts/atombeam-grid/src/pages/DefenseTestProcedure.tsx",
+      "path": "artifacts/guardianposse-grid/src/pages/DefenseTestProcedure.tsx",
       "sha256": "94211dc114f69e80894d7d257d6072824af6d6a9415896dc771fbbb936489fe4"
     },
     {
-      "path": "artifacts/atombeam-grid/src/pages/defenseRecordedApi.test.ts",
+      "path": "artifacts/guardianposse-grid/src/pages/defenseRecordedApi.test.ts",
       "sha256": "d956bc958e92fb3a07544f59fd0d8e45b8d34b73e24fae42524ac2263f8a775d"
     },
     {
-      "path": "artifacts/atombeam-grid/src/pages/defenseRecordedApi.ts",
+      "path": "artifacts/guardianposse-grid/src/pages/defenseRecordedApi.ts",
       "sha256": "b4c244c38ef448745e1067810d21f182cd69a52811823ec47d253dc16d695696"
     },
     {
@@ -76,15 +76,19 @@
     },
     {
       "path": "lib/api-client-react/src/local-operator.ts",
-      "sha256": "abcf9c9b2b8e4bf128f16e92cf30b086b4fab28d8bd5742103afcb83d57c4c4a"
+      "sha256": "ae79805250c9578fc5606e501384696c04b0d71ae85e20c17950ce1b94300add"
     },
     {
       "path": "scripts/qualification/defense-case-checks.sh",
-      "sha256": "71f48b0f0b77fde1bb8a057ab7691019ba08d61f0a52e24b2c92b42d5cf482bc"
+      "sha256": "52ab9532d93cae51ae90d35a7928e90e1ebc5319e60bb163a8490993b69ea55d"
     },
     {
       "path": "scripts/qualification/defense-case-manifest.mjs",
-      "sha256": "5f4c3c0f52a887a96a2f3d2f8f0482a129a921b1a5bf24f2fe94c839fe984814"
+      "sha256": "7281519fd4bf165ea7bb4da759621d654246f161517f8818fca93d25f608d6ae"
+    },
+    {
+      "path": "scripts/qualification/defense-case-manifest.test.mjs",
+      "sha256": "a52f1083751d52e31dc6fcfcd92e04c85cbddedda8a04c08ad6d9e6c21ce17ce"
     }
   ],
   "scope": "Declared source bytes only; not a signature, runtime measurement, test result or production-run receipt."

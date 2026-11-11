@@ -77,7 +77,7 @@ router.post("/verigate/keys", requireAuth, requireAdmin, async (req, res) => {
   if (!parsed.success) {
     return res.status(400).json({
       error: "validation_failed",
-      issues: parsed.error.issues.map((i: { path: (string|number)[]; message: string }) => ({ path: i.path.join("."), message: i.message })),
+      issues: parsed.error.issues.map((i) => ({ path: i.path.map(String).join("."), message: i.message })),
     });
   }
 

@@ -70,7 +70,7 @@ function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (ope
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {field("f-email", "Email",   <input id="f-email" className={inp} type="email" value={form.email}   onChange={e => set("email",   e.target.value)} placeholder="jane@example.com" />)}
-              {field("f-phone", "Phone",   <input id="f-phone" className={inp} type="tel"   value={form.phone}   onChange={e => set("phone",   e.target.value)} placeholder="+1 555 000 0000" />)}
+              {field("f-phone", "Phone Number", <input id="f-phone" name="phone" autoComplete="tel" className={inp} type="tel" value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="+1 865 555 0100 ext. 12" />)}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {field("f-company", "Company", <input id="f-company" className={inp} value={form.company} onChange={e => set("company", e.target.value)} placeholder="Acme Corp" />)}

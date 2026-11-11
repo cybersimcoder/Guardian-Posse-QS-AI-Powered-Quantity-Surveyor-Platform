@@ -13,6 +13,9 @@ case "${GP_TEST_SS_MODE:-clear}:$*" in
   conflict:*"sport = :8080"*)
     printf 'LISTEN 0 128 127.0.0.1:8080 0.0.0.0:* users:(("foreign service",pid=1234,fd=5))\n'
     ;;
+  occupied-first:*"sport = :18800"*|exhausted:*)
+    printf 'LISTEN 0 128 127.0.0.1:18800 0.0.0.0:* users:(("foreign",pid=1234,fd=5))\n'
+    ;;
   hang:*) exec sleep 30 ;;
   fail:*) exit 2 ;;
 esac
@@ -31,7 +34,34 @@ grep -q '"service":"guardian-qs","port":5173' <<<"$DEFAULT_OUT" ||
   fail "default Guardian QS port must be 5173"
 grep -q '"service":"autospec","port":5184' <<<"$DEFAULT_OUT" ||
   fail "default full Hub must include sibling listeners"
+grep -q '"service":"bfs-recruiter-guide-reference","port":5175' <<<"$DEFAULT_OUT" ||
+  fail "default full Hub must include the twelfth frontend"
+if BFS_COLLISION_OUT="$(env -u PORT -u NUCLEUS_ENCODER_PORT -u NUCLEUS_DECODER_PORT \
+  GUARDIAN_PORT=5175 CORE_ONLY=0 PATH="$TMP/bin:$PATH" \
+  bash "$CHECK" --env-file "$TMP/no-env" 2>&1)"; then
+  fail "custom Guardian QS port must not overlap the BFS frontend"
+fi
+grep -q 'selected Hub services share port 5175' <<<"$BFS_COLLISION_OUT" ||
+  fail "BFS/configured Guardian QS collision must be explicit"
 pass "happy default full-Hub preflight"
+
+SELECTED="$(env PATH="$TMP/bin:$PATH" GP_TEST_SS_MODE=conflict bash "$CHECK" \
+  --env-file "$TMP/no-env" --local-config-only --select-api-port)"
+[[ "$SELECTED" == 18800 ]] || fail "fresh selection must leave occupied nginx/8080 alone"
+SELECTED="$(env PATH="$TMP/bin:$PATH" GP_TEST_SS_MODE=occupied-first bash "$CHECK" \
+  --env-file "$TMP/no-env" --local-config-only --select-api-port)"
+[[ "$SELECTED" == 18801 ]] || fail "fresh selection must skip an occupied dedicated API port"
+printf 'NUCLEUS_ENCODER_PORT=18800\nCORE_ONLY=1\n' > "$TMP/reserved.env"
+SELECTED="$(env PATH="$TMP/bin:$PATH" GP_TEST_SS_MODE=clear bash "$CHECK" \
+  --env-file "$TMP/reserved.env" --local-config-only --select-api-port)"
+[[ "$SELECTED" == 18801 ]] || fail "fresh selection must skip another configured Hub service"
+for mode in fail exhausted; do
+  if env PATH="$TMP/bin:$PATH" GP_TEST_SS_MODE="$mode" bash "$CHECK" \
+    --env-file "$TMP/no-env" --local-config-only --select-api-port > "$TMP/select.out" 2>&1; then
+    fail "selection must reject $mode probe state"
+  fi
+done
+pass "fresh dedicated API selection skips nginx, occupied/reserved ports and fails closed"
 
 # Local config is read as port data only; caller-selected port variables retain
 # start.sh precedence, and no credential value is emitted.
@@ -56,6 +86,8 @@ grep -q '"service":"nucleus-encoder","port":9002' <<<"$OVERRIDE_OUT" ||
   fail "local secret was printed"
 ! grep -q '"service":"autospec"' <<<"$OVERRIDE_OUT" ||
   fail "CORE_ONLY should skip sibling listeners"
+! grep -q '"service":"bfs-recruiter-guide-reference"' <<<"$OVERRIDE_OUT" ||
+  fail "CORE_ONLY should also skip the BFS frontend"
 EMPTY_OVERRIDE_OUT="$(env -u NUCLEUS_ENCODER_PORT -u NUCLEUS_DECODER_PORT \
   -u GUARDIAN_PORT PATH="$TMP/bin:$PATH" PORT= \
   bash "$CHECK" --env-file "$TMP/env.offline")"
@@ -168,8 +200,8 @@ node - "$MAC_MULTIPLE_OUT" <<'NODE'
 const assert = require("node:assert/strict");
 const rows = process.argv[2].trim().split("\n").map(line => JSON.parse(line));
 const services = rows.filter(row => "service" in row);
-assert.equal(services.length, 14, "exactly one valid JSON record per selected service");
-assert.equal(new Set(services.map(row => row.service)).size, 14);
+assert.equal(services.length, 15, "exactly one valid JSON record per selected service");
+assert.equal(new Set(services.map(row => row.service)).size, 15);
 assert.equal(services[0].service, "api");
 assert.equal(services[0].port, 18080, "preserve the field API port");
 for (const row of services) {
@@ -181,8 +213,8 @@ for (const row of services) {
     { pid: "9876", name: "other_name" },
   ]);
 }
-assert.equal(rows.length, 15, "one final fail-closed summary, no duplicated printf records");
-assert.equal(rows[14].ok, false);
+assert.equal(rows.length, 16, "one final fail-closed summary, no duplicated printf records");
+assert.equal(rows[15].ok, false);
 NODE
 pass "macOS listener arrays are valid JSON with one record per service and preserved API port"
 if MAC_STATUS2_OUT="$(env -u PORT -u NUCLEUS_ENCODER_PORT -u NUCLEUS_DECODER_PORT \
@@ -258,7 +290,7 @@ INSTALL_MUTATION_LINE="$(grep -n 'step "1. Homebrew"' \
    "$INSTALL_GUARD_LINE" -lt "$INSTALL_MUTATION_LINE" ]] ||
   fail "install-mac-hub.sh must collision-check before installation work"
 pass "startup and installer preflights precede their mutation paths"
-grep -q 'HUB_PORT="${PORT_OVERRIDE:-${STORED_HUB_PORT:-8080}}"' \
+grep -qF 'HUB_PORT="${PORT_OVERRIDE:-${STORED_HUB_PORT:-${_SELECTED_API_PORT:-18800}}}"' \
   "$SCRIPT_DIR/install-mac-hub.sh" ||
   fail "installer health/config URLs must follow explicit --port then stored .env port"
 
@@ -275,14 +307,23 @@ grep -Fxq 'export GQS_PORT="$GUARDIAN_PORT"' "$SCRIPT_DIR/start.sh" ||
   fail "startup must export the selected UI port to the API health probe"
 START_PORT_BLOCK="$(awk '
   /^_CALLER_PORT=/ { capture=1 }
+  # The real lifecycle handshake is tested separately with real Bash children.
+  # This fixture executes only environment/port resolution, not host lifecycle.
+  /^# Startup and operator stop\/uninstall/ { lifecycle=1 }
+  /^echo "Loading environment/ { lifecycle=0 }
+  lifecycle { next }
   capture { print }
   /^export GQS_PORT=/ { exit }
 ' "$SCRIPT_DIR/start.sh")"
 [[ "$START_PORT_BLOCK" == *'_CALLER_PORT='* ]] ||
   fail "startup environment-resolution block was not found"
-mkdir -p "$TMP/startup-root/scripts/offline"
+mkdir -p "$TMP/startup-root/scripts/offline/lib"
 printf '#!/bin/bash\nexit 0\n' \
   > "$TMP/startup-root/scripts/offline/check-hub-port-collisions.sh"
+# This fixture isolates port resolution. Source completeness is exercised by
+# test-hub-platform-sources.mjs against the real helper and twelve-app fixtures.
+printf 'gp_hub_require_platform_sources() { return 0; }\n' \
+  > "$TMP/startup-root/scripts/offline/lib/hub-platform-sources.sh"
 printf '\n' > "$TMP/startup-default.env"
 printf 'GUARDIAN_PORT=9004\nGQS_PORT=5175\n' > "$TMP/startup-custom.env"
 check_startup_probe_port() {

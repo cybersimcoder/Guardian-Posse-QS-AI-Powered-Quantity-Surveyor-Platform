@@ -6,7 +6,8 @@ const { build, terminateFailedGroup } = require("./build-isolated-mac-hub.cjs");
 const { resumeBuild } = require("./resume-isolated-mac-hub.cjs");
 const { inspectSource, digest } = require("./mac-isolated-build-source.cjs");
 function fixture(t) {
-  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gp-resume-test-")));
+  const testParent = process.platform === "darwin" ? fs.realpathSync("/tmp") : os.tmpdir();
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(testParent, "gp-resume-test-")));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   const source = path.join(home, "review"); fs.mkdirSync(source);
   const put = (root, p, bytes) => {

@@ -114,6 +114,50 @@ function expiredOfflineToken(): string {
 }
 
 describe('configured Clerk routes', () => {
+  it('recovers when Clerk clears and restores the same account during an in-flight exchange', async () => {
+    const userId = 'batched_identity_actor';
+    clerkState.user = { id: userId };
+    let finishFirst!: (response: unknown) => void;
+    const fetchMock = vi.fn().mockImplementationOnce(() => new Promise(resolve => { finishFirst = resolve; }))
+      .mockResolvedValue({ ok: true, json: async () => ({ token: tokenForUser(userId) }) });
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    render(<App />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    act(() => {
+      clerkState.listener?.({ user: null });
+      clerkState.listener?.({ user: { id: userId } });
+    });
+    await act(async () => finishFirst({ ok: true, json: async () => ({ token: tokenForUser(userId) }) }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2), { timeout: 1000 });
+    await screen.findByTestId('dashboard-content');
+  }, 15_000);
+
+  it('does not restart a signed-out exchange when SDK notifications restore the previous account', async () => {
+    const userId = 'signout_batched_identity_actor';
+    clerkState.user = { id: userId };
+    let finishFirst!: (response: unknown) => void;
+    const fetchMock = vi.fn().mockImplementationOnce(() => new Promise(resolve => { finishFirst = resolve; }))
+      .mockResolvedValue({ ok: true, json: async () => ({ token: tokenForUser(userId) }) });
+    vi.stubGlobal('fetch', fetchMock);
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    render(<App />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    act(() => {
+      window.dispatchEvent(new CustomEvent('gp-auth-signout-request'));
+      clerkState.listener?.({ user: null });
+      clerkState.listener?.({ user: { id: userId } });
+    });
+    await act(async () => finishFirst({ ok: true, json: async () => ({ token: tokenForUser(userId) }) }));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem('gp_session_token')).toBeNull();
+    expect(screen.queryByTestId('dashboard-content')).toBeNull();
+  }, 15_000);
+
   it('requests a fresh SDK credential on initial handoff and explicit retry', async () => {
     clerkState.user = { id: 'fresh_credential_actor' };
     const fetchMock = vi.fn().mockResolvedValueOnce({
@@ -561,7 +605,7 @@ describe('configured Clerk routes', () => {
 
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'AI Governance / Evidence' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Evidence collection, with its provenance intact.' })).toBeTruthy();
     expect(window.location.pathname).toBe('/ai-governance-evidence/');
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
   });
@@ -627,7 +671,7 @@ describe('configured Clerk routes', () => {
 
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'AI Governance / Evidence' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Evidence collection, with its provenance intact.' })).toBeTruthy();
     expect(window.location.pathname).toBe('/ai-governance-evidence/');
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
   });
@@ -721,7 +765,7 @@ describe('configured Clerk routes', () => {
     render(<App />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Public home' }));
-    expect(await screen.findByRole('heading', { name: 'AI Governance / Evidence' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Evidence collection, with its provenance intact.' })).toBeTruthy();
     expect(window.location.pathname).toBe('/ai-governance-evidence/');
   });
 });

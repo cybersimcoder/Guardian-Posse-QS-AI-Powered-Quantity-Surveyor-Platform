@@ -3,6 +3,17 @@ import http from "node:http";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { SUPER_ADMINS } from "@workspace/admin-emails";
 import { generateToken } from "../middleware/security.js";
+vi.mock("../services/catalogRuntimeReadiness.js", () => ({
+  catalogRuntimeReadiness: async (ownerEmail: string, ownerSource: string) => ({
+    schema: "gp.catalog-runtime-readiness.v1", ownerEmail, ownerSource,
+    observedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    authorityAvailable: false, codebookMode: "unavailable", acceptanceState: "unavailable",
+    installedRuntimeState: "not_reported", installedObservedAt: null,
+    transportConnected: false, lastSuccessfulCheckin: null,
+    receiptBoundAcknowledgements: 0, verigateEvidenceState: "missing", sourceGaps: [],
+    productionAccepted: false,
+  }),
+}));
 
 // security.ts captures its signing configuration at import time. These tests
 // must not depend on (or use) the developer's real application signing key.
@@ -114,6 +125,23 @@ const mutatingRoutes = [
 ] as const;
 
 describe("PCM4 codebook lifecycle route authorization", () => {
+  it("keeps live catalogue evidence private, derives the owner and forbids cache reuse", async () => {
+    expect((await request("/nucleus/catalog-readiness")).status).toBe(401);
+    expect((await request("/nucleus/catalog-readiness", {
+      headers: { authorization: `Bearer ${operatorToken}` },
+    })).status).toBe(403);
+    expect((await request("/nucleus/catalog-readiness", {
+      headers: { authorization: "Bearer forged", "x-user-email": SUPER_ADMINS[0] },
+    })).status).toBe(401);
+    const response = await request("/nucleus/catalog-readiness?ownerEmail=attacker@example.test", {
+      headers: { authorization: `Bearer ${superAdminToken}`, "x-user-email": "attacker@example.test" },
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(await response.json()).toMatchObject({
+      ownerEmail: SUPER_ADMINS[0].toLowerCase(), ownerSource: "clerk", productionAccepted: false,
+    });
+  });
   it.each(mutatingRoutes)("rejects anonymous requests to %s", async (path, body) => {
     expect((await request(path, { method: "POST", body: JSON.stringify(body) })).status).toBe(401);
   });

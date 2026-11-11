@@ -214,7 +214,7 @@ export default function DecomCostEstimate() {
     <>
       <SiteMeta
         title="Decommissioning Cost Estimate (DCE) — 10 CFR 50.75 · Kojie Tools"
-        description="Free nuclear decommissioning cost estimate (DCE) calculator. Generates a NUREG-1307 / 10 CFR 50.75 financial assurance cost estimate for nuclear power reactors and research reactors covering DECON, SAFSTOR, and ENTOMB strategies."
+        description="Licensed nuclear decommissioning cost estimate (DCE) calculator. Generates a NUREG-1307 / 10 CFR 50.75 financial assurance cost estimate for nuclear power reactors and research reactors covering DECON, SAFSTOR, and ENTOMB strategies."
         keywords="decommissioning cost estimate, DCE calculator, 10 CFR 50.75, NUREG-1307, financial assurance, DECON SAFSTOR ENTOMB, nuclear decommissioning cost"
         path="/decom-cost-estimate"
         jsonLd={{

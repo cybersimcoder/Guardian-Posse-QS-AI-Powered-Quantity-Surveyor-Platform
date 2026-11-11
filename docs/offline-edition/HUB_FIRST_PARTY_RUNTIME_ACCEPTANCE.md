@@ -12,6 +12,29 @@ source tests, or signed operator statements with an enforced runtime control.
 Each claim needs an exact target, source identity, test, observation, scope and
 freshness. Unknown, failed and blocked checks cannot count as passes.
 
+## Twelve-frontend review candidate
+
+The full Mac Hub source target includes all twelve frontend outputs, including
+the BFS Recruiter Guide reference deck on default port 5175 and base path
+`/bfs-recruiter-guide-reference/`. Guardian QS plus eleven siblings must agree
+across source completeness, compilation, startup, port-collision checks,
+readiness checks, local routing and the maintained transport inventory.
+`CORE_ONLY=1` remains an explicit reduced profile, not full-Hub acceptance.
+
+Source regression fixtures exercise all twelve frontend identities and fifteen
+build targets (twelve frontends, API, SDK and governance monitor). Synthetic
+output does not establish a new Mac build. A failed frontend remains a failed
+full build even if subsequent targets compile.
+
+The compiler retains a short private temporary sibling inside the approved
+build parent rather than inheriting TMPDIR or moving an occupied stage. Keep
+the working installation and the already inventoried retained build unchanged.
+No installer, schema, credential, supervisor, Pi or runtime-cutover action is
+authorized by this source review.
+
+See [compilation-only review scope](MAC_TWELVE_FRONTEND_REBUILD_REVIEW.md).
+The operator starting point remains the controlled Operations Manual.
+
 ## Sequence
 
 1. **Observe the existing Mac without disruption.** Establish OS/architecture,

@@ -9,13 +9,15 @@ export function isOfflineNucleusCodecPath(method: string, url: string): boolean 
 }
 
 export function isOfflineNucleusReportReadPath(method: string, url: string): boolean {
-  return method === "GET" && /^\/(?:api|api-server\/api)\/nucleus\/failure-reports$/.test(url.split("?")[0]!);
+  return method === "GET" && /^\/(?:api|api-server\/api)\/nucleus\/(?:failure-reports|bandwidth-measurement)$/.test(url.split("?")[0]!);
 }
 
-/** Exact read-only operator routes; no lifecycle, export or execution namespace. */
+/** Exact read-only operator routes; no lifecycle, export or execution namespace.
+ * VeriGate summary reads share this native gate, not a broad /verigate exemption.
+ */
 export function isOfflineGovernanceReadPath(method: string, url: string): boolean {
   return method === "GET" &&
-    /^\/(?:api|api-server\/api)\/(?:nucleus\/codebooks\/status|spiderclaw\/health|spiderclaw\/governance\/journal\/verify)$/.test(url.split("?")[0]!);
+    /^\/(?:api|api-server\/api)\/(?:nucleus\/(?:codebooks\/status|catalog-readiness)|spiderclaw\/health|spiderclaw\/governance\/journal\/verify|verigate\/(?:relay-status|operational-evidence))$/.test(url.split("?")[0]!);
 }
 
 export function isNativeGovernanceReadHost(
@@ -55,6 +57,30 @@ function isNativeLocalRequest(req: Request): boolean {
   if (!authorization) return true; // Reach the local 401 gate, never admit.
   return typeof authorization === "string" && authorization.startsWith("Bearer ") &&
     verifyPlatformToken(authorization.slice(7)) !== null;
+}
+
+/** Bounded native capture is an operator action, not a human approval or an
+ * administrator grant. The route still enforces server input and roundtrip
+ * verification, loopback field destinations and no embedded fallback.
+ */
+export function requireNativeNucleusCaptureAccess(req: Request, res: Response, next: NextFunction): void {
+  if (!isNativeGovernanceReadHost(process.platform, process.arch, req.socket?.remoteAddress, req.ip)) {
+    res.status(409).json({ ok: false, error: "native_mac_loopback_required" });
+    return;
+  }
+  if (req.headers.cookie) {
+    res.status(401).json({ ok: false, error: "platform_cookie_isolation_required" });
+    return;
+  }
+  requirePlatformAuth(req, res, () => {
+    const role = (req as Request & { platformRole?: string }).platformRole;
+    if (!role || !["operator", "admin", "superAdmin"].includes(role)) {
+      res.status(403).json({ ok: false, error: "platform_operator_required" });
+      return;
+    }
+    res.setHeader("Cache-Control", "private, no-store");
+    next();
+  });
 }
 
 export function requireNucleusCodecAccess(req: Request, res: Response, next: NextFunction): void {

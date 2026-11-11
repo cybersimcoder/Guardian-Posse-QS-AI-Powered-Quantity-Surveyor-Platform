@@ -41,6 +41,14 @@ const invoiceTableReady = process.env.NODE_ENV === "test" && process.env.EPHEMER
   CREATE INDEX IF NOT EXISTS crm_invoices_status_idx ON crm_invoices(status);
 `);
 
+// Attach a rejection handler immediately: the route still awaits the original
+// promise and fails explicitly, but missing CRM tables must not crash telemetry.
+void invoiceTableReady.catch((error: { code?: string }) => {
+  console.error("[crm-clients] invoice schema unavailable", {
+    code: error.code ?? "schema_initialization_failed",
+  });
+});
+
 const INVOICE_STATUSES = ["draft", "sent", "partially_paid", "paid", "overdue", "void"] as const;
 
 function receipt(action: string, payload: object): string {

@@ -11,7 +11,7 @@ export function PilotSystemsView() {
   const [projectIdInput, setProjectIdInput] = useState('1');
   const [selectedPilot, setSelectedPilot] = useState<number | null>(null);
 
-  const { data, isLoading } = usePilots(projectId);
+  const { data, isLoading, error, refetch } = usePilots(projectId);
   const createPilot = useCreatePilot();
   const { toast } = useToast();
 
@@ -57,7 +57,7 @@ export function PilotSystemsView() {
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           {isLoading ? (
             <div className="p-4 text-xs font-mono text-muted-foreground animate-pulse">Loading pilots...</div>
-          ) : pilots.length === 0 ? (
+          ) : error ? <div role="alert" className="p-4 text-xs text-destructive">{error.message} <button className="underline" onClick={() => refetch()}>Retry pilots</button></div> : pilots.length === 0 ? (
             <div className="p-4 text-xs text-muted-foreground text-center">No pilots found for project {projectId}.</div>
           ) : (
             pilots.map((p: any) => (

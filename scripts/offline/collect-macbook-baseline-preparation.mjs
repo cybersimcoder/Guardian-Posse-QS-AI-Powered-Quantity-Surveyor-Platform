@@ -17,7 +17,7 @@ export const REPOSITORY = "https://github.com/cybersimcoder/Guardian-Posse-QS-AI
 export const TOOLS = [
   ["guardian-qs", "Guardian Posse Hub / QS", "/"],
   ["api-server", "Shared API", "/api"],
-  ["atombeam-grid", "GP PCM / Nucleus / VeriGate", "/atombeam-grid/"],
+  ["guardianposse-grid", "GP PCM / Nucleus / VeriGate", "/guardianposse-grid/"],
   ["ai-governance-evidence", "AI Governance Evidence", "/ai-governance-evidence/"],
   ["guardian-crm", "Guardian CRM", "/guardian-crm/"],
   ["kojie-talent-scout", "Kojie Talent Scout", "/kojie-talent-scout/"],

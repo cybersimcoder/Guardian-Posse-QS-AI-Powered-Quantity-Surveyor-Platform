@@ -79,7 +79,7 @@ export default function ControlLoopResponse() {
     <>
       <SiteMeta
         title="Control Loop Step Response Calculator — Rise Time, Overshoot, Settling Time"
-        description="Calculate rise time, peak time, percent overshoot, and settling time from second-order system damping ratio and natural frequency. Free control systems tool."
+        description="Calculate rise time, peak time, percent overshoot, and settling time from second-order system damping ratio and natural frequency. Licensed control systems tool."
         keywords="control loop step response, rise time settling time overshoot, second order system, damping ratio, natural frequency, ISA control"
         canonical={canonical}
         jsonLd={{ "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Control Loop Step Response Calculator", "applicationCategory": "Engineering", "url": canonical, "isAccessibleForFree": true }}
@@ -92,7 +92,7 @@ export default function ControlLoopResponse() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">Control Loop Step Response</h1>
-              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Licensed Bundle</span>
             </div>
             <p className="text-muted-foreground text-sm">Second-order closed-loop step response — rise time (10–90%), peak time, percent overshoot, and settling time (±2% and ±5%) from damping ratio ζ and natural frequency ωn. Use after PID tuning to predict closed-loop behavior.</p>
           </div>

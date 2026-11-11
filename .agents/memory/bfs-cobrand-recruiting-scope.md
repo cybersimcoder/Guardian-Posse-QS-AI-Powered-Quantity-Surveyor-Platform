@@ -5,9 +5,27 @@ description: Customer-approved branding placements and limits on the Talent Scou
 
 Use the supplied Brown Federal Services logo as the authoritative BFS artwork, preserving its full wordmark and proportions. The agreed co-brand placements are the Guardian QS header and Talent Scout landing hero; BFS white-label branding is an explicit choice for the selected authorized workspace, never a global override.
 
+Guardian Posse is the primary platform identity; retain Brown Federal Services as the visible approved co-brand. Guardian QS remains a product/workspace name, not a replacement parent brand.
+
+**Why:** The user explicitly asked to continue branding under Guardian Posse while still including Brown Federal Services.
+
+**How to apply:** Preserve the approved BFS placements and customer-specific branding rather than treating primary-brand consistency as a reason to remove BFS or rebrand every workspace.
+
+The visual reference for Guardian QS is AI Governance Evidence, not the reverse. Guardian Posse Grid should follow that approved Guardian QS identity.
+
+**Why:** The user explicitly reversed the proposed rollout direction in favor of bringing Evidence's branding into Guardian QS, then confirmed the result looked good and requested extending it to Guardian Posse Grid.
+
+**How to apply:** Carry across its visual treatment while retaining Guardian Posse/BFS identity, the PCM squares and existing workflows. Do not copy Evidence-specific content or compliance claims, or expand the change to other customer identities.
+
 **Why:** On 2026-10-01 the user chose both placements and supplied the actual logo after an older mark had been used. Other white-label customers must retain their own chosen identities.
 
 **How to apply:** Do not substitute a generic BFS mark, redraw the logo, infer a corporate endorsement claim, or silently replace other customer logos when updating shared branding.
+
+The approved BFS artwork may use a background-removed transparent derivative and should match Guardian Posse's displayed logo size at their shared placements.
+
+**Why:** The user explicitly requested removing the background behind BFS and making it the same size as Guardian Posse.
+
+**How to apply:** Preserve all logo lettering, colors and proportions; remove only the background and surplus transparent margins. Keep the original artwork available rather than replacing it with a newly drawn mark.
 
 Keep Talent Scout navigation focused on recruiting tools, human outreach reviews, and signed-in identity. Do not restore unrelated Governance, SpiderClaw Operations, admin job-moderation navigation, or extra footer links.
 

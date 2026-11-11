@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
+import { ClerkProvider, SignIn, SignUp, Show, useAuth as useClerkAuth, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
@@ -13,6 +13,11 @@ import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscript
 import { AuthProvider } from "@/lib/authContext";
 import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
+import { resolveHostedClerkConfig } from "@/lib/hosted-clerk-config";
+import { resolveMultiAppProductionConfig } from "@/lib/multi-app-production-config";
+import { getHostedSubscriptionStatus } from "@/lib/hosted-read-client";
+import HostedEmailAccount from "@/pages/HostedEmailAccount";
+import GovernanceLegacyRedirect, { legacyGovernanceDestination } from "@/components/GovernanceLegacyRedirect";
 import LocalHubAccess from "@/pages/LocalHubAccess";
 import { logNav, getApiBase, apiHeaders } from "@/lib/api";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -260,8 +265,7 @@ import GovAgentChain from "@/pages/GovAgentChain";
 import CtfAlignment from "@/pages/CtfAlignment";
 import FamDac from "@/pages/FamDac";
 import MintNetworking from "@/pages/MintNetworking";
-import HomeNetworkSovereignty from "@/pages/HomeNetworkSovereignty";
-import GpHomeNetworkPage from "@/pages/GpHomeNetworkPage";
+import WithdrawnHomeNetworking from "@/pages/WithdrawnHomeNetworking";
 import HnLogs from "@/pages/HnLogs";
 import Hak5BunnyWizard from "@/pages/Hak5BunnyWizard";
 import GovernanceChains from "@/pages/GovernanceChains";
@@ -316,8 +320,10 @@ import WhiteLabelUpdates from "@/pages/WhiteLabelUpdates";
 import WhiteLabelRegistryPage from "@/pages/WhiteLabelRegistryPage";
 import SiteComposerPreview from "@/pages/SiteComposerPreview";
 import NuclearComplianceWorkspace from "@/pages/NuclearComplianceWorkspace";
+import NetworkNucleus from "@/pages/NetworkNucleus";
 import GuardianConnectionFabric from "@/pages/GuardianConnectionFabric";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
+import CustomerReleaseApp from "@/pages/CustomerWorkspace";
 
 if (typeof console !== "undefined") {
   console.info(`[guardian-qs] Mirroring ${CALC_ROUTE_COUNT} kojie-tools calculator routes under /calc/*`);
@@ -328,18 +334,18 @@ const queryClient = new QueryClient({
 });
 
 const configuredClerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
-const clerkPubKey = !hubAuth.local && configuredClerkPubKey
-  ? publishableKeyFromHost(window.location.hostname, configuredClerkPubKey)
-  : undefined;
-
-// Replit-managed Clerk talks directly to its development FAPI in preview.
-// The managed production build supplies /api/__clerk, where the API server's
-// production-only proxy is active. Some workspaces expose that managed value
-// to Vite dev as well, so explicitly ignore it in development rather than
-// sending Clerk JS to a proxy endpoint that intentionally no-ops there.
-const clerkProxyUrl = import.meta.env.DEV
-  ? undefined
-  : import.meta.env.VITE_CLERK_PROXY_URL;
+const multiAppProduction = resolveMultiAppProductionConfig(import.meta.env, window.location.origin);
+const hostedClerk = multiAppProduction.error ? {
+  error: multiAppProduction.error, publishableKey: undefined, proxyUrl: undefined,
+} : resolveHostedClerkConfig({
+  local: hubAuth.local,
+  key: configuredClerkPubKey,
+  transport: import.meta.env.VITE_GP_CLERK_TRANSPORT,
+  proxyUrl: import.meta.env.VITE_CLERK_PROXY_URL,
+  development: import.meta.env.DEV,
+}, key => publishableKeyFromHost(window.location.hostname, key));
+const clerkPubKey = hostedClerk.publishableKey;
+const clerkProxyUrl = hostedClerk.proxyUrl;
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -367,15 +373,15 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
   },
   variables: {
-    colorPrimary: "hsl(43 74% 56%)",
+    colorPrimary: "hsl(189 100% 50%)",
     colorForeground: "hsl(0 0% 100%)",
     colorMutedForeground: "hsl(215 25% 75%)",
     colorDanger: "hsl(0 84% 60%)",
-    colorBackground: "#0A1E35",
+    colorBackground: "#162036",
     colorInput: "#0D2440",
     colorInputForeground: "hsl(0 0% 100%)",
     colorNeutral: "#1E3A55",
-    fontFamily: "'Cinzel', 'Inter', sans-serif",
+    fontFamily: "'Space Grotesk', 'Inter', sans-serif",
     borderRadius: "0.375rem",
   },
   elements: {
@@ -387,14 +393,14 @@ const clerkAppearance = {
     headerSubtitle: "text-[hsl(215_25%_75%)]",
     socialButtonsBlockButtonText: "text-[hsl(0_0%_100%)]",
     formFieldLabel: "text-[hsl(0_0%_100%)]",
-    footerActionLink: "text-[hsl(43_74%_56%)] font-medium",
+    footerActionLink: "text-[hsl(189_100%_50%)] font-medium",
     footerActionText: "text-[hsl(215_25%_75%)]",
     dividerText: "text-[hsl(215_25%_75%)]",
-    identityPreviewEditButton: "text-[hsl(43_74%_56%)]",
+    identityPreviewEditButton: "text-[hsl(189_100%_50%)]",
     formFieldSuccessText: "text-[hsl(0_0%_100%)]",
     alertText: "text-[hsl(0_0%_100%)]",
     logoImage: "h-10 w-auto",
-    formButtonPrimary: "bg-[hsl(43_74%_56%)] hover:bg-[hsl(43_74%_56%)]/90 text-[hsl(220_30%_10%)]",
+    formButtonPrimary: "bg-[hsl(189_100%_50%)] hover:bg-[hsl(189_100%_50%)]/90 text-[hsl(222_47%_11%)]",
     formFieldInput: "bg-[hsl(215_25%_16%)] border-[hsl(215_25%_25%)] text-[hsl(0_0%_100%)]",
   },
 };
@@ -509,19 +515,17 @@ function AuthShell({
   }
 
   return (
-    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 px-4 py-12 overflow-hidden" style={{ background: "#06192D" }}>
-      <div className="pointer-events-none absolute inset-0 opacity-[0.04]" style={{
-        backgroundImage: "linear-gradient(to right, rgba(0,200,160,.4) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,200,160,.4) 1px, transparent 1px)",
-        backgroundSize: "40px 40px",
+    <div data-testid="auth-shell-default" className="evidence-brand relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 px-4 py-12 overflow-hidden bg-[#0f172a]">
+      <div className="pointer-events-none absolute inset-0 opacity-30" style={{
+        backgroundImage: "linear-gradient(rgba(0,212,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,.05) 1px, transparent 1px)",
+        backgroundSize: "32px 32px",
       }} />
-      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full" style={{ background: "rgba(226,179,60,0.10)", filter: "blur(140px)" }} />
 
       <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-3 text-center">
-        <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-20 h-20 object-contain drop-shadow-lg" />
-        <span className="font-serif font-semibold text-xl tracking-tight text-white">Guardian QS</span>
-        <span className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/50">
-          <span className="h-1.5 w-1.5 rounded-full animate-pulse motion-reduce:animate-none" style={{ background: "#00C8A0" }} />
-          Guardian Posse™ · Nucleus PCM Verified
+        <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-16 h-16 object-contain" />
+        <span data-testid="text-auth-brand" className="font-bold text-2xl tracking-tight text-white">Guardian Posse™</span>
+        <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-[#00d4ff]">
+          Secure sign-in · Guardian QS workspace
         </span>
       </a>
 
@@ -672,27 +676,27 @@ function SubscriptionPending({
 function ClerkGate({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
   const { signOut } = useClerk();
+  const { getToken } = useClerkAuth();
   const [location] = useLocation();
 
   const API_BASE = getApiBase();
 
-  const { data: subData, isLoading: subLoading } = useQuery({
-    queryKey: ["subscription-status", user?.primaryEmailAddress?.emailAddress],
+  const { data: subData, isLoading: subLoading, isError: subError, refetch: retryAccess } = useQuery({
+    queryKey: ["subscription-status", user?.id, user?.primaryEmailAddress?.emailAddress],
     enabled: !!user && isLoaded,
     queryFn: async () => {
       const email = user!.primaryEmailAddress?.emailAddress ?? "";
       if (isAdminEmail(email)) return { active: true, isAdmin: true };
-      const res = await fetch(
-        `${API_BASE}/api/stripe/subscription-status?email=${encodeURIComponent(email)}`,
-        { credentials: "include" },
-      );
-      if (!res.ok) return { active: false, isAdmin: false };
-      return res.json() as Promise<{ active: boolean; trialActive?: boolean; isAdmin?: boolean }>;
+      return getHostedSubscriptionStatus({ apiBase: API_BASE, email, getToken });
     },
     staleTime: 60_000,
   });
 
-  if (!isLoaded || subLoading) return null;
+  if (!isLoaded || subLoading) return (
+    <div className="min-h-screen flex items-center justify-center px-6">
+      <p role="status">Checking your sign-in and application access…</p>
+    </div>
+  );
 
   if (!user) {
     const dest = location && location !== "/" && location !== "/sign-in"
@@ -702,6 +706,12 @@ function ClerkGate({ children }: { children: React.ReactNode }) {
   }
 
   const email = user.primaryEmailAddress?.emailAddress ?? "";
+  if (subError && !isAdminEmail(email)) return (
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-6">
+      <p role="alert">Application access could not be verified. This does not mean your subscription is inactive.</p>
+      <button type="button" onClick={() => { void retryAccess(); }}>Retry access check</button>
+    </div>
+  );
   const hasAccess = isAdminEmail(email) || subData?.active || subData?.trialActive;
 
   if (!hasAccess) {
@@ -749,6 +759,7 @@ function ContextualOllamaBanner() {
   const [location] = useLocation();
   const normalized = normalizedAppPath(location);
   if (
+    normalized === "/account/email" ||
     normalized === "/brown-federal-demo" ||
     normalized === "/brown-federal-workspace" ||
     isBrownFederalAuthFlow()
@@ -917,8 +928,8 @@ function GatedRouter() {
             <Route path="/demo-live/cmmc" component={DemoLiveCmmcPage} />
             <Route path="/demo-station" component={DemoStation} />
             <Route path="/mint-networking" component={MintNetworking} />
-            <Route path="/home-network-sovereignty" component={HomeNetworkSovereignty} />
-            <Route path="/gp-home-network" component={GpHomeNetworkPage} />
+            <Route path="/home-network-sovereignty" component={WithdrawnHomeNetworking} />
+            <Route path="/gp-home-network" component={WithdrawnHomeNetworking} />
             <Route path="/hn-logs" component={HnLogs} />
             <Route path="/hak5-bunny" component={Hak5BunnyWizard} />
             <Route path="/verigate-sovereign-bridge" component={VeriGateSovereignBridge} />
@@ -926,6 +937,7 @@ function GatedRouter() {
             <Route path="/verigate-admission" component={VeriGateAdmission} />
             <Route path="/vcg-bridge" component={VeriGateSovereignBridge} />
             <Route path="/vcg-supercharge" component={VcgSupercharge} />
+            <Route path="/network-nucleus" component={NetworkNucleus} />
             <Route path="/sovereign-platform-network" component={SovereignPlatformNetwork} />
             <Route path="/sovereign-ai-router" component={SovereignAiRouter} />
             <Route path="/codebook-sovereignty" component={SovereignCodebookSuite} />
@@ -1085,6 +1097,16 @@ function Router() {
   const normalized = _raw.startsWith("/guardian-qs/") || _raw === "/guardian-qs"
     ? _raw.slice("/guardian-qs".length) || "/"
     : _raw;
+  // Identity self-service is separate from subscriptions and application APIs.
+  // Never render Clerk hooks in a local build.
+  if (normalized === "/account/email") {
+    return isOfflineMode ? <main className="p-8" role="alert">
+      <h1>Hosted email settings are unavailable</h1>
+      <p>Configure hosted sign-in before managing a cloud email. Local Hub accounts remain separate.</p>
+    </main> : <HostedEmailAccount />;
+  }
+  const governanceDestination = legacyGovernanceDestination(normalized);
+  if (governanceDestination) return <GovernanceLegacyRedirect destination={governanceDestination} />;
 
   // The QS artifact is mounted at /. Old cross-artifact links included a
   // /guardian-qs prefix; the outer router can read them, but GatedRouter's
@@ -1161,7 +1183,17 @@ class ClerkErrorBoundary extends React.Component<
     console.warn("[guardian-qs] Clerk init error — falling back to public mode", err);
   }
   render() {
-    if (this.state.failed) return <OfflineApp />;
+    if (this.state.failed) {
+      // A failed cloud account page must not become a local-account fallback.
+      if (normalizedAppPath(window.location.pathname) === "/account/email") {
+        return <main className="p-8" role="alert">
+          <h1>Hosted sign-in is unavailable</h1>
+          <p>No local account or application permission has been granted. Restore hosted authentication before retrying.</p>
+          <button onClick={() => window.location.reload()}>Retry hosted sign-in</button>
+        </main>;
+      }
+      return <OfflineApp />;
+    }
     return this.props.children;
   }
 }
@@ -1234,8 +1266,19 @@ function OfflineApp() {
 }
 
 function App() {
-  if (hubAuth.error) return <main className="p-8" role="alert">
-    <h1>Application login needs configuration</h1><p>{hubAuth.error}</p>
+  const customerMode = import.meta.env.VITE_GP_CUSTOMER_WORKSPACE;
+  if (customerMode !== undefined && customerMode !== "0") {
+    if (customerMode !== "1" || hubAuth.local || hubAuth.error || hostedClerk.error ||
+        import.meta.env.VITE_GP_AUTH_MODE !== "clerk" ||
+        import.meta.env.VITE_GP_CLERK_TRANSPORT !== "direct" || !clerkPubKey ||
+        !import.meta.env.VITE_GP_CUSTOMER_ORIGIN || basePath) {
+      return <main role="alert" className="p-6"><h1>Production workspace configuration is unavailable</h1></main>;
+    }
+    return <CustomerReleaseApp publishableKey={clerkPubKey} origin={import.meta.env.VITE_GP_CUSTOMER_ORIGIN} />;
+  }
+  const authenticationError = hubAuth.error || hostedClerk.error;
+  if (authenticationError) return <main className="p-8" role="alert">
+    <h1>Application login needs configuration</h1><p>{authenticationError}</p>
     <p>No unauthenticated access has been granted. Retry after configuration is restored.</p>
     <button onClick={() => window.location.reload()}>Retry</button>
   </main>;

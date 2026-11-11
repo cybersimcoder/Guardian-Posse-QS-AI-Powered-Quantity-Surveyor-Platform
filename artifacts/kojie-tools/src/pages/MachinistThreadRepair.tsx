@@ -80,7 +80,7 @@ export default function MachinistThreadRepair() {
     <>
       <SiteMeta
         title="Thread Repair Calculator — Helicoil STI Tap Drill & Insert Length | Kojie Tools"
-        description="Thread repair calculator for Helicoil STI, TimeSert, and E-Z Lok inserts. Tap drill size, insert length (1D–3D), material selection. UNC, UNF, and metric threads. Free machinist tool."
+        description="Thread repair calculator for Helicoil STI, TimeSert, and E-Z Lok inserts. Tap drill size, insert length (1D–3D), material selection. UNC, UNF, and metric threads. Licensed machinist tool."
         slug="machinist-thread-repair"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

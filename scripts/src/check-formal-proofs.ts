@@ -31,10 +31,13 @@
  * published and machine-checkable by any standard Isabelle/HOL install, and the
  * source audit runs continuously so a `sorry` can never creep in unnoticed.
  */
-import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { stageIsabelleSources } from "./isabelle-source-staging.js";
+import { runIsabelleProcess } from "./isabelle-process.js";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const FORMAL_DIR = join(REPO_ROOT, "formal");
@@ -47,7 +50,15 @@ const FORMAL_DIR = join(REPO_ROOT, "formal");
  * Both are gated together because the product publicly claims BOTH sets are
  * "machine-checked, sorry-free".
  */
-const SESSIONS = ["LegalVerify_Compliance", "VeriGate_Trust"] as const;
+const STRICT_KERNEL = process.env.GP_PROOFS_PCM_RTOS === "1";
+const INCLUDE_PCM_RTOS = STRICT_KERNEL ||
+  process.argv.includes("--include-rtos-pcm");
+// Preserve the live source-audit interface without allowing it to bypass the
+// explicitly requested four-session kernel gate.
+const SOURCE_AUDIT_ONLY = process.argv.includes("--source-audit-only") && !STRICT_KERNEL;
+const ISABELLE_BIN = process.env.ISABELLE_BIN || "isabelle";
+const SESSIONS = ["LegalVerify_Compliance", "VeriGate_Trust",
+  ...(INCLUDE_PCM_RTOS ? ["GPRTOS_Properties", "PCM_Compositions"] : [])];
 
 /** Theory files (relative to formal/) the product claims are machine-checked. */
 const HONESTY_THEORIES = [
@@ -57,7 +68,10 @@ const HONESTY_THEORIES = [
   "LegalVerify/Assurance_Case_Properties.thy",
   "LegalVerify/Calibration_Certification.thy",
   "VeriGate/VTS_Properties.thy",
-] as const;
+  ...(INCLUDE_PCM_RTOS ? ["GPRTOS/TaskDeadline_Properties.thy",
+    "GPRTOS/EpochSeal_Properties.thy", "GPRTOS/RtosChain_Properties.thy",
+    "VeriGate/PCM_Compositions.thy"] : []),
+];
 
 type Finding = { file: string; message: string };
 
@@ -196,7 +210,11 @@ function auditSource(): Finding[] {
 }
 
 function isabelleAvailable(): boolean {
-  const r = spawnSync("isabelle", ["version"], { encoding: "utf8" });
+  const r = spawnSync(ISABELLE_BIN, ["version"], { encoding: "utf8", timeout: 30_000 });
+  if (r.status === 0 && INCLUDE_PCM_RTOS && r.stdout.trim() !== "Isabelle2024") {
+    console.error("The PCM/RTOS kernel gate requires Isabelle2024; configured executable reported another version.");
+    return false;
+  }
   return r.status === 0;
 }
 
@@ -218,28 +236,40 @@ const UTF8_ENV = {
   ISABELLE_TOOL_JAVA_OPTIONS: JAVA_OPTS,
 };
 
-function runIsabelleBuild(): { ok: boolean; output: string } {
+async function runIsabelleBuild(): Promise<{ ok: boolean; output: string }> {
   try {
-    const output = execFileSync(
-      "isabelle",
-      ["build", "-d", ".", "-o", "quick_and_dirty=false", ...SESSIONS],
-      {
-        cwd: FORMAL_DIR,
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "pipe"],
-        env: UTF8_ENV,
-      },
+    const staged = stageIsabelleSources(REPO_ROOT);
+    console.log(`   Proof input record: ${staged.inputManifestPath}`);
+    const result = await runIsabelleProcess(
+      ISABELLE_BIN,
+      ["build", "-j", "1", "-d", staged.formalDir, "-o", "threads=1", "-o", "quick_and_dirty=false", ...SESSIONS],
+      FORMAL_DIR, UTF8_ENV,
     );
+    staged.assertUnchanged();
+    const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}\n${result.error?.message ?? ""}`.trim();
     // Even on a zero exit, a `sorry` shows up as a skipped/oracle proof.
     const tainted = /Skipped proofs|oracle|contains unfinished/i.test(output);
-    return { ok: !tainted, output };
+    const ok = result.status === 0 && !result.signal && !result.error && !tainted;
+    const recordDir = dirname(staged.inputManifestPath);
+    const sha256 = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
+    writeFileSync(join(recordDir, "kernel-build.log"), output, { flag: "wx", mode: 0o600 });
+    writeFileSync(join(recordDir, "kernel-result.json"), JSON.stringify({
+      schema: "gp.isabelle.kernel-result.v1", verdict: ok ? "KERNEL_PASS" : "KERNEL_FAIL",
+      sessions: SESSIONS, executable: ISABELLE_BIN, hostPlatform: process.platform, hostArch: process.arch,
+      exitCode: result.status, signal: result.signal, taintedOutput: tainted,
+      inputManifestSha256: sha256(readFileSync(staged.inputManifestPath)), buildLogSha256: sha256(output),
+      signature: "UNSIGNED", hardwareAcceptance: "NOT_VERIFIED", productionReadiness: "NOT_ASSERTED",
+      scope: "Selected modeled statements only. Not all patent claims, cryptographic hardness, native device qualification or hardware-rooted enforcement.",
+    }, null, 2) + "\n", { flag: "wx", mode: 0o600 });
+    console.log(`   Kernel result record: ${join(recordDir, "kernel-result.json")}`);
+    return { ok, output };
   } catch (e) {
     const err = e as { stdout?: string; stderr?: string };
-    return { ok: false, output: `${err.stdout ?? ""}\n${err.stderr ?? ""}`.trim() };
+    return { ok: false, output: `${err.stdout ?? ""}\n${err.stderr ?? ""}\n${e instanceof Error ? e.message : "Kernel build failed"}`.trim() };
   }
 }
 
-function main(): void {
+async function main(): Promise<void> {
   console.log(`${BOLD}Formal-proof honesty gate${RESET}`);
   console.log(
     `${DIM}Sessions ${SESSIONS.join(", ")} — ${HONESTY_THEORIES.length} honesty-critical theories${RESET}\n`,
@@ -257,7 +287,10 @@ function main(): void {
   console.log(`\n${BOLD}2. Isabelle kernel build${RESET}`);
   let buildFailed = false;
   let kernelSkipped = false;
-  if (!isabelleAvailable()) {
+  if (SOURCE_AUDIT_ONLY) {
+    kernelSkipped = true;
+    console.log(`   ${YELLOW}Kernel SKIPPED: explicit source-audit-only mode; no Isabelle invocation.${RESET}`);
+  } else if (!isabelleAvailable()) {
     // A green source audit only proves the absence of `sorry` tokens, not that
     // the proofs actually type-check. The default is therefore fail-closed: a
     // missing toolchain is an error, NOT a silent pass.
@@ -266,7 +299,7 @@ function main(): void {
     // keep the deployment image under the 8 GiB limit, so the project's own
     // `proofs:check` opts into source-audit-only via PROOFS_ALLOW_MISSING_ISABELLE.
     // Even then we stay LOUD and never report the proofs as machine-checked here.
-    if (process.env.PROOFS_ALLOW_MISSING_ISABELLE === "1") {
+    if (!INCLUDE_PCM_RTOS && process.env.PROOFS_ALLOW_MISSING_ISABELLE === "1") {
       kernelSkipped = true;
       console.log(
         `   ${YELLOW}⚠${RESET} \`isabelle\` not on PATH — kernel machine-check ${BOLD}SKIPPED${RESET}.`,
@@ -275,21 +308,21 @@ function main(): void {
         `   ${DIM}Isabelle was removed from this environment to keep the deployment image\n` +
           `   under the 8 GiB limit. The ${HONESTY_THEORIES.length} published .thy files remain sorry-free\n` +
           `   (audit above) and machine-checkable by any standard Isabelle/HOL install:\n` +
-          `   \`isabelle build -d formal ${SESSIONS.join(" ")}\`. Reinstall Isabelle\n` +
-          `   (package-management) to machine-check here.${RESET}`,
+          `   Use a verified native toolchain via ISABELLE_BIN and run\n` +
+          `   \`pnpm --filter @workspace/scripts run proofs:kernel\`.${RESET}`,
       );
     } else {
       buildFailed = true;
       console.log(
-        `   ${RED}✗${RESET} \`isabelle\` is not on PATH — cannot machine-check the proofs.`,
+        `   ${RED}✗${RESET} The configured Isabelle executable is unavailable or unsupported — cannot machine-check the proofs.`,
       );
       console.log(
-        `   ${DIM}Set PROOFS_ALLOW_MISSING_ISABELLE=1 to run the source audit only, or\n` +
-          `   reinstall Isabelle (package-management) for full kernel verification.${RESET}`,
+        `   ${DIM}Pre-stage a verified native Isabelle2024 and set ISABELLE_BIN.\n` +
+          `   The strict PCM/RTOS gate never accepts a source-only substitute.${RESET}`,
       );
     }
   } else {
-    const { ok, output } = runIsabelleBuild();
+    const { ok, output } = await runIsabelleBuild();
     if (ok) {
       console.log(
         `   ${GREEN}✓${RESET} ${SESSIONS.join(" + ")} built clean (no errors, no sorry oracle)`,
@@ -318,7 +351,7 @@ function main(): void {
   if (kernelSkipped) {
     console.log(
       `${YELLOW}${BOLD}PASSED (source-audit only)${RESET} — proofs are sorry-free and structurally ` +
-        `intact; kernel machine-check SKIPPED (Isabelle not installed). Published .thy files ` +
+        `intact; kernel machine-check SKIPPED (${SOURCE_AUDIT_ONLY ? "explicit audit-only request" : "Isabelle not installed"}). Published .thy files ` +
         `remain machine-checkable.`,
     );
     return;
@@ -326,4 +359,4 @@ function main(): void {
   console.log(`${GREEN}${BOLD}PASSED${RESET} — compliance proofs are sorry-free and machine-checked.`);
 }
 
-main();
+main().catch(error => { console.error(error); process.exitCode = 1; });

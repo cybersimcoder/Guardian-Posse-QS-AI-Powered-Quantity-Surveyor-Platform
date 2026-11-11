@@ -26,16 +26,32 @@ export const recruitingCandidateApplicationsTable = pgTable("recruiting_candidat
   id: serial("id").primaryKey(),
   ownerKey: text("owner_key").notNull(),
   candidateKey: text("candidate_key").notNull(),
-  jobId: integer("job_id").notNull(),
+  jobId: integer("job_id"),
+  jobKey: text("job_key"),
   jobTitle: text("job_title").notNull(),
   companyName: text("company_name"),
   resumeKey: text("resume_key").notNull(),
   resumeFilename: text("resume_filename").notNull(),
   status: text("status").notNull(),
+  source: text("source").notNull().default("operator_recorded"),
   notes: text("notes").notNull().default(""),
   appliedAt: timestamp("applied_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }, t => ({
   candidateJobUnique: uniqueIndex("recruiting_candidate_application_job_unique").on(t.ownerKey, t.candidateKey, t.jobId),
+  candidateJobKeyUnique: uniqueIndex("recruiting_candidate_application_job_key_unique").on(t.ownerKey, t.candidateKey, t.jobKey),
+}));
+
+// Explicit historical association, not evidence that this was the original
+// submitted document. Source pipeline facts are retained unchanged.
+export const recruitingResumeHistoryLinksTable = pgTable("recruiting_resume_history_links", {
+  id: serial("id").primaryKey(),
+  ownerKey: text("owner_key").notNull(),
+  pipelineId: integer("pipeline_id").notNull(),
+  resumeKey: text("resume_key").notNull(),
+  candidateKey: text("candidate_key").notNull(),
+  confirmedAt: timestamp("confirmed_at", { withTimezone: true }).defaultNow().notNull(),
+}, t => ({
+  pipelineUnique: uniqueIndex("recruiting_resume_history_pipeline_unique").on(t.ownerKey, t.pipelineId),
 }));

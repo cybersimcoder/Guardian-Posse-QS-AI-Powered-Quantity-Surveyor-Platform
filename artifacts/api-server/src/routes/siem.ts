@@ -17,88 +17,19 @@ import { z } from "zod/v4";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { db, auditLogsTable } from "@workspace/db";
 import { desc, type InferSelectModel } from "drizzle-orm";
+import { makeSiemEvent } from "../services/siemEvent.js";
+import { prepareSiemDelivery, sendSiemEvents, SiemDeliveryError } from "../services/siemDelivery.js";
 
 type AuditRow = InferSelectModel<typeof auditLogsTable>;
 
 const router: IRouter = Router();
 
-// ── SIEM event shaper ─────────────────────────────────────────────────────────
-
-function classifyCmmcDomains(path: string, eventType: string): string[] {
-  const domains: string[] = [];
-  if (eventType?.startsWith("compliance:") || path?.includes("/cmmc")) domains.push("CA");
-  if (path?.includes("/audit") || eventType === "nav") domains.push("AU");
-  if (path?.includes("/auth") || path?.includes("/sign")) domains.push("IA");
-  if (path?.includes("/admin")) domains.push("AC");
-  if (path?.includes("/drift")) domains.push("RA");
-  if (path?.includes("/oversight")) domains.push("CA");
-  if (path?.includes("/deployment")) domains.push("CM");
-  if (domains.length === 0) domains.push("AU"); // default: every request hits AU
-  return [...new Set(domains)];
-}
-
-function makeCefString(row: AuditRow): string {
-  const domains = classifyCmmcDomains(row.path ?? "", row.eventType ?? "");
-  const severity = row.statusCode && row.statusCode >= 400 ? 7 : 3;
-  const epochMs = row.createdAt ? new Date(row.createdAt).getTime() : Date.now();
-  const ext = [
-    `rt=${epochMs}`,
-    row.ipAddress  ? `src=${row.ipAddress}`              : null,
-    row.userEmail  ? `suser=${row.userEmail}`            : null,
-    row.method     ? `requestMethod=${row.method}`       : null,
-    row.path       ? `request=${row.path}`               : null,
-    row.statusCode ? `outcome=${row.statusCode}`         : null,
-    row.latencyMs  ? `cn1=${row.latencyMs} cn1Label=LatencyMs` : null,
-    `cs1=${domains.join(",")} cs1Label=CmmcDomains`,
-    `cs2=PCM-CRTA cs2Label=ReceiptFamily`,
-  ].filter(Boolean).join(" ");
-
-  return [
-    "CEF:0",
-    "Guardian Posse LLC",
-    "PCM^RTOS Governance Kernel",
-    "3.0",
-    `GP-${(row.eventType ?? "AUDIT").toUpperCase().replace(/[^A-Z0-9]/g, "-").slice(0, 20)}`,
-    "GovernanceReceiptIssued",
-    String(severity),
-    ext,
-  ].join("|");
-}
-
-function makeSiemEvent(row: AuditRow) {
-  const domains = classifyCmmcDomains(row.path ?? "", row.eventType ?? "");
-  return {
-    timestamp:        row.createdAt?.toISOString() ?? new Date().toISOString(),
-    vendor:           "Guardian Posse LLC",
-    product:          "PCM^RTOS Governance Kernel",
-    product_version:  "3.0",
-    event_type:       row.eventType ?? "audit",
-    severity:         row.statusCode && row.statusCode >= 400 ? "HIGH" : "INFO",
-    severity_code:    row.statusCode && row.statusCode >= 400 ? 7 : 3,
-    actor:            row.userEmail ?? "unauthenticated",
-    source_ip:        row.ipAddress ?? null,
-    http_method:      row.method ?? null,
-    request_path:     row.path ?? null,
-    status_code:      row.statusCode ?? null,
-    latency_ms:       row.latencyMs ?? null,
-    cmmc_domains:     domains,
-    cmmc_framework:   "NIST SP 800-171r2 / CMMC 2.0 Level 2",
-    receipt_family:   "PCM-CRTA",
-    receipt_standard: "HMAC-SHA256 keyed chain",
-    cef_string:       makeCefString(row),
-    tags: [
-      "guardian-posse",
-      "governance-receipt",
-      "cmmc-l2",
-      ...domains.map(d => `cmmc-domain:${d.toLowerCase()}`),
-    ],
-  };
-}
-
 // ── GET /api/siem/events ──────────────────────────────────────────────────────
 
-router.get("/events", requireAuth, async (req, res) => {
-  const limit = Math.min(Number(req.query["limit"] ?? 50), 200);
+router.get("/events", requireAuth, requireAdmin, async (req, res) => {
+  const parsed = z.coerce.number().int().min(1).max(200).safeParse(req.query["limit"] ?? 50);
+  if (!parsed.success) { res.status(400).json({ error: "invalid_limit" }); return; }
+  const limit = parsed.data;
   try {
     const rows = await db
       .select()
@@ -122,7 +53,8 @@ router.get("/events", requireAuth, async (req, res) => {
 
 // ── GET /api/siem/preview ─────────────────────────────────────────────────────
 
-router.get("/preview", requireAuth, async (_req, res) => {
+router.get("/preview", requireAuth, requireAdmin, async (_req, res) => {
+  try {
   const [row] = await db
     .select()
     .from(auditLogsTable)
@@ -146,7 +78,9 @@ router.get("/preview", requireAuth, async (_req, res) => {
   const event = makeSiemEvent(sample);
 
   res.json({
-    note: "Dry-run preview — no data sent anywhere",
+    note: row ? "Dry-run audit observation — no data sent; threat, math and signature verification unknown."
+      : "SYNTHETIC sample — no audit rows available; no data sent.",
+    synthetic: !row,
     json_event: event,
     cef_string:  event.cef_string,
     target_configs: {
@@ -190,6 +124,9 @@ router.get("/preview", requireAuth, async (_req, res) => {
       },
     },
   });
+  } catch {
+    res.status(503).json({ error: "preview_unavailable" });
+  }
 });
 
 // ── GET /api/siem/targets ─────────────────────────────────────────────────────
@@ -271,73 +208,36 @@ router.get("/targets", requireAuth, (_req, res) => {
 // The webhook URL + auth header are passed in the request body — never stored.
 
 const PushSchema = z.object({
-  endpoint:    z.string().url("Must be a valid HTTPS URL"),
-  auth_header: z.string().optional(),  // e.g. "DD-API-KEY: abc123" or "Authorization: Bearer xyz"
+   endpoint:    z.string().max(2048).url("Must be a valid HTTPS URL"),
+   auth_header: z.string().max(4096).optional(),
   format:      z.enum(["json_single", "json_array", "cef_syslog"]).default("json_array"),
   limit:       z.number().int().min(1).max(100).default(10),
 });
 
-router.post("/push", requireAdmin, async (req, res) => {
+router.post("/push", requireAuth, requireAdmin, async (req, res) => {
   const parsed = PushSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: "Invalid request", issues: parsed.error.issues });
+    res.status(400).json({ error: "invalid_siem_request" }); return;
   }
 
   const { endpoint, auth_header, format, limit } = parsed.data;
 
-  // Only allow HTTPS
-  if (!endpoint.startsWith("https://")) {
-    return res.status(400).json({ error: "Endpoint must use HTTPS" });
-  }
-
   try {
+    const prepared = prepareSiemDelivery(endpoint, auth_header);
     const rows = await db
       .select()
       .from(auditLogsTable)
       .orderBy(desc(auditLogsTable.createdAt))
-      .limit(limit);
+      .limit(format === "json_single" ? 1 : limit);
 
     const events = rows.map(makeSiemEvent);
 
-    // Build headers
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (auth_header) {
-      const colonIdx = auth_header.indexOf(":");
-      if (colonIdx > 0) {
-        headers[auth_header.slice(0, colonIdx).trim()] = auth_header.slice(colonIdx + 1).trim();
-      }
-    }
-
-    // Build body
-    let body: string;
-    if (format === "json_array") {
-      body = JSON.stringify(events);
-    } else if (format === "json_single") {
-      body = JSON.stringify(events[0] ?? {});
-    } else {
-      // cef_syslog: one CEF line per event, newline-delimited
-      body = events.map(e => e.cef_string).join("\n");
-      headers["Content-Type"] = "text/plain";
-    }
-
-    const pushRes = await fetch(endpoint, { method: "POST", headers, body });
-
-    return res.json({
-      success: pushRes.ok,
-      status:  pushRes.status,
-      events_sent: events.length,
-      endpoint,
-      format,
-      note: pushRes.ok
-        ? `${events.length} event(s) delivered to ${endpoint} (HTTP ${pushRes.status})`
-        : `Delivery failed — HTTP ${pushRes.status}. Check your endpoint URL and auth credentials.`,
-    });
-  } catch (err: any) {
-    console.error("[siem] push error:", err);
-    return res.status(502).json({
-      error: "push_failed",
-      detail: err?.message ?? "Network error reaching SIEM endpoint",
-    });
+    res.json(await sendSiemEvents(prepared, events, format));
+  } catch (error) {
+    const status = error instanceof SiemDeliveryError ? error.status : 503;
+    const code = error instanceof SiemDeliveryError ? error.code : "siem_source_unavailable";
+    console.warn("[siem] export unavailable:", code);
+    res.status(status).json({ error: code, automatic_retry: false });
   }
 });
 

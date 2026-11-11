@@ -129,7 +129,7 @@ export default function CronBuilder() {
     <>
       <SiteMeta
         title="Cron Expression Builder — Human Readable + Next Run Times | Kojie.works"
-        description="Build, validate, and understand cron expressions. Get a human-readable description and preview the next 10 scheduled runs. Free, no login."
+        description="Build, validate, and understand cron expressions. Get a human-readable description and preview the next 10 scheduled runs. Part of the commercially licensed calculator bundle."
         canonical="/cron-builder"
       />
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">

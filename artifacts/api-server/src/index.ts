@@ -412,6 +412,11 @@ async function runStartupTasks() {
 
   if (!await waitForStartupDatabase()) return;
 
+  await step("piTelemetrySchema", async () => {
+    const { ensurePiTelemetrySchema } = await import("./lib/piTelemetrySchema.js");
+    await ensurePiTelemetrySchema();
+  });
+
   // Schema/index bootstrap must precede every route-owned hydration or audit
   // initializer. Route imports are intentionally DB-free.
   await step("createIndexes", async () => {
@@ -421,6 +426,11 @@ async function runStartupTasks() {
   await step("initializeCalcGuardAuditTable", async () => {
     const { initializeCalcGuardAuditTable } = await import("./services/calcPromptGuard.js");
     await initializeCalcGuardAuditTable();
+  });
+  await step("publicTelemetryStore", async () => {
+    const { pool } = await import("@workspace/db");
+    const { initializePublicTelemetryStore } = await import("./services/landingTelemetryStore.js");
+    await initializePublicTelemetryStore(pool);
   });
   await step("hydrateKnowledgeBank", async () => {
     const { hydrateKnowledgeBank } = await import("./routes/documents.js");

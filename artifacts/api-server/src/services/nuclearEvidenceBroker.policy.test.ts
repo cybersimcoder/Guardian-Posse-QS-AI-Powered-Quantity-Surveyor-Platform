@@ -7,6 +7,11 @@ const request = (sourceClass: "calculator" | "fpe" | "advisory-ai" | "verified-l
 });
 
 describe("nuclear evidence broker direct-proof boundary", () => {
+  it("rejects unregistered source names before they can fall through to the approval adapter", async () => {
+    const result = await verifyProposal({ ...request("advisory-ai"), sourceClass: "spiderclaw-verified" as any });
+    expect(result.verificationResult).toBe("rejected");
+    expect(result.diagnostic).toBe("unsupported_source_class");
+  });
   it.each(["calculator", "fpe", "advisory-ai"] as const)("rejects %s as direct proof without loading a source payload", async (sourceClass) => {
     const result = await verifyProposal(request(sourceClass));
     expect(result.verificationResult).toBe("rejected");

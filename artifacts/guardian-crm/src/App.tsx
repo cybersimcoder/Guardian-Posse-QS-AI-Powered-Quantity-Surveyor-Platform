@@ -1,14 +1,15 @@
 import { Switch, Route, Redirect, Router as WouterRouter } from "wouter";
 import { useLayoutEffect, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ClerkProvider, useUser } from "@clerk/react";
+import { ClerkProvider, useAuth, useUser } from "@clerk/react";
 import { shadcn } from "@clerk/themes";
+import { crmClerkConfig } from "@/lib/clerk-config";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import { Layout } from "@/components/layout/Layout";
 import { CrmDataRoute } from "@/components/CrmDataRoute";
-import { getGpSessionToken, setClerkAuthMode, setClerkIdentityLoaded } from "@/lib/gp-auth";
+import { getGpSessionToken, isConfirmedClerkActorChange, setClerkAuthMode, setClerkIdentityLoaded } from "@/lib/gp-auth";
 import { setCrmSessionTokenProvider, LocalOperatorGate, isLocalOperatorAccessEnabled } from "@workspace/api-client-react";
 
 import Dashboard from "@/pages/Dashboard";
@@ -40,6 +41,8 @@ import PiNodeStatusEditor from "@/pages/PiNodeStatusEditor";
 import SovereignPiFleet from "@/pages/SovereignPiFleet";
 import OfflineRecruiting from "@/pages/OfflineRecruiting";
 import ConventionHub from "@/pages/ConventionHub";
+import CandidateList from "@/pages/CandidateList";
+import CandidateDetail from "@/pages/CandidateDetail";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -58,6 +61,8 @@ function Router() {
         <Route path="/"><CrmDataRoute component={Dashboard} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/contacts"><CrmDataRoute component={ContactList} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/contacts/:id"><CrmDataRoute component={ContactDetail} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/candidates"><CrmDataRoute component={CandidateList} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/candidates/:id"><CrmDataRoute component={CandidateDetail} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/clients"><CrmDataRoute component={ClientList} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/clients/:id"><CrmDataRoute component={ClientList} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/deals"><CrmDataRoute component={DealList} clerkAvailable={clerkAvailable} /></Route>
@@ -93,24 +98,31 @@ function Router() {
 }
 
 const localOperator = isLocalOperatorAccessEnabled();
-const clerkPubKey = localOperator ? undefined : import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const { publishableKey: clerkPubKey, proxyUrl: clerkProxyUrl } = crmClerkConfig({
+  hostname: window.location.hostname,
+  configuredKey: import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined,
+  configuredProxy: import.meta.env.VITE_CLERK_PROXY_URL as string | undefined,
+  development: import.meta.env.DEV,
+  localOperator,
+});
 setCrmSessionTokenProvider(getGpSessionToken);
 setClerkAuthMode(Boolean(clerkPubKey));
 
 // ── Clerk cookie → verified API session lifecycle ────────────────────────────
 function ClerkExchangeEffect() {
   const { user, isLoaded } = useUser();
+  const { getToken } = useAuth();
   const subject = user?.id ?? null;
   const previousSubject = useRef<string | null | undefined>(undefined);
 
   useLayoutEffect(() => {
-    if (previousSubject.current !== undefined && previousSubject.current !== subject) {
+    if (isConfirmedClerkActorChange(isLoaded, previousSubject.current, subject)) {
       void queryClient.cancelQueries();
       queryClient.clear();
     }
     if (isLoaded) previousSubject.current = subject;
-    setClerkIdentityLoaded(isLoaded, subject);
-  }, [isLoaded, subject]);
+    setClerkIdentityLoaded(isLoaded, subject, () => getToken({ skipCache: true }));
+  }, [isLoaded, subject, getToken]);
 
   return null;
 }
@@ -135,6 +147,7 @@ function App() {
   return (
     <ClerkProvider
       publishableKey={clerkPubKey}
+      proxyUrl={clerkProxyUrl}
       appearance={{ baseTheme: shadcn }}
       afterSignOutUrl="/"
     >

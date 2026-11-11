@@ -37,7 +37,7 @@ script to add one.
 - **Scale of unlinted code.** At the time of this decision, six of seven
   artifacts (everything except `guardian-qs`) have no ESLint config at all —
   roughly 1,100+ existing `.ts`/`.tsx` files combined (`api-server` 252,
-  `atombeam-grid` 117, `autospec` 109, `kojie-talent-scout` 106,
+  `guardianposse-grid` 117, `autospec` 109, `kojie-talent-scout` 106,
   `kojie-tools` 414, `verified-legal-ai` 96). Any real ruleset (even
   `eslint:recommended` or `@typescript-eslint/recommended`) would almost
   certainly surface a large number of pre-existing violations across all of

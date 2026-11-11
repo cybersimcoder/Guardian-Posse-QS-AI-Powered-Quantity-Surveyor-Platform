@@ -2,6 +2,10 @@ import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
+vi.mock("@/lib/hub-auth-mode", () => ({
+  hubAuth: { local: false, error: null },
+}));
+
 vi.mock("@/lib/authContext", () => ({
   useAuth: () => ({ isLoaded: true, isSignedIn: true, apiSessionStatus: "ready" }),
 }));
@@ -177,7 +181,7 @@ describe("PiTelemetry source, freshness, and failures", () => {
     expect(await screen.findByText("Cached Node")).toBeTruthy();
     expect(screen.getByTestId("telemetry-node-status-cached-node").textContent).toBe("online");
     failNextNodeRequest = true;
-    fireEvent.click(screen.getByRole("button", { name: /refresh/i }));
+    fireEvent.click(screen.getByTestId("button-refresh-owner-telemetry"));
 
     expect(await screen.findByTestId("telemetry-nodes-error")).toBeTruthy();
     expect(screen.getByTestId("telemetry-node-count").textContent).toMatch(/unknown/i);

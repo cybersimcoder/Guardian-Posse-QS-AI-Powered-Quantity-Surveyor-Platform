@@ -5,6 +5,12 @@ description: Durable trust and crash-recovery rules for signed Nucleus field rec
 
 Production Nucleus field evidence requires administrator-enrolled Ed25519 public keys, retained historical credential records, and separate monotonic heartbeat and receipt streams. A sequence retry is safe only when it exactly matches the previously accepted signed event; altered sequence reuse must fail.
 
+Use the existing Mac Hub as the first hosted Nucleus publisher, not a cloud process presented as Mac/Pi telemetry.
+
+**Why:** The operator explicitly selected the existing Mac Hub for the real signed feed. Its local owner and hosted account are distinct; the Pi-specific owner-binding proof does not establish a Mac binding.
+
+**How to apply:** Preserve the existing native keys and local primary, obtain explicit hosted-account public-key enrollment, and activate a separate mirror only after inspecting the installed runtime and supervision. Enrollment is not hardware identity proof or live delivery; require fresh signed native events and hosted owner-scoped retained readback.
+
 Node-signature verification and Hub-chain verification are distinct claims. The former proves that the enrolled field credential signed the canonical event. The latter proves that the Hub placed that event into its own domain-separated HMAC chain. Neither claim proves confidentiality, encryption, CUI flow control, or CMMC certification.
 
 Only a stored receipt re-verified against its historical credential, fingerprint, predecessor, and Hub tag may be labeled Hub-verified. Administrator-uploaded JSON remains explicitly unverified and must never be silently promoted.
@@ -12,6 +18,18 @@ Only a stored receipt re-verified against its historical credential, fingerprint
 For a Mac Hub, encoder and decoder identities must be distinct and non-rotating. Private PEM belongs in the logged-in user's Keychain; public PEM/enrollment requests and owner-only sequence state can be provisioned automatically, but enrollment still requires a separate operator decision. Incomplete identity bundles must fail closed rather than silently creating replacements.
 
 A local Keychain-to-public-record correspondence match does not establish which signer a running server uses, receiver enrollment, or authenticated dashboard ownership. Keep these claims separate; do not promote a local match into receiver acceptance.
+
+Minimized read-only publisher checks must leave protected status unknown when
+they lack authorization. Never collect a field API token, weaken authentication
+or make mirror counters public merely to complete such a check.
+
+**Why:** The SDK intentionally separates public health from protected publisher
+status. Reachable health and unavailable mirror status can coexist; neither
+establishes a running signing key or hosted enrollment.
+
+**How to apply:** Inspect public records without copying live credential state,
+label node-ID matches as reported correspondence only, and obtain enrollment
+and retained-receipt evidence through separately authorized readback.
 
 Delivery counters must advance only after a bounded, stream-appropriate receiver
 acknowledgement, never on HTTP success alone. Redirects are not receiver admission.

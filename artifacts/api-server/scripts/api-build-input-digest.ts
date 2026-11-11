@@ -2,9 +2,21 @@ import crypto from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-const INPUTS = [
+export const API_BUILD_INPUTS = [
   "artifacts/api-server/src",
   "artifacts/api-server/build.ts",
+  "artifacts/api-server/scripts/build-pi1-governance.ts",
+  "scripts/spiderclaw-pi",
+  "scripts/pi-telemetry/pi-fleet-agent.mjs",
+  "scripts/pi-telemetry/install-pi-fleet-agent.sh",
+  "native/gp-rtos-harness/Makefile",
+  "native/gp-rtos-harness/FreeRTOSConfig.h",
+  "native/gp-rtos-harness/README.md",
+  "native/gp-rtos-harness/include",
+  "native/gp-rtos-harness/src",
+  "native/gp-rtos-harness/demo",
+  "native/gp-rtos-harness/service",
+  "native/vendor/freertos-kernel",
   "artifacts/api-server/package.json",
   "docs/defense/qualification-manifest.json",
   "lib",
@@ -38,7 +50,7 @@ function collectFiles(root: string, relativePath: string, found: string[]): void
 
 export function computeApiBuildInputDigest(workspaceRoot: string): string {
   const files: string[] = [];
-  for (const input of INPUTS) collectFiles(workspaceRoot, input, files);
+  for (const input of API_BUILD_INPUTS) collectFiles(workspaceRoot, input, files);
   files.sort();
   const digest = crypto.createHash("sha256");
   for (const file of files) {
@@ -48,6 +60,12 @@ export function computeApiBuildInputDigest(workspaceRoot: string): string {
     digest.update("\0");
   }
   return digest.digest("hex");
+}
+
+export function assertApiBuildInputsUnchanged(workspaceRoot: string, initialDigest: string): void {
+  if (computeApiBuildInputDigest(workspaceRoot) !== initialDigest) {
+    throw new Error("API production inputs changed during the build; no freshness marker issued. Rebuild from stable reviewed sources.");
+  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {

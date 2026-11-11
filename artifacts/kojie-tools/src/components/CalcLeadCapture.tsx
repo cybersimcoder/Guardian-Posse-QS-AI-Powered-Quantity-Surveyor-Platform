@@ -69,7 +69,7 @@ export default function CalcLeadCapture({ hasResult, source }: Props) {
             Want to save this result?
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Get early access to the full platform, new calculators, and engineering updates — free.
+            Request commercial access to the platform and calculator bundle, and receive engineering updates.
           </p>
         </div>
         <button

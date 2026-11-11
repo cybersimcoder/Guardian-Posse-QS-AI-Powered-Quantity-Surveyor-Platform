@@ -29,6 +29,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createHash, createPrivateKey, createPublicKey, randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { createFieldServer } from "../server.js";
+import { loadPathCConfig } from "../pathCRuntime.js";
 import {
   type CodebookTrainingProvenance,
   verifyCodebookArtifactV2,
@@ -235,6 +236,11 @@ const primaryQueue = queuePath && queueKeyPath ? {
 const mirrorHandle = mirrorFile
   ? await openTelemetryMirror(resolve(mirrorFile), { nodeId, credentialId, privateKey })
   : undefined;
+// Public trust/policy file only. Existing native credential storage remains authoritative.
+const pathCIndex = process.argv.indexOf("--path-c-config");
+if (pathCIndex >= 0 && (!process.argv[pathCIndex+1] || process.argv[pathCIndex+1].startsWith("--") ||
+    process.argv.lastIndexOf("--path-c-config") !== pathCIndex)) throw Error("PATH_C_CONFIG_ARGUMENT");
+const pathCFile = pathCIndex >= 0 ? resolve(process.argv[pathCIndex+1]) : undefined;
 const setup = () => createFieldServer({
   mode,
   port,
@@ -246,6 +252,7 @@ const setup = () => createFieldServer({
   approvedCodebookArtifactDigest,
   apiToken,
   decoderEndpointUrl: process.env.DECODER_ENDPOINT_URL    || undefined,
+  pathC:pathCFile ? () => loadPathCConfig(pathCFile) : undefined,
   nucleus: {
     nucleusApiUrl,
     nodeId,

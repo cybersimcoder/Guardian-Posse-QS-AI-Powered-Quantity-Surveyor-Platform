@@ -87,7 +87,7 @@ Product lines — all backed by the same multi-agent-verified AI stack:
 | Product | Audience | URL |
 |---|---|---|
 | **Verified Legal AI** | Law firms, legal-tech | `/verified-legal-ai` |
-| **Guardian Posse Nucleus Grid** | Defense / embedded systems — Nucleus Codec, VeriGate, RTOS PCM | `/atombeam-grid` |
+| **Guardian Posse Nucleus Grid** | Defense / embedded systems — Nucleus Codec, VeriGate, RTOS PCM | `/guardianposse-grid` |
 | **Kojie Talent Scout** | Engineering recruiting | `/kojie-talent-scout` |
 | **Kojie Tools** | Engineering calculators (nuclear, electrical, mechanical, ICS) | `/kojie-tools` |
 | **AutoSpec** | Industrial automation (VFD, IEEE 519, NEMA WK²) | `/autospec` |
@@ -141,7 +141,7 @@ artifacts/
       legalVerifyCalibration.ts  — Platt calibration (Invention #08)
       plattCalibration.ts        — sigmoid / Platt primitives
   verified-legal-ai/    — Law platform React app
-  atombeam-grid/        — Guardian Posse Nucleus Grid (VeriGate + Nucleus Codec demo)
+  guardianposse-grid/        — Guardian Posse Nucleus Grid (VeriGate + Nucleus Codec demo)
   kojie-talent-scout/   — Talent Scout React app
   kojie-tools/          — Engineering calculators React app
   autospec/             — AutoSpec React app

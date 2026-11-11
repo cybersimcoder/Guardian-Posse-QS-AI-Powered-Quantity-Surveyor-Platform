@@ -2230,3 +2230,577 @@ mtime_ms = 1791807027118
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/84bf890f-155d-4e82-b982-a16b6efa222a/64ad15fd-233f-49b8-a2e3-4595378c4e66"
 storage_version_token = "1791807064407958"
 content_type = "text/html"
+
+[[outputs]]
+id = "aLW6wXaDfm_ooe9-0VtzI"
+uri = "file://tmp/guardian-kojie-production-verification.html"
+type = "html"
+title = "Guardian–Kojie verification — master merge confirmed"
+description = "All six required PR checks passed and the protected master merge is verified. Production relay authentication, evidence approval, signing and hardware acceptance remain separately bounded."
+logical_id = "ffcb743c-1bf8-42d9-9942-b2efaac9c337"
+content_hash = "sha256:e57f1243e41b73c2ae749104ac11b9c28e142e91542582d2935d9227d582c39e"
+size = 11544
+mtime_ms = 1791819135350
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ffcb743c-1bf8-42d9-9942-b2efaac9c337/e8081759-cfa2-4736-ac86-aa8f2d4d1deb"
+storage_version_token = "1791819182532599"
+content_type = "text/html"
+
+[[outputs]]
+id = "M42oeyMOVjSa3egsAHjRR"
+uri = "file://docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md"
+type = "text"
+title = "Guardian Relay — Sanitized API Contract"
+description = "Verified route and authentication requirements, credential-presence limits, mutation restrictions, and maintained worker lifecycle. No secret values or tokens."
+logical_id = "90047e01-f551-45f8-b855-93a63ac821e4"
+content_hash = "sha256:2a4f708a991432c5a19f2213b25d44bb62826bd82e2fbd60c89cbf4e7db7a8c3"
+size = 7578
+mtime_ms = 1791834633138
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/90047e01-f551-45f8-b855-93a63ac821e4/6843192c-b5c8-414f-bd28-dd4094daea2c"
+storage_version_token = "1791834958887202"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "W-boFcolkQQP9EQwSsrBB"
+uri = "file://docs/reviews/HUB_APPLICATION_DATA_DEMO_READINESS.md"
+type = "text"
+title = "All Hub Application Data — Demo Readiness Review"
+description = "Independent-review findings, verified 11-application inventory, Nucleus/codebook routing gaps and end-to-end acceptance criteria. Current verdict: NOT_READY; no host or relay changes performed."
+logical_id = "6b7f04f7-b699-4b4f-9862-b5cac7790255"
+content_hash = "sha256:4da66fdc611f4d43dc7f6fd7ada923a833bb3a5051ce12b79d8e4d2d3eebe124"
+size = 9836
+mtime_ms = 1791835888338
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6b7f04f7-b699-4b4f-9862-b5cac7790255/010dce17-ea75-42dd-a50d-039f2f1f9a80"
+storage_version_token = "1791835922804815"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "TEsj9oVcc7TKjVHjeEj9k"
+uri = "file://docs/offline-edition/FULL_HUB_INSTALL.md"
+type = "text"
+title = "Full Mac Hub — Installation and Operating Guide"
+description = "Which installer to use, explicit install.sh --full-hub delegation, preservation of the working Mac, decoder forwarding, automatic-operation boundaries and live calculator measurement requirements."
+logical_id = "930dfcd3-1078-45ac-bc88-fae020982bf7"
+content_hash = "sha256:b9d09808c177c9ef39dba25ecb49ee9b4de35a91da882669a8af24b8d33efa9e"
+size = 16451
+mtime_ms = 1791836583854
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/930dfcd3-1078-45ac-bc88-fae020982bf7/a21aa066-1848-4cc7-9d07-d4ede7088c9d"
+storage_version_token = "1791836959947730"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "BVM4LAfGWj_6cIn7uzw8j"
+uri = "file://generated-artifacts/ai-escape/AEPT-a8cc80f7-65ed-46c0-a789-1e719dd3c246-findings.html"
+type = "html"
+title = "GP Nucleus — AI Escape Check Findings"
+description = "Executed 8/8 local checks, historical ten-gate comparison, Nucleus branding corrections and safe installer-port policy. Not signed production acceptance."
+logical_id = "c3897608-a9d2-44b9-b62a-e39a9d28f81c"
+content_hash = "sha256:9b4a73969b6ad3893cc8966fe1fc084b5d99f6475b5469da67f549157d864973"
+size = 6586
+mtime_ms = 1791841310058
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c3897608-a9d2-44b9-b62a-e39a9d28f81c/f907c6ed-d5f7-4da7-a6fb-1f917988588d"
+storage_version_token = "1791841310992496"
+content_type = "text/html"
+
+[[outputs]]
+id = "qscvjf85Yh4btnJ_-_k_j"
+uri = "file://generated-artifacts/mac-mini-pi1-wired-operations.html"
+type = "html"
+title = "Mac mini + Pi1 — Wired Operations & Recovery"
+description = "Printable offline guide covering router/switch wiring, after-sign-in startup, read-only visibility, keep-running policies, recovery procedures, and physical acceptance tests."
+logical_id = "d103abcb-88c2-40af-b9b9-8f2046f4e7d2"
+content_hash = "sha256:b491645d9a55bb850fe8c2b898289d0d468c4ff670af0ed985512202b3d497a5"
+size = 18663
+mtime_ms = 1791937623719
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d103abcb-88c2-40af-b9b9-8f2046f4e7d2/f3b26597-8221-4207-ab85-8b8c042004a0"
+storage_version_token = "1791937677639619"
+content_type = "text/html"
+
+[[outputs]]
+id = "Uq74oJe9yDFfHf81GThgb"
+uri = "file://scripts/offline/mac-network-nucleus-witness.md"
+type = "text"
+title = "Mac Network → Nucleus verification guide"
+description = "One-shot local Mac verification, hash-only result sharing, and protected custody-key rotation instructions. No installed-Mac acceptance is claimed yet."
+logical_id = "9d55981a-1780-4883-b0fc-30e04f8284ca"
+content_hash = "sha256:d2b22ab80af1342bbfde31711821b7bebd3659445be194d9d0458cdb37e9deb2"
+size = 4730
+mtime_ms = 1791943058771
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9d55981a-1780-4883-b0fc-30e04f8284ca/a9a20066-4a23-40ae-b43d-b1f2cc4f8603"
+storage_version_token = "1791943818746395"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "5OQiO1KoK3nLbVHLBB859"
+uri = "file://generated-artifacts/mac-network-nucleus-source-review.html"
+type = "html"
+title = "Mac Network → Nucleus — Source Staging Guide"
+description = "Standalone guide with the complete copyable Mac command, verified immutable source pin, prerequisites, and stop conditions. Source staging only; no installation or activation."
+logical_id = "9b3cfb83-f845-4c71-8bde-e8a2e5e5c8f7"
+content_hash = "sha256:650998f736bda80083f1fbc1fc57ff02144564c1088304e94932addf8c1b4ff9"
+size = 21304
+mtime_ms = 1791992187636
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9b3cfb83-f845-4c71-8bde-e8a2e5e5c8f7/f6cae4e2-e3a0-4712-8ebc-7fe7fc5429c2"
+storage_version_token = "1791992231286548"
+content_type = "text/html"
+
+[[outputs]]
+id = "IQcfPQ9PwjPhmsdlk3krJ"
+uri = "file://generated-artifacts/mac-network-nucleus-source-review-node22.html"
+type = "html"
+title = "Mac Source Staging Guide — Node 22 Selected"
+description = "Replacement guide with the complete command bound to your confirmed Node 22.23.3 executable. No manual editing, PATH changes, dependency installation, build, or restart."
+logical_id = "b35ce553-cbf5-47c9-98ad-28b0402957a1"
+content_hash = "sha256:cd3ecf820a842b041dfaacee1abd75c33fc161743a39d3afafdb67c03bf213ac"
+size = 21811
+mtime_ms = 1791992756187
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b35ce553-cbf5-47c9-98ad-28b0402957a1/c4375a93-6afc-4162-b14c-4bec85fb9d94"
+storage_version_token = "1791992770757222"
+content_type = "text/html"
+
+[[outputs]]
+id = "ACU2diz8AQGRTxrQjlvcw"
+uri = "file://generated-artifacts/mac-network-nucleus-retry-source-review-node22.html"
+type = "html"
+title = "Mac Source Staging — New Retry Folder, Node 22"
+description = "Complete command for the approved new review folder. Checks private GitHub access before folder creation, preserves the occupied review, and uses the confirmed Node 22 executable. Source-only; no build, installation, restart, key rotation, or master promotion."
+logical_id = "3e173965-ed9d-4e68-b0b9-7c1fbb26d080"
+content_hash = "sha256:4cf6cce9f48e75b48076bad5d7285a758ac01659e9ce8f90fad2fc8f1d9a26f9"
+size = 23498
+mtime_ms = 1791993616636
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3e173965-ed9d-4e68-b0b9-7c1fbb26d080/0253eab5-2508-42b3-bc6c-548193687cc4"
+storage_version_token = "1791993650196633"
+content_type = "text/html"
+
+[[outputs]]
+id = "faLp5uTjLr7el7RC5TAFq"
+uri = "file://generated-artifacts/how-to-run-guardian-posse.pdf"
+type = "pdf"
+title = "How to Run Guardian Posse Software — PDF"
+description = "13-page full local Hub installation and operating SOP, with absolute clone paths, full-platform setup, component procedures, and acceptance gates."
+logical_id = "394db075-b950-48e5-b201-678424c0f947"
+content_hash = "sha256:6fcbcc0f474fe47443f40e3bbf8c8401760c088b1807aaa867ca0c69ad3ce6f7"
+size = 33123
+mtime_ms = 1792005938132
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/394db075-b950-48e5-b201-678424c0f947/bc2abed3-5921-4214-9c39-f72b9d655c3a"
+storage_version_token = "1792005968553494"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "jcBAxjUOtizmBYV405iV4"
+uri = "file://generated-artifacts/how-to-run-guardian-posse.docx"
+type = "word_document"
+title = "How to Run Guardian Posse Software — Editable Word"
+description = "Editable version of the installation and operating SOP."
+logical_id = "c7c1b1d5-1254-4d36-9cda-1140cc6260ba"
+content_hash = "sha256:a6a37207e5b5da4673c27cea4d998a577e99a67bda56f1d55cd9af5558baa6db"
+size = 48919
+mtime_ms = 1792005938776
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c7c1b1d5-1254-4d36-9cda-1140cc6260ba/d56e1f01-e751-4f91-8922-d66e92f8272e"
+storage_version_token = "1792005969228160"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "ZT0XOcH318zDQTNUQiM8B"
+uri = "file://generated-artifacts/owner-access-candidate/readiness.html"
+type = "html"
+title = "Mac Owner Access — Readiness Report"
+description = "Successful builds, 56 passing focused tests, candidate byte inventory, and the remaining native account, Keychain and signing gates."
+logical_id = "32d6e78f-d828-4d1d-bf61-47f2c075d705"
+content_hash = "sha256:7f55b057ccfaae11d2fbe7fc2886c6fcb5c362d6601aeac8567abd0cbb2bd33d"
+size = 3700
+mtime_ms = 1792012295839
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/32d6e78f-d828-4d1d-bf61-47f2c075d705/26783dd4-c097-4e09-93ab-a5392e4a7197"
+storage_version_token = "1792012406613943"
+content_type = "text/html"
+
+[[outputs]]
+id = "T79H3tzaTplF1A7mprDSn"
+uri = "file://generated-artifacts/macbook-owner-review/macbook-source-staging.html"
+type = "html"
+title = "MacBook Pro — Verified Source Staging"
+description = "Copyable source-only command pinned to the focused private owner-access review. Uses your existing Node 22; no pnpm execution, enrollment, database work or service changes."
+logical_id = "30fe1f3d-b61c-420f-a0ba-b1752094f4f8"
+content_hash = "sha256:2119acc46a7f55b9a309e571512328c146e34bb173627f4839bf71a514b255b8"
+size = 25987
+mtime_ms = 1792013849907
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/30fe1f3d-b61c-420f-a0ba-b1752094f4f8/8929cae0-55a2-4664-9bd0-1799494c312a"
+storage_version_token = "1792013912645717"
+content_type = "text/html"
+
+[[outputs]]
+id = "0M1QozdG1na2nhYW3qBMi"
+uri = "file://generated-artifacts/macbook-owner-review/macbook-native-build.html"
+type = "html"
+title = "MacBook Pro Hub — isolated compilation handoff"
+description = "Previously prepared build command for the pinned owner-access candidate. Preserves the working Hub and global tools; compilation only, not installation or service cutover."
+logical_id = "6dda3e0f-4fac-465e-8c60-1f3d9ba72618"
+content_hash = "sha256:65b4cd94713cdfc8f06055ebf19791e07262c4690ab7099a4ee6aae2dd594fd6"
+size = 21592
+mtime_ms = 1792014551583
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6dda3e0f-4fac-465e-8c60-1f3d9ba72618/a9026e79-f93f-420c-bc0e-b8e707d51570"
+storage_version_token = "1792017605988386"
+content_type = "text/html"
+
+[[outputs]]
+id = "t382mLegwYNY98QpgvgPn"
+uri = "file://generated-artifacts/macbook-owner-review/macbook-postbuild-readonly.html"
+type = "html"
+title = "MacBook Pro Hub — corrected read-only check"
+description = "Replacement diagnostic from the maintained, regression-tested checker. Supports only the builder-approved source alias, reports failing relative paths, and leaves the retained build and services unchanged."
+logical_id = "dd010728-ebd2-491a-8d3d-f1d9218d0e6f"
+content_hash = "sha256:d06fcc9f823d723ef8c1f7de310c473e6cdb79d76bf33bbf11ce307ee5bac4b9"
+size = 13480
+mtime_ms = 1792018716915
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/dd010728-ebd2-491a-8d3d-f1d9218d0e6f/85a18f35-b645-466c-96af-66ac79820ab0"
+storage_version_token = "1792018730830603"
+content_type = "text/html"
+
+[[outputs]]
+id = "gK0euC2NWsYlwjhZLKm7a"
+uri = "file://generated-artifacts/mac-publisher-readonly/mac-publisher-readonly.html"
+type = "html"
+title = "Mac Nucleus Publisher — Read-Only Check"
+description = "Copyable Mac Terminal diagnostic for public signer fingerprints, loopback health and reported mirror status. No private-key lookup, enrollment, telemetry upload or service changes."
+logical_id = "efda9c7a-b6ad-45c7-8228-5cf8d9b3f232"
+content_hash = "sha256:bdc4f5d9c6b7380f0997f00c106847b933ff7507e69936395ce22b5f95f2e4d5"
+size = 15915
+mtime_ms = 1792022304463
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/efda9c7a-b6ad-45c7-8228-5cf8d9b3f232/fe9d0a15-9ebe-4770-a8cd-1e0b73a29a17"
+storage_version_token = "1792022422944944"
+content_type = "text/html"
+
+[[outputs]]
+id = "EHt_qZ8oSSmA_ZWvKSO_9"
+uri = "file://generated-artifacts/merge-continuation/macbook-latest-build.html"
+type = "html"
+title = "MacBook Pro Hub — Latest Isolated Build"
+description = "Two copyable commands: stage the exact combined source, then compile and audit the owner-enabled build using existing Node 22/private pnpm. Preserves the working Hub, keys, state and older successful build. No activation or enrollment."
+logical_id = "a3ffcc8b-7740-41a1-acc6-572e3d752282"
+content_hash = "sha256:a7e63fbb78822ada1a8c5dfcbf4544a314994f374ceb7e05ae157a4abf947002"
+size = 49426
+mtime_ms = 1792023772931
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a3ffcc8b-7740-41a1-acc6-572e3d752282/54a391ba-368b-45cb-85e9-ec0646f41556"
+storage_version_token = "1792024039802520"
+content_type = "text/html"
+
+[[outputs]]
+id = "vuQHcQtiprjhkPk_SP3Mb"
+uri = "file://generated-artifacts/merge-continuation/macbook-completed-build-check.html"
+type = "html"
+title = "MacBook Pro — Completed Build Read-Only Check"
+description = "Copyable verifier for GuardianPosseHub-isolated-build.FFwz1S, pinned source and the supplied owner inventory hash. Rechecks retained bytes and local receipts; no rebuild, enrollment, Keychain/database access or service activation. Returns sanitized verification and listener results."
+logical_id = "0a74e48a-449b-4640-893d-2f8098a06276"
+content_hash = "sha256:71dd198ababd32aa0215cbc1ee3a30e0cdf2b960729a5a3fb3d2c0d922be0842"
+size = 13446
+mtime_ms = 1792024742363
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0a74e48a-449b-4640-893d-2f8098a06276/c7467940-c0b9-49eb-9ffa-6b32d7600748"
+storage_version_token = "1792024759246221"
+content_type = "text/html"
+
+[[outputs]]
+id = "f_tt1PEQ-87tDgDL0gbpG"
+uri = "file://generated-artifacts/merge-continuation/macbook-production-update-next-check.html"
+type = "html"
+title = "MacBook Hub Update — Production Source and Next Native Check"
+description = "Current QS merge and dedicated production-review status, copyable non-mutating service-identity command, and acceptance ledger for all 12 frontends. Preserve the verified build; no database/Keychain access, service restart or cutover in this check."
+logical_id = "1c57cd42-8fe3-4b4b-b1c1-b81dad14ec68"
+content_hash = "sha256:3625fc03d14dd91ceb515adb56ff9aa6f2583784216ccf7cc0d57fbe2297a633"
+size = 13376
+mtime_ms = 1792026410459
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1c57cd42-8fe3-4b4b-b1c1-b81dad14ec68/2592fde1-f3fb-4a2a-841b-521658f289a8"
+storage_version_token = "1792026502749873"
+content_type = "text/html"
+
+[[outputs]]
+id = "IWiWAnx8JC7vC8DDnxgTd"
+uri = "file://generated-artifacts/merge-continuation/macbook-live-database-binding.html"
+type = "html"
+title = "MacBook Hub — Live Database Binding Before Recovery"
+description = "Copyable read-only check for the observed API on 18080 and PostgreSQL on 5432, plus the received frontend port map. Returns database/cluster fingerprints and aggregate account count; no credentials, account contents, configuration reads, backup/restore or service changes."
+logical_id = "8c90925e-0934-44cc-be59-d5d7f183e3b0"
+content_hash = "sha256:b0cb17b87008ab20685b82c214a6403d77cfb928a6d6a1fa3251e230a23cc8a2"
+size = 21626
+mtime_ms = 1792026862018
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8c90925e-0934-44cc-be59-d5d7f183e3b0/451c886f-39f6-4c1a-9054-5de1f3711830"
+storage_version_token = "1792026942482735"
+content_type = "text/html"
+
+[[outputs]]
+id = "U8L0zTi3QEIGtvYiOIhhK"
+uri = "file://generated-artifacts/merge-continuation/macbook-protected-target-comparison.html"
+type = "html"
+title = "MacBook Hub — Protected Database-Target Comparison"
+description = "Copyable comparison pinned to the observed cluster/API database. Reads protected .env.offline locally to compare only its database target; emits no credentials or database names, and performs no service/data/configuration changes."
+logical_id = "1df9d4dd-d84e-456b-bf39-19d12c36cff4"
+content_hash = "sha256:59fc0c062eb85581827339700bf6f18e539640d60b65fa5ff48ed8c9079c8691"
+size = 38805
+mtime_ms = 1792027416594
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1df9d4dd-d84e-456b-bf39-19d12c36cff4/0cfa9965-40c4-4d35-aa25-0377331e8c14"
+storage_version_token = "1792027440888030"
+content_type = "text/html"
+
+[[outputs]]
+id = "lV_QwsNhrXiPZsgKGxU2S"
+uri = "file://generated-artifacts/merge-continuation/macbook-bound-recovery-prerequisites.html"
+type = "html"
+title = "MacBook Hub — Bound Recovery Prerequisites"
+description = "Copyable read-only check pinned to the observed API database. Checks PostgreSQL 16.14 tools, catalog risks, encrypted storage, access and free space. No configuration/key reads, backup, restore, migration or service changes."
+logical_id = "ce17eae9-8a04-4d1d-a872-10d5338fbd53"
+content_hash = "sha256:068d9f13f2905b8e0ce1c269a3112b993dc80211a1ab2d51555af0856470f668"
+size = 62624
+mtime_ms = 1792027837378
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ce17eae9-8a04-4d1d-a872-10d5338fbd53/d4d4646e-4038-46d8-8a03-cf8e636826b2"
+storage_version_token = "1792027956839341"
+content_type = "text/html"
+
+[[outputs]]
+id = "MIgipcyFhvsNydacnKOFq"
+uri = "file://generated-artifacts/merge-continuation/macbook-bound-recovery-diagnostic.html"
+type = "html"
+title = "MacBook Hub — Recovery Failure Diagnostic"
+description = "Updated read-only command with sanitized failure-stage reporting and validated sibling client discovery. No configuration/key reads, tool installation, backup, restore, migration or service changes."
+logical_id = "a1186d07-b481-423a-83ce-f8047c2c0dbf"
+content_hash = "sha256:e8c928e731bded80837d4d2f2bcf35ee48075cfe83cb3ee2c35d5ab38dfcd70a"
+size = 67166
+mtime_ms = 1792028234610
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a1186d07-b481-423a-83ce-f8047c2c0dbf/8448ad3c-449c-49cc-ac9d-ae82d6e87b60"
+storage_version_token = "1792028254067469"
+content_type = "text/html"
+
+[[outputs]]
+id = "VDFKhrj4tB4ldwrkDEy6I"
+uri = "file://generated-artifacts/merge-continuation/macbook-bound-recovery-corrected.html"
+type = "html"
+title = "MacBook Hub — Corrected Recovery Preflight"
+description = "Corrected home-directory lookup, tested through the delivered loader. Read-only prerequisite check with the same database pins and safe failure reporting; no backup, restore, account, configuration, key or service changes."
+logical_id = "f9e6a7e0-b87e-4fa0-ae42-2f8f6f87bec1"
+content_hash = "sha256:20e7b822c175fa111bb1b0c497f04dfcc8a06a0ab6b30f5ae074bdff08850d78"
+size = 67491
+mtime_ms = 1792029109895
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f9e6a7e0-b87e-4fa0-ae42-2f8f6f87bec1/709526fa-e704-4210-8104-7b215bba2317"
+storage_version_token = "1792029128931981"
+content_type = "text/html"
+
+[[outputs]]
+id = "edLXG9nX4pGh8NUEfMqgN"
+uri = "file://generated-artifacts/merge-continuation/macbook-bound-catalog-review.html"
+type = "html"
+title = "MacBook Hub — Bound Catalog Review"
+description = "Copyable read-only inventory for the two review flags: extensions and custom routines. Same cluster/database pins; no routine definitions, configuration/key reads, backups, restores, migrations or service changes."
+logical_id = "8e954bd0-21d7-4e63-93fd-ca1a62beab2f"
+content_hash = "sha256:87392b55da94fffadb03cde718ff694e2e6d0fa668dd0a23ee79a7a53da58ef9"
+size = 84311
+mtime_ms = 1792029421738
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8e954bd0-21d7-4e63-93fd-ca1a62beab2f/1d598622-292e-454d-8de0-c284ccc0badf"
+storage_version_token = "1792029461903553"
+content_type = "text/html"
+
+[[outputs]]
+id = "VMeroUCH8l7KzhEyYz_h-"
+uri = "file://generated-artifacts/merge-continuation/macbook-existing-backup-receipts.html"
+type = "html"
+title = "MacBook Hub — Existing Backup Receipt Finder"
+description = "Read-only inventory of private receipt JSON files matching the last observed database fingerprints. No archive/schema content reads, database queries, exports, restores, account or service changes."
+logical_id = "70bf6f06-96eb-4d4a-adbf-4c3ffb6aa83d"
+content_hash = "sha256:ccc576c3e234831efb7d9cb7ec864874e4c41cace240ec1b149bd7516ca2c391"
+size = 12120
+mtime_ms = 1792030036259
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/70bf6f06-96eb-4d4a-adbf-4c3ffb6aa83d/5c5d8ae1-641a-44f4-bdfd-ca0f62d5a87d"
+storage_version_token = "1792030060757573"
+content_type = "text/html"
+
+[[outputs]]
+id = "zcz1jW5rx-Ct2W_WFH7DG"
+uri = "file://generated-artifacts/merge-continuation/macbook-retained-backup-pair-review.html"
+type = "html"
+title = "MacBook Hub — Verify Both Retained Backup Sets"
+description = "One read-only command bound to both returned backup sets. Checks all six retained-file hashes and privately inventories schema/routine metadata. No export, SQL execution, restore, account changes or service restart."
+logical_id = "925818a3-0f95-40eb-9d8f-3b1c0ca61cf9"
+content_hash = "sha256:263d4045daca3539b3c4b9b10616156be9040f0ba3391e917c637617a84cdd14"
+size = 38655
+mtime_ms = 1792077953726
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/925818a3-0f95-40eb-9d8f-3b1c0ca61cf9/fe7bdcda-ed86-4428-9996-37931ce263bb"
+storage_version_token = "1792077971079048"
+content_type = "text/html"
+
+[[outputs]]
+id = "FeVAugQk42R1kaVHsn5Qq"
+uri = "file://generated-artifacts/two-mac-hub-combined-checks.html"
+type = "html"
+title = "Both Mac Hubs — Installation and Combined Checks"
+description = "Operator guide for running the combined checks on the MacBook and Mac mini, comparing private reports, and completing separate release and hardware acceptance. Pi 1 is deferred; no Hub was modified."
+logical_id = "ddaa107e-a984-4786-b8c9-e1171932dfd2"
+content_hash = "sha256:7825e113b32c46f9c782a686649bfb6c2e102eace0794de95f83d89d9ee2050c"
+size = 13116
+mtime_ms = 1792079679697
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ddaa107e-a984-4786-b8c9-e1171932dfd2/48d51dab-5b47-48a8-b0c7-0139f5379083"
+storage_version_token = "1792079687940300"
+content_type = "text/html"
+
+[[outputs]]
+id = "gvikzu_DBUuU2IuTXEmLC"
+uri = "file://generated-artifacts/macbook-pro-hub-reinstall-readiness.md"
+type = "text"
+title = "MacBook Pro Hub — verified master source and safe staging guide"
+description = "PR #29 is merged; all six required GitHub checks passed, and master’s source tree matches the reviewed revision. Includes pinned source staging, state-preservation and backup/restore gates. No physical installation or native-release acceptance is claimed."
+logical_id = "cc62bbe2-dc8a-49ba-89fd-6f9518249849"
+content_hash = "sha256:a7fa2e8f9448d3487639f85e0d8937718ea9bcfcb61481bfd825ae53b7c3938c"
+size = 8413
+mtime_ms = 1792107463212
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/cc62bbe2-dc8a-49ba-89fd-6f9518249849/eb1d88b2-da71-4d8b-b9c0-184c9310ce0a"
+storage_version_token = "1792107468087029"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "r5xCX_dCoeWM12smufN75"
+uri = "file://generated-artifacts/mac-hub-administrator-navigation-repair.html"
+type = "html"
+title = "Mac Hub admin navigation repair — preflight first"
+description = "Self-contained Mac instructions with separate read-only preflight and guarded repair commands. Stops on a source mismatch; preserves accounts, roles, Keychain keys, database and Pi enrollments. Not a signed production release or proof of installed-Mac acceptance."
+logical_id = "d376df55-58c0-4114-9be5-65008465f79e"
+content_hash = "sha256:8bccba1599cf5432a281a9da8122c33ea1f8c3355d92eedaaedff768e9348ef3"
+size = 258105
+mtime_ms = 1792289855332
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d376df55-58c0-4114-9be5-65008465f79e/bbdcb9ad-263e-47cb-bbfe-19149e6a98e9"
+storage_version_token = "1792289916730556"
+content_type = "text/html"
+
+[[outputs]]
+id = "8TWq0wovGOw6C4jtRPaOA"
+uri = "file://generated-artifacts/mac-hub-administrator-navigation-repair-fresh-connection.html"
+type = "html"
+title = "Mac admin navigation repair — revised web check"
+description = "Replaces the earlier repair guide. Fresh loopback connections, stage-specific network errors, exact page-hash checks and automatic rollback. Run preflight first. Tested in the workspace; not yet verified on the Mac or a signed production release."
+logical_id = "a7d04e53-fa54-4638-90ff-dba23267613e"
+content_hash = "sha256:104ed75d9925b2cdded765287100ee4a8be0aa79c7666dedf37fd4411b006977"
+size = 260241
+mtime_ms = 1792330796155
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a7d04e53-fa54-4638-90ff-dba23267613e/98e7decd-88f9-44f0-b775-64b7fc4ed313"
+storage_version_token = "1792330823055297"
+content_type = "text/html"
+
+[[outputs]]
+id = "NOVgt32txT3-tiSN26xWl"
+uri = "file://docs/governance-observer-pilot.html"
+type = "html"
+title = "Governance Observer — Updated Pilot Status"
+description = "Adds the explicitly enabled transactional revision stage, with original snapshots preserved and no live capture activated."
+logical_id = "3fde38f2-d59b-4d85-b707-98ea75a36239"
+content_hash = "sha256:1a8f90a9076cdf81be886b2bb86bbe27462896a01e0377b918917571ba20963b"
+size = 24270
+mtime_ms = 1792352692489
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3fde38f2-d59b-4d85-b707-98ea75a36239/ebc00d90-bd27-41d5-95d0-004f7f7aed11"
+storage_version_token = "1792353084394317"
+content_type = "text/html"
+
+[[outputs]]
+id = "vnJqR99vqLQXIS6oIP1Li"
+uri = "file://generated-artifacts/cmmc-hub-acceptance-20261021/mac-hub-cmmc-preparation-and-acceptance.html"
+type = "html"
+title = "Mac Hub CMMC — preparation and acceptance kit"
+description = "Offline guide with an embedded downloadable ZIP, exact-byte export checker, and checksum pins. Preparation tools only—not an installer or a qualified release."
+logical_id = "2c324b11-95d1-4bf7-a82e-7c71eb97a987"
+content_hash = "sha256:39a62ac201ab15e7130beff0cdf5b7a64cf6fa1df7398c8ca10be1b31b5f9efa"
+size = 18838
+mtime_ms = 1792597177583
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2c324b11-95d1-4bf7-a82e-7c71eb97a987/8b693fc1-9095-4f8d-ae5b-2ee951feb453"
+storage_version_token = "1792597274164601"
+content_type = "text/html"
+
+[[outputs]]
+id = "2-oD4ijnyP6u1is0r9ziA"
+uri = "file://generated-artifacts/zo-cloud-connection-kit/gp-zo-connection-worksheet.html"
+type = "html"
+title = "GP–Zo connection worksheet and preparation kit"
+description = "Download and open locally. Save/reopen non-secret references, check missing fields, and download the bounded cloud preflight client. No credentials or authenticated access enabled."
+logical_id = "a08d6b3d-6a9e-4192-b65b-14aa6d617d71"
+content_hash = "sha256:f07694dfd2d938d51920d42ee77c1fef34ab64b30d30bb5e89ba2860e487e9cc"
+size = 20589
+mtime_ms = 1792631735611
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a08d6b3d-6a9e-4192-b65b-14aa6d617d71/91966aff-d731-46c2-8574-8a3a50f00a68"
+storage_version_token = "1792631819258725"
+content_type = "text/html"
+
+[[outputs]]
+id = "uINsYtATO7_R6DoU29XTb"
+uri = "file://docs/security/gp-engineering-math-connection-boundary.md"
+type = "text"
+title = "GP Engineering-Math Connection Handoff"
+description = "Current enforcement scope and receiver-side requirements for protected, hash-only engineering-evidence exchange. No new channel is activated by this document."
+logical_id = "5969e080-d0a5-4f12-ab8e-2a2d898988db"
+content_hash = "sha256:124225d6ac1528c0f5bd42e198d22bdb030c958b2c491dec32095eb9cc1b50f2"
+size = 2730
+mtime_ms = 1792719167804
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5969e080-d0a5-4f12-ab8e-2a2d898988db/2a23b440-310e-4b5e-87ac-b9b72fb9ed8f"
+storage_version_token = "1792719731470291"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "gL65rDP6xxmqaMYGDrVAj"
+uri = "file://docs/security/gp-engineering-evidence-receiver-handoff.md"
+type = "text"
+title = "GP Receiver Implementation & Qualification Handoff"
+description = "Receiver-side steps to resolve the observed HTTP 404, preserve existing identities and prove retained receipt custody before enabling engineering-evidence exchange."
+logical_id = "a28b4019-aa7e-489d-b65d-7dfe43b730bc"
+content_hash = "sha256:f7e2e6bee4b9a17e8e934ba349a8dd8ee573d101c7603920fd010c9feec87823"
+size = 5384
+mtime_ms = 1792721165259
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a28b4019-aa7e-489d-b65d-7dfe43b730bc/3e33050f-124c-48b8-9450-bef5dcdb911a"
+storage_version_token = "1792721336501054"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "3jYBjvpJSsWhfTl1tj1sU"
+uri = "file://generated-artifacts/mac-hub-spiderclaw-handoff.html"
+type = "html"
+title = "SpiderClaw — Existing Mac Hub Handoff"
+description = "Mac-only read-only checks, integrated-supervisor instructions, role and skill review, and explicit activation blockers. No installation or restart performed."
+logical_id = "d821e05f-c7eb-44e8-a474-072cccea3cbc"
+content_hash = "sha256:ffc4227a668a2624ac1a23494166ba10e198bf08825276c01f1559fac182cecb"
+size = 5324
+mtime_ms = 1792866603784
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d821e05f-c7eb-44e8-a474-072cccea3cbc/28bf5144-0afc-4aeb-b7aa-30b4366326d8"
+storage_version_token = "1792866675738687"
+content_type = "text/html"
+
+[[outputs]]
+id = "ei5lTtCopwLtbvb4CdrUA"
+uri = "file://scripts/offline/HUB-INSTALLATION-RUNBOOK.md"
+type = "text"
+title = "Hub and existing Pi installation runbook"
+description = "Operator and agent instructions for preflight, approved installation/update, startup, verification and recovery. Includes explicit native-evidence blockers."
+logical_id = "eb5fec5c-473f-4d2a-a35e-eb1ff4862197"
+content_hash = "sha256:5617e7c8f6fedcd9fea1f32129f7d9b1e966790c7b4e2bf9b375d9673d9edbb7"
+size = 11401
+mtime_ms = 1792889107127
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/eb5fec5c-473f-4d2a-a35e-eb1ff4862197/2b2a5e4d-3204-4a46-b242-6e6abf148872"
+storage_version_token = "1792889731245004"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "5qdNPSd41BO_g8D-NvT16"
+uri = "file://scripts/offline/DATA-CENTER-PCM-PATHS.md"
+type = "text"
+title = "Path C — implemented transport and VeriGate verification"
+description = "Updated activation requirements, bounded capture custody, signed receiver acknowledgement, retained evidence verification, and explicit native qualification limits."
+logical_id = "b4efbc9a-bdc9-4d6d-9f7a-cd83c217a790"
+content_hash = "sha256:06ca7cec0f2e8a6e020a5b1dcf8354eeb5a9ea96f2b5958f2e3dcbbfa3927872"
+size = 15151
+mtime_ms = 1792894430858
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b4efbc9a-bdc9-4d6d-9f7a-cd83c217a790/e72dd304-0338-47e6-a51e-09170bcaf802"
+storage_version_token = "1792894586242563"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "2pYcCzep5eUHq_WnEK-nE"
+uri = "file://generated-artifacts/daily-operator-sop.html"
+type = "html"
+title = "Daily Operator SOP — Installed Production System"
+description = "Printable white-label procedure: cold start, daily checks, ten fault-recovery procedures, authorized service start, shutdown and shift handover. Includes a site-specific administrator handover card. Open and use Print / Save as PDF."
+logical_id = "06f71a6c-b46c-4d19-8ecc-e90ec5b01c82"
+content_hash = "sha256:47d1b322bfe6fe95108e336916401b340a0de71aeafd43566856a481dc676221"
+size = 29334
+mtime_ms = 1792983009355
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/06f71a6c-b46c-4d19-8ecc-e90ec5b01c82/fe5a61e0-cb53-40bc-b4d5-2a6892e85a45"
+storage_version_token = "1792983071082214"
+content_type = "text/html"

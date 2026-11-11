@@ -176,7 +176,7 @@ export default function HotspotEvaluator() {
     <>
       <SiteMeta
         title="MARSSIM Hot Spot Evaluator — DCGL_EMC, Area-Weighted Average | Kojie"
-        description="Free MARSSIM hot spot evaluator per NUREG-1575 §8.5. Compare elevated measurements to DCGL_W and DCGL_EMC. Apply area-weighted averaging to determine whether a survey unit with hot spots can be cleared or requires remediation."
+        description="Licensed MARSSIM hot spot evaluator per NUREG-1575 §8.5. Compare elevated measurements to DCGL_W and DCGL_EMC. Apply area-weighted averaging to determine whether a survey unit with hot spots can be cleared or requires remediation."
         keywords="MARSSIM hot spot evaluator, DCGL EMC calculator, elevated measurement comparison, area weighted average contamination, NUREG-1575 section 8.5, hot spot remediation decision, survey unit clearance, nuclear decommissioning hot spot"
         canonical="https://kojie.works/kojie-tools/hotspot-evaluator"
         jsonLd={[

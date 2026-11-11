@@ -26,8 +26,13 @@ if (!basePath) {
   );
 }
 
-export default defineConfig({
+export default defineConfig(async ({ command }) => ({
   base: basePath,
+  // The managed proxy only runs in production. Keep canonical ClerkProvider
+  // wiring while preventing inherited production proxy settings in Vite serve.
+  define: command === "serve"
+    ? { "import.meta.env.VITE_CLERK_PROXY_URL": JSON.stringify("") }
+    : undefined,
   plugins: [
     react(),
     tailwindcss({ optimize: false }),
@@ -72,4 +77,4 @@ export default defineConfig({
     host: "0.0.0.0",
     allowedHosts: true,
   },
-});
+}));

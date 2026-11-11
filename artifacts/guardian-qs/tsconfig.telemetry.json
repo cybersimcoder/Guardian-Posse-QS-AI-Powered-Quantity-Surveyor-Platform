@@ -6,7 +6,10 @@
     "src/hooks/use-nucleus-operator-telemetry.ts",
     "src/hooks/use-hub-governance-telemetry.ts",
     "src/components/NucleusOperatorTelemetry.tsx",
-    "src/components/HubGovernanceTelemetry.tsx"
+    "src/components/HubGovernanceTelemetry.tsx",
+    "src/components/GpRelayTelemetry.tsx",
+    "src/hooks/use-gp-relay-telemetry.ts",
+    "src/lib/gp-relay-telemetry.ts"
   ],
   "references": [{ "path": "../../lib/api-client-react" }]
 }

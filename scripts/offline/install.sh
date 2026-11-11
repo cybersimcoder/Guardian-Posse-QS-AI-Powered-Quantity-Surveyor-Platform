@@ -12,12 +12,20 @@
 # Usage:
 #   bash scripts/offline/install.sh [--db-url <postgresql://...>] [--port <number>]
 #                                   [--update-url | --repair]
+#   On a fresh macOS checkout, the normal command installs the full Mac Hub:
+#     bash scripts/offline/install.sh
+#   Retained state in this checkout blocks the default Mac command.
+#   Explicit generic maintenance options retain their existing dispatch.
+#   bash scripts/offline/install.sh --full-hub [Mac Hub installer options]
+#     Explicit full-Mac entry point; delegates to install-mac-hub.sh
+#     with --full-platforms. Requires a reviewed complete source checkout.
+#     Do not use this to reinstall or restart an occupied working Hub.
 #
 #   --db-url      Override the auto-derived DATABASE_URL (e.g. custom port,
 #                 Unix socket, or remote host).  If omitted and .env.offline
 #                 already contains a customised DATABASE_URL, the existing
 #                 value is preserved and a note is printed.
-#   --port        Set the HTTP port the app listens on (default: 8080).  If
+#   --port        Set the HTTP port the app listens on (default: 18800).  If
 #                 omitted and .env.offline already contains a PORT value that
 #                 differs from 8080, the existing value is preserved and a note
 #                 is printed.
@@ -30,6 +38,51 @@
 # before creating it.
 
 set -euo pipefail
+export PATH="${PATH:-}:/usr/bin:/bin:/usr/sbin:/sbin"
+
+# FULL_HUB_DISPATCH_BEGIN
+# Fresh Mac defaults to the full Hub. Preserve existing generic repair behavior.
+_REQUEST_FULL_HUB=0
+_GENERIC_INSTALL_OPTION=0
+_FULL_HUB_ARGS=(--full-platforms)
+for _install_arg in "$@"; do
+  case "$_install_arg" in
+    --full-hub|--full-platforms) _REQUEST_FULL_HUB=1 ;;
+    --db-url|--db-url=*|--update-url|--repair|--skip-start|-h|--help)
+      _GENERIC_INSTALL_OPTION=1
+      _FULL_HUB_ARGS+=("$_install_arg") ;;
+    *) _FULL_HUB_ARGS+=("$_install_arg") ;;
+  esac
+done
+_entry_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+if [ "$_REQUEST_FULL_HUB" = 0 ] && [ "$_GENERIC_INSTALL_OPTION" = 0 ] &&
+   [ "$(uname -s)" = Darwin ]; then
+  _fresh_mac_source=1
+  for _retained_state in .env.offline hub-info.env .guardian-posse .nucleus .spiderclaw; do
+    if [ -e "$_entry_root/$_retained_state" ] || [ -L "$_entry_root/$_retained_state" ]; then
+      _fresh_mac_source=0
+    fi
+  done
+  if [ "$_fresh_mac_source" = 1 ]; then
+    _REQUEST_FULL_HUB=1
+  else
+    echo "ERROR: Retained Mac Hub state detected in this checkout. Plain install.sh will not fall back to generic installation or replace a running Hub." >&2
+    echo "Follow docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md for the approved --full-hub migration, exact source pin and backup/restore requirements." >&2
+    echo "A new clone does not retarget an existing Hub service or gateway. Explicit --repair/--update-url remain separate maintenance paths." >&2
+    exit 1
+  fi
+fi
+if [ "$_REQUEST_FULL_HUB" = 1 ]; then
+  _full_hub_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  _full_hub_installer="$_full_hub_dir/install-mac-hub.sh"
+  [ -f "$_full_hub_installer" ] || {
+    echo "ERROR: scripts/offline/install-mac-hub.sh is missing. Obtain the reviewed complete source checkout; do not use a standalone downloaded script." >&2
+    exit 1
+  }
+  echo "Full Mac Hub: delegating to scripts/offline/install-mac-hub.sh --full-platforms."
+  exec bash "$_full_hub_installer" "${_FULL_HUB_ARGS[@]}"
+fi
+# FULL_HUB_DISPATCH_END
 
 # ---------------------------------------------------------------------------
 # Argument parsing
@@ -70,6 +123,25 @@ done
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ENV_FILE="$REPO_ROOT/.env.offline"
+_INSTALL_API_PORT="$PORT_OVERRIDE"
+if [ "$UPDATE_URL_ONLY" != 1 ]; then
+  source "$REPO_ROOT/scripts/offline/lib/hub-port-config.sh"
+  if [ -z "$_INSTALL_API_PORT" ]; then
+    if _INSTALL_API_PORT="$(gp_hub_config_value "$ENV_FILE" PORT)"; then :; else
+      _port_rc=$?
+      [ "$_port_rc" = 1 ] || { echo "ERROR: unsupported literal PORT configuration" >&2; exit 1; }
+    fi
+  fi
+  if [ -z "$_INSTALL_API_PORT" ]; then
+    _INSTALL_API_PORT="$(bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
+      --env-file "$ENV_FILE" --local-config-only --select-api-port)" ||
+      { echo "ERROR: no verified available API port; install stopped" >&2; exit 1; }
+  fi
+  bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
+    --env-file "$ENV_FILE" --local-config-only --api-port "$_INSTALL_API_PORT" ||
+    { echo "ERROR: occupied Hub listeners remain untouched; install stopped" >&2; exit 1; }
+fi
+_INSTALL_API_PORT="${_INSTALL_API_PORT:-18800}"
 DB_NAME="${OFFLINE_DB_NAME:-guardian_posse_local}"
 OLLAMA_MODEL="${OFFLINE_MODEL:-llama3.1}"
 
@@ -118,6 +190,12 @@ fi
 # 1. Node + pnpm
 # ---------------------------------------------------------------------------
 bold "1. Checking Node.js and pnpm"
+if [ "$(uname -s)" = Darwin ]; then
+  source "$REPO_ROOT/scripts/offline/lib/mac-prerequisites.sh"
+  gp_mac_bootstrap_toolchain "$STRICT_OFFLINE" "$UPDATE_URL_ONLY" || die "Mac prerequisite provisioning did not complete."
+  [ "$UPDATE_URL_ONLY" = 1 ] || gp_mac_ensure_build_tools "$STRICT_OFFLINE" ||
+    die "Apple build prerequisites did not complete."
+fi
 if ! command -v node >/dev/null 2>&1; then
   die "Node.js not found. Install Node.js 20+ (https://nodejs.org) and re-run this script."
 fi
@@ -579,7 +657,7 @@ AI_PROVIDER_DEFAULT=local
 AI_LOCAL_BASE_URL=http://localhost:11434/v1
 AI_LOCAL_API_KEY=ollama
 AI_LOCAL_MODEL=$OLLAMA_MODEL
-PORT=${PORT_OVERRIDE:-8080}
+PORT=${_INSTALL_API_PORT}
 #
 # ── Hub security keys (auto-generated — do NOT share these) ──────────────────
 GP_AUTH_MODE=local
@@ -669,8 +747,8 @@ else
   if [ -n "$PORT_OVERRIDE" ]; then
     set_env_var "PORT" "$PORT_OVERRIDE"
     info "PORT updated to '$PORT_OVERRIDE' (--port flag)"
-  elif [ -z "$_stored_port" ] || [ "$_stored_port" = "8080" ]; then
-    set_env_var "PORT" "8080"
+  elif [ -z "$_stored_port" ]; then
+    set_env_var "PORT" "$_INSTALL_API_PORT"
   else
     info "PORT already customised ('$_stored_port') — keeping your value"
     info "  (default would be '8080')"
@@ -748,27 +826,30 @@ pnpm --filter @workspace/db run push
 echo
 
 # ---------------------------------------------------------------------------
-# 7. Isabelle formal verification — always runs a lightweight source-audit
-#    check; pass --with-isabelle to download Isabelle2024 and run all 6
-#    proof gates (adds ~800 MB download + ~5–10 min first-run build time).
+# 7. Isabelle formal verification — --with-isabelle requires a pre-staged,
+#    platform-appropriate Isabelle2024 and the four-session strict kernel gate.
+#    Do not invoke the legacy download harness with unqualified default hashes.
 # ---------------------------------------------------------------------------
 bold "7. Isabelle formal verification"
-HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
-
-if [ "$WITH_ISABELLE" = 1 ] && [ ! -f "$HARNESS" ]; then
-  warn "Harness script not found at $HARNESS — skipping verification"
-elif [ "$WITH_ISABELLE" = 1 ]; then
-  [ "$STRICT_OFFLINE" != 1 ] || offline_missing "Isabelle full verification assets (installer download is disabled)"
-  info "Running full Isabelle install + all 6 proof gates (--with-isabelle)"
-  bash "$HARNESS" || {
-    warn "Isabelle full-chain harness reported failures. Review /tmp/isabelle-*.log"
-    warn "To retry without the heavy download: bash $HARNESS --no-jdk"
+if [ "$WITH_ISABELLE" = 1 ]; then
+  if ! command -v "${ISABELLE_BIN:-isabelle}" >/dev/null 2>&1; then
+    warn "Required Isabelle2024 is unavailable. Pre-stage a verified toolchain for this target and set ISABELLE_BIN to its executable."
+    warn "No automatic download or source-only substitution is permitted for --with-isabelle."
+    exit 1
+  fi
+  info "Running required Isabelle2024 kernel checks: LegalVerify, VeriGate, GP_RTOS and PCM."
+  COREPACK_ENABLE_NETWORK=0 npm_config_offline=true \
+    pnpm --filter @workspace/scripts run proofs:kernel &&
+    COREPACK_ENABLE_NETWORK=0 npm_config_offline=true \
+    pnpm --filter @workspace/scripts run proofs:smt || {
+    warn "Required verification failed; installation is not accepted."
+    exit 1
   }
+  info "Kernel gate passed for the modeled properties; hardware enforcement and release acceptance remain separate."
 else
   info "Running lightweight source-audit + SMT check (pass --with-isabelle for full Isabelle)"
-  # The full installation harness requires associative arrays (Bash 4+).
-  # Default macOS Bash 3.2 must not enter it for a lightweight source check.
-  if pnpm --filter @workspace/scripts run proofs:check &&
+  # Never enter the legacy toolchain downloader for a lightweight source check.
+  if pnpm --filter @workspace/scripts run proofs:check --include-rtos-pcm --source-audit-only &&
      pnpm --filter @workspace/scripts run proofs:smt; then
     info "Source audit and arithmetic SMT checks completed; this is not a full Isabelle proof or a signed CRTA certificate."
   else
@@ -972,7 +1053,7 @@ bold "Setup complete."
 echo
 echo "Optional: run the full Isabelle formal verification at any time:"
 echo "  bash scripts/spiderclaw-pi/install-isabelle-harness.sh"
-echo "  pnpm --filter @workspace/scripts run proofs:check  # source audit, not full Isabelle"
+echo "  pnpm --filter @workspace/scripts run proofs:check --include-rtos-pcm --source-audit-only  # source audit, not full Isabelle"
 echo "  pnpm --filter @workspace/scripts run proofs:smt    # arithmetic SMT only"
 echo "  Full installation harness requires separately provisioned Bash 4+."
 echo
