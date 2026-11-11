@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure Government Account Setup — DoD CUI Planning Guide</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172b42;background:#edf2f7;line-height:1.6}
+*{box-sizing:border-box}body{margin:0}main{max-width:1000px;margin:32px auto;background:white;padding:48px;border-top:8px solid #087f8c;box-shadow:0 10px 40px #10243a12}
+h1,h2,h3{line-height:1.2;color:#102b46}h1{font-size:34px;margin:12px 0}h2{font-size:23px;margin-top:34px}h3{font-size:17px}p,li{font-size:15px}a{color:#086b89;text-underline-offset:3px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#52677b;font-weight:750}.lead{font-size:18px;color:#39516b}
+.notice,.action{padding:18px 22px;border-left:5px solid #087f8c;background:#edf8f8;margin:22px 0}.notice{border-color:#b47811;background:#fff7e8}.meta{font-size:13px;color:#52677b}.checklist{list-style:none;padding:0}.checklist li{padding:7px 0 7px 28px;position:relative}.checklist li:before{content:"☐";position:absolute;left:0;color:#087f8c}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:18px 0}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #dce5ef;padding:11px}th{background:#edf2f7;color:#102b46}code{font-size:13px;overflow-wrap:anywhere}.step{display:inline-block;color:#087f8c;font-weight:800;margin-right:6px}footer{border-top:1px solid #dce5ef;margin-top:32px;padding-top:14px;font-size:12px;color:#52677b}
+@media(max-width:650px){main{margin:0;padding:24px 18px}h1{font-size:28px}table{font-size:12px}th,td{padding:7px}}
+@media print{body{background:white}main{max-width:none;margin:0;padding:0;box-shadow:none;border-top:4px solid #087f8c}h2,h3{break-after:avoid}tr,.notice,.action{break-inside:avoid}a{color:inherit}footer{font-size:10px}@page{size:letter;margin:18mm}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">Guardian Posse · Azure migration preparation · 10 November 2026</div>
+<h1>Set up your Azure Government account</h1>
+<p class="lead">An operator checklist for establishing an organization-owned starting point for a DoD CUI enclave.</p>
+<p class="meta">Status: planning guidance. No tenant created, resources deployed, billing activated, or CUI transferred by this work.</p>
+</header>
+<div class="notice"><strong>This is not permission to upload CUI.</strong> Eligibility approval, trial access, successful deployment, and a compliant cloud service are not substitutes for your organization’s required controls, assessment, contract acceptance, or authorization. Use synthetic data until the intended environment is approved.</div>
+
+<h2>1. Confirm the organization and requirements</h2>
+<p>The user has identified DoD/defense contracts as the context and has not identified an existing Azure tenant. Before submitting an application, the organization’s authorized representative should confirm:</p>
+<ul class="checklist">
+<li>The legal entity that will own the account, pay invoices, and accept Microsoft’s terms.</li>
+<li>Whether an existing Microsoft 365 or Microsoft Entra directory exists. “No Azure subscription” does not necessarily mean “no directory.” Do not delete or modify an existing directory to create this enclave.</li>
+<li>The relevant contract clauses, CUI categories and dissemination restrictions, applicable NIST SP 800-171 edition, required CMMC status, and any export-control or US-person restrictions. Confirm these with the contracting authority or qualified advisor.</li>
+<li>Whether you are protecting your own contractor information system or providing a cloud service on behalf of DoD. The latter can introduce additional contract requirements, including DFARS 252.239-7010 when applicable.</li>
+<li>The initial workflow and people allowed to use it. Start small; do not assume every product, employee, customer, or integration belongs in the enclave.</li>
+</ul>
+<p><strong>Cloud distinction:</strong> Azure Government is separate from Azure Commercial. It is also not the same purchase as Microsoft 365 GCC or GCC High. Email, collaboration, endpoint management, and desktop licensing must be evaluated separately if used in the CUI workflow.</p>
+
+<h2>2. Request eligibility validation</h2>
+<div class="action"><strong>Official starting point:</strong> open <a href="https://azure.microsoft.com/en-us/explore/global-infrastructure/government/how-to-buy">Microsoft’s Azure Government eligibility and onboarding page</a>, then select <strong>Check eligibility</strong> or <strong>Request a trial</strong>. Follow Microsoft’s current intake instructions; labels and application steps can change.</div>
+<ol>
+<li>Use an organization-controlled business email and accurate legal-entity information. Provide supporting information only through Microsoft’s approved intake channel.</li>
+<li>Describe the intended use at a non-sensitive level: a US defense-contractor application environment intended for controlled unclassified information. Do not attach CUI, contract-sensitive technical material, credentials, or private keys.</li>
+<li>Microsoft validates eligibility. Being a defense contractor does not let this guide guarantee acceptance, timing, available services, or commercial terms.</li>
+<li>After approval, follow the supplied activation instructions to establish the Government directory and subscription through the approved purchasing channel. A qualified provider is an option, not an automatic requirement to join a reseller program.</li>
+<li>Record the assigned account owner, billing owner, directory, subscription, support channel, and allowed regions in the organization’s protected operations records.</li>
+</ol>
+<p><strong>Keep approval separate from spending:</strong> review subscription terms, trial limits, expiration, transition to paid service, support, taxes, and purchasing authority before activating billing or provisioning anything. Do not assume promotional credits or spending limits apply to every purchase route.</p>
+
+<h2>3. Establish administrative control safely</h2>
+<ul class="checklist">
+<li>Use individual administrative identities rather than a shared daily administrator account. Separate normal work from privileged administration.</li>
+<li>Require strong, preferably phishing-resistant authentication where supported. Confirm the Government-cloud licensing and availability of the intended identity features.</li>
+<li>Document two monitored emergency-access accounts under an approved recovery procedure. Protect and test them; do not use them for routine work.</li>
+<li>Stage access policies and test recovery before enforcing them organization-wide, so the new directory is not accidentally locked out.</li>
+<li>Assign least-privilege roles for security, deployment, operations, and billing. Any assistance identity should be scoped, time-limited where feasible, logged, and revocable.</li>
+<li>Control recovery methods and organization-owned domains. Do not change existing email, DNS, or Microsoft 365 configuration without a separate approved change and rollback plan.</li>
+<li>Record approved users and support access. Government-cloud infrastructure does not automatically qualify your own administrators or subcontractors.</li>
+</ul>
+<div class="notice"><strong>Never send passwords, API keys, private keys, recovery codes, session cookies, or payment details in chat.</strong> Administrative consent and secure credential configuration must use approved account-management and secret-management channels.</div>
+
+<h2>4. Put guardrails in place before the pilot</h2>
+<table>
+<thead><tr><th>Area</th><th>Initial action</th><th>Evidence to retain</th></tr></thead>
+<tbody>
+<tr><td>Ownership and scope</td><td>Define the CUI boundary, accountable security owner, data owner, and deployment approver.</td><td>Approved boundary and responsibility register.</td></tr>
+<tr><td>Service selection</td><td>Check each proposed service, SKU, region, and feature against current authorization scope and contract needs.</td><td>Service authorization and customer-responsibility references.</td></tr>
+<tr><td>Costs</td><td>Approve a pilot budget, resource inventory, alerts, and a resource-removal procedure.</td><td>Cost estimate and named billing approver. Budget alerts are notifications, not a guarantee that spending stops.</td></tr>
+<tr><td>Network and identity</td><td>Approve private-access paths and administrative access; deny unintended public data endpoints and unapproved outbound traffic.</td><td>Reviewed network and access-control design.</td></tr>
+<tr><td>Logging and recovery</td><td>Plan protected security logs, backups, key recovery, and tested restoration.</td><td>Retention decisions, incident procedures, and restore acceptance criteria.</td></tr>
+<tr><td>Build and data handling</td><td>Use reviewed source, synthetic fixtures, controlled releases, and approved artifact transfer.</td><td>Release provenance, component inventory, and deployment approval.</td></tr>
+</tbody></table>
+<p>Actual CUI can appear in file names, prompts, document extracts, support bundles, logs, backups, or metadata—not only inside uploaded documents. Classify and protect each flow.</p>
+
+<h2>5. Decide who owns the compliance work</h2>
+<p>Microsoft supplies evidence for its scoped cloud services. Your organization remains responsible for its configuration, people, procedures, applications, endpoints, and applicable contractual obligations. Map inherited, shared, and customer responsibilities in the system security plan; track genuine gaps without presenting a plan of action as completed protection.</p>
+<p>For contracts incorporating DFARS 252.204-7012, prepare the incident-reporting capability and contacts in advance. The clause defines rapid reporting as <strong>within 72 hours of discovery</strong> and requires protection of affected-system images and relevant monitoring/packet-capture data for <strong>at least 90 days from submission of the cyber incident report</strong>. These are incident obligations, not a blanket statement that all routine logs have a 90-day retention requirement. Confirm applicability and procedures with the responsible authority.</p>
+
+<h2>6. Handoff for migration preparation</h2>
+<p>Once Microsoft has responded, the useful next update is simply whether Government access is approved, whether a subscription is active, and which regions/purchasing constraints apply. Keep identifiers in your protected operations records unless a specific approved configuration step needs them.</p>
+<ul class="checklist">
+<li>Eligibility outcome and account activation instructions reviewed.</li>
+<li>Organization ownership, administrative recovery, and billing responsibilities established.</li>
+<li>Pilot users, CUI workflow, and contract requirements identified.</li>
+<li>Candidate services and region checked; budget approved before any paid resources are created.</li>
+<li>Migration blueprint reviewed; no CUI transfer authorized merely by finishing this checklist.</li>
+</ul>
+<div class="action"><strong>Recommended next step:</strong> submit the eligibility request while the migration blueprint is reviewed. There is no need to shut down the existing platform or move production data during account onboarding.</div>
+
+<h2>Official references</h2>
+<ol>
+<li><a href="https://azure.microsoft.com/en-us/explore/global-infrastructure/government/how-to-buy">Microsoft: Azure Government eligibility, procurement, and onboarding</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-dfars">Microsoft: DFARS support, service scope, and customer responsibilities</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-cmmc">Microsoft: CMMC support and shared responsibilities</a>. Contract requirements and current regulations control; explanatory vendor pages may lag rule changes.</li>
+<li><a href="https://www.acquisition.gov/dfars/252.204-7012-safeguarding-covered-defense-information-and-cyber-incident-reporting.">DFARS 252.204-7012: safeguarding and cyber incident reporting</a>.</li>
+</ol>
+<footer>Prepared 10 November 2026 from official Microsoft and acquisition guidance. No CUI content, credentials, private infrastructure identifiers, or deployment attestation are included. Print using the browser’s Print command if a paper or PDF copy is needed.</footer>
+</main></body></html>

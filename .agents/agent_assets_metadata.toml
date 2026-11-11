@@ -3756,3 +3756,31 @@ mtime_ms = 1794326878212
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b709d38f-5b56-4f3d-89ec-25cd9a730706/da1e48d8-1dca-4a58-b410-7218c4923026"
 storage_version_token = "1794326898294570"
 content_type = "text/html"
+
+[[outputs]]
+id = "c2XmMtpcU56dtOeLRb6TP"
+uri = "file://docs/azure-cui/account-setup-guide.html"
+type = "html"
+title = "Azure Government Account Setup Guide"
+description = "Printable onboarding checklist covering eligibility, organization ownership, secure administration, billing approval, and the gate before using CUI."
+logical_id = "bdd2d7b5-d0d7-4b28-824e-3529f73ec9da"
+content_hash = "sha256:1bee58e9f94e6a5004d44ee6cd1f2a3a409a44784a6107aa3a5551f69d85f66e"
+size = 12504
+mtime_ms = 1794356680620
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/bdd2d7b5-d0d7-4b28-824e-3529f73ec9da/660850ac-916b-4adc-a342-85c1a7929e97"
+storage_version_token = "1794356813335583"
+content_type = "text/html"
+
+[[outputs]]
+id = "sag-AeBtsmPIA0WvFBYIQ"
+uri = "file://docs/azure-cui/migration-blueprint.html"
+type = "html"
+title = "DoD CUI Migration Blueprint"
+description = "Source-informed proposed architecture, migration phases, security gaps, acceptance tests, rollback plan, and clearly labeled budget assumptions."
+logical_id = "6d11978f-d21b-4a0a-9739-cbd72f0e9ff2"
+content_hash = "sha256:83c68f45996ba83b68bd2236e04767862c8080d5209bcf55c855c776ab703188"
+size = 26732
+mtime_ms = 1794356780131
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6d11978f-d21b-4a0a-9739-cbd72f0e9ff2/8d0a33ca-4104-4624-96ed-10c1ffdccf33"
+storage_version_token = "1794356814258137"
+content_type = "text/html"
