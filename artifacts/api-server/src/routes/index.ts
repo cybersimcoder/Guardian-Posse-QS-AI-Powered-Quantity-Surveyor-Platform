@@ -1188,6 +1188,8 @@ router.use(zeroClawRouter);
 import aiGovernerGovernanceRouter from "./ai-governer-governance.js";
 router.use(aiGovernerGovernanceRouter);
 import governanceActionsRouter from "./governance-actions.js";
+import isabelleSandboxRouter from "./isabelle-sandbox.js";
+router.use("/isabelle-sandbox", isabelleSandboxRouter);
 import quadradisicGovernorRouter from "./quadradisic-governor.js";
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
