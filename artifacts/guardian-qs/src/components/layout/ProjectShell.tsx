@@ -58,6 +58,7 @@ export const PROJECT_WORKFLOW_GROUPS = [
     items: [
       { name: "RWP", suffix: "/rwp", icon: ShieldCheck },
       { name: "ALARA", suffix: "/alara", icon: ShieldCheck },
+      { name: "Air Monitoring", suffix: "/air-monitoring", icon: Activity },
       { name: "MARSSIM", suffix: "/marssim", icon: ShieldCheck },
       { name: "MARSAME", suffix: "/marsame", icon: ShieldCheck },
       { name: "Survey Plan", suffix: "/survey-plan", icon: FileText },

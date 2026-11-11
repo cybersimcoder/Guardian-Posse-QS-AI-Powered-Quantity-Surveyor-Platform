@@ -15,6 +15,7 @@ describe("root route ordering for the public Overwatch catalog", () => {
       ["landingTelemetryRouter", "landing-telemetry.ts"],
       ["cybersecurityResponsesRouter", "cybersecurity-responses.ts"],
       ["officeGovernanceDemoRouter", "office-governance-demo.ts"],
+      ["rtosTelemetryRouter", "rtos-telemetry.ts"],
       ["radiologicalDemoRouter", "radiological-demo.ts"],
     ]);
     for (const mount of beforeCatalog.matchAll(/\nrouter\.use\(([^)]+)\);/g)) {

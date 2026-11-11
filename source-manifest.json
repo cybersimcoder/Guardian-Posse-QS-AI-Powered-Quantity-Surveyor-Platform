@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "62dc3e7b59ba50978c4a53ee77be37665c23c561",
+  "workspaceCommit": "05ad56381e941cfb7334af0b2011c2a4a674b0d0",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "caa6ccc418ebad41347458cc204283939021e37da9e5b72edd20578e89010240",
+  "inventorySha256": "8032442d16eae3ad171fb6ab1d32f2030a1361ebd7c85050fdbeee427f9b5c0d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2255,8 +2255,8 @@
     {
       "path": "artifacts/api-server/src/hosted/governor-app.test.ts",
       "mode": "100644",
-      "bytes": 32260,
-      "sha256": "954694d11b47584c7696dd3d1782f9b5da9d3e3a82070052bd6458ab95983e93"
+      "bytes": 33911,
+      "sha256": "bed9c2232a05c6a877f61c8ab2fc1cfc7b2f85c511990ed6af8ad7b1bd808c38"
     },
     {
       "path": "artifacts/api-server/src/hosted/governor-app.ts",
@@ -6365,8 +6365,8 @@
     {
       "path": "artifacts/api-server/src/routes/index.overwatch-mount-order.test.ts",
       "mode": "100644",
-      "bytes": 1643,
-      "sha256": "958a4ac9bf4c4ea8c601e4e4ef8330e9b303825212d89670f5241bcf405ff064"
+      "bytes": 1695,
+      "sha256": "6dc2beff9e947fcb1b4c2c0071ffff7604bf199717cfc2802307ad86e73c5b40"
     },
     {
       "path": "artifacts/api-server/src/routes/index.smoke.test.ts",
@@ -17981,8 +17981,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/layout/ProjectShell.tsx",
       "mode": "100644",
-      "bytes": 10022,
-      "sha256": "35c80889838d06f9b9e373a93a82a9989f9c9495c394a920e59892f4012c63fc"
+      "bytes": 10099,
+      "sha256": "a5c2d65f9900a3e1604a9bcbbfd2421d7d21deb4d0cfb23dee8232573104f35b"
     },
     {
       "path": "artifacts/guardian-qs/src/components/layout/Sidebar.local-admin.test.tsx",
@@ -19193,8 +19193,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/__tests__/hubUrl.fullPlatforms.test.ts",
       "mode": "100644",
-      "bytes": 1603,
-      "sha256": "56721af861e271fa98c0d430ac6a887bdd8f46ef7b3a1722ccadbf54a154f0df"
+      "bytes": 1661,
+      "sha256": "c8d3554afa5448094349d38ad18d17351221c48654b1c89dddac5ed4f01d465b"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/__tests__/i18n.smoke.test.ts",
@@ -19661,8 +19661,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/hubUrl.local.test.ts",
       "mode": "100644",
-      "bytes": 3529,
-      "sha256": "0a8f8433bad815e52109a82f3ebecf975729c9e7095680d647c2f63ac6b9e7ab"
+      "bytes": 3733,
+      "sha256": "117d9ca1421b3ccd6c48eee830dc9998a286f3d109bb8cee294abf45e3da5d3a"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/hubUrl.ts",
@@ -20627,8 +20627,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/hub.simplified.test.ts",
       "mode": "100644",
-      "bytes": 1684,
-      "sha256": "76a10f99fae31d591ea0850f1e37e7375f2ec9dcdd0992dbbcf1544952f9f0e6"
+      "bytes": 1929,
+      "sha256": "01ec7893c25b41932dade90c425919d516ac06eaf16fac2acbb69bd06d4c2f09"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/hub.smoke.test.tsx",
@@ -22241,8 +22241,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/evidenceBranding.test.ts",
       "mode": "100644",
-      "bytes": 2257,
-      "sha256": "65cb2be2e7d0b6d04d989715f38458c6558e2f0c294dc20e95d2c32ff58d41dc"
+      "bytes": 2492,
+      "sha256": "e7f320a0c4cf6bdf6ff77825da07c8ccaa310b628368fdda98f37413a0c4308a"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/EvidenceCollectionCenter.tsx",
@@ -51804,7 +51804,7 @@
       "path": "scripts/offline/test-operator-manual.py",
       "mode": "100644",
       "bytes": 32199,
-      "sha256": "0be9d2ca15057302761c1fecad8903c12f3af75666d43483c757f913d81f7280"
+      "sha256": "2e7bd292d962674d0f511a1d69aa7654f498872a4724291779ddd3bd7a6b65f8"
     },
     {
       "path": "scripts/offline/test-package-cmmc-hub-acceptance.py",

@@ -179,10 +179,11 @@ describe("existing Governor router + token guard with a scripted in-memory store
     "EPHEMERAL_DATABASE_TESTS", "GOVERNANCE_TEST_SIGNING_KEY", "AUDIT_KEY_AUTHORITY"];
   let inheritedEnvironment: Map<string, string | undefined>;
   let strictStore = false, strictFault = "", currentAdmins = new Set<string>();
+  let currentSuperAdmins = new Set<string>();
   let dialect: any, governorModule: any, evidence: any, artifactModule: any;
   let binding: any;
   const artifactDirectories: string[] = [];
-  const projectId = 7, owner = "owner@example.test", payload = "bounded-fixture";
+  const projectId = 7, owner = "owner@example.test", approver = "approver@example.test", payload = "bounded-fixture";
   function result(table: any) {
     let values = [...(rows.get(table) ?? [])];
     const query: any = { then: (resolve: any, reject: any) => Promise.resolve(values).then(resolve, reject) };
@@ -264,7 +265,9 @@ describe("existing Governor router + token guard with a scripted in-memory store
       pool: { query: () => { throw new Error("unqualified pool access forbidden in fixtures"); } },
     }));
     vi.doMock("@workspace/admin-emails", () => ({
-      isAdminEmail: (email: string) => currentAdmins.has(email.toLowerCase()), isSuperAdminEmail: () => false,
+      SUPER_ADMINS: [approver],
+      isAdminEmail: (email: string) => currentAdmins.has(email.toLowerCase()),
+      isSuperAdminEmail: (email: string) => currentSuperAdmins.has(email.toLowerCase()),
     }));
     vi.doMock("../lib/governance-action.js", async () => ({
       ...await vi.importActual<typeof import("../lib/governance-action.js")>("../lib/governance-action.js"),
@@ -284,7 +287,8 @@ describe("existing Governor router + token guard with a scripted in-memory store
     artifactModule = await import("./codec-artifact-binding.js");
   });
   beforeEach(async () => {
-    strictStore = false; strictFault = ""; currentAdmins = new Set();
+    strictStore = false; strictFault = ""; currentAdmins = new Set([approver]);
+    currentSuperAdmins = new Set([approver]);
     inheritedEnvironment = new Map(environmentNames.map(key => [key, process.env[key]]));
     for (const key of environmentNames)
       vi.stubEnv(key, key === "AUDIT_SIGNING_KEY" ? fixtureAuditKey : undefined);
@@ -310,9 +314,12 @@ describe("existing Governor router + token guard with a scripted in-memory store
       [schema.guardianApprovalsTable, [{
         projectId, proposalId: "fixture-proposal", agentId: "fixture-agent", toolId: "hash.sha256",
         action: "hash", payloadHash: core.sha256(core.canonical(payload)),
-        policyVersion: 1, policyDigest: "fixture-policy",
+        policyVersion: 1, policyDigest: "fixture-policy", receiptId: 1,
       }]],
-      [schema.guardianGovernorReceiptsTable, []],
+      [schema.guardianGovernorReceiptsTable, [{
+        id: 1, sequence: 1, projectId, actor: approver, eventType: "approval.create", outcome: "allowed",
+        receiptHash: core.sha256("scripted-approval-receipt"),
+      }]],
     ]);
     app = await createGovernorApp({ origins: [origin] }, {
       decorate: pass, guardLocalOperator: security.guardLocalOperatorToken,
@@ -358,6 +365,7 @@ describe("existing Governor router + token guard with a scripted in-memory store
     binding = artifactModule.loadCodecArtifactBinding(pathToFileURL(path.join(directory, "governor.mjs")), sha(manifest), expected);
     rows.set(schema.auditLogsTable, []);
     rows.set(schema.guardianApprovalsTable, []);
+    rows.set(schema.guardianGovernorReceiptsTable, []);
     const proposal = rows.get(schema.guardianProposalsTable)![0];
     const policy = rows.get(schema.guardianPoliciesTable)![0];
     if (probe) {
@@ -394,21 +402,21 @@ describe("existing Governor router + token guard with a scripted in-memory store
       exchange: (_req, res) => { res.status(503).json({ fixture: "exchange_not_selected" }); },
       governor: governorModule.createGuardianGovernorRouter(binding),
     });
-    const token = security.generateClerkExchangeToken(owner, false, "user_fixture");
+    const token = security.generateClerkExchangeToken(approver, true, "user_approver_fixture");
     const approved = await invoke(app, "/api/guardian-governor/approvals", "POST", {
       projectId, proposalId: proposal.proposalId,
     }, { authorization: `Bearer ${token}` });
-    expect(approved.status).toBe(201);
+    expect(approved.status, JSON.stringify(approved.body)).toBe(201);
     transaction.mockClear(); adapter.mockClear();
   }
-  it("strict owner approval is keyed and the actual approving receipt actor is retained for another current admin executor", async () => {
+  it("strict super-admin approval is keyed and its receipt actor is retained for another current admin executor", async () => {
     await selectStrictFixture();
     currentAdmins.add("executor@example.test");
     const res = await execute(requestBody(), "executor@example.test");
     expect(res.status).toBe(200); expect(adapter).toHaveBeenCalledTimes(1);
     expect(res.body.veriGateProjection).toBe("recorded_keyed_verified_in_transaction");
     const audit = rows.get(schema.auditLogsTable)!.at(-1)!;
-    expect(audit.metadata.governance.approvalBoundary).toEqual({ required: true, satisfied: true, approver: owner });
+    expect(audit.metadata.governance.approvalBoundary).toEqual({ required: true, satisfied: true, approver });
     expect(audit.metadata.governance.actor).toBe("executor@example.test");
     expect(audit.metadata.integrity.keyed).toBe(true);
     expect(transaction).toHaveBeenCalledTimes(1);
@@ -496,7 +504,7 @@ describe("existing Governor router + token guard with a scripted in-memory store
     expect(res.body.executionReceiptHash).toMatch(/^[a-f0-9]{64}$/);
     expect(adapter).toHaveBeenCalledTimes(1);
     expect(rows.get(schema.guardianProposalsTable)?.[0].state).toBe("executed");
-    expect(rows.get(schema.guardianGovernorReceiptsTable)).toHaveLength(1);
+    expect(rows.get(schema.guardianGovernorReceiptsTable)).toHaveLength(2);
   });
   it("runs real public NC2 encode/decode through the existing Governor route with fixture storage", async () => {
     const probe = await import("../lib/nucleus-governed-probe.js");
@@ -525,11 +533,32 @@ describe("existing Governor router + token guard with a scripted in-memory store
     expect(res.body.result.profile.externalFullModeCodebook).toBe(false);
     expect(adapter).toHaveBeenCalledTimes(1);
   });
-  it("preserves existing owner approval behavior without claiming super-admin-only policy", async () => {
+  it("strict execution rejects a revoked super-admin approval before invoking the adapter", async () => {
+    await selectStrictFixture();
+    currentSuperAdmins.delete(approver);
+    const res = await execute();
+    expect(res.status).toBe(409);
+    expect(res.body.reasonCode).toBe("approver_authority_changed");
+    expect(adapter).not.toHaveBeenCalled();
+    expect(rows.get(schema.guardianProposalsTable)![0].state).toBe("invalidated");
+  });
+  it("denies owner-only approval without granting super-admin authority", async () => {
     rows.set(schema.guardianApprovalsTable, []);
     const token = security.generateClerkExchangeToken(owner, false, "user_fixture");
     const res = await invoke(app, "/api/guardian-governor/approvals", "POST", {
       projectId, proposalId: "fixture-proposal",
+    }, { authorization: `Bearer ${token}` });
+    expect(res.status).toBe(403);
+    expect(res.body.error).toBe("selected_super_admin_must_sign_in");
+    expect(rows.get(schema.guardianApprovalsTable)).toHaveLength(0);
+    expect(transaction).not.toHaveBeenCalled();
+    expect(adapter).not.toHaveBeenCalled();
+  });
+  it("allows a current signed-in super-admin to approve without invoking the adapter", async () => {
+    rows.set(schema.guardianApprovalsTable, []);
+    const token = security.generateClerkExchangeToken(approver, true, "user_approver_fixture");
+    const res = await invoke(app, "/api/guardian-governor/approvals", "POST", {
+      projectId, proposalId: "fixture-proposal", approverEmail: approver,
     }, { authorization: `Bearer ${token}` });
     expect(res.status).toBe(201);
     expect(rows.get(schema.guardianApprovalsTable)).toHaveLength(1);
@@ -556,8 +585,8 @@ describe("existing Governor router + token guard with a scripted in-memory store
     expect(res.status).toBe(status);
     expect(res.body.reasonCode).toBe(reason);
     expect(adapter).not.toHaveBeenCalled();
-    expect(rows.get(schema.guardianGovernorReceiptsTable)).toHaveLength(1);
-    expect(rows.get(schema.guardianGovernorReceiptsTable)![0].outcome).not.toBe("executed");
+    expect(rows.get(schema.guardianGovernorReceiptsTable)).toHaveLength(2);
+    expect(rows.get(schema.guardianGovernorReceiptsTable)!.at(-1)!.outcome).not.toBe("executed");
   });
   it("does not execute twice after a terminal fixture state", async () => {
     expect((await execute()).status).toBe(200);

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PRODUCTS, FOCUS_PRODUCT_IDS } from "../Products";
+import { DESTINATION_GROUPS } from "../../components/home/ecosystemData";
 
 const hub = readFileSync(join(process.cwd(), "src/pages/hub.tsx"), "utf8");
 
@@ -18,8 +19,10 @@ describe("simplified public home", () => {
   it("keeps both pillars and exposes operational navigation by default", () => {
     expect(hub).toContain("{showLibrary && (");
     expect(hub).toContain("useState(true)");
-    expect(hub).toContain('label: "MARSSIM", href: "/kojie-tools/marssim-software"');
-    expect(hub).toContain('label: "Talent Scout", href: "/talent-scout/"');
+    expect(hub).toContain("<EcosystemDirectory");
+    const destinations = DESTINATION_GROUPS.flatMap(group => group.items);
+    expect(destinations.find(item => item.label === "MARSSIM")?.href).toBe("/kojie-tools/marssim-software");
+    expect(destinations.find(item => item.label === "Talent Scout")?.href).toBe("/talent-scout/");
     expect(hub).toContain("AI Governance");
     expect(hub).toContain("AI Cybersecurity");
   });

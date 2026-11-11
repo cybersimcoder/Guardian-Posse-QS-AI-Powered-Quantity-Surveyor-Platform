@@ -4,7 +4,6 @@ import { resolveHubUrl } from "../hubUrl";
 afterEach(() => vi.unstubAllGlobals());
 const siblings: [string, number][] = [
   ["/forward-plan-engine", 5174], ["/guardianposse-grid", 5176],
-  ["/bfs-recruiter-guide-reference", 5175],
   ["/guardian-crm", 5177], ["/verified-legal-ai", 5178],
   ["/ai-governance-evidence", 5179], ["/kojie-tools", 5180],
   ["/talent-scout", 5181], ["/sovereign-wl-composer", 5182],
@@ -20,6 +19,7 @@ describe("full Hub cross-application links", () => {
       expect(resolveHubUrl(prefix + "-other/")).toBe(prefix + "-other/");
     }
     expect(resolveHubUrl("/hub-governance")).toBe("/hub-governance");
+    expect(resolveHubUrl("/bfs-recruiter-guide-reference/")).toBe("/bfs-recruiter-guide-reference/");
     expect(resolveHubUrl("https://external.example.test/path")).toBe("https://external.example.test/path");
   });
   it("preserves all hosted artifact paths", () => {

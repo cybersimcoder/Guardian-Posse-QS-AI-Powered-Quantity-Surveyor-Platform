@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolveHubUrl, hubAppOrigin, isOfflineHub } from "./hubUrl";
+import { DESTINATION_GROUPS } from "../components/home/ecosystemData";
 afterEach(() => vi.unstubAllGlobals());
 describe("Mac Hub sibling navigation", () => {
   it.each(["localhost", "127.0.0.1", "[::1]", "192.168.1.15", "kojie-mac.local"])("routes apps off the Hub port on %s", hostname => {
@@ -44,10 +45,12 @@ describe("Mac Hub sibling navigation", () => {
     expect(source).not.toMatch(/href="\/(?:kojie-tools|guardianposse-grid|forward-plan-engine|sovereign-wl-composer)(?:\/|")/);
   });
   it("links the landing page to the registered Talent Scout codebase, not its directory name", () => {
-    const source = readFileSync("src/pages/hub.tsx", "utf8");
+    const source = readFileSync("src/components/home/EcosystemDirectory.tsx", "utf8");
+    expect(source).toContain("href={resolveHubUrl(d.href)}");
     const registration = readFileSync("../kojie-talent-scout/.replit-artifact/artifact.toml", "utf8");
     const registeredPath = registration.match(/^previewPath\s*=\s*"([^"]+)"/m)?.[1];
-    const landingPath = source.match(/label: "Talent Scout", href: "([^"]+)"/)?.[1];
+    const landingPath = DESTINATION_GROUPS.flatMap(group => group.items)
+      .find(item => item.label === "Talent Scout")?.href;
     expect(registeredPath).toBe("/talent-scout/");
     expect(landingPath).toBe(registeredPath);
     vi.stubGlobal("window", { location: { hostname: "preview.replit.dev" } });
