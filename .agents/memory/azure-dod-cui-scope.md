@@ -9,8 +9,8 @@ The user specified DoD or defense contracts as the governing context for the pro
 
 **How to apply:** Establish the applicable contract clauses, CUI categories, export restrictions, service authorization scope, and organizational responsibilities before moving actual CUI. Azure Government is a recommended evaluation path, not an approved selection or evidence of compliance. Preserve the working deployment until an independently tested replacement and rollback path are accepted.
 
-The user reports an existing sandbox hosted on Vercel. The exact Vercel service and deployed source have not been independently inspected.
+The user confirmed that the existing sandbox uses the Vercel Sandbox product, not merely a conventional Vercel application deployment. Its actual deployed source, runtime, and persistent state have not been independently inspected.
 
 **Why:** A Vercel sandbox or deployment is distinct from the working Replit environment; assuming they have identical code, state, or export capabilities could migrate the wrong system.
 
-**How to apply:** Confirm the Vercel service type, source of record, pinned release, persistent state, and external dependencies before choosing packaging or migration tooling. Do not infer that a sandbox snapshot is an Azure-importable machine image.
+**How to apply:** Inventory the actual sandbox's source of record, pinned release, runtime, persistent state, and external dependencies before choosing packaging or migration tooling. Do not infer that a sandbox snapshot is an Azure-importable machine image or export unclassified-by-assumption live state into the Replit workspace.

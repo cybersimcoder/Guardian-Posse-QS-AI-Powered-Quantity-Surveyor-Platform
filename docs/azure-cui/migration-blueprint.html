@@ -22,6 +22,7 @@
 <h2>1. Scope and decisions</h2>
 <ul>
 <li><strong>Confirmed:</strong> intended data is governed by DoD/defense contracts; no Azure tenant has been identified.</li>
+<li><strong>Source environment, user-confirmed:</strong> Vercel Sandbox. Microsoft account onboarding and inspection of the actual Vercel sandbox remain separate steps. The working Replit copy has not been verified as identical to that sandbox.</li>
 <li><strong>Recommended for evaluation:</strong> Azure Government, subject to Microsoft eligibility, contract requirements, available authorized services, and an approved budget.</li>
 <li><strong>First candidate:</strong> the existing secure-document exchange and verification enclave, rather than the complete shared API and every public product.</li>
 <li><strong>Unresolved:</strong> exact CUI categories, export restrictions, applicable contract clauses and standard edition, CMMC assessment requirements, users and devices, availability targets, data volumes, retention, service SKUs, and customer tenancy model.</li>
@@ -66,6 +67,7 @@ SEPARATE NON-CUI SYSTEMS
 
 <h3>Recommended pilot hosting pattern</h3>
 <p>Evaluate a hardened private Linux VM-based deployment first because the existing service directly verifies the TLS peer certificate. Keep private addresses, organizational access controls, independent outbound filtering, persistent encrypted storage, patching, and controlled releases. Verify that each chosen service and feature is available and appropriately authorized in the selected Government region.</p>
+<p><strong>Vercel Sandbox migration approach:</strong> Vercel documents isolated Linux microVMs with a managed session lifecycle and snapshot/persistence features. Use this as a source environment to inventory and reproduce, not as evidence of CUI authorization or an assumption that its snapshots are importable Azure VM disks. Rebuild a reviewed release for the selected Azure Linux runtime, then transfer only approved state through an approved channel.</p>
 <p>If a load balancer is needed, evaluate a Layer 4 pass-through pattern that preserves the TLS session to the enclave. Do not terminate client TLS at a generic application proxy and trust a caller-controlled certificate header. A trusted-proxy attestation alternative needs its own authenticated contract, threat model, and tests before use.</p>
 <p>This is a network-isolated application enclave proposal, not a claim of a physical air gap, confidential-computing enclave, DoD impact-level authorization, or suitability for classified data.</p>
 
@@ -88,6 +90,15 @@ SEPARATE NON-CUI SYSTEMS
 <p>Complete Microsoft eligibility and onboarding. Establish legal ownership, purchasing authority, identity administration, CUI categories, contract obligations, required assessment, data residency, and export restrictions. Request evidence for scoped cloud services and allocate organizational responsibilities.</p>
 <p><span class="badge">GO ONLY WHEN</span> The security owner approves the boundary and pilot budget, the chosen subscription is available, and requirements are recorded. Otherwise stay in planning; no CUI or paid provisioning.</p>
 <h3>Phase B — Reviewable infrastructure and release preparation</h3>
+<p><strong>Begin with a read-only Vercel Sandbox inventory:</strong></p>
+<ul>
+<li>Identify the authoritative repository/release and actual running entrypoints; do not assume the Replit source matches the sandbox.</li>
+<li>Record OS, architecture, runtime and package-manager versions, native dependencies, services, startup commands, listening ports, and restart behavior.</li>
+<li>Locate persistent files, attached storage, external databases, custody ledgers, ciphertext vaults, receipt/key references, and other dependencies. Do not assume a filesystem snapshot includes external database state or preserves running processes.</li>
+<li>Inventory configuration names and required secret authorities without printing, exporting, or copying secret values into chat, reports, or the development workspace.</li>
+<li>Classify source, files, logs, and metadata before export. If the sandbox contains CUI, handle any transfer or remediation under the responsible organization's approved procedure; do not download its live state here.</li>
+<li>Build and test a repeatable Linux installation using approved source and synthetic data. Preserve source state and do not stop, delete, or reconfigure the working sandbox during inventory.</li>
+</ul>
 <p>Prepare version-controlled Azure-native infrastructure definitions, an enclave-specific release, dependency inventory/SBOM, a source-to-release manifest, network rules, identity design, storage recovery design, and explicit schema procedures. Use placeholder configuration and synthetic fixtures, never embedded credentials.</p>
 <p><span class="badge">GO ONLY WHEN</span> The change is reviewed, costed, and explicitly authorized for deployment. Templates, a successful compile, or a policy dashboard do not establish control effectiveness.</p>
 <h3>Phase C — Deploy and qualify a synthetic-data pilot</h3>
@@ -169,6 +180,7 @@ SEPARATE NON-CUI SYSTEMS
 <li><a href="https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-cmmc">Microsoft: CMMC support</a>. Provider explanatory material does not override the current contract or rule.</li>
 <li><a href="https://www.acquisition.gov/dfars/252.204-7012-safeguarding-covered-defense-information-and-cyber-incident-reporting.">DFARS 252.204-7012</a>: applicable safeguarding, cloud-provider responsibilities, reporting, and evidence preservation. Confirm additional clauses separately.</li>
 <li><a href="https://azure.microsoft.com/en-us/pricing/calculator/">Microsoft pricing calculator</a>: a starting aid only; obtain the applicable Government purchasing quote and feature availability before approving the bill of materials.</li>
+<li><a href="https://vercel.com/docs/sandbox/concepts">Vercel Sandbox concepts</a>: Linux microVMs, session lifecycle, and snapshot/persistence behavior. These platform features do not establish the actual sandbox's configuration or compliance.</li>
 </ul>
 <p>No provider account inspection, live Azure service inventory, current SKU quotation, contract review, production data inspection, security scan, cryptographic validation, migration execution, or independent compliance assessment was performed for this blueprint.</p>
 <footer>Prepared 10 November 2026. Contains planning information, not CUI, credentials, or private live infrastructure identifiers. Print using the browser’s Print command for a paper or PDF copy. Keep source observations and proposed controls distinct when revising this document.</footer>
