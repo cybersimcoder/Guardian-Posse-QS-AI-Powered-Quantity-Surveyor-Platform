@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "80017f59b484374a0bd0dae727b4aa9483b1bb64",
+  "workspaceCommit": "a0d189d2756dcdd3f7105cc9bc0654ac30d52f0b",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "a3595897d486bdc014e45b72cd137dd22de015aee92672a81944eb2795f716f3",
+  "inventorySha256": "1564d7ab39107d0670fa803d457377e0f206f6371cf984641449907db9f0ee6c",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -14856,7 +14856,7 @@
       "path": "artifacts/guardian-crm/src/components/ContactImportDialog.tsx",
       "mode": "100644",
       "bytes": 10000,
-      "sha256": "d50eb45f7142dba65a761138d37ed3de2f5906841b942c1d13f3904331b52612"
+      "sha256": "86b42a94d3fcf42c05dc17d365713a8fd168fa6b312678d65c4c25c71c273fc6"
     },
     {
       "path": "artifacts/guardian-crm/src/components/CrmDataRoute.tsx",
@@ -38273,8 +38273,8 @@
     {
       "path": "docs/offline-edition/HUB_INTEGRATION_REVIEW.md",
       "mode": "100644",
-      "bytes": 7226,
-      "sha256": "ab49a4b8707662b3ffa20eed3d04dd1bb9fe2d876b1323122c6c1500111d9e41"
+      "bytes": 7580,
+      "sha256": "a096253e1f5d951ef4d4d652987ea9f0648508225137c56131b57b9f69210c2e"
     },
     {
       "path": "docs/offline-edition/LSOA_GOVERNANCE_CORPUS.md",

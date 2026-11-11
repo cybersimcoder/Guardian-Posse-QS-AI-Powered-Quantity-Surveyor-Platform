@@ -108,7 +108,7 @@ export default function ContactImportDialog({ open, onOpenChange, returnFocusRef
             returnFocusRef.current.focus();
           }
         }}>
-        <DialogHeader className="pl-5 pr-12 py-3 border-b border-border flex-shrink-0 text-left">
+        <DialogHeader className="pl-5 pr-16 py-3 border-b border-border flex-shrink-0 text-left">
           <DialogTitle className="text-sm font-bold font-mono tracking-wider">IMPORT CONTACTS</DialogTitle>
           <DialogDescription className="text-[10px] font-mono text-muted-foreground">
             CSV only, max 1 MiB / {MAX_IMPORT_ROWS} contacts. Save spreadsheets as CSV first. Business-card photos are not included. No outreach is sent and existing records are never changed.

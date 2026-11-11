@@ -39,6 +39,11 @@ Its initial journey verified duplicate preview, explicit import, registry
 readback and invalid-row blocking. It exposed missing return focus and crowded
 mobile dialog guidance; the reconciliation adds an explicit trigger focus target
 and reserves header space for the Close control.
+The final 390-pixel browser check found no guidance/Close overlap and confirmed
+Escape returned focus to the import trigger after the roughly 200-millisecond
+exit animation. The desktop synthetic preview/import/readback journey passed;
+its short recording is attached to the PR. These are local fixture observations,
+not signed-in production acceptance.
 
 ## Status and authority
 
